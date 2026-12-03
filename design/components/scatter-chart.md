@@ -32,7 +32,7 @@ slots. It uses the shared `ChartFrame`, and its grammar types are the tier's
 | `label` | `string` | required | the accessible name |
 | `locale` | `string` | — | `Intl` formats |
 | `tooltip` | `ChartTooltipConfig \| false` | on, `'dot'` | **mark-as-target**: each mark has its own readout (discrete marks, not a crosshair), with x, y and bubble values formatted by their own `format`s |
-| `annotations` | `readonly ChartAnnotation[]` | — | allowed; the tier's closed union per `line-chart.md` and `docs/charts.md` |
+| `annotations` | `readonly ChartAnnotation[]` | — | allowed; the tier's closed union per `line-chart.md` and `docs/charts.md`. A label is drawn only clear of the marks and the other labels, and one with no clear place is read with the mark instead, a point's with the mark nearest it |
 | `onSelect` | `(selection: { index: number; key: string; datum: ChartDatum }) => void` | — | reports activation at the reading position: row index, series key and the row itself. Enter/Space activate too, so it is never pointer-only |
 | `loading` | `boolean` | `false` | refetch holds the previous frame at reduced opacity |
 | `messages` | `ChartMessages` | English | the tier's catalog, the localization seam (`docs/charts.md`). This member uses `summary`, `activationHint` (with `onSelect`), `empty`, `noData` (a null value at the reading position), `quarter` (the quarter label on a quarterly `time` x, e.g. `Q3`, or `T3` for a French host, given the year as a second argument where two quarters would read alike (`Q1 2025`), on the ticks and the twin's first column) and the twin's three (`showTable`, `hideTable`, `tableLabel`). Pass all keys or none, and pass the same object to every chart on the screen; omitting it keeps the generic English |

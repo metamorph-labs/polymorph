@@ -538,7 +538,7 @@ export function chartBrush(drawn: Expr): Node {
 /**
  * The annotation layers (React's `ChartAnnotations`), from the engine's
  * `annotationLayers`: the wash under the marks, and the ink (edges, rules,
- * point marks and the labels that do not collide) where the member draws its
+ * point marks and the labels with a clear place) where the member draws its
  * reference lines.
  */
 export function chartAnnotationWash(drawn: Expr): Node {

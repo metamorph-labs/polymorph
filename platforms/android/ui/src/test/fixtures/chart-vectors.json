@@ -4323,7 +4323,8 @@
                 "y": 18,
                 "anchor": "middle"
               }
-            ]
+            ],
+            "unlabelled": []
           }
         }
       },
@@ -7395,20 +7396,15 @@
               }
             ],
             "marks": [],
-            "labels": [
-              {
-                "key": "baseline",
-                "text": "Target",
-                "x": 280,
-                "y": 68,
-                "anchor": "end"
-              }
+            "labels": [],
+            "unlabelled": [
+              "baseline"
             ]
           }
         },
         "readouts": [
           {
-            "announcement": "Jul 1: Opened 28",
+            "announcement": "Jul 1: Opened 28, Target 30",
             "tooltip": {
               "x": 0,
               "y": 90,
@@ -7417,7 +7413,7 @@
             "crosshair": "M0.5 0L0.5 180"
           },
           {
-            "announcement": "Jul 2: Opened 34",
+            "announcement": "Jul 2: Opened 34, Target 30",
             "tooltip": {
               "x": 23.333333333333332,
               "y": 90,
@@ -7426,7 +7422,7 @@
             "crosshair": "M23.5 0L23.5 180"
           },
           {
-            "announcement": "Jul 3: Opened 31",
+            "announcement": "Jul 3: Opened 31, Target 30",
             "tooltip": {
               "x": 46.666666666666664,
               "y": 90,
@@ -7435,7 +7431,7 @@
             "crosshair": "M47.5 0L47.5 180"
           },
           {
-            "announcement": "Jul 4: Opened 45",
+            "announcement": "Jul 4: Opened 45, Target 30",
             "tooltip": {
               "x": 70,
               "y": 90,
@@ -7444,7 +7440,7 @@
             "crosshair": "M70.5 0L70.5 180"
           },
           {
-            "announcement": "Jul 5: Opened 39",
+            "announcement": "Jul 5: Opened 39, Target 30",
             "tooltip": {
               "x": 93.33333333333333,
               "y": 90,
@@ -7453,7 +7449,7 @@
             "crosshair": "M93.5 0L93.5 180"
           },
           {
-            "announcement": "Jul 6: Opened 22",
+            "announcement": "Jul 6: Opened 22, Target 30",
             "tooltip": {
               "x": 116.66666666666667,
               "y": 90,
@@ -7462,7 +7458,7 @@
             "crosshair": "M117.5 0L117.5 180"
           },
           {
-            "announcement": "Jul 7: Opened 18",
+            "announcement": "Jul 7: Opened 18, Target 30",
             "tooltip": {
               "x": 140,
               "y": 90,
@@ -7471,7 +7467,7 @@
             "crosshair": "M140.5 0L140.5 180"
           },
           {
-            "announcement": "Jul 8: Opened 28",
+            "announcement": "Jul 8: Opened 28, Target 30",
             "tooltip": {
               "x": 163.33333333333334,
               "y": 90,
@@ -7480,7 +7476,7 @@
             "crosshair": "M163.5 0L163.5 180"
           },
           {
-            "announcement": "Jul 9: Opened 34",
+            "announcement": "Jul 9: Opened 34, Target 30",
             "tooltip": {
               "x": 186.66666666666666,
               "y": 90,
@@ -7489,7 +7485,7 @@
             "crosshair": "M187.5 0L187.5 180"
           },
           {
-            "announcement": "Jul 10: Opened 31",
+            "announcement": "Jul 10: Opened 31, Target 30",
             "tooltip": {
               "x": 210,
               "y": 90,
@@ -7498,7 +7494,7 @@
             "crosshair": "M210.5 0L210.5 180"
           },
           {
-            "announcement": "Jul 11: Opened 45",
+            "announcement": "Jul 11: Opened 45, Target 30",
             "tooltip": {
               "x": 233.33333333333334,
               "y": 90,
@@ -7507,7 +7503,7 @@
             "crosshair": "M233.5 0L233.5 180"
           },
           {
-            "announcement": "Jul 12: Opened 39",
+            "announcement": "Jul 12: Opened 39, Target 30",
             "tooltip": {
               "x": 256.66666666666663,
               "y": 90,
@@ -8434,7 +8430,14 @@
               "markers": []
             }
           ],
-          "endLabels": [],
+          "endLabels": [
+            {
+              "key": "missed",
+              "x": 340,
+              "y": 54,
+              "text": "6"
+            }
+          ],
           "wash": [],
           "ink": {
             "spans": [],
@@ -8450,10 +8453,11 @@
                 "key": "baseline",
                 "text": "Target: under 5",
                 "x": 340,
-                "y": 65.99999999999999,
+                "y": 85.99999999999999,
                 "anchor": "end"
               }
-            ]
+            ],
+            "unlabelled": []
           }
         },
         "readouts": [
@@ -8731,7 +8735,8 @@
                 "y": 46,
                 "anchor": "end"
               }
-            ]
+            ],
+            "unlabelled": []
           }
         },
         "readouts": [
@@ -10982,10 +10987,11 @@
                 "key": "point-1",
                 "text": "Median",
                 "x": 116.24999999999999,
-                "y": 84.00000000000003,
+                "y": 12,
                 "anchor": "middle"
               }
-            ]
+            ],
+            "unlabelled": []
           }
         },
         "readouts": [

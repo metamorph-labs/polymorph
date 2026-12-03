@@ -154,8 +154,9 @@ export function spaceLabels(ticks: readonly AxisTick[], gap: number): AxisTick[]
  * inline end there is no other part of the chart, and past its start there is
  * none in a right-to-left document, where the y gutter is on the other side.
  * Such a label is anchored at its end of the plot: its start on a tick at the
- * start, its end on a tick at the end. LineChart's end labels and the
- * annotation labels end at the plot's inline end the same way.
+ * start, its end on a tick at the end. LineChart's end labels end at the
+ * plot's inline end the same way, and an annotation's label at whichever end
+ * of the plot it is placed.
  *
  * Anchoring is preferred to reserving room at the plot's ends. Room would move
  * every mark, position and hit area inward by an estimate of a label's width;

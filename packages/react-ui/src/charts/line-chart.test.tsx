@@ -249,7 +249,8 @@ describe('LineChart', () => {
         baseline={{ value: 30, label: 'SLA' }}
         annotations={[
           { kind: 'band', from: 26, to: 32, label: 'Healthy' },
-          { kind: 'point', x: '2026-07-02', y: 34, label: 'Launch' },
+          // Under both lines, where its label has room above it.
+          { kind: 'point', x: '2026-07-02', y: 26, label: 'Launch' },
         ]}
         label="Annotated"
       />,

@@ -1,6 +1,11 @@
-import { ESTIMATED_AXIS_TEXT_PX, labelBaseline, MARKER_RADIUS } from './cartesian'
+import { cssVar } from '@polymorph/theme'
+
+import type { ChartTooltipRow } from './anatomy'
+import { ESTIMATED_AXIS_TEXT_PX, MARKER_RADIUS } from './cartesian'
+import { formatValue } from './format'
 import { crisp, estimateTextWidth, rulePath } from './geometry'
-import type { ChartAnnotation, ChartBaseline } from './types'
+import type { MaybePoint, PathCurve, PathPoint } from './paths'
+import type { ChartAnnotation, ChartBaseline, ValueFormat } from './types'
 
 /**
  * Maps annotations from the app's values into px (the shared grammar,
@@ -135,13 +140,12 @@ export function centredBox(text: string, x: number, y: number): LabelBox {
 }
 
 /**
- * Which labels collide. `true` at an index means that label is dropped.
+ * Which labels of a set overlap another of the set. `true` at an index means
+ * that label overlaps one.
  *
- * This follows the series end-label collision rule, with one difference. For
- * end labels, a collision drops the *whole set*, because they are one derived
- * reading and half of it is worse than none. An annotation label is text the
- * app explicitly asked for, so only the colliding labels drop. The annotation
- * itself always draws, and a label with room keeps it.
+ * The annotation layer places its labels one at a time instead
+ * (`annotationLayers`): a label that would overlap one already placed takes
+ * another clear place, and is dropped only where it has none.
  */
 export function collidingLabels(boxes: readonly LabelBox[]): boolean[] {
   const drops = boxes.map(() => false)
@@ -178,9 +182,7 @@ export function endLabelsClearOf<T extends { text: string; baseline: number }>(
   ink: AnnotationInk | null,
 ): T[] {
   const asked = (ink?.labels ?? []).map((label) =>
-    label.anchor === 'end'
-      ? endAlignedBox(label.text, label.x, label.y)
-      : centredBox(label.text, label.x, label.y),
+    boxAt(estimateTextWidth(label.text, ESTIMATED_AXIS_TEXT_PX), label.x, label.y, label.anchor),
   )
   const covers = ends.some((end) => {
     const box = endAlignedBox(end.text, x, end.baseline)
@@ -190,15 +192,20 @@ export function endLabelsClearOf<T extends { text: string; baseline: number }>(
 }
 
 /**
- * The gap between a rule and its label. The label anchors at the inline end on
- * a vertical chart and at the rule's top on a horizontal one. On a vertical
- * chart it sits above the rule, or below it where the plot has no room above
- * (`labelBaseline`).
+ * The gap between a rule and its label: above or below it on a vertical
+ * chart, and beside it at the plot's top or bottom on a horizontal one, where
+ * the rule is upright.
  */
 const RULE_LABEL_GAP = 4
 
-/** The first line box below the plot's top edge, for rotated labels. */
+/** The first line box below the plot's top edge, for a label at the top. */
 const ROTATED_LABEL_BASELINE = 12
+
+/** A label's gap from its point's centre: the marker's radius and its 2px ring. */
+const POINT_LABEL_GAP = MARKER_RADIUS + 2
+
+/** The air a label keeps from a stroke: half the 2px stroke and a pixel. */
+const STROKE_CLEARANCE = 2
 
 /** A band's wash: a rect across the plot, under the marks. */
 export interface AnnotationWash {
@@ -215,7 +222,8 @@ export interface AnnotationLabel {
   text: string
   x: number
   y: number
-  anchor: 'end' | 'middle'
+  /** Which part of the text sits on `x`: its end, its middle or its start. */
+  anchor: 'end' | 'middle' | 'start'
 }
 
 /** What the ink layer draws over the marks. */
@@ -224,8 +232,13 @@ export interface AnnotationInk {
   spans: { key: string; from: string; to: string }[]
   rules: { key: string; d: string }[]
   marks: { key: string; cx: number; cy: number; r: number }[]
-  /** The labels that do not collide. A colliding label is dropped; its annotation still draws. */
+  /** The labels with a clear place. The annotation of a label with none still draws. */
   labels: AnnotationLabel[]
+  /**
+   * The keys of the annotations whose label has no clear place, which the
+   * readout says instead (`annotationNotes`).
+   */
+  unlabelled: string[]
 }
 
 /**
@@ -245,11 +258,142 @@ export interface AnnotationLayers {
   ink: AnnotationInk | null
 }
 
+/** A filled area: its top edge, and the y its fill reaches down to at each point. */
+export interface DataFill {
+  tops: readonly MaybePoint[]
+  floors: readonly number[]
+}
+
+/**
+ * What a member draws of its data, in px: what an annotation's label keeps
+ * clear of.
+ */
+export interface DataInk {
+  /** Marks drawn as boxes, each the box it covers: a bar, a segment, a marker, a point. */
+  boxes: readonly LabelBox[]
+  /** Strokes, each the points its line joins in order, a `null` breaking it. */
+  strokes: readonly (readonly MaybePoint[])[]
+  /** Filled areas, from each top edge down to its floor. */
+  fills: readonly DataFill[]
+  /** The curve that joins the points of every stroke and every fill's top edge. */
+  curve: PathCurve
+}
+
+const NO_DATA: DataInk = { boxes: [], strokes: [], fills: [], curve: 'linear' }
+
+/** The box a marker or a point of radius `r` covers, its 2px ring included. */
+export function dotBox(x: number, y: number, r: number): LabelBox {
+  const reach = r + 2
+  return { x0: x - reach, x1: x + reach, y0: y - reach, y1: y + reach }
+}
+
+/**
+ * The y range the curve joining `from` to `to` covers between `x0` and `x1`,
+ * or `null` where it does not reach that far along x.
+ *
+ * A straight segment covers its chord. A step (`curveStepAfter`) holds its
+ * first value and turns at its second point. A monotone curve (d3's
+ * `curveMonotoneX`) stays inside its two points' box, and its tangents are
+ * never steeper than twice the chord's, so it strays from the chord by at most
+ * a quarter of the segment's rise.
+ */
+function curveSpan(
+  from: PathPoint,
+  to: PathPoint,
+  x0: number,
+  x1: number,
+  curve: PathCurve,
+): { y0: number; y1: number } | null {
+  const low = Math.max(x0, Math.min(from.x, to.x))
+  const high = Math.min(x1, Math.max(from.x, to.x))
+  if (low > high) return null
+  const rise = Math.abs(to.y - from.y)
+  if (curve === 'step') {
+    const turns = to.x >= low && to.x <= high
+    return turns
+      ? { y0: Math.min(from.y, to.y), y1: Math.max(from.y, to.y) }
+      : { y0: from.y, y1: from.y }
+  }
+  if (from.x === to.x) return { y0: Math.min(from.y, to.y), y1: Math.max(from.y, to.y) }
+  const at = (x: number) => from.y + ((to.y - from.y) * (x - from.x)) / (to.x - from.x)
+  const stray = curve === 'monotone' ? rise / 4 : 0
+  return {
+    y0: Math.max(Math.min(at(low), at(high)) - stray, Math.min(from.y, to.y)),
+    y1: Math.min(Math.max(at(low), at(high)) + stray, Math.max(from.y, to.y)),
+  }
+}
+
+/**
+ * Whether a label's box would be drawn over any of the data: a mark's box, a
+ * stroke within `STROKE_CLEARANCE`, or a fill. A stroke and a fill are
+ * measured over the label's own width, so a label beside where a line rises
+ * is clear of it.
+ */
+function overData(box: LabelBox, data: DataInk): boolean {
+  if (data.boxes.some((mark) => overlap(box, mark))) return true
+  const near = {
+    x0: box.x0 - STROKE_CLEARANCE,
+    x1: box.x1 + STROKE_CLEARANCE,
+    y0: box.y0 - STROKE_CLEARANCE,
+    y1: box.y1 + STROKE_CLEARANCE,
+  }
+  /**
+   * Whether the curve from the point before `index` to the point at it is
+   * near, with a fill's two floors: its lower edge stays between them, as
+   * its top edge stays between its two points.
+   */
+  const reaches = (points: readonly MaybePoint[], index: number, floors: readonly number[]) => {
+    const from = points[index - 1]
+    const to = points[index]
+    if (from === null || from === undefined || to === null || to === undefined) return false
+    const span = curveSpan(from, to, near.x0, near.x1, data.curve)
+    if (span === null) return false
+    // Touching counts: a flat stroke covers a range with no height.
+    return !(near.y1 < Math.min(span.y0, ...floors) || Math.max(span.y1, ...floors) < near.y0)
+  }
+  return (
+    data.strokes.some((stroke) => stroke.some((_, index) => reaches(stroke, index, []))) ||
+    data.fills.some((fill) =>
+      fill.tops.some((_, index) =>
+        reaches(fill.tops, index, [fill.floors[index - 1] ?? 0, fill.floors[index] ?? 0]),
+      ),
+    )
+  )
+}
+
+/** A place a label could take: its anchor, and the box its text would cover. */
+type Candidate = Omit<AnnotationLabel, 'key' | 'text'> & { box: LabelBox }
+
+/** The box of a label of width `width` drawn at `x` with `anchor`, on `baseline`. */
+function boxAt(width: number, x: number, baseline: number, anchor: Candidate['anchor']): LabelBox {
+  const x0 = anchor === 'end' ? x - width : anchor === 'middle' ? x - width / 2 : x
+  return { x0, x1: x0 + width, y0: baseline - LABEL_LINE_PX, y1: baseline }
+}
+
+/**
+ * The two layers in px, each label at its first clear place.
+ *
+ * A label belongs beside what it names: a rule's at an end of the plot, above
+ * the rule or below it on a vertical chart, at the plot's top or bottom
+ * beside the rule on a horizontal one; a band's at its upper edge on a
+ * vertical chart and its inline-start edge on a horizontal one, as a rule's;
+ * a point's above the point, below it, or at the plot's top over it. The
+ * label takes the first of those places, in that order, where its text lies
+ * inside the plot and is drawn over nothing else: none of the data (`data`,
+ * what the member draws), no annotation's point and no label already placed.
+ * Rules come first, the baseline first of them, then bands, then points. A
+ * label with no clear place is not drawn, because text over the marks hides
+ * them and reads as part of them. Its annotation still draws, because the app
+ * asked for it, and its key is in `unlabelled`, so the readout says the label
+ * instead (`annotationNotes`). Widths are estimated (`ESTIMATED_AXIS_TEXT_PX`),
+ * the boxes rounded up to a line box.
+ */
 export function annotationLayers(
   annotations: MappedAnnotations,
   axis: 'x' | 'y',
   width: number,
   height: number,
+  data: DataInk = NO_DATA,
 ): AnnotationLayers {
   const { rules, spans, marks } = annotations
   const upright = axis === 'y'
@@ -275,30 +419,92 @@ export function annotationLayers(
       ? rulePath([0, crisp(at)], [across, crisp(at)])
       : rulePath([crisp(at), 0], [crisp(at), height])
 
-  const labels: (AnnotationLabel & { box: LabelBox })[] = []
-  const endLabel = (key: string, text: string, at: number): void => {
-    const x = upright ? width : at
-    const y = upright ? labelBaseline(at, RULE_LABEL_GAP) : ROTATED_LABEL_BASELINE
-    labels.push({ key, text, x, y, anchor: 'end', box: endAlignedBox(text, x, y) })
+  /** Whether a candidate's text lies inside the plot: its glyphs, from its baseline up. */
+  const inside = ({ box }: Candidate) =>
+    box.x0 >= 0 && box.x1 <= width && box.y1 - ESTIMATED_AXIS_TEXT_PX >= 0 && box.y1 <= height
+
+  /** The places beside a rule, or a band's edge, at `at` along the value axis. */
+  const besideRule = (text: string, at: number): Candidate[] => {
+    const span = estimateTextWidth(text, ESTIMATED_AXIS_TEXT_PX)
+    const at4 = (x: number, y: number, anchor: Candidate['anchor']): Candidate => ({
+      x,
+      y,
+      anchor,
+      box: boxAt(span, x, y, anchor),
+    })
+    if (upright) {
+      const above = at - RULE_LABEL_GAP
+      const below = at + RULE_LABEL_GAP + ESTIMATED_AXIS_TEXT_PX
+      return [
+        at4(width, above, 'end'),
+        at4(width, below, 'end'),
+        at4(0, above, 'start'),
+        at4(0, below, 'start'),
+      ]
+    }
+    const top = ROTATED_LABEL_BASELINE
+    const bottom = height - RULE_LABEL_GAP
+    return [
+      at4(at, top, 'end'),
+      at4(at + RULE_LABEL_GAP, top, 'start'),
+      at4(at, bottom, 'end'),
+      at4(at + RULE_LABEL_GAP, bottom, 'start'),
+    ]
   }
+
+  /**
+   * The places by a point: above it, below it, and at the plot's top over it
+   * where that is clear of the point itself. Above and below keep their gap
+   * from the point, so the point is not in their way.
+   */
+  const byPoint = (text: string, x: number, y: number): Candidate[] => {
+    const span = estimateTextWidth(text, ESTIMATED_AXIS_TEXT_PX)
+    // Centred on the point, or held at the plot's end it would cross.
+    const centred = (baseline: number): Candidate => {
+      const anchor = x - span / 2 < 0 ? 'start' : x + span / 2 > width ? 'end' : 'middle'
+      const at = anchor === 'start' ? 0 : anchor === 'end' ? width : x
+      return { x: at, y: baseline, anchor, box: boxAt(span, at, baseline, anchor) }
+    }
+    const top = centred(ROTATED_LABEL_BASELINE)
+    return [
+      centred(y - POINT_LABEL_GAP),
+      centred(y + POINT_LABEL_GAP + ESTIMATED_AXIS_TEXT_PX),
+      ...(overlap(top.box, dotBox(x, y, MARKER_RADIUS)) ? [] : [top]),
+    ]
+  }
+
+  const points = marks.map((mark) => ({
+    key: mark.key,
+    box: dotBox(mark.x, mark.y, MARKER_RADIUS),
+  }))
+  const placed: AnnotationLabel[] = []
+  const taken: LabelBox[] = []
+  const unlabelled: string[] = []
+  const place = (key: string, text: string, candidates: readonly Candidate[]): void => {
+    const clear = candidates.find(
+      (candidate) =>
+        inside(candidate) &&
+        !overData(candidate.box, data) &&
+        !points.some((point) => point.key !== key && overlap(candidate.box, point.box)) &&
+        !taken.some((other) => overlap(candidate.box, other)),
+    )
+    if (clear === undefined) {
+      unlabelled.push(key)
+      return
+    }
+    placed.push({ key, text, x: clear.x, y: clear.y, anchor: clear.anchor })
+    taken.push(clear.box)
+  }
+
   for (const rule of rules) {
-    if (rule.label !== undefined) endLabel(rule.key, rule.label, rule.at)
+    if (rule.label !== undefined) place(rule.key, rule.label, besideRule(rule.label, rule.at))
   }
   for (const span of spans) {
-    if (span.label !== undefined) endLabel(span.key, span.label, Math.min(span.from, span.to))
+    if (span.label !== undefined) {
+      place(span.key, span.label, besideRule(span.label, Math.min(span.from, span.to)))
+    }
   }
-  for (const mark of marks) {
-    const y = labelBaseline(mark.y, MARKER_RADIUS + 2)
-    labels.push({
-      key: mark.key,
-      text: mark.label,
-      x: mark.x,
-      y,
-      anchor: 'middle',
-      box: centredBox(mark.label, mark.x, y),
-    })
-  }
-  const drops = collidingLabels(labels.map((label) => label.box))
+  for (const mark of marks) place(mark.key, mark.label, byPoint(mark.label, mark.x, mark.y))
 
   return {
     wash,
@@ -306,9 +512,80 @@ export function annotationLayers(
       spans: spans.map((span) => ({ key: span.key, from: ruleAt(span.from), to: ruleAt(span.to) })),
       rules: rules.map((rule) => ({ key: rule.key, d: ruleAt(rule.at) })),
       marks: marks.map((mark) => ({ key: mark.key, cx: mark.x, cy: mark.y, r: MARKER_RADIUS })),
-      labels: labels
-        .filter((_, index) => !drops[index])
-        .map(({ key, text, x, y, anchor }) => ({ key, text, x, y, anchor })),
+      labels: placed,
+      unlabelled,
     },
   }
+}
+
+/**
+ * The readout of an annotation whose label is not drawn, as a row of the
+ * tooltip and words of the live region: its label and its value, keyed in the
+ * annotation ink (`--pm-chart-axis`).
+ */
+export interface AnnotationNote {
+  /** The reading the note is read at: a point's nearest one, or `null` for every reading. */
+  at: number | null
+  row: ChartTooltipRow
+}
+
+export interface AnnotationNotesInput {
+  annotations: readonly ChartAnnotation[] | undefined
+  baseline: ChartBaseline | undefined
+  /** The member's annotation ink, whose `unlabelled` keys are the notes said. */
+  ink: AnnotationInk | null
+  /** The value axis's format, which the notes' values are written in. */
+  format: ValueFormat | undefined
+  locale: string | undefined
+  /**
+   * The reading nearest a point at (x, y) in px, or `null` where there is
+   * none: a row of a member read by rows, a mark of a ScatterChart.
+   */
+  readingAt: (x: number, y: number) => number | null
+}
+
+/**
+ * What the readout says for each annotation whose label has no clear place
+ * (`AnnotationInk.unlabelled`), so its words stay with the reader as a thinned
+ * axis label's stay in the tooltip and the twin.
+ *
+ * A line's and a band's are read at every reading, after the series they are
+ * read against: `Target 40`, `Usual 30–35`. A point's is read at the reading
+ * nearest it, `Peak 44`. The values are in the value axis's format, and a band
+ * is the en-dash range a Histogram's bins use. A drawn label adds no note,
+ * because the reader sees its words.
+ */
+export function annotationNotes(input: AnnotationNotesInput): AnnotationNote[] {
+  const { annotations, baseline, ink, format, locale, readingAt } = input
+  if (ink === null || ink.unlabelled.length === 0) return []
+  const paint = cssVar('chart.axis')
+  const value = (at: number) => formatValue(at, format, locale)
+  const note = (key: string, label: string, text: string, at: number | null): AnnotationNote => ({
+    at,
+    row: { key: `annotation-${key}`, label, value: text, paint },
+  })
+  return ink.unlabelled.flatMap((key): AnnotationNote[] => {
+    if (key === 'baseline') {
+      return baseline?.label === undefined
+        ? []
+        : [note(key, baseline.label, value(baseline.value), null)]
+    }
+    const annotation = annotations?.[Number(key.slice(key.indexOf('-') + 1))]
+    if (annotation?.label === undefined) return []
+    if (annotation.kind === 'line')
+      return [note(key, annotation.label, value(annotation.value), null)]
+    if (annotation.kind === 'band') {
+      const low = Math.min(annotation.from, annotation.to)
+      const high = Math.max(annotation.from, annotation.to)
+      return [note(key, annotation.label, `${value(low)}–${value(high)}`, null)]
+    }
+    const mark = ink.marks.find((candidate) => candidate.key === key)
+    const at = mark === undefined ? null : readingAt(mark.cx, mark.cy)
+    return at === null ? [] : [note(key, annotation.label, value(annotation.y), at)]
+  })
+}
+
+/** The notes read at a reading: every line's and band's, and each point's nearest it. */
+export function notesAt(notes: readonly AnnotationNote[], at: number): ChartTooltipRow[] {
+  return notes.filter((note) => note.at === null || note.at === at).map((note) => note.row)
 }

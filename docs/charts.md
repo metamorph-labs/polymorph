@@ -615,9 +615,17 @@ strips and a midpoint swatch when diverging).
 - **`annotations`** are literals (`line`, `band` or `point`) drawn by one shared layer in
   `--pm-chart-axis`. Bands are filled with `--pm-chart-other` at 0.08 opacity. `baseline`
   is shorthand for a line. An annotation never moves the centre of the diverging colours,
-  which is always zero. A label sits above its rule, band or point. Where the plot has no
-  room above, as for a band that reaches the top of the domain, it sits below, because the
-  plot cuts what is drawn past its edge. A line's end label follows the same rule.
+  which is always zero. A label is drawn only in clear space: inside the plot, over no mark
+  and no other label (`annotationLayers`). A rule's label and a band's take the first clear
+  place at an end of the plot: above the rule and then below it at the inline end, then the
+  same at the start; on a horizontal `BarChart`, where the rule is upright, beside it at the
+  plot's top and then at its bottom. A point's takes the first of above the point, below it,
+  and the plot's top over it. Rules are placed first, then bands, then points. A label with no
+  clear place is not drawn, because text over the marks hides them, and the annotation still
+  draws. Its words go to the readout instead, as a thinned axis label's do: a line's or a
+  band's after the series at every reading (`Target 40`, `Usual 30–35`), a point's at the
+  reading nearest it, in the tooltip and the live region, keyed in `--pm-chart-axis`. A line's
+  end label sits above its endpoint, or below it where the plot has no room above.
 
 ### Accessibility and language
 

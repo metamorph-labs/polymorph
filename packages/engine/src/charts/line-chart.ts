@@ -1,8 +1,11 @@
 import type { AxisTick, ChartReadout, ChartTwinColumn } from './anatomy'
 import {
   annotationLayers,
+  annotationNotes,
+  dotBox,
   endLabelsClearOf,
   mapAnnotations,
+  notesAt,
   type AnnotationInk,
   type AnnotationWash,
 } from './annotations'
@@ -343,9 +346,9 @@ export function lineChartModel(input: LineChartInput): LineChartModel {
             categoryAt: geometry.categoryAt,
             vertical: true,
           })
-    const layers = mapped === null ? null : annotationLayers(mapped, 'y', box.width, box.height)
     const floor = geometry.value.at(geometry.value.domain[0])
 
+    const joined: MaybePoint[][] = []
     const strokes = visible.map((entry): LineStroke => {
       const points: MaybePoint[] = data.map((row, index) => {
         const value = valueAt(row, entry.key)
@@ -356,6 +359,7 @@ export function lineChartModel(input: LineChartInput): LineChartModel {
           ? null
           : { x: at, y: geometry.value.at(value) }
       })
+      joined.push(points)
       return {
         key: entry.key,
         paint: entry.paint,
@@ -378,6 +382,21 @@ export function lineChartModel(input: LineChartInput): LineChartModel {
           : [],
       }
     })
+
+    const layers =
+      mapped === null
+        ? null
+        : annotationLayers(mapped, 'y', box.width, box.height, {
+            boxes: strokes.flatMap((stroke) =>
+              stroke.markers.map((marker) => dotBox(marker.cx, marker.cy, marker.r)),
+            ),
+            strokes: joined,
+            fills:
+              variant === 'area'
+                ? joined.map((tops) => ({ tops, floors: tops.map(() => floor) }))
+                : [],
+            curve,
+          })
 
     const last = data[data.length - 1]
     const ends =
@@ -447,6 +466,27 @@ export function lineChartModel(input: LineChartInput): LineChartModel {
 }
 
 /**
+ * The notes of a chart read by rows along x, a LineChart or an AreaChart: a
+ * point's note is read at the row nearest it along x.
+ */
+export function rowNotes(
+  input: Pick<LineChartInput, 'annotations' | 'baseline' | 'y' | 'locale'>,
+  model: { positions: readonly (number | null)[]; plot: { ink: AnnotationInk | null } | null },
+) {
+  return annotationNotes({
+    annotations: input.annotations,
+    baseline: input.baseline,
+    ink: model.plot?.ink ?? null,
+    format: input.y?.format,
+    locale: input.locale,
+    readingAt: (cx) => {
+      const at = nearestIndex(model.positions, cx)
+      return at === -1 ? null : at
+    },
+  })
+}
+
+/**
  * The crosshair and the tooltip's place at a row. The readout tracks along x
  * at mid-height, and past the halfway mark it flips side, so near the plot's
  * end it opens inward instead of off the frame. A row with no x position reads
@@ -472,7 +512,8 @@ export function crosshairAt(
  *
  * One readout lists every visible series, because the pointer aims at a date,
  * not at a line. `tooltip: false` removes only the visual layer: the
- * announcement and the crosshair stay.
+ * announcement and the crosshair stay. An annotation whose label has no clear
+ * place in the plot is read after the series (`annotationNotes`).
  */
 export function lineChartReadout(
   input: LineChartInput,
@@ -482,14 +523,15 @@ export function lineChartReadout(
   const { data, y, locale, tooltip = {}, box } = input
   const messages = input.messages ?? DEFAULT_RANGE_MESSAGES
   if (view.index === null) return { rows: [], announcement: '', tooltip: null, crosshair: null }
-  const rows = readingRows(data, view.index, model.visible, y?.format, locale, messages.noData)
+  const series = readingRows(data, view.index, model.visible, y?.format, locale, messages.noData)
+  const rows = [...series, ...notesAt(rowNotes(input, model), view.index)]
   const category = model.categories[view.index] ?? ''
   const drawn = model.plot === null || box === null ? null : crosshairAt(model, view.index, box)
   return {
     rows,
     announcement: announcement(category, rows),
     tooltip:
-      tooltip === false || !view.active || drawn === null || rows.length === 0
+      tooltip === false || !view.active || drawn === null || series.length === 0
         ? null
         : {
             ...(tooltip.hideLabel ? {} : { header: category }),

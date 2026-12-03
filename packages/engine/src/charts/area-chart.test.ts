@@ -206,6 +206,32 @@ describe('areaChartReadout', () => {
     expect(readout.crosshair).not.toBeNull()
     expect(readout.announcement).toContain('Urgent 16')
   })
+
+  it('draws no label over the bands, and reads one with no clear place at every row', () => {
+    const capacity = (value: number) =>
+      input({
+        data: DAYS,
+        series: PRIORITY.slice(0, 2),
+        x: { key: 'day', scale: 'time' },
+        baseline: { value, label: 'Capacity' },
+      })
+    // The stack runs across the whole plot, so a rule inside it has no clear place for its label.
+    const inside = capacity(6)
+    const model = areaChartModel(inside)
+    expect(model.plot?.ink?.rules).toHaveLength(1)
+    expect(model.plot?.ink?.labels).toEqual([])
+    expect(areaChartReadout(inside, model, read(1, DAYS.length)).announcement).toBe(
+      'Jul 2: Urgent 6, High 7, Capacity 6',
+    )
+    // Beside the bands, where the category axis leaves the plot's end clear, it is drawn.
+    const beside = input({ baseline: { value: 60, label: 'Capacity' } })
+    expect(areaChartModel(beside).plot?.ink?.labels.map((label) => label.text)).toEqual([
+      'Capacity',
+    ])
+    expect(areaChartReadout(beside, areaChartModel(beside), read(1)).announcement).toBe(
+      'W31: Urgent 16, High 36, Normal 60',
+    )
+  })
 })
 
 describe('areaChartSelection and the brush', () => {

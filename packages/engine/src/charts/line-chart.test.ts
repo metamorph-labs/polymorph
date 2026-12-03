@@ -201,10 +201,10 @@ describe('lineChartModel', () => {
   })
 
   it('drops the end labels where one would cover a baseline’s label, which stays', () => {
-    // One series in a short plot whose last point sits just above its target.
+    // One series in a short plot whose last point sits just under its target, at the plot's top:
+    // the target's label is below its rule, where the end label would be.
     const one = [{ key: 'rate', label: 'No-shows' }]
-    const rates = [0.12, 0.09, 0.08, 0.07, 0.055]
-    const chart = (target: number) =>
+    const chart = (rates: number[], target: number) =>
       lineChartModel(
         input({
           series: one,
@@ -215,14 +215,100 @@ describe('lineChartModel', () => {
         }),
       )
 
-    const near = chart(0.05)
+    const near = chart([0.01, 0.02, 0.03, 0.035, 0.042], 0.05)
     expect(near.plot?.ink?.labels.map((label) => label.text)).toEqual(['Target: under 5%'])
     expect(near.plot?.endLabels).toEqual([])
 
     // A line or more apart, both are drawn.
-    const far = chart(0.02)
+    const far = chart([0.12, 0.09, 0.08, 0.07, 0.055], 0.02)
     expect(far.plot?.ink?.labels.map((label) => label.text)).toEqual(['Target: under 5%'])
     expect(far.plot?.endLabels.map((end) => end.text)).toEqual(['5.5%'])
+  })
+
+  it('draws an annotation’s label clear of the line: below its rule, or at the plot’s start', () => {
+    const one = [{ key: 'rate', label: 'No-shows' }]
+    const chart = (rates: number[]) =>
+      lineChartModel(
+        input({
+          series: one,
+          data: rates.map((rate, index) => ({ day: `2026-07-0${index + 1}`, rate })),
+          y: { domain: 'zero', format: { style: 'percent', maximumFractionDigits: 1 } },
+          baseline: { value: 0.05, label: 'Target: under 5%' },
+          box: { width: 340, height: 120 },
+        }),
+      )
+    // The domain is 0% to 12%, so the rule is at 70px.
+    const rule = 120 * (1 - 0.05 / 0.12)
+
+    // The line ends just above the target, where the label would be: it is below the rule.
+    const above = chart([0.12, 0.09, 0.08, 0.07, 0.055]).plot?.ink?.labels[0]
+    expect(above).toMatchObject({ x: 340, anchor: 'end' })
+    expect(above?.y).toBeGreaterThan(rule + 12)
+
+    // The line crosses the rule at the plot's end, so the label is at its start, above the rule.
+    const across = chart([0.12, 0.09, 0.08, 0.06, 0.045]).plot?.ink?.labels[0]
+    expect(across).toMatchObject({ x: 0, anchor: 'start' })
+    expect(across?.y).toBeLessThan(rule)
+  })
+
+  it('draws no label where it has no clear place, keeps its rule, and reads it at every row', () => {
+    // A line that crosses its target at every row leaves the label no place in the plot.
+    const zigzag = [28, 34, 26, 36, 24, 38, 22, 40].map((opened, index) => ({
+      day: `2026-07-0${index + 1}`,
+      opened,
+    }))
+    const chart = input({
+      data: zigzag,
+      series: [{ key: 'opened', label: 'Opened' }],
+      baseline: { value: 30, label: 'Target' },
+      box: { width: 280, height: 160 },
+    })
+    const model = lineChartModel(chart)
+    expect(model.plot?.ink?.rules).toHaveLength(1)
+    expect(model.plot?.ink?.labels).toEqual([])
+    expect(model.plot?.ink?.unlabelled).toEqual(['baseline'])
+    const readout = lineChartReadout(chart, model, read(2, zigzag.length))
+    expect(readout.announcement).toBe('Jul 3: Opened 26, Target 30')
+    expect(readout.tooltip?.rows.map((row) => [row.label, row.value])).toEqual([
+      ['Opened', '26'],
+      ['Target', '30'],
+    ])
+  })
+
+  it('draws a point’s label above it, or at the plot’s top over it, and reads one with no place at its row', () => {
+    const paired = input({
+      data: [
+        { day: '2026-07-01', opened: 26, resolved: 21 },
+        { day: '2026-07-02', opened: 27, resolved: 22 },
+        { day: '2026-07-03', opened: 26, resolved: 21 },
+      ],
+      y: { domain: 'zero' },
+    })
+    const point = (y: number) =>
+      lineChartModel({
+        ...paired,
+        annotations: [{ kind: 'point', x: '2026-07-02', y, label: 'Peak' }],
+      }).plot?.ink
+    // Under both lines, the label is above its point.
+    const under = point(10)
+    expect(under?.labels[0]?.anchor).toBe('middle')
+    expect(under?.labels[0]?.y).toBeLessThan(under?.marks[0]?.cy ?? 0)
+    // Between them, above and below it are the lines, so the label is at the plot's top.
+    expect(point(23.5)?.labels[0]).toMatchObject({ x: BOX.width / 2, y: 12, anchor: 'middle' })
+
+    // A label wider than the plot has no place, and is read at the point's row only.
+    const narrow = input({
+      series: [{ key: 'opened', label: 'Opened' }],
+      annotations: [{ kind: 'point', x: '2026-07-02', y: 34, label: 'Launch' }],
+      box: { width: 40, height: 200 },
+    })
+    const model = lineChartModel(narrow)
+    expect(model.plot?.ink?.labels).toEqual([])
+    expect(model.plot?.ink?.marks).toHaveLength(1)
+    expect(lineChartReadout(narrow, model, read(1)).announcement).toBe(
+      'Jul 2: Opened 34, Launch 34',
+    )
+    expect(lineChartReadout(narrow, model, read(0)).announcement).toBe('Jul 1: Opened 28')
   })
 
   it('warns once per unlawful use, naming the alternative', () => {

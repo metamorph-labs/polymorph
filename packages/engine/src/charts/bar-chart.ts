@@ -3,12 +3,16 @@ import { cssVar } from '@polymorph/theme'
 import type { AxisTick, ChartReadout, ChartTwinColumn } from './anatomy'
 import {
   annotationLayers,
+  annotationNotes,
+  dotBox,
   mapAnnotations,
+  notesAt,
   type AnnotationInk,
   type AnnotationWash,
+  type LabelBox,
 } from './annotations'
 import { cartesianGeometry, categoriesOf, MARKER_RADIUS, summaryFor } from './cartesian'
-import { barPath, crisp, hitBox, rulePath } from './geometry'
+import { barPath, crisp, hitBox, nearestIndex, rulePath } from './geometry'
 import type { MeasuredBox } from './measured-box'
 import { DEFAULT_CHART_MESSAGES } from './messages'
 import { linePath, type MaybePoint } from './paths'
@@ -436,8 +440,8 @@ export function barChartModel(input: BarChartInput): BarChartModel {
             categoryAt: geometry.categoryAt,
             vertical,
           })
-    const layers =
-      mapped === null ? null : annotationLayers(mapped, vertical ? 'y' : 'x', box.width, box.height)
+    /** Every bar's box, which an annotation's label keeps clear of. */
+    const covered: LabelBox[] = []
 
     const bands = data.map((row, index): BarBand => {
       const center = geometry.positions[index] ?? 0
@@ -558,6 +562,11 @@ export function barChartModel(input: BarChartInput): BarChartModel {
               outermost ? undefined : 0,
             )
         marks.push({ key: entry.key, series: at, d, paint })
+        covered.push(
+          vertical
+            ? { x0: bandPos, x1: bandPos + slot, y0: start, y1: start + length }
+            : { x0: start, x1: start + length, y0: bandPos, y1: bandPos + slot },
+        )
       })
 
       return {
@@ -582,10 +591,12 @@ export function barChartModel(input: BarChartInput): BarChartModel {
      * channel besides colour, as `markers` is LineChart's, and a filled circle
      * on a stroke cannot be taken for a bar.
      */
+    const strokes: MaybePoint[][] = []
     const barLines = (data.length === 0 ? [] : visibleLines).map((entry, at): BarLine => {
       const points = barLinePoints(data, entry.key, geometry.positions, (value) =>
         geometry.value.at(value),
       )
+      strokes.push(points)
       return {
         key: entry.key,
         series: visibleBars.length + at,
@@ -606,6 +617,21 @@ export function barChartModel(input: BarChartInput): BarChartModel {
         ),
       }
     })
+
+    const layers =
+      mapped === null
+        ? null
+        : annotationLayers(mapped, vertical ? 'y' : 'x', box.width, box.height, {
+            boxes: [
+              ...covered,
+              ...barLines.flatMap((line) =>
+                line.points.map((point) => dotBox(point.cx, point.cy, point.r)),
+              ),
+            ],
+            strokes,
+            fills: [],
+            curve: 'monotone',
+          })
 
     plot = {
       width: box.width,
@@ -675,7 +701,8 @@ function readoutAt(
  * The series selected by the Up/Down walk narrows the *announcement* only. The
  * tooltip still lists every series, and the band keeps its emphasis, with the
  * walked mark also carrying `data-active`. `tooltip: false` removes only the
- * visual layer: the announcement stays.
+ * visual layer: the announcement stays. An annotation whose label has no clear
+ * place in the plot is read after the series (`annotationNotes`).
  */
 export function barChartReadout(
   input: BarChartInput,
@@ -685,15 +712,31 @@ export function barChartReadout(
   const { data, y, locale, tooltip = {}, box } = input
   const messages = input.messages ?? DEFAULT_CHART_MESSAGES
   if (view.index === null) return { rows: [], announcement: '', tooltip: null }
-  const rows = readingRows(data, view.index, model.visible, y?.format, locale, messages.noData)
+  const series = readingRows(data, view.index, model.visible, y?.format, locale, messages.noData)
+  const notes = annotationNotes({
+    annotations: input.annotations,
+    baseline: input.baseline,
+    ink: model.plot?.ink ?? null,
+    format: y?.format,
+    locale,
+    readingAt: (cx, cy) => {
+      const at = nearestIndex(model.positions, model.vertical ? cx : cy)
+      return at === -1 ? null : at
+    },
+  })
+  const rows = [...series, ...notesAt(notes, view.index)]
   const category = model.categories[view.index] ?? ''
-  const walked = view.series === null ? undefined : rows[view.series]
+  const walked = view.series === null ? undefined : series[view.series]
   return {
     rows,
     announcement:
       walked === undefined ? announcement(category, rows) : seriesAnnouncement(category, walked),
     tooltip:
-      tooltip === false || !view.active || model.plot === null || box === null || rows.length === 0
+      tooltip === false ||
+      !view.active ||
+      model.plot === null ||
+      box === null ||
+      series.length === 0
         ? null
         : {
             ...(tooltip.hideLabel ? {} : { header: category }),

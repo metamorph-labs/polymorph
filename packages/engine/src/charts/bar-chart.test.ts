@@ -397,6 +397,105 @@ describe('barChartReadout', () => {
   })
 })
 
+describe('barChartModel: annotation labels', () => {
+  const WEEK: ChartDatum[] = [
+    { day: 'Mon', opened: 20 },
+    { day: 'Tue', opened: 25 },
+    { day: 'Wed', opened: 30 },
+    { day: 'Thu', opened: 48 },
+  ]
+  const target = (over: Partial<BarChartInput> = {}) =>
+    input({
+      data: WEEK,
+      series: [{ key: 'opened', label: 'Opened' }],
+      baseline: { value: 40, label: 'Target' },
+      box: { width: 300, height: 200 },
+      ...over,
+    })
+  /** A drawn label's estimated box: 12px text at 0.6 of its size a character, a line box tall. */
+  const boxOf = (label: { text: string; x: number; y: number; anchor: string }) => {
+    const width = label.text.length * 12 * 0.6
+    const left =
+      label.anchor === 'end'
+        ? label.x - width
+        : label.anchor === 'middle'
+          ? label.x - width / 2
+          : label.x
+    return { left, right: left + width, top: label.y - 12 * 1.4, bottom: label.y }
+  }
+  const apart = (
+    one: { left: number; right: number; top: number; bottom: number },
+    other: { left: number; right: number; top: number; bottom: number },
+  ) =>
+    one.right <= other.left ||
+    other.right <= one.left ||
+    one.bottom <= other.top ||
+    other.bottom <= one.top
+
+  it('draws a rule’s label clear of the bars, at the plot’s start where its end is a bar', () => {
+    const model = barChartModel(target())
+    const bars = (model.plot?.bands ?? []).flatMap((band) => band.marks.map(extent))
+    const [label] = model.plot?.ink?.labels ?? []
+    // Thursday's bar passes the target at the plot's end, so the label is at its start.
+    expect(label).toMatchObject({ text: 'Target', x: 0, anchor: 'start' })
+    for (const bar of bars) expect(apart(boxOf(label!), bar)).toBe(true)
+    expect(model.plot?.ink?.unlabelled).toEqual([])
+  })
+
+  it('draws no label where every place for it is over a bar, keeps the rule, and reads the label', () => {
+    const over = target({ data: WEEK.map((row) => ({ ...row, opened: 48 })) })
+    const model = barChartModel(over)
+    expect(model.plot?.ink?.rules).toHaveLength(1)
+    expect(model.plot?.ink?.labels).toEqual([])
+    expect(model.plot?.ink?.unlabelled).toEqual(['baseline'])
+    // The words are in the readout at every band, after the series, keyed in the annotation ink.
+    const readout = barChartReadout(over, model, readingView({ index: 1, series: null }, 4, 1))
+    expect(readout.announcement).toBe('Tue: Opened 48, Target 40')
+    expect(readout.tooltip?.rows.at(-1)).toEqual({
+      key: 'annotation-baseline',
+      label: 'Target',
+      value: '40',
+      paint: 'var(--pm-chart-axis)',
+    })
+    // A walked series is read alone, as before.
+    const walked = barChartReadout(over, model, readingView({ index: 1, series: 0 }, 4, 1))
+    expect(walked.announcement).toBe('Opened: 48 — Tue')
+    // A drawn label adds nothing to the readout.
+    const drawn = barChartModel(target())
+    expect(
+      barChartReadout(target(), drawn, readingView({ index: 1, series: null }, 4, 1)).announcement,
+    ).toBe('Tue: Opened 25')
+  })
+
+  it('reads a band’s label as its range, and a point’s only at the band nearest it', () => {
+    // A plot too narrow for any of the three labels.
+    const narrow = target({
+      baseline: undefined,
+      annotations: [
+        { kind: 'band', from: 35, to: 30, label: 'The usual week’s range' },
+        { kind: 'point', x: 'Wed', y: 44, label: 'The week’s busiest hour' },
+      ],
+      box: { width: 120, height: 200 },
+    })
+    const model = barChartModel(narrow)
+    expect(model.plot?.ink?.labels).toEqual([])
+    const at = (index: number) =>
+      barChartReadout(narrow, model, readingView({ index, series: null }, 4, 1)).announcement
+    expect(at(0)).toBe('Mon: Opened 20, The usual week’s range 30–35')
+    expect(at(2)).toBe('Wed: Opened 30, The usual week’s range 30–35, The week’s busiest hour 44')
+  })
+
+  it('draws a rule’s label at the plot’s top beside the rule on a horizontal chart', () => {
+    const across = target({ orientation: 'horizontal' })
+    const model = barChartModel(across)
+    const bars = (model.plot?.bands ?? []).flatMap((band) => band.marks.map(extent))
+    const [label] = model.plot?.ink?.labels ?? []
+    // The rule is upright at 40 of 50, and the label ends on it, in the first line of the plot.
+    expect(label).toMatchObject({ text: 'Target', x: 240, y: 12, anchor: 'end' })
+    for (const bar of bars) expect(apart(boxOf(label!), bar)).toBe(true)
+  })
+})
+
 describe('barChartSelection', () => {
   it('reports the walked series, the first visible one for a whole band, and nothing at rest', () => {
     const model = barChartModel(input())
