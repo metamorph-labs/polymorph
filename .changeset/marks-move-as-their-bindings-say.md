@@ -19,6 +19,8 @@ Each motion is still instant at the `none` temperament and under reduced motion.
 - `Tabs`' rule springs to the current tab on the `tabs.indicator` spring in the Vue, Svelte, Solid,
   Angular and element renderers, as React's does. It used to ease on the transition Zag's machine
   writes, which the recipe now turns off.
+- `Carousel`'s current dot widens and narrows on the state-feedback timing. A composed colour
+  transition used to replace the dot's own, so the width changed at once.
 
 `@polymorph/engine` exports `followPlace(mark, binding)` from its root, which springs an
 always-present mark from where it is on screen to the place its stylesheet or machine gives it.

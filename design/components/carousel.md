@@ -79,8 +79,10 @@ Attributes: root `data-member` only. Position is exposed through ARIA
 Travel is a scroll. The scroll follows the motion tokens without owning any:
 buttons and dots scroll smoothly only while the surface duration is non-zero, so
 at `none` and under reduced motion travel is instant. The reader's own swipe is
-never animated, because the reader is performing that scroll. The dot's width
-change runs on `stateFeedback`. There is no autoplay (see the second paragraph;
+never animated, because the reader is performing that scroll. The current dot's
+width eases on the state-feedback timing (`--pm-motion-duration-control` ×
+`--pm-motion-easing-standard`), with its colour; its margins shrink as it widens, so
+the other dots keep their places. There is no autoplay (see the second paragraph;
 it is part of the spec).
 
 ## Icons

@@ -47,10 +47,14 @@
 
 /* A dot shows one position. The pseudo-element grows the hit area to the
    `--pm-hit-target` square, the minimum pressable size at every density, so the
-   dots can stay small. A space step would shrink with density, below it. */
+   dots can stay small. A space step would shrink with density, below it.
+
+   The dot's transition is its own, on the state-feedback timing: its colour, and
+   the width and margins of the current dot, which change together so the other
+   dots keep their places. It does not compose `stateFeedback`, whose transition
+   names colours only and would replace this one. */
 .dot {
   composes: focusAround from '../conventions/focus.module.css';
-  composes: stateFeedback from '../conventions/motion.module.css';
   position: relative;
   inline-size: var(--pm-space-2);
   block-size: var(--pm-space-2);
