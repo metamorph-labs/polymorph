@@ -1,26 +1,12 @@
 import { screen, within } from '@testing-library/react'
-import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import { emptyRichText, richTextFromText } from '@polymorph/engine/rich-text'
 
 import type { OutOfOffice, Persona, Preferences } from '../data/types'
+import { faults } from '../test/axe'
 import { open } from '../test/open'
-
-/**
- * The serious and critical faults axe finds in what a test drew. Contrast is left to the theme's
- * law (`packages/theme/src/laws.test.ts`), which measures every pairing in both modes.
- */
-async function faults(container: HTMLElement): Promise<string[]> {
-  const result = await axe.run(container, {
-    resultTypes: ['violations'],
-    rules: { 'color-contrast': { enabled: false } },
-  })
-  return result.violations
-    .filter(({ impact }) => impact === 'serious' || impact === 'critical')
-    .map(({ id }) => id)
-}
 
 const PERSONA: Persona = {
   id: 'maya',
@@ -101,8 +87,9 @@ describe('Signature and reply settings', () => {
     await userEvent.type(field, 'Best, Maya')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save signature' }))
     expect(await screen.findByText('Work signature saved')).toBeTruthy()
-    // A new message is written from the work address while the lists show both.
-    await userEvent.click(screen.getByRole('button', { name: 'Compose' }))
+    // A new message is written from the work address while the lists show both. The page
+    // behind the dialog is hidden from roles until the dialog has closed.
+    await userEvent.click(await screen.findByRole('button', { name: 'Compose' }))
     await vi.waitFor(() => expect(window.location.pathname).toMatch(/^\/compose\//))
     const body = await screen.findByRole('textbox', { name: 'Message' })
     await vi.waitFor(() => expect(body.textContent).toContain('Best, Maya'))

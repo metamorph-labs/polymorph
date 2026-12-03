@@ -191,6 +191,10 @@ interface SignatureDialogProps {
  * One address's signature, in bold, italic and links only, since a signature is a few lines
  * under a message. Mod+Enter saves, as the Save button does. An empty signature is saved too,
  * and leaves the address with none.
+ *
+ * The field takes no `autoFocus`. The dialog records where focus was as it opens, and the field
+ * would already have taken focus by then, so closing would leave focus on the page's body
+ * instead of the button that opened the dialog.
  */
 function SignatureDialog({ account, open, onOpenChange }: SignatureDialogProps) {
   const { state, dispatch } = useMail()
@@ -236,7 +240,6 @@ function SignatureDialog({ account, open, onOpenChange }: SignatureDialogProps) 
           minRows={3}
           maxRows={6}
           placeholder={words.signaturePlaceholder}
-          autoFocus
         />
       </FormField>
     </Dialog>

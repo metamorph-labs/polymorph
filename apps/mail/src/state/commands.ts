@@ -67,6 +67,8 @@ export function useCommands(): Commands {
   return useMemo<Commands>(() => {
     const undo = () => {
       dispatch({ type: 'undo' })
+      // The toast that offered this undo has nothing left to offer.
+      toast.dismiss('triage')
       toast({ title: MAIL.done.undone, durationMs: 2500 })
     }
     const triage = (ids: readonly string[], change: Change) => {

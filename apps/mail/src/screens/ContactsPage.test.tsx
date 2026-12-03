@@ -1,25 +1,11 @@
 import { screen, within } from '@testing-library/react'
-import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import type { Contact } from '../data/types'
 import { conversation, message } from '../test/make'
+import { faults } from '../test/axe'
 import { open } from '../test/open'
-
-/**
- * The serious and critical faults axe finds in what a test drew. Contrast is left to the theme's
- * law (`packages/theme/src/laws.test.ts`), which measures every pairing in both modes.
- */
-async function faults(container: HTMLElement): Promise<string[]> {
-  const result = await axe.run(container, {
-    resultTypes: ['violations'],
-    rules: { 'color-contrast': { enabled: false } },
-  })
-  return result.violations
-    .filter(({ impact }) => impact === 'serious' || impact === 'critical')
-    .map(({ id }) => id)
-}
 
 function contact(id: string, name: string, patch: Partial<Contact> = {}): Contact {
   return {
@@ -107,9 +93,14 @@ describe('Contacts', () => {
 
   it('narrows the list to one company', async () => {
     openContacts()
-    await userEvent.click(screen.getByRole('combobox', { name: 'Company' }))
-    await userEvent.click(await screen.findByRole('option', { name: 'Northlight' }))
+    // Chosen with the keys: the open list's popup is hidden from roles, so a role query cannot
+    // find its options.
+    const company = screen.getByRole('combobox', { name: 'Company' })
+    await userEvent.click(company)
+    await userEvent.type(company, 'North')
+    await userEvent.keyboard('{ArrowDown}{Enter}')
     await vi.waitFor(() => expect(names()).toEqual(['Ida Brandt', 'Omar Haddad']))
+    expect((company as HTMLInputElement).value).toBe('Northlight')
   })
 
   it('shows work, personal or favourite contacts only', async () => {

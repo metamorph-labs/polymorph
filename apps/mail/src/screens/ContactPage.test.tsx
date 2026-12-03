@@ -1,26 +1,12 @@
 import { screen, within } from '@testing-library/react'
-import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import type { Contact, Conversation } from '../data/types'
 import { navigate, paths } from '../router'
 import { conversation, IDA as IDA_PARTY, ME, message, OMAR as OMAR_PARTY } from '../test/make'
+import { faults } from '../test/axe'
 import { open } from '../test/open'
-
-/**
- * The serious and critical faults axe finds in what a test drew. Contrast is left to the theme's
- * law (`packages/theme/src/laws.test.ts`), which measures every pairing in both modes.
- */
-async function faults(container: HTMLElement): Promise<string[]> {
-  const result = await axe.run(container, {
-    resultTypes: ['violations'],
-    rules: { 'color-contrast': { enabled: false } },
-  })
-  return result.violations
-    .filter(({ impact }) => impact === 'serious' || impact === 'critical')
-    .map(({ id }) => id)
-}
 
 const IDA: Contact = {
   id: 'ida',

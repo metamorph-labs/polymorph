@@ -1,24 +1,12 @@
 import { screen, within } from '@testing-library/react'
-import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import { toast } from '@polymorph/react-ui'
+
+import { faults } from '../test/axe'
 import { open } from '../test/open'
 import { THEMES } from '../theme'
-
-/**
- * The serious and critical faults axe finds in what a test drew. Contrast is left to the theme's
- * law (`packages/theme/src/laws.test.ts`), which measures every pairing in both modes.
- */
-async function faults(container: HTMLElement): Promise<string[]> {
-  const result = await axe.run(container, {
-    resultTypes: ['violations'],
-    rules: { 'color-contrast': { enabled: false } },
-  })
-  return result.violations
-    .filter(({ impact }) => impact === 'serious' || impact === 'critical')
-    .map(({ id }) => id)
-}
 
 const root = document.documentElement
 
@@ -113,6 +101,8 @@ describe('General settings', () => {
     await userEvent.clear(field)
     await userEvent.type(field, 'Somebody{Enter}')
     expect(await screen.findByText('Signed in as Somebody')).toBeTruthy()
+    // The rename's toast is dismissed so that it cannot cover the reset button.
+    toast.dismiss()
 
     await userEvent.click(screen.getByRole('button', { name: 'Reset the mailbox' }))
     const dialog = await screen.findByRole('alertdialog', { name: 'Reset the mailbox?' })

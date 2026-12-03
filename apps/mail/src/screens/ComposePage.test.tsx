@@ -94,6 +94,15 @@ describe('Compose', () => {
     await vi.waitFor(() => expect(path()).toBe('/mail/inbox'))
   })
 
+  it('attaches a file the person picks, and names it', async () => {
+    const { container } = openDraft()
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]')
+    expect(input).not.toBeNull()
+    const file = new File(['plan'], 'ground-floor-plan.pdf', { type: 'application/pdf' })
+    await userEvent.upload(input as HTMLInputElement, file)
+    expect(await screen.findByText('ground-floor-plan.pdf', undefined, WAIT)).toBeTruthy()
+  })
+
   it('says when the draft is gone', () => {
     open('/compose/none', { initial: { drafts: [] } })
     expect(screen.getByRole('heading', { name: 'This draft is gone' })).toBeTruthy()

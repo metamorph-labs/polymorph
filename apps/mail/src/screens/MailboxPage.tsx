@@ -14,10 +14,10 @@ import {
   Link,
   List,
   MasterDetailPage,
+  ScrollArea,
   Select,
   Skeleton,
   Stack,
-  Text,
   toast,
   type EmptyStateProps,
 } from '@polymorph/react-ui'
@@ -132,7 +132,7 @@ export function MailboxPage({ view, conversationId }: MailboxPageProps) {
     if (!byKey.current) return
     byKey.current = false
     const row = surface.current?.querySelector<HTMLElement>('[aria-current]')
-    row?.scrollIntoView({ block: 'nearest' })
+    row?.closest('li')?.scrollIntoView({ block: 'nearest' })
     row?.focus({ preventScroll: true })
   }, [conversationId])
 
@@ -268,11 +268,7 @@ export function MailboxPage({ view, conversationId }: MailboxPageProps) {
 
   const toolbar = (
     <Inline gap={3} align="center" justify="between" wrap>
-      {drafts || shown.length === 0 ? (
-        <Text size="sm" tone="secondary">
-          {drafts ? MAIL.description.drafts(total) : MAIL.description.count(total)}
-        </Text>
-      ) : (
+      {drafts || shown.length === 0 ? null : (
         <Checkbox
           label={MAIL.row.selectAll}
           checked={
@@ -388,47 +384,49 @@ export function MailboxPage({ view, conversationId }: MailboxPageProps) {
       ))}
     </Stack>
   ) : (
-    <Stack gap={0}>
-      <Stack p={3}>{toolbar}</Stack>
-      {total === 0 ? (
-        <Stack p={5}>
-          <EmptyState {...emptyState} headingLevel={2} />
-        </Stack>
-      ) : drafts ? (
-        draftRows
-      ) : (
-        <>
-          <ContextMenu
-            entries={triageEntries(menuTargets, state.labels, now, {
-              onChange: (change) => act(menuTargets, change),
-              onPurge: () => purge(menuTargets),
-              onOpen:
-                menuTargets.length === 1 && menuFor !== null
-                  ? () => navigate(mailPath(view, menuFor))
-                  : undefined,
-            })}
-          >
-            <div ref={surface}>{rows}</div>
-          </ContextMenu>
-          <Stack p={3}>
-            <CursorPagination
-              mode="append"
-              label={MAIL.more.label}
-              hasPrevious={false}
-              hasNext={shown.length < all.length}
-              onNext={() => setWindows((count) => count + 1)}
-              position={MAIL.more.position(shown.length, all.length)}
-              messages={{
-                previous: '',
-                next: MAIL.more.more,
-                more: MAIL.more.more,
-                end: MAIL.more.end,
-              }}
-            />
+    <ScrollArea label={MAIL.listLabel}>
+      <Stack gap={0}>
+        <Stack p={3}>{toolbar}</Stack>
+        {total === 0 ? (
+          <Stack p={5}>
+            <EmptyState {...emptyState} headingLevel={2} />
           </Stack>
-        </>
-      )}
-    </Stack>
+        ) : drafts ? (
+          draftRows
+        ) : (
+          <>
+            <ContextMenu
+              entries={triageEntries(menuTargets, state.labels, now, {
+                onChange: (change) => act(menuTargets, change),
+                onPurge: () => purge(menuTargets),
+                onOpen:
+                  menuTargets.length === 1 && menuFor !== null
+                    ? () => navigate(mailPath(view, menuFor))
+                    : undefined,
+              })}
+            >
+              <div ref={surface}>{rows}</div>
+            </ContextMenu>
+            <Stack p={3}>
+              <CursorPagination
+                mode="append"
+                label={MAIL.more.label}
+                hasPrevious={false}
+                hasNext={shown.length < all.length}
+                onNext={() => setWindows((count) => count + 1)}
+                position={MAIL.more.position(shown.length, all.length)}
+                messages={{
+                  previous: '',
+                  next: MAIL.more.more,
+                  more: MAIL.more.more,
+                  end: MAIL.more.end,
+                }}
+              />
+            </Stack>
+          </>
+        )}
+      </Stack>
+    </ScrollArea>
   )
 
   const detail =

@@ -1,26 +1,12 @@
 import { screen, within } from '@testing-library/react'
-import axe from 'axe-core'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import type { Filter, Label, Party } from '../data/types'
 import { navigate, paths } from '../router'
 import { conversation, message } from '../test/make'
+import { faults } from '../test/axe'
 import { open } from '../test/open'
-
-/**
- * The serious and critical faults axe finds in what a test drew. Contrast is left to the theme's
- * law (`packages/theme/src/laws.test.ts`), which measures every pairing in both modes.
- */
-async function faults(container: HTMLElement): Promise<string[]> {
-  const result = await axe.run(container, {
-    resultTypes: ['violations'],
-    rules: { 'color-contrast': { enabled: false } },
-  })
-  return result.violations
-    .filter(({ impact }) => impact === 'serious' || impact === 'critical')
-    .map(({ id }) => id)
-}
 
 const LABELS: Label[] = [{ id: 'finance', name: 'Finance', tone: 'success' }]
 
@@ -112,10 +98,14 @@ describe('Filter settings', () => {
     await userEvent.type(within(drawer).getByRole('textbox', { name: 'Name' }), 'Receipts')
     await userEvent.click(within(drawer).getByRole('combobox', { name: 'Look in' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Subject' }))
-    await userEvent.type(within(drawer).getByRole('textbox', { name: 'Contains' }), 'receipt')
+    // A Select's list hides the rest of the page from roles until it has closed.
+    await userEvent.type(
+      await within(drawer).findByRole('textbox', { name: 'Contains' }),
+      'receipt',
+    )
     await userEvent.click(within(drawer).getByRole('combobox', { name: 'Label' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Finance' }))
-    await userEvent.click(within(drawer).getByRole('button', { name: 'Create filter' }))
+    await userEvent.click(await within(drawer).findByRole('button', { name: 'Create filter' }))
     expect(await screen.findByText('Filter Receipts created')).toBeTruthy()
     // The page behind the drawer is hidden from roles until the drawer has closed.
     await vi.waitFor(() => expect(names()).toEqual(['Payroll', 'Newsletters', 'Receipts']))
@@ -144,9 +134,9 @@ describe('Filter settings', () => {
     expect(within(drawer).getByRole('combobox', { name: 'Label' })).toBeTruthy()
     await userEvent.click(within(drawer).getByRole('combobox', { name: 'Then' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Star it' }))
-    await vi.waitFor(() =>
-      expect(within(drawer).queryByRole('combobox', { name: 'Label' })).toBeNull(),
-    )
+    // A Select's list hides the rest of the page from roles until it has closed.
+    expect(await within(drawer).findByRole('combobox', { name: 'Then' })).toBeTruthy()
+    expect(within(drawer).queryByRole('combobox', { name: 'Label' })).toBeNull()
   })
 
   it('edits a filter in the same drawer', async () => {
