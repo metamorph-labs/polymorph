@@ -11,6 +11,7 @@ import { composite, quantize } from './contrast'
 import { generateRamp, toHex } from './ramp'
 import {
   auditPairings,
+  auditWashes,
   ContrastLawError,
   oklchOf,
   resolveColors,
@@ -343,6 +344,32 @@ describe('property: any valid seed resolves lawfully', () => {
       }
     }
     expect(inversions.slice(0, 10)).toEqual([])
+  })
+
+  it('stands every wash past every surface it is drawn on, at any hue', () => {
+    // The wash's lightness is derived from the surfaces', not from the seeds, so
+    // a guest palette gets the same margin as a shipped one.
+    const wrongSide: string[] = []
+    for (const { hue, budget, axes } of cases) {
+      const theme = themeWith(
+        axes,
+        {
+          accentHue: hue,
+          neutralTint: 0.03,
+          chromaBudget: budget,
+          fonts: exampleQuietTheme.seeds.fonts,
+        },
+        `wash-${hue}-${budget}`,
+      )
+      for (const mode of MODES) {
+        for (const result of auditWashes(resolveModeColors(theme, mode), mode)) {
+          if (!result.passes) {
+            wrongSide.push(`${theme.name}/${mode}: ${result.wash} on ${result.surface}`)
+          }
+        }
+      }
+    }
+    expect(wrongSide.slice(0, 10)).toEqual([])
   })
 
   it('never puts a scrim brighter than what it covers, in either mode', () => {

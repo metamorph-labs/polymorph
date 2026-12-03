@@ -490,15 +490,15 @@ internal object Plain_Neutral {
             ),
             accentSubtle = PMDynamicColor(
                 light = PMRgba(245, 245, 245, 1f),
-                dark = PMRgba(23, 23, 23, 1f),
+                dark = PMRgba(49, 49, 49, 1f),
             ),
             accentSubtleHover = PMDynamicColor(
                 light = PMRgba(240, 240, 240, 1f),
-                dark = PMRgba(32, 32, 32, 1f),
+                dark = PMRgba(53, 53, 53, 1f),
             ),
             accentSubtleActive = PMDynamicColor(
                 light = PMRgba(235, 235, 235, 1f),
-                dark = PMRgba(42, 42, 42, 1f),
+                dark = PMRgba(57, 57, 57, 1f),
             ),
             accentText = PMDynamicColor(
                 light = PMRgba(10, 10, 10, 1f),
@@ -550,7 +550,7 @@ internal object Plain_Neutral {
             ),
             borderField = PMDynamicColor(
                 light = PMRgba(113, 113, 113, 1f),
-                dark = PMRgba(255, 255, 255, 0.42f),
+                dark = PMRgba(255, 255, 255, 0.435f),
             ),
             borderFocus = PMDynamicColor(
                 light = PMRgba(23, 23, 23, 0.5f),
@@ -574,15 +574,15 @@ internal object Plain_Neutral {
             ),
             dangerSubtle = PMDynamicColor(
                 light = PMRgba(255, 242, 240, 1f),
-                dark = PMRgba(31, 20, 19, 1f),
+                dark = PMRgba(65, 43, 41, 1f),
             ),
             dangerSubtleHover = PMDynamicColor(
                 light = PMRgba(255, 235, 233, 1f),
-                dark = PMRgba(43, 28, 27, 1f),
+                dark = PMRgba(70, 46, 44, 1f),
             ),
             dangerSubtleActive = PMDynamicColor(
                 light = PMRgba(254, 228, 226, 1f),
-                dark = PMRgba(55, 37, 35, 1f),
+                dark = PMRgba(75, 50, 47, 1f),
             ),
             dangerText = PMDynamicColor(
                 light = PMRgba(123, 76, 72, 1f),
@@ -614,15 +614,15 @@ internal object Plain_Neutral {
             ),
             warningSubtle = PMDynamicColor(
                 light = PMRgba(252, 244, 232, 1f),
-                dark = PMRgba(28, 22, 14, 1f),
+                dark = PMRgba(60, 47, 30, 1f),
             ),
             warningSubtleHover = PMDynamicColor(
                 light = PMRgba(250, 238, 223, 1f),
-                dark = PMRgba(39, 31, 20, 1f),
+                dark = PMRgba(64, 51, 32, 1f),
             ),
             warningSubtleActive = PMDynamicColor(
                 light = PMRgba(247, 233, 214, 1f),
-                dark = PMRgba(51, 40, 26, 1f),
+                dark = PMRgba(69, 54, 35, 1f),
             ),
             warningText = PMDynamicColor(
                 light = PMRgba(112, 85, 47, 1f),
@@ -654,15 +654,15 @@ internal object Plain_Neutral {
             ),
             successSubtle = PMDynamicColor(
                 light = PMRgba(239, 248, 240, 1f),
-                dark = PMRgba(18, 25, 20, 1f),
+                dark = PMRgba(40, 54, 42, 1f),
             ),
             successSubtleHover = PMDynamicColor(
                 light = PMRgba(232, 244, 233, 1f),
-                dark = PMRgba(26, 35, 28, 1f),
+                dark = PMRgba(43, 58, 45, 1f),
             ),
             successSubtleActive = PMDynamicColor(
                 light = PMRgba(225, 240, 227, 1f),
-                dark = PMRgba(34, 46, 36, 1f),
+                dark = PMRgba(46, 62, 49, 1f),
             ),
             successText = PMDynamicColor(
                 light = PMRgba(69, 99, 75, 1f),
@@ -694,15 +694,15 @@ internal object Plain_Neutral {
             ),
             infoSubtle = PMDynamicColor(
                 light = PMRgba(236, 247, 255, 1f),
-                dark = PMRgba(16, 24, 30, 1f),
+                dark = PMRgba(34, 52, 64, 1f),
             ),
             infoSubtleHover = PMDynamicColor(
                 light = PMRgba(227, 243, 254, 1f),
-                dark = PMRgba(23, 34, 42, 1f),
+                dark = PMRgba(37, 56, 69, 1f),
             ),
             infoSubtleActive = PMDynamicColor(
                 light = PMRgba(220, 238, 252, 1f),
-                dark = PMRgba(30, 44, 54, 1f),
+                dark = PMRgba(40, 60, 74, 1f),
             ),
             infoText = PMDynamicColor(
                 light = PMRgba(57, 95, 122, 1f),
