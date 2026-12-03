@@ -134,7 +134,7 @@ size="sm"
 [iconOnly]="e19()"
 icon="close"
 [label]="e20()"
-(click)="h1()"
+(click)="h2()"
 ></pm-button></div>}</div></div>}</ng-template>`,
 })
 export class Dialog {
@@ -212,6 +212,7 @@ export class Dialog {
   protected readonly lender = lenderHolder()
   protected readonly uid = uniqueId()
   protected readonly pressed = cell(() => null as HTMLElement | null)
+  protected readonly entered = cell(() => null as Element | null)
   protected readonly returnTo = cell(() => null as ReturnType<typeof focusPlace>)
   protected readonly overflowing = cell(() => false)
   protected readonly body = elementRef<HTMLElement>()
@@ -219,6 +220,11 @@ export class Dialog {
   protected readonly scrim = elementRef<HTMLElement>()
   protected readonly phone = useMediaQuery('phone')
   protected readonly sheet = derived(() => this.$p.presentation === 'sheet' && this.phone())
+  protected readonly enterPanel = derived(() => (event: FocusEvent) => {
+    const from = event.relatedTarget
+    if (!(from instanceof Node && this.panel.value?.contains(from)))
+      this.entered.value = from instanceof Element ? from : null
+  })
   protected readonly documentDirection = useDirection()
   protected readonly service: { readonly value: zag.Service } = setup(() =>
     useMachine(
@@ -306,6 +312,11 @@ export class Dialog {
     })
   }
 
+  protected h1($event: FocusEvent): void {
+    if (!this.panelPresent.value()) return
+    this.enterPanel.value($event)
+  }
+
   protected e5() {
     if (!this.panelPresent.value()) return undefined as never
     return mergeParts(this.api.value.getContentProps(), {
@@ -317,6 +328,7 @@ export class Dialog {
       'data-presentation': this.sheet.value ? 'sheet' : undefined,
       'data-size': this.$p.size,
       'data-member': this.lent ?? 'dialog',
+      onFocusin: ($event: FocusEvent) => this.h1($event),
     })
   }
 
@@ -401,7 +413,7 @@ export class Dialog {
     return this.$p.closeLabel
   }
 
-  protected h1(): void {
+  protected h2(): void {
     if (!this.panelPresent.value()) return
     if (!this.$p.dismissible) return
     this.api.value.setOpen(false)
@@ -414,7 +426,14 @@ export class Dialog {
   private effect2(): void {
     void (
       this.api.value.open &&
-      ((this.returnTo.value = focusPlace(openedFrom(this.pressed.value ?? document.activeElement))),
+      ((this.returnTo.value = focusPlace(
+        openedFrom(
+          this.pressed.value ??
+            (this.panel.value?.contains(document.activeElement)
+              ? this.entered.value
+              : document.activeElement),
+        ),
+      )),
       (this.pressed.value = null))
     )
   }

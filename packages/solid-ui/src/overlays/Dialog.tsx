@@ -121,9 +121,15 @@ export default function Dialog(given: DialogProps): JSX.Element {
       () => ({ onClick: openFrom.value }),
     )
     const pressed = createCell(null as HTMLElement | null)
+    const entered = createCell(null as Element | null)
     const returnTo = createCell(null as ReturnType<typeof focusPlace>)
     const overflowing = createCell(false)
     const sheet = createDerived(() => props.presentation === 'sheet' && phone())
+    const enterPanel = createDerived(() => (event: FocusEvent) => {
+      const from = event.relatedTarget
+      if (!(from instanceof Node && panel.value?.contains(from)))
+        entered.value = from instanceof Element ? from : null
+    })
     const documentDirection = useDirection()
     const service = useMachine(
       zag.machine,
@@ -166,7 +172,14 @@ export default function Dialog(given: DialogProps): JSX.Element {
     const effect2 = () => {
       void (
         api.value.open &&
-        ((returnTo.value = focusPlace(openedFrom(pressed.value ?? document.activeElement))),
+        ((returnTo.value = focusPlace(
+          openedFrom(
+            pressed.value ??
+              (panel.value?.contains(document.activeElement)
+                ? entered.value
+                : document.activeElement),
+          ),
+        )),
         (pressed.value = null))
       )
     }
@@ -261,6 +274,7 @@ export default function Dialog(given: DialogProps): JSX.Element {
                           'data-presentation': sheet.value ? 'sheet' : undefined,
                           'data-size': props.size,
                           'data-member': lent ?? 'dialog',
+                          onfocusin: ($event: FocusEvent) => enterPanel.value($event),
                         })}
                         ref={panel.attach}
                       >

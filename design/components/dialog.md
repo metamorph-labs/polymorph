@@ -167,8 +167,9 @@ action, else close), focus return to trigger, scroll lock, `aria-labelledby` = t
 `aria-describedby` = description.
 
 A tab stop is a control the reader reaches with Tab. A control with a negative `tabindex` is not
-one: a RichTextInput's toolbar buttons other than its one stop, which its arrow keys reach, are
-passed over, and focus starts in the text. Where focus returns is read as the panel opens, before
+one, such as a tab strip's inactive tabs or a toolbar's buttons other than its one stop, which
+arrow keys reach. A RichTextInput's toolbar comes before its text, so a body that starts with one
+opens on the toolbar's stop. Where focus returns is read as the panel opens, before
 anything in it takes focus, so a field that takes focus as it mounts (`autoFocus`) does not stand
 in for the control that opened the panel. A command in a menu stands for the menu's trigger
 (`openedFrom`): the menu closes as its command runs, so a ConfirmDialog that guards a Menu's

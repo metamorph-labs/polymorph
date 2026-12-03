@@ -338,23 +338,6 @@ describe('focus', () => {
     )
   })
 
-  it('starts in the text of a rich text field, which its toolbar comes before', async () => {
-    render(
-      <Dialog
-        title="Signature"
-        trigger={<Button label="Edit the signature" />}
-        footer={<Button label="Save" />}
-      >
-        <RichTextInput aria-label="Signature" />
-      </Dialog>,
-    )
-    screen.getByRole('button', { name: 'Edit the signature' }).focus()
-    await userEvent.keyboard('{Enter}')
-    await vi.waitFor(() =>
-      expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Signature' })),
-    )
-  })
-
   it('returns focus to its trigger when a field in the body took focus as it mounted', async () => {
     render(
       <Dialog title="New label" trigger={<Button label="Add a label" />}>

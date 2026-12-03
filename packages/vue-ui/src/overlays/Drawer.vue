@@ -68,11 +68,17 @@ defineSlots<{
   footer?: (props: Record<string, never>) => unknown
 }>()
 const uid = useId()
+const entered = ref(null as Element | null)
 const returnTo = ref(null as ReturnType<typeof focusPlace>)
 const overflowing = ref(false)
 const body = useTemplateRef<HTMLElement>('body')
 const panel = useTemplateRef<HTMLElement>('panel')
 const scrim = useTemplateRef<HTMLElement>('scrim')
+const enterPanel = computed(() => (event: FocusEvent) => {
+  const from = event.relatedTarget
+  if (!(from instanceof Node && panel.value?.contains(from)))
+    entered.value = from instanceof Element ? from : null
+})
 const documentDirection = useDirection()
 const service = useMachine(
   zag.machine,
@@ -98,7 +104,12 @@ const panelPresent = usePresence(() => api.value.open, panel, 'drawer.panel', {
   },
 })
 const effect1 = () => {
-  api.value.open && (returnTo.value = focusPlace(openedFrom(document.activeElement)))
+  api.value.open &&
+    (returnTo.value = focusPlace(
+      openedFrom(
+        panel.value?.contains(document.activeElement) ? entered.value : document.activeElement,
+      ),
+    ))
 }
 onMounted(effect1)
 watch(() => api.value.open, effect1, { flush: 'post' })
@@ -172,6 +183,7 @@ onBeforeUnmount(() => release3?.())
         :data-side="side"
         :data-size="size"
         data-member="drawer"
+        @focusin="enterPanel($event)"
       >
         <!-- header -->
         <div :class="styles.header">

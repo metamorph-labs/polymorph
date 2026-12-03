@@ -20,6 +20,7 @@ import {
   focusPlace,
   focusReturnTarget,
   joinSlot,
+  mergeParts,
   modalFocusTarget,
   normalizeProps,
   openedFrom,
@@ -111,6 +112,7 @@ const slots = {
   },
 }
 let pressed = $state(null as HTMLElement | null)
+let entered = $state(null as Element | null)
 let returnTo = $state(null as ReturnType<typeof focusPlace>)
 let overflowing = $state(false)
 let body = $state<HTMLElement | null>(null)
@@ -118,6 +120,11 @@ let panel = $state<HTMLElement | null>(null)
 let scrim = $state<HTMLElement | null>(null)
 const phone = useMediaQuery('phone')
 const sheet = $derived(presentation === 'sheet' && phone.current)
+const enterPanel = $derived((event: FocusEvent) => {
+  const from = event.relatedTarget
+  if (!(from instanceof Node && panel?.contains(from)))
+    entered = from instanceof Element ? from : null
+})
 const documentDirection = useDirection()
 const service = useMachine(
   zag.machine,
@@ -162,7 +169,12 @@ const effect1 = () => {
 watchEffect(effect1)
 const effect2 = () => {
   api.open &&
-    ((returnTo = focusPlace(openedFrom(pressed ?? document.activeElement))), (pressed = null))
+    ((returnTo = focusPlace(
+      openedFrom(
+        pressed ?? (panel?.contains(document.activeElement) ? entered : document.activeElement),
+      ),
+    )),
+    (pressed = null))
 }
 watchEffect(effect2, { watch: () => api.open })
 let release3: (() => void) | undefined
@@ -228,7 +240,7 @@ onDestroy(() => release4?.())
         class={[sheet ? styles.sheetPositioner : undefined, !sheet ? styles.positioner : undefined]}
         ><div
           bind:this={panel}
-          {...attributes(api.getContentProps())}
+          {...attributes(mergeParts(api.getContentProps(), { onFocusin: (event: FocusEvent) => { enterPanel(event) } }))}
           class={[sheet ? styles.sheetPanel : undefined, !sheet ? styles.panel : undefined]}
           hidden={undefined}
           data-presentation={sheet ? 'sheet' : undefined}

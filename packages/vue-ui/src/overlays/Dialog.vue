@@ -95,6 +95,7 @@ const lender = inject<{ element?: () => Element | null | undefined } | undefined
 )
 provide('polymorph:borrowed', undefined)
 const pressed = ref(null as HTMLElement | null)
+const entered = ref(null as Element | null)
 const returnTo = ref(null as ReturnType<typeof focusPlace>)
 const overflowing = ref(false)
 const body = useTemplateRef<HTMLElement>('body')
@@ -102,6 +103,11 @@ const panel = useTemplateRef<HTMLElement>('panel')
 const scrim = useTemplateRef<HTMLElement>('scrim')
 const phone = useMediaQuery('phone')
 const sheet = computed(() => props.presentation === 'sheet' && phone.value)
+const enterPanel = computed(() => (event: FocusEvent) => {
+  const from = event.relatedTarget
+  if (!(from instanceof Node && panel.value?.contains(from)))
+    entered.value = from instanceof Element ? from : null
+})
 const documentDirection = useDirection()
 const service = useMachine(
   zag.machine,
@@ -138,7 +144,12 @@ const effect1 = () => {
 onMounted(effect1)
 const effect2 = () => {
   api.value.open &&
-    ((returnTo.value = focusPlace(openedFrom(pressed.value ?? document.activeElement))),
+    ((returnTo.value = focusPlace(
+      openedFrom(
+        pressed.value ??
+          (panel.value?.contains(document.activeElement) ? entered.value : document.activeElement),
+      ),
+    )),
     (pressed.value = null))
 }
 onMounted(effect2)
@@ -216,6 +227,7 @@ onBeforeUnmount(() => release4?.())
         :data-presentation="sheet ? 'sheet' : undefined"
         :data-size="size"
         :data-member="lent ?? 'dialog'"
+        @focusin="enterPanel($event)"
       >
         <!-- title -->
         <h2 v-bind="api.getTitleProps()" :class="styles.title">

@@ -45,6 +45,7 @@ export default describeMember({
   // from the keyboard (`design/components/dialog.md`, Dimensions).
   state: {
     pressed: 'null as HTMLElement | null',
+    entered: 'null as Element | null',
     returnTo: 'null as ReturnType<typeof focusPlace>',
     overflowing: 'false',
   },
@@ -70,6 +71,12 @@ export default describeMember({
       if (event?.currentTarget instanceof HTMLElement) pressed = event.currentTarget
       api.setOpen(true)
     }`,
+    // Where focus was before it entered the panel from outside. A field that takes focus as it
+    // mounts can enter the panel before the open effect runs, and then the effect reads this.
+    enterPanel: `(event: FocusEvent) => {
+      const from = event.relatedTarget
+      if (!(from instanceof Node && panel?.contains(from))) entered = from instanceof Element ? from : null
+    }`,
   },
   // A member that lends this one its identity (ConfirmDialog) reads the panel through its
   // holder, because its agent handle names and withholds the panel.
@@ -78,7 +85,7 @@ export default describeMember({
     // Where focus returns is recorded as the panel opens, before the trap moves focus into it.
     {
       watch: 'api.open',
-      run: 'api.open && ((returnTo = focusPlace(openedFrom(pressed ?? document.activeElement))), (pressed = null))',
+      run: 'api.open && ((returnTo = focusPlace(openedFrom(pressed ?? (panel?.contains(document.activeElement) ? entered : document.activeElement)))), (pressed = null))',
     },
     // Measured as each body mounts, when its box resizes and when its content changes, because a
     // body of fixed height that gains content does not resize.
@@ -155,6 +162,7 @@ export default describeMember({
                   // A member with no panel of its own (ConfirmDialog) lends its identity.
                   'data-member': "lent ?? 'dialog'",
                 },
+                on: { focusin: { run: 'enterPanel($event)' } },
                 ref: 'panel',
               },
               [

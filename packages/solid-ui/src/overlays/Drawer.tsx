@@ -85,8 +85,14 @@ export default function Drawer(given: DrawerProps): JSX.Element {
     const body = elementRef<HTMLElement>()
     const panel = elementRef<HTMLElement>()
     const scrim = elementRef<HTMLElement>()
+    const entered = createCell(null as Element | null)
     const returnTo = createCell(null as ReturnType<typeof focusPlace>)
     const overflowing = createCell(false)
+    const enterPanel = createDerived(() => (event: FocusEvent) => {
+      const from = event.relatedTarget
+      if (!(from instanceof Node && panel.value?.contains(from)))
+        entered.value = from instanceof Element ? from : null
+    })
     const documentDirection = useDirection()
     const service = useMachine(
       zag.machine,
@@ -122,7 +128,14 @@ export default function Drawer(given: DrawerProps): JSX.Element {
       },
     )
     const effect1 = () => {
-      void (api.value.open && (returnTo.value = focusPlace(openedFrom(document.activeElement))))
+      void (
+        api.value.open &&
+        (returnTo.value = focusPlace(
+          openedFrom(
+            panel.value?.contains(document.activeElement) ? entered.value : document.activeElement,
+          ),
+        ))
+      )
     }
     watchEffect(
       createMemo(() => api.value.open),
@@ -206,6 +219,7 @@ export default function Drawer(given: DrawerProps): JSX.Element {
                         'data-side': props.side,
                         'data-size': props.size,
                         'data-member': 'drawer',
+                        onfocusin: ($event: FocusEvent) => enterPanel.value($event),
                       })}
                       ref={panel.attach}
                     >

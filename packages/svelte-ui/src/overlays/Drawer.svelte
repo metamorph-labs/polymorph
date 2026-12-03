@@ -18,6 +18,7 @@ import {
   focusPlace,
   focusReturnTarget,
   joinSlot,
+  mergeParts,
   modalFocusTarget,
   normalizeProps,
   openedFrom,
@@ -88,11 +89,17 @@ const slots = {
     return footer
   },
 }
+let entered = $state(null as Element | null)
 let returnTo = $state(null as ReturnType<typeof focusPlace>)
 let overflowing = $state(false)
 let body = $state<HTMLElement | null>(null)
 let panel = $state<HTMLElement | null>(null)
 let scrim = $state<HTMLElement | null>(null)
+const enterPanel = $derived((event: FocusEvent) => {
+  const from = event.relatedTarget
+  if (!(from instanceof Node && panel?.contains(from)))
+    entered = from instanceof Element ? from : null
+})
 const documentDirection = useDirection()
 const service = useMachine(
   zag.machine,
@@ -128,7 +135,10 @@ const panelPresent = usePresence(
   },
 )
 const effect1 = () => {
-  api.open && (returnTo = focusPlace(openedFrom(document.activeElement)))
+  api.open &&
+    (returnTo = focusPlace(
+      openedFrom(panel?.contains(document.activeElement) ? entered : document.activeElement),
+    ))
 }
 watchEffect(effect1, { watch: () => api.open })
 let release2: (() => void) | undefined
@@ -188,7 +198,7 @@ onDestroy(() => release3?.())
       }<div {...attributes(api.getPositionerProps())} class={styles.positioner} data-side={side}
         ><div
           bind:this={panel}
-          {...attributes(api.getContentProps())}
+          {...attributes(mergeParts(api.getContentProps(), { onFocusin: (event: FocusEvent) => { enterPanel(event) } }))}
           class={styles.panel}
           hidden={undefined}
           data-side={side}
