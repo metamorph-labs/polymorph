@@ -2082,6 +2082,43 @@ struct PMChartAnnotationLayer {
   /// Where each line's and band's label sits, by the annotation's position:
   /// `true` below its rule, `false` above; a label absent here is not drawn.
   func placements() -> [Int: Bool] {
+    let boxes = labelBoxes()
+    // Only the labels that collide drop; the annotation itself always draws.
+    var dropped = Set<Int>()
+    for a in boxes.indices {
+      for b in boxes.indices where b > a {
+        let (left, right) = (boxes[a].box, boxes[b].box)
+        guard !left.isNull, !right.isNull else { continue }
+        if !Self.apart(left, right) {
+          dropped.insert(a)
+          dropped.insert(b)
+        }
+      }
+    }
+    var placed: [Int: Bool] = [:]
+    for (at, entry) in boxes.enumerated() where !dropped.contains(at) {
+      placed[entry.index] = entry.below
+    }
+    return placed
+  }
+
+  /// The boxes of the line and band labels the layer draws, in the plot's
+  /// points: what a LineChart's end labels keep clear of (`endLabelsClearOf`).
+  /// Empty before the plot is measured.
+  func drawnLabelBoxes() -> [CGRect] {
+    let placed = placements()
+    return labelBoxes().filter { placed[$0.index] != nil && !$0.box.isNull }.map(\.box)
+  }
+
+  /// Whether two estimated label boxes share no area, as the engine decides it.
+  static func apart(_ left: CGRect, _ right: CGRect) -> Bool {
+    left.maxX <= right.minX || right.maxX <= left.minX || left.maxY <= right.minY
+      || right.maxY <= left.minY
+  }
+
+  /// Each line's and band's label's estimated box and whether it sits below its
+  /// rule; a null box before the plot is measured.
+  private func labelBoxes() -> [(index: Int, box: CGRect, below: Bool)] {
     var boxes: [(index: Int, box: CGRect, below: Bool)] = []
     for (index, annotation) in annotations.enumerated() {
       let labelled: (Double, String)?
@@ -2117,26 +2154,7 @@ struct PMChartAnnotationLayer {
           (index, CGRect(x: plot.width - width, y: baseline - line, width: width, height: line), !fits))
       }
     }
-    // Only the labels that collide drop; the annotation itself always draws.
-    var dropped = Set<Int>()
-    for a in boxes.indices {
-      for b in boxes.indices where b > a {
-        let (left, right) = (boxes[a].box, boxes[b].box)
-        guard !left.isNull, !right.isNull else { continue }
-        let apart =
-          left.maxX <= right.minX || right.maxX <= left.minX || left.maxY <= right.minY
-          || right.maxY <= left.minY
-        if !apart {
-          dropped.insert(a)
-          dropped.insert(b)
-        }
-      }
-    }
-    var placed: [Int: Bool] = [:]
-    for (at, entry) in boxes.enumerated() where !dropped.contains(at) {
-      placed[entry.index] = entry.below
-    }
-    return placed
+    return boxes
   }
 
   @ChartContentBuilder

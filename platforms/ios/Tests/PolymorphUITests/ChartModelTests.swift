@@ -244,4 +244,14 @@ final class ChartModelTests: XCTestCase {
     let labels = model.endLabels(height: 200)
     XCTAssertEqual(labels.map(\.below), [true, false])
   }
+
+  func testEndLabelsDropWhereOneWouldCoverAnAnnotationsLabel() {
+    // On a domain of 0 to 50, 200 tall, the label of 30 has its baseline at 74, at the plot's end.
+    let model = line((30, 36), domain: .zero)
+    let near = CGRect(x: 200, y: 60, width: 100, height: 16.8)
+    XCTAssertTrue(model.endLabels(height: 200, width: 300, clearOf: [near]).isEmpty)
+    let far = CGRect(x: 200, y: 150, width: 100, height: 16.8)
+    XCTAssertEqual(
+      model.endLabels(height: 200, width: 300, clearOf: [far]).map(\.text), ["30", "36"])
+  }
 }

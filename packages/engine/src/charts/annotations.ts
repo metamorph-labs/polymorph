@@ -147,17 +147,51 @@ export function collidingLabels(boxes: readonly LabelBox[]): boolean[] {
   const drops = boxes.map(() => false)
   for (let a = 0; a < boxes.length; a += 1) {
     for (let b = a + 1; b < boxes.length; b += 1) {
-      const left = boxes[a]!
-      const right = boxes[b]!
-      const apart =
-        left.x1 <= right.x0 || right.x1 <= left.x0 || left.y1 <= right.y0 || right.y1 <= left.y0
-      if (!apart) {
+      if (overlap(boxes[a]!, boxes[b]!)) {
         drops[a] = true
         drops[b] = true
       }
     }
   }
   return drops
+}
+
+/** Whether two estimated label boxes share any area. */
+function overlap(left: LabelBox, right: LabelBox): boolean {
+  return !(
+    left.x1 <= right.x0 ||
+    right.x1 <= left.x0 ||
+    left.y1 <= right.y0 ||
+    right.y1 <= left.y0
+  )
+}
+
+/**
+ * A LineChart's end labels, or none where one of them would be drawn over a
+ * label of the ink layer. Each end label is end-aligned at `x`, the plot's
+ * inline end, on its `baseline`, which is where a rule's label sits too, so an
+ * endpoint near a baseline's value puts the two texts on one line.
+ *
+ * The annotation's label stays, because it is text the app asked for, and the
+ * end labels go, the whole set, because they are one derived reading that the
+ * legend and the tooltip carry as well (`endLabelsFor`). Nudging either apart
+ * would move a label away from what it names.
+ */
+export function endLabelsClearOf<T extends { text: string; baseline: number }>(
+  ends: readonly T[],
+  x: number,
+  ink: AnnotationInk | null,
+): T[] {
+  const asked = (ink?.labels ?? []).map((label) =>
+    label.anchor === 'end'
+      ? endAlignedBox(label.text, label.x, label.y)
+      : centredBox(label.text, label.x, label.y),
+  )
+  const covers = ends.some((end) => {
+    const box = endAlignedBox(end.text, x, end.baseline)
+    return asked.some((other) => overlap(box, other))
+  })
+  return covers ? [] : [...ends]
 }
 
 /**

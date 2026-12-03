@@ -200,6 +200,31 @@ describe('lineChartModel', () => {
     expect(model.plot?.endLabels).toEqual([])
   })
 
+  it('drops the end labels where one would cover a baseline’s label, which stays', () => {
+    // One series in a short plot whose last point sits just above its target.
+    const one = [{ key: 'rate', label: 'No-shows' }]
+    const rates = [0.12, 0.09, 0.08, 0.07, 0.055]
+    const chart = (target: number) =>
+      lineChartModel(
+        input({
+          series: one,
+          data: rates.map((rate, index) => ({ day: `2026-07-0${index + 1}`, rate })),
+          y: { domain: 'zero', format: { style: 'percent', maximumFractionDigits: 1 } },
+          baseline: { value: target, label: 'Target: under 5%' },
+          box: { width: 340, height: 120 },
+        }),
+      )
+
+    const near = chart(0.05)
+    expect(near.plot?.ink?.labels.map((label) => label.text)).toEqual(['Target: under 5%'])
+    expect(near.plot?.endLabels).toEqual([])
+
+    // A line or more apart, both are drawn.
+    const far = chart(0.02)
+    expect(far.plot?.ink?.labels.map((label) => label.text)).toEqual(['Target: under 5%'])
+    expect(far.plot?.endLabels.map((end) => end.text)).toEqual(['5.5%'])
+  })
+
   it('warns once per unlawful use, naming the alternative', () => {
     const banded = lineChartModel(
       input({

@@ -565,7 +565,9 @@ export interface EndLabel {
  * nudging them apart, and a label moved away from its line can look like it
  * belongs to the wrong series. The legend and tooltip cover that case. The
  * collision is decided between baselines and not endpoints, because a label
- * drawn below its endpoint sits where the next series' label would be.
+ * drawn below its endpoint sits where the next series' label would be. The set
+ * is dropped too where one of them would cover an annotation's label, which is
+ * text the app asked for (`endLabelsClearOf`).
  */
 export function endLabelsFor(
   data: readonly ChartDatum[],

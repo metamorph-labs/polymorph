@@ -8233,6 +8233,280 @@
           "2026-04-01",
           "2026-06-01"
         ]
+      },
+      {
+        "input": {
+          "data": [
+            {
+              "day": "2026-07-01",
+              "missed": 12
+            },
+            {
+              "day": "2026-07-02",
+              "missed": 9
+            },
+            {
+              "day": "2026-07-03",
+              "missed": 8
+            },
+            {
+              "day": "2026-07-04",
+              "missed": 7
+            },
+            {
+              "day": "2026-07-05",
+              "missed": 6
+            }
+          ],
+          "series": [
+            {
+              "key": "missed",
+              "label": "Missed"
+            }
+          ],
+          "x": {
+            "key": "day",
+            "scale": "time"
+          },
+          "y": {
+            "domain": "zero"
+          },
+          "baseline": {
+            "value": 5,
+            "label": "Target: under 5"
+          },
+          "label": "Near its target",
+          "box": {
+            "width": 340,
+            "height": 120
+          },
+          "hidden": []
+        },
+        "kind": "time",
+        "painted": [
+          [
+            "missed",
+            "chart-1"
+          ]
+        ],
+        "categories": [
+          "Jul 1",
+          "Jul 2",
+          "Jul 3",
+          "Jul 4",
+          "Jul 5"
+        ],
+        "domainValues": [
+          1782864000000,
+          1782950400000,
+          1783036800000,
+          1783123200000,
+          1783209600000
+        ],
+        "summary": "Near its target showing Missed, 5 points. The same data is available as a table.",
+        "twin": {
+          "columns": [
+            {
+              "key": "__x",
+              "label": "Day"
+            },
+            {
+              "key": "missed",
+              "label": "Missed",
+              "numeric": true
+            }
+          ],
+          "rows": [
+            [
+              "Jul 1",
+              "12"
+            ],
+            [
+              "Jul 2",
+              "9"
+            ],
+            [
+              "Jul 3",
+              "8"
+            ],
+            [
+              "Jul 4",
+              "7"
+            ],
+            [
+              "Jul 5",
+              "6"
+            ]
+          ]
+        },
+        "axes": {
+          "y": [
+            {
+              "key": "0",
+              "at": 120,
+              "label": "0"
+            },
+            {
+              "key": "2",
+              "at": 100,
+              "label": "2"
+            },
+            {
+              "key": "4",
+              "at": 80.00000000000001,
+              "label": "4"
+            },
+            {
+              "key": "6",
+              "at": 60,
+              "label": "6"
+            },
+            {
+              "key": "8",
+              "at": 40.00000000000001,
+              "label": "8"
+            },
+            {
+              "key": "10",
+              "at": 19.999999999999996,
+              "label": "10"
+            },
+            {
+              "key": "12",
+              "at": 0,
+              "label": "12"
+            }
+          ],
+          "x": [
+            {
+              "key": "1782864000000",
+              "at": 0,
+              "label": "Jul 1",
+              "align": "start"
+            },
+            {
+              "key": "1782950400000",
+              "at": 85,
+              "label": "Jul 2"
+            },
+            {
+              "key": "1783036800000",
+              "at": 170,
+              "label": "Jul 3"
+            },
+            {
+              "key": "1783123200000",
+              "at": 255,
+              "label": "Jul 4"
+            },
+            {
+              "key": "1783209600000",
+              "at": 340,
+              "label": "Jul 5",
+              "align": "end"
+            }
+          ]
+        },
+        "positions": [
+          0,
+          85,
+          170,
+          255,
+          340
+        ],
+        "plot": {
+          "grid": [
+            "M0 120.5L340 120.5",
+            "M0 100.5L340 100.5",
+            "M0 80.5L340 80.5",
+            "M0 60.5L340 60.5",
+            "M0 40.5L340 40.5",
+            "M0 20.5L340 20.5",
+            "M0 0.5L340 0.5"
+          ],
+          "zeroRule": "M0 120.5L340 120.5",
+          "strokes": [
+            {
+              "key": "missed",
+              "paint": "chart-1",
+              "wash": null,
+              "line": "M0,0C28.333,11.667,56.667,23.333,85,30C113.333,36.667,141.667,36.667,170,40C198.333,43.333,226.667,46.667,255,50C283.333,53.333,311.667,56.667,340,60",
+              "markers": []
+            }
+          ],
+          "endLabels": [],
+          "wash": [],
+          "ink": {
+            "spans": [],
+            "rules": [
+              {
+                "key": "baseline",
+                "d": "M0 70.5L340 70.5"
+              }
+            ],
+            "marks": [],
+            "labels": [
+              {
+                "key": "baseline",
+                "text": "Target: under 5",
+                "x": 340,
+                "y": 65.99999999999999,
+                "anchor": "end"
+              }
+            ]
+          }
+        },
+        "readouts": [
+          {
+            "announcement": "Jul 1: Missed 12",
+            "tooltip": {
+              "x": 0,
+              "y": 60,
+              "side": "end"
+            },
+            "crosshair": "M0.5 0L0.5 120"
+          },
+          {
+            "announcement": "Jul 2: Missed 9",
+            "tooltip": {
+              "x": 85,
+              "y": 60,
+              "side": "end"
+            },
+            "crosshair": "M85.5 0L85.5 120"
+          },
+          {
+            "announcement": "Jul 3: Missed 8",
+            "tooltip": {
+              "x": 170,
+              "y": 60,
+              "side": "end"
+            },
+            "crosshair": "M170.5 0L170.5 120"
+          },
+          {
+            "announcement": "Jul 4: Missed 7",
+            "tooltip": {
+              "x": 255,
+              "y": 60,
+              "side": "start"
+            },
+            "crosshair": "M255.5 0L255.5 120"
+          },
+          {
+            "announcement": "Jul 5: Missed 6",
+            "tooltip": {
+              "x": 340,
+              "y": 60,
+              "side": "start"
+            },
+            "crosshair": "M340.5 0L340.5 120"
+          }
+        ],
+        "brush": [
+          "2026-07-02",
+          "2026-07-05"
+        ]
       }
     ],
     "area": [

@@ -446,8 +446,11 @@ struct PMRangeModel {
   /// The selective end labels (`endLabelsFor`): each shown series' last value,
   /// its text above the endpoint, or below it where the plot has no room above
   /// (`labelBaseline`), and all of them dropped when two baselines on a plot
-  /// `height` tall would come nearer than a line of the engine's estimated text.
-  func endLabels(height: CGFloat) -> [EndLabel] {
+  /// `height` tall would come nearer than a line of the engine's estimated text,
+  /// or when one, end-aligned at the plot's `width`, would cover a box in
+  /// `clearOf`: an annotation's label, which the app asked for
+  /// (`endLabelsClearOf`).
+  func endLabels(height: CGFloat, width: CGFloat? = nil, clearOf asked: [CGRect] = []) -> [EndLabel] {
     guard !stacked, let last = rows.indices.last else { return [] }
     let span = domain.upper - domain.lower
     let estimate = PMRecipe.chartTextEstimate
@@ -464,6 +467,14 @@ struct PMRangeModel {
     let sorted = baselines.sorted()
     for (a, b) in zip(sorted, sorted.dropFirst()) where b - a < estimate * PMRecipe.chartLabelLine {
       return []
+    }
+    if let width {
+      let line = estimate * PMRecipe.chartLabelLine
+      for (label, baseline) in zip(labels, baselines) {
+        let wide = PMChartMetrics.estimate(label.text, size: estimate)
+        let box = CGRect(x: width - wide, y: baseline - line, width: wide, height: line)
+        if asked.contains(where: { !PMChartAnnotationLayer.apart(box, $0) }) { return [] }
+      }
     }
     return labels
   }
@@ -597,7 +608,12 @@ struct PMRangePlot: View {
       }
       layer.ink()
       layer.points { value -> X? in self.x(of: value, like: xs) }
-      ForEach(model.endLabels(height: plotSize?.height ?? model.height), id: \.series) { ending in
+      ForEach(
+        model.endLabels(
+          height: plotSize?.height ?? model.height, width: plotSize?.width,
+          clearOf: layer.drawnLabelBoxes()),
+        id: \.series
+      ) { ending in
         // At the plot's end, as the web sets them: the domain's end on a
         // continuous x, the last band on a band one.
         if let x = end(of: xs) {

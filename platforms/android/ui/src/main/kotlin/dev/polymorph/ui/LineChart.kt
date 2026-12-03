@@ -112,7 +112,12 @@ internal class PMLineChartModel(
             val ends = if (last == null) {
                 emptyList()
             } else {
-                PMChartCartesian.endLabels(rows, visible, { last.measure(it) }, { geometry.value.at(it) }, props.y?.format, text, estimate)
+                PMChartAnnotations.endLabelsClear(
+                    PMChartCartesian.endLabels(rows, visible, { last.measure(it) }, { geometry.value.at(it) }, props.y?.format, text, estimate),
+                    box.width,
+                    layers?.ink,
+                    estimate,
+                )
             }
             val c = PMChartGeometry::crisp
             Plot(

@@ -663,6 +663,23 @@ const LINES: (Omit<LineChartInput, 'hidden'> & { hidden?: string[] })[] = [
     label: 'By month',
     box: { width: 300, height: 190 },
   },
+  {
+    // The endpoint sits a few points above its target: the end label would cover the
+    // baseline's label, so the end labels drop and the baseline's label stays.
+    data: rows(
+      { day: '2026-07-01', missed: 12 },
+      { day: '2026-07-02', missed: 9 },
+      { day: '2026-07-03', missed: 8 },
+      { day: '2026-07-04', missed: 7 },
+      { day: '2026-07-05', missed: 6 },
+    ),
+    series: [{ key: 'missed', label: 'Missed' }],
+    x: { key: 'day', scale: 'time' },
+    y: { domain: 'zero' },
+    baseline: { value: 5, label: 'Target: under 5' },
+    label: 'Near its target',
+    box: { width: 340, height: 120 },
+  },
 ]
 
 function lineVector(input: (typeof LINES)[number]) {

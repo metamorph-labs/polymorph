@@ -1,6 +1,7 @@
 import type { AxisTick, ChartReadout, ChartTwinColumn } from './anatomy'
 import {
   annotationLayers,
+  endLabelsClearOf,
   mapAnnotations,
   type AnnotationInk,
   type AnnotationWash,
@@ -382,13 +383,17 @@ export function lineChartModel(input: LineChartInput): LineChartModel {
     const ends =
       data.length === 0
         ? []
-        : endLabelsFor(
-            data,
-            visible,
-            (key) => valueAt(last, key),
-            (value) => geometry.value.at(value),
-            y?.format,
-            locale,
+        : endLabelsClearOf(
+            endLabelsFor(
+              data,
+              visible,
+              (key) => valueAt(last, key),
+              (value) => geometry.value.at(value),
+              y?.format,
+              locale,
+            ),
+            box.width,
+            layers?.ink ?? null,
           )
 
     plot = {
