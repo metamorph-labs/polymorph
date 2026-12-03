@@ -4,11 +4,7 @@
   "commit": false,
   "access": "restricted",
   "baseBranch": "main",
-  "fixed": [
-    [
-      "@polymorph/*"
-    ]
-  ],
+  "fixed": [["@polymorph/*"]],
   "updateInternalDependencies": "patch",
   "privatePackages": {
     "version": true,
