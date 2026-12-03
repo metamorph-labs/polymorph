@@ -122,7 +122,7 @@ private struct BadgeRecipe {
 
   init(variant: PMBadgeVariant, tone: PMBadgeTone, colors c: PMColors) {
     switch (variant, tone) {
-    case (.soft, .neutral): (text, fill, border) = (c.textSecondary, c.bgSubtle, nil)
+    case (.soft, .neutral): (text, fill, border) = (c.textSecondary, c.neutralSubtle, nil)
     case (.soft, .accent): (text, fill, border) = (c.accentText, c.accentSubtle, nil)
     case (.soft, .danger): (text, fill, border) = (c.dangerText, c.dangerSubtle, nil)
     case (.soft, .warning): (text, fill, border) = (c.warningText, c.warningSubtle, nil)

@@ -1,7 +1,7 @@
 // Kbd (`design/components/kbd.md`): one keyboard key, drawn as a keycap, for
 // shortcut hints in a Menu row, beside SearchInput and in help text. Display
 // only: binding the shortcut is the app's. The key is `text.xs` in the
-// pairing's mono family, `text.secondary` on `bg.subtle`, inside a
+// pairing's mono family, `text.secondary` on `neutral.subtle`, inside a
 // `border.default` hairline whose bottom edge is twice as thick, which makes
 // the key look raised in every geometry. The corners are `radius.sm`, the
 // padding is `space.2` across, and the key is at least as wide as an `md`
@@ -56,7 +56,7 @@ object PMKbd : PMKbdRendering {
                 .widthIn(min = theme.icon.md.size.dp)
                 .background(colors.borderDefault.color, outer)
                 .padding(start = hairline, top = hairline, end = hairline, bottom = raised)
-                .background(colors.bgSubtle.color, inner)
+                .background(colors.neutralSubtle.color, inner)
                 .padding(horizontal = theme.defaultDensity.spacing.s2),
             contentAlignment = Alignment.Center,
         ) {

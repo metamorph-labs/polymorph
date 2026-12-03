@@ -129,14 +129,14 @@ public struct PMAvatar: PMAvatarRendering {
 }
 
 /// The fill and the text colour: a family's `subtle` and `text`, or the glyph
-/// fallback's subtle background and muted glyph.
+/// fallback's neutral wash and muted glyph.
 private struct AvatarRecipe {
   let fill: PMDynamicColor
   let text: PMDynamicColor
 
   init(tone: PMAvatar.Tone?, colors c: PMColors) {
     switch tone {
-    case nil: (fill, text) = (c.bgSubtle, c.textMuted)
+    case nil: (fill, text) = (c.neutralSubtle, c.textMuted)
     case .accent: (fill, text) = (c.accentSubtle, c.accentText)
     case .info: (fill, text) = (c.infoSubtle, c.infoText)
     case .success: (fill, text) = (c.successSubtle, c.successText)

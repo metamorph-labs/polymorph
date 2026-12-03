@@ -424,7 +424,7 @@ object PMRichTextContent : PMRichTextContentRendering {
         val code = SpanStyle(
             fontFamily = theme.text.sm.mono(theme).textStyle.fontFamily,
             fontSize = theme.text.sm.textStyle.fontSize,
-            background = colors.bgSubtle.color,
+            background = colors.neutralSubtle.color,
             color = colors.textPrimary.color,
         )
         val strong = SpanStyle(fontWeight = FontWeight(theme.text.xl.weight), color = colors.textPrimary.color)

@@ -25,7 +25,7 @@
 //
 // Inside a paragraph or a cell, runs carry the inline members' recipes, because
 // a view cannot flow inside wrapped text: a code span is Code's face and wash
-// (mono `text.sm` on `bg.subtle`), a link is Link's inline recipe (`accent.text`
+// (mono `text.sm` on `neutral.subtle`), a link is Link's inline recipe (`accent.text`
 // with the `accent.underline` line) and opens through the environment's
 // `openURL`, and `[n]` is Citation's mark (`text.xs` `accent.text` on
 // `accent.subtle`, set at the top of the line) linking to the nth of `sources`
@@ -551,7 +551,7 @@ private struct PMMarkdownRuns {
     var piece = piece
     piece.swiftUI.font = theme.text.sm.set(in: theme.fonts.mono).runFont(scale: scale)
     piece.swiftUI.foregroundColor = theme.colors.textPrimary.color
-    piece.swiftUI.backgroundColor = theme.colors.bgSubtle.color
+    piece.swiftUI.backgroundColor = theme.colors.neutralSubtle.color
     return piece
   }
 

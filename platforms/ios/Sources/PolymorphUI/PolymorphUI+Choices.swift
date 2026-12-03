@@ -117,7 +117,7 @@ struct PMFlowLayout: Layout {
 /// A chip (`tag-input.md`): the value's label in `text.sm` `text.primary`,
 /// cut with an ellipsis past `PMRecipe.chipLabelMeasure` `space-10` steps, and
 /// its remove button, the `close` glyph `sm` in `text.muted` and `danger.text`
-/// under the pointer, on a `bg.subtle` pill in a `border.subtle` hairline, the
+/// under the pointer, on a `neutral.subtle` pill in a `border.subtle` hairline, the
 /// small control height less `space-2` tall, `space-2` across. `flashing`
 /// draws the hairline `accent.bg` (a duplicate is pointed at); `focused`,
 /// `border.focus`. With no `onRemove`, a disabled field's chip, there is no
@@ -153,7 +153,7 @@ struct PMChip: View {
     }
     .padding(.horizontal, space.s2)
     .frame(height: height)
-    .background(colors.bgSubtle.color, in: Capsule())
+    .background(colors.neutralSubtle.color, in: Capsule())
     .overlay {
       Capsule().strokeBorder((flashing ? colors.accentBg : colors.borderSubtle).color, lineWidth: 1)
     }

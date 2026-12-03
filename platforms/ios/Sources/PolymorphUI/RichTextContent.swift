@@ -1065,7 +1065,7 @@ private struct PMRichTextRuns {
   private func code(_ piece: inout AttributedString) {
     piece.swiftUI.font = theme.text.sm.set(in: theme.fonts.mono).runFont(scale: scale)
     piece.swiftUI.foregroundColor = theme.colors.textPrimary.color
-    piece.swiftUI.backgroundColor = theme.colors.bgSubtle.color
+    piece.swiftUI.backgroundColor = theme.colors.neutralSubtle.color
   }
 
   /// A drawn annotation on a run (the recipe's `annotation`): the innermost's

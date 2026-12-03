@@ -25,7 +25,7 @@ public struct PMCode: PMCodeRendering {
       .foregroundStyle(theme.colors.textPrimary.color)
       .padding(.horizontal, theme.defaultDensity.space.s1)
       .background(
-        theme.colors.bgSubtle.color, in: RoundedRectangle(cornerRadius: theme.radius.sm))
+        theme.colors.neutralSubtle.color, in: RoundedRectangle(cornerRadius: theme.radius.sm))
       // The code as written: a real `<code>` on the web is read as its text.
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(Text(props.children))

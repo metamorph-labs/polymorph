@@ -152,7 +152,7 @@ private class BadgeRecipe(variant: PMBadgeVariant, tone: PMBadgeTone, c: PMColor
     init {
         val cell: Triple<PMDynamicColor, PMDynamicColor?, PMDynamicColor?> = when (variant) {
             PMBadgeVariant.Soft -> when (tone) {
-                PMBadgeTone.Neutral -> Triple(c.textSecondary, c.bgSubtle, null)
+                PMBadgeTone.Neutral -> Triple(c.textSecondary, c.neutralSubtle, null)
                 PMBadgeTone.Accent -> Triple(c.accentText, c.accentSubtle, null)
                 PMBadgeTone.Danger -> Triple(c.dangerText, c.dangerSubtle, null)
                 PMBadgeTone.Warning -> Triple(c.warningText, c.warningSubtle, null)

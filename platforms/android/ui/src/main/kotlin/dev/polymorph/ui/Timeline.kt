@@ -289,7 +289,7 @@ object PMTimeline : PMTimelineRendering {
 
         init {
             val cell = when (tone) {
-                PMTimelineTone.Neutral -> listOf(c.bgSubtle, c.borderDefault, c.textSecondary, c.borderStrong)
+                PMTimelineTone.Neutral -> listOf(c.neutralSubtle, c.borderDefault, c.textSecondary, c.borderStrong)
                 PMTimelineTone.Accent -> listOf(c.accentSubtle, c.accentBg, c.accentText, c.accentBg)
                 PMTimelineTone.Info -> listOf(c.infoSubtle, c.infoBorder, c.infoText, c.infoSolid)
                 PMTimelineTone.Success -> listOf(c.successSubtle, c.successBorder, c.successText, c.successSolid)

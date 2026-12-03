@@ -27,7 +27,7 @@ public struct PMEmptyState: PMEmptyStateRendering {
       PMIconView(icon, size: .lg)
         .foregroundStyle(theme.colors.textMuted.color)
         .padding(space.s4)
-        .background(theme.colors.bgSubtle.color, in: .circle)
+        .background(theme.colors.neutralSubtle.color, in: .circle)
 
       // The web's heading at `headingLevel`: one a VoiceOver user can move to,
       // at the level the outline gives it; every level draws the same.
