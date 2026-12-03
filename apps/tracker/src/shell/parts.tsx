@@ -11,12 +11,15 @@ import {
   type BadgeVariant,
   type MenuEntry,
   type MenuLeafEntry,
+  type TreeItem,
 } from '@polymorph/react-ui'
 
 import { PRIORITY_LABEL, STATUS_LABEL } from '../data/labels'
 import {
   PRIORITIES,
   STATUSES,
+  type Component,
+  type Filters,
   type Issue,
   type Person,
   type Priority,
@@ -24,8 +27,8 @@ import {
 } from '../data/types'
 import { dueText } from '../format'
 import { phaseOf } from '../logic/cycles'
-import { isOpen, isOverdue } from '../logic/issues'
-import { paths } from '../router'
+import { isOpen, isOverdue, NO_FILTERS } from '../logic/issues'
+import { navigate, paths } from '../router'
 import { useApp, type App } from '../state/store'
 import { WORDS } from '../words'
 import type { Ui } from './ui'
@@ -262,4 +265,18 @@ export function issueEntries(app: App, ui: Ui, ids: string[], withOpen?: () => v
       onSelect: () => ui.confirmDelete(ids),
     },
   ]
+}
+
+/** A project's components as the tree a TreeSelect draws. */
+export const componentTree = (components: Component[]): TreeItem[] =>
+  components.map((component) =>
+    component.children === undefined
+      ? { id: component.id, label: component.name }
+      : { id: component.id, label: component.name, children: componentTree(component.children) },
+  )
+
+/** Opens the issue list narrowed to the filters given, and to nothing else. */
+export function showIssues(app: App, filters: Partial<Filters>): void {
+  app.dispatch({ type: 'filters', filters: { ...NO_FILTERS, ...filters } })
+  navigate(paths.issues)
 }

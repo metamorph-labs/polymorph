@@ -356,6 +356,9 @@ export const WORDS = {
     reportedEmpty: 'Nothing you reported is still open.',
     columns: { issue: 'Issue', status: 'Status', priority: 'Priority', due: 'Due' },
     newIssue: 'New issue',
+    mineTable: 'Your open issues, most pressing first',
+    more: (count: number) => `${count} more in Issues`,
+    activityLine: (id: string, what: string) => `${id}: ${what}`,
   },
   issues: {
     title: 'Issues',
@@ -508,6 +511,10 @@ export const WORDS = {
       completed: 'Completed',
     },
     overdue: (text: string) => `Overdue: ${text}`,
+    copyOf: (title: string) => `${title} (copy)`,
+    duplicated: (id: string) => `Duplicated as ${id}`,
+    subAdded: (id: string) => `${id} added as a sub-issue`,
+    fieldsNote: 'Each change saves at once.',
     comments: {
       label: (id: string) => `Comments on ${id}`,
       none: 'No comments yet. Start the thread.',
@@ -561,6 +568,9 @@ export const WORDS = {
     notFoundBody: 'Choose a project to see its board.',
     cardLabel: (id: string, title: string) => `${id}: ${title}`,
     addTo: (status: string) => `New issue in ${status}`,
+    more: (count: number) => `${count} more in Issues`,
+    finished: 'Finished lately',
+    actionsFor: (id: string) => `Actions for ${id}`,
   },
   cycles: {
     title: 'Cycles',
@@ -595,6 +605,8 @@ export const WORDS = {
     moveOpen: (name: string) => `Move unfinished to ${name}`,
     moved: (count: number, name: string) => `${issues(count)} moved to ${name}`,
     columns: { issue: 'Issue', status: 'Status', assignee: 'Assignee', points: 'Points' },
+    day: 'Day',
+    table: (name: string) => `Issues in ${name}`,
   },
   projects: {
     title: 'Projects',
@@ -646,6 +658,12 @@ export const WORDS = {
     started: 'Started',
     leadTerm: 'Lead',
     key: 'Key',
+    week: 'Week of',
+    component: 'Component',
+    person: 'Person',
+    noComponent: 'No component',
+    recentLabel: (name: string) => `Latest changes in ${name}`,
+    recentEmpty: 'Nothing has changed yet.',
   },
   team: {
     title: 'Team',
@@ -673,6 +691,7 @@ export const WORDS = {
     you: 'This is you',
     teamFilter: 'Team',
     everyone: 'Everyone',
+    issuesOf: (name: string) => `${name}’s open issues`,
   },
   inbox: {
     title: 'Inbox',
@@ -705,6 +724,9 @@ export const WORDS = {
       status: 'Status',
     },
     line: (actor: string, summary: string) => `${actor} ${summary}`,
+    readAll: 'Everything is marked read',
+    about: 'About this issue',
+    by: (name: string) => `${name} wrote`,
   },
   settings: {
     title: 'Settings',
@@ -755,5 +777,7 @@ export const WORDS = {
     signOutBody: 'Your changes stay in this browser.',
     signOutConfirm: 'Sign out',
     signOutCancel: 'Stay',
+    startPages: { 'my-work': 'My work', issues: 'Issues', inbox: 'Inbox' },
+    nameLabel: 'Your name',
   },
 } as const

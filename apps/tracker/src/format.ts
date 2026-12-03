@@ -55,3 +55,14 @@ export function percent(value: number): string {
     value / 100,
   )
 }
+
+/** A moment as a history line reads it: `3 Dec, 14:05`, with the year when it is not this year. */
+export function momentText(moment: string, today: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    day: 'numeric',
+    month: 'short',
+    year: moment.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(moment))
+}
