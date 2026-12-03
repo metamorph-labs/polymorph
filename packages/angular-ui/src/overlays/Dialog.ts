@@ -31,6 +31,7 @@ import {
   modalFocusTarget,
   mountEffect,
   normalizeProps,
+  openedFrom,
   setup,
   uniqueId,
   useDirection,
@@ -413,7 +414,7 @@ export class Dialog {
   private effect2(): void {
     void (
       this.api.value.open &&
-      ((this.returnTo.value = focusPlace(this.pressed.value ?? document.activeElement)),
+      ((this.returnTo.value = focusPlace(openedFrom(this.pressed.value ?? document.activeElement))),
       (this.pressed.value = null))
     )
   }

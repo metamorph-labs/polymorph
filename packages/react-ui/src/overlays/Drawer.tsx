@@ -78,7 +78,7 @@ export function Drawer({
   const [uncontrolled, setUncontrolled] = useState(defaultOpen ?? false)
   const open = openProp ?? uncontrolled
 
-  const focus = useModalFocus(prefer)
+  const focus = useModalFocus(prefer, open)
   // While the body scrolls, it is a tab stop named by the title (`useScrollingBody`).
   const scrolling = useScrollingBody(title)
 

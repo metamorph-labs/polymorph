@@ -24,6 +24,7 @@ import {
   mergeParts,
   mountEffect,
   normalizeProps,
+  openedFrom,
   revealTourTarget,
   setup,
   tourPlacement,
@@ -480,7 +481,9 @@ export class Tour {
   }
 
   private effect1(): void {
-    void (this.api.value.open && (this.returnTo.value = focusPlace(document.activeElement)))
+    void (
+      this.api.value.open && (this.returnTo.value = focusPlace(openedFrom(document.activeElement)))
+    )
   }
 
   private effect2(): void {

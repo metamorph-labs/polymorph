@@ -16,6 +16,7 @@ import {
   focusPlace,
   focusReturnTarget,
   modalFocusTarget,
+  openedFrom,
   useDirection,
 } from '@polymorph/vue'
 import { usePresence } from '@polymorph/vue/motion'
@@ -97,7 +98,7 @@ const panelPresent = usePresence(() => api.value.open, panel, 'drawer.panel', {
   },
 })
 const effect1 = () => {
-  api.value.open && (returnTo.value = focusPlace(document.activeElement))
+  api.value.open && (returnTo.value = focusPlace(openedFrom(document.activeElement)))
 }
 onMounted(effect1)
 watch(() => api.value.open, effect1, { flush: 'post' })

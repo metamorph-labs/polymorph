@@ -10,6 +10,7 @@ import type { ComponentStates } from '@polymorph/vue'
 
 import Button from '../controls/Button.vue'
 import ConfirmDialog from './ConfirmDialog.vue'
+import Menu from './Menu.vue'
 
 export const states: ComponentStates = {
   component: 'ConfirmDialog',
@@ -201,6 +202,48 @@ export const states: ComponentStates = {
                   ],
                 },
               ),
+            ]
+          },
+        }),
+    },
+    {
+      name: 'opened from a menu command — focus returns to the menu’s trigger',
+      render: (overrides = {}) =>
+        h({
+          setup() {
+            const held = reactive({ open: false })
+            return () => [
+              h(
+                Menu,
+                {
+                  items: [
+                    { label: 'Rename', onSelect: () => {} },
+                    {
+                      label: 'Delete',
+                      tone: 'danger',
+                      onSelect: () => {
+                        held.open = true
+                      },
+                    },
+                  ],
+                },
+                {
+                  trigger: () => [
+                    h(Button, { variant: 'outline', tone: 'neutral', label: 'Label actions' }),
+                  ],
+                },
+              ),
+              h(ConfirmDialog, {
+                open: held.open,
+                onOpenChange: (value: typeof held.open) => {
+                  held.open = value
+                },
+                title: 'Delete the label?',
+                description: 'It leaves every ticket it is on.',
+                confirmLabel: 'Delete label',
+                onConfirm: () => {},
+                ...overrides,
+              }),
             ]
           },
         }),

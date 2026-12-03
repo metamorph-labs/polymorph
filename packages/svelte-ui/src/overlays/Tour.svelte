@@ -19,6 +19,7 @@ import {
   focusReturnTarget,
   joinSlot,
   normalizeProps,
+  openedFrom,
   revealTourTarget,
   tourPlacement,
   tourTarget,
@@ -196,7 +197,7 @@ const panelPresent = usePresence(
   },
 )
 const effect1 = () => {
-  api.open && (returnTo = focusPlace(document.activeElement))
+  api.open && (returnTo = focusPlace(openedFrom(document.activeElement)))
 }
 watchEffect(effect1, { watch: () => api.open })
 const effect2 = () => {

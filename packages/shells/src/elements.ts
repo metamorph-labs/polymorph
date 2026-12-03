@@ -861,6 +861,14 @@ function literal(value: FixtureValue, w: Writing): string {
     const drawn = children.length === 1 ? children[0] : `[${children.join(', ')}]`
     return `(${params.join(', ')}) => ${when === undefined ? drawn : `(${when}) ? ${drawn} : undefined`}`
   }
+  // A callback inside a value (a Menu item's `onSelect`) sets a held value, as a listener does.
+  // The held values are the fixture's statements', which a template's code does not reach.
+  if (branded(value, 'hold', ['to']) && w.template === 0) {
+    const { hold, to } = value as { hold: string; to?: FixtureValue }
+    return 'to' in value
+      ? `() => held.set('${hold}', ${literal(to, w)})`
+      : `(value: unknown) => held.set('${hold}', value)`
+  }
   if (branded(value, 'held') || branded(value, 'hold', ['to'])) {
     throw new Error(`shells: ${w.shell.member}'s fixture holds a value inside another value`)
   }

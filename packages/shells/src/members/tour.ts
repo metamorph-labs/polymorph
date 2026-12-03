@@ -196,7 +196,10 @@ export default describeMember({
   },
   effects: [
     // Recorded as the tour opens, before the trap moves focus into the panel.
-    { watch: 'api.open', run: 'api.open && (returnTo = focusPlace(document.activeElement))' },
+    {
+      watch: 'api.open',
+      run: 'api.open && (returnTo = focusPlace(openedFrom(document.activeElement)))',
+    },
     { watch: '[api.open, index]', run: 'show()' },
     // The panel follows its target when its own size changes, when the window resizes and when
     // anything on the page scrolls.

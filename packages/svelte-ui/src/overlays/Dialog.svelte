@@ -22,6 +22,7 @@ import {
   joinSlot,
   modalFocusTarget,
   normalizeProps,
+  openedFrom,
   useDirection,
   useMediaQuery,
   watchEffect,
@@ -160,7 +161,8 @@ const effect1 = () => {
 }
 watchEffect(effect1)
 const effect2 = () => {
-  api.open && ((returnTo = focusPlace(pressed ?? document.activeElement)), (pressed = null))
+  api.open &&
+    ((returnTo = focusPlace(openedFrom(pressed ?? document.activeElement))), (pressed = null))
 }
 watchEffect(effect2, { watch: () => api.open })
 let release3: (() => void) | undefined

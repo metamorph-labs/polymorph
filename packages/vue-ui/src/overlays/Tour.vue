@@ -15,6 +15,7 @@ import {
   agentMember,
   focusPlace,
   focusReturnTarget,
+  openedFrom,
   revealTourTarget,
   tourPlacement,
   tourTarget,
@@ -179,7 +180,7 @@ const panelPresent = usePresence(
   },
 )
 const effect1 = () => {
-  api.value.open && (returnTo.value = focusPlace(document.activeElement))
+  api.value.open && (returnTo.value = focusPlace(openedFrom(document.activeElement)))
 }
 onMounted(effect1)
 watch(() => api.value.open, effect1, { flush: 'post' })

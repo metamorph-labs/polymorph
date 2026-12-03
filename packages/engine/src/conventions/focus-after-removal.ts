@@ -81,6 +81,40 @@ export function focusPlace(element: Element | null | undefined): FocusPlace | nu
   return { element, path }
 }
 
+/** A control a reader can focus, as an overlay's trigger anchor looks for the control in it. */
+const FOCUSABLE_CONTROL = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+
+/**
+ * The control a modal surface is opened from, given the element that has
+ * focus as it opens: that element, or, for a command in a menu, the control
+ * that opened the menu. A menu closes as its command runs and takes the
+ * command with it, so a dialog the command opens (a ConfirmDialog guarding a
+ * destructive command, as `design/components/menu.md` requires) returns focus
+ * to the menu's trigger, as the menu itself would have, and not to the control
+ * nearest where the command was. A menu names its trigger by
+ * `aria-labelledby`, as Radix's and Zag's menus do; when the element it names
+ * is an anchor around the control, the control inside is the opener. A
+ * submenu's trigger is a command in its parent menu, so the walk goes on to
+ * the outermost menu's trigger. A menu that names no trigger leaves the
+ * command as the opener.
+ */
+export function openedFrom(element: Element | null | undefined): Element | null {
+  let at = element ?? null
+  const seen = new Set<Element>()
+  while (at !== null && !seen.has(at)) {
+    seen.add(at)
+    const menu = at.closest('[role="menu"]')
+    if (menu === null) return at
+    const [id] = (menu.getAttribute('aria-labelledby') ?? '').split(/\s+/).filter(Boolean)
+    const named = id === undefined ? null : at.ownerDocument.getElementById(id)
+    if (named === null || menu.contains(named)) return at
+    at = named.matches(FOCUSABLE_CONTROL)
+      ? named
+      : (named.querySelector(FOCUSABLE_CONTROL) ?? named)
+  }
+  return at
+}
+
 /**
  * Whether focus can go to the element now: it is in the document, enabled,
  * drawn and outside an inert subtree. A control the reader opened an overlay

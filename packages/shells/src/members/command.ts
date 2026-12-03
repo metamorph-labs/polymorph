@@ -152,7 +152,10 @@ export default describeMember({
   state: { query: "''", returnTo: 'null as ReturnType<typeof focusPlace>' },
   effects: [
     // Recorded as the palette opens, before the trap moves focus into it.
-    { watch: 'api.open', run: 'api.open && (returnTo = focusPlace(document.activeElement))' },
+    {
+      watch: 'api.open',
+      run: 'api.open && (returnTo = focusPlace(openedFrom(document.activeElement)))',
+    },
   ],
   machine: {
     of: 'dialog',

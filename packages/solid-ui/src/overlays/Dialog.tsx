@@ -34,6 +34,7 @@ import {
   focusReturnTarget,
   mergeParts,
   modalFocusTarget,
+  openedFrom,
   provide,
   resolveSlot,
   scope,
@@ -165,7 +166,7 @@ export default function Dialog(given: DialogProps): JSX.Element {
     const effect2 = () => {
       void (
         api.value.open &&
-        ((returnTo.value = focusPlace(pressed.value ?? document.activeElement)),
+        ((returnTo.value = focusPlace(openedFrom(pressed.value ?? document.activeElement))),
         (pressed.value = null))
       )
     }

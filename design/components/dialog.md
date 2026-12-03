@@ -166,6 +166,14 @@ Radix modal semantics: focus trap, initial focus (first tabbable in body, else p
 action, else close), focus return to trigger, scroll lock, `aria-labelledby` = title,
 `aria-describedby` = description.
 
+A tab stop is a control the reader reaches with Tab. A control with a negative `tabindex` is not
+one: a RichTextInput's toolbar buttons other than its one stop, which its arrow keys reach, are
+passed over, and focus starts in the text. Where focus returns is read as the panel opens, before
+anything in it takes focus, so a field that takes focus as it mounts (`autoFocus`) does not stand
+in for the control that opened the panel. A command in a menu stands for the menu's trigger
+(`openedFrom`): the menu closes as its command runs, so a ConfirmDialog that guards a Menu's
+destructive command returns focus to the Menu's trigger.
+
 A destructive Button (`tone="danger"`) never has focus on open, so a stray Enter destroys
 nothing. When the footer's rightmost action is destructive, the panel asks whether the user
 meant it and starts on its leftmost safe action, as `initialFocus="dismiss"` does. When every

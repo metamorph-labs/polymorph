@@ -23,6 +23,7 @@ import {
   focusReturnTarget,
   mergeParts,
   modalFocusTarget,
+  openedFrom,
   resolveSlot,
   scope,
   useDirection,
@@ -190,7 +191,7 @@ export default function Lightbox(given: LightboxProps): JSX.Element {
     const effect2 = () => {
       void (
         api.value.open &&
-        ((returnTo.value = focusPlace(pressed.value ?? document.activeElement)),
+        ((returnTo.value = focusPlace(openedFrom(pressed.value ?? document.activeElement))),
         (pressed.value = null))
       )
     }

@@ -23,6 +23,7 @@ import {
   focusReturnTarget,
   mergeParts,
   modalFocusTarget,
+  openedFrom,
   scope,
   useDirection,
   useMachine,
@@ -121,7 +122,7 @@ export default function Drawer(given: DrawerProps): JSX.Element {
       },
     )
     const effect1 = () => {
-      void (api.value.open && (returnTo.value = focusPlace(document.activeElement)))
+      void (api.value.open && (returnTo.value = focusPlace(openedFrom(document.activeElement))))
     }
     watchEffect(
       createMemo(() => api.value.open),

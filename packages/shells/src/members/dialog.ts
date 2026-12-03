@@ -1,4 +1,17 @@
-import { cond, describeMember, el, fx, lit, member, portal, slot, text, when } from '../dsl'
+import {
+  cond,
+  describeMember,
+  el,
+  fx,
+  held,
+  hold,
+  lit,
+  member,
+  portal,
+  slot,
+  text,
+  when,
+} from '../dsl'
 
 const open = (label: string, extra: Record<string, string> = {}) => [
   fx('Button', { label, ...extra }),
@@ -65,7 +78,7 @@ export default describeMember({
     // Where focus returns is recorded as the panel opens, before the trap moves focus into it.
     {
       watch: 'api.open',
-      run: 'api.open && ((returnTo = focusPlace(pressed ?? document.activeElement)), (pressed = null))',
+      run: 'api.open && ((returnTo = focusPlace(openedFrom(pressed ?? document.activeElement))), (pressed = null))',
     },
     // Measured as each body mounts, when its box resizes and when its content changes, because a
     // body of fixed height that gains content does not resize.
@@ -347,6 +360,27 @@ export default describeMember({
           ],
         })),
         footer: [fx('Button', { label: 'Done' })],
+      },
+    },
+    {
+      // The application opens the dialog from its own Button, and the field takes focus as it
+      // mounts. Focus returns to the Button as the dialog closes.
+      name: 'opened by the application — a field takes focus as it mounts',
+      holds: { open: false },
+      before: [
+        fx('Button', {
+          variant: 'outline',
+          tone: 'neutral',
+          label: 'Rename the label',
+          onClick: hold('open', true),
+        }),
+      ],
+      props: { open: held('open'), onOpenChange: hold('open'), title: 'Rename the label' },
+      slots: {
+        default: [
+          fx('FormField', { label: 'Name' }, { default: [fx('Input', { autoFocus: true })] }),
+        ],
+        footer: [fx('Button', { label: 'Save' })],
       },
     },
   ],

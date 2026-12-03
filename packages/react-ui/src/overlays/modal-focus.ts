@@ -1,10 +1,11 @@
 'use client'
 
-import { useCallback, useRef } from 'react'
+import { useCallback, useState } from 'react'
 
 import {
   focusPlace,
   modalFocusTarget,
+  openedFrom,
   returnFocusTo,
   type FocusPlace,
   type InitialFocus,
@@ -35,6 +36,13 @@ import {
  *    left the page by the time the panel closes (a confirm that deletes the
  *    row it was in), focus goes to the focusable element nearest where it
  *    was, by the engine's rule (`returnFocusTo`), not to the body.
+ *
+ * The place is read in the render that opens the panel, before anything in
+ * the panel is committed. A field in the body that takes focus as it mounts
+ * (`autoFocus`) has it by the time Radix's open handler would run, and Radix
+ * does not call that handler when focus is already in the panel. A command in
+ * a menu is read as the menu's trigger (`openedFrom`), because the menu
+ * closes as the command runs and takes the command with it.
  */
 
 /**
@@ -49,16 +57,27 @@ export interface ModalFocusHandlers {
   onCloseAutoFocus: (event: Event) => void
 }
 
+/** Where focus was in the page as a panel opens: the control it was opened from. */
+function openerPlace(): FocusPlace | null {
+  return typeof document === 'undefined' ? null : focusPlace(openedFrom(document.activeElement))
+}
+
 /**
- * The pair of handlers to spread onto a Radix `Dialog.Content`. The open handler
- * fires before the trap moves focus, so it can record where focus came from.
+ * The pair of handlers to spread onto a Radix `Dialog.Content`, given whether
+ * the panel is open.
  */
-export function useModalFocus(prefer: InitialFocus): ModalFocusHandlers {
-  const restoreFocusTo = useRef<FocusPlace | null>(null)
+export function useModalFocus(prefer: InitialFocus, open: boolean): ModalFocusHandlers {
+  // Read in the render where `open` turns true, as React's pattern for state that follows a prop
+  // reads it: before the commit that mounts the panel and anything in it that takes focus.
+  const [opening, setOpening] = useState<{ open: boolean; from: FocusPlace | null }>({
+    open: false,
+    from: null,
+  })
+  if (opening.open !== open) setOpening({ open, from: open ? openerPlace() : opening.from })
+  const restoreFocusTo = opening.from
 
   const onOpenAutoFocus = useCallback(
     (event: Event) => {
-      restoreFocusTo.current = focusPlace(document.activeElement)
       const target = modalFocusTarget(event.currentTarget as HTMLElement, prefer)
       if (!target) return
       event.preventDefault()
@@ -67,11 +86,14 @@ export function useModalFocus(prefer: InitialFocus): ModalFocusHandlers {
     [prefer],
   )
 
-  const onCloseAutoFocus = useCallback((event: Event) => {
-    event.preventDefault()
-    // The panel may still be in the document while its exit plays, so it is passed over.
-    returnFocusTo(restoreFocusTo.current, [event.currentTarget as Element | null])
-  }, [])
+  const onCloseAutoFocus = useCallback(
+    (event: Event) => {
+      event.preventDefault()
+      // The panel may still be in the document while its exit plays, so it is passed over.
+      returnFocusTo(restoreFocusTo, [event.currentTarget as Element | null])
+    },
+    [restoreFocusTo],
+  )
 
   return { onOpenAutoFocus, onCloseAutoFocus }
 }

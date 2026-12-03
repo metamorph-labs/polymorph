@@ -99,7 +99,10 @@ export default describeMember({
   state: { returnTo: 'null as ReturnType<typeof focusPlace>', overflowing: 'false' },
   effects: [
     // Recorded as the drawer opens, before the trap moves focus into it.
-    { watch: 'api.open', run: 'api.open && (returnTo = focusPlace(document.activeElement))' },
+    {
+      watch: 'api.open',
+      run: 'api.open && (returnTo = focusPlace(openedFrom(document.activeElement)))',
+    },
     // Measured as each body mounts, when its box resizes and when its content changes.
     {
       watch: 'body',

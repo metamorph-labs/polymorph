@@ -111,7 +111,7 @@ export function Command({
   spoken = defaultSpoken,
   closeOnSelect = true,
 }: CommandProps) {
-  const focus = useModalFocus('primary')
+  const focus = useModalFocus('primary', open)
 
   // An agent chooses a command by its id, open or not, and the command's own `onSelect` runs; a
   // palette that is open then closes unless it chains, as after a person's choice. A close asks

@@ -11,6 +11,7 @@ import type { ComponentStates } from '@polymorph/solid'
 
 import Button from '../controls/Button'
 import ConfirmDialog from './ConfirmDialog'
+import Menu from './Menu'
 
 export const states: ComponentStates = {
   component: 'ConfirmDialog',
@@ -166,6 +167,40 @@ export const states: ComponentStates = {
             trigger={<Button variant="ghost" tone="neutral" label="Delete project" />}
             {...overrides}
           />
+        )
+      },
+    },
+    {
+      name: 'opened from a menu command — focus returns to the menu’s trigger',
+      render: (overrides = {}) => {
+        const held = createMutable({ open: false })
+        return (
+          <>
+            <Menu
+              items={[
+                { label: 'Rename', onSelect: () => {} },
+                {
+                  label: 'Delete',
+                  tone: 'danger',
+                  onSelect: () => {
+                    held.open = true
+                  },
+                },
+              ]}
+              trigger={<Button variant="outline" tone="neutral" label="Label actions" />}
+            />
+            <ConfirmDialog
+              open={held.open}
+              onOpenChange={(value: typeof held.open) => {
+                held.open = value
+              }}
+              title="Delete the label?"
+              description="It leaves every ticket it is on."
+              confirmLabel="Delete label"
+              onConfirm={() => {}}
+              {...overrides}
+            />
+          </>
         )
       },
     },

@@ -119,7 +119,7 @@ export function Lightbox({
   const last = index === images.length - 1
 
   // Dialog's policy: the panel holds no body and no footer, so focus starts on close.
-  const focus = useModalFocus('primary')
+  const focus = useModalFocus('primary', open)
 
   const previousPart = useRef<HTMLDivElement>(null)
   const nextPart = useRef<HTMLDivElement>(null)

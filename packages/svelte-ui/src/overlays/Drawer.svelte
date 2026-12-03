@@ -20,6 +20,7 @@ import {
   joinSlot,
   modalFocusTarget,
   normalizeProps,
+  openedFrom,
   useDirection,
   watchEffect,
 } from '@polymorph/svelte'
@@ -127,7 +128,7 @@ const panelPresent = usePresence(
   },
 )
 const effect1 = () => {
-  api.open && (returnTo = focusPlace(document.activeElement))
+  api.open && (returnTo = focusPlace(openedFrom(document.activeElement)))
 }
 watchEffect(effect1, { watch: () => api.open })
 let release2: (() => void) | undefined

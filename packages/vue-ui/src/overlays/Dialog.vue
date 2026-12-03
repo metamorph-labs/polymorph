@@ -28,6 +28,7 @@ import {
   focusPlace,
   focusReturnTarget,
   modalFocusTarget,
+  openedFrom,
   slottedElements,
   useDirection,
   useMediaQuery,
@@ -137,7 +138,8 @@ const effect1 = () => {
 onMounted(effect1)
 const effect2 = () => {
   api.value.open &&
-    ((returnTo.value = focusPlace(pressed.value ?? document.activeElement)), (pressed.value = null))
+    ((returnTo.value = focusPlace(openedFrom(pressed.value ?? document.activeElement))),
+    (pressed.value = null))
 }
 onMounted(effect2)
 watch(() => api.value.open, effect2, { flush: 'post' })

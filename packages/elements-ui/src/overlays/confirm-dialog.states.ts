@@ -10,6 +10,7 @@ import { holding, listen, type ComponentStates } from '@polymorph/elements'
 
 import '../controls/Button'
 import './ConfirmDialog'
+import './Menu'
 
 export const states: ComponentStates = {
   component: 'ConfirmDialog',
@@ -116,6 +117,26 @@ export const states: ComponentStates = {
         listen(e0, 'poly-confirm', () => {})
       },
       types: { into: '[data-member="confirm-dialog"] input', text: 'acme-bulling' },
+    },
+    {
+      name: 'opened from a menu command — focus returns to the menu’s trigger',
+      html: `<poly-menu>
+  <poly-button slot="trigger" variant="outline" tone="neutral" label="Label actions"></poly-button>
+</poly-menu>
+<poly-confirm-dialog title="Delete the label?" description="It leaves every ticket it is on." confirm-label="Delete label"></poly-confirm-dialog>`,
+      subject: 'poly-confirm-dialog',
+      setup: (find) => {
+        const held = holding({ open: false })
+        const e0 = find('poly-menu', 0)
+        e0.items = [
+          { label: 'Rename', onSelect: () => {} },
+          { label: 'Delete', tone: 'danger', onSelect: () => held.set('open', true) },
+        ]
+        const e1 = find('poly-confirm-dialog', 0)
+        held.bind('open', e1, 'open')
+        listen(e1, 'poly-open-change', (value) => held.set('open', value))
+        listen(e1, 'poly-confirm', () => {})
+      },
     },
   ],
 }

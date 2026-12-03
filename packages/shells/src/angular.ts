@@ -2394,8 +2394,12 @@ export function renderAngularStates(
       return `(${declare(renders, params.flatMap(parameterParts), place, when)} as TemplateRef<never>)`
     }
     if (branded(value, 'held')) return `this.${heldName(place, (value as { held: string }).held)}()`
+    // A callback inside a value (a Menu item's `onSelect`) sets a held value, as a handler does.
     if (branded(value, 'hold', ['to'])) {
-      throw new Error(`shells: ${shell.member}'s fixture holds a value outside a handler`)
+      const { hold, to } = value as { hold: string; to?: FixtureValue }
+      return 'to' in value
+        ? `(() => this.${heldName(place, hold)}.set(${literal(to, place)}))`
+        : `((value: unknown) => this.${heldName(place, hold)}.set(value as never))`
     }
     if (Array.isArray(value)) return `[${value.map((entry) => literal(entry, place)).join(', ')}]`
     if (value !== null && typeof value === 'object') {

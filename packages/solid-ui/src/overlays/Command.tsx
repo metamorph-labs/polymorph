@@ -21,6 +21,7 @@ import {
   focusPlace,
   focusReturnTarget,
   mergeParts,
+  openedFrom,
   scope,
   useDirection,
   useMachine,
@@ -146,7 +147,7 @@ export default function Command(given: CommandProps): JSX.Element {
       { side: 'bottom', align: 'center' },
     )
     const effect1 = () => {
-      void (api.value.open && (returnTo.value = focusPlace(document.activeElement)))
+      void (api.value.open && (returnTo.value = focusPlace(openedFrom(document.activeElement))))
     }
     watchEffect(
       createMemo(() => api.value.open),

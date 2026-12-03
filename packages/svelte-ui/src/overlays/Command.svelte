@@ -19,6 +19,7 @@ import {
   focusReturnTarget,
   joinSlot,
   normalizeProps,
+  openedFrom,
   useDirection,
   watchEffect,
   type IconRole,
@@ -135,7 +136,7 @@ const panelPresent = usePresence(
   { side: 'bottom', align: 'center' },
 )
 const effect1 = () => {
-  api.open && (returnTo = focusPlace(document.activeElement))
+  api.open && (returnTo = focusPlace(openedFrom(document.activeElement)))
 }
 watchEffect(effect1, { watch: () => api.open })
 let release2: (() => void) | undefined
