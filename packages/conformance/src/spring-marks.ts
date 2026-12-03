@@ -9,10 +9,11 @@ import type { Mounted, MountAdapter } from './run'
 /**
  * The law for a mark that springs to each new place (`design/motion/motion.md` §9: a spring
  * binding on `transform`), which every web renderer calls with its own adapter: Switch's thumb
- * (`switch.thumb`). The contract grammar has no motion statement, so the law is written here.
+ * (`switch.thumb`) and the Tabs rule (`tabs.indicator`), along the strip and down a vertical one.
+ * The contract grammar has no motion statement, so the law is written here.
  *
- * When the value changes, the mark starts where it was on screen and moves to its new place on a
- * spring run by the motion engine: a Web Animation of `translate` whose easing is the spring
+ * When the value changes, the mark starts where it was on screen, at its old length, and moves to
+ * its new place on a spring run by the motion engine: Web Animations whose easing is the spring
  * sampled into `linear()`. A change during the move starts from where the mark is on screen. At
  * the `none` temperament and under reduced motion the mark jumps.
  *
@@ -29,6 +30,8 @@ export interface SpringMarksLaw {
 interface Case {
   readonly member: string
   readonly state: string
+  /** The axis the mark moves along. */
+  readonly axis: 'x' | 'y'
   /** The mark that moves. */
   mark(root: HTMLElement): HTMLElement
   /** What a person presses to move the mark, and to move it back. */
@@ -42,13 +45,39 @@ const one = (root: ParentNode, selector: string): HTMLElement => {
   return found
 }
 
+/** The Tabs rule: the strip's one child that is not a tab. */
+const rule = (root: HTMLElement) => one(root, '[role="tablist"] > :not([role="tab"])')
+const tab = (index: number) => (root: HTMLElement) => {
+  const found = root.querySelectorAll<HTMLElement>('[role="tab"]')[index]
+  if (found === undefined) throw new Error(`no tab ${index}`)
+  return found
+}
+
 const CASES: readonly Case[] = [
   {
     member: 'Switch',
     state: 'off',
+    axis: 'x',
     mark: (root) => one(one(root, '[role="switch"]'), '[data-state]'),
     press: (root) => one(root, '[role="switch"]'),
     back: (root) => one(root, '[role="switch"]'),
+  },
+  {
+    // Tabs of different lengths, so the rule's length changes with its place.
+    member: 'Tabs',
+    state: 'icons and counts — the active tab’s count takes the accent',
+    axis: 'x',
+    mark: rule,
+    press: tab(1),
+    back: tab(0),
+  },
+  {
+    member: 'Tabs',
+    state: 'vertical — the same strip turned on its side',
+    axis: 'y',
+    mark: rule,
+    press: tab(1),
+    back: tab(0),
   },
 ]
 
@@ -106,8 +135,15 @@ function seek(running: readonly Animation[], at: number): void {
   }
 }
 
-const left = (element: Element) => element.getBoundingClientRect().left
-const width = (element: Element) => element.getBoundingClientRect().width
+/** Where the mark starts along its axis, and its length along it, on screen. */
+const start = (entry: Case, element: Element) => {
+  const box = element.getBoundingClientRect()
+  return entry.axis === 'x' ? box.left : box.top
+}
+const length = (entry: Case, element: Element) => {
+  const box = element.getBoundingClientRect()
+  return entry.axis === 'x' ? box.width : box.height
+}
 
 export function springMarksLaw(law: SpringMarksLaw): void {
   describe(`a mark that springs to its place in ${law.shell}`, () => {
@@ -126,7 +162,7 @@ export function springMarksLaw(law: SpringMarksLaw): void {
       const root = mounted.root
       const mark = await vi.waitFor(() => {
         const found = entry.mark(root)
-        expect(width(found)).toBeGreaterThan(0)
+        expect(length(entry, found)).toBeGreaterThan(0)
         return found
       })
       await vi.waitFor(() => expect(mark.getAnimations()).toHaveLength(0))
@@ -134,9 +170,11 @@ export function springMarksLaw(law: SpringMarksLaw): void {
     }
 
     for (const entry of CASES) {
-      it(`${entry.member} moves its mark from where it was to its new place on a spring`, async () => {
+      const name = `${entry.member} (${entry.state})`
+
+      it(`${name} moves its mark from where it was to its new place on a spring`, async () => {
         const { root, mark } = await rest(entry)
-        const before = { left: left(mark), width: width(mark) }
+        const before = { start: start(entry, mark), length: length(entry, mark) }
         const running = await moves(mark, () => userEvent.click(entry.press(root)))
         expect(running, 'nothing moved the mark').not.toHaveLength(0)
         for (const animation of running) {
@@ -144,46 +182,47 @@ export function springMarksLaw(law: SpringMarksLaw): void {
           expect(Number(animation.effect?.getComputedTiming().duration)).toBeGreaterThan(0)
         }
         seek(running, 0)
-        expect(Math.abs(left(mark) - before.left)).toBeLessThan(1)
-        expect(Math.abs(width(mark) - before.width)).toBeLessThan(1)
+        expect(Math.abs(start(entry, mark) - before.start)).toBeLessThan(1)
+        expect(Math.abs(length(entry, mark) - before.length)).toBeLessThan(1)
         for (const animation of running) animation.finish()
         await frame()
-        expect(Math.abs(left(mark) - before.left)).toBeGreaterThan(1)
+        expect(Math.abs(start(entry, mark) - before.start)).toBeGreaterThan(1)
       })
 
-      it(`${entry.member} starts a change during the move from where the mark is on screen`, async () => {
+      it(`${name} starts a change during the move from where the mark is on screen`, async () => {
         const { root, mark } = await rest(entry)
         const first = await moves(mark, () => userEvent.click(entry.press(root)))
         expect(first).not.toHaveLength(0)
         seek(first, 0.4)
-        const midway = left(mark)
+        const midway = { start: start(entry, mark), length: length(entry, mark) }
         const second = await moves(mark, () => userEvent.click(entry.back(root)))
         expect(second).not.toHaveLength(0)
         seek(second, 0)
-        expect(Math.abs(left(mark) - midway)).toBeLessThan(1)
+        expect(Math.abs(start(entry, mark) - midway.start)).toBeLessThan(1)
+        expect(Math.abs(length(entry, mark) - midway.length)).toBeLessThan(1)
       })
 
-      it(`${entry.member} moves its mark at once at \`none\``, async () => {
+      it(`${name} moves its mark at once at \`none\``, async () => {
         document.documentElement.setAttribute('data-motion', 'none')
         const { root, mark } = await rest(entry)
-        const before = left(mark)
+        const before = start(entry, mark)
         const running = await moves(mark, () => userEvent.click(entry.press(root)))
         expect(running).toHaveLength(0)
-        expect(Math.abs(left(mark) - before)).toBeGreaterThan(1)
+        expect(Math.abs(start(entry, mark) - before)).toBeGreaterThan(1)
       })
 
       it.skipIf(NO_MEDIA_EMULATION)(
-        `${entry.member} moves its mark at once under reduced motion`,
+        `${name} moves its mark at once under reduced motion`,
         async () => {
           await devtools().send('Emulation.setEmulatedMedia', {
             features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
           })
           try {
             const { root, mark } = await rest(entry)
-            const before = left(mark)
+            const before = start(entry, mark)
             const running = await moves(mark, () => userEvent.click(entry.press(root)))
             expect(running).toHaveLength(0)
-            expect(Math.abs(left(mark) - before)).toBeGreaterThan(1)
+            expect(Math.abs(start(entry, mark) - before)).toBeGreaterThan(1)
           } finally {
             await devtools().send('Emulation.setEmulatedMedia', { features: [] })
           }

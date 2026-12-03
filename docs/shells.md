@@ -284,14 +284,13 @@ make a visually hidden native input the control; the recipes draw the focus ring
 and the conformance runner finds the box as a button, so Checkbox, Switch and RadioGroup render a
 `<button>` with the role and take the value and its transitions from the machine.
 
-Tabs' indicator is Zag's measured rule, which the machine slides with a CSS transition it writes
-inline. The recipe's `slide` class gives that transition the motion tokens' surface duration and
-standard curve, so a temperament rescales it, `none` makes it a jump, and reduced motion turns it
-off. The React member plays the `tabs.indicator` spring through the motion engine instead. A
-shell's slide ends where React's does, but it is a timed curve, so it does not carry its speed into
-a second change that interrupts it. Playing the spring would take a construct of its own in the
-language and a composable in each foundation, and two animators on one element, the machine's
-transition and the engine's.
+Tabs' indicator is Zag's measured rule, which the machine places under the current tab. The machine
+writes a CSS transition of the rule's place inline, and the recipe turns it off. The description's
+effect calls the engine's `followPlace` on the rule, which springs it from where it was on screen to
+its new place on `translate` and `scale`, on the `tabs.indicator` spring, as React's
+`MotionIndicator` does. So the rule moves the same way in every renderer, carries its speed into a
+second change that interrupts it, and jumps at `none` and under reduced motion. Switch's thumb,
+which the recipe places by the switch's state, springs the same way on `switch.thumb`.
 
 **A server render and hydration.** Every states fixture entry renders on a server and hydrates in
 a browser with no mismatch (`packages/vue-ui/server-render.test.ts`). Two things in the renderer
@@ -333,7 +332,7 @@ focus returns to it), `followHighlight`, `returnFocus` and `roveRadio` (the focu
 machine leaves to its renderer), `revealInline` (the scroll that brings the current tab inside a
 Tabs strip wider than its container, and scrolls nothing else), `slideIndicator` (the travel of
 SegmentedControl's chip from the segment it marked to the one it marks now), `followPlace` (the
-spring of Switch's thumb to each new place), `watchSections` and
+spring of Switch's thumb and the Tabs rule to each new place), `watchSections` and
 `jumpToSection` (the section of a page a TableOfContents marks, and its links' clicks),
 `devWarning` (a development
 warning for a law a type cannot express, as React's `useDevWarning`), `agentMember`, `agentFill`

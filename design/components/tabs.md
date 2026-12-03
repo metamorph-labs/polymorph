@@ -102,9 +102,13 @@ current tab past the box's end edge.
 
 ## Motion
 
-- Indicator slides between triggers: spring `default` on transform (translateX + scaleX,
-  measured by the motion engine's `MotionIndicator`). Reduced motion / `none`: the
-  indicator jumps (fade projection).
+- Indicator slides between triggers: the `tabs.indicator` binding, spring `default`, run
+  by the motion engine in every web renderer. React's `MotionIndicator` sets the rule's
+  place and springs `translate` and `width`. A renderer on Zag's machine springs the rule
+  from where it was to the place the machine gives it, on `translate` and `scale`
+  (`followPlace`), and the recipe turns off the transition Zag writes. A change during the
+  slide starts from where the rule is on screen. Reduced motion / `none`: the indicator
+  jumps.
 - Content swap: `fade` at `surface` class. No slide, because tabs are peers and have no
   direction.
 - The scroll to the current tab follows the motion tokens without owning any, as

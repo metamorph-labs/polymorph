@@ -14,7 +14,11 @@ Each motion is still instant at the `none` temperament and under reduced motion.
 
 - `Switch`'s thumb springs to its new place on the `switch.thumb` spring. It used to ease on a CSS
   transition, which starts again from rest when a person toggles the switch mid-move; the spring
-  carries its speed into the reversal.
+  carries its speed into the reversal. In a right-to-left page an on Switch holds its thumb at the
+  track's left end; it used to sit past the track's right edge.
+- `Tabs`' rule springs to the current tab on the `tabs.indicator` spring in the Vue, Svelte, Solid,
+  Angular and element renderers, as React's does. It used to ease on the transition Zag's machine
+  writes, which the recipe now turns off.
 
 `@polymorph/engine` exports `followPlace(mark, binding)` from its root, which springs an
 always-present mark from where it is on screen to the place its stylesheet or machine gives it.

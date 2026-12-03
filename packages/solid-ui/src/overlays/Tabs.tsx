@@ -15,9 +15,9 @@ import {
   Icon,
   agentMember,
   claimSlot,
-  classes,
   createDerived,
   elementRef,
+  followPlace,
   idPart,
   mergeParts,
   ownerContext,
@@ -91,6 +91,7 @@ export default function Tabs(given: TabsProps): JSX.Element {
       },
     })
     const uid = createUniqueId()
+    const indicator = elementRef<HTMLElement>()
     const list = elementRef<HTMLElement>()
     const documentDirection = useDirection(() => list.value)
     const service = useMachine(
@@ -138,6 +139,20 @@ export default function Tabs(given: TabsProps): JSX.Element {
     let release3: (() => void) | undefined
     const effect3 = () => {
       release3?.()
+      const ran = followPlace(indicator.value, 'tabs.indicator')
+      release3 = () => {
+        ran()
+      }
+    }
+    watchEffect(
+      createMemo(() => indicator.value),
+      effect3,
+      true,
+    )
+    onCleanup(() => release3?.())
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
       const ran = agentMember({
         member: 'Tabs',
         element: () => list.value,
@@ -156,12 +171,12 @@ export default function Tabs(given: TabsProps): JSX.Element {
           },
         },
       })
-      release3 = () => {
+      release4 = () => {
         ran()
       }
     }
-    onMount(effect3)
-    onCleanup(() => release3?.())
+    onMount(effect4)
+    onCleanup(() => release4?.())
     return (
       <div {...mergeParts(api.value.getRootProps(), { class: styles.root, 'data-member': 'tabs' })}>
         {/* list */}
@@ -204,7 +219,7 @@ export default function Tabs(given: TabsProps): JSX.Element {
           {/* indicator */}
           <div
             {...mergeParts(api.value.getIndicatorProps(), {
-              class: classes(styles.indicator, styles.slide),
+              class: styles.indicator,
               style: {
                 'inline-size':
                   props.orientation === 'vertical'
@@ -216,6 +231,7 @@ export default function Tabs(given: TabsProps): JSX.Element {
                     : undefined,
               },
             })}
+            ref={indicator.attach}
           />
         </div>
         {props.children}

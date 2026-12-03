@@ -14,6 +14,7 @@ import { normalizeProps, useMachine } from '@zag-js/vue'
 import {
   Icon,
   agentMember,
+  followPlace,
   idPart,
   revealInline,
   useDirection,
@@ -59,6 +60,7 @@ const props = withDefaults(defineProps<TabsProps>(), {
 const emit = defineEmits<{ change: [value: string] }>()
 defineSlots<{ default: (props: Record<string, never>) => unknown }>()
 const uid = useId()
+const indicator = useTemplateRef<HTMLElement>('indicator')
 const list = useTemplateRef<HTMLElement>('list')
 const documentDirection = useDirection(() => list.value)
 const service = useMachine(
@@ -109,6 +111,17 @@ watch(() => api.value.value, effect2, { flush: 'post' })
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
+  const ran = followPlace(indicator.value, 'tabs.indicator')
+  release3 = () => {
+    ran()
+  }
+}
+onMounted(effect3)
+watch(() => indicator.value, effect3, { flush: 'post' })
+onBeforeUnmount(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const ran = agentMember({
     member: 'Tabs',
     element: () => list.value,
@@ -127,12 +140,12 @@ const effect3 = () => {
       },
     },
   })
-  release3 = () => {
+  release4 = () => {
     ran()
   }
 }
-onMounted(effect3)
-onBeforeUnmount(() => release3?.())
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
@@ -163,8 +176,9 @@ onBeforeUnmount(() => release3?.())
       </template>
       <!-- indicator -->
       <div
+        ref="indicator"
         v-bind="api.getIndicatorProps()"
-        :class="[styles.indicator, styles.slide]"
+        :class="styles.indicator"
         :style="{
           inlineSize:
             orientation === 'vertical'

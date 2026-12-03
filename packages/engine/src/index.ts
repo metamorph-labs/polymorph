@@ -216,7 +216,7 @@ export { revealInline } from './conventions/reveal'
 
 /* The travel of an indicator that marks one item of a row, such as SegmentedControl's chip,
    which every framework's member starts after a change of its value, and the spring of a mark
-   whose place the stylesheet or a machine sets, such as Switch's thumb. */
+   whose place the stylesheet or a machine sets, such as Switch's thumb and the Tabs rule. */
 export { followPlace, slideIndicator } from './conventions/indicator'
 
 /* A toolbar's roving tab stop and keys, and the places of a bar at the selected
