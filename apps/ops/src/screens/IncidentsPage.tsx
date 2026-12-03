@@ -3,13 +3,14 @@ import { useMemo, useState } from 'react'
 import {
   Badge,
   Button,
+  DataTable,
   FilterBar,
   Link,
   ListPage,
   SearchInput,
   SegmentedControl,
   Select,
-  Table,
+  type EmptyStateProps,
 } from '@polymorph/react-ui'
 
 import type { Severity } from '../data/types'
@@ -61,6 +62,20 @@ export function IncidentsPage() {
   }
   const open = openIncidents(state.incidents).length
   const noneOpen = show === 'open' && query === '' && severity === null
+
+  const emptyState: EmptyStateProps = noneOpen
+    ? {
+        icon: 'success',
+        title: words.noneOpenTitle,
+        description: words.noneOpenBody,
+        action: <Button variant="soft" label={words.filters.all} onClick={clear} />,
+      }
+    : {
+        icon: 'warning',
+        title: words.emptyTitle,
+        description: words.emptyBody,
+        action: <Button variant="soft" label={words.clear} onClick={clear} />,
+      }
 
   return (
     <ListPage
@@ -114,64 +129,72 @@ export function IncidentsPage() {
         </FilterBar>
       }
       empty={rows.length === 0}
-      emptyState={
-        noneOpen
-          ? {
-              icon: 'success',
-              title: words.noneOpenTitle,
-              description: words.noneOpenBody,
-              action: <Button variant="soft" label={words.filters.all} onClick={clear} />,
-            }
-          : {
-              icon: 'warning',
-              title: words.emptyTitle,
-              description: words.emptyBody,
-              action: <Button variant="soft" label={words.clear} onClick={clear} />,
-            }
-      }
+      emptyState={emptyState}
     >
-      <Table label={words.title} caption={words.title}>
-        <Table.Head>
-          <Table.Row>
-            <Table.Header>{words.columns.incident}</Table.Header>
-            <Table.Header>{words.columns.severity}</Table.Header>
-            <Table.Header>{words.columns.status}</Table.Header>
-            <Table.Header>{words.columns.services}</Table.Header>
-            <Table.Header>{words.columns.commander}</Table.Header>
-            <Table.Header numeric>{words.columns.started}</Table.Header>
-            <Table.Header numeric>{words.columns.lasted}</Table.Header>
-          </Table.Row>
-        </Table.Head>
-        <Table.Body>
-          {rows.map((incident) => (
-            <Table.Row key={incident.id}>
-              <Table.Cell>
-                <Link
-                  href={paths.incident(incident.id)}
-                >{`${incident.id} · ${incident.title}`}</Link>
-              </Table.Cell>
-              <Table.Cell>
-                <Badge tone={SEVERITY_TONE[incident.severity]}>
-                  {SEVERITY_LABEL[incident.severity]}
-                </Badge>
-              </Table.Cell>
-              <Table.Cell>
-                <Badge tone={INCIDENT_TONE[incident.status]}>
-                  {INCIDENT_STATUS[incident.status]}
-                </Badge>
-              </Table.Cell>
-              <Table.Cell>{names(incident.serviceIds)}</Table.Cell>
-              <Table.Cell>{nameOf(incident.commanderId)}</Table.Cell>
-              <Table.Cell numeric>{ago(incident.startedAt, now)}</Table.Cell>
-              <Table.Cell numeric>
-                {incident.resolvedAt === null
-                  ? `${span(now - incident.startedAt)}, ${words.ongoing}`
-                  : span(incident.resolvedAt - incident.startedAt)}
-              </Table.Cell>
-            </Table.Row>
-          ))}
-        </Table.Body>
-      </Table>
+      <DataTable
+        label={words.title}
+        data={rows}
+        getRowId={(incident) => incident.id}
+        emptyState={emptyState}
+        columns={[
+          {
+            key: 'incident',
+            header: words.columns.incident,
+            width: 'fill',
+            cell: (incident) => (
+              <Link href={paths.incident(incident.id)}>{`${incident.id} · ${incident.title}`}</Link>
+            ),
+          },
+          {
+            key: 'severity',
+            header: words.columns.severity,
+            cell: (incident) => (
+              <Badge tone={SEVERITY_TONE[incident.severity]}>
+                {SEVERITY_LABEL[incident.severity]}
+              </Badge>
+            ),
+          },
+          {
+            key: 'status',
+            header: words.columns.status,
+            cell: (incident) => (
+              <Badge tone={INCIDENT_TONE[incident.status]}>
+                {INCIDENT_STATUS[incident.status]}
+              </Badge>
+            ),
+          },
+          {
+            key: 'services',
+            header: words.columns.services,
+            width: 'md',
+            hideOrder: 3,
+            cell: (incident) => names(incident.serviceIds),
+          },
+          {
+            key: 'commander',
+            header: words.columns.commander,
+            hideOrder: 2,
+            cell: (incident) => nameOf(incident.commanderId),
+          },
+          {
+            key: 'started',
+            header: words.columns.started,
+            numeric: true,
+            hideOrder: 4,
+            cell: (incident) => ago(incident.startedAt, now),
+          },
+          {
+            key: 'lasted',
+            header: words.columns.lasted,
+            numeric: true,
+            hideOrder: 1,
+            cell: (incident) =>
+              incident.resolvedAt === null
+                ? `${span(now - incident.startedAt)}, ${words.ongoing}`
+                : span(incident.resolvedAt - incident.startedAt),
+          },
+        ]}
+      />
     </ListPage>
   )
 }

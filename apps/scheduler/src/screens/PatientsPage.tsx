@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import {
   Avatar,
   Button,
+  DataTable,
   FilterBar,
   Inline,
   Link,
@@ -12,7 +13,7 @@ import {
   Select,
   Skeleton,
   Stack,
-  Table,
+  type EmptyStateProps,
   Text,
   type SortDirection,
 } from '@polymorph/react-ui'
@@ -123,21 +124,15 @@ export function PatientsPage() {
     setShow(null)
     setPage(1)
   }
-  const header = (key: SortKey, label: string) => (
-    <Table.Header
-      sortable
-      {...(sort.key === key ? { sortDirection: sort.direction } : {})}
-      onSort={() => {
-        setSort({
-          key,
-          direction: sort.key === key && sort.direction === 'asc' ? 'desc' : 'asc',
-        })
-        setPage(1)
-      }}
-    >
-      {label}
-    </Table.Header>
-  )
+  const emptyState: EmptyStateProps =
+    rows.length === 0
+      ? { icon: 'team', title: words.noneTitle, description: words.noneBody }
+      : {
+          icon: 'search',
+          title: words.emptyTitle,
+          description: words.emptyBody,
+          action: <Button variant="soft" label={words.emptyAction} onClick={clear} />,
+        }
   const visitCell = (visit: Appointment | undefined) =>
     visit === undefined ? (
       <Text size="sm" tone="secondary">
@@ -200,16 +195,7 @@ export function PatientsPage() {
         </FilterBar>
       }
       empty={ready && matching.length === 0}
-      emptyState={
-        rows.length === 0
-          ? { icon: 'team', title: words.noneTitle, description: words.noneBody }
-          : {
-              icon: 'search',
-              title: words.emptyTitle,
-              description: words.emptyBody,
-              action: <Button variant="soft" label={words.emptyAction} onClick={clear} />,
-            }
-      }
+      emptyState={emptyState}
     >
       {!ready ? (
         <Stack gap={3} p={5}>
@@ -219,49 +205,75 @@ export function PatientsPage() {
         </Stack>
       ) : (
         <Stack gap={4}>
-          <Table label={words.table} caption={words.table}>
-            <Table.Head>
-              <Table.Row>
-                {header('name', words.columns.name)}
-                {header('born', words.columns.born)}
-                <Table.Header>{words.columns.phone}</Table.Header>
-                <Table.Header>{words.columns.clinic}</Table.Header>
-                {header('next', words.columns.next)}
-                {header('last', words.columns.last)}
-              </Table.Row>
-            </Table.Head>
-            <Table.Body>
-              {shown.map(({ patient, next, last }) => (
-                <Table.Row key={patient.id}>
-                  <Table.Cell>
-                    <Inline gap={3} align="center" wrap={false}>
-                      <Avatar name={fullName(patient)} size="md" />
-                      <Stack gap={0}>
-                        <Link href={paths.patient(patient.id)} variant="standalone">
-                          {fullName(patient)}
-                        </Link>
-                        <Text size="sm" tone="secondary">
-                          {words.number(patient.id)}
-                        </Text>
-                      </Stack>
-                    </Inline>
-                  </Table.Cell>
-                  <Table.Cell>
-                    {words.bornCell(
-                      format.date(patient.dob),
-                      WORDS.common.age(ageOn(patient.dob, today)),
-                    )}
-                  </Table.Cell>
-                  <Table.Cell>{phoneText(patient.phone)}</Table.Cell>
-                  <Table.Cell>
-                    {app.clinic(patient.clinicId)?.name ?? WORDS.common.clinic}
-                  </Table.Cell>
-                  <Table.Cell>{visitCell(next)}</Table.Cell>
-                  <Table.Cell>{visitCell(last)}</Table.Cell>
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table>
+          <DataTable
+            label={words.table}
+            data={shown}
+            getRowId={({ patient }) => patient.id}
+            getRowName={({ patient }) => fullName(patient)}
+            sort={sort}
+            onSortChange={(next) => {
+              setSort(next as typeof sort)
+              setPage(1)
+            }}
+            emptyState={emptyState}
+            columns={[
+              {
+                key: 'name',
+                header: words.columns.name,
+                sortable: true,
+                width: 'fill',
+                cell: ({ patient }) => (
+                  <Inline gap={3} align="center" wrap={false}>
+                    <Avatar name={fullName(patient)} size="md" />
+                    <Stack gap={0}>
+                      <Link href={paths.patient(patient.id)} variant="standalone">
+                        {fullName(patient)}
+                      </Link>
+                      <Text size="sm" tone="secondary">
+                        {words.number(patient.id)}
+                      </Text>
+                    </Stack>
+                  </Inline>
+                ),
+              },
+              {
+                key: 'born',
+                header: words.columns.born,
+                sortable: true,
+                hideOrder: 3,
+                cell: ({ patient }) =>
+                  words.bornCell(
+                    format.date(patient.dob),
+                    WORDS.common.age(ageOn(patient.dob, today)),
+                  ),
+              },
+              {
+                key: 'phone',
+                header: words.columns.phone,
+                hideOrder: 4,
+                cell: ({ patient }) => phoneText(patient.phone),
+              },
+              {
+                key: 'clinic',
+                header: words.columns.clinic,
+                hideOrder: 1,
+                cell: ({ patient }) => app.clinic(patient.clinicId)?.name ?? WORDS.common.clinic,
+              },
+              {
+                key: 'next',
+                header: words.columns.next,
+                sortable: true,
+                cell: ({ next }) => visitCell(next),
+              },
+              {
+                key: 'last',
+                header: words.columns.last,
+                sortable: true,
+                hideOrder: 2,
+                cell: ({ last }) => visitCell(last),
+              },
+            ]}
+          />
           {pageCount > 1 ? (
             <Inline justify="end" p={3}>
               <Pagination

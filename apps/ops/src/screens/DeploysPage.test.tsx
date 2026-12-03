@@ -7,7 +7,7 @@ import { audit, open } from '../test/open'
 describe('Deploys', () => {
   it('lists the deploys a page at a time and passes axe', async () => {
     open('/deploys')
-    const table = await screen.findByRole('table', { name: 'Deploys' })
+    const table = await screen.findByRole('grid', { name: 'Deploys' })
     expect(within(table).getAllByRole('row').length).toBe(16)
     expect(screen.getByRole('navigation', { name: 'Pages of deploys' })).toBeTruthy()
     expect(await audit()).toEqual([])
@@ -17,7 +17,7 @@ describe('Deploys', () => {
     open('/deploys')
     await userEvent.click(await screen.findByRole('combobox', { name: 'Status' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Failed' }))
-    const table = await screen.findByRole('table', { name: 'Deploys' })
+    const table = await screen.findByRole('grid', { name: 'Deploys' })
     await vi.waitFor(() => expect(within(table).queryByText('Succeeded')).toBeNull())
     await userEvent.fill(await screen.findByRole('searchbox', { name: 'Search deploys' }), 'zzz')
     expect(await screen.findByRole('heading', { name: 'No deploys match' })).toBeTruthy()

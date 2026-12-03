@@ -7,7 +7,7 @@ import { DATA, SLOW } from '../test/fixtures'
 import { open } from '../test/open'
 
 const rows = () =>
-  within(screen.getByRole('table', { name: 'Registered patients' }))
+  within(screen.getByRole('grid', { name: 'Registered patients' }))
     .getAllByRole('row')
     .slice(1)
 
@@ -23,8 +23,8 @@ describe('Patients', () => {
 
   it('shows rows of placeholders while it loads', async () => {
     open('/patients', { pace: SLOW })
-    expect(screen.queryByRole('table', { name: 'Registered patients' })).toBeNull()
-    expect(await screen.findByRole('table', { name: 'Registered patients' })).toBeTruthy()
+    expect(screen.queryByRole('grid', { name: 'Registered patients' })).toBeNull()
+    expect(await screen.findByRole('grid', { name: 'Registered patients' })).toBeTruthy()
   })
 
   it('finds a patient by part of a name and by a phone number', async () => {

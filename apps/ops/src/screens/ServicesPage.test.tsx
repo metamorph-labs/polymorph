@@ -7,7 +7,7 @@ import { audit, open } from '../test/open'
 describe('Services', () => {
   it('lists every service and passes axe', async () => {
     open('/services')
-    const table = await screen.findByRole('table', { name: 'Services' })
+    const table = await screen.findByRole('grid', { name: 'Services' })
     expect(within(table).getAllByRole('row').length).toBe(13)
     expect(await audit()).toEqual([])
   })
@@ -22,14 +22,14 @@ describe('Services', () => {
     await userEvent.click(
       screen.getAllByRole('button', { name: 'Clear filters' })[0] as HTMLElement,
     )
-    expect(await screen.findByRole('table', { name: 'Services' })).toBeTruthy()
+    expect(await screen.findByRole('grid', { name: 'Services' })).toBeTruthy()
   })
 
   it('filters by health', async () => {
     open('/services')
     await userEvent.click(await screen.findByRole('combobox', { name: 'Health' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Degraded' }))
-    const table = await screen.findByRole('table', { name: 'Services' })
+    const table = await screen.findByRole('grid', { name: 'Services' })
     await vi.waitFor(() => expect(within(table).getAllByRole('row').length).toBe(2))
     expect(within(table).getByRole('link', { name: 'rates' })).toBeTruthy()
   })

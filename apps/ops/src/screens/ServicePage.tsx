@@ -10,6 +10,7 @@ import {
   Collapsible,
   ConfirmDialog,
   CopyButton,
+  DataTable,
   DescriptionList,
   DetailPage,
   Diff,
@@ -27,7 +28,6 @@ import {
   Select,
   Spinner,
   Stack,
-  Table,
   Tabs,
   Text,
   toast,
@@ -233,94 +233,111 @@ function InstancesTab({ service, env, running }: TabProps) {
 
   return (
     <>
-      <Table label={words.label(service.name)} caption={words.label(service.name)}>
-        <Table.Head>
-          <Table.Row>
-            <Table.Header>{words.id}</Table.Header>
-            <Table.Header>{words.zone}</Table.Header>
-            <Table.Header>{words.status}</Table.Header>
-            <Table.Header>{words.cpu}</Table.Header>
-            <Table.Header>{words.memory}</Table.Header>
-            <Table.Header numeric>{words.uptime}</Table.Header>
-            <Table.Header>{words.actions}</Table.Header>
-          </Table.Row>
-        </Table.Head>
-        <Table.Body>
-          {instances.map((instance) => (
-            <Table.Row key={instance.slot}>
-              <Table.Cell>
-                <Code>{instance.id}</Code>
-              </Table.Cell>
-              <Table.Cell>{instance.zone}</Table.Cell>
-              <Table.Cell>
-                {instance.status === 'restarting' ? (
-                  <Inline gap={2} align="center">
-                    <Spinner size="sm" label={words.restarting} />
-                    <Text size="sm">{words.restarting}</Text>
-                  </Inline>
-                ) : (
-                  <Badge tone="success">{words.healthy}</Badge>
-                )}
-              </Table.Cell>
-              <Table.Cell>
-                <Meter
-                  label={words.cpuLabel(instance.id)}
-                  value={instance.cpu}
-                  warning={75}
-                  danger={90}
-                  valueText={`${instance.cpu}%`}
-                  messages={{ warning: words.high, danger: words.critical }}
-                />
-              </Table.Cell>
-              <Table.Cell>
-                <Meter
-                  label={words.memoryLabel(instance.id)}
-                  value={instance.memory}
-                  warning={80}
-                  danger={92}
-                  valueText={`${instance.memory}%`}
-                  messages={{ warning: words.high, danger: words.critical }}
-                />
-              </Table.Cell>
-              <Table.Cell numeric>{span(now - instance.startedAt)}</Table.Cell>
-              <Table.Cell>
-                <Menu
-                  align="end"
-                  trigger={
-                    <Button
-                      variant="ghost"
-                      tone="neutral"
-                      size="sm"
-                      iconOnly
-                      icon="overflow"
-                      label={words.menu(instance.id)}
-                    />
-                  }
-                  items={[
-                    {
-                      label: words.details,
-                      icon: 'info',
-                      onSelect: () => setOpenSlot(instance.slot),
-                    },
-                    {
-                      label: SERVICE.viewLogs,
-                      icon: 'terminal',
-                      onSelect: () => navigate(paths.stream(service.id)),
-                    },
-                    { kind: 'separator' },
-                    {
-                      label: words.restart,
-                      icon: 'refresh',
-                      disabled: instance.status === 'restarting',
-                      onSelect: () => setRestartSlot(instance.slot),
-                    },
-                  ]}
-                />
-              </Table.Cell>
-            </Table.Row>
-          ))}
-        </Table.Body>
-      </Table>
+      <DataTable
+        label={words.label(service.name)}
+        data={instances}
+        getRowId={(instance) => instance.slot}
+        getRowName={(instance) => instance.id}
+        emptyState={{ title: words.none }}
+        columns={[
+          {
+            key: 'id',
+            header: words.id,
+            width: 'fill',
+            cell: (instance) => <Code>{instance.id}</Code>,
+          },
+          { key: 'zone', header: words.zone, hideOrder: 2, cell: (instance) => instance.zone },
+          {
+            key: 'status',
+            header: words.status,
+            cell: (instance) =>
+              instance.status === 'restarting' ? (
+                <Inline gap={2} align="center">
+                  <Spinner size="sm" label={words.restarting} />
+                  <Text size="sm">{words.restarting}</Text>
+                </Inline>
+              ) : (
+                <Badge tone="success">{words.healthy}</Badge>
+              ),
+          },
+          {
+            key: 'cpu',
+            header: words.cpu,
+            width: 'sm',
+            cell: (instance) => (
+              <Meter
+                label={words.cpuLabel(instance.id)}
+                value={instance.cpu}
+                warning={75}
+                danger={90}
+                valueText={`${instance.cpu}%`}
+                messages={{ warning: words.high, danger: words.critical }}
+              />
+            ),
+          },
+          {
+            key: 'memory',
+            header: words.memory,
+            width: 'sm',
+            hideOrder: 3,
+            cell: (instance) => (
+              <Meter
+                label={words.memoryLabel(instance.id)}
+                value={instance.memory}
+                warning={80}
+                danger={92}
+                valueText={`${instance.memory}%`}
+                messages={{ warning: words.high, danger: words.critical }}
+              />
+            ),
+          },
+          {
+            key: 'uptime',
+            header: words.uptime,
+            numeric: true,
+            hideOrder: 1,
+            cell: (instance) => span(now - instance.startedAt),
+          },
+          {
+            key: 'actions',
+            header: words.actions,
+            cell: (instance) => (
+              <Menu
+                align="end"
+                trigger={
+                  <Button
+                    variant="ghost"
+                    tone="neutral"
+                    size="sm"
+                    iconOnly
+                    icon="overflow"
+                    label={words.menu(instance.id)}
+                  />
+                }
+                items={[
+                  {
+                    label: words.details,
+                    icon: 'info',
+                    onSelect: () => setOpenSlot(instance.slot),
+                  },
+                  {
+                    label: SERVICE.viewLogs,
+                    icon: 'terminal',
+                    onSelect: () => navigate(paths.stream(service.id)),
+                  },
+                  { kind: 'separator' },
+                  {
+                    label: words.restart,
+                    icon: 'refresh',
+                    disabled: instance.status === 'restarting',
+                    onSelect: () => setRestartSlot(instance.slot),
+                  },
+                ]}
+              />
+            ),
+          },
+        ]}
+      />
       <Drawer
         open={open !== undefined}
         onOpenChange={(on) => {
@@ -554,36 +571,41 @@ function ReleasesTab({ service, env, running }: TabProps) {
         {deploys.length === 0 ? (
           <Text tone="secondary">{words.noDeploys}</Text>
         ) : (
-          <Table
+          <DataTable
             label={words.deploysLabel(service.name, ENV_LABEL[env])}
-            caption={words.deploysLabel(service.name, ENV_LABEL[env])}
-          >
-            <Table.Head>
-              <Table.Row>
-                <Table.Header>{words.version}</Table.Header>
-                <Table.Header>{words.status}</Table.Header>
-                <Table.Header>{words.who}</Table.Header>
-                <Table.Header numeric>{words.when}</Table.Header>
-              </Table.Row>
-            </Table.Head>
-            <Table.Body>
-              {deploys.map((deploy) => {
-                const status = readDeploy(deploy, now).status
-                return (
-                  <Table.Row key={deploy.id}>
-                    <Table.Cell>
-                      <Link href={paths.deploy(deploy.id)}>{deploy.version}</Link>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Badge tone={DEPLOY_TONE[status]}>{DEPLOY_STATUS[status]}</Badge>
-                    </Table.Cell>
-                    <Table.Cell>{nameOf(deploy.byId)}</Table.Cell>
-                    <Table.Cell numeric>{ago(deploy.startedAt, now)}</Table.Cell>
-                  </Table.Row>
-                )
-              })}
-            </Table.Body>
-          </Table>
+            data={deploys}
+            getRowId={(deploy) => deploy.id}
+            emptyState={{ icon: 'delivery', title: words.noDeploys }}
+            columns={[
+              {
+                key: 'version',
+                header: words.version,
+                width: 'fill',
+                cell: (deploy) => <Link href={paths.deploy(deploy.id)}>{deploy.version}</Link>,
+              },
+              {
+                key: 'status',
+                header: words.status,
+                cell: (deploy) => (
+                  <Badge tone={DEPLOY_TONE[readDeploy(deploy, now).status]}>
+                    {DEPLOY_STATUS[readDeploy(deploy, now).status]}
+                  </Badge>
+                ),
+              },
+              {
+                key: 'who',
+                header: words.who,
+                hideOrder: 1,
+                cell: (deploy) => nameOf(deploy.byId),
+              },
+              {
+                key: 'when',
+                header: words.when,
+                numeric: true,
+                cell: (deploy) => ago(deploy.startedAt, now),
+              },
+            ]}
+          />
         )}
       </Stack>
     </Stack>

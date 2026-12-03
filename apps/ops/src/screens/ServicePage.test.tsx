@@ -15,7 +15,7 @@ describe('A service', () => {
 
   it('restarts an instance after asking', async () => {
     open('/services/rates/instances')
-    const table = await screen.findByRole('table', { name: /instances/i })
+    const table = await screen.findByRole('grid', { name: /instances/i })
     const menus = within(table).getAllByRole('button', { name: /Actions for/ })
     await userEvent.click(menus[0] as HTMLElement)
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Restart' }))

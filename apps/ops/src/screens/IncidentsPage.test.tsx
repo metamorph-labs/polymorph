@@ -7,7 +7,7 @@ import { audit, open } from '../test/open'
 describe('Incidents', () => {
   it('lists the incidents and passes axe', async () => {
     open('/incidents')
-    const table = await screen.findByRole('table', { name: 'Incidents' })
+    const table = await screen.findByRole('grid', { name: 'Incidents' })
     expect(within(table).getAllByRole('row').length).toBe(6)
     expect(await audit()).toEqual([])
   })

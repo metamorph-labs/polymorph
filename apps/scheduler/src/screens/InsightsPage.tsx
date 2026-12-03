@@ -3,6 +3,7 @@ import { useState } from 'react'
 import {
   BarChart,
   Dashboard,
+  DataTable,
   Grid,
   Heatmap,
   Inline,
@@ -11,7 +12,6 @@ import {
   SegmentedControl,
   Select,
   Stack,
-  Table,
   Text,
   type StatProps,
 } from '@polymorph/react-ui'
@@ -201,26 +201,31 @@ export function InsightsPage() {
             {missed.length === 0 ? (
               <Text tone="secondary">{words.missed.none}</Text>
             ) : (
-              <Table label={words.missed.table} caption={words.missed.table}>
-                <Table.Head>
-                  <Table.Row>
-                    <Table.Header>{words.missed.columns.patient}</Table.Header>
-                    <Table.Header>{words.missed.columns.missed}</Table.Header>
-                    <Table.Header>{words.missed.columns.phone}</Table.Header>
-                  </Table.Row>
-                </Table.Head>
-                <Table.Body>
-                  {missed.map((line) => (
-                    <Table.Row key={line.patient.id}>
-                      <Table.Cell>
-                        <PatientLink patient={line.patient} />
-                      </Table.Cell>
-                      <Table.Cell>{words.missed.count(line.missed, line.visits)}</Table.Cell>
-                      <Table.Cell>{phoneText(line.patient.phone)}</Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table>
+              <DataTable
+                label={words.missed.table}
+                data={missed}
+                getRowId={(line) => line.patient.id}
+                emptyState={{ title: words.missed.none }}
+                columns={[
+                  {
+                    key: 'patient',
+                    header: words.missed.columns.patient,
+                    width: 'fill',
+                    cell: (line) => <PatientLink patient={line.patient} />,
+                  },
+                  {
+                    key: 'missed',
+                    header: words.missed.columns.missed,
+                    cell: (line) => words.missed.count(line.missed, line.visits),
+                  },
+                  {
+                    key: 'phone',
+                    header: words.missed.columns.phone,
+                    hideOrder: 1,
+                    cell: (line) => phoneText(line.patient.phone),
+                  },
+                ]}
+              />
             )}
           </Dashboard.Panel>
         </Stack>

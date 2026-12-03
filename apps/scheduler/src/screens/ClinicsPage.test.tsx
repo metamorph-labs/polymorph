@@ -34,7 +34,7 @@ describe('A clinic', () => {
   it('lists the services and saves a change to one', async () => {
     open('/clinics/harbour', { account: 'helen' })
     await userEvent.click(screen.getByRole('tab', { name: /Services/ }))
-    const table = await screen.findByRole('table', {
+    const table = await screen.findByRole('grid', {
       name: 'Services, with how long each takes and what it costs',
     })
     expect(within(table).getAllByText('£45.00').length).toBeGreaterThan(0)

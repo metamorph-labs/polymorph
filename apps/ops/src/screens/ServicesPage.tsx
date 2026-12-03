@@ -4,13 +4,14 @@ import {
   Badge,
   Button,
   Code,
+  DataTable,
   FilterBar,
   Link,
   ListPage,
   SearchInput,
   Select,
   Skeleton,
-  Table,
+  type EmptyStateProps,
 } from '@polymorph/react-ui'
 
 import { SERVICES } from '../data/catalog'
@@ -88,29 +89,12 @@ export function ServicesPage() {
     setHealth(null)
     setTier(null)
   }
-  const header = (key: SortKey, label: string, numeric = false) => (
-    <Table.Header
-      sortable
-      numeric={numeric}
-      sortDirection={sort.key === key ? sort.direction : undefined}
-      onSort={() =>
-        setSort({
-          key,
-          // A number column starts with its largest, a text column with its first.
-          direction:
-            sort.key === key
-              ? sort.direction === 'asc'
-                ? 'desc'
-                : 'asc'
-              : numeric
-                ? 'desc'
-                : 'asc',
-        })
-      }
-    >
-      {label}
-    </Table.Header>
-  )
+  const emptyState: EmptyStateProps = {
+    icon: 'search',
+    title: words.emptyTitle,
+    description: words.emptyBody,
+    action: <Button variant="soft" label={words.clear} onClick={clear} />,
+  }
 
   return (
     <ListPage
@@ -170,49 +154,73 @@ export function ServicesPage() {
         </FilterBar>
       }
       empty={rows.length === 0}
-      emptyState={{
-        icon: 'search',
-        title: words.emptyTitle,
-        description: words.emptyBody,
-        action: <Button variant="soft" label={words.clear} onClick={clear} />,
-      }}
+      emptyState={emptyState}
     >
-      <Table label={words.title} caption={words.title}>
-        <Table.Head>
-          <Table.Row>
-            {header('name', words.columns.name)}
-            {header('health', words.columns.health)}
-            <Table.Header>{words.columns.version}</Table.Header>
-            {header('requests', words.columns.requests, true)}
-            {header('errors', words.columns.errors, true)}
-            {header('p95', words.columns.p95, true)}
-            {header('team', words.columns.team)}
-          </Table.Row>
-        </Table.Head>
-        <Table.Body>
-          {rows.map(({ service, sample, health: state, version }) => (
-            <Table.Row key={service.id}>
-              <Table.Cell>
-                <Link href={paths.service(service.id)}>{service.name}</Link>
-              </Table.Cell>
-              <Table.Cell>
-                {loading ? (
-                  <Skeleton shape="text" width="full" label={words.loading} />
-                ) : (
-                  <Badge tone={HEALTH_TONE[state]}>{HEALTH_LABEL[state]}</Badge>
-                )}
-              </Table.Cell>
-              <Table.Cell>
-                {version === null ? WORDS.common.none : <Code>{version}</Code>}
-              </Table.Cell>
-              <Table.Cell numeric>{loading ? '' : rate(sample.rps)}</Table.Cell>
-              <Table.Cell numeric>{loading ? '' : percent(sample.errorRate)}</Table.Cell>
-              <Table.Cell numeric>{loading ? '' : millis(sample.p95)}</Table.Cell>
-              <Table.Cell>{service.team}</Table.Cell>
-            </Table.Row>
-          ))}
-        </Table.Body>
-      </Table>
+      <DataTable
+        label={words.title}
+        data={rows}
+        getRowId={({ service }) => service.id}
+        getRowName={({ service }) => service.name}
+        sort={sort}
+        onSortChange={(next) => setSort(next as Sort)}
+        emptyState={emptyState}
+        columns={[
+          {
+            key: 'name',
+            header: words.columns.name,
+            sortable: true,
+            width: 'fill',
+            cell: ({ service }) => <Link href={paths.service(service.id)}>{service.name}</Link>,
+          },
+          {
+            key: 'health',
+            header: words.columns.health,
+            sortable: true,
+            cell: ({ health: state }) =>
+              loading ? (
+                <Skeleton shape="text" width="full" label={words.loading} />
+              ) : (
+                <Badge tone={HEALTH_TONE[state]}>{HEALTH_LABEL[state]}</Badge>
+              ),
+          },
+          {
+            key: 'version',
+            header: words.columns.version,
+            hideOrder: 2,
+            cell: ({ version }) => (version === null ? WORDS.common.none : <Code>{version}</Code>),
+          },
+          {
+            key: 'requests',
+            header: words.columns.requests,
+            numeric: true,
+            sortable: true,
+            hideOrder: 3,
+            cell: ({ sample }) => (loading ? '' : rate(sample.rps)),
+          },
+          {
+            key: 'errors',
+            header: words.columns.errors,
+            numeric: true,
+            sortable: true,
+            cell: ({ sample }) => (loading ? '' : percent(sample.errorRate)),
+          },
+          {
+            key: 'p95',
+            header: words.columns.p95,
+            numeric: true,
+            sortable: true,
+            hideOrder: 4,
+            cell: ({ sample }) => (loading ? '' : millis(sample.p95)),
+          },
+          {
+            key: 'team',
+            header: words.columns.team,
+            sortable: true,
+            hideOrder: 1,
+            cell: ({ service }) => service.team,
+          },
+        ]}
+      />
     </ListPage>
   )
 }

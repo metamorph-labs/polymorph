@@ -7,7 +7,7 @@ import { audit, open } from '../test/open'
 describe('The audit trail', () => {
   it('shows the newest entries and passes axe', async () => {
     open('/audit')
-    const table = await screen.findByRole('table', { name: 'Audit trail' })
+    const table = await screen.findByRole('grid', { name: 'Audit trail' })
     expect(within(table).getAllByRole('row').length).toBe(21)
     expect(screen.getByText('1–20')).toBeTruthy()
     expect(await audit()).toEqual([])
@@ -33,7 +33,7 @@ describe('The audit trail', () => {
 
   it('opens an entry as its stored record', async () => {
     open('/audit')
-    const table = await screen.findByRole('table', { name: 'Audit trail' })
+    const table = await screen.findByRole('grid', { name: 'Audit trail' })
     await userEvent.click(
       within(table).getAllByRole('button', { name: /Details of/ })[0] as HTMLElement,
     )
@@ -46,7 +46,7 @@ describe('The audit trail', () => {
     open('/alerts')
     await userEvent.click(await screen.findByRole('switch', { name: 'Rates error rate is on' }))
     await userEvent.click(await screen.findByRole('link', { name: 'Audit trail' }))
-    const table = await screen.findByRole('table', { name: 'Audit trail' })
+    const table = await screen.findByRole('grid', { name: 'Audit trail' })
     expect(within(table).getByText('switched off an alert rule')).toBeTruthy()
   })
 })

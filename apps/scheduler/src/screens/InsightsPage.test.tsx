@@ -34,7 +34,7 @@ describe('Insights', () => {
 
   it('links each patient who misses visits to their record', () => {
     open('/insights', { account: 'helen' })
-    const table = screen.getByRole('table', { name: 'Patients with the most missed visits' })
+    const table = screen.getByRole('grid', { name: 'Patients with the most missed visits' })
     const link = within(table).getAllByRole('link')[0]
     expect(link?.getAttribute('href')).toMatch(/^\/patients\/p-\d{4}$/)
   })

@@ -5,6 +5,7 @@ import {
   Button,
   Code,
   ConfirmDialog,
+  DataTable,
   FilterBar,
   Link,
   ListPage,
@@ -12,7 +13,7 @@ import {
   SearchInput,
   Select,
   Switch,
-  Table,
+  type EmptyStateProps,
   toast,
   Tooltip,
 } from '@polymorph/react-ui'
@@ -108,6 +109,26 @@ export function AlertsPage() {
     })
   }
 
+  const isMuted = (rule: AlertRule) => rule.mutedUntil !== null && rule.mutedUntil > now
+  const emptyState: EmptyStateProps =
+    all.length === 0
+      ? {
+          icon: 'notification',
+          title: words.noneTitle,
+          description: words.noneBody,
+          action: (
+            <Link href={paths.newRule} variant="button">
+              {words.create}
+            </Link>
+          ),
+        }
+      : {
+          icon: 'notification',
+          title: words.emptyTitle,
+          description: words.emptyBody,
+          action: <Button variant="soft" label={words.clear} onClick={clear} />,
+        }
+
   return (
     <>
       <ListPage
@@ -151,121 +172,123 @@ export function AlertsPage() {
           </FilterBar>
         }
         empty={rows.length === 0}
-        emptyState={
-          all.length === 0
-            ? {
-                icon: 'notification',
-                title: words.noneTitle,
-                description: words.noneBody,
-                action: (
-                  <Link href={paths.newRule} variant="button">
-                    {words.create}
-                  </Link>
-                ),
-              }
-            : {
-                icon: 'notification',
-                title: words.emptyTitle,
-                description: words.emptyBody,
-                action: <Button variant="soft" label={words.clear} onClick={clear} />,
-              }
-        }
+        emptyState={emptyState}
       >
-        <Table label={words.title} caption={words.title}>
-          <Table.Head>
-            <Table.Row>
-              <Table.Header>{words.columns.rule}</Table.Header>
-              <Table.Header>{words.columns.service}</Table.Header>
-              <Table.Header>{words.columns.condition}</Table.Header>
-              <Table.Header numeric>{words.columns.now}</Table.Header>
-              <Table.Header>{words.columns.state}</Table.Header>
-              <Table.Header>{words.columns.severity}</Table.Header>
-              <Table.Header>{words.columns.on}</Table.Header>
-              <Table.Header>{words.columns.actions}</Table.Header>
-            </Table.Row>
-          </Table.Head>
-          <Table.Body>
-            {rows.map(({ rule, watched, reading }) => {
-              const muted = rule.mutedUntil !== null && rule.mutedUntil > now
-              return (
-                <Table.Row key={rule.id}>
-                  <Table.Cell>
-                    <Link href={paths.rule(rule.id)}>{rule.name}</Link>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Link href={paths.service(watched.id)}>{watched.name}</Link>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Code>{ruleCondition(rule)}</Code>
-                  </Table.Cell>
-                  <Table.Cell numeric>{metricText(rule.metric, reading.value)}</Table.Cell>
-                  <Table.Cell>
-                    <Badge tone={RULE_TONE[reading.state]}>{RULE_STATE[reading.state]}</Badge>
-                  </Table.Cell>
-                  <Table.Cell>{RULE_SEVERITY[rule.severity]}</Table.Cell>
-                  <Table.Cell>
-                    <Tooltip content={words.onTip}>
-                      <Switch
-                        aria-label={words.onLabel(rule.name)}
-                        checked={rule.enabled}
-                        onCheckedChange={(on) =>
-                          dispatch({ type: 'toggleRule', id: rule.id, on, at: clock.now() })
-                        }
-                      />
-                    </Tooltip>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Menu
-                      align="end"
-                      trigger={
-                        <Button
-                          variant="ghost"
-                          tone="neutral"
-                          size="sm"
-                          iconOnly
-                          icon="overflow"
-                          label={words.menu(rule.name)}
-                        />
-                      }
-                      items={[
-                        {
-                          label: words.edit,
-                          icon: 'edit',
-                          onSelect: () => navigate(paths.rule(rule.id)),
-                        },
-                        {
-                          label: words.duplicate,
-                          icon: 'copy',
-                          onSelect: () => navigate(`${paths.newRule}?from=${rule.id}`),
-                        },
-                        {
-                          label: muted ? words.unmute : words.mute,
-                          icon: 'time',
-                          onSelect: () => {
-                            dispatch({
-                              type: 'muteRule',
-                              id: rule.id,
-                              until: muted ? null : clock.now() + HOUR,
-                              at: clock.now(),
-                            })
-                            toast.info(muted ? words.unmuted(rule.name) : words.muted(rule.name))
-                          },
-                        },
-                        { kind: 'separator' },
-                        {
-                          label: words.delete,
-                          icon: 'delete',
-                          tone: 'danger',
-                          onSelect: () => setDeletingId(rule.id),
-                        },
-                      ]}
+        <DataTable
+          label={words.title}
+          data={rows}
+          getRowId={({ rule }) => rule.id}
+          getRowName={({ rule }) => rule.name}
+          emptyState={emptyState}
+          columns={[
+            {
+              key: 'rule',
+              header: words.columns.rule,
+              width: 'fill',
+              cell: ({ rule }) => <Link href={paths.rule(rule.id)}>{rule.name}</Link>,
+            },
+            {
+              key: 'service',
+              header: words.columns.service,
+              cell: ({ watched }) => <Link href={paths.service(watched.id)}>{watched.name}</Link>,
+            },
+            {
+              key: 'condition',
+              header: words.columns.condition,
+              hideOrder: 1,
+              cell: ({ rule }) => <Code>{ruleCondition(rule)}</Code>,
+            },
+            {
+              key: 'now',
+              header: words.columns.now,
+              numeric: true,
+              hideOrder: 2,
+              cell: ({ rule, reading }) => metricText(rule.metric, reading.value),
+            },
+            {
+              key: 'state',
+              header: words.columns.state,
+              cell: ({ reading }) => (
+                <Badge tone={RULE_TONE[reading.state]}>{RULE_STATE[reading.state]}</Badge>
+              ),
+            },
+            {
+              key: 'severity',
+              header: words.columns.severity,
+              hideOrder: 3,
+              cell: ({ rule }) => RULE_SEVERITY[rule.severity],
+            },
+            {
+              key: 'on',
+              header: words.columns.on,
+              hideOrder: 4,
+              cell: ({ rule }) => (
+                <Tooltip content={words.onTip}>
+                  <Switch
+                    aria-label={words.onLabel(rule.name)}
+                    checked={rule.enabled}
+                    onCheckedChange={(on) =>
+                      dispatch({ type: 'toggleRule', id: rule.id, on, at: clock.now() })
+                    }
+                  />
+                </Tooltip>
+              ),
+            },
+            {
+              key: 'actions',
+              header: words.columns.actions,
+              cell: ({ rule }) => (
+                <Menu
+                  align="end"
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      tone="neutral"
+                      size="sm"
+                      iconOnly
+                      icon="overflow"
+                      label={words.menu(rule.name)}
                     />
-                  </Table.Cell>
-                </Table.Row>
-              )
-            })}
-          </Table.Body>
-        </Table>
+                  }
+                  items={[
+                    {
+                      label: words.edit,
+                      icon: 'edit',
+                      onSelect: () => navigate(paths.rule(rule.id)),
+                    },
+                    {
+                      label: words.duplicate,
+                      icon: 'copy',
+                      onSelect: () => navigate(`${paths.newRule}?from=${rule.id}`),
+                    },
+                    {
+                      label: isMuted(rule) ? words.unmute : words.mute,
+                      icon: 'time',
+                      onSelect: () => {
+                        dispatch({
+                          type: 'muteRule',
+                          id: rule.id,
+                          until: isMuted(rule) ? null : clock.now() + HOUR,
+                          at: clock.now(),
+                        })
+                        toast.info(
+                          isMuted(rule) ? words.unmuted(rule.name) : words.muted(rule.name),
+                        )
+                      },
+                    },
+                    { kind: 'separator' },
+                    {
+                      label: words.delete,
+                      icon: 'delete',
+                      tone: 'danger',
+                      onSelect: () => setDeletingId(rule.id),
+                    },
+                  ]}
+                />
+              ),
+            },
+          ]}
+        />
       </ListPage>
       <ConfirmDialog
         open={deleting !== undefined}

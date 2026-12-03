@@ -5,6 +5,7 @@ import {
   Badge,
   Button,
   Card,
+  DataTable,
   DetailPage,
   Dialog,
   DurationInput,
@@ -19,7 +20,6 @@ import {
   SettingsRow,
   Stack,
   Switch,
-  Table,
   Tabs,
   Text,
   TimeInput,
@@ -321,52 +321,66 @@ function Services({ clinic }: { clinic: Clinic }) {
               />
             ) : null}
           </Inline>
-          <Table label={words.servicesTable} caption={words.servicesTable}>
-            <Table.Head>
-              <Table.Row>
-                <Table.Header>{words.columns.name}</Table.Header>
-                <Table.Header>{words.columns.group}</Table.Header>
-                <Table.Header>{words.columns.minutes}</Table.Header>
-                <Table.Header numeric>{words.columns.price}</Table.Header>
-                <Table.Header>{words.columns.who}</Table.Header>
-              </Table.Row>
-            </Table.Head>
-            <Table.Body>
-              {state.services.map((service) => {
-                const people = offering(world, service, clinic.id).length
-                return (
-                  <Table.Row key={service.id}>
-                    <Table.Cell>
-                      {can.manage ? (
-                        <Button
-                          variant="ghost"
-                          tone="neutral"
-                          size="sm"
-                          label={service.name}
-                          aria-label={words.editServiceLabel(service.name)}
-                          onClick={() => edit(service)}
-                        />
-                      ) : (
-                        service.name
-                      )}
-                    </Table.Cell>
-                    <Table.Cell>{WORDS.groups[service.group]}</Table.Cell>
-                    <Table.Cell>{durationText(service.minutes)}</Table.Cell>
-                    <Table.Cell numeric>{format.money(service.price)}</Table.Cell>
-                    <Table.Cell>
-                      {people === 0 ? (
-                        <Text size="sm" tone="secondary">
-                          {words.nobody}
-                        </Text>
-                      ) : (
-                        words.people(people)
-                      )}
-                    </Table.Cell>
-                  </Table.Row>
-                )
-              })}
-            </Table.Body>
-          </Table>
+          <DataTable
+            label={words.servicesTable}
+            data={state.services.map((service) => ({
+              service,
+              people: offering(world, service, clinic.id).length,
+            }))}
+            getRowId={({ service }) => service.id}
+            getRowName={({ service }) => service.name}
+            emptyState={{ title: words.noServices }}
+            columns={[
+              {
+                key: 'name',
+                header: words.columns.name,
+                width: 'fill',
+                cell: ({ service }) =>
+                  can.manage ? (
+                    <Button
+                      variant="ghost"
+                      tone="neutral"
+                      size="sm"
+                      label={service.name}
+                      aria-label={words.editServiceLabel(service.name)}
+                      onClick={() => edit(service)}
+                    />
+                  ) : (
+                    service.name
+                  ),
+              },
+              {
+                key: 'group',
+                header: words.columns.group,
+                hideOrder: 2,
+                cell: ({ service }) => WORDS.groups[service.group],
+              },
+              {
+                key: 'minutes',
+                header: words.columns.minutes,
+                cell: ({ service }) => durationText(service.minutes),
+              },
+              {
+                key: 'price',
+                header: words.columns.price,
+                numeric: true,
+                cell: ({ service }) => format.money(service.price),
+              },
+              {
+                key: 'who',
+                header: words.columns.who,
+                hideOrder: 1,
+                cell: ({ people }) =>
+                  people === 0 ? (
+                    <Text size="sm" tone="secondary">
+                      {words.nobody}
+                    </Text>
+                  ) : (
+                    words.people(people)
+                  ),
+              },
+            ]}
+          />
         </Stack>
       </Card>
       <Dialog
@@ -512,46 +526,52 @@ function Rooms({ clinic }: { clinic: Clinic }) {
         <Text size="sm" tone="secondary">
           {words.roomsHelp}
         </Text>
-        <Table label={words.roomsList} caption={words.roomsList}>
-          <Table.Head>
-            <Table.Row>
-              <Table.Header>{words.roomColumns.room}</Table.Header>
-              <Table.Header>{words.roomColumns.visits}</Table.Header>
-              {can.manage ? <Table.Header>{words.roomColumns.remove}</Table.Header> : null}
-            </Table.Row>
-          </Table.Head>
-          <Table.Body>
-            {clinic.rooms.map((room) => {
-              const count = booked(room.id)
-              return (
-                <Table.Row key={room.id}>
-                  <Table.Cell>
-                    {can.manage ? (
-                      <InlineEdit
-                        label={words.roomName(room.name)}
-                        value={room.name}
-                        required
-                        maxLength={30}
-                        onCommit={(next) => {
-                          if (next.trim() === '' || taken(next, room.id)) {
-                            toast({ title: words.newRoomTaken, tone: 'warning' })
-                            return
-                          }
-                          dispatch({
-                            type: 'renameRoom',
-                            clinicId: clinic.id,
-                            roomId: room.id,
-                            name: next.trim(),
-                          })
-                        }}
-                      />
-                    ) : (
-                      room.name
-                    )}
-                  </Table.Cell>
-                  <Table.Cell>{words.roomVisits(count)}</Table.Cell>
-                  {can.manage ? (
-                    <Table.Cell>
+        <DataTable
+          label={words.roomsList}
+          data={clinic.rooms.map((room) => ({ room, count: booked(room.id) }))}
+          getRowId={({ room }) => room.id}
+          getRowName={({ room }) => room.name}
+          emptyState={{ title: words.noRooms }}
+          columns={[
+            {
+              key: 'room',
+              header: words.roomColumns.room,
+              width: 'fill',
+              cell: ({ room }) =>
+                can.manage ? (
+                  <InlineEdit
+                    label={words.roomName(room.name)}
+                    value={room.name}
+                    required
+                    maxLength={30}
+                    onCommit={(next) => {
+                      if (next.trim() === '' || taken(next, room.id)) {
+                        toast({ title: words.newRoomTaken, tone: 'warning' })
+                        return
+                      }
+                      dispatch({
+                        type: 'renameRoom',
+                        clinicId: clinic.id,
+                        roomId: room.id,
+                        name: next.trim(),
+                      })
+                    }}
+                  />
+                ) : (
+                  room.name
+                ),
+            },
+            {
+              key: 'visits',
+              header: words.roomColumns.visits,
+              cell: ({ count }) => words.roomVisits(count),
+            },
+            ...(can.manage
+              ? [
+                  {
+                    key: 'remove',
+                    header: words.roomColumns.remove,
+                    cell: ({ room, count }: { room: Clinic['rooms'][number]; count: number }) => (
                       <Button
                         variant="ghost"
                         tone="neutral"
@@ -576,13 +596,12 @@ function Rooms({ clinic }: { clinic: Clinic }) {
                           })
                         }}
                       />
-                    </Table.Cell>
-                  ) : null}
-                </Table.Row>
-              )
-            })}
-          </Table.Body>
-        </Table>
+                    ),
+                  },
+                ]
+              : []),
+          ]}
+        />
         {can.manage ? (
           <Inline gap={3} align="end" wrap>
             <FormField label={words.newRoom} error={tried ? newError : undefined}>

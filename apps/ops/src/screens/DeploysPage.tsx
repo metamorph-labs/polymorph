@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import {
   Badge,
   Button,
+  DataTable,
   FilterBar,
   Link,
   ListPage,
@@ -11,7 +12,7 @@ import {
   SearchInput,
   Select,
   Stack,
-  Table,
+  type EmptyStateProps,
 } from '@polymorph/react-ui'
 
 import { SERVICES } from '../data/catalog'
@@ -76,6 +77,13 @@ export function DeploysPage() {
     setStatus(null)
     setPage(1)
   }
+  const serviceName = (id: string) => service(id)?.name ?? id
+  const emptyState: EmptyStateProps = {
+    icon: 'delivery',
+    title: words.emptyTitle,
+    description: words.emptyBody,
+    action: <Button variant="soft" label={words.clear} onClick={clear} />,
+  }
 
   return (
     <ListPage
@@ -136,60 +144,73 @@ export function DeploysPage() {
         </FilterBar>
       }
       empty={rows.length === 0}
-      emptyState={{
-        icon: 'delivery',
-        title: words.emptyTitle,
-        description: words.emptyBody,
-        action: <Button variant="soft" label={words.clear} onClick={clear} />,
-      }}
+      emptyState={emptyState}
     >
       <Stack gap={4}>
-        <Table label={words.title} caption={words.title}>
-          <Table.Head>
-            <Table.Row>
-              <Table.Header>{words.columns.deploy}</Table.Header>
-              <Table.Header>{words.columns.service}</Table.Header>
-              <Table.Header>{words.columns.status}</Table.Header>
-              <Table.Header>{words.columns.strategy}</Table.Header>
-              <Table.Header>{words.columns.by}</Table.Header>
-              <Table.Header numeric>{words.columns.started}</Table.Header>
-              <Table.Header numeric>{words.columns.took}</Table.Header>
-            </Table.Row>
-          </Table.Head>
-          <Table.Body>
-            {shown.map(({ deploy, reading }) => {
-              const name = service(deploy.serviceId)?.name ?? deploy.serviceId
-              const active = reading.status === 'running' || reading.status === 'paused'
-              return (
-                <Table.Row key={deploy.id}>
-                  <Table.Cell>
-                    <Link href={paths.deploy(deploy.id)}>{`${deploy.id} · ${deploy.version}`}</Link>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Link href={paths.service(deploy.serviceId)}>{name}</Link>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Stack gap={2}>
-                      <Badge tone={DEPLOY_TONE[reading.status]}>
-                        {DEPLOY_STATUS[reading.status]}
-                      </Badge>
-                      {active ? (
-                        <Progress
-                          value={reading.percent}
-                          label={words.progress(name, deploy.version)}
-                        />
-                      ) : null}
-                    </Stack>
-                  </Table.Cell>
-                  <Table.Cell>{STRATEGY_LABEL[deploy.strategy]}</Table.Cell>
-                  <Table.Cell>{nameOf(deploy.byId)}</Table.Cell>
-                  <Table.Cell numeric>{ago(deploy.startedAt, now)}</Table.Cell>
-                  <Table.Cell numeric>{span(reading.elapsedMs)}</Table.Cell>
-                </Table.Row>
-              )
-            })}
-          </Table.Body>
-        </Table>
+        <DataTable
+          label={words.title}
+          data={shown}
+          getRowId={({ deploy }) => deploy.id}
+          emptyState={emptyState}
+          columns={[
+            {
+              key: 'deploy',
+              header: words.columns.deploy,
+              width: 'fill',
+              cell: ({ deploy }) => (
+                <Link href={paths.deploy(deploy.id)}>{`${deploy.id} · ${deploy.version}`}</Link>
+              ),
+            },
+            {
+              key: 'service',
+              header: words.columns.service,
+              cell: ({ deploy }) => (
+                <Link href={paths.service(deploy.serviceId)}>{serviceName(deploy.serviceId)}</Link>
+              ),
+            },
+            {
+              key: 'status',
+              header: words.columns.status,
+              cell: ({ deploy, reading }) => (
+                <Stack gap={2}>
+                  <Badge tone={DEPLOY_TONE[reading.status]}>{DEPLOY_STATUS[reading.status]}</Badge>
+                  {reading.status === 'running' || reading.status === 'paused' ? (
+                    <Progress
+                      value={reading.percent}
+                      label={words.progress(serviceName(deploy.serviceId), deploy.version)}
+                    />
+                  ) : null}
+                </Stack>
+              ),
+            },
+            {
+              key: 'strategy',
+              header: words.columns.strategy,
+              hideOrder: 2,
+              cell: ({ deploy }) => STRATEGY_LABEL[deploy.strategy],
+            },
+            {
+              key: 'by',
+              header: words.columns.by,
+              hideOrder: 3,
+              cell: ({ deploy }) => nameOf(deploy.byId),
+            },
+            {
+              key: 'started',
+              header: words.columns.started,
+              numeric: true,
+              hideOrder: 4,
+              cell: ({ deploy }) => ago(deploy.startedAt, now),
+            },
+            {
+              key: 'took',
+              header: words.columns.took,
+              numeric: true,
+              hideOrder: 1,
+              cell: ({ reading }) => span(reading.elapsedMs),
+            },
+          ]}
+        />
         {pageCount > 1 ? (
           <Pagination
             page={current}

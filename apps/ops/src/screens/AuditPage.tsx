@@ -5,6 +5,7 @@ import {
   Button,
   Code,
   CursorPagination,
+  DataTable,
   DescriptionList,
   Drawer,
   FilterBar,
@@ -14,9 +15,8 @@ import {
   ListPage,
   SearchInput,
   Select,
-  Skeleton,
   Stack,
-  Table,
+  type EmptyStateProps,
 } from '@polymorph/react-ui'
 
 import { PEOPLE } from '../data/catalog'
@@ -74,6 +74,13 @@ export function AuditPage() {
     setCursor(null)
   }
 
+  const emptyState: EmptyStateProps = {
+    icon: 'ledger',
+    title: words.emptyTitle,
+    description: words.emptyBody,
+    action: <Button variant="soft" label={words.clear} onClick={clear} />,
+  }
+
   return (
     <>
       <ListPage
@@ -114,83 +121,67 @@ export function AuditPage() {
         }
         summary={filtered ? words.matching(count(matching.length)) : undefined}
         empty={!loading && matching.length === 0}
-        emptyState={{
-          icon: 'ledger',
-          title: words.emptyTitle,
-          description: words.emptyBody,
-          action: <Button variant="soft" label={words.clear} onClick={clear} />,
-        }}
+        emptyState={emptyState}
       >
         <Stack gap={4}>
-          <Table label={words.title} caption={words.title}>
-            <Table.Head>
-              <Table.Row>
-                <Table.Header>{words.columns.when}</Table.Header>
-                <Table.Header>{words.columns.who}</Table.Header>
-                <Table.Header>{words.columns.what}</Table.Header>
-                <Table.Header>{words.columns.target}</Table.Header>
-                <Table.Header>{words.columns.source}</Table.Header>
-                <Table.Header>{words.columns.details}</Table.Header>
-              </Table.Row>
-            </Table.Head>
-            <Table.Body>
-              {loading
-                ? Array.from({ length: 8 }, (_, index) => (
-                    <Table.Row key={index}>
-                      <Table.Cell>
-                        <Skeleton
-                          shape="text"
-                          width="full"
-                          label={index === 0 ? words.loading : undefined}
-                        />
-                      </Table.Cell>
-                      <Table.Cell>
-                        <Skeleton shape="text" width="full" />
-                      </Table.Cell>
-                      <Table.Cell>
-                        <Skeleton shape="text" width="full" />
-                      </Table.Cell>
-                      <Table.Cell>
-                        <Skeleton shape="text" width="full" />
-                      </Table.Cell>
-                      <Table.Cell>
-                        <Skeleton shape="text" width="full" />
-                      </Table.Cell>
-                      <Table.Cell>
-                        <Skeleton shape="text" width="full" />
-                      </Table.Cell>
-                    </Table.Row>
-                  ))
-                : window.events.map((event) => (
-                    <Table.Row key={event.id}>
-                      <Table.Cell>{text.day(event.at)}</Table.Cell>
-                      <Table.Cell>{nameOf(event.actorId)}</Table.Cell>
-                      <Table.Cell>{AUDIT_ACTION[event.action] ?? event.action}</Table.Cell>
-                      <Table.Cell>
-                        {event.href === null ? (
-                          event.target
-                        ) : (
-                          <Link href={event.href}>{event.target}</Link>
-                        )}
-                      </Table.Cell>
-                      <Table.Cell>
-                        <Badge variant="outline">{words.sources[event.source]}</Badge>
-                      </Table.Cell>
-                      <Table.Cell>
-                        <Button
-                          variant="ghost"
-                          tone="neutral"
-                          size="sm"
-                          iconOnly
-                          icon="info"
-                          label={words.open(event.id)}
-                          onClick={() => setOpenId(event.id)}
-                        />
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-            </Table.Body>
-          </Table>
+          <DataTable
+            label={words.title}
+            data={window.events}
+            getRowId={(event) => event.id}
+            loading={loading}
+            emptyState={emptyState}
+            columns={[
+              {
+                key: 'when',
+                header: words.columns.when,
+                width: 'sm',
+                cell: (event) => text.day(event.at),
+              },
+              {
+                key: 'who',
+                header: words.columns.who,
+                hideOrder: 2,
+                cell: (event) => nameOf(event.actorId),
+              },
+              {
+                key: 'what',
+                header: words.columns.what,
+                cell: (event) => AUDIT_ACTION[event.action] ?? event.action,
+              },
+              {
+                key: 'target',
+                header: words.columns.target,
+                width: 'fill',
+                cell: (event) =>
+                  event.href === null ? (
+                    event.target
+                  ) : (
+                    <Link href={event.href}>{event.target}</Link>
+                  ),
+              },
+              {
+                key: 'source',
+                header: words.columns.source,
+                hideOrder: 1,
+                cell: (event) => <Badge variant="outline">{words.sources[event.source]}</Badge>,
+              },
+              {
+                key: 'details',
+                header: words.columns.details,
+                cell: (event) => (
+                  <Button
+                    variant="ghost"
+                    tone="neutral"
+                    size="sm"
+                    iconOnly
+                    icon="info"
+                    label={words.open(event.id)}
+                    onClick={() => setOpenId(event.id)}
+                  />
+                ),
+              },
+            ]}
+          />
           <CursorPagination
             label={words.pages}
             hasPrevious={window.previous !== null}

@@ -10,14 +10,14 @@ describe('Overview', () => {
     expect(await screen.findByRole('heading', { name: 'Overview' })).toBeTruthy()
     expect(screen.getByText('11 of 12')).toBeTruthy()
     expect(screen.getByText('Not healthy: rates')).toBeTruthy()
-    const table = screen.getByRole('table', { name: 'Services' })
+    const table = screen.getByRole('grid', { name: 'Services' })
     expect(within(table).getByRole('link', { name: 'rates' })).toBeTruthy()
     expect(await audit()).toEqual([])
   })
 
   it('opens a service from its row', async () => {
     open('/')
-    const table = await screen.findByRole('table', { name: 'Services' })
+    const table = await screen.findByRole('grid', { name: 'Services' })
     await userEvent.click(within(table).getByRole('link', { name: 'rates' }))
     expect(await screen.findByRole('heading', { name: 'rates', level: 1 })).toBeTruthy()
     expect(window.location.pathname).toBe('/services/rates')

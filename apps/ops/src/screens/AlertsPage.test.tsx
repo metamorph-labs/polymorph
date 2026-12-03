@@ -7,7 +7,7 @@ import { audit, open } from '../test/open'
 describe('Alert rules', () => {
   it('reads each rule against the metrics and passes axe', async () => {
     open('/alerts')
-    const table = await screen.findByRole('table', { name: 'Alert rules' })
+    const table = await screen.findByRole('grid', { name: 'Alert rules' })
     const row = within(table)
       .getByRole('link', { name: 'Rates error rate' })
       .closest('tr') as HTMLElement

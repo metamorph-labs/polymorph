@@ -4,6 +4,7 @@ import {
   AreaChart,
   Badge,
   Dashboard,
+  DataTable,
   Heatmap,
   Inline,
   Link,
@@ -13,7 +14,6 @@ import {
   Skeleton,
   Sparkline,
   Stack,
-  Table,
   Text,
   Timeline,
   type StatProps,
@@ -187,48 +187,68 @@ export function OverviewPage() {
           </Dashboard.Panel>
           <Dashboard.Panel title={words.services.title}>
             <Stack gap={3}>
-              <Table label={words.services.title} caption={words.services.title}>
-                <Table.Head>
-                  <Table.Row>
-                    <Table.Header>{words.services.name}</Table.Header>
-                    <Table.Header>{words.services.health}</Table.Header>
-                    <Table.Header numeric>{words.services.requests}</Table.Header>
-                    <Table.Header numeric>{words.services.errors}</Table.Header>
-                    <Table.Header numeric>{words.services.p95}</Table.Header>
-                    <Table.Header>{words.services.trend}</Table.Header>
-                  </Table.Row>
-                </Table.Head>
-                <Table.Body>
-                  {rows.map(({ service, sample, health, trend }) => (
-                    <Table.Row key={service.id}>
-                      <Table.Cell>
-                        <Link href={paths.service(service.id)}>{service.name}</Link>
-                      </Table.Cell>
-                      <Table.Cell>
-                        {loading ? (
-                          <Skeleton shape="text" width="full" label={words.loading} />
-                        ) : (
-                          <Badge tone={HEALTH_TONE[health]}>{HEALTH_LABEL[health]}</Badge>
-                        )}
-                      </Table.Cell>
-                      <Table.Cell numeric>{loading ? '' : rate(sample.rps)}</Table.Cell>
-                      <Table.Cell numeric>{loading ? '' : percent(sample.errorRate)}</Table.Cell>
-                      <Table.Cell numeric>{loading ? '' : millis(sample.p95)}</Table.Cell>
-                      <Table.Cell>
-                        {loading ? null : (
-                          <Sparkline
-                            data={trend}
-                            label={words.services.trendLabel(
-                              service.name,
-                              words.services[direction(trend)],
-                            )}
-                          />
-                        )}
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-                </Table.Body>
-              </Table>
+              <DataTable
+                label={words.services.title}
+                data={rows}
+                getRowId={(row) => row.service.id}
+                getRowName={(row) => row.service.name}
+                emptyState={{ icon: 'search', title: words.services.none }}
+                columns={[
+                  {
+                    key: 'name',
+                    header: words.services.name,
+                    width: 'fill',
+                    cell: ({ service }) => (
+                      <Link href={paths.service(service.id)}>{service.name}</Link>
+                    ),
+                  },
+                  {
+                    key: 'health',
+                    header: words.services.health,
+                    cell: ({ health }) =>
+                      loading ? (
+                        <Skeleton shape="text" width="full" label={words.loading} />
+                      ) : (
+                        <Badge tone={HEALTH_TONE[health]}>{HEALTH_LABEL[health]}</Badge>
+                      ),
+                  },
+                  {
+                    key: 'requests',
+                    header: words.services.requests,
+                    numeric: true,
+                    hideOrder: 2,
+                    cell: ({ sample }) => (loading ? '' : rate(sample.rps)),
+                  },
+                  {
+                    key: 'errors',
+                    header: words.services.errors,
+                    numeric: true,
+                    cell: ({ sample }) => (loading ? '' : percent(sample.errorRate)),
+                  },
+                  {
+                    key: 'p95',
+                    header: words.services.p95,
+                    numeric: true,
+                    hideOrder: 3,
+                    cell: ({ sample }) => (loading ? '' : millis(sample.p95)),
+                  },
+                  {
+                    key: 'trend',
+                    header: words.services.trend,
+                    hideOrder: 1,
+                    cell: ({ service, trend }) =>
+                      loading ? null : (
+                        <Sparkline
+                          data={trend}
+                          label={words.services.trendLabel(
+                            service.name,
+                            words.services[direction(trend)],
+                          )}
+                        />
+                      ),
+                  },
+                ]}
+              />
               <Link href={paths.services}>{words.services.all}</Link>
             </Stack>
           </Dashboard.Panel>

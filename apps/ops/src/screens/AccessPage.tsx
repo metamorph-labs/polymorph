@@ -8,6 +8,7 @@ import {
   CodeBlock,
   ConfirmDialog,
   CopyButton,
+  DataTable,
   Dialog,
   FormField,
   Heading,
@@ -19,7 +20,7 @@ import {
   Popover,
   Select,
   Stack,
-  Table,
+  type EmptyStateProps,
   Text,
   Input,
   toast,
@@ -91,6 +92,13 @@ export function AccessPage() {
     })
   }
 
+  const emptyState: EmptyStateProps = {
+    icon: 'key',
+    title: words.emptyTitle,
+    description: words.emptyBody,
+    action: <Button variant="soft" label={words.create} onClick={() => setCreating(true)} />,
+  }
+
   return (
     <>
       <ListPage
@@ -115,91 +123,108 @@ export function AccessPage() {
           </>
         }
         empty={state.tokens.length === 0}
-        emptyState={{
-          icon: 'key',
-          title: words.emptyTitle,
-          description: words.emptyBody,
-          action: <Button variant="soft" label={words.create} onClick={() => setCreating(true)} />,
-        }}
+        emptyState={emptyState}
       >
         <Stack gap={5}>
-          <Table label={words.label} caption={words.label}>
-            <Table.Head>
-              <Table.Row>
-                <Table.Header>{words.columns.name}</Table.Header>
-                <Table.Header>{words.columns.prefix}</Table.Header>
-                <Table.Header>{words.columns.scopes}</Table.Header>
-                <Table.Header>{words.columns.by}</Table.Header>
-                <Table.Header numeric>{words.columns.used}</Table.Header>
-                <Table.Header numeric>{words.columns.expires}</Table.Header>
-                <Table.Header>{words.columns.actions}</Table.Header>
-              </Table.Row>
-            </Table.Head>
-            <Table.Body>
-              {state.tokens.map((token) => (
-                <Table.Row key={token.id}>
-                  <Table.Cell>{token.name}</Table.Cell>
-                  <Table.Cell>
-                    <Code>{`${token.prefix}…`}</Code>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Inline gap={1} wrap>
-                      {token.scopes.map((scope) => (
-                        <Badge key={scope} variant="outline">
-                          {scope}
-                        </Badge>
-                      ))}
-                    </Inline>
-                  </Table.Cell>
-                  <Table.Cell>{nameOf(token.createdById)}</Table.Cell>
-                  <Table.Cell numeric>
-                    {token.lastUsedAt === null ? words.neverUsed : ago(token.lastUsedAt, now)}
-                  </Table.Cell>
-                  <Table.Cell numeric>
-                    {token.expiresAt === null
-                      ? words.never
-                      : token.expiresAt <= now
-                        ? words.expired
-                        : words.expiresIn(span(token.expiresAt - now))}
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Menu
-                      align="end"
-                      trigger={
-                        <Button
-                          variant="ghost"
-                          tone="neutral"
-                          size="sm"
-                          iconOnly
-                          icon="overflow"
-                          label={words.menu(token.name)}
-                        />
-                      }
-                      items={[
-                        {
-                          label: words.reveal,
-                          icon: 'key',
-                          onSelect: () => setShown({ id: token.id, how: 'revealed' }),
-                        },
-                        {
-                          label: words.rotate,
-                          icon: 'refresh',
-                          onSelect: () => setRotatingId(token.id),
-                        },
-                        { kind: 'separator' },
-                        {
-                          label: words.revoke,
-                          icon: 'delete',
-                          tone: 'danger',
-                          onSelect: () => setRevokingId(token.id),
-                        },
-                      ]}
-                    />
-                  </Table.Cell>
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table>
+          <DataTable
+            label={words.label}
+            data={state.tokens}
+            getRowId={(token) => token.id}
+            getRowName={(token) => token.name}
+            emptyState={emptyState}
+            columns={[
+              {
+                key: 'name',
+                header: words.columns.name,
+                width: 'fill',
+                cell: (token) => token.name,
+              },
+              {
+                key: 'prefix',
+                header: words.columns.prefix,
+                hideOrder: 2,
+                cell: (token) => <Code>{`${token.prefix}…`}</Code>,
+              },
+              {
+                key: 'scopes',
+                header: words.columns.scopes,
+                width: 'md',
+                hideOrder: 3,
+                cell: (token) => (
+                  <Inline gap={1} wrap>
+                    {token.scopes.map((scope) => (
+                      <Badge key={scope} variant="outline">
+                        {scope}
+                      </Badge>
+                    ))}
+                  </Inline>
+                ),
+              },
+              {
+                key: 'by',
+                header: words.columns.by,
+                hideOrder: 1,
+                cell: (token) => nameOf(token.createdById),
+              },
+              {
+                key: 'used',
+                header: words.columns.used,
+                numeric: true,
+                hideOrder: 4,
+                cell: (token) =>
+                  token.lastUsedAt === null ? words.neverUsed : ago(token.lastUsedAt, now),
+              },
+              {
+                key: 'expires',
+                header: words.columns.expires,
+                numeric: true,
+                cell: (token) =>
+                  token.expiresAt === null
+                    ? words.never
+                    : token.expiresAt <= now
+                      ? words.expired
+                      : words.expiresIn(span(token.expiresAt - now)),
+              },
+              {
+                key: 'actions',
+                header: words.columns.actions,
+                cell: (token) => (
+                  <Menu
+                    align="end"
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        tone="neutral"
+                        size="sm"
+                        iconOnly
+                        icon="overflow"
+                        label={words.menu(token.name)}
+                      />
+                    }
+                    items={[
+                      {
+                        label: words.reveal,
+                        icon: 'key',
+                        onSelect: () => setShown({ id: token.id, how: 'revealed' }),
+                      },
+                      {
+                        label: words.rotate,
+                        icon: 'refresh',
+                        onSelect: () => setRotatingId(token.id),
+                      },
+                      { kind: 'separator' },
+                      {
+                        label: words.revoke,
+                        icon: 'delete',
+                        tone: 'danger',
+                        onSelect: () => setRevokingId(token.id),
+                      },
+                    ]}
+                  />
+                ),
+              },
+            ]}
+          />
           <Stack gap={3} p={5}>
             <Heading level={2} size="lg">
               {words.cli.title}

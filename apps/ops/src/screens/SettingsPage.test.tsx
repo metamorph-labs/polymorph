@@ -35,7 +35,7 @@ describe('Settings', () => {
     open('/settings')
     await userEvent.click(await screen.findByRole('radio', { name: 'UTC' }))
     await userEvent.click(await screen.findByRole('link', { name: 'Audit trail' }))
-    const table = await screen.findByRole('table', { name: 'Audit trail' })
+    const table = await screen.findByRole('grid', { name: 'Audit trail' })
     expect(within(table).getAllByText(/3 Dec, 1[12]:\d\d/).length).toBeGreaterThan(0)
   })
 

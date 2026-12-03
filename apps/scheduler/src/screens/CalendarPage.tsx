@@ -7,6 +7,7 @@ import {
   Button,
   Calendar,
   Collapsible,
+  DataTable,
   FilterBar,
   Inline,
   Link,
@@ -146,66 +147,83 @@ export function CalendarPage({ view, day: given }: CalendarPageProps) {
         ? weekPeople.length === 0
         : false)
 
+  const visitName = (visit: Appointment) => patientName(app.patient(visit.patientId))
+  const visitRoom = (visit: Appointment) => app.roomName(visit.clinicId, visit.roomId)
   const dayTable = (
     <Stack gap={5}>
-      {dayShown.length > 0 ? null : <Text tone="secondary">{words.onlyCancelled}</Text>}
-      <Table
-        label={words.dayTable(format.longDay(day))}
-        caption={words.dayTable(format.longDay(day))}
-      >
-        <Table.Head>
-          <Table.Row>
-            <Table.Header>{words.columns.time}</Table.Header>
-            <Table.Header>{words.columns.patient}</Table.Header>
-            <Table.Header>{words.columns.service}</Table.Header>
-            <Table.Header>{words.columns.staff}</Table.Header>
-            <Table.Header>{words.columns.room}</Table.Header>
-            <Table.Header>{words.columns.status}</Table.Header>
-          </Table.Row>
-        </Table.Head>
-        <Table.Body>
-          {dayShown.map((visit) => {
-            const name = patientName(app.patient(visit.patientId))
-            const room = app.roomName(visit.clinicId, visit.roomId)
-            return (
-              <Table.Row key={visit.id} interactive onClick={() => ui.openVisit(visit.id)}>
-                <Table.Cell>
-                  <Tooltip content={words.openTip}>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      tone="accent"
-                      label={format.time(visit.start)}
-                      aria-label={words.openVisit(format.time(visit.start), name)}
-                      onClick={() => ui.openVisit(visit.id)}
-                    />
-                  </Tooltip>
-                </Table.Cell>
-                <Table.Cell>{name}</Table.Cell>
-                <Table.Cell>
-                  <Stack gap={0}>
-                    <Text>{app.service(visit.serviceId)?.name ?? WORDS.common.unknownService}</Text>
-                    <Text size="sm" tone="secondary">
-                      {durationText(visit.minutes)}
-                    </Text>
-                  </Stack>
-                </Table.Cell>
-                <Table.Cell>
-                  {app.person(visit.staffId)?.name ?? WORDS.common.unknownPerson}
-                </Table.Cell>
-                <Table.Cell>
-                  {clinicId === null
-                    ? words.roomAt(room, app.clinic(visit.clinicId)?.name ?? WORDS.common.clinic)
-                    : room}
-                </Table.Cell>
-                <Table.Cell>
-                  <StatusBadge status={visit.status} late={lateBy(visit, now)} />
-                </Table.Cell>
-              </Table.Row>
-            )
-          })}
-        </Table.Body>
-      </Table>
+      {dayShown.length > 0 ? (
+        <DataTable
+          label={words.dayTable(format.longDay(day))}
+          data={dayShown}
+          getRowId={(visit) => visit.id}
+          getRowName={visitName}
+          onRowClick={(visit) => ui.openVisit(visit.id)}
+          emptyState={{ icon: 'calendar', title: words.onlyCancelled }}
+          columns={[
+            {
+              key: 'time',
+              header: words.columns.time,
+              width: 'sm',
+              cell: (visit) => (
+                <Tooltip content={words.openTip}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    tone="accent"
+                    label={format.time(visit.start)}
+                    aria-label={words.openVisit(format.time(visit.start), visitName(visit))}
+                    onClick={() => ui.openVisit(visit.id)}
+                  />
+                </Tooltip>
+              ),
+            },
+            {
+              key: 'patient',
+              header: words.columns.patient,
+              width: 'md',
+              cell: (visit) => visitName(visit),
+            },
+            {
+              key: 'service',
+              header: words.columns.service,
+              width: 'fill',
+              cell: (visit) => (
+                <Stack gap={0}>
+                  <Text>{app.service(visit.serviceId)?.name ?? WORDS.common.unknownService}</Text>
+                  <Text size="sm" tone="secondary">
+                    {durationText(visit.minutes)}
+                  </Text>
+                </Stack>
+              ),
+            },
+            {
+              key: 'staff',
+              header: words.columns.staff,
+              hideOrder: 2,
+              cell: (visit) => app.person(visit.staffId)?.name ?? WORDS.common.unknownPerson,
+            },
+            {
+              key: 'room',
+              header: words.columns.room,
+              hideOrder: 1,
+              cell: (visit) =>
+                clinicId === null
+                  ? words.roomAt(
+                      visitRoom(visit),
+                      app.clinic(visit.clinicId)?.name ?? WORDS.common.clinic,
+                    )
+                  : visitRoom(visit),
+            },
+            {
+              key: 'status',
+              header: words.columns.status,
+              cell: (visit) => <StatusBadge status={visit.status} late={lateBy(visit, now)} />,
+            },
+          ]}
+        />
+      ) : (
+        <Text tone="secondary">{words.onlyCancelled}</Text>
+      )}
       {dayCancelled.length === 0 ? null : (
         <Collapsible label={words.cancelled(dayCancelled.length)}>
           <List label={words.cancelledList}>

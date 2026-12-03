@@ -7,7 +7,7 @@ import { audit, open } from '../test/open'
 describe('Access', () => {
   it('lists the tokens without their secrets and passes axe', async () => {
     open('/access')
-    const table = await screen.findByRole('table', { name: 'API tokens' })
+    const table = await screen.findByRole('grid', { name: 'API tokens' })
     expect(within(table).getAllByRole('row').length).toBe(6)
     expect(await audit()).toEqual([])
   })
@@ -33,7 +33,7 @@ describe('Access', () => {
 
   it('rotates a token after asking, which changes how its secret starts', async () => {
     open('/access')
-    const table = await screen.findByRole('table', { name: 'API tokens' })
+    const table = await screen.findByRole('grid', { name: 'API tokens' })
     const before = within(table).getAllByRole('row')[1]?.textContent
     await userEvent.click(await screen.findByRole('button', { name: 'Actions for Release robot' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Rotate' }))
@@ -41,7 +41,7 @@ describe('Access', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Rotate token' }))
     const secret = await screen.findByRole('dialog', { name: 'Release robot has a new secret' })
     await userEvent.click(within(secret).getByRole('button', { name: 'Done' }))
-    const after = await screen.findByRole('table', { name: 'API tokens' })
+    const after = await screen.findByRole('grid', { name: 'API tokens' })
     expect(within(after).getAllByRole('row')[1]?.textContent).not.toBe(before)
   })
 
