@@ -890,6 +890,7 @@ export function buildData(today: string, nowMinute: number): Data {
   const appointments = buildAppointments(today, nowMinute, shifts, patients, random)
   return {
     today,
+    minute: nowMinute,
     clinics: CLINICS,
     services: SERVICES,
     staff: STAFF,

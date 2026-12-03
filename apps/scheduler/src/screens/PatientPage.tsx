@@ -18,14 +18,13 @@ import {
   Pagination,
   Skeleton,
   Stack,
-  Table,
   Tabs,
   Text,
   Textarea,
 } from '@polymorph/react-ui'
 
 import { CONSENTS, type Appointment, type Patient } from '../data/types'
-import { fullName } from '../format'
+import { fullName, phoneText } from '../format'
 import { byTime, holdsTime } from '../logic/schedule'
 import { ageOn } from '../logic/time'
 import { navigate, paths } from '../router'
@@ -140,43 +139,19 @@ function Record({ patient }: { patient: Patient }) {
           <Text tone="secondary">{words.noPast}</Text>
         ) : (
           <Stack gap={4}>
-            <Table label={words.pastTable}>
-              <Table.Head>
-                <Table.Row>
-                  <Table.Header>{words.columns.when}</Table.Header>
-                  <Table.Header>{words.columns.service}</Table.Header>
-                  <Table.Header>{words.columns.with}</Table.Header>
-                  <Table.Header>{words.columns.status}</Table.Header>
-                </Table.Row>
-              </Table.Head>
-              <Table.Body>
-                {past
-                  .slice((shownPage - 1) * PAST_PER_PAGE, shownPage * PAST_PER_PAGE)
-                  .map((visit) => (
-                    <Table.Row key={visit.id}>
-                      <Table.Cell>
-                        <Button
-                          variant="ghost"
-                          tone="neutral"
-                          size="sm"
-                          label={when(visit)}
-                          aria-label={words.openVisit(when(visit))}
-                          onClick={() => ui.openVisit(visit.id)}
-                        />
-                      </Table.Cell>
-                      <Table.Cell>
-                        {app.service(visit.serviceId)?.name ?? WORDS.common.unknownService}
-                      </Table.Cell>
-                      <Table.Cell>
-                        {app.person(visit.staffId)?.name ?? WORDS.common.unknownPerson}
-                      </Table.Cell>
-                      <Table.Cell>
-                        <StatusBadge status={visit.status} />
-                      </Table.Cell>
-                    </Table.Row>
-                  ))}
-              </Table.Body>
-            </Table>
+            <List label={words.pastTable}>
+              {past
+                .slice((shownPage - 1) * PAST_PER_PAGE, shownPage * PAST_PER_PAGE)
+                .map((visit) => (
+                  <List.Item
+                    key={visit.id}
+                    title={when(visit)}
+                    description={detail(visit)}
+                    trailing={<StatusBadge status={visit.status} />}
+                    onSelect={() => ui.openVisit(visit.id)}
+                  />
+                ))}
+            </List>
             {pastPages > 1 ? (
               <Inline justify="end">
                 <Pagination
@@ -212,12 +187,12 @@ function Record({ patient }: { patient: Patient }) {
               ),
             },
             { term: words.sex, detail: WORDS.sexes[patient.sex] },
-            { term: words.phone, detail: patient.phone },
+            { term: words.phone, detail: phoneText(patient.phone) },
             { term: words.email, detail: patient.email === '' ? words.noEmail : patient.email },
             { term: words.address, detail: `${patient.address}, ${patient.postcode}` },
             {
               term: words.emergency,
-              detail: `${words.emergencyDetail(patient.emergencyName, patient.emergencyRelation)} · ${patient.emergencyPhone}`,
+              detail: `${words.emergencyDetail(patient.emergencyName, patient.emergencyRelation)} · ${phoneText(patient.emergencyPhone)}`,
             },
             {
               term: words.clinic,
@@ -356,7 +331,7 @@ function Record({ patient }: { patient: Patient }) {
             {can.desk ? (
               <Button
                 icon="calendar"
-                label={words.book}
+                label={words.book(patient.preferred === '' ? patient.first : patient.preferred)}
                 onClick={() => ui.book({ patientId: patient.id, step: 1 })}
               />
             ) : null}
@@ -387,7 +362,7 @@ function Record({ patient }: { patient: Patient }) {
               <DescriptionList
                 orientation="vertical"
                 items={[
-                  { term: words.phone, detail: patient.phone },
+                  { term: words.phone, detail: phoneText(patient.phone) },
                   { term: words.clinic, detail: app.clinic(patient.clinicId)?.name ?? '' },
                   { term: words.registered, detail: format.date(patient.registered) },
                 ]}

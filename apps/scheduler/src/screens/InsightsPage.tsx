@@ -7,7 +7,7 @@ import {
   Heatmap,
   Inline,
   LineChart,
-  Progress,
+  Meter,
   SegmentedControl,
   Select,
   Stack,
@@ -26,6 +26,7 @@ import {
 } from '../logic/insights'
 import { addDays, weekdayOrder } from '../logic/time'
 import { PatientLink } from '../shell/parts'
+import { phoneText } from '../format'
 import { useApp, useLoaded } from '../state/store'
 import { WORDS } from '../words'
 
@@ -37,7 +38,7 @@ function delta(now: number, before: number, goodWhenUp: boolean): StatProps['del
   const points = Math.round((now - before) * 100)
   if (points === 0) return undefined
   return {
-    value: `${Math.abs(points)} pts`,
+    value: WORDS.insights.points(Math.abs(points)),
     direction: points > 0 ? 'up' : 'down',
     positive: points > 0 === goodWhenUp,
   }
@@ -191,7 +192,7 @@ export function InsightsPage() {
                 ]}
                 x={{ key: 'name', label: words.people.name }}
                 y={{ label: words.people.axis }}
-                size="sm"
+                size="lg"
                 label={words.people.chart}
               />
             </Dashboard.Panel>
@@ -200,7 +201,7 @@ export function InsightsPage() {
             {missed.length === 0 ? (
               <Text tone="secondary">{words.missed.none}</Text>
             ) : (
-              <Table label={words.missed.table}>
+              <Table label={words.missed.table} caption={words.missed.table}>
                 <Table.Head>
                   <Table.Row>
                     <Table.Header>{words.missed.columns.patient}</Table.Header>
@@ -219,7 +220,7 @@ export function InsightsPage() {
                       <Table.Cell numeric>{String(line.missed)}</Table.Cell>
                       <Table.Cell numeric>{String(line.visits)}</Table.Cell>
                       <Table.Cell numeric>{format.percent(line.missed / line.visits)}</Table.Cell>
-                      <Table.Cell>{line.patient.phone}</Table.Cell>
+                      <Table.Cell>{phoneText(line.patient.phone)}</Table.Cell>
                     </Table.Row>
                   ))}
                 </Table.Body>
@@ -238,15 +239,17 @@ export function InsightsPage() {
                 {words.people.help}
               </Text>
               {people.map((line) => (
-                <Stack key={line.staff.id} gap={1}>
-                  <Progress
+                <Stack key={line.staff.id} gap={2}>
+                  <Text size="sm">{line.staff.name}</Text>
+                  <Meter
                     label={line.staff.name}
                     value={Math.round(line.utilisation * 100)}
-                    tone="accent"
+                    valueText={words.people.text(
+                      format.percent(line.utilisation),
+                      line.visits,
+                      line.missed,
+                    )}
                   />
-                  <Text size="sm" tone="secondary">
-                    {words.people.text(format.percent(line.utilisation), line.visits, line.missed)}
-                  </Text>
                 </Stack>
               ))}
             </Stack>

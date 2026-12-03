@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import {
   Alert,
@@ -28,7 +28,7 @@ import {
 } from '@polymorph/react-ui'
 
 import { SERVICE_GROUPS, type ServiceGroup } from '../data/types'
-import { durationText, fromDate, fromTime, fullName, toDate, toTime } from '../format'
+import { durationText, fromDate, fromTime, fullName, phoneText, toDate, toTime } from '../format'
 import {
   byTime,
   checkSlot,
@@ -176,6 +176,19 @@ export function BookPage() {
     set({ step })
   }
 
+  // A step's fields replace the last step's, which takes the focus with them. The new step's
+  // first field takes it, so the keyboard carries on from where the flow is.
+  const drawn = useRef(draft.step)
+  useEffect(() => {
+    if (drawn.current === draft.step) return
+    drawn.current = draft.step
+    document
+      .querySelector<HTMLElement>(
+        'main form :is(input:not([type="hidden"]), [role="radio"], [role="combobox"], textarea)',
+      )
+      ?.focus()
+  }, [draft.step])
+
   const submit = () => {
     if (errorsOf(draft.step).length > 0) {
       setTried(true)
@@ -305,7 +318,7 @@ export function BookPage() {
                 options={state.patients.map((entry) => ({
                   value: entry.id,
                   label: fullName(entry),
-                  description: words.patient.option(format.date(entry.dob), entry.phone),
+                  description: words.patient.option(format.date(entry.dob), phoneText(entry.phone)),
                 }))}
                 value={draft.patientId}
                 onChange={(patientId) => set({ patientId })}
@@ -331,7 +344,7 @@ export function BookPage() {
                       WORDS.common.years(ageOn(patient.dob, today)),
                     ),
                   },
-                  { term: words.patient.phone, detail: patient.phone },
+                  { term: words.patient.phone, detail: phoneText(patient.phone) },
                   {
                     term: words.patient.clinic,
                     detail: app.clinic(patient.clinicId)?.name ?? WORDS.common.clinic,

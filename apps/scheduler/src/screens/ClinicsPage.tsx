@@ -27,7 +27,7 @@ import {
 } from '@polymorph/react-ui'
 
 import { SERVICE_GROUPS, type Clinic, type Service, type ServiceGroup } from '../data/types'
-import { durationText, fromTime, toTime } from '../format'
+import { durationText, fromTime, phoneText, toTime } from '../format'
 import { endOf, offering } from '../logic/schedule'
 import { weekdayOf, weekdayOrder, type Weekday } from '../logic/time'
 import { paths } from '../router'
@@ -59,7 +59,7 @@ export function ClinicsPage({ clinicId }: { clinicId: string | null }) {
       meta={
         <Inline gap={3} align="center" wrap>
           <Text tone="secondary">{clinic.address}</Text>
-          <Text tone="secondary">{clinic.phone}</Text>
+          <Text tone="secondary">{phoneText(clinic.phone)}</Text>
         </Inline>
       }
     >
@@ -321,7 +321,7 @@ function Services({ clinic }: { clinic: Clinic }) {
               />
             ) : null}
           </Inline>
-          <Table label={words.servicesTable}>
+          <Table label={words.servicesTable} caption={words.servicesTable}>
             <Table.Head>
               <Table.Row>
                 <Table.Header>{words.columns.name}</Table.Header>
@@ -512,7 +512,7 @@ function Rooms({ clinic }: { clinic: Clinic }) {
         <Text size="sm" tone="secondary">
           {words.roomsHelp}
         </Text>
-        <Table label={words.roomsList}>
+        <Table label={words.roomsList} caption={words.roomsList}>
           <Table.Head>
             <Table.Row>
               <Table.Header>{words.roomColumns.room}</Table.Header>

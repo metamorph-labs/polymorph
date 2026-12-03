@@ -153,6 +153,8 @@ export interface WaitlistEntry {
 export interface Data {
   /** The clinics' day the data is built against. */
   today: string
+  /** The minute of that day it is built against. Visits before it have happened. */
+  minute: number
   clinics: Clinic[]
   services: Service[]
   staff: Staff[]

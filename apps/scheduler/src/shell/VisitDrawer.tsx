@@ -17,7 +17,7 @@ import {
 } from '@polymorph/react-ui'
 
 import type { Appointment } from '../data/types'
-import { durationText, fullName } from '../format'
+import { durationText, fullName, phoneText } from '../format'
 import { checkSlot, lateBy } from '../logic/schedule'
 import { ageOn } from '../logic/time'
 import { paths } from '../router'
@@ -247,7 +247,7 @@ export function VisitDrawer({ visitId, open, onClose }: VisitDrawerProps) {
                     term: words.patient,
                     detail: words.patientDetail(
                       WORDS.common.years(ageOn(patient.dob, today)),
-                      patient.phone,
+                      phoneText(patient.phone),
                     ),
                   },
                 ]),

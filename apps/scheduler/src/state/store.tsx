@@ -14,7 +14,16 @@ import { setDensityDefault } from '@polymorph/engine/runtime'
 import { toast } from '@polymorph/react-ui'
 
 import { buildData } from '../data/seed'
-import type { AppointmentEvent, Clinic, Data, Patient, Role, Service, Staff } from '../data/types'
+import type {
+  Appointment,
+  AppointmentEvent,
+  Clinic,
+  Data,
+  Patient,
+  Role,
+  Service,
+  Staff,
+} from '../data/types'
 import { makeFormat, type Format } from '../format'
 import { hoursOn, type Now, type World } from '../logic/schedule'
 import { clinicTime } from '../logic/time'
@@ -26,27 +35,79 @@ import { initialState, reduce, type Action, type AppState } from './reduce'
  * clinics' clock, and the lookups every screen makes.
  */
 
-const STORAGE_KEY = 'linden-desk:session:1'
+const STORAGE_KEY = 'linden-desk:session:2'
 
-/** What is kept across a reload. The undo point belongs to one visit. */
-type Stored = Omit<AppState, 'undo'>
+/**
+ * The seeded data for a moment. The last one built is kept, so the state and the storage compare
+ * against the same objects.
+ */
+let built: Data | null = null
+function dataFor(day: string, minute: number): Data {
+  if (built === null || built.today !== day || built.minute !== minute) {
+    built = buildData(day, minute)
+  }
+  return built
+}
 
-function readStored(): Stored | null {
+/**
+ * What is kept across a reload. The seeded visits are thousands of records, so storage holds only
+ * how they differ from the seed, which is built again from the moment in `base`. The undo point
+ * belongs to one visit to the page.
+ */
+type Stored = Omit<AppState, 'undo' | 'appointments'> & {
+  appointments: { changed: Appointment[]; removed: string[] }
+}
+
+function readStored(): AppState | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (raw === null) return null
     const parsed = JSON.parse(raw) as Partial<Stored>
-    if (!Array.isArray(parsed.appointments) || !Array.isArray(parsed.patients)) return null
-    return parsed as Stored
+    const { base, appointments } = parsed
+    if (base === undefined || appointments === undefined || !Array.isArray(parsed.patients)) {
+      return null
+    }
+    const seeded = dataFor(base.day, base.minute).appointments
+    const known = new Set(seeded.map((entry) => entry.id))
+    // A stored visit that reads the same as the seed's is the seed's, so it is not kept as a
+    // change the next time the state is written.
+    const same = new Map(seeded.map((entry) => [entry.id, JSON.stringify(entry)]))
+    const changed = new Map(
+      appointments.changed
+        .filter((entry) => same.get(entry.id) !== JSON.stringify(entry))
+        .map((entry) => [entry.id, entry]),
+    )
+    const removed = new Set(appointments.removed)
+    return {
+      ...(parsed as Stored),
+      locked: parsed.locked === true,
+      appointments: [
+        ...seeded
+          .filter((entry) => !removed.has(entry.id))
+          .map((entry) => changed.get(entry.id) ?? entry),
+        ...appointments.changed.filter((entry) => !known.has(entry.id)),
+      ],
+      undo: null,
+    }
   } catch {
     // Storage that is absent or refused (a private window) holds nothing.
     return null
   }
 }
 
-function writeStored(state: AppState): void {
+function writeStored(state: AppState, seeded: readonly Appointment[]): void {
   try {
-    const { undo: _undo, ...stored } = state
+    const { undo: _undo, appointments, ...rest } = state
+    const before = new Map(seeded.map((entry) => [entry.id, entry]))
+    const now = new Set(appointments.map((entry) => entry.id))
+    const stored: Stored = {
+      ...rest,
+      appointments: {
+        // An unchanged visit is the seed's own object, so identity tells the two apart.
+        changed: appointments.filter((entry) => before.get(entry.id) !== entry),
+        removed: seeded.filter((entry) => !now.has(entry.id)).map((entry) => entry.id),
+      },
+    }
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stored))
   } catch {
     // Nothing to do: the session still holds the state.
@@ -137,21 +198,27 @@ export function AppProvider({
   const pace = useMemo(() => ({ ...REAL_PACE, ...givenPace }), [givenPace])
   const seed = useCallback(() => {
     const at = clinicTime(clock())
-    return buildData(at.day, at.minute)
+    return dataFor(at.day, at.minute)
   }, [clock])
   const [state, dispatch] = useReducer(reduce, undefined, (): AppState => {
     const stored = given === undefined ? readStored() : null
-    return {
-      ...(stored ?? initialState(given ?? seed(), null)),
-      undo: null,
-      ...initial,
-    }
+    return { ...(stored ?? initialState(given ?? seed(), null)), ...initial }
   })
+  // The seed the stored visits are compared with: the data a test gave, or the seed of the
+  // moment the state was built against.
+  const { day: baseDay, minute: baseMinute } = state.base
+  const seeded = useMemo(
+    () =>
+      given !== undefined && given.today === baseDay && given.minute === baseMinute
+        ? given.appointments
+        : dataFor(baseDay, baseMinute).appointments,
+    [given, baseDay, baseMinute],
+  )
   const [visits] = useState(() => new Set<string>())
   const [now, setNow] = useState<Now>(() => clinicTime(clock()))
-  const latest = useRef(state)
+  const latest = useRef({ state, seeded })
   useEffect(() => {
-    latest.current = state
+    latest.current = { state, seeded }
   })
 
   // The minute moves on, so a visit turns late and today turns into tomorrow without a reload.
@@ -166,16 +233,16 @@ export function AppProvider({
   // Written a moment after the last change, so a run of edits is one write.
   useEffect(() => {
     if (pace.saveMs === 0) {
-      writeStored(state)
+      writeStored(state, seeded)
       return
     }
-    const timer = window.setTimeout(() => writeStored(state), pace.saveMs)
+    const timer = window.setTimeout(() => writeStored(state, seeded), pace.saveMs)
     return () => window.clearTimeout(timer)
-  }, [state, pace.saveMs])
+  }, [state, seeded, pace.saveMs])
 
   // A reload inside the wait would lose the last change, so leaving the page writes at once.
   useEffect(() => {
-    const flush = () => writeStored(latest.current)
+    const flush = () => writeStored(latest.current.state, latest.current.seeded)
     window.addEventListener('pagehide', flush)
     return () => window.removeEventListener('pagehide', flush)
   }, [])
@@ -185,8 +252,8 @@ export function AppProvider({
   }, [state.prefs.density])
 
   const undo = useCallback(() => {
-    if (latest.current.undo === null) return
-    const { label } = latest.current.undo
+    if (latest.current.state.undo === null) return
+    const { label } = latest.current.state.undo
     dispatch({ type: 'undo' })
     toast.dismiss()
     toast({ title: WORDS.undo.undone(label), tone: 'info' })

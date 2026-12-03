@@ -21,7 +21,7 @@ import {
 } from '@polymorph/react-ui'
 
 import type { WaitlistEntry } from '../data/types'
-import { fullName } from '../format'
+import { fullName, phoneText } from '../format'
 import { freeSlots, roomFor, slotKey, type Slot } from '../logic/schedule'
 import { daysBetween } from '../logic/time'
 import { navigate, paths } from '../router'
@@ -211,7 +211,9 @@ function Waiter({ entry }: { entry: WaitlistEntry }) {
             },
             { term: words.terms.note, detail: entry.note === '' ? words.noNote : entry.note },
             { term: words.terms.added, detail: format.date(entry.added) },
-            ...(patient === undefined ? [] : [{ term: words.terms.phone, detail: patient.phone }]),
+            ...(patient === undefined
+              ? []
+              : [{ term: words.terms.phone, detail: phoneText(patient.phone) }]),
           ]}
         />
       </Card>

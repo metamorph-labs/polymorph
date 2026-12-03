@@ -22,6 +22,8 @@ export interface Format {
   time: (minute: number) => string
   /** A start and a length as one span: `09:30 – 10:15`. */
   span: (start: number, minutes: number) => string
+  /** A start and an end in the fewest characters, for a narrow cell: `09–17` or `9am–5:30pm`. */
+  brief: (start: number, end: number) => string
   /** `Thu 3 Dec`, with the year when it is not `today`'s. */
   day: (day: string, today?: string) => string
   /** `Thursday 3 December 2026`. */
@@ -89,14 +91,27 @@ export function makeFormat(choices: FormatChoices): Format {
   const weekdays = (width: 'short' | 'long') =>
     new Intl.DateTimeFormat(locale, { weekday: width, timeZone: 'UTC' })
 
+  const two = (value: number) => String(value).padStart(2, '0')
+  const briefTime = (minute: number) => {
+    const hour = Math.floor(minute / 60)
+    const past = minute % 60
+    if (hourCycle === 24) return past === 0 ? two(hour) : `${two(hour)}:${two(past)}`
+    return `${hour % 12 === 0 ? 12 : hour % 12}${past === 0 ? '' : `:${two(past)}`}${hour < 12 ? 'am' : 'pm'}`
+  }
+
   return {
     locale,
     hourCycle,
     firstDay,
     time,
+    brief: (start, end) => `${briefTime(start)}–${briefTime(end)}`,
     span: (start, minutes) => `${time(start)} – ${time(start + minutes)}`,
-    day: (day, today) =>
-      dayFormat(today !== undefined && day.slice(0, 4) !== today.slice(0, 4)).format(utc(day)),
+    day: (day, today) => {
+      const short = dayFormat(false).format(utc(day))
+      if (today === undefined || day.slice(0, 4) === today.slice(0, 4)) return short
+      // The year is added in the region's own way, so the day reads the same with and without it.
+      return locale === 'en-US' ? `${short}, ${day.slice(0, 4)}` : `${short} ${day.slice(0, 4)}`
+    },
     longDay: (day) => longDay.format(utc(day)),
     date: (day) => date.format(utc(day)),
     month: (value) => month.format(utc(`${value}-01`)),
@@ -126,6 +141,12 @@ export function fromTime(time: Time | null): number | null {
 }
 
 /** A patient's or a member of staff's name as the diary writes it. */
+/** A stored phone number spaced for reading: `+44 7700 900554`. Other shapes are left alone. */
+export function phoneText(phone: string): string {
+  const uk = /^\+44(\d{4})(\d{6})$/.exec(phone)
+  return uk === null ? phone : `+44 ${uk[1]} ${uk[2]}`
+}
+
 export function fullName(person: { first: string; last: string }): string {
   return `${person.first} ${person.last}`
 }

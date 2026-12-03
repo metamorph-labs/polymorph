@@ -55,3 +55,17 @@ export function undoOf(said: string | RegExp): HTMLElement {
   }
   throw new Error('no Undo beside that message')
 }
+
+/**
+ * A ChoiceCard draws an option's label over its radio, so the pointer meets the label first. The
+ * press still reaches the radio, as a person's does.
+ */
+export const CARD = { force: true } as const
+
+/** The error summary with a given title: the alert at the top of a form that was refused. */
+export async function summaryOf(title: string): Promise<HTMLElement> {
+  const heading = await screen.findByText(title)
+  const summary = heading.closest<HTMLElement>('[role="alert"]')
+  if (summary === null) throw new Error(`"${title}" is not inside an alert`)
+  return summary
+}

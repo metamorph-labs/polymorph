@@ -155,10 +155,14 @@ export interface UndoPoint {
 }
 
 export interface AppState {
+  /** The moment the seeded data was built against, which builds the same data again. */
+  base: { day: string; minute: number }
   accountId: string | null
   prefs: Prefs
-  /** Each account's desk PIN. A stand-in: it opens nothing. */
+  /** Each account's desk PIN, which unlocks the desk. */
   pins: Record<string, string>
+  /** Whether the desk is locked: the person is signed in, and nothing shows until their PIN. */
+  locked: boolean
   clinics: Clinic[]
   services: Service[]
   staff: Staff[]
@@ -175,9 +179,11 @@ export const SEEDED_PIN = '2468'
 
 export function initialState(data: Data, accountId: string | null): AppState {
   return {
+    base: { day: data.today, minute: data.minute },
     accountId,
     prefs: DEFAULT_PREFS,
     pins: Object.fromEntries(data.staff.map((person) => [person.id, SEEDED_PIN])),
+    locked: false,
     clinics: data.clinics,
     services: data.services,
     staff: data.staff,
@@ -203,6 +209,7 @@ export interface Move {
 export type Action =
   | { type: 'signIn'; accountId: string }
   | { type: 'signOut' }
+  | { type: 'lock'; locked: boolean }
   | { type: 'pref'; prefs: Partial<Prefs> }
   | { type: 'toured'; accountId: string; seen: boolean }
   | { type: 'pin'; accountId: string; pin: string }
@@ -275,9 +282,11 @@ function mapClinic(state: AppState, id: string, change: (clinic: Clinic) => Clin
 export function reduce(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'signIn':
-      return { ...state, accountId: action.accountId, undo: null }
+      return { ...state, accountId: action.accountId, locked: false, undo: null }
     case 'signOut':
-      return { ...state, accountId: null, undo: null }
+      return { ...state, accountId: null, locked: false, undo: null }
+    case 'lock':
+      return { ...state, locked: action.locked, undo: action.locked ? null : state.undo }
     case 'pref':
       return { ...state, prefs: { ...state.prefs, ...action.prefs } }
     case 'toured': {
@@ -290,7 +299,7 @@ export function reduce(state: AppState, action: Action): AppState {
     case 'pin':
       return { ...state, pins: { ...state.pins, [action.accountId]: action.pin } }
     case 'reset':
-      return { ...initialState(action.data, state.accountId), prefs: state.prefs }
+      return { ...initialState(action.data, state.accountId), prefs: state.prefs, pins: state.pins }
     case 'undo':
       if (state.undo === null) return state
       return {

@@ -280,7 +280,7 @@ export function Shell({ route, children }: ShellProps) {
             crumbs.length === 0 ? undefined : <Breadcrumbs label={words.location} items={crumbs} />,
           trailing: (
             <Inline gap={2} align="center">
-              {can.desk ? (
+              {can.desk && route.name !== 'book' ? (
                 <Tour.Target name="book">
                   <Button size="sm" icon="add" label={words.book} onClick={() => ui.book()} />
                 </Tour.Target>
@@ -331,6 +331,11 @@ export function Shell({ route, children }: ShellProps) {
                     onSelect: () => navigate(paths.settings),
                   },
                   { kind: 'separator' },
+                  {
+                    label: words.accountMenu.lock,
+                    icon: 'locked',
+                    onSelect: () => dispatch({ type: 'lock', locked: true }),
+                  },
                   { label: words.accountMenu.signOut, icon: 'signout', onSelect: ui.signOut },
                 ]}
               />

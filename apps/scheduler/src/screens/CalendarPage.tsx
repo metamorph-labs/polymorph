@@ -141,14 +141,18 @@ export function CalendarPage({ view, day: given }: CalendarPageProps) {
   const empty =
     ready &&
     (view === 'day'
-      ? dayShown.length === 0 && dayCancelled.length === 0
+      ? dayShown.length === 0 && (dayCancelled.length === 0 || dayHeld.length > 0)
       : view === 'week'
         ? weekPeople.length === 0
         : false)
 
   const dayTable = (
     <Stack gap={5}>
-      <Table label={words.dayTable(format.longDay(day))}>
+      {dayShown.length > 0 ? null : <Text tone="secondary">{words.onlyCancelled}</Text>}
+      <Table
+        label={words.dayTable(format.longDay(day))}
+        caption={words.dayTable(format.longDay(day))}
+      >
         <Table.Head>
           <Table.Row>
             <Table.Header>{words.columns.time}</Table.Header>
@@ -166,12 +170,13 @@ export function CalendarPage({ view, day: given }: CalendarPageProps) {
             return (
               <Table.Row key={visit.id} interactive onClick={() => ui.openVisit(visit.id)}>
                 <Table.Cell>
-                  <Tooltip content={words.openVisit(format.time(visit.start), name)}>
+                  <Tooltip content={words.openTip}>
                     <Button
                       size="sm"
                       variant="ghost"
                       tone="accent"
                       label={format.time(visit.start)}
+                      aria-label={words.openVisit(format.time(visit.start), name)}
                       onClick={() => ui.openVisit(visit.id)}
                     />
                   </Tooltip>
@@ -227,7 +232,7 @@ export function CalendarPage({ view, day: given }: CalendarPageProps) {
   )
 
   const weekTable = (
-    <Table label={words.weekTable} grid>
+    <Table label={words.weekTable} caption={words.weekTable} grid>
       <Table.Head>
         <Table.Row>
           <Table.Header>{words.person}</Table.Header>
@@ -271,7 +276,7 @@ export function CalendarPage({ view, day: given }: CalendarPageProps) {
                     <Stack gap={0}>
                       <Text>{words.cellVisits(count)}</Text>
                       <Text size="sm" tone="secondary">
-                        {format.span(shift.start, shift.end - shift.start)}
+                        {format.brief(shift.start, shift.end)}
                       </Text>
                     </Stack>
                   )}
@@ -296,7 +301,11 @@ export function CalendarPage({ view, day: given }: CalendarPageProps) {
 
   const weeks = monthWeeks(monthOf(day), format.firstDay)
   const monthTable = (
-    <Table label={words.monthTable(format.month(monthOf(day)))} grid>
+    <Table
+      label={words.monthTable(format.month(monthOf(day)))}
+      caption={words.monthTable(format.month(monthOf(day)))}
+      grid
+    >
       <Table.Head>
         <Table.Row>
           {weekdayOrder(format.firstDay).map((weekday) => (
@@ -350,7 +359,7 @@ export function CalendarPage({ view, day: given }: CalendarPageProps) {
       )}
       body="bare"
       actions={
-        <Inline gap={2} align="center">
+        <Inline gap={2} align="center" wrap>
           <Button
             variant="outline"
             tone="neutral"
@@ -393,14 +402,14 @@ export function CalendarPage({ view, day: given }: CalendarPageProps) {
               }}
             />
           </Popover>
-          {can.desk ? (
+          {can.desk && view === 'day' && day >= today ? (
             <Button
               icon="add"
               label={words.book}
               onClick={() =>
                 ui.book({
                   clinicId: clinicId ?? app.clinicId,
-                  day: day < today ? today : day,
+                  day,
                   ...(staffId === null ? {} : { staffId }),
                 })
               }

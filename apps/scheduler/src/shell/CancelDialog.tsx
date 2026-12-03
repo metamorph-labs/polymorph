@@ -155,6 +155,7 @@ export function OfferDialog({ freed, open, onClose }: OfferDialogProps) {
                     size="sm"
                     variant="soft"
                     label={words.give}
+                    aria-label={words.giveLabel(name)}
                     onClick={() => {
                       run({
                         type: 'book',

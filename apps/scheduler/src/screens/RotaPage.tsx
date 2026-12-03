@@ -148,6 +148,7 @@ export function RotaPage({ month: given }: { month: string | null }) {
         {own.map((shift) => {
           const what =
             shift.kind === 'leave' ? words.leave : format.span(shift.start, shift.end - shift.start)
+          const short = shift.kind === 'leave' ? words.leave : format.brief(shift.start, shift.end)
           const elsewhere =
             shift.kind === 'shift' && shift.clinicId !== clinicId
               ? words.at(app.clinic(shift.clinicId)?.name ?? WORDS.common.clinic)
@@ -159,7 +160,7 @@ export function RotaPage({ month: given }: { month: string | null }) {
                   variant="ghost"
                   tone="neutral"
                   size="sm"
-                  label={what}
+                  label={short}
                   aria-label={words.edit(person.name, dayName(day), what)}
                   onClick={() => setEditing({ fresh: false, shift })}
                 />
@@ -168,7 +169,7 @@ export function RotaPage({ month: given }: { month: string | null }) {
                   <Badge tone="warning">{words.leave}</Badge>
                 </Inline>
               ) : (
-                <Text size="sm">{what}</Text>
+                <Text size="sm">{short}</Text>
               )}
               {elsewhere === null ? null : (
                 <Text size="sm" tone="secondary">
@@ -195,8 +196,18 @@ export function RotaPage({ month: given }: { month: string | null }) {
     )
   }
 
-  const weekTable = (week: string[], label: string) => (
-    <Table label={words.weekTable(label)} grid>
+  // A weekday the clinic never opens takes no column, unless somebody has a shift on it.
+  const shown = (day: string) =>
+    (clinic !== undefined && hoursOn(clinic, day) !== null) ||
+    visible.some(
+      (shift) => shift.day === day && people.some((person) => person.id === shift.staffId),
+    )
+  const weekTable = (all: string[], label: string) => {
+    const week = all.filter(shown)
+    return weekTableOf(week, label)
+  }
+  const weekTableOf = (week: string[], label: string) => (
+    <Table label={words.weekTable(label)} caption={words.weekTable(label)} grid>
       <Table.Head>
         <Table.Row>
           <Table.Header>{words.person}</Table.Header>
@@ -248,9 +259,9 @@ export function RotaPage({ month: given }: { month: string | null }) {
                   label={words.hoursLabel(person.name)}
                   value={planned}
                   max={Math.round(contract * 1.25)}
-                  warning={contract + 1}
+                  warning={Math.round(contract * 1.05)}
                   danger={Math.round(contract * 1.15)}
-                  valueText={words.hoursText(planned, contract)}
+                  valueText={words.hoursText(person.name, planned, contract)}
                   messages={{ warning: words.hoursOver, danger: words.hoursFar }}
                 />
               )

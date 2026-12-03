@@ -53,7 +53,13 @@ export function SettingsPage() {
         <SettingsRow label={words.name} control={<Text>{me.name}</Text>} />
         <SettingsRow
           label={words.role}
-          control={<Text>{`${me.title} · ${WORDS.roles[me.role]}`}</Text>}
+          control={
+            <Text>
+              {me.title === WORDS.roles[me.role]
+                ? me.title
+                : `${me.title} · ${WORDS.roles[me.role]}`}
+            </Text>
+          }
         />
       </SettingsRow.Group>
       <SettingsRow.Group title={words.appearance}>
@@ -178,7 +184,7 @@ export function SettingsPage() {
           }
         />
         <SettingsRow
-          label={WORDS.shortcuts.title}
+          label={words.shortcutList}
           control={
             <Button
               variant="outline"
@@ -207,6 +213,19 @@ export function SettingsPage() {
               icon="key"
               label={words.pinAction}
               onClick={() => setChangingPin(true)}
+            />
+          }
+        />
+        <SettingsRow
+          label={words.lock}
+          description={words.lockHelp}
+          control={
+            <Button
+              variant="outline"
+              tone="neutral"
+              icon="locked"
+              label={words.lockAction}
+              onClick={() => dispatch({ type: 'lock', locked: true })}
             />
           }
         />

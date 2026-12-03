@@ -66,7 +66,7 @@ function ColumnCard({ column, clinicId }: { column: DayColumn; clinicId: string 
         .join(' · ')
 
   return (
-    <Card as="section" title={title} headingLevel={3}>
+    <Card as="section" title={title} headingLevel={2}>
       <Stack gap={4}>
         <Inline gap={3} align="center" wrap={false}>
           {column.staff === null ? null : (
@@ -109,6 +109,7 @@ function ColumnCard({ column, clinicId }: { column: DayColumn; clinicId: string 
                         variant="ghost"
                         tone="accent"
                         label={words.bookGap}
+                        aria-label={words.bookGapLabel(column.staff.name, format.time(start))}
                         onClick={() =>
                           ui.book({
                             clinicId,
@@ -437,6 +438,9 @@ export function TodayPage() {
                               size="sm"
                               variant="soft"
                               label={words.checkIn}
+                              aria-label={words.checkInLabel(
+                                patientName(app.patient(visit.patientId)),
+                              )}
                               onClick={() => checkIn(visit)}
                             />
                           }
@@ -450,7 +454,7 @@ export function TodayPage() {
             {can.desk ? (
               <Dashboard.Panel title={words.waitlist}>
                 <Stack gap={3}>
-                  {state.waitlist.length === 0 ? (
+                  {state.waitlist.every((entry) => entry.clinicId !== clinicId) ? (
                     <Text tone="secondary">{words.waitlistEmpty}</Text>
                   ) : (
                     <List label={words.waitlistList}>

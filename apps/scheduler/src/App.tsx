@@ -9,6 +9,7 @@ import { CalendarPage } from './screens/CalendarPage'
 import { ClinicsPage } from './screens/ClinicsPage'
 import { InsightsPage } from './screens/InsightsPage'
 import { IntakePage } from './screens/IntakePage'
+import { LockPage } from './screens/LockPage'
 import { NotFound } from './screens/NotFound'
 import { PatientPage } from './screens/PatientPage'
 import { PatientsPage } from './screens/PatientsPage'
@@ -66,9 +67,9 @@ function Screen({ route }: { route: Route }) {
 }
 
 /**
- * Which of the two the person sees. Signed out, every address shows the sign-in screen and keeps
+ * Which of the three the person sees. Signed out, every address shows the sign-in screen and keeps
  * its own path, so signing in lands on the address that was asked for. Signed in, the sign-in
- * address and the bare address go to today.
+ * address and the bare address go to today. A locked desk shows only the lock, at any address.
  */
 function Routes() {
   const { state } = useApp()
@@ -82,6 +83,7 @@ function Routes() {
   }, [toStart])
 
   if (!signedIn) return <SignInPage />
+  if (state.locked) return <LockPage />
   if (toStart) return null
   return (
     <Shell route={route}>

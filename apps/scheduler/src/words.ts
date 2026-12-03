@@ -149,7 +149,12 @@ const shell = {
   help: 'Help',
   helpMenu: { shortcuts: 'Keyboard shortcuts', tour: 'Take the tour again' },
   account: (name: string) => `${name}, your account`,
-  accountMenu: { settings: 'Settings', rota: 'Your rota', signOut: 'Sign out' },
+  accountMenu: {
+    settings: 'Settings',
+    rota: 'Your rota',
+    lock: 'Lock the desk',
+    signOut: 'Sign out',
+  },
   signOutTitle: 'Sign out of Linden Desk?',
   signOutBody: 'Everything you changed stays in this browser. You can sign in as someone else.',
   signOutConfirm: 'Sign out',
@@ -197,6 +202,19 @@ const shortcuts = {
   next: 'Next day, week or month',
   today: 'Back to today',
   views: 'Day, week or month',
+}
+
+const lock = {
+  title: (name: string) => `The desk is locked, ${name}`,
+  description: 'Your work is as you left it. Enter your desk PIN to carry on.',
+  pin: 'Desk PIN',
+  show: 'Show the PIN',
+  required: 'Enter your desk PIN.',
+  wrong: 'That is not your PIN. Try again.',
+  hint: (pin: string) => `This is a demonstration, so the PIN you start with is ${pin}.`,
+  submit: 'Unlock',
+  signOut: 'Sign out instead',
+  unlocked: 'The desk is unlocked',
 }
 
 const signIn = {
@@ -425,7 +443,7 @@ const calendar = {
   today: 'Today',
   goTo: 'Go to a date',
   goToLabel: 'Choose a date to show',
-  book: 'Book a visit',
+  book: 'Book on this day',
   clinic: 'Clinic',
   staff: 'Practitioner',
   everyone: 'Everyone',
@@ -447,6 +465,7 @@ const calendar = {
     status: 'Status',
   },
   openVisit: (time: string, patient: string) => `${time}, ${patient}: open the visit`,
+  openTip: 'Open the visit',
   roomAt: (room: string, clinic: string) => `${room}, ${clinic}`,
   cancelled: (count: number) => plural(count, 'cancelled visit', 'cancelled visits'),
   cancelledList: 'Cancelled visits',
@@ -471,6 +490,7 @@ const calendar = {
   monthVisits: (count: number) => (count === 0 ? 'No visits' : plural(count, 'visit', 'visits')),
   closed: 'Closed',
   todayMark: 'Today',
+  onlyCancelled: 'Every visit on this day was cancelled.',
   clockTitle: (kind: 'back' | 'forward', day: string) =>
     kind === 'back' ? `The clocks go back on ${day}` : `The clocks go forward on ${day}`,
   clockBody: (kind: 'back' | 'forward', at: string, hours: string) =>
@@ -748,7 +768,7 @@ const patient = {
   allergy: (what: string) => `Allergy: ${what}`,
   noReminders: 'No reminders',
   registered: 'Registered',
-  book: 'Book a visit',
+  book: (name: string) => `Book for ${name}`,
   edit: 'Edit details',
   more: 'More',
   wait: 'Add to the waiting list',
@@ -947,9 +967,11 @@ const rota = {
   add: (person: string, day: string) => `Add a shift for ${person} on ${day}`,
   edit: (person: string, day: string, what: string) => `${person}, ${day}, ${what}: change`,
   hoursTitle: (month: string) => `Hours in ${month}`,
-  hoursHelp: 'Planned hours against contracted hours for the month. Drafts are counted.',
+  hoursHelp:
+    'Planned hours against contracted hours for the month. A shift of six hours or more loses an hour for the break. Drafts are counted.',
   hoursLabel: (person: string) => `${person}, planned hours`,
-  hoursText: (planned: number, contract: number) => `${planned} of ${contract} h`,
+  hoursText: (person: string, planned: number, contract: number) =>
+    `${person}: ${planned} of ${contract} h`,
   hoursOver: 'Over contracted hours',
   hoursFar: 'Far over contracted hours',
   dialog: {
@@ -1061,6 +1083,7 @@ const clinics = {
 }
 
 const insights = {
+  points: (count: number) => (count === 1 ? '1 pt' : `${count} pts`),
   title: 'Insights',
   description: (range: string, clinic: string) => `${range} · ${clinic}`,
   range: 'Period',
@@ -1170,7 +1193,11 @@ const settings = {
   tourAction: 'Take the tour again',
   security: 'Security',
   pin: 'Desk PIN',
-  pinHelp: 'Unlocks the desk after a break. Four to six digits.',
+  pinHelp: 'Unlocks the desk after you lock it. Four to six digits.',
+  lock: 'Lock the desk',
+  lockHelp: 'Hides everything until your PIN. You stay signed in, and your work is kept.',
+  lockAction: 'Lock now',
+  shortcutList: 'The list of shortcuts',
   pinAction: 'Change PIN',
   pinDialog: {
     title: 'Change your desk PIN',
@@ -1223,6 +1250,7 @@ export const WORDS = {
   shell,
   nav,
   shortcuts,
+  lock,
   signIn,
   today,
   tour,

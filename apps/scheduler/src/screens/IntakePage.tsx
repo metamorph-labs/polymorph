@@ -19,6 +19,7 @@ import {
   Select,
   Stack,
   TagInput,
+  Text,
   Textarea,
 } from '@polymorph/react-ui'
 
@@ -162,10 +163,15 @@ export function IntakePage({ patientId }: { patientId?: string }) {
       }
     >
       {restored ? <Alert tone="info">{words.restored}</Alert> : null}
-      <Progress
-        label={words.progress(done, INTAKE_SECTIONS.length)}
-        value={(done / INTAKE_SECTIONS.length) * 100}
-      />
+      <Stack gap={2}>
+        <Text size="sm" tone="secondary">
+          {words.progress(done, INTAKE_SECTIONS.length)}
+        </Text>
+        <Progress
+          label={words.progress(done, INTAKE_SECTIONS.length)}
+          value={(done / INTAKE_SECTIONS.length) * 100}
+        />
+      </Stack>
       <ErrorSummary
         title={words.summary(errors.length)}
         errors={errors.map((error) => ({

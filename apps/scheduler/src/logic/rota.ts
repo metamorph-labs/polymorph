@@ -132,6 +132,12 @@ export function copyMonth(
   )
 }
 
+/** A shift of six hours or more holds an hour's break, which is not working time. */
+const paid = (shift: Shift) => {
+  const length = shift.end - shift.start
+  return length >= 360 ? length - 60 : length
+}
+
 /** The hours a person works over some days, on the rota as it is being edited. */
 export function hoursOver(
   shifts: readonly Shift[],
@@ -142,6 +148,6 @@ export function hoursOver(
     .filter(
       (shift) => shift.staffId === staffId && shift.kind === 'shift' && days.includes(shift.day),
     )
-    .reduce((sum, shift) => sum + (shift.end - shift.start), 0)
+    .reduce((sum, shift) => sum + paid(shift), 0)
   return Math.round((minutes / 60) * 10) / 10
 }

@@ -18,7 +18,7 @@ import {
 } from '@polymorph/react-ui'
 
 import type { Appointment, Patient } from '../data/types'
-import { fullName } from '../format'
+import { fullName, phoneText } from '../format'
 import { byTime, holdsTime } from '../logic/schedule'
 import { addDays, ageOn } from '../logic/time'
 import { navigate, paths } from '../router'
@@ -219,7 +219,7 @@ export function PatientsPage() {
         </Stack>
       ) : (
         <Stack gap={4}>
-          <Table label={words.table}>
+          <Table label={words.table} caption={words.table}>
             <Table.Head>
               <Table.Row>
                 {header('name', words.columns.name)}
@@ -252,7 +252,7 @@ export function PatientsPage() {
                       WORDS.common.age(ageOn(patient.dob, today)),
                     )}
                   </Table.Cell>
-                  <Table.Cell>{patient.phone}</Table.Cell>
+                  <Table.Cell>{phoneText(patient.phone)}</Table.Cell>
                   <Table.Cell>
                     {app.clinic(patient.clinicId)?.name ?? WORDS.common.clinic}
                   </Table.Cell>
