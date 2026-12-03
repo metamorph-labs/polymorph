@@ -67,9 +67,11 @@ How a page adapts to a narrow region, using container-first responsiveness
 **The phone step.** Below a `28rem` region, a phone held upright and the line Grid draws one
 column below, the inline padding is `space-5`, so a 375px screen keeps 16px at each side and the
 cards on the page start where a phone's own lists do. The block padding and the gutter stay at
-the `40rem` step's `space-5`. The title steps down one type step at `40rem`, `text.2xl` to
-`text.xl` (`page-header.md`), and the members on the page step their own large spacing at the
-same line, measured against the page's content box (`docs/layout.md`, "Narrow spacing").
+the `40rem` step's `space-5`. The page's steps answer the region around the page. The title
+and the members on the page answer the page's content box instead, at the members' `30rem` line,
+which is under every page's reading measure: the title steps down one type step, `text.2xl` to
+`text.xl` (`page-header.md`), and the members step their own large spacing, only where the page
+itself is small (`docs/layout.md`, "Narrow spacing").
 
 The step is one step down the scale, not a new number. The scale is the vocabulary at
 every width, and a second set of fixed values would make responsive spacing impossible to

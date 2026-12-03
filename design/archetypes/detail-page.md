@@ -61,9 +61,9 @@ Container-first responsiveness (`docs/layout.md`): the root declares
 `container-type: inline-size` and steps `--pm-page-padding-x` / `-y` and
 `--pm-content-gutter` one space token down below a `40rem` region, and
 `--pm-page-padding-x` to `var(--pm-space-5)` below a `28rem` region. The rule and its
-reasoning are stated once in `list-page.md` §In a narrow region. Below `40rem` the header's
-title steps down one type step, `text.2xl` to `text.xl`, as PageHeader's does, and the gap
-between the identity and the actions is one space step smaller.
+reasoning are stated once in `list-page.md` §In a narrow region. Where the page's content is
+narrower than `30rem` the header's title steps down one type step, `text.2xl` to `text.xl`, as
+PageHeader's does, and the gap between the identity and the actions is one space step smaller.
 
 ## The way back
 

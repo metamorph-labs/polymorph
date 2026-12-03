@@ -66,12 +66,14 @@ padding edge on both axes, so the body is larger than its content by `--pm-space
 side, inside the panel's padding, and its margins take that back: a field at the body's edge
 draws its whole seat shadow, and its rounded corners stay round.
 
-The body is a container (`container-type: inline-size`) at every width, so what it holds measures
-the body and takes the narrow spacing in a body narrower than `40rem` (`docs/layout.md`, "Narrow
-spacing"): a Card in it has the surface inset's narrow companion, and a Stack's large gap is one
-step smaller. A portalled panel has no page around it, so without this a member in the body would
-answer no container and keep its wide spacing on a phone. At standard density the body of every
-size is narrower than `40rem`.
+On a desktop the body is not a container. The panel's width is its size, a reading measure as a
+page's is, and a measure does not step what it holds (`docs/layout.md`, "Narrow spacing"), so a
+Card in a desktop dialog keeps its wide inset at every size. Below `30rem` of window the body is a
+container (`container-type: inline-size`, in the sheet's `@media` block below), so what it holds
+measures the body and takes the narrow spacing: a Card in it has the surface inset's narrow
+companion, and a Stack's large gap is one step smaller. A portalled panel has no page around it,
+so without this a member in the body would answer no container and keep its wide spacing on a
+phone.
 
 The max-height uses `dvh` with a fallback. The `100vh` value is the base, and the `100dvh`
 override follows it inside an `@supports (height: 1dvh)` block, so engines without `dvh` keep
@@ -91,6 +93,7 @@ viewport.
 | border-radius | `0`, because in this form every panel edge is a display edge, and a radius would cut a curve out of the screen |
 | border | `0`, for the same reason: it would draw a hairline box around the whole window |
 | padding | `--pm-inset-surface-narrow` on every side, the surface inset one step smaller where the system assigns a large step, as a narrow page's spacing is (`docs/layout.md`, "Narrow spacing"); body→footer `--pm-space-5` |
+| body | a container (`container-type: inline-size`), so a member in it takes the narrow spacing (`docs/layout.md`, "Narrow spacing") |
 | unchanged | the scrolling body, the close control, the footer, `role`/`aria-modal`/focus trap/scroll lock. Full-bleed changes shape, not behaviour. Adaptation changes composition, never content (`docs/layout.md`) |
 
 **Why `@media` here.** Container-first responsiveness (`docs/layout.md`) ties every member to

@@ -121,11 +121,11 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 | `44rem` | container | `Dashboard` stat row | N columns at ≥ 44rem and two below it, because a stat's figure steps down to fit a half-width card; written in the archetype because the row's gap is the page-scoped `--pm-content-gutter` |
 | `44rem` | container | `Dashboard` body, `DetailPage` body | two columns stack; the secondary region or aside moves under the main one, and a `DetailPage` aside with `stickyAside` stops staying in view |
 | `40rem` | container | `AppShell` page layout, `ListPage`, `FormPage`, `DetailPage`, `SettingsPage`, `Dashboard`, `MasterDetailPage`, `SearchPage`, `ConversationPage` | page padding steps down one space step on each axis, and the content gutter with it |
-| `40rem` | container | `PageHeader`, `DetailPage`, `AuthPage` (`layout="card"`) | the page's title steps down one type step, `text.2xl` to `text.xl` |
-| `40rem` | container | every member with region spacing | a gap, padding or margin between regions of step 6, 7 or 8 is one step smaller ([Narrow spacing](#narrow-spacing)) |
 | `36rem` | container | `FilterBar`, `DataTable` bulk bar | control clusters stop sharing a line and each take a full row |
 | `36rem` | container (measured) | `FilterBar` with `fold="narrow"` | the filters leave the row for a panel opened from one control that carries the count of filters in use; above the line they share the row as compact fields of one width |
 | text column basis | container | `SettingsRow` | a control that leaves the label less than twice `--pm-space-9` moves under the label, at the start of its own line |
+| `30rem` | container | `PageHeader`, `DetailPage`, `AuthPage` (`layout="card"`) | the page's title steps down one type step, `text.2xl` to `text.xl` |
+| `30rem` | container | every member with region spacing | a gap, padding or margin between regions of step 6, 7 or 8 is one step smaller ([Narrow spacing](#narrow-spacing)) |
 | `30rem` | viewport | overlays | dialogs go full screen, list-shaped overlays become bottom sheets, the toast viewport goes full width ([The phone register](#the-phone-register)); a full-screen dialog and a dialog's sheet take the surface inset's narrow companion, and the toast stack's bottom inset is `space-5` |
 | `30rem` | viewport | text-entry fields | font size steps up to the text-entry floor, the md step or 16px ([The focus-zoom floor](#the-focus-zoom-floor)) |
 | `28rem` | container | `AppShell` page layout and the page archetypes | the page's inline padding is `space-5` |
@@ -160,7 +160,7 @@ its ratio and pixel floors at every width.
 
 ### Narrow spacing
 
-In a container narrower than `40rem` the spacing between regions is one step of the space scale
+In a container narrower than `30rem` the spacing between regions is one step of the space scale
 smaller. A phone's width is small, and a page margin, a card's inset and the gaps between
 sections at their wide steps spend a fifth of it before the content starts. The narrow value is
 a step of the same scale, not a second set of numbers, so a system that changes the scale
@@ -183,24 +183,35 @@ changes both.
 - **The container answers, never the member.** A member's narrow rule is answered by the
   nearest container around it, so a `Card` on a page measures the page's content box, and a
   `Card` with no container around it keeps its wide inset whatever the window. The page
-  archetypes, `Grid`, the content region of `AppShell`, `Hero`, `Table`, and the bodies of
-  `Dialog` and `Drawer` are containers. A dialog's or a drawer's body is a container at every
-  width, because a portalled panel has no page around it. At standard density the body of a
-  desktop dialog of every size is narrower than `40rem`, so its content takes the narrow steps
-  there too.
+  archetypes, `Grid`, the content region of `AppShell`, `Hero` and `Table` are containers.
+- **A reading measure never steps what it holds.** A page archetype's content box is its
+  measure, its maximum width less its padding, so on a desktop a narrow page is as narrow as its
+  measure. The smallest is `FormPage`'s at compact density, 518px (608px at standard density);
+  `SettingsPage`'s is 600px at compact density. The members' line, `30rem` (480px), is under
+  every page's measure at every density, so a page's title, its Cards and its Stacks take their
+  narrow steps only where the region around the page is small. This is the line the phone
+  register uses. A law computes each archetype's measure from its stylesheet and the systems'
+  space scales at every density, and fails when one is `30rem` or less.
+- **A dialog's or a drawer's body is a container only below `30rem` of window,** where the panel
+  is the phone's width, because a portalled panel has no page around it. On a wider window the
+  panel's width is its size, a measure as a page's is, so the body is no container and what it
+  holds keeps its wide steps.
 - **The columns of a wide page are not containers.** `DetailPage`'s main column and aside,
   `Dashboard`'s regions, the panes of `MasterDetailPage` and `SplitPane` keep the page's answer.
   Cards side by side then keep one inset, so their titles start on one line, and a column's own
-  width is still its parent's to decide.
-- **Pages step twice.** Under `40rem` a page's inline padding goes one step down, its block
-  padding one step down and its gutter one step down. Under `28rem`, a phone held upright and the
-  line `Grid` draws one column below, the inline padding is `space-5`, so a 375px screen keeps
-  16px at each side and the cards start where a phone's own lists do. Each archetype states its
-  two steps in its own stylesheet, because the `--pm-page-*` scope belongs to the archetype and
-  their wide values differ.
-- **A page's title steps down one type step** under `40rem`, `text.2xl` to `text.xl`, with its
-  family, weight, line height and tracking, because tracking belongs to its step. `PageHeader`,
-  `DetailPage` and `AuthPage`'s card layout do this; `Hero` keeps its own `26rem` display step.
+  width is still its parent's to decide. A `Grid` in a narrow column is a container, so the cards
+  in it step when the column is narrower than `30rem`.
+- **Pages step at their own lines.** A page archetype queries the region around it, not its own
+  measure, so its own steps answer the frame. Under `40rem` a page's inline padding goes one step
+  down, its block padding one step down and its gutter one step down. Under `28rem`, a phone held
+  upright and the line `Grid` draws one column below, the inline padding is `space-5`, so a 375px
+  screen keeps 16px at each side and the cards start where a phone's own lists do. Each archetype
+  states its two steps on its own root in its own stylesheet, because the `--pm-page-*` scope
+  belongs to the archetype and their wide values differ.
+- **A page's title steps down one type step** where the page's content is narrower than `30rem`,
+  `text.2xl` to `text.xl`, with its family, weight, line height and tracking, because tracking
+  belongs to its step. `PageHeader`, `DetailPage` and `AuthPage`'s card layout do this; `Hero`
+  keeps its own `26rem` display step.
 - **Overlays use the phone register's `30rem` viewport line**, as for their shape: a full-screen
   dialog and a dialog's sheet take the narrow surface inset, and the toast stack's bottom inset
   is `space-5`. Anchored overlays (a popover, a hover card, a tour step) are as wide as their
@@ -208,9 +219,11 @@ changes both.
 
 The law in [`packages/rules/src/narrow-spacing.test.ts`](../packages/rules/src/narrow-spacing.test.ts)
 reads every recipe. A spacing declaration that reads step 6, 7 or 8, or the surface inset, needs
-a rule for the same selector and property inside a narrowing `@container` or `@media` block, or
-an entry in the law's list of declarations that stay, with its reason: a control's own size, a
-close button's room, a value derived from a size, a fixture.
+a rule for the same selector and property inside a `@container (width < 30rem)` block, a
+narrowing `@media` block, or, on a page archetype's own root, its `40rem` or `28rem` block, or an
+entry in the law's list of declarations that stay, with its reason: a control's own size, a
+close button's room, a value derived from a size, a fixture. The same file holds the measures
+above `30rem`.
 
 ### An application does not follow the width
 
@@ -380,7 +393,7 @@ coarse pointers; drag-to-dismiss sheets; and disabling user zoom.
 | Claim | Where |
 | --- | --- |
 | Grid's column ceiling responds to its container, not the window | [`packages/react-ui/src/layout/layout.test.tsx`](../packages/react-ui/src/layout/layout.test.tsx) |
-| Region spacing of step 6 to 8 has a narrow form or a stated reason to stay | [`packages/rules/src/narrow-spacing.test.ts`](../packages/rules/src/narrow-spacing.test.ts); the steps themselves in `layout.test.tsx`, `structure.test.tsx` (`Card`, `PageHeader`) and `archetypes.test.tsx` (the page's padding, gutter and title) |
+| Region spacing of step 6 to 8 has a narrow form or a stated reason to stay, and every page's reading measure is wider than the members' `30rem` line | [`packages/rules/src/narrow-spacing.test.ts`](../packages/rules/src/narrow-spacing.test.ts); the steps themselves in `layout.test.tsx`, `structure.test.tsx` (`Card`, `PageHeader`), `dialog.test.tsx` (a Card in a desktop dialog and on a phone) and `archetypes.test.tsx` (the page's padding, gutter and title, and a `FormPage` on a desktop at standard and compact density) |
 | Shell, auth page and wide tables fit a 320px viewport without sideways scroll | [`packages/react-ui/src/archetypes/responsive.test.tsx`](../packages/react-ui/src/archetypes/responsive.test.tsx) |
 | Sheet anatomy, semantics, `dvh` cap and safe-area padding | [`packages/react-ui/src/overlays/sheet.test.tsx`](../packages/react-ui/src/overlays/sheet.test.tsx) and each overlay's own test; `src/overlays/sheet.test.*` in `packages/vue-ui`, `packages/svelte-ui` and `packages/solid-ui` |
 | Touch-target floor at every density | `packages/theme/src/derive.test.ts`, `packages/theme/src/systems.test.ts` |

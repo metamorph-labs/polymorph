@@ -4,15 +4,21 @@
 '@polymorph/theme': minor
 ---
 
-Spacing between regions is one step of the space scale smaller in a container narrower than
-`40rem`, so a phone's screen spends less of its width on margins and insets. A padding, gap or
-margin between regions of step 6, 7 or 8 goes one step down; step 5 and under, and steps 9 and
-10, stay. Sizes and the spacing inside a control do not change. The members answer the nearest
-container around them, never the window, so a page in a narrow region of a wide monitor steps as
-a phone does, and a member with no container around it keeps its wide spacing.
+Spacing between regions is one step of the space scale smaller on a narrow screen, so a phone's
+screen spends less of its width on margins and insets. A padding, gap or margin between regions
+of step 6, 7 or 8 goes one step down; step 5 and under, and steps 9 and 10, stay. Sizes and the
+spacing inside a control do not change.
 
-This is a visible change on narrow screens, and nothing changes in a container `40rem` or wider.
-No prop, export or arrangement changes. The values at standard density, with the surface inset
+The members step in a container narrower than `30rem`, the phone register's line, and answer the
+nearest container around them, never the window. A page archetype is that container, and its
+content box is its reading measure, so the line is under every page's measure at every density
+(the smallest is FormPage's at compact density, 518px): a form on a desktop keeps its wide title
+and Card insets, and a page in a narrow region of a wide monitor steps as a phone does. A member
+with no container around it keeps its wide spacing. A page archetype steps its own padding and
+gutter at `40rem` and `28rem` of the region around it.
+
+This is a visible change on narrow screens. Nothing changes for a member in a container `30rem`
+or wider, or for a page in a region `40rem` or wider. No prop, export or arrangement changes. The values at standard density, with the surface inset
 every shipped system assigns (`space-6`):
 
 | Where | Wide | Narrow, before | Narrow, after |
@@ -22,9 +28,9 @@ every shipped system assigns (`space-6`):
 | a page's content gutter (the first six; the other two are already 16) | 24 | 24 | 16 |
 | AppShell `contentLayout="page"` padding | 48 | 32 | 32, the inline 16 below `28rem` |
 | AppShell topbar and dock inline padding, window under `28rem` | 24 | 24 | 16 |
-| a page's title (PageHeader, DetailPage, AuthPage's card) | `text.2xl` | `text.2xl` | `text.xl` |
+| a page's title (PageHeader, DetailPage, AuthPage's card), where the page's content is under `30rem` | `text.2xl` | `text.2xl` | `text.xl` |
 | PageHeader's padding under it | 24 | 24 | 16 |
-| Card's inset (`size="md"`), and the rows of SettingsRow.Group | 24 | 24 | 16 |
+| Card's inset (`size="md"`), and the rows of SettingsRow.Group, in a container under `30rem` | 24 | 24 | 16 |
 | Stack, Inline and Grid `gap`, `p`, `px`, `py` of 6, 7, 8, given or patched | 24, 32, 48 | 24, 32, 48 | 16, 24, 32 |
 | a full-screen Dialog's and a Dialog sheet's padding, below `30rem` | 24 | 24 | 16 |
 | the room above a phone Dialog's footer | 24 | 24 | 16 |
@@ -38,9 +44,10 @@ every shipped system assigns (`space-6`):
 | ChoiceCard's option, FileUpload's zone and ImageEditor's dropzone padding | 24 | 24 | 16 |
 | ChatThread's gap between turns; vertical Tabs' gap; DataTable's empty padding | 24 | 24 | 16 |
 
-A Dialog's and a Drawer's body is now a container at every width, so what they hold measures the
-body: at standard density the body of every Dialog size is narrower than `40rem`, so a Card or a
-Stack in a desktop Dialog takes the narrow steps too. The columns of a wide page (DetailPage's
+A Dialog's and a Drawer's body is now a container below `30rem` of window, so on a phone what
+they hold measures the body and takes the narrow steps. On a wider window the panel's width is
+its size, a measure as a page's is, so a Card or a Stack in a desktop Dialog keeps its wide
+steps. The columns of a wide page (DetailPage's
 aside, Dashboard's regions, the panes of MasterDetailPage and SplitPane) are not containers, so
 cards side by side keep one inset.
 

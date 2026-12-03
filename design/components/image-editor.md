@@ -89,7 +89,7 @@ Motion) and `data-mirrored?`.
 
 | Part | Tokens |
 | --- | --- |
-| empty dropzone | FileUpload's dropzone grammar: dashed `--pm-border-default` border · `--pm-radius-lg` · padding `--pm-space-6`, `--pm-space-5` in a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") · column, centered, gap `--pm-space-3` · Icon `upload` `lg` `--pm-text-muted` · title `text.sm` `--pm-text-primary` · hint `text.xs` `--pm-text-muted` |
+| empty dropzone | FileUpload's dropzone grammar: dashed `--pm-border-default` border · `--pm-radius-lg` · padding `--pm-space-6`, `--pm-space-5` in a container narrower than `30rem` (`docs/layout.md`, "Narrow spacing") · column, centered, gap `--pm-space-3` · Icon `upload` `lg` `--pm-text-muted` · title `text.sm` `--pm-text-primary` · hint `text.xs` `--pm-text-muted` |
 | empty dragover | border `--pm-accent-bg` · bg `--pm-accent-subtle` (FileUpload's cell) |
 | stage | inline-size 100% · `aspect-ratio` from the prop · bg `--pm-bg-subtle` · `--pm-radius-md` · overflow hidden · `cursor: grab`, `grabbing` while panning |
 | image | positioned by one transform; `will-change: transform` only while panning |

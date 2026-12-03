@@ -42,7 +42,7 @@ Attributes: `data-orientation`.
 | --- | --- |
 | root vertical | column · gap `--pm-space-4` between pairs |
 | pair vertical | term over detail · gap `--pm-space-1` |
-| root horizontal | grid `grid-template-columns: max-content 1fr` · column gap `--pm-space-6`, `--pm-space-5` in a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") · row gap `--pm-space-3`. The term column is sized to its content, so no width token is needed and no label is truncated by a guessed width |
+| root horizontal | grid `grid-template-columns: max-content 1fr` · column gap `--pm-space-6`, `--pm-space-5` in a container narrower than `30rem` (`docs/layout.md`, "Narrow spacing") · row gap `--pm-space-3`. The term column is sized to its content, so no width token is needed and no label is truncated by a guessed width |
 | term | `text.xs` quartet + uppercase (the overline grammar, conventions §6; Stat's label recipe verbatim) · `--pm-text-secondary` |
 | detail | `text.sm` quartet · `--pm-text-primary` for bare strings; members keep their own recipes |
 

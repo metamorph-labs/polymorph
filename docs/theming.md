@@ -228,7 +228,7 @@ exception does not apply inside a preview of another pairing.
 ways to deviate.
 
 **The surface inset's narrow companion.** `--pm-inset-surface-narrow` is the inset a surface
-takes in a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing"): one space step
+takes in a container narrower than `30rem` (`docs/layout.md`, "Narrow spacing"): one space step
 under the surface inset when the system assigns it step 6, 7 or 8, and the same step otherwise.
 The engine derives it from `assign.inset.surface`, and a system cannot set it, because it is the
 assigned step's narrow form and not a second decision. An inset exception on the surface class

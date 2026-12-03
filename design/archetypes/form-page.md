@@ -50,6 +50,10 @@ region `--pm-page-padding-x` to `var(--pm-space-5)`; the root declares `containe
 the mechanism and the reasoning are stated once in `list-page.md` §In a narrow region.
 It matters most here. A form is already the narrowest page in the set, and a field cannot
 respond to less space by rewrapping, so every bit of inset given back becomes input width.
+On a desktop the content box is the measure, 608px at standard density and 518px at compact,
+narrower than the page's own `40rem` line. The title and the Cards answer the members' `30rem`
+line, which is under it, so a form on a desktop keeps its wide title and insets
+(`docs/layout.md`, "Narrow spacing").
 The two-field `Grid columns={2}` rows collapse to one column on Grid's own ladder, with no
 edit to this archetype.
 

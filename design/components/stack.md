@@ -31,7 +31,7 @@ flex-direction: column`.
 Space tokens only. Stack draws nothing (no bg, border or radius; surfaces are Card's
 job). `as="ul"/"ol"` resets list styling (structural).
 
-**The narrow step.** In a container narrower than `40rem` a `gap`, `p`, `px` or `py` of step 6,
+**The narrow step.** In a container narrower than `30rem` a `gap`, `p`, `px` or `py` of step 6,
 7 or 8 resolves one step down (`gap={6}` to `var(--pm-space-5)`), and every other step resolves
 as written (`docs/layout.md`, "Narrow spacing"). The author's step is still the one recorded in
 `data-gap` and the rest, and a `patch` steps the same way, because it reads the same table. The

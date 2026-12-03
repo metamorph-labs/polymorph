@@ -30,7 +30,7 @@ Attributes: none.
 
 | Part | Tokens |
 | --- | --- |
-| root | column · centered text · `align: center` · padding `--pm-space-8` `--pm-space-6`, `--pm-space-7` `--pm-space-5` in a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") · gap `--pm-space-4` |
+| root | column · centered text · `align: center` · padding `--pm-space-8` `--pm-space-6`, `--pm-space-7` `--pm-space-5` in a container narrower than `30rem` (`docs/layout.md`, "Narrow spacing") · gap `--pm-space-4` |
 | icon well | `--pm-neutral-subtle` circle (`--pm-radius-pill`) · padding `--pm-space-4` · icon `lg` at `--pm-text-muted` |
 | title | `text.lg` quartet · `--pm-text-primary` |
 | description | `text.sm` · `--pm-text-secondary` · max-width `calc(var(--pm-space-10) * 5)` (measure) |
