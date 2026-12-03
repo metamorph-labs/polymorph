@@ -80,6 +80,17 @@ export {
 export type { JsonTreeBranch } from './conventions/json-tree-branches'
 export { pressTableSort, tableSort, tableSortColumns } from './conventions/table-sort'
 export type { TableSortColumn, TableSortDirection, TableSortState } from './conventions/table-sort'
+export { fitTableColumns } from './conventions/table-columns'
+export type { LeavingColumn } from './conventions/table-columns'
+export {
+  beginColumnDrag,
+  columnDragWidth,
+  columnSpan,
+  columnWidthForKey,
+  endColumnDrag,
+  markColumnSeparators,
+} from './conventions/table-resize'
+export type { ColumnSpan } from './conventions/table-resize'
 export {
   CHART_MARK_CAP,
   chartMarks,

@@ -91,8 +91,9 @@ Four rules govern how members adapt.
    never tokens. A breakpoint that scaled with density would change the layout for a
    reader who only changed control density.
 4. **Adaptation degrades composition, never content.** It can reduce columns, wrap rows
-   or let a table scroll sideways, but it never hides data. Tables do not drop
-   low-priority columns when space is short. They scroll.
+   or let a table scroll sideways, but it never hides data the author has not let go. A
+   `DataTable` column leaves for want of room only when its author gave it a `hideOrder`;
+   every other column, and every column of a `Table`, stays, and the table scrolls.
 
 Two facts about container queries affect the code:
 
@@ -139,6 +140,14 @@ text asking for no more than a body cell's measure (three of `--pm-space-10`), a
 pans (`data-overflowing`) when the columns do not fit, at any width. A word, an id or a figure
 never breaks inside itself, and a column of text wraps at the measure, not a word a line
 (`design/components/table.md`).
+
+`DataTable` has no line either. A column that `fill`s takes the room its other columns leave,
+and with `overflow` at `fit`, the default, gives it up before the table pans, down to a floor
+of two of `--pm-space-10`; every other column keeps its own width. A column that states `sm`,
+`md` or `lg` keeps a width the system names, one, two or three of `--pm-space-10`. A column with a
+`hideOrder` then leaves, the lowest first, measured in the table's own region, and comes back
+when the region has room for it. At `scroll` every column keeps its own width and the table
+pans, as Table does (`design/components/data-table.md`).
 
 Charts adapt by measurement rather than by breakpoint: the chart frame measures its plot
 width with `ResizeObserver`, lays marks out in real pixels, and thins band labels to fit

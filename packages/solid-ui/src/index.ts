@@ -194,7 +194,9 @@ export type { DashboardProps } from './archetypes/Dashboard'
 export { default as DataTable } from './structure/DataTable'
 export type {
   DataTableColumn,
+  DataTableColumnWidth,
   DataTableMessages,
+  DataTableOverflow,
   DataTableProps,
   DataTableRowDetail,
   DataTableSort,

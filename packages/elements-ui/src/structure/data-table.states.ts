@@ -328,6 +328,123 @@ export const states: ComponentStates = {
       expect: { 'data-empty': '' },
     },
     {
+      name: 'a column that fills — it takes the room the other columns leave',
+      html: `<poly-data-table data='[{"id":"T-2041","subject":"Webhook retries stop after the first 5xx","requester":"dana@northwind.example","status":"open","minutes":4,"note":"The endpoint answered 503 twice. No third attempt was queued."},{"id":"T-2038","subject":"SSO login loops back to the sign-in page","requester":"m.okafor@lattice.example","status":"open","minutes":26,"note":"The identity provider returns a valid assertion. The session cookie is not set."},{"id":"T-2035","subject":"Export produces an empty CSV","requester":"support@brightline.example","status":"pending","minutes":91,"note":"The export has a header row and no records for any date range."}]' empty-state='{"icon":"search","title":"No tickets match these filters","description":"Every conversation is still here — the filters are hiding them."}' label="Tickets"></poly-data-table>`,
+      subject: 'poly-data-table',
+      setup: (find) => {
+        const e0 = find('poly-data-table', 0)
+        e0.columns = [
+          { key: 'subject', header: 'Ticket', sortable: true, width: 'fill' },
+          { key: 'requester', header: 'Requester' },
+          {
+            key: 'status',
+            header: 'Status',
+            cell: (row: TicketRow) =>
+              create('poly-badge', { tone: row.status === 'solved' ? 'success' : 'info' }, [
+                row.status,
+              ]),
+          },
+          { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
+        ]
+        e0.getRowId = (row: TicketRow) => row.id
+      },
+      expect: { 'data-overflow': 'fit' },
+    },
+    {
+      name: 'scroll — every column keeps its own width and the table pans',
+      html: `<poly-data-table data='[{"id":"T-2041","subject":"Webhook retries stop after the first 5xx","requester":"dana@northwind.example","status":"open","minutes":4,"note":"The endpoint answered 503 twice. No third attempt was queued."},{"id":"T-2038","subject":"SSO login loops back to the sign-in page","requester":"m.okafor@lattice.example","status":"open","minutes":26,"note":"The identity provider returns a valid assertion. The session cookie is not set."},{"id":"T-2035","subject":"Export produces an empty CSV","requester":"support@brightline.example","status":"pending","minutes":91,"note":"The export has a header row and no records for any date range."}]' empty-state='{"icon":"search","title":"No tickets match these filters","description":"Every conversation is still here — the filters are hiding them."}' label="Tickets" overflow="scroll"></poly-data-table>`,
+      subject: 'poly-data-table',
+      setup: (find) => {
+        const e0 = find('poly-data-table', 0)
+        e0.columns = [
+          { key: 'subject', header: 'Ticket', sortable: true, width: 'fill' },
+          { key: 'requester', header: 'Requester' },
+          {
+            key: 'status',
+            header: 'Status',
+            cell: (row: TicketRow) =>
+              create('poly-badge', { tone: row.status === 'solved' ? 'success' : 'info' }, [
+                row.status,
+              ]),
+          },
+          { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
+        ]
+        e0.getRowId = (row: TicketRow) => row.id
+      },
+      expect: { 'data-overflow': 'scroll' },
+    },
+    {
+      name: 'stated widths — the requester and the status take widths the system names',
+      html: `<poly-data-table data='[{"id":"T-2041","subject":"Webhook retries stop after the first 5xx","requester":"dana@northwind.example","status":"open","minutes":4,"note":"The endpoint answered 503 twice. No third attempt was queued."},{"id":"T-2038","subject":"SSO login loops back to the sign-in page","requester":"m.okafor@lattice.example","status":"open","minutes":26,"note":"The identity provider returns a valid assertion. The session cookie is not set."},{"id":"T-2035","subject":"Export produces an empty CSV","requester":"support@brightline.example","status":"pending","minutes":91,"note":"The export has a header row and no records for any date range."}]' empty-state='{"icon":"search","title":"No tickets match these filters","description":"Every conversation is still here — the filters are hiding them."}' label="Tickets"></poly-data-table>`,
+      subject: 'poly-data-table',
+      setup: (find) => {
+        const e0 = find('poly-data-table', 0)
+        e0.columns = [
+          { key: 'subject', header: 'Ticket', sortable: true, width: 'fill' },
+          { key: 'requester', header: 'Requester', width: 'md' },
+          {
+            key: 'status',
+            header: 'Status',
+            cell: (row: TicketRow) =>
+              create('poly-badge', { tone: row.status === 'solved' ? 'success' : 'info' }, [
+                row.status,
+              ]),
+            width: 'sm',
+          },
+          { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
+        ]
+        e0.getRowId = (row: TicketRow) => row.id
+      },
+      expect: { 'data-overflow': 'fit' },
+    },
+    {
+      name: 'columns that leave — the requester, then the status, leave a table with no room for them',
+      html: `<poly-data-table data='[{"id":"T-2041","subject":"Webhook retries stop after the first 5xx","requester":"dana@northwind.example","status":"open","minutes":4,"note":"The endpoint answered 503 twice. No third attempt was queued."},{"id":"T-2038","subject":"SSO login loops back to the sign-in page","requester":"m.okafor@lattice.example","status":"open","minutes":26,"note":"The identity provider returns a valid assertion. The session cookie is not set."},{"id":"T-2035","subject":"Export produces an empty CSV","requester":"support@brightline.example","status":"pending","minutes":91,"note":"The export has a header row and no records for any date range."}]' empty-state='{"icon":"search","title":"No tickets match these filters","description":"Every conversation is still here — the filters are hiding them."}' label="Tickets"></poly-data-table>`,
+      subject: 'poly-data-table',
+      setup: (find) => {
+        const e0 = find('poly-data-table', 0)
+        e0.columns = [
+          { key: 'subject', header: 'Ticket', sortable: true, width: 'fill' },
+          { key: 'requester', header: 'Requester', hideOrder: 1 },
+          {
+            key: 'status',
+            header: 'Status',
+            cell: (row: TicketRow) =>
+              create('poly-badge', { tone: row.status === 'solved' ? 'success' : 'info' }, [
+                row.status,
+              ]),
+            hideOrder: 2,
+          },
+          { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
+        ]
+        e0.getRowId = (row: TicketRow) => row.id
+      },
+      expect: { 'data-overflow': 'fit' },
+    },
+    {
+      name: 'resizable, with the requester as wide as the reader left it',
+      html: `<poly-data-table data='[{"id":"T-2041","subject":"Webhook retries stop after the first 5xx","requester":"dana@northwind.example","status":"open","minutes":4,"note":"The endpoint answered 503 twice. No third attempt was queued."},{"id":"T-2038","subject":"SSO login loops back to the sign-in page","requester":"m.okafor@lattice.example","status":"open","minutes":26,"note":"The identity provider returns a valid assertion. The session cookie is not set."},{"id":"T-2035","subject":"Export produces an empty CSV","requester":"support@brightline.example","status":"pending","minutes":91,"note":"The export has a header row and no records for any date range."}]' empty-state='{"icon":"search","title":"No tickets match these filters","description":"Every conversation is still here — the filters are hiding them."}' label="Tickets" column-widths='{"requester":240}'></poly-data-table>`,
+      subject: 'poly-data-table',
+      setup: (find) => {
+        const e0 = find('poly-data-table', 0)
+        e0.columns = [
+          { key: 'subject', header: 'Ticket', sortable: true, width: 'fill' },
+          { key: 'requester', header: 'Requester' },
+          {
+            key: 'status',
+            header: 'Status',
+            cell: (row: TicketRow) =>
+              create('poly-badge', { tone: row.status === 'solved' ? 'success' : 'info' }, [
+                row.status,
+              ]),
+          },
+          { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
+        ]
+        e0.getRowId = (row: TicketRow) => row.id
+        listen(e0, 'poly-column-widths-change', () => {})
+      },
+    },
+    {
       name: 'with a pagination row',
       html: `<poly-data-table data='[{"id":"T-2041","subject":"Webhook retries stop after the first 5xx","requester":"dana@northwind.example","status":"open","minutes":4,"note":"The endpoint answered 503 twice. No third attempt was queued."},{"id":"T-2038","subject":"SSO login loops back to the sign-in page","requester":"m.okafor@lattice.example","status":"open","minutes":26,"note":"The identity provider returns a valid assertion. The session cookie is not set."},{"id":"T-2035","subject":"Export produces an empty CSV","requester":"support@brightline.example","status":"pending","minutes":91,"note":"The export has a header row and no records for any date range."}]' empty-state='{"icon":"search","title":"No tickets match these filters","description":"Every conversation is still here — the filters are hiding them."}' label="Tickets">
   <poly-pagination slot="pagination" page="2" page-count="7"></poly-pagination>

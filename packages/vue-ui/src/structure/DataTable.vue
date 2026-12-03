@@ -6,9 +6,29 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, type VNode } from 'vue'
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useId,
+  useTemplateRef,
+  watch,
+  type VNode,
+} from 'vue'
 
-import { agentMember, useListening, useTrackedSlots } from '@polymorph/vue'
+import {
+  agentMember,
+  beginColumnDrag,
+  columnDragWidth,
+  columnWidthForKey,
+  endColumnDrag,
+  fitTableColumns,
+  markColumnSeparators,
+  useListening,
+  useMediaQuery,
+  useTrackedSlots,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/data-table.module.css'
 import Button from '../controls/Button.vue'
 import Checkbox from '../controls/Checkbox.vue'
@@ -29,7 +49,19 @@ export interface DataTableColumn<Row> {
   cell?: (row: Row) => VNode | string
   sortable?: boolean
   numeric?: boolean
+  /** The column's width: its content's when absent. */
+  width?: DataTableColumnWidth
+  /**
+   * The column may leave a `fit` table that has no room for it, and this is its place in
+   * the order columns leave in: the lowest first. A column without one never leaves, and
+   * neither do the first column, which names the row, and the sorted column.
+   */
+  hideOrder?: number
 }
+
+export type DataTableColumnWidth = 'fill' | 'sm' | 'md' | 'lg'
+
+export type DataTableOverflow = 'fit' | 'scroll'
 
 export interface DataTableSort {
   key: string
@@ -58,10 +90,24 @@ export interface DataTableMessages {
    * written for a table without `rowDetail` still type-check.
    */
   detailsLabel?: (rowName: string | undefined) => string
+  /**
+   * Names a column's separator, from the column's header, while `columnWidths` turns
+   * resizing on. Optional, so messages written for a table that does not resize still
+   * type-check.
+   */
+  resizeLabel?: (header: string) => string
 }
 
 export interface DataTableProps<Row> {
   columns: DataTableColumn<Row>[]
+  /**
+   * The widths the reader gave the columns, in pixels, by key. Passing it turns resizing on,
+   * even as an empty record: each column but a `fill` one takes a separator at its end. The
+   * table stores nothing. It calls `onColumnWidthsChange` with the next widths when the reader
+   * lets go of a separator and after each key step, and draws them once they are passed back.
+   * Below a phone width the table draws no separators and its columns take their own widths.
+   */
+  columnWidths?: Readonly<Record<string, number>>
   data: Row[]
   /**
    * The rows open at first, while the table holds the set. The set keeps the id of a row that
@@ -102,6 +148,11 @@ export interface DataTableProps<Row> {
    */
   messages?: DataTableMessages
   /**
+   * `fit`, the default: the columns that `fill` give up their room before the table pans.
+   * `scroll`: every column keeps its own width and the table pans when they do not fit.
+   */
+  overflow?: 'scroll' | 'fit'
+  /**
    * Passing it turns selection on, even as an empty set.
    */
   selection?: ReadonlySet<string>
@@ -122,9 +173,11 @@ const props = withDefaults(defineProps<DataTableProps<Row>>(), {
     selectAll: 'Select all',
     selectRow: 'Select row',
   }),
+  overflow: 'fit',
   stickyHeader: undefined,
 })
 const emit = defineEmits<{
+  columnWidthsChange: [widths: Readonly<Record<string, number>>]
   expandedChange: [next: ReadonlySet<string>]
   rowClick: [row: Row]
   selectionChange: [next: ReadonlySet<string>]
@@ -139,7 +192,10 @@ const slots = useTrackedSlots(callerSlots)
 const uid = useId()
 const listening = useListening()
 const ownExpanded = ref(props.defaultExpanded ?? new Set<string>())
+const hidden = ref([] as readonly string[])
+const drag = ref(null as { key: string; width: number } | null)
 const root = useTemplateRef<HTMLElement>('root')
+const phone = useMediaQuery('phone')
 const selectable = computed(() => props.selection !== undefined)
 const expandable = computed(() => slots.rowDetail)
 const open = computed(() => props.expanded ?? ownExpanded.value)
@@ -154,7 +210,77 @@ const detailsLabel = computed(
     ((rowName: string | undefined): string =>
       rowName === undefined ? 'Details' : `Details for ${rowName}`),
 )
-const span = computed(() => props.columns.length + (selectable.value ? 1 : 0) + 1)
+const shown = computed(() =>
+  hidden.value.length === 0
+    ? props.columns
+    : props.columns.filter((column) => !hidden.value.includes(column.key)),
+)
+const refit = computed(() => () => {
+  const next =
+    props.overflow === 'fit'
+      ? fitTableColumns(root.value as HTMLElement | null, props.columns, hidden.value, [
+          props.sort?.key,
+        ])
+      : hidden.value.length === 0
+        ? hidden.value
+        : []
+  if (next !== hidden.value) hidden.value = next
+  if (resizable.value) markColumnSeparators(root.value as HTMLElement | null)
+})
+const resizable = computed(() => props.columnWidths !== undefined && !phone.value)
+const canResize = computed(
+  () =>
+    (column: DataTableColumn<Row>): boolean =>
+      resizable.value && column.width !== 'fill',
+)
+const widthOf = computed(
+  () =>
+    (column: DataTableColumn<Row>): number | undefined =>
+      !canResize.value(column)
+        ? undefined
+        : drag.value?.key === column.key
+          ? drag.value.width
+          : props.columnWidths?.[column.key],
+)
+const resizeLabel = computed(
+  () => props.messages.resizeLabel ?? ((header: string): string => `Resize ${header}`),
+)
+const commitWidth = computed(() => (key: string, width: number | null) => {
+  if (width === null) return
+  emit('columnWidthsChange', { ...props.columnWidths, [key]: width })
+})
+const beginDrag = computed(
+  () => (event: PointerEvent, key: string) =>
+    beginColumnDrag(root.value as HTMLElement | null, key, event, event.currentTarget as Element),
+)
+const moveDrag = computed(() => (event: PointerEvent, column: DataTableColumn<Row>) => {
+  const width = columnDragWidth(
+    root.value as HTMLElement | null,
+    event,
+    event.currentTarget as Element,
+  )
+  if (width !== null && width !== widthOf.value(column)) drag.value = { key: column.key, width }
+})
+const endDrag = computed(() => (event: PointerEvent, key: string) => {
+  const width = endColumnDrag(
+    root.value as HTMLElement | null,
+    event,
+    event.currentTarget as Element,
+  )
+  drag.value = null
+  commitWidth.value(key, width)
+})
+const cancelDrag = computed(() => (event: PointerEvent) => {
+  endColumnDrag(root.value as HTMLElement | null, event, event.currentTarget as Element)
+  drag.value = null
+})
+const stepWidth = computed(() => (event: KeyboardEvent, key: string) => {
+  const width = columnWidthForKey(root.value as HTMLElement | null, key, event)
+  if (width === null) return
+  event.preventDefault()
+  commitWidth.value(key, width)
+})
+const span = computed(() => shown.value.length + (selectable.value ? 1 : 0) + 1)
 const ids = computed(() => props.data.map((row) => props.getRowId(row)))
 const selectedCount = computed(() => props.selection?.size ?? 0)
 const selectedHere = computed(() => ids.value.filter((id) => props.selection?.has(id)).length)
@@ -211,9 +337,43 @@ const closeDetail = computed(() => (id: string) => {
   ownExpanded.value = next
   emit('expandedChange', next)
 })
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  refit.value()
+}
+onMounted(effect1)
+watch(
+  () => [
+    props.data,
+    props.columns,
+    props.sort?.key,
+    props.overflow,
+    hidden.value,
+    props.loading,
+    props.columnWidths,
+    drag.value,
+    resizable.value,
+  ],
+  effect1,
+  { flush: 'post' },
+)
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const run = () => {
+    requestAnimationFrame(() => refit.value())
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [root.value]) if (element) resize?.observe(element)
+  release2 = () => {
+    resize?.disconnect()
+  }
+  run()
+}
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'DataTable',
     element: () => root.value,
@@ -228,6 +388,7 @@ const effect1 = () => {
       selection: [...(props.selection ?? [])],
       expanded: [...open.value],
       loading: props.loading,
+      hidden: [...hidden.value],
     }),
     actions: {
       'sort-ascending': {
@@ -244,18 +405,19 @@ const effect1 = () => {
       },
     },
   })
-  release1 = () => {
+  release3 = () => {
     ran()
   }
 }
-onMounted(effect1)
-onBeforeUnmount(() => release1?.())
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
   <div
     ref="root"
     :class="styles.table"
+    :data-overflow="overflow"
     :data-loading="loading ? '' : undefined"
     :data-empty="empty ? '' : undefined"
     :aria-busy="loading ? true : undefined"
@@ -309,14 +471,42 @@ onBeforeUnmount(() => release1?.())
               {{ detailsLabel(undefined) }}
             </span>
           </TableHeader>
-          <template v-for="column in columns" :key="column.key">
+          <template v-for="column in shown" :key="column.key">
             <TableHeader
               :numeric="column.numeric"
               :sortable="column.sortable"
               :sortDirection="sort?.key === column.key ? sort?.direction : undefined"
               @sort="column.sortable && emit('sortChange', sortTo(column))"
             >
-              {{ column.header }}
+              <template #default>
+                <span
+                  :class="styles.content"
+                  :style="{
+                    '--pm-data-table-column':
+                      widthOf(column) === undefined ? undefined : `${widthOf(column)}px`,
+                  }"
+                  :data-column="column.key"
+                  :data-width="column.width"
+                  :data-resized="widthOf(column) !== undefined ? '' : undefined"
+                >
+                  {{ column.header }}
+                </span>
+              </template>
+              <template v-if="canResize(column)" #end>
+                <span
+                  :class="styles.resize"
+                  role="separator"
+                  aria-orientation="vertical"
+                  :aria-label="resizeLabel(column.header)"
+                  :data-resizes="column.key"
+                  :data-state="drag?.key === column.key ? 'dragging' : undefined"
+                  @pointerdown="beginDrag($event, column.key)"
+                  @pointermove="moveDrag($event, column)"
+                  @pointerup="endDrag($event, column.key)"
+                  @pointercancel="cancelDrag($event)"
+                  @keydown="stepWidth($event, column.key)"
+                />
+              </template>
             </TableHeader>
           </template>
         </TableRow>
@@ -331,9 +521,15 @@ onBeforeUnmount(() => release1?.())
               <TableCell v-if="expandable">
                 <Skeleton shape="circle" :size="4" />
               </TableCell>
-              <template v-for="column in columns" :key="column.key">
+              <template v-for="column in shown" :key="column.key">
                 <TableCell :numeric="column.numeric">
-                  <Skeleton textStep="sm" />
+                  <span
+                    :class="styles.content"
+                    :data-width="column.width"
+                    :data-resized="widthOf(column) !== undefined ? '' : undefined"
+                  >
+                    <Skeleton textStep="sm" />
+                  </span>
                 </TableCell>
               </template>
             </TableRow>
@@ -378,14 +574,20 @@ onBeforeUnmount(() => release1?.())
                   />
                 </span>
               </TableCell>
-              <template v-for="column in columns" :key="column.key">
+              <template v-for="column in shown" :key="column.key">
                 <TableCell :numeric="column.numeric">
-                  <template v-if="typeof cellOf(column, row) === 'string'">{{
-                    cellOf(column, row)
-                  }}</template>
-                  <template v-else>
-                    <component :is="cellOf(column, row)" />
-                  </template>
+                  <span
+                    :class="styles.content"
+                    :data-width="column.width"
+                    :data-resized="widthOf(column) !== undefined ? '' : undefined"
+                  >
+                    <template v-if="typeof cellOf(column, row) === 'string'">{{
+                      cellOf(column, row)
+                    }}</template>
+                    <template v-else>
+                      <component :is="cellOf(column, row)" />
+                    </template>
+                  </span>
                 </TableCell>
               </template>
             </TableRow>

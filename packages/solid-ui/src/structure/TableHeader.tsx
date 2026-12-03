@@ -12,6 +12,11 @@ import styles from '@polymorph/recipes/structure/table.module.css'
 
 export interface TableHeaderProps {
   children?: JSX.Element
+  /**
+   * Drawn in the cell after the header's content and its sort control, outside the control:
+   * DataTable's column separator.
+   */
+  end?: JSX.Element
   numeric?: boolean
   onSort?: () => void
   sortable?: boolean
@@ -64,6 +69,7 @@ export default function TableHeader(given: TableHeaderProps): JSX.Element {
         ) : (
           props.children
         )}
+        {props.end}
       </th>
     )
   })

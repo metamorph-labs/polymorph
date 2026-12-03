@@ -13,6 +13,7 @@ export const definition: ElementDefinition = {
   member: 'DataTable',
   props: {
     columns: 'json',
+    columnWidths: 'json',
     data: 'json',
     defaultExpanded: 'set',
     emptyState: 'json',
@@ -24,12 +25,14 @@ export const definition: ElementDefinition = {
     label: 'string',
     loading: 'boolean',
     messages: 'property',
+    overflow: 'string',
     rowDetail: 'property',
     selection: 'set',
     sort: 'json',
     stickyHeader: 'boolean',
   },
   events: {
+    onColumnWidthsChange: { type: 'poly-column-widths-change' },
     onExpandedChange: { type: 'poly-expanded-change' },
     onRowClick: { type: 'poly-row-click', listened: true },
     onSelectionChange: { type: 'poly-selection-change' },
@@ -38,6 +41,7 @@ export const definition: ElementDefinition = {
   slots: ['bulkActions', 'pagination'],
   fields: { emptyState: ['action', 'secondaryAction'] },
   controlled: {
+    columnWidths: 'onColumnWidthsChange',
     expanded: 'onExpandedChange',
     selection: 'onSelectionChange',
     sort: 'onSortChange',
@@ -48,6 +52,7 @@ export const definition: ElementDefinition = {
 export type PolyDataTableElement = MemberElement<
   DataTableProps<unknown>,
   | 'columns'
+  | 'columnWidths'
   | 'data'
   | 'defaultExpanded'
   | 'emptyState'
@@ -59,6 +64,7 @@ export type PolyDataTableElement = MemberElement<
   | 'label'
   | 'loading'
   | 'messages'
+  | 'overflow'
   | 'rowDetail'
   | 'selection'
   | 'sort'

@@ -736,6 +736,18 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       },
       { name: 'sortable', type: 'boolean', optional: true },
       { name: 'numeric', type: 'boolean', optional: true },
+      {
+        name: 'width',
+        type: "'fill' | 'sm' | 'md' | 'lg'",
+        optional: true,
+        doc: 'The column’s width: its content’s when absent; `fill` takes the room the others leave; `sm`, `md` and `lg` name one.',
+      },
+      {
+        name: 'hideOrder',
+        type: 'number',
+        optional: true,
+        doc: 'The column may leave a table with no room for it; the lowest order leaves first.',
+      },
     ],
   },
   DataTableMessages: {
@@ -758,6 +770,12 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
         doc:
           'Names a row’s disclosure, from what `getRowName` returns for the row, and names ' +
           'the expansion column, called with no name.',
+      },
+      {
+        name: 'resizeLabel',
+        type: '(header: string) => string',
+        optional: true,
+        doc: 'Names a column’s separator, from the column’s header, while resizing is on.',
       },
     ],
   },

@@ -15,6 +15,8 @@ interface Column<Row> {
   cell?: (row: Row) => ReactNode        // default: String(row[key])
   sortable?: boolean
   numeric?: boolean                     // Table's `numeric`: tabular figures, at the system's side of the column
+  width?: 'fill' | 'sm' | 'md' | 'lg'   // default: its content's width; `fill` takes the room the other columns leave; `sm`/`md`/`lg` state it
+  hideOrder?: number                    // the column may leave a `fit` table with no room for it; the lowest leaves first
 }
 
 interface DataTableRowDetail<Row> {     // what `rowDetail` is called with
@@ -43,20 +45,26 @@ interface DataTableProps<Row> {
   emptyState: EmptyStateProps                               // required — completeness law
   pagination?: ReactNode                                    // a <Pagination> or <CursorPagination>, rendered below
   stickyHeader?: boolean
+  overflow?: 'fit' | 'scroll'                               // default 'fit': fill columns give up their room before the table pans
+  columnWidths?: Readonly<Record<string, number>>           // presence enables resizing; the widths the reader gave, in px, by key
+  onColumnWidthsChange?: (widths: Readonly<Record<string, number>>) => void // on release and after each key step
   label: string                                             // table accessible name
   messages?: {                                              // the localization seam: every key the table uses, or none
     selected: (count: number) => string                     // the bulk bar's count; default `{n} selected`
     selectAll: string                                       // header checkbox; default "Select all"
     selectRow: string                                       // row checkbox when getRowLabel is absent; default "Select row"
     detailsLabel?: (rowName: string | undefined) => string  // row disclosure and its column's header; default "Details for {rowName}", or "Details"
+    resizeLabel?: (header: string) => string                // a column's separator, from its header; default "Resize {header}"
   }
 }
 ```
 
-Attributes: root `data-loading?`, `data-empty?`, plus Table's own per part.
+Attributes: root `data-overflow`, `data-loading?`, `data-empty?`; a column's box `data-width?`,
+`data-resized?`, and in the header `data-column`; a separator `data-resizes` (its column's key)
+and `data-state="dragging"` while held; plus Table's own per part.
 
-**Localization.** The assembly has four strings of its own: the bulk bar's count, the two
-checkbox names and the row disclosure's name. They are in `messages` (the localization seam),
+**Localization.** The assembly has five strings of its own: the bulk bar's count, the two
+checkbox names, the row disclosure's name and a column separator's name. They are in `messages` (the localization seam),
 so an app can localize them. The count is a function, because "3 selected" needs a plural rule
 and plural rules belong to the app's catalog. Hosts that pass nothing get generic English
 defaults. `label`, `emptyState`, the column headers, `getRowLabel` and `getRowName` are the
@@ -112,6 +120,33 @@ expansion column and never draws a detail row, whatever `expanded` holds. It is 
 because a function that draws cannot report that it drew nothing: the table has to know
 before it draws the disclosure. Without it every row has a detail.
 
+**Columns and overflow.** A column is as wide as its content, and a column of long text wraps at
+a body cell's measure, three of `--pm-space-10`, as Table's cells do. A column with
+`width: 'fill'` takes the room the other columns leave and wraps its text in it. Several fill
+columns share that room. A table without a fill column shares its spare room among its columns,
+as Table does.
+
+A column may instead state its width: `sm`, `md` or `lg` makes its content one, two or three of
+`--pm-space-10` wide, the last a body cell's measure. Its text wraps at that width, a long address
+breaking where it must, and content that cannot wrap, such as a Badge, widens the column rather
+than leave it. A stated column takes spare room only after the other columns, so a table of
+stated columns lines up with another of the same columns. The widths are names and not lengths,
+because application code writes no lengths (`docs/rules.md`): the system owns what each name
+measures. A stated width holds in `fit` and in `scroll`.
+
+`overflow` says what the table does in a container narrower than its columns. In `fit`, the
+default, the fill columns give their room up first, down to a floor of two of `--pm-space-10`,
+the measure under which List moves a row's meta to its own line. Every other column keeps its
+own width, so a short value is never broken to make room. In `scroll` every column keeps its
+own width, a fill column included, and the table pans. In both, a table that still does not fit
+pans inside its region, and nothing is clipped. The table measures the container it is drawn
+in, never the viewport, so the same table fits a page, a split pane and a card.
+
+`fit` is the default because a table on a laptop beside a sidebar should show its columns before
+it asks the reader to pan. A table written without `width` and `overflow` draws as it did: with
+no fill column, `fit` and `scroll` ask for the same widths. `scroll` is for a table whose every
+column must keep its width, such as a ledger read across.
+
 ## Anatomy & recipe (exact tokens; parts inherit their own specs)
 
 ```
@@ -127,6 +162,14 @@ before it draws the disclosure. Without it every row has a detail.
 | selection column | leading column, width `--pm-control-height-sm`; header = Checkbox `aria-label="Select all"`, checked when every row **on this page** is selected, `indeterminate` when some are; select-all **adds** this page's ids to `selection` and unselect-all **removes** them, never replacing the set; row = Checkbox `aria-label` from `getRowLabel` (fallback "Select row"); clicking the checkbox never triggers row `interactive` handlers *(returning `new Set(page ids)` would silently discard the selection on other pages the first time the header is used. That happens only when paginated, which is the case `selection` is controlled for. The header acts on the rows below it and leaves the rest of the set alone. The bar counts the whole selection, because a bulk action acts on all of it.)* |
 | expansion column | present when `rowDetail` is given; after the selection column and before the data columns, width `--pm-control-height-sm`; header = the column's name from `messages.detailsLabel(undefined)`, visually hidden (`conventions/a11y`), so the column is announced and nothing is drawn; the hidden name carries `data-undrawn`, which tells the grid the cell shows nothing; row = one icon-only Button, `ghost`/`neutral`/`sm`, named by `messages.detailsLabel` from `getRowName`, icon `down` while closed and `up` while open, `aria-expanded` from the row's state and, while open, `aria-controls` naming the detail row; clicking it never triggers row `interactive` handlers; a row `isRowExpandable` refuses has an empty cell *(the wrapper that stops the checkbox's click stops this one. The two icons are the glyph Collapsible and Accordion rotate between, drawn as two roles because a Button's icon is the caller's and takes no rotation)* |
 | detail row | `<tr data-detail>` directly after its row, rendered only while the row is open and `isRowExpandable` does not refuse it; one `<td>` with a `colSpan` of every column, the selection and expansion columns included; padding `--pm-space-3` `--pm-space-4` · `text.sm` · `--pm-text-primary` · border-bottom `1px solid --pm-border-subtle` · bg `--pm-bg-subtle`; never `selected`, never interactive, no hover state; the cell composes the focus ring (`conventions/focus`), which shows when the grid's arrow keys reach it; its content sits in a `container-type: inline-size` box, which is `position: sticky` at `inset-inline-start` `--pm-space-4` and at most `100cqi` less the cell's two inline paddings wide *(a body cell's padding, type and rule, so the rows keep one rhythm. The subtle fill separates the detail from the rows, which are drawn on the surface, and a selected row's detail keeps it, because the selection is the row's and not the detail's. The container lets the content respond to the detail's width and keeps a long detail out of the table's `max-content` width. When its columns do not fit, the table is wider than its wrapper and pans inside it. `100cqi` is the wrapper's width, so the box is as wide as the part of the table a reader sees, and `sticky` keeps it at the wrapper's inline start while the table pans. A detail as wide as the table would run past the visible edge, and a reader would pan to finish a sentence)* |
+| column box | each data header and data cell holds its content in one `<span>` box, which carries the column's `data-width` (and, in the header, its key as `data-column`); `display: block`, `inline-size: max-content`, at most three of `--pm-space-10`, and at least the whole cell; in a sortable header the box sits in the sort button beside the glyph and takes no least width *(a Table cell takes no class, so the box carries the column's width and the cell is sized from it. As wide as its content, the box is also the least width its cell asks for, so a short value is never broken and a column of text keeps its measure. Stretched across a wider cell, a figure still sits at `--pm-numeric-align`'s side and a Meter takes the whole cell. A least width of the whole button would push the sort glyph out of it)* |
+| fill column, `fit` | the box is `inline-size: auto`, at least two of `--pm-space-10`, with no most; its header and cells are `inline-size: 100%`; the grid's least width is `0` in place of Table's `max-content` *(the table gives a `100%` column everything left once every other column has its own width. Every other column's box asks for its own width, so the table's least width is its columns' least widths: the fill columns' floors and every other column whole. The box fills its cell by its `auto` width, and its floor is a length with no percentage in it: while a table measures its columns, Firefox and WebKit read a least width that holds a percentage as none, `max()` included)* |
+| fill column, `scroll` | the box is as any column's *(every column at its own width)* |
+| stated column | `sm`, `md`, `lg`: the box is `inline-size: auto` and at least one, two or three of `--pm-space-10`, with no most; in a sortable header too, beside the glyph; its header and cells are `inline-size: 1px` *(a cell's own width is the most its column asks for, and a table never makes a column narrower than its content, so the column is as wide as its box and takes spare room after the other columns. The box fills its cell, so the cell's `overflow-wrap: anywhere` wraps its text at the stated width, and content that cannot wrap widens the column)* |
+| separator | a resizable column's header ends in one `role="separator"`, `aria-orientation="vertical"`, outside the sort button (Table.Header's `end`); `control-height-sm` wide, centred on the edge between two headers and raised over the next one, the last column's inside its own header; its header row is isolated; a line on the edge, `--pm-border-subtle` at rest, `--pm-border-strong` under the pointer, `2px` `--pm-accent-bg` while held or focused; composes the focus ring; `cursor: col-resize`, `touch-action: none` *(SplitPane's divider: the 24px target the control-height law's minimum gives, and a line that thickens, because colour alone would be lost against a header. Half of it lies over the next header's start padding, and the last one stays inside the region, which it would otherwise make pan)* |
+| resized column | every box carries `data-resized`; the header's box carries the width as `--pm-data-table-column`, declared on the root, and is at least that wide; the other boxes fill their cells; its header and cells are `inline-size: 1px` *(as a stated column: the column is as wide as its box, and spare room goes to the other columns first)* |
+| overflow values | set as properties on the root, so a table in a row's detail follows its own root's `overflow` |
+| columns that leave | measured after every change to the columns, the rows, the sort, `overflow` or `loading`, and whenever the root's width changes; while it measures, the root carries `data-measuring`, under which the grid is `inline-size: 0`, and each column's header gives its width there; the region's width is the scroll port's `clientWidth` *(a table at `inline-size: 0` is as wide as its least width, so the headers read what each column asks for at the least. The attribute is set and removed in one task, so that width is never painted. A column that has left is not drawn, so the width it asked for when last drawn is kept, to know when it fits again)* |
 | selected rows | Table's `selected` recipe (`--pm-selection-surface`, hover `--pm-selection-surface-hover`) |
 | bulk bar | bg `--pm-selection-surface` · border `1px solid --pm-selection-border` · radius `--pm-radius-sm` · padding `--pm-space-2` `--pm-space-4` · margin-bottom `--pm-space-3` · left: "`{n} selected`" `text.sm` `--pm-accent-text` · right: `bulkActions` in an Inline gap 3, `ghost`/`soft` `sm` buttons only; a destructive bulk action is `soft/danger` and must go through ConfirmDialog *(the bar represents the selection, so it uses the selection family. It holds buttons, so its fill is the selected surface, and the count takes the accent's text colour, which the contrast law holds on that surface)* |
 | root | `container-type: inline-size` *(container-first responsiveness: the assembly is the container its own chrome measures. The Table inside has a second, narrower container, its scroll port. So the bulk bar responds to the width of the whole assembly, and the columns respond to the width they are drawn in. Neither responds to the viewport)* |
@@ -138,25 +181,68 @@ before it draws the disclosure. Without it every row has a detail.
 | pager | `pagination` holds a Pagination, a CursorPagination, or CursorPagination's `append` form ("Load more"), which adds rows below the ones shown. While the next rows load, the app sets the pager's `pending`, not `loading`: `loading` replaces the body with skeletons, and the rows already read must stay. While the app does something else to the rows (a bulk action, a save), it sets the pager's `disabled`, which both pagers take. The header's select-all then acts on every row shown, which is every row on this page |
 | sorting | delegated to Table.Header `sortable`/`aria-sort`; exactly one sorted column (controlled shape enforces it) |
 
-**Column priority is rejected.** A responsive mode that drops low-priority columns below a
-container width breaks the "never hidden data" rule. A column hidden at 30rem is data a phone
-user cannot see. At narrow widths the Table instead scrolls horizontally inside its panel (the
-Dashboard grid's `minmax(0, …)` exists for this), so every column is reachable with the
-platform's own scroll gesture. A narrow layout must *hide nothing*. The per-row disclosure
-exists as `rowDetail`: it adds content under a row and hides no column, so it is not a way to
-drop columns at a width. A row-detail layout that replaces the columns is a different anatomy
-and needs its own spec through intake, not a flag on this one.
+**Columns that leave.** A column with a `hideOrder` may leave a `fit` table that does not fit
+once its fill columns are at their floor. Columns leave one at a time, the lowest `hideOrder`
+first, and of two with the same order the one further along the row first, until the table
+fits or no column that may leave is drawn. They come back in the reverse order, each once the
+region has room for its whole width. A column without `hideOrder` never leaves. Neither does
+the first data column, which names the row, nor the sorted column, which says what order the
+rows are in, whatever their `hideOrder`. A table that still does not fit pans, as any table
+does, and nothing is clipped. In `scroll` no column leaves. The table measures the region it
+is drawn in, Table's scroll port, never the viewport, so the same table leaves different
+columns in a page, a split pane and a card.
+
+A column that has left is not drawn: its header and its cells go together. The grid's arrow
+keys, the detail row's span and every row keep one count of columns, and a screen reader
+announces the columns that are there. Its data is not drawn anywhere else. An app that wants it
+under an open row puts it in what `rowDetail` returns, which the app writes. A row keeps its
+names: `getRowLabel` and `getRowName` read the row, not its cells. Sorting by a column that has
+left brings it back, because the sorted column stays, and an agent reads every column among
+`columns`, so it can sort by one that has left. `hideOrder` is for a column a reader can do
+without at a glance, such as a second date or a requester's address. A column a reader needs
+to tell rows apart takes none.
+
+**Resizing.** `columnWidths` turns resizing on, as `selection` turns selection on: each column
+but a `fill` one ends in a separator, which a reader drags or moves with the arrow keys. The
+widths are pixels, by column key, which the table hands the application and takes back; the
+application never writes one. The table stores nothing. It calls `onColumnWidthsChange` with
+every width it was given and the one that moved, when the reader lets go of a separator and
+after each key step, and draws the new width once the application passes it back. While the
+pointer is down the column follows it. A pointer the browser cancels changes nothing. A width
+is the content's: the column's header box is at least that wide, its text wraps there, and
+content that cannot wrap widens it, as a stated width does. A width the reader gave replaces
+the column's stated one.
+
+Every column keeps a least width: one of `--pm-space-10`, or its own width when that is less,
+so a separator never widens a narrow column on a step down. Its most is the width of the
+region the table is drawn in. Below a phone width (`30rem`, the phone register in
+`docs/layout.md`) the table draws no separators and every column takes its own width, because
+a dragged width suits the window it was dragged in and a phone has no room to drag.
+
+A separator is SplitPane's divider stood on end, with SplitPane's keys: ArrowRight and
+ArrowLeft move the edge by two hundredths of the region, PageUp and PageDown by a tenth, Home
+and End go to the least and the most width, and the arrows follow the writing direction.
+ArrowUp and ArrowDown do nothing. It is named by `messages.resizeLabel` from the column's
+header, "Resize Requester", and its `aria-valuenow`, `aria-valuemin` and `aria-valuemax` are
+the column's width and bounds in pixels. An agent does not read or set widths: a width is a
+reader's preference about their own screen.
+
+The per-row disclosure, `rowDetail`, adds content under a row and hides no column. A layout
+that replaces the columns with a row's detail at a width is a different anatomy and needs its
+own spec through intake, not a flag on this one.
 
 **Choosing columns is the application's.** `columns` is a prop. An app that lets a reader
 choose columns filters the array it passes and draws the chooser itself, a MultiSelect of the
-column headers. DataTable holds no hidden-column state, so the table draws exactly the columns
-it is given and the app saves the choice with the reader's other preferences.
+column headers. The only columns DataTable leaves out on its own are those without room, so
+the table draws the columns it is given whenever they fit, and the app saves the reader's
+choice with the reader's other preferences.
 
 ## States
 
 Entries: plain 3×4, sortable sorted asc, selection with none/some (bulk bar +
 indeterminate header)/all, expandable with every row closed, a row open, a row that takes no
-detail, selection with expansion, loading, empty, with pagination row.
+detail, selection with expansion, loading, empty, a column that fills, the same columns in
+`scroll`, stated widths, columns that leave, resizable, with pagination row.
 `requiredSelectors`: `[data-loading]`, `[data-empty]`, plus composed parts' own.
 
 ## Motion
@@ -226,6 +312,10 @@ The model (`packages/react-ui/src/structure/grid-keyboard.ts`):
   that shows nothing puts a focus ring around an empty corner. The cell stays reachable
   with the arrow keys, because it carries the column's name, and a stop the reader has
   placed stays where it is.
+- A resizable column's separator takes the tab stop after its header's while the header holds
+  the stop, so Tab from the header reaches it and Shift+Tab returns. The grid takes no key
+  pressed on a separator: its arrows move the column's edge. A separator in every header would
+  be a tab stop per column, which the one-stop model exists to avoid.
 - Rows that sorting, paging, loading or the app's own data replace keep one tab stop: the stop
   goes to the same coordinates, or to the last row when there are fewer. When the row that holds
   focus leaves the document, a browser hands focus to the page; the grid takes it back to the
@@ -242,17 +332,23 @@ key Space activates on rowcheck when selectable
 key Enter activates on sort when sorted, ascending
 key Enter opens on expander when expandable
 key Space activates on expander when a row open
+role resize separator when resizable, with the requester as wide as the reader left it
+attr resize aria-orientation=vertical when resizable, with the requester as wide as the reader left it
+attr resize aria-valuenow when resizable, with the requester as wide as the reader left it
+key ArrowRight activates on resize when resizable, with the requester as wide as the reader left it
+key ArrowUp nothing on resize when resizable, with the requester as wide as the reader left it
 ```
 
 ## Agent
 
-An agent reads the sort, the columns, the selection, the open rows and whether the table is
-loading, and sorts by a column, ascending or descending, which calls `onSortChange` as a press
+An agent reads the sort, the columns, the selection, the open rows, the columns that have left
+for want of room and whether the table is loading, and sorts by a column, ascending or descending, which calls `onSortChange` as a press
 on that column's header does. Each column is a choice whose id is its `key` and whose label is
 its `header`; a column that is not `sortable` is a disabled choice, so sorting by it is refused.
 Sorting a column the way it is sorted already changes nothing. The sort and the selection
 belong to the application, so they change when it passes the new value back. The selection and
-the open rows read as row ids, the values `getRowId` returns.
+the open rows read as row ids, the values `getRowId` returns. `hidden` reads as column keys,
+and `columns` lists every column, a column that has left included.
 
 An agent selects rows and opens their details with the controls a person uses: each row's
 Checkbox, the header's select-all Checkbox and each row's disclosure Button are members of
@@ -270,6 +366,7 @@ state sort-direction text
 state columns choices
 state selection ids
 state expanded ids
+state hidden ids
 state loading boolean as root data-loading
 action sort-ascending id calls onSortChange
 action sort-descending id calls onSortChange

@@ -13,6 +13,11 @@ import styles from '@polymorph/recipes/structure/table.module.css'
 
 export interface TableHeaderProps {
   children?: Snippet
+  /**
+   * Drawn in the cell after the header's content and its sort control, outside the control:
+   * DataTable's column separator.
+   */
+  end?: Snippet
   numeric?: boolean
   onSort?: () => void
   sortable?: boolean
@@ -26,6 +31,7 @@ export interface TableHeaderProps {
 <script lang="ts">
 let {
   children,
+  end,
   numeric = false,
   onSort,
   sortable = false,
@@ -54,6 +60,7 @@ const joined = joinSlot(undefined, () => ({}))
     >{:else
       }{@render children?.()
     }{/if
+    }{@render end?.()
   }</th
 >{/if
 }{@render joined.end?.()}

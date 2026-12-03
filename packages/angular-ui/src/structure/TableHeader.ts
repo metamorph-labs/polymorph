@@ -41,7 +41,8 @@ export interface TableHeaderProps {
   providers: [...MEMBER_PROVIDERS],
   imports: [SlotOutlet, SlotTemplate, Icon],
   // prettier-ignore
-  template: `<ng-template pmSlot="default" [pmSlotOf]="$"><ng-content /></ng-template>
+  template: `<ng-template pmSlot="end" [pmSlotOf]="$"><ng-content select="[slot=end]" /></ng-template>
+<ng-template pmSlot="default" [pmSlotOf]="$"><ng-content /></ng-template>
 @if (e5()) {<!-- sort -->
 <button
 [attr.class]="e6()"
@@ -54,7 +55,8 @@ type="button"
 ><pm-icon
 [name]="e9()"
 size="sm"
-></pm-icon></span></button>} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}`,
+></pm-icon></span></button>} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}
+<ng-container [pmSlotOutlet]="'end'" [pmSlotOf]="$" />`,
 })
 export class TableHeader {
   readonly numeric = input<

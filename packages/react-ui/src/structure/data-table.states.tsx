@@ -3,7 +3,7 @@
 import { type ComponentStates } from '@polymorph/react'
 import { Button } from '../controls/Button'
 import { Badge } from './Badge'
-import { DataTable, type DataTableColumn } from './DataTable'
+import { DataTable, type DataTableColumn, type DataTableColumnWidth } from './DataTable'
 import { Pagination } from './Pagination'
 import { Text } from './Text'
 
@@ -72,6 +72,26 @@ const base = {
   emptyState: EMPTY,
   label: 'Tickets',
 }
+
+/** The ticket's subject takes the room the other columns leave. */
+const filling: DataTableColumn<Ticket>[] = COLUMNS.map((column) =>
+  column.key === 'subject' ? { ...column, width: 'fill' } : column,
+)
+
+/** The same columns, where the requester and the status state their widths. */
+const STATED: Readonly<Record<string, DataTableColumnWidth>> = { requester: 'md', status: 'sm' }
+const stated: DataTableColumn<Ticket>[] = filling.map((column) =>
+  STATED[column.key] === undefined ? column : { ...column, width: STATED[column.key] },
+)
+
+/**
+ * The same columns, where the requester and then the status may leave a table
+ * that has no room for them.
+ */
+const LEAVING: Readonly<Record<string, number>> = { requester: 1, status: 2 }
+const leaving: DataTableColumn<Ticket>[] = filling.map((column) =>
+  LEAVING[column.key] === undefined ? column : { ...column, hideOrder: LEAVING[column.key] },
+)
 
 /**
  * An expandable table. `getRowName` returns the row's own name, which the
@@ -170,6 +190,37 @@ export const states: ComponentStates = {
       name: 'empty — the chrome gives way to a sentence',
       render: () => <DataTable {...base} data={[]} />,
       expect: { 'data-empty': '' },
+    },
+    {
+      name: 'a column that fills — it takes the room the other columns leave',
+      render: () => <DataTable {...base} columns={filling} />,
+      expect: { 'data-overflow': 'fit' },
+    },
+    {
+      name: 'scroll — every column keeps its own width and the table pans',
+      render: () => <DataTable {...base} columns={filling} overflow="scroll" />,
+      expect: { 'data-overflow': 'scroll' },
+    },
+    {
+      name: 'stated widths — the requester and the status take widths the system names',
+      render: () => <DataTable {...base} columns={stated} />,
+      expect: { 'data-overflow': 'fit' },
+    },
+    {
+      name: 'columns that leave — the requester, then the status, leave a table with no room for them',
+      render: () => <DataTable {...base} columns={leaving} />,
+      expect: { 'data-overflow': 'fit' },
+    },
+    {
+      name: 'resizable, with the requester as wide as the reader left it',
+      render: () => (
+        <DataTable
+          {...base}
+          columns={filling}
+          columnWidths={{ requester: 240 }}
+          onColumnWidthsChange={noop}
+        />
+      ),
     },
     {
       name: 'with a pagination row',

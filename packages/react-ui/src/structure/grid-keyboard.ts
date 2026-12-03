@@ -52,6 +52,13 @@ const WIDGETS = 'button, a[href], input, select, textarea'
 const TEXT_ENTRY = 'input:not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable]'
 
 /**
+ * A separator in a header cell (DataTable's column resizing) moves with its own keys. It takes
+ * the tab stop after the cell's, while the cell holds the stop, so Tab from the header reaches
+ * it and the grid keeps one stop.
+ */
+const SEPARATOR = '[role="separator"]'
+
+/**
  * What a member puts in a cell that only names its column: the name is
  * announced and not drawn (DataTable's expansion column).
  */
@@ -181,6 +188,9 @@ function applyRoving(table: HTMLTableElement, at: At) {
       // Otherwise Tab stops twice in the same place.
       if (stop !== cell) setTabIndex(cell, -1)
       setTabIndex(stop, wanted)
+      for (const separator of Array.from(cell.querySelectorAll<HTMLElement>(SEPARATOR))) {
+        setTabIndex(separator, wanted)
+      }
     }
     // The detail cell takes the stop itself, whatever it holds.
     const detail = detailUnder(row)
@@ -230,6 +240,8 @@ export function useGridKeyboard(ref: RefObject<HTMLTableElement | null>, enabled
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null
       if (target === null || target.closest(TEXT_ENTRY) !== null) return
+      // A separator's arrows move its column's edge.
+      if (target.closest(SEPARATOR) !== null) return
 
       // A key pressed in what a detail holds is that content's own: it has no
       // cell here, so the arrows keep what they do in the content.

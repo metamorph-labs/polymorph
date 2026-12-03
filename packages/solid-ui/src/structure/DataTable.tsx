@@ -5,20 +5,28 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
+import { createMemo, createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
 
 import {
   Each,
   ResolvedSlot,
   agentMember,
+  beginColumnDrag,
   claimSlot,
+  columnDragWidth,
+  columnWidthForKey,
   createCell,
   createDerived,
   createKept,
   elementRef,
+  endColumnDrag,
+  fitTableColumns,
   itemOf,
+  markColumnSeparators,
   resolveSlot,
   scope,
+  useMediaQuery,
+  watchEffect,
   type Defaults,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/structure/data-table.module.css'
@@ -41,7 +49,19 @@ export interface DataTableColumn<Row> {
   cell?: (row: Row) => JSX.Element | string
   sortable?: boolean
   numeric?: boolean
+  /** The column's width: its content's when absent. */
+  width?: DataTableColumnWidth
+  /**
+   * The column may leave a `fit` table that has no room for it, and this is its place in
+   * the order columns leave in: the lowest first. A column without one never leaves, and
+   * neither do the first column, which names the row, and the sorted column.
+   */
+  hideOrder?: number
 }
+
+export type DataTableColumnWidth = 'fill' | 'sm' | 'md' | 'lg'
+
+export type DataTableOverflow = 'fit' | 'scroll'
 
 export interface DataTableSort {
   key: string
@@ -70,6 +90,12 @@ export interface DataTableMessages {
    * written for a table without `rowDetail` still type-check.
    */
   detailsLabel?: (rowName: string | undefined) => string
+  /**
+   * Names a column's separator, from the column's header, while `columnWidths` turns
+   * resizing on. Optional, so messages written for a table that does not resize still
+   * type-check.
+   */
+  resizeLabel?: (header: string) => string
 }
 
 export interface DataTableProps<Row> {
@@ -78,6 +104,14 @@ export interface DataTableProps<Row> {
    */
   bulkActions?: JSX.Element
   columns: DataTableColumn<Row>[]
+  /**
+   * The widths the reader gave the columns, in pixels, by key. Passing it turns resizing on,
+   * even as an empty record: each column but a `fill` one takes a separator at its end. The
+   * table stores nothing. It calls `onColumnWidthsChange` with the next widths when the reader
+   * lets go of a separator and after each key step, and draws them once they are passed back.
+   * Below a phone width the table draws no separators and its columns take their own widths.
+   */
+  columnWidths?: Readonly<Record<string, number>>
   data: Row[]
   /**
    * The rows open at first, while the table holds the set. The set keeps the id of a row that
@@ -117,6 +151,7 @@ export interface DataTableProps<Row> {
    * Omit for the generic English defaults; localized hosts pass their own.
    */
   messages?: DataTableMessages
+  onColumnWidthsChange?: (widths: Readonly<Record<string, number>>) => void
   /**
    * Called with the next set of open rows, controlled or not.
    */
@@ -128,6 +163,11 @@ export interface DataTableProps<Row> {
   onRowClick?: (row: Row) => void
   onSelectionChange?: (next: ReadonlySet<string>) => void
   onSortChange?: (sort: DataTableSort) => void
+  /**
+   * `fit`, the default: the columns that `fill` give up their room before the table pans.
+   * `scroll`: every column keeps its own width and the table pans when they do not fit.
+   */
+  overflow?: 'scroll' | 'fit'
   /**
    * A `Pagination` or a `CursorPagination`, rendered below the table.
    */
@@ -156,20 +196,24 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
   const props = mergeProps(
     {
       loading: false,
+      overflow: 'fit',
       messages: (() => ({
         selected: (count: number) => `${count} selected`,
         selectAll: 'Select all',
         selectRow: 'Select row',
       }))(),
-    } as Defaults<DataTableProps<Row>, 'loading' | 'messages'>,
+    } as Defaults<DataTableProps<Row>, 'loading' | 'overflow' | 'messages'>,
     claimSlot(given),
   )
   return scope(() => {
     const emptyStateKept = createKept(() => props.emptyState)
     const uid = createUniqueId()
     const root = elementRef<HTMLElement>()
+    const phone = useMediaQuery('phone')
     const paginationSlot = resolveSlot(() => props.pagination)
     const ownExpanded = createCell(props.defaultExpanded ?? new Set<string>())
+    const hidden = createCell([] as readonly string[])
+    const drag = createCell(null as { key: string; width: number } | null)
     const selectable = createDerived(() => props.selection !== undefined)
     const expandable = createDerived(() => props.rowDetail !== undefined)
     const open = createDerived(() => props.expanded ?? ownExpanded.value)
@@ -184,7 +228,82 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
         ((rowName: string | undefined): string =>
           rowName === undefined ? 'Details' : `Details for ${rowName}`),
     )
-    const span = createDerived(() => props.columns.length + (selectable.value ? 1 : 0) + 1)
+    const shown = createDerived(() =>
+      hidden.value.length === 0
+        ? props.columns
+        : props.columns.filter((column) => !hidden.value.includes(column.key)),
+    )
+    const refit = createDerived(() => () => {
+      const next =
+        props.overflow === 'fit'
+          ? fitTableColumns(root.value as HTMLElement | null, props.columns, hidden.value, [
+              props.sort?.key,
+            ])
+          : hidden.value.length === 0
+            ? hidden.value
+            : []
+      if (next !== hidden.value) hidden.value = next
+      if (resizable.value) markColumnSeparators(root.value as HTMLElement | null)
+    })
+    const resizable = createDerived(() => props.columnWidths !== undefined && !phone())
+    const canResize = createDerived(
+      () =>
+        (column: DataTableColumn<Row>): boolean =>
+          resizable.value && column.width !== 'fill',
+    )
+    const widthOf = createDerived(
+      () =>
+        (column: DataTableColumn<Row>): number | undefined =>
+          !canResize.value(column)
+            ? undefined
+            : drag.value?.key === column.key
+              ? drag.value.width
+              : props.columnWidths?.[column.key],
+    )
+    const resizeLabel = createDerived(
+      () => props.messages.resizeLabel ?? ((header: string): string => `Resize ${header}`),
+    )
+    const commitWidth = createDerived(() => (key: string, width: number | null) => {
+      if (width === null) return
+      props.onColumnWidthsChange?.({ ...props.columnWidths, [key]: width })
+    })
+    const beginDrag = createDerived(
+      () => (event: PointerEvent, key: string) =>
+        beginColumnDrag(
+          root.value as HTMLElement | null,
+          key,
+          event,
+          event.currentTarget as Element,
+        ),
+    )
+    const moveDrag = createDerived(() => (event: PointerEvent, column: DataTableColumn<Row>) => {
+      const width = columnDragWidth(
+        root.value as HTMLElement | null,
+        event,
+        event.currentTarget as Element,
+      )
+      if (width !== null && width !== widthOf.value(column)) drag.value = { key: column.key, width }
+    })
+    const endDrag = createDerived(() => (event: PointerEvent, key: string) => {
+      const width = endColumnDrag(
+        root.value as HTMLElement | null,
+        event,
+        event.currentTarget as Element,
+      )
+      drag.value = null
+      commitWidth.value(key, width)
+    })
+    const cancelDrag = createDerived(() => (event: PointerEvent) => {
+      endColumnDrag(root.value as HTMLElement | null, event, event.currentTarget as Element)
+      drag.value = null
+    })
+    const stepWidth = createDerived(() => (event: KeyboardEvent, key: string) => {
+      const width = columnWidthForKey(root.value as HTMLElement | null, key, event)
+      if (width === null) return
+      event.preventDefault()
+      commitWidth.value(key, width)
+    })
+    const span = createDerived(() => shown.value.length + (selectable.value ? 1 : 0) + 1)
     const ids = createDerived(() => props.data.map((row) => props.getRowId(row)))
     const selectedCount = createDerived(() => props.selection?.size ?? 0)
     const selectedHere = createDerived(
@@ -246,9 +365,42 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
       ownExpanded.value = next
       props.onExpandedChange?.(next)
     })
-    let release1: (() => void) | undefined
     const effect1 = () => {
-      release1?.()
+      refit.value()
+    }
+    watchEffect(
+      createMemo(() => [
+        props.data,
+        props.columns,
+        props.sort?.key,
+        props.overflow,
+        hidden.value,
+        props.loading,
+        props.columnWidths,
+        drag.value,
+        resizable.value,
+      ]),
+      effect1,
+      true,
+    )
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
+      const run = () => {
+        requestAnimationFrame(() => refit.value())
+      }
+      const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+      for (const element of [root.value]) if (element) resize?.observe(element)
+      release2 = () => {
+        resize?.disconnect()
+      }
+      run()
+    }
+    onMount(effect2)
+    onCleanup(() => release2?.())
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
       const ran = agentMember({
         member: 'DataTable',
         element: () => root.value,
@@ -263,6 +415,7 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
           selection: [...(props.selection ?? [])],
           expanded: [...open.value],
           loading: props.loading,
+          hidden: [...hidden.value],
         }),
         actions: {
           'sort-ascending': {
@@ -279,15 +432,16 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
           },
         },
       })
-      release1 = () => {
+      release3 = () => {
         ran()
       }
     }
-    onMount(effect1)
-    onCleanup(() => release1?.())
+    onMount(effect3)
+    onCleanup(() => release3?.())
     return (
       <div
         class={styles.table}
+        data-overflow={props.overflow}
         data-loading={props.loading ? '' : undefined}
         data-empty={empty.value ? '' : undefined}
         aria-busy={props.loading ? true : undefined}
@@ -354,7 +508,7 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
                     </span>
                   </TableHeader>
                 ) : null}
-                <Each of={props.columns} by={(column) => column.key} renew>
+                <Each of={shown.value} by={(column) => column.key} renew>
                   {(column) => (
                     <TableHeader
                       numeric={column.numeric}
@@ -365,8 +519,46 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
                       onSort={() =>
                         column.sortable && props.onSortChange?.(sortTo.value(itemOf(column)))
                       }
+                      end={
+                        canResize.value(itemOf(column)) ? (
+                          <span
+                            class={styles.resize}
+                            role="separator"
+                            aria-orientation="vertical"
+                            aria-label={resizeLabel.value(column.header)}
+                            data-resizes={column.key}
+                            data-state={drag.value?.key === column.key ? 'dragging' : undefined}
+                            onpointerdown={($event: PointerEvent) =>
+                              beginDrag.value($event, column.key)
+                            }
+                            onpointermove={($event: PointerEvent) =>
+                              moveDrag.value($event, itemOf(column))
+                            }
+                            onpointerup={($event: PointerEvent) =>
+                              endDrag.value($event, column.key)
+                            }
+                            onpointercancel={($event: PointerEvent) => cancelDrag.value($event)}
+                            onkeydown={($event: KeyboardEvent) =>
+                              stepWidth.value($event, column.key)
+                            }
+                          />
+                        ) : undefined
+                      }
                     >
-                      {column.header}
+                      <span
+                        class={styles.content}
+                        style={{
+                          '--pm-data-table-column':
+                            widthOf.value(itemOf(column)) === undefined
+                              ? undefined
+                              : `${widthOf.value(itemOf(column))}px`,
+                        }}
+                        data-column={column.key}
+                        data-width={column.width}
+                        data-resized={widthOf.value(itemOf(column)) !== undefined ? '' : undefined}
+                      >
+                        {column.header}
+                      </span>
                     </TableHeader>
                   )}
                 </Each>
@@ -387,10 +579,18 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
                           <Skeleton shape="circle" size={4} />
                         </TableCell>
                       ) : null}
-                      <Each of={props.columns} by={(column) => column.key} renew>
+                      <Each of={shown.value} by={(column) => column.key} renew>
                         {(column) => (
                           <TableCell numeric={column.numeric}>
-                            <Skeleton textStep="sm" />
+                            <span
+                              class={styles.content}
+                              data-width={column.width}
+                              data-resized={
+                                widthOf.value(itemOf(column)) !== undefined ? '' : undefined
+                              }
+                            >
+                              <Skeleton textStep="sm" />
+                            </span>
                           </TableCell>
                         )}
                       </Each>
@@ -459,10 +659,18 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
                             ) : null}
                           </TableCell>
                         ) : null}
-                        <Each of={props.columns} by={(column) => column.key} renew>
+                        <Each of={shown.value} by={(column) => column.key} renew>
                           {(column) => (
                             <TableCell numeric={column.numeric}>
-                              {cellOf.value(itemOf(column), itemOf(row))}
+                              <span
+                                class={styles.content}
+                                data-width={column.width}
+                                data-resized={
+                                  widthOf.value(itemOf(column)) !== undefined ? '' : undefined
+                                }
+                              >
+                                {cellOf.value(itemOf(column), itemOf(row))}
+                              </span>
                             </TableCell>
                           )}
                         </Each>

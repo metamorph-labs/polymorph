@@ -26,6 +26,7 @@
     "./settings-row": "./src/settings-row.ts",
     "./form-page-submit": "./src/form-page-submit.ts",
     "./slider-width": "./src/slider-width.ts",
+    "./data-table-columns": "./src/data-table-columns.ts",
     "./auth-page": "./src/auth-page.ts",
     "./diff": "./src/diff.ts",
     "./highlight": "./src/highlight.ts",

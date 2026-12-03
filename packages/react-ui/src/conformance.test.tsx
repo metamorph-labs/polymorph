@@ -19,6 +19,7 @@ import { settingsRowNamesLaw } from '@polymorph/conformance/settings-row'
 import { listPressLaw } from '@polymorph/conformance/list-press'
 import { formPageSubmitLaw } from '@polymorph/conformance/form-page-submit'
 import { sliderWidthLaw } from '@polymorph/conformance/slider-width'
+import { dataTableColumnsLaw } from '@polymorph/conformance/data-table-columns'
 import { authPageLaw } from '@polymorph/conformance/auth-page'
 import { dateFieldPressLaw } from '@polymorph/conformance/date-field-press'
 import { agentConformanceLaw, FALSE_STATEMENTS, isAgentText } from '@polymorph/conformance/law'
@@ -447,6 +448,13 @@ formPageSubmitLaw('React', reactAdapter)
  * generated shells run the same law through `conformanceLaw`.
  */
 sliderWidthLaw('React', reactAdapter)
+
+/**
+ * How DataTable's columns meet the width they are given
+ * (`@polymorph/conformance/data-table-columns`). The generated shells run the same law through
+ * `conformanceLaw`.
+ */
+dataTableColumnsLaw('React', reactAdapter)
 
 /**
  * AuthPage's step (`@polymorph/conformance/auth-page`). The generated shells run the same law

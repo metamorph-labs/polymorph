@@ -13,7 +13,7 @@ export const definition: ElementDefinition = {
   member: 'TableHeader',
   props: { numeric: 'boolean', sortable: 'boolean', sortDirection: 'string' },
   events: { onSort: { type: 'poly-sort' } },
-  slots: ['children'],
+  slots: ['children', 'end'],
   structural: true,
   within: 'poly-table',
 }

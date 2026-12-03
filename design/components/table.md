@@ -35,6 +35,7 @@ columns). Head, Body and Foot take their rows and nothing else.
 | | `sortDirection` | `'asc' \| 'desc' \| undefined` | — | controlled by caller |
 | | `onSort` | `() => void` | — | |
 | | `numeric` | `boolean` | `false` | tabular figures, at the side of the column the system chooses: the end, or the start under `overrides.numeric.align: start` |
+| | `end` | `ReactNode` | — | drawn in the cell after the content and the sort control, outside the control; DataTable draws a column's separator there |
 | `Table.Row` | `interactive` | `boolean` | `false` | hover + cursor; row-level `onClick` |
 | | `selected` | `boolean` | `false` | |
 | `Table.Cell` | `numeric` | `boolean` | `false` | |

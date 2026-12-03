@@ -302,7 +302,9 @@ export type { CursorPaginationMessages, CursorPaginationProps } from './structur
 export { DataTable } from './structure/DataTable'
 export type {
   DataTableColumn,
+  DataTableColumnWidth,
   DataTableMessages,
+  DataTableOverflow,
   DataTableProps,
   DataTableRowDetail,
   DataTableSort,
