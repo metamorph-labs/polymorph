@@ -21,7 +21,7 @@ import type { ClockZone, Density, WindowId } from '../data/types'
 import { WINDOWS } from '../logic/metrics'
 import { navigate, paths } from '../router'
 import { useApp } from '../state/store'
-import { choosePairing, currentPalette, currentSystem, PALETTES, SYSTEMS } from '../theme'
+import { choosePalette, chooseTheme, PALETTES, THEMES, useTheme } from '../theme'
 import { SETTINGS, WINDOW_LABEL, WORDS } from '../words'
 
 const DENSITIES: readonly Density[] = ['system', 'compact', 'standard', 'comfortable']
@@ -30,8 +30,7 @@ const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 /** Settings. Each change applies at once: there is nothing to save. */
 export function SettingsPage() {
   const { state, dispatch, clock, me } = useApp()
-  const [system, setSystem] = useState(currentSystem)
-  const [palette, setPalette] = useState(currentPalette)
+  const { system, palette } = useTheme()
   const [signingOut, setSigningOut] = useState(false)
   const [resetting, setResetting] = useState(false)
   const [nameError, setNameError] = useState<string | undefined>(undefined)
@@ -85,12 +84,10 @@ export function SettingsPage() {
             description={words.look.systemHelp}
             control={
               <Select
-                options={[...SYSTEMS]}
+                options={[...THEMES]}
                 value={system}
                 onChange={(next) => {
-                  if (next === null) return
-                  setSystem(next)
-                  void choosePairing(next, palette)
+                  if (next !== null) void chooseTheme(next)
                 }}
               />
             }
@@ -103,9 +100,7 @@ export function SettingsPage() {
                 options={[...PALETTES]}
                 value={palette}
                 onChange={(next) => {
-                  if (next === null) return
-                  setPalette(next)
-                  void choosePairing(system, next)
+                  if (next !== null) void choosePalette(next)
                 }}
               />
             }

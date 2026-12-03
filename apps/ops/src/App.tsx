@@ -45,6 +45,7 @@ import { ServicesPage } from './screens/ServicesPage'
 import { SignInPage } from './screens/SignInPage'
 import { openIncidents, type AppState } from './state/state'
 import { AppProvider, useApp, useLive, type Clock } from './state/store'
+import { ThemeSwitch } from './ThemeSwitch'
 import { ENV_LABEL, SEVERITY_LABEL, SHELL } from './words'
 
 interface Destination {
@@ -394,6 +395,7 @@ function Shell({ route }: ScreenProps) {
               label={SHELL.search}
               onClick={() => setCommandOpen(true)}
             />
+            <ThemeSwitch size="sm" words={SHELL.look} />
           </Inline>
         ),
       }}
