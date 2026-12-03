@@ -23,11 +23,16 @@ import type { MountAdapter, Mounted, Override } from './run'
  * first, and comes back when the box has room for it again. The sorted column stays whatever its
  * order, and a table that cannot fit once every such column has left pans. At `scroll` no column
  * leaves.
+ *
+ * With `columnWidths`, each column but the fill one ends in a separator, a column the reader
+ * resized is as wide as they left it, and an arrow moves its edge by two hundredths of the
+ * region and reports every width.
  */
 
 const FILLS = 'a column that fills — it takes the room the other columns leave'
 const SCROLLS = 'scroll — every column keeps its own width and the table pans'
 const STATED = 'stated widths — the requester and the status take widths the system names'
+const RESIZES = 'resizable, with the requester as wide as the reader left it'
 const LEAVES =
   'columns that leave — the requester, then the status, leave a table with no room for them'
 
@@ -203,6 +208,37 @@ export function dataTableColumnsLaw(shell: string, adapter: MountAdapter): void 
       await drawn(one.box, ['subject', 'status', 'minutes'])
       one.box.style.inlineSize = `${WIDE}px`
       await drawn(one.box, KEYS)
+    })
+
+    it('draws a resized column as wide as the reader left it, and a separator on each other one', async () => {
+      const { grid } = await at(RESIZES, WIDE)
+      const box = grid.querySelector<HTMLElement>('thead [data-column="requester"]')
+      expect(box?.getBoundingClientRect().width).toBeCloseTo(240, 0)
+      const separators = Array.from(grid.querySelectorAll('thead [role="separator"]'))
+      expect(separators.map((separator) => separator.getAttribute('data-resizes'))).toEqual([
+        'requester',
+        'status',
+        'minutes',
+      ])
+      await vi.waitFor(() => {
+        expect(separators[0]?.getAttribute('aria-valuenow')).toBe('240')
+      })
+    })
+
+    it('moves a column’s edge by two hundredths of the region and reports every width', async () => {
+      const calls: unknown[] = []
+      const { grid, port } = await at(RESIZES, WIDE, {
+        onColumnWidthsChange: (widths: never) => {
+          calls.push(widths)
+        },
+      })
+      const separator = grid.querySelector<HTMLElement>('[data-resizes="requester"]')
+      expect(separator).not.toBeNull()
+      separator?.focus()
+      separator?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }),
+      )
+      expect(calls).toEqual([{ requester: Math.round(240 + Math.round(port.clientWidth) * 0.02) }])
     })
 
     it('keeps the sorted column, and leaves none at scroll', async () => {

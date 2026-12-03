@@ -23,7 +23,10 @@ defineOptions({ name: 'TableHeader', inheritAttrs: false })
 
 withDefaults(defineProps<TableHeaderProps>(), { numeric: false, sortable: false })
 const emit = defineEmits<{ sort: [] }>()
-defineSlots<{ default?: (props: Record<string, never>) => unknown }>()
+defineSlots<{
+  default?: (props: Record<string, never>) => unknown
+  end?: (props: Record<string, never>) => unknown
+}>()
 </script>
 
 <template>
@@ -51,5 +54,6 @@ defineSlots<{ default?: (props: Record<string, never>) => unknown }>()
     <template v-else>
       <slot />
     </template>
+    <slot name="end" />
   </th>
 </template>

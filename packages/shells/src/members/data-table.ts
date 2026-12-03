@@ -119,10 +119,43 @@ const content = (children: readonly Node[], header = false) =>
       attrs: {
         ...(header ? { 'data-column': 'column.key' } : {}),
         'data-width': 'column.width',
+        'data-resized': flag('widthOf(column) !== undefined'),
       },
+      // The width the reader gave the column, which the header's box carries.
+      ...(header
+        ? {
+            geometry: {
+              '--pm-data-table-column':
+                'widthOf(column) === undefined ? undefined : `${widthOf(column)}px`',
+            },
+          }
+        : {}),
     },
     children,
   )
+
+/**
+ * A resizable column's separator, at its header's end: the arrow keys move it, as SplitPane's
+ * divider, and a drag follows the pointer. The grid gives it the tab stop after its header's,
+ * and `markColumnSeparators` writes its value and bounds.
+ */
+const separator: Node = el('span', {
+  class: ['resize'],
+  attrs: {
+    role: lit('separator'),
+    'aria-orientation': lit('vertical'),
+    'aria-label': 'resizeLabel(column.header)',
+    'data-resizes': 'column.key',
+    'data-state': "drag?.key === column.key ? 'dragging' : undefined",
+  },
+  on: {
+    pointerdown: run('beginDrag($event, column.key)'),
+    pointermove: run('moveDrag($event, column)'),
+    pointerup: run('endDrag($event, column.key)'),
+    pointercancel: run('cancelDrag($event)'),
+    keydown: run('stepWidth($event, column.key)'),
+  },
+})
 
 /** A data cell: the column's own rendering, a node or text, else the row's value as text. */
 const dataCell = each('shown', 'column', 'column.key', [
@@ -215,7 +248,11 @@ const head: Node = member(
                           when: 'column.sortable',
                         }),
                       },
-                      slots: { default: [content([text('column.header')], true)] },
+                      slots: {
+                        default: [content([text('column.header')], true)],
+                        end: [separator],
+                      },
+                      slotWhen: { end: 'canResize(column)' },
                     },
                   ),
                 ]),
@@ -483,6 +520,12 @@ export default describeMember({
        * written for a table without \`rowDetail\` still type-check.
        */
       detailsLabel?: (rowName: string | undefined) => string
+      /**
+       * Names a column's separator, from the column's header, while \`columnWidths\` turns
+       * resizing on. Optional, so messages written for a table that does not resize still
+       * type-check.
+       */
+      resizeLabel?: (header: string) => string
     }`,
   },
   uses: ['EmptyStateProps', 'SortDirection'],
@@ -495,10 +538,13 @@ export default describeMember({
   // The open rows while the caller passes no `expanded`: the rows `defaultExpanded` names
   // at first, else every row closed.
   // The keys of the columns that left a `fit` table for want of room (`fitTableColumns`).
+  // The column being dragged and the width the pointer has given it, until the reader lets go.
   state: {
     ownExpanded: 'defaultExpanded ?? new Set<string>()',
     hidden: '[] as readonly string[]',
+    drag: 'null as { key: string; width: number } | null',
   },
+  media: { phone: 'phone' },
   derived: {
     selectable: 'selection !== undefined',
     expandable: 'slots.rowDetail',
@@ -514,7 +560,27 @@ export default describeMember({
     // columns out returns `hidden` itself and sets nothing, so a change that leaves or brings
     // back a column measures once more and stops. `scroll` keeps every column.
     refit:
-      "() => { const next = overflow === 'fit' ? fitTableColumns(root as HTMLElement | null, columns, hidden, [sort?.key]) : hidden.length === 0 ? hidden : []; if (next !== hidden) hidden = next }",
+      "() => { const next = overflow === 'fit' ? fitTableColumns(root as HTMLElement | null, columns, hidden, [sort?.key]) : hidden.length === 0 ? hidden : []; if (next !== hidden) hidden = next; if (resizable) markColumnSeparators(root as HTMLElement | null) }",
+    // Resizing: on while `columnWidths` is passed, off on a phone. A column being dragged draws
+    // the pointer's width until the reader lets go; every other column draws what the app passed.
+    resizable: 'columnWidths !== undefined && !phone',
+    canResize: "(column: DataTableColumn<Row>): boolean => resizable && column.width !== 'fill'",
+    widthOf:
+      '(column: DataTableColumn<Row>): number | undefined => !canResize(column) ? undefined : drag?.key === column.key ? drag.width : columnWidths?.[column.key]',
+    resizeLabel: 'messages.resizeLabel ?? ((header: string): string => `Resize ${header}`)',
+    commitWidth:
+      "(key: string, width: number | null) => { if (width === null) return; emit('columnWidthsChange', { ...columnWidths, [key]: width }) }",
+    beginDrag:
+      '(event: PointerEvent, key: string) => beginColumnDrag(root as HTMLElement | null, key, event, event.currentTarget as Element)',
+    moveDrag:
+      '(event: PointerEvent, column: DataTableColumn<Row>) => { const width = columnDragWidth(root as HTMLElement | null, event, event.currentTarget as Element); if (width !== null && width !== widthOf(column)) drag = { key: column.key, width } }',
+    endDrag:
+      '(event: PointerEvent, key: string) => { const width = endColumnDrag(root as HTMLElement | null, event, event.currentTarget as Element); drag = null; commitWidth(key, width) }',
+    cancelDrag:
+      '(event: PointerEvent) => { endColumnDrag(root as HTMLElement | null, event, event.currentTarget as Element); drag = null }',
+    // Every step commits, because a key step is also a release.
+    stepWidth:
+      '(event: KeyboardEvent, key: string) => { const width = columnWidthForKey(root as HTMLElement | null, key, event); if (width === null) return; event.preventDefault(); commitWidth(key, width) }',
     // A detail row spans every column drawn, the selection and expansion columns included.
     span: 'shown.length + (selectable ? 1 : 0) + 1',
     ids: 'data.map((row) => getRowId(row))',
@@ -559,7 +625,10 @@ export default describeMember({
   // comes back changes the table's height, and a size change in the frame that reported one
   // is a notification the observer cannot deliver, which the browser reports as an error.
   effects: [
-    { watch: '[data, columns, sort?.key, overflow, hidden, loading]', run: 'refit()' },
+    {
+      watch: '[data, columns, sort?.key, overflow, hidden, loading, columnWidths, drag, resizable]',
+      run: 'refit()',
+    },
     { resize: ['root'], run: 'requestAnimationFrame(() => refit())' },
   ],
   // The spec's `agent` fence. A column is a choice by its key, and one that is not sortable is
@@ -793,6 +862,15 @@ export default describeMember({
       name: 'columns that leave — the requester, then the status, leave a table with no room for them',
       props: { ...base, columns: leaving },
       expect: { 'data-overflow': 'fit' },
+    },
+    {
+      name: 'resizable, with the requester as wide as the reader left it',
+      props: {
+        ...base,
+        columns: filling,
+        columnWidths: { requester: 240 },
+        onColumnWidthsChange: noop,
+      },
     },
     {
       name: 'with a pagination row',

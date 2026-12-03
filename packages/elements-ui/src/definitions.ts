@@ -1870,7 +1870,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     member: 'TableHeader',
     props: { numeric: 'boolean', sortable: 'boolean', sortDirection: 'string' },
     events: { onSort: { type: 'poly-sort' } },
-    slots: ['children'],
+    slots: ['children', 'end'],
     structural: true,
     within: 'poly-table',
   },
@@ -1888,6 +1888,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     member: 'DataTable',
     props: {
       columns: 'json',
+      columnWidths: 'json',
       data: 'json',
       defaultExpanded: 'set',
       emptyState: 'json',
@@ -1906,6 +1907,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       stickyHeader: 'boolean',
     },
     events: {
+      onColumnWidthsChange: { type: 'poly-column-widths-change' },
       onExpandedChange: { type: 'poly-expanded-change' },
       onRowClick: { type: 'poly-row-click', listened: true },
       onSelectionChange: { type: 'poly-selection-change' },
@@ -1914,6 +1916,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     slots: ['bulkActions', 'pagination'],
     fields: { emptyState: ['action', 'secondaryAction'] },
     controlled: {
+      columnWidths: 'onColumnWidthsChange',
       expanded: 'onExpandedChange',
       selection: 'onSelectionChange',
       sort: 'onSortChange',

@@ -14,16 +14,22 @@ import {
   SlotOutlet,
   SlotTemplate,
   agentMember,
+  beginColumnDrag,
   bindSlot,
   bindTemplate,
   cell,
+  columnDragWidth,
+  columnWidthForKey,
   derived,
   elementRef,
+  endColumnDrag,
   fitTableColumns,
   isTemplate,
+  markColumnSeparators,
   measured,
   mountEffect,
   uniqueId,
+  useMediaQuery,
   useMember,
   watchEffect,
   type Content,
@@ -91,11 +97,25 @@ export interface DataTableMessages {
    * written for a table without `rowDetail` still type-check.
    */
   detailsLabel?: (rowName: string | undefined) => string
+  /**
+   * Names a column's separator, from the column's header, while `columnWidths` turns
+   * resizing on. Optional, so messages written for a table that does not resize still
+   * type-check.
+   */
+  resizeLabel?: (header: string) => string
 }
 
 /** Table with sorting, selection, pagination, loading and empty states: the inputs it takes, by the React member's prop names. */
 export interface DataTableProps<Row> {
   columns: DataTableColumn<Row>[]
+  /**
+   * The widths the reader gave the columns, in pixels, by key. Passing it turns resizing on,
+   * even as an empty record: each column but a `fill` one takes a separator at its end. The
+   * table stores nothing. It calls `onColumnWidthsChange` with the next widths when the reader
+   * lets go of a separator and after each key step, and draws them once they are passed back.
+   * Below a phone width the table draws no separators and its columns take their own widths.
+   */
+  columnWidths?: Readonly<Record<string, number>>
   data: Row[]
   /**
    * The rows open at first, while the table holds the set. The set keeps the id of a row that
@@ -248,92 +268,117 @@ pmTableHeader
 (sort)="h2(column)"
 ><span
 [attr.class]="e41()"
-[attr.data-column]="e42(column)"
-[attr.data-width]="e43(column)"
->{{ e44(column) }}</span></th>}</tr></thead>
+[style.--pm-data-table-column]="e42(column)"
+[attr.data-column]="e43(column)"
+[attr.data-width]="e44(column)"
+[attr.data-resized]="e45(column)"
+>{{ e46(column) }}</span>
+@if (e50(column)) {<ng-container ngProjectAs="[slot=end]"><span
+[attr.class]="e47()"
+role="separator"
+aria-orientation="vertical"
+[attr.aria-label]="e48(column)"
+[attr.data-resizes]="e43(column)"
+[attr.data-state]="e49(column)"
+(pointerdown)="h3($event, column)"
+(pointermove)="h4($event, column)"
+(pointerup)="h5($event, column)"
+(pointercancel)="h6($event)"
+(keydown)="h7($event, column)"
+></span></ng-container>}</th>}</tr></thead>
 <tbody
 pmTableBody
->@if (e45()) {@for (index of e46(); track e47(index)) {<tr
+>@if (e51()) {@for (index of e52(); track e53(index)) {<tr
 pmTableRow
->@if (e48()) {<td
+>@if (e54()) {<td
 pmTableCell
 ><pm-skeleton
 shape="circle"
-[size]="e49()"
+[size]="e55()"
 ></pm-skeleton></td>}
-@if (e50()) {<td
+@if (e56()) {<td
 pmTableCell
 ><pm-skeleton
 shape="circle"
-[size]="e51()"
+[size]="e57()"
 ></pm-skeleton></td>}
-@for (column of e52(); track e53(column)) {<td
+@for (column of e58(); track e59(column)) {<td
 pmTableCell
-[numeric]="e54(column)"
+[numeric]="e60(column)"
 ><span
-[attr.class]="e55()"
-[attr.data-width]="e56(column)"
+[attr.class]="e61()"
+[attr.data-width]="e62(column)"
+[attr.data-resized]="e63(column)"
 ><pm-skeleton
 textStep="sm"
-></pm-skeleton></span></td>}</tr>}} @else {@for (row of e57(); track e58(row); let index = $index) {<tr
+></pm-skeleton></span></td>}</tr>}} @else {@for (row of e64(); track e65(row); let index = $index) {<tr
 pmTableRow
-[selected]="e59(row)"
-[interactive]="e60()"
-(click)="h3(row)"
->@if (e61()) {<td
+[selected]="e66(row)"
+[interactive]="e67()"
+(click)="h8(row)"
+>@if (e68()) {<td
 pmTableCell
 ><span
-[attr.class]="e62()"
-(click)="h4($event)"
+[attr.class]="e69()"
+(click)="h9($event)"
 ><pm-checkbox
-[aria-label]="e63(row)"
-[checked]="e64(row)"
-(checkedChange)="h5(row)"
+[aria-label]="e70(row)"
+[checked]="e71(row)"
+(checkedChange)="h10(row)"
 ></pm-checkbox></span></td>}
-@if (e65()) {<td
+@if (e72()) {<td
 pmTableCell
->@if (e66(row)) {<span
-[attr.class]="e67(row)"
-(click)="h6($event, row)"
+>@if (e73(row)) {<span
+[attr.class]="e74(row)"
+(click)="h11($event, row)"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e68(row)"
-[icon]="e69(row)"
-[label]="e70(row)"
-[expanded]="e71(row)"
-[aria-controls]="e72(row, index)"
-(click)="h7(row)"
+[iconOnly]="e75(row)"
+[icon]="e76(row)"
+[label]="e77(row)"
+[expanded]="e78(row)"
+[aria-controls]="e79(row, index)"
+(click)="h12(row)"
 ></pm-button></span>}</td>}
-@for (column of e73(); track e74(column)) {<td
+@for (column of e80(); track e81(column)) {<td
 pmTableCell
-[numeric]="e75(column)"
+[numeric]="e82(column)"
 ><span
-[attr.class]="e76()"
-[attr.data-width]="e77(column)"
->@if (e78(row, column)) {{{ e79(row, column) }}} @else {@if (template(e80(row, column))) {<ng-container [pmRender]="e80(row, column)" />} @else {{{ e80(row, column) }}}}</span></td>}</tr>
-@if (e81(row)) {<!-- detail row -->
+[attr.class]="e83()"
+[attr.data-width]="e84(column)"
+[attr.data-resized]="e85(column)"
+>@if (e86(row, column)) {{{ e87(row, column) }}} @else {@if (template(e88(row, column))) {<ng-container [pmRender]="e88(row, column)" />} @else {{{ e88(row, column) }}}}</span></td>}</tr>
+@if (e89(row)) {<!-- detail row -->
 <tr
-[attr.id]="e82(row, index)"
-[attr.data-detail]="e83(row)"
+[attr.id]="e90(row, index)"
+[attr.data-detail]="e91(row)"
 ><td
-[attr.class]="e84(row)"
-[attr.colspan]="e85(row)"
+[attr.class]="e92(row)"
+[attr.colspan]="e93(row)"
 ><div
-[attr.class]="e86(row)"
-><ng-container [pmRender]="e87(row)" /></div></td></tr>}}}</tbody></pm-table>}
-@if (e88()) {<!-- pagination row -->
+[attr.class]="e94(row)"
+><ng-container [pmRender]="e95(row)" /></div></td></tr>}}}</tbody></pm-table>}
+@if (e96()) {<!-- pagination row -->
 <div
-[attr.class]="e89()"
+[attr.class]="e97()"
 ><pm-inline
-[gap]="e90()"
+[gap]="e98()"
 justify="end"
-[wrap]="e91()"
+[wrap]="e99()"
 ><ng-container [pmSlotOutlet]="'pagination'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline></div>}</div>`,
 })
 export class DataTable<Row> {
   readonly columns = input.required<DataTableProps<Row>['columns']>()
+  /**
+   * The widths the reader gave the columns, in pixels, by key. Passing it turns resizing on,
+   * even as an empty record: each column but a `fill` one takes a separator at its end. The
+   * table stores nothing. It calls `onColumnWidthsChange` with the next widths when the reader
+   * lets go of a separator and after each key step, and draws them once they are passed back.
+   * Below a phone width the table draws no separators and its columns take their own widths.
+   */
+  readonly columnWidths = input<DataTableProps<Row>['columnWidths']>(undefined)
   readonly data = input.required<DataTableProps<Row>['data']>()
   /**
    * The rows open at first, while the table holds the set. The set keeps the id of a row that
@@ -424,6 +469,9 @@ export class DataTable<Row> {
    */
   readonly sort = input<DataTableProps<Row>['sort']>(undefined)
   readonly stickyHeader = input<DataTableProps<Row>['stickyHeader']>(undefined)
+  readonly onColumnWidthsChange = output<Readonly<Record<string, number>>>({
+    alias: 'columnWidthsChange',
+  })
   /**
    * Called with the next set of open rows, controlled or not.
    */
@@ -436,9 +484,10 @@ export class DataTable<Row> {
   readonly onSelectionChange = output<ReadonlySet<string>>({ alias: 'selectionChange' })
   readonly onSortChange = output<DataTableSort>({ alias: 'sortChange' })
   protected readonly $ = useMember({
-    events: ['expandedChange', 'rowClick', 'selectionChange', 'sortChange'],
+    events: ['columnWidthsChange', 'expandedChange', 'rowClick', 'selectionChange', 'sortChange'],
     props: {
       columns: () => this.columns(),
+      columnWidths: () => this.columnWidths(),
       data: () => this.data(),
       defaultExpanded: () => this.defaultExpanded(),
       emptyState: () => this.emptyState(),
@@ -461,7 +510,9 @@ export class DataTable<Row> {
   protected readonly uid = uniqueId()
   protected readonly ownExpanded = cell(() => this.$p.defaultExpanded ?? new Set<string>())
   protected readonly hidden = cell(() => [] as readonly string[])
+  protected readonly drag = cell(() => null as { key: string; width: number } | null)
   protected readonly root = elementRef<HTMLElement>()
+  protected readonly phone = useMediaQuery('phone')
   protected readonly selectable = derived(() => this.$p.selection !== undefined)
   protected readonly expandable = measured(() => this.$p.rowDetail !== undefined)
   protected readonly open = derived(() => this.$p.expanded ?? this.ownExpanded.value)
@@ -494,6 +545,71 @@ export class DataTable<Row> {
           ? this.hidden.value
           : []
     if (next !== this.hidden.value) this.hidden.value = next
+    if (this.resizable.value) markColumnSeparators(this.root.value as HTMLElement | null)
+  })
+  protected readonly resizable = derived(() => this.$p.columnWidths !== undefined && !this.phone())
+  protected readonly canResize = derived(
+    () =>
+      (column: DataTableColumn<Row>): boolean =>
+        this.resizable.value && column.width !== 'fill',
+  )
+  protected readonly widthOf = derived(
+    () =>
+      (column: DataTableColumn<Row>): number | undefined =>
+        !this.canResize.value(column)
+          ? undefined
+          : this.drag.value?.key === column.key
+            ? this.drag.value.width
+            : this.$p.columnWidths?.[column.key],
+  )
+  protected readonly resizeLabel = derived(
+    () => this.$p.messages.resizeLabel ?? ((header: string): string => `Resize ${header}`),
+  )
+  protected readonly commitWidth = derived(() => (key: string, width: number | null) => {
+    if (width === null) return
+    this.$.emit(this.onColumnWidthsChange, 'onColumnWidthsChange', {
+      ...this.$p.columnWidths,
+      [key]: width,
+    })
+  })
+  protected readonly beginDrag = derived(
+    () => (event: PointerEvent, key: string) =>
+      beginColumnDrag(
+        this.root.value as HTMLElement | null,
+        key,
+        event,
+        event.currentTarget as Element,
+      ),
+  )
+  protected readonly moveDrag = derived(
+    () => (event: PointerEvent, column: DataTableColumn<Row>) => {
+      const width = columnDragWidth(
+        this.root.value as HTMLElement | null,
+        event,
+        event.currentTarget as Element,
+      )
+      if (width !== null && width !== this.widthOf.value(column))
+        this.drag.value = { key: column.key, width }
+    },
+  )
+  protected readonly endDrag = derived(() => (event: PointerEvent, key: string) => {
+    const width = endColumnDrag(
+      this.root.value as HTMLElement | null,
+      event,
+      event.currentTarget as Element,
+    )
+    this.drag.value = null
+    this.commitWidth.value(key, width)
+  })
+  protected readonly cancelDrag = derived(() => (event: PointerEvent) => {
+    endColumnDrag(this.root.value as HTMLElement | null, event, event.currentTarget as Element)
+    this.drag.value = null
+  })
+  protected readonly stepWidth = derived(() => (event: KeyboardEvent, key: string) => {
+    const width = columnWidthForKey(this.root.value as HTMLElement | null, key, event)
+    if (width === null) return
+    event.preventDefault()
+    this.commitWidth.value(key, width)
   })
   protected readonly span = derived(
     () => this.shown.value.length + (this.selectable.value ? 1 : 0) + 1,
@@ -578,6 +694,9 @@ export class DataTable<Row> {
         this.$p.overflow,
         this.hidden.value,
         this.$p.loading,
+        this.$p.columnWidths,
+        this.drag.value,
+        this.resizable.value,
       ],
       () => this.effect1(),
       true,
@@ -810,111 +929,172 @@ export class DataTable<Row> {
 
   protected e42(column: Each<ReturnType<DataTable<Row>['e36']>>) {
     if (this.empty.value) return undefined as never
-    return column.key
+    return this.widthOf.value(column) === undefined ? undefined : `${this.widthOf.value(column)}px`
   }
 
   protected e43(column: Each<ReturnType<DataTable<Row>['e36']>>) {
     if (this.empty.value) return undefined as never
-    return column.width
+    return column.key
   }
 
   protected e44(column: Each<ReturnType<DataTable<Row>['e36']>>) {
     if (this.empty.value) return undefined as never
+    return column.width
+  }
+
+  protected e45(column: Each<ReturnType<DataTable<Row>['e36']>>) {
+    if (this.empty.value) return undefined as never
+    return this.widthOf.value(column) !== undefined ? '' : undefined
+  }
+
+  protected e46(column: Each<ReturnType<DataTable<Row>['e36']>>) {
+    if (this.empty.value) return undefined as never
     return column.header
   }
 
-  protected e45() {
+  protected e47() {
+    if (this.empty.value) return undefined as never
+    return styles.resize
+  }
+
+  protected e48(column: Each<ReturnType<DataTable<Row>['e36']>>) {
+    if (this.empty.value) return undefined as never
+    return this.resizeLabel.value(column.header)
+  }
+
+  protected e49(column: Each<ReturnType<DataTable<Row>['e36']>>) {
+    if (this.empty.value) return undefined as never
+    return this.drag.value?.key === column.key ? 'dragging' : undefined
+  }
+
+  protected h3($event: PointerEvent, column: Each<ReturnType<DataTable<Row>['e36']>>): void {
+    if (this.empty.value) return
+    this.beginDrag.value($event, column.key)
+  }
+
+  protected h4($event: PointerEvent, column: Each<ReturnType<DataTable<Row>['e36']>>): void {
+    if (this.empty.value) return
+    this.moveDrag.value($event, column)
+  }
+
+  protected h5($event: PointerEvent, column: Each<ReturnType<DataTable<Row>['e36']>>): void {
+    if (this.empty.value) return
+    this.endDrag.value($event, column.key)
+  }
+
+  protected h6($event: PointerEvent): void {
+    if (this.empty.value) return
+    this.cancelDrag.value($event)
+  }
+
+  protected h7($event: KeyboardEvent, column: Each<ReturnType<DataTable<Row>['e36']>>): void {
+    if (this.empty.value) return
+    this.stepWidth.value($event, column.key)
+  }
+
+  protected e50(column: Each<ReturnType<DataTable<Row>['e36']>>) {
+    if (this.empty.value) return undefined as never
+    return this.canResize.value(column)
+  }
+
+  protected e51() {
     if (this.empty.value) return undefined as never
     return this.$p.loading
   }
 
-  e46() {
+  e52() {
     if (this.empty.value) return undefined as never
     if (!this.$p.loading) return undefined as never
     return this.skeletons.value
   }
 
-  protected e47(index: Each<ReturnType<DataTable<Row>['e46']>>) {
+  protected e53(index: Each<ReturnType<DataTable<Row>['e52']>>) {
     return `skeleton-${index}`
   }
 
-  protected e48() {
+  protected e54() {
     if (this.empty.value) return undefined as never
     if (!this.$p.loading) return undefined as never
     return this.selectable.value
   }
 
-  protected e49(): SkeletonProps['size'] {
+  protected e55(): SkeletonProps['size'] {
     if (this.empty.value) return undefined as never
     if (!this.$p.loading) return undefined as never
     if (!this.selectable.value) return undefined as never
     return 4
   }
 
-  protected e50() {
+  protected e56() {
     if (this.empty.value) return undefined as never
     if (!this.$p.loading) return undefined as never
     return this.expandable.value
   }
 
-  protected e51(): SkeletonProps['size'] {
+  protected e57(): SkeletonProps['size'] {
     if (this.empty.value) return undefined as never
     if (!this.$p.loading) return undefined as never
     if (!this.expandable.value) return undefined as never
     return 4
   }
 
-  e52() {
+  e58() {
     if (this.empty.value) return undefined as never
     if (!this.$p.loading) return undefined as never
     return this.shown.value
   }
 
-  protected e53(column: Each<ReturnType<DataTable<Row>['e52']>>) {
+  protected e59(column: Each<ReturnType<DataTable<Row>['e58']>>) {
     return column.key
   }
 
-  protected e54(column: Each<ReturnType<DataTable<Row>['e52']>>): TableCellProps['numeric'] {
+  protected e60(column: Each<ReturnType<DataTable<Row>['e58']>>): TableCellProps['numeric'] {
     if (this.empty.value) return undefined as never
     if (!this.$p.loading) return undefined as never
     return column.numeric
   }
 
-  protected e55() {
+  protected e61() {
     if (this.empty.value) return undefined as never
     if (!this.$p.loading) return undefined as never
     return styles.content
   }
 
-  protected e56(column: Each<ReturnType<DataTable<Row>['e52']>>) {
+  protected e62(column: Each<ReturnType<DataTable<Row>['e58']>>) {
     if (this.empty.value) return undefined as never
     if (!this.$p.loading) return undefined as never
     return column.width
   }
 
-  e57() {
+  protected e63(column: Each<ReturnType<DataTable<Row>['e58']>>) {
+    if (this.empty.value) return undefined as never
+    if (!this.$p.loading) return undefined as never
+    return this.widthOf.value(column) !== undefined ? '' : undefined
+  }
+
+  e64() {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     return this.$p.data
   }
 
-  protected e58(row: Each<ReturnType<DataTable<Row>['e57']>>) {
+  protected e65(row: Each<ReturnType<DataTable<Row>['e64']>>) {
     return this.$p.getRowId(row)
   }
 
-  protected e59(row: Each<ReturnType<DataTable<Row>['e57']>>): TableRowProps['selected'] {
+  protected e66(row: Each<ReturnType<DataTable<Row>['e64']>>): TableRowProps['selected'] {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     return this.$p.selection?.has(this.$p.getRowId(row))
   }
 
-  protected e60(): TableRowProps['interactive'] {
+  protected e67(): TableRowProps['interactive'] {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     return this.$.listening(this.onRowClick, 'onRowClick')
   }
 
-  protected h3(row: Each<ReturnType<DataTable<Row>['e57']>>): void {
+  protected h8(row: Each<ReturnType<DataTable<Row>['e64']>>): void {
     if (this.empty.value) return
     if (this.$p.loading) return
     if (this.$.listening(this.onRowClick, 'onRowClick')) {
@@ -922,61 +1102,61 @@ export class DataTable<Row> {
     }
   }
 
-  protected e61() {
+  protected e68() {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     return this.selectable.value
   }
 
-  protected e62() {
+  protected e69() {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!this.selectable.value) return undefined as never
     return styles.selectCell
   }
 
-  protected h4($event: MouseEvent): void {
+  protected h9($event: MouseEvent): void {
     if (this.empty.value) return
     if (this.$p.loading) return
     if (!this.selectable.value) return
     $event.stopPropagation()
   }
 
-  protected e63(row: Each<ReturnType<DataTable<Row>['e57']>>): CheckboxProps['aria-label'] {
+  protected e70(row: Each<ReturnType<DataTable<Row>['e64']>>): CheckboxProps['aria-label'] {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!this.selectable.value) return undefined as never
     return this.$p.getRowLabel?.(row) ?? this.$p.messages.selectRow
   }
 
-  protected e64(row: Each<ReturnType<DataTable<Row>['e57']>>): CheckboxProps['checked'] {
+  protected e71(row: Each<ReturnType<DataTable<Row>['e64']>>): CheckboxProps['checked'] {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!this.selectable.value) return undefined as never
     return this.$p.selection?.has(this.$p.getRowId(row)) ?? false
   }
 
-  protected h5(row: Each<ReturnType<DataTable<Row>['e57']>>): void {
+  protected h10(row: Each<ReturnType<DataTable<Row>['e64']>>): void {
     if (this.empty.value) return
     if (this.$p.loading) return
     if (!this.selectable.value) return
     this.toggleRow.value(this.$p.getRowId(row))
   }
 
-  protected e65() {
+  protected e72() {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     return this.expandable.value
   }
 
-  protected e66(row: Each<ReturnType<DataTable<Row>['e57']>>) {
+  protected e73(row: Each<ReturnType<DataTable<Row>['e64']>>) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!this.expandable.value) return undefined as never
     return this.canExpand.value(row)
   }
 
-  protected e67(row: Each<ReturnType<DataTable<Row>['e57']>>) {
+  protected e74(row: Each<ReturnType<DataTable<Row>['e64']>>) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!this.expandable.value) return undefined as never
@@ -984,7 +1164,7 @@ export class DataTable<Row> {
     return styles.expandCell
   }
 
-  protected h6($event: MouseEvent, row: Each<ReturnType<DataTable<Row>['e57']>>): void {
+  protected h11($event: MouseEvent, row: Each<ReturnType<DataTable<Row>['e64']>>): void {
     if (this.empty.value) return
     if (this.$p.loading) return
     if (!this.expandable.value) return
@@ -992,7 +1172,7 @@ export class DataTable<Row> {
     $event.stopPropagation()
   }
 
-  protected e68(row: Each<ReturnType<DataTable<Row>['e57']>>): ButtonProps['iconOnly'] {
+  protected e75(row: Each<ReturnType<DataTable<Row>['e64']>>): ButtonProps['iconOnly'] {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!this.expandable.value) return undefined as never
@@ -1000,7 +1180,7 @@ export class DataTable<Row> {
     return true
   }
 
-  protected e69(row: Each<ReturnType<DataTable<Row>['e57']>>): ButtonProps['icon'] {
+  protected e76(row: Each<ReturnType<DataTable<Row>['e64']>>): ButtonProps['icon'] {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!this.expandable.value) return undefined as never
@@ -1008,7 +1188,7 @@ export class DataTable<Row> {
     return this.canExpand.value(row) && this.open.value.has(this.$p.getRowId(row)) ? 'up' : 'down'
   }
 
-  protected e70(row: Each<ReturnType<DataTable<Row>['e57']>>): ButtonProps['label'] {
+  protected e77(row: Each<ReturnType<DataTable<Row>['e64']>>): ButtonProps['label'] {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!this.expandable.value) return undefined as never
@@ -1016,7 +1196,7 @@ export class DataTable<Row> {
     return this.detailsLabel.value(this.$p.getRowName?.(row))
   }
 
-  protected e71(row: Each<ReturnType<DataTable<Row>['e57']>>): ButtonProps['expanded'] {
+  protected e78(row: Each<ReturnType<DataTable<Row>['e64']>>): ButtonProps['expanded'] {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!this.expandable.value) return undefined as never
@@ -1024,8 +1204,8 @@ export class DataTable<Row> {
     return this.canExpand.value(row) && this.open.value.has(this.$p.getRowId(row))
   }
 
-  protected e72(
-    row: Each<ReturnType<DataTable<Row>['e57']>>,
+  protected e79(
+    row: Each<ReturnType<DataTable<Row>['e64']>>,
     index: number,
   ): ButtonProps['aria-controls'] {
     if (this.empty.value) return undefined as never
@@ -1037,7 +1217,7 @@ export class DataTable<Row> {
       : undefined
   }
 
-  protected h7(row: Each<ReturnType<DataTable<Row>['e57']>>): void {
+  protected h12(row: Each<ReturnType<DataTable<Row>['e64']>>): void {
     if (this.empty.value) return
     if (this.$p.loading) return
     if (!this.expandable.value) return
@@ -1045,46 +1225,52 @@ export class DataTable<Row> {
     this.toggleExpanded.value(this.$p.getRowId(row))
   }
 
-  e73() {
+  e80() {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     return this.shown.value
   }
 
-  protected e74(column: Each<ReturnType<DataTable<Row>['e73']>>) {
+  protected e81(column: Each<ReturnType<DataTable<Row>['e80']>>) {
     return column.key
   }
 
-  protected e75(column: Each<ReturnType<DataTable<Row>['e73']>>): TableCellProps['numeric'] {
+  protected e82(column: Each<ReturnType<DataTable<Row>['e80']>>): TableCellProps['numeric'] {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     return column.numeric
   }
 
-  protected e76() {
+  protected e83() {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     return styles.content
   }
 
-  protected e77(column: Each<ReturnType<DataTable<Row>['e73']>>) {
+  protected e84(column: Each<ReturnType<DataTable<Row>['e80']>>) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     return column.width
   }
 
-  protected e78(
-    row: Each<ReturnType<DataTable<Row>['e57']>>,
-    column: Each<ReturnType<DataTable<Row>['e73']>>,
+  protected e85(column: Each<ReturnType<DataTable<Row>['e80']>>) {
+    if (this.empty.value) return undefined as never
+    if (this.$p.loading) return undefined as never
+    return this.widthOf.value(column) !== undefined ? '' : undefined
+  }
+
+  protected e86(
+    row: Each<ReturnType<DataTable<Row>['e64']>>,
+    column: Each<ReturnType<DataTable<Row>['e80']>>,
   ) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     return typeof this.cellOf.value(column, row) === 'string'
   }
 
-  protected e79(
-    row: Each<ReturnType<DataTable<Row>['e57']>>,
-    column: Each<ReturnType<DataTable<Row>['e73']>>,
+  protected e87(
+    row: Each<ReturnType<DataTable<Row>['e64']>>,
+    column: Each<ReturnType<DataTable<Row>['e80']>>,
   ) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
@@ -1092,9 +1278,9 @@ export class DataTable<Row> {
     return this.cellOf.value(column, row)
   }
 
-  protected e80(
-    row: Each<ReturnType<DataTable<Row>['e57']>>,
-    column: Each<ReturnType<DataTable<Row>['e73']>>,
+  protected e88(
+    row: Each<ReturnType<DataTable<Row>['e64']>>,
+    column: Each<ReturnType<DataTable<Row>['e80']>>,
   ) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
@@ -1102,7 +1288,7 @@ export class DataTable<Row> {
     return this.cellOf.value(column, row)
   }
 
-  protected e81(row: Each<ReturnType<DataTable<Row>['e57']>>) {
+  protected e89(row: Each<ReturnType<DataTable<Row>['e64']>>) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     return (
@@ -1112,7 +1298,7 @@ export class DataTable<Row> {
     )
   }
 
-  protected e82(row: Each<ReturnType<DataTable<Row>['e57']>>, index: number) {
+  protected e90(row: Each<ReturnType<DataTable<Row>['e64']>>, index: number) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!(
@@ -1124,7 +1310,7 @@ export class DataTable<Row> {
     return `${this.uid}-detail-${index}`
   }
 
-  protected e83(row: Each<ReturnType<DataTable<Row>['e57']>>) {
+  protected e91(row: Each<ReturnType<DataTable<Row>['e64']>>) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!(
@@ -1136,7 +1322,7 @@ export class DataTable<Row> {
     return ''
   }
 
-  protected e84(row: Each<ReturnType<DataTable<Row>['e57']>>) {
+  protected e92(row: Each<ReturnType<DataTable<Row>['e64']>>) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!(
@@ -1148,7 +1334,7 @@ export class DataTable<Row> {
     return styles.detailCell
   }
 
-  protected e85(row: Each<ReturnType<DataTable<Row>['e57']>>) {
+  protected e93(row: Each<ReturnType<DataTable<Row>['e64']>>) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!(
@@ -1160,7 +1346,7 @@ export class DataTable<Row> {
     return this.span.value
   }
 
-  protected e86(row: Each<ReturnType<DataTable<Row>['e57']>>) {
+  protected e94(row: Each<ReturnType<DataTable<Row>['e64']>>) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!(
@@ -1172,7 +1358,7 @@ export class DataTable<Row> {
     return styles.detail
   }
 
-  protected e87(row: Each<ReturnType<DataTable<Row>['e57']>>) {
+  protected e95(row: Each<ReturnType<DataTable<Row>['e64']>>) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
     if (!(
@@ -1187,21 +1373,21 @@ export class DataTable<Row> {
     })
   }
 
-  protected e88() {
+  protected e96() {
     return this.$.filled('pagination')
   }
 
-  protected e89() {
+  protected e97() {
     if (!this.$.filled('pagination')) return undefined as never
     return styles.pagination
   }
 
-  protected e90(): InlineProps['gap'] {
+  protected e98(): InlineProps['gap'] {
     if (!this.$.filled('pagination')) return undefined as never
     return 3
   }
 
-  protected e91(): InlineProps['wrap'] {
+  protected e99(): InlineProps['wrap'] {
     if (!this.$.filled('pagination')) return undefined as never
     return true
   }

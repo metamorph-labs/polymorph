@@ -771,6 +771,12 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
           'Names a row’s disclosure, from what `getRowName` returns for the row, and names ' +
           'the expansion column, called with no name.',
       },
+      {
+        name: 'resizeLabel',
+        type: '(header: string) => string',
+        optional: true,
+        doc: 'Names a column’s separator, from the column’s header, while resizing is on.',
+      },
     ],
   },
   DataTableRowDetail: {

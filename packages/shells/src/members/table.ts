@@ -46,6 +46,12 @@ const WIDGETS = 'button, a[href], input, select, textarea'
 const TEXT_ENTRY = 'input:not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable]'
 
 /**
+ * A separator in a header cell (DataTable's column resizing) moves with its own keys, and takes
+ * the tab stop after the cell's while the cell holds the stop.
+ */
+const SEPARATOR = '[role="separator"]'
+
+/**
  * A cell's position: its row's index among the grid's rows and its own index in the row.
  * With `detail` the stop is on the detail cell under the row, and `column` is the column
  * the reader came from, which ArrowDown and ArrowUp return to.
@@ -201,7 +207,7 @@ export default describeMember({
     // not tabbable. When a control holds a cell's stop, the cell holds none, or Tab would
     // stop twice in one place. The detail cell takes the stop itself, whatever it holds. The
     // attribute is compared before it is written, so a cell already in place is left alone.
-    rove: `(element: HTMLTableElement, to: ${AT}) => { at = to; for (const [index, row] of gridRows(element).entries()) { for (const cell of Array.from(row.cells)) { const stop = stopIn(cell); const wanted = !to.detail && index === to.row && cell.cellIndex === to.column ? '0' : '-1'; if (stop !== cell && cell.getAttribute('tabindex') !== '-1') cell.setAttribute('tabindex', '-1'); if (stop.getAttribute('tabindex') !== wanted) stop.setAttribute('tabindex', wanted) } const under = detailUnder(row); const held = to.detail && index === to.row ? '0' : '-1'; if (under !== null && under.getAttribute('tabindex') !== held) under.setAttribute('tabindex', held) } }`,
+    rove: `(element: HTMLTableElement, to: ${AT}) => { at = to; for (const [index, row] of gridRows(element).entries()) { for (const cell of Array.from(row.cells)) { const stop = stopIn(cell); const wanted = !to.detail && index === to.row && cell.cellIndex === to.column ? '0' : '-1'; if (stop !== cell && cell.getAttribute('tabindex') !== '-1') cell.setAttribute('tabindex', '-1'); if (stop.getAttribute('tabindex') !== wanted) stop.setAttribute('tabindex', wanted); for (const separator of Array.from(cell.querySelectorAll('${SEPARATOR}'))) { if (separator.getAttribute('tabindex') !== wanted) separator.setAttribute('tabindex', wanted) } } const under = detailUnder(row); const held = to.detail && index === to.row ? '0' : '-1'; if (under !== null && under.getAttribute('tabindex') !== held) under.setAttribute('tabindex', held) } }`,
     // Focus says where the current cell is, so a click and a key end in the same state.
     focusIn: `(event: FocusEvent) => { ${TABLE}; if (element === null) return; if (!holds) holds = true; const cell = gridCellOf(element, event.target); if (cell === null) return; const to = clampCell(element, positionOf(element, cell, whereIn(element).column)); if (to === null) return; placed = true; rove(element, to) }`,
     // A browser may report focus leaving a cell as the cell leaves the document. That cell is
@@ -215,7 +221,7 @@ export default describeMember({
     // next row. A detail cell is one cell across every column, so the keys that move along a
     // row stay in it. ArrowUp and ArrowDown leave it, and so do Home and End with Ctrl or
     // Meta, which name a cell of the grid. A key pressed in what a detail holds is its own.
-    keyDown: `(event: KeyboardEvent) => { ${TABLE}; const target = event.target instanceof HTMLElement ? event.target : null; if (element === null || target === null || target.closest('${TEXT_ENTRY}') !== null) return; const cell = gridCellOf(element, target); if (cell === null) return; const rows = gridRows(element); const here = positionOf(element, cell, whereIn(element).column); const forward = getComputedStyle(element).direction === 'rtl' ? -1 : 1; const far = event.ctrlKey || event.metaKey; const last = Number.MAX_SAFE_INTEGER; let next: ${AT} | null; if (here.detail) { switch (event.key) { case 'ArrowDown': next = here.row + 1 < rows.length ? { ...here, row: here.row + 1, detail: false } : null; break; case 'ArrowUp': next = { ...here, detail: false }; break; case 'ArrowRight': case 'ArrowLeft': next = null; break; case 'Home': next = far ? { row: 0, column: 0, detail: false } : null; break; case 'End': next = far ? { row: last, column: last, detail: false } : null; break; default: return } } else { switch (event.key) { case 'ArrowRight': next = { ...here, column: here.column + forward }; break; case 'ArrowLeft': next = { ...here, column: here.column - forward }; break; case 'ArrowDown': next = detailUnder(rows[here.row]) !== null ? { ...here, detail: true } : { ...here, row: here.row + 1 }; break; case 'ArrowUp': next = detailUnder(rows[here.row - 1]) !== null ? { ...here, row: here.row - 1, detail: true } : { ...here, row: here.row - 1 }; break; case 'Home': next = far ? { row: 0, column: 0, detail: false } : { ...here, column: 0 }; break; case 'End': next = far ? { row: last, column: last, detail: false } : { ...here, column: last }; break; default: return } } event.preventDefault(); const to = next === null ? null : clampCell(element, next); if (to === null) return; placed = true; rove(element, to); stopAt(element, to)?.focus() }`,
+    keyDown: `(event: KeyboardEvent) => { ${TABLE}; const target = event.target instanceof HTMLElement ? event.target : null; if (element === null || target === null || target.closest('${TEXT_ENTRY}') !== null || target.closest('${SEPARATOR}') !== null) return; const cell = gridCellOf(element, target); if (cell === null) return; const rows = gridRows(element); const here = positionOf(element, cell, whereIn(element).column); const forward = getComputedStyle(element).direction === 'rtl' ? -1 : 1; const far = event.ctrlKey || event.metaKey; const last = Number.MAX_SAFE_INTEGER; let next: ${AT} | null; if (here.detail) { switch (event.key) { case 'ArrowDown': next = here.row + 1 < rows.length ? { ...here, row: here.row + 1, detail: false } : null; break; case 'ArrowUp': next = { ...here, detail: false }; break; case 'ArrowRight': case 'ArrowLeft': next = null; break; case 'Home': next = far ? { row: 0, column: 0, detail: false } : null; break; case 'End': next = far ? { row: last, column: last, detail: false } : null; break; default: return } } else { switch (event.key) { case 'ArrowRight': next = { ...here, column: here.column + forward }; break; case 'ArrowLeft': next = { ...here, column: here.column - forward }; break; case 'ArrowDown': next = detailUnder(rows[here.row]) !== null ? { ...here, detail: true } : { ...here, row: here.row + 1 }; break; case 'ArrowUp': next = detailUnder(rows[here.row - 1]) !== null ? { ...here, row: here.row - 1, detail: true } : { ...here, row: here.row - 1 }; break; case 'Home': next = far ? { row: 0, column: 0, detail: false } : { ...here, column: 0 }; break; case 'End': next = far ? { row: last, column: last, detail: false } : { ...here, column: last }; break; default: return } } event.preventDefault(); const to = next === null ? null : clampCell(element, next); if (to === null) return; placed = true; rove(element, to); stopAt(element, to)?.focus() }`,
     // Sorting, paging and loading replace rows, and a stop on a removed cell would leave the
     // table with none. Clamping again also covers a shorter last page. Focus that fell to the
     // page from a removed row goes to the stop that takes its place: the same column of the row
@@ -412,6 +418,9 @@ export default describeMember({
             ],
             [slot()],
           ),
+          // After the content and the sort control, outside the control: DataTable's column
+          // separator.
+          slot('end'),
         ],
       ),
     },

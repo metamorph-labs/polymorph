@@ -46,21 +46,25 @@ interface DataTableProps<Row> {
   pagination?: ReactNode                                    // a <Pagination> or <CursorPagination>, rendered below
   stickyHeader?: boolean
   overflow?: 'fit' | 'scroll'                               // default 'fit': fill columns give up their room before the table pans
+  columnWidths?: Readonly<Record<string, number>>           // presence enables resizing; the widths the reader gave, in px, by key
+  onColumnWidthsChange?: (widths: Readonly<Record<string, number>>) => void // on release and after each key step
   label: string                                             // table accessible name
   messages?: {                                              // the localization seam: every key the table uses, or none
     selected: (count: number) => string                     // the bulk bar's count; default `{n} selected`
     selectAll: string                                       // header checkbox; default "Select all"
     selectRow: string                                       // row checkbox when getRowLabel is absent; default "Select row"
     detailsLabel?: (rowName: string | undefined) => string  // row disclosure and its column's header; default "Details for {rowName}", or "Details"
+    resizeLabel?: (header: string) => string                // a column's separator, from its header; default "Resize {header}"
   }
 }
 ```
 
-Attributes: root `data-overflow`, `data-loading?`, `data-empty?`; a column's box `data-width?`, and
-in the header `data-column`; plus Table's own per part.
+Attributes: root `data-overflow`, `data-loading?`, `data-empty?`; a column's box `data-width?`,
+`data-resized?`, and in the header `data-column`; a separator `data-resizes` (its column's key)
+and `data-state="dragging"` while held; plus Table's own per part.
 
-**Localization.** The assembly has four strings of its own: the bulk bar's count, the two
-checkbox names and the row disclosure's name. They are in `messages` (the localization seam),
+**Localization.** The assembly has five strings of its own: the bulk bar's count, the two
+checkbox names, the row disclosure's name and a column separator's name. They are in `messages` (the localization seam),
 so an app can localize them. The count is a function, because "3 selected" needs a plural rule
 and plural rules belong to the app's catalog. Hosts that pass nothing get generic English
 defaults. `label`, `emptyState`, the column headers, `getRowLabel` and `getRowName` are the
@@ -162,6 +166,8 @@ column must keep its width, such as a ledger read across.
 | fill column, `fit` | the box is `inline-size: auto`, at least two of `--pm-space-10`, with no most; its header and cells are `inline-size: 100%`; the grid's least width is `0` in place of Table's `max-content` *(the table gives a `100%` column everything left once every other column has its own width. Every other column's box asks for its own width, so the table's least width is its columns' least widths: the fill columns' floors and every other column whole. The box fills its cell by its `auto` width, and its floor is a length with no percentage in it: while a table measures its columns, Firefox and WebKit read a least width that holds a percentage as none, `max()` included)* |
 | fill column, `scroll` | the box is as any column's *(every column at its own width)* |
 | stated column | `sm`, `md`, `lg`: the box is `inline-size: auto` and at least one, two or three of `--pm-space-10`, with no most; in a sortable header too, beside the glyph; its header and cells are `inline-size: 1px` *(a cell's own width is the most its column asks for, and a table never makes a column narrower than its content, so the column is as wide as its box and takes spare room after the other columns. The box fills its cell, so the cell's `overflow-wrap: anywhere` wraps its text at the stated width, and content that cannot wrap widens the column)* |
+| separator | a resizable column's header ends in one `role="separator"`, `aria-orientation="vertical"`, outside the sort button (Table.Header's `end`); `control-height-sm` wide, centred on the edge between two headers and raised over the next one, the last column's inside its own header; its header row is isolated; a line on the edge, `--pm-border-subtle` at rest, `--pm-border-strong` under the pointer, `2px` `--pm-accent-bg` while held or focused; composes the focus ring; `cursor: col-resize`, `touch-action: none` *(SplitPane's divider: the 24px target the control-height law's minimum gives, and a line that thickens, because colour alone would be lost against a header. Half of it lies over the next header's start padding, and the last one stays inside the region, which it would otherwise make pan)* |
+| resized column | every box carries `data-resized`; the header's box carries the width as `--pm-data-table-column`, declared on the root, and is at least that wide; the other boxes fill their cells; its header and cells are `inline-size: 1px` *(as a stated column: the column is as wide as its box, and spare room goes to the other columns first)* |
 | overflow values | set as properties on the root, so a table in a row's detail follows its own root's `overflow` |
 | columns that leave | measured after every change to the columns, the rows, the sort, `overflow` or `loading`, and whenever the root's width changes; while it measures, the root carries `data-measuring`, under which the grid is `inline-size: 0`, and each column's header gives its width there; the region's width is the scroll port's `clientWidth` *(a table at `inline-size: 0` is as wide as its least width, so the headers read what each column asks for at the least. The attribute is set and removed in one task, so that width is never painted. A column that has left is not drawn, so the width it asked for when last drawn is kept, to know when it fits again)* |
 | selected rows | Table's `selected` recipe (`--pm-selection-surface`, hover `--pm-selection-surface-hover`) |
@@ -196,6 +202,31 @@ left brings it back, because the sorted column stays, and an agent reads every c
 without at a glance, such as a second date or a requester's address. A column a reader needs
 to tell rows apart takes none.
 
+**Resizing.** `columnWidths` turns resizing on, as `selection` turns selection on: each column
+but a `fill` one ends in a separator, which a reader drags or moves with the arrow keys. The
+widths are pixels, by column key, which the table hands the application and takes back; the
+application never writes one. The table stores nothing. It calls `onColumnWidthsChange` with
+every width it was given and the one that moved, when the reader lets go of a separator and
+after each key step, and draws the new width once the application passes it back. While the
+pointer is down the column follows it. A pointer the browser cancels changes nothing. A width
+is the content's: the column's header box is at least that wide, its text wraps there, and
+content that cannot wrap widens it, as a stated width does. A width the reader gave replaces
+the column's stated one.
+
+Every column keeps a least width: one of `--pm-space-10`, or its own width when that is less,
+so a separator never widens a narrow column on a step down. Its most is the width of the
+region the table is drawn in. Below a phone width (`30rem`, the phone register in
+`docs/layout.md`) the table draws no separators and every column takes its own width, because
+a dragged width suits the window it was dragged in and a phone has no room to drag.
+
+A separator is SplitPane's divider stood on end, with SplitPane's keys: ArrowRight and
+ArrowLeft move the edge by two hundredths of the region, PageUp and PageDown by a tenth, Home
+and End go to the least and the most width, and the arrows follow the writing direction.
+ArrowUp and ArrowDown do nothing. It is named by `messages.resizeLabel` from the column's
+header, "Resize Requester", and its `aria-valuenow`, `aria-valuemin` and `aria-valuemax` are
+the column's width and bounds in pixels. An agent does not read or set widths: a width is a
+reader's preference about their own screen.
+
 The per-row disclosure, `rowDetail`, adds content under a row and hides no column. A layout
 that replaces the columns with a row's detail at a width is a different anatomy and needs its
 own spec through intake, not a flag on this one.
@@ -211,7 +242,7 @@ choice with the reader's other preferences.
 Entries: plain 3×4, sortable sorted asc, selection with none/some (bulk bar +
 indeterminate header)/all, expandable with every row closed, a row open, a row that takes no
 detail, selection with expansion, loading, empty, a column that fills, the same columns in
-`scroll`, stated widths, columns that leave, with pagination row.
+`scroll`, stated widths, columns that leave, resizable, with pagination row.
 `requiredSelectors`: `[data-loading]`, `[data-empty]`, plus composed parts' own.
 
 ## Motion
@@ -281,6 +312,10 @@ The model (`packages/react-ui/src/structure/grid-keyboard.ts`):
   that shows nothing puts a focus ring around an empty corner. The cell stays reachable
   with the arrow keys, because it carries the column's name, and a stop the reader has
   placed stays where it is.
+- A resizable column's separator takes the tab stop after its header's while the header holds
+  the stop, so Tab from the header reaches it and Shift+Tab returns. The grid takes no key
+  pressed on a separator: its arrows move the column's edge. A separator in every header would
+  be a tab stop per column, which the one-stop model exists to avoid.
 - Rows that sorting, paging, loading or the app's own data replace keep one tab stop: the stop
   goes to the same coordinates, or to the last row when there are fewer. When the row that holds
   focus leaves the document, a browser hands focus to the page; the grid takes it back to the
@@ -297,6 +332,11 @@ key Space activates on rowcheck when selectable
 key Enter activates on sort when sorted, ascending
 key Enter opens on expander when expandable
 key Space activates on expander when a row open
+role resize separator when resizable, with the requester as wide as the reader left it
+attr resize aria-orientation=vertical when resizable, with the requester as wide as the reader left it
+attr resize aria-valuenow when resizable, with the requester as wide as the reader left it
+key ArrowRight activates on resize when resizable, with the requester as wide as the reader left it
+key ArrowUp nothing on resize when resizable, with the requester as wide as the reader left it
 ```
 
 ## Agent

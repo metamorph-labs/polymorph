@@ -255,6 +255,11 @@ export interface HeaderProps {
   onSort?: () => void
   numeric?: boolean
   children?: ReactNode
+  /**
+   * Drawn in the cell after the header's content and its sort control, outside the control:
+   * DataTable's column separator.
+   */
+  end?: ReactNode
 }
 
 const SORT_ICON = { asc: 'sort-asc', desc: 'sort-desc' } as const
@@ -266,6 +271,7 @@ export function Header({
   onSort,
   numeric = false,
   children,
+  end,
 }: HeaderProps) {
   return (
     <th
@@ -287,6 +293,7 @@ export function Header({
       ) : (
         children
       )}
+      {end}
     </th>
   )
 }

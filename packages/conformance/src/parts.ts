@@ -355,6 +355,8 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     // its own, so the search stays out of it.
     expander:
       ':scope [data-member="data-table"] tbody tr:not([data-detail]) [data-member="button"]',
+    // A resizable column's separator, at its header's end.
+    resize: ':scope [data-member="data-table"] th [role="separator"]',
   },
   Pagination: {
     // Pages are Buttons, which take no part hook, or links with a Button's
@@ -673,7 +675,13 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   Lightbox: ['onIndexChange'],
   // Previous and Next report the step, and Close and Done the end.
   Tour: ['onStepChange', 'onEnd'],
-  DataTable: ['onSortChange', 'onSelectionChange', 'onRowClick', 'onExpandedChange'],
+  DataTable: [
+    'onSortChange',
+    'onSelectionChange',
+    'onRowClick',
+    'onExpandedChange',
+    'onColumnWidthsChange',
+  ],
   Pagination: ['onPageChange'],
   // A press on a direction, or on a link to its window, asks for that window.
   CursorPagination: ['onPrevious', 'onNext'],

@@ -83,6 +83,15 @@ export type { TableSortColumn, TableSortDirection, TableSortState } from './conv
 export { fitTableColumns } from './conventions/table-columns'
 export type { LeavingColumn } from './conventions/table-columns'
 export {
+  beginColumnDrag,
+  columnDragWidth,
+  columnSpan,
+  columnWidthForKey,
+  endColumnDrag,
+  markColumnSeparators,
+} from './conventions/table-resize'
+export type { ColumnSpan } from './conventions/table-resize'
+export {
   CHART_MARK_CAP,
   chartMarks,
   chartPosition,

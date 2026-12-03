@@ -214,11 +214,19 @@ export const UNDRAWN: readonly UndrawnProps[] = [
     android: ['DataTable', 'Table'],
   },
   {
-    props: ['overflow', 'DataTableColumn.width', 'DataTableColumn.hideOrder'],
+    props: [
+      'overflow',
+      'DataTableColumn.width',
+      'DataTableColumn.hideOrder',
+      'columnWidths',
+      'onColumnWidthsChange',
+      'DataTableMessages.resizeLabel',
+    ],
     reason:
       'They say how the web’s table meets a container narrower than its columns: which column ' +
       'takes the room the others leave, whether that column gives it up before the table ' +
-      'pans, and which columns leave it, in what order. The SwiftUI and Compose tables lay their columns out on their own terms, and how ' +
+      'pans, which columns leave it, in what order, and the widths a reader drags its ' +
+      'columns to. The SwiftUI and Compose tables lay their columns out on their own terms, and how ' +
       'a phone’s table fits its columns is decided apart from the web’s. Each records `overflow` ' +
       'in its identifier.',
     ios: ['DataTable'],

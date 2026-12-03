@@ -181,6 +181,10 @@ const rove = computed(
         if (stop !== cell && cell.getAttribute('tabindex') !== '-1')
           cell.setAttribute('tabindex', '-1')
         if (stop.getAttribute('tabindex') !== wanted) stop.setAttribute('tabindex', wanted)
+        for (const separator of Array.from(cell.querySelectorAll('[role="separator"]'))) {
+          if (separator.getAttribute('tabindex') !== wanted)
+            separator.setAttribute('tabindex', wanted)
+        }
       }
       const under = detailUnder.value(row)
       const held = to.detail && index === to.row ? '0' : '-1'
@@ -224,7 +228,8 @@ const keyDown = computed(() => (event: KeyboardEvent) => {
     target === null ||
     target.closest(
       'input:not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable]',
-    ) !== null
+    ) !== null ||
+    target.closest('[role="separator"]') !== null
   )
     return
   const cell = gridCellOf.value(element, target)

@@ -11,9 +11,15 @@ import { onDestroy, type Snippet } from 'svelte'
 import {
   Render,
   agentMember,
+  beginColumnDrag,
   bindSnippet,
+  columnDragWidth,
+  columnWidthForKey,
+  endColumnDrag,
   fitTableColumns,
   joinSlot,
+  markColumnSeparators,
+  useMediaQuery,
   watchEffect,
   type RenderNode,
 } from '@polymorph/svelte'
@@ -80,6 +86,12 @@ export interface DataTableMessages {
    * written for a table without `rowDetail` still type-check.
    */
   detailsLabel?: (rowName: string | undefined) => string
+  /**
+   * Names a column's separator, from the column's header, while `columnWidths` turns
+   * resizing on. Optional, so messages written for a table that does not resize still
+   * type-check.
+   */
+  resizeLabel?: (header: string) => string
 }
 
 export interface DataTableProps<Row> {
@@ -88,6 +100,14 @@ export interface DataTableProps<Row> {
    */
   bulkActions?: Snippet
   columns: DataTableColumn<Row>[]
+  /**
+   * The widths the reader gave the columns, in pixels, by key. Passing it turns resizing on,
+   * even as an empty record: each column but a `fill` one takes a separator at its end. The
+   * table stores nothing. It calls `onColumnWidthsChange` with the next widths when the reader
+   * lets go of a separator and after each key step, and draws them once they are passed back.
+   * Below a phone width the table draws no separators and its columns take their own widths.
+   */
+  columnWidths?: Readonly<Record<string, number>>
   data: Row[]
   /**
    * The rows open at first, while the table holds the set. The set keeps the id of a row that
@@ -127,6 +147,7 @@ export interface DataTableProps<Row> {
    * Omit for the generic English defaults; localized hosts pass their own.
    */
   messages?: DataTableMessages
+  onColumnWidthsChange?: (widths: Readonly<Record<string, number>>) => void
   /**
    * Called with the next set of open rows, controlled or not.
    */
@@ -171,6 +192,7 @@ export interface DataTableProps<Row> {
 let {
   bulkActions,
   columns,
+  columnWidths,
   data,
   defaultExpanded,
   emptyState,
@@ -186,6 +208,7 @@ let {
     selectAll: 'Select all',
     selectRow: 'Select row',
   }))(),
+  onColumnWidthsChange,
   onExpandedChange,
   onRowClick,
   onSelectionChange,
@@ -203,6 +226,9 @@ const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
 const listening = {
+  get columnWidthsChange() {
+    return onColumnWidthsChange !== undefined
+  },
   get expandedChange() {
     return onExpandedChange !== undefined
   },
@@ -230,7 +256,9 @@ const slots = {
 // svelte-ignore state_referenced_locally
 let ownExpanded = $state(defaultExpanded ?? new Set<string>())
 let hidden = $state([] as readonly string[])
+let drag = $state(null as { key: string; width: number } | null)
 let root = $state<HTMLElement | null>(null)
+const phone = useMediaQuery('phone')
 const selectable = $derived(selection !== undefined)
 const expandable = $derived(slots.rowDetail)
 const open = $derived(expanded ?? ownExpanded)
@@ -251,6 +279,47 @@ const refit = $derived(() => {
         ? hidden
         : []
   if (next !== hidden) hidden = next
+  if (resizable) markColumnSeparators(root as HTMLElement | null)
+})
+const resizable = $derived(columnWidths !== undefined && !phone.current)
+const canResize = $derived(
+  (column: DataTableColumn<Row>): boolean => resizable && column.width !== 'fill',
+)
+const widthOf = $derived((column: DataTableColumn<Row>): number | undefined =>
+  !canResize(column)
+    ? undefined
+    : drag?.key === column.key
+      ? drag.width
+      : columnWidths?.[column.key],
+)
+const resizeLabel = $derived(
+  messages.resizeLabel ?? ((header: string): string => `Resize ${header}`),
+)
+const commitWidth = $derived((key: string, width: number | null) => {
+  if (width === null) return
+  onColumnWidthsChange?.({ ...columnWidths, [key]: width })
+})
+const beginDrag = $derived((event: PointerEvent, key: string) =>
+  beginColumnDrag(root as HTMLElement | null, key, event, event.currentTarget as Element),
+)
+const moveDrag = $derived((event: PointerEvent, column: DataTableColumn<Row>) => {
+  const width = columnDragWidth(root as HTMLElement | null, event, event.currentTarget as Element)
+  if (width !== null && width !== widthOf(column)) drag = { key: column.key, width }
+})
+const endDrag = $derived((event: PointerEvent, key: string) => {
+  const width = endColumnDrag(root as HTMLElement | null, event, event.currentTarget as Element)
+  drag = null
+  commitWidth(key, width)
+})
+const cancelDrag = $derived((event: PointerEvent) => {
+  endColumnDrag(root as HTMLElement | null, event, event.currentTarget as Element)
+  drag = null
+})
+const stepWidth = $derived((event: KeyboardEvent, key: string) => {
+  const width = columnWidthForKey(root as HTMLElement | null, key, event)
+  if (width === null) return
+  event.preventDefault()
+  commitWidth(key, width)
 })
 const span = $derived(shown.length + (selectable ? 1 : 0) + 1)
 const ids = $derived(data.map((row) => getRowId(row)))
@@ -308,7 +377,9 @@ const closeDetail = $derived((id: string) => {
 const effect1 = () => {
   refit()
 }
-watchEffect(effect1, { watch: () => [data, columns, sort?.key, overflow, hidden, loading] })
+watchEffect(effect1, {
+  watch: () => [data, columns, sort?.key, overflow, hidden, loading, columnWidths, drag, resizable],
+})
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
@@ -418,12 +489,33 @@ onDestroy(() => release3?.())
               ></TableHeader
             >{/if
             }{#each shown as column (column.key)
+              }{#snippet endOfTableHeader3()
+                }<span
+                  class={styles.resize}
+                  role="separator"
+                  aria-orientation="vertical"
+                  aria-label={resizeLabel(column.header)}
+                  data-resizes={column.key}
+                  data-state={drag?.key === column.key ? 'dragging' : undefined}
+                  onpointerdown={(event) => { beginDrag(event, column.key) }}
+                  onpointermove={(event) => { moveDrag(event, column) }}
+                  onpointerup={(event) => { endDrag(event, column.key) }}
+                  onpointercancel={(event) => { cancelDrag(event) }}
+                  onkeydown={(event) => { stepWidth(event, column.key) }}
+                ></span
+              >{/snippet
               }<TableHeader
                 numeric={column.numeric}
                 sortable={column.sortable}
                 sortDirection={sort?.key === column.key ? sort?.direction : undefined}
                 onSort={() => { if (column.sortable) onSortChange?.(sortTo(column)) }}
-                ><span class={styles.content} data-column={column.key} data-width={column.width}
+                end={canResize(column) ? endOfTableHeader3 : undefined}
+                ><span
+                  class={styles.content}
+                  style:--pm-data-table-column={widthOf(column) === undefined ? undefined : `${widthOf(column)}px`}
+                  data-column={column.key}
+                  data-width={column.width}
+                  data-resized={(widthOf(column) !== undefined) ? '' : undefined}
                   >{column.header
                 }</span
               ></TableHeader
@@ -438,7 +530,10 @@ onDestroy(() => release3?.())
                 }{#if expandable}<TableCell><Skeleton shape="circle" size={4} /></TableCell>{/if
                 }{#each shown as column (column.key)
                   }<TableCell numeric={column.numeric}
-                    ><span class={styles.content} data-width={column.width}
+                    ><span
+                      class={styles.content}
+                      data-width={column.width}
+                      data-resized={(widthOf(column) !== undefined) ? '' : undefined}
                       ><Skeleton textStep="sm"
                     /></span
                   ></TableCell
@@ -485,7 +580,10 @@ onDestroy(() => release3?.())
                 >{/if
                 }{#each shown as column (column.key)
                   }<TableCell numeric={column.numeric}
-                    ><span class={styles.content} data-width={column.width}
+                    ><span
+                      class={styles.content}
+                      data-width={column.width}
+                      data-resized={(widthOf(column) !== undefined) ? '' : undefined}
                       >{#if typeof cellOf(column, row) === 'string'
                         }{cellOf(column, row)
                       }{:else

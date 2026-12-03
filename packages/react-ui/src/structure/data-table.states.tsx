@@ -212,6 +212,17 @@ export const states: ComponentStates = {
       expect: { 'data-overflow': 'fit' },
     },
     {
+      name: 'resizable, with the requester as wide as the reader left it',
+      render: () => (
+        <DataTable
+          {...base}
+          columns={filling}
+          columnWidths={{ requester: 240 }}
+          onColumnWidthsChange={noop}
+        />
+      ),
+    },
+    {
       name: 'with a pagination row',
       render: () => (
         <DataTable

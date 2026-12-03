@@ -13,6 +13,7 @@
   --pm-data-table-fill-label: var(--pm-space-0);
   --pm-data-table-fill-most: calc(var(--pm-space-10) * 3);
   --pm-data-table-fill-cell: auto;
+  --pm-data-table-column: var(--pm-space-0);
 
   container-type: inline-size;
   display: flex;
@@ -136,6 +137,21 @@ button > .content[data-width='fill'] {
   min-inline-size: calc(var(--pm-space-10) * 3);
 }
 
+/* Resized columns -------------------------------------------------------------
+ *
+ * A column the reader resized carries `data-resized` on every box, and its
+ * header's box carries the width as `--pm-data-table-column`, in pixels the
+ * table hands the application and takes back. The header's box is at least
+ * that wide and the other boxes fill their cells, so the column is as wide as
+ * the reader left it, its text wraps there and content that cannot wrap widens
+ * it, as a stated width does. The property is declared on the root, so a box
+ * that does not carry it, and a table in a row's detail, reads none. */
+.content[data-resized] {
+  inline-size: auto;
+  min-inline-size: var(--pm-data-table-column);
+  max-inline-size: none;
+}
+
 /* `datatable.bulkbar`: `slide-fade`, control class, one space step from the
    top. Enter only: the bar unmounts on the last deselect, and CSS cannot animate
    an unmounting node. */
@@ -181,6 +197,15 @@ button > .content[data-width='fill'] {
   inline-size: var(--pm-control-height-sm);
 }
 
+/* A resizable column's header holds its separator (below). */
+.table th:has(> .resize) {
+  position: relative;
+}
+
+.table thead:has(.resize) {
+  isolation: isolate;
+}
+
 /* A fill column's cells, found by their box. */
 .table td:has(> .content[data-width='fill']),
 .table th:has(> .content[data-width='fill'], > button > .content[data-width='fill']) {
@@ -198,6 +223,67 @@ button > .content[data-width='fill'] {
     > button > .content:is([data-width='sm'], [data-width='md'], [data-width='lg'])
   ) {
   inline-size: 1px;
+}
+
+.table td:has(> .content[data-resized]),
+.table th:has(> .content[data-resized], > button > .content[data-resized]) {
+  inline-size: 1px;
+}
+
+/* The separator ---------------------------------------------------------------
+ *
+ * A resizable column's header holds a separator at its end edge, SplitPane's
+ * divider stood on end: `control-height-sm` wide, the 24px target the
+ * control-height law's minimum gives, centred on the edge between two headers.
+ * Half of it lies over the next header's start padding, so it is raised over
+ * that header, which comes later and is positioned too. The last column's sits
+ * inside its own header, so nothing reaches past the region the table is drawn
+ * in, which would make it pan. The header row is isolated, so the lift stays
+ * inside it and over nothing else on the page.
+ *
+ * Its line is a pseudo-element on the edge, subtle at rest so the headers read
+ * as columns that move, strong under the pointer, and the accent at `2px`
+ * while it is held or focused, because colour alone would be lost against a
+ * header. The width never transitions: the column follows the pointer. */
+.resize {
+  composes: focusRing from '../conventions/focus.module.css';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(var(--pm-control-height-sm) / -2);
+  z-index: var(--pm-z-raise);
+  inline-size: var(--pm-control-height-sm);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.table th:last-child > .resize {
+  inset-inline-end: 0;
+}
+
+.resize::before {
+  position: absolute;
+  inset-block: var(--pm-space-2);
+  inset-inline-start: calc((100% - 1px) / 2);
+  inline-size: 1px;
+  content: '';
+  background: var(--pm-border-subtle);
+  transition: background-color var(--pm-motion-duration-control) var(--pm-motion-easing-standard);
+}
+
+.resize:hover::before {
+  background: var(--pm-border-strong);
+}
+
+.resize:focus-visible::before,
+.resize[data-state='dragging']::before {
+  inset-inline-start: calc((100% - 2px) / 2);
+  inline-size: 2px;
+  background: var(--pm-accent-bg);
+}
+
+.table th:last-child > .resize::before {
+  inset-inline: auto 0;
 }
 
 /* The selection column is as wide as its control too, a 16px box. */

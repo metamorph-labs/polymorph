@@ -7,14 +7,25 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from 'react'
 
 import { Button } from '../controls/Button'
 import { Checkbox } from '../controls/Checkbox'
 import { Inline } from '../layout/Inline'
-import { fitTableColumns, memberAttr, useAgentMember } from '@polymorph/react'
+import {
+  beginColumnDrag,
+  columnDragWidth,
+  columnWidthForKey,
+  endColumnDrag,
+  fitTableColumns,
+  markColumnSeparators,
+  memberAttr,
+  useAgentMember,
+} from '@polymorph/react'
 import styles from '@polymorph/recipes/structure/data-table.module.css'
+import { usePhoneViewport } from '../overlays/sheet'
 import { EmptyState, type EmptyStateProps } from './EmptyState'
 import { Skeleton } from './Skeleton'
 import { Table, type SortDirection } from './Table'
@@ -96,6 +107,11 @@ export interface DataTableMessages {
    * localized host that passes `rowDetail` passes it.
    */
   detailsLabel?: (rowName: string | undefined) => string
+  /**
+   * Names a column's separator, from the column's header, while `columnWidths` turns resizing
+   * on. Optional, so messages written for a table that does not resize still type-check.
+   */
+  resizeLabel?: (header: string) => string
 }
 
 const DEFAULT_MESSAGES: DataTableMessages = {
@@ -106,6 +122,8 @@ const DEFAULT_MESSAGES: DataTableMessages = {
 
 const DEFAULT_DETAILS_LABEL = (rowName: string | undefined): string =>
   rowName === undefined ? 'Details' : `Details for ${rowName}`
+
+const DEFAULT_RESIZE_LABEL = (header: string): string => `Resize ${header}`
 
 /** What `rowDetail` is called with. */
 export interface DataTableRowDetail<Row> {
@@ -189,6 +207,15 @@ export interface DataTableProps<Row> {
    * `scroll`: every column keeps its own width and the table pans when they do not fit.
    */
   overflow?: DataTableOverflow
+  /**
+   * The widths the reader gave the columns, in pixels, by key. Passing it turns resizing on,
+   * even as an empty record: each column but a `fill` one takes a separator at its end. The
+   * table stores nothing. It calls `onColumnWidthsChange` with the next widths when the reader
+   * lets go of a separator and after each key step, and draws them once they are passed back.
+   * Below a phone width the table draws no separators and its columns take their own widths.
+   */
+  columnWidths?: Readonly<Record<string, number>>
+  onColumnWidthsChange?: (widths: Readonly<Record<string, number>>) => void
   label: string
   /** Omit for the generic English defaults; localized hosts pass their own. */
   messages?: DataTableMessages
@@ -209,10 +236,13 @@ function defaultCell<Row>(row: Row, key: string): ReactNode {
 function Content<Row>({
   column,
   header = false,
+  resized,
   children,
 }: {
   column: DataTableColumn<Row>
   header?: boolean
+  /** The width the reader gave the column: the header's box carries it, and every box knows. */
+  resized?: number
   children: ReactNode
 }) {
   return (
@@ -220,6 +250,12 @@ function Content<Row>({
       className={styles.content}
       data-column={header ? column.key : undefined}
       data-width={column.width}
+      data-resized={resized === undefined ? undefined : ''}
+      style={
+        header && resized !== undefined
+          ? ({ '--pm-data-table-column': `${resized}px` } as CSSProperties)
+          : undefined
+      }
     >
       {children}
     </span>
@@ -262,6 +298,8 @@ export function DataTable<Row>({
   pagination,
   stickyHeader,
   overflow = 'fit',
+  columnWidths,
+  onColumnWidthsChange,
   label,
   messages = DEFAULT_MESSAGES,
 }: DataTableProps<Row>) {
@@ -275,6 +313,23 @@ export function DataTable<Row>({
   const [ownExpanded, setOwnExpanded] = useState(defaultExpanded ?? NONE_EXPANDED)
   const open = expanded ?? ownExpanded
   const detailsLabel = messages.detailsLabel ?? DEFAULT_DETAILS_LABEL
+  const resizeLabel = messages.resizeLabel ?? DEFAULT_RESIZE_LABEL
+  // Resizing: on while `columnWidths` is passed, off on a phone. A column being dragged draws
+  // the pointer's width until the reader lets go; every other column draws what the app passed.
+  const phone = usePhoneViewport()
+  const resizable = columnWidths !== undefined && !phone
+  const [drag, setDrag] = useState<{ key: string; width: number } | null>(null)
+  const canResize = (column: DataTableColumn<Row>) => resizable && column.width !== 'fill'
+  const widthOf = (column: DataTableColumn<Row>) =>
+    !canResize(column)
+      ? undefined
+      : drag?.key === column.key
+        ? drag.width
+        : columnWidths?.[column.key]
+  const commitWidth = (key: string, width: number | null) => {
+    if (width === null) return
+    onColumnWidthsChange?.({ ...columnWidths, [key]: width })
+  }
   // A detail row's id is its row's place on the page, not the row's id: an
   // `aria-controls` value is a list of ids split at spaces, and a row id may
   // hold one.
@@ -358,7 +413,8 @@ export function DataTable<Row>({
   // Which columns fit: measured after each commit that can change what the columns ask for or
   // which column is kept, and again whenever the table's width changes. A measurement that
   // finds the same columns out sets nothing, so a commit that leaves or brings back a column
-  // measures once more and stops. `scroll` keeps every column.
+  // measures once more and stops. `scroll` keeps every column. Each separator's value and
+  // bounds are then the column's as drawn.
   const refit = useRef(() => {})
   const sortKey = sort?.key
   useLayoutEffect(() => {
@@ -366,9 +422,12 @@ export function DataTable<Row>({
       const next =
         overflow === 'fit' ? fitTableColumns(root.current, columns, hidden, [sortKey]) : NONE_HIDDEN
       if (next !== hidden) setHidden(next)
+      if (resizable) markColumnSeparators(root.current)
     }
+  })
+  useLayoutEffect(() => {
     refit.current()
-  }, [columns, data, hidden, loading, overflow, sortKey])
+  }, [columns, columnWidths, data, drag, hidden, loading, overflow, resizable, sortKey])
   useEffect(() => {
     const node = root.current
     if (node === null || typeof ResizeObserver === 'undefined') return
@@ -512,8 +571,65 @@ export function DataTable<Row>({
                             })
                         : undefined
                     }
+                    end={
+                      canResize(column) ? (
+                        <span
+                          // The column's edge: a separator the arrow keys move, as SplitPane's
+                          // divider is. The grid gives it the tab stop after its header's, and
+                          // `markColumnSeparators` writes its value and bounds.
+                          role="separator"
+                          aria-orientation="vertical"
+                          aria-label={resizeLabel(column.header)}
+                          data-resizes={column.key}
+                          data-state={drag?.key === column.key ? 'dragging' : undefined}
+                          className={styles.resize}
+                          onPointerDown={(event) =>
+                            beginColumnDrag(
+                              root.current,
+                              column.key,
+                              event.nativeEvent,
+                              event.currentTarget,
+                            )
+                          }
+                          onPointerMove={(event) => {
+                            const width = columnDragWidth(
+                              root.current,
+                              event.nativeEvent,
+                              event.currentTarget,
+                            )
+                            if (width !== null && width !== widthOf(column)) {
+                              setDrag({ key: column.key, width })
+                            }
+                          }}
+                          onPointerUp={(event) => {
+                            const width = endColumnDrag(
+                              root.current,
+                              event.nativeEvent,
+                              event.currentTarget,
+                            )
+                            setDrag(null)
+                            commitWidth(column.key, width)
+                          }}
+                          onPointerCancel={(event) => {
+                            endColumnDrag(root.current, event.nativeEvent, event.currentTarget)
+                            setDrag(null)
+                          }}
+                          onKeyDown={(event) => {
+                            // Every step commits, because a key step is also a release.
+                            const width = columnWidthForKey(
+                              root.current,
+                              column.key,
+                              event.nativeEvent,
+                            )
+                            if (width === null) return
+                            event.preventDefault()
+                            commitWidth(column.key, width)
+                          }}
+                        />
+                      ) : undefined
+                    }
                   >
-                    <Content column={column} header>
+                    <Content column={column} header resized={widthOf(column)}>
                       {column.header}
                     </Content>
                   </Table.Header>
@@ -537,7 +653,7 @@ export function DataTable<Row>({
                       ) : null}
                       {shown.map((column) => (
                         <Table.Cell key={column.key} numeric={column.numeric}>
-                          <Content column={column}>
+                          <Content column={column} resized={widthOf(column)}>
                             <Skeleton textStep="sm" />
                           </Content>
                         </Table.Cell>
@@ -604,7 +720,7 @@ export function DataTable<Row>({
                         ) : null}
                         {shown.map((column) => (
                           <Table.Cell key={column.key} numeric={column.numeric}>
-                            <Content column={column}>
+                            <Content column={column} resized={widthOf(column)}>
                               {column.cell ? column.cell(row) : defaultCell(row, column.key)}
                             </Content>
                           </Table.Cell>
