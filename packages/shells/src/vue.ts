@@ -424,7 +424,9 @@ function renderNode(node: Node, depth: number, out: Rendered, directive?: string
       return
     }
     case 'portal':
-      out.lines.push(`${pad}<Teleport to="body"${directive ? ` ${directive}` : ''}>`)
+      out.lines.push(
+        `${pad}<Teleport ${node.to === undefined ? 'to="body"' : `:to="${escapeAttribute(templateExpr(node.to))}"`}${directive ? ` ${directive}` : ''}>`,
+      )
       renderNodes(node.children, depth + 1, out)
       out.lines.push(`${pad}</Teleport>`)
       return

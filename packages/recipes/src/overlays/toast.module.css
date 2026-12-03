@@ -8,6 +8,28 @@
  * handles the box, the swipe, and the rule that a leaving card is not a click
  * target. */
 
+/* The layer the viewport is drawn in (`openToastLayer`): a manual popover, in
+ * the top layer, so the cards are drawn above a modal surface the layer sits in
+ * and outside that surface's box. It shows no box of its own, because the list
+ * inside it is fixed to the window. A browser draws a popover as a bordered,
+ * padded, opaque box in the middle of the window, and each of those is undone
+ * here. Where a browser has no popover, the layer is a fixed box at the top of
+ * the stacking order. */
+.layer {
+  position: fixed;
+  inset: auto;
+  z-index: var(--pm-z-toast);
+  overflow: visible;
+  inline-size: 0;
+  block-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  pointer-events: none;
+}
+
 /* The list scrolls when its cards are taller than the window, and a scroll
  * container cuts what it holds at its padding edge, on both axes. So the cards'
  * shadows are drawn inside the list's padding. The list reaches the window's end

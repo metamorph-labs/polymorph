@@ -432,9 +432,10 @@ export type {
 } from './toast/store'
 export { actOnToastNotice, dismissToastNotice, toastDetails, toastNotices } from './toast/agent'
 export type { ToastNoticeChoice, ToastNoticeDetail } from './toast/agent'
-/* Where focus goes when a toast that holds it leaves, when a viewport's timers wait, and what
-   its live regions say. */
+/* Where focus goes when a toast that holds it leaves, when a viewport's timers wait, what
+   its live regions say, and where it is drawn while a modal surface is open. */
 export { focusAfterToast, followToastFocus } from './toast/focus'
+export { openToastLayer, toastEscape } from './toast/layer'
 export { holdToastTimers, toastClock, toastTimeLeft } from './toast/hold'
 export type { ToastClock } from './toast/hold'
 export { announceToasts, TOAST_QUIET } from './toast/announce'

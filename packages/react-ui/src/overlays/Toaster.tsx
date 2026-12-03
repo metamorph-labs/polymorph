@@ -11,20 +11,22 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react'
+import { createPortal } from 'react-dom'
 
 import { Button } from '../controls/Button'
 import {
   actOnToastNotice,
   announceToasts,
-  composingKey,
   dismissToastNotice,
   focusAfterToast,
   followToastFocus,
   holdToastTimers,
   Icon,
   memberAttr,
+  openToastLayer,
   TOAST_QUIET,
   toastDetails,
+  toastEscape,
   toastNotices,
   useAgentMember,
   type ToastAnnouncements,
@@ -57,6 +59,12 @@ import {
  * so a toast raised while a Dialog is open never takes Escape from the dialog,
  * and an Escape that a control in the card's content has already handled, or
  * that an input method is handling, is not the card's.
+ *
+ * The region is drawn in a layer of its own (`openToastLayer`), which sits
+ * inside the topmost open modal surface while one is open, so a toast raised
+ * under a Dialog or Drawer is read, reached by F8 and Tab, and pressed, while
+ * the page behind the surface stays hidden. There, an Escape on a card or its
+ * own controls is the card's, and the surface stays open (`toastEscape`).
  *
  * The motion engine handles the stacking:
  *
@@ -188,9 +196,10 @@ function ToastCard({
 
   // React passes a key from a portal to the card that renders it, so an Escape
   // a Select or Menu in the content took to close itself arrives here with its
-  // default prevented.
+  // default prevented. Inside a modal surface the layer prevents an Escape on
+  // the card for the card, which still acts on it (`toastEscape`).
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key !== 'Escape' || event.defaultPrevented || composingKey(event.nativeEvent)) return
+    if (!toastEscape(event.nativeEvent)) return
     event.preventDefault()
     if (dismissible) toast.dismiss(record.id)
   }
@@ -321,6 +330,11 @@ export function Toaster({
   const region = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLOListElement>(null)
 
+  // The layer the region is drawn in, made once the viewport mounts. The
+  // region, and what reads it, waits for it, so a server draws no viewport.
+  const [layer, setLayer] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => openToastLayer(styles.layer, setLayer), [])
+
   // F8, from anywhere on the page, moves focus to the list.
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -335,11 +349,11 @@ export function Toaster({
   // The timers wait while the reader is on the notifications, by focus or by
   // the pointer, and while the window is in the background.
   const [paused, setPaused] = useState(false)
-  useEffect(() => holdToastTimers(region.current, setPaused), [])
+  useEffect(() => holdToastTimers(region.current, setPaused), [layer])
 
   // Focus in a card that leaves the page by any route moves on, and the list
   // records where focus came from as it enters.
-  useEffect(() => followToastFocus(list.current), [])
+  useEffect(() => followToastFocus(list.current), [layer])
 
   // What the live regions say: a toast as it is raised, and again when an
   // update changes its words. It is read after the change is drawn, because a
@@ -352,7 +366,7 @@ export function Toaster({
     if (next === announced.current) return
     announced.current = next
     setSaid(next)
-  }, [records, messages.notification])
+  }, [records, messages.notification, layer])
 
   // The spec's `agent` fence. A notice is a record of the store, so the viewport reads the
   // store, and an agent answers a notice through the store's own functions, as its card's
@@ -370,7 +384,8 @@ export function Toaster({
     withholds: () => [...(list.current?.querySelectorAll(CARD_CONTROLS) ?? [])],
   })
 
-  return (
+  if (layer === null) return null
+  return createPortal(
     <div ref={region} role="region" aria-label={messages.viewport} tabIndex={-1}>
       <ol ref={list} tabIndex={-1} className={styles.viewport} data-toast-part="list">
         <MotionPresence>
@@ -392,6 +407,7 @@ export function Toaster({
       <VisuallyHidden role="alert" aria-live="assertive" aria-atomic="true">
         <span key={said.assertive.key}>{said.assertive.words}</span>
       </VisuallyHidden>
-    </div>
+    </div>,
+    layer,
   )
 }

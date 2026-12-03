@@ -9,6 +9,7 @@ import { Component, DestroyRef, ViewEncapsulation, inject, input } from '@angula
 
 import {
   MEMBER_PROVIDERS,
+  Portal,
   Ref,
   TOAST_QUIET,
   actOnToastNotice,
@@ -22,6 +23,7 @@ import {
   getToasts,
   holdToastTimers,
   mountEffect,
+  openToastLayer,
   subscribeToasts,
   toast,
   toastDetails,
@@ -49,42 +51,42 @@ export interface ToastViewportProps {
   encapsulation: ViewEncapsulation.None,
   host: { style: 'display: contents' },
   providers: [...MEMBER_PROVIDERS],
-  imports: [Ref, ToastCard],
+  imports: [Portal, Ref, ToastCard],
   // prettier-ignore
-  template: `<!-- region -->
+  template: `@if (e1()) {<ng-template [pmPortal]="e2()"><!-- region -->
 <div
 role="region"
-[attr.aria-label]="e1()"
+[attr.aria-label]="e3()"
 tabindex="-1"
 [pmRef]="region"
 ><!-- list -->
 <ol
-[attr.class]="e2()"
+[attr.class]="e4()"
 tabindex="-1"
 data-toast-part="list"
 [pmRef]="list"
->@for (record of e3(); track e4(record)) {<li
+>@for (record of e5(); track e6(record)) {<li
 pmToastCard
-[record]="e5(record)"
-[dismissLabel]="e6()"
-[paused]="e7()"
+[record]="e7(record)"
+[dismissLabel]="e8()"
+[paused]="e9()"
 ></li>}</ol>
 <!-- polite -->
 <div
-[attr.class]="e8()"
+[attr.class]="e10()"
 role="status"
 aria-live="polite"
 aria-atomic="true"
->@for (saying of e9(); track e10(saying)) {<!-- saying -->
-<span>{{ e11(saying) }}</span>}</div>
+>@for (saying of e11(); track e12(saying)) {<!-- saying -->
+<span>{{ e13(saying) }}</span>}</div>
 <!-- assertive -->
 <div
-[attr.class]="e8()"
+[attr.class]="e10()"
 role="alert"
 aria-live="assertive"
 aria-atomic="true"
->@for (saying of e12(); track e13(saying)) {<!-- urgent -->
-<span>{{ e14(saying) }}</span>}</div></div>`,
+>@for (saying of e14(); track e15(saying)) {<!-- urgent -->
+<span>{{ e16(saying) }}</span>}</div></div></ng-template>}`,
 })
 export class ToastViewport {
   /**
@@ -96,6 +98,7 @@ export class ToastViewport {
   protected readonly version = cell(() => 0)
   protected readonly paused = cell(() => false)
   protected readonly said = cell(() => TOAST_QUIET)
+  protected readonly layer = cell(() => null as HTMLElement | null)
   protected readonly list = elementRef<HTMLElement>()
   protected readonly region = elementRef<HTMLElement>()
   protected readonly say = derived(
@@ -111,7 +114,8 @@ export class ToastViewport {
   private release2: (() => void) | undefined
   private release3: (() => void) | undefined
   private release4: (() => void) | undefined
-  private release6: (() => void) | undefined
+  private release5: (() => void) | undefined
+  private release7: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
@@ -121,79 +125,107 @@ export class ToastViewport {
     inject(DestroyRef).onDestroy(() => this.release3?.())
     mountEffect(() => this.effect3())
     inject(DestroyRef).onDestroy(() => this.release4?.())
-    mountEffect(() => this.effect4())
     watchEffect(
-      () => this.version.value,
+      () => this.region.value,
+      () => this.effect4(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release5?.())
+    watchEffect(
+      () => this.list.value,
       () => this.effect5(),
       true,
     )
-    inject(DestroyRef).onDestroy(() => this.release6?.())
-    mountEffect(() => this.effect6())
+    watchEffect(
+      () => [this.version.value, this.list.value],
+      () => this.effect6(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release7?.())
+    mountEffect(() => this.effect7())
   }
 
   protected e1() {
-    return this.say.value.viewport
+    return this.layer.value !== null
   }
 
   protected e2() {
+    if (!(this.layer.value !== null)) return undefined as never
+    return this.layer.value
+  }
+
+  protected e3() {
+    if (!(this.layer.value !== null)) return undefined as never
+    return this.say.value.viewport
+  }
+
+  protected e4() {
+    if (!(this.layer.value !== null)) return undefined as never
     return styles.viewport
   }
 
-  e3() {
+  e5() {
+    if (!(this.layer.value !== null)) return undefined as never
     return this.records.value
   }
 
-  protected e4(record: Each<ReturnType<ToastViewport['e3']>>) {
+  protected e6(record: Each<ReturnType<ToastViewport['e5']>>) {
     return record.key
   }
 
-  protected e5(record: Each<ReturnType<ToastViewport['e3']>>): ToastCardProps['record'] {
+  protected e7(record: Each<ReturnType<ToastViewport['e5']>>): ToastCardProps['record'] {
+    if (!(this.layer.value !== null)) return undefined as never
     return record
   }
 
-  protected e6(): ToastCardProps['dismissLabel'] {
+  protected e8(): ToastCardProps['dismissLabel'] {
+    if (!(this.layer.value !== null)) return undefined as never
     return this.say.value.dismiss
   }
 
-  protected e7(): ToastCardProps['paused'] {
+  protected e9(): ToastCardProps['paused'] {
+    if (!(this.layer.value !== null)) return undefined as never
     return this.paused.value
   }
 
-  protected e8() {
+  protected e10() {
+    if (!(this.layer.value !== null)) return undefined as never
     return a11y.visuallyHidden
   }
 
-  e9() {
+  e11() {
+    if (!(this.layer.value !== null)) return undefined as never
     return [this.said.value.polite]
   }
 
-  protected e10(saying: Each<ReturnType<ToastViewport['e9']>>) {
+  protected e12(saying: Each<ReturnType<ToastViewport['e11']>>) {
     return saying.key
   }
 
-  protected e11(saying: Each<ReturnType<ToastViewport['e9']>>) {
+  protected e13(saying: Each<ReturnType<ToastViewport['e11']>>) {
+    if (!(this.layer.value !== null)) return undefined as never
     return saying.words
   }
 
-  e12() {
+  e14() {
+    if (!(this.layer.value !== null)) return undefined as never
     return [this.said.value.assertive]
   }
 
-  protected e13(saying: Each<ReturnType<ToastViewport['e12']>>) {
+  protected e15(saying: Each<ReturnType<ToastViewport['e14']>>) {
     return saying.key
   }
 
-  protected e14(saying: Each<ReturnType<ToastViewport['e12']>>) {
+  protected e16(saying: Each<ReturnType<ToastViewport['e14']>>) {
+    if (!(this.layer.value !== null)) return undefined as never
     return saying.words
   }
 
   private effect1(): void {
     this.release1?.()
-    const ran =
-      ((this.version.value += 1),
-      subscribeToasts(() => {
-        this.version.value += 1
-      }))
+    const ran = openToastLayer(styles.layer, (element) => {
+      this.layer.value = element
+    })
     this.release1 = () => {
       ran()
     }
@@ -201,42 +233,57 @@ export class ToastViewport {
 
   private effect2(): void {
     this.release2?.()
-    const listener = ($event: KeyboardEvent) => {
-      void ($event.key === 'F8' && ($event.preventDefault(), this.list.value?.focus()))
-    }
-    document.addEventListener('keydown', listener)
-    this.release2 = () => document.removeEventListener('keydown', listener)
-  }
-
-  private effect3(): void {
-    this.release3?.()
-    const ran = holdToastTimers(this.region.value, (held) => {
-      this.paused.value = held
-    })
-    this.release3 = () => {
+    const ran =
+      ((this.version.value += 1),
+      subscribeToasts(() => {
+        this.version.value += 1
+      }))
+    this.release2 = () => {
       ran()
     }
   }
 
+  private effect3(): void {
+    this.release3?.()
+    const listener = ($event: KeyboardEvent) => {
+      void ($event.key === 'F8' && ($event.preventDefault(), this.list.value?.focus()))
+    }
+    document.addEventListener('keydown', listener)
+    this.release3 = () => document.removeEventListener('keydown', listener)
+  }
+
   private effect4(): void {
     this.release4?.()
-    const ran = followToastFocus(this.list.value)
+    const ran = holdToastTimers(this.region.value, (held) => {
+      this.paused.value = held
+    })
     this.release4 = () => {
       ran()
     }
   }
 
   private effect5(): void {
-    this.said.value = announceToasts(
-      this.said.value,
-      this.records.value,
-      this.list.value,
-      this.say.value.notification,
-    )
+    this.release5?.()
+    const ran = followToastFocus(this.list.value)
+    this.release5 = () => {
+      ran()
+    }
   }
 
   private effect6(): void {
-    this.release6?.()
+    void (
+      this.list.value &&
+      (this.said.value = announceToasts(
+        this.said.value,
+        this.records.value,
+        this.list.value,
+        this.say.value.notification,
+      ))
+    )
+  }
+
+  private effect7(): void {
+    this.release7?.()
     const ran = agentMember({
       member: 'Toast',
       element: () => this.region.value,
@@ -249,7 +296,7 @@ export class ToastViewport {
         ...(this.list.value?.querySelectorAll('[data-member="toast"] > div ~ div') ?? []),
       ],
     })
-    this.release6 = () => {
+    this.release7 = () => {
       ran()
     }
   }

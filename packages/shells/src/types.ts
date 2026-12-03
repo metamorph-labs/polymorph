@@ -232,6 +232,10 @@ export const ENGINE_HELPERS: readonly string[] = [
   'toastTimeLeft',
   'announceToasts',
   'TOAST_QUIET',
+  // The layer a toast viewport is drawn in, inside the topmost modal surface while one is open,
+  // and the Escape a card acts on there.
+  'openToastLayer',
+  'toastEscape',
   'avatarTone',
   'initialsOf',
   'paginationWindow',

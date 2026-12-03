@@ -17,6 +17,7 @@ import {
   followToastFocus,
   getToasts,
   holdToastTimers,
+  openToastLayer,
   subscribeToasts,
   toast,
   toastDetails,
@@ -40,6 +41,7 @@ const props = defineProps<ToastViewportProps>()
 const version = ref(0)
 const paused = ref(false)
 const said = ref(TOAST_QUIET)
+const layer = ref(null as HTMLElement | null)
 const list = useTemplateRef<HTMLElement>('list')
 const region = useTemplateRef<HTMLElement>('region')
 const say = computed(
@@ -54,11 +56,9 @@ const records = computed(() => (version.value < 0 ? [] : getToasts()))
 let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
-  const ran =
-    ((version.value += 1),
-    subscribeToasts(() => {
-      version.value += 1
-    }))
+  const ran = openToastLayer(styles.layer, (element) => {
+    layer.value = element
+  })
   release1 = () => {
     ran()
   }
@@ -68,44 +68,61 @@ onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const listener = ($event: DocumentEventMap['keydown']) => {
-    $event.key === 'F8' && ($event.preventDefault(), list.value?.focus())
+  const ran =
+    ((version.value += 1),
+    subscribeToasts(() => {
+      version.value += 1
+    }))
+  release2 = () => {
+    ran()
   }
-  document.addEventListener('keydown', listener)
-  release2 = () => document.removeEventListener('keydown', listener)
 }
 onMounted(effect2)
 onBeforeUnmount(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran = holdToastTimers(region.value, (held) => {
-    paused.value = held
-  })
-  release3 = () => {
-    ran()
+  const listener = ($event: DocumentEventMap['keydown']) => {
+    $event.key === 'F8' && ($event.preventDefault(), list.value?.focus())
   }
+  document.addEventListener('keydown', listener)
+  release3 = () => document.removeEventListener('keydown', listener)
 }
 onMounted(effect3)
 onBeforeUnmount(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran = followToastFocus(list.value)
+  const ran = holdToastTimers(region.value, (held) => {
+    paused.value = held
+  })
   release4 = () => {
     ran()
   }
 }
 onMounted(effect4)
+watch(() => region.value, effect4, { flush: 'post' })
 onBeforeUnmount(() => release4?.())
+let release5: (() => void) | undefined
 const effect5 = () => {
-  said.value = announceToasts(said.value, records.value, list.value, say.value.notification)
+  release5?.()
+  const ran = followToastFocus(list.value)
+  release5 = () => {
+    ran()
+  }
 }
 onMounted(effect5)
-watch(() => version.value, effect5, { flush: 'post' })
-let release6: (() => void) | undefined
+watch(() => list.value, effect5, { flush: 'post' })
+onBeforeUnmount(() => release5?.())
 const effect6 = () => {
-  release6?.()
+  list.value &&
+    (said.value = announceToasts(said.value, records.value, list.value, say.value.notification))
+}
+onMounted(effect6)
+watch(() => [version.value, list.value], effect6, { flush: 'post' })
+let release7: (() => void) | undefined
+const effect7 = () => {
+  release7?.()
   const ran = agentMember({
     member: 'Toast',
     element: () => region.value,
@@ -116,39 +133,44 @@ const effect6 = () => {
     },
     withholds: () => [...(list.value?.querySelectorAll('[data-member="toast"] > div ~ div') ?? [])],
   })
-  release6 = () => {
+  release7 = () => {
     ran()
   }
 }
-onMounted(effect6)
-onBeforeUnmount(() => release6?.())
+onMounted(effect7)
+onBeforeUnmount(() => release7?.())
 </script>
 
 <template>
-  <div ref="region" role="region" :aria-label="say.viewport" tabindex="-1">
-    <!-- list -->
-    <ol ref="list" :class="styles.viewport" tabindex="-1" data-toast-part="list">
-      <template v-for="record in records" :key="record.key">
-        <ToastCard :record="record" :dismissLabel="say.dismiss" :paused="paused" />
-      </template>
-    </ol>
-    <!-- polite -->
-    <div :class="a11y.visuallyHidden" role="status" aria-live="polite" aria-atomic="true">
-      <template v-for="saying in [said.polite]" :key="saying.key">
-        <!-- saying -->
-        <span>
-          {{ saying.words }}
-        </span>
-      </template>
-    </div>
-    <!-- assertive -->
-    <div :class="a11y.visuallyHidden" role="alert" aria-live="assertive" aria-atomic="true">
-      <template v-for="saying in [said.assertive]" :key="saying.key">
-        <!-- urgent -->
-        <span>
-          {{ saying.words }}
-        </span>
-      </template>
-    </div>
-  </div>
+  <template v-if="layer !== null">
+    <Teleport :to="layer">
+      <!-- region -->
+      <div ref="region" role="region" :aria-label="say.viewport" tabindex="-1">
+        <!-- list -->
+        <ol ref="list" :class="styles.viewport" tabindex="-1" data-toast-part="list">
+          <template v-for="record in records" :key="record.key">
+            <ToastCard :record="record" :dismissLabel="say.dismiss" :paused="paused" />
+          </template>
+        </ol>
+        <!-- polite -->
+        <div :class="a11y.visuallyHidden" role="status" aria-live="polite" aria-atomic="true">
+          <template v-for="saying in [said.polite]" :key="saying.key">
+            <!-- saying -->
+            <span>
+              {{ saying.words }}
+            </span>
+          </template>
+        </div>
+        <!-- assertive -->
+        <div :class="a11y.visuallyHidden" role="alert" aria-live="assertive" aria-atomic="true">
+          <template v-for="saying in [said.assertive]" :key="saying.key">
+            <!-- urgent -->
+            <span>
+              {{ saying.words }}
+            </span>
+          </template>
+        </div>
+      </div>
+    </Teleport>
+  </template>
 </template>

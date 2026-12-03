@@ -3,6 +3,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 
 import { toastFocusLaw } from '@polymorph/conformance/toast-focus'
+import { toastModalLaw } from '@polymorph/conformance/toast-modal'
 import { toastSwipeLaw } from '@polymorph/conformance/toast-swipe'
 import { toastTimerLaw } from '@polymorph/conformance/toast-timer'
 import { createAgentBridge } from '@polymorph/engine/agent'
@@ -12,6 +13,8 @@ import { getToasts, removeToast, toast, TOAST_DEFAULT_DURATION_MS } from '@polym
 import FormField from '../controls/FormField.vue'
 import Input from '../controls/Input.vue'
 import { mount } from '../mount'
+import Dialog from './Dialog.vue'
+import Drawer from './Drawer.vue'
 import { Toast } from '../index'
 
 /**
@@ -36,6 +39,17 @@ toastFocusLaw({
   raise: (options) => toast({ durationMs: Number.POSITIVE_INFINITY, ...options }),
   dismiss: (id) => toast.dismiss(id),
   remove: (id) => removeToast(id),
+  clear: () => getToasts().forEach((record) => removeToast(record.id)),
+})
+
+toastModalLaw({
+  shell: 'Vue',
+  mount: () => mount(() => h(Toast.Viewport)),
+  surface: (kind) =>
+    mount(() =>
+      h(kind === 'Dialog' ? Dialog : Drawer, { defaultOpen: true, title: 'Edit ticket' }),
+    ),
+  raise: (options) => toast({ durationMs: Number.POSITIVE_INFINITY, ...options }),
   clear: () => getToasts().forEach((record) => removeToast(record.id)),
 })
 

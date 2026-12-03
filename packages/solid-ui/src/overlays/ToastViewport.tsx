@@ -6,11 +6,13 @@
  * run `pnpm shells`.
  */
 import { createMemo, onCleanup, onMount, type JSX } from 'solid-js'
+import { Portal } from 'solid-js/web'
 
 import {
   Each,
   TOAST_QUIET,
   actOnToastNotice,
+  afresh,
   agentMember,
   announceToasts,
   claimSlot,
@@ -21,6 +23,7 @@ import {
   followToastFocus,
   getToasts,
   holdToastTimers,
+  openToastLayer,
   scope,
   subscribeToasts,
   toast,
@@ -49,6 +52,7 @@ export default function ToastViewport(given: ToastViewportProps): JSX.Element {
     const version = createCell(0)
     const paused = createCell(false)
     const said = createCell(TOAST_QUIET)
+    const layer = createCell(null as HTMLElement | null)
     const say = createDerived(
       () =>
         props.messages ?? {
@@ -61,11 +65,9 @@ export default function ToastViewport(given: ToastViewportProps): JSX.Element {
     let release1: (() => void) | undefined
     const effect1 = () => {
       release1?.()
-      const ran =
-        ((version.value += 1),
-        subscribeToasts(() => {
-          version.value += 1
-        }))
+      const ran = openToastLayer(styles.layer, (element) => {
+        layer.value = element
+      })
       release1 = () => {
         ran()
       }
@@ -75,47 +77,72 @@ export default function ToastViewport(given: ToastViewportProps): JSX.Element {
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
-      const listener = ($event: KeyboardEvent) => {
-        void ($event.key === 'F8' && ($event.preventDefault(), list.value?.focus()))
+      const ran =
+        ((version.value += 1),
+        subscribeToasts(() => {
+          version.value += 1
+        }))
+      release2 = () => {
+        ran()
       }
-      document.addEventListener('keydown', listener)
-      release2 = () => document.removeEventListener('keydown', listener)
     }
     onMount(effect2)
     onCleanup(() => release2?.())
     let release3: (() => void) | undefined
     const effect3 = () => {
       release3?.()
-      const ran = holdToastTimers(region.value, (held) => {
-        paused.value = held
-      })
-      release3 = () => {
-        ran()
+      const listener = ($event: KeyboardEvent) => {
+        void ($event.key === 'F8' && ($event.preventDefault(), list.value?.focus()))
       }
+      document.addEventListener('keydown', listener)
+      release3 = () => document.removeEventListener('keydown', listener)
     }
     onMount(effect3)
     onCleanup(() => release3?.())
     let release4: (() => void) | undefined
     const effect4 = () => {
       release4?.()
-      const ran = followToastFocus(list.value)
+      const ran = holdToastTimers(region.value, (held) => {
+        paused.value = held
+      })
       release4 = () => {
         ran()
       }
     }
-    onMount(effect4)
+    watchEffect(
+      createMemo(() => region.value),
+      effect4,
+      true,
+    )
     onCleanup(() => release4?.())
+    let release5: (() => void) | undefined
     const effect5 = () => {
-      said.value = announceToasts(said.value, records.value, list.value, say.value.notification)
+      release5?.()
+      const ran = followToastFocus(list.value)
+      release5 = () => {
+        ran()
+      }
     }
     watchEffect(
-      createMemo(() => version.value),
+      createMemo(() => list.value),
       effect5,
       true,
     )
-    let release6: (() => void) | undefined
+    onCleanup(() => release5?.())
     const effect6 = () => {
-      release6?.()
+      void (
+        list.value &&
+        (said.value = announceToasts(said.value, records.value, list.value, say.value.notification))
+      )
+    }
+    watchEffect(
+      createMemo(() => [version.value, list.value]),
+      effect6,
+      true,
+    )
+    let release7: (() => void) | undefined
+    const effect7 = () => {
+      release7?.()
       const ran = agentMember({
         member: 'Toast',
         element: () => region.value,
@@ -131,35 +158,57 @@ export default function ToastViewport(given: ToastViewportProps): JSX.Element {
           ...(list.value?.querySelectorAll('[data-member="toast"] > div ~ div') ?? []),
         ],
       })
-      release6 = () => {
+      release7 = () => {
         ran()
       }
     }
-    onMount(effect6)
-    onCleanup(() => release6?.())
+    onMount(effect7)
+    onCleanup(() => release7?.())
     return (
-      <div role="region" aria-label={say.value.viewport} tabindex="-1" ref={region.attach}>
-        {/* list */}
-        <ol class={styles.viewport} tabindex="-1" data-toast-part="list" ref={list.attach}>
-          <Each of={records.value} by={(record) => record.key} renew>
-            {(record) => (
-              <ToastCard record={record} dismissLabel={say.value.dismiss} paused={paused.value} />
-            )}
-          </Each>
-        </ol>
-        {/* polite */}
-        <div class={a11y.visuallyHidden} role="status" aria-live="polite" aria-atomic="true">
-          <Each of={[said.value.polite]} by={(saying) => saying.key} renew>
-            {(saying) => <span>{saying.words}</span>}
-          </Each>
-        </div>
-        {/* assertive */}
-        <div class={a11y.visuallyHidden} role="alert" aria-live="assertive" aria-atomic="true">
-          <Each of={[said.value.assertive]} by={(saying) => saying.key} renew>
-            {(saying) => <span>{saying.words}</span>}
-          </Each>
-        </div>
-      </div>
+      <>
+        {layer.value !== null ? (
+          <Portal mount={layer.value}>
+            {afresh(() => (
+              <div role="region" aria-label={say.value.viewport} tabindex="-1" ref={region.attach}>
+                {/* list */}
+                <ol class={styles.viewport} tabindex="-1" data-toast-part="list" ref={list.attach}>
+                  <Each of={records.value} by={(record) => record.key} renew>
+                    {(record) => (
+                      <ToastCard
+                        record={record}
+                        dismissLabel={say.value.dismiss}
+                        paused={paused.value}
+                      />
+                    )}
+                  </Each>
+                </ol>
+                {/* polite */}
+                <div
+                  class={a11y.visuallyHidden}
+                  role="status"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  <Each of={[said.value.polite]} by={(saying) => saying.key} renew>
+                    {(saying) => <span>{saying.words}</span>}
+                  </Each>
+                </div>
+                {/* assertive */}
+                <div
+                  class={a11y.visuallyHidden}
+                  role="alert"
+                  aria-live="assertive"
+                  aria-atomic="true"
+                >
+                  <Each of={[said.value.assertive]} by={(saying) => saying.key} renew>
+                    {(saying) => <span>{saying.words}</span>}
+                  </Each>
+                </div>
+              </div>
+            ))}
+          </Portal>
+        ) : null}
+      </>
     )
   })
 }
