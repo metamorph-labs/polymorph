@@ -37,3 +37,17 @@ export function useKeys(handler: KeyHandler, enabled = true): void {
     return () => window.removeEventListener('keydown', onKey)
   }, [enabled])
 }
+
+/**
+ * Lets `/` put the cursor in the page's search field. The field is found in the document because
+ * `SearchInput` gives the application no handle on its input.
+ */
+export function useSearchKey(): void {
+  useKeys((key) => {
+    if (key !== '/') return false
+    const field = document.querySelector<HTMLInputElement>('main input[type="search"]')
+    if (field === null) return false
+    field.focus()
+    return true
+  })
+}

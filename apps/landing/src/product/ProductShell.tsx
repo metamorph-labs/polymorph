@@ -10,6 +10,7 @@ import {
   Link,
   Menu,
   Tooltip,
+  Tour,
   toast,
 } from '@polymorph/react-ui'
 
@@ -139,14 +140,15 @@ export function ProductShell({ route, transitionKey, children }: ProductShellPro
         topbar={{
           trailing: (
             <>
-              <Tooltip content={APP.topbar.newKey}>
-                <Button
-                  variant="soft"
-                  icon="add"
-                  label={APP.topbar.newInvoice}
-                  onClick={() => product.edit(null)}
-                />
-              </Tooltip>
+              <Tour.Target name="new">
+                <Tooltip content={APP.topbar.newKey}>
+                  <Button
+                    icon="add"
+                    label={APP.topbar.newInvoice}
+                    onClick={() => product.edit(null)}
+                  />
+                </Tooltip>
+              </Tour.Target>
               <Menu
                 align="end"
                 trigger={<AvatarButton name={account.name} label={APP.topbar.menu(account.name)} />}

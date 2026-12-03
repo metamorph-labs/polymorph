@@ -23,6 +23,7 @@ import type { Client } from '../data/types'
 import { money } from '../format'
 import { clientTotals, type ClientTotals } from '../logic/invoices'
 import { isEmail, makeId } from '../logic/validate'
+import { useSearchKey } from '../parts/keys'
 import { paths, useParam, withParam, navigate } from '../router'
 import { useAccount, useStore } from '../state/store'
 import { CLIENTS } from '../words/app'
@@ -62,6 +63,7 @@ export function ClientsPage() {
   const words = CLIENTS
   const { dispatch, now, random, loaded } = useStore()
   const account = useAccount()
+  useSearchKey()
   const currency = account.business.currency
   const query = useParam('q') ?? ''
   const [sort, setSort] = useState<DataTableSort>({ key: 'name', direction: 'asc' })
@@ -193,6 +195,7 @@ export function ClientsPage() {
                 aria-label={words.search.label}
                 placeholder={words.search.placeholder}
                 clearLabel={words.search.clear}
+                shortcut="/"
                 value={query}
                 onChange={(value) =>
                   navigate(withParam('q', value === '' ? null : value), { replace: true })

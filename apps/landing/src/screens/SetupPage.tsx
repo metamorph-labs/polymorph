@@ -255,7 +255,7 @@ export function SetupPage() {
       <Stack gap={5}>
         <Stepper
           steps={words.steps.map((each, index) => ({
-            ...each,
+            label: each.label,
             error: submitted && index === step && faults.length > 0,
           }))}
           activeIndex={step}
@@ -441,13 +441,11 @@ export function SetupPage() {
                   name="invites"
                   placeholder={words.team.emails.placeholder}
                   value={invites}
-                  onChange={(values) => setInvites(values.map(normalEmail))}
+                  onChange={setInvites}
+                  // An address is kept in lower case. Text that is not an address, and the
+                  // person's own, are refused.
                   validate={(raw) =>
-                    !isEmail(raw)
-                      ? words.team.emails.invalid
-                      : normalEmail(raw) === account.email
-                        ? words.team.emails.own
-                        : null
+                    isEmail(raw) && normalEmail(raw) !== account.email ? normalEmail(raw) : null
                   }
                   removeLabel={words.team.emails.remove}
                   countLabel={({ count }) => words.team.emails.count(count)}

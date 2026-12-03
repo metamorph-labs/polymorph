@@ -35,7 +35,14 @@ export function searchArticles<T extends Searchable>(articles: readonly T[], que
 export function excerpt(article: Searchable, query: string): string {
   const terms = words(query)
   if (terms.length === 0) return article.summary
-  const plain = article.body.replace(/[#*`>|]/g, ' ').replace(/\s+/g, ' ')
+  // Markdown's marks are removed, and a list item reads as a sentence of its own.
+  const plain = article.body
+    .replace(/^\s*[-*]\s+/gm, '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[#*`>|]/g, '')
+    .replace(/\n+/g, '. ')
+    .replace(/([.:?!])\. /g, '$1 ')
+    .replace(/\s+/g, ' ')
   const sentences = plain.split(/(?<=[.?!])\s+/)
   const found = sentences.find((sentence) =>
     terms.some((term) => sentence.toLowerCase().includes(term)),

@@ -221,6 +221,10 @@ export const DASHBOARD = {
   income: {
     title: 'Income',
     label: 'Income by month, last twelve months',
+    none: {
+      title: 'No income to chart yet',
+      description: 'The chart fills in from the first invoice you send.',
+    },
     paid: 'Paid',
     waiting: 'Still waiting',
     month: 'Month',

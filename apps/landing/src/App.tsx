@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 import { setDensityDefault } from '@polymorph/engine/runtime'
 import { PageTransitions, Toaster, TooltipProvider } from '@polymorph/react-ui'
@@ -124,10 +124,17 @@ function Routes() {
 
   // The account's design system and density are worn while it is signed in, and the site's own
   // are worn again once it is not.
-  const system = signedIn ? (account.preferences.system ?? defaultSystem) : defaultSystem
+  const system = signedIn ? account.preferences.system : null
   const density = signedIn ? account.preferences.density : null
+  const worn = useRef(false)
   useEffect(() => {
-    if (currentTheme() !== system) void chooseTheme(system)
+    if (system !== null) {
+      worn.current = true
+      if (currentTheme() !== system) void chooseTheme(system)
+    } else if (worn.current) {
+      worn.current = false
+      void chooseTheme(defaultSystem)
+    }
   }, [system])
   useEffect(() => {
     setDensityDefault(density)

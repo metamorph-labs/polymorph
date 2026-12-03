@@ -240,7 +240,47 @@ function demoInvoices(now: string): Invoice[] {
       })
     }
   }
-  return invoices
+  return settled(invoices, today)
+}
+
+/**
+ * The same invoices with the states a visitor should always find: the newest is a draft, the one
+ * before it is sent and not yet due, and two from one to two months back are late. The run above
+ * leaves these to chance, and a list with no late invoice shows less of the product.
+ */
+function settled(invoices: Invoice[], today: string): Invoice[] {
+  const unpaid = (invoice: Invoice, late: boolean): Invoice => ({
+    ...invoice,
+    status: 'sent',
+    sentAt: at(invoice.issued, 10),
+    paidAt: null,
+    events: [
+      { at: at(invoice.issued, 9), kind: 'created' },
+      { at: at(invoice.issued, 10), kind: 'sent' },
+      ...(late ? [{ at: at(addDays(invoice.issued, 31), 8), kind: 'reminded' as const }] : []),
+    ],
+  })
+  const newest = invoices.length - 1
+  const late = invoices
+    .map((invoice, index) => ({ index, age: daysBetween(invoice.issued, today) }))
+    .filter(({ age }) => age >= 33 && age <= 70)
+    .map(({ index }) => index)
+  const chosen = new Set([late[0], late[Math.floor(late.length / 2)]])
+  return invoices.map((invoice, index) => {
+    if (index === newest) {
+      return {
+        ...invoice,
+        status: 'draft',
+        sentAt: null,
+        paidAt: null,
+        events: [{ at: at(invoice.issued, 9), kind: 'created' }],
+      }
+    }
+    if (index === newest - 1 && daysBetween(invoice.issued, today) < 30)
+      return unpaid(invoice, false)
+    if (chosen.has(index)) return unpaid(invoice, true)
+    return invoice
+  })
 }
 
 function demoReceipts(now: string): Receipt[] {

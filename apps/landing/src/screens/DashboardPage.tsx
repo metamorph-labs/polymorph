@@ -10,6 +10,7 @@ import {
   Link,
   Meter,
   Progress,
+  Skeleton,
   Stack,
   Table,
   Text,
@@ -137,11 +138,6 @@ export function DashboardPage() {
         }}
         refreshing={refreshing}
         refreshLabel={words.refresh}
-        actions={
-          <Tour.Target name="new">
-            <Button icon="add" label={words.empty.action} onClick={() => product.edit(null)} />
-          </Tour.Target>
-        }
         stats={stats}
         primary={
           empty ? (
@@ -151,7 +147,8 @@ export function DashboardPage() {
                 title={words.empty.title}
                 headingLevel={2}
                 description={words.empty.description}
-                action={
+                action={<Button label={words.empty.action} onClick={() => product.edit(null)} />}
+                secondaryAction={
                   <Button
                     variant="outline"
                     tone="neutral"
@@ -168,27 +165,45 @@ export function DashboardPage() {
             <>
               <Tour.Target name="income">
                 <Dashboard.Panel title={words.income.title}>
-                  <BarChart
-                    label={words.income.label}
-                    loading={!loaded}
-                    mode="stacked"
-                    data={income.map((month) => ({
-                      month: monthShort(`${month.month}-01`),
-                      paid: month.paid,
-                      waiting: month.waiting,
-                    }))}
-                    series={[
-                      { key: 'paid', label: words.income.paid },
-                      { key: 'waiting', label: words.income.waiting },
-                    ]}
-                    x={{ key: 'month', label: words.income.month }}
-                    y={{ label: words.income.amount, format: { style: 'currency', currency } }}
-                  />
+                  {loaded && income.every((month) => month.paid + month.waiting === 0) ? (
+                    <EmptyState
+                      icon="time"
+                      title={words.income.none.title}
+                      headingLevel={3}
+                      description={words.income.none.description}
+                    />
+                  ) : (
+                    <BarChart
+                      label={words.income.label}
+                      loading={!loaded}
+                      mode="stacked"
+                      data={income.map((month) => ({
+                        month: monthShort(`${month.month}-01`),
+                        paid: month.paid,
+                        waiting: month.waiting,
+                      }))}
+                      series={[
+                        { key: 'paid', label: words.income.paid },
+                        { key: 'waiting', label: words.income.waiting },
+                      ]}
+                      x={{ key: 'month', label: words.income.month }}
+                      y={{
+                        label: words.income.amount,
+                        format: { style: 'currency', currency, maximumFractionDigits: 0 },
+                      }}
+                    />
+                  )}
                 </Dashboard.Panel>
               </Tour.Target>
               <Tour.Target name="waiting">
                 <Dashboard.Panel title={words.waiting.title}>
-                  {waiting.length === 0 ? (
+                  {!loaded ? (
+                    <Stack gap={3}>
+                      <Skeleton shape="text" label={words.stats.loading} width="twoThirds" />
+                      <Skeleton shape="text" />
+                      <Skeleton shape="text" width="half" />
+                    </Stack>
+                  ) : waiting.length === 0 ? (
                     <EmptyState
                       icon="success"
                       title={words.waiting.none.title}
@@ -263,8 +278,8 @@ export function DashboardPage() {
                     <Stack as="ul" gap={3}>
                       {tasks.map((task) => (
                         <li key={task.id}>
-                          <Inline gap={3} align="center" justify="between">
-                            <Inline gap={2} align="center">
+                          <Inline gap={3} align="start" justify="between">
+                            <Inline gap={2} align="start">
                               <Icon
                                 name={task.done ? 'success' : 'indeterminate'}
                                 label={task.done ? words.tasks.done : words.tasks.open}

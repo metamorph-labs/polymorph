@@ -23,6 +23,7 @@ import {
 import type { Invoice, InvoiceState } from '../data/types'
 import { dayOf, dayText, money } from '../format'
 import { clientOf, clientTotals, stateOf, summarise, totalOf } from '../logic/invoices'
+import { useSearchKey } from '../parts/keys'
 import { StatusBadge } from '../parts/StatusBadge'
 import { useInvoiceActs } from '../product/acts'
 import { useProduct } from '../product/ProductShell'
@@ -50,6 +51,7 @@ export function InvoicesPage() {
   const account = useAccount()
   const product = useProduct()
   const acts = useInvoiceActs(account)
+  useSearchKey()
   const today = dayOf(now())
   const currency = account.business.currency
   const statusParam = useParam('status')
@@ -189,7 +191,6 @@ export function InvoicesPage() {
         account.invoices.length,
         money(summarise(account.invoices, now()).outstanding, currency),
       )}
-      actions={<Button icon="add" label={words.new} onClick={() => product.edit(null)} />}
       filters={
         <FilterBar
           isFiltered={filtered}
@@ -208,6 +209,7 @@ export function InvoicesPage() {
               aria-label={words.search.label}
               placeholder={words.search.placeholder}
               clearLabel={words.search.clear}
+              shortcut="/"
               value={query}
               onChange={(value) => set('q', value)}
             />

@@ -218,8 +218,8 @@ function Profile() {
             <TagInput
               aria-label={words.invites.label}
               value={account.invites}
-              validate={(raw) => (isEmail(raw) ? null : words.email.invalid)}
-              onChange={(invites) => patch({ invites: invites.map(normalEmail) })}
+              validate={(raw) => (isEmail(raw) ? normalEmail(raw) : null)}
+              onChange={(invites) => patch({ invites })}
             />
           }
         />
