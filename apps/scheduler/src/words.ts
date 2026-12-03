@@ -969,6 +969,7 @@ const rota = {
   hoursTitle: (month: string) => `Hours in ${month}`,
   hoursHelp:
     'Planned hours against contracted hours for the month. A shift of six hours or more loses an hour for the break. Drafts are counted.',
+  weeksTitle: (month: string) => `${month}, week by week`,
   hoursLabel: (person: string) => `${person}, planned hours`,
   hoursText: (person: string, planned: number, contract: number) =>
     `${person}: ${planned} of ${contract} h`,

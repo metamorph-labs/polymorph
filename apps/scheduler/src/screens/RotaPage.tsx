@@ -11,6 +11,7 @@ import {
   DatePicker,
   Dialog,
   FormField,
+  Heading,
   Grid,
   Inline,
   ListPage,
@@ -203,7 +204,7 @@ export function RotaPage({ month: given }: { month: string | null }) {
       (shift) => shift.day === day && people.some((person) => person.id === shift.staffId),
     )
   const weekTable = (all: string[], label: string) => {
-    const week = all.filter(shown)
+    const week = all.filter((day) => monthOf(day) === month && shown(day))
     return weekTableOf(week, label)
   }
   const weekTableOf = (week: string[], label: string) => (
@@ -413,6 +414,7 @@ export function RotaPage({ month: given }: { month: string | null }) {
           </Stack>
         ) : (
           <Stack gap={5}>
+            <Heading level={2}>{words.weeksTitle(monthName)}</Heading>
             <Accordion
               key={month}
               type="multiple"
