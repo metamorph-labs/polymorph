@@ -49,8 +49,8 @@
   display: contents;
 }
 
-/* TagInput's chip, unchanged: the label's inset clears the pill's curve, and the chip stands the
-   field's own padding from its edge and from the next chip. */
+/* TagInput's chip, unchanged: Badge's corner and inset, and the chip stands the field's own
+   padding from its edge and from the next chip. */
 .chip {
   display: inline-flex;
   gap: var(--pm-space-1);
@@ -59,10 +59,11 @@
   padding-inline: var(--pm-space-3);
   background: var(--pm-neutral-subtle);
   border: 1px solid var(--pm-border-subtle);
-  border-radius: var(--pm-radius-pill);
+  border-radius: var(--pm-radius-detail);
 }
 
-/* The remove button fills the pill's end, so the two curves share a centre. */
+/* The remove button fills the chip's end, and its hover and focus shapes follow the chip's
+   corner. */
 .chip:has(.remove) {
   padding-inline-end: 0;
 }
@@ -99,7 +100,7 @@
   cursor: pointer;
   background: transparent;
   border: 0;
-  border-radius: var(--pm-radius-pill);
+  border-radius: var(--pm-radius-detail);
 }
 
 .remove::before {

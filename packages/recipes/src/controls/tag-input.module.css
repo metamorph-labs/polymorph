@@ -5,8 +5,9 @@
  * mean overriding the most important rule and relying on cascade order. Textarea copies
  * the same rules for the same reason.
  *
- * The rest of this file styles the chip. It is a pill at every geometry, so that even in
- * Terminal, where little else is rounded, a tag still looks like a tag. */
+ * The rest of this file styles the chip. Its corner is Badge's, the system's detail radius,
+ * so a value reads the same as a chip here and as a Badge in a table, and the chip's corner
+ * sits inside the field's corner. */
 
 .container {
   composes: focusRing from '../conventions/focus.module.css';
@@ -45,9 +46,8 @@
   display: contents;
 }
 
-/* The label's inset is `--pm-space-3`, because a pill's end is a half circle and words set closer
-   to it sit inside the curve. The chip stands the field's own padding from the field's edge on
-   every side, and the same distance from the next chip. */
+/* The label's inset is Badge's, `--pm-space-3`. The chip stands the field's own padding from the
+   field's edge on every side, and the same distance from the next chip. */
 .chip {
   display: inline-flex;
   gap: var(--pm-space-1);
@@ -56,11 +56,11 @@
   padding-inline: var(--pm-space-3);
   background: var(--pm-neutral-subtle);
   border: 1px solid var(--pm-border-subtle);
-  border-radius: var(--pm-radius-pill);
+  border-radius: var(--pm-radius-detail);
 }
 
-/* The remove button is a circle at the chip's inner height, so it fills the pill's end and the
-   two curves share a centre. */
+/* The remove button is a square at the chip's inner height, so it fills the chip's end and its
+   hover and focus shapes follow the chip's corner. */
 .chip:has(.remove) {
   padding-inline-end: 0;
 }
@@ -98,7 +98,7 @@
   cursor: pointer;
   background: transparent;
   border: 0;
-  border-radius: var(--pm-radius-pill);
+  border-radius: var(--pm-radius-detail);
 }
 
 /* The minimum target size without affecting layout, as in checkbox.module.css. A chip is
