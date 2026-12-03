@@ -3,7 +3,7 @@ import { useState } from 'react'
 import {
   Avatar,
   Badge,
-  Button,
+  FilterBar,
   Inline,
   Link,
   ListPage,
@@ -75,7 +75,15 @@ export function ActivityPage() {
       refreshing={refreshing}
       refreshLabel={ACTIVITY.refresh}
       filters={
-        <Inline gap={2} wrap align="center">
+        <FilterBar
+          isFiltered={filtered}
+          onClear={() => navigate(paths.activity, { replace: true })}
+          resultCount={{ shown: matching.length, total: all.length }}
+          messages={{
+            clear: ACTIVITY.filters.reset,
+            resultCount: ({ shown, total }) => ACTIVITY.count(shown, total ?? shown),
+          }}
+        >
           <Select
             aria-label={ACTIVITY.filters.kind}
             size="sm"
@@ -100,21 +108,7 @@ export function ActivityPage() {
             options={people.map((person) => ({ value: person.id, label: person.name }))}
             onChange={(next) => set('by', next)}
           />
-          {filtered ? (
-            <Button
-              variant="ghost"
-              tone="neutral"
-              size="sm"
-              label={ACTIVITY.filters.reset}
-              onClick={() => navigate(paths.activity, { replace: true })}
-            />
-          ) : null}
-        </Inline>
-      }
-      summary={
-        <Text size="sm" tone="secondary">
-          {ACTIVITY.count(matching.length, all.length)}
-        </Text>
+        </FilterBar>
       }
       empty={matching.length === 0}
       emptyState={{ icon: 'time', ...ACTIVITY.empty }}

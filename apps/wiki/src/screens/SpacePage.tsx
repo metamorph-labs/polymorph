@@ -114,6 +114,7 @@ function Detail({ page }: { page: Page }) {
         </Inline>
       </Stack>
       <DescriptionList
+        orientation="horizontal"
         items={[
           {
             term: words.updated,
