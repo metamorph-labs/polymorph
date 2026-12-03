@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { anchorAtEnds, spaceLabels } from './cartesian'
-import { formatValue, granularityFor, isIsoDate, parseIso } from './format'
+import { formatBands, formatValue, granularityFor, isIsoDate, parseIso, spansYears } from './format'
 import { crisp, hitBox, HIT_TARGET_MIN, labelCapacity, nearest2D, nearestIndex } from './geometry'
 import { DEFAULT_CHART_MESSAGES, spokenSummary } from './messages'
 import { polarAngle, polarAngles, polarPoint, profilePath, radialScale, ringPath } from './polar'
@@ -122,6 +122,36 @@ describe('formatting with Intl, not d3-format', () => {
         quarter: (quarter) => `T${quarter}`,
       }),
     ).toBe('T3')
+  })
+
+  it('writes the year on a band of dates that falls in more than one year, and only then', () => {
+    const month = { style: 'date', granularity: 'month' } as const
+    expect(formatBands(['2026-03-01', '2026-04-01'], month, 'en-US')).toEqual(['Mar', 'Apr'])
+    expect(formatBands(['2025-12-01', '2026-01-01', '2026-12-01'], month, 'en-US')).toEqual([
+      'Dec 2025',
+      'Jan 2026',
+      'Dec 2026',
+    ])
+    // In the locale's own form and order.
+    const day = { style: 'date', granularity: 'day' } as const
+    expect(formatBands(['2025-12-05', '2026-12-05'], day, 'en-US')).toEqual([
+      'Dec 5, 2025',
+      'Dec 5, 2026',
+    ])
+    expect(formatBands(['2025-12-05', '2026-12-05'], day, 'en-GB')).toEqual([
+      '5 Dec 2025',
+      '5 Dec 2026',
+    ])
+    // Text is a band's name as written, and a date it cannot read stays as written.
+    expect(formatBands(['Mon', 'Tue'], undefined, 'en-US')).toEqual(['Mon', 'Tue'])
+    expect(formatBands(['2026-03-01', 'later'], month, 'en-US')).toEqual(['Mar', 'later'])
+  })
+
+  it('tells whether times fall in more than one calendar year', () => {
+    const at = (iso: string) => parseIso(iso)?.getTime() ?? Number.NaN
+    expect(spansYears([at('2026-01-01'), at('2026-12-31')])).toBe(false)
+    expect(spansYears([at('2025-12-31'), at('2026-01-01')])).toBe(true)
+    expect(spansYears([])).toBe(false)
   })
 
   it('returns a band category string unchanged', () => {

@@ -653,3 +653,56 @@ describe('the measure', () => {
     ])
   })
 })
+
+describe('a band of dates', () => {
+  /** Thirteen months, from one December to the next, as the first of each month. */
+  const MONTHS: ChartDatum[] = Array.from({ length: 13 }, (_, offset) => {
+    const month = (11 + offset) % 12
+    const year = 2025 + Math.floor((11 + offset) / 12)
+    return { month: `${year}-${String(month + 1).padStart(2, '0')}-01`, churned: 10 + offset }
+  })
+  const monthly = input({
+    data: MONTHS,
+    series: [{ key: 'churned', label: 'Churned' }],
+    x: { key: 'month', format: { style: 'date', granularity: 'month' } },
+    box: { width: 900, height: 200 },
+  })
+
+  it('keys each band by its own value, so two bands with the same month are two bands', () => {
+    const keys = barChartModel(monthly).plot?.bands.map((band) => band.key) ?? []
+    expect(keys).toHaveLength(13)
+    expect(new Set(keys).size).toBe(13)
+    expect(keys[0]).toBe('2025-12-01')
+    expect(keys[12]).toBe('2026-12-01')
+  })
+
+  it('writes the year on every month when the months cross a year', () => {
+    const model = barChartModel(monthly)
+    expect(model.categories[0]).toBe('Dec 2025')
+    expect(model.categories[1]).toBe('Jan 2026')
+    expect(model.categories[12]).toBe('Dec 2026')
+    expect(new Set(model.twin.rows.map((row) => row[0])).size).toBe(13)
+    const view = readingView({ index: 12, series: null }, MONTHS.length, 1)
+    expect(barChartReadout(monthly, model, view).announcement).toMatch(/^Dec 2026: /)
+    const labels = (model.axes?.x ?? []).map((tick) => tick.label).filter((label) => label !== '')
+    expect(labels.every((label) => /\b202[56]$/.test(label))).toBe(true)
+  })
+
+  it('writes months alone within one year', () => {
+    const model = barChartModel({ ...monthly, data: MONTHS.slice(1) })
+    expect(model.categories[0]).toBe('Jan')
+    expect(model.categories.at(-1)).toBe('Dec')
+  })
+
+  it('writes the year on days that fall in more than one year', () => {
+    const days = barChartModel({
+      ...monthly,
+      data: [
+        { month: '2025-12-05', churned: 3 },
+        { month: '2026-12-05', churned: 4 },
+      ],
+      x: { key: 'month', format: { style: 'date', granularity: 'day' } },
+    })
+    expect(days.categories).toEqual(['Dec 5, 2025', 'Dec 5, 2026'])
+  })
+})

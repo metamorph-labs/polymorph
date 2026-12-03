@@ -149,11 +149,26 @@ const DATE_OPTIONS: Record<DateGranularity, Intl.DateTimeFormatOptions> = {
   year: { year: 'numeric' },
 }
 
+/**
+ * The same options with the year written, for dates that fall in more than one
+ * calendar year (`spansYears`). `Intl` places the year where the locale writes
+ * it: `Dec 2025` and `Dec 5, 2025` in `en-US`, `5 déc. 2025` in `fr`. A quarter
+ * is the catalog's notation and takes no year (`formatDate`).
+ */
+const YEAR_OPTIONS: Record<DateGranularity, Intl.DateTimeFormatOptions> = {
+  day: { year: 'numeric', month: 'short', day: 'numeric' },
+  week: { year: 'numeric', month: 'short', day: 'numeric' },
+  month: { year: 'numeric', month: 'short' },
+  quarter: {},
+  year: { year: 'numeric' },
+}
+
 function formatDate(
   value: Date,
   granularity: DateGranularity,
   locale: string | undefined,
   messages: NotationMessages,
+  year = false,
 ): string {
   if (granularity === 'quarter') {
     // `Intl` has no quarter field, so the label is composed, and the catalog
@@ -161,7 +176,53 @@ function formatDate(
     // the number. The host's catalog supplies the glyph and its position.
     return messages.quarter(Math.floor(value.getMonth() / 3) + 1)
   }
-  return dateFormatter(locale, DATE_OPTIONS[granularity]).format(value)
+  return dateFormatter(locale, (year ? YEAR_OPTIONS : DATE_OPTIONS)[granularity]).format(value)
+}
+
+/**
+ * Whether a run of times, as epoch milliseconds, falls in more than one
+ * calendar year. A date label finer than a year then writes its year, so two
+ * Decembers or two 5 Decembers never read alike, and a January after a
+ * December says it is the next year.
+ */
+export function spansYears(times: Iterable<number>): boolean {
+  let first: number | null = null
+  for (const time of times) {
+    const year = new Date(time).getFullYear()
+    if (first === null) first = year
+    else if (year !== first) return true
+  }
+  return false
+}
+
+/**
+ * A band axis's labels, one per value, in order. Text is returned as written.
+ * Dates (a `date` format) are written at the format's granularity, each with
+ * its year when the dates fall in more than one calendar year (`spansYears`):
+ * thirteen months from one December to the next read `Dec 2025` and
+ * `Dec 2026`, never `Dec` twice.
+ *
+ * A band's identity is its value, never this label. Two values can share a
+ * label (two quarters a year apart, which the catalog writes without a year),
+ * so a key or a lookup by the label would merge them.
+ */
+export function formatBands(
+  values: readonly (string | number | null)[],
+  format: ValueFormat | undefined,
+  locale?: string,
+  messages: NotationMessages = DEFAULT_CHART_MESSAGES,
+): string[] {
+  if (format?.style !== 'date') {
+    return values.map((value) => formatValue(value, format, locale, messages))
+  }
+  const dates = values.map((value) => (typeof value === 'string' ? parseIso(value) : null))
+  const year = spansYears(dates.flatMap((date) => (date === null ? [] : [date.getTime()])))
+  return values.map((value, index) => {
+    const date = dates[index]
+    return date === null || date === undefined
+      ? formatValue(value, format, locale, messages)
+      : formatDate(date, format.granularity ?? 'day', locale, messages, year)
+  })
 }
 
 /**
@@ -291,17 +352,19 @@ function startsDay(date: Date): boolean {
 /**
  * A tick on a time axis, at a unit from `timeUnitFor`. A clock tick at the
  * start of a day writes the day instead of `00:00`, so an axis that crosses
- * midnight says which day each run of times belongs to.
+ * midnight says which day each run of times belongs to. `year` writes a date's
+ * year, for an axis whose dates fall in more than one year (`spansYears`).
  */
 export function formatTimeTick(
   time: number,
   unit: TimeLabelUnit,
   locale?: string,
   messages: NotationMessages = DEFAULT_CHART_MESSAGES,
+  year = false,
 ): string {
   const date = new Date(time)
-  if (!isClock(unit)) return formatDate(date, unit, locale, messages)
-  if (startsDay(date)) return formatDate(date, 'day', locale, messages)
+  if (!isClock(unit)) return formatDate(date, unit, locale, messages, year)
+  if (startsDay(date)) return formatDate(date, 'day', locale, messages, year)
   return dateFormatter(locale, CLOCK_OPTIONS[unit]).format(date)
 }
 
@@ -309,17 +372,20 @@ export function formatTimeTick(
  * A row's time on a time axis, as its readout, the live region and the twin
  * write it. At a clock unit it writes the day and the time, so two rows at
  * 14:00 on two days never read alike, and a reader who hears one row hears
- * its day.
+ * its day. `year` writes its year, for rows that fall in more than one year
+ * (`spansYears`).
  */
 export function formatInstant(
   time: number,
   unit: TimeLabelUnit,
   locale?: string,
   messages: NotationMessages = DEFAULT_CHART_MESSAGES,
+  year = false,
 ): string {
   const date = new Date(time)
-  if (!isClock(unit)) return formatDate(date, unit, locale, messages)
-  return dateFormatter(locale, { ...DATE_OPTIONS.day, ...CLOCK_OPTIONS[unit] }).format(date)
+  if (!isClock(unit)) return formatDate(date, unit, locale, messages, year)
+  const day = year ? YEAR_OPTIONS.day : DATE_OPTIONS.day
+  return dateFormatter(locale, { ...day, ...CLOCK_OPTIONS[unit] }).format(date)
 }
 
 export { DATE_GRANULARITIES }

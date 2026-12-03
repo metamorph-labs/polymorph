@@ -1,9 +1,11 @@
 import {
+  formatBands,
   formatInstant,
   formatTimeTick,
   formatValue,
   granularityFor,
   parseIso,
+  spansYears,
   timePrecision,
   timeUnitFor,
   type NotationMessages,
@@ -23,13 +25,15 @@ import {
   type ContinuousScale,
 } from './scales'
 import type { ResolvedSeries } from './series'
-import type {
-  ChartDatum,
-  ChartMessages,
-  ChartScaleKind,
-  ChartXAxis,
-  ChartYAxis,
-  ValueFormat,
+import {
+  DATE_GRANULARITIES,
+  type ChartDatum,
+  type ChartMessages,
+  type ChartScaleKind,
+  type ChartXAxis,
+  type ChartYAxis,
+  type DateGranularity,
+  type ValueFormat,
 } from './types'
 import type { AxisTick } from './anatomy'
 import type { MeasuredBox } from './measured-box'
@@ -309,6 +313,26 @@ function placed(times: readonly (number | null)[]): number[] {
 }
 
 /**
+ * The granularity rows of calendar dates are labelled at on a time axis: the
+ * one the axis's step implies (`Aug` on a monthly axis), as its ticks are, or
+ * a finer one where the rows are nearer together than that. Weekly rows on an
+ * axis that steps by the month read as the day each week starts (`Oct 6`),
+ * never as four `Oct`s, because the readout and the twin name a row, not a
+ * tick. The rows' spacing is the smallest gap between two of them.
+ */
+function rowGranularity(times: readonly number[], stepMs: number): DateGranularity {
+  const step = granularityFor(stepMs)
+  const sorted = [...new Set(times)].sort((left, right) => left - right)
+  let gap = Number.POSITIVE_INFINITY
+  for (let index = 1; index < sorted.length; index += 1) {
+    gap = Math.min(gap, (sorted[index] ?? 0) - (sorted[index - 1] ?? 0))
+  }
+  if (!Number.isFinite(gap)) return step
+  const spacing = granularityFor(gap)
+  return DATE_GRANULARITIES.indexOf(spacing) < DATE_GRANULARITIES.indexOf(step) ? spacing : step
+}
+
+/**
  * The category label for each row: text as written, or a date at its
  * granularity.
  *
@@ -316,11 +340,14 @@ function placed(times: readonly (number | null)[]): number[] {
  * `parseIso` exists. An axis one day early goes unnoticed until a month
  * boundary.
  *
- * On a time axis, a row of calendar dates is labelled at the granularity the
- * axis's step implies (`Aug` on a monthly axis), as its ticks are. A row with
- * a time of day is labelled with its day and its time at the precision the
- * rows carry, whatever the step, so the readout and the twin tell every row
- * apart. A granularity the axis states labels every row.
+ * On a band axis, dates are written at the format's granularity
+ * (`formatBands`). On a time axis, a row of calendar dates is labelled at the
+ * granularity the axis's step implies, or finer where the rows are nearer
+ * together than a step (`rowGranularity`). A row with a time of day is
+ * labelled with its day and its time at the precision the rows carry, whatever
+ * the step. A granularity the axis states labels every row. Either way a date
+ * writes its year when the rows fall in more than one calendar year
+ * (`spansYears`), so the readout and the twin tell every row apart.
  */
 export function categoriesOf(
   data: readonly ChartDatum[],
@@ -331,21 +358,24 @@ export function categoriesOf(
   stepMs = 0,
 ): string[] {
   if (kind !== 'time') {
-    return data.map((row) => formatValue(row[x.key] ?? '', x.format, locale, messages))
-  }
-  const stated = x.format?.granularity
-  if (stated !== undefined) {
-    const format: ValueFormat = { style: 'date', granularity: stated }
-    return data.map((row) => formatValue(row[x.key] ?? '', format, locale, messages))
+    return formatBands(
+      data.map((row) => row[x.key] ?? ''),
+      x.format,
+      locale,
+      messages,
+    )
   }
   const times = timesOf(data, x.key)
-  const precision = timePrecision(placed(times))
-  const unit = precision === 'day' ? granularityFor(stepMs) : precision
+  const dated = placed(times)
+  const year = spansYears(dated)
+  const precision = timePrecision(dated)
+  const unit =
+    x.format?.granularity ?? (precision === 'day' ? rowGranularity(dated, stepMs) : precision)
   return data.map((row, index) => {
     const time = times[index]
     return time === null || time === undefined
       ? formatValue(row[x.key] ?? '', undefined, locale)
-      : formatInstant(time, unit, locale, messages)
+      : formatInstant(time, unit, locale, messages, year)
   })
 }
 
@@ -432,6 +462,9 @@ export function cartesianGeometry(input: CartesianInput): CartesianGeometry | nu
       kind === 'time'
         ? (x.format?.granularity ?? timeUnitFor(scale.step, timePrecision(placed(times))))
         : null
+    // A date writes its year where the ticks or the rows fall in more than one
+    // calendar year, so the axis and the readout name the same periods.
+    const year = kind === 'time' && spansYears([...placed(times), ...scale.ticks])
     categoryTicks = dropRepeats(
       scale.ticks.map((tick) => ({
         key: String(tick),
@@ -439,7 +472,7 @@ export function cartesianGeometry(input: CartesianInput): CartesianGeometry | nu
         label:
           unit === null
             ? formatValue(tick, x.format, input.locale)
-            : formatTimeTick(tick, unit, input.locale, input.messages),
+            : formatTimeTick(tick, unit, input.locale, input.messages, year),
       })),
     )
   } else {

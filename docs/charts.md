@@ -501,9 +501,20 @@ at midnight writes the day instead, so an axis that crosses midnight names the d
 labels are never finer than the rows: rows of calendar dates (`2026-07-01`) show no time of day,
 and rows on whole minutes show no seconds (`timePrecision`). A row's own label, which the
 tooltip, the live region and the twin write, is its day and its time at the rows' precision,
-joined as the locale joins them (`3 Dec, 14:05`), so two rows at the same time on two days never read alike. A
-`format.granularity` on the x axis labels the ticks and the rows at that granularity whatever the
-step. On iOS and Android a time axis labels its ticks and rows at a day or coarser.
+joined as the locale joins them (`3 Dec, 14:05`), so two rows at the same time on two days never read alike. Rows
+of calendar dates are named at the unit the step implies, or finer where the rows are nearer
+together than that: weekly rows on an axis that steps by the month read as the day each week
+starts (`Oct 6`), never as four `Oct`s. A `format.granularity` on the x axis labels the ticks and
+the rows at that granularity whatever the step.
+
+A date below a year writes its year when the dates it labels fall in more than one calendar year
+(`spansYears`): on a time axis when its ticks or its rows do, on a band of dates (`formatBands`)
+and on a Heatmap's dated columns when the bands do. Thirteen months from one December to the next
+read `Dec 2025` to `Dec 2026`, and days a year apart `Dec 5, 2025` and `Dec 5, 2026`, in the
+locale's own form. A quarter is the catalog's notation (`ChartMessages.quarter`) and takes no year,
+so two quarters a year apart read alike; a band is keyed by its value, never by its label, so they
+are still two bands. On iOS and Android a time axis labels its ticks and rows at a day or coarser,
+at the unit the step implies, and a date there takes no year.
 
 A label is centred on its tick. An x-axis label that centred would be drawn past an end of
 the plot is anchored at that end instead: its start on a tick at the plot's start, its end on

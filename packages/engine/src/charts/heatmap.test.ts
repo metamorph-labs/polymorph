@@ -150,6 +150,27 @@ describe('the heatmap model', () => {
     ])
   })
 
+  it('writes the year on dated columns that fall in more than one year', () => {
+    const months = ['2025-11-01', '2025-12-01', '2026-01-01']
+    const chart = input({
+      data: months.flatMap((band) => [
+        { band, day: 'Mon', tickets: 1 },
+        { band, day: 'Tue', tickets: 2 },
+      ]),
+      x: { key: 'band', format: { style: 'date', granularity: 'month' } },
+      locale: 'en-US',
+      box: { width: 400, height: 120 },
+    })
+    const model = heatmapModel(chart)
+    expect(model.twin.columns.slice(1).map((column) => column.label)).toEqual([
+      'Nov 2025',
+      'Dec 2025',
+      'Jan 2026',
+    ])
+    expect(model.axes?.x.map((tick) => tick.label)).toEqual(['Nov 2025', 'Dec 2025', 'Jan 2026'])
+    expect(heatmapReadout(chart, model, at(2, 1)).announcement).toBe('Jan 2026, Tue: 2')
+  })
+
   it('heads the twin\'s first column with the y field when y has no label', () => {
     const model = heatmapModel(input({ y: { key: 'weekDay' } }))
     expect(model.twin.columns[0]).toEqual({ key: '__y', label: 'Week day' })

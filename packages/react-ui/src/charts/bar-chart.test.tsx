@@ -63,6 +63,34 @@ describe('BarChart', () => {
     expect(screen.getAllByRole('img', { name: 'Opened and resolved' }).length).toBeGreaterThan(0)
   })
 
+  it('draws thirteen months from one December to the next as thirteen bands, each named with its year', async () => {
+    const months = Array.from({ length: 13 }, (_, offset) => ({
+      month: `${2025 + Math.floor((11 + offset) / 12)}-${String(((11 + offset) % 12) + 1).padStart(2, '0')}-01`,
+      churned: 10 + offset,
+    }))
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { container } = render(
+      <BarChart
+        data={months}
+        series={[{ key: 'churned', label: 'Churned' }]}
+        x={{ key: 'month', format: { style: 'date', granularity: 'month' } }}
+        label="Churn"
+        locale="en-US"
+      />,
+    )
+    await vi.waitFor(() => expect(bars(container)).toHaveLength(13))
+    // React logs two children with one key as an error; a band is keyed by its value.
+    expect(error.mock.calls.map((call) => String(call[0]))).not.toContainEqual(
+      expect.stringContaining('same key'),
+    )
+    error.mockRestore()
+    await userEvent.click(screen.getByRole('button', { name: 'Show the data table for Churn' }))
+    const names = [...screen.getByRole('table', { name: 'Churn — data' }).querySelectorAll('tbody tr')]
+      .map((row) => row.firstElementChild?.textContent ?? '')
+    expect(names[0]).toBe('Dec 2025')
+    expect(names[12]).toBe('Dec 2026')
+  })
+
   it('draws nothing for a gap instead of a zero-height bar', () => {
     // `null` is a gap, never a zero. A zero-height mark would sit on the axis
     // and read as a measured zero, which is a different statement.
