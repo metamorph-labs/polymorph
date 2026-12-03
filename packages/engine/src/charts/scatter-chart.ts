@@ -17,7 +17,7 @@ import {
   formatTimeTick,
   formatValue,
   parseIso,
-  spansYears,
+  readAlikeAcrossYears,
   timePrecision,
   timeUnitFor,
 } from './format'
@@ -284,15 +284,15 @@ function planeGeometry(
   }
 
   // A time axis labels its ticks as LineChart's does (`cartesianGeometry`): at the unit its step
-  // implies, never finer than its points, with the year where the ticks or the points fall in
-  // more than one year.
+  // implies, never finer than its points, with the year where two of the ticks and the points
+  // would otherwise read alike.
   const times =
     kind === 'time' ? timesOf(data, x.key).filter((time): time is number => time !== null) : []
   const unit =
     kind === 'time'
       ? (x.format?.granularity ?? timeUnitFor(xScale.step, timePrecision(times)))
       : null
-  const year = kind === 'time' && spansYears([...times, ...xScale.ticks])
+  const year = unit !== null && readAlikeAcrossYears([...times, ...xScale.ticks], unit)
 
   return {
     xScale,

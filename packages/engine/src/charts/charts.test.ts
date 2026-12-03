@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import { anchorAtEnds, spaceLabels } from './cartesian'
-import { formatBands, formatValue, granularityFor, isIsoDate, parseIso, spansYears } from './format'
+import {
+  formatBands,
+  formatValue,
+  granularityFor,
+  isIsoDate,
+  parseIso,
+  readAlikeAcrossYears,
+} from './format'
 import { crisp, hitBox, HIT_TARGET_MIN, labelCapacity, nearest2D, nearestIndex } from './geometry'
 import { DEFAULT_CHART_MESSAGES, spokenSummary } from './messages'
 import { polarAngle, polarAngles, polarPoint, profilePath, radialScale, ringPath } from './polar'
@@ -124,9 +131,28 @@ describe('formatting with Intl, not d3-format', () => {
     ).toBe('T3')
   })
 
-  it('writes the year on a band of dates that falls in more than one year, and only then', () => {
+  it('writes the year on a band of dates where two would otherwise read alike, and only then', () => {
     const month = { style: 'date', granularity: 'month' } as const
     expect(formatBands(['2026-03-01', '2026-04-01'], month, 'en-US')).toEqual(['Mar', 'Apr'])
+    // Twelve months across a new year: no two read alike, so none writes its year.
+    const twelve = Array.from({ length: 12 }, (_, offset) => {
+      const at = 2 + offset
+      return `${2025 + Math.floor(at / 12)}-${String((at % 12) + 1).padStart(2, '0')}-01`
+    })
+    expect(formatBands(twelve, month, 'en-US')).toEqual([
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+      'Jan',
+      'Feb',
+    ])
     expect(formatBands(['2025-12-01', '2026-01-01', '2026-12-01'], month, 'en-US')).toEqual([
       'Dec 2025',
       'Jan 2026',
@@ -142,16 +168,32 @@ describe('formatting with Intl, not d3-format', () => {
       '5 Dec 2025',
       '5 Dec 2026',
     ])
+    expect(formatBands(['2025-12-20', '2025-12-31', '2026-01-10'], day, 'en-US')).toEqual([
+      'Dec 20',
+      'Dec 31',
+      'Jan 10',
+    ])
     // Text is a band's name as written, and a date it cannot read stays as written.
     expect(formatBands(['Mon', 'Tue'], undefined, 'en-US')).toEqual(['Mon', 'Tue'])
     expect(formatBands(['2026-03-01', 'later'], month, 'en-US')).toEqual(['Mar', 'later'])
   })
 
-  it('tells whether times fall in more than one calendar year', () => {
+  it('tells whether two times would read alike at a granularity though their years differ', () => {
     const at = (iso: string) => parseIso(iso)?.getTime() ?? Number.NaN
-    expect(spansYears([at('2026-01-01'), at('2026-12-31')])).toBe(false)
-    expect(spansYears([at('2025-12-31'), at('2026-01-01')])).toBe(true)
-    expect(spansYears([])).toBe(false)
+    // A month shows the month.
+    expect(readAlikeAcrossYears([at('2025-03-01'), at('2026-02-01')], 'month')).toBe(false)
+    expect(readAlikeAcrossYears([at('2025-12-01'), at('2026-12-01')], 'month')).toBe(true)
+    expect(readAlikeAcrossYears([at('2026-12-01'), at('2026-12-15')], 'month')).toBe(false)
+    // A day, a week and a clock unit show the month and the day.
+    expect(readAlikeAcrossYears([at('2025-12-05'), at('2026-12-06')], 'day')).toBe(false)
+    expect(readAlikeAcrossYears([at('2025-12-05'), at('2026-12-05')], 'day')).toBe(true)
+    expect(readAlikeAcrossYears([at('2025-12-05'), at('2026-12-05')], 'week')).toBe(true)
+    expect(readAlikeAcrossYears([at('2025-12-20'), at('2026-01-10')], 'day')).toBe(false)
+    expect(readAlikeAcrossYears([at('2025-12-05'), at('2026-12-05')], 'minute')).toBe(true)
+    // A year is its year, and a quarter is the catalog's notation.
+    expect(readAlikeAcrossYears([at('2025-12-01'), at('2026-12-01')], 'year')).toBe(false)
+    expect(readAlikeAcrossYears([at('2025-12-01'), at('2026-12-01')], 'quarter')).toBe(false)
+    expect(readAlikeAcrossYears([], 'day')).toBe(false)
   })
 
   it('returns a band category string unchanged', () => {

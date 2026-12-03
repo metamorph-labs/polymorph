@@ -150,8 +150,8 @@ describe('the heatmap model', () => {
     ])
   })
 
-  it('writes the year on dated columns that fall in more than one year', () => {
-    const months = ['2025-11-01', '2025-12-01', '2026-01-01']
+  it('writes the year on dated columns where two a year apart would read alike', () => {
+    const months = ['2025-12-01', '2026-06-01', '2026-12-01']
     const chart = input({
       data: months.flatMap((band) => [
         { band, day: 'Mon', tickets: 1 },
@@ -163,12 +163,21 @@ describe('the heatmap model', () => {
     })
     const model = heatmapModel(chart)
     expect(model.twin.columns.slice(1).map((column) => column.label)).toEqual([
-      'Nov 2025',
       'Dec 2025',
-      'Jan 2026',
+      'Jun 2026',
+      'Dec 2026',
     ])
-    expect(model.axes?.x.map((tick) => tick.label)).toEqual(['Nov 2025', 'Dec 2025', 'Jan 2026'])
-    expect(heatmapReadout(chart, model, at(2, 1)).announcement).toBe('Jan 2026, Tue: 2')
+    expect(model.axes?.x.map((tick) => tick.label)).toEqual(['Dec 2025', 'Jun 2026', 'Dec 2026'])
+    expect(heatmapReadout(chart, model, at(2, 1)).announcement).toBe('Dec 2026, Tue: 2')
+
+    // Months that only cross a new year read as months.
+    const crossing = heatmapModel({
+      ...chart,
+      data: ['2025-11-01', '2025-12-01', '2026-01-01'].flatMap((band) => [
+        { band, day: 'Mon', tickets: 1 },
+      ]),
+    })
+    expect(crossing.axes?.x.map((tick) => tick.label)).toEqual(['Nov', 'Dec', 'Jan'])
   })
 
   it("heads the twin's first column with the y field when y has no label", () => {

@@ -5,7 +5,7 @@ import {
   formatValue,
   granularityFor,
   parseIso,
-  spansYears,
+  readAlikeAcrossYears,
   timePrecision,
   timeUnitFor,
   type NotationMessages,
@@ -346,8 +346,8 @@ function rowGranularity(times: readonly number[], stepMs: number): DateGranulari
  * together than a step (`rowGranularity`). A row with a time of day is
  * labelled with its day and its time at the precision the rows carry, whatever
  * the step. A granularity the axis states labels every row. Either way a date
- * writes its year when the rows fall in more than one calendar year
- * (`spansYears`), so the readout and the twin tell every row apart.
+ * writes its year where two rows would otherwise read alike
+ * (`readAlikeAcrossYears`), so the readout and the twin tell every row apart.
  */
 export function categoriesOf(
   data: readonly ChartDatum[],
@@ -367,10 +367,10 @@ export function categoriesOf(
   }
   const times = timesOf(data, x.key)
   const dated = placed(times)
-  const year = spansYears(dated)
   const precision = timePrecision(dated)
   const unit =
     x.format?.granularity ?? (precision === 'day' ? rowGranularity(dated, stepMs) : precision)
+  const year = readAlikeAcrossYears(dated, unit)
   return data.map((row, index) => {
     const time = times[index]
     return time === null || time === undefined
@@ -462,9 +462,9 @@ export function cartesianGeometry(input: CartesianInput): CartesianGeometry | nu
       kind === 'time'
         ? (x.format?.granularity ?? timeUnitFor(scale.step, timePrecision(placed(times))))
         : null
-    // A date writes its year where the ticks or the rows fall in more than one
-    // calendar year, so the axis and the readout name the same periods.
-    const year = kind === 'time' && spansYears([...placed(times), ...scale.ticks])
+    // A date writes its year where two of the ticks and the rows would otherwise read alike,
+    // so the axis and the readout name the same periods.
+    const year = unit !== null && readAlikeAcrossYears([...placed(times), ...scale.ticks], unit)
     categoryTicks = dropRepeats(
       scale.ticks.map((tick) => ({
         key: String(tick),

@@ -79,7 +79,7 @@ Legend `keyShape="line"`, so the key matches the mark.
 2. **single series area** — open backlog, `variant="area"`
 3. **markers** — the pair + `markers` (shows the print/CVD channel)
 4. **gap** — a `null` week mid-series: the line breaks and the twin shows the missing value
-5. **band-of-dates** — monthly totals, `x: { key: 'month', format: { style: 'date', granularity: 'month' } }` ("2026-08-01" → "Aug"; "Aug 2026" when the months fall in more than one year)
+5. **band-of-dates** — monthly totals, `x: { key: 'month', format: { style: 'date', granularity: 'month' } }` ("2026-08-01" → "Aug"; "Aug 2026" where two months a year apart would otherwise both read "Aug")
 6. **emphasis** — four teams' resolution times, `emphasis="Escalations"`
 7. **baseline** — first-response minutes vs `baseline={{ value: 30, label: 'SLA' }}`
 8. **max series** — 8 lines (the legend and tooltip name the series)

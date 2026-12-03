@@ -150,10 +150,11 @@ const DATE_OPTIONS: Record<DateGranularity, Intl.DateTimeFormatOptions> = {
 }
 
 /**
- * The same options with the year written, for dates that fall in more than one
- * calendar year (`spansYears`). `Intl` places the year where the locale writes
- * it: `Dec 2025` and `Dec 5, 2025` in `en-US`, `5 déc. 2025` in `fr`. A quarter
- * is the catalog's notation and takes no year (`formatDate`).
+ * The same options with the year written, for dates two of which would
+ * otherwise read alike (`readAlikeAcrossYears`). `Intl` places the year where
+ * the locale writes it: `Dec 2025` and `Dec 5, 2025` in `en-US`, `5 déc. 2025`
+ * in `fr`. A quarter is the catalog's notation and takes no year
+ * (`formatDate`).
  */
 const YEAR_OPTIONS: Record<DateGranularity, Intl.DateTimeFormatOptions> = {
   day: { year: 'numeric', month: 'short', day: 'numeric' },
@@ -180,17 +181,28 @@ function formatDate(
 }
 
 /**
- * Whether a run of times, as epoch milliseconds, falls in more than one
- * calendar year. A date label finer than a year then writes its year, so two
- * Decembers or two 5 Decembers never read alike, and a January after a
- * December says it is the next year.
+ * Whether two of a run of times, as epoch milliseconds, would read alike at
+ * `unit` though they fall in different calendar years: they share what the
+ * label shows (the month at `month`; the month and the day at `day` and
+ * `week`, and at a clock unit, which writes the day) and differ in their year.
+ * The labels then write their year, so two Decembers or two 5 Decembers never
+ * read alike.
+ *
+ * Dates that only cross a year do not need it: twelve months from March to
+ * February read `Mar` to `Feb`, and days from 20 December to 10 January read
+ * `Dec 20` to `Jan 10`, because no two of their labels are the same. A `year`
+ * label is its year, and a `quarter` is the catalog's notation, which takes no
+ * year (`formatDate`).
  */
-export function spansYears(times: Iterable<number>): boolean {
-  let first: number | null = null
+export function readAlikeAcrossYears(times: Iterable<number>, unit: TimeLabelUnit): boolean {
+  if (unit === 'year' || unit === 'quarter') return false
+  const years = new Map<string, number>()
   for (const time of times) {
-    const year = new Date(time).getFullYear()
-    if (first === null) first = year
-    else if (year !== first) return true
+    const date = new Date(time)
+    const shown = unit === 'month' ? `${date.getMonth()}` : `${date.getMonth()}-${date.getDate()}`
+    const year = years.get(shown)
+    if (year === undefined) years.set(shown, date.getFullYear())
+    else if (year !== date.getFullYear()) return true
   }
   return false
 }
@@ -198,9 +210,10 @@ export function spansYears(times: Iterable<number>): boolean {
 /**
  * A band axis's labels, one per value, in order. Text is returned as written.
  * Dates (a `date` format) are written at the format's granularity, each with
- * its year when the dates fall in more than one calendar year (`spansYears`):
- * thirteen months from one December to the next read `Dec 2025` and
- * `Dec 2026`, never `Dec` twice.
+ * its year where two of them would otherwise read alike
+ * (`readAlikeAcrossYears`): thirteen months from one December to the next read
+ * `Dec 2025` and `Dec 2026`, never `Dec` twice, and twelve months from March to
+ * February read `Mar` to `Feb`.
  *
  * A band's identity is its value, never this label. Two values can share a
  * label (two quarters a year apart, which the catalog writes without a year),
@@ -215,13 +228,17 @@ export function formatBands(
   if (format?.style !== 'date') {
     return values.map((value) => formatValue(value, format, locale, messages))
   }
+  const granularity = format.granularity ?? 'day'
   const dates = values.map((value) => (typeof value === 'string' ? parseIso(value) : null))
-  const year = spansYears(dates.flatMap((date) => (date === null ? [] : [date.getTime()])))
+  const year = readAlikeAcrossYears(
+    dates.flatMap((date) => (date === null ? [] : [date.getTime()])),
+    granularity,
+  )
   return values.map((value, index) => {
     const date = dates[index]
     return date === null || date === undefined
       ? formatValue(value, format, locale, messages)
-      : formatDate(date, format.granularity ?? 'day', locale, messages, year)
+      : formatDate(date, granularity, locale, messages, year)
   })
 }
 
@@ -353,7 +370,8 @@ function startsDay(date: Date): boolean {
  * A tick on a time axis, at a unit from `timeUnitFor`. A clock tick at the
  * start of a day writes the day instead of `00:00`, so an axis that crosses
  * midnight says which day each run of times belongs to. `year` writes a date's
- * year, for an axis whose dates fall in more than one year (`spansYears`).
+ * year, for an axis two of whose dates would otherwise read alike
+ * (`readAlikeAcrossYears`).
  */
 export function formatTimeTick(
   time: number,
@@ -372,8 +390,8 @@ export function formatTimeTick(
  * A row's time on a time axis, as its readout, the live region and the twin
  * write it. At a clock unit it writes the day and the time, so two rows at
  * 14:00 on two days never read alike, and a reader who hears one row hears
- * its day. `year` writes its year, for rows that fall in more than one year
- * (`spansYears`).
+ * its day. `year` writes its year, for rows two of which would otherwise read
+ * alike (`readAlikeAcrossYears`).
  */
 export function formatInstant(
   time: number,

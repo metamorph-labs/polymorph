@@ -676,7 +676,7 @@ describe('a band of dates', () => {
     expect(keys[12]).toBe('2026-12-01')
   })
 
-  it('writes the year on every month when the months cross a year', () => {
+  it('writes the year on every month where two months a year apart would read alike', () => {
     const model = barChartModel(monthly)
     expect(model.categories[0]).toBe('Dec 2025')
     expect(model.categories[1]).toBe('Jan 2026')
@@ -692,6 +692,31 @@ describe('a band of dates', () => {
     const model = barChartModel({ ...monthly, data: MONTHS.slice(1) })
     expect(model.categories[0]).toBe('Jan')
     expect(model.categories.at(-1)).toBe('Dec')
+  })
+
+  it('writes twelve months across a new year as the months alone, because none reads alike', () => {
+    const twelve = Array.from({ length: 12 }, (_, offset) => {
+      const at = 2 + offset
+      const month = `${2025 + Math.floor(at / 12)}-${String((at % 12) + 1).padStart(2, '0')}-01`
+      return { month, churned: 10 + offset }
+    })
+    const model = barChartModel({ ...monthly, data: twelve })
+    expect(model.categories).toEqual([
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+      'Jan',
+      'Feb',
+    ])
+    const labels = (model.axes?.x ?? []).map((tick) => tick.label).filter((label) => label !== '')
+    expect(labels.some((label) => /\d{4}/.test(label))).toBe(false)
   })
 
   it('writes the year on days that fall in more than one year', () => {

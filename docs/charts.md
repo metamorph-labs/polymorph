@@ -507,13 +507,17 @@ together than that: weekly rows on an axis that steps by the month read as the d
 starts (`Oct 6`), never as four `Oct`s. A `format.granularity` on the x axis labels the ticks and
 the rows at that granularity whatever the step.
 
-A date below a year writes its year when the dates it labels fall in more than one calendar year
-(`spansYears`): on a time axis when its ticks or its rows do, on a band of dates (`formatBands`)
-and on a Heatmap's dated columns when the bands do. Thirteen months from one December to the next
-read `Dec 2025` to `Dec 2026`, and days a year apart `Dec 5, 2025` and `Dec 5, 2026`, in the
-locale's own form. A quarter is the catalog's notation (`ChartMessages.quarter`) and takes no year,
-so two quarters a year apart read alike; a band is keyed by its value, never by its label, so they
-are still two bands. On iOS and Android a time axis labels its ticks and rows at a day or coarser,
+A date below a year writes its year only where, without it, two of the labels written would read
+alike across years (`readAlikeAcrossYears`): two of the dates fall in different calendar years and
+share what the label shows, the month on a `month` label, the month and the day on a `day` or
+`week` label, and the day under a time of day. The dates compared are a time axis's ticks with
+its rows for the ticks, its rows for the rows, a band of dates (`formatBands`) and a Heatmap's
+dated columns. Thirteen months from one December to the next read `Dec 2025` to `Dec 2026`, and
+days a year apart `Dec 5, 2025` and `Dec 5, 2026`, in the locale's own form. Twelve months from
+March to February read `Mar` to `Feb`, and days from 20 December to 10 January `Dec 20` to
+`Jan 10`, because no two of their labels are the same. A `year` label is its year. A quarter is
+the catalog's notation (`ChartMessages.quarter`) and takes no year, so two quarters a year apart
+read alike; a band is keyed by its value, never by its label, so they are still two bands. On iOS and Android a time axis labels its ticks and rows at a day or coarser,
 at the unit the step implies, and a date there takes no year.
 
 A label is centred on its tick. An x-axis label that centred would be drawn past an end of

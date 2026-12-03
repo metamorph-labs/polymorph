@@ -538,6 +538,9 @@ describe('rows of calendar dates on a time axis', () => {
     })
   const chart = (data: ChartDatum[]) =>
     input({ data, series: one, box: { width: 600, height: 200 } })
+  /** The x axis's drawn labels. */
+  const tickLabels = (model: ReturnType<typeof lineChartModel>) =>
+    (model.axes?.x ?? []).map((tick) => tick.label).filter((label) => label !== '')
 
   it('names each weekly row by its week, where the ticks step by the month', () => {
     const weeks = every('2026-03-02', 7, 20)
@@ -547,11 +550,10 @@ describe('rows of calendar dates on a time axis', () => {
     expect(new Set(model.categories).size).toBe(20)
     expect(new Set(model.twin.rows.map((row) => row[0])).size).toBe(20)
     // The ticks still step by the month.
-    const labels = (model.axes?.x ?? []).map((tick) => tick.label).filter((label) => label !== '')
-    expect(labels).toContain('May')
+    expect(tickLabels(model)).toContain('May')
   })
 
-  it('names each day by its date and year when the days fall in more than one year', () => {
+  it('names each day by its date and year where two days a year apart would read alike', () => {
     const days = every('2025-11-01', 1, 400)
     const model = lineChartModel(chart(days))
     expect(model.categories[0]).toBe('Nov 1, 2025')
@@ -560,6 +562,13 @@ describe('rows of calendar dates on a time axis', () => {
     expect(lineChartReadout(chart(days), model, read(34, 400)).announcement).toMatch(
       /^Dec 5, 2025: Opened/,
     )
+  })
+
+  it('names days that only cross a new year without their year', () => {
+    const model = lineChartModel(chart(every('2025-12-20', 1, 22)))
+    expect(model.categories[0]).toBe('Dec 20')
+    expect(model.categories[21]).toBe('Jan 10')
+    expect(tickLabels(model).filter((label) => /\d{4}/.test(label))).toEqual([])
   })
 
   /** `count` months from the first of `month` (1–12) in `year`, as calendar dates. */
@@ -575,21 +584,34 @@ describe('rows of calendar dates on a time axis', () => {
     expect(model.categories[0]).toBe('Dec 2025')
     expect(model.categories[1]).toBe('Jan 2026')
     expect(model.categories[12]).toBe('Dec 2026')
+    // Ticks labelled as months, with the rows, hold two Decembers, so they write their years too.
+    const monthly = lineChartModel({
+      ...chart(months(2025, 12, 13)),
+      x: { key: 'day', scale: 'time', format: { style: 'date', granularity: 'month' } },
+    })
+    const labels = tickLabels(monthly)
+    expect(labels.length).toBeGreaterThanOrEqual(3)
+    expect(labels.filter((label) => !/^[A-Z][a-z]{2} 202\d$/.test(label))).toEqual([])
   })
 
-  it('writes the year on the months and on the ticks when the months cross a year', () => {
-    const model = lineChartModel(chart(months(2025, 10, 6)))
+  it('names twelve months across a new year by their months alone, on the rows and the ticks', () => {
+    const model = lineChartModel(chart(months(2025, 3, 12)))
     expect(model.categories).toEqual([
-      'Oct 2025',
-      'Nov 2025',
-      'Dec 2025',
-      'Jan 2026',
-      'Feb 2026',
-      'Mar 2026',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+      'Jan',
+      'Feb',
     ])
-    const labels = (model.axes?.x ?? []).map((tick) => tick.label).filter((label) => label !== '')
-    expect(labels.length).toBeGreaterThanOrEqual(3)
-    expect(labels.every((label) => /^[A-Z][a-z]{2} 202[56]$/.test(label))).toBe(true)
+    // The ticks step by the quarter, which the catalog writes without a year.
+    expect(tickLabels(model)).toEqual(['Q1', 'Q2', 'Q3', 'Q4', 'Q1', 'Q2'])
 
     // Within one year, months and ticks are the months alone.
     const within = lineChartModel(chart(months(2026, 3, 6)))
