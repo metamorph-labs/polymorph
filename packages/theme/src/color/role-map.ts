@@ -2,7 +2,7 @@ import type { Axes, ContrastTemperament, Depth } from '../axes'
 import type { ColorRole, StatusTone } from '../roles'
 import type { ChromaBudget } from '../seeds'
 import type { Mode } from '../theme'
-import { shiftStep, type RampStep } from './ramp'
+import { LIGHTNESS_LADDER, shiftStep, type RampStep } from './ramp'
 
 /**
  * Role -> (ramp, step). This table is the system's colour design: a changed row
@@ -38,6 +38,13 @@ export interface StepRef {
 
 export type RoleSource =
   | ({ kind: 'step'; alpha?: number } & StepRef)
+  /**
+   * The ramp's colour at a lightness between two of its steps: its hue, and
+   * the chroma its curve has there. Only the washes use it, because their
+   * lightness is derived from the surfaces they are drawn on
+   * (`washLightness`), not read from the ladder.
+   */
+  | { kind: 'at'; ramp: RampName; lightness: number }
   /** Picks the candidate most legible on `against`. A derived decision. */
   | { kind: 'bestOn'; against: ColorRole; candidates: readonly StepRef[] }
   /**
@@ -70,7 +77,8 @@ export type RoleMap = Record<ColorRole, RoleSource>
  */
 export const SOLID_LADDER: Mode = 'light'
 
-type FillLevel = 'rest' | 'hover' | 'active'
+/** A fill's or a wash's state: at rest, under the pointer, pressed. */
+export type FillLevel = 'rest' | 'hover' | 'active'
 
 /**
  * The ink budget's accent fills: **the only exception to `SOLID_LADDER`.**
@@ -318,13 +326,14 @@ const DARK_BORDER_SOURCE: StepRef = { ramp: 'neutral', step: 1, ladder: 'light' 
  * under 3:1 on a raised dark surface, and L 0.68, which the pointer's edge
  * takes. A translucent edge composites over whatever it sits on, so one alpha
  * gives nearly one ratio on every surface. The alpha is the least that clears
- * 3:1 on every surface and wash of the shipped pairings (0.415, on a stark
- * achromatic system's selected surface) with a margin of 0.005.
+ * 3:1 on every surface and wash of the shipped pairings (0.43, on a stark
+ * system's pressed accent wash at the high chroma budget) with a margin of
+ * 0.005.
  *
  * These edges are much stronger than the reference's `--input`, which is its
  * `--border` (L 0.922, 1.26:1 on white) in light mode and white at 15% in dark.
  */
-const DARK_FIELD_ALPHA = 0.42
+const DARK_FIELD_ALPHA = 0.435
 
 /** The neutral steps of a control's edge, at rest and under the pointer, per mode. */
 const EDGE_STEPS: Record<Mode, { field?: RampStep; strong: RampStep }> = {
@@ -386,6 +395,75 @@ function inkSelectedStep(mode: Mode, deepest: RampStep): RampStep {
  * it. The law therefore fails a selected surface one step from the hover fill.
  */
 export const INK_SELECTED_MIN_DELTA_L = 0.025
+
+/**
+ * The backgrounds a wash is drawn on: the page and the three surfaces. A
+ * soft Badge, an Avatar's initials, an Alert or a selected row can sit on any
+ * of them. `bg.subtle` is not one of them: in light mode it is the neutral
+ * wash, at the wash's own lightness (`washLightness`), and in dark mode it lies
+ * below `bg.surface`, so a wash that clears the surfaces clears it too.
+ */
+export const WASH_SURFACES = [
+  'bg.app',
+  'bg.surface',
+  'bg.raised',
+  'bg.overlay',
+] as const satisfies readonly ColorRole[]
+
+/**
+ * **A wash is a mark on its surface, so it stands past every surface it is
+ * drawn on, towards the mode's text: darker in light mode, lighter in dark
+ * mode.**
+ *
+ * A wash at a fixed ladder step cannot do this. In dark mode the surfaces rise
+ * with elevation through steps 1 to 5 (6 under a stark temperament), so a
+ * wash at step 3 has the card's lightness and is darker than a raised or
+ * overlay surface, and an Avatar's initials or a soft Badge reads as a hole in
+ * the card. A mark drawn lighter than its surface in dark mode reads as on it,
+ * as a mark drawn darker does in light mode. So a wash's lightness is derived
+ * from the surfaces' (`washLightness`), and its hue and chroma are its ramp's
+ * at that lightness.
+ *
+ * The floor is the least lightness difference at which a reader tells a fill
+ * from the surface under it, the floor an achromatic selected surface is
+ * already held to (`INK_SELECTED_MIN_DELTA_L`): one light step, 0.015, is
+ * under it and two are over it. The law suite holds every wash to it on every
+ * surface in `WASH_SURFACES`, in both modes.
+ */
+export const WASH_MIN_DELTA_L = INK_SELECTED_MIN_DELTA_L
+
+/**
+ * How far a resting wash stands from the deepest surface (light) or the
+ * lightest one (dark): two steps of the light ladder at its surface end, the
+ * reference's wash on its page (L 0.97 on 1). A light system with a white page
+ * draws its wash at step 3's lightness. The 0.005 over `WASH_MIN_DELTA_L`
+ * absorbs the rounding of the emitted channels.
+ */
+const WASH_LIFT = 0.03
+
+/**
+ * The lightness between a wash's states, rest to hover to pressed: the light
+ * ladder's step between its washes (0.97, 0.955, 0.94), in both modes. It
+ * puts a stark system's dark pressed wash at L 0.39, where accent text clears
+ * Lc 60 by little more than 1 and a field's edge clears 3:1 with
+ * `DARK_FIELD_ALPHA`'s margin; a larger step would take both under.
+ */
+const WASH_STATE_STEP = 0.015
+
+const WASH_LEVELS: readonly FillLevel[] = ['rest', 'hover', 'active']
+
+/**
+ * A wash's lightness in one state, from the lightnesses of the backgrounds it
+ * is drawn on (`WASH_SURFACES`): `WASH_LIFT` past the deepest of them in light
+ * mode and past the lightest in dark mode, and `WASH_STATE_STEP` further for
+ * each state after rest. Rounded to three places, as the ladders are written.
+ */
+export function washLightness(mode: Mode, surfaces: readonly number[], level: FillLevel): number {
+  const distance = WASH_LIFT + WASH_STATE_STEP * WASH_LEVELS.indexOf(level)
+  const lightness =
+    mode === 'light' ? Math.min(...surfaces) - distance : Math.max(...surfaces) + distance
+  return Math.round(lightness * 1000) / 1000
+}
 
 function backgroundSteps(mode: Mode, spread: number, tinted: boolean): BackgroundSteps {
   const base = BG_BASE[mode]
@@ -492,6 +570,18 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
     step,
   })
   /**
+   * A wash: the ramp's colour at the lightness that stands it past every
+   * surface it is drawn on (`washLightness`).
+   */
+  const washSurfaces = [bg.app, bg.surface, bg.raised, bg.overlay].map(
+    (step) => LIGHTNESS_LADDER[mode][step - 1] ?? 0,
+  )
+  const wash = (ramp: RampName, level: FillLevel): RoleSource => ({
+    kind: 'at',
+    ramp,
+    lightness: washLightness(mode, washSurfaces, level),
+  })
+  /**
    * Glow: the solid fill at low alpha, so a halo matches its element. Pinned to
    * `SOLID_LADDER` like the fills, because a halo that changed with the mode
    * would look like a different signal.
@@ -544,10 +634,10 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
     'accent.bgHover': accentSolid('hover'),
     'accent.bgActive': accentSolid('active'),
     // No branch needed: under `none` the accent ramp is the neutral ramp
-    // (`generateRamps`), so these resolve to the surfaces' wash steps.
-    'accent.subtle': accent(3),
-    'accent.subtleHover': accent(4),
-    'accent.subtleActive': accent(5),
+    // (`generateRamps`), so these resolve to a neutral wash.
+    'accent.subtle': wash('accent', 'rest'),
+    'accent.subtleHover': wash('accent', 'hover'),
+    'accent.subtleActive': wash('accent', 'active'),
     // An achromatic system has no link colour, so accent text is primary text.
     'accent.text': isInk ? neutral(TEXT_STEPS.primary) : accent(11),
     /**
@@ -656,14 +746,15 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
         },
 
     // Each status family has the accent family's shape at its own hue: pinned
-    // solid fills at steps 9 -> 10 -> 11, washes 3 -> 4, step-11 text, a border
-    // on the border ladder and a contrast pole chosen for legibility.
+    // solid fills at steps 9 -> 10 -> 11, three washes past the surfaces
+    // (`wash`), step-11 text, a border at its step 9 and a contrast pole
+    // chosen for legibility.
     'danger.solid': solid('danger', 9),
     'danger.solidHover': solid('danger', 10),
     'danger.solidActive': solid('danger', 11),
-    'danger.subtle': status('danger', 3),
-    'danger.subtleHover': status('danger', 4),
-    'danger.subtleActive': status('danger', 5),
+    'danger.subtle': wash('danger', 'rest'),
+    'danger.subtleHover': wash('danger', 'hover'),
+    'danger.subtleActive': wash('danger', 'active'),
     'danger.text': status('danger', 11),
     'danger.border': statusBorder('danger'),
     'danger.contrast': statusContrast('danger'),
@@ -671,9 +762,9 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
     'warning.solid': solid('warning', 9),
     'warning.solidHover': solid('warning', 10),
     'warning.solidActive': solid('warning', 11),
-    'warning.subtle': status('warning', 3),
-    'warning.subtleHover': status('warning', 4),
-    'warning.subtleActive': status('warning', 5),
+    'warning.subtle': wash('warning', 'rest'),
+    'warning.subtleHover': wash('warning', 'hover'),
+    'warning.subtleActive': wash('warning', 'active'),
     'warning.text': status('warning', 11),
     'warning.border': statusBorder('warning'),
     'warning.contrast': statusContrast('warning'),
@@ -681,9 +772,9 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
     'success.solid': solid('success', 9),
     'success.solidHover': solid('success', 10),
     'success.solidActive': solid('success', 11),
-    'success.subtle': status('success', 3),
-    'success.subtleHover': status('success', 4),
-    'success.subtleActive': status('success', 5),
+    'success.subtle': wash('success', 'rest'),
+    'success.subtleHover': wash('success', 'hover'),
+    'success.subtleActive': wash('success', 'active'),
     'success.text': status('success', 11),
     'success.border': statusBorder('success'),
     'success.contrast': statusContrast('success'),
@@ -691,24 +782,24 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
     'info.solid': solid('info', 9),
     'info.solidHover': solid('info', 10),
     'info.solidActive': solid('info', 11),
-    'info.subtle': status('info', 3),
-    'info.subtleHover': status('info', 4),
-    'info.subtleActive': status('info', 5),
+    'info.subtle': wash('info', 'rest'),
+    'info.subtleHover': wash('info', 'hover'),
+    'info.subtleActive': wash('info', 'active'),
     'info.text': status('info', 11),
     'info.border': statusBorder('info'),
     'info.contrast': statusContrast('info'),
     'info.glow': glow('info'),
 
     // Selection is quieter than hover, so a selected row does not outweigh the
-    // row under the pointer. It sits one step below the hover wash, with its
-    // own text and border.
+    // row under the pointer. It is the resting wash, a state below the hover
+    // wash, with its own text and border.
     //
-    // Under `none` that fails arithmetically: `accent(3)` is the step
-    // `bg.subtle` already uses, so a wash would leave the row unchanged. An
-    // achromatic system selects with its ink fill instead, and the label
-    // inverts with it, like `accent.contrast`.
-    'selection.bg': isInk ? accentSolid('rest') : accent(3),
-    'selection.bgHover': isInk ? accentSolid('hover') : accent(4),
+    // Under `none` that fails arithmetically: in light mode the resting wash
+    // has the lightness of `bg.subtle`, the hover fill, and no hue, so a wash
+    // would leave the row unchanged. An achromatic system selects with its ink
+    // fill instead, and the label inverts with it, like `accent.contrast`.
+    'selection.bg': isInk ? accentSolid('rest') : wash('accent', 'rest'),
+    'selection.bgHover': isInk ? accentSolid('hover') : wash('accent', 'hover'),
     'selection.text': isInk ? accentContrast('selection.bg') : accent(11),
     // The border ladder at the accent hue, strong position. A selected row's
     // edge acts like a status edge, and the default position barely reaches the
@@ -727,7 +818,7 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
     // the mode (`INK_SELECTED_SHIFT`), so a selected row is a visible step from
     // the surface it sits on and from the hover fill, `bg.subtle`. It has no
     // deeper hover step: secondary text is at its floor on this one.
-    'selection.surface': isInk ? inkSurface : accent(3),
-    'selection.surfaceHover': isInk ? inkSurface : accent(4),
+    'selection.surface': isInk ? inkSurface : wash('accent', 'rest'),
+    'selection.surfaceHover': isInk ? inkSurface : wash('accent', 'hover'),
   }
 }

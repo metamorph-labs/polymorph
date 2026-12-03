@@ -1918,25 +1918,25 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 150
         },
         "accent.subtle": {
-          "hex": "#0e1825",
+          "hex": "#1d324d",
           "alpha": 1,
-          "r": 14,
-          "g": 24,
-          "b": 37
+          "r": 29,
+          "g": 50,
+          "b": 77
         },
         "accent.subtleHover": {
-          "hex": "#132133",
+          "hex": "#1f3654",
           "alpha": 1,
-          "r": 19,
-          "g": 33,
-          "b": 51
+          "r": 31,
+          "g": 54,
+          "b": 84
         },
         "accent.subtleActive": {
-          "hex": "#192b41",
+          "hex": "#213a59",
           "alpha": 1,
-          "r": 25,
-          "g": 43,
-          "b": 65
+          "r": 33,
+          "g": 58,
+          "b": 89
         },
         "accent.text": {
           "hex": "#a7ceff",
@@ -2024,7 +2024,7 @@ exports[`the quiet example > matches its snapshot 1`] = `
         },
         "border.field": {
           "hex": "#ffffff",
-          "alpha": 0.42,
+          "alpha": 0.435,
           "r": 255,
           "g": 255,
           "b": 255
@@ -2065,25 +2065,25 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 59
         },
         "danger.subtle": {
-          "hex": "#231210",
+          "hex": "#4a2523",
           "alpha": 1,
-          "r": 35,
-          "g": 18,
-          "b": 16
+          "r": 74,
+          "g": 37,
+          "b": 35
         },
         "danger.subtleHover": {
-          "hex": "#311917",
+          "hex": "#502825",
           "alpha": 1,
-          "r": 49,
-          "g": 25,
-          "b": 23
+          "r": 80,
+          "g": 40,
+          "b": 37
         },
         "danger.subtleActive": {
-          "hex": "#3f201e",
+          "hex": "#562b28",
           "alpha": 1,
-          "r": 63,
-          "g": 32,
-          "b": 30
+          "r": 86,
+          "g": 43,
+          "b": 40
         },
         "danger.text": {
           "hex": "#ffb5ae",
@@ -2135,25 +2135,25 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 0
         },
         "warning.subtle": {
-          "hex": "#1f1507",
+          "hex": "#422d0c",
           "alpha": 1,
-          "r": 31,
-          "g": 21,
-          "b": 7
+          "r": 66,
+          "g": 45,
+          "b": 12
         },
         "warning.subtleHover": {
-          "hex": "#2b1e09",
+          "hex": "#47300c",
           "alpha": 1,
-          "r": 43,
-          "g": 30,
-          "b": 9
+          "r": 71,
+          "g": 48,
+          "b": 12
         },
         "warning.subtleActive": {
-          "hex": "#38260c",
+          "hex": "#4c340d",
           "alpha": 1,
-          "r": 56,
-          "g": 38,
-          "b": 12
+          "r": 76,
+          "g": 52,
+          "b": 13
         },
         "warning.text": {
           "hex": "#f4c178",
@@ -2205,25 +2205,25 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 63
         },
         "success.subtle": {
-          "hex": "#0f1a11",
+          "hex": "#203825",
           "alpha": 1,
-          "r": 15,
-          "g": 26,
-          "b": 17
+          "r": 32,
+          "g": 56,
+          "b": 37
         },
         "success.subtleHover": {
-          "hex": "#152518",
+          "hex": "#223d28",
           "alpha": 1,
-          "r": 21,
-          "g": 37,
-          "b": 24
+          "r": 34,
+          "g": 61,
+          "b": 40
         },
         "success.subtleActive": {
-          "hex": "#1b3020",
+          "hex": "#24412b",
           "alpha": 1,
-          "r": 27,
-          "g": 48,
-          "b": 32
+          "r": 36,
+          "g": 65,
+          "b": 43
         },
         "success.text": {
           "hex": "#a1dbac",
@@ -2275,25 +2275,25 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 142
         },
         "info.subtle": {
-          "hex": "#0a1923",
+          "hex": "#15354a",
           "alpha": 1,
-          "r": 10,
-          "g": 25,
-          "b": 35
+          "r": 21,
+          "g": 53,
+          "b": 74
         },
         "info.subtleHover": {
-          "hex": "#0e2330",
+          "hex": "#163950",
           "alpha": 1,
-          "r": 14,
-          "g": 35,
-          "b": 48
+          "r": 22,
+          "g": 57,
+          "b": 80
         },
         "info.subtleActive": {
-          "hex": "#132d3e",
+          "hex": "#173d55",
           "alpha": 1,
-          "r": 19,
-          "g": 45,
-          "b": 62
+          "r": 23,
+          "g": 61,
+          "b": 85
         },
         "info.text": {
           "hex": "#94d3ff",
@@ -2324,18 +2324,18 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 179
         },
         "selection.bg": {
-          "hex": "#0e1825",
+          "hex": "#1d324d",
           "alpha": 1,
-          "r": 14,
-          "g": 24,
-          "b": 37
+          "r": 29,
+          "g": 50,
+          "b": 77
         },
         "selection.bgHover": {
-          "hex": "#132133",
+          "hex": "#1f3654",
           "alpha": 1,
-          "r": 19,
-          "g": 33,
-          "b": 51
+          "r": 31,
+          "g": 54,
+          "b": 84
         },
         "selection.text": {
           "hex": "#a7ceff",
@@ -2352,18 +2352,18 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 158
         },
         "selection.surface": {
-          "hex": "#0e1825",
+          "hex": "#1d324d",
           "alpha": 1,
-          "r": 14,
-          "g": 24,
-          "b": 37
+          "r": 29,
+          "g": 50,
+          "b": 77
         },
         "selection.surfaceHover": {
-          "hex": "#132133",
+          "hex": "#1f3654",
           "alpha": 1,
-          "r": 19,
-          "g": 33,
-          "b": 51
+          "r": 31,
+          "g": 54,
+          "b": 84
         }
       },
       "gradient": {
@@ -2764,25 +2764,25 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 254
         },
         "accent.subtle": {
-          "hex": "#0e1825",
+          "hex": "#1d324d",
           "alpha": 1,
-          "r": 14,
-          "g": 24,
-          "b": 37
+          "r": 29,
+          "g": 50,
+          "b": 77
         },
         "accent.subtleHover": {
-          "hex": "#132133",
+          "hex": "#1f3654",
           "alpha": 1,
-          "r": 19,
-          "g": 33,
-          "b": 51
+          "r": 31,
+          "g": 54,
+          "b": 84
         },
         "accent.subtleActive": {
-          "hex": "#192b41",
+          "hex": "#213a59",
           "alpha": 1,
-          "r": 25,
-          "g": 43,
-          "b": 65
+          "r": 33,
+          "g": 58,
+          "b": 89
         },
         "accent.text": {
           "hex": "#a7ceff",
@@ -2856,7 +2856,7 @@ exports[`the quiet example > matches its snapshot 1`] = `
         },
         "border.field": {
           "hex": "#ffffff",
-          "alpha": 0.42,
+          "alpha": 0.435,
           "r": 255,
           "g": 255,
           "b": 255
@@ -2869,25 +2869,25 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 255
         },
         "danger.subtle": {
-          "hex": "#231210",
+          "hex": "#4a2523",
           "alpha": 1,
-          "r": 35,
-          "g": 18,
-          "b": 16
+          "r": 74,
+          "g": 37,
+          "b": 35
         },
         "danger.subtleHover": {
-          "hex": "#311917",
+          "hex": "#502825",
           "alpha": 1,
-          "r": 49,
-          "g": 25,
-          "b": 23
+          "r": 80,
+          "g": 40,
+          "b": 37
         },
         "danger.subtleActive": {
-          "hex": "#3f201e",
+          "hex": "#562b28",
           "alpha": 1,
-          "r": 63,
-          "g": 32,
-          "b": 30
+          "r": 86,
+          "g": 43,
+          "b": 40
         },
         "danger.text": {
           "hex": "#ffb5ae",
@@ -2904,25 +2904,25 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 104
         },
         "warning.subtle": {
-          "hex": "#1f1507",
+          "hex": "#422d0c",
           "alpha": 1,
-          "r": 31,
-          "g": 21,
-          "b": 7
+          "r": 66,
+          "g": 45,
+          "b": 12
         },
         "warning.subtleHover": {
-          "hex": "#2b1e09",
+          "hex": "#47300c",
           "alpha": 1,
-          "r": 43,
-          "g": 30,
-          "b": 9
+          "r": 71,
+          "g": 48,
+          "b": 12
         },
         "warning.subtleActive": {
-          "hex": "#38260c",
+          "hex": "#4c340d",
           "alpha": 1,
-          "r": 56,
-          "g": 38,
-          "b": 12
+          "r": 76,
+          "g": 52,
+          "b": 13
         },
         "warning.text": {
           "hex": "#f4c178",
@@ -2939,25 +2939,25 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 0
         },
         "success.subtle": {
-          "hex": "#0f1a11",
+          "hex": "#203825",
           "alpha": 1,
-          "r": 15,
-          "g": 26,
-          "b": 17
+          "r": 32,
+          "g": 56,
+          "b": 37
         },
         "success.subtleHover": {
-          "hex": "#152518",
+          "hex": "#223d28",
           "alpha": 1,
-          "r": 21,
-          "g": 37,
-          "b": 24
+          "r": 34,
+          "g": 61,
+          "b": 40
         },
         "success.subtleActive": {
-          "hex": "#1b3020",
+          "hex": "#24412b",
           "alpha": 1,
-          "r": 27,
-          "g": 48,
-          "b": 32
+          "r": 36,
+          "g": 65,
+          "b": 43
         },
         "success.text": {
           "hex": "#a1dbac",
@@ -2974,25 +2974,25 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 111
         },
         "info.subtle": {
-          "hex": "#0a1923",
+          "hex": "#15354a",
           "alpha": 1,
-          "r": 10,
-          "g": 25,
-          "b": 35
+          "r": 21,
+          "g": 53,
+          "b": 74
         },
         "info.subtleHover": {
-          "hex": "#0e2330",
+          "hex": "#163950",
           "alpha": 1,
-          "r": 14,
-          "g": 35,
-          "b": 48
+          "r": 22,
+          "g": 57,
+          "b": 80
         },
         "info.subtleActive": {
-          "hex": "#132d3e",
+          "hex": "#173d55",
           "alpha": 1,
-          "r": 19,
-          "g": 45,
-          "b": 62
+          "r": 23,
+          "g": 61,
+          "b": 85
         },
         "info.text": {
           "hex": "#94d3ff",
@@ -3009,18 +3009,18 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 231
         },
         "selection.bg": {
-          "hex": "#0e1825",
+          "hex": "#1d324d",
           "alpha": 1,
-          "r": 14,
-          "g": 24,
-          "b": 37
+          "r": 29,
+          "g": 50,
+          "b": 77
         },
         "selection.bgHover": {
-          "hex": "#132133",
+          "hex": "#1f3654",
           "alpha": 1,
-          "r": 19,
-          "g": 33,
-          "b": 51
+          "r": 31,
+          "g": 54,
+          "b": 84
         },
         "selection.text": {
           "hex": "#a7ceff",
@@ -3037,18 +3037,18 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 158
         },
         "selection.surface": {
-          "hex": "#0e1825",
+          "hex": "#1d324d",
           "alpha": 1,
-          "r": 14,
-          "g": 24,
-          "b": 37
+          "r": 29,
+          "g": 50,
+          "b": 77
         },
         "selection.surfaceHover": {
-          "hex": "#132133",
+          "hex": "#1f3654",
           "alpha": 1,
-          "r": 19,
-          "g": 33,
-          "b": 51
+          "r": 31,
+          "g": 54,
+          "b": 84
         }
       },
       "chart": {

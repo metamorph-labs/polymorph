@@ -1,6 +1,7 @@
 import { converter } from 'culori'
 
 import {
+  FOCUS_WASHES,
   isDelineation,
   LAWFUL_GRADIENT_PAIRINGS,
   LAWFUL_PAIRINGS,
@@ -47,6 +48,7 @@ import {
   gamutMap,
   generateNeutralRamp,
   generateRamp,
+  rampColorAt,
   STATUS_CHROMA_HARMONY,
   STATUS_HUES,
   SURFACE_TINT_CHROMA,
@@ -54,7 +56,14 @@ import {
   type Oklch,
   type Ramp,
 } from './ramp'
-import { buildRoleMap, type RampName, type RoleMap, type StepRef } from './role-map'
+import {
+  buildRoleMap,
+  WASH_MIN_DELTA_L,
+  WASH_SURFACES,
+  type RampName,
+  type RoleMap,
+  type StepRef,
+} from './role-map'
 
 /**
  * Seeds + axes -> every colour role, in both modes, with the contrast law
@@ -209,10 +218,13 @@ function seedRoles(
   const working: Partial<Record<ColorRole, WorkingColor>> = {}
   const lookup = (ref: StepRef): Oklch => ramps[ref.ladder ?? mode][ref.ramp][ref.step]
 
-  // Pass 1: everything with a literal (ramp, step).
+  // Pass 1: everything with a literal (ramp, step), and the washes, each at
+  // its lightness on its ramp.
   for (const [role, source] of Object.entries(roleMap) as [ColorRole, RoleMap[ColorRole]][]) {
-    if (source.kind !== 'step') continue
-    working[role] = { oklch: lookup(source), alpha: source.alpha ?? 1 }
+    if (source.kind === 'step') working[role] = { oklch: lookup(source), alpha: source.alpha ?? 1 }
+    if (source.kind === 'at') {
+      working[role] = { oklch: rampColorAt(ramps[mode][source.ramp], source.lightness), alpha: 1 }
+    }
   }
 
   // The palette's pins replace what pass 1 derived, before pass 2, so a label
@@ -545,6 +557,41 @@ export function auditPairings(colors: ColorRoleValues): PairingResult[] {
       passes: pairingPasses(pairing, foreground, background),
     }
   })
+}
+
+/**
+ * The fills a member draws as a mark on a surface: the accent and status
+ * washes in each state, and the selected fills and surfaces.
+ */
+const WASHES: readonly ColorRole[] = [...FOCUS_WASHES, 'selection.bg', 'selection.bgHover']
+
+/** One wash on one surface it is drawn on. */
+export interface WashResult {
+  wash: ColorRole
+  surface: (typeof WASH_SURFACES)[number]
+  /**
+   * The lightness difference in OKLCH towards the mode's text: the surface's
+   * minus the wash's in light mode, the wash's minus the surface's in dark
+   * mode. Negative where the wash is on the wrong side of the surface.
+   */
+  margin: number
+  passes: boolean
+}
+
+/**
+ * The wash law, measured from the emitted strings: every wash stands past
+ * every surface it is drawn on by `WASH_MIN_DELTA_L`, darker in light mode and
+ * lighter in dark mode (`washLightness`).
+ */
+export function auditWashes(colors: ColorRoleValues, mode: Mode): WashResult[] {
+  const lightness = (role: ColorRole) => parseEmitted(colors[role]).l
+  return WASHES.flatMap((wash) =>
+    WASH_SURFACES.map((surface) => {
+      const apart = lightness(surface) - lightness(wash)
+      const margin = mode === 'light' ? apart : -apart
+      return { wash, surface, margin, passes: margin >= WASH_MIN_DELTA_L }
+    }),
+  )
 }
 
 /** One gradient pairing's outcome, measured at the worse stop. */

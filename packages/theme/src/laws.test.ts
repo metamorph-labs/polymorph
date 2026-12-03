@@ -7,16 +7,19 @@ import { AXIS_NAMES, AXIS_VALUES, DENSITIES, ORNAMENTS, type Axes } from './axes
 import { converter } from 'culori'
 
 import { apcaLc, composite, wcagRatio, type Translucent } from './color/contrast'
-import { RAMP_STEPS, toCssColor } from './color/ramp'
+import { RAMP_STEPS, rampColorAt, toCssColor } from './color/ramp'
 import {
+  buildRoleMap,
   FOCUS_RING_ALPHA,
   INK_SELECTED_MIN_DELTA_L,
   TEMPERAMENT_UNDERLINE_ALPHA,
+  WASH_MIN_DELTA_L,
 } from './color/role-map'
 import {
   auditGlassPairings,
   auditGradientPairings,
   auditPairings,
+  auditWashes,
   generateAllRamps,
 } from './color/resolve'
 import { auditCoherence, coherenceMessage } from './coherence'
@@ -275,6 +278,25 @@ describe('contrast law: every system × every palette, both modes', () => {
       }),
     )
     expect(faint).toEqual([])
+  })
+
+  it('stands every wash past every surface it is drawn on: darker in light mode, lighter in dark', () => {
+    // A soft Badge, an Avatar's initials, an Alert or a selected row is a mark
+    // on its surface. Drawn on the surface's side of it, it reads as a hole: in
+    // dark mode a wash at the card's step was darker than a raised or overlay
+    // surface. Hue alone does not say which side a fill is on.
+    const wrongSide = PAIRINGS.flatMap((pair) =>
+      MODES.flatMap((mode) =>
+        auditWashes(pair.resolved.color[mode], mode)
+          .filter((result) => !result.passes)
+          .map(
+            (result) =>
+              `${pair.id} ${mode}: ${result.wash} on ${result.surface} stands ` +
+              `ΔL ${result.margin.toFixed(3)} past it, floor ${WASH_MIN_DELTA_L}`,
+          ),
+      ),
+    )
+    expect(wrongSide).toEqual([])
   })
 
   it('measures every pairing the table names, not a subset', () => {
@@ -1125,7 +1147,7 @@ describe('a glow never stands in for a focus ring', () => {
      * so the ring is darker than every control edge in light mode and lighter
      * than every one in dark mode, and a focused field's edge changes colour as
      * well as thickness. A field's edge is held to 3:1, so the flagship draws
-     * it at the neutral ladder's step 9 in light mode and in white at 42% in
+     * it at the neutral ladder's step 9 in light mode and in white at 43.5% in
      * dark mode where the reference's `--input` is its `--border` (1.26:1 on
      * white) and white at 15%. Hairlines keep the reference's `--border`.
      */
@@ -1146,7 +1168,7 @@ describe('a glow never stands in for a focus ring', () => {
     expect(flagship.color.light['border.default']).toBe('#e5e5e5')
     expect(flagship.color.dark['border.default']).toBe('rgb(255 255 255 / 0.1)')
     expect(flagship.color.light['border.field']).toBe('#717171')
-    expect(flagship.color.dark['border.field']).toBe('rgb(255 255 255 / 0.42)')
+    expect(flagship.color.dark['border.field']).toBe('rgb(255 255 255 / 0.435)')
   })
 
   it('sets the resting underline strength by temperament: 0.4, 0.5, or full', () => {
@@ -1374,15 +1396,17 @@ describe('the ink budget: an accent that is ink, not a hue', () => {
   })
 
   it('takes its washes from the neutral ramp, like the surfaces', () => {
-    // With no brand hue, the wash is the neutral step the surfaces use.
+    // With no brand hue, the wash is the neutral ramp's colour at the wash's
+    // lightness, which stands it past the surfaces (`washLightness`).
     for (const mode of MODES) {
       const colors = ink.color[mode]
-      for (const [role, step] of [
-        ['accent.subtle', 3],
-        ['accent.subtleHover', 4],
-        ['accent.subtleActive', 5],
-      ] as const) {
-        expect(colors[role], `${mode} ${role}`).toBe(toCssColor(inkRamps[mode].neutral[step]))
+      const roleMap = buildRoleMap(exampleInkTheme.axes, mode, 'none')
+      for (const role of ['accent.subtle', 'accent.subtleHover', 'accent.subtleActive'] as const) {
+        const source = roleMap[role]
+        if (source.kind !== 'at') throw new Error(`${role} is not a wash`)
+        expect(colors[role], `${mode} ${role}`).toBe(
+          toCssColor(rampColorAt(inkRamps[mode].neutral, source.lightness)),
+        )
       }
     }
   })
@@ -1394,8 +1418,9 @@ describe('the ink budget: an accent that is ink, not a hue', () => {
   })
 
   it('selects with ink and inverts the label on it', () => {
-    // Under none `accent.subtle` equals `bg.subtle`, so a wash would leave a
-    // selected row unchanged. Ink is the only way left to mark it.
+    // Under none `accent.subtle` has the lightness of `bg.subtle` in light
+    // mode and no hue, so a wash would leave a selected row unchanged. Ink is
+    // the only way left to mark it.
     for (const mode of MODES) {
       const colors = ink.color[mode]
       expect(colors['selection.bg'], `${mode} bg`).toBe(colors['accent.bg'])

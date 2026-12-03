@@ -227,6 +227,25 @@ export function generateRamp(
   })
 }
 
+/**
+ * The ramp's colour at a lightness between two of its steps: the hue, and the
+ * chroma read off the line between the two steps around it, so a colour placed
+ * between steps has the chroma its curve has there. A lightness on a step is
+ * that step's colour. Chroma is reduced to stay in gamut, as on the ladder.
+ */
+export function rampColorAt(ramp: Ramp, lightness: number): Oklch {
+  for (const [index, step] of RAMP_STEPS.entries()) {
+    const from = ramp[step]
+    if (from.l === lightness) return from
+    const to = ramp[stepAt(index + 1)]
+    const share = (lightness - from.l) / (to.l - from.l)
+    if (share > 0 && share < 1) {
+      return gamutMap({ l: lightness, c: from.c + (to.c - from.c) * share, h: from.h })
+    }
+  }
+  throw new Error(`lightness ${lightness} is outside the ramp`)
+}
+
 /** Grey, carrying a trace of the accent hue (`docs/theming.md`). */
 export function generateNeutralRamp(hue: number, tint: number, mode: Mode): Ramp {
   return generateRamp(hue, tint, mode, NEUTRAL_CHROMA_CURVE)

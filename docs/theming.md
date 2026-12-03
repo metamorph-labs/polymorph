@@ -418,7 +418,8 @@ contrast law then checks and repairs the result (`packages/theme/src/color/`).
 
 ### Ramps
 
-Every colour is a (ramp, step) pair, and each step has a fixed meaning:
+Every colour is a ramp's colour at one of its steps, and each step has a fixed meaning. The
+washes are the one family placed by lightness instead ([Light and dark](#light-and-dark)):
 
 | Steps | Use |
 | --- | --- |
@@ -538,7 +539,7 @@ track at rest, and `border.strong` the same edge under the pointer and a slider 
 are held on every text-bearing background and every wash a control may be drawn on
 (`FOCUS_WASHES`). Each `{tone}.border` is held on every text-bearing background, because an
 invalid field draws its edge in `danger.border`. In light mode the field's edge is the neutral
-ladder's step 9 and the pointer's edge step 11. In dark mode the field's edge is white at 42%,
+ladder's step 9 and the pointer's edge step 11. In dark mode the field's edge is white at 43.5%,
 because the dark ladder has no step between L 0.5, under 3:1 on a raised surface, and L 0.68,
 which the pointer's edge takes (`EDGE_STEPS`, `packages/theme/src/color/role-map.ts`). A tone's
 edge is step 9 of its own ramp.
@@ -633,8 +634,22 @@ inputs. It is not an inversion of the light values and not a second hand-maintai
 - **Borders are built differently per mode.** Light borders are opaque neutral steps: hairlines at
   steps 5 to 7, a control's edge at step 9 and under the pointer at step 11. Dark hairlines are
   the light ladder's lightest neutral step at 6% / 10% alpha, a dark control's edge is the same
-  white at 42%, and under the pointer it is the dark ladder's step 9. Each control edge clears 3:1
-  on every surface and wash.
+  white at 43.5%, and under the pointer it is the dark ladder's step 9. Each control edge clears
+  3:1 on every surface and wash.
+- **A wash stands past the surface it is on, in both modes.** A wash (`accent.subtle`, each
+  tone's `subtle`, the selected fills, each at rest, hover and pressed) is a mark on a surface: a
+  soft Badge, an Avatar's initials, an Alert, a selected row. It is darker than every surface it
+  may be drawn on in light mode and lighter than every one in dark mode, because a mark on the
+  surface's side of it reads as a hole. The surfaces are `bg.app`, `bg.surface`, `bg.raised` and
+  `bg.overlay`. A resting wash is ΔL 0.03 past the deepest of them in light mode and the lightest
+  in dark mode, and each state after rest 0.015 further, with its ramp's hue and the chroma the
+  ramp's curve has at that lightness (`washLightness`, `packages/theme/src/color/role-map.ts`).
+  With a white light page that is steps 3 to 5. In dark mode the surfaces rise to step 5 (6
+  under a stark temperament), so a wash at a fixed step would have the card's lightness. The law
+  suite holds every wash at least ΔL 0.025 past every one of those surfaces in both modes
+  (`WASH_MIN_DELTA_L`), the floor an achromatic selected surface is held to. `bg.subtle` is not
+  one of them: in light mode it is the neutral wash, at the resting wash's lightness, and in dark
+  mode it lies below `bg.surface`.
 - **Solid fills do not change with the mode.** Accent and status fills come from the light ladder
   in both modes, so a brand button is the same colour in dark mode. They do not use the dark
   ladder, because its steps 9–11 fall in a lightness band where neither a black nor a white label
