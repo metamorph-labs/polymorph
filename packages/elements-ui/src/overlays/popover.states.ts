@@ -90,5 +90,30 @@ export const states: ComponentStates = {
 </poly-popover>`,
       subject: 'poly-popover',
     },
+    {
+      name: 'a sheet whose text scrolls — below 30rem',
+      html: `<poly-popover presentation="sheet" label="About retries">
+  <poly-button slot="trigger" variant="outline" tone="neutral" icon="filter" label="Configure"></poly-button>
+  <poly-stack gap="4">
+    <p>Paragraph 1. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 2. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 3. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 4. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 5. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 6. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 7. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 8. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 9. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 10. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 11. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 12. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 13. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 14. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 15. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+    <p>Paragraph 16. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+  </poly-stack>
+</poly-popover>`,
+      subject: 'poly-popover',
+    },
   ],
 }

@@ -1,6 +1,8 @@
 import { dialogFitLaw } from '@polymorph/conformance/dialog-fit'
+import { scrollBodyLaw } from '@polymorph/conformance/scroll-body'
 import { create } from '@polymorph/elements'
 
+import { elementsAdapter } from '../conformance/elements'
 import { mountElement } from '../mount'
 import '../controls/Button'
 import './Dialog'
@@ -25,3 +27,9 @@ dialogFitLaw({
     )
   },
 })
+
+/**
+ * A Dialog's or a Drawer's body that scrolls is a tab stop named by the title, and one that fits
+ * is not, as `@polymorph/conformance/scroll-body` states it for every web shell.
+ */
+scrollBodyLaw({ shell: 'Elements', adapter: elementsAdapter })

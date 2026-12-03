@@ -75,9 +75,11 @@ const lender = getContext<{ element?: () => Element | null | undefined } | undef
   'polymorph:borrowed',
 )
 setContext('polymorph:borrowed', undefined)
+let overflowing = $state(false)
 let anchor = $state<HTMLElement | null>(null)
 let panel = $state<HTMLElement | null>(null)
 let scrim = $state<HTMLElement | null>(null)
+let sheetBody = $state<HTMLElement | null>(null)
 let sheetPanel = $state<HTMLElement | null>(null)
 const phone = useMediaQuery('phone')
 const sheeting = $derived(presentation === 'sheet' && phone.current)
@@ -127,6 +129,25 @@ watchEffect(effect2)
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
+  const run = () => {
+    overflowing = sheetBody !== null && sheetBody.scrollHeight > sheetBody.clientHeight
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [sheetBody]) if (element) resize?.observe(element)
+  const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+  for (const element of [sheetBody])
+    if (element) mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+  release3 = () => {
+    resize?.disconnect()
+    mutation?.disconnect()
+  }
+  run()
+}
+watchEffect(effect3, { watch: () => sheetBody })
+onDestroy(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const ran = lender
     ? () => {}
     : agentMember({
@@ -135,12 +156,12 @@ const effect3 = () => {
         state: () => ({ open: api.open }),
         actions: { close: () => api.open && api.setOpen(false) },
       })
-  release3 = () => {
+  release4 = () => {
     ran()
   }
 }
-watchEffect(effect3)
-onDestroy(() => release3?.())
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -182,7 +203,15 @@ onDestroy(() => release3?.())
           aria-describedby={undefined}
           aria-label={label}
           data-presentation="sheet"
-          ><div class={styles.sheetBody} data-member="popover">{@render children?.()}</div
+          ><div
+            bind:this={sheetBody}
+            class={styles.sheetBody}
+            data-member="popover"
+            tabindex={((overflowing) ? 0 : undefined) as never}
+            role={(overflowing) ? 'group' : undefined}
+            aria-label={(overflowing) ? label : undefined}
+            >{@render children?.()
+          }</div
         ></div
       ></div
     >{/if

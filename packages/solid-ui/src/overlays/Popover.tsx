@@ -25,6 +25,7 @@ import {
   agentMember,
   anchorProps,
   claimSlot,
+  createCell,
   createDerived,
   elementRef,
   mergeParts,
@@ -83,8 +84,10 @@ export default function Popover(given: PopoverProps): JSX.Element {
     const anchor = elementRef<HTMLElement>()
     const panel = elementRef<HTMLElement>()
     const scrim = elementRef<HTMLElement>()
+    const sheetBody = elementRef<HTMLElement>()
     const sheetPanel = elementRef<HTMLElement>()
     const phone = useMediaQuery('phone')
+    const overflowing = createCell(false)
     const sheeting = createDerived(() => props.presentation === 'sheet' && phone())
     const documentDirection = useDirection(() => anchor.value)
     const service = useMachine(
@@ -136,6 +139,32 @@ export default function Popover(given: PopoverProps): JSX.Element {
     let release3: (() => void) | undefined
     const effect3 = () => {
       release3?.()
+      const run = () => {
+        overflowing.value =
+          sheetBody.value !== null && sheetBody.value.scrollHeight > sheetBody.value.clientHeight
+      }
+      const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+      for (const element of [sheetBody.value]) if (element) resize?.observe(element)
+      const mutation =
+        typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+      for (const element of [sheetBody.value])
+        if (element)
+          mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+      release3 = () => {
+        resize?.disconnect()
+        mutation?.disconnect()
+      }
+      run()
+    }
+    watchEffect(
+      createMemo(() => sheetBody.value),
+      effect3,
+      true,
+    )
+    onCleanup(() => release3?.())
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
       const ran = lender
         ? () => {}
         : agentMember({
@@ -144,12 +173,12 @@ export default function Popover(given: PopoverProps): JSX.Element {
             state: () => ({ open: api.value.open }),
             actions: { close: () => api.value.open && api.value.setOpen(false) },
           })
-      release3 = () => {
+      release4 = () => {
         ran()
       }
     }
-    onMount(effect3)
-    onCleanup(() => release3?.())
+    onMount(effect4)
+    onCleanup(() => release4?.())
     return (
       <>
         {/* trigger */}
@@ -204,7 +233,14 @@ export default function Popover(given: PopoverProps): JSX.Element {
                     ref={sheetPanel.attach}
                   >
                     {/* panel */}
-                    <div class={styles.sheetBody} data-member="popover">
+                    <div
+                      class={styles.sheetBody}
+                      data-member="popover"
+                      tabindex={overflowing.value ? 0 : undefined}
+                      role={overflowing.value ? 'group' : undefined}
+                      aria-label={overflowing.value ? props.label : undefined}
+                      ref={sheetBody.attach}
+                    >
                       {props.children}
                     </div>
                   </div>

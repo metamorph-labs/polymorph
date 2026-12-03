@@ -11,6 +11,7 @@ import {
   portal,
   slot,
   text,
+  when,
   type FixtureChild,
   type StateEntry,
 } from '../dsl'
@@ -93,11 +94,19 @@ export default describeMember({
     initialFocus: lit('primary'),
     closeLabel: lit('Close'),
   },
-  // Where focus was as the drawer opened, which it returns to as it closes.
-  state: { returnTo: 'null as ReturnType<typeof focusPlace>' },
+  // Where focus was as the drawer opened, which it returns to as it closes; and whether the body
+  // overflows, while which it is a tab stop named by the title, as Dialog's is.
+  state: { returnTo: 'null as ReturnType<typeof focusPlace>', overflowing: 'false' },
   effects: [
     // Recorded as the drawer opens, before the trap moves focus into it.
     { watch: 'api.open', run: 'api.open && (returnTo = focusPlace(document.activeElement))' },
+    // Measured as each body mounts, when its box resizes and when its content changes.
+    {
+      watch: 'body',
+      resize: ['body'],
+      mutation: ['body'],
+      run: 'overflowing = body !== null && body.scrollHeight > body.clientHeight',
+    },
   ],
   machine: {
     of: 'dialog',
@@ -218,7 +227,17 @@ export default describeMember({
               ]),
               el(
                 'div',
-                { part: 'body', class: ['body'], attrs: { 'data-dialog-part': lit('body') } },
+                {
+                  part: 'body',
+                  class: ['body'],
+                  attrs: {
+                    'data-dialog-part': lit('body'),
+                    tabindex: when('overflowing', '0'),
+                    role: when('overflowing', lit('group')),
+                    'aria-label': when('overflowing', 'title'),
+                  },
+                  ref: 'body',
+                },
                 [slot()],
               ),
               cond('slots.footer', [

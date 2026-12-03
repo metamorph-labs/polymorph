@@ -5,8 +5,10 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { dialogFitLaw, type DialogFitLawMount } from '@polymorph/conformance/dialog-fit'
 import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { PARTS } from '@polymorph/conformance'
+import { scrollBodyLaw } from '@polymorph/conformance/scroll-body'
 import { installTestTheme } from '@polymorph/engine/testing'
 
+import { angularAdapter } from '../conformance/angular'
 import { mount, mountComponent } from '../mount'
 import { Button } from '../controls/Button'
 import { states as buttons } from '../controls/button.states'
@@ -126,3 +128,9 @@ dialogFitLaw({
     ;(ref.instance as Fitted).law.set(options)
   },
 })
+
+/**
+ * A Dialog's or a Drawer's body that scrolls is a tab stop named by the title, and one that fits
+ * is not, as `@polymorph/conformance/scroll-body` states it for every web shell.
+ */
+scrollBodyLaw({ shell: 'Angular', adapter: angularAdapter })

@@ -5,8 +5,10 @@ import { h } from 'vue'
 
 import { dialogFitLaw } from '@polymorph/conformance/dialog-fit'
 import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
+import { scrollBodyLaw } from '@polymorph/conformance/scroll-body'
 import { installTestTheme } from '@polymorph/engine/testing'
 
+import { vueAdapter } from '../conformance/vue'
 import { mount } from '../mount'
 import Button from '../controls/Button.vue'
 import Dialog from './Dialog.vue'
@@ -93,3 +95,9 @@ describe('Dialog returns focus to the control that opened it', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
   })
 })
+
+/**
+ * A Dialog's or a Drawer's body that scrolls is a tab stop named by the title, and one that fits
+ * is not, as `@polymorph/conformance/scroll-body` states it for every web shell.
+ */
+scrollBodyLaw({ shell: 'Vue', adapter: vueAdapter })

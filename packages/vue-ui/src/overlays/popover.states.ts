@@ -231,5 +231,81 @@ export const states: ComponentStates = {
           },
         ),
     },
+    {
+      name: 'a sheet whose text scrolls — below 30rem',
+      render: (overrides = {}) =>
+        h(
+          Popover,
+          { presentation: 'sheet', label: 'About retries', ...overrides },
+          {
+            trigger: () => [
+              h(Button, {
+                variant: 'outline',
+                tone: 'neutral',
+                icon: 'filter',
+                label: 'Configure',
+              }),
+            ],
+            default: () => [
+              h(
+                Stack,
+                { gap: 4 },
+                {
+                  default: () => [
+                    h('p', {}, [
+                      'Paragraph 1. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 2. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 3. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 4. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 5. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 6. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 7. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 8. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 9. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 10. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 11. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 12. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 13. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 14. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 15. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                    h('p', {}, [
+                      'Paragraph 16. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.',
+                    ]),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+    },
   ],
 }

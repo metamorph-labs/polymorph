@@ -95,6 +95,8 @@ const lender = inject<{ element?: () => Element | null | undefined } | undefined
 provide('polymorph:borrowed', undefined)
 const pressed = ref(null as HTMLElement | null)
 const returnTo = ref(null as ReturnType<typeof focusPlace>)
+const overflowing = ref(false)
+const body = useTemplateRef<HTMLElement>('body')
 const panel = useTemplateRef<HTMLElement>('panel')
 const scrim = useTemplateRef<HTMLElement>('scrim')
 const phone = useMediaQuery('phone')
@@ -142,6 +144,26 @@ watch(() => api.value.open, effect2, { flush: 'post' })
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
+  const run = () => {
+    overflowing.value = body.value !== null && body.value.scrollHeight > body.value.clientHeight
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [body.value]) if (element) resize?.observe(element)
+  const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+  for (const element of [body.value])
+    if (element) mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+  release3 = () => {
+    resize?.disconnect()
+    mutation?.disconnect()
+  }
+  run()
+}
+onMounted(effect3)
+watch(() => body.value, effect3, { flush: 'post' })
+onBeforeUnmount(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const ran = lender
     ? () => {}
     : agentMember({
@@ -157,12 +179,12 @@ const effect3 = () => {
             })(),
         },
       })
-  release3 = () => {
+  release4 = () => {
     ran()
   }
 }
-onMounted(effect3)
-onBeforeUnmount(() => release3?.())
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
@@ -206,7 +228,14 @@ onBeforeUnmount(() => release3?.())
           {{ description }}
         </p>
         <!-- body -->
-        <div :class="styles.body" data-dialog-part="body">
+        <div
+          ref="body"
+          :class="styles.body"
+          data-dialog-part="body"
+          :tabindex="overflowing ? 0 : undefined"
+          :role="overflowing ? 'group' : undefined"
+          :aria-label="overflowing ? title : undefined"
+        >
           <slot />
         </div>
         <!-- footer -->

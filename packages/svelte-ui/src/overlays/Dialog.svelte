@@ -111,6 +111,8 @@ const slots = {
 }
 let pressed = $state(null as HTMLElement | null)
 let returnTo = $state(null as ReturnType<typeof focusPlace>)
+let overflowing = $state(false)
+let body = $state<HTMLElement | null>(null)
 let panel = $state<HTMLElement | null>(null)
 let scrim = $state<HTMLElement | null>(null)
 const phone = useMediaQuery('phone')
@@ -164,6 +166,25 @@ watchEffect(effect2, { watch: () => api.open })
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
+  const run = () => {
+    overflowing = body !== null && body.scrollHeight > body.clientHeight
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [body]) if (element) resize?.observe(element)
+  const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+  for (const element of [body])
+    if (element) mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+  release3 = () => {
+    resize?.disconnect()
+    mutation?.disconnect()
+  }
+  run()
+}
+watchEffect(effect3, { watch: () => body })
+onDestroy(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const ran = lender
     ? () => {}
     : agentMember({
@@ -179,12 +200,12 @@ const effect3 = () => {
             })(),
         },
       })
-  release3 = () => {
+  release4 = () => {
     ran()
   }
 }
-watchEffect(effect3)
-onDestroy(() => release3?.())
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -217,7 +238,15 @@ onDestroy(() => release3?.())
               >{description
             }</p
           >{/if
-          }<div class={styles.body} data-dialog-part="body">{@render children?.()}</div
+          }<div
+            bind:this={body}
+            class={styles.body}
+            data-dialog-part="body"
+            tabindex={((overflowing) ? 0 : undefined) as never}
+            role={(overflowing) ? 'group' : undefined}
+            aria-label={(overflowing) ? title : undefined}
+            >{@render children?.()
+          }</div
           >{#if slots.footer
             }<div class={styles.footer} data-dialog-part="footer">{@render footer?.()}</div
           >{/if

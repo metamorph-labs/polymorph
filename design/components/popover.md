@@ -42,7 +42,9 @@ form, where thumb reach and the virtual keyboard matter more than staying non-mo
 `30rem` in sheet mode the surface **is modal**: §12's scrim, focus containment, and dismissal by
 Escape or scrim press. This is a real change of behaviour. The prop exists so that the app makes
 the choice once, where the content is known; the vocabulary never makes it for the app. Above
-`30rem`, `'sheet'` changes nothing.
+`30rem`, `'sheet'` changes nothing. The sheet's body scrolls content taller than the sheet, and
+while it does it is a tab stop, a `group` named by `label`, by Dialog's rule for a body that
+scrolls.
 
 ## Recipe (exact tokens)
 
@@ -56,7 +58,8 @@ its trigger.
 
 ## States
 
-Entries: closed, open with a FormField + Button inside, side `top`/`end` variants.
+Entries: closed, open with a FormField + Button inside, side `top`/`end` variants, text content,
+and a sheet whose text scrolls, its body a tab stop.
 `requiredSelectors`: `[data-state="open"]`, `:focus-visible`.
 
 ## Motion

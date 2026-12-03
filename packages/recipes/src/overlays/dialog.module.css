@@ -108,8 +108,12 @@
    squares off its rounded corners. So the body is larger than its content by the
    reach on every side, inside the panel's padding, and its margins take the
    reach back, so the content stays where it is. The reach is `space-2`, which
-   the seat shadow of every shipped system stays within. */
+   the seat shadow of every shipped system stays within.
+
+   While it overflows the body is a tab stop, so a reader scrolls it from the
+   keyboard, and it takes the focus mark inside its edge. */
 .body {
+  composes: focusRing from '../conventions/focus.module.css';
   --pm-dialog-reach: var(--pm-space-2);
 
   min-block-size: 0;

@@ -4,8 +4,10 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { dialogFitLaw } from '@polymorph/conformance/dialog-fit'
 import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
+import { scrollBodyLaw } from '@polymorph/conformance/scroll-body'
 import { installTestTheme } from '@polymorph/engine/testing'
 
+import { solidAdapter } from '../conformance/solid'
 import { mount } from '../mount'
 import Button from '../controls/Button'
 import Dialog from './Dialog'
@@ -90,3 +92,9 @@ dialogFitLaw({
     ))
   },
 })
+
+/**
+ * A Dialog's or a Drawer's body that scrolls is a tab stop named by the title, and one that fits
+ * is not, as `@polymorph/conformance/scroll-body` states it for every web shell.
+ */
+scrollBodyLaw({ shell: 'Solid', adapter: solidAdapter })

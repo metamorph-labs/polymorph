@@ -81,9 +81,11 @@ export default function Drawer(given: DrawerProps): JSX.Element {
   )
   return scope(() => {
     const uid = createUniqueId()
+    const body = elementRef<HTMLElement>()
     const panel = elementRef<HTMLElement>()
     const scrim = elementRef<HTMLElement>()
     const returnTo = createCell(null as ReturnType<typeof focusPlace>)
+    const overflowing = createCell(false)
     const documentDirection = useDirection()
     const service = useMachine(
       zag.machine,
@@ -129,6 +131,31 @@ export default function Drawer(given: DrawerProps): JSX.Element {
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
+      const run = () => {
+        overflowing.value = body.value !== null && body.value.scrollHeight > body.value.clientHeight
+      }
+      const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+      for (const element of [body.value]) if (element) resize?.observe(element)
+      const mutation =
+        typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+      for (const element of [body.value])
+        if (element)
+          mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+      release2 = () => {
+        resize?.disconnect()
+        mutation?.disconnect()
+      }
+      run()
+    }
+    watchEffect(
+      createMemo(() => body.value),
+      effect2,
+      true,
+    )
+    onCleanup(() => release2?.())
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
       const ran = agentMember({
         member: 'Drawer',
         element: () => panel.value,
@@ -142,12 +169,12 @@ export default function Drawer(given: DrawerProps): JSX.Element {
             })(),
         },
       })
-      release2 = () => {
+      release3 = () => {
         ran()
       }
     }
-    onMount(effect2)
-    onCleanup(() => release2?.())
+    onMount(effect3)
+    onCleanup(() => release3?.())
     return (
       <Portal>
         {afresh(() => (
@@ -214,7 +241,14 @@ export default function Drawer(given: DrawerProps): JSX.Element {
                         ) : null}
                       </div>
                       {/* body */}
-                      <div class={styles.body} data-dialog-part="body">
+                      <div
+                        class={styles.body}
+                        data-dialog-part="body"
+                        tabindex={overflowing.value ? 0 : undefined}
+                        role={overflowing.value ? 'group' : undefined}
+                        aria-label={overflowing.value ? props.title : undefined}
+                        ref={body.attach}
+                      >
                         {props.children}
                       </div>
                       {footerSlot.filled() ? (

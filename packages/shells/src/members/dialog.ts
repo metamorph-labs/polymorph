@@ -1,4 +1,4 @@
-import { cond, describeMember, el, fx, lit, member, portal, slot, text } from '../dsl'
+import { cond, describeMember, el, fx, lit, member, portal, slot, text, when } from '../dsl'
 
 const open = (label: string, extra: Record<string, string> = {}) => [
   fx('Button', { label, ...extra }),
@@ -28,9 +28,12 @@ export default describeMember({
   // opened, and a press leaves a button unfocused in WebKit. When that element has left the
   // page by the time the panel closes, focus goes to the focusable element nearest where it was
   // (`focusReturnTarget`).
+  // The body is a tab stop while it overflows, a group named by the title, so a reader scrolls it
+  // from the keyboard (`design/components/dialog.md`, Dimensions).
   state: {
     pressed: 'null as HTMLElement | null',
     returnTo: 'null as ReturnType<typeof focusPlace>',
+    overflowing: 'false',
   },
   machine: {
     of: 'dialog',
@@ -63,6 +66,14 @@ export default describeMember({
     {
       watch: 'api.open',
       run: 'api.open && ((returnTo = focusPlace(pressed ?? document.activeElement)), (pressed = null))',
+    },
+    // Measured as each body mounts, when its box resizes and when its content changes, because a
+    // body of fixed height that gains content does not resize.
+    {
+      watch: 'body',
+      resize: ['body'],
+      mutation: ['body'],
+      run: 'overflowing = body !== null && body.scrollHeight > body.clientHeight',
     },
   ],
   // The spec's `agent` fence. The machine owns the open state, controlled or not, so closing goes
@@ -150,7 +161,17 @@ export default describeMember({
                 ]),
                 el(
                   'div',
-                  { part: 'body', class: ['body'], attrs: { 'data-dialog-part': lit('body') } },
+                  {
+                    part: 'body',
+                    class: ['body'],
+                    attrs: {
+                      'data-dialog-part': lit('body'),
+                      tabindex: when('overflowing', '0'),
+                      role: when('overflowing', lit('group')),
+                      'aria-label': when('overflowing', 'title'),
+                    },
+                    ref: 'body',
+                  },
                   [slot()],
                 ),
                 cond('slots.footer', [
