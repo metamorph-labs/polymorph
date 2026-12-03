@@ -7,7 +7,7 @@
  */
 import { type JSX } from 'solid-js'
 
-import { claimSlot, scope } from '@polymorph/solid'
+import { claimSlot, createDerived, scope } from '@polymorph/solid'
 import styles from '@polymorph/recipes/ai/citation.module.css'
 import HoverCard from '../overlays/HoverCard'
 import type { CitationSource } from './SourceList'
@@ -18,6 +18,12 @@ export interface CitationProps {
    */
   index: number
   /**
+   * The routing seam, as Link's (`link.md` §Routing): given, the mark opens its source in this
+   * tab, and a click the browser would follow there calls it with the source's `href` in place
+   * of the browser's navigation. Without it, the mark opens the source in a new tab.
+   */
+  onNavigate?: (href: string) => void
+  /**
    * The source the mark refers to, whose `href` is the link target.
    */
   source: CitationSource
@@ -27,6 +33,21 @@ export interface CitationProps {
 export default function Citation(given: CitationProps): JSX.Element {
   const props = claimSlot(given)
   return scope(() => {
+    const navigatesHere = createDerived(
+      () =>
+        (event: MouseEvent): boolean =>
+          !event.defaultPrevented &&
+          event.button === 0 &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.shiftKey &&
+          !event.altKey,
+    )
+    const route = createDerived(() => (event: MouseEvent): void => {
+      if (!(props.onNavigate !== undefined) || !navigatesHere.value(event)) return
+      event.preventDefault()
+      props.onNavigate?.(props.source.href ?? '')
+    })
     return (
       <>
         {props.source.href === undefined ? (
@@ -51,10 +72,11 @@ export default function Citation(given: CitationProps): JSX.Element {
             <a
               class={styles.mark}
               href={props.source.href}
-              target="_blank"
-              rel="noreferrer"
+              target={!(props.onNavigate !== undefined) ? '_blank' : undefined}
+              rel={!(props.onNavigate !== undefined) ? 'noreferrer' : undefined}
               aria-label={`${props.index}. ${props.source.title}`}
               data-member="citation"
+              onclick={($event: MouseEvent) => route.value($event)}
             >
               {props.index}
             </a>

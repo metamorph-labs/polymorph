@@ -1,4 +1,5 @@
-import { cond, describeMember, el, fx, identity, lit, member, text } from '../dsl'
+import { cond, describeMember, el, fx, identity, lit, member, run, text, when } from '../dsl'
+import { NAVIGATES_HERE } from './link'
 
 const RETRY_SOURCE = {
   title: 'Webhook delivery and retries',
@@ -22,7 +23,10 @@ const BARE_SOURCE = {
  *
  * The visible text is the number; the accessible name is the number and the
  * title, so a list of citations is not a list of bare numbers. It opens in a
- * new tab with the safe `rel`, as Link's `external` does. `CitationSource` is
+ * new tab with the safe `rel`, as Link's `external` does, unless the caller
+ * listens for `navigate`: then it opens in this tab, and a click the browser
+ * would follow there goes to the caller with the source's address, with the
+ * browser's navigation stopped (`link.md` §Routing). `CitationSource` is
  * SourceList's, the list the numbers refer to.
  */
 export default describeMember({
@@ -30,6 +34,13 @@ export default describeMember({
   dir: 'ai',
   recipe: 'ai/citation',
   uses: ['CitationSource'],
+  derived: {
+    navigatesHere: NAVIGATES_HERE,
+    // A routed mark's click that would navigate this tab is the caller's; an unrouted mark opens
+    // a new tab, which is the browser's.
+    route:
+      "(event: MouseEvent): void => { if (!listening.navigate || !navigatesHere(event)) return; event.preventDefault(); emit('navigate', source.href ?? '') }",
+  },
   // A source with no address draws the number alone, as text: nothing opens, and a preview
   // needs a control to open from.
   template: cond(
@@ -53,11 +64,12 @@ export default describeMember({
                   class: ['mark'],
                   attrs: {
                     href: 'source.href',
-                    target: lit('_blank'),
-                    rel: lit('noreferrer'),
+                    target: when('!listening.navigate', lit('_blank')),
+                    rel: when('!listening.navigate', lit('noreferrer')),
                     'aria-label': '`${index}. ${source.title}`',
                     ...identity('Citation'),
                   },
+                  on: { click: run('route($event)') },
                 },
                 [text('index')],
               ),

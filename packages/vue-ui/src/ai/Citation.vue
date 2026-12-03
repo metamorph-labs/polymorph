@@ -6,7 +6,9 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
+import { computed } from 'vue'
 
+import { useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/ai/citation.module.css'
 import HoverCard from '../overlays/HoverCard.vue'
 import type { CitationSource } from './SourceList.vue'
@@ -24,7 +26,24 @@ export interface CitationProps {
 
 defineOptions({ name: 'Citation', inheritAttrs: false })
 
-defineProps<CitationProps>()
+const props = defineProps<CitationProps>()
+const emit = defineEmits<{ navigate: [href: string] }>()
+const listening = useListening()
+const navigatesHere = computed(
+  () =>
+    (event: MouseEvent): boolean =>
+      !event.defaultPrevented &&
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey,
+)
+const route = computed(() => (event: MouseEvent): void => {
+  if (!listening.navigate || !navigatesHere.value(event)) return
+  event.preventDefault()
+  emit('navigate', props.source.href ?? '')
+})
 </script>
 
 <template>
@@ -37,10 +56,11 @@ defineProps<CitationProps>()
       <a
         :class="styles.mark"
         :href="source.href"
-        target="_blank"
-        rel="noreferrer"
+        :target="!listening.navigate ? '_blank' : undefined"
+        :rel="!listening.navigate ? 'noreferrer' : undefined"
         :aria-label="`${index}. ${source.title}`"
         data-member="citation"
+        @click="route($event)"
       >
         {{ index }}
       </a>

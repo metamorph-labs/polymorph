@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned } from '@polymorph/react'
+import { citationRouteLaw } from '@polymorph/conformance/citation-route'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { Citation, type CitationProps } from './Citation'
 import { RETRY_SOURCE } from './citation.states'
@@ -16,6 +17,17 @@ import { RETRY_SOURCE } from './citation.states'
  */
 
 beforeAll(installTestTheme)
+
+/**
+ * The routing seam (`citation.md` §Routing), as `@polymorph/conformance/citation-route` states it
+ * for every web shell.
+ */
+citationRouteLaw({
+  shell: 'React',
+  async mount(props) {
+    render(<Citation {...props} />)
+  },
+})
 
 describe('the closed surface', () => {
   it('has no style escape hatch', () => {

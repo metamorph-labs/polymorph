@@ -701,3 +701,6 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   (React Aria's page-wide announcer) is not the member's.
 - **Props an entry hides.** `name … from <prop>` needs the member's element in the entry's tree.
   An entry that renders the member inside a component of its own cannot take a probe value.
+  Citation's entries draw it inside a sentence, so where its click goes with and without
+  `onNavigate` is held by `citationRouteLaw` (`packages/conformance/src/citation-route.ts`),
+  which every shell's `citation.test` calls with a mount of its own, the React shell's too.

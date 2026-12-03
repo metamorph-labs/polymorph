@@ -35,6 +35,7 @@ link and no preview, because nothing opens and a preview needs a control to open
 interface CitationProps {
   index: number // its number in the reply's SourceList — one-based
   source: CitationSource // { title, href?, domain?, snippet? } — the page the mark rests on
+  onNavigate?: (href: string) => void // the routing seam (Routing): given, the mark opens in this tab and the app's router takes its click
 }
 ```
 
@@ -46,6 +47,18 @@ interface CitationSource {
   snippet?: string // the passage that answered, as the preview's body
 }
 ```
+
+## Routing
+
+A source is usually another site, so the mark opens it in a new tab. A source inside the
+application, such as another page of a wiki, is followed as a Link is followed (`link.md`
+§Routing): given `onNavigate`, the mark opens in this tab, with no `target`, and a click with the
+primary button and no modifier key, that no other handler has taken, is the app's. The member
+stops the browser's navigation and calls `onNavigate(href)` with the source's `href`, which the
+app hands to its router. A click with Meta, Control, Shift or Alt held, or with another button,
+stays the browser's. Without `onNavigate` every click is the browser's, in a new tab, and the
+application's navigation given to `PageTransitions` does not take it, as it takes no click on an
+`external` Link.
 
 Attributes: none of its own. The mark is a link, and its states are
 pseudo-classes. The preview carries HoverCard's `data-state` and `data-side`.
@@ -91,10 +104,10 @@ None. The number is the mark.
 
 ## A11y
 
-A real `<a href>` with `target="_blank"` and `rel="noreferrer"` (Link's
-`external` rule: a source is another site, and the reply must still be there
-when the reader returns). The visible text is the number. The accessible name is
-`"{index}. {title}"`, so a screen reader announces which source, not just an
+A real `<a href>`. Unrouted, it carries `target="_blank"` and `rel="noreferrer"` (Link's
+`external` rule: a source is another site, and the reply must still be there when the reader
+returns); with `onNavigate` it opens in this tab (Routing). The visible text is the number. The
+accessible name is `"{index}. {title}"`, so a screen reader announces which source, not just an
 integer. The preview is HoverCard's and follows its rules. It is never
 essential, because the title, domain and passage are all on the destination, and
 it must contain nothing interactive, which it does not. Keyboard focus on the
@@ -104,10 +117,11 @@ the reply holds the source's title and passage.
 
 ## Agent
 
-An agent gets nothing from a Citation. Its mark opens the source in a new tab, which a browser
-opens only during a person's own gesture and blocks as a popup otherwise, so an agent's press
-would be refused, as Link refuses a press on an `external` link. The number and the source's
-title, which name the mark, are words on the page, which an agent reads there, and the `href` is
-not read, for Link's reason. The preview is HoverCard's, which gives an agent nothing
+An agent gets nothing from a Citation. An unrouted mark opens the source in a new tab, which a
+browser opens only during a person's own gesture and blocks as a popup otherwise, so an agent's
+press would be refused, as Link refuses a press on an `external` link. A routed mark is not
+registered either, so the member is the same to an agent whether or not the application routes
+it. The number and the source's title, which name the mark, are words on the page, which an
+agent reads there, and the `href` is not read, for Link's reason. The preview is HoverCard's, which gives an agent nothing
 (`hover-card.md`). Registering would also make this member a client component in a React Server
 Components application, which an application that uses no agent bridge would pay for.

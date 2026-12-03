@@ -11,7 +11,8 @@
 // up (`accent.subtle.hover`), over the control duration; keyboard focus draws
 // the focus ring. A press opens `source.href` through the composition's
 // `LocalUriHandler`, so the app decides where it goes; a handler that cannot
-// open it leaves the mark doing nothing.
+// open it leaves the mark doing nothing. Given `onNavigate`, a press calls it
+// with `source.href` in place of the handler, so the app's router takes it.
 //
 // The mark's touch area is a slot the hit target square (`pmHitTarget`), the
 // mark at its top start, where the web's mark sits after its sentence: a
@@ -77,8 +78,14 @@ object PMCitation : PMCitationRendering {
         )
         val line = theme.text.xs.lineBox.dp
         val shape = theme.rounded(theme.radius.detail)
-        // A source with no address is text: nothing opens.
-        val open: (() -> Unit)? = props.source.href?.let { href -> { runCatching { uri.openUri(href) } } }
+        // A source with no address is text: nothing opens. Given `onNavigate`, the app's router
+        // takes the address in place of the handler (`citation.md` Routing).
+        val open: (() -> Unit)? = props.source.href?.let { href ->
+            {
+                val route = props.onNavigate
+                if (route != null) route(href) else runCatching { uri.openUri(href) }
+            }
+        }
 
         Box(
             Modifier
