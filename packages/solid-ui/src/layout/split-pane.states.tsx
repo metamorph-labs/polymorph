@@ -115,5 +115,19 @@ export const states: ComponentStates = {
         />
       ),
     },
+    {
+      name: 'one pane — an end that holds nothing',
+      render: (overrides = {}) => (
+        <SplitPane
+          label="Resize navigator"
+          start={
+            <span class={box.box} data-tall={''}>
+              navigator
+            </span>
+          }
+          {...overrides}
+        />
+      ),
+    },
   ],
 }

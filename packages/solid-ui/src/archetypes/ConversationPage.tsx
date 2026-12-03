@@ -126,30 +126,25 @@ export default function ConversationPage(given: ConversationPageProps): JSX.Elem
         />
         {/* body */}
         <div class={styles.body}>
-          {asideSlot.filled() && !narrow.value ? (
-            <SplitPane
-              label={props.asideLabel ?? ''}
-              defaultRatio={0.58}
-              startMin={320}
-              endMin={280}
-              start={
-                <div class={styles.conversation}>
-                  {/* thread */}
-                  <div class={styles.thread}>{props.thread}</div>
-                  {/* composer */}
-                  <div class={styles.composer}>{props.composer}</div>
-                </div>
-              }
-              end={<div class={styles.aside}>{asideSlot()}</div>}
-            />
-          ) : (
-            <div class={styles.conversation}>
-              {/* thread */}
-              <div class={styles.thread}>{props.thread}</div>
-              {/* composer */}
-              <div class={styles.composer}>{props.composer}</div>
-            </div>
-          )}
+          <SplitPane
+            label={props.asideLabel ?? ''}
+            defaultRatio={0.58}
+            startMin={320}
+            endMin={280}
+            start={
+              <div class={styles.conversation}>
+                {/* thread */}
+                <div class={styles.thread}>{props.thread}</div>
+                {/* composer */}
+                <div class={styles.composer}>{props.composer}</div>
+              </div>
+            }
+            end={
+              asideSlot.filled() && !narrow.value ? (
+                <div class={styles.aside}>{asideSlot()}</div>
+              ) : undefined
+            }
+          />
         </div>
         {asideSlot.filled() && narrow.value ? (
           <Drawer

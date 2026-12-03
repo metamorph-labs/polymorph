@@ -20,6 +20,7 @@ import {
   uniqueId,
   useMember,
   watchEffect,
+  watchMeasured,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/layout/split-pane.module.css'
 
@@ -72,19 +73,19 @@ data-member="split-pane"
 [attr.class]="e7()"
 [attr.id]="e8()"
 ><ng-container [pmSlotOutlet]="'start'" [pmSlotOf]="$" /></div>
-<!-- divider -->
+@if (e9()) {<!-- divider -->
 <div
-[attr.class]="e9()"
+[attr.class]="e10()"
 data-split-pane-part="divider"
 role="separator"
 tabindex="0"
-[attr.aria-label]="e10()"
-[attr.aria-orientation]="e11()"
-[attr.aria-controls]="e8()"
-[attr.aria-valuenow]="e12()"
-[attr.aria-valuemin]="e13()"
-[attr.aria-valuemax]="e14()"
-[attr.data-state]="e15()"
+[attr.aria-label]="e11()"
+[attr.aria-orientation]="e12()"
+[attr.aria-controls]="e13()"
+[attr.aria-valuenow]="e14()"
+[attr.aria-valuemin]="e15()"
+[attr.aria-valuemax]="e16()"
+[attr.data-state]="e17()"
 (pointerdown)="h1($event)"
 (pointermove)="h2($event)"
 (pointerup)="h3($event)"
@@ -94,8 +95,8 @@ tabindex="0"
 ></div>
 <!-- end -->
 <div
-[attr.class]="e7()"
-><ng-container [pmSlotOutlet]="'end'" [pmSlotOf]="$" /></div></div>`,
+[attr.class]="e18()"
+><ng-container [pmSlotOutlet]="'end'" [pmSlotOf]="$" /></div>}</div>`,
 })
 export class SplitPane {
   readonly defaultRatio = input<
@@ -261,8 +262,8 @@ export class SplitPane {
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
-    watchEffect(
-      () => [this.$p.orientation, this.$p.startMin, this.$p.endMin],
+    watchMeasured(
+      () => [this.$p.orientation, this.$p.startMin, this.$p.endMin, Boolean(this.$.filled('end'))],
       () => this.effect1(),
       true,
     )
@@ -308,51 +309,77 @@ export class SplitPane {
   }
 
   protected e9() {
-    return styles.divider
+    return this.$.filled('end')
   }
 
   protected e10() {
-    return this.$p.label
+    if (!this.$.filled('end')) return undefined as never
+    return styles.divider
   }
 
   protected e11() {
-    return this.horizontal.value ? 'vertical' : 'horizontal'
+    if (!this.$.filled('end')) return undefined as never
+    return this.$p.label
   }
 
   protected e12() {
-    return Math.round(this.effective.value * 100)
+    if (!this.$.filled('end')) return undefined as never
+    return this.horizontal.value ? 'vertical' : 'horizontal'
   }
 
   protected e13() {
-    return Math.round(this.bounds.value.min * 100)
+    if (!this.$.filled('end')) return undefined as never
+    return this.startId.value
   }
 
   protected e14() {
-    return Math.round(this.bounds.value.max * 100)
+    if (!this.$.filled('end')) return undefined as never
+    return Math.round(this.effective.value * 100)
   }
 
   protected e15() {
+    if (!this.$.filled('end')) return undefined as never
+    return Math.round(this.bounds.value.min * 100)
+  }
+
+  protected e16() {
+    if (!this.$.filled('end')) return undefined as never
+    return Math.round(this.bounds.value.max * 100)
+  }
+
+  protected e17() {
+    if (!this.$.filled('end')) return undefined as never
     return this.dragging.value ? 'dragging' : undefined
   }
 
   protected h1($event: PointerEvent): void {
+    if (!this.$.filled('end')) return
     this.pointerDown.value($event)
   }
 
   protected h2($event: PointerEvent): void {
+    if (!this.$.filled('end')) return
     this.pointerMove.value($event)
   }
 
   protected h3($event: PointerEvent): void {
+    if (!this.$.filled('end')) return
     this.pointerUp.value($event)
   }
 
   protected h4($event: PointerEvent): void {
+    if (!this.$.filled('end')) return
     this.pointerUp.value($event)
   }
 
   protected h5($event: KeyboardEvent): void {
+    if (!this.$.filled('end')) return
     this.keyDown.value($event)
+  }
+
+  protected e18() {
+    if (!this.$.filled('end')) return undefined as never
+    return styles.pane
   }
 
   private effect1(): void {

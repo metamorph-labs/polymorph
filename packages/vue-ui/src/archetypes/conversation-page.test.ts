@@ -1,7 +1,11 @@
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { h, nextTick, ref } from 'vue'
+import { h, nextTick, reactive, ref } from 'vue'
 
+import {
+  conversationPageLaw,
+  type ConversationPageLawProps,
+} from '@polymorph/conformance/conversation-page'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import { mount } from '../mount'
@@ -13,9 +17,48 @@ import ConversationPage from './ConversationPage.vue'
  * thread at the bottom of the region, and the page's own width puts the aside
  * beside the thread above `48rem` and behind a Drawer below it, with nothing
  * dropped. Widening closes the drawer, so narrowing again shows it closed.
+ * What the thread and the composer keep while the aside comes and goes is
+ * `@polymorph/conformance/conversation-page`'s law, called here for Vue.
  */
 
 beforeAll(installTestTheme)
+
+conversationPageLaw({
+  shell: 'Vue',
+  async mount({ props }) {
+    const held = reactive<ConversationPageLawProps>({ ...props })
+    await mount(() =>
+      h('div', { style: { inlineSize: `${held.width}px`, blockSize: '480px' } }, [
+        h(
+          ConversationPage,
+          { title: 'Chat', ...(held.aside ? { asideLabel: 'Artifact' } : {}) },
+          {
+            thread: () => [
+              h(
+                'div',
+                {
+                  role: 'log',
+                  'aria-label': 'Turns',
+                  tabindex: '0',
+                  style: { blockSize: '100%', overflowY: 'auto' },
+                },
+                [h('div', { style: { blockSize: '2000px' } })],
+              ),
+            ],
+            composer: () => [h('textarea', { 'aria-label': 'Message' })],
+            ...(held.aside ? { aside: () => [h('p', 'artifact')] } : {}),
+          },
+        ),
+      ]),
+    )
+    return {
+      set(next) {
+        Object.assign(held, next)
+        return nextTick()
+      },
+    }
+  },
+})
 
 const page = () =>
   document.querySelector<HTMLElement>('[data-member="conversation-page"]') as HTMLElement

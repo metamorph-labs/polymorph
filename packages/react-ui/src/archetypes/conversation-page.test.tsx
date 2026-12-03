@@ -1,7 +1,12 @@
 import { render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
+import {
+  conversationPageLaw,
+  type ConversationPageLawProps,
+} from '@polymorph/conformance/conversation-page'
 import { assertGoverned } from '@polymorph/react'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { ConversationPage, type ConversationPageProps } from './ConversationPage'
@@ -13,10 +18,49 @@ import { ConversationPage, type ConversationPageProps } from './ConversationPage
  * tests check that the thread takes the space above the composer, and that
  * the aside sits beside the thread when the page is wide and in a drawer when
  * it is narrow, with nothing dropped. They also check that the page declares
- * its scope on its own root like every other page.
+ * its scope on its own root like every other page. What the thread and the
+ * composer keep while the aside comes and goes is the law's
+ * (`@polymorph/conformance/conversation-page`), which this file calls for
+ * React.
  */
 
 beforeAll(installTestTheme)
+
+conversationPageLaw({
+  shell: 'React',
+  mount({ props }) {
+    let change: (next: Partial<ConversationPageLawProps>) => void = () => {}
+    function Held() {
+      const [held, setHeld] = useState(props)
+      change = (next) => setHeld((was) => ({ ...was, ...next }))
+      const page = {
+        title: 'Chat',
+        thread: (
+          <div
+            role="log"
+            aria-label="Turns"
+            tabIndex={0}
+            style={{ blockSize: '100%', overflowY: 'auto' }}
+          >
+            <div style={{ blockSize: '2000px' }} />
+          </div>
+        ),
+        composer: <textarea aria-label="Message" />,
+      }
+      return (
+        <div style={{ inlineSize: `${held.width}px`, blockSize: '480px' }}>
+          {held.aside ? (
+            <ConversationPage {...page} aside={<p>artifact</p>} asideLabel="Artifact" />
+          ) : (
+            <ConversationPage {...page} />
+          )}
+        </div>
+      )
+    }
+    render(<Held />)
+    return Promise.resolve({ set: (next) => change(next) })
+  },
+})
 
 function box(width: number): HTMLElement {
   const host = document.createElement('div')

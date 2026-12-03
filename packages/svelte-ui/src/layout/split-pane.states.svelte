@@ -19,6 +19,7 @@ export const states: ComponentStates = {
     { name: 'floors — minmax holds what the ratio cannot', render: entry3 },
     { name: 'stacked — request above response', render: entry4 },
     { name: 'controlled — the app owns the ratio', render: entry5 },
+    { name: 'one pane — an end that holds nothing', render: entry6 },
   ],
 }
 </script>
@@ -28,3 +29,4 @@ export const states: ComponentStates = {
 {#snippet entry3(overrides: Overrides)}<SplitPane label="Resize navigator" startMin={160} endMin={160} {...overrides}>{#snippet start()}<span class={box.box} data-tall="">navigator</span>{/snippet}{#snippet end()}<span class={box.box} data-tall="">canvas</span>{/snippet}</SplitPane>{/snippet}
 {#snippet entry4(overrides: Overrides)}<div class={styles.harness}><SplitPane label="Resize response" orientation="vertical" {...overrides}>{#snippet start()}<span class={box.box} data-tall="">request</span>{/snippet}{#snippet end()}<span class={box.box} data-tall="">response</span>{/snippet}</SplitPane></div>{/snippet}
 {#snippet entry5(overrides: Overrides)}<SplitPane label="Resize navigator" ratio={0.66} {...overrides}>{#snippet start()}<span class={box.box} data-tall="">navigator</span>{/snippet}{#snippet end()}<span class={box.box} data-tall="">canvas</span>{/snippet}</SplitPane>{/snippet}
+{#snippet entry6(overrides: Overrides)}<SplitPane label="Resize navigator" {...overrides}>{#snippet start()}<span class={box.box} data-tall="">navigator</span>{/snippet}</SplitPane>{/snippet}

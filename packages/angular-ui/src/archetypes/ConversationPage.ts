@@ -75,45 +75,35 @@ icon="artifact"
 <!-- body -->
 <div
 [attr.class]="e9()"
->@if (e10()) {<pm-split-pane
-[label]="e11()"
-[defaultRatio]="e12()"
-[startMin]="e13()"
-[endMin]="e14()"
+><pm-split-pane
+[label]="e10()"
+[defaultRatio]="e11()"
+[startMin]="e12()"
+[endMin]="e13()"
 ><ng-container ngProjectAs="[slot=start]"><!-- conversation -->
 <div
-[attr.class]="e15()"
+[attr.class]="e14()"
 ><!-- thread -->
 <div
-[attr.class]="e16()"
+[attr.class]="e15()"
 ><ng-container [pmSlotOutlet]="'thread'" [pmSlotOf]="$" pmSlotInto="start" /></div>
 <!-- composer -->
 <div
-[attr.class]="e17()"
+[attr.class]="e16()"
 ><ng-container [pmSlotOutlet]="'composer'" [pmSlotOf]="$" pmSlotInto="start" /></div></div></ng-container>
-<ng-container ngProjectAs="[slot=end]"><!-- aside -->
+@if (e18()) {<ng-container ngProjectAs="[slot=end]"><!-- aside -->
 <div
-[attr.class]="e18()"
-><ng-container [pmSlotOutlet]="'aside'" [pmSlotOf]="$" pmSlotInto="end" /></div></ng-container></pm-split-pane>} @else {<!-- conversation -->
-<div
-[attr.class]="e19()"
-><!-- thread -->
-<div
-[attr.class]="e20()"
-><ng-container [pmSlotOutlet]="'thread'" [pmSlotOf]="$" /></div>
-<!-- composer -->
-<div
-[attr.class]="e21()"
-><ng-container [pmSlotOutlet]="'composer'" [pmSlotOf]="$" /></div></div>}</div>
+[attr.class]="e17()"
+><ng-container [pmSlotOutlet]="'aside'" [pmSlotOf]="$" pmSlotInto="end" /></div></ng-container>}</pm-split-pane></div>
 @if (e6()) {<pm-drawer
 side="end"
 size="lg"
-[title]="e22()"
-[open]="e23()"
+[title]="e19()"
+[open]="e20()"
 (openChange)="h3($event)"
 ><!-- drawerAside -->
 <div
-[attr.class]="e24()"
+[attr.class]="e21()"
 ><ng-container [pmSlotOutlet]="'aside'" [pmSlotOf]="$" pmSlotInto="default" /></div></pm-drawer>}</div>`,
 })
 export class ConversationPage {
@@ -205,71 +195,48 @@ export class ConversationPage {
     return styles.body
   }
 
-  protected e10() {
-    return this.$.filled('aside') && !this.narrow.value
-  }
-
-  protected e11(): SplitPaneProps['label'] {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
+  protected e10(): SplitPaneProps['label'] {
     return this.$p.asideLabel ?? ''
   }
 
-  protected e12(): SplitPaneProps['defaultRatio'] {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
+  protected e11(): SplitPaneProps['defaultRatio'] {
     return 0.58
   }
 
-  protected e13(): SplitPaneProps['startMin'] {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
+  protected e12(): SplitPaneProps['startMin'] {
     return 320
   }
 
-  protected e14(): SplitPaneProps['endMin'] {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
+  protected e13(): SplitPaneProps['endMin'] {
     return 280
   }
 
-  protected e15() {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
+  protected e14() {
     return styles.conversation
+  }
+
+  protected e15() {
+    return styles.thread
   }
 
   protected e16() {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
-    return styles.thread
+    return styles.composer
   }
 
   protected e17() {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
-    return styles.composer
-  }
-
-  protected e18() {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
     return styles.aside
   }
 
-  protected e19() {
-    if (this.$.filled('aside') && !this.narrow.value) return undefined as never
-    return styles.conversation
+  protected e18() {
+    return this.$.filled('aside') && !this.narrow.value
   }
 
-  protected e20() {
-    if (this.$.filled('aside') && !this.narrow.value) return undefined as never
-    return styles.thread
-  }
-
-  protected e21() {
-    if (this.$.filled('aside') && !this.narrow.value) return undefined as never
-    return styles.composer
-  }
-
-  protected e22(): DrawerProps['title'] {
+  protected e19(): DrawerProps['title'] {
     if (!(this.$.filled('aside') && this.narrow.value)) return undefined as never
     return this.$p.asideLabel ?? ''
   }
 
-  protected e23(): DrawerProps['open'] {
+  protected e20(): DrawerProps['open'] {
     if (!(this.$.filled('aside') && this.narrow.value)) return undefined as never
     return this.asideOpen.value
   }
@@ -279,7 +246,7 @@ export class ConversationPage {
     this.asideOpen.value = $event
   }
 
-  protected e24() {
+  protected e21() {
     if (!(this.$.filled('aside') && this.narrow.value)) return undefined as never
     return styles.drawerAside
   }

@@ -16,6 +16,13 @@ position and no way to dismiss a side, because a pane the reader can hide is a D
 which the vocabulary already has. For the same reason Enter (the WAI pattern's optional
 collapse toggle) is not wired.
 
+An `end` that holds nothing draws the start pane alone: it fills the split, with no
+separator, because there is nothing to resize. This is for a page whose second pane the
+application gives and takes away, such as ConversationPage's aside. The start pane is the
+same element with or without the end pane, so what it holds keeps its state when the end
+pane comes and goes: a draft the application does not hold, the focus, a scroll position.
+The reader still cannot hide a pane.
+
 The unit is a **ratio**, never pixels. A pixel split assumes a viewport size, but the
 same layout opens on a phone and on a large display. A proportion holds across every
 resize, density and container. Pixels are used only for the minimum sizes: "the navigator
@@ -42,7 +49,7 @@ divider's position is measured against, and the divider would not stay under the
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `start` / `end` | `ReactNode` | required | the two panes, in reading order; each scrolls itself (the grid's `min-size: 0` allows this) |
+| `start` / `end` | `ReactNode` | required | the two panes, in reading order; each scrolls itself (the grid's `min-size: 0` allows this). An `end` that holds nothing draws the start pane alone, with no separator |
 | `label` | `string` | required | names the separator, for example "Resize navigator", not "Divider" |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | the axis the panes sit on: `horizontal` is side by side (as in Stepper). The separator's `aria-orientation` describes the *divider line's* axis, so ARIA uses the opposite word |
 | `ratio` / `defaultRatio` / `onRatioChange(ratio)` | `number` 0–1 | `0.5` | the start pane's share; controlled the same way as Slider |
@@ -65,6 +72,7 @@ vocabulary emits it from the pointer interaction it owns, as Slider does
 | divider dragging / focus | line `--pm-accent-bg`, widened to 2px to show the divider is active |
 | hit area | a centred pseudo `--pm-control-height-sm` thick, full length. This reuses the control-height law's minimum, which is the 24px WCAG 2.5.8 floor, instead of restating it |
 | focus | the shared focus ring (conventions §4), on the divider |
+| one pane | the root's one track on each axis, `minmax(0, 1fr)` · the pane with no seam room and `overflow: visible`, because the edges it would clip at are the region's own |
 
 ## States
 
@@ -75,6 +83,7 @@ vocabulary emits it from the pointer interaction it owns, as Slider does
 | floors | `startMin={160} endMin={160}` | — |
 | stacked | `orientation="vertical"`, in a harness box with a fixed height | — |
 | controlled | `ratio={0.66}` | — |
+| one pane | `end={null}` | no separator |
 
 The separator's values (`aria-valuenow` tracking the ratio, the measured
 `aria-valuemin`/`-max`, and the inverted orientation) are on the divider, not the root.
@@ -136,7 +145,8 @@ there as a drag does, so the share stays within the bounds the floors give, and 
 `changed` says where the divider stopped. It calls `onRatioChange` with the ratio, and then
 `onCommit`, whether or not the caller controls the ratio, because an agent's set is a whole
 gesture, as a key press is. A controlled SplitPane stays where its caller holds it. There is no
-collapse for an agent, as there is none for a person.
+collapse for an agent, as there is none for a person. A split drawn as one pane has no separator,
+and an agent is not shown it.
 
 ```agent
 state position number as divider aria-valuenow

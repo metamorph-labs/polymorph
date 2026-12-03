@@ -18,9 +18,8 @@ split is SplitPane's, and the drawer is Drawer's.
 ```
 [root — the page inside AppShell's content region; fills it]
   [PageHeader — from props; the way back above the title with `backLabel` and `onBack`; the aside's toggle joins `actions` below the breakpoint]
-  [body:
-     SplitPane(start = conversation, end = aside)   — with an aside, above 48rem
-     conversation                                   — otherwise
+  [body: SplitPane(start = conversation, end = aside)
+     — the aside is the end pane with an aside above 48rem; otherwise the split draws the conversation alone
   ]
   [Drawer side="end" size="lg" title={asideLabel} — the aside, below 48rem]
 
@@ -74,6 +73,13 @@ for floors, `split-pane.md`). Below it, the body is one column and the aside is
 behind a Drawer (`side="end"`, `size="lg"`) opened from an outline Button in
 the header named `asideLabel`. A narrow page loses the split, never the
 content.
+
+The body is always SplitPane, and the aside is its end pane only while it sits
+beside the thread; otherwise the split draws the conversation alone
+(`split-pane.md`). The conversation is therefore the same element in every
+arrangement. When the aside arrives, leaves or moves between the split and the
+drawer, the composer keeps a draft the application does not hold and the focus
+it had, and the thread keeps where the reader scrolled to.
 
 ## Recipe (exact tokens)
 

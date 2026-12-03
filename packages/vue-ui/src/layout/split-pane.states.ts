@@ -77,5 +77,14 @@ export const states: ComponentStates = {
           },
         ),
     },
+    {
+      name: 'one pane — an end that holds nothing',
+      render: (overrides = {}) =>
+        h(
+          SplitPane,
+          { label: 'Resize navigator', ...overrides },
+          { start: () => [h('span', { class: box.box, 'data-tall': '' }, ['navigator'])] },
+        ),
+    },
   ],
 }

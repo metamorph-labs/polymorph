@@ -16,7 +16,8 @@ export type SplitPaneOrientation = NonNullable<SplitPaneProps['orientation']>
 export interface SplitPaneProps {
   defaultRatio?: number
   /**
-   * The second pane.
+   * The second pane. One that holds nothing (`null`, `undefined`, a boolean) draws no separator
+   * and no second pane.
    */
   end: Snippet
   endMin?: number
@@ -67,6 +68,14 @@ const joined = joinSlot(undefined, () => ({ label: labelOwn }))
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
+const slots = {
+  get end() {
+    return end
+  },
+  get start() {
+    return start
+  },
+}
 // svelte-ignore state_referenced_locally
 let mirror = $state(Math.min(1, Math.max(0, defaultRatio)))
 let dragging = $state(false)
@@ -177,7 +186,7 @@ const effect1 = () => {
   }
   run()
 }
-watchEffect(effect1, { watch: () => [orientation, startMin, endMin] })
+watchEffect(effect1, { watch: () => [orientation, startMin, endMin, Boolean(slots.end)] })
 onDestroy(() => release1?.())
 const effect2 = () => {
   latest = current
@@ -221,26 +230,28 @@ onDestroy(() => release3?.())
     data-orientation={orientation}
     data-member="split-pane"
     ><div class={styles.pane} id={startId}>{@render start?.()}</div
-    ><div
-      bind:this={divider}
-      class={styles.divider}
-      data-split-pane-part="divider"
-      role="separator"
-      tabindex="0"
-      aria-label={label}
-      aria-orientation={horizontal ? 'vertical' : 'horizontal'}
-      aria-controls={startId}
-      aria-valuenow={Math.round(effective * 100)}
-      aria-valuemin={Math.round(bounds.min * 100)}
-      aria-valuemax={Math.round(bounds.max * 100)}
-      data-state={dragging ? 'dragging' : undefined}
-      onpointerdown={(event) => { pointerDown(event) }}
-      onpointermove={(event) => { pointerMove(event) }}
-      onpointerup={(event) => { pointerUp(event) }}
-      onpointercancel={(event) => { pointerUp(event) }}
-      onkeydown={(event) => { keyDown(event) }}
-    ></div
-    ><div class={styles.pane}>{@render end?.()}</div
-  ></div
+    >{#if slots.end
+      }<div
+        bind:this={divider}
+        class={styles.divider}
+        data-split-pane-part="divider"
+        role="separator"
+        tabindex="0"
+        aria-label={label}
+        aria-orientation={horizontal ? 'vertical' : 'horizontal'}
+        aria-controls={startId}
+        aria-valuenow={Math.round(effective * 100)}
+        aria-valuemin={Math.round(bounds.min * 100)}
+        aria-valuemax={Math.round(bounds.max * 100)}
+        data-state={dragging ? 'dragging' : undefined}
+        onpointerdown={(event) => { pointerDown(event) }}
+        onpointermove={(event) => { pointerMove(event) }}
+        onpointerup={(event) => { pointerUp(event) }}
+        onpointercancel={(event) => { pointerUp(event) }}
+        onkeydown={(event) => { keyDown(event) }}
+      ></div
+      ><div class={styles.pane}>{@render end?.()}</div
+    >{/if
+  }</div
 >{/if
 }{@render joined.end?.()}

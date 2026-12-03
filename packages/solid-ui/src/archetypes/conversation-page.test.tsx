@@ -2,6 +2,7 @@ import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { createSignal } from 'solid-js'
 
+import { conversationPageLaw } from '@polymorph/conformance/conversation-page'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import { mount } from '../mount'
@@ -13,9 +14,43 @@ import ConversationPage from './ConversationPage'
  * thread at the bottom of the region, and the page's own width puts the aside
  * beside the thread above `48rem` and behind a Drawer below it, with nothing
  * dropped. Widening closes the drawer, so narrowing again shows it closed.
+ * What the thread and the composer keep while the aside comes and goes is
+ * `@polymorph/conformance/conversation-page`'s law, called here for Solid.
  */
 
 beforeAll(installTestTheme)
+
+conversationPageLaw({
+  shell: 'Solid',
+  async mount({ props }) {
+    const [held, setHeld] = createSignal(props)
+    await mount(() => (
+      <div style={{ 'inline-size': `${held().width}px`, 'block-size': '480px' }}>
+        <ConversationPage
+          title="Chat"
+          asideLabel={held().aside ? 'Artifact' : undefined}
+          thread={
+            <div
+              role="log"
+              aria-label="Turns"
+              tabindex="0"
+              style={{ 'block-size': '100%', 'overflow-y': 'auto' }}
+            >
+              <div style={{ 'block-size': '2000px' }} />
+            </div>
+          }
+          composer={<textarea aria-label="Message" />}
+          aside={held().aside ? <p>artifact</p> : undefined}
+        />
+      </div>
+    ))
+    return {
+      set(next) {
+        setHeld((was) => ({ ...was, ...next }))
+      },
+    }
+  },
+})
 
 const page = () =>
   document.querySelector<HTMLElement>('[data-member="conversation-page"]') as HTMLElement

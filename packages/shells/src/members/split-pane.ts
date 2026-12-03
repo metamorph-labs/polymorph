@@ -1,4 +1,4 @@
-import { describeMember, el, identity, lit, run, slot } from '../dsl'
+import { cond, describeMember, el, identity, lit, run, slot } from '../dsl'
 
 /** Arrow steps in ratio space: 2 of 100 per press, 10 per page. */
 const STEP = 0.02
@@ -29,6 +29,10 @@ const pane = (name: string) => ({
  * and clamps to the bounds `minmax()` paints. `latest` is the value a release
  * commits: the last position a move reached, which a controlled caller may not
  * have taken yet, re-read whenever the ratio changes.
+ *
+ * An `end` slot left empty draws the start pane alone, with no separator. The
+ * start pane is the root's first child either way, so what it holds stays when
+ * the end pane comes and goes (ConversationPage's aside).
  */
 export default describeMember({
   member: 'SplitPane',
@@ -73,8 +77,13 @@ export default describeMember({
     keyDown: `(event: KeyboardEvent) => { const rtl = horizontal && getComputedStyle(event.currentTarget as HTMLElement).direction === 'rtl'; const grow = horizontal ? (rtl ? 'ArrowLeft' : 'ArrowRight') : 'ArrowDown'; const shrink = horizontal ? (rtl ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp'; let next: number; switch (event.key) { case grow: next = current + ${STEP}; break; case shrink: next = current - ${STEP}; break; case 'PageUp': next = current + ${PAGE_STEP}; break; case 'PageDown': next = current - ${PAGE_STEP}; break; case 'Home': next = bounds.min; break; case 'End': next = bounds.max; break; default: return } event.preventDefault(); move(next); emit('commit', latest) }`,
   },
   effects: [
-    // The same floors are a different ratio in every container, so a resize measures again.
-    { run: 'measure()', watch: '[orientation, startMin, endMin]', resize: ['root'] },
+    // The same floors are a different ratio in every container, so a resize measures again, and
+    // so does the separator's arrival, which leaves the box's size as it was.
+    {
+      run: 'measure()',
+      watch: '[orientation, startMin, endMin, Boolean(slots.end)]',
+      resize: ['root'],
+    },
     // A ratio the caller sets is the value the next release commits.
     { run: 'latest = current', watch: 'current', mount: false },
   ],
@@ -111,32 +120,34 @@ export default describeMember({
     },
     [
       el('div', { part: 'start', class: ['pane'], attrs: { id: 'startId' } }, [slot('start')]),
-      el('div', {
-        part: 'divider',
-        class: ['divider'],
-        ref: 'divider',
-        attrs: {
-          'data-split-pane-part': lit('divider'),
-          role: lit('separator'),
-          tabindex: lit('0'),
-          'aria-label': 'label',
-          // ARIA names the divider line's axis, the opposite word from `orientation`.
-          'aria-orientation': "horizontal ? 'vertical' : 'horizontal'",
-          'aria-controls': 'startId',
-          'aria-valuenow': 'Math.round(effective * 100)',
-          'aria-valuemin': 'Math.round(bounds.min * 100)',
-          'aria-valuemax': 'Math.round(bounds.max * 100)',
-          'data-state': "dragging ? 'dragging' : undefined",
-        },
-        on: {
-          pointerdown: run('pointerDown($event)'),
-          pointermove: run('pointerMove($event)'),
-          pointerup: run('pointerUp($event)'),
-          pointercancel: run('pointerUp($event)'),
-          keydown: run('keyDown($event)'),
-        },
-      }),
-      el('div', { part: 'end', class: ['pane'] }, [slot('end')]),
+      cond('slots.end', [
+        el('div', {
+          part: 'divider',
+          class: ['divider'],
+          ref: 'divider',
+          attrs: {
+            'data-split-pane-part': lit('divider'),
+            role: lit('separator'),
+            tabindex: lit('0'),
+            'aria-label': 'label',
+            // ARIA names the divider line's axis, the opposite word from `orientation`.
+            'aria-orientation': "horizontal ? 'vertical' : 'horizontal'",
+            'aria-controls': 'startId',
+            'aria-valuenow': 'Math.round(effective * 100)',
+            'aria-valuemin': 'Math.round(bounds.min * 100)',
+            'aria-valuemax': 'Math.round(bounds.max * 100)',
+            'data-state': "dragging ? 'dragging' : undefined",
+          },
+          on: {
+            pointerdown: run('pointerDown($event)'),
+            pointermove: run('pointerMove($event)'),
+            pointerup: run('pointerUp($event)'),
+            pointercancel: run('pointerUp($event)'),
+            keydown: run('keyDown($event)'),
+          },
+        }),
+        el('div', { part: 'end', class: ['pane'] }, [slot('end')]),
+      ]),
     ],
   ),
   states: [
@@ -173,6 +184,11 @@ export default describeMember({
       name: 'controlled — the app owns the ratio',
       props: { label: 'Resize navigator', ratio: 0.66 },
       slots: { start: [pane('navigator')], end: [pane('canvas')] },
+    },
+    {
+      name: 'one pane — an end that holds nothing',
+      props: { label: 'Resize navigator' },
+      slots: { start: [pane('navigator')] },
     },
   ],
 })

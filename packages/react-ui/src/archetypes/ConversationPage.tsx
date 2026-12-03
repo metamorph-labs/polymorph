@@ -31,6 +31,12 @@ import styles from '@polymorph/recipes/archetypes/conversation-page.module.css'
  * narrow. The content is never dropped. A narrow page changes the
  * arrangement, not the artifact.
  *
+ * The body is always the SplitPane, and the aside is its end pane only while
+ * it sits beside the thread. Otherwise the split draws the conversation alone.
+ * The conversation is therefore the same element in every arrangement, so
+ * the composer's draft and focus and the thread's scroll stay when the aside
+ * comes, goes or moves into the drawer.
+ *
  * It owns the `--pm-page-*` scope on its root, like every page archetype.
  */
 
@@ -112,13 +118,6 @@ export function ConversationPage({
     return () => observer.disconnect()
   }, [])
 
-  const conversation = (
-    <div className={styles.conversation}>
-      <div className={styles.thread}>{thread}</div>
-      <div className={styles.composer}>{composer}</div>
-    </div>
-  )
-
   const withAside = aside !== undefined
 
   return (
@@ -155,18 +154,19 @@ export function ConversationPage({
       />
 
       <div className={styles.body}>
-        {withAside && !narrow ? (
-          <SplitPane
-            label={asideLabel}
-            start={conversation}
-            end={<div className={styles.aside}>{aside}</div>}
-            defaultRatio={0.58}
-            startMin={THREAD_MIN_PX}
-            endMin={ASIDE_MIN_PX}
-          />
-        ) : (
-          conversation
-        )}
+        <SplitPane
+          label={asideLabel ?? ''}
+          start={
+            <div className={styles.conversation}>
+              <div className={styles.thread}>{thread}</div>
+              <div className={styles.composer}>{composer}</div>
+            </div>
+          }
+          end={withAside && !narrow ? <div className={styles.aside}>{aside}</div> : null}
+          defaultRatio={0.58}
+          startMin={THREAD_MIN_PX}
+          endMin={ASIDE_MIN_PX}
+        />
       </div>
 
       {withAside && narrow ? (

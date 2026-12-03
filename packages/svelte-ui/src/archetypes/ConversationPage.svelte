@@ -142,28 +142,21 @@ watchEffect(effect2)
       onBack={() => { onBack?.() }}
       actions={slots.actions || (slots.aside && narrow) ? actionsOfPageHeader1 : undefined}
     /><div class={styles.body}
-      >{#if slots.aside && !narrow
-        }{#snippet startOfSplitPane2()
-          }<div class={styles.conversation}
-            ><div class={styles.thread}>{@render thread?.()}</div
-            ><div class={styles.composer}>{@render composer?.()}</div
-          ></div
-        >{/snippet
-        }{#snippet endOfSplitPane3()}<div class={styles.aside}>{@render aside?.()}</div>{/snippet
-        }<SplitPane
-          label={asideLabel ?? ''}
-          defaultRatio={0.58}
-          startMin={320}
-          endMin={280}
-          start={startOfSplitPane2}
-          end={endOfSplitPane3}
-      />{:else
+      >{#snippet startOfSplitPane2()
         }<div class={styles.conversation}
           ><div class={styles.thread}>{@render thread?.()}</div
           ><div class={styles.composer}>{@render composer?.()}</div
         ></div
-      >{/if
-    }</div
+      >{/snippet
+      }{#snippet endOfSplitPane3()}<div class={styles.aside}>{@render aside?.()}</div>{/snippet
+      }<SplitPane
+        label={asideLabel ?? ''}
+        defaultRatio={0.58}
+        startMin={320}
+        endMin={280}
+        start={startOfSplitPane2}
+        end={slots.aside && !narrow ? endOfSplitPane3 : undefined}
+    /></div
     >{#if slots.aside && narrow
       }<Drawer
         side="end"

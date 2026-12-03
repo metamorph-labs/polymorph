@@ -162,6 +162,22 @@
   block-size: 2px;
 }
 
+/* One pane: a split whose end holds nothing draws its start pane alone, with
+   no separator. The pane fills the split on both axes, whatever the ratio and
+   the floors say, because there is nothing to share the box with. It has no
+   seam, so it takes no room past its edges, and it clips nothing, because the
+   edges it would clip at are the region's own. It is one section, placed
+   after the stacked one, because it outranks every axis. */
+.root:has(> .pane:only-child) {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.root > .pane:only-child {
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
 /* Fixture harness from the spec (ScrollArea's pattern): a fixed-height box for
    a stacked split to divide. The root is as tall as its container, and a
    container with no height gives it only its content's, which the ratio then

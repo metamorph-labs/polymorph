@@ -13,6 +13,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  resolveSlot,
   scope,
   watchEffect,
   type Defaults,
@@ -24,7 +25,8 @@ export type SplitPaneOrientation = NonNullable<SplitPaneProps['orientation']>
 export interface SplitPaneProps {
   defaultRatio?: number
   /**
-   * The second pane.
+   * The second pane. One that holds nothing (`null`, `undefined`, a boolean) draws no separator
+   * and no second pane.
    */
   end: JSX.Element
   endMin?: number
@@ -69,6 +71,7 @@ export default function SplitPane(given: SplitPaneProps): JSX.Element {
     const uid = createUniqueId()
     const divider = elementRef<HTMLElement>()
     const root = elementRef<HTMLElement>()
+    const endSlot = resolveSlot(() => props.end)
     const mirror = createCell(Math.min(1, Math.max(0, props.defaultRatio)))
     const dragging = createCell(false)
     const bounds = createCell({ min: 0, max: 1 })
@@ -179,7 +182,12 @@ export default function SplitPane(given: SplitPaneProps): JSX.Element {
       run()
     }
     watchEffect(
-      createMemo(() => [props.orientation, props.startMin, props.endMin]),
+      createMemo(() => [
+        props.orientation,
+        props.startMin,
+        props.endMin,
+        Boolean(endSlot.filled()),
+      ]),
       effect1,
       true,
     )
@@ -233,28 +241,32 @@ export default function SplitPane(given: SplitPaneProps): JSX.Element {
         <div class={styles.pane} id={startId.value}>
           {props.start}
         </div>
-        {/* divider */}
-        <div
-          class={styles.divider}
-          data-split-pane-part="divider"
-          role="separator"
-          tabindex="0"
-          aria-label={props.label}
-          aria-orientation={horizontal.value ? 'vertical' : 'horizontal'}
-          aria-controls={startId.value}
-          aria-valuenow={Math.round(effective.value * 100)}
-          aria-valuemin={Math.round(bounds.value.min * 100)}
-          aria-valuemax={Math.round(bounds.value.max * 100)}
-          data-state={dragging.value ? 'dragging' : undefined}
-          onpointerdown={($event: PointerEvent) => pointerDown.value($event)}
-          onpointermove={($event: PointerEvent) => pointerMove.value($event)}
-          onpointerup={($event: PointerEvent) => pointerUp.value($event)}
-          onpointercancel={($event: PointerEvent) => pointerUp.value($event)}
-          onkeydown={($event: KeyboardEvent) => keyDown.value($event)}
-          ref={divider.attach}
-        />
-        {/* end */}
-        <div class={styles.pane}>{props.end}</div>
+        {endSlot.filled() ? (
+          <>
+            {/* divider */}
+            <div
+              class={styles.divider}
+              data-split-pane-part="divider"
+              role="separator"
+              tabindex="0"
+              aria-label={props.label}
+              aria-orientation={horizontal.value ? 'vertical' : 'horizontal'}
+              aria-controls={startId.value}
+              aria-valuenow={Math.round(effective.value * 100)}
+              aria-valuemin={Math.round(bounds.value.min * 100)}
+              aria-valuemax={Math.round(bounds.value.max * 100)}
+              data-state={dragging.value ? 'dragging' : undefined}
+              onpointerdown={($event: PointerEvent) => pointerDown.value($event)}
+              onpointermove={($event: PointerEvent) => pointerMove.value($event)}
+              onpointerup={($event: PointerEvent) => pointerUp.value($event)}
+              onpointercancel={($event: PointerEvent) => pointerUp.value($event)}
+              onkeydown={($event: KeyboardEvent) => keyDown.value($event)}
+              ref={divider.attach}
+            />
+            {/* end */}
+            <div class={styles.pane}>{endSlot()}</div>
+          </>
+        ) : null}
       </div>
     )
   })

@@ -6201,7 +6201,10 @@ enum class PMSplitPaneOrientation(val value: String) {
 data class PMSplitPaneProps(
     /** The first pane in reading order: inline-start, or block-start when stacked. */
     val start: PMContent,
-    /** The second pane. */
+    /**
+     * The second pane. One that holds nothing (`null`, `undefined`, a boolean) draws no separator
+     * and no second pane.
+     */
     val end: PMContent,
     /** The separator's accessible name, such as "Resize navigator" rather than "Divider". */
     val label: String,

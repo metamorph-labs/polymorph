@@ -444,3 +444,85 @@ describe('room at the seam', () => {
     })
   }
 })
+
+/**
+ * One pane. An `end` that holds nothing draws the start pane alone, as large as the split, with
+ * no separator. The start pane is the same element with or without the end pane, so what it
+ * holds stays when the end pane comes and goes.
+ */
+describe('one pane', () => {
+  function Held({ end }: { end: boolean }) {
+    return (
+      <div style={{ inlineSize: '600px', blockSize: '300px' }}>
+        <SplitPane
+          label="Resize navigator"
+          start={<textarea aria-label="Draft" />}
+          end={end ? <p>canvas</p> : null}
+          startMin={320}
+          endMin={280}
+        />
+      </div>
+    )
+  }
+
+  it('fills the split with the start pane and draws no separator', () => {
+    const { container } = render(<Held end={false} />)
+    const split = container.querySelector('[data-member="split-pane"]') as HTMLElement
+    expect(screen.queryByRole('separator')).toBeNull()
+    expect(split.children).toHaveLength(1)
+    const pane = split.firstElementChild as HTMLElement
+    expect(pane.getBoundingClientRect().width).toBeCloseTo(600, 0)
+    expect(pane.getBoundingClientRect().height).toBeCloseTo(300, 0)
+  })
+
+  it('keeps the start pane and what it holds when the end pane comes and goes', async () => {
+    const view = render(<Held end={false} />)
+    const field = screen.getByRole('textbox', { name: 'Draft' }) as HTMLTextAreaElement
+    field.focus()
+    await userEvent.keyboard('kept')
+    view.rerender(<Held end />)
+    expect(await screen.findByRole('separator', { name: 'Resize navigator' })).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'Draft' })).toBe(field)
+    expect(field.value).toBe('kept')
+    expect(document.activeElement).toBe(field)
+    view.rerender(<Held end={false} />)
+    expect(screen.queryByRole('separator')).toBeNull()
+    expect(screen.getByRole('textbox', { name: 'Draft' })).toBe(field)
+    expect(document.activeElement).toBe(field)
+  })
+
+  it('measures its floors again when the separator arrives', async () => {
+    // Floors of 200px each fit the one pane's whole 402px, where they are 50% and 50%. The width
+    // the seam leaves cannot hold both, so the bounds measured with it are the whole range.
+    const split = (end: boolean) => (
+      <div style={{ inlineSize: '402px', blockSize: '200px' }}>
+        <SplitPane
+          label="Resize navigator"
+          start={<p>navigator</p>}
+          end={end ? <p>canvas</p> : null}
+          startMin={200}
+          endMin={200}
+        />
+      </div>
+    )
+    const view = render(split(false))
+    await new Promise((settle) => requestAnimationFrame(() => settle(undefined)))
+    view.rerender(split(true))
+    const separator = await screen.findByRole('separator', { name: 'Resize navigator' })
+    expect(separator.getBoundingClientRect().width).toBeGreaterThanOrEqual(2)
+    await vi.waitFor(() => expect(separator.getAttribute('aria-valuemin')).toBe('0'))
+    expect(separator.getAttribute('aria-valuemax')).toBe('100')
+  })
+
+  it('is not shown to an agent', async () => {
+    render(<Held end={false} />)
+    const bridge = createAgentBridge()
+    try {
+      expect(bridge.snapshot().members.filter((member) => member.member === 'SplitPane')).toEqual(
+        [],
+      )
+    } finally {
+      bridge.dispose()
+    }
+  })
+})

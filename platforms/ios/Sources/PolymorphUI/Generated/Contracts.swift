@@ -8804,7 +8804,8 @@ public enum PMSplitPaneOrientation: String, CaseIterable, Sendable {
 public struct PMSplitPaneProps {
   /// The first pane in reading order: inline-start, or block-start when stacked.
   public var start: PMContent
-  /// The second pane.
+  /// The second pane. One that holds nothing (`null`, `undefined`, a boolean) draws no separator
+  /// and no second pane.
   public var end: PMContent
   /// The separator's accessible name, such as "Resize navigator" rather than "Divider".
   public var label: String

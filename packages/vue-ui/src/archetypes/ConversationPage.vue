@@ -102,13 +102,7 @@ onMounted(effect2)
     </PageHeader>
     <!-- body -->
     <div :class="styles.body">
-      <SplitPane
-        v-if="$slots.aside && !narrow"
-        :label="asideLabel ?? ''"
-        :defaultRatio="0.58"
-        :startMin="320"
-        :endMin="280"
-      >
+      <SplitPane :label="asideLabel ?? ''" :defaultRatio="0.58" :startMin="320" :endMin="280">
         <template #start>
           <!-- conversation -->
           <div :class="styles.conversation">
@@ -122,24 +116,13 @@ onMounted(effect2)
             </div>
           </div>
         </template>
-        <template #end>
+        <template v-if="$slots.aside && !narrow" #end>
           <!-- aside -->
           <div :class="styles.aside">
             <slot name="aside" />
           </div>
         </template>
       </SplitPane>
-      <!-- conversation -->
-      <div v-else :class="styles.conversation">
-        <!-- thread -->
-        <div :class="styles.thread">
-          <slot name="thread" />
-        </div>
-        <!-- composer -->
-        <div :class="styles.composer">
-          <slot name="composer" />
-        </div>
-      </div>
     </div>
     <Drawer
       v-if="$slots.aside && narrow"
