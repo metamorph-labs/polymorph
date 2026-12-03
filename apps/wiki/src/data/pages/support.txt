@@ -1,0 +1,339 @@
+=== sup-start
+The support desk is nine people in Bristol and Leeds. We answer the phone from six in the morning until eight at night, and email at all hours. Most of us have worked for a bus operator, and it shows in how we talk.
+
+# What we are for
+
+An operator who phones us has a service to run and something in the way. Our job is to get it out of the way, and then to make sure it does not come back. The second half is why this space exists.
+
+# How a day goes
+
+- **06:00 to 09:00** is the run-out. Calls are short and urgent: a controller cannot see a bus, a timetable did not publish. Two people on phones, nothing else.
+- **09:00 to 16:00** is schedulers. Longer questions, often with a screen share.
+- **16:00 to 20:00** is the evening peak and whatever the day left behind.
+
+# Start here
+
+1. [Tone of voice](/pages/sup-tone): how we sound.
+2. [Response times](/pages/sup-sla): what we promise.
+3. [Escalating to engineering](/pages/sup-escalation): when and how.
+4. [Saved replies](/pages/sup-macros): the ones worth using.
+
+> Tip: When you solve something that was not written down, write it in [Known questions](/pages/sup-faq) before you close the ticket. Future you will be on the early shift.
+
+=== sup-tone
+We sound like a colleague in the next depot: someone who knows the job, is on your side and does not waste your time.
+
+# Do
+
+- Say what you are going to do and when. "I will ring you back by ten with an answer."
+- Use their words. A *running board* is a running board, not a "vehicle schedule document".
+- Admit what we got wrong, plainly. "That was our bug. It is fixed, and here is what we changed."
+- Give the answer, then the explanation. A controller reads the first line and nothing else.
+
+# Do not
+
+- Apologise more than once. One real apology, then fix it.
+- Blame the operator's network, even when it is the operator's network. Say what you can see and what would help.
+- Use *just*, *simply* or *obviously*. If it were simple they would not have rung.
+
+# Before and after
+
+```table
+Instead of | Write
+We apologise for any inconvenience this may have caused. | Sorry. That cost you the morning peak, and it should not have.
+Please be advised that the issue has been escalated. | An engineer is looking at it now. I will update you at 07:30.
+As per my previous email | Here is the link again
+Unfortunately this is not possible at this time. | We cannot do that today. Here is the nearest thing that works.
+```
+
+=== sup-sla
+What we promise operators, and what we hold ourselves to. The first is in the contract. The second is tighter.
+
+```table
+Priority | What it means | Contract: first reply | Our target
+Urgent | The service cannot run or cannot be seen | 30 min | 5 min
+High | A scheduler or controller is blocked | 4 h | 30 min
+Normal | A question, or something with a workaround | 1 working day | 2 h
+Low | A suggestion | 3 working days | 1 working day
+```
+
+# Setting the priority
+
+The operator's word for it wins. If a controller says it is urgent, it is urgent, and we argue about it afterwards if at all.
+
+Anything that arrives by phone between 06:00 and 09:00 is {{t-sla-1|treated as Urgent until we know otherwise}}.
+
+# Measuring
+
+We count from when the message arrived to the first reply from a person. An automatic acknowledgement does not count and we do not send one. Last quarter the median first reply to an Urgent was three minutes, and 96 percent were inside the target.^{sla-report}
+
+=== sup-escalation
+Most questions end at the desk. This page is for the ones that do not.
+
+# When to escalate
+
+- **At once**, as an incident: an operator cannot publish, cannot see their vehicles, or passengers are being shown the wrong timetable. Do not diagnose first. Declare it in the incidents channel and follow [Incident response](/pages/eng-incident).
+- **The same day**: something is wrong for one operator and you cannot find a workaround in twenty minutes.
+- **This week**: something is confusing enough that three operators have asked about it.
+
+{{t-esc-1|If two operators report the same thing within an hour, treat it as an incident}} even if each one alone would not be.
+
+# How to escalate
+
+Write it so an engineer who has never met the operator can start without asking you anything.
+
+1. **Who**: the operator and the person, with a phone number that will be answered.
+2. **What they were doing**, in their words.
+3. **What happened instead**, with a screenshot or the exact message.
+4. **When**, to the minute, and whether it is still happening.
+5. **What you have tried.**
+
+```
+Operator: Harbourline (Dispatch and Timetable)
+Contact: Gwen, early controller, 01632 960 114
+Doing: publishing the Christmas week version
+Got: "Publish failed: solver timeout" at 05:52, again at 05:58
+Still happening: yes
+Tried: publish with only the weekday day type. Same error.
+```
+
+# During an incident
+
+Support is the **scribe**: you keep the timeline and you talk to operators so the engineers do not have to. Post to the status page within ten minutes. Use the saved replies, change the specifics, and say when the next update will be.
+
+> Important: Never tell an operator a time for a fix unless the incident lead has said it in the channel. "We are working on it and I will update you at quarter past" is always true. "It will be fixed by seven" is a promise someone else has to keep.
+
+# Afterwards
+
+Ring the operators who were affected. Not email: ring. Tell them what happened in two sentences and ask what it cost them. Write their answer in the postmortem. Engineers read those lines more carefully than any graph.
+
+=== sup-macros
+Saved replies are a starting point. Change the name, the times and at least one sentence, or the operator will know.
+
+# Incident, first update
+
+```
+We know that [what is not working] since about [time]. Our engineers are working on it now.
+[What still works, if anything.]
+I will update you at [time], sooner if it changes.
+```
+
+# Incident, resolved
+
+```
+[What was not working] is working again as of [time].
+What happened: [one plain sentence].
+What we have changed so it does not happen again: [one plain sentence, or "we are still finding out, and I will tell you by Friday"].
+I am sorry for the trouble this morning.
+```
+
+# Publish failed
+
+```
+Thanks for the screenshot. The publish stopped because [reason]. Your draft is safe and nothing was half-published.
+To fix it: [steps].
+If you would rather I did it with you, I am free at [time] for a screen share.
+```
+
+# Feature request
+
+```
+Thank you. I have added this to our list with your name on it, and told [product manager].
+I cannot promise when or whether we will build it, and I would rather say that than guess.
+If we do, you will hear from me before anyone else.
+```
+
+=== sup-faq
+The questions that come back, with the answers that worked. Add to it whenever you answer something twice.
+
+- [Importing a timetable from a spreadsheet](/pages/sup-faq-import)
+- [Single sign-on setup](/pages/sup-faq-sso)
+- [Why is my holiday service missing?](/pages/sup-faq-holiday)
+
+=== sup-faq-import
+Schedulers who move to Marlow bring a spreadsheet. The import reads most of them. These are the ones it does not.
+
+# What the import expects
+
+One sheet for each route and direction. Stops down the side, trips across the top, times in the cells as `07:42` or `0742`.
+
+# Common problems
+
+```table
+Message | Cause | Fix
+"Row 14: time goes backwards" | A trip arrives before it left the last stop. Usually a typo | Correct the cell. The import names it
+"Column F: no departure" | The first stop of a trip is empty | Fill it, or delete the column
+"Unknown stop: Market Pl" | The stop name does not match one in the operator's stop list | Add the stop first, or use the name exactly as listed
+"Times after 24:00" | Trips past midnight written as 00:15 | Write them as 24:15. The import can do this for you: tick "service day runs past midnight"
+```
+
+# When to do it for them
+
+If the spreadsheet has merged cells, colours that mean something, or notes in the margins, do not make the scheduler fix it. Ask them to send it and book forty minutes with @{jun}'s team, who have a tool for the strange ones.
+
+=== sup-faq-sso
+Operators on the larger plan can sign in with their own identity provider. Their IT team sets it up. This is what to send them.
+
+# What we need from them
+
+1. Their provider's metadata address.
+2. The email domains their staff sign in with.
+3. Which group in their directory holds schedulers, and which holds controllers.
+
+# What they need from us
+
+```
+Entity ID:   https://sso.marlow.example/saml/{operator}
+Reply URL:   https://sso.marlow.example/saml/{operator}/acs
+Name ID:     email address
+Attributes:  email, givenName, surname, groups
+```
+
+# The two things that go wrong
+
+- **The groups attribute is missing.** Everyone can sign in and nobody can do anything. Ask them to add the groups claim.
+- **Clocks.** If the provider's clock is more than two minutes from ours, sign-in fails with a message about an expired assertion. Their IT team will know what that means.
+
+Once it works, ask whether they want password sign-in turned off. Most do. Keep one break-glass account, and write down who holds it.
+
+=== sup-faq-holiday
+The single most common call in the week before a bank holiday.
+
+# The short answer
+
+The holiday timetable exists as a day type, and it has not been attached to the date. The editor shows it. The journey planner does not, because the export only includes a holiday when the calendar says which date it applies to.
+
+# How to check
+
+1. Open the published version and choose **Calendar**.
+2. Find the date. If it shows the weekday's day type, that is the problem.
+3. Choose the holiday day type for that date, and publish.
+
+Journey planners pick up the change within the hour.
+
+# Why this keeps happening
+
+Building the timetable and attaching it to a date are two steps on two screens. This is exactly what [the holiday timetables spec](/pages/prod-spec-holidays) is fixing. Until it ships, @{abena} emails every operator ten days before each bank holiday with a link to this check.
+
+=== sup-weekly
+What the desk saw each week, written on Friday afternoon by whoever was on the late shift. Product and engineering read these before their planning on Monday.
+
+- [Week 48](/pages/sup-wk-48)
+- [Week 47](/pages/sup-wk-47)
+- [Week 46](/pages/sup-wk-46)
+
+Each note has the same three parts: the numbers, what came up more than once, and what we would like someone to fix.
+
+=== sup-wk-48
+# Numbers
+
+```table
+Measure | This week | Last week
+Contacts | 212 | 187
+Urgent | 9 | 4
+Median first reply, Urgent | 3 min | 2 min
+Solved on first contact | 79% | 83%
+```
+
+# What came up
+
+- **Christmas week timetables.** Thirty-one contacts. Mostly the missing-holiday question, which now has [its own page](/pages/sup-faq-holiday).
+- **Solver timeouts at Harbourline**, twice on Thursday morning. Escalated, and @{priya} found a route with a loop the pruning did not expect. Fixed the same day.
+- Three operators asked whether the late-only filter can be the default. Passed to @{dev}.
+
+# What we would like fixed
+
+The error message "Publish failed: solver timeout" tells a scheduler nothing they can act on. Could it say which day type, and suggest publishing the others?
+
+=== sup-wk-47
+# Numbers
+
+```table
+Measure | This week | Last week
+Contacts | 187 | 201
+Urgent | 4 | 6
+Median first reply, Urgent | 2 min | 4 min
+Solved on first contact | 83% | 80%
+```
+
+# What came up
+
+- The November release went out on Tuesday. Eleven contacts about the new Compare view, all of them some version of "this is good, where has the old diff gone". It has not gone. It is under the same button.
+- Two rural operators with trackers that report once a minute asked why their buses "jump" on the map. They do, and we should say so on the map.
+
+# What we would like fixed
+
+A note on the map when a vehicle's source reports slower than every thirty seconds.
+
+=== sup-wk-46
+# Numbers
+
+```table
+Measure | This week | Last week
+Contacts | 201 | 176
+Urgent | 6 | 3
+Median first reply, Urgent | 4 min | 3 min
+Solved on first contact | 80% | 84%
+```
+
+# What came up
+
+- A Vix outage on Wednesday made the feed stale for nine operators for forty minutes. Not ours to fix, but ours to explain. The saved reply worked. The status page update was eight minutes late because nobody was sure who was scribe.
+- Dalesway asked for a second scheduler account and were surprised it was free.
+
+# What we would like fixed
+
+The incident process should say who is scribe when support is short-handed. @{noor} has updated the page.
+
+=== sup-customers
+Notes on the operators we talk to most. What they run, who to speak to, and what they are sensitive about. Keep it factual and keep it kind: operators have asked to see their page before, and we have shown them.
+
+- [Dalesway Buses](/pages/sup-op-dalesway)
+- [Harbourline](/pages/sup-op-harbourline)
+
+=== sup-op-dalesway
+**Plan:** Timetable and Dispatch. **Vehicles:** 64. **With us since:** the second month. **Success manager:** @{abena}.
+
+# What they run
+
+Three interurban routes and a web of village services out of two depots, Skipton and Ilkley. Their network is our demo operator, with their blessing and with the timings changed.
+
+# Who to talk to
+
+- **Maureen**, scheduler. Twenty years in the job. Rings rather than emails, and is always right about run times.
+- **Ray**, early controller. Will tell you exactly what is wrong with the map and will be correct.
+- The operations director reads the monthly punctuality report and replies to it, in detail.
+
+# Things to know
+
+- They publish on Thursday evenings for a Sunday start. Do not deploy anything risky on a Thursday.
+- Their trackers are the older units that report once a minute. "The bus jumped" is expected.
+- They were the first operator to trust us and they know it. Treat a call from Dalesway as a call from a colleague.
+
+=== sup-op-harbourline
+**Plan:** Timetable and Dispatch. **Vehicles:** 210. **With us since:** last year. **Success manager:** @{abena}.
+
+# What they run
+
+A coastal city network with a strong summer peak. Their Sunday timetable in August carries more people than their weekday one in February. They are our largest operator and the one that finds the solver's limits first.
+
+# Who to talk to
+
+- **Gwen**, early controller, who phones at 05:50 if anything is wrong and is the best early warning we have.
+- **Two schedulers**, who work in the same draft at once more than anyone else does.
+
+# Things to know
+
+- A publish for Harbourline takes over two minutes. If it takes five, something is wrong.
+- They rewrite the Sunday timetable for every sunny bank holiday. They are in the holiday timetables trial and are its most demanding testers.
+- Their contract has a clause about uptime during the August carnival week. @{eamon} has the detail.
+
+=== sup-old-macros
+These saved replies were written before the tone of voice guide and are kept only so nobody writes them again.
+
+```
+Dear Customer,
+We apologise for any inconvenience caused. Your issue has been logged and will be dealt with in due course.
+```
+
+If you find yourself typing anything like this, read [Tone of voice](/pages/sup-tone) and start again.

@@ -1,0 +1,200 @@
+=== des-principles
+Four of us design for two products used by people who are busy doing something else. These principles are how we settle arguments. When two of them pull apart, the earlier one wins.
+
+# 1. The timetable is the interface
+
+Schedulers think in timetables: stops down the side, trips across the top, gaps you can see. Every screen in Timetable should feel like a view of that grid, not a form about it. If a feature needs a wizard, we have not understood it yet.
+
+# 2. Two seconds
+
+A controller looks at a screen for {{t-des-1|two seconds at a time}}. Whatever needs them must be the most visible thing on it, and whatever does not must stay quiet. We test this literally: show the screen for two seconds, hide it, ask what needed doing.
+
+# 3. Say it in their words
+
+*Block*, *duty*, *layover*, *short working*. Operators have precise words and we use them precisely. We do not invent friendlier ones. The [interface language](/pages/des-language) guide holds the list.
+
+# 4. Nothing moves unless they moved it
+
+A map that re-centres, a list that re-sorts, a panel that slides in: each one costs a controller the two seconds they had. Live data updates in place. Layout changes only when the person asks.
+
+# 5. Paper is a screen
+
+Half of what we design is printed: running boards, stop timetables, booklets. Print is not an export. It has its own layout, its own type sizes and its own tests, and it is read in a cab at five in the morning by torchlight.
+
+# 6. Colour means something or it is not there
+
+Red is late. Amber is nearly late. Blue is early, because early is a problem too. Nothing else is coloured. Route colours belong to the operator and appear only where the operator's own publicity uses them. See [Maps and colour](/pages/des-maps).
+
+> Note: These came out of the depot visits. Each one is a thing we watched go wrong. If you think one no longer holds, the test is the same: go and watch.
+
+# How we use them
+
+In a critique, name the principle. "This breaks two seconds" is a complete piece of feedback and nobody needs to defend their taste. In a spec, say which principle the design leans on hardest, so the engineer knows what not to trade away.
+
+=== des-language
+The words in the product, and how we choose them.
+
+# Voice
+
+Plain, exact and brief. We write for someone reading with a radio in the other hand.
+
+- Use the operator's vocabulary. See the [glossary](/pages/hb-glossary).
+- Buttons say what happens: **Publish version**, not **OK**.
+- Errors say what went wrong, then what to do. Never only the first half.
+- No exclamation marks. Nothing in a control room is that exciting, or it is and they already know.
+
+# Times
+
+```table
+Kind | Write | Not
+Time of day | 07:42 | 7.42am
+After midnight, same service day | 24:15 | 00:15
+Lateness | 4 min late | +4
+Earliness | 2 min early | -2
+A duration | 1 h 20 min | 80 mins
+```
+
+# Disruption sentences
+
+Controllers pick a cause and an effect. We write the sentence.
+
+```table
+Cause | Effect | Sentence
+Road closure | Diversion | Route {n} is diverted via {road} because of a road closure in {place}.
+Vehicle fault | Cancellation | The {time} from {origin} is cancelled because of a vehicle fault.
+Traffic | Delay | Route {n} is running up to {m} minutes late because of heavy traffic.
+Weather | Suspension | Route {n} is not running because of {weather}. We will update this at {time}.
+```
+
+Every sentence names the route first, because a passenger scans for their number and stops reading when they do not see it.
+
+=== des-maps
+The map is where Dispatch lives. It has to be readable at a glance, at arm's length, on a control room screen that has not been calibrated since it was unboxed.
+
+# The base map
+
+Grey. Roads in a lighter grey, water in a slightly cooler one, labels only for places a controller would say on the radio. Everything that is not a bus is background.
+
+# Vehicles
+
+```table
+State | Colour | Shape
+On time, within 2 min | Neutral | Filled circle
+Late, 2 to 5 min | Amber | Filled circle with a tail
+Late, over 5 min | Red | Filled circle with a tail
+Early, over 1 min | Blue | Filled circle with a tail
+Stale, no report for 90 s | Neutral | Outline only
+```
+
+The tail points backwards along the route and its length shows how late. A controller reads lateness as shape before they read it as colour, which is what makes it work for the one controller in twelve who cannot tell red from amber.
+
+# Routes
+
+Drawn only when selected. A network of thirty routes drawn at once is a plate of spaghetti, and no controller has ever asked to see it.
+
+# Things we tried and removed
+
+- Clustering vehicles at low zoom. Controllers count buses, and a "7" in a circle hides which seven.
+- Animating between positions. A bus that glides looks more certain than a report every ten seconds deserves.
+
+=== des-accessibility
+We hold both products to WCAG 2.2 at level AA. This is the checklist we run before a design goes to engineering, and again before it ships.
+
+# Before design review
+
+- Every action can be done from the keyboard, in an order that matches the screen.
+- Focus is always visible, and never lands on something hidden.
+- Text contrast is {{t-a11y-1|at least 4.5 to 1}}, and 3 to 1 for large text and the edges of controls.
+- Nothing relies on colour alone. Lateness has a shape as well as a colour.
+- Every control has a name a screen reader can say. An icon alone is not a name.
+- Targets are at least 24 pixels square, 44 on anything a driver touches.
+
+# Before release
+
+- Run the automated checks. They catch about a third of problems, and those are the cheapest third.
+- Go through the main path with the keyboard only.
+- Go through it again with a screen reader. Everyone on the team does this at least once a quarter.
+- Zoom the browser to 200 percent. Nothing should be cut off or need sideways scrolling.
+- Turn on reduced motion. The product should lose nothing but movement.
+
+# The map
+
+A map cannot be made fully accessible, so everything on it is also in a list. The list of late vehicles is the map's equal, not its fallback, and several controllers prefer it.
+
+# Print
+
+Printed timetables use a minimum of 9 point type, 11 for times. The large-print booklet is 16 point and is generated from the same data, so it is never out of date.
+
+> Tip: The quickest test of all: unplug your mouse for an hour. You will file three bugs.
+
+=== des-critique
+We look at each other's work on Tuesdays at 10:00, for forty-five minutes. Anyone can bring something. Engineers and support are welcome and often give the most useful notes.
+
+# How it runs
+
+1. **The designer says what they want.** "Is the hierarchy right?" gets better answers than "thoughts?". Say how finished it is.
+2. **Two minutes of silence** while everyone looks. No explaining.
+3. **Questions first**, then observations, then suggestions. In that order.
+4. **The designer writes down what they heard** and says what they will do with it. Not everything. Critique is advice.
+
+# Good notes
+
+- Describe what you see before what you think. "My eye goes to the Publish button first" is a fact the designer can use.
+- Name the [principle](/pages/des-principles) when one applies.
+- Say when something is good. It tells the designer what not to change.
+
+# Not critique
+
+Sign-off, status updates, and redesigning it live on the call. If the conversation has become two people solving a problem, they take it away and the rest of us move on.
+
+=== des-usability
+We test with real schedulers and controllers, five at a time, on the thing we are least sure about.
+
+# Finding people
+
+@{abena} keeps a list of operators who have said yes. Do not ask the same person more than twice a year. Controllers are easiest to reach between 10:00 and 12:00, after the morning peak and before hand-over.
+
+# The session
+
+- Forty minutes. Thirty of testing, ten of talk.
+- Give a task, not a tour: "It is Boxing Day next week. Make the timetable."
+- Then be quiet. The silence is where they tell you what is confusing.
+- Record the screen and the voice, with permission, and never the face.
+
+# Afterwards
+
+Write up what three or more people stumbled on, the same day, while you remember their words. One page, here in the wiki, linked from the spec. A finding nobody can find did not happen.
+
+=== des-icons
+Icons in the product come from one set of 120, drawn on a 24-pixel grid with a 1.5-pixel line.
+
+# Rules
+
+- An icon stands for one thing everywhere. The pencil is always Edit.
+- An icon alone is allowed only for actions used many times an hour. Everything else has a label.
+- Route symbols, the numbers in coloured lozenges, are not icons. They are the operator's branding and follow the operator's colours.
+
+# Asking for a new one
+
+Check the set first. Then check whether a word would do. If you still need one, ask in the design channel with the place it will be used. @{sofia} draws them on Fridays.
+
+=== des-print
+A printed timetable is read at a bus stop in the rain by someone who has thirty seconds. It is the hardest thing we design.
+
+# The stop timetable
+
+- Times in columns by hour, minutes across. Passengers look up the hour, then scan.
+- 11 point for times, 9 for notes. The route number at 36 point, top left.
+- School-day-only trips carry a small symbol. A footnote letter was tried for years and nobody read the footnote.
+
+# The booklet
+
+One spread for each route and direction. Stops down the side, trips across. The same grid a scheduler sees, because it has been the right design for a hundred years.
+
+# The running board
+
+For the driver. One block, every trip, with the stops that matter for timing in bold. It has to be readable by torchlight, so it is black on white with no grey at all.
+
+# Proofing
+
+Every printed output is generated, and every one is still looked at by a person before it goes to the printer. The plotter in the office prints stop timetables at full size, and we stand two metres back from it, which is where a passenger stands.

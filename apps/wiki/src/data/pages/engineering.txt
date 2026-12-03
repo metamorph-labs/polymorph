@@ -1,0 +1,683 @@
+=== eng-start
+Engineering is nineteen people in three teams. **Timetable** builds the editor schedulers use to plan a service. **Dispatch** builds what controllers watch while that service runs. **Platform** runs the solver, the vehicle feed, the databases and everything the other two stand on.
+
+This space is where we write down how the system works and how we work on it. If you fix something twice, the second fix should come with a page.
+
+# Where to start
+
+1. Get your laptop running with [Local setup](/pages/eng-setup). It takes about forty minutes, most of it downloads.
+2. Read the [Architecture overview](/pages/eng-arch) with a coffee. You do not need to remember it, only to know it exists.
+3. Shadow one on-call shift before you join the rota. @{dev} arranges this in your second week.
+4. Ship something small in your first week. A typo fix counts.
+
+# What we expect of each other
+
+- Small changes, reviewed within a working day. See [Code review](/pages/eng-review).
+- Tests that would have caught the bug you just fixed. See [Testing](/pages/eng-testing).
+- A decision record when you choose something the next person would otherwise have to rediscover.
+- A page in this space when you learn how something really works.
+
+> Tip: Nobody has read every page here. Search first, then ask in the engineering channel, then write down the answer you got.
+
+# Teams and their areas
+
+```table
+Team | Lead | Owns
+Timetable | Callum Reyes (product), Jun Takeda (tech) | Editor, imports and exports, printed timetables
+Dispatch | Dev Menon | Live map, alerts, driver hand-over notes
+Platform | Priya Raman | Solver, vehicle feed, databases, deploys, on-call tooling
+```
+
+=== eng-setup
+You need a Mac or a Linux machine, sixteen gigabytes of memory and an account in the company password manager. Everything else is installed by one script.
+
+# Before you start
+
+Ask @{noor} for access to the container registry and the staging database. Both are granted through the access request form, and both take a few minutes once someone sees the request.
+
+# Install
+
+```sh
+git clone git@git.marlow.example:marlow/marlow.git
+cd marlow
+./tools/bootstrap
+```
+
+`bootstrap` installs the toolchain at the versions the repository pins, starts Postgres and Redis in containers, and loads the demo operator, Dalesway Buses, with two weeks of timetables.
+
+# Run it
+
+```sh
+make dev          # the editor on :4000, dispatch on :4100
+make feed-replay  # replays yesterday's vehicle positions into your local feed
+make test         # the fast suite, under two minutes
+```
+
+Open `http://localhost:4000` and sign in as `scheduler@dalesway.example`. The password is in the password manager under *Local demo operator*.
+
+# When it does not work
+
+```table
+Symptom | Usual cause | Fix
+`bootstrap` stops at "pulling images" | Not signed in to the registry | `make registry-login`, then run it again
+The map is grey | No tile key in `.env.local` | Copy it from the password manager entry "Map tiles, dev"
+Solver jobs never finish | The worker did not start | `make worker` in a second terminal
+Tests fail on dates | Your machine is not on UTC in the test shell | The suite sets it; check you did not export `TZ`
+```
+
+> Note: The demo operator's data is real in shape and invented in content. Never load a customer's export onto a laptop. Use staging, which is scrubbed nightly.
+
+=== eng-arch
+Marlow is two products on one platform. **Timetable** is where a scheduler plans a service: routes, trips, vehicle blocks and driver duties. **Dispatch** is where a controller watches that plan meet the road. This page is the map. Each box has its own page with the detail.
+
+# The shape of it
+
+A timetable is edited in the browser, saved to Postgres, and published as an immutable **service version**. Publishing hands the version to the solver, which builds vehicle blocks, and to the exporter, which writes GTFS for journey planners. Dispatch reads the published version and compares it with where the vehicles are, {{t-arch-1|every ten seconds}}.
+
+```table
+Component | Language | Runs as | Owner
+Editor API | TypeScript | 6 containers per region | Timetable
+Solver | Rust | Job workers, scaled by queue depth | Platform
+Exporter | TypeScript | Job workers | Timetable
+Vehicle feed | Go | 3 ingest nodes per region | Platform
+Dispatch API | TypeScript | 4 containers per region | Dispatch
+Warehouse | SQL, dbt | Nightly and hourly jobs | Platform
+```
+
+# Data
+
+Each region has one Postgres cluster: a primary and two replicas. Operators are tenants in that cluster, separated by row-level security, not by schema. We chose this in [ADR 7](/pages/eng-adr-7) and have not regretted it.^{adr7}
+
+The model is described in [Routes, trips and blocks](/pages/eng-data). The short version: a **route** is a line on the map, a **trip** is one vehicle journey along it at a time of day, and a **block** is everything one vehicle does between leaving the depot and coming back.
+
+# Publishing
+
+Publishing is the only moment the system does a lot of work at once.
+
+1. The editor API validates the draft and freezes it as a service version.
+2. A solver job builds blocks for every day type in the version.
+3. An exporter job writes the GTFS bundle and the printable timetables.
+4. Dispatch is told a new version exists and loads it at the next service day boundary, or at once if a controller asks.
+
+A publish for a mid-sized operator, about four hundred trips a day, takes ninety seconds end to end. The solver is most of that. See [Timetable solver](/pages/eng-solver).
+
+> Important: A published service version is never edited. A correction is a new version. Dispatch, the exporter and the warehouse all rely on this, and a "quick fix" in the database will break at least one of them.
+
+# The live side
+
+Vehicles report their position through the operator's ticket machines or trackers. The [vehicle feed](/pages/eng-realtime) normalises five vendor formats into one stream, matches each vehicle to the trip it is running, and publishes its lateness. Dispatch subscribes to that stream. So does the public arrivals API that journey planners poll.
+
+# What breaks, and where to look
+
+- Publishing is slow or stuck: the solver queue. Start with the queue depth graph.
+- The map is stale: the vehicle feed. There is a [runbook](/pages/eng-runbook-feed).
+- Everything is slow for one region: the database. There is a [runbook](/pages/eng-runbook-db) for that too.
+
+When in doubt, declare an incident and let the process find the owner. See [Incident response](/pages/eng-incident).
+
+=== eng-solver
+The solver turns a timetable into vehicle blocks: which bus runs which trips, in what order, with how much dead running between them. Schedulers used to do this by hand over two or three days. The solver does it in about a minute, and then the scheduler spends an afternoon disagreeing with it, which is the point.
+
+# What it optimises
+
+In order of weight:
+
+1. Every trip is covered by exactly one vehicle.
+2. The number of vehicles in service at the peak is as low as it can be.
+3. Dead running, the distance driven without passengers, is as short as it can be.
+4. Layovers are at least the operator's minimum and, where the operator asks, at a stop with facilities.
+
+The first is a constraint. The others are costs with weights the operator can change, because a rural operator with spare vehicles and long distances wants the opposite trade to a city operator with a full depot.
+
+# How it works
+
+The problem is a minimum-cost flow over a graph in which each trip is a node and an edge means "one vehicle can run this trip and then that one". The solver builds the graph, prunes edges that no sensible schedule would use, and solves the flow. Then a local search swaps trip pairs between blocks to respect the rules a flow cannot state, such as a vehicle type that cannot serve a low bridge.
+
+```rust
+pub struct Edge {
+    pub from: TripId,
+    pub to: TripId,
+    /// Metres driven empty between the two trips.
+    pub dead_run: u32,
+    /// Seconds the vehicle waits before the second trip.
+    pub layover: u32,
+}
+```
+
+Pruning matters more than the solve. A day of two thousand trips has four million possible edges and about sixty thousand useful ones. {{t-sol-1|We keep an edge only if the dead run is under twelve kilometres}} and the layover under ninety minutes, unless the operator's settings widen either.
+
+# Performance
+
+```table
+Operator size | Trips a day | Edges kept | Solve time
+Small | 120 | 2,100 | 0.4 s
+Medium | 400 | 9,800 | 3 s
+Large | 2,000 | 61,000 | 48 s
+Largest today | 3,400 | 118,000 | 140 s
+```
+
+Memory is the limit before time is. A worker has eight gigabytes, and the largest operator's graph peaks at five and a half.^{solverbench}
+
+> Warning: The solver is deterministic for one version of its code. A new release can produce different blocks for the same timetable. Never re-run the solver on a published version to "refresh" it: publish a new version instead, so the scheduler sees the change.
+
+# Running it locally
+
+```sh
+cargo run --release --bin solve -- fixtures/dalesway-weekday.json --explain
+```
+
+`--explain` prints, for each block, why the next trip was chosen. It is the fastest way to answer a scheduler who asks why bus 14 drives to the far depot at lunchtime.
+
+=== eng-realtime
+The vehicle feed answers one question for every vehicle, every ten seconds: which trip is it running, and how late is it?
+
+# Ingest
+
+Operators send positions through whatever is on the bus. We accept five formats today.
+
+```table
+Source | Format | Typical interval | Operators
+Ticketer machines | SIRI-VM over HTTPS | 10 s | 31
+Vix trackers | Vendor JSON, pushed | 15 s | 9
+Older Almex units | CSV over SFTP | 60 s | 4
+Driver phone app | Our own protocol | 5 s | 11
+Manual | A controller sets the position | — | any
+```
+
+Each ingest node normalises a report into `{vehicle, time, lat, lon, heading}` and drops anything more than two minutes old.
+
+# Matching
+
+A position alone says nothing about the timetable. Matching assigns the vehicle to a trip.
+
+1. If the driver signed on to a duty, the duty names the block and the block names the trip that should be running now.
+2. Otherwise we take trips that are active within twenty minutes and score each by distance from its path and by direction of travel.
+3. A match holds until the vehicle is more than four hundred metres off the path for a minute.
+
+Lateness is the difference between now and the scheduled time at the point on the path nearest the vehicle. It is negative when the bus is early, which controllers care about more than passengers expect.
+
+# What "stale" means
+
+A vehicle is stale when we have heard nothing from it for ninety seconds. The feed is stale when more than a fifth of vehicles that should be in service are. That is the condition the pager fires on, and the [runbook](/pages/eng-runbook-feed) starts there.
+
+> Note: A quiet feed at four in the morning is normal. The alert compares against vehicles that have a trip running now, not against the fleet.
+
+=== eng-data
+The words in the timetable are older than the software, and operators use them precisely. So do we.
+
+# The nouns
+
+```table
+Term | What it is | Example
+Route | A line on the map with a public name | 36, Leeds to Ripon
+Pattern | One ordered list of stops a route can take | 36 via Harewood
+Trip | One journey along a pattern at a time of day | The 07:42 from Leeds
+Block | One vehicle's whole day | Bus 14: out 05:50, back 23:10
+Duty | One driver's whole shift | Duty 208, early
+Day type | A kind of day with its own timetable | Weekday, Saturday, bank holiday
+Service version | A published, frozen timetable | Autumn 2026, version 4
+```
+
+A route has many patterns. A pattern has many trips. A block is a chain of trips. A duty is a chain of pieces of blocks, because drivers swap vehicles.
+
+# The tables that matter
+
+- `service_version` is the root. Everything published hangs off one, and nothing under a published version is ever updated.
+- `trip` has one row for every journey of every day type. The largest operator has about nine thousand.
+- `stop_time` has one row for every stop of every trip. It is the big table: forty million rows across the fleet.
+- `calendar_exception` says which day type applies on a date that is not what its weekday suggests. Bank holidays live here.
+
+```sql
+select t.id, t.departs_at, p.name as pattern
+from trip t
+join pattern p on p.id = t.pattern_id
+where t.service_version_id = $1
+  and t.day_type = 'weekday'
+order by t.departs_at;
+```
+
+# Tenancy
+
+Every row carries `operator_id`, and row-level security filters on it. The application connects as a role that cannot see across operators even when the query forgets its `where`. Support tooling connects as a different role, and every use of it is logged.
+
+=== eng-ops
+What it takes to keep Marlow running, and what to do when it is not.
+
+- [Incident response](/pages/eng-incident): the process, start to finish.
+- [On-call rota](/pages/eng-oncall): who carries the pager and what we ask of them.
+- [Deploying](/pages/eng-deploy): how a change reaches production.
+- Runbooks for the two alerts that wake people most: a [stale vehicle feed](/pages/eng-runbook-feed) and a [database failover](/pages/eng-runbook-db).
+
+If you are reading this during an incident, go straight to [Incident response](/pages/eng-incident).
+
+=== eng-incident
+An incident is anything that stops an operator running their service, or that might within the hour. This page is the whole process. It is short on purpose, because nobody reads a long page at three in the morning.
+
+# Declare early
+
+If you are wondering whether something is an incident, it is. Declare it in the incidents channel with one line that says what you see. Declaring costs nothing. Waiting has cost us an operator's morning peak twice.^{pm-march}
+
+The person on call must {{t-inc-1|acknowledge the page within five minutes}}. Acknowledging means "I am looking", not "I know what is wrong".
+
+# Severity
+
+```table
+Level | What it means | Who is told | Update every
+Sev 1 | Operators cannot run or see their service | Everyone, and the chief executive | 15 min
+Sev 2 | A feature is down or badly degraded for some operators | Engineering and support | 30 min
+Sev 3 | Something is wrong and nobody outside has noticed yet | The owning team | When it changes
+```
+
+Pick the higher level when unsure. Downgrading later is free.
+
+# Roles
+
+Three roles, three different people once the incident is more than ten minutes old.
+
+- The **incident lead** decides what happens next. They do not type commands. On a Sev 1 this is the on-call engineer until @{dev} or @{priya} takes over.
+- The **fixer** has their hands on the system and says what they are about to do before they do it.
+- The **scribe** writes the timeline in the incident channel and {{t-inc-2|posts to the status page}}. Support usually takes this role, and @{tomas} keeps the list of who has done the training.
+
+> Important: One person changes production at a time. If two people are typing, the incident lead has lost the incident. Say "stop", agree who the fixer is, and carry on.
+
+# The first fifteen minutes
+
+1. Acknowledge the page. Open the incident channel.
+2. Say what you see, in one sentence, with a graph or a log line.
+3. Decide the severity. Say it out loud in the channel.
+4. Check what changed. The deploy log and the feature flag log answer this nine times in ten.
+5. If a deploy went out in the last hour, roll it back first and ask questions afterwards.
+
+```sh
+marlow deploys --since 2h          # what went out
+marlow rollback editor-api         # back to the previous release
+marlow flags --changed-since 2h    # which flags moved
+```
+
+# Talking to operators
+
+Operators forgive an outage. They do not forgive silence. The scribe posts the first status update {{t-inc-3|within ten minutes of a Sev 1 being declared}}, even if all it says is that we know and are working on it. The saved replies for this are in the [support handbook](/pages/sup-escalation).
+
+Write updates for a depot manager, not for an engineer: what does not work, what still does, and when the next update will come.
+
+# Closing
+
+An incident is closed by the incident lead, in the channel, when the service is back and has been stable for thirty minutes. Then:
+
+- The scribe posts the final status update.
+- The lead opens a postmortem page from the template and assigns an author.
+- The postmortem is written within five working days and reviewed at the Thursday engineering meeting.
+
+Postmortems are blameless. We write down what the system allowed, not who did it. See [Postmortems](/pages/eng-postmortems) for the ones we have learned most from.
+
+=== eng-oncall
+One engineer carries the pager at a time, for a week, Monday ten o'clock to Monday ten o'clock. A second engineer is the backup and is paged if the first does not acknowledge.
+
+# Who is on the rota
+
+Everyone in Platform and Dispatch who has been here three months and has shadowed one shift. Timetable engineers join for daytime cover only. There are eleven people on the rota today, so a shift comes round about {{t-oncall-1|once every eleven weeks}}.
+
+# What we ask
+
+- Be within fifteen minutes of a laptop and a decent connection.
+- Acknowledge a page within five minutes.
+- Follow [Incident response](/pages/eng-incident). You are the incident lead until someone takes it from you.
+- Hand over on Monday with a note: what paged, what you did, what you would fix.
+
+# What you get
+
+A flat payment for the week and time off in lieu for any night you were woken. The amounts are in the handbook under [Time off and holidays](/pages/hb-time-off). If a shift was bad, say so at hand-over and take the next day.
+
+# Swaps
+
+Swap with anyone on the rota. Update the schedule yourself and tell @{dev}. You do not need permission, only a willing colleague.
+
+```table
+Week of | Primary | Backup
+This week | Noor Haddad | Priya Raman
+Next week | Jun Takeda | Dev Menon
+In two weeks | Lukas Brandt | Noor Haddad
+In three weeks | Priya Raman | Jun Takeda
+```
+
+=== eng-runbook-feed
+**Alert:** `feed_stale_ratio > 0.2 for 3m`. More than a fifth of vehicles with a running trip have not reported for ninety seconds.
+
+# First, is it us or them?
+
+Open the feed dashboard and look at the stale ratio by source.
+
+- **One source is stale, the rest are fine.** It is the vendor or the operator's network. Skip to *One source*.
+- **Every source is stale.** It is us. Skip to *All sources*.
+
+# One source
+
+1. Check the vendor's status page. Ticketer and Vix both have one, linked from the dashboard.
+2. Check the last successful request in the ingest log for that source:
+
+```sh
+marlow feed log --source ticketer --last 20
+```
+
+3. If we are being refused, the credentials may have rotated. They are in the password manager under the vendor's name, and @{abena} knows who to call at the operator.
+4. Tell support which operators are affected so they can post a status note. Controllers can still set positions by hand.
+
+# All sources
+
+1. Check the ingest nodes are up: `marlow feed nodes`. Three should be listed for each region.
+2. If a node is missing, the orchestrator should replace it within two minutes. If it has not, restart the ingest service: `marlow restart feed-ingest --region eu-west`.
+3. If the nodes are up but nothing is matched, the matcher has probably lost the published service version. Look for `no active version` in its log. Reloading fixes it:
+
+```sh
+marlow feed reload-versions --region eu-west
+```
+
+4. If none of this helps within ten minutes, declare a Sev 1 and page the backup.
+
+> Warning: Do not restart the matcher during the morning or evening peak unless the feed is already down. A restart drops every match and takes about four minutes to rebuild them, and for those four minutes every controller sees an empty map.
+
+=== eng-runbook-db
+**Alert:** `pg_primary_unreachable` or `replication_lag_seconds > 60`.
+
+The cluster fails over by itself when the primary is unreachable for thirty seconds. Most of the time this runbook is for checking that it did, and for cleaning up after.
+
+# Check what happened
+
+```sh
+marlow db status --region eu-west
+```
+
+You want to see one primary and two replicas, with lag under a second. If you see that, the failover worked. Post in the incidents channel, watch the error rate for ten minutes and go back to bed.
+
+# If there is no primary
+
+1. Wait one full minute from the alert. Promotion takes up to forty seconds.
+2. If there is still no primary, promote the replica with the least lag:
+
+```sh
+marlow db promote --region eu-west --node replica-2
+```
+
+3. Declare a Sev 1. The editor is read-only until a primary exists, and controllers cannot acknowledge alerts.
+
+# Afterwards
+
+- The old primary comes back as a replica. Confirm it is replicating before you close the incident.
+- Publishes that were in flight during the failover will have failed. Schedulers see an error and can press Publish again, and nothing is half-written, because a service version is created in one transaction.
+- Write down the timeline while you remember it.
+
+=== eng-deploy
+Every merge to `main` is deployed to staging at once and to production after it has sat in staging for thirty minutes without an alert. Nobody presses a button. On a normal day that is about fourteen production deploys.
+
+# The path
+
+1. Open a pull request. The fast suite and the linters run in about six minutes.
+2. A colleague reviews it. See [Code review](/pages/eng-review).
+3. Merge. The full suite runs, an image is built, and staging takes it.
+4. Thirty minutes later the same image goes to production, one region at a time, a quarter of the containers at a time.
+5. If the error rate rises during the rollout, it stops and rolls back by itself.
+
+# Holding and rolling back
+
+```sh
+marlow deploys hold "investigating feed lag"   # nothing ships until released
+marlow deploys release
+marlow rollback dispatch-api                    # the previous image, in about ninety seconds
+```
+
+A hold needs a reason, and the reason is shown to everyone whose merge is waiting.
+
+# Database changes
+
+A migration ships on its own, before the code that needs it, and must be safe to run while the previous code is still serving. In practice: add columns as nullable, backfill in batches, and remove a column only in a release after the last code that reads it has gone.
+
+> Note: We do not deploy on Friday after three o'clock or during an operator's service change weekend. The deploy tool knows the calendar and holds by itself.
+
+=== eng-postmortems
+A postmortem is how an incident becomes something the next person does not have to live through. We write one for every Sev 1 and Sev 2, and for any Sev 3 that taught us something.
+
+# What a good one has
+
+- A timeline in plain words, with times.
+- What the system allowed to happen, not who did it.
+- What we changed, with links, and what we decided not to change, with the reason.
+
+# The ones to read
+
+- [Timetable export outage](/pages/eng-pm-export): a publish that looked fine and was not.
+- [Duplicate dispatch alerts](/pages/eng-pm-alerts): how one retry became forty thousand notifications.
+
+=== eng-pm-export
+**Severity:** Sev 1. **Duration:** 2 hours 40 minutes. **Author:** @{priya}. **Reviewed** at the Thursday engineering meeting.
+
+# Summary
+
+On a Monday morning, GTFS exports for every operator that published over the weekend were missing their calendar exceptions. Journey planners showed the normal weekday timetable on a bank holiday. Eleven operators were affected, and passengers waited for buses that were not running.
+
+# Timeline
+
+```table
+Time | What happened
+Fri 16:20 | A change to the exporter merges. It reads calendar exceptions through a new query.
+Sat, Sun | Eleven operators publish. Exports succeed. Nobody looks at them.
+Mon 06:10 | An operator phones support: the journey planner shows weekday buses.
+Mon 06:25 | Support escalates. No incident is declared, because nothing is "down".
+Mon 07:05 | A second and third operator report the same. Incident declared, Sev 1.
+Mon 07:30 | Cause found: the new query filters on the draft's id, not the published version's.
+Mon 07:50 | Change reverted. Re-export started for the eleven operators.
+Mon 08:50 | Journey planners have picked up the corrected feeds.
+```
+
+# What the system allowed
+
+- The export "succeeded" with zero exceptions for operators that had many. We had no check that compared the two.
+- The fast suite covered the query with a fixture in which the draft and the published version had the same id.
+- Forty minutes passed between the first report and the declaration, because the editor and Dispatch were both healthy and nobody was sure it counted.
+
+# What we changed
+
+1. The exporter now refuses to write a bundle whose counts of trips, stops or calendar exceptions differ from the service version's.
+2. Fixtures use different ids for a draft and its published version everywhere.
+3. [Incident response](/pages/eng-incident) now says: if you are wondering whether it is an incident, it is.
+4. We no longer merge exporter changes on a Friday. The deploy calendar enforces it.
+
+# What we did not change
+
+We talked about holding every export for a human to approve. We decided against it: operators publish at night and at weekends precisely so the feed is ready by morning, and a queue would trade one kind of lateness for another.
+
+=== eng-pm-alerts
+**Severity:** Sev 2. **Duration:** 55 minutes. **Author:** @{dev}.
+
+# Summary
+
+A controller at one operator received about forty thousand copies of the same "vehicle off route" alert in under an hour. Their browser stopped responding, and for most of the evening peak they ran the depot from a radio and a paper running board.
+
+# What happened
+
+The alert service retries a notification when the browser does not acknowledge it within five seconds. A slow network at the depot delayed acknowledgements. Each retry was itself treated as a new notification, and each new notification was retried. The count doubled every five seconds until the browser gave up.
+
+# What the system allowed
+
+- A retry had no identity. Nothing tied it to the notification it repeated.
+- There was no ceiling on notifications per controller per minute.
+- The test for retries ran against a browser that always acknowledged at once.
+
+# What we changed
+
+1. Every notification carries an id, and a retry repeats it. The browser ignores an id it has already shown.
+2. A controller receives at most thirty notifications a minute. Past that, they are summarised: "14 more vehicles off route".
+3. The retry test now runs with acknowledgements delayed by ten seconds.
+
+@{dev} visited the depot the following week. The controller's advice is now on the wall of the Dispatch team room: *an alert I cannot dismiss is not an alert, it is a fault.*
+
+=== eng-practices
+How we write, review and release code. None of this is law. All of it is what we would tell a new colleague on their first day, so we wrote it down.
+
+- [Code review](/pages/eng-review)
+- [Testing](/pages/eng-testing)
+- [API conventions](/pages/eng-api)
+- [Feature flags](/pages/eng-flags)
+
+=== eng-review
+Every change is read by one other person before it merges. The aim is not to catch the author out. It is that two people understand every line that runs in production.
+
+# For authors
+
+- Keep it small. Under two hundred changed lines is reviewed the same day. Over six hundred is reviewed badly, whenever it is reviewed.
+- Say why in the description. The diff already says what.
+- Review your own change first. You will find the leftover debug line before your reviewer does.
+- If you want a particular kind of attention, ask for it: "please check the migration is safe to run twice".
+
+# For reviewers
+
+- {{t-rev-1|Reply within one working day}}, even if the reply is "I cannot get to this until Thursday".
+- Ask questions before you ask for changes. "What happens if the trip has no stops?" teaches more than "handle the empty case".
+- Mark what is optional. We prefix a small preference with `nit:` and the author may ignore it.
+- Approve when it is better than what is there, not when it is how you would have written it.
+
+# What a review is not for
+
+Formatting, import order and naming of tests are decided by tools. If you find yourself commenting on one of them, the tool has a gap: fix the tool.
+
+> Tip: When a thread reaches its fourth reply, stop typing and talk for five minutes. Then write one sentence in the thread that says what you agreed.
+
+=== eng-testing
+We test at three levels and spend most of our effort at the lowest one that can catch the bug.
+
+```table
+Level | What it runs against | How many | How long
+Unit | One function or module, nothing real | 11,400 | 90 s
+Service | One service with a real Postgres | 2,100 | 6 min
+Journey | The whole system in a browser | 140 | 14 min
+```
+
+# What goes where
+
+- A rule about timetables, such as "a trip cannot arrive before it departs", is a unit test of the function that checks it.
+- Anything that depends on a query is a service test. We do not mock the database: the bugs we have shipped lived in the SQL.
+- A journey test is for a path a scheduler or controller would be stuck without: sign in, publish a version, see a vehicle on the map.
+
+# Fixtures
+
+The demo operator, Dalesway Buses, is the fixture for almost everything. It has three routes, two depots, a bank holiday and one deliberately awkward school-day pattern. If your test needs something Dalesway does not have, add it to Dalesway so the next test has it too.
+
+# Time
+
+Tests never read the clock. Every function that needs the time takes it as an argument, and the suite passes a fixed instant: a Wednesday in March, two days before the clocks change.
+
+=== eng-api
+The public API is used by operators' own tools and by journey planners. The internal APIs are used only by us, and follow the same rules so nobody has to remember two sets.
+
+# Shape
+
+- Resources are plural nouns: `/operators/{id}/service-versions`.
+- A list is paged by cursor, never by page number. The response carries `next` when there is more.
+- Times are ISO 8601 with an offset. Times of day in a timetable are strings like `25:10`, because a service day runs past midnight and operators write it that way.
+- An error is a problem document with a stable `code` a client can switch on.
+
+```json
+{
+  "code": "version_not_published",
+  "title": "This service version is still a draft",
+  "detail": "Publish the version before requesting its GTFS bundle.",
+  "status": 409
+}
+```
+
+# Changes
+
+We add fields freely and never remove or rename one without a new version of the endpoint. A client that ignores what it does not know keeps working.
+
+# Limits
+
+```table
+Client | Requests a minute | Burst
+Operator API key | 300 | 60
+Journey planner key | 1,200 | 200
+Internal service | No limit | —
+```
+
+=== eng-flags
+A feature flag lets us merge unfinished work and turn it on for one operator before all of them.
+
+# Rules of thumb
+
+1. A flag has an owner and a date by which it will be gone. Both are in its description.
+2. A flag is off by default and reads as off when the flag service cannot be reached.
+3. A flag guards one thing. Two features behind one flag cannot be released apart.
+4. When a feature is on for everyone for two weeks, the flag and the old code path are deleted in one change.
+
+```ts
+if (flags.isOn('holiday-timetables', operator.id)) {
+  return holidayCalendar(version)
+}
+return legacyCalendar(version)
+```
+
+We have twenty-three flags today. Nine are past their date. @{jun} posts the list in the engineering channel on the first Monday of each month, and it is exactly as awkward as it sounds.
+
+=== eng-adr
+A decision record is one page: what we decided, what else we considered, and what would make us change our mind. We write one when a choice would be expensive to reverse or puzzling to inherit.
+
+- [ADR 7: One Postgres cluster per region](/pages/eng-adr-7)
+- [ADR 9: GTFS as the interchange format](/pages/eng-adr-9)
+
+Records are numbered in the order they were accepted. A record is never edited after it is accepted. If we change our mind, a new record supersedes it and says so.
+
+=== eng-adr-7
+**Status:** Accepted. **Decided by:** @{priya}, @{noor}, @{mireille}.
+
+# Context
+
+We were running one Postgres database for every operator. With forty operators, that was forty sets of migrations, forty backups and forty connection pools, and a schema change took a day to roll out.
+
+# Decision
+
+One cluster per region, with every operator a tenant inside it, separated by row-level security on `operator_id`.
+
+# What else we considered
+
+- **A schema per operator** in one cluster. Migrations are still per operator, and the catalogue grows without bound.
+- **Staying as we were**, with better tooling. The tooling was most of what Platform did, and it was not what operators pay us for.
+
+# Consequences
+
+- A migration is one operation. So is a backup.
+- A noisy operator can slow others. We set statement timeouts per role and watch the slow query log by tenant.
+- A bug in a policy could show one operator another's data. Every table has a test that connects as each role and counts what it can see.
+
+# What would change our mind
+
+An operator large enough that their `stop_time` rows are more than half the table, or a customer whose contract requires physical separation. Neither has happened yet.
+
+=== eng-adr-9
+**Status:** Accepted. **Decided by:** @{jun}, @{callum}.
+
+# Context
+
+Operators need their timetable in journey planners, on council open-data portals and in printed booklets. Each destination had its own export, and each export had its own bugs.
+
+# Decision
+
+GTFS is the one format every published service version is written to. Every other output is derived from the GTFS bundle, not from the database.
+
+# Consequences
+
+- One export to test. If the bundle is right, the booklet and the portal upload are right.
+- GTFS cannot say everything our model can. Driver duties and vehicle types are not in it, and stay in our own extension files inside the bundle.
+- Importing a timetable from another system becomes the same problem in reverse, and we solved it once.
+
+# What would change our mind
+
+Wide adoption of a richer open format by the journey planners our operators care about. We look again each January.
+
+=== eng-jenkins
+This page described the Jenkins pipelines we used before deploys became automatic. It is kept for the history and nothing in it is current. See [Deploying](/pages/eng-deploy).
+
+# What it was
+
+Three pipelines: build, staging and production. Production needed a person to press a button and a second person to approve. On a busy day the queue of approvals was an hour long, and people batched changes to avoid it, which made each deploy riskier.
+
+# Why we left
+
+Small, automatic deploys with a rollback are safer than large, approved ones. The numbers agreed within a month.

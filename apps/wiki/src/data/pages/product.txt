@@ -1,0 +1,344 @@
+=== prod-strategy
+Marlow sells to the bus operators the large vendors ignore: ten to three hundred vehicles, one or two schedulers, a control room that is sometimes one person and a radio. There are about 380 of them in the UK and Ireland. Fifty-five are customers today.
+
+# Where we are
+
+Timetable is the product operators buy us for. Dispatch is the product that makes them stay: an operator using both renews at 98 percent, against 86 percent for Timetable alone.^{renewals} Two thirds of our customers still use Timetable only, and the largest reason they give is that their control room "manages fine with the radio".
+
+# The bet for 2026
+
+{{t-str-1|Make Dispatch the reason a new operator signs}}, not the thing we sell them a year later.
+
+That means three things, in this order.
+
+1. **Disruption messages that reach passengers.** When a bus is cancelled, the controller already knows. Today they tell the driver by radio and nobody else. We will let them tell journey planners, stop displays and the operator's own site in one action. Spec: [Disruption messages](/pages/prod-spec-disruptions).
+2. **Holiday timetables without the spreadsheet.** Every operator dreads bank holidays. A scheduler should be able to say "Boxing Day runs the Sunday service, starting two hours late" and be done. Spec: [Holiday timetables](/pages/prod-spec-holidays).
+3. **A hand-over a driver can read.** The first five minutes of a shift decide whether it runs to time. Spec: [Driver hand-over notes](/pages/prod-spec-handover).
+
+# What we are not doing
+
+- **Ticketing.** Operators ask every month. It is a different business with different regulators, and three companies do it well already.
+- **Rail.** The model would stretch to it. The sales cycle would not.
+- **Operators over 300 vehicles.** They need procurement, integrations and on-site training we cannot give without becoming a different company.
+
+> Note: Saying no to ticketing is the decision we are asked about most. The reasoning is in the board paper from last spring, cited above, and has not changed. If you think it should, write the page.
+
+# How we will know
+
+```table
+Measure | Today | End of 2026
+Operators using both products | 19 | 32
+New operators who start with Dispatch | 1 in 6 | 1 in 2
+Disruptions published to passengers each week | 0 | 400
+Schedulers who build a holiday timetable without calling us | 22% | 70%
+```
+
+@{callum} reports on these at the company update each quarter. The numbers come from the warehouse, and @{lukas} can show anyone how they are counted.
+
+=== prod-roadmap
+What we are building, in the order we expect to ship it. Dates are quarters, not promises. The [strategy](/pages/prod-strategy) explains why these and not others.
+
+```table
+When | Timetable | Dispatch
+This quarter | Holiday timetables | Disruption messages to journey planners
+Next quarter | Spreadsheet import, rewritten | Driver hand-over notes
+After that | Printed timetable designer | Disruption messages to stop displays
+Later | Duty scheduling, first version | Depot allocation view
+```
+
+# How things get on here
+
+A problem gets onto the roadmap when three operators have described it in their own words and someone has watched one of them work around it. A solution gets on when it has a spec that fits on two screens.
+
+# How things come off
+
+We drop something when the problem turns out to be smaller than we thought, or when the operator who shouted loudest about it turns out to be the only one. Dropped work is listed in the archive with the reason, so nobody proposes it again without knowing.
+
+=== prod-personas
+Two people use Marlow all day. We design for them by name.
+
+- [The scheduler](/pages/prod-scheduler), who plans the service.
+- [The dispatcher](/pages/prod-dispatcher), who runs it.
+
+There are others: the commercial manager who reads the punctuality report once a month, the driver who sees a hand-over note on a phone. They matter, and they are not who we open the product for each morning.
+
+=== prod-scheduler
+We call her Maureen, after the first scheduler who let us watch her work.
+
+# Who she is
+
+She has built timetables for twenty years, the first fifteen in a spreadsheet she still keeps open "to check". She knows every route by its traffic lights. She is the only person at the operator who does this job, which means she cannot be ill in August.
+
+# What her year looks like
+
+- Two big service changes, in late summer and after Christmas. Six weeks of planning each.
+- A dozen small changes: roadworks, a school changing its hours, a new estate.
+- Eight bank holidays, each one a small timetable of its own.
+
+# What she needs from us
+
+- **To trust the numbers.** If the software says a run takes eleven minutes and she knows it takes fourteen on a wet Friday, she stops believing everything else it says.
+- **To see the whole day.** A timetable is a picture before it is a table. She reads the gaps.
+- **To undo.** She tries things. Most of them are wrong, and she needs that to be cheap.
+- **Never to type the same thing twice.**
+
+# What she does not need
+
+Advice. She is better at this than the solver in every case that matters to her, and the product should behave as her assistant, not her teacher.
+
+=== prod-dispatcher
+We call him Ray. He works the early shift in a control room with four screens, two radios and a kettle.
+
+# His day
+
+He arrives at 04:30. By 05:15 he knows which drivers are not coming and which buses will not start, and he has re-planned the first two hours in his head. From then until 13:00 he is interrupted every ninety seconds.
+
+# What he needs from us
+
+- **One glance.** He looks at a screen for two seconds at a time. If the thing that needs him is not obvious in two seconds, it does not exist.
+- **To be told once.** An alert he has seen should stop asking. See the [duplicate alerts postmortem](/pages/eng-pm-alerts) for what happens otherwise.
+- **To act from where he is.** Cancelling a trip should not be four screens away from the map that showed him why.
+- **To hand over.** At 13:00 someone else sits down, and what Ray knows has to be on the screen, not in his head.
+
+# What gets in his way
+
+Anything that needs a mouse and a keyboard at once. Anything that moves while he is reading it. Anything that makes a noise for something he cannot change.
+
+=== prod-specs
+A spec says what problem we are solving, for whom, and what "done" looks like. It fits on two screens. Longer than that and nobody reads the second half.
+
+- [Holiday timetables](/pages/prod-spec-holidays)
+- [Disruption messages](/pages/prod-spec-disruptions)
+- [Driver hand-over notes](/pages/prod-spec-handover)
+
+New specs start from the *Product spec* template.
+
+=== prod-spec-holidays
+**Owner:** @{callum}. **Design:** @{sofia}. **Engineering:** @{jun}. **Status:** in build.
+
+# The problem
+
+On a bank holiday most operators run a Sunday service with changes: a later start, a few extra trips to the coast, nothing after eight in the evening. Today a scheduler copies the Sunday timetable into a new day type, edits it by hand, and attaches it to the date. For eight bank holidays a year that is eight copies, each of which drifts from the Sunday it was copied from.
+
+Last year 31 of our 55 operators called support about a holiday timetable. Four published the wrong one.^{holiday-calls}
+
+# Who it is for
+
+The [scheduler](/pages/prod-scheduler). She does this eight times a year, always under time pressure, always from memory.
+
+# What we will build
+
+A holiday is a **rule over an existing day type**, not a copy of it.
+
+1. The scheduler picks a date, or a named holiday from the calendar we maintain.
+2. She picks the day type it is based on: usually Sunday.
+3. She adds adjustments, each one a sentence: {{t-hol-1|"start two hours later"}}, "no trips after 20:00", "add the summer coast trips".
+4. The editor shows the resulting timetable beside the base one, with every difference marked.
+
+Because it is a rule, a change to the Sunday timetable flows into every holiday based on it. That is the whole point.
+
+```table
+Adjustment | What it does | Example
+Start later | Removes trips departing before a time | No trips before 08:00
+End earlier | Removes trips departing after a time | No trips after 20:00
+Drop routes | Removes every trip on the chosen routes | Route 12 does not run
+Add trips | Includes trips from another day type | The Saturday coast trips
+Thin out | Keeps every nth trip on a route | Every other trip on route 36
+```
+
+# What we will not build
+
+- **A free-form editor for a holiday.** If a holiday needs hand editing, it is a day type of its own, and the existing tools do that.
+- **Holiday pay rules for drivers.** {{t-hol-2|That belongs to duty scheduling}}, which is next year.
+
+# Done means
+
+- A scheduler builds the Boxing Day timetable in under five minutes without calling us.
+- Changing a Sunday trip changes it on every holiday based on Sunday, and the scheduler is told which.
+- The GTFS export writes each holiday as calendar exceptions, {{t-hol-3|and the exporter's count check passes}}.
+
+> Warning: Scotland, Northern Ireland and Ireland have different bank holidays from England and Wales. The calendar is per operator, set from their depot addresses, and the scheduler can change it.
+
+# Open questions
+
+- Should a holiday rule be able to change run times? Operators say traffic is lighter. We think not in the first version.
+- What happens to a rule when its base day type is deleted? Today's answer: the delete is refused and lists the holidays that depend on it.
+
+=== prod-spec-disruptions
+**Owner:** @{callum}. **Design:** @{ines}. **Engineering:** @{dev}. **Status:** design.
+
+# The problem
+
+When a bus is cancelled or diverted, the controller knows first and the passenger knows last, if at all. The controller tells the driver by radio. Sometimes someone posts on social media. The journey planner goes on showing a bus that will not come.
+
+# What we will build
+
+A controller creates a **disruption** from the map or from a trip: what is affected, why, and until when. Marlow turns it into the messages each channel needs.
+
+```table
+Channel | Format | When it updates
+Journey planners | GTFS-realtime service alerts | Within 30 seconds
+Operator's own site | An embeddable list | Within 30 seconds
+Stop displays | SIRI-SX | Next quarter
+Drivers | A note in the hand-over | At sign-on
+```
+
+# The words
+
+A controller has no time to write. They pick a cause and an effect from short lists, and we write the sentence. *"Route 36 is diverted via Harrogate Road because of a road closure in Harewood. Stops between Harewood Gates and the Arms are not served. Expect delays of up to 15 minutes."*
+
+The sentences are in the [interface language](/pages/des-language) guide, and @{ines} is testing them with passengers this month.
+
+# Done means
+
+- A controller publishes a disruption in under twenty seconds without leaving the map.
+- It appears in a journey planner within a minute.
+- It ends by itself at the time the controller gave, and they are asked ten minutes before whether to extend it.
+
+=== prod-spec-handover
+**Owner:** @{dev}. **Status:** discovery.
+
+# The problem
+
+A driver signs on, takes a running board and walks to the bus. What they are not told: that the bus has a faulty door sensor, that there is a diversion on the second trip, that the previous driver ran four minutes late all morning because of roadworks. The outgoing controller knows all of it. None of it is written down.
+
+# What we think we will build
+
+A note for each duty, assembled from what the system already knows: active disruptions on the duty's routes, defects reported against the vehicle, and how the block ran earlier today. The controller can add a line. The driver reads it on the depot screen or on a phone.
+
+# What we do not know yet
+
+- Whether drivers will read it. @{abena} is asking at three depots this month.
+- Whether a phone is allowed in the cab at all operators. At two of the three we asked, it is not.
+- How short it has to be. The best guess from the depot visits: five lines, the first one in bold.
+
+=== prod-research
+What we have learned by going and looking.
+
+- [Depot visits, autumn](/pages/prod-res-depots)
+- [Operator survey results](/pages/prod-res-survey)
+
+Raw notes and recordings are in the research drive. These pages are the parts we want everyone to know.
+
+=== prod-res-depots
+@{abena}, @{sofia} and @{callum} spent a day each at six depots in October: three city, two rural, one coastal. We sat in the control room from before the first bus until hand-over.
+
+# What we saw
+
+**The radio is the product we compete with.** Every controller had our map open. Every one of them reached for the radio first. It is faster to say "36, where are you?" than to find bus 14 on a map.
+
+**Paper is not going away.** Five of six depots print the day's running boards. Drivers trust paper, and paper does not need a signal in the yard.
+
+**The first hour decides the day.** If the 05:00 to 06:00 run-out goes cleanly, the day mostly holds. Controllers spend that hour matching absent drivers to spare ones, entirely in their heads.
+
+**Nobody uses search.** They scroll. The lists are short enough, and their hands are busy.
+
+# What surprised us
+
+- Two depots had built their own disruption boards on a whiteboard, with magnets for buses. One had a photo of it taken every hour "for the record".
+- A controller of nineteen years asked for the map to show *fewer* buses: only the ones that are late.
+- The coastal depot rewrites its Sunday timetable by hand for every sunny bank holiday.
+
+# What we are doing about it
+
+1. The late-only filter is in the next Dispatch release.
+2. The magnet board is, more or less, the design for [disruption messages](/pages/prod-spec-disruptions).
+3. The run-out hour is the subject of the next round of visits.
+
+=== prod-res-survey
+We surveyed every operator in September. Forty-one of fifty-five answered, which is a better response than we expected and probably means they had things to say.
+
+# The headline numbers
+
+```table
+Question | Answer
+Would recommend Marlow to another operator | 8.4 out of 10
+Hardest task in Timetable | Bank holidays (27 of 41)
+Most wanted in Dispatch | Telling passengers about disruptions (22 of 41)
+Have phoned support in the last quarter | 68%
+Problem solved on the first contact | 81%
+```
+
+# In their words
+
+> "It does what the old system did in a tenth of the time. I still do not trust the run times on the 7."
+
+> "We would use Dispatch if the night controller could learn it in a shift. He cannot."
+
+> "Bank holidays. Every single time. Please."
+
+# What we took from it
+
+The two things asked for most are the first two items in the [strategy](/pages/prod-strategy). That is not a coincidence: the survey is one of the reasons they are there.
+
+The run-time complaint came up nine times. Run times are entered by the scheduler, and the software cannot know that a road is slow on Fridays. But we do have a year of vehicle positions that say exactly that. @{lukas} is looking at whether we can suggest run times from them.
+
+=== prod-pricing
+We charge by the vehicle, by the month, with no setup fee and no contract longer than a year.
+
+```table
+Plan | What is in it | Per vehicle, per month
+Timetable | The editor, solver, exports, printed timetables | £14
+Timetable and Dispatch | Everything above, plus the live map, alerts and reports | £22
+Dispatch add-ons | Stop display feed, council punctuality reports | £3 each
+```
+
+# Rules we keep
+
+- The price on the website is the price. No negotiation, no "call us".
+- Under ten vehicles, the first year is free. Community transport operators stay free.
+- Every plan includes support by phone from 06:00 to 20:00 and by email at all hours.
+- Prices rise once a year, in April, by no more than inflation, with ninety days' notice.
+
+# Why by the vehicle
+
+It is the number an operator already knows, it grows when they do, and it does not punish them for adding schedulers. We tried charging by user in the first year, and the result was one shared password on a sticky note in every depot.
+
+=== prod-release
+What shipped, written for operators. The newest is first.
+
+- [November release](/pages/prod-rel-nov)
+- [October release](/pages/prod-rel-oct)
+
+Release notes are written by the product manager, read by support before they go out, and sent to every operator on the first Tuesday of the month.
+
+=== prod-rel-nov
+# Timetable
+
+- **Compare two versions.** Open any published version and choose Compare to see every trip that was added, removed or retimed.
+- **Copy a pattern.** Building the return direction of a route no longer starts from nothing.
+- Printed timetables now mark school-day-only trips with a symbol instead of a footnote.
+- Fixed: a route with more than 99 stops could not be reordered by dragging.
+
+# Dispatch
+
+- **Show only late vehicles.** A new filter on the map hides everything running to time. Thank you to the controllers at three depots who asked for the same thing in the same week.
+- Alerts you have dismissed no longer come back when the page reloads.
+- Fixed: the lateness figure was a minute out for trips that crossed midnight.
+
+# For your IT team
+
+The public API now returns `next` on every list. Page numbers stop working on 1 March. See the [API conventions](/pages/eng-api).
+
+=== prod-rel-oct
+# Timetable
+
+- **Faster publishing.** Building vehicle blocks for a large timetable now takes about a third less time.
+- The spreadsheet import explains which row it could not read, and why.
+- Fixed: a trip retimed across midnight moved to the wrong day type.
+
+# Dispatch
+
+- A vehicle that has not reported for ninety seconds is drawn in outline, so a stale position no longer looks like a parked bus.
+- Controllers can set a vehicle's position by hand when its tracker is broken.
+
+# Coming next
+
+Holiday timetables are in testing with four operators. If bank holidays are your least favourite week of the year, ask your success manager about joining them.
+
+=== prod-spec-roster
+**Status:** dropped.
+
+We planned a printable weekly roster for drivers. Three operators asked for it. When we visited, all three already printed one from their payroll system and wanted ours to match it exactly, in three different layouts.
+
+The problem is real, and it is a payroll problem. We are not building it. If duty scheduling ships and changes the picture, start a new spec.
