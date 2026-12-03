@@ -9,7 +9,8 @@
 .table {
   --pm-data-table-floor: max-content;
   --pm-data-table-fill-size: max-content;
-  --pm-data-table-fill-least: var(--pm-space-0);
+  --pm-data-table-fill-least: 100%;
+  --pm-data-table-fill-label: var(--pm-space-0);
   --pm-data-table-fill-most: calc(var(--pm-space-10) * 3);
   --pm-data-table-fill-cell: auto;
 
@@ -66,6 +67,11 @@ button > .content {
  * is, down to a floor of two of `--pm-space-10`, the measure under which List
  * moves a row's meta to its own line. Below the floor the table pans.
  *
+ * The floor is a length on its own, and the box fills its cell by its `auto`
+ * width rather than by a least width of `100%`. While a table measures its
+ * columns, Firefox and WebKit read a least width that holds a percentage as
+ * none, `max()` included, and the column would wrap a word a line.
+ *
  * The values are properties set on the root (`scroll`'s with the root's own
  * rule), so a table in a row's detail follows its own root's `overflow` and not
  * this one's. Only the grid takes the floor: a Table a detail holds is not a
@@ -74,6 +80,7 @@ button > .content {
   --pm-data-table-floor: 0;
   --pm-data-table-fill-size: auto;
   --pm-data-table-fill-least: calc(var(--pm-space-10) * 2);
+  --pm-data-table-fill-label: calc(var(--pm-space-10) * 2);
   --pm-data-table-fill-most: none;
   --pm-data-table-fill-cell: 100%;
 }
@@ -92,12 +99,12 @@ button > .content {
 
 .content[data-width='fill'] {
   inline-size: var(--pm-data-table-fill-size);
-  min-inline-size: max(var(--pm-data-table-fill-least), 100%);
+  min-inline-size: var(--pm-data-table-fill-least);
   max-inline-size: var(--pm-data-table-fill-most);
 }
 
 button > .content[data-width='fill'] {
-  min-inline-size: var(--pm-data-table-fill-least);
+  min-inline-size: var(--pm-data-table-fill-label);
 }
 
 /* `datatable.bulkbar`: `slide-fade`, control class, one space step from the
