@@ -42,6 +42,7 @@
     "./log-view": "./src/log-view.ts",
     "./app-shell-top": "./src/app-shell-top.ts",
     "./app-shell-bar": "./src/app-shell-bar.ts",
+    "./app-shell-fold": "./src/app-shell-fold.ts",
     "./audio-player": "./src/audio-player.ts",
     "./record-button": "./src/record-button.ts",
     "./phone-input": "./src/phone-input.ts",

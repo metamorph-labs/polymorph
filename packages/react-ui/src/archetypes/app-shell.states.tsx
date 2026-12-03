@@ -6,6 +6,7 @@ import { type ComponentStates } from '@polymorph/react'
 import { AvatarButton } from '../controls/AvatarButton'
 import { Button } from '../controls/Button'
 import { Input } from '../controls/Input'
+import { SplitButton } from '../controls/SplitButton'
 import { Inline } from '../layout/Inline'
 import { Stack } from '../layout/Stack'
 import { Menu } from '../overlays/Menu'
@@ -353,6 +354,54 @@ export const states: ComponentStates = {
         >
           <Stack gap={4} p={6}>
             <p>Each count starts at its button&rsquo;s centre and grows toward the end edge.</p>
+          </Stack>
+        </AppShell>
+      ),
+    },
+
+    /*
+     * A labelled action beside icon-only controls, as a product's topbar holds them. In a window
+     * narrower than `30rem` the Button and the SplitButton that draw an icon beside their labels
+     * draw their icons alone, so the row stays one row beside the menu button; the Button with no
+     * icon keeps its label. Above the line every label shows.
+     */
+    {
+      name: 'actions in the topbar — on a phone a labelled action draws its icon alone',
+      render: () => (
+        <AppShell
+          brand={BRAND}
+          sidebar={<Nav />}
+          topbar={{
+            trailing: (
+              <Inline gap={2} align="center">
+                <Button
+                  variant="ghost"
+                  tone="neutral"
+                  size="sm"
+                  iconOnly
+                  icon="search"
+                  label="Search"
+                />
+                <Button variant="outline" tone="neutral" size="sm" label="Export" />
+                <Button variant="ghost" tone="neutral" size="sm" icon="upload" label="Import" />
+                <SplitButton
+                  size="sm"
+                  icon="add"
+                  label="New ticket"
+                  menuLabel="More ways to add a ticket"
+                  entries={[
+                    { label: 'Bug report', onSelect: () => {} },
+                    { label: 'Feature request', onSelect: () => {} },
+                  ]}
+                />
+              </Inline>
+            ),
+          }}
+        >
+          <Stack gap={4} p={6}>
+            <p>
+              On a phone the labelled actions with an icon draw the icon alone and keep their names.
+            </p>
           </Stack>
         </AppShell>
       ),

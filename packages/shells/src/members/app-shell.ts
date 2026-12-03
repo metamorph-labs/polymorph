@@ -186,6 +186,48 @@ const COUNTS = node(
   ),
 )
 
+/**
+ * A labelled action beside icon-only controls, as a product's topbar holds them. On a phone the
+ * Button and the SplitButton that draw an icon beside their labels draw their icons alone; the
+ * Button with no icon keeps its label.
+ */
+const ACTIONS = node(
+  fx(
+    'Inline',
+    { gap: 2, align: 'center' },
+    {
+      default: [
+        fx('Button', {
+          variant: 'ghost',
+          tone: 'neutral',
+          size: 'sm',
+          iconOnly: true,
+          icon: 'search',
+          label: 'Search',
+        }),
+        fx('Button', { variant: 'outline', tone: 'neutral', size: 'sm', label: 'Export' }),
+        fx('Button', {
+          variant: 'ghost',
+          tone: 'neutral',
+          size: 'sm',
+          icon: 'upload',
+          label: 'Import',
+        }),
+        fx('SplitButton', {
+          size: 'sm',
+          icon: 'add',
+          label: 'New ticket',
+          menuLabel: 'More ways to add a ticket',
+          entries: [
+            { label: 'Bug report', onSelect: js('() => {}') },
+            { label: 'Feature request', onSelect: js('() => {}') },
+          ],
+        }),
+      ],
+    },
+  ),
+)
+
 /** The content region: a page archetype goes here. */
 const content = (words: string): FixtureChild =>
   fx('Stack', { gap: 4, p: 6 }, { default: [{ element: 'p', children: [words] }] })
@@ -725,6 +767,19 @@ export default describeMember({
         sidebar: [NAV],
         default: [
           content('Each count starts at its button’s centre and grows toward the end edge.'),
+        ],
+      },
+    },
+    {
+      name: 'actions in the topbar — on a phone a labelled action draws its icon alone',
+      props: { topbar: { trailing: ACTIONS } },
+      slots: {
+        brand: [BRAND],
+        sidebar: [NAV],
+        default: [
+          content(
+            'On a phone the labelled actions with an icon draw the icon alone and keep their names.',
+          ),
         ],
       },
     },

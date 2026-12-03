@@ -19,6 +19,7 @@ import Button from '../controls/Button'
 import Inline from '../layout/Inline'
 import Input from '../controls/Input'
 import Menu from '../overlays/Menu'
+import SplitButton from '../controls/SplitButton'
 import Stack from '../layout/Stack'
 
 export const states: ComponentStates = {
@@ -337,6 +338,58 @@ export const states: ComponentStates = {
         >
           <Stack gap={4} p={6}>
             <p>Each count starts at its button’s centre and grows toward the end edge.</p>
+          </Stack>
+        </AppShell>
+      ),
+    },
+    {
+      name: 'actions in the topbar — on a phone a labelled action draws its icon alone',
+      render: (overrides = {}) => (
+        <AppShell
+          topbar={{
+            trailing: (
+              <Inline gap={2} align="center">
+                <Button
+                  variant="ghost"
+                  tone="neutral"
+                  size="sm"
+                  iconOnly={true}
+                  icon="search"
+                  label="Search"
+                />
+                <Button variant="outline" tone="neutral" size="sm" label="Export" />
+                <Button variant="ghost" tone="neutral" size="sm" icon="upload" label="Import" />
+                <SplitButton
+                  size="sm"
+                  icon="add"
+                  label="New ticket"
+                  menuLabel="More ways to add a ticket"
+                  entries={[
+                    { label: 'Bug report', onSelect: () => {} },
+                    { label: 'Feature request', onSelect: () => {} },
+                  ]}
+                />
+              </Inline>
+            ),
+          }}
+          brand={
+            <Badge variant="solid" tone="accent">
+              Relay
+            </Badge>
+          }
+          sidebar={
+            <Stack gap={1}>
+              <AppShellNavItem icon="inbox" label="Inbox" current={true} end={<Badge>12</Badge>} />
+              <AppShellNavItem icon="archive" label="Archive" current={false} />
+              <AppShellNavItem icon="settings" label="Settings" current={false} />
+            </Stack>
+          }
+          {...overrides}
+        >
+          <Stack gap={4} p={6}>
+            <p>
+              On a phone the labelled actions with an icon draw the icon alone and keep their names.
+            </p>
           </Stack>
         </AppShell>
       ),

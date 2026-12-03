@@ -11,6 +11,7 @@ import type { ComponentStates } from '@polymorph/elements'
 import '../controls/AvatarButton'
 import '../controls/Button'
 import '../controls/Input'
+import '../controls/SplitButton'
 import '../layout/Inline'
 import '../layout/Stack'
 import '../overlays/Menu'
@@ -207,6 +208,36 @@ export const states: ComponentStates = {
   </poly-inline>
 </poly-app-shell>`,
       subject: 'poly-app-shell',
+    },
+    {
+      name: 'actions in the topbar — on a phone a labelled action draws its icon alone',
+      html: `<poly-app-shell>
+  <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>
+  <poly-stack slot="sidebar" gap="1">
+    <poly-app-shell-nav-item icon="inbox" label="Inbox" current>
+      <poly-badge slot="end">12</poly-badge>
+    </poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="archive" label="Archive" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="settings" label="Settings" current="false"></poly-app-shell-nav-item>
+  </poly-stack>
+  <poly-stack gap="4" p="6">
+    <p>On a phone the labelled actions with an icon draw the icon alone and keep their names.</p>
+  </poly-stack>
+  <poly-inline slot="topbar.trailing" gap="2" align="center">
+    <poly-button variant="ghost" tone="neutral" size="sm" icon-only icon="search" label="Search"></poly-button>
+    <poly-button variant="outline" tone="neutral" size="sm" label="Export"></poly-button>
+    <poly-button variant="ghost" tone="neutral" size="sm" icon="upload" label="Import"></poly-button>
+    <poly-split-button size="sm" icon="add" label="New ticket" menu-label="More ways to add a ticket"></poly-split-button>
+  </poly-inline>
+</poly-app-shell>`,
+      subject: 'poly-app-shell',
+      setup: (find) => {
+        const e0 = find('poly-split-button', 0)
+        e0.entries = [
+          { label: 'Bug report', onSelect: () => {} },
+          { label: 'Feature request', onSelect: () => {} },
+        ]
+      },
     },
     {
       name: 'navigation on top — the rail’s items lead the topbar',

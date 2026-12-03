@@ -19,6 +19,7 @@ import Button from '../controls/Button.vue'
 import Inline from '../layout/Inline.vue'
 import Input from '../controls/Input.vue'
 import Menu from '../overlays/Menu.vue'
+import SplitButton from '../controls/SplitButton.vue'
 import Stack from '../layout/Stack.vue'
 
 export const states: ComponentStates = {
@@ -506,6 +507,87 @@ export const states: ComponentStates = {
                   default: () => [
                     h('p', {}, [
                       'Each count starts at its button’s centre and grows toward the end edge.',
+                    ]),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+    },
+    {
+      name: 'actions in the topbar — on a phone a labelled action draws its icon alone',
+      render: (overrides = {}) =>
+        h(
+          AppShell,
+          {
+            topbar: {
+              trailing: h(
+                Inline,
+                { gap: 2, align: 'center' },
+                {
+                  default: () => [
+                    h(Button, {
+                      variant: 'ghost',
+                      tone: 'neutral',
+                      size: 'sm',
+                      iconOnly: true,
+                      icon: 'search',
+                      label: 'Search',
+                    }),
+                    h(Button, { variant: 'outline', tone: 'neutral', size: 'sm', label: 'Export' }),
+                    h(Button, {
+                      variant: 'ghost',
+                      tone: 'neutral',
+                      size: 'sm',
+                      icon: 'upload',
+                      label: 'Import',
+                    }),
+                    h(SplitButton, {
+                      size: 'sm',
+                      icon: 'add',
+                      label: 'New ticket',
+                      menuLabel: 'More ways to add a ticket',
+                      entries: [
+                        { label: 'Bug report', onSelect: () => {} },
+                        { label: 'Feature request', onSelect: () => {} },
+                      ],
+                    }),
+                  ],
+                },
+              ),
+            },
+            ...overrides,
+          },
+          {
+            brand: () => [
+              h(Badge, { variant: 'solid', tone: 'accent' }, { default: () => ['Relay'] }),
+            ],
+            sidebar: () => [
+              h(
+                Stack,
+                { gap: 1 },
+                {
+                  default: () => [
+                    h(
+                      AppShellNavItem,
+                      { icon: 'inbox', label: 'Inbox', current: true },
+                      { end: () => [h(Badge, {}, { default: () => ['12'] })] },
+                    ),
+                    h(AppShellNavItem, { icon: 'archive', label: 'Archive', current: false }),
+                    h(AppShellNavItem, { icon: 'settings', label: 'Settings', current: false }),
+                  ],
+                },
+              ),
+            ],
+            default: () => [
+              h(
+                Stack,
+                { gap: 4, p: 6 },
+                {
+                  default: () => [
+                    h('p', {}, [
+                      'On a phone the labelled actions with an icon draw the icon alone and keep their names.',
                     ]),
                   ],
                 },

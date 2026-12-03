@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { appShellBarLaw } from '@polymorph/conformance/app-shell-bar'
+import { appShellFoldLaw } from '@polymorph/conformance/app-shell-fold'
 import { appShellTopLaw } from '@polymorph/conformance/app-shell-top'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
@@ -1654,6 +1655,10 @@ appShellTopLaw({ shell: 'React', adapter: reactAdapter })
 /* Where the bar on a phone is drawn, from the fixture's three entries, as every web shell's
    AppShell test states it. */
 appShellBarLaw({ shell: 'React', adapter: reactAdapter })
+
+/* The topbar's actions on a phone, from the fixture's entry, as every web shell's AppShell test
+   states it. */
+appShellFoldLaw({ shell: 'React', adapter: reactAdapter })
 
 describe('AppShell — which rails become the bar on a phone', () => {
   const PHONE = 375
