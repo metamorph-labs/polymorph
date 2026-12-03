@@ -116,64 +116,62 @@ export function PricingPage() {
           <Heading level={2}>{words.compare.title}</Heading>
           <Text tone="secondary">{words.compare.lede(rows)}</Text>
         </Stack>
-        <Card patch={{ p: 0 }}>
-          <Table label={words.compare.caption} caption={words.compare.caption} stickyHeader>
-            <Table.Head>
+        <Table label={words.compare.caption} caption={words.compare.caption} stickyHeader>
+          <Table.Head>
+            <Table.Row>
+              <Table.Header>{words.compare.feature}</Table.Header>
+              {PLANS.map((plan) => (
+                <Table.Header key={plan.id}>{plan.name}</Table.Header>
+              ))}
+            </Table.Row>
+          </Table.Head>
+          {COMPARISON.map((group) => (
+            <Table.Body key={group.title}>
               <Table.Row>
-                <Table.Header>{words.compare.feature}</Table.Header>
-                {PLANS.map((plan) => (
-                  <Table.Header key={plan.id}>{plan.name}</Table.Header>
-                ))}
+                <Table.Cell>
+                  <Heading level={3}>{group.title}</Heading>
+                </Table.Cell>
+                <Table.Cell />
+                <Table.Cell />
+                <Table.Cell />
               </Table.Row>
-            </Table.Head>
-            {COMPARISON.map((group) => (
-              <Table.Body key={group.title}>
-                <Table.Row>
+              {group.rows.map((row) => (
+                <Table.Row key={row.feature}>
                   <Table.Cell>
-                    <Heading level={3}>{group.title}</Heading>
+                    <Inline gap={1} align="center">
+                      <Text size="sm">{row.feature}</Text>
+                      {row.about === undefined ? null : (
+                        <Popover
+                          label={row.feature}
+                          trigger={
+                            <Button
+                              variant="ghost"
+                              tone="neutral"
+                              size="sm"
+                              iconOnly
+                              icon="help"
+                              label={words.compare.about(row.feature)}
+                            />
+                          }
+                        >
+                          <Stack gap={2}>
+                            <Heading level={4}>{row.feature}</Heading>
+                            <Text size="sm">{row.about}</Text>
+                          </Stack>
+                        </Popover>
+                      )}
+                    </Inline>
                   </Table.Cell>
-                  <Table.Cell />
-                  <Table.Cell />
-                  <Table.Cell />
-                </Table.Row>
-                {group.rows.map((row) => (
-                  <Table.Row key={row.feature}>
-                    <Table.Cell>
-                      <Inline gap={1} align="center">
-                        <Text size="sm">{row.feature}</Text>
-                        {row.about === undefined ? null : (
-                          <Popover
-                            label={row.feature}
-                            trigger={
-                              <Button
-                                variant="ghost"
-                                tone="neutral"
-                                size="sm"
-                                iconOnly
-                                icon="help"
-                                label={words.compare.about(row.feature)}
-                              />
-                            }
-                          >
-                            <Stack gap={2}>
-                              <Heading level={4}>{row.feature}</Heading>
-                              <Text size="sm">{row.about}</Text>
-                            </Stack>
-                          </Popover>
-                        )}
-                      </Inline>
+                  {PLANS.map((plan) => (
+                    <Table.Cell key={plan.id}>
+                      <CellMark cell={row.cells[plan.id]} />
                     </Table.Cell>
-                    {PLANS.map((plan) => (
-                      <Table.Cell key={plan.id}>
-                        <CellMark cell={row.cells[plan.id]} />
-                      </Table.Cell>
-                    ))}
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            ))}
-          </Table>
-        </Card>
+                  ))}
+                </Table.Row>
+              ))}
+            </Table.Body>
+          ))}
+        </Table>
       </Stack>
 
       <Stack as="section" gap={4}>
