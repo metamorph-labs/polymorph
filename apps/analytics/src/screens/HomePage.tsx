@@ -439,7 +439,17 @@ export function HomePage() {
         title={HOME.title(first)}
         description={HOME.description(format.range(range.start, range.end))}
         actions={
-          <Inline gap={2} align="center" wrap>
+          <>
+            <SegmentedControl
+              size="sm"
+              label={HOME.range}
+              options={RANGES.map((value) => ({
+                value,
+                label: HOME.ranges[value as keyof typeof HOME.ranges],
+              }))}
+              value={preset}
+              onChange={(value) => dispatch({ type: 'home', patch: { range: value as Preset } })}
+            />
             <Select
               size="sm"
               aria-label={HOME.segment}
@@ -451,16 +461,6 @@ export function HomePage() {
               value={segmentId}
               onChange={(value) => dispatch({ type: 'home', patch: { segmentId: value } })}
             />
-            <SegmentedControl
-              size="sm"
-              label={HOME.range}
-              options={RANGES.map((value) => ({
-                value,
-                label: HOME.ranges[value as keyof typeof HOME.ranges],
-              }))}
-              value={preset}
-              onChange={(value) => dispatch({ type: 'home', patch: { range: value as Preset } })}
-            />
             <Button
               variant="outline"
               tone="neutral"
@@ -469,7 +469,7 @@ export function HomePage() {
               label={HOME.arrange}
               onClick={() => setArranging(true)}
             />
-          </Inline>
+          </>
         }
         onRefresh={refresh}
         refreshing={refreshing}
