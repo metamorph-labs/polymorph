@@ -535,15 +535,15 @@ internal object Pebble_Azure {
             ),
             accentSubtle = PMDynamicColor(
                 light = PMRgba(238, 246, 255, 1f),
-                dark = PMRgba(7, 24, 41, 1f),
+                dark = PMRgba(10, 51, 87, 1f),
             ),
             accentSubtleHover = PMDynamicColor(
                 light = PMRgba(229, 242, 255, 1f),
-                dark = PMRgba(9, 34, 57, 1f),
+                dark = PMRgba(10, 55, 94, 1f),
             ),
             accentSubtleActive = PMDynamicColor(
                 light = PMRgba(221, 237, 255, 1f),
-                dark = PMRgba(11, 43, 74, 1f),
+                dark = PMRgba(10, 59, 101, 1f),
             ),
             accentText = PMDynamicColor(
                 light = PMRgba(0, 93, 161, 1f),
@@ -595,7 +595,7 @@ internal object Pebble_Azure {
             ),
             borderField = PMDynamicColor(
                 light = PMRgba(112, 114, 116, 1f),
-                dark = PMRgba(255, 255, 255, 0.42f),
+                dark = PMRgba(255, 255, 255, 0.435f),
             ),
             borderFocus = PMDynamicColor(
                 light = PMRgba(0, 116, 200, 0.5f),
@@ -619,15 +619,15 @@ internal object Pebble_Azure {
             ),
             dangerSubtle = PMDynamicColor(
                 light = PMRgba(255, 242, 240, 1f),
-                dark = PMRgba(39, 15, 13, 1f),
+                dark = PMRgba(82, 31, 28, 1f),
             ),
             dangerSubtleHover = PMDynamicColor(
                 light = PMRgba(255, 235, 233, 1f),
-                dark = PMRgba(54, 21, 19, 1f),
+                dark = PMRgba(89, 33, 30, 1f),
             ),
             dangerSubtleActive = PMDynamicColor(
                 light = PMRgba(255, 228, 225, 1f),
-                dark = PMRgba(70, 27, 24, 1f),
+                dark = PMRgba(95, 35, 33, 1f),
             ),
             dangerText = PMDynamicColor(
                 light = PMRgba(158, 43, 44, 1f),
@@ -659,15 +659,15 @@ internal object Pebble_Azure {
             ),
             warningSubtle = PMDynamicColor(
                 light = PMRgba(255, 243, 228, 1f),
-                dark = PMRgba(34, 20, 1, 1f),
+                dark = PMRgba(69, 44, 0, 1f),
             ),
             warningSubtleHover = PMDynamicColor(
                 light = PMRgba(255, 237, 214, 1f),
-                dark = PMRgba(47, 28, 0, 1f),
+                dark = PMRgba(74, 47, 0, 1f),
             ),
             warningSubtleActive = PMDynamicColor(
                 light = PMRgba(255, 231, 200, 1f),
-                dark = PMRgba(59, 37, 0, 1f),
+                dark = PMRgba(79, 51, 0, 1f),
             ),
             warningText = PMDynamicColor(
                 light = PMRgba(123, 81, 0, 1f),
@@ -699,15 +699,15 @@ internal object Pebble_Azure {
             ),
             successSubtle = PMDynamicColor(
                 light = PMRgba(230, 252, 233, 1f),
-                dark = PMRgba(11, 28, 15, 1f),
+                dark = PMRgba(21, 58, 31, 1f),
             ),
             successSubtleHover = PMDynamicColor(
                 light = PMRgba(220, 249, 225, 1f),
-                dark = PMRgba(15, 38, 21, 1f),
+                dark = PMRgba(22, 63, 34, 1f),
             ),
             successSubtleActive = PMDynamicColor(
                 light = PMRgba(210, 246, 216, 1f),
-                dark = PMRgba(19, 50, 27, 1f),
+                dark = PMRgba(24, 67, 36, 1f),
             ),
             successText = PMDynamicColor(
                 light = PMRgba(13, 109, 50, 1f),
@@ -739,15 +739,15 @@ internal object Pebble_Azure {
             ),
             infoSubtle = PMDynamicColor(
                 light = PMRgba(236, 247, 255, 1f),
-                dark = PMRgba(4, 25, 39, 1f),
+                dark = PMRgba(1, 53, 82, 1f),
             ),
             infoSubtleHover = PMDynamicColor(
                 light = PMRgba(226, 243, 255, 1f),
-                dark = PMRgba(3, 35, 54, 1f),
+                dark = PMRgba(0, 57, 88, 1f),
             ),
             infoSubtleActive = PMDynamicColor(
                 light = PMRgba(217, 239, 255, 1f),
-                dark = PMRgba(1, 45, 70, 1f),
+                dark = PMRgba(0, 61, 94, 1f),
             ),
             infoText = PMDynamicColor(
                 light = PMRgba(0, 97, 145, 1f),
@@ -767,11 +767,11 @@ internal object Pebble_Azure {
             ),
             selectionBg = PMDynamicColor(
                 light = PMRgba(238, 246, 255, 1f),
-                dark = PMRgba(7, 24, 41, 1f),
+                dark = PMRgba(10, 51, 87, 1f),
             ),
             selectionBgHover = PMDynamicColor(
                 light = PMRgba(229, 242, 255, 1f),
-                dark = PMRgba(9, 34, 57, 1f),
+                dark = PMRgba(10, 55, 94, 1f),
             ),
             selectionText = PMDynamicColor(
                 light = PMRgba(0, 93, 161, 1f),
@@ -783,11 +783,11 @@ internal object Pebble_Azure {
             ),
             selectionSurface = PMDynamicColor(
                 light = PMRgba(238, 246, 255, 1f),
-                dark = PMRgba(7, 24, 41, 1f),
+                dark = PMRgba(10, 51, 87, 1f),
             ),
             selectionSurfaceHover = PMDynamicColor(
                 light = PMRgba(229, 242, 255, 1f),
-                dark = PMRgba(9, 34, 57, 1f),
+                dark = PMRgba(10, 55, 94, 1f),
             ),
         ),
         chart = PMChartColors(

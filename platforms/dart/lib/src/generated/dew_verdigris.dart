@@ -427,14 +427,14 @@ const PMTheme theme = PMTheme(
     accentBg: PMDynamicColor(light: PMRgba(0, 132, 114, 1.0), dark: PMRgba(0, 132, 114, 1.0)),
     accentBgHover: PMDynamicColor(light: PMRgba(0, 119, 102, 1.0), dark: PMRgba(0, 119, 102, 1.0)),
     accentBgActive: PMDynamicColor(light: PMRgba(0, 106, 91, 1.0), dark: PMRgba(0, 106, 91, 1.0)),
-    accentSubtle: PMDynamicColor(light: PMRgba(225, 252, 245, 1.0), dark: PMRgba(6, 28, 23, 1.0)),
+    accentSubtle: PMDynamicColor(light: PMRgba(225, 252, 245, 1.0), dark: PMRgba(3, 59, 50, 1.0)),
     accentSubtleHover: PMDynamicColor(
       light: PMRgba(214, 249, 240, 1.0),
-      dark: PMRgba(6, 38, 32, 1.0),
+      dark: PMRgba(1, 63, 53, 1.0),
     ),
     accentSubtleActive: PMDynamicColor(
       light: PMRgba(202, 246, 235, 1.0),
-      dark: PMRgba(6, 50, 42, 1.0),
+      dark: PMRgba(1, 68, 57, 1.0),
     ),
     accentText: PMDynamicColor(light: PMRgba(0, 106, 91, 1.0), dark: PMRgba(115, 226, 202, 1.0)),
     accentUnderline: PMDynamicColor(
@@ -462,12 +462,12 @@ const PMTheme theme = PMTheme(
     borderStrong: PMDynamicColor(light: PMRgba(92, 90, 88, 1.0), dark: PMRgba(154, 152, 148, 1.0)),
     borderField: PMDynamicColor(
       light: PMRgba(115, 113, 110, 1.0),
-      dark: PMRgba(255, 255, 255, 0.42),
+      dark: PMRgba(255, 255, 255, 0.435),
     ),
     borderFocus: PMDynamicColor(light: PMRgba(0, 132, 114, 0.5), dark: PMRgba(0, 132, 114, 0.5)),
     borderFocusSolid: PMDynamicColor(
       light: PMRgba(0, 132, 114, 1.0),
-      dark: PMRgba(0, 132, 114, 1.0),
+      dark: PMRgba(0, 205, 177, 1.0),
     ),
     dangerSolid: PMDynamicColor(light: PMRgba(185, 70, 66, 1.0), dark: PMRgba(185, 70, 66, 1.0)),
     dangerSolidHover: PMDynamicColor(
@@ -478,14 +478,14 @@ const PMTheme theme = PMTheme(
       light: PMRgba(142, 63, 59, 1.0),
       dark: PMRgba(142, 63, 59, 1.0),
     ),
-    dangerSubtle: PMDynamicColor(light: PMRgba(255, 242, 240, 1.0), dark: PMRgba(35, 18, 16, 1.0)),
+    dangerSubtle: PMDynamicColor(light: PMRgba(255, 242, 240, 1.0), dark: PMRgba(74, 37, 35, 1.0)),
     dangerSubtleHover: PMDynamicColor(
       light: PMRgba(255, 235, 233, 1.0),
-      dark: PMRgba(49, 25, 23, 1.0),
+      dark: PMRgba(80, 40, 37, 1.0),
     ),
     dangerSubtleActive: PMDynamicColor(
       light: PMRgba(255, 228, 225, 1.0),
-      dark: PMRgba(63, 32, 30, 1.0),
+      dark: PMRgba(86, 43, 40, 1.0),
     ),
     dangerText: PMDynamicColor(light: PMRgba(142, 63, 59, 1.0), dark: PMRgba(255, 181, 174, 1.0)),
     dangerBorder: PMDynamicColor(light: PMRgba(185, 70, 66, 1.0), dark: PMRgba(230, 110, 104, 1.0)),
@@ -503,14 +503,14 @@ const PMTheme theme = PMTheme(
       light: PMRgba(123, 81, 0, 1.0),
       dark: PMRgba(123, 81, 0, 1.0),
     ),
-    warningSubtle: PMDynamicColor(light: PMRgba(255, 243, 228, 1.0), dark: PMRgba(31, 21, 7, 1.0)),
+    warningSubtle: PMDynamicColor(light: PMRgba(255, 243, 228, 1.0), dark: PMRgba(66, 45, 12, 1.0)),
     warningSubtleHover: PMDynamicColor(
       light: PMRgba(255, 237, 214, 1.0),
-      dark: PMRgba(43, 30, 9, 1.0),
+      dark: PMRgba(71, 48, 12, 1.0),
     ),
     warningSubtleActive: PMDynamicColor(
       light: PMRgba(255, 231, 200, 1.0),
-      dark: PMRgba(56, 38, 12, 1.0),
+      dark: PMRgba(76, 52, 13, 1.0),
     ),
     warningText: PMDynamicColor(light: PMRgba(123, 81, 0, 1.0), dark: PMRgba(244, 193, 120, 1.0)),
     warningBorder: PMDynamicColor(light: PMRgba(152, 102, 0, 1.0), dark: PMRgba(203, 137, 0, 1.0)),
@@ -528,14 +528,14 @@ const PMTheme theme = PMTheme(
       light: PMRgba(50, 105, 63, 1.0),
       dark: PMRgba(50, 105, 63, 1.0),
     ),
-    successSubtle: PMDynamicColor(light: PMRgba(234, 250, 237, 1.0), dark: PMRgba(15, 26, 17, 1.0)),
+    successSubtle: PMDynamicColor(light: PMRgba(234, 250, 237, 1.0), dark: PMRgba(32, 56, 37, 1.0)),
     successSubtleHover: PMDynamicColor(
       light: PMRgba(226, 247, 229, 1.0),
-      dark: PMRgba(21, 37, 24, 1.0),
+      dark: PMRgba(34, 61, 40, 1.0),
     ),
     successSubtleActive: PMDynamicColor(
       light: PMRgba(218, 243, 222, 1.0),
-      dark: PMRgba(27, 48, 32, 1.0),
+      dark: PMRgba(36, 65, 43, 1.0),
     ),
     successText: PMDynamicColor(light: PMRgba(50, 105, 63, 1.0), dark: PMRgba(161, 219, 172, 1.0)),
     successBorder: PMDynamicColor(light: PMRgba(48, 133, 73, 1.0), dark: PMRgba(91, 173, 111, 1.0)),
@@ -550,14 +550,14 @@ const PMTheme theme = PMTheme(
       light: PMRgba(14, 97, 142, 1.0),
       dark: PMRgba(14, 97, 142, 1.0),
     ),
-    infoSubtle: PMDynamicColor(light: PMRgba(236, 247, 255, 1.0), dark: PMRgba(10, 25, 35, 1.0)),
+    infoSubtle: PMDynamicColor(light: PMRgba(236, 247, 255, 1.0), dark: PMRgba(21, 53, 74, 1.0)),
     infoSubtleHover: PMDynamicColor(
       light: PMRgba(226, 243, 255, 1.0),
-      dark: PMRgba(14, 35, 48, 1.0),
+      dark: PMRgba(22, 57, 80, 1.0),
     ),
     infoSubtleActive: PMDynamicColor(
       light: PMRgba(217, 239, 255, 1.0),
-      dark: PMRgba(19, 45, 62, 1.0),
+      dark: PMRgba(23, 61, 85, 1.0),
     ),
     infoText: PMDynamicColor(light: PMRgba(14, 97, 142, 1.0), dark: PMRgba(148, 211, 255, 1.0)),
     infoBorder: PMDynamicColor(light: PMRgba(0, 121, 179, 1.0), dark: PMRgba(42, 162, 231, 1.0)),
@@ -566,10 +566,10 @@ const PMTheme theme = PMTheme(
       dark: PMRgba(255, 255, 255, 1.0),
     ),
     infoGlow: PMDynamicColor(light: PMRgba(0, 121, 179, 0.16), dark: PMRgba(0, 121, 179, 0.16)),
-    selectionBg: PMDynamicColor(light: PMRgba(225, 252, 245, 1.0), dark: PMRgba(6, 28, 23, 1.0)),
+    selectionBg: PMDynamicColor(light: PMRgba(225, 252, 245, 1.0), dark: PMRgba(3, 59, 50, 1.0)),
     selectionBgHover: PMDynamicColor(
       light: PMRgba(214, 249, 240, 1.0),
-      dark: PMRgba(6, 38, 32, 1.0),
+      dark: PMRgba(1, 63, 53, 1.0),
     ),
     selectionText: PMDynamicColor(light: PMRgba(0, 106, 91, 1.0), dark: PMRgba(115, 226, 202, 1.0)),
     selectionBorder: PMDynamicColor(
@@ -578,11 +578,11 @@ const PMTheme theme = PMTheme(
     ),
     selectionSurface: PMDynamicColor(
       light: PMRgba(225, 252, 245, 1.0),
-      dark: PMRgba(6, 28, 23, 1.0),
+      dark: PMRgba(3, 59, 50, 1.0),
     ),
     selectionSurfaceHover: PMDynamicColor(
       light: PMRgba(214, 249, 240, 1.0),
-      dark: PMRgba(6, 38, 32, 1.0),
+      dark: PMRgba(1, 63, 53, 1.0),
     ),
   ),
   chart: PMChartColors(
