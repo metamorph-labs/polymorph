@@ -55,6 +55,19 @@ export interface MasterDetailPageProps {
   list: ReactNode
   /** Names the list pane's region and the split's separator. */
   listLabel: string
+  /**
+   * The list's share of the split, 0–1, when the split is drawn: SplitPane's
+   * `defaultRatio`. Default `0.32`. A product whose list is the main thing
+   * starts it wider, and one that remembers where a person left the split
+   * passes the share `onCommit` last gave it.
+   */
+  defaultRatio?: number
+  /**
+   * Called with the list's share when a person lets go of the separator and
+   * after each key that moves it: SplitPane's `onCommit`, so a product can
+   * keep the split across a reload.
+   */
+  onCommit?: (ratio: number) => void
   /** The selected item's detail. Absent means that nothing is selected. */
   detail?: ReactNode
   /** The detail pane while nothing is selected, in the split. Required so the page always decides it. */
@@ -89,7 +102,7 @@ export interface MasterDetailPageProps {
  */
 const ONE_PANE_BELOW_REM = 48
 
-/** The list's share of the split, as SplitPane's `defaultRatio`. */
+/** The list's share of the split, as SplitPane's `defaultRatio`, unless the page is given one. */
 const LIST_RATIO = 0.32
 
 /**
@@ -109,6 +122,8 @@ export function MasterDetailPage({
   actions,
   list,
   listLabel,
+  defaultRatio = LIST_RATIO,
+  onCommit,
   detail,
   emptyState,
   backLabel,
@@ -218,7 +233,8 @@ export function MasterDetailPage({
                 )}
               </div>
             }
-            defaultRatio={LIST_RATIO}
+            defaultRatio={defaultRatio}
+            onCommit={onCommit}
             startMin={LIST_MIN_PX}
             endMin={DETAIL_MIN_PX}
           />

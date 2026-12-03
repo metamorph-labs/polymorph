@@ -2,6 +2,7 @@ import {
   cond,
   describeMember,
   el,
+  emit,
   fx,
   identity,
   js,
@@ -24,7 +25,10 @@ import { REFRESH_DEFAULTS, pageBack, pageHeader } from '../page'
  */
 const ONE_PANE_BELOW_REM = 48
 
-/** The list's share of the split, and the two panes' content floors in px (`split-pane.md`). */
+/**
+ * The list's share of the split unless the page is given one (`defaultRatio`), and the two
+ * panes' content floors in px (`split-pane.md`).
+ */
 const LIST_RATIO = 0.32
 const LIST_MIN_PX = 240
 const DETAIL_MIN_PX = 420
@@ -203,7 +207,7 @@ export default describeMember({
   dir: 'archetypes',
   recipe: 'archetypes/master-detail-page',
   uses: ['EmptyStateProps'],
-  defaults: REFRESH_DEFAULTS,
+  defaults: { ...REFRESH_DEFAULTS, defaultRatio: String(LIST_RATIO) },
   state: { narrow: 'false', held: 'false', selected: 'Boolean(slots.detail)' },
   derived: {
     measure: `() => { if (root === null) return; const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; narrow = root.getBoundingClientRect().width < ${ONE_PANE_BELOW_REM} * rem }`,
@@ -259,11 +263,12 @@ export default describeMember({
               'SplitPane',
               {
                 label: 'listLabel',
-                defaultRatio: String(LIST_RATIO),
+                defaultRatio: 'defaultRatio',
                 startMin: String(LIST_MIN_PX),
                 endMin: String(DETAIL_MIN_PX),
               },
               {
+                on: { commit: emit('commit', { args: ['$event'] }) },
                 slots: {
                   start: [listPane(false)],
                   end: [

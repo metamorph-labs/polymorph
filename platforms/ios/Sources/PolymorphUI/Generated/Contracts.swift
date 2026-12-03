@@ -5884,6 +5884,13 @@ public struct PMMasterDetailPageProps {
   public var description: String?
   /// Vocabulary controls with at most one primary.
   public var actions: PMContent?
+  /// The list's share of the split, 0–1, when the split is drawn: SplitPane's `defaultRatio`.
+  /// Default `0.32`. A product whose list is the main thing starts it wider, and one that remembers
+  /// where a person left the split passes the share `onCommit` last gave it.
+  public var defaultRatio: Double?
+  /// Called with the list's share when a person lets go of the separator and after each key that
+  /// moves it: SplitPane's `onCommit`, so a product can keep the split across a reload.
+  public var onCommit: (@MainActor (Double) -> Void)?
   /// The selected item's detail. Absent means that nothing is selected.
   public var detail: PMContent?
   /// The page's own way back, to the page it was reached from: the PageHeader's `backLabel`, drawn
@@ -5910,6 +5917,8 @@ public struct PMMasterDetailPageProps {
     onBack: @escaping @MainActor () -> Void,
     description: String? = nil,
     actions: PMContent? = nil,
+    defaultRatio: Double? = nil,
+    onCommit: (@MainActor (Double) -> Void)? = nil,
     detail: PMContent? = nil,
     pageBackLabel: String? = nil,
     onPageBack: (@MainActor () -> Void)? = nil,
@@ -5927,6 +5936,8 @@ public struct PMMasterDetailPageProps {
     self.onBack = onBack
     self.description = description
     self.actions = actions
+    self.defaultRatio = defaultRatio
+    self.onCommit = onCommit
     self.detail = detail
     self.pageBackLabel = pageBackLabel
     self.onPageBack = onPageBack

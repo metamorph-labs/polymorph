@@ -36,6 +36,12 @@ export interface MasterDetailPageProps {
    * The way back to the list while the detail is drawn alone.
    */
   backLabel: string
+  /**
+   * The list's share of the split, 0–1, when the split is drawn: SplitPane's `defaultRatio`.
+   * Default `0.32`. A product whose list is the main thing starts it wider, and one that
+   * remembers where a person left the split passes the share `onCommit` last gave it.
+   */
+  defaultRatio?: number
   description?: string
   /**
    * The selected item's detail. Absent means that nothing is selected.
@@ -59,6 +65,11 @@ export interface MasterDetailPageProps {
    * Called by the way back. The application clears its selection here.
    */
   onBack: () => void
+  /**
+   * Called with the list's share when a person lets go of the separator and after each key that
+   * moves it: SplitPane's `onCommit`, so a product can keep the split across a reload.
+   */
+  onCommit?: (ratio: number) => void
   /**
    * Called by the page's own way back, drawn with `pageBackLabel`.
    */
@@ -87,9 +98,9 @@ export interface MasterDetailPageProps {
 /** A list beside the selected item's detail. */
 export default function MasterDetailPage(given: MasterDetailPageProps): JSX.Element {
   const props = mergeProps(
-    { refreshing: false, refreshLabel: 'Refresh' } as Defaults<
+    { refreshing: false, refreshLabel: 'Refresh', defaultRatio: 0.32 } as Defaults<
       MasterDetailPageProps,
-      'refreshing' | 'refreshLabel'
+      'refreshing' | 'refreshLabel' | 'defaultRatio'
     >,
     claimSlot(given),
   )
@@ -224,9 +235,10 @@ export default function MasterDetailPage(given: MasterDetailPageProps): JSX.Elem
           ) : (
             <SplitPane
               label={props.listLabel}
-              defaultRatio={0.32}
+              defaultRatio={props.defaultRatio}
               startMin={240}
               endMin={420}
+              onCommit={($event) => props.onCommit?.($event)}
               start={
                 <section
                   class={styles.list}

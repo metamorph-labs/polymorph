@@ -15,6 +15,7 @@ export const definition: ElementDefinition = {
   member: 'MasterDetailPage',
   props: {
     backLabel: 'string',
+    defaultRatio: 'number',
     description: 'string',
     emptyState: 'json',
     listLabel: 'string',
@@ -25,6 +26,7 @@ export const definition: ElementDefinition = {
   },
   events: {
     onBack: { type: 'poly-back' },
+    onCommit: { type: 'poly-commit' },
     onPageBack: { type: 'poly-page-back', listened: true },
     onRefresh: { type: 'poly-refresh', listened: true },
   },
@@ -36,6 +38,7 @@ export const definition: ElementDefinition = {
 export type PolyMasterDetailPageElement = MemberElement<
   MasterDetailPageProps,
   | 'backLabel'
+  | 'defaultRatio'
   | 'description'
   | 'emptyState'
   | 'listLabel'

@@ -4166,6 +4166,17 @@ data class PMMasterDetailPageProps(
     val description: String? = null,
     /** Vocabulary controls with at most one primary. */
     val actions: PMContent? = null,
+    /**
+     * The list's share of the split, 0–1, when the split is drawn: SplitPane's `defaultRatio`.
+     * Default `0.32`. A product whose list is the main thing starts it wider, and one that
+     * remembers where a person left the split passes the share `onCommit` last gave it.
+     */
+    val defaultRatio: Double? = null,
+    /**
+     * Called with the list's share when a person lets go of the separator and after each key that
+     * moves it: SplitPane's `onCommit`, so a product can keep the split across a reload.
+     */
+    val onCommit: ((Double) -> Unit)? = null,
     /** The selected item's detail. Absent means that nothing is selected. */
     val detail: PMContent? = null,
     /**

@@ -1,9 +1,12 @@
-import { screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import { App } from '../App'
 import type { Conversation } from '../data/types'
+import { readStored } from '../state/store'
 import { faults } from '../test/axe'
+import { FAST, NOW, seedFor } from '../test/fixtures'
 import { conversation, message } from '../test/make'
 import { open } from '../test/open'
 
@@ -107,15 +110,25 @@ describe('Mailbox', () => {
     await vi.waitFor(() => expect(subjects()).toHaveLength(60))
   })
 
-  it('resizes the split from the keyboard', async () => {
-    openInbox()
-    const divider = screen.getByRole('separator', { name: 'Conversations' })
-    const before = Number(divider.getAttribute('aria-valuenow'))
-    divider.focus()
+  it('starts the list at 40% of the split, and keeps where it is moved across a reload', async () => {
+    const { unmount } = openInbox()
+    const divider = () => screen.getByRole('separator', { name: 'Conversations' })
+    expect(divider().getAttribute('aria-valuenow')).toBe('40')
+    divider().focus()
     await userEvent.keyboard('{ArrowRight}')
-    await vi.waitFor(() =>
-      expect(Number(divider.getAttribute('aria-valuenow'))).toBeGreaterThan(before),
+    await vi.waitFor(() => expect(divider().getAttribute('aria-valuenow')).toBe('42'))
+    await vi.waitFor(() => expect(readStored()?.preferences?.listShare).toBeCloseTo(0.42, 5), WAIT)
+    unmount()
+    render(
+      <App
+        makeSeed={seedFor}
+        initial={{ signedIn: true, loaded: true }}
+        pace={FAST}
+        clock={() => NOW}
+      />,
     )
+    expect(divider().getAttribute('aria-valuenow')).toBe('42')
+    expect(subjects()).toEqual(['Subject 0', 'Subject 1', 'Subject 2', 'Subject 3'])
   })
 
   it('says so when the inbox is empty, and offers to write', () => {

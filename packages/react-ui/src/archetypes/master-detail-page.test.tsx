@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { useState } from 'react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import {
   MASTER_DETAIL_ITEMS,
@@ -153,6 +154,59 @@ describe('the geometry', () => {
     await vi.waitFor(() => expect(list.scrollTop).toBeGreaterThan(0))
     expect(heading.getBoundingClientRect().top).toBe(before)
     expect(document.scrollingElement?.scrollTop ?? 0).toBe(0)
+    host.remove()
+  })
+})
+
+/**
+ * The ratio. The page passes SplitPane's `defaultRatio` and `onCommit` through, so a product
+ * starts the list at its own share and keeps where a person left the split.
+ */
+describe('the ratio', () => {
+  it('draws the split at 0.32 of the list unless it is given a share', async () => {
+    const host = box(1000)
+    render(
+      <MasterDetailPage
+        title="Support"
+        listLabel="Tickets"
+        list={rows(3)}
+        emptyState={{ title: 'No ticket selected' }}
+        backLabel="All tickets"
+        onBack={() => {}}
+      />,
+      { container: host },
+    )
+    const separator = await screen.findByRole('separator', { name: 'Tickets' })
+    expect(separator.getAttribute('aria-valuenow')).toBe('32')
+    host.remove()
+  })
+
+  it('starts the list at the share it is given and reports where a key leaves it', async () => {
+    const host = box(1000)
+    const onCommit = vi.fn()
+    render(
+      <MasterDetailPage
+        title="Support"
+        listLabel="Tickets"
+        list={rows(3)}
+        emptyState={{ title: 'No ticket selected' }}
+        backLabel="All tickets"
+        onBack={() => {}}
+        defaultRatio={0.4}
+        onCommit={onCommit}
+      />,
+      { container: host },
+    )
+    const separator = await screen.findByRole('separator', { name: 'Tickets' })
+    expect(separator.getAttribute('aria-valuenow')).toBe('40')
+    const list = screen.getByRole('region', { name: 'Tickets' })
+    const width = list.getBoundingClientRect().width
+    separator.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await vi.waitFor(() => expect(separator.getAttribute('aria-valuenow')).toBe('42'))
+    expect(onCommit).toHaveBeenCalledTimes(1)
+    expect(onCommit.mock.calls[0]?.[0]).toBeCloseTo(0.42, 5)
+    expect(list.getBoundingClientRect().width).toBeGreaterThan(width)
     host.remove()
   })
 })
