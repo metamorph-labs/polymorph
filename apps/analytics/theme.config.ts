@@ -8,8 +8,35 @@ import type { PolymorphThemeOptions } from '@polymorph/engine/vite'
  * `flint` is the default, with its own palette, `cobalt`: crisp corners and layered planes suit a
  * page of charts and tables.
  */
-const SYSTEMS = ['flint', 'plain', 'desktop', 'journal', 'press', 'terminal']
-const PALETTES = ['cobalt', 'neutral', 'azure', 'umber', 'carmine', 'petrol', 'verdigris', 'ochre']
+const SYSTEMS = [
+  'flint',
+  'plain',
+  'desktop',
+  'journal',
+  'press',
+  'terminal',
+  'pebble',
+  'pastel',
+  'dew',
+  'pop',
+  'glassmorphic',
+  'harbor',
+]
+const PALETTES = [
+  'cobalt',
+  'neutral',
+  'azure',
+  'umber',
+  'carmine',
+  'petrol',
+  'verdigris',
+  'ochre',
+  'amethyst',
+  'orchid',
+  'ember',
+  'iris',
+  'zinc',
+]
 
 export const THEME_OPTIONS: PolymorphThemeOptions = {
   systems: SYSTEMS.map((name) => `../../design/systems/${name}.json`),

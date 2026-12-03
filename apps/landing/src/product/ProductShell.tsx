@@ -22,7 +22,9 @@ import { Brand } from '../parts/Brand'
 import { useKeys } from '../parts/keys'
 import { navigate, paths, type Route } from '../router'
 import { useAccount, useSitting, useStore } from '../state/store'
+import { ThemeSwitch } from '../ThemeSwitch'
 import { APP, DASHBOARD, INVOICE, SETUP } from '../words/app'
+import { SITE } from '../words/site'
 import { InvoiceEditor } from './InvoiceEditor'
 
 export interface Product {
@@ -140,6 +142,15 @@ export function ProductShell({ route, transitionKey, children }: ProductShellPro
         topbar={{
           trailing: (
             <>
+              <ThemeSwitch
+                words={SITE.look}
+                onTheme={(system) =>
+                  dispatch({
+                    type: 'account/patch',
+                    patch: { preferences: { ...account.preferences, system } },
+                  })
+                }
+              />
               <Tour.Target name="new">
                 <Tooltip content={APP.topbar.newKey}>
                   <Button

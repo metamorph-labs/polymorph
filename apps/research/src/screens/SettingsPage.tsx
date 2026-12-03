@@ -22,7 +22,7 @@ import {
 import type { Density, Length, Preferences, Tone } from '../data/types'
 import { navigate, paths } from '../router'
 import { personOf, preferencesOf, STORED, useApp } from '../state/store'
-import { chooseTheme, currentTheme, THEMES } from '../theme'
+import { chooseTheme, THEMES, useTheme } from '../theme'
 import { CHAT, SETTINGS } from '../words'
 
 const DENSITIES: readonly Density[] = ['system', 'compact', 'standard', 'comfortable']
@@ -36,7 +36,7 @@ const LENGTHS: readonly Length[] = ['brief', 'standard', 'thorough']
 export function SettingsPage() {
   const { state, dispatch, reset } = useApp()
   const words = SETTINGS
-  const [theme, setTheme] = useState(currentTheme)
+  const { system: theme } = useTheme()
   const [resetting, setResetting] = useState(false)
   const preferences = preferencesOf(state)
   const [draft, setDraft] = useState<string | null>(null)
@@ -57,7 +57,6 @@ export function SettingsPage() {
               value={theme}
               onChange={(next) => {
                 if (next === null) return
-                setTheme(next)
                 void chooseTheme(next)
               }}
             />

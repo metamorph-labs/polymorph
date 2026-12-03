@@ -6,6 +6,7 @@ import { ANNOUNCEMENT } from '../content/site'
 import { Brand } from '../parts/Brand'
 import { navigate, paths, type Route } from '../router'
 import { sessionOf, useStore } from '../state/store'
+import { ThemeSwitch } from '../ThemeSwitch'
 import { SITE } from '../words/site'
 import { Footer } from './Footer'
 
@@ -36,6 +37,23 @@ export function SiteShell({ route, transitionKey, layout, children }: SiteShellP
     dispatch({ type: 'session/end' })
     toast({ title: SITE.toasts.signedOut, durationMs: 3000 })
   }
+
+  // A system chosen while an account is signed in is that account's, as it is on its Account page.
+  const look = (
+    <ThemeSwitch
+      words={SITE.look}
+      modeOrder={['system', 'light', 'dark']}
+      onTheme={
+        account === null
+          ? undefined
+          : (system) =>
+              dispatch({
+                type: 'account/patch',
+                patch: { preferences: { ...account.preferences, system } },
+              })
+      }
+    />
+  )
 
   return (
     <AppShell
@@ -102,6 +120,7 @@ export function SiteShell({ route, transitionKey, layout, children }: SiteShellP
         trailing:
           account === null ? (
             <Inline gap={3} align="center">
+              {look}
               <Link variant="button" buttonVariant="ghost" tone="neutral" href={paths.signIn}>
                 {SITE.account.signIn}
               </Link>
@@ -111,6 +130,7 @@ export function SiteShell({ route, transitionKey, layout, children }: SiteShellP
             </Inline>
           ) : (
             <Inline gap={3} align="center">
+              {look}
               <Link variant="button" buttonVariant="soft" href={paths.dashboard}>
                 {SITE.account.open}
               </Link>

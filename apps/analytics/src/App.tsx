@@ -37,6 +37,7 @@ import { SettingsPage } from './screens/SettingsPage'
 import { SignInPage } from './screens/SignInPage'
 import type { AppState } from './state/state'
 import { AppProvider, useApp, type Clock } from './state/store'
+import { ThemeSwitch } from './ThemeSwitch'
 import { KIND_HELP, KIND_LABEL, SHELL } from './words'
 
 interface Destination {
@@ -381,6 +382,7 @@ function Shell({ route }: ScreenProps) {
               label={SHELL.shortcuts}
               onClick={() => setKeysOpen(true)}
             />
+            <ThemeSwitch size="sm" words={SHELL.look} />
           </Inline>
         ),
       }}

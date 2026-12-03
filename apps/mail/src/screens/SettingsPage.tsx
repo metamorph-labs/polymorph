@@ -18,7 +18,7 @@ import {
 import type { AccountId, AfterArchive, Preferences } from '../data/types'
 import { navigate, paths } from '../router'
 import { useMail } from '../state/store'
-import { chooseTheme, currentTheme, THEMES } from '../theme'
+import { chooseTheme, THEMES, useTheme } from '../theme'
 import { SETTINGS } from '../words/settings'
 import { SettingsNav } from './SettingsNav'
 
@@ -43,7 +43,7 @@ const isUndoSeconds = (value: number): value is Preferences['undoSeconds'] =>
 export function SettingsPage() {
   const { state, dispatch, reset } = useMail()
   const words = SETTINGS.general
-  const [theme, setTheme] = useState(currentTheme)
+  const { system: theme } = useTheme()
   const [resetting, setResetting] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const preferences = state.preferences
@@ -111,7 +111,6 @@ export function SettingsPage() {
               value={theme}
               onChange={(next) => {
                 if (next === null) return
-                setTheme(next)
                 void chooseTheme(next)
               }}
             />

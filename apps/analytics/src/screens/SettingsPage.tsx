@@ -19,7 +19,7 @@ import type { WeekStart } from '../logic/time'
 import { navigate, paths } from '../router'
 import type { Density, LoadSpeed } from '../state/state'
 import { useApp } from '../state/store'
-import { choosePairing, currentPalette, currentSystem, PALETTES, SYSTEMS } from '../theme'
+import { choosePalette, chooseTheme, PALETTES, THEMES, useTheme } from '../theme'
 import { SETTINGS, SHELL } from '../words'
 
 const DENSITIES: readonly Density[] = ['system', 'compact', 'standard', 'comfortable']
@@ -35,8 +35,7 @@ export interface SettingsPageProps {
 /** Settings. Each change applies at once: there is nothing to save. */
 export function SettingsPage({ onShortcuts }: SettingsPageProps) {
   const { state, dispatch, clock, me } = useApp()
-  const [system, setSystem] = useState(currentSystem)
-  const [palette, setPalette] = useState(currentPalette)
+  const { system, palette } = useTheme()
   const [resetting, setResetting] = useState(false)
   const words = SETTINGS
   const { settings } = state
@@ -57,12 +56,10 @@ export function SettingsPage({ onShortcuts }: SettingsPageProps) {
             description={words.systemHelp}
             control={
               <Select
-                options={[...SYSTEMS]}
+                options={[...THEMES]}
                 value={system}
                 onChange={(next) => {
-                  if (next === null) return
-                  setSystem(next)
-                  void choosePairing(next, palette)
+                  if (next !== null) void chooseTheme(next)
                 }}
               />
             }
@@ -75,9 +72,7 @@ export function SettingsPage({ onShortcuts }: SettingsPageProps) {
                 options={[...PALETTES]}
                 value={palette}
                 onChange={(next) => {
-                  if (next === null) return
-                  setPalette(next)
-                  void choosePairing(system, next)
+                  if (next !== null) void choosePalette(next)
                 }}
               />
             }

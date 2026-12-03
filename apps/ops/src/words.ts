@@ -141,6 +141,13 @@ export const SHELL = {
   live: 'Live',
   paused: 'Paused',
   search: 'Search and commands',
+  look: {
+    label: 'Appearance',
+    system: 'Design system',
+    palette: 'Palette',
+    mode: 'Mode',
+    modes: { light: 'Light', dark: 'Dark', system: 'Follow the device' },
+  },
   account: 'Account',
   signOut: 'Sign out',
   openIncidents: (count: number) => plural(count, 'open incident'),

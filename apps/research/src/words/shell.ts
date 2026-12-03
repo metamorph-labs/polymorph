@@ -17,6 +17,13 @@ export const SHELL = {
     yourProjects: 'Your projects',
     pinned: 'Pinned',
   },
+  look: {
+    label: 'Appearance',
+    system: 'Design system',
+    palette: 'Palette',
+    mode: 'Mode',
+    modes: { light: 'Light', dark: 'Dark', system: 'Device' },
+  },
   topbar: {
     palette: 'Search and commands',
     newChat: 'New chat',

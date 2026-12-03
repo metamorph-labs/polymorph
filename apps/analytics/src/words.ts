@@ -220,6 +220,13 @@ export const SHELL = {
   newReport: 'New report',
   newReportOf: (kind: string) => `New ${kind.toLowerCase()}`,
   shortcuts: 'Keyboard shortcuts',
+  look: {
+    label: 'Appearance',
+    system: 'Design system',
+    palette: 'Palette',
+    mode: 'Mode',
+    modes: { light: 'Light', dark: 'Dark', system: 'System' },
+  },
   account: 'Account',
   signOut: 'Sign out',
   signedOut: 'You are signed out.',

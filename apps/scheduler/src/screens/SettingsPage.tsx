@@ -30,7 +30,7 @@ import {
 } from '../state/reduce'
 import { useUi } from '../shell/ui'
 import { useApp } from '../state/store'
-import { chooseTheme, currentTheme, THEMES } from '../theme'
+import { chooseTheme, THEMES, useTheme } from '../theme'
 import { WORDS } from '../words'
 
 const DENSITIES: Density[] = ['compact', 'standard', 'comfortable']
@@ -42,7 +42,7 @@ export function SettingsPage() {
   const { state, dispatch, me, format, now } = app
   const words = WORDS.settings
   const { prefs } = state
-  const [theme, setTheme] = useState(currentTheme)
+  const { system: theme } = useTheme()
   const [resetting, setResetting] = useState(false)
   const [changingPin, setChangingPin] = useState(false)
   const set = (patch: Partial<Prefs>) => dispatch({ type: 'pref', prefs: patch })
@@ -72,7 +72,6 @@ export function SettingsPage() {
               value={theme}
               onChange={(next) => {
                 if (next === null) return
-                setTheme(next)
                 void chooseTheme(next)
               }}
             />

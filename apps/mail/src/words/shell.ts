@@ -25,6 +25,13 @@ export const SHELL = {
     trash: 'Trash',
     all: 'All mail',
   } satisfies Record<Folder, string>,
+  look: {
+    label: 'Appearance',
+    system: 'Design system',
+    palette: 'Palette',
+    mode: 'Mode',
+    modes: { light: 'Light', dark: 'Dark', system: 'System' },
+  },
   topbar: {
     compose: 'Compose',
     search: 'Search mail',
