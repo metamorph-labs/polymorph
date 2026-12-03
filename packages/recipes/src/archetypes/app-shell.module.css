@@ -469,6 +469,24 @@
 @media (width < 30rem) {
   .topbar {
     --pm-action-label: folded;
+    --pm-trail: folded;
+  }
+
+  /* The leading slot gives its room up before the bar takes a second row. A
+     trail in it folds to the current page (`breadcrumbs.module.css` answers
+     `--pm-trail`), so the slot asks for the menu button and one shortened
+     crumb, `space-9`, and shrinks to that. The page under the bar draws its
+     own title and its way back. The slot clips along the line, so words that
+     still do not fit end at the slot and are not drawn over the actions. A bar
+     whose actions leave less than the slot asks for wraps. */
+  .topbarSlot:first-child {
+    flex: 1 1 var(--pm-space-9);
+    flex-wrap: nowrap;
+    overflow-x: clip;
+  }
+
+  .topbarSlot:last-child {
+    flex: none;
   }
 }
 

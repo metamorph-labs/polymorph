@@ -56,6 +56,23 @@
   flex-shrink: 1000000;
 }
 
+/* A region with room for one crumb says so (`--pm-trail: folded`, which
+   AppShell's top bar sets on a phone), and the trail draws the current page
+   alone. The trail cannot measure its own room for this: a container that
+   measures itself has no width of its own, and the trail is as wide as its
+   crumbs everywhere else. The trail states the value again on itself, as a
+   folded Button does, so its items read the trail's answer and not the
+   region's. */
+@container style(--pm-trail: folded) {
+  .nav {
+    --pm-trail: folded;
+  }
+
+  .item:not(:last-child) {
+    display: none;
+  }
+}
+
 /* Every crumb is clipped at the same width, so a 40-character document title
    does not break the single row. A crumb in a narrowed item is clipped at its
    track's width. */
