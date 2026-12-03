@@ -12,19 +12,19 @@ import { routeClick } from '../controls/navigate'
  * instead (`routeClick`, `link.md` §Routing), and every other click stays the
  * browser's. It is a module of its own, with the client directive its click
  * handler needs, so a Citation the application does not route stays a server
- * component.
+ * component. `navigate` is the Citation's `onNavigate`.
  */
 export function RoutedCitationMark({
   className,
   href,
   label,
-  onNavigate,
+  navigate,
   children,
 }: {
   className: string | undefined
   href: string
   label: string
-  onNavigate: (href: string) => void
+  navigate: (href: string) => void
   children: ReactNode
 }) {
   return (
@@ -32,7 +32,7 @@ export function RoutedCitationMark({
       className={className}
       href={href}
       aria-label={label}
-      onClick={routeClick(href, onNavigate)}
+      onClick={routeClick(href, navigate)}
       {...memberAttr('Citation')}
     >
       {children}

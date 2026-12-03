@@ -11,11 +11,11 @@ through the viewport uses the state-owned notices below instead of inline error
 surfaces.
 
 A native `<dialog>` an application opens with `showModal()` is a modal surface as a Dialog is, so
-the viewport is drawn inside it while it is open (A11y). `ToastViewportTarget` is still accepted and
-moves nothing a person sees: `ToastHost` renders its single viewport under the most recently mounted
-target, and the viewport's layer is placed by the open modal surfaces wherever the target sits.
-Retained notices, callbacks, dismissal policy and operation identities remain owned by their
-existing controller.
+the viewport is drawn inside it while it is open, as §A11y describes. `ToastViewportTarget` is
+still accepted and moves nothing a person sees: `ToastHost` renders its single viewport under the
+most recently mounted target, and the viewport's layer is placed by the open modal surfaces
+wherever the target sits. Retained notices, callbacks, dismissal policy and operation identities
+remain owned by their existing controller.
 
 ## Notices a screen owns
 

@@ -28,6 +28,8 @@ import type { CitationSource } from './sources'
  *
  * No `'use client'` directive, because this has no hook or handler of its
  * own. HoverCard has both, and so does the routed mark (`RoutedCitationMark`).
+ * A server component can pass a source; `onNavigate` is a function, which only
+ * a client component can pass.
  */
 
 export interface CitationProps {
@@ -43,7 +45,7 @@ export interface CitationProps {
   onNavigate?: (href: string) => void
 }
 
-export function Citation({ index, source, onNavigate }: CitationProps) {
+export function Citation({ index, source, onNavigate: navigate }: CitationProps) {
   // A source with no address draws the number alone, as text: nothing opens, and a preview
   // needs a control to open from. The SourceList under the reply holds its title and passage.
   if (source.href === undefined) {
@@ -73,7 +75,7 @@ export function Citation({ index, source, onNavigate }: CitationProps) {
           numbers. Unrouted, it opens in a new tab with the safe `rel`, as
           Link's `external` does, because a source is another site and the
           reply must still be open when the reader returns. */}
-      {onNavigate === undefined ? (
+      {navigate === undefined ? (
         <a
           className={styles.mark}
           href={source.href}
@@ -89,7 +91,7 @@ export function Citation({ index, source, onNavigate }: CitationProps) {
           className={styles.mark}
           href={source.href}
           label={`${index}. ${source.title}`}
-          onNavigate={onNavigate}
+          navigate={navigate}
         >
           {index}
         </RoutedCitationMark>
