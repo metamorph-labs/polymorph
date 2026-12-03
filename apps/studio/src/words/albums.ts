@@ -1,0 +1,77 @@
+/** The words of the albums page. */
+export const ALBUMS = {
+  title: 'Albums',
+  description: 'Pictures that belong together. A picture lives in one album, or in none.',
+  listLabel: 'Albums',
+  loading: 'Loading the albums',
+  new: 'New album',
+  search: 'Find an album',
+  none: 'No album has that name.',
+  count: (count: number) => (count === 1 ? '1 picture' : `${count} pictures`),
+  empty: {
+    title: 'Pick an album',
+    description: 'Its pictures, its cover and its accent colour open here.',
+  },
+  back: 'All albums',
+  detail: {
+    made: (name: string) => `Made by ${name}`,
+    accent: 'Accent',
+    cover: 'Cover',
+    noCover: 'This album has no cover yet.',
+    changeCover: 'Choose the cover',
+    coverLabel: 'Pictures to choose the cover from',
+    coverPick: (name: string) => `Use ${name} as the cover`,
+    coverEmpty: 'Add a picture to the album first.',
+    coverSet: (name: string) => `“${name}” is the cover now.`,
+    edit: 'Edit album',
+    add: 'Add pictures',
+    more: 'More',
+    inLibrary: 'Open in the library',
+    delete: 'Delete the album',
+    pictures: 'Pictures',
+    emptyTitle: 'No pictures in this album yet',
+    emptyBody: 'Add pictures from your disk, or move some here from the library.',
+    emptyLibrary: 'Open the library',
+  },
+  form: {
+    createTitle: 'New album',
+    editTitle: 'Edit album',
+    createAbout: 'Name it now. You can move pictures into it from the library.',
+    editAbout: 'Changes show wherever the album is named.',
+    name: 'Name',
+    namePlaceholder: 'Winter swims',
+    nameRequired: 'Give the album a name.',
+    nameTaken: 'Another album already has that name.',
+    about: 'Description',
+    aboutHelp: 'A sentence on what belongs here.',
+    accent: 'Accent colour',
+    accentHelp: 'Shown beside the album wherever it is listed.',
+    picker: 'Choose the album’s accent colour',
+    create: 'Make the album',
+    save: 'Save changes',
+    cancel: 'Cancel',
+    close: 'Close',
+  },
+  remove: {
+    title: (name: string) => `Delete “${name}”?`,
+    description: (count: number) =>
+      count === 0
+        ? 'The album is empty, so nothing else changes.'
+        : count === 1
+          ? 'Its picture stays in the library, in no album.'
+          : `Its ${count} pictures stay in the library, in no album.`,
+    confirm: 'Delete the album',
+    cancel: 'Keep it',
+  },
+  toasts: {
+    created: (name: string) => `“${name}” is ready.`,
+    saved: 'Album saved.',
+    deleted: (name: string) => `“${name}” deleted.`,
+    undo: 'Undo',
+    undone: 'The album is back.',
+  },
+  missing: {
+    title: 'No album here',
+    body: 'This album is not in the studio. It may have been deleted.',
+  },
+}

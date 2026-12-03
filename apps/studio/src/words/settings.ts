@@ -1,0 +1,107 @@
+import type { Density, Ratio } from '../data/types'
+import type { SettingsSection } from '../router'
+
+/** The words of Settings. */
+export const SETTINGS = {
+  title: 'Settings',
+  nav: {
+    label: 'Settings sections',
+    sections: {
+      appearance: 'Appearance',
+      studio: 'Studio',
+      team: 'Team',
+      data: 'Your data',
+    } as Record<SettingsSection, string>,
+  },
+  descriptions: {
+    appearance: 'How Fernlight looks on this device.',
+    studio: 'How the library, the editor and the show behave for you.',
+    team: 'The five people of Saltmarsh Collective.',
+    data: 'What this browser keeps, and how to start again.',
+  } as Record<SettingsSection, string>,
+  appearance: {
+    group: 'Look',
+    theme: 'Theme',
+    themeHelp: 'Each theme is a whole look: its shapes, its type and its colours.',
+    mode: 'Mode',
+    modes: { label: 'Mode', light: 'Light', dark: 'Dark', system: 'Device' },
+    density: 'Spacing',
+    densityHelp: 'How much room controls and rows take.',
+    densities: {
+      system: 'Device',
+      compact: 'Tight',
+      standard: 'Regular',
+      comfortable: 'Roomy',
+    } as Record<Density, string>,
+  },
+  studio: {
+    library: 'Library',
+    pageSize: 'Pictures on a page',
+    pageSizeHelp: 'How many pictures the library shows before the next page.',
+    pageSizeOption: (count: number) => `${count} pictures`,
+    maxSize: 'Largest file',
+    maxSizeHelp: 'A picture over this size is refused when you add it.',
+    maxSizeOption: (megabytes: number) => `${megabytes} MB`,
+    confirmDelete: 'Ask before deleting',
+    confirmDeleteHelp:
+      'Deleted pictures go to Recently deleted and can be put back, so asking is off to begin with.',
+    editor: 'Editor',
+    ratio: 'Crop to start with',
+    ratioHelp: 'The shape the editor opens with. You can change it for each picture.',
+    ratios: {
+      free: 'Free',
+      '1:1': 'Square 1:1',
+      '4:3': 'Classic 4:3',
+      '3:2': 'Film 3:2',
+      '16:9': 'Wide 16:9',
+      '4:5': 'Portrait 4:5',
+    } as Record<Ratio, string>,
+    exportSize: 'Longest edge of an edit',
+    exportSizeHelp: 'An edited picture is saved no larger than this.',
+    exportSizeOption: (pixels: number) => `${pixels} px`,
+    show: 'The show',
+    follow: 'Follow the spoken line',
+    followHelp: 'While an episode plays, its transcript keeps the line being spoken in view.',
+  },
+  team: {
+    you: 'You',
+    joined: (when: string) => `Joined ${when}`,
+    switch: 'Be someone else',
+    switchHelp: 'Sign out and pick another stand-in account.',
+  },
+  data: {
+    kept: 'What Fernlight keeps here',
+    facts: {
+      pictures: 'Pictures',
+      deleted: 'Recently deleted',
+      versions: 'Versions',
+      albums: 'Albums',
+      episodes: 'Episodes',
+      takes: 'Takes',
+    },
+    storage: 'Added files',
+    storageLabel: 'Room used by added files',
+    storageValue: (held: string, room: string) => `${held} of ${room}`,
+    storageAbout:
+      'Pictures you add, edits you save and takes you record. They never leave this browser.',
+    warning: 'Getting full',
+    danger: 'Almost full',
+    demo: 'The demo',
+    reset: 'Reset the demo data',
+    resetHelp:
+      'Puts the library, the albums and the show back as they were, and removes every file you added.',
+    resetButton: 'Reset the demo data',
+    resetConfirm: {
+      title: 'Reset the demo data?',
+      body: 'Everything you added, edited, recorded and scheduled is removed. The look you chose stays.',
+      confirm: 'Reset',
+      cancel: 'Keep my changes',
+    },
+    resetDone: 'The studio is back as it started.',
+    account: 'Account',
+    signOut: 'Sign out',
+    signOutHelp: (name: string) => `You are signed in as ${name}.`,
+    signOutButton: 'Sign out',
+    signedOut: 'Signed out. See you at the next tide.',
+  },
+}

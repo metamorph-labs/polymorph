@@ -1,0 +1,114 @@
+{
+  "note": "The seeded albums. The accents are data: a person picks an album's accent, so the seed holds colours as an album does.",
+  "defaultAccent": "#E0569B",
+  "albums": [
+    {
+      "id": "tideline",
+      "name": "Tideline",
+      "description": "Walks along the shore between Gull Point and the old harbour.",
+      "accent": "#3FA3A8",
+      "cover": "lighthouse-gull-point",
+      "by": "tessa",
+      "daysAgo": 68
+    },
+    {
+      "id": "high-ground",
+      "name": "High ground",
+      "description": "Ridges, tarns and the one oak above the town.",
+      "accent": "#7A5C8E",
+      "cover": "col-at-dusk",
+      "by": "tessa",
+      "daysAgo": 61
+    },
+    {
+      "id": "canopy",
+      "name": "Under the canopy",
+      "description": "The plantation and the old wood, in every weather.",
+      "accent": "#48704B",
+      "cover": "pine-rows",
+      "by": "tessa",
+      "daysAgo": 55
+    },
+    {
+      "id": "after-dark",
+      "name": "After dark",
+      "description": "The town from the quay and the rooftops once the lights are on.",
+      "accent": "#27356A",
+      "cover": "quay-lights",
+      "by": "wren",
+      "daysAgo": 47
+    },
+    {
+      "id": "crew",
+      "name": "The crew",
+      "description": "Headshots for the site and the credits.",
+      "accent": "#F2779B",
+      "cover": "portrait-mara",
+      "by": "wren",
+      "daysAgo": 44
+    },
+    {
+      "id": "guests",
+      "name": "Guests",
+      "description": "Portraits of the voices on the show, drawn from the recording day.",
+      "accent": "#F08A6B",
+      "cover": "guest-odile",
+      "by": "wren",
+      "daysAgo": 40
+    },
+    {
+      "id": "shop",
+      "name": "Shop shelf",
+      "description": "What the supporters' shop sells this season.",
+      "accent": "#C47E5E",
+      "cover": "enamel-mug",
+      "by": "mara",
+      "daysAgo": 33
+    },
+    {
+      "id": "kit",
+      "name": "Kit bag",
+      "description": "The gear we carry, for the insurance list and the about page.",
+      "accent": "#4A5263",
+      "cover": "old-rangefinder",
+      "by": "dev",
+      "daysAgo": 29
+    },
+    {
+      "id": "surfaces",
+      "name": "Surfaces",
+      "description": "Patterns and textures for covers, cards and backgrounds.",
+      "accent": "#8E5BD0",
+      "cover": "quarter-tiles",
+      "by": "wren",
+      "daysAgo": 24
+    },
+    {
+      "id": "covers",
+      "name": "Episode covers",
+      "description": "Pictures picked as the cover of an episode.",
+      "accent": "#D97B7B",
+      "cover": "night-tarn",
+      "by": "mara",
+      "daysAgo": 20
+    },
+    {
+      "id": "press",
+      "name": "Press kit",
+      "description": "What we send when someone writes about the show.",
+      "accent": "#D2792F",
+      "cover": "brush-test",
+      "by": "mara",
+      "daysAgo": 12
+    },
+    {
+      "id": "scans",
+      "name": "Scans to sort",
+      "description": "Negatives from the harbour office, waiting for the scanner.",
+      "accent": "#A3B4B2",
+      "cover": null,
+      "by": "tessa",
+      "daysAgo": 3
+    }
+  ]
+}
