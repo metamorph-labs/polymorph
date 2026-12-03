@@ -243,6 +243,7 @@ function WinDialog({ deal, onClose, onConfirm }: WinDialogProps) {
         </FormField>
         <FormField label={WIN.day} error={shown.day} required>
           <DatePicker
+            locale={FORMAT.locale}
             value={day === null ? null : calendarOf(day)}
             maxValue={calendarOf(today)}
             onChange={(next) => setDay(next === null ? null : dayOfCalendar(next))}

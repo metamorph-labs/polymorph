@@ -21,7 +21,7 @@ describe('The overview', () => {
       expect(screen.getAllByRole('figure', { name: new RegExp(name) }).length).toBe(1)
     const attention = screen.getByRole('list', { name: 'Deals that need attention' })
     expect(within(attention).getAllByRole('listitem').length).toBeGreaterThan(0)
-    expect(screen.getByRole('progressbar', { name: 'Team quota attainment' })).toBeTruthy()
+    expect(screen.getByRole('meter', { name: 'Team quota attainment' })).toBeTruthy()
     expect(await audit()).toEqual([])
   })
 

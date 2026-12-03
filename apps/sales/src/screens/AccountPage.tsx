@@ -203,8 +203,8 @@ export function AccountPage({ accountId }: AccountPageProps) {
       }
     >
       <Stack gap={5}>
-        <Grid columns={2} gap={5}>
-          <Card>
+        <Card>
+          <Inline gap={8} align="start" wrap>
             <Stat
               label={words.stats.won}
               value={FORMAT.short(sum(won))}
@@ -215,18 +215,17 @@ export function AccountPage({ accountId }: AccountPageProps) {
               )}
               loading={loading}
             />
-          </Card>
-          <Card>
             <Stat
               label={words.stats.pipeline}
               value={FORMAT.short(sum(open))}
               description={words.stats.open(open.length)}
               loading={loading}
             />
-          </Card>
-        </Grid>
+          </Inline>
+        </Card>
         <Card title={words.revenue.title}>
           <BarChart
+            locale={FORMAT.locale}
             label={words.revenue.label}
             size="sm"
             loading={loading}

@@ -15,6 +15,7 @@ import {
 } from '@polymorph/react-ui'
 
 import { FORECASTS, isOpen, OPEN_STAGES, SOURCES, type Deal } from '../data/types'
+import { FORMAT } from '../format'
 import type { DealDraft } from '../state/state'
 import { useApp } from '../state/store'
 import { COMMON, FORECAST_LABEL, FORM, SOURCE_LABEL, STAGE_LABEL } from '../words'
@@ -142,6 +143,7 @@ export function DealForm({ deal, preset, onClose, onSave }: DealFormProps) {
           </FormField>
           <FormField id={fieldId('close')} label={FORM.close} error={shown.close} required>
             <DatePicker
+              locale={FORMAT.locale}
               value={close === null ? null : calendarOf(close)}
               onChange={(next) => setClose(next === null ? null : dayOfCalendar(next))}
             />
@@ -200,6 +202,7 @@ export function DealForm({ deal, preset, onClose, onSave }: DealFormProps) {
             </FormField>
             <FormField label={FORM.nextStepDay}>
               <DatePicker
+                locale={FORMAT.locale}
                 clearable
                 value={nextStepDay === null ? null : calendarOf(nextStepDay)}
                 onChange={(next) => setNextStepDay(next === null ? null : dayOfCalendar(next))}

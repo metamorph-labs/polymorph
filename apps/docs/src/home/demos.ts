@@ -104,6 +104,16 @@ export const DEMOS: readonly Demo[] = [
     alt: 'A mail client with a folder list, an inbox of conversations and an empty reading pane.',
   },
   {
+    app: 'sales',
+    name: 'Plumbline',
+    kind: 'Sales dashboard',
+    purpose: 'Follow revenue against target, work the pipeline and call the quarter’s forecast.',
+    system: 'harbor',
+    palette: 'ember',
+    image: '/demos/sales.jpg',
+    alt: 'A sales overview with four figures, a chart of revenue against target and a list of deals that need attention.',
+  },
+  {
     app: 'tracker',
     name: 'Cairn',
     kind: 'Issue tracker',
