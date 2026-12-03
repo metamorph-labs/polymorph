@@ -281,7 +281,14 @@ export function LiveScreen({ artifact, version, onAnswers }: ScreenViewProps) {
         members={members}
         allow={SCREEN_MEMBERS}
         addresses="refused"
-        onAction={(action) => setSent(action)}
+        onAction={(action) => {
+          setSent(action)
+          // The card with the values is drawn under the screen, which may be past the pane's edge.
+          toast.info(ARTIFACT.screen.told, {
+            description: ARTIFACT.screen.toldBody,
+            durationMs: 5000,
+          })
+        }}
         onFault={(fault) => {
           const line = `${fault.path}: ${fault.message}`
           setFaults((held) => (held.includes(line) ? held : [...held, line]))

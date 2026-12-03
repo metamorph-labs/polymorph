@@ -12,6 +12,7 @@ import {
 
 import { buildSeed, DEFAULT_PREFERENCES } from '../data/seed'
 import type {
+  ArtifactMeta,
   Account,
   Artifact,
   Attachment,
@@ -85,7 +86,15 @@ export type Action =
   | { type: 'addSources'; sources: Source[] }
   | { type: 'deleteSource'; id: string }
   // Artifacts
-  | { type: 'saveVersion'; artifactId: string; text: string; note: string; at: string }
+  | {
+      type: 'saveVersion'
+      artifactId: string
+      text: string
+      note: string
+      at: string
+      /** Given when the version restores an earlier one, whose form it keeps. */
+      meta?: ArtifactMeta
+    }
   | { type: 'renameArtifact'; id: string; title: string }
   | { type: 'deleteArtifact'; id: string }
 
@@ -275,7 +284,7 @@ export function reduce(state: AppState, action: Action): AppState {
               by: 'person',
               note: action.note,
               text: action.text,
-              meta: last?.meta ?? {},
+              meta: action.meta ?? last?.meta ?? {},
             },
           ],
         }
@@ -287,7 +296,8 @@ export function reduce(state: AppState, action: Action): AppState {
   }
 }
 
-const STORED = 'understory:workspace:1'
+/** The name the workspace is kept under in the browser's storage. */
+export const STORED = 'understory:workspace:1'
 
 type Stored = Omit<AppState, 'loaded' | 'failed' | 'retried'>
 

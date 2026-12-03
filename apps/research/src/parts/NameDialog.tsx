@@ -23,6 +23,14 @@ export function NameDialog({ open, onClose, value, onSave, words }: NameDialogPr
     setTried(false)
     onClose()
   }
+  const save = () => {
+    if (clean === '') {
+      setTried(true)
+      return
+    }
+    if (clean !== value) onSave(clean)
+    close()
+  }
   return (
     <Dialog
       open={open}
@@ -34,33 +42,32 @@ export function NameDialog({ open, onClose, value, onSave, words }: NameDialogPr
       footer={
         <>
           <Button variant="ghost" tone="neutral" label={words.cancel} onClick={close} />
-          <Button
-            label={words.save}
-            onClick={() => {
-              if (clean === '') {
-                setTried(true)
-                return
-              }
-              if (clean !== value) onSave(clean)
-              close()
-            }}
-          />
+          <Button label={words.save} onClick={save} />
         </>
       }
     >
-      <FormField
-        label={words.label}
-        required
-        error={tried && clean === '' ? words.required : undefined}
+      {/* The form is here for the Enter key: a form with one field submits on it. */}
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          save()
+        }}
       >
-        <Input
-          value={name}
-          onChange={setDraft}
-          autoFocus
-          maxLength={80}
-          invalid={tried && clean === ''}
-        />
-      </FormField>
+        <FormField
+          label={words.label}
+          required
+          error={tried && clean === '' ? words.required : undefined}
+        >
+          <Input
+            value={name}
+            onChange={setDraft}
+            autoFocus
+            maxLength={80}
+            invalid={tried && clean === ''}
+          />
+        </FormField>
+      </form>
     </Dialog>
   )
 }

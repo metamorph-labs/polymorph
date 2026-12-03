@@ -193,7 +193,10 @@ function useCommands(state: AppState, route: Route): CommandItem[] {
     })),
     ...state.artifacts.map((artifact): CommandItem => ({
       id: `artifact:${artifact.id}`,
-      label: artifact.title,
+      // Two conversations may each have written an artifact with one title.
+      label: state.artifacts.some((other) => other !== artifact && other.title === artifact.title)
+        ? `${artifact.title} · ${conversationOf(state, artifact.conversationId)?.title ?? ''}`
+        : artifact.title,
       icon: 'artifact',
       group: words.artifacts,
       keywords: [ARTIFACT.kinds[artifact.kind]],
@@ -297,6 +300,11 @@ function Shell({ route }: ScreenProps) {
         newChat()
         return true
       case '/': {
+        // Some keyboards and tools report the question mark as a slash with Shift held.
+        if (event.shiftKey) {
+          setKeys(true)
+          return true
+        }
         const field = document.getElementById(MESSAGE_FIELD)
         if (field === null) newChat()
         else field.focus()
@@ -409,7 +417,8 @@ function Shell({ route }: ScreenProps) {
                 current={route.name === 'settings'}
               />
             </AppShell.NavGroup>
-            {state.projects.length === 0 ? null : (
+            {/* A workspace that did not load has no projects to list. */}
+            {state.projects.length === 0 || state.failed ? null : (
               <AppShell.NavGroup label={SHELL.navigation.yourProjects}>
                 {state.projects.map((project) => (
                   <AppShell.NavItem
@@ -426,7 +435,7 @@ function Shell({ route }: ScreenProps) {
                 ))}
               </AppShell.NavGroup>
             )}
-            {pinned.length === 0 ? null : (
+            {pinned.length === 0 || state.failed ? null : (
               <AppShell.NavGroup label={SHELL.navigation.pinned}>
                 {pinned.map((each) => (
                   <AppShell.NavItem

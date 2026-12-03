@@ -105,11 +105,21 @@ export function ProjectPage({ projectId }: { projectId: string }) {
           <EmptyState
             icon="comment"
             title={words.conversations.empty.title}
-            description={words.conversations.empty.body}
+            description={
+              sources.length === 0
+                ? words.conversations.empty.bodyNoSources
+                : words.conversations.empty.body
+            }
             action={
-              <Link href={paths.chat(projectId)} variant="button">
-                {words.newChat}
-              </Link>
+              sources.length === 0 ? (
+                <Link href={paths.library(projectId)} variant="button">
+                  {words.sources.open}
+                </Link>
+              ) : (
+                <Link href={paths.chat(projectId)} variant="button">
+                  {words.newChat}
+                </Link>
+              )
             }
           />
         ) : (

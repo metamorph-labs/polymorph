@@ -145,6 +145,25 @@ describe('the library', () => {
   })
 })
 
+describe('adding to the library', () => {
+  it('reads a text file in the browser and opens it as a source', async () => {
+    open('/projects/night-buses/library')
+    await userEvent.click(screen.getByRole('button', { name: 'Add sources' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Add sources' })
+    const input = dialog.querySelector('input[type="file"]')
+    expect(input).not.toBeNull()
+    const note = new File(
+      ['Depot visit\n\nThe night controller said two drivers cover the whole N7 after one.'],
+      'depot-visit.txt',
+      { type: 'text/plain' },
+    )
+    await userEvent.upload(input as HTMLInputElement, note)
+    await userEvent.click(await within(dialog).findByRole('button', { name: 'Add 1 source' }))
+    expect(await screen.findByRole('heading', { level: 2, name: 'depot-visit' })).toBeTruthy()
+    expect(screen.getByText(/two drivers cover the whole N7/)).toBeTruthy()
+  })
+})
+
 describe('the artifacts', () => {
   it('lists every artifact and filters by kind', async () => {
     const { container } = open('/artifacts')
@@ -178,6 +197,12 @@ describe('the artifacts', () => {
     await waitFor(() => expect(window.location.search).toBe('?v=1'))
     expect(await screen.findByText(/Version 1 of/)).toBeTruthy()
     expect(await faults(container)).toEqual([])
+    // An earlier version comes back as a new one.
+    const before = within(versions).getAllByRole('listitem').length
+    await userEvent.click(screen.getByRole('button', { name: 'More' }))
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Restore version 1' }))
+    await waitFor(() => expect(within(versions).getAllByRole('listitem').length).toBe(before + 1))
+    expect((await screen.findAllByText(/Restored version 1/)).length).toBeGreaterThan(0)
   })
 })
 

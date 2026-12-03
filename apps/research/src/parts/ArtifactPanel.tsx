@@ -140,7 +140,7 @@ export function ArtifactPanel({
   version: held,
   onVersion,
 }: ArtifactPanelProps) {
-  const { state, dispatch } = useApp()
+  const { state, dispatch, now } = useApp()
   const acts = useActs()
   const artifact = artifactOf(state, artifactId)
   const [own, setOwn] = useState<number | null>(null)
@@ -329,6 +329,30 @@ export function ArtifactPanel({
                           paths.chat(artifact.projectId, artifact.conversationId, artifact.id),
                         ),
                     },
+                // An earlier version comes back as a new one, so nothing after it is lost.
+                ...(version.number === last?.number || writing
+                  ? []
+                  : [
+                      {
+                        label: ARTIFACT.actions.restore(version.number),
+                        icon: 'undo' as const,
+                        onSelect: () => {
+                          dispatch({
+                            type: 'saveVersion',
+                            artifactId: artifact.id,
+                            text: version.text,
+                            meta: version.meta,
+                            note: ARTIFACT.actions.restoredNote(version.number),
+                            at: now(),
+                          })
+                          setPicked(null)
+                          toast.success(
+                            ARTIFACT.actions.restored(version.number, (last?.number ?? 0) + 1),
+                            { durationMs: 4000 },
+                          )
+                        },
+                      },
+                    ]),
                 { label: ARTIFACT.actions.rename, icon: 'edit', onSelect: () => setRenaming(true) },
                 { kind: 'separator' },
                 {

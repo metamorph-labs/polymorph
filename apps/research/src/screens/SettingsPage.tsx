@@ -3,6 +3,7 @@ import { useState } from 'react'
 import {
   Button,
   Card,
+  Code,
   ConfirmDialog,
   DescriptionList,
   FormField,
@@ -20,7 +21,7 @@ import {
 
 import type { Density, Length, Preferences, Tone } from '../data/types'
 import { navigate, paths } from '../router'
-import { personOf, preferencesOf, useApp } from '../state/store'
+import { personOf, preferencesOf, STORED, useApp } from '../state/store'
 import { chooseTheme, currentTheme, THEMES } from '../theme'
 import { CHAT, SETTINGS } from '../words'
 
@@ -159,6 +160,7 @@ export function SettingsPage() {
         <DescriptionList
           orientation="horizontal"
           items={[
+            { term: words.data.facts.where, detail: <Code>{STORED}</Code> },
             { term: words.data.facts.projects, detail: String(state.projects.length) },
             { term: words.data.facts.sources, detail: String(state.sources.length) },
             { term: words.data.facts.conversations, detail: String(state.conversations.length) },

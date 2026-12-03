@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import {
   Button,
@@ -162,6 +162,20 @@ export function Composer({
   const busy = conversation !== undefined && running(conversation) !== undefined
   const started = conversation !== undefined && conversation.messages.length > 0
   const me = personOf(state, state.me)
+
+  // A new conversation has one thing to do, so the field takes the keyboard. The shell moves focus
+  // to a new page's heading a frame after the page arrives, so the field takes it a frame later.
+  useEffect(() => {
+    if (started || archived) return undefined
+    let second = 0
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => document.getElementById(MESSAGE_FIELD)?.focus())
+    })
+    return () => {
+      cancelAnimationFrame(first)
+      cancelAnimationFrame(second)
+    }
+  }, [started, archived])
 
   const recorder = useRecorder(
     (url, seconds) => {

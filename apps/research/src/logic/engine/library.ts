@@ -751,7 +751,10 @@ function attachment(ask: Ask): Script {
   const asked = ask.prompt.trim()
   if (asked !== '' && read.length > 0) {
     const mine = ask.sources.filter((source) => read.some((file) => file.sourceId === source.id))
-    const hits = passages(mine, asked, 2)
+    // A file's first paragraph is quoted above already, so it is not quoted again as an answer.
+    const hits = passages(mine, asked, 3)
+      .filter((hit) => hit.paragraph !== 0)
+      .slice(0, 2)
     hits.forEach((hit) => {
       cites.push({ sourceId: hit.sourceId, paragraph: hit.paragraph })
       const source = sourceOf(ask, hit.sourceId)

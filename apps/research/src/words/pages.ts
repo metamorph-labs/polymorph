@@ -76,6 +76,8 @@ export const PROJECT = {
     empty: {
       title: 'No conversations yet',
       body: 'Ask Fern about the sources in this project. Fern follows a script, and no model is called.',
+      bodyNoSources:
+        'This project has no sources yet. Add a few text files to its library first, and then ask Fern about them.',
     },
   },
   sources: { open: 'Open the library' },
@@ -288,6 +290,7 @@ export const SETTINGS = {
   data: {
     kept: 'Kept in this browser',
     facts: {
+      where: 'Storage key',
       projects: 'Projects',
       sources: 'Sources',
       conversations: 'Conversations',
@@ -308,7 +311,7 @@ export const SETTINGS = {
     resetButton: 'Reset',
     resetConfirm: {
       title: 'Reset the demo data?',
-      body: 'Your projects, conversations, sources and artifacts are replaced by the seeded ones. Your preferences go back to their defaults. This cannot be undone.',
+      body: 'Your projects, conversations, sources and artifacts are replaced by the seeded ones. How Fern replies goes back to its defaults. The theme, mode and density stay as they are. This cannot be undone.',
       confirm: 'Reset everything',
       cancel: 'Keep my data',
     },

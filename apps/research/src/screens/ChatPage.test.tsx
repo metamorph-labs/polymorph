@@ -22,6 +22,8 @@ describe('a conversation', () => {
     expect(
       screen.getByRole('button', { name: 'Draft a brief for the council from these sources' }),
     ).toBeTruthy()
+    // A new conversation has one thing to do, so the field has the keyboard.
+    await vi.waitFor(() => expect(document.activeElement).toBe(field()))
     expect(await faults(container)).toEqual([])
   })
 
@@ -60,6 +62,24 @@ describe('a conversation', () => {
     expect(await screen.findByText(/Version 2 of 2/)).toBeTruthy()
     await userEvent.click(screen.getByRole('radio', { name: 'Compare' }))
     expect(await screen.findByRole('combobox', { name: 'From' })).toBeTruthy()
+  })
+
+  it('carries an attached text file as a chip, and adds it to the library on sending', async () => {
+    open('/projects/night-buses/chat')
+    const input = document.querySelector('input[type="file"]')
+    expect(input).not.toBeNull()
+    const note = new File(
+      ['Depot visit\n\nThe night controller said two drivers cover the whole N7 after one.'],
+      'depot-visit.txt',
+      { type: 'text/plain' },
+    )
+    await userEvent.upload(input as HTMLInputElement, note)
+    expect(await screen.findByText('depot-visit.txt')).toBeTruthy()
+    await ask('What does the depot visit say about drivers?')
+    const thread = await screen.findByRole('log', { name: 'Conversation' })
+    expect((await within(thread).findAllByText('depot-visit.txt')).length).toBeGreaterThan(0)
+    expect(await within(thread).findByRole('region', { name: 'Sources' })).toBeTruthy()
+    expect(within(thread).getAllByRole('link', { name: /depot-visit/ }).length).toBeGreaterThan(0)
   })
 
   it('stops a reply at once and offers another try', async () => {

@@ -31,6 +31,14 @@ export function ProjectDialog({ open, onClose, project, onSave }: ProjectDialogP
     setTried(false)
     onClose()
   }
+  const save = () => {
+    if (fault !== undefined) {
+      setTried(true)
+      return
+    }
+    onSave({ name, summary: values.summary.trim() })
+    close()
+  }
   return (
     <Dialog
       open={open}
@@ -42,40 +50,40 @@ export function ProjectDialog({ open, onClose, project, onSave }: ProjectDialogP
       footer={
         <>
           <Button variant="ghost" tone="neutral" label={words.cancel} onClick={close} />
-          <Button
-            label={project === undefined ? words.create : words.save}
-            onClick={() => {
-              if (fault !== undefined) {
-                setTried(true)
-                return
-              }
-              onSave({ name, summary: values.summary.trim() })
-              close()
-            }}
-          />
+          <Button label={project === undefined ? words.create : words.save} onClick={save} />
         </>
       }
     >
-      <Stack gap={4}>
-        <FormField label={words.name} required error={tried ? fault : undefined}>
-          <Input
-            value={values.name}
-            onChange={(next) => setDraft({ ...values, name: next })}
-            autoFocus
-            maxLength={60}
-            invalid={tried && fault !== undefined}
-            placeholder={words.namePlaceholder}
-          />
-        </FormField>
-        <FormField label={words.summary} description={words.summaryHelp}>
-          <Textarea
-            value={values.summary}
-            onChange={(next) => setDraft({ ...values, summary: next })}
-            rows={3}
-            maxLength={240}
-          />
-        </FormField>
-      </Stack>
+      {/* The form is here for the Enter key: in the name field it saves, as a form with one
+          single-line field does. */}
+      <form
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault()
+          save()
+        }}
+      >
+        <Stack gap={4}>
+          <FormField label={words.name} required error={tried ? fault : undefined}>
+            <Input
+              value={values.name}
+              onChange={(next) => setDraft({ ...values, name: next })}
+              autoFocus
+              maxLength={60}
+              invalid={tried && fault !== undefined}
+              placeholder={words.namePlaceholder}
+            />
+          </FormField>
+          <FormField label={words.summary} description={words.summaryHelp}>
+            <Textarea
+              value={values.summary}
+              onChange={(next) => setDraft({ ...values, summary: next })}
+              rows={3}
+              maxLength={240}
+            />
+          </FormField>
+        </Stack>
+      </form>
     </Dialog>
   )
 }
