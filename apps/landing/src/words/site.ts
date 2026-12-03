@@ -32,6 +32,13 @@ export const SITE = {
   },
   announcement: { dismiss: 'Close the announcement' },
   mode: { label: 'Colour mode', light: 'Light', dark: 'Dark', system: 'Device' },
+  look: {
+    label: 'Appearance',
+    system: 'Design system',
+    palette: 'Palette',
+    mode: 'Colour mode',
+    modes: { light: 'Light', dark: 'Dark', system: 'Device' },
+  },
   footer: {
     label: 'Footer',
     tagline: 'Invoices that get paid, for people who work for themselves.',
