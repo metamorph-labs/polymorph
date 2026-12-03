@@ -1,5 +1,6 @@
 import { DENSITIES, MOTION_TEMPERAMENTS, type Density, type MotionTemperament } from './axes'
 import { cssVarName, DATA_ATTRS, EXPOSED_AXES, MEMBER_ATTR, MORE_CONTRAST_QUERY } from './css-vars'
+import { narrowSpaceStep } from './derive'
 import { CHART_ROLES, COLOR_ROLES, GRADIENT_ROLES, type ChartRole, type ColorRole } from './roles'
 import { FONT_ROLES } from './seeds'
 // Type-only, because `systems` imports this file's neighbours as values and a
@@ -12,6 +13,7 @@ import {
   GLOW_STEPS,
   ICON_SIZES,
   INSET_ASSIGNMENT_CLASSES,
+  INSET_NARROW_CLASSES,
   RADIUS_ASSIGNMENT_CLASSES,
   RADIUS_STEPS,
   SHADOW_ASSIGNMENT_CLASSES,
@@ -65,13 +67,24 @@ function block(selectors: readonly string[], declarations: readonly string[]): s
   return `${selectors.join(',\n')} {\n${declarations.map((d) => INDENT + d).join('\n')}\n}\n`
 }
 
-/** The class token an exception redirects, and the step it points to. */
-function exceptionDeclaration(exception: ComponentException): string {
-  const step =
-    exception.family === 'inset'
-      ? cssVarName(`space.${exception.step}`)
-      : cssVarName(`${exception.family}.${exception.step}`)
-  return declare(`${exception.family}.${exception.class}`, `var(${step})`)
+/**
+ * The class token an exception redirects, and the step it points to. An inset class with a
+ * narrow companion redirects the companion too, to its step narrowed, so the member's narrow
+ * inset follows its exception and not the pairing's class.
+ */
+function exceptionDeclarations(exception: ComponentException): string[] {
+  if (exception.family !== 'inset') {
+    const step = cssVarName(`${exception.family}.${exception.step}`)
+    return [declare(`${exception.family}.${exception.class}`, `var(${step})`)]
+  }
+  const declarations = [
+    declare(`inset.${exception.class}`, `var(${cssVarName(`space.${exception.step}`)})`),
+  ]
+  if ((INSET_NARROW_CLASSES as readonly string[]).includes(exception.class)) {
+    const narrow = cssVarName(`space.${narrowSpaceStep(exception.step)}`)
+    declarations.push(declare(`inset.${exception.class}.narrow`, `var(${narrow})`))
+  }
+  return declarations
 }
 
 /**
@@ -108,7 +121,7 @@ function exceptionBlocks(theme: ResolvedTheme): string {
   const byMember = new Map<string, string[]>()
   for (const exception of theme.exceptions) {
     const declarations = byMember.get(exception.component) ?? []
-    declarations.push(exceptionDeclaration(exception))
+    declarations.push(...exceptionDeclarations(exception))
     byMember.set(exception.component, declarations)
   }
 
@@ -187,8 +200,8 @@ function densityDeclarations(theme: ResolvedTheme, density: Density): string[] {
 
 /**
  * The tokens that are references to what a density or a mode sets: the inset
- * classes (space steps), the halos and the shell's region surfaces (colour
- * roles). A custom property's `var()` is resolved where the property is
+ * classes and their narrow companions (space steps), the halos and the shell's
+ * region surfaces (colour roles). A custom property's `var()` is resolved where the property is
  * declared, so a reference declared only on the pairing would keep the
  * pairing's spacing inside a `DensityScope` and its mode's colours inside a
  * nested `[data-mode]`. One block declares them on the pairing and again on
@@ -204,6 +217,9 @@ function referenceBlock(theme: ResolvedTheme): string {
     [
       ...INSET_ASSIGNMENT_CLASSES.map((cls) =>
         declare(`inset.${cls}`, theme.tokens.insetAssign[cls]),
+      ),
+      ...INSET_NARROW_CLASSES.map((cls) =>
+        declare(`inset.${cls}.narrow`, theme.tokens.insetNarrow[cls]),
       ),
       ...GLOW_STEPS.map((step) => declare(`glow.${step}`, theme.tokens.glow[step])),
       declare('shell.topbar.bg', theme.tokens.shell.topbarBg),

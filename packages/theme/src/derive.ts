@@ -33,6 +33,7 @@ import {
   type IconSize,
   type MotionTokens,
   type InsetAssignmentClass,
+  type InsetNarrowClass,
   type NonColorTokens,
   type NumericVariant,
   type RadiusAssignmentClass,
@@ -506,6 +507,27 @@ function deriveInsetAssignRef(
     pane: `space.${step('pane')}`,
     list: `space.${step('list')}`,
   }
+}
+
+/**
+ * A space step's narrow form (`docs/layout.md`, "Narrow spacing"): steps 6, 7 and 8 go one step
+ * down, and every other step stays. Step 5 and under is already the room a phone's column keeps,
+ * and steps 9 and 10 are measures, not spacing.
+ */
+export function narrowSpaceStep(step: number): number {
+  return step >= 6 && step <= 8 ? step - 1 : step
+}
+
+/**
+ * The narrow companion of each inset class that has one: the step its class points at, narrowed.
+ * It is derived, never stated, so a system that re-points the class moves its companion with it.
+ */
+function deriveInsetNarrowRef(
+  assign: Record<InsetAssignmentClass, `space.${number}`>,
+): Record<InsetNarrowClass, `space.${number}`> {
+  const narrowed = (cls: InsetNarrowClass): `space.${number}` =>
+    `space.${narrowSpaceStep(Number(assign[cls].slice('space.'.length)))}`
+  return { surface: narrowed('surface') }
 }
 
 /** Token paths to `var()` references, key for key. */
@@ -1148,6 +1170,7 @@ export function deriveNonColorTokens(
   const radiusAssignRef = deriveRadiusAssignRef(overrides.assign)
   const shadowAssignRef = deriveShadowAssignRef(overrides.assign)
   const insetAssignRef = deriveInsetAssignRef(overrides.assign)
+  const insetNarrowRef = deriveInsetNarrowRef(insetAssignRef)
   const shadowLayers = deriveShadowLayers(axes.depth, overrides.shadow)
   const glowLayers = deriveGlowLayers(axes.ornament)
   const insetTopLayer = deriveInsetTopLayer(axes.depth)
@@ -1170,6 +1193,8 @@ export function deriveNonColorTokens(
     shadowAssignRef,
     insetAssign: asVars(insetAssignRef),
     insetAssignRef,
+    insetNarrow: asVars(insetNarrowRef),
+    insetNarrowRef,
     shadow: {
       control: renderLayers(shadowLayers.control),
       raised: renderLayers(shadowLayers.raised),
