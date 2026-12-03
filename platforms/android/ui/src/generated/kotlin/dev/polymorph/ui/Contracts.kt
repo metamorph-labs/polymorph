@@ -6425,9 +6425,10 @@ fun interface PMSwitchRendering {
 data class PMTableProps(
     val stickyHeader: Boolean? = null,
     /**
-     * Names the **table** with a real `<caption>`, its first child. `label` names the *scroll
-     * region*, which exists only while the columns overflow, so a table that fits has no name. That
-     * is fine for a page's main table, but a dashboard's chart twin tables would be announced as
+     * Names the **table** with a real `<caption>`, its first child. This is the table's accessible
+     * name, which `label` is not on the web. `label` names the *scroll region*, which exists only
+     * while the columns overflow, so a table with only a `label` has no name while it fits. That is
+     * fine for a page's main table, but a dashboard's chart twin tables would be announced as
      * "table, table, table". Announced but not drawn unless `captionVisible`, because most tables
      * already have their name on screen: a page title, or the chart they are the twin of.
      */
@@ -6445,7 +6446,13 @@ data class PMTableProps(
      * taking the arrow keys for a focus ring would only cost them.
      */
     val grid: Boolean? = null,
-    /** Names the scroll region for keyboard users, usually the page's title. */
+    /**
+     * Names the **scroll region**, not the table: usually the page's title. On the web the wrapper
+     * is a named `region` and a tab stop only while the columns overflow, so a keyboard reader who
+     * reaches it hears what scrolls, and a table that fits does not announce this name. The table's
+     * own name is `caption`. On iOS and Android, where the table has no scroll region, this names
+     * the table when it has no `caption`.
+     */
     val label: String? = null,
     /**
      * Rows can be selected in bulk. Only meaningful inside a grid, where it tells a screen reader

@@ -28,7 +28,6 @@ columns). Head, Body and Foot take their rows and nothing else.
 | `Table` | `stickyHeader` | `boolean` | `false` | |
 | | `caption` | `string \| undefined` | — | **the table's name**, as a `<caption>`. Announced, not drawn. A table a reader finds by its name takes it |
 | | `captionVisible` | `boolean` | `false` | draw it above the table as well |
-| | `label` | `string \| undefined` | — | names the **scroll region**, not the table: the wrapper is a named `region` only while the columns overflow, so a keyboard reader who tabs to it hears what scrolls. A table that fits has no region and announces no `label`. Give a table its name with `caption` |
 | `Table.Head` | `children` | `ReactNode` | — | the header rows |
 | `Table.Body` | `children` | `ReactNode` | — | the body rows |
 | `Table.Foot` | `children` | `ReactNode` | — | the totals rows |

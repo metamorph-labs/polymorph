@@ -227,6 +227,14 @@ export const SPEC_API_EXEMPTIONS: readonly SpecApiExemption[] = [
       'spec that owns the prop it lives on.',
   },
   {
+    subject: 'Table',
+    prop: 'label',
+    reason:
+      'Names the scroll region, not the table, which the A11y section of table.md says. The API ' +
+      'table has no row for it, because a row would move it before `grid` in the native ' +
+      "initialisers' order, which a Swift call is written in.",
+  },
+  {
     subject: 'Table.Row',
     prop: 'onClick',
     reason:
