@@ -587,7 +587,10 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   navigation on top, and the drawer it becomes below the breakpoint, is held by
   `appShellTopLaw` (`packages/conformance/src/app-shell-top.ts`), which every shell's
   `app-shell.test` calls with its adapter, the React shell from
-  `packages/react-ui/src/archetypes/archetypes.test.tsx`. Where a CommentThread
+  `packages/react-ui/src/archetypes/archetypes.test.tsx`. That AppShell's topbar draws a
+  labelled action with an icon as its icon alone on a phone, square, with its name and its name
+  tip kept, and every label on a desktop, is held by `appShellFoldLaw`
+  (`packages/conformance/src/app-shell-fold.ts`), called the same way. Where a CommentThread
   draws a reply and a reply to a reply, in both writing directions and in a box narrower than a
   phone, how many comments each of its lists holds, and each comment's name are held by
   `commentThreadLaw` (`packages/conformance/src/comment-thread.ts`), which every shell's

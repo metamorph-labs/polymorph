@@ -128,6 +128,7 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 | `30rem` | container | every member with region spacing | a gap, padding or margin between regions of step 6, 7 or 8 is one step smaller ([Narrow spacing](#narrow-spacing)) |
 | `30rem` | viewport | overlays | dialogs go full screen, list-shaped overlays become bottom sheets, the toast viewport goes full width ([The phone register](#the-phone-register)); a full-screen dialog and a dialog's sheet take the surface inset's narrow companion, and the toast stack's bottom inset is `space-5` |
 | `30rem` | viewport | text-entry fields | font size steps up to the text-entry floor, the md step or 16px ([The focus-zoom floor](#the-focus-zoom-floor)) |
+| `30rem` | viewport | `AppShell` topbar | a `Button` or a `SplitButton` with an icon beside its label draws the icon alone, square; the label stays its name and shows as its name tip ([The topbar's actions](#the-topbars-actions)) |
 | `28rem` | container | `AppShell` page layout and the page archetypes | the page's inline padding is `space-5` |
 | `28rem` | viewport | `AppShell` topbar and dock | the inline padding is `space-5`, the page's own at that width |
 | `26rem` | container | `Hero` | the title steps from `display-lg` to `display-md` |
@@ -352,6 +353,26 @@ segments) do not trigger the zoom and do not step up.
 The zoom is never prevented with `maximum-scale` or `user-scalable=no` in the viewport meta
 tag, because that also disables the reader's own zoom, which harms accessibility.
 
+### The topbar's actions
+
+A phone's topbar has room for the `menu` button and a few square controls, and not for their
+labels as well. So below 30rem AppShell's topbar folds its actions' labels: a `Button` or a
+`SplitButton`'s primary half in either slot that draws an icon beside its label draws the icon
+alone, square at its control height, with the hit area an icon-only Button has. The label stays in
+the button, hidden from the eye, so the button's name and the name an agent reads do not change,
+and it shows as the button's name tip on hover and keyboard focus. A Button with no icon keeps its
+label. No member takes a prop for this.
+
+The topbar decides when, because a frame may read the window, and the Button decides how. The
+topbar sets `--pm-action-label: folded` inside `@media (width < 30rem)`; Button's recipe answers
+with `@container style(--pm-action-label: folded)` on a Button marked `data-leading-icon`, and sets
+the property again on the Button so its own parts follow the Button and not the region. Being CSS,
+the fold is right on the server's first render, with no hydration step and no frame drawn with the
+labels first. An overlay opened from the topbar is portalled outside it and keeps its labels.
+`appShellFoldLaw` ([`packages/conformance/src/app-shell-fold.ts`](../packages/conformance/src/app-shell-fold.ts))
+holds it in every web renderer: at 375px the folded actions are square and keep their names, the
+row is one row and the tip shows; at 1280px every label shows and no tip does.
+
 ### Touch targets
 
 Every interactive element's hit area is at least `--pm-control-height-sm` in both
@@ -397,6 +418,7 @@ coarse pointers; drag-to-dismiss sheets; and disabling user zoom.
 | Shell, auth page and wide tables fit a 320px viewport without sideways scroll | [`packages/react-ui/src/archetypes/responsive.test.tsx`](../packages/react-ui/src/archetypes/responsive.test.tsx) |
 | Sheet anatomy, semantics, `dvh` cap and safe-area padding | [`packages/react-ui/src/overlays/sheet.test.tsx`](../packages/react-ui/src/overlays/sheet.test.tsx) and each overlay's own test; `src/overlays/sheet.test.*` in `packages/vue-ui`, `packages/svelte-ui` and `packages/solid-ui` |
 | Touch-target floor at every density | `packages/theme/src/derive.test.ts`, `packages/theme/src/systems.test.ts` |
+| AppShell's topbar folds its labelled actions to their icons below 30rem and keeps one row | `appShellFoldLaw` ([`packages/conformance/src/app-shell-fold.ts`](../packages/conformance/src/app-shell-fold.ts)), called by each web renderer's AppShell test |
 | Every state of every member, and the sample pages, at 375px and at 1440px: no sideways scroll, no cut text or control, no figure broken across lines, no crowded small target | `pnpm layout` ([`scripts/layout.mjs`](../scripts/layout.mjs)), in `pnpm gate` ([verification.md](verification.md#the-layout-scan)) |
 | An application's own screens, at the widths its tests set | `measureLayout` from `@polymorph/engine/testing`, in the application's screen tests ([consuming.md](consuming.md#layout-faults)) |
 | The whole product at phone size | the phone lane of `pnpm proof` |
