@@ -220,6 +220,25 @@ export default function SplitButton(given: SplitButtonProps): JSX.Element {
     let release3: (() => void) | undefined
     const effect3 = () => {
       release3?.()
+      const ran = nameTip(
+        primary.value,
+        props.icon !== undefined && !props.disabled ? props.label : undefined,
+        styles.tip,
+        true,
+      )
+      release3 = () => {
+        ran()
+      }
+    }
+    watchEffect(
+      createMemo(() => [props.icon, props.disabled, props.label]),
+      effect3,
+      true,
+    )
+    onCleanup(() => release3?.())
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
       const ran = agentMember({
         member: 'SplitButton',
         element: () => primary.value,
@@ -250,12 +269,12 @@ export default function SplitButton(given: SplitButtonProps): JSX.Element {
           close: () => api.value.setOpen(false),
         },
       })
-      release3 = () => {
+      release4 = () => {
         ran()
       }
     }
-    onMount(effect3)
-    onCleanup(() => release3?.())
+    onMount(effect4)
+    onCleanup(() => release4?.())
     return (
       <>
         {/* group */}
@@ -282,6 +301,7 @@ export default function SplitButton(given: SplitButtonProps): JSX.Element {
             data-size={props.size}
             data-disabled={props.disabled ? '' : undefined}
             data-state={props.loading ? 'loading' : undefined}
+            data-leading-icon={props.icon !== undefined ? '' : undefined}
             onclick={($event: MouseEvent) => !props.loading && props.onClick?.($event)}
             ref={primary.attach}
           >

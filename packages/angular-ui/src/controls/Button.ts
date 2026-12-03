@@ -82,7 +82,9 @@ export interface ButtonProps {
    */
   expanded?: boolean
   /**
-   * Leading icon. It is decorative, because the label names the action.
+   * Leading icon. It is decorative, because the label names the action. Where the region the
+   * button sits in folds labels (AppShell's topbar on a phone), the button draws the icon alone,
+   * and the label stays its name and shows as its name tip.
    */
   icon?: IconRole
   /**
@@ -135,37 +137,38 @@ export interface ButtonProps {
 [attr.data-state]="e15()"
 [attr.data-disabled]="e16()"
 [attr.data-icon-only]="e17()"
+[attr.data-leading-icon]="e18()"
 data-member="button"
 (click)="h1($event)"
 [pmRef]="control"
->@if (e18()) {<span
-[attr.class]="e19()"
+>@if (e19()) {<span
+[attr.class]="e20()"
 ><pm-icon
 name="loading"
-[size]="e20()"
-></pm-icon></span>} @else if (e21()) {<span
-[attr.class]="e22()"
+[size]="e21()"
+></pm-icon></span>} @else if (e22()) {<span
+[attr.class]="e23()"
 ><pm-icon
-[name]="e23()"
-[size]="e24()"
+[name]="e24()"
+[size]="e25()"
 ></pm-icon></span>}
-@if (e25()) {<!-- label -->
+@if (e26()) {<!-- label -->
 <span
-[attr.class]="e26()"
->{{ e27() }}</span>}
-@if (e28()) {<span
-[attr.class]="e29()"
+[attr.class]="e27()"
+>{{ e28() }}</span>}
+@if (e29()) {<span
+[attr.class]="e30()"
 ><pm-icon
-[name]="e30()"
-[size]="e31()"
+[name]="e31()"
+[size]="e32()"
 ></pm-icon></span>}
-@if (e32()) {<span
-[attr.class]="e33()"
+@if (e33()) {<span
+[attr.class]="e34()"
 aria-hidden="true"
 ><pm-badge
 variant="solid"
 tone="accent"
-[count]="e34()"
+[count]="e35()"
 ></pm-badge></span>}</button>`,
 })
 export class Button {
@@ -218,7 +221,9 @@ export class Button {
    */
   readonly expanded = input<ButtonProps['expanded']>(undefined)
   /**
-   * Leading icon. It is decorative, because the label names the action.
+   * Leading icon. It is decorative, because the label names the action. Where the region the
+   * button sits in folds labels (AppShell's topbar on a phone), the button draws the icon alone,
+   * and the label stays its name and shows as its name tip.
    */
   readonly icon = input<ButtonProps['icon']>(undefined)
   /**
@@ -293,13 +298,14 @@ export class Button {
           : 'off',
   )
   protected readonly counted = derived(() => this.$p.count !== undefined && this.$p.count.value > 0)
+  protected readonly leadingIcon = derived(() => this.$p.icon !== undefined && !this.$p.iconOnly)
   private release1: (() => void) | undefined
   private release2: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     watchEffect(
-      () => [this.$p.iconOnly, this.$p.disabled, this.$p.label],
+      () => [this.$p.iconOnly, this.leadingIcon.value, this.$p.disabled, this.$p.label],
       () => this.effect1(),
       true,
     )
@@ -382,92 +388,96 @@ export class Button {
     return this.$p.iconOnly ? '' : undefined
   }
 
+  protected e18() {
+    return this.leadingIcon.value ? '' : undefined
+  }
+
   protected h1($event: MouseEvent): void {
     if (!this.$p.loading) {
       this.$.emit(this.onClick, 'onClick', $event)
     }
   }
 
-  protected e18() {
+  protected e19() {
     return this.$p.loading
   }
 
-  protected e19() {
+  protected e20() {
     if (!this.$p.loading) return undefined as never
     return styles.spinner
   }
 
-  protected e20(): IconProps['size'] {
+  protected e21(): IconProps['size'] {
     if (!this.$p.loading) return undefined as never
     return this.$p.size
   }
 
-  protected e21() {
+  protected e22() {
     if (this.$p.loading) return undefined as never
     return this.$p.icon
   }
 
-  protected e22() {
+  protected e23() {
     if (this.$p.loading) return undefined as never
     if (!this.$p.icon) return undefined as never
     return styles.glyph
   }
 
-  protected e23(): IconProps['name'] {
+  protected e24(): IconProps['name'] {
     if (this.$p.loading) return undefined as never
     if (!this.$p.icon) return undefined as never
     return this.$p.icon
   }
 
-  protected e24(): IconProps['size'] {
+  protected e25(): IconProps['size'] {
     if (this.$p.loading) return undefined as never
     if (!this.$p.icon) return undefined as never
     return this.$p.size
   }
 
-  protected e25() {
-    return !this.$p.iconOnly
-  }
-
   protected e26() {
-    if (this.$p.iconOnly) return undefined as never
-    return styles.label
+    return !this.$p.iconOnly
   }
 
   protected e27() {
     if (this.$p.iconOnly) return undefined as never
-    return this.$p.label
+    return styles.label
   }
 
   protected e28() {
-    return this.$p.trailingIcon !== undefined && !this.$p.iconOnly
+    if (this.$p.iconOnly) return undefined as never
+    return this.$p.label
   }
 
   protected e29() {
+    return this.$p.trailingIcon !== undefined && !this.$p.iconOnly
+  }
+
+  protected e30() {
     if (!(this.$p.trailingIcon !== undefined && !this.$p.iconOnly)) return undefined as never
     return styles.glyph
   }
 
-  protected e30(): IconProps['name'] {
+  protected e31(): IconProps['name'] {
     if (!(this.$p.trailingIcon !== undefined && !this.$p.iconOnly)) return undefined as never
     return this.$p.trailingIcon
   }
 
-  protected e31(): IconProps['size'] {
+  protected e32(): IconProps['size'] {
     if (!(this.$p.trailingIcon !== undefined && !this.$p.iconOnly)) return undefined as never
     return this.$p.size
   }
 
-  protected e32() {
+  protected e33() {
     return this.counted.value
   }
 
-  protected e33() {
+  protected e34() {
     if (!this.counted.value) return undefined as never
     return styles.count
   }
 
-  protected e34(): BadgeProps['count'] {
+  protected e35(): BadgeProps['count'] {
     if (!this.counted.value) return undefined as never
     return this.$p.count?.value
   }
@@ -476,8 +486,9 @@ export class Button {
     this.release1?.()
     const ran = nameTip(
       this.control.value,
-      this.$p.iconOnly && !this.$p.disabled ? this.$p.label : undefined,
+      (this.$p.iconOnly || this.leadingIcon.value) && !this.$p.disabled ? this.$p.label : undefined,
       styles.tip,
+      this.leadingIcon.value,
     )
     this.release1 = () => {
       ran()

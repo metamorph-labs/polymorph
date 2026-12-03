@@ -148,115 +148,116 @@ type="button"
 [attr.data-size]="e4()"
 [attr.data-disabled]="e5()"
 [attr.data-state]="e10()"
+[attr.data-leading-icon]="e11()"
 (click)="h1($event)"
 [pmRef]="primary"
->@if (e11()) {<span
-[attr.class]="e12()"
+>@if (e12()) {<span
+[attr.class]="e13()"
 ><pm-icon
 name="loading"
-[size]="e13()"
-></pm-icon></span>} @else if (e14()) {<span
-[attr.class]="e15()"
+[size]="e14()"
+></pm-icon></span>} @else if (e15()) {<span
+[attr.class]="e16()"
 ><pm-icon
-[name]="e16()"
-[size]="e17()"
+[name]="e17()"
+[size]="e18()"
 ></pm-icon></span>}
 <span
-[attr.class]="e18()"
->{{ e19() }}</span></button>
+[attr.class]="e19()"
+>{{ e20() }}</span></button>
 <span
-[attr.class]="e20()"
+[attr.class]="e21()"
 aria-hidden="true"
 ></span>
 <!-- trigger -->
 <button
-[pmSpread]="e21()"
+[pmSpread]="e22()"
 [pmRef]="chevron"
 ><pm-icon
 name="expand"
-[size]="e22()"
+[size]="e23()"
 ></pm-icon></button></span>
-<ng-template pmPortal>@if (e23()) {<div
-[pmSpread]="e24()"
+<ng-template pmPortal>@if (e24()) {<div
+[pmSpread]="e25()"
 ><!-- panel -->
 <div
-[pmSpread]="e25()"
+[pmSpread]="e26()"
 [pmRef]="panel"
->@for (entry of e26(); track e27($index); let index = $index) {@if (e28(entry)) {<div
-[pmSpread]="e29(entry)"
-></div>} @else if (e30(entry)) {<div
-[attr.class]="e31(entry)"
->{{ e32(entry) }}</div>} @else if (e33(entry)) {<div
-[pmSpread]="e34(entry)"
+>@for (entry of e27(); track e28($index); let index = $index) {@if (e29(entry)) {<div
+[pmSpread]="e30(entry)"
+></div>} @else if (e31(entry)) {<div
+[attr.class]="e32(entry)"
+>{{ e33(entry) }}</div>} @else if (e34(entry)) {<div
+[pmSpread]="e35(entry)"
 ><span
-[attr.class]="e35(entry)"
->@if (e36(entry)) {<pm-icon
+[attr.class]="e36(entry)"
+>@if (e37(entry)) {<pm-icon
 name="confirm"
 size="sm"
 ></pm-icon>}</span>
 <span
-[attr.class]="e37(entry)"
->{{ e38(entry) }}</span></div>} @else if (e39(entry)) {<pm-split-button-submenu
-[entry]="e40(entry)"
+[attr.class]="e38(entry)"
+>{{ e39(entry) }}</span></div>} @else if (e40(entry)) {<pm-split-button-submenu
+[entry]="e41(entry)"
 ></pm-split-button-submenu>} @else {<div
-[pmSpread]="e41(entry)"
->@if (e42(entry)) {<span
-[attr.class]="e43(entry)"
+[pmSpread]="e42(entry)"
+>@if (e43(entry)) {<span
+[attr.class]="e44(entry)"
 ><pm-icon
-[name]="e44(entry)"
+[name]="e45(entry)"
 size="sm"
 ></pm-icon></span>}
 <span
-[attr.class]="e45(entry)"
->{{ e46(entry) }}</span>
-@if (e47(entry)) {<span
-[attr.class]="e48(entry)"
-><pm-kbd>{{ e49(entry) }}</pm-kbd></span>}</div>}}</div></div>}
-@if (e50()) {<div
-[attr.class]="e51()"
-[attr.data-state]="e52()"
+[attr.class]="e46(entry)"
+>{{ e47(entry) }}</span>
+@if (e48(entry)) {<span
+[attr.class]="e49(entry)"
+><pm-kbd>{{ e50(entry) }}</pm-kbd></span>}</div>}}</div></div>}
+@if (e51()) {<div
+[attr.class]="e52()"
+[attr.data-state]="e53()"
 [pmRef]="scrim"
 ></div>}
-@if (e53()) {<div
-[attr.class]="e54()"
-><div
+@if (e54()) {<div
 [attr.class]="e55()"
+><div
+[attr.class]="e56()"
 data-presentation="sheet"
-[attr.data-state]="e56()"
+[attr.data-state]="e57()"
 tabindex="-1"
 [pmRef]="sheetPanel"
 ><!-- panel -->
 <div
-[pmSpread]="e57()"
+[pmSpread]="e58()"
 [pmRef]="panel"
->@for (entry of e58(); track e59($index); let index = $index) {@if (e60(entry)) {<div
-[pmSpread]="e61(entry)"
-></div>} @else if (e62(entry)) {<div
-[attr.class]="e63(entry)"
->{{ e64(entry) }}</div>} @else if (e65(entry)) {<div
-[pmSpread]="e66(entry)"
+>@for (entry of e59(); track e60($index); let index = $index) {@if (e61(entry)) {<div
+[pmSpread]="e62(entry)"
+></div>} @else if (e63(entry)) {<div
+[attr.class]="e64(entry)"
+>{{ e65(entry) }}</div>} @else if (e66(entry)) {<div
+[pmSpread]="e67(entry)"
 ><span
-[attr.class]="e67(entry)"
->@if (e68(entry)) {<pm-icon
+[attr.class]="e68(entry)"
+>@if (e69(entry)) {<pm-icon
 name="confirm"
 size="sm"
 ></pm-icon>}</span>
 <span
-[attr.class]="e69(entry)"
->{{ e70(entry) }}</span></div>} @else {<div
-[pmSpread]="e71(entry)"
->@if (e72(entry)) {<span
-[attr.class]="e73(entry)"
+[attr.class]="e70(entry)"
+>{{ e71(entry) }}</span></div>} @else {<div
+[pmSpread]="e72(entry)"
+>@if (e73(entry)) {<span
+[attr.class]="e74(entry)"
 ><pm-icon
-[name]="e74(entry)"
+[name]="e75(entry)"
 size="sm"
 ></pm-icon></span>}
 <span
-[attr.class]="e75(entry)"
->{{ e76(entry) }}</span>
-@if (e77(entry)) {<span
-[attr.class]="e78(entry)"
-><pm-kbd>{{ e79(entry) }}</pm-kbd></span>}</div>}}</div></div></div>}</ng-template>`,
+[attr.class]="e76(entry)"
+>{{ e77(entry) }}</span>
+@if (e78(entry)) {<span
+[attr.class]="e79(entry)"
+><pm-kbd>{{ e80(entry) }}</pm-kbd></span>}</div>}}</div></div></div>}</ng-template>`,
 })
 export class SplitButton {
   /**
@@ -425,6 +426,7 @@ export class SplitButton {
   )
   private release2: (() => void) | undefined
   private release3: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
     this.$.owner = getters<SplitButtonOwner>({
@@ -443,7 +445,13 @@ export class SplitButton {
       true,
     )
     inject(DestroyRef).onDestroy(() => this.release3?.())
-    mountEffect(() => this.effect3())
+    watchEffect(
+      () => [this.$p.icon, this.$p.disabled, this.$p.label],
+      () => this.effect3(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected e1() {
@@ -489,62 +497,66 @@ export class SplitButton {
     return this.$p.loading ? 'loading' : undefined
   }
 
+  protected e11() {
+    return this.$p.icon !== undefined ? '' : undefined
+  }
+
   protected h1($event: MouseEvent): void {
     if (!this.$p.loading) {
       this.$.emit(this.onClick, 'onClick', $event)
     }
   }
 
-  protected e11() {
+  protected e12() {
     return this.$p.loading
   }
 
-  protected e12() {
+  protected e13() {
     if (!this.$p.loading) return undefined as never
     return styles.spinner
   }
 
-  protected e13(): IconProps['size'] {
+  protected e14(): IconProps['size'] {
     if (!this.$p.loading) return undefined as never
     return this.$p.size
   }
 
-  protected e14() {
+  protected e15() {
     if (this.$p.loading) return undefined as never
     return this.$p.icon !== undefined
   }
 
-  protected e15() {
+  protected e16() {
     if (this.$p.loading) return undefined as never
     if (!(this.$p.icon !== undefined)) return undefined as never
     return styles.glyph
   }
 
-  protected e16(): IconProps['name'] {
+  protected e17(): IconProps['name'] {
     if (this.$p.loading) return undefined as never
     if (!(this.$p.icon !== undefined)) return undefined as never
     return this.$p.icon
   }
 
-  protected e17(): IconProps['size'] {
+  protected e18(): IconProps['size'] {
     if (this.$p.loading) return undefined as never
     if (!(this.$p.icon !== undefined)) return undefined as never
     return this.$p.size
   }
 
-  protected e18() {
+  protected e19() {
     return styles.label
   }
 
-  protected e19() {
+  protected e20() {
     return this.$p.label
   }
 
-  protected e20() {
+  protected e21() {
     return styles.seam
   }
 
-  protected e21() {
+  protected e22() {
     return mergeParts(this.api.value.getTriggerProps(), {
       class: styles.chevron,
       disabled: this.$p.disabled || this.$p.loading,
@@ -557,15 +569,15 @@ export class SplitButton {
     })
   }
 
-  protected e22(): IconProps['size'] {
+  protected e23(): IconProps['size'] {
     return this.$p.size
   }
 
-  protected e23() {
+  protected e24() {
     return this.present.value()
   }
 
-  protected e24() {
+  protected e25() {
     if (!this.present.value()) return undefined as never
     return mergeParts(this.api.value.getPositionerProps())
   }
@@ -575,7 +587,7 @@ export class SplitButton {
     followHighlight(this.panel.value, this.api.value.highlightedValue)
   }
 
-  protected e25() {
+  protected e26() {
     if (!this.present.value()) return undefined as never
     return mergeParts(this.api.value.getContentProps(), {
       class: styles.content,
@@ -589,54 +601,54 @@ export class SplitButton {
     })
   }
 
-  e26() {
+  e27() {
     if (!this.present.value()) return undefined as never
     return this.$p.entries
   }
 
-  protected e27(index: number) {
+  protected e28(index: number) {
     return index
   }
 
-  protected e28(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e29(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     return entry.kind === 'separator'
   }
 
-  protected e29(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e30(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (!(entry.kind === 'separator')) return undefined as never
     return mergeParts(this.api.value.getSeparatorProps(), { class: styles.separator })
   }
 
-  protected e30(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e31(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     return entry.kind === 'label'
   }
 
-  protected e31(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e32(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (!(entry.kind === 'label')) return undefined as never
     return styles.groupLabel
   }
 
-  protected e32(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e33(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (!(entry.kind === 'label')) return undefined as never
     return entry.label
   }
 
-  protected e33(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e34(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
     return entry.kind === 'checkbox'
   }
 
-  protected h3(entry: Each<ReturnType<SplitButton['e26']>>): void {
+  protected h3(entry: Each<ReturnType<SplitButton['e27']>>): void {
     if (!this.present.value()) return
     if (entry.kind === 'separator') return
     if (entry.kind === 'label') return
@@ -644,7 +656,7 @@ export class SplitButton {
     this.api.value.setHighlightedValue(entry.label)
   }
 
-  protected e34(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e35(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -666,7 +678,7 @@ export class SplitButton {
     )
   }
 
-  protected e35(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e36(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -674,7 +686,7 @@ export class SplitButton {
     return styles.check
   }
 
-  protected e36(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e37(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -682,7 +694,7 @@ export class SplitButton {
     return entry.checked
   }
 
-  protected e37(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e38(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -690,7 +702,7 @@ export class SplitButton {
     return styles.rowLabel
   }
 
-  protected e38(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e39(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -698,7 +710,7 @@ export class SplitButton {
     return entry.label
   }
 
-  protected e39(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e40(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -706,7 +718,7 @@ export class SplitButton {
     return entry.kind === 'submenu'
   }
 
-  protected e40(entry: Each<ReturnType<SplitButton['e26']>>): SplitButtonSubmenuProps['entry'] {
+  protected e41(entry: Each<ReturnType<SplitButton['e27']>>): SplitButtonSubmenuProps['entry'] {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -715,7 +727,7 @@ export class SplitButton {
     return entry
   }
 
-  protected h4(entry: Each<ReturnType<SplitButton['e26']>>): void {
+  protected h4(entry: Each<ReturnType<SplitButton['e27']>>): void {
     if (!this.present.value()) return
     if (entry.kind === 'separator') return
     if (entry.kind === 'label') return
@@ -724,7 +736,7 @@ export class SplitButton {
     this.api.value.setHighlightedValue(entry.label)
   }
 
-  protected e41(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e42(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -741,7 +753,7 @@ export class SplitButton {
     )
   }
 
-  protected e42(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e43(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -750,7 +762,7 @@ export class SplitButton {
     return entry.icon !== undefined
   }
 
-  protected e43(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e44(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -760,7 +772,7 @@ export class SplitButton {
     return styles.rowGlyph
   }
 
-  protected e44(entry: Each<ReturnType<SplitButton['e26']>>): IconProps['name'] {
+  protected e45(entry: Each<ReturnType<SplitButton['e27']>>): IconProps['name'] {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -770,7 +782,7 @@ export class SplitButton {
     return entry.icon
   }
 
-  protected e45(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e46(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -779,7 +791,7 @@ export class SplitButton {
     return styles.rowLabel
   }
 
-  protected e46(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e47(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -788,7 +800,7 @@ export class SplitButton {
     return entry.label
   }
 
-  protected e47(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e48(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -797,7 +809,7 @@ export class SplitButton {
     return entry.kbd !== undefined
   }
 
-  protected e48(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e49(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -807,7 +819,7 @@ export class SplitButton {
     return styles.hint
   }
 
-  protected e49(entry: Each<ReturnType<SplitButton['e26']>>) {
+  protected e50(entry: Each<ReturnType<SplitButton['e27']>>) {
     if (!this.present.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -817,35 +829,35 @@ export class SplitButton {
     return entry.kbd
   }
 
-  protected e50() {
-    return this.scrimPresent.value()
-  }
-
   protected e51() {
-    if (!this.scrimPresent.value()) return undefined as never
-    return sheet.scrim
+    return this.scrimPresent.value()
   }
 
   protected e52() {
     if (!this.scrimPresent.value()) return undefined as never
-    return this.api.value.open ? 'open' : 'closed'
+    return sheet.scrim
   }
 
   protected e53() {
-    return this.sheetPresent.value()
+    if (!this.scrimPresent.value()) return undefined as never
+    return this.api.value.open ? 'open' : 'closed'
   }
 
   protected e54() {
-    if (!this.sheetPresent.value()) return undefined as never
-    return sheet.positioner
+    return this.sheetPresent.value()
   }
 
   protected e55() {
     if (!this.sheetPresent.value()) return undefined as never
-    return sheet.panel
+    return sheet.positioner
   }
 
   protected e56() {
+    if (!this.sheetPresent.value()) return undefined as never
+    return sheet.panel
+  }
+
+  protected e57() {
     if (!this.sheetPresent.value()) return undefined as never
     return this.api.value.open ? 'open' : 'closed'
   }
@@ -855,7 +867,7 @@ export class SplitButton {
     followHighlight(this.panel.value, this.api.value.highlightedValue)
   }
 
-  protected e57() {
+  protected e58() {
     if (!this.sheetPresent.value()) return undefined as never
     return mergeParts(this.api.value.getContentProps(), {
       class: styles.sheetList,
@@ -865,54 +877,54 @@ export class SplitButton {
     })
   }
 
-  e58() {
+  e59() {
     if (!this.sheetPresent.value()) return undefined as never
     return this.flat.value
   }
 
-  protected e59(index: number) {
+  protected e60(index: number) {
     return index
   }
 
-  protected e60(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e61(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     return entry.kind === 'separator'
   }
 
-  protected e61(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e62(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (!(entry.kind === 'separator')) return undefined as never
     return mergeParts(this.api.value.getSeparatorProps(), { class: styles.separator })
   }
 
-  protected e62(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e63(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     return entry.kind === 'label'
   }
 
-  protected e63(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e64(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (!(entry.kind === 'label')) return undefined as never
     return styles.groupLabel
   }
 
-  protected e64(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e65(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (!(entry.kind === 'label')) return undefined as never
     return entry.label
   }
 
-  protected e65(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e66(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
     return entry.kind === 'checkbox'
   }
 
-  protected h6(entry: Each<ReturnType<SplitButton['e58']>>): void {
+  protected h6(entry: Each<ReturnType<SplitButton['e59']>>): void {
     if (!this.sheetPresent.value()) return
     if (entry.kind === 'separator') return
     if (entry.kind === 'label') return
@@ -920,7 +932,7 @@ export class SplitButton {
     this.api.value.setHighlightedValue(entry.label)
   }
 
-  protected e66(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e67(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -942,7 +954,7 @@ export class SplitButton {
     )
   }
 
-  protected e67(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e68(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -950,7 +962,7 @@ export class SplitButton {
     return styles.check
   }
 
-  protected e68(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e69(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -958,7 +970,7 @@ export class SplitButton {
     return entry.checked
   }
 
-  protected e69(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e70(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -966,7 +978,7 @@ export class SplitButton {
     return styles.rowLabel
   }
 
-  protected e70(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e71(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -974,7 +986,7 @@ export class SplitButton {
     return entry.label
   }
 
-  protected h7(entry: Each<ReturnType<SplitButton['e58']>>): void {
+  protected h7(entry: Each<ReturnType<SplitButton['e59']>>): void {
     if (!this.sheetPresent.value()) return
     if (entry.kind === 'separator') return
     if (entry.kind === 'label') return
@@ -982,7 +994,7 @@ export class SplitButton {
     this.api.value.setHighlightedValue(entry.label)
   }
 
-  protected e71(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e72(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -998,7 +1010,7 @@ export class SplitButton {
     )
   }
 
-  protected e72(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e73(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -1006,7 +1018,7 @@ export class SplitButton {
     return entry.icon !== undefined
   }
 
-  protected e73(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e74(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -1015,7 +1027,7 @@ export class SplitButton {
     return styles.rowGlyph
   }
 
-  protected e74(entry: Each<ReturnType<SplitButton['e58']>>): IconProps['name'] {
+  protected e75(entry: Each<ReturnType<SplitButton['e59']>>): IconProps['name'] {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -1024,7 +1036,7 @@ export class SplitButton {
     return entry.icon
   }
 
-  protected e75(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e76(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -1032,7 +1044,7 @@ export class SplitButton {
     return styles.rowLabel
   }
 
-  protected e76(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e77(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -1040,7 +1052,7 @@ export class SplitButton {
     return entry.label
   }
 
-  protected e77(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e78(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -1048,7 +1060,7 @@ export class SplitButton {
     return entry.kbd !== undefined
   }
 
-  protected e78(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e79(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -1057,7 +1069,7 @@ export class SplitButton {
     return styles.hint
   }
 
-  protected e79(entry: Each<ReturnType<SplitButton['e58']>>) {
+  protected e80(entry: Each<ReturnType<SplitButton['e59']>>) {
     if (!this.sheetPresent.value()) return undefined as never
     if (entry.kind === 'separator') return undefined as never
     if (entry.kind === 'label') return undefined as never
@@ -1084,6 +1096,19 @@ export class SplitButton {
 
   private effect3(): void {
     this.release3?.()
+    const ran = nameTip(
+      this.primary.value,
+      this.$p.icon !== undefined && !this.$p.disabled ? this.$p.label : undefined,
+      styles.tip,
+      true,
+    )
+    this.release3 = () => {
+      ran()
+    }
+  }
+
+  private effect4(): void {
+    this.release4?.()
     const ran = agentMember({
       member: 'SplitButton',
       element: () => this.primary.value,
@@ -1114,7 +1139,7 @@ export class SplitButton {
         close: () => this.api.value.setOpen(false),
       },
     })
-    this.release3 = () => {
+    this.release4 = () => {
       ran()
     }
   }

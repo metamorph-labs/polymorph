@@ -212,6 +212,21 @@ onDestroy(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
+  const ran = nameTip(
+    primary,
+    icon !== undefined && !disabled ? label : undefined,
+    styles.tip,
+    true,
+  )
+  release3 = () => {
+    ran()
+  }
+}
+watchEffect(effect3, { watch: () => [icon, disabled, label] })
+onDestroy(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const ran = agentMember({
     member: 'SplitButton',
     element: () => primary,
@@ -239,12 +254,12 @@ const effect3 = () => {
       close: () => api.setOpen(false),
     },
   })
-  release3 = () => {
+  release4 = () => {
     ran()
   }
 }
-watchEffect(effect3)
-onDestroy(() => release3?.())
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -268,6 +283,7 @@ onDestroy(() => release3?.())
       data-size={size}
       data-disabled={(disabled) ? '' : undefined}
       data-state={(loading) ? 'loading' : undefined}
+      data-leading-icon={(icon !== undefined) ? '' : undefined}
       onclick={(event) => { if (!loading) onClick?.(event) }}
       >{#if loading
         }<span class={styles.spinner}><Icon name="loading" {size} /></span

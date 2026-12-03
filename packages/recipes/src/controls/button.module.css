@@ -2,7 +2,7 @@
  *
  * Source order matters. Selectors ascend in specificity:
  *
- *   base -> size -> icon-only -> loading -> rest cells -> disabled -> hover ->
+ *   base -> size -> icon-only -> folded -> loading -> rest cells -> disabled -> hover ->
  *   the unfilled hover choice -> active -> on
  *
  * Disabled comes *before* hover/active and still wins, because the interactive rules are guarded
@@ -17,6 +17,10 @@
 .button {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback pressable from '../conventions/motion.module.css';
+
+  /* What the Button's own parts read: its label is shown unless the Button folds it (below). */
+  --pm-action-label: shown;
+
   display: inline-flex;
   gap: var(--pm-space-3);
   align-items: center;
@@ -144,6 +148,64 @@
 
 .button[data-size='lg'][data-icon-only] {
   inline-size: var(--pm-control-height-lg);
+}
+
+/* folded — a label its region folds to the icon --------------------------------
+ *
+ * A region whose row has no room for labels sets `--pm-action-label: folded` on itself: AppShell's
+ * top bar does in a window narrower than `30rem`, the phone register's line
+ * (`app-shell.module.css`). A Button there that draws a leading icon beside its label
+ * (`data-leading-icon`) draws its icon alone, square at the control height as an icon-only Button
+ * is. Its label stays in the button, hidden from the eye only, so it is still the button's name.
+ * The trailing icon is not drawn, as on an icon-only Button, and a count goes to the glyph's
+ * corner. A Button with no icon keeps its label, because it has nothing else to show.
+ *
+ * The region decides when, and this file decides how: a style query on the region's property,
+ * which a Button inherits. A rule whose subject is the Button reads the region's value from the
+ * Button's parent. Each Button sets the property again for its own parts, `shown` (`.button`
+ * above) unless it folds, so its label, its trailing icon and its count read the Button's answer
+ * and not the region's.
+ * The same value tells the name tip that the label is folded (`nameTip` in the engine). Members
+ * that compose `.button` (SplitButton's primary half) fold the same way when they carry
+ * `data-leading-icon`. */
+
+@container style(--pm-action-label: folded) {
+  .button[data-leading-icon]:not([data-icon-only]) {
+    --pm-action-label: folded;
+
+    position: relative;
+    inline-size: var(--pm-control-height-md);
+    padding-inline: 0;
+  }
+
+  .button[data-size='sm'][data-leading-icon]:not([data-icon-only]) {
+    inline-size: var(--pm-control-height-sm);
+  }
+
+  .button[data-size='lg'][data-leading-icon]:not([data-icon-only]) {
+    inline-size: var(--pm-control-height-lg);
+  }
+
+  /* The label is hidden as `conventions/a11y.module.css` hides text: out of the layout and kept in
+     the accessibility tree, inside the button it names. */
+  .button[data-leading-icon] > .label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  .button[data-leading-icon] > .label ~ .glyph {
+    display: none;
+  }
+
+  .button[data-leading-icon] > .count {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: calc(100% / 2);
+  }
 }
 
 /* rest cells --------------------------------------------------------------- */

@@ -73,7 +73,9 @@ export interface ButtonProps {
    */
   expanded?: boolean
   /**
-   * Leading icon. It is decorative, because the label names the action.
+   * Leading icon. It is decorative, because the label names the action. Where the region the
+   * button sits in folds labels (AppShell's topbar on a phone), the button draws the icon alone,
+   * and the label stays its name and shows as its name tip.
    */
   icon?: IconRole
   /**
@@ -125,20 +127,24 @@ const dataState = computed(() =>
         : 'off',
 )
 const counted = computed(() => props.count !== undefined && props.count.value > 0)
+const leadingIcon = computed(() => props.icon !== undefined && !props.iconOnly)
 let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
   const ran = nameTip(
     control.value,
-    props.iconOnly && !props.disabled ? props.label : undefined,
+    (props.iconOnly || leadingIcon.value) && !props.disabled ? props.label : undefined,
     styles.tip,
+    leadingIcon.value,
   )
   release1 = () => {
     ran()
   }
 }
 onMounted(effect1)
-watch(() => [props.iconOnly, props.disabled, props.label], effect1, { flush: 'post' })
+watch(() => [props.iconOnly, leadingIcon.value, props.disabled, props.label], effect1, {
+  flush: 'post',
+})
 onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
@@ -186,6 +192,7 @@ onBeforeUnmount(() => release2?.())
     :data-state="dataState"
     :data-disabled="disabled ? '' : undefined"
     :data-icon-only="iconOnly ? '' : undefined"
+    :data-leading-icon="leadingIcon ? '' : undefined"
     data-member="button"
     @click="!loading && emit('click', $event)"
   >

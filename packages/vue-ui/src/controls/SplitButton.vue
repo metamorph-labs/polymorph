@@ -178,6 +178,22 @@ onBeforeUnmount(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
+  const ran = nameTip(
+    primary.value,
+    props.icon !== undefined && !props.disabled ? props.label : undefined,
+    styles.tip,
+    true,
+  )
+  release3 = () => {
+    ran()
+  }
+}
+onMounted(effect3)
+watch(() => [props.icon, props.disabled, props.label], effect3, { flush: 'post' })
+onBeforeUnmount(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const ran = agentMember({
     member: 'SplitButton',
     element: () => primary.value,
@@ -207,12 +223,12 @@ const effect3 = () => {
       close: () => api.value.setOpen(false),
     },
   })
-  release3 = () => {
+  release4 = () => {
     ran()
   }
 }
-onMounted(effect3)
-onBeforeUnmount(() => release3?.())
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
@@ -237,6 +253,7 @@ onBeforeUnmount(() => release3?.())
       :data-size="size"
       :data-disabled="disabled ? '' : undefined"
       :data-state="loading ? 'loading' : undefined"
+      :data-leading-icon="icon !== undefined ? '' : undefined"
       @click="!loading && emit('click', $event)"
     >
       <span v-if="loading" :class="styles.spinner">

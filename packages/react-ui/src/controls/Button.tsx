@@ -60,7 +60,11 @@ export interface ButtonCount {
 
 export type ButtonProps = ButtonAppearance & {
   size?: ControlSize
-  /** Leading icon. It is decorative, because the label names the action. */
+  /**
+   * Leading icon. It is decorative, because the label names the action. Where the region the
+   * button sits in folds labels (AppShell's topbar on a phone), the button draws the icon alone,
+   * and the label stays its name and shows as its name tip.
+   */
   icon?: IconRole
   trailingIcon?: IconRole
   /** Square (width = control height). `label` is still required as the accessible name. */
@@ -154,10 +158,18 @@ export function Button({
   })
 
   // An icon-only button shows its label on hover and keyboard focus, in the Tooltip's bubble
-  // (`nameTip`). A disabled one takes neither, so it shows nothing.
+  // (`nameTip`), and so does a button whose region folds its label to its icon, while it is
+  // folded. A disabled one takes neither, so it shows nothing.
+  const leadingIcon = icon !== undefined && !iconOnly
   useEffect(
-    () => nameTip(ref.current, iconOnly && !disabled ? label : undefined, styles.tip),
-    [iconOnly, disabled, label],
+    () =>
+      nameTip(
+        ref.current,
+        (iconOnly || leadingIcon) && !disabled ? label : undefined,
+        styles.tip,
+        leadingIcon,
+      ),
+    [iconOnly, leadingIcon, disabled, label],
   )
 
   return (
@@ -185,6 +197,8 @@ export function Button({
       onClick={loading ? undefined : onClick}
       {...dataAttrs({ variant, tone, size, state, disabled })}
       {...dataFlag('icon-only', iconOnly)}
+      // A leading icon beside the label, which a region that folds labels draws alone.
+      {...dataFlag('leading-icon', leadingIcon)}
       {...memberAttr('Button')}
     >
       {loading ? (

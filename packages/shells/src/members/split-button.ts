@@ -151,6 +151,13 @@ export default describeMember({
       run: 'nameTip(chevron, disabled || loading ? undefined : menuLabel, styles.tip)',
       release: 'ran()',
     },
+    // The primary half folds its label to its icon where its region asks, as a Button does
+    // (`button.module.css`), and then shows the label as its name tip.
+    {
+      watch: '[icon, disabled, label]',
+      run: 'nameTip(primary, icon !== undefined && !disabled ? label : undefined, styles.tip, true)',
+      release: 'ran()',
+    },
   ],
   template: [
     el(
@@ -173,6 +180,8 @@ export default describeMember({
                 "[ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined",
               ...APPEARANCE,
               'data-state': when('loading', lit('loading')),
+              // A leading icon beside the label, which a region that folds labels draws alone.
+              'data-leading-icon': flag('icon !== undefined'),
             },
             // Disconnected while loading: Button's double-submit rule.
             on: { click: emit('click', { args: ['$event'], when: '!loading' }) },

@@ -27,13 +27,16 @@ export default describeMember({
     dataState: "loading ? 'loading' : pressed === undefined ? undefined : pressed ? 'on' : 'off'",
     // `value > 0` is false for `NaN` as well, which Badge would not draw either.
     counted: 'count !== undefined && count.value > 0',
+    // A leading icon beside the label, which a region that folds labels draws alone.
+    leadingIcon: 'icon !== undefined && !iconOnly',
   },
   effects: [
     // An icon-only button shows its label on hover and keyboard focus, in the Tooltip's bubble
-    // (`nameTip`). A disabled one takes neither, so it shows nothing.
+    // (`nameTip`), and so does a button whose region folds its label to its icon, while it is
+    // folded. A disabled one takes neither, so it shows nothing.
     {
-      watch: '[iconOnly, disabled, label]',
-      run: 'nameTip(control, iconOnly && !disabled ? label : undefined, styles.tip)',
+      watch: '[iconOnly, leadingIcon, disabled, label]',
+      run: 'nameTip(control, (iconOnly || leadingIcon) && !disabled ? label : undefined, styles.tip, leadingIcon)',
       release: 'ran()',
     },
   ],
@@ -78,6 +81,7 @@ export default describeMember({
         'data-state': 'dataState',
         'data-disabled': flag('disabled'),
         'data-icon-only': flag('iconOnly'),
+        'data-leading-icon': flag('leadingIcon'),
         ...identity('Button'),
       },
       // Detached while loading: a keyboard Enter must not fire a command already in flight.

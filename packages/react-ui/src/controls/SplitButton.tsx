@@ -225,6 +225,15 @@ export function SplitButton({
     [disabled, loading, menuLabel, sheeting],
   )
 
+  // The primary half folds its label to its icon where its region asks, as a Button does
+  // (`button.module.css`), and then shows the label as its name tip.
+  const leadingIcon = icon !== undefined
+  useEffect(
+    () =>
+      nameTip(primaryRef.current, leadingIcon && !disabled ? label : undefined, styles.tip, true),
+    [leadingIcon, disabled, label],
+  )
+
   /**
    * Radix restores focus to the chevron in the popper version, and the sheet version must
    * do the same. This is an effect on purpose (as in TriggerAnchor). A synchronous
@@ -291,6 +300,7 @@ export function SplitButton({
           aria-describedby={[labelledBy, describedBy].filter(Boolean).join(' ') || undefined}
           onClick={loading ? undefined : onClick}
           {...dataAttrs({ variant, tone, size, disabled, state: loading ? 'loading' : undefined })}
+          {...dataFlag('leading-icon', leadingIcon)}
         >
           {loading ? (
             <span className={styles.spinner}>
