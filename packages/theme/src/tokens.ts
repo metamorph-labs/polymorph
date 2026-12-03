@@ -64,6 +64,15 @@ export const INSET_ASSIGNMENT_CLASSES = ['surface', 'pane', 'list'] as const
 export type InsetAssignmentClass = (typeof INSET_ASSIGNMENT_CLASSES)[number]
 
 /**
+ * The inset classes with a narrow companion (`--pm-inset-surface-narrow`), the inset a recipe
+ * reads in a container narrower than `40rem` (`docs/layout.md`). Only `surface` has one: the
+ * default map assigns it step 6, the one class at a large step, and no shipped system assigns
+ * `pane` or `list` a step above 5, which the narrow rule leaves as it is.
+ */
+export const INSET_NARROW_CLASSES = ['surface'] as const satisfies readonly InsetAssignmentClass[]
+export type InsetNarrowClass = (typeof INSET_NARROW_CLASSES)[number]
+
+/**
  * `control` is the contact shadow under a control, the shortest in the system,
  * so a filled button need not imitate one with a border.
  */
@@ -325,6 +334,10 @@ export interface NonColorTokens {
   insetAssign: Record<InsetAssignmentClass, string>
   /** The space step each inset class points at (`space.6`). */
   insetAssignRef: Record<InsetAssignmentClass, `space.${number}`>
+  /** The narrow companions as references (`--pm-inset-surface-narrow`). CSS only. */
+  insetNarrow: Record<InsetNarrowClass, string>
+  /** The space step each companion points at: its class's step, narrowed (`narrowSpaceStep`). */
+  insetNarrowRef: Record<InsetNarrowClass, `space.${number}`>
   shadow: Record<ShadowStep, string>
   /** The layers each `shadow` string is rendered from. Empty is `none`. */
   shadowLayers: Record<ShadowStep, readonly ShadowLayerValue[]>

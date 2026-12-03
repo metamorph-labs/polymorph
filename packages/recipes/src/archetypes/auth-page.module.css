@@ -44,7 +44,12 @@
   }
 }
 
+/* The body is the container the card measures (`docs/layout.md`, "Narrow
+   spacing"). The page is the frame and has no container around it, so without
+   one the card would keep its wide spacing on a phone. Containment takes away a
+   box's own width, and the body has none to lose: it is the page's width. */
 .body {
+  container-type: inline-size;
   inline-size: 100%;
   min-inline-size: 0;
   display: grid;
@@ -159,6 +164,33 @@
   line-height: var(--pm-text-md-line-height);
   letter-spacing: var(--pm-text-md-tracking);
   color: var(--pm-text-secondary);
+}
+
+/* The narrow card (`docs/layout.md`, "Narrow spacing"). In a body narrower than
+   `40rem`, a phone, the card fills the width and no longer stands alone on the
+   page, so the archetype's own inset over Card's goes, Card's inset steps down
+   with it, the gaps are one step smaller, and the title is one type step
+   smaller, `text.xl`, as a page's title is. The illustrated layout keeps its own
+   card and title, which its own rules state at a higher specificity, and steps at
+   its own lines below. */
+@container (width < 40rem) {
+  .column,
+  .formColumn {
+    gap: var(--pm-space-5);
+  }
+
+  .card {
+    gap: var(--pm-space-5);
+    padding: 0;
+  }
+
+  .page:not(.illustrated) .title {
+    font-family: var(--pm-text-xl-family);
+    font-size: var(--pm-text-xl-size);
+    font-weight: var(--pm-text-xl-weight);
+    line-height: var(--pm-text-xl-line-height);
+    letter-spacing: var(--pm-text-xl-tracking);
+  }
 }
 
 /* The only place a Button stretches by design. The card sets the width, and a
@@ -338,6 +370,22 @@
   .frame {
     border: 0;
     padding: var(--pm-space-6) 0;
+  }
+
+  /* With the frame's border gone, the masthead and the form start one inset
+     from the window's edges, one step smaller than the wide layout's
+     (`docs/layout.md`, "Narrow spacing"), and the card's rhythm is one step
+     smaller. */
+  .illustrated {
+    --pm-page-padding-x: var(--pm-space-5);
+  }
+
+  .topbar {
+    padding: var(--pm-space-5);
+  }
+
+  .illustrated .card {
+    gap: var(--pm-space-6);
   }
 }
 

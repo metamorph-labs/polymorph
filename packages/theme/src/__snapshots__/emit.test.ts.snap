@@ -258,6 +258,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-inset-surface: var(--pm-space-6);
   --pm-inset-pane: var(--pm-space-5);
   --pm-inset-list: var(--pm-space-2);
+  --pm-inset-surface-narrow: var(--pm-space-5);
   --pm-glow-focus: 0 0 0 4px var(--pm-accent-glow);
   --pm-glow-hover: 0 2px 12px var(--pm-accent-glow);
   --pm-shell-topbar-bg: var(--pm-bg-surface);
@@ -826,6 +827,10 @@ exports[`the exceptions seam > matches its snapshot 1`] = `
   }
   [data-member="menu"] {
     --pm-inset-list: var(--pm-space-4);
+  }
+  [data-member="card"] {
+    --pm-inset-surface: var(--pm-space-7);
+    --pm-inset-surface-narrow: var(--pm-space-6);
   }
 }
 "

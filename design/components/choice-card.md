@@ -89,7 +89,7 @@ root carries)*; options `data-state="checked|unchecked"`, `data-disabled?`.
 | Part | Tokens |
 | --- | --- |
 | option grid | gap `--pm-space-4` · columns per the API's ceiling, on Grid's responsive rule |
-| option card | bg `--pm-bg-surface` · border `1px solid --pm-border-subtle` · radius `--pm-radius-lg` · padding `--pm-space-6` (Card's surface geometry; no shadow, see "Not Card") · `cursor: pointer` |
+| option card | bg `--pm-bg-surface` · border `1px solid --pm-border-subtle` · radius `--pm-radius-lg` · padding `--pm-space-6`, `--pm-space-5` in a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") (Card's surface geometry; no shadow, see "Not Card") · `cursor: pointer` |
 | icon | `--pm-icon-size-md` · `--pm-text-secondary` · top, gap `--pm-space-3` to label · decorative |
 | label | `text.sm` quartet · `--pm-text-primary` |
 | description | `text.xs` quartet · `--pm-text-muted` · top gap `2px` (the two-line item register from `combobox.md`, as CheckboxGroup uses it) |

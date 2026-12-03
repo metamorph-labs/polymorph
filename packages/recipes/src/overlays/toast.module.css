@@ -76,9 +76,10 @@
  * A fixed-width card in the `bottom-end` corner at `space-6` insets collides
  * with thumbs and the home indicator (`docs/layout.md`). So the viewport becomes
  * full-width (`inset-inline: 0`, with `padding-inline` for the margins), and the
- * bottom padding adds the safe area, which is zero where there is no notch. The
- * cards are full-width because the viewport's width cap no longer applies and
- * a column's items stretch. Both sides are the window's edges, so the shadow
+ * bottom padding is one step smaller, as a narrow page's is (`docs/layout.md`,
+ * "Narrow spacing"), with the safe area added, which is zero where there is no
+ * notch. The cards are full-width because the viewport's width cap no longer
+ * applies and a column's items stretch. Both sides are the window's edges, so the shadow
  * needs no room there. Max-visible, stack gap, ordering, timers and the x-axis
  * swipe are unchanged.
  *
@@ -91,7 +92,7 @@
     inset-inline: 0;
     inline-size: auto;
     max-inline-size: none;
-    padding-block-end: calc(var(--pm-space-6) + env(safe-area-inset-bottom, 0px));
+    padding-block: var(--pm-toast-reach) calc(var(--pm-space-5) + env(safe-area-inset-bottom, 0px));
     padding-inline: var(--pm-space-4);
   }
 }

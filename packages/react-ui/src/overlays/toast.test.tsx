@@ -734,8 +734,9 @@ describe('the room around the cards', () => {
     const box = (last as HTMLElement).getBoundingClientRect()
     expect(box.left).toBeCloseTo(edge, 0)
     expect(box.right).toBeCloseTo(window.innerWidth - edge, 0)
+    // The bottom inset is one step under the corner's `space-6`, as a narrow page's is.
     expect(box.bottom).toBeCloseTo(
-      window.innerHeight - Number.parseFloat(tokenLength('--pm-space-6')),
+      window.innerHeight - Number.parseFloat(tokenLength('--pm-space-5')),
       0,
     )
   })

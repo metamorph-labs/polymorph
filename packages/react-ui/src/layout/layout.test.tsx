@@ -140,6 +140,69 @@ describe('Stack', () => {
   })
 })
 
+/**
+ * The narrow step (`docs/layout.md`, "Narrow spacing"). In a container narrower than `40rem` a
+ * gap or a padding of step 6, 7 or 8 is one step smaller, and every other step stays. The host
+ * is a container, because a primitive answers the nearest container around it and never its
+ * own box. The window is the runner's at both widths, so only the container differs.
+ */
+describe('the narrow step', () => {
+  function container(width: number): HTMLElement {
+    const host = fixedWidthHost(width)
+    host.style.containerType = 'inline-size'
+    return host
+  }
+
+  it('steps a large gap down one step in a narrow container, and keeps it in a wide one', () => {
+    for (const step of [6, 7, 8] as const) {
+      const wide = container(WIDE)
+      const narrow = container(NARROW)
+      expect(getComputedStyle(mount(<Stack gap={step} />, wide)).rowGap, `gap ${step}`).toBe(
+        space[step],
+      )
+      expect(getComputedStyle(mount(<Stack gap={step} />, narrow)).rowGap, `gap ${step}`).toBe(
+        space[step - 1],
+      )
+      wide.remove()
+      narrow.remove()
+    }
+  })
+
+  it('keeps every step under 6, and steps 9 and 10, in a narrow container', () => {
+    const host = container(NARROW)
+    for (const step of [0, 1, 2, 3, 4, 5, 9, 10] as const) {
+      const root = mount(<Stack gap={step} p={step} />, host)
+      expect(getComputedStyle(root).rowGap, `gap ${step}`).toBe(space[step])
+      expect(getComputedStyle(root).paddingTop, `p ${step}`).toBe(space[step])
+    }
+    host.remove()
+  })
+
+  it('steps a padding, and px and py still override p per axis', () => {
+    const host = container(NARROW)
+    const both = getComputedStyle(mount(<Stack p={7} py={2} />, host))
+    expect(both.paddingLeft).toBe(space[6])
+    expect(both.paddingTop).toBe(space[2])
+    const axis = getComputedStyle(mount(<Stack p={2} px={8} />, host))
+    expect(axis.paddingLeft).toBe(space[7])
+    expect(axis.paddingTop).toBe(space[2])
+    host.remove()
+  })
+
+  it('steps an Inline’s and a Grid’s gap as a Stack’s', () => {
+    const host = container(NARROW)
+    expect(getComputedStyle(mount(<Inline gap={6} />, host)).columnGap).toBe(space[5])
+    expect(getComputedStyle(mount(<Grid columns={2} gap={7} />, host)).columnGap).toBe(space[6])
+    host.remove()
+  })
+
+  it('keeps the wide step with no container around it, whatever the window', () => {
+    const host = fixedWidthHost(NARROW)
+    expect(getComputedStyle(mount(<Stack gap={6} />, host)).rowGap).toBe(space[6])
+    host.remove()
+  })
+})
+
 describe('patch (exception ladder rung 3)', () => {
   it('re-assigns the named decision, overriding the base prop', () => {
     const root = mount(<Stack gap={6} patch={{ gap: 2 }} />)

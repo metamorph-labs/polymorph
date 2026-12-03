@@ -15,7 +15,7 @@ import { Switch } from '../controls/Switch'
 import { Textarea } from '../controls/Textarea'
 import { tokenColor } from '../controls/token-probe'
 import { ConfirmDialog, type ConfirmDialogProps } from '../overlays/ConfirmDialog'
-import { installTestTheme } from '@polymorph/engine/testing'
+import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
 import { SettingsRow, type SettingsRowProps } from './SettingsRow'
 import { Stat, type StatProps } from './Stat'
 
@@ -598,6 +598,39 @@ describe('SettingsRow', () => {
       .map((control) => control.closest('div')?.parentElement)
     expect(getComputedStyle(rows[0] as HTMLElement).borderTopWidth).toBe('0px')
     expect(getComputedStyle(rows[1] as HTMLElement).borderTopWidth).toBe('1px')
+  })
+
+  it('reaches the card’s edges and starts its text at the card’s inset, wide and narrow', () => {
+    // The rows bleed by the inset the Card gives back, so in a narrow container, where the
+    // Card's inset is one step smaller, the rows follow it (`docs/layout.md`, "Narrow spacing").
+    const insets: number[] = []
+    for (const width of [800, 400]) {
+      const host = fixedWidthHost(width)
+      host.style.containerType = 'inline-size'
+      render(
+        <SettingsRow.Group title="Notifications">
+          <SettingsRow label="Daily digest" control={<Switch />} />
+        </SettingsRow.Group>,
+        { container: host },
+      )
+      const card = host.querySelector('[data-member="card"]') as HTMLElement
+      const row = host.querySelector('[role="switch"]')?.closest('div')
+        ?.parentElement as HTMLElement
+      const inset = Number.parseFloat(getComputedStyle(card).paddingLeft)
+      const border = Number.parseFloat(getComputedStyle(card).borderLeftWidth)
+      expect(Number.parseFloat(getComputedStyle(row).paddingInlineStart), `${width}`).toBe(inset)
+      expect(row.getBoundingClientRect().left, `${width}`).toBeCloseTo(
+        card.getBoundingClientRect().left + border,
+        1,
+      )
+      expect(row.getBoundingClientRect().right, `${width}`).toBeCloseTo(
+        card.getBoundingClientRect().right - border,
+        1,
+      )
+      insets.push(inset)
+      host.remove()
+    }
+    expect(insets[1]).toBeLessThan(insets[0] as number)
   })
 
   /**

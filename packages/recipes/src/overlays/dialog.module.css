@@ -111,12 +111,19 @@
    the seat shadow of every shipped system stays within.
 
    While it overflows the body is a tab stop, so a reader scrolls it from the
-   keyboard, and it takes the focus mark inside its edge. */
+   keyboard, and it takes the focus mark inside its edge.
+
+   The body is the container its content measures (`docs/layout.md`, "Narrow
+   spacing"): a portalled panel has no page around it, so without one a Card or
+   a Stack in the body would answer no container and keep its wide spacing on a
+   phone. Containment takes away a box's own width, and the body has none to
+   lose: it is as wide as the panel, whose width is a measure or the window's. */
 .body {
   composes: focusRing from '../conventions/focus.module.css';
 
   --pm-dialog-reach: var(--pm-space-2);
 
+  container-type: inline-size;
   min-block-size: 0;
   margin-block: calc(var(--pm-space-5) - var(--pm-dialog-reach)) calc(var(--pm-dialog-reach) * -1);
   margin-inline: calc(var(--pm-dialog-reach) * -1);
@@ -160,7 +167,7 @@
  * content, not as wide as a card. The attribute stays on the panel, because it
  * is still what the caller asked for.
  *
- * The member's own parts stay inside the sheet: padding `--pm-space-6`, the
+ * The member's own parts stay inside the sheet: padding `--pm-inset-surface-narrow`, the
  * scrolling body, the close control and the footer. The safe-area padding is
  * the sheet presentation's: added to this member's edge padding, and zero where
  * there is no notch, because a footer under the home indicator is hidden
@@ -173,10 +180,12 @@
 .sheetPanel {
   composes: panel from './sheet.module.css';
 
-  /* The close button's inset anchor, the same as the card's. */
+  /* The close button's inset anchor, the same as the card's. A sheet is drawn
+     only below `30rem`, so its inset is always the surface inset's narrow
+     companion, as the full-screen card's is. */
   position: relative;
-  padding: var(--pm-inset-surface);
-  padding-block-end: calc(var(--pm-inset-surface) + env(safe-area-inset-bottom, 0px));
+  padding: var(--pm-inset-surface-narrow);
+  padding-block-end: calc(var(--pm-inset-surface-narrow) + env(safe-area-inset-bottom, 0px));
 
   /* The card's rule: the body scrolls, and the sheet itself scrolls only when
      its title, description and footer alone are taller than its cap. */
@@ -227,12 +236,20 @@
     border: 0;
     border-radius: 0;
 
-    /* In the full-screen form the panel's block padding clears the notch: it is
-       added to the padding, and zero where there is no notch. Every edge of the
-       panel is an edge of the display here, and a footer under the home
-       indicator is hidden content (`docs/layout.md`). */
-    padding-block: calc(var(--pm-space-6) + env(safe-area-inset-top, 0px))
-      calc(var(--pm-space-6) + env(safe-area-inset-bottom, 0px));
+    /* In the full-screen form the panel's inset is the surface inset's narrow
+       companion on every side (`docs/layout.md`, "Narrow spacing"), and its
+       block padding clears the notch: the safe area is added to the padding,
+       and zero where there is no notch. Every edge of the panel is an edge of
+       the display here, and a footer under the home indicator is hidden
+       content (`docs/layout.md`). */
+    padding: calc(var(--pm-inset-surface-narrow) + env(safe-area-inset-top, 0px))
+      var(--pm-inset-surface-narrow)
+      calc(var(--pm-inset-surface-narrow) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* The room above the actions, one step smaller, as on a narrow page. */
+  .footer {
+    margin-block-start: var(--pm-space-5);
   }
 }
 

@@ -15,6 +15,14 @@
   text-align: center;
 }
 
+/* In a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") each padding is one
+   step smaller, so on a phone the guidance keeps the width. */
+@container (width < 40rem) {
+  .empty {
+    padding: var(--pm-space-7) var(--pm-space-5);
+  }
+}
+
 .well {
   display: inline-flex;
   align-items: center;

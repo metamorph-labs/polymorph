@@ -25,11 +25,20 @@
 
 /* The page scope's narrow step, explained in `list-page.module.css`. `40rem`
    is a rem literal because a breakpoint is geometry, not theme
-   (`docs/layout.md`). One space step smaller on both axes. */
+   (`docs/layout.md`). One space step smaller on both axes, and the gutter with them. */
 @container (width < 40rem) {
   .page {
     --pm-page-padding-x: var(--pm-space-6);
     --pm-page-padding-y: var(--pm-space-5);
+    --pm-content-gutter: var(--pm-space-5);
+  }
+}
+
+/* The phone step, explained in `list-page.module.css`: the inline padding is `space-5` in a
+   region narrower than `28rem`. */
+@container (width < 28rem) {
+  .page {
+    --pm-page-padding-x: var(--pm-space-5);
   }
 }
 

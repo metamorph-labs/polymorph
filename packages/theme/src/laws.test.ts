@@ -885,13 +885,16 @@ describe('the tenant reuses its base system and adds only its brand', () => {
  * borrows). A mode-invariant value such as `--pm-chart-cap` is written three
  * times, because it is never borrowed.
  *
- * The ceiling is 28,280 bytes. The largest eager sheet is just under it, so the
+ * The ceiling is 28,328 bytes. The largest eager sheet is just under it, so the
  * next token family has to fit a tight budget. 120 of those bytes are for
  * `color-scheme`, which is not a token: each mode's block tells the browser the
  * mode, so that the browser draws its own scrollbar and pickers in it. 160 are
  * for `neutral.subtle`, one colour role written five times: a neutral mark on a
  * dark card needs a fill lighter than the card, and `bg.subtle` cannot be that
- * fill while it is also the rail and the wells. No other token has raised it. It is measured uncompressed and per pairing, because that is
+ * fill while it is also the rail and the wells. 48 are for `inset.surface.narrow`,
+ * one reference written once: a Card's and a Dialog's inset step down in a narrow
+ * container, and the surface inset is the system's to assign, so a recipe cannot
+ * name the step below it. No other token has raised it. It is measured uncompressed and per pairing, because that is
  * what the browser parses and a registry consumer downloads. Gzip would hide
  * the repetitive parts, which are already cheap.
  *
@@ -900,7 +903,7 @@ describe('the tenant reuses its base system and adds only its brand', () => {
  * selected and costs the same per block.
  */
 describe('the emitted stylesheet stays within its size budget', () => {
-  const CEILING_BYTES = 28_280
+  const CEILING_BYTES = 28_328
 
   for (const pair of DEFAULT_PAIRINGS) {
     it(`${pair.id} fits the per-pairing budget`, () => {
@@ -1014,6 +1017,8 @@ describe('parity: the token document carries every token the stylesheet emits', 
     '--pm-text-entry-size':
       'the focus-zoom floor: iOS Safari zooms the viewport on a focused field under 16px, and a native text field has no viewport to zoom',
     '--pm-text-entry-line-height': 'the floor’s line-height, for the same reason',
+    '--pm-inset-surface-narrow':
+      'the surface inset in a container narrower than 40rem, a container query the web members answer; a native platform lays out its own insets and has no container query',
   }
 
   /**

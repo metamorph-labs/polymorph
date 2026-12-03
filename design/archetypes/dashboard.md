@@ -40,8 +40,9 @@ canvas builder (a non-goal; see `docs/concepts.md`), not an archetype.
 | `--pm-content-gutter` | `var(--pm-space-6)` | between all regions and within both grids |
 
 Container-first responsiveness (`docs/layout.md`): the root declares
-`container-type: inline-size` and steps `--pm-page-padding-x` / `-y` one space token down
-below a `40rem` region. The rule and its reasoning are stated once in `list-page.md` §In a
+`container-type: inline-size` and steps `--pm-page-padding-x` / `-y` and `--pm-content-gutter`
+one space token down below a `40rem` region, and `--pm-page-padding-x` to `var(--pm-space-5)`
+below a `28rem` region. The rule and its reasoning are stated once in `list-page.md` §In a
 narrow region. Both grids on the page then measure the page's content box, which is exactly
 the width they occupy, because the inset is subtracted before the query is answered.
 

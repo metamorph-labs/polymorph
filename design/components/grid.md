@@ -12,6 +12,10 @@ breakpoint props on each instance.
 | `gap` / `p` / `px` / `py` / `patch` | as Stack | `gap` also sets row gap | |
 | `as` | `'div' \| 'section' \| 'ul'` | `'div'` | |
 
+The spacing props step down in a narrow container as Stack's do (`stack.md`, "The narrow
+step"). A Grid is a container itself, so its own gap measures the container around it and its
+children measure the Grid.
+
 No `areas` and no per-cell spans. A screen that needs them is an archetype or a `<Bespoke>`
 zone. Children fill tracks in order. Tracks use `minmax(0, 1fr)`, so content never overflows
 its track, and truncation stays the cell owner's decision.

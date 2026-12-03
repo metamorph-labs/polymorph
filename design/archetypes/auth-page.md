@@ -39,9 +39,9 @@ of a flow that runs before the shell exists.
 | Part | Tokens |
 | --- | --- |
 | root | min-height `100dvh` *(with `100vh` as the fallback outside the `@supports` gate)* · bg `var(--pm-texture-page), var(--pm-bg-wash)` · grid, centred on both axes · padding `--pm-page-padding-x` |
-| column | width `min(100%, var(--pm-page-max-width))` · Stack gap `--pm-space-6` · brand centred |
-| title | `text.2xl` quartet · `--pm-text-primary` *(off the display scale; see below)* |
-| card | Card verbatim; internal Stack gap `--pm-space-6` + own padding `--pm-space-3` on top of Card's *(an auth card is a focal surface, not a list row. The extra space belongs to the archetype, so Card stays tight for denser consumers)*; heading block **start-aligned**, gap `--pm-space-3`; then fields; then the action Stack; then `cardFooter`. Actions are `solid/accent` then `outline/neutral`, both full-width. This is the one place a Button stretches by design: the card sets the measure, and a narrow submit under stacked full-width fields looks orphaned. Implementation: the card's own column stretches them, with no Button API change *(as in the reference login block: a primary and its alternative are one decision shown twice, so they compose as a `Stack gap={3}` inside the card's `space-6` between-fields rhythm)* |
+| column | width `min(100%, var(--pm-page-max-width))` · Stack gap `--pm-space-6`, `--pm-space-5` in a body narrower than `40rem` · brand centred |
+| title | `text.2xl` quartet · `--pm-text-primary` *(off the display scale; see below)* · `text.xl` quartet in a body narrower than `40rem`, as a page's title steps (`docs/layout.md`, "Narrow spacing") |
+| card | Card verbatim; internal Stack gap `--pm-space-6` + own padding `--pm-space-3` on top of Card's *(an auth card is a focal surface, not a list row. The extra space belongs to the archetype, so Card stays tight for denser consumers)*; heading block **start-aligned**, gap `--pm-space-3`; then fields; then the action Stack; then `cardFooter`. Actions are `solid/accent` then `outline/neutral`, both full-width. This is the one place a Button stretches by design: the card sets the measure, and a narrow submit under stacked full-width fields looks orphaned. Implementation: the card's own column stretches them, with no Button API change *(as in the reference login block: a primary and its alternative are one decision shown twice, so they compose as a `Stack gap={3}` inside the card's `space-6` between-fields rhythm)* · in a body narrower than `40rem` (a phone) the card fills the width and no longer stands alone, so the own padding goes, Card's inset takes its narrow companion, and the internal gap is `--pm-space-5`. The body is a container for this, because the page is the frame and has no container around it |
 | cardFooter | centred `text.sm` · `--pm-text-secondary`. One short sentence closing the card, with nothing beside it to align to. **This** is where centring belongs in an auth card, not on the heading |
 | footer | centred `text.sm` · `--pm-text-secondary` · Links inline |
 
@@ -144,7 +144,10 @@ and centred headings. The frame's padding, the artwork's width and the gap betwe
 built from spacing tokens (`auth-page.module.css`), so they scale with the system's
 density. The frame inherits the page surface and theme border and adds no gradient. At
 980px the art and gap shrink. At 680px the art and the frame border disappear, leaving a
-full-width form with page gutters.
+full-width form with page gutters. The gutters are then one space step smaller, `--pm-space-5`,
+as a narrow page's are (`docs/layout.md`, "Narrow spacing"), the masthead's padding is the same
+`--pm-space-5`, so the brand starts where the form does, and the card's gap is one step smaller,
+`--pm-space-6`.
 
 The default is the centred-card composition described above. The illustrated layout marks
 entering fields with `data-auth-enter` and assigns their visual order without remounting

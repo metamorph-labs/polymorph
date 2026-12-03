@@ -96,12 +96,34 @@ describe('emitThemeCSS', () => {
     expect(css).toContain(header)
     const references = section(css, header)
     expect(references).toContain(`--pm-inset-surface: ${quiet.tokens.insetAssign.surface};`)
+    expect(references).toContain('--pm-inset-surface-narrow: var(--pm-space-5);')
     expect(references).toContain('--pm-inset-list:')
     expect(references).toContain(`--pm-glow-focus: ${quiet.tokens.glow.focus};`)
     expect(references).toContain(`--pm-shell-topbar-bg: ${quiet.tokens.shell.topbarBg};`)
     expect(references).toContain('--pm-shell-rail-border:')
     // Declared once for the pairing, so the bare block does not repeat them.
     expect(section(css, `${pair(quiet)} {`)).not.toContain('--pm-inset-surface:')
+  })
+
+  it('derives the narrow surface inset from the class, one step down from a large step', () => {
+    // A recipe reads the companion in a container narrower than `40rem`
+    // (`docs/layout.md`). It names a step, so it follows density as the class does.
+    const assigned = (surface: number) =>
+      emitThemeCSS(
+        resolveTheme(
+          composeTheme(
+            { ...exampleQuietSystem, overrides: { assign: { inset: { surface } } } },
+            exampleVioletPalette,
+          ),
+        ),
+      )
+    expect(assigned(7)).toContain('--pm-inset-surface-narrow: var(--pm-space-6);')
+    expect(assigned(8)).toContain('--pm-inset-surface-narrow: var(--pm-space-7);')
+    // Step 5 and under is already a narrow column's room, and stays.
+    expect(assigned(4)).toContain('--pm-inset-surface-narrow: var(--pm-space-4);')
+    // Only the surface class has a companion: no shipped system puts another at a large step.
+    expect(css).not.toContain('--pm-inset-pane-narrow')
+    expect(css).not.toContain('--pm-inset-list-narrow')
   })
 
   it('declares the page texture in a mode scope only when the modes differ', () => {
@@ -259,6 +281,13 @@ describe('the exceptions seam', () => {
               step: 4,
               because: 'denser menus in this product.',
             },
+            {
+              component: 'card',
+              family: 'inset',
+              class: 'surface',
+              step: 7,
+              because: 'roomier cards in this product.',
+            },
           ],
         },
       },
@@ -280,6 +309,16 @@ describe('the exceptions seam', () => {
     expect(sheet).toContain('[data-member="menu"]')
     // An inset names a space step, so the reference still changes with density.
     expect(sheet).toContain('--pm-inset-list: var(--pm-space-4);')
+  })
+
+  it('moves a narrow companion with its class, so the member narrows from its own inset', () => {
+    const rule = (member: string) =>
+      sheet.match(new RegExp(`\\[data-member="${member}"\\] \\{([^}]*)\\}`))?.[1] ?? ''
+    expect(rule('card')).toContain('--pm-inset-surface: var(--pm-space-7);')
+    expect(rule('card')).toContain('--pm-inset-surface-narrow: var(--pm-space-6);')
+    // A class with no companion redirects the class alone.
+    expect(rule('menu')).toContain('--pm-inset-list: var(--pm-space-4);')
+    expect(rule('menu')).not.toContain('narrow')
   })
 
   it('groups one rule per member, not one per exception', () => {

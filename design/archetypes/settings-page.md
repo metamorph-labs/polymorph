@@ -65,8 +65,9 @@ the server refuses a save made against an older one. A section of such settings 
 | `--pm-content-gutter` | `var(--pm-space-6)` | between header and groups, and group to group |
 
 Container-first responsiveness (`docs/layout.md`): in a region narrower than `40rem`
-the page steps `--pm-page-padding-x` to `var(--pm-space-6)` and `--pm-page-padding-y`
-to `var(--pm-space-5)`. The root declares `container-type: inline-size` so the rows on
+the page steps `--pm-page-padding-x` to `var(--pm-space-6)`, `--pm-page-padding-y`
+to `var(--pm-space-5)` and `--pm-content-gutter` to `var(--pm-space-5)`, and below a `28rem`
+region `--pm-page-padding-x` to `var(--pm-space-5)`. The root declares `container-type: inline-size` so the rows on
 it measure the page rather than the window. The rule and its reasoning are stated once in
 `list-page.md` §In a narrow region.
 

@@ -23,11 +23,20 @@
 
 /* The page scope's narrow step, explained in `list-page.module.css`. `40rem`
    is a rem literal because a breakpoint is geometry, not theme
-   (`docs/layout.md`). One space step smaller on both axes. */
+   (`docs/layout.md`). One space step smaller on both axes, and the gutter with them. */
 @container (width < 40rem) {
   .page {
     --pm-page-padding-x: var(--pm-space-6);
     --pm-page-padding-y: var(--pm-space-5);
+    --pm-content-gutter: var(--pm-space-5);
+  }
+}
+
+/* The phone step, explained in `list-page.module.css`: the inline padding is `space-5` in a
+   region narrower than `28rem`. */
+@container (width < 28rem) {
+  .page {
+    --pm-page-padding-x: var(--pm-space-5);
   }
 }
 
@@ -165,6 +174,42 @@
   grid-area: 1 / 1;
   inline-size: 0;
   min-inline-size: 100%;
+}
+
+/* The narrow header (`docs/layout.md`, "Narrow spacing"). On a page narrower than `40rem` the
+   title is one type step smaller, `text.xl`, as PageHeader's is, so a phone's title is not a
+   third of its first screen, and the room between the identity and the actions one space step
+   smaller. The whole step swaps, because tracking belongs to its step, and the title row's line
+   box follows it. The page answers the query: its content box is the header's width. */
+@container (width < 40rem) {
+  .header {
+    gap: var(--pm-space-4) var(--pm-space-5);
+  }
+
+  .title {
+    font-family: var(--pm-text-xl-family);
+    font-size: var(--pm-text-xl-size);
+    font-weight: var(--pm-text-xl-weight);
+    line-height: var(--pm-text-xl-line-height);
+    letter-spacing: var(--pm-text-xl-tracking);
+  }
+
+  .titleRow > .title {
+    padding-block: calc(
+      (
+          max(var(--pm-control-height-lg), var(--pm-text-xl-line-height) * var(--pm-text-xl-size)) -
+            var(--pm-text-xl-line-height) * var(--pm-text-xl-size)
+        ) /
+        2
+    );
+  }
+
+  .titleEdit {
+    min-block-size: max(
+      var(--pm-control-height-lg),
+      var(--pm-text-xl-line-height) * var(--pm-text-xl-size)
+    );
+  }
 }
 
 /* Never wider than the page: actions that do not fit one line wrap among

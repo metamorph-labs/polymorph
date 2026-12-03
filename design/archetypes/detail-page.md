@@ -58,9 +58,12 @@ picked from is a MasterDetailPage's (`master-detail-page.md`), not a DetailPage.
 | title row, title, titleEdit (`titleEdit`) | PageHeader's rows for them, verbatim (`page-header.md` §Recipe). The identity column already grows from its basis, so the field takes the width the column has and the actions keep their place |
 
 Container-first responsiveness (`docs/layout.md`): the root declares
-`container-type: inline-size` and steps `--pm-page-padding-x` / `-y` one space token
-down below a `40rem` region. The rule and its reasoning are stated once in
-`list-page.md` §In a narrow region.
+`container-type: inline-size` and steps `--pm-page-padding-x` / `-y` and
+`--pm-content-gutter` one space token down below a `40rem` region, and
+`--pm-page-padding-x` to `var(--pm-space-5)` below a `28rem` region. The rule and its
+reasoning are stated once in `list-page.md` §In a narrow region. Below `40rem` the header's
+title steps down one type step, `text.2xl` to `text.xl`, as PageHeader's does, and the gap
+between the identity and the actions is one space step smaller.
 
 ## The way back
 

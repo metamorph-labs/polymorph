@@ -36,6 +36,14 @@
   border-radius: var(--pm-radius-lg);
 }
 
+/* In a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") the card's padding is
+   one step smaller, as a Card's inset is. */
+@container (width < 40rem) {
+  .option {
+    padding: var(--pm-space-5);
+  }
+}
+
 /* Visually hidden but real: a true form control that the card wraps as its label, never a styled
    div with a hand-set `aria-checked`. Radix keeps ownership of state, keyboard and serialization. */
 .control {

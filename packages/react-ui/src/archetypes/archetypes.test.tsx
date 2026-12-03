@@ -2146,6 +2146,62 @@ describe('the page scope steps down in a narrow region', () => {
     host.remove()
   })
 
+  it('steps the content gutter down with the padding below 40rem', () => {
+    const wide = pageIn(1200)
+    const narrow = pageIn(800)
+    const gutter = (node: HTMLElement) => Number.parseFloat(getComputedStyle(node).rowGap)
+    const full = scopedLength(wide.root, '--pm-content-gutter')
+    expect(gutter(wide.root)).toBeCloseTo(full, 1)
+    expect(gutter(narrow.root)).toBeCloseTo(scopedLength(document.body, '--pm-space-5'), 1)
+    expect(gutter(narrow.root)).toBeLessThan(full)
+    wide.host.remove()
+    narrow.host.remove()
+  })
+
+  it('takes the phone step below 28rem: the inline padding is space-5', () => {
+    // 600 less the rail is a region under `28rem` in a 1280 window.
+    const { host, region, root } = pageIn(600)
+    expect(region.getBoundingClientRect().width).toBeLessThan(448)
+    expect(window.innerWidth).toBeGreaterThan(640)
+
+    const style = getComputedStyle(root)
+    expect(Number.parseFloat(style.paddingLeft)).toBeCloseTo(
+      scopedLength(document.body, '--pm-space-5'),
+      1,
+    )
+    // The block padding and the gutter keep the narrow step's `space-5`.
+    expect(Number.parseFloat(style.paddingTop)).toBeCloseTo(
+      scopedLength(document.body, '--pm-space-5'),
+      1,
+    )
+    expect(Number.parseFloat(style.rowGap)).toBeCloseTo(
+      scopedLength(document.body, '--pm-space-5'),
+      1,
+    )
+    host.remove()
+  })
+
+  it('keeps the narrow step’s inline padding between 28rem and 40rem', () => {
+    const { host, region, root } = pageIn(800)
+    expect(region.getBoundingClientRect().width).toBeGreaterThan(448)
+    expect(Number.parseFloat(getComputedStyle(root).paddingLeft)).toBeCloseTo(
+      scopedLength(document.body, '--pm-space-6'),
+      1,
+    )
+    host.remove()
+  })
+
+  it('steps the page’s title down one type step below 40rem', () => {
+    const size = (root: HTMLElement) =>
+      Number.parseFloat(getComputedStyle(root.querySelector('h1') as HTMLElement).fontSize)
+    const wide = pageIn(1200)
+    const narrow = pageIn(800)
+    expect(size(wide.root)).toBeCloseTo(scopedLength(document.body, '--pm-text-2xl-size'), 1)
+    expect(size(narrow.root)).toBeCloseTo(scopedLength(document.body, '--pm-text-xl-size'), 1)
+    wide.host.remove()
+    narrow.host.remove()
+  })
+
   it('gives two regions different padding at the same time', () => {
     const wide = pageIn(1200)
     const narrow = pageIn(800)

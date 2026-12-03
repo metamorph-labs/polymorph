@@ -227,6 +227,16 @@ exception does not apply inside a preview of another pairing.
 [rules.md](rules.md#per-member-exceptions-in-a-system-file) explains how they relate to the other
 ways to deviate.
 
+**The surface inset's narrow companion.** `--pm-inset-surface-narrow` is the inset a surface
+takes in a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing"): one space step
+under the surface inset when the system assigns it step 6, 7 or 8, and the same step otherwise.
+The engine derives it from `assign.inset.surface`, and a system cannot set it, because it is the
+assigned step's narrow form and not a second decision. An inset exception on the surface class
+moves the companion with it: a member whose exception is `space.7` has `space.6` as its narrow
+inset. It is a CSS token only. The token document and the native sources do not carry it, because
+the narrow line is a container query the web members answer, and a phone platform's own layout
+decides its insets.
+
 **Heading weights.** The type personality sets two heading weights: a title weight for `text.2xl`
 and `text.3xl`, and a display weight for the display steps, between 500 and 700.
 `type.titleWeight` and `type.displayWeight` replace them, from 300 to 700 in hundreds. Body text and
@@ -685,7 +695,7 @@ custom properties (snapshot-tested in `emit.test.ts`), structured as:
 | Rule | Declares |
 | --- | --- |
 | `[data-system="s"][data-palette="p"]` | everything but the references in the next row: axis flags, fonts, type, radii, the radius and shadow class assignments, shadows, material, texture, focus, hit target, icons, z-ladder, the system's own density and motion temperament, and colours in its default mode |
-| `[data-system="s"][data-palette="p"]`, `:where(…) :is([data-density], [data-mode])` | the tokens that are references to a density's spacing or a mode's roles: the inset classes, the glows and the shell surfaces. A `var()` in a custom property is resolved where it is declared, so they are declared again on every density and mode scope, and resolve against its values |
+| `[data-system="s"][data-palette="p"]`, `:where(…) :is([data-density], [data-mode])` | the tokens that are references to a density's spacing or a mode's roles: the inset classes and the surface inset's narrow companion, the glows and the shell surfaces. A `var()` in a custom property is resolved where it is declared, so they are declared again on every density and mode scope, and resolve against its values |
 | `… [data-density="compact\|standard\|comfortable"]` | space and control heights |
 | `… [data-motion="none\|subtle\|standard\|expressive"]` | motion tokens |
 | `… [data-mode="light\|dark"]` | colours, gradients, chart roles, glass surface, and the texture when it differs between modes |

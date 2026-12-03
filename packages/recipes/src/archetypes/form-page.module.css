@@ -22,7 +22,7 @@
 /* The page scope's narrow step, explained in `list-page.module.css`. The page
    is the container its own contents measure, and the surrounding region is the
    container this query reads. `40rem` is a rem literal because a breakpoint is
-   geometry, not theme (`docs/layout.md`). One space step smaller.
+   geometry, not theme (`docs/layout.md`). One space step smaller, and the gutter with it.
  *
  * This matters most here. A form is already the narrowest page, and a field
  * cannot adapt to less width by rewrapping, so all width the padding gives up
@@ -31,6 +31,15 @@
   .page {
     --pm-page-padding-x: var(--pm-space-6);
     --pm-page-padding-y: var(--pm-space-5);
+    --pm-content-gutter: var(--pm-space-5);
+  }
+}
+
+/* The phone step, explained in `list-page.module.css`: the inline padding is `space-5` in a
+   region narrower than `28rem`. */
+@container (width < 28rem) {
+  .page {
+    --pm-page-padding-x: var(--pm-space-5);
   }
 }
 

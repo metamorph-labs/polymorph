@@ -44,8 +44,9 @@ is in their group, and the rule reports it.
 | `--pm-content-gutter` | `var(--pm-space-6)` | header → cards → actions |
 
 Container-first responsiveness (`docs/layout.md`): in a region narrower than `40rem`
-the page steps `--pm-page-padding-x` to `var(--pm-space-6)` and `--pm-page-padding-y`
-to `var(--pm-space-5)`, and the root declares `container-type: inline-size`. The rule,
+the page steps `--pm-page-padding-x` to `var(--pm-space-6)`, `--pm-page-padding-y`
+to `var(--pm-space-5)` and `--pm-content-gutter` to `var(--pm-space-5)`, and below a `28rem`
+region `--pm-page-padding-x` to `var(--pm-space-5)`; the root declares `container-type: inline-size`. The rule,
 the mechanism and the reasoning are stated once in `list-page.md` §In a narrow region.
 It matters most here. A form is already the narrowest page in the set, and a field cannot
 respond to less space by rewrapping, so every bit of inset given back becomes input width.

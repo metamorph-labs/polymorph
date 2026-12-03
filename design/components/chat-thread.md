@@ -89,7 +89,7 @@ and `data-streaming` while a reply arrives. The viewport also carries
 | --- | --- |
 | root | column · `block-size: 100%` · `min-block-size: 0` · `position: relative` |
 | viewport | `flex: 1` · `min-block-size: 0` · `overflow-y: auto` · `overscroll-behavior: contain` (the page is not the scroller and must not receive the gesture) · the shared focus ring |
-| list | column · gap `--pm-space-6` · `max-inline-size: calc(--pm-space-10 * 8)` (768 at standard density, a reading measure that rescales with density) · centred · padding `--pm-space-5` |
+| list | column · gap `--pm-space-6`, `--pm-space-5` in a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") · `max-inline-size: calc(--pm-space-10 * 8)` (768 at standard density, a reading measure that rescales with density) · centred · padding `--pm-space-5` |
 | turn arrival | `chat.message`: `slide-fade` `sm` (`translateY(--pm-space-2)` → 0, opacity 0 → 1) over `control` × `enter`, enter only, keyed on the turn's `[data-member="chat-message"]`, the public name every member carries, because this sheet may not reach into ChatMessage's classes |
 | empty | grid, centred · `min-block-size: 100%` · padding `--pm-space-5` |
 | jump | absolute · `inset-block-end --pm-space-4` · centred across the inline axis · `z-index --pm-z-raise` · `Button outline/neutral sm icon="down" label={messages.jumpToLatest}` · `display: none` at rest, `flex` under `[data-state="detached"]`. Always in the tree, shown by the reader's own state, and out of the tab order and the accessibility tree while hidden |

@@ -59,12 +59,19 @@ Panel: `width: min(<size>, calc(100vw - var(--pm-space-7) * 2))`; max-height
 axes. The body is the part that shrinks, so a long body scrolls while the title and the
 footer stay in place. The panel itself scrolls (`overflow-y: auto`) only when the title, the
 description and the footer alone are taller than it, as with a long description or large text
-in a short window. Every part then stays in reach instead of running past the panel's edge. Padding `--pm-space-6`; header→description gap `--pm-space-2`; description→body
+in a short window. Every part then stays in reach instead of running past the panel's edge. Padding `--pm-inset-surface`; header→description gap `--pm-space-2`; description→body
 `--pm-space-5`; body→footer `--pm-space-6`; footer actions gap `--pm-space-3`. The gaps and the
 padding are measured to the body's content. A scroll container cuts what it holds at its
 padding edge on both axes, so the body is larger than its content by `--pm-space-2` on every
 side, inside the panel's padding, and its margins take that back: a field at the body's edge
 draws its whole seat shadow, and its rounded corners stay round.
+
+The body is a container (`container-type: inline-size`) at every width, so what it holds measures
+the body and takes the narrow spacing in a body narrower than `40rem` (`docs/layout.md`, "Narrow
+spacing"): a Card in it has the surface inset's narrow companion, and a Stack's large gap is one
+step smaller. A portalled panel has no page around it, so without this a member in the body would
+answer no container and keep its wide spacing on a phone. At standard density the body of every
+size is narrower than `40rem`.
 
 The max-height uses `dvh` with a fallback. The `100vh` value is the base, and the `100dvh`
 override follows it inside an `@supports (height: 1dvh)` block, so engines without `dvh` keep
@@ -83,7 +90,8 @@ viewport.
 | block-size / max-block-size | the window's height; the sheet fills the screen on both axes. The positioner has one explicit row, `minmax(0, 1fr)`, and the panel is stretched into it. An implicit `auto` row grows with a long body, and the panel would run past the bottom of the window |
 | border-radius | `0`, because in this form every panel edge is a display edge, and a radius would cut a curve out of the screen |
 | border | `0`, for the same reason: it would draw a hairline box around the whole window |
-| unchanged | padding `--pm-space-6`, the scrolling body, the close control, the footer, `role`/`aria-modal`/focus trap/scroll lock. Full-bleed changes shape, not behaviour. Adaptation changes composition, never content (`docs/layout.md`) |
+| padding | `--pm-inset-surface-narrow` on every side, the surface inset one step smaller where the system assigns a large step, as a narrow page's spacing is (`docs/layout.md`, "Narrow spacing"); body→footer `--pm-space-5` |
+| unchanged | the scrolling body, the close control, the footer, `role`/`aria-modal`/focus trap/scroll lock. Full-bleed changes shape, not behaviour. Adaptation changes composition, never content (`docs/layout.md`) |
 
 **Why `@media` here.** Container-first responsiveness (`docs/layout.md`) ties every member to
 its container and leaves the viewport to the shell. An overlay counts as shell and gets the
@@ -97,8 +105,8 @@ Below the threshold a full-screen panel has no size variants, so `size` has no v
 The attribute stays on the panel, because it still records what the caller asked for.
 
 In the full-bleed form the panel's block padding adds the safe-area insets:
-`padding-block-start: calc(var(--pm-space-6) + env(safe-area-inset-top, 0px))` and
-`padding-block-end: calc(var(--pm-space-6) + env(safe-area-inset-bottom, 0px))`. The inset is
+`padding-block-start: calc(var(--pm-inset-surface-narrow) + env(safe-area-inset-top, 0px))` and
+`padding-block-end: calc(var(--pm-inset-surface-narrow) + env(safe-area-inset-bottom, 0px))`. The inset is
 zero on screens without a notch. Every panel edge is a display edge in this form, and a footer
 under the home indicator would be hidden content. Adaptation may degrade composition, never
 content (`docs/layout.md`).
@@ -109,8 +117,9 @@ Above `30rem` nothing changes: the card renders at its size. Below that width th
 conventions §12's sheet verbatim instead of filling the screen: bottom-attached, full-width,
 top corners `--pm-radius-lg`, top border only, as tall as its content up to §12's cap,
 `padding-block-end` meeting `env(safe-area-inset-bottom, 0px)`, and the `sheet` motion binding
-with its reduced-motion snap. It carries `data-presentation="sheet"`. Header, body, footer and
-their padding use this spec's rows unchanged. `size` still has no visible effect below the
+with its reduced-motion snap. It carries `data-presentation="sheet"`. Header, body and footer
+use this spec's rows unchanged, and the padding is the full-screen form's,
+`--pm-inset-surface-narrow`, because a sheet is drawn only below the line. `size` still has no visible effect below the
 line, because a sheet is as tall as its content and not as wide as a card. The scrim, focus
 trap, `dismissible`, initial focus and return focus are Dialog's own and the same in both
 forms. The sheet changes shape, not behaviour (adaptation changes composition, never content),
