@@ -81,6 +81,7 @@ export type { JsonTreeBranch } from './conventions/json-tree-branches'
 export { pressTableSort, tableSort, tableSortColumns } from './conventions/table-sort'
 export type { TableSortColumn, TableSortDirection, TableSortState } from './conventions/table-sort'
 export { fitTableColumns } from './conventions/table-columns'
+export { rowOwnsPress } from './conventions/row-press'
 export type { LeavingColumn } from './conventions/table-columns'
 export {
   beginColumnDrag,

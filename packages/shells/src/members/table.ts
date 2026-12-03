@@ -341,6 +341,10 @@ export default describeMember({
       purpose: 'a row, a `<tr>`',
       defaults: { interactive: 'false' },
       derived: {
+        // A press on a control in a cell is the control's, so a button or a link does not open
+        // the row as well. So is a press that reaches the row from a portal.
+        press:
+          "(event: MouseEvent) => { if (event.currentTarget instanceof Element && rowOwnsPress(event.currentTarget, event.target)) emit('click') }",
         // A grid row that opens on click also opens on Enter, or the keyboard could reach its
         // cells and do nothing. Only from a cell itself: a control in a cell handles its own
         // Enter, so a checkbox does not open the row.
@@ -359,7 +363,7 @@ export default describeMember({
             'aria-selected': 'owner.grid && selected !== undefined ? selected : undefined',
           },
           on: {
-            click: emit('click', { when: 'interactive' }),
+            click: run('press($event)', 'interactive && listening.click'),
             keydown: run('open($event)', 'owner.grid && interactive && listening.click'),
           },
         },

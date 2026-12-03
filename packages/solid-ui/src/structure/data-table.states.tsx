@@ -674,6 +674,31 @@ export const states: ComponentStates = {
       expect: { 'data-empty': '' },
     },
     {
+      name: 'no empty state of its own — the page owns the empty case, and the header stays over no rows',
+      render: (overrides = {}) => (
+        <DataTable
+          columns={[
+            { key: 'subject', header: 'Ticket', sortable: true },
+            { key: 'requester', header: 'Requester' },
+            {
+              key: 'status',
+              header: 'Status',
+              cell: (row: TicketRow) => (
+                <Badge tone={row.status === 'solved' ? 'success' : 'info'}>{row.status}</Badge>
+              ),
+            },
+            { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
+          ]}
+          data={[]}
+          getRowId={(row: TicketRow) => row.id}
+          emptyState={null}
+          label="Tickets"
+          {...overrides}
+        />
+      ),
+      expect: { 'data-empty': null },
+    },
+    {
       name: 'a column that fills — it takes the room the other columns leave',
       render: (overrides = {}) => (
         <DataTable
@@ -943,6 +968,65 @@ export const states: ComponentStates = {
           label="Tickets"
           columnWidths={{ requester: 240 }}
           onColumnWidthsChange={() => {}}
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'an action in a cell — its press is its own, and the rest of the row opens it',
+      render: (overrides = {}) => (
+        <DataTable
+          columns={[
+            { key: 'subject', header: 'Ticket', sortable: true },
+            { key: 'requester', header: 'Requester' },
+            {
+              key: 'status',
+              header: 'Status',
+              cell: (row: TicketRow) => (
+                <Badge tone={row.status === 'solved' ? 'success' : 'info'}>{row.status}</Badge>
+              ),
+            },
+            { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
+            {
+              key: 'action',
+              header: 'Action',
+              cell: () => <Button variant="ghost" tone="neutral" size="sm" label="Assign" />,
+            },
+          ]}
+          data={[
+            {
+              id: 'T-2041',
+              subject: 'Webhook retries stop after the first 5xx',
+              requester: 'dana@northwind.example',
+              status: 'open',
+              minutes: 4,
+              note: 'The endpoint answered 503 twice. No third attempt was queued.',
+            },
+            {
+              id: 'T-2038',
+              subject: 'SSO login loops back to the sign-in page',
+              requester: 'm.okafor@lattice.example',
+              status: 'open',
+              minutes: 26,
+              note: 'The identity provider returns a valid assertion. The session cookie is not set.',
+            },
+            {
+              id: 'T-2035',
+              subject: 'Export produces an empty CSV',
+              requester: 'support@brightline.example',
+              status: 'pending',
+              minutes: 91,
+              note: 'The export has a header row and no records for any date range.',
+            },
+          ]}
+          getRowId={(row: TicketRow) => row.id}
+          emptyState={{
+            icon: 'search',
+            title: 'No tickets match these filters',
+            description: 'Every conversation is still here — the filters are hiding them.',
+          }}
+          label="Tickets"
+          onRowClick={() => {}}
           {...overrides}
         />
       ),

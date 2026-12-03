@@ -270,7 +270,7 @@ describe('the Kotlin mapping', () => {
     field('Select', 'onChange: ((String?) -> Unit)? = null')
     field('Select', 'options: List<PMSelectOptionEntry>')
     field('Toast', 'action: PMToastAction? = null')
-    field('DataTable', 'emptyState: PMEmptyStateProps')
+    field('DataTable', 'emptyState: PMEmptyStateProps?')
     // A name in `JSON_TYPES` crosses as the JSON an app stored: the document, and an entity's marks.
     field('RichTextContent', 'value: PMJSONValue')
     expect(set.files['Contracts.kt']).toContain(

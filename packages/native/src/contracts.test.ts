@@ -358,7 +358,7 @@ describe('the mapping', () => {
     field('Select', 'options: [PMSelectOptionEntry]')
     field('Toast', 'action: PMToastAction?')
     field('Menu', 'items: [PMMenuEntry]')
-    field('DataTable', 'emptyState: PMEmptyStateProps')
+    field('DataTable', 'emptyState: PMEmptyStateProps?')
     expect(set.files['Contracts.swift']).toContain('public enum PMMenuEntry {')
   })
 
@@ -853,9 +853,11 @@ describe('the shapes (SHAPES in contracts.ts)', () => {
     expect(web.interfaces.DataTableColumn?.fields).toEqual([
       { name: 'key', optional: false, type: 'string' },
       { name: 'header', optional: false, type: 'string' },
-      { name: 'cell', optional: true, type: '(row: Row) => ReactNode' },
+      { name: 'cell', optional: true, type: '(row: Row, index: number) => ReactNode' },
       { name: 'sortable', optional: true, type: 'boolean' },
       { name: 'numeric', optional: true, type: 'boolean' },
+      { name: 'width', optional: true, type: 'DataTableColumnWidth' },
+      { name: 'hideOrder', optional: true, type: 'number' },
     ])
   })
 })

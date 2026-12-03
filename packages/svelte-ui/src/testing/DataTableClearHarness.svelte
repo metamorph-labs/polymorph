@@ -18,4 +18,7 @@
 
 {#snippet clearFilters()}<Button variant="ghost" label="Clear filters" onClick={onClear} />{/snippet}
 
-<DataTable {...table} emptyState={{ ...emptyState, secondaryAction: clearFilters }} />
+<DataTable
+  {...table}
+  emptyState={emptyState === null ? null : { ...emptyState, secondaryAction: clearFilters }}
+/>

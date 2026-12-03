@@ -1552,7 +1552,7 @@ extension PMDataTable {
     columns: [PMDataTableColumn<Row>],
     data: [Row],
     getRowId: @escaping @MainActor (Row) -> String,
-    emptyState: PMEmptyStateProps,
+    emptyState: PMEmptyStateProps?,
     label: String,
     sort: PMDataTableSort? = nil,
     onSortChange: (@MainActor (PMDataTableSort) -> Void)? = nil,

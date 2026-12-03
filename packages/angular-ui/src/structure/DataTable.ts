@@ -52,8 +52,11 @@ import { TableRow, type TableRowProps } from './TableRow'
 export interface DataTableColumn<Row> {
   key: string
   header: string
-  /** Defaults to `String(row[key])`, the common case. */
-  cell?: NodeTemplate<[Row]>
+  /**
+   * Defaults to `String(row[key])`, the common case. `index` is the row's place in
+   * `data`, from `0`, for a cell that numbers its rows.
+   */
+  cell?: NodeTemplate<[Row, number]>
   sortable?: boolean
   numeric?: boolean
   /** The column's width: its content's when absent. */
@@ -61,7 +64,8 @@ export interface DataTableColumn<Row> {
   /**
    * The column may leave a `fit` table that has no room for it, and this is its place in
    * the order columns leave in: the lowest first. A column without one never leaves, and
-   * neither do the first column, which names the row, and the sorted column.
+   * neither does the sorted column. The first column is no exception: it leaves when it has
+   * an order.
    */
   hideOrder?: number
 }
@@ -123,9 +127,12 @@ export interface DataTableProps<Row> {
    */
   defaultExpanded?: ReadonlySet<string>
   /**
-   * Required, because a list without a designed empty state has a bug.
+   * What the table shows in its body's place when it has no rows. Required, because a list
+   * without a designed empty state has a bug. `null` where the page around the table owns the
+   * empty case (a ListPage's or a SearchPage's own): the table then keeps its header over no
+   * rows.
    */
-  emptyState: EmptyStateProps
+  emptyState: EmptyStateProps | null
   /**
    * The open rows by id. Controlled when given; without it the table holds the set.
    */
@@ -349,7 +356,7 @@ pmTableCell
 [attr.class]="e83()"
 [attr.data-width]="e84(column)"
 [attr.data-resized]="e85(column)"
->@if (e86(row, column)) {{{ e87(row, column) }}} @else {@if (template(e88(row, column))) {<ng-container [pmRender]="e88(row, column)" />} @else {{{ e88(row, column) }}}}</span></td>}</tr>
+>@if (e86(row, index, column)) {{{ e87(row, index, column) }}} @else {@if (template(e88(row, index, column))) {<ng-container [pmRender]="e88(row, index, column)" />} @else {{{ e88(row, index, column) }}}}</span></td>}</tr>
 @if (e89(row)) {<!-- detail row -->
 <tr
 [attr.id]="e90(row, index)"
@@ -386,7 +393,10 @@ export class DataTable<Row> {
    */
   readonly defaultExpanded = input<DataTableProps<Row>['defaultExpanded']>(undefined)
   /**
-   * Required, because a list without a designed empty state has a bug.
+   * What the table shows in its body's place when it has no rows. Required, because a list
+   * without a designed empty state has a bug. `null` where the page around the table owns the
+   * empty case (a ListPage's or a SearchPage's own): the table then keeps its header over no
+   * rows.
    */
   readonly emptyState = input.required<DataTableProps<Row>['emptyState']>()
   /**
@@ -632,12 +642,14 @@ export class DataTable<Row> {
     this.allSelected.value ? true : this.someSelected.value ? 'indeterminate' : false,
   )
   protected readonly bar = derived(() => this.selectable.value && this.selectedCount.value > 0)
-  protected readonly empty = derived(() => !this.$p.loading && this.$p.data.length === 0)
+  protected readonly empty = derived(
+    () => !this.$p.loading && this.$p.data.length === 0 && this.$p.emptyState !== null,
+  )
   protected readonly skeletons = derived(() => Array.from({ length: 5 }, (_, index) => index))
   protected readonly cellOf = derived(
     () =>
-      (column: DataTableColumn<Row>, row: Row): Content | string => {
-        if (column.cell !== undefined) return bindTemplate(column.cell, row)
+      (column: DataTableColumn<Row>, row: Row, index: number): Content | string => {
+        if (column.cell !== undefined) return bindTemplate(column.cell, row, index)
         const value = (row as Record<string, unknown>)[column.key]
         return value === undefined || value === null ? '' : String(value)
       },
@@ -779,37 +791,37 @@ export class DataTable<Row> {
 
   protected e16(): EmptyStateProps['icon'] {
     if (!this.empty.value) return undefined as never
-    return this.$p.emptyState.icon
+    return this.$p.emptyState?.icon
   }
 
   protected e17(): EmptyStateProps['title'] {
     if (!this.empty.value) return undefined as never
-    return this.$p.emptyState.title
+    return this.$p.emptyState?.title ?? ''
   }
 
   protected e18(): EmptyStateProps['description'] {
     if (!this.empty.value) return undefined as never
-    return this.$p.emptyState.description
+    return this.$p.emptyState?.description
   }
 
   protected e19() {
     if (!this.empty.value) return undefined as never
-    return this.$p.emptyState.action
+    return this.$p.emptyState?.action
   }
 
   protected e20() {
     if (!this.empty.value) return undefined as never
-    return this.$p.emptyState.action !== undefined
+    return this.$p.emptyState?.action !== undefined
   }
 
   protected e21() {
     if (!this.empty.value) return undefined as never
-    return this.$p.emptyState.secondaryAction
+    return this.$p.emptyState?.secondaryAction
   }
 
   protected e22() {
     if (!this.empty.value) return undefined as never
-    return this.$p.emptyState.secondaryAction !== undefined
+    return this.$p.emptyState?.secondaryAction !== undefined
   }
 
   protected e23(): TableProps['label'] {
@@ -1261,31 +1273,34 @@ export class DataTable<Row> {
 
   protected e86(
     row: Each<ReturnType<DataTable<Row>['e64']>>,
+    index: number,
     column: Each<ReturnType<DataTable<Row>['e80']>>,
   ) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
-    return typeof this.cellOf.value(column, row) === 'string'
+    return typeof this.cellOf.value(column, row, index) === 'string'
   }
 
   protected e87(
     row: Each<ReturnType<DataTable<Row>['e64']>>,
+    index: number,
     column: Each<ReturnType<DataTable<Row>['e80']>>,
   ) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
-    if (!(typeof this.cellOf.value(column, row) === 'string')) return undefined as never
-    return this.cellOf.value(column, row)
+    if (!(typeof this.cellOf.value(column, row, index) === 'string')) return undefined as never
+    return this.cellOf.value(column, row, index)
   }
 
   protected e88(
     row: Each<ReturnType<DataTable<Row>['e64']>>,
+    index: number,
     column: Each<ReturnType<DataTable<Row>['e80']>>,
   ) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
-    if (typeof this.cellOf.value(column, row) === 'string') return undefined as never
-    return this.cellOf.value(column, row)
+    if (typeof this.cellOf.value(column, row, index) === 'string') return undefined as never
+    return this.cellOf.value(column, row, index)
   }
 
   protected e89(row: Each<ReturnType<DataTable<Row>['e64']>>) {

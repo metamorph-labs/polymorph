@@ -240,7 +240,6 @@ label="Tickets"
 [getRowId]="e111()"
 [emptyState]="e112()"
 label="Tickets"
-overflow="scroll"
 [pmOverrides]="overrides()"
 ></pm-data-table>}
 @case (14) {<ng-template #t19 let-row><pm-badge
@@ -252,6 +251,7 @@ overflow="scroll"
 [getRowId]="e117()"
 [emptyState]="e118()"
 label="Tickets"
+overflow="scroll"
 [pmOverrides]="overrides()"
 ></pm-data-table>}
 @case (15) {<ng-template #t20 let-row><pm-badge
@@ -274,24 +274,53 @@ label="Tickets"
 [getRowId]="e129()"
 [emptyState]="e130()"
 label="Tickets"
-[columnWidths]="e131()"
-(columnWidthsChange)="e132()($event)"
 [pmOverrides]="overrides()"
 ></pm-data-table>}
 @case (17) {<ng-template #t22 let-row><pm-badge
-[tone]="e133(row)"
->{{ e134(row) }}</pm-badge></ng-template>
+[tone]="e131(row)"
+>{{ e132(row) }}</pm-badge></ng-template>
 <pm-data-table
-[columns]="e135(t22)"
-[data]="e136()"
-[getRowId]="e137()"
-[emptyState]="e138()"
+[columns]="e133(t22)"
+[data]="e134()"
+[getRowId]="e135()"
+[emptyState]="e136()"
+label="Tickets"
+[columnWidths]="e137()"
+(columnWidthsChange)="e138()($event)"
+[pmOverrides]="overrides()"
+></pm-data-table>}
+@case (18) {<ng-template #t23 let-row><pm-badge
+[tone]="e139(row)"
+>{{ e140(row) }}</pm-badge></ng-template>
+<ng-template #t24><pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+label="Assign"
+></pm-button></ng-template>
+<pm-data-table
+[columns]="e141(t23, t24)"
+[data]="e142()"
+[getRowId]="e143()"
+[emptyState]="e144()"
+label="Tickets"
+(rowClick)="e145()($event)"
+[pmOverrides]="overrides()"
+></pm-data-table>}
+@case (19) {<ng-template #t25 let-row><pm-badge
+[tone]="e146(row)"
+>{{ e147(row) }}</pm-badge></ng-template>
+<pm-data-table
+[columns]="e148(t25)"
+[data]="e149()"
+[getRowId]="e150()"
+[emptyState]="e151()"
 label="Tickets"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=pagination]"><pm-pagination
-[page]="e139()"
-[pageCount]="e140()"
-(pageChange)="e141()($event)"
+[page]="e152()"
+[pageCount]="e153()"
+(pageChange)="e154()($event)"
 ></pm-pagination></ng-container></pm-data-table>}
 }`,
 })
@@ -1092,7 +1121,7 @@ export class DataTableStates {
 
   protected e103(t17: TemplateRef<unknown>): DataTableProps<TicketRow>['columns'] {
     return [
-      { key: 'subject', header: 'Ticket', sortable: true, width: 'fill' },
+      { key: 'subject', header: 'Ticket', sortable: true },
       { key: 'requester', header: 'Requester' },
       { key: 'status', header: 'Status', cell: t17 as TemplateRef<never> },
       { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
@@ -1100,32 +1129,7 @@ export class DataTableStates {
   }
 
   protected e104(): DataTableProps<TicketRow>['data'] {
-    return [
-      {
-        id: 'T-2041',
-        subject: 'Webhook retries stop after the first 5xx',
-        requester: 'dana@northwind.example',
-        status: 'open',
-        minutes: 4,
-        note: 'The endpoint answered 503 twice. No third attempt was queued.',
-      },
-      {
-        id: 'T-2038',
-        subject: 'SSO login loops back to the sign-in page',
-        requester: 'm.okafor@lattice.example',
-        status: 'open',
-        minutes: 26,
-        note: 'The identity provider returns a valid assertion. The session cookie is not set.',
-      },
-      {
-        id: 'T-2035',
-        subject: 'Export produces an empty CSV',
-        requester: 'support@brightline.example',
-        status: 'pending',
-        minutes: 91,
-        note: 'The export has a header row and no records for any date range.',
-      },
-    ]
+    return []
   }
 
   protected e105(): DataTableProps<TicketRow>['getRowId'] {
@@ -1133,11 +1137,7 @@ export class DataTableStates {
   }
 
   protected e106(): DataTableProps<TicketRow>['emptyState'] {
-    return {
-      icon: 'search',
-      title: 'No tickets match these filters',
-      description: 'Every conversation is still here — the filters are hiding them.',
-    }
+    return null
   }
 
   protected e107(row: TicketRow): BadgeProps['tone'] {
@@ -1209,8 +1209,8 @@ export class DataTableStates {
   protected e115(t19: TemplateRef<unknown>): DataTableProps<TicketRow>['columns'] {
     return [
       { key: 'subject', header: 'Ticket', sortable: true, width: 'fill' },
-      { key: 'requester', header: 'Requester', width: 'md' },
-      { key: 'status', header: 'Status', cell: t19 as TemplateRef<never>, width: 'sm' },
+      { key: 'requester', header: 'Requester' },
+      { key: 'status', header: 'Status', cell: t19 as TemplateRef<never> },
       { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
     ]
   }
@@ -1267,8 +1267,8 @@ export class DataTableStates {
   protected e121(t20: TemplateRef<unknown>): DataTableProps<TicketRow>['columns'] {
     return [
       { key: 'subject', header: 'Ticket', sortable: true, width: 'fill' },
-      { key: 'requester', header: 'Requester', hideOrder: 1 },
-      { key: 'status', header: 'Status', cell: t20 as TemplateRef<never>, hideOrder: 2 },
+      { key: 'requester', header: 'Requester', width: 'md' },
+      { key: 'status', header: 'Status', cell: t20 as TemplateRef<never>, width: 'sm' },
       { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
     ]
   }
@@ -1325,8 +1325,8 @@ export class DataTableStates {
   protected e127(t21: TemplateRef<unknown>): DataTableProps<TicketRow>['columns'] {
     return [
       { key: 'subject', header: 'Ticket', sortable: true, width: 'fill' },
-      { key: 'requester', header: 'Requester' },
-      { key: 'status', header: 'Status', cell: t21 as TemplateRef<never> },
+      { key: 'requester', header: 'Requester', hideOrder: 1 },
+      { key: 'status', header: 'Status', cell: t21 as TemplateRef<never>, hideOrder: 2 },
       { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
     ]
   }
@@ -1372,32 +1372,24 @@ export class DataTableStates {
     }
   }
 
-  protected e131(): DataTableProps<TicketRow>['columnWidths'] {
-    return { requester: 240 }
-  }
-
-  protected e132() {
-    return (() => {}) as (...args: unknown[]) => unknown
-  }
-
-  protected e133(row: TicketRow): BadgeProps['tone'] {
+  protected e131(row: TicketRow): BadgeProps['tone'] {
     return row.status === 'solved' ? 'success' : 'info'
   }
 
-  protected e134(row: TicketRow) {
+  protected e132(row: TicketRow) {
     return row.status
   }
 
-  protected e135(t22: TemplateRef<unknown>): DataTableProps<TicketRow>['columns'] {
+  protected e133(t22: TemplateRef<unknown>): DataTableProps<TicketRow>['columns'] {
     return [
-      { key: 'subject', header: 'Ticket', sortable: true },
+      { key: 'subject', header: 'Ticket', sortable: true, width: 'fill' },
       { key: 'requester', header: 'Requester' },
       { key: 'status', header: 'Status', cell: t22 as TemplateRef<never> },
       { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
     ]
   }
 
-  protected e136(): DataTableProps<TicketRow>['data'] {
+  protected e134(): DataTableProps<TicketRow>['data'] {
     return [
       {
         id: 'T-2041',
@@ -1426,11 +1418,11 @@ export class DataTableStates {
     ]
   }
 
-  protected e137(): DataTableProps<TicketRow>['getRowId'] {
+  protected e135(): DataTableProps<TicketRow>['getRowId'] {
     return (row: TicketRow) => row.id
   }
 
-  protected e138(): DataTableProps<TicketRow>['emptyState'] {
+  protected e136(): DataTableProps<TicketRow>['emptyState'] {
     return {
       icon: 'search',
       title: 'No tickets match these filters',
@@ -1438,15 +1430,147 @@ export class DataTableStates {
     }
   }
 
-  protected e139(): PaginationProps['page'] {
+  protected e137(): DataTableProps<TicketRow>['columnWidths'] {
+    return { requester: 240 }
+  }
+
+  protected e138() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e139(row: TicketRow): BadgeProps['tone'] {
+    return row.status === 'solved' ? 'success' : 'info'
+  }
+
+  protected e140(row: TicketRow) {
+    return row.status
+  }
+
+  protected e141(
+    t23: TemplateRef<unknown>,
+    t24: TemplateRef<unknown>,
+  ): DataTableProps<TicketRow>['columns'] {
+    return [
+      { key: 'subject', header: 'Ticket', sortable: true },
+      { key: 'requester', header: 'Requester' },
+      { key: 'status', header: 'Status', cell: t23 as TemplateRef<never> },
+      { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
+      { key: 'action', header: 'Action', cell: t24 as TemplateRef<never> },
+    ]
+  }
+
+  protected e142(): DataTableProps<TicketRow>['data'] {
+    return [
+      {
+        id: 'T-2041',
+        subject: 'Webhook retries stop after the first 5xx',
+        requester: 'dana@northwind.example',
+        status: 'open',
+        minutes: 4,
+        note: 'The endpoint answered 503 twice. No third attempt was queued.',
+      },
+      {
+        id: 'T-2038',
+        subject: 'SSO login loops back to the sign-in page',
+        requester: 'm.okafor@lattice.example',
+        status: 'open',
+        minutes: 26,
+        note: 'The identity provider returns a valid assertion. The session cookie is not set.',
+      },
+      {
+        id: 'T-2035',
+        subject: 'Export produces an empty CSV',
+        requester: 'support@brightline.example',
+        status: 'pending',
+        minutes: 91,
+        note: 'The export has a header row and no records for any date range.',
+      },
+    ]
+  }
+
+  protected e143(): DataTableProps<TicketRow>['getRowId'] {
+    return (row: TicketRow) => row.id
+  }
+
+  protected e144(): DataTableProps<TicketRow>['emptyState'] {
+    return {
+      icon: 'search',
+      title: 'No tickets match these filters',
+      description: 'Every conversation is still here — the filters are hiding them.',
+    }
+  }
+
+  protected e145() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e146(row: TicketRow): BadgeProps['tone'] {
+    return row.status === 'solved' ? 'success' : 'info'
+  }
+
+  protected e147(row: TicketRow) {
+    return row.status
+  }
+
+  protected e148(t25: TemplateRef<unknown>): DataTableProps<TicketRow>['columns'] {
+    return [
+      { key: 'subject', header: 'Ticket', sortable: true },
+      { key: 'requester', header: 'Requester' },
+      { key: 'status', header: 'Status', cell: t25 as TemplateRef<never> },
+      { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
+    ]
+  }
+
+  protected e149(): DataTableProps<TicketRow>['data'] {
+    return [
+      {
+        id: 'T-2041',
+        subject: 'Webhook retries stop after the first 5xx',
+        requester: 'dana@northwind.example',
+        status: 'open',
+        minutes: 4,
+        note: 'The endpoint answered 503 twice. No third attempt was queued.',
+      },
+      {
+        id: 'T-2038',
+        subject: 'SSO login loops back to the sign-in page',
+        requester: 'm.okafor@lattice.example',
+        status: 'open',
+        minutes: 26,
+        note: 'The identity provider returns a valid assertion. The session cookie is not set.',
+      },
+      {
+        id: 'T-2035',
+        subject: 'Export produces an empty CSV',
+        requester: 'support@brightline.example',
+        status: 'pending',
+        minutes: 91,
+        note: 'The export has a header row and no records for any date range.',
+      },
+    ]
+  }
+
+  protected e150(): DataTableProps<TicketRow>['getRowId'] {
+    return (row: TicketRow) => row.id
+  }
+
+  protected e151(): DataTableProps<TicketRow>['emptyState'] {
+    return {
+      icon: 'search',
+      title: 'No tickets match these filters',
+      description: 'Every conversation is still here — the filters are hiding them.',
+    }
+  }
+
+  protected e152(): PaginationProps['page'] {
     return 2
   }
 
-  protected e140(): PaginationProps['pageCount'] {
+  protected e153(): PaginationProps['pageCount'] {
     return 7
   }
 
-  protected e141() {
+  protected e154() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
 }
@@ -1471,6 +1595,10 @@ export const states: ComponentStates = {
     },
     { name: 'empty — the chrome gives way to a sentence', expect: { 'data-empty': '' } },
     {
+      name: 'no empty state of its own — the page owns the empty case, and the header stays over no rows',
+      expect: { 'data-empty': null },
+    },
+    {
       name: 'a column that fills — it takes the room the other columns leave',
       expect: { 'data-overflow': 'fit' },
     },
@@ -1487,6 +1615,7 @@ export const states: ComponentStates = {
       expect: { 'data-overflow': 'fit' },
     },
     { name: 'resizable, with the requester as wide as the reader left it' },
+    { name: 'an action in a cell — its press is its own, and the rest of the row opens it' },
     { name: 'with a pagination row' },
   ],
 }

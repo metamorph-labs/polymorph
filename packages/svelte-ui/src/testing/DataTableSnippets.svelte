@@ -4,19 +4,31 @@
    * `structure/data-table.test.ts`. The component renders nothing; a test
    * imports the snippets. `openCell`, `detailOf` and `closableDetail` take
    * their row as `unknown`, because a `DataTable<unknown>` hands them one, and
-   * read it through a cast. `replyDetail` is a detail that holds a field and a
-   * button, for the keyboard's way into a detail.
+   * read it through a cast. `placeCell` draws the row's place in the data, from
+   * one. `replyDetail` is a detail that holds a field and a button, for the
+   * keyboard's way into a detail.
    */
   import Button from '../controls/Button.svelte'
   import Pagination from '../structure/Pagination.svelte'
 
-  export { archive, assignAndClose, closableDetail, detailOf, openCell, pageFour, replyDetail }
+  export {
+    archive,
+    assignAndClose,
+    closableDetail,
+    detailOf,
+    openCell,
+    pageFour,
+    placeCell,
+    replyDetail,
+  }
 </script>
 
 {#snippet openCell(row: unknown)}<Button
     size="sm"
     label={`Open ${(row as { subject: string }).subject}`}
   />{/snippet}
+
+{#snippet placeCell(_row: unknown, index: number)}{index + 1}{/snippet}
 
 {#snippet detailOf({ row }: { row: unknown })}<p>
     Detail of {(row as { subject: string }).subject}

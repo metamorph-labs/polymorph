@@ -88,7 +88,7 @@ disagree about a prop.
 | a member that reads or clones its children (FormField's control, Dialog's trigger, Avatar.Group's `max`) | the same, for a member or a plain element in the snippet, read from the document it renders; a server render reads its members and not its elements ([shells.md](shells.md#the-svelte-renderer)) |
 | a `ReactNode`-typed prop `foo` | a snippet prop `foo` (`{#snippet foo()}…{/snippet}` inside the member's tags) |
 | a render prop `foo: ({ a, b }) => ReactNode` | a snippet prop `foo` with the same object as its parameter (`Snippet<[Arg]>`, `{#snippet rowDetail({ row, close })}`) |
-| a node inside a value (`EmptyStateProps.action`) | a snippet; a function that returns a node (a DataTable column's `cell`) is a snippet with its parameters (`{#snippet cell(row)}`) |
+| a node inside a value (`EmptyStateProps.action`) | a snippet; a function that returns a node (a DataTable column's `cell`) is a snippet with its parameters (`{#snippet cell(row, index)}`) |
 | `import { Button } from '@polymorph/react-ui'` | `import { Button } from '@polymorph/svelte-ui'` |
 | `<Icon name="close" />` | the same; `Icon` ships in `@polymorph/svelte`, and `@polymorph/svelte-ui` re-exports it |
 | a compound part `<Tabs.Content>` | the same: a property of its member |
@@ -134,7 +134,7 @@ write Solid by this mapping ([below](#the-tools-in-svelte-and-solid)).
 | `children` | the member's content: what the caller writes between its tags |
 | a `ReactNode`-typed prop `foo` | the named slot `foo`: content marked `slot="foo"` (`<pm-button slot="footer" label="Done" />`), or an `ng-container` with `ngProjectAs="[slot=foo]"` for text or several nodes |
 | a render prop `foo: ({ a, b }) => ReactNode` | an input `foo` that takes an `ng-template`, rendered with each named value as a variable of that name (`<ng-template #detail let-row="row" let-close="close">`) and the whole object as its `$implicit` |
-| a node inside a value (`EmptyStateProps.action`) | a `NodeTemplate`, an `ng-template`; a function that returns a node (a DataTable column's `cell`) is a `NodeTemplate` of its parameters, whose first is the template's `$implicit` |
+| a node inside a value (`EmptyStateProps.action`) | a `NodeTemplate`, an `ng-template`; a function that returns a node (a DataTable column's `cell`) is a `NodeTemplate` of its parameters, whose first is the template's `$implicit` and all of which are its `args` (`<ng-template #cell let-row let-args="args">`, the row's index `args[1]`) |
 | a ref prop `controlRef: Ref<HTMLInputElement>` | an input `controlRef` that takes a function the member calls with its element and with `null` when it goes, or an object whose `current` it sets |
 | `import { Button } from '@polymorph/react-ui'` | `import { Button } from '@polymorph/angular-ui'`, listed in the component's `imports`, written `<pm-button>` |
 | `<Icon name="close" />` | `<pm-icon name="close" />`; `Icon` ships in `@polymorph/angular`, and `@polymorph/angular-ui` re-exports it |

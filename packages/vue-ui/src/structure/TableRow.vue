@@ -8,12 +8,14 @@
  */
 import { computed, inject } from 'vue'
 
-import { useListening } from '@polymorph/vue'
+import { rowOwnsPress, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/table.module.css'
 
 export interface TableRowProps {
   /**
-   * Adds hover and a pointer cursor; the row's own primary cell still holds the link.
+   * Adds hover and a pointer cursor, and a press on the row calls `onClick`. A press on a
+   * control in a cell (a link, a button, a switch, a field) is the control's and does not. The
+   * row's own primary cell still holds the link.
    */
   interactive?: boolean
   /**
@@ -33,6 +35,10 @@ const emit = defineEmits<{ click: [] }>()
 defineSlots<{ default?: (props: Record<string, never>) => unknown }>()
 const listening = useListening()
 const owner = inject<Record<string, any>>('polymorph:Table', {})
+const press = computed(() => (event: MouseEvent) => {
+  if (event.currentTarget instanceof Element && rowOwnsPress(event.currentTarget, event.target))
+    emit('click')
+})
 const open = computed(() => (event: KeyboardEvent) => {
   if (
     event.key !== 'Enter' ||
@@ -51,7 +57,7 @@ const open = computed(() => (event: KeyboardEvent) => {
     :data-interactive="interactive ? '' : undefined"
     :data-selected="selected ? '' : undefined"
     :aria-selected="owner.grid && selected !== undefined ? selected : undefined"
-    @click="interactive && emit('click')"
+    @click="interactive && listening.click && press($event)"
     @keydown="owner.grid && interactive && listening.click && open($event)"
   >
     <slot />

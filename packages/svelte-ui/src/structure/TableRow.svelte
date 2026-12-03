@@ -8,13 +8,15 @@
  */
 import { getContext, type Snippet } from 'svelte'
 
-import { chainHandlers, joinSlot } from '@polymorph/svelte'
+import { chainHandlers, joinSlot, rowOwnsPress } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/table.module.css'
 
 export interface TableRowProps {
   children?: Snippet
   /**
-   * Adds hover and a pointer cursor; the row's own primary cell still holds the link.
+   * Adds hover and a pointer cursor, and a press on the row calls `onClick`. A press on a
+   * control in a cell (a link, a button, a switch, a field) is the control's and does not. The
+   * row's own primary cell still holds the link.
    */
   interactive?: boolean
   onClick?: () => void
@@ -39,6 +41,10 @@ const listening = {
     return onClick !== undefined
   },
 }
+const press = $derived((event: MouseEvent) => {
+  if (event.currentTarget instanceof Element && rowOwnsPress(event.currentTarget, event.target))
+    onClick?.()
+})
 const open = $derived((event: KeyboardEvent) => {
   if (
     event.key !== 'Enter' ||
@@ -58,7 +64,7 @@ const open = $derived((event: KeyboardEvent) => {
     data-interactive={(interactive) ? '' : undefined}
     data-selected={(selected) ? '' : undefined}
     aria-selected={owner.grid && selected !== undefined ? selected : undefined}
-    onclick={() => { if (interactive) onClick?.() }}
+    onclick={(event) => { if (interactive && listening.click) press(event) }}
     onkeydown={(event) => { if (owner.grid && interactive && listening.click) open(event) }}
     >{@render children?.()
   }</tr

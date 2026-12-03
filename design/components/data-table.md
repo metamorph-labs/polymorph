@@ -1,7 +1,8 @@
 # DataTable
 
 A Table with column definitions, controlled sorting, row selection with bulk actions, row
-expansion, loading skeletons, a required empty state and a pagination slot.
+expansion, loading skeletons, a required empty state (or `null` where the page owns it) and a
+pagination slot.
 
 It is an assembly. Every visible part is Table, Checkbox, Badge, Skeleton, EmptyState,
 Pagination or Button. DataTable adds wiring and laws, not new visuals.
@@ -12,7 +13,7 @@ Pagination or Button. DataTable adds wiring and laws, not new visuals.
 interface Column<Row> {
   key: string
   header: string
-  cell?: (row: Row) => ReactNode        // default: String(row[key])
+  cell?: (row: Row, index: number) => ReactNode // default: String(row[key]); `index` is the row's place in `data`, from 0
   sortable?: boolean
   numeric?: boolean                     // Table's `numeric`: tabular figures, at the system's side of the column
   width?: 'fill' | 'sm' | 'md' | 'lg'   // default: its content's width; `fill` takes the room the other columns leave; `sm`/`md`/`lg` state it
@@ -34,7 +35,7 @@ interface DataTableProps<Row> {
   onSelectionChange?: (next: ReadonlySet<string>) => void
   getRowLabel?: (row: Row) => string                        // the whole name of a row's checkbox: "Select Invoice 12"
   getRowName?: (row: Row) => string                         // the row's own name, "Invoice 12"; `detailsLabel` reads it
-  onRowClick?: (row: Row) => void                           // opens the row; checkbox and disclosure clicks never trigger it
+  onRowClick?: (row: Row) => void                           // opens the row; a press on a control in a cell never triggers it
   rowDetail?: (detail: DataTableRowDetail<Row>) => ReactNode // presence enables expansion; drawn under an open row
   expanded?: ReadonlySet<string>                            // the open rows by id; controlled when given
   defaultExpanded?: ReadonlySet<string>                     // the rows open at first, while the table holds the set
@@ -42,7 +43,7 @@ interface DataTableProps<Row> {
   onExpandedChange?: (next: ReadonlySet<string>) => void    // called with the next set, controlled or not
   bulkActions?: ReactNode                                   // shown while selection.size > 0
   loading?: boolean
-  emptyState: EmptyStateProps                               // required — completeness law
+  emptyState: EmptyStateProps | null                        // required — completeness law; `null` where the page owns the empty case
   pagination?: ReactNode                                    // a <Pagination> or <CursorPagination>, rendered below
   stickyHeader?: boolean
   overflow?: 'fit' | 'scroll'                               // default 'fit': fill columns give up their room before the table pans
@@ -177,7 +178,7 @@ column must keep its width, such as a ledger read across.
 | bulk bar, narrow container | below a `36rem` **container** each cluster takes the whole line (`flex: 1 0 100%`): the count on one line, the actions on the next, full width *(this is DataTable's toolbar row; `36rem` is a rem literal with a comment, because a breakpoint is geometry, not theme)* |
 | pager, narrow container | the Pagination inside wraps its own run of pages (see `pagination.md`), because a pager's length depends on the data: eleven pages means eleven controls |
 | loading | header renders; body = 5 rows × columns of `Skeleton shape="text"` (`textStep="sm"`, width `100%`); `aria-busy` on the region; selection and expansion column skeletons are `circle size={4}`; no row is open while loading |
-| empty | `EmptyState` from `emptyState`, in the body's place (Table chrome hidden); `data-empty` |
+| empty | `EmptyState` from `emptyState`, in the body's place (Table chrome hidden); `data-empty`. With `emptyState` `null`, the table keeps its header over no rows, its name and every other part as with rows, and takes no `data-empty` *(the page around the table owns the empty case: ListPage and SearchPage draw their own EmptyState in the table's place, and a table that also drew one would say it twice. A header over no rows is the smallest table that is still the table, so a reader who reaches it hears its name and its columns. `null` and not an absent prop, so every DataTable still says what it shows with no rows)* |
 | pager | `pagination` holds a Pagination, a CursorPagination, or CursorPagination's `append` form ("Load more"), which adds rows below the ones shown. While the next rows load, the app sets the pager's `pending`, not `loading`: `loading` replaces the body with skeletons, and the rows already read must stay. While the app does something else to the rows (a bulk action, a save), it sets the pager's `disabled`, which both pagers take. The header's select-all then acts on every row shown, which is every row on this page |
 | sorting | delegated to Table.Header `sortable`/`aria-sort`; exactly one sorted column (controlled shape enforces it) |
 
@@ -185,9 +186,13 @@ column must keep its width, such as a ledger read across.
 once its fill columns are at their floor. Columns leave one at a time, the lowest `hideOrder`
 first, and of two with the same order the one further along the row first, until the table
 fits or no column that may leave is drawn. They come back in the reverse order, each once the
-region has room for its whole width. A column without `hideOrder` never leaves. Neither does
-the first data column, which names the row, nor the sorted column, which says what order the
-rows are in, whatever their `hideOrder`. A table that still does not fit pans, as any table
+region has room for its whole width. A column without `hideOrder` never leaves, and neither
+does the sorted column, which says what order the rows are in, whatever its `hideOrder`. The
+first column is not kept for being first: a table whose first column is an id, a date or a
+number often names its rows in the second, and the author knows which column a reader needs
+to tell rows apart, so that column takes no `hideOrder`. No column is a row header for
+assistive technology, because every cell is a `<td>`, so a column that leaves takes no row's
+name with it. A table that still does not fit pans, as any table
 does, and nothing is clipped. In `scroll` no column leaves. The table measures the region it
 is drawn in, Table's scroll port, never the viewport, so the same table leaves different
 columns in a page, a split pane and a card.
@@ -241,8 +246,9 @@ choice with the reader's other preferences.
 
 Entries: plain 3×4, sortable sorted asc, selection with none/some (bulk bar +
 indeterminate header)/all, expandable with every row closed, a row open, a row that takes no
-detail, selection with expansion, loading, empty, a column that fills, the same columns in
-`scroll`, stated widths, columns that leave, resizable, with pagination row.
+detail, selection with expansion, loading, empty, no empty state of its own, a column that
+fills, the same columns in `scroll`, stated widths, columns that leave, resizable, an action in
+a cell of rows that open, with pagination row.
 `requiredSelectors`: `[data-loading]`, `[data-empty]`, plus composed parts' own.
 
 ## Motion
@@ -258,7 +264,9 @@ instant.
 per row); header select-all announces its tri-state via Checkbox semantics.
 
 A row is interactive exactly when `onRowClick` is given, and a click on it calls
-`onRowClick` with the row.
+`onRowClick` with the row. A press on a control in a cell does not: the row's checkbox and
+disclosure, and any link, button, switch, field, menu trigger or other focusable element a
+column's `cell` draws, act on their own press alone (Table's interactive rows).
 
 A row's disclosure is a button with `aria-expanded`, and while its row is open it names the
 detail row with `aria-controls`. Its name says which row it opens, so a list of the page's
@@ -267,6 +275,7 @@ announced and not drawn.
 
 ```contract
 name table from label
+name table from label when no empty state
 announces live:polite when some selected
 click activates on row when plain
 attr expander aria-expanded=false when expandable
@@ -337,6 +346,8 @@ attr resize aria-orientation=vertical when resizable, with the requester as wide
 attr resize aria-valuenow when resizable, with the requester as wide as the reader left it
 key ArrowRight activates on resize when resizable, with the requester as wide as the reader left it
 key ArrowUp nothing on resize when resizable, with the requester as wide as the reader left it
+key Enter nothing on action when an action in a cell
+key Space nothing on action when an action in a cell
 ```
 
 ## Agent

@@ -3183,8 +3183,10 @@ public struct PMDataTableProps<Row> {
   public var columns: [PMDataTableColumn<Row>]
   public var data: [Row]
   public var getRowId: @MainActor (Row) -> String
-  /// Required, because a list without a designed empty state has a bug.
-  public var emptyState: PMEmptyStateProps
+  /// What the table shows in its body's place when it has no rows. Required, because a list without
+  /// a designed empty state has a bug. `null` where the page around the table owns the empty case
+  /// (a ListPage's or a SearchPage's own): the table then keeps its header over no rows.
+  public var emptyState: PMEmptyStateProps?
   public var label: String
   /// Controlled; the type allows exactly one sorted column.
   public var sort: PMDataTableSort?
@@ -3242,7 +3244,7 @@ public struct PMDataTableProps<Row> {
     columns: [PMDataTableColumn<Row>],
     data: [Row],
     getRowId: @escaping @MainActor (Row) -> String,
-    emptyState: PMEmptyStateProps,
+    emptyState: PMEmptyStateProps?,
     label: String,
     sort: PMDataTableSort? = nil,
     onSortChange: (@MainActor (PMDataTableSort) -> Void)? = nil,
@@ -9338,7 +9340,9 @@ public struct PMTableHeaderProps {
 
 /// The props of Table's `Row` part.
 public struct PMTableRowProps {
-  /// Adds hover and a pointer cursor; the row's own primary cell still holds the link.
+  /// Adds hover and a pointer cursor, and a press on the row calls `onClick`. A press on a control
+  /// in a cell (a link, a button, a switch, a field) is the control's and does not. The row's own
+  /// primary cell still holds the link.
   public var interactive: Bool?
   /// Visual only in a table and semantic in a grid, because `aria-selected` belongs to a `grid`.
   /// `undefined` is a third value. Rows that never set `aria-selected` mean the grid has no

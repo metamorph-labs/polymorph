@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -1018,6 +1019,50 @@ describe('DataTable', () => {
     expect(screen.getByRole('cell', { name: '4' })).toBeTruthy()
   })
 
+  it('hands a column’s cell the row’s place in data', () => {
+    table({
+      columns: [{ key: 'place', header: 'No.', cell: (_row, index) => `${index + 1}` }, ...COLUMNS],
+    })
+    const places = screen
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => row.querySelector('td')?.textContent)
+    expect(places).toEqual(['1', '2', '3'])
+  })
+
+  it('leaves a press on a control in a cell to the control, and opens the row from the rest', async () => {
+    const onRowClick = vi.fn()
+    const onAssign = vi.fn()
+    table({
+      onRowClick,
+      columns: [
+        ...COLUMNS,
+        {
+          key: 'assign',
+          header: 'Assign',
+          cell: (row) => <Button size="sm" label={`Assign ${row.subject}`} onClick={onAssign} />,
+        },
+        // A menu a cell opens is drawn in the body, and React passes its presses to the row.
+        {
+          key: 'menu',
+          header: 'More',
+          cell: () => createPortal(<button type="button">Archive</button>, document.body),
+        },
+      ],
+    })
+
+    const assign = screen.getByRole('button', { name: 'Assign SSO loop' })
+    await userEvent.click(assign)
+    assign.focus()
+    await userEvent.keyboard('{Enter}')
+    await userEvent.click(screen.getAllByRole('button', { name: 'Archive' })[1] as HTMLElement)
+    expect(onAssign).toHaveBeenCalledTimes(2)
+    expect(onRowClick).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByRole('cell', { name: 'SSO loop' }))
+    expect(onRowClick).toHaveBeenCalledWith(DATA[1])
+  })
+
   it('starts a new sort ascending and reverses the sorted column', async () => {
     const onSortChange = vi.fn()
     table({ sort: { key: 'subject', direction: 'asc' }, onSortChange })
@@ -1167,6 +1212,24 @@ describe('DataTable', () => {
     expect(root.dataset['empty']).toBe('')
     expect(screen.getByText('Nothing here')).toBeTruthy()
     expect(screen.queryByRole('grid')).toBeNull()
+  })
+
+  it('keeps its header and its name over no rows when the page owns the empty case', () => {
+    const { container } = render(
+      <DataTable
+        columns={COLUMNS}
+        data={[]}
+        getRowId={(row) => row.id}
+        label="Empty"
+        emptyState={null}
+      />,
+    )
+    const root = container.firstElementChild as HTMLElement
+    expect(root.hasAttribute('data-empty')).toBe(false)
+    const grid = screen.getByRole('grid', { name: 'Empty' })
+    expect(grid.querySelectorAll('thead th')).toHaveLength(2)
+    expect(grid.querySelectorAll('tbody tr')).toHaveLength(0)
+    expect(screen.queryByText('Nothing here')).toBeNull()
   })
 
   it('does not type-check without an empty state', () => {

@@ -64,10 +64,10 @@ describe('fitTableColumns', () => {
     expect(fitTableColumns(root, COLUMNS, [])).toEqual(['c', 'b'])
   })
 
-  it('never leaves the first column, a column without an order, or a kept one', () => {
+  it('never leaves a column without an order or a kept one, and leaves the first with one', () => {
     const { root } = table(COLUMN)
-    expect(fitTableColumns(root, COLUMNS, [])).toEqual(['c', 'b', 'd'])
-    expect(fitTableColumns(root, COLUMNS, [], ['b'])).toEqual(['c', 'd'])
+    expect(fitTableColumns(root, COLUMNS, [])).toEqual(['c', 'b', 'a', 'd'])
+    expect(fitTableColumns(root, COLUMNS, [], ['b'])).toEqual(['c', 'a', 'd'])
   })
 
   it('brings columns back in the reverse order, each once the region has room for it', () => {

@@ -357,6 +357,8 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
       ':scope [data-member="data-table"] tbody tr:not([data-detail]) [data-member="button"]',
     // A resizable column's separator, at its header's end.
     resize: ':scope [data-member="data-table"] th [role="separator"]',
+    // A Button a column's own cell draws, in the last column, where no disclosure is.
+    action: ':scope [data-member="data-table"] tbody td:last-child [data-member="button"]',
   },
   Pagination: {
     // Pages are Buttons, which take no part hook, or links with a Button's

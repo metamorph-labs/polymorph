@@ -167,9 +167,9 @@ const dataCell = each('shown', 'column', 'column.key', [
         default: [
           content([
             cond(
-              "typeof cellOf(column, row) === 'string'",
-              [text('cellOf(column, row)')],
-              [render('cellOf(column, row)')],
+              "typeof cellOf(column, row, index) === 'string'",
+              [text('cellOf(column, row, index)')],
+              [render('cellOf(column, row, index)')],
             ),
           ]),
         ],
@@ -415,6 +415,20 @@ const base = {
 
 const small = { size: 'sm' }
 
+// The same columns and an action in a column of its own: a press on the action is the
+// action's, and a press anywhere else in the row opens it.
+const acting = [
+  ...COLUMNS,
+  {
+    key: 'action',
+    header: 'Action',
+    cell: renders(
+      [],
+      fx('Button', { variant: 'ghost', tone: 'neutral', ...small, label: 'Assign' }),
+    ),
+  },
+]
+
 // The ticket's subject takes the room the other columns leave.
 const filling = COLUMNS.map((column) =>
   column.key === 'subject' ? { ...column, width: 'fill' } : column,
@@ -447,9 +461,9 @@ const expandable = {
 /**
  * DataTable (`design/components/data-table.md`): a Table with column
  * definitions, controlled sorting, row selection with bulk actions, loading
- * placeholders, a required empty state and a pagination slot. An assembly:
- * Table, Checkbox, Button, Skeleton, EmptyState and Inline draw everything, and
- * this member adds the wiring.
+ * placeholders, a required empty state (or `null` where the page owns it) and a
+ * pagination slot. An assembly: Table, Checkbox, Button, Skeleton, EmptyState
+ * and Inline draw everything, and this member adds the wiring.
  *
  * The Table is a grid (`TableProps.grid`): one tab stop, the arrow keys between
  * cells, `aria-selected` on rows. DataTable owns every cell, which is the one
@@ -475,8 +489,11 @@ export default describeMember({
     DataTableColumn: `<Row> {
       key: string
       header: string
-      /** Defaults to \`String(row[key])\`, the common case. */
-      cell?: (row: Row) => VNode | string
+      /**
+       * Defaults to \`String(row[key])\`, the common case. \`index\` is the row's place in
+       * \`data\`, from \`0\`, for a cell that numbers its rows.
+       */
+      cell?: (row: Row, index: number) => VNode | string
       sortable?: boolean
       numeric?: boolean
       /** The column's width: its content's when absent. */
@@ -484,7 +501,8 @@ export default describeMember({
       /**
        * The column may leave a \`fit\` table that has no room for it, and this is its place in
        * the order columns leave in: the lowest first. A column without one never leaves, and
-       * neither do the first column, which names the row, and the sorted column.
+       * neither does the sorted column. The first column is no exception: it leaves when it has
+       * an order.
        */
       hideOrder?: number
     }`,
@@ -593,13 +611,14 @@ export default describeMember({
     headerChecked: "allSelected ? true : someSelected ? 'indeterminate' : false",
     bar: 'selectable && selectedCount > 0',
     // Empty and loading are different states: a loading table keeps its header and shows
-    // placeholder rows, and an empty one gives way to the EmptyState.
-    empty: '!loading && data.length === 0',
+    // placeholder rows, and an empty one gives way to the EmptyState, or keeps its header over
+    // no rows when `emptyState` is `null`, because the page owns the empty case.
+    empty: '!loading && data.length === 0 && emptyState !== null',
     // Five placeholder rows while loading.
     skeletons: 'Array.from({ length: 5 }, (_, index) => index)',
     // What a cell shows: the column's own rendering, else the row's value as text.
     cellOf:
-      "(column: DataTableColumn<Row>, row: Row): VNode | string => { if (column.cell !== undefined) return column.cell(row); const value = (row as Record<string, unknown>)[column.key]; return value === undefined || value === null ? '' : String(value) }",
+      "(column: DataTableColumn<Row>, row: Row, index: number): VNode | string => { if (column.cell !== undefined) return column.cell(row, index); const value = (row as Record<string, unknown>)[column.key]; return value === undefined || value === null ? '' : String(value) }",
     // Sorting the sorted column again reverses it. A new column starts ascending, which
     // readers expect.
     sortTo:
@@ -704,21 +723,23 @@ export default describeMember({
       cond(
         'empty',
         [
+          // `empty` holds only with an `emptyState`; the reads are optional because a template's
+          // condition does not narrow the prop's type.
           member(
             'EmptyState',
             {
-              icon: 'emptyState.icon',
-              title: 'emptyState.title',
-              description: 'emptyState.description',
+              icon: 'emptyState?.icon',
+              title: "emptyState?.title ?? ''",
+              description: 'emptyState?.description',
             },
             {
               slots: {
-                action: [render('emptyState.action')],
-                secondaryAction: [render('emptyState.secondaryAction')],
+                action: [render('emptyState?.action')],
+                secondaryAction: [render('emptyState?.secondaryAction')],
               },
               slotWhen: {
-                action: 'emptyState.action !== undefined',
-                secondaryAction: 'emptyState.secondaryAction !== undefined',
+                action: 'emptyState?.action !== undefined',
+                secondaryAction: 'emptyState?.secondaryAction !== undefined',
               },
             },
           ),
@@ -844,6 +865,11 @@ export default describeMember({
       expect: { 'data-empty': '' },
     },
     {
+      name: 'no empty state of its own — the page owns the empty case, and the header stays over no rows',
+      props: { ...base, data: [], emptyState: null },
+      expect: { 'data-empty': null },
+    },
+    {
       name: 'a column that fills — it takes the room the other columns leave',
       props: { ...base, columns: filling },
       expect: { 'data-overflow': 'fit' },
@@ -871,6 +897,10 @@ export default describeMember({
         columnWidths: { requester: 240 },
         onColumnWidthsChange: noop,
       },
+    },
+    {
+      name: 'an action in a cell — its press is its own, and the rest of the row opens it',
+      props: { ...base, columns: acting, onRowClick: noop },
     },
     {
       name: 'with a pagination row',

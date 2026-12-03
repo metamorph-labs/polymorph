@@ -41,8 +41,11 @@ import type { SortDirection } from './Table.svelte'
 export interface DataTableColumn<Row> {
   key: string
   header: string
-  /** Defaults to `String(row[key])`, the common case. */
-  cell?: Snippet<[Row]>
+  /**
+   * Defaults to `String(row[key])`, the common case. `index` is the row's place in
+   * `data`, from `0`, for a cell that numbers its rows.
+   */
+  cell?: Snippet<[Row, number]>
   sortable?: boolean
   numeric?: boolean
   /** The column's width: its content's when absent. */
@@ -50,7 +53,8 @@ export interface DataTableColumn<Row> {
   /**
    * The column may leave a `fit` table that has no room for it, and this is its place in
    * the order columns leave in: the lowest first. A column without one never leaves, and
-   * neither do the first column, which names the row, and the sorted column.
+   * neither does the sorted column. The first column is no exception: it leaves when it has
+   * an order.
    */
   hideOrder?: number
 }
@@ -115,9 +119,12 @@ export interface DataTableProps<Row> {
    */
   defaultExpanded?: ReadonlySet<string>
   /**
-   * Required, because a list without a designed empty state has a bug.
+   * What the table shows in its body's place when it has no rows. Required, because a list
+   * without a designed empty state has a bug. `null` where the page around the table owns the
+   * empty case (a ListPage's or a SearchPage's own): the table then keeps its header over no
+   * rows.
    */
-  emptyState: EmptyStateProps
+  emptyState: EmptyStateProps | null
   /**
    * The open rows by id. Controlled when given; without it the table holds the set.
    */
@@ -329,13 +336,15 @@ const allSelected = $derived(selectable && ids.length > 0 && selectedHere === id
 const someSelected = $derived(selectedHere > 0 && !allSelected)
 const headerChecked = $derived(allSelected ? true : someSelected ? 'indeterminate' : false)
 const bar = $derived(selectable && selectedCount > 0)
-const empty = $derived(!loading && data.length === 0)
+const empty = $derived(!loading && data.length === 0 && emptyState !== null)
 const skeletons = $derived(Array.from({ length: 5 }, (_, index) => index))
-const cellOf = $derived((column: DataTableColumn<Row>, row: Row): RenderNode | string => {
-  if (column.cell !== undefined) return bindSnippet(column.cell, row)
-  const value = (row as Record<string, unknown>)[column.key]
-  return value === undefined || value === null ? '' : String(value)
-})
+const cellOf = $derived(
+  (column: DataTableColumn<Row>, row: Row, index: number): RenderNode | string => {
+    if (column.cell !== undefined) return bindSnippet(column.cell, row, index)
+    const value = (row as Record<string, unknown>)[column.key]
+    return value === undefined || value === null ? '' : String(value)
+  },
+)
 const sortTo = $derived((column: DataTableColumn<Row>): DataTableSort => ({
   key: column.key,
   direction: sort?.key === column.key && sort?.direction === 'asc' ? 'desc' : 'asc',
@@ -460,16 +469,16 @@ onDestroy(() => release3?.())
       ></div
     >{/if
     }{#if empty
-      }{#snippet actionOfEmptyState1()}<Render node={emptyState.action} />{/snippet
+      }{#snippet actionOfEmptyState1()}<Render node={emptyState?.action} />{/snippet
       }{#snippet secondaryActionOfEmptyState2()
-        }<Render node={emptyState.secondaryAction}
+        }<Render node={emptyState?.secondaryAction}
       />{/snippet
       }<EmptyState
-        icon={emptyState.icon}
-        title={emptyState.title}
-        description={emptyState.description}
-        action={emptyState.action !== undefined ? actionOfEmptyState1 : undefined}
-        secondaryAction={emptyState.secondaryAction !== undefined ? secondaryActionOfEmptyState2 : undefined}
+        icon={emptyState?.icon}
+        title={emptyState?.title ?? ''}
+        description={emptyState?.description}
+        action={emptyState?.action !== undefined ? actionOfEmptyState1 : undefined}
+        secondaryAction={emptyState?.secondaryAction !== undefined ? secondaryActionOfEmptyState2 : undefined}
     />{:else
       }<Table {label} caption={label} {stickyHeader} grid={true} multiselectable={selectable}
         ><TableHead
@@ -584,10 +593,10 @@ onDestroy(() => release3?.())
                       class={styles.content}
                       data-width={column.width}
                       data-resized={(widthOf(column) !== undefined) ? '' : undefined}
-                      >{#if typeof cellOf(column, row) === 'string'
-                        }{cellOf(column, row)
+                      >{#if typeof cellOf(column, row, index) === 'string'
+                        }{cellOf(column, row, index)
                       }{:else
-                        }<Render node={cellOf(column, row)}
+                        }<Render node={cellOf(column, row, index)}
                       />{/if
                     }</span
                   ></TableCell

@@ -32,7 +32,8 @@
 // a ripple in the subtle wash under its cells; the Checkbox never opens it, and
 // a row without one is drawn bare, so nothing in it is disabled. Loading draws
 // five rows of Skeletons, the first named "Loading"; no data draws
-// `emptyState` in the body's place.
+// `emptyState` in the body's place, or the header over no rows when it is
+// `null`, because the page owns the empty case.
 //
 // `rowDetail` turns expansion on, in the list and in the table. Each row gets
 // a disclosure after its Checkbox and before its cells, in a column one hit
@@ -156,7 +157,8 @@ object PMDataTable : PMDataTableRendering {
         val narrow = window < PMGeometry.compactWidth || (own?.let { it < PMGeometry.compactWidth } ?: false)
         val layout = LocalPMDataTableLayout.current ?: if (narrow) PMDataTableLayout.List else PMDataTableLayout.Table
         val loading = props.loading ?: false
-        val empty = !loading && props.data.isEmpty()
+        val emptyState = props.emptyState
+        val empty = !loading && props.data.isEmpty() && emptyState != null
         val selection = props.selection ?: emptySet()
         val messages = props.messages ?: strings.dataTable
         // The table's own set of open rows. It follows every change, whoever
@@ -202,12 +204,12 @@ object PMDataTable : PMDataTableRendering {
                 }
             }
             when {
-                empty -> PMEmptyState(
-                    action = props.emptyState.action,
-                    description = props.emptyState.description,
-                    icon = props.emptyState.icon,
-                    secondaryAction = props.emptyState.secondaryAction,
-                    title = props.emptyState.title,
+                empty && emptyState != null -> PMEmptyState(
+                    action = emptyState.action,
+                    description = emptyState.description,
+                    icon = emptyState.icon,
+                    secondaryAction = emptyState.secondaryAction,
+                    title = emptyState.title,
                 )
                 layout == PMDataTableLayout.Table -> table.Grid(loading)
                 else -> table.List(loading)

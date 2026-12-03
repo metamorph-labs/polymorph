@@ -1216,7 +1216,7 @@ fun <Row> PMDataTable(
     columns: List<PMDataTableColumn<Row>>,
     data: List<Row>,
     getRowId: (Row) -> String,
-    emptyState: PMEmptyStateProps,
+    emptyState: PMEmptyStateProps?,
     label: String,
     sort: PMDataTableSort? = null,
     onSortChange: ((PMDataTableSort) -> Unit)? = null,

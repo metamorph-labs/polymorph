@@ -13,6 +13,7 @@ import {
   SlotTemplate,
   derived,
   ownerOf,
+  rowOwnsPress,
   useMember,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/structure/table.module.css'
@@ -21,7 +22,9 @@ import type { TableOwner } from './Table'
 /** Table.Row: a row, a `<tr>`: the inputs it takes, by the React member's prop names. */
 export interface TableRowProps {
   /**
-   * Adds hover and a pointer cursor; the row's own primary cell still holds the link.
+   * Adds hover and a pointer cursor, and a press on the row calls `onClick`. A press on a
+   * control in a cell (a link, a button, a switch, a field) is the control's and does not. The
+   * row's own primary cell still holds the link.
    */
   interactive?: boolean
   /**
@@ -53,7 +56,9 @@ export interface TableRowProps {
 })
 export class TableRow {
   /**
-   * Adds hover and a pointer cursor; the row's own primary cell still holds the link.
+   * Adds hover and a pointer cursor, and a press on the row calls `onClick`. A press on a
+   * control in a cell (a link, a button, a switch, a field) is the control's and does not. The
+   * row's own primary cell still holds the link.
    */
   readonly interactive = input<
     Exclude<TableRowProps['interactive'], undefined>,
@@ -77,6 +82,10 @@ export class TableRow {
   })
   protected readonly $p = this.$.props
   protected readonly owner = ownerOf<TableOwner>('Table')
+  protected readonly press = derived(() => (event: MouseEvent) => {
+    if (event.currentTarget instanceof Element && rowOwnsPress(event.currentTarget, event.target))
+      this.$.emit(this.onClick, 'onClick')
+  })
   protected readonly open = derived(() => (event: KeyboardEvent) => {
     if (
       event.key !== 'Enter' ||
@@ -89,7 +98,7 @@ export class TableRow {
   })
 
   constructor() {
-    this.$.listen('click', () => this.h1())
+    this.$.listen('click', ($event) => this.h1($event))
   }
 
   protected e1() {
@@ -108,9 +117,9 @@ export class TableRow {
     return this.owner.grid && this.$p.selected !== undefined ? this.$p.selected : undefined
   }
 
-  protected h1(): void {
-    if (this.$p.interactive) {
-      this.$.emit(this.onClick, 'onClick')
+  protected h1($event: MouseEvent): void {
+    if (this.$p.interactive && this.$.listening(this.onClick, 'onClick')) {
+      this.press.value($event)
     }
   }
 

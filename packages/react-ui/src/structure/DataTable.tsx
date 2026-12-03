@@ -37,9 +37,10 @@ import { TableStoodFor } from './table-parts'
  *
  * An assembly: Table, Checkbox, Button, Skeleton and EmptyState draw everything.
  * It adds wiring and two rules that hand-built tables miss. `emptyState` is
- * required, so the empty case is designed before production. Sorting and
- * selection are *controlled*, because a self-sorting table sorts only the
- * visible page, which is silently wrong once the data is paginated.
+ * required, so the empty case is designed before production, and `null` says
+ * the page around the table designed it. Sorting and selection are
+ * *controlled*, because a self-sorting table sorts only the visible page,
+ * which is silently wrong once the data is paginated.
  *
  * `rowDetail` lets a row show more under itself. An open row affects only
  * itself, where a sort or a selection reaches past the visible page, so the
@@ -71,16 +72,19 @@ export type DataTableOverflow = 'fit' | 'scroll'
 export interface DataTableColumn<Row> {
   key: string
   header: string
-  /** Defaults to `String(row[key])`, the common case. */
-  cell?: (row: Row) => ReactNode
+  /**
+   * Defaults to `String(row[key])`, the common case. `index` is the row's place in `data`,
+   * from `0`, for a cell that numbers its rows.
+   */
+  cell?: (row: Row, index: number) => ReactNode
   sortable?: boolean
   numeric?: boolean
   /** The column's width: its content's when absent. */
   width?: DataTableColumnWidth
   /**
    * The column may leave a `fit` table that has no room for it, and this is its place in the
-   * order columns leave in: the lowest first. A column without one never leaves, and neither do
-   * the first column, which names the row, and the sorted column.
+   * order columns leave in: the lowest first. A column without one never leaves, and neither
+   * does the sorted column. The first column is no exception: it leaves when it has an order.
    */
   hideOrder?: number
 }
@@ -197,8 +201,13 @@ export interface DataTableProps<Row> {
   /** Called with the next set of open rows, controlled or not. */
   onExpandedChange?: (next: ReadonlySet<string>) => void
   loading?: boolean
-  /** Required, because a list without a designed empty state has a bug. */
-  emptyState: EmptyStateProps
+  /**
+   * What the table shows in its body's place when it has no rows. Required, because a list
+   * without a designed empty state has a bug. `null` where the page around the table owns the
+   * empty case (a ListPage's or a SearchPage's own): the table then keeps its header over no
+   * rows.
+   */
+  emptyState: EmptyStateProps | null
   /** A `Pagination` or a `CursorPagination`, rendered below the table. */
   pagination?: ReactNode
   stickyHeader?: boolean
@@ -344,8 +353,9 @@ export function DataTable<Row>({
   const someSelected = selectedHere > 0 && !allSelected
 
   // Empty and loading are different states. A loading table keeps its header and
-  // shows placeholder rows. An empty one is replaced by the EmptyState.
-  const empty = !loading && data.length === 0
+  // shows placeholder rows. An empty one is replaced by the EmptyState, or keeps
+  // its header over no rows when the page owns the empty case.
+  const empty = !loading && data.length === 0 ? emptyState : null
 
   /*
    * Add or remove the visible rows, never replace the set. `selection` spans all
@@ -481,7 +491,7 @@ export function DataTable<Row>({
       className={styles.table}
       data-overflow={overflow}
       data-loading={loading ? '' : undefined}
-      data-empty={empty ? '' : undefined}
+      data-empty={empty !== null ? '' : undefined}
       aria-busy={loading ? true : undefined}
       {...memberAttr('DataTable')}
     >
@@ -504,8 +514,8 @@ export function DataTable<Row>({
         </div>
       ) : null}
 
-      {empty ? (
-        <EmptyState {...emptyState} />
+      {empty !== null ? (
+        <EmptyState {...empty} />
       ) : (
         // A grid: one tab stop, arrow keys between cells, `aria-selected` on
         // rows. DataTable owns every cell, the only case where taking the arrow
@@ -721,7 +731,7 @@ export function DataTable<Row>({
                         {shown.map((column) => (
                           <Table.Cell key={column.key} numeric={column.numeric}>
                             <Content column={column} resized={widthOf(column)}>
-                              {column.cell ? column.cell(row) : defaultCell(row, column.key)}
+                              {column.cell ? column.cell(row, index) : defaultCell(row, column.key)}
                             </Content>
                           </Table.Cell>
                         ))}
