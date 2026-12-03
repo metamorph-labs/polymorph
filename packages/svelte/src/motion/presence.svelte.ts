@@ -4,6 +4,7 @@ import {
   animateProperty,
   animateTo,
   readMotionEnvironment,
+  reflowPlace,
   resolveBinding,
   setFrame,
   type BindingName,
@@ -147,13 +148,13 @@ export function usePresence(
 }
 
 /**
- * Slides an element from its old place to its new one when an element beside
- * it is added or removed (first, last, invert, play), with the spring the
- * binding names, as the React foundation's `layoutBinding` does. Its place is
- * its offset in its offset parent, read on mount, after each change to its
- * parent's children, and when its parent resizes, which only records the new
- * place. A slide already running is part of where the element starts from.
- * An element on its way out does not slide.
+ * Slides an element from its old place to its new one when an element beside it
+ * is added or removed (first, last, invert, play), with the spring the binding
+ * names, as the React foundation's `layoutBinding` does. Its place is
+ * `reflowPlace`'s, read on mount, after each change to its parent's children,
+ * and when its parent resizes, which only records the new place. A slide
+ * already running is part of where the element starts from. An element on its
+ * way out does not slide.
  */
 function useReflow(
   element: () => HTMLElement | null,
@@ -164,10 +165,9 @@ function useReflow(
     const target = element()
     const parent = target?.parentElement
     if (!target || !parent) return
-    const measure = () => ({ x: target.offsetLeft, y: target.offsetTop })
-    let place = measure()
+    let place = reflowPlace(target)
     const slide = () => {
-      const next = measure()
+      const next = reflowPlace(target)
       const previous = place
       place = next
       if (!present()) return
@@ -193,7 +193,7 @@ function useReflow(
       typeof ResizeObserver === 'undefined'
         ? undefined
         : new ResizeObserver(() => {
-            place = measure()
+            place = reflowPlace(target)
           })
     resize?.observe(parent)
     return () => {

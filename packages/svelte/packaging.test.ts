@@ -166,7 +166,7 @@ describe('the motion surface stays on its subpath', () => {
 
   it('re-exports none of the engine internals the presences run on', () => {
     const named = ['dist/motion/index.js', 'dist/motion/index.d.ts'].flatMap((path) =>
-      ['animateTo', 'animateProperty', 'setFrame']
+      ['animateTo', 'animateProperty', 'reflowPlace', 'setFrame']
         .filter((name) => code(path).includes(name))
         .map((name) => `${path}: ${name}`),
     )

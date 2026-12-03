@@ -25,6 +25,7 @@ import {
   animateTo,
   projectedOrigin,
   readMotionEnvironment,
+  reflowPlace,
   resolveBinding,
   setFrame,
   stillMotionEnvironment,
@@ -449,15 +450,19 @@ export function MotionSurface({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [present, animateKey, exitKey, complete, id])
 
-  // Remaining siblings slide into a dismissed sibling's gap (first, last, invert, play).
+  // Remaining siblings slide into a dismissed sibling's gap (first, last, invert, play). The place
+  // is read after each render, after each change to the parent's children and when the parent
+  // resizes, which only records it. A sibling's removal re-renders no other sibling, so the change
+  // to the parent's children is what moves the rest, as it is in the other foundations.
   const offset = useRef<{ x: number; y: number } | null>(null)
-  useLayoutEffect(() => {
+  const leaving = useRef(!present)
+  const slide = useCallback(() => {
     const target = element.current
     if (!target || !layout) return
-    const next = { x: target.offsetLeft, y: target.offsetTop }
+    const next = reflowPlace(target)
     const previous = offset.current
     offset.current = next
-    if (!previous || !present) return
+    if (!previous || leaving.current) return
     const dx = previous.x - next.x
     const dy = previous.y - next.y
     if (dx === 0 && dy === 0) return
@@ -471,7 +476,29 @@ export function MotionSurface({
       layout.transition,
       `translate(${dx + now.e}px, ${dy + now.f}px)`,
     )
+  }, [layout])
+  useLayoutEffect(() => {
+    leaving.current = !present
+    slide()
   })
+  useLayoutEffect(() => {
+    const parent = node?.parentElement
+    if (!node || !parent || !layout) return
+    const mutation =
+      typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(slide)
+    mutation?.observe(parent, { childList: true })
+    const resize =
+      typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(() => {
+            offset.current = reflowPlace(node)
+          })
+    resize?.observe(parent)
+    return () => {
+      mutation?.disconnect()
+      resize?.disconnect()
+    }
+  }, [node, layout, slide])
 
   if (!resolved) {
     throw new Error(

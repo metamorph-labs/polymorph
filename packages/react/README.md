@@ -33,13 +33,13 @@ It contains:
   files allowed to import the icon set, so no icon library runs in the application. `BrandMark`
   draws the few third-party marks (`google`, `microsoft`, `github`) from the engine's brand data
   (`BRAND_DRAWINGS`), which every other framework's foundation draws in its own `BrandMark`.
-- **The motion presence components** (`@polymorph/react/motion`): `MotionSurface`,
-  `MotionPresence` and `MotionIndicator`, on top of the engine's motion module. The subpath also
-  re-exports that module by name, without `animateTo`, `animateProperty` and `setFrame`, which only
+- **The motion presence components** (`@polymorph/react/motion`): `MotionSurface`, `MotionPresence`
+  and `MotionIndicator`, on top of the engine's motion module. The subpath also re-exports that
+  module by name, without `animateTo`, `animateProperty`, `reflowPlace` and `setFrame`, which only
   the presence components call. A member names a binding from `design/motion/motion.json`; the
-  engine resolves it and runs it on the browser's Web Animations API, with no animation library.
-  The subpath is for member internals, so it is not a root export. Application code composes
-  members and never sees a duration or a spring. See [docs/motion.md](../../docs/motion.md).
+  engine resolves it and runs it on the browser's Web Animations API, with no animation library. The
+  subpath is for member internals, so it is not a root export. Application code composes members and
+  never sees a duration or a spring. See [docs/motion.md](../../docs/motion.md).
 - **The run-time screen renderer** (`@polymorph/react/screen`): `ScreenView` draws a
   `polymorph-screen/1` document a model writes, or the model's answer as text while it streams,
   with the members the application passes, at run time and with no build. Everything a document

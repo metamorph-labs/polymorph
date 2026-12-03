@@ -208,7 +208,10 @@ functions stay out of those surfaces: a member names a binding and never sees a 
   its velocity to the next one.
 - **Presence.** `presence.tsx`, in the React part, keeps leaving children mounted until every
   surface inside them has finished its exit, and animates a `layoutBinding` reflow by FLIP on
-  `transform`. `indicator.tsx` moves an always-present marker between measured positions on a
+  `transform`. A reflow reads its place with `reflowPlace` after each change to the parent's
+  children, in every foundation: the offset in the offset parent, plus that parent's own offset
+  when the window places it, because the toast viewport is pinned to the window's bottom edge and
+  moves as it grows or shrinks. `indicator.tsx` moves an always-present marker between measured positions on a
   spring. Each other web foundation's `src/motion/presence` module does the same job for its
   framework. `slideIndicator`, in the engine's root, starts SegmentedControl's chip at the segment
   it left and lets the recipe's own transition carry it, the same way in every framework.
