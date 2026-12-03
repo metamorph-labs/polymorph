@@ -6,11 +6,14 @@
  */
 import type { ComponentStates } from '@polymorph/solid'
 
+import Avatar from './Avatar'
 import Badge from './Badge'
+import Button from '../controls/Button'
 import Card from './Card'
 import Carousel from './Carousel'
 import Image from './Image'
 import Inline from '../layout/Inline'
+import Meter from './Meter'
 import Stack from '../layout/Stack'
 
 export const states: ComponentStates = {
@@ -231,6 +234,94 @@ export const states: ComponentStates = {
         </Card>
       ),
       expect: { 'data-interactive': '', 'data-media': '' },
+    },
+    {
+      name: 'small — the pane inset, for a card that is one of many',
+      render: (overrides = {}) => (
+        <Card size="sm" {...overrides}>
+          <Stack gap={3}>
+            <Inline gap={2}>
+              <Badge tone="accent">Open</Badge>
+              <Badge>Billing</Badge>
+            </Inline>
+            <p>A card is a bounded surface. What goes in it composes freely.</p>
+          </Stack>
+        </Card>
+      ),
+      expect: { 'data-size': 'sm' },
+    },
+    {
+      name: 'a record — a mark, a name, a line under it and a status, then the measure',
+      render: (overrides = {}) => (
+        <Card
+          title="Priya Raman"
+          description="Design lead, Platform"
+          leading={<Avatar name="Priya Raman" />}
+          trailing={<Badge tone="success">Available</Badge>}
+          {...overrides}
+        >
+          <Meter label="Load" value={6} max={8} valueText="6 of 8 issues" />
+        </Card>
+      ),
+    },
+    {
+      name: 'a linked record under a picture — the link covers the name and the status',
+      render: (overrides = {}) => (
+        <Card
+          size="sm"
+          href="#album-harbour"
+          label="Open the album Harbour"
+          title="Harbour"
+          description="24 photographs"
+          media={
+            <Image
+              src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
+              alt="A harbour at dusk"
+              aspectRatio={1.7777777777777777}
+              fit="cover"
+            />
+          }
+          trailing={<Badge>Shared</Badge>}
+          {...overrides}
+        />
+      ),
+      expect: { 'data-interactive': '', 'data-media': '', 'data-size': 'sm' },
+    },
+    {
+      name: 'a record whose name and line are long — they wrap inside the card',
+      render: (overrides = {}) => (
+        <Card
+          size="sm"
+          title="quarterly-reconciliation-of-the-eu-west-production-ledgers-and-their-archives"
+          description="Owned by the finance platform team; quarterly-reconciliation-of-the-eu-west-production-ledgers-and-their-archives-0001-of-0042"
+          leading={<Avatar name="Finance Platform" />}
+          trailing={<Badge tone="warning">Overdue</Badge>}
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'a record with a control at its end — in a card with no link it takes its own press',
+      render: (overrides = {}) => (
+        <Card
+          title="Priya Raman"
+          description="Design lead, Platform"
+          leading={<Avatar name="Priya Raman" />}
+          trailing={
+            <Button
+              variant="ghost"
+              tone="neutral"
+              size="sm"
+              iconOnly={true}
+              icon="overflow"
+              label="More for Priya Raman"
+            />
+          }
+          {...overrides}
+        >
+          <Meter label="Load" value={6} max={8} valueText="6 of 8 issues" />
+        </Card>
+      ),
     },
   ],
 }

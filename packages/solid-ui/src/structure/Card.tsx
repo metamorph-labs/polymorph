@@ -13,6 +13,7 @@ import {
   agentPress,
   appNavigation,
   claimSlot,
+  classes,
   createDerived,
   devWarning,
   elementRef,
@@ -38,6 +39,10 @@ export interface CardProps {
   as?: 'div' | 'section' | 'article'
   children?: JSX.Element
   /**
+   * One line under the title that says what the record is: a role, an owner, a place.
+   */
+  description?: string
+  /**
    * The title's element, `2` by default; it changes the outline, never the look.
    */
   headingLevel?: 2 | 3 | 4
@@ -49,6 +54,10 @@ export interface CardProps {
    * The navigation's accessible name.
    */
   label?: string
+  /**
+   * One mark before the title: an Avatar or an Icon. Not a control.
+   */
+  leading?: JSX.Element
   /**
    * A picture at the top of the card, edge to edge and clipped to the card's corners: an Image,
    * or a Carousel of them. In a linked card its controls stay operable, and a press on the
@@ -69,15 +78,24 @@ export interface CardProps {
   size?: 'sm' | 'md'
   /**
    * The card's heading, drawn before the children in the section-heading recipe Dashboard.Panel
-   * and SettingsRow.Group use.
+   * and SettingsRow.Group use. In a record (a card with `href`, `leading`, `description` or
+   * `trailing`) it is the record's name, drawn as a name.
    */
   title?: string
+  /**
+   * One member at the end of the title's row: a Badge. In a card that is not a link it may be a
+   * control, such as a Menu; a linked card's link covers it, as it covers the children.
+   */
+  trailing?: JSX.Element
 }
 
 /** A bordered surface that groups related content. */
 export default function Card(given: CardProps): JSX.Element {
   const props = mergeProps(
-    { as: 'div', headingLevel: 2 } as Defaults<CardProps, 'as' | 'headingLevel'>,
+    { as: 'div', headingLevel: 2, size: 'md' } as Defaults<
+      CardProps,
+      'as' | 'headingLevel' | 'size'
+    >,
     claimSlot(given),
   )
   return scope(() => {
@@ -85,8 +103,19 @@ export default function Card(given: CardProps): JSX.Element {
     const cover = elementRef<HTMLElement>()
     const mediaPart = elementRef<HTMLElement>()
     const root = elementRef<HTMLElement>()
+    const childrenSlot = resolveSlot(() => props.children)
+    const leadingSlot = resolveSlot(() => props.leading)
     const mediaSlot = resolveSlot(() => props.media)
+    const trailingSlot = resolveSlot(() => props.trailing)
     const titleId = createDerived(() => `${uid}-title`)
+    const headed = createDerived(
+      () =>
+        props.description !== undefined ||
+        Boolean(leadingSlot.filled()) ||
+        Boolean(trailingSlot.filled()),
+    )
+    const record = createDerived(() => props.href !== undefined || headed.value)
+    const alone = createDerived(() => !childrenSlot.filled())
     const navigatesHere = createDerived(
       () =>
         (event: MouseEvent): boolean =>
@@ -192,6 +221,7 @@ export default function Card(given: CardProps): JSX.Element {
           props.title !== undefined && props.as !== 'div' ? titleId.value : undefined
         }
         data-interactive={props.href !== undefined ? '' : undefined}
+        data-size={props.size}
         data-media={mediaSlot.filled() ? '' : undefined}
         data-p={
           mediaSlot.filled() || props.patch?.p === undefined ? undefined : String(props.patch.p)
@@ -237,18 +267,61 @@ export default function Card(given: CardProps): JSX.Element {
                   : String(props.patch.py)
               }
             >
-              {props.title !== undefined ? (
+              {headed.value ? (
+                <div
+                  class={classes(styles.header, alone.value ? styles.alone : undefined)}
+                  data-card-part="header"
+                >
+                  {leadingSlot.filled() ? (
+                    <div class={styles.leading} data-card-part="leading">
+                      {leadingSlot()}
+                    </div>
+                  ) : null}
+                  {/* text */}
+                  <div class={styles.text}>
+                    {props.title !== undefined ? (
+                      <Dynamic
+                        component={
+                          props.headingLevel === 4 ? 'h4' : props.headingLevel === 3 ? 'h3' : 'h2'
+                        }
+                        class={classes(
+                          styles.title,
+                          record.value ? styles.name : undefined,
+                          alone.value ? styles.alone : undefined,
+                        )}
+                        id={titleId.value}
+                      >
+                        {props.title}
+                      </Dynamic>
+                    ) : null}
+                    {props.description !== undefined ? (
+                      <p class={styles.description} data-card-part="description">
+                        {props.description}
+                      </p>
+                    ) : null}
+                  </div>
+                  {trailingSlot.filled() ? (
+                    <div class={styles.trailing} data-card-part="trailing">
+                      {trailingSlot()}
+                    </div>
+                  ) : null}
+                </div>
+              ) : props.title !== undefined ? (
                 <Dynamic
                   component={
                     props.headingLevel === 4 ? 'h4' : props.headingLevel === 3 ? 'h3' : 'h2'
                   }
-                  class={styles.title}
+                  class={classes(
+                    styles.title,
+                    record.value ? styles.name : undefined,
+                    alone.value ? styles.alone : undefined,
+                  )}
                   id={titleId.value}
                 >
                   {props.title}
                 </Dynamic>
               ) : null}
-              {props.children}
+              {childrenSlot()}
               {props.href !== undefined ? (
                 <a
                   class={styles.cover}
@@ -262,16 +335,59 @@ export default function Card(given: CardProps): JSX.Element {
           </>
         ) : (
           <>
-            {props.title !== undefined ? (
+            {headed.value ? (
+              <div
+                class={classes(styles.header, alone.value ? styles.alone : undefined)}
+                data-card-part="header"
+              >
+                {leadingSlot.filled() ? (
+                  <div class={styles.leading} data-card-part="leading">
+                    {leadingSlot()}
+                  </div>
+                ) : null}
+                {/* text */}
+                <div class={styles.text}>
+                  {props.title !== undefined ? (
+                    <Dynamic
+                      component={
+                        props.headingLevel === 4 ? 'h4' : props.headingLevel === 3 ? 'h3' : 'h2'
+                      }
+                      class={classes(
+                        styles.title,
+                        record.value ? styles.name : undefined,
+                        alone.value ? styles.alone : undefined,
+                      )}
+                      id={titleId.value}
+                    >
+                      {props.title}
+                    </Dynamic>
+                  ) : null}
+                  {props.description !== undefined ? (
+                    <p class={styles.description} data-card-part="description">
+                      {props.description}
+                    </p>
+                  ) : null}
+                </div>
+                {trailingSlot.filled() ? (
+                  <div class={styles.trailing} data-card-part="trailing">
+                    {trailingSlot()}
+                  </div>
+                ) : null}
+              </div>
+            ) : props.title !== undefined ? (
               <Dynamic
                 component={props.headingLevel === 4 ? 'h4' : props.headingLevel === 3 ? 'h3' : 'h2'}
-                class={styles.title}
+                class={classes(
+                  styles.title,
+                  record.value ? styles.name : undefined,
+                  alone.value ? styles.alone : undefined,
+                )}
                 id={titleId.value}
               >
                 {props.title}
               </Dynamic>
             ) : null}
-            {props.children}
+            {childrenSlot()}
             {props.href !== undefined ? (
               <a
                 class={styles.cover}

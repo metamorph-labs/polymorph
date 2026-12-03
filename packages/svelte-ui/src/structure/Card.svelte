@@ -33,6 +33,10 @@ export interface CardProps {
   as?: 'div' | 'section' | 'article'
   children?: Snippet
   /**
+   * One line under the title that says what the record is: a role, an owner, a place.
+   */
+  description?: string
+  /**
    * The title's element, `2` by default; it changes the outline, never the look.
    */
   headingLevel?: 2 | 3 | 4
@@ -44,6 +48,10 @@ export interface CardProps {
    * The navigation's accessible name.
    */
   label?: string
+  /**
+   * One mark before the title: an Avatar or an Icon. Not a control.
+   */
+  leading?: Snippet
   /**
    * A picture at the top of the card, edge to edge and clipped to the card's corners: an Image,
    * or a Carousel of them. In a linked card its controls stay operable, and a press on the
@@ -64,9 +72,15 @@ export interface CardProps {
   size?: 'sm' | 'md'
   /**
    * The card's heading, drawn before the children in the section-heading recipe Dashboard.Panel
-   * and SettingsRow.Group use.
+   * and SettingsRow.Group use. In a record (a card with `href`, `leading`, `description` or
+   * `trailing`) it is the record's name, drawn as a name.
    */
   title?: string
+  /**
+   * One member at the end of the title's row: a Badge. In a card that is not a link it may be a
+   * control, such as a Menu; a linked card's link covers it, as it covers the children.
+   */
+  trailing?: Snippet
 }
 </script>
 
@@ -74,14 +88,17 @@ export interface CardProps {
 let {
   as = 'div',
   children,
+  description,
   headingLevel = 2,
   href,
   label: labelOwn,
+  leading,
   media,
   onNavigate,
   patch,
-  size,
+  size = 'md',
   title,
+  trailing,
 }: CardProps = $props()
 const uid = $props.id()
 const joined = joinSlot(undefined, () => ({ label: labelOwn, size: size }))
@@ -97,14 +114,25 @@ const slots = {
   get default() {
     return children
   },
+  get leading() {
+    return leading
+  },
   get media() {
     return media
+  },
+  get trailing() {
+    return trailing
   },
 }
 let cover = $state<HTMLElement | null>(null)
 let mediaPart = $state<HTMLElement | null>(null)
 let root = $state<HTMLElement | null>(null)
 const titleId = $derived(`${uid}-title`)
+const headed = $derived(
+  description !== undefined || Boolean(slots.leading) || Boolean(slots.trailing),
+)
+const record = $derived(href !== undefined || headed)
+const alone = $derived(!slots.default)
 const navigatesHere = $derived(
   (event: MouseEvent): boolean =>
     !event.defaultPrevented &&
@@ -207,6 +235,7 @@ onDestroy(() => release4?.())
     class={styles.card}
     aria-labelledby={title !== undefined && as !== 'div' ? titleId : undefined}
     data-interactive={(href !== undefined) ? '' : undefined}
+    data-size={size}
     data-media={(slots.media) ? '' : undefined}
     data-p={slots.media || patch?.p === undefined ? undefined : String(patch.p)}
     data-px={slots.media || patch?.px === undefined ? undefined : String(patch.px)}
@@ -227,14 +256,38 @@ onDestroy(() => release4?.())
         data-p={!slots.media || patch?.p === undefined ? undefined : String(patch.p)}
         data-px={!slots.media || patch?.px === undefined ? undefined : String(patch.px)}
         data-py={!slots.media || patch?.py === undefined ? undefined : String(patch.py)}
-        >{#if title !== undefined
-          }<svelte:element
-            this={headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'}
-            class={styles.title}
-            id={titleId}
-            >{title
-          }</svelte:element
-        >{/if
+        >{#if headed
+          }<div class={[styles.header, alone ? styles.alone : undefined]} data-card-part="header"
+            >{#if slots.leading
+              }<div class={styles.leading} data-card-part="leading">{@render leading?.()}</div
+            >{/if
+            }<div class={styles.text}
+              >{#if title !== undefined
+                }<svelte:element
+                  this={headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'}
+                  class={[styles.title, record ? styles.name : undefined, alone ? styles.alone : undefined]}
+                  id={titleId}
+                  >{title
+                }</svelte:element
+              >{/if
+              }{#if description !== undefined
+                }<p class={styles.description} data-card-part="description">{description}</p
+              >{/if
+            }</div
+            >{#if slots.trailing
+              }<div class={styles.trailing} data-card-part="trailing">{@render trailing?.()}</div
+            >{/if
+          }</div
+        >{:else
+          }{#if title !== undefined
+            }<svelte:element
+              this={headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'}
+              class={[styles.title, record ? styles.name : undefined, alone ? styles.alone : undefined]}
+              id={titleId}
+              >{title
+            }</svelte:element
+          >{/if
+        }{/if
         }{@render children?.()
         }{#if href !== undefined
           }<a
@@ -247,14 +300,38 @@ onDestroy(() => release4?.())
         >{/if
       }</div
     >{:else
-      }{#if title !== undefined
-        }<svelte:element
-          this={headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'}
-          class={styles.title}
-          id={titleId}
-          >{title
-        }</svelte:element
-      >{/if
+      }{#if headed
+        }<div class={[styles.header, alone ? styles.alone : undefined]} data-card-part="header"
+          >{#if slots.leading
+            }<div class={styles.leading} data-card-part="leading">{@render leading?.()}</div
+          >{/if
+          }<div class={styles.text}
+            >{#if title !== undefined
+              }<svelte:element
+                this={headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'}
+                class={[styles.title, record ? styles.name : undefined, alone ? styles.alone : undefined]}
+                id={titleId}
+                >{title
+              }</svelte:element
+            >{/if
+            }{#if description !== undefined
+              }<p class={styles.description} data-card-part="description">{description}</p
+            >{/if
+          }</div
+          >{#if slots.trailing
+            }<div class={styles.trailing} data-card-part="trailing">{@render trailing?.()}</div
+          >{/if
+        }</div
+      >{:else
+        }{#if title !== undefined
+          }<svelte:element
+            this={headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'}
+            class={[styles.title, record ? styles.name : undefined, alone ? styles.alone : undefined]}
+            id={titleId}
+            >{title
+          }</svelte:element
+        >{/if
+      }{/if
       }{@render children?.()
       }{#if href !== undefined
         }<a

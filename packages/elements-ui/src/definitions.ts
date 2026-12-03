@@ -1561,6 +1561,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     member: 'Card',
     props: {
       as: 'string',
+      description: 'string',
       headingLevel: 'number',
       href: 'string',
       label: 'string',
@@ -1569,7 +1570,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       title: 'string',
     },
     events: { onNavigate: { type: 'poly-navigate', listened: true } },
-    slots: ['children', 'media'],
+    slots: ['children', 'leading', 'media', 'trailing'],
   },
   'poly-accordion': {
     tag: 'poly-accordion',

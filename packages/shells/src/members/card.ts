@@ -67,15 +67,76 @@ const picture = (at: number) =>
     fit: 'cover',
   })
 
-/** The title, before the children. */
-const heading = cond('title !== undefined', [
+/** A record's measure, as the React fixture draws it. */
+const load = fx('Meter', { label: 'Load', value: 6, max: 8, valueText: '6 of 8 issues' })
+
+/** A name and a line with no break in them, to show that the header never widens the card. */
+const LONG_NAME = 'quarterly-reconciliation-of-the-eu-west-production-ledgers-and-their-archives'
+const LONG_LINE = `Owned by the finance platform team; ${LONG_NAME}-0001-of-0042`
+
+/** The title. A record's title is its name, so it takes the name's class over the overline's. */
+const title = cond('title !== undefined', [
   el(
     // The element and the level are the same number, as on Heading.
     { expr: "headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'" },
-    { part: 'title', class: ['title'], attrs: { id: 'titleId' } },
+    {
+      part: 'title',
+      class: ['title', { name: 'name', when: 'record' }, { name: 'alone', when: 'alone' }],
+      attrs: { id: 'titleId' },
+    },
     [text('title')],
   ),
 ])
+
+/**
+ * Before the children: the header row when the card has one of its parts, in the order
+ * List.Item draws them (the mark, the name over its line, the part at the row's end), else the
+ * title alone.
+ */
+const heading = cond(
+  'headed',
+  [
+    el(
+      'div',
+      {
+        part: 'header',
+        class: ['header', { name: 'alone', when: 'alone' }],
+        attrs: { 'data-card-part': lit('header') },
+      },
+      [
+        cond('slots.leading', [
+          el(
+            'div',
+            { part: 'leading', class: ['leading'], attrs: { 'data-card-part': lit('leading') } },
+            [slot('leading')],
+          ),
+        ]),
+        el('div', { part: 'text', class: ['text'] }, [
+          title,
+          cond('description !== undefined', [
+            el(
+              'p',
+              {
+                part: 'description',
+                class: ['description'],
+                attrs: { 'data-card-part': lit('description') },
+              },
+              [text('description')],
+            ),
+          ]),
+        ]),
+        cond('slots.trailing', [
+          el(
+            'div',
+            { part: 'trailing', class: ['trailing'], attrs: { 'data-card-part': lit('trailing') } },
+            [slot('trailing')],
+          ),
+        ]),
+      ],
+    ),
+  ],
+  [title],
+)
 
 /** Last child, so it paints over the content without a z-index: one tab stop and one name. */
 const cover = cond('href !== undefined', [
@@ -111,7 +172,10 @@ const padding = (where: string) => ({
 /**
  * Card (`design/components/card.md`): a bordered surface that groups related content. Its
  * `title` is its one heading, in the section-heading recipe Dashboard.Panel draws, at the
- * element `headingLevel` names; a titled section or article is named by it.
+ * element `headingLevel` names; a titled section or article is named by it. A record (a card
+ * with `href`, `leading`, `description` or `trailing`) draws its title as a name, and its
+ * parts in a header row before the children, as List.Item draws them. `size="sm"` gives the
+ * pane inset.
  * A caller that listens for `navigate` gets the cover's clicks that would
  * navigate this tab, with the browser's navigation stopped, and without one the
  * application's navigation does, as for Link (`link.md` §Routing).
@@ -135,9 +199,16 @@ export default describeMember({
     CardPatch:
       "{ p?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10; px?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10; py?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10; radius?: 'none' | 'sm' | 'md' | 'lg' | 'pill' }",
   },
-  defaults: { as: lit('div'), headingLevel: '2' },
+  defaults: { as: lit('div'), headingLevel: '2', size: lit('md') },
   derived: {
     titleId: '`${uid}-title`',
+    // The header row is drawn for its parts; a card with a title alone keeps the title first.
+    headed: 'description !== undefined || Boolean(slots.leading) || Boolean(slots.trailing)',
+    // A record's title is its name. A linked card is a record, because it opens one thing.
+    record: 'href !== undefined || headed',
+    // With no children the title or the header has no room under it, so the inset is the same
+    // on every side. Read from the slot, because text is a child no selector sees.
+    alone: '!slots.default',
     navigatesHere: NAVIGATES_HERE,
     // The cover's click that would navigate this tab is the app's router's.
     route: `(event: MouseEvent): void => { if (href === undefined || !navigatesHere(event)) return; ${routeTo('href')} }`,
@@ -177,6 +248,7 @@ export default describeMember({
         'aria-labelledby': "title !== undefined && as !== 'div' ? titleId : undefined",
         // The same attribute name Table.Row uses.
         'data-interactive': flag('href !== undefined'),
+        'data-size': 'size',
         'data-media': flag('slots.media'),
         // With media the padding is the body's, so the media is edge to edge.
         ...padding('slots.media'),
@@ -276,6 +348,62 @@ export default describeMember({
         default: content,
       },
       expect: { 'data-interactive': '', 'data-media': '' },
+    },
+    {
+      name: 'small — the pane inset, for a card that is one of many',
+      props: { size: 'sm' },
+      slots: { default: content },
+      expect: { 'data-size': 'sm' },
+    },
+    {
+      name: 'a record — a mark, a name, a line under it and a status, then the measure',
+      props: { title: 'Priya Raman', description: 'Design lead, Platform' },
+      slots: {
+        leading: [fx('Avatar', { name: 'Priya Raman' })],
+        trailing: [fx('Badge', { tone: 'success' }, { default: ['Available'] })],
+        default: [load],
+      },
+    },
+    {
+      name: 'a linked record under a picture — the link covers the name and the status',
+      props: {
+        size: 'sm',
+        href: '#album-harbour',
+        label: 'Open the album Harbour',
+        title: 'Harbour',
+        description: '24 photographs',
+      },
+      slots: {
+        media: [picture(0)],
+        trailing: [fx('Badge', {}, { default: ['Shared'] })],
+      },
+      expect: { 'data-interactive': '', 'data-media': '', 'data-size': 'sm' },
+    },
+    {
+      name: 'a record whose name and line are long — they wrap inside the card',
+      props: { size: 'sm', title: LONG_NAME, description: LONG_LINE },
+      slots: {
+        leading: [fx('Avatar', { name: 'Finance Platform' })],
+        trailing: [fx('Badge', { tone: 'warning' }, { default: ['Overdue'] })],
+      },
+    },
+    {
+      name: 'a record with a control at its end — in a card with no link it takes its own press',
+      props: { title: 'Priya Raman', description: 'Design lead, Platform' },
+      slots: {
+        leading: [fx('Avatar', { name: 'Priya Raman' })],
+        trailing: [
+          fx('Button', {
+            variant: 'ghost',
+            tone: 'neutral',
+            size: 'sm',
+            iconOnly: true,
+            icon: 'overflow',
+            label: 'More for Priya Raman',
+          }),
+        ],
+        default: [load],
+      },
     },
   ],
 })

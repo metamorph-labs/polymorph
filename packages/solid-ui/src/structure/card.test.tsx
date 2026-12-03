@@ -1,6 +1,7 @@
 import type { JSX } from 'solid-js'
 
 import { cardMediaLaw } from '@polymorph/conformance/card-media'
+import { cardRecordLaw } from '@polymorph/conformance/card-record'
 import { cardWarningsLaw, type CardWarningCase } from '@polymorph/conformance/card-warnings'
 
 import { solidAdapter } from '../conformance/solid'
@@ -12,6 +13,9 @@ import Card from './Card'
  * `@polymorph/conformance/card-media` states it for every web shell.
  */
 cardMediaLaw({ shell: 'Solid', adapter: solidAdapter })
+
+/** Its record (`card.md`, The record), as `@polymorph/conformance/card-record` states it. */
+cardRecordLaw({ shell: 'Solid', adapter: solidAdapter })
 
 /** Each case of `@polymorph/conformance/card-warnings`, as an application writes it. */
 function warningCase(kind: CardWarningCase): JSX.Element {

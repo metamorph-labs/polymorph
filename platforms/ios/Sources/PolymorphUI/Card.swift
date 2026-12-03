@@ -26,6 +26,13 @@
 // `headingLevel` (2 by default) for VoiceOver's headings rotor. The level
 // changes the outline, never the look.
 //
+// A record (a card with `href`, or with `leading`, `description` or
+// `trailing`) draws its title as a name, in Heading's `md` step, and its parts
+// in a header row before the content, as List.Item draws its row: the mark, the
+// name over its line in `text.sm` secondary, and the trailing part at the row's
+// end. A linked card's pressable layer covers the row, as it covers the body.
+// `size: .sm` gives the pane inset and `space.3` under the title or the row.
+//
 // `patch` is the instance patch, rung 3 of the exception ladder: a space step
 // for the padding (`px` and `py` over `p`, as on Stack) and a radius step,
 // each in place of the surface's own.
@@ -52,10 +59,13 @@ public struct PMCard: PMCardRendering {
     let raised = interactive && pressed
     let motion = theme.defaultMotion
     let space = theme.defaultDensity.space
-    let inset = theme.defaultDensity.inset.surface
+    let size = props.size ?? .md
+    // The pane inset on a small card, the surface inset on any other.
+    let inset = size == .sm ? theme.defaultDensity.inset.pane : theme.defaultDensity.inset.surface
     let spacing = PMSpacing(p: patch?.p, px: patch?.px, py: patch?.py)
     var attributes = spacing.attributes
     attributes["as"] = (props.as ?? .div).rawValue
+    attributes["size"] = size.rawValue
     if interactive { attributes["interactive"] = "true" }
     if let radius = patch?.radius { attributes["radius"] = radius.rawValue }
     if patch != nil { attributes["patched"] = "true" }
@@ -137,23 +147,69 @@ public struct PMCard: PMCardRendering {
 }
 
 extension PMCard {
-  /// The children, under the title when there is one.
+  /// A record's header row is drawn for its parts; a card with a title alone has none.
+  private var headed: Bool {
+    props.leading != nil || props.description != nil || props.trailing != nil
+  }
+
+  /// The children, under the title or the header row when there is one. The room between them
+  /// is one step less in a small card.
   @ViewBuilder private var content: some View {
-    if let title = props.title {
-      VStack(alignment: .leading, spacing: theme.defaultDensity.space.s4) {
-        // The uppercase is drawn only: the title is spoken as written.
-        Text(title)
-          .textCase(.uppercase)
-          .pmTextStyle(theme.text.xs)
-          .foregroundStyle(theme.colors.textSecondary.color)
-          .fixedSize(horizontal: false, vertical: true)
-          .accessibilityLabel(Text(title))
-          .accessibilityAddTraits(.isHeader)
-          .accessibilityHeading(heading(props.headingLevel ?? .headingLevel2))
+    let space = theme.defaultDensity.space
+    if headed || props.title != nil {
+      VStack(alignment: .leading, spacing: props.size == .sm ? space.s3 : space.s4) {
+        if headed { header } else if let title = props.title { name(title) }
         props.children
       }
     } else {
       props.children ?? AnyView(EmptyView())
+    }
+  }
+
+  /// A record's header row, as List.Item's: the mark, the name over its line, and the trailing
+  /// part at the row's end, centred on one another. The text takes the width the two parts
+  /// leave and wraps in it.
+  private var header: some View {
+    let space = theme.defaultDensity.space
+    return HStack(alignment: .center, spacing: space.s3) {
+      if let leading = props.leading { leading.fixedSize() }
+      VStack(alignment: .leading, spacing: space.s1) {
+        if let title = props.title { name(title) }
+        if let description = props.description {
+          Text(description)
+            .pmTextStyle(theme.text.sm)
+            .foregroundStyle(theme.colors.textSecondary.color)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      if let trailing = props.trailing { trailing.fixedSize() }
+    }
+  }
+
+  /// The title: a record's name in Heading's `md` step, or a section's overline. A linked card
+  /// or one with a header part is a record.
+  @ViewBuilder private func name(_ title: String) -> some View {
+    let record = props.href != nil || headed
+    let level = heading(props.headingLevel ?? .headingLevel2)
+    if record {
+      Text(title)
+        .pmTextStyle(theme.text.md.heading(like: theme.text.xl))
+        .foregroundStyle(theme.colors.textPrimary.color)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityHeading(level)
+    } else {
+      // The uppercase is drawn only: the title is spoken as written.
+      Text(title)
+        .textCase(.uppercase)
+        .pmTextStyle(theme.text.xs)
+        .foregroundStyle(theme.colors.textSecondary.color)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityLabel(Text(title))
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityHeading(level)
     }
   }
 
@@ -316,6 +372,40 @@ public struct CardStates: PMStates {
           props: PMCardProps(
             href: Self.href, label: Self.label, media: Self.photographs(), children: content()))
       },
+      PMStateEntry("small", expect: ["size": "sm"]) {
+        PMCard(props: PMCardProps(size: .sm, children: content()))
+      },
+      PMStateEntry("a record", expect: ["size": "md"]) {
+        PMCard(
+          props: PMCardProps(
+            title: Self.person, description: Self.role, leading: Self.avatar(),
+            trailing: AnyView(PMBadge(props: PMBadgeProps(tone: .success, children: "Available"))),
+            children: Self.load()))
+      },
+      PMStateEntry(
+        "a linked record under a picture",
+        expect: ["interactive": "true", "media": "true", "size": "sm"]
+      ) {
+        PMCard(
+          props: PMCardProps(
+            title: "Harbour", description: "24 photographs",
+            trailing: AnyView(PMBadge(props: PMBadgeProps(children: "Shared"))), size: .sm,
+            href: Self.href, label: "Open the album Harbour",
+            media: Self.photograph("A harbour at dusk")))
+      },
     ]
+  }
+
+  private static let person = "Priya Raman"
+  private static let role = "Design lead, Platform"
+
+  /// A record's mark: the person's Avatar.
+  private static func avatar() -> PMContent {
+    AnyView(PMAvatar(props: PMAvatarProps(name: person)))
+  }
+
+  /// A record's measure.
+  private static func load() -> PMContent {
+    AnyView(PMMeter(props: PMMeterProps(label: "Load", value: 6, max: 8, valueText: "6 of 8 issues")))
   }
 }

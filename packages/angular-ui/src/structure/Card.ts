@@ -15,9 +15,11 @@ import {
   agentMember,
   agentPress,
   appNavigation,
+  classes,
   derived,
   devWarning,
   elementRef,
+  measured,
   mountEffect,
   uniqueId,
   useMember,
@@ -40,6 +42,10 @@ export interface CardPatch {
 export interface CardProps {
   as?: 'div' | 'section' | 'article'
   /**
+   * One line under the title that says what the record is: a role, an owner, a place.
+   */
+  description?: string
+  /**
    * The title's element, `2` by default; it changes the outline, never the look.
    */
   headingLevel?: 2 | 3 | 4
@@ -59,7 +65,8 @@ export interface CardProps {
   size?: 'sm' | 'md'
   /**
    * The card's heading, drawn before the children in the section-heading recipe Dashboard.Panel
-   * and SettingsRow.Group use.
+   * and SettingsRow.Group use. In a record (a card with `href`, `leading`, `description` or
+   * `trailing`) it is the record's name, drawn as a name.
    */
   title?: string
 }
@@ -72,82 +79,161 @@ export interface CardProps {
   providers: [...MEMBER_PROVIDERS],
   imports: [Ref, SlotOutlet, SlotTemplate],
   // prettier-ignore
-  template: `<ng-template pmSlot="media" [pmSlotOf]="$"><ng-content select="[slot=media]" /></ng-template>
+  template: `<ng-template pmSlot="leading" [pmSlotOf]="$"><ng-content select="[slot=leading]" /></ng-template>
+<ng-template pmSlot="media" [pmSlotOf]="$"><ng-content select="[slot=media]" /></ng-template>
+<ng-template pmSlot="trailing" [pmSlotOf]="$"><ng-content select="[slot=trailing]" /></ng-template>
 <ng-template pmSlot="default" [pmSlotOf]="$"><ng-content /></ng-template>
-@switch (e33()) {
+@switch (e64()) {
 @case ('section') {<section
 [attr.class]="e1()"
 [attr.aria-labelledby]="e2()"
 [attr.data-interactive]="e3()"
-[attr.data-media]="e4()"
-[attr.data-p]="e5()"
-[attr.data-px]="e6()"
-[attr.data-py]="e7()"
-[attr.data-radius]="e8()"
+[attr.data-size]="e4()"
+[attr.data-media]="e5()"
+[attr.data-p]="e6()"
+[attr.data-px]="e7()"
+[attr.data-py]="e8()"
+[attr.data-radius]="e9()"
 data-member="card"
 [pmRef]="root"
->@if (e9()) {<!-- media -->
+>@if (e10()) {<!-- media -->
 <div
-[attr.class]="e10()"
+[attr.class]="e11()"
 data-card-part="media"
 (click)="h1($event)"
 [pmRef]="mediaPart"
 ><ng-container [pmSlotOutlet]="'media'" [pmSlotOf]="$" /></div>
 <!-- body -->
 <div
-[attr.class]="e11()"
+[attr.class]="e12()"
 data-card-part="body"
-[attr.data-p]="e12()"
-[attr.data-px]="e13()"
-[attr.data-py]="e14()"
->@if (e15()) {@switch (e19()) {
+[attr.data-p]="e13()"
+[attr.data-px]="e14()"
+[attr.data-py]="e15()"
+>@if (e16()) {<!-- header -->
+<div
+[attr.class]="e17()"
+data-card-part="header"
+>@if (e18()) {<!-- leading -->
+<div
+[attr.class]="e19()"
+data-card-part="leading"
+><ng-container [pmSlotOutlet]="'leading'" [pmSlotOf]="$" /></div>}
+<!-- text -->
+<div
+[attr.class]="e20()"
+>@if (e21()) {@switch (e25()) {
 @case ('h4') {<!-- title -->
 <h4
-[attr.class]="e16()"
-[attr.id]="e17()"
->{{ e18() }}</h4>}
+[attr.class]="e22()"
+[attr.id]="e23()"
+>{{ e24() }}</h4>}
 @case ('h3') {<!-- title -->
 <h3
-[attr.class]="e16()"
-[attr.id]="e17()"
->{{ e18() }}</h3>}
+[attr.class]="e22()"
+[attr.id]="e23()"
+>{{ e24() }}</h3>}
 @default {<!-- title -->
 <h2
-[attr.class]="e16()"
-[attr.id]="e17()"
->{{ e18() }}</h2>}
+[attr.class]="e22()"
+[attr.id]="e23()"
+>{{ e24() }}</h2>}
 }}
+@if (e26()) {<!-- description -->
+<p
+[attr.class]="e27()"
+data-card-part="description"
+>{{ e28() }}</p>}</div>
+@if (e29()) {<!-- trailing -->
+<div
+[attr.class]="e30()"
+data-card-part="trailing"
+><ng-container [pmSlotOutlet]="'trailing'" [pmSlotOf]="$" /></div>}</div>} @else {@if (e31()) {@switch (e35()) {
+@case ('h4') {<!-- title -->
+<h4
+[attr.class]="e32()"
+[attr.id]="e33()"
+>{{ e34() }}</h4>}
+@case ('h3') {<!-- title -->
+<h3
+[attr.class]="e32()"
+[attr.id]="e33()"
+>{{ e34() }}</h3>}
+@default {<!-- title -->
+<h2
+[attr.class]="e32()"
+[attr.id]="e33()"
+>{{ e34() }}</h2>}
+}}}
 <ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
-@if (e20()) {<!-- cover -->
+@if (e36()) {<!-- cover -->
 <a
-[attr.class]="e21()"
-[attr.href]="e22()"
-[attr.aria-label]="e23()"
+[attr.class]="e37()"
+[attr.href]="e38()"
+[attr.aria-label]="e39()"
 (click)="h2($event)"
 [pmRef]="cover"
-></a>}</div>} @else {@if (e24()) {@switch (e28()) {
+></a>}</div>} @else {@if (e40()) {<!-- header -->
+<div
+[attr.class]="e41()"
+data-card-part="header"
+>@if (e42()) {<!-- leading -->
+<div
+[attr.class]="e43()"
+data-card-part="leading"
+><ng-container [pmSlotOutlet]="'leading'" [pmSlotOf]="$" /></div>}
+<!-- text -->
+<div
+[attr.class]="e44()"
+>@if (e45()) {@switch (e49()) {
 @case ('h4') {<!-- title -->
 <h4
-[attr.class]="e25()"
-[attr.id]="e26()"
->{{ e27() }}</h4>}
+[attr.class]="e46()"
+[attr.id]="e47()"
+>{{ e48() }}</h4>}
 @case ('h3') {<!-- title -->
 <h3
-[attr.class]="e25()"
-[attr.id]="e26()"
->{{ e27() }}</h3>}
+[attr.class]="e46()"
+[attr.id]="e47()"
+>{{ e48() }}</h3>}
 @default {<!-- title -->
 <h2
-[attr.class]="e25()"
-[attr.id]="e26()"
->{{ e27() }}</h2>}
+[attr.class]="e46()"
+[attr.id]="e47()"
+>{{ e48() }}</h2>}
 }}
+@if (e50()) {<!-- description -->
+<p
+[attr.class]="e51()"
+data-card-part="description"
+>{{ e52() }}</p>}</div>
+@if (e53()) {<!-- trailing -->
+<div
+[attr.class]="e54()"
+data-card-part="trailing"
+><ng-container [pmSlotOutlet]="'trailing'" [pmSlotOf]="$" /></div>}</div>} @else {@if (e55()) {@switch (e59()) {
+@case ('h4') {<!-- title -->
+<h4
+[attr.class]="e56()"
+[attr.id]="e57()"
+>{{ e58() }}</h4>}
+@case ('h3') {<!-- title -->
+<h3
+[attr.class]="e56()"
+[attr.id]="e57()"
+>{{ e58() }}</h3>}
+@default {<!-- title -->
+<h2
+[attr.class]="e56()"
+[attr.id]="e57()"
+>{{ e58() }}</h2>}
+}}}
 <ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
-@if (e29()) {<!-- cover -->
+@if (e60()) {<!-- cover -->
 <a
-[attr.class]="e30()"
-[attr.href]="e31()"
-[attr.aria-label]="e32()"
+[attr.class]="e61()"
+[attr.href]="e62()"
+[attr.aria-label]="e63()"
 (click)="h3($event)"
 [pmRef]="cover"
 ></a>}}</section>}
@@ -155,75 +241,152 @@ data-card-part="body"
 [attr.class]="e1()"
 [attr.aria-labelledby]="e2()"
 [attr.data-interactive]="e3()"
-[attr.data-media]="e4()"
-[attr.data-p]="e5()"
-[attr.data-px]="e6()"
-[attr.data-py]="e7()"
-[attr.data-radius]="e8()"
+[attr.data-size]="e4()"
+[attr.data-media]="e5()"
+[attr.data-p]="e6()"
+[attr.data-px]="e7()"
+[attr.data-py]="e8()"
+[attr.data-radius]="e9()"
 data-member="card"
 [pmRef]="root"
->@if (e9()) {<!-- media -->
+>@if (e10()) {<!-- media -->
 <div
-[attr.class]="e10()"
+[attr.class]="e11()"
 data-card-part="media"
 (click)="h4($event)"
 [pmRef]="mediaPart"
 ><ng-container [pmSlotOutlet]="'media'" [pmSlotOf]="$" /></div>
 <!-- body -->
 <div
-[attr.class]="e11()"
+[attr.class]="e12()"
 data-card-part="body"
-[attr.data-p]="e12()"
-[attr.data-px]="e13()"
-[attr.data-py]="e14()"
->@if (e15()) {@switch (e19()) {
+[attr.data-p]="e13()"
+[attr.data-px]="e14()"
+[attr.data-py]="e15()"
+>@if (e16()) {<!-- header -->
+<div
+[attr.class]="e17()"
+data-card-part="header"
+>@if (e18()) {<!-- leading -->
+<div
+[attr.class]="e19()"
+data-card-part="leading"
+><ng-container [pmSlotOutlet]="'leading'" [pmSlotOf]="$" /></div>}
+<!-- text -->
+<div
+[attr.class]="e20()"
+>@if (e21()) {@switch (e25()) {
 @case ('h4') {<!-- title -->
 <h4
-[attr.class]="e16()"
-[attr.id]="e17()"
->{{ e18() }}</h4>}
+[attr.class]="e22()"
+[attr.id]="e23()"
+>{{ e24() }}</h4>}
 @case ('h3') {<!-- title -->
 <h3
-[attr.class]="e16()"
-[attr.id]="e17()"
->{{ e18() }}</h3>}
+[attr.class]="e22()"
+[attr.id]="e23()"
+>{{ e24() }}</h3>}
 @default {<!-- title -->
 <h2
-[attr.class]="e16()"
-[attr.id]="e17()"
->{{ e18() }}</h2>}
+[attr.class]="e22()"
+[attr.id]="e23()"
+>{{ e24() }}</h2>}
 }}
+@if (e26()) {<!-- description -->
+<p
+[attr.class]="e27()"
+data-card-part="description"
+>{{ e28() }}</p>}</div>
+@if (e29()) {<!-- trailing -->
+<div
+[attr.class]="e30()"
+data-card-part="trailing"
+><ng-container [pmSlotOutlet]="'trailing'" [pmSlotOf]="$" /></div>}</div>} @else {@if (e31()) {@switch (e35()) {
+@case ('h4') {<!-- title -->
+<h4
+[attr.class]="e32()"
+[attr.id]="e33()"
+>{{ e34() }}</h4>}
+@case ('h3') {<!-- title -->
+<h3
+[attr.class]="e32()"
+[attr.id]="e33()"
+>{{ e34() }}</h3>}
+@default {<!-- title -->
+<h2
+[attr.class]="e32()"
+[attr.id]="e33()"
+>{{ e34() }}</h2>}
+}}}
 <ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
-@if (e20()) {<!-- cover -->
+@if (e36()) {<!-- cover -->
 <a
-[attr.class]="e21()"
-[attr.href]="e22()"
-[attr.aria-label]="e23()"
+[attr.class]="e37()"
+[attr.href]="e38()"
+[attr.aria-label]="e39()"
 (click)="h5($event)"
 [pmRef]="cover"
-></a>}</div>} @else {@if (e24()) {@switch (e28()) {
+></a>}</div>} @else {@if (e40()) {<!-- header -->
+<div
+[attr.class]="e41()"
+data-card-part="header"
+>@if (e42()) {<!-- leading -->
+<div
+[attr.class]="e43()"
+data-card-part="leading"
+><ng-container [pmSlotOutlet]="'leading'" [pmSlotOf]="$" /></div>}
+<!-- text -->
+<div
+[attr.class]="e44()"
+>@if (e45()) {@switch (e49()) {
 @case ('h4') {<!-- title -->
 <h4
-[attr.class]="e25()"
-[attr.id]="e26()"
->{{ e27() }}</h4>}
+[attr.class]="e46()"
+[attr.id]="e47()"
+>{{ e48() }}</h4>}
 @case ('h3') {<!-- title -->
 <h3
-[attr.class]="e25()"
-[attr.id]="e26()"
->{{ e27() }}</h3>}
+[attr.class]="e46()"
+[attr.id]="e47()"
+>{{ e48() }}</h3>}
 @default {<!-- title -->
 <h2
-[attr.class]="e25()"
-[attr.id]="e26()"
->{{ e27() }}</h2>}
+[attr.class]="e46()"
+[attr.id]="e47()"
+>{{ e48() }}</h2>}
 }}
+@if (e50()) {<!-- description -->
+<p
+[attr.class]="e51()"
+data-card-part="description"
+>{{ e52() }}</p>}</div>
+@if (e53()) {<!-- trailing -->
+<div
+[attr.class]="e54()"
+data-card-part="trailing"
+><ng-container [pmSlotOutlet]="'trailing'" [pmSlotOf]="$" /></div>}</div>} @else {@if (e55()) {@switch (e59()) {
+@case ('h4') {<!-- title -->
+<h4
+[attr.class]="e56()"
+[attr.id]="e57()"
+>{{ e58() }}</h4>}
+@case ('h3') {<!-- title -->
+<h3
+[attr.class]="e56()"
+[attr.id]="e57()"
+>{{ e58() }}</h3>}
+@default {<!-- title -->
+<h2
+[attr.class]="e56()"
+[attr.id]="e57()"
+>{{ e58() }}</h2>}
+}}}
 <ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
-@if (e29()) {<!-- cover -->
+@if (e60()) {<!-- cover -->
 <a
-[attr.class]="e30()"
-[attr.href]="e31()"
-[attr.aria-label]="e32()"
+[attr.class]="e61()"
+[attr.href]="e62()"
+[attr.aria-label]="e63()"
 (click)="h6($event)"
 [pmRef]="cover"
 ></a>}}</article>}
@@ -231,75 +394,152 @@ data-card-part="body"
 [attr.class]="e1()"
 [attr.aria-labelledby]="e2()"
 [attr.data-interactive]="e3()"
-[attr.data-media]="e4()"
-[attr.data-p]="e5()"
-[attr.data-px]="e6()"
-[attr.data-py]="e7()"
-[attr.data-radius]="e8()"
+[attr.data-size]="e4()"
+[attr.data-media]="e5()"
+[attr.data-p]="e6()"
+[attr.data-px]="e7()"
+[attr.data-py]="e8()"
+[attr.data-radius]="e9()"
 data-member="card"
 [pmRef]="root"
->@if (e9()) {<!-- media -->
+>@if (e10()) {<!-- media -->
 <div
-[attr.class]="e10()"
+[attr.class]="e11()"
 data-card-part="media"
 (click)="h7($event)"
 [pmRef]="mediaPart"
 ><ng-container [pmSlotOutlet]="'media'" [pmSlotOf]="$" /></div>
 <!-- body -->
 <div
-[attr.class]="e11()"
+[attr.class]="e12()"
 data-card-part="body"
-[attr.data-p]="e12()"
-[attr.data-px]="e13()"
-[attr.data-py]="e14()"
->@if (e15()) {@switch (e19()) {
+[attr.data-p]="e13()"
+[attr.data-px]="e14()"
+[attr.data-py]="e15()"
+>@if (e16()) {<!-- header -->
+<div
+[attr.class]="e17()"
+data-card-part="header"
+>@if (e18()) {<!-- leading -->
+<div
+[attr.class]="e19()"
+data-card-part="leading"
+><ng-container [pmSlotOutlet]="'leading'" [pmSlotOf]="$" /></div>}
+<!-- text -->
+<div
+[attr.class]="e20()"
+>@if (e21()) {@switch (e25()) {
 @case ('h4') {<!-- title -->
 <h4
-[attr.class]="e16()"
-[attr.id]="e17()"
->{{ e18() }}</h4>}
+[attr.class]="e22()"
+[attr.id]="e23()"
+>{{ e24() }}</h4>}
 @case ('h3') {<!-- title -->
 <h3
-[attr.class]="e16()"
-[attr.id]="e17()"
->{{ e18() }}</h3>}
+[attr.class]="e22()"
+[attr.id]="e23()"
+>{{ e24() }}</h3>}
 @default {<!-- title -->
 <h2
-[attr.class]="e16()"
-[attr.id]="e17()"
->{{ e18() }}</h2>}
+[attr.class]="e22()"
+[attr.id]="e23()"
+>{{ e24() }}</h2>}
 }}
+@if (e26()) {<!-- description -->
+<p
+[attr.class]="e27()"
+data-card-part="description"
+>{{ e28() }}</p>}</div>
+@if (e29()) {<!-- trailing -->
+<div
+[attr.class]="e30()"
+data-card-part="trailing"
+><ng-container [pmSlotOutlet]="'trailing'" [pmSlotOf]="$" /></div>}</div>} @else {@if (e31()) {@switch (e35()) {
+@case ('h4') {<!-- title -->
+<h4
+[attr.class]="e32()"
+[attr.id]="e33()"
+>{{ e34() }}</h4>}
+@case ('h3') {<!-- title -->
+<h3
+[attr.class]="e32()"
+[attr.id]="e33()"
+>{{ e34() }}</h3>}
+@default {<!-- title -->
+<h2
+[attr.class]="e32()"
+[attr.id]="e33()"
+>{{ e34() }}</h2>}
+}}}
 <ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
-@if (e20()) {<!-- cover -->
+@if (e36()) {<!-- cover -->
 <a
-[attr.class]="e21()"
-[attr.href]="e22()"
-[attr.aria-label]="e23()"
+[attr.class]="e37()"
+[attr.href]="e38()"
+[attr.aria-label]="e39()"
 (click)="h8($event)"
 [pmRef]="cover"
-></a>}</div>} @else {@if (e24()) {@switch (e28()) {
+></a>}</div>} @else {@if (e40()) {<!-- header -->
+<div
+[attr.class]="e41()"
+data-card-part="header"
+>@if (e42()) {<!-- leading -->
+<div
+[attr.class]="e43()"
+data-card-part="leading"
+><ng-container [pmSlotOutlet]="'leading'" [pmSlotOf]="$" /></div>}
+<!-- text -->
+<div
+[attr.class]="e44()"
+>@if (e45()) {@switch (e49()) {
 @case ('h4') {<!-- title -->
 <h4
-[attr.class]="e25()"
-[attr.id]="e26()"
->{{ e27() }}</h4>}
+[attr.class]="e46()"
+[attr.id]="e47()"
+>{{ e48() }}</h4>}
 @case ('h3') {<!-- title -->
 <h3
-[attr.class]="e25()"
-[attr.id]="e26()"
->{{ e27() }}</h3>}
+[attr.class]="e46()"
+[attr.id]="e47()"
+>{{ e48() }}</h3>}
 @default {<!-- title -->
 <h2
-[attr.class]="e25()"
-[attr.id]="e26()"
->{{ e27() }}</h2>}
+[attr.class]="e46()"
+[attr.id]="e47()"
+>{{ e48() }}</h2>}
 }}
+@if (e50()) {<!-- description -->
+<p
+[attr.class]="e51()"
+data-card-part="description"
+>{{ e52() }}</p>}</div>
+@if (e53()) {<!-- trailing -->
+<div
+[attr.class]="e54()"
+data-card-part="trailing"
+><ng-container [pmSlotOutlet]="'trailing'" [pmSlotOf]="$" /></div>}</div>} @else {@if (e55()) {@switch (e59()) {
+@case ('h4') {<!-- title -->
+<h4
+[attr.class]="e56()"
+[attr.id]="e57()"
+>{{ e58() }}</h4>}
+@case ('h3') {<!-- title -->
+<h3
+[attr.class]="e56()"
+[attr.id]="e57()"
+>{{ e58() }}</h3>}
+@default {<!-- title -->
+<h2
+[attr.class]="e56()"
+[attr.id]="e57()"
+>{{ e58() }}</h2>}
+}}}
 <ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
-@if (e29()) {<!-- cover -->
+@if (e60()) {<!-- cover -->
 <a
-[attr.class]="e30()"
-[attr.href]="e31()"
-[attr.aria-label]="e32()"
+[attr.class]="e61()"
+[attr.href]="e62()"
+[attr.aria-label]="e63()"
 (click)="h9($event)"
 [pmRef]="cover"
 ></a>}}</div>}
@@ -309,6 +549,10 @@ export class Card {
   readonly as = input<Exclude<CardProps['as'], undefined>, CardProps['as']>('div', {
     transform: (value: CardProps['as']) => (value === undefined ? 'div' : value),
   })
+  /**
+   * One line under the title that says what the record is: a role, an owner, a place.
+   */
+  readonly description = input<CardProps['description']>(undefined)
   /**
    * The title's element, `2` by default; it changes the outline, never the look.
    */
@@ -329,10 +573,13 @@ export class Card {
    * `md`, the default, has the surface inset, for a panel of a page. `sm` has the pane inset,
    * for a card that is one of many: an issue on a board, a picture in a grid, a person.
    */
-  readonly size = input<CardProps['size']>(undefined)
+  readonly size = input<Exclude<CardProps['size'], undefined>, CardProps['size']>('md', {
+    transform: (value: CardProps['size']) => (value === undefined ? 'md' : value),
+  })
   /**
    * The card's heading, drawn before the children in the section-heading recipe Dashboard.Panel
-   * and SettingsRow.Group use.
+   * and SettingsRow.Group use. In a record (a card with `href`, `leading`, `description` or
+   * `trailing`) it is the record's name, drawn as a name.
    */
   readonly title = input<CardProps['title']>(undefined)
   /**
@@ -345,6 +592,7 @@ export class Card {
     events: ['navigate'],
     props: {
       as: () => this.as(),
+      description: () => this.description(),
       headingLevel: () => this.headingLevel(),
       href: () => this.href(),
       label: () => this.label(),
@@ -359,6 +607,14 @@ export class Card {
   protected readonly mediaPart = elementRef<HTMLElement>()
   protected readonly root = elementRef<HTMLElement>()
   protected readonly titleId = derived(() => `${this.uid}-title`)
+  protected readonly headed = measured(
+    () =>
+      this.$p.description !== undefined ||
+      Boolean(this.$.filled('leading')) ||
+      Boolean(this.$.filled('trailing')),
+  )
+  protected readonly record = derived(() => this.$p.href !== undefined || this.headed.value)
+  protected readonly alone = measured(() => !this.$.filled('default'))
   protected readonly navigatesHere = derived(
     () =>
       (event: MouseEvent): boolean =>
@@ -443,36 +699,40 @@ export class Card {
   }
 
   protected e4() {
-    return this.$.filled('media') ? '' : undefined
+    return this.$p.size
   }
 
   protected e5() {
+    return this.$.filled('media') ? '' : undefined
+  }
+
+  protected e6() {
     return this.$.filled('media') || this.$p.patch?.p === undefined
       ? undefined
       : String(this.$p.patch.p)
   }
 
-  protected e6() {
+  protected e7() {
     return this.$.filled('media') || this.$p.patch?.px === undefined
       ? undefined
       : String(this.$p.patch.px)
   }
 
-  protected e7() {
+  protected e8() {
     return this.$.filled('media') || this.$p.patch?.py === undefined
       ? undefined
       : String(this.$p.patch.py)
   }
 
-  protected e8() {
+  protected e9() {
     return this.$p.patch?.radius
   }
 
-  protected e9() {
+  protected e10() {
     return this.$.filled('media')
   }
 
-  protected e10() {
+  protected e11() {
     if (!this.$.filled('media')) return undefined as never
     return styles.media
   }
@@ -482,79 +742,189 @@ export class Card {
     this.pressMedia.value($event)
   }
 
-  protected e11() {
+  protected e12() {
     if (!this.$.filled('media')) return undefined as never
     return styles.body
   }
 
-  protected e12() {
+  protected e13() {
     if (!this.$.filled('media')) return undefined as never
     return !this.$.filled('media') || this.$p.patch?.p === undefined
       ? undefined
       : String(this.$p.patch.p)
   }
 
-  protected e13() {
+  protected e14() {
     if (!this.$.filled('media')) return undefined as never
     return !this.$.filled('media') || this.$p.patch?.px === undefined
       ? undefined
       : String(this.$p.patch.px)
   }
 
-  protected e14() {
+  protected e15() {
     if (!this.$.filled('media')) return undefined as never
     return !this.$.filled('media') || this.$p.patch?.py === undefined
       ? undefined
       : String(this.$p.patch.py)
   }
 
-  protected e15() {
-    if (!this.$.filled('media')) return undefined as never
-    return this.$p.title !== undefined
-  }
-
   protected e16() {
     if (!this.$.filled('media')) return undefined as never
-    if (!(this.$p.title !== undefined)) return undefined as never
-    return styles.title
+    return this.headed.value
   }
 
   protected e17() {
     if (!this.$.filled('media')) return undefined as never
-    if (!(this.$p.title !== undefined)) return undefined as never
-    return this.titleId.value
+    if (!this.headed.value) return undefined as never
+    return classes(styles.header, this.alone.value ? styles.alone : undefined)
   }
 
   protected e18() {
     if (!this.$.filled('media')) return undefined as never
-    if (!(this.$p.title !== undefined)) return undefined as never
-    return this.$p.title
+    if (!this.headed.value) return undefined as never
+    return this.$.filled('leading')
   }
 
   protected e19() {
     if (!this.$.filled('media')) return undefined as never
-    if (!(this.$p.title !== undefined)) return undefined as never
-    return this.$p.headingLevel === 4 ? 'h4' : this.$p.headingLevel === 3 ? 'h3' : 'h2'
+    if (!this.headed.value) return undefined as never
+    if (!this.$.filled('leading')) return undefined as never
+    return styles.leading
   }
 
   protected e20() {
     if (!this.$.filled('media')) return undefined as never
-    return this.$p.href !== undefined
+    if (!this.headed.value) return undefined as never
+    return styles.text
   }
 
   protected e21() {
+    if (!this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    return this.$p.title !== undefined
+  }
+
+  protected e22() {
+    if (!this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return classes(
+      styles.title,
+      this.record.value ? styles.name : undefined,
+      this.alone.value ? styles.alone : undefined,
+    )
+  }
+
+  protected e23() {
+    if (!this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return this.titleId.value
+  }
+
+  protected e24() {
+    if (!this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return this.$p.title
+  }
+
+  protected e25() {
+    if (!this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return this.$p.headingLevel === 4 ? 'h4' : this.$p.headingLevel === 3 ? 'h3' : 'h2'
+  }
+
+  protected e26() {
+    if (!this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    return this.$p.description !== undefined
+  }
+
+  protected e27() {
+    if (!this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    if (!(this.$p.description !== undefined)) return undefined as never
+    return styles.description
+  }
+
+  protected e28() {
+    if (!this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    if (!(this.$p.description !== undefined)) return undefined as never
+    return this.$p.description
+  }
+
+  protected e29() {
+    if (!this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    return this.$.filled('trailing')
+  }
+
+  protected e30() {
+    if (!this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    if (!this.$.filled('trailing')) return undefined as never
+    return styles.trailing
+  }
+
+  protected e31() {
+    if (!this.$.filled('media')) return undefined as never
+    if (this.headed.value) return undefined as never
+    return this.$p.title !== undefined
+  }
+
+  protected e32() {
+    if (!this.$.filled('media')) return undefined as never
+    if (this.headed.value) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return classes(
+      styles.title,
+      this.record.value ? styles.name : undefined,
+      this.alone.value ? styles.alone : undefined,
+    )
+  }
+
+  protected e33() {
+    if (!this.$.filled('media')) return undefined as never
+    if (this.headed.value) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return this.titleId.value
+  }
+
+  protected e34() {
+    if (!this.$.filled('media')) return undefined as never
+    if (this.headed.value) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return this.$p.title
+  }
+
+  protected e35() {
+    if (!this.$.filled('media')) return undefined as never
+    if (this.headed.value) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return this.$p.headingLevel === 4 ? 'h4' : this.$p.headingLevel === 3 ? 'h3' : 'h2'
+  }
+
+  protected e36() {
+    if (!this.$.filled('media')) return undefined as never
+    return this.$p.href !== undefined
+  }
+
+  protected e37() {
     if (!this.$.filled('media')) return undefined as never
     if (!(this.$p.href !== undefined)) return undefined as never
     return styles.cover
   }
 
-  protected e22() {
+  protected e38() {
     if (!this.$.filled('media')) return undefined as never
     if (!(this.$p.href !== undefined)) return undefined as never
     return this.$p.href
   }
 
-  protected e23() {
+  protected e39() {
     if (!this.$.filled('media')) return undefined as never
     if (!(this.$p.href !== undefined)) return undefined as never
     return this.$p.label
@@ -566,53 +936,163 @@ export class Card {
     this.route.value($event)
   }
 
-  protected e24() {
+  protected e40() {
     if (this.$.filled('media')) return undefined as never
+    return this.headed.value
+  }
+
+  protected e41() {
+    if (this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    return classes(styles.header, this.alone.value ? styles.alone : undefined)
+  }
+
+  protected e42() {
+    if (this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    return this.$.filled('leading')
+  }
+
+  protected e43() {
+    if (this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    if (!this.$.filled('leading')) return undefined as never
+    return styles.leading
+  }
+
+  protected e44() {
+    if (this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    return styles.text
+  }
+
+  protected e45() {
+    if (this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
     return this.$p.title !== undefined
   }
 
-  protected e25() {
+  protected e46() {
     if (this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
     if (!(this.$p.title !== undefined)) return undefined as never
-    return styles.title
+    return classes(
+      styles.title,
+      this.record.value ? styles.name : undefined,
+      this.alone.value ? styles.alone : undefined,
+    )
   }
 
-  protected e26() {
+  protected e47() {
     if (this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
     if (!(this.$p.title !== undefined)) return undefined as never
     return this.titleId.value
   }
 
-  protected e27() {
+  protected e48() {
     if (this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
     if (!(this.$p.title !== undefined)) return undefined as never
     return this.$p.title
   }
 
-  protected e28() {
+  protected e49() {
     if (this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
     if (!(this.$p.title !== undefined)) return undefined as never
     return this.$p.headingLevel === 4 ? 'h4' : this.$p.headingLevel === 3 ? 'h3' : 'h2'
   }
 
-  protected e29() {
+  protected e50() {
+    if (this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    return this.$p.description !== undefined
+  }
+
+  protected e51() {
+    if (this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    if (!(this.$p.description !== undefined)) return undefined as never
+    return styles.description
+  }
+
+  protected e52() {
+    if (this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    if (!(this.$p.description !== undefined)) return undefined as never
+    return this.$p.description
+  }
+
+  protected e53() {
+    if (this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    return this.$.filled('trailing')
+  }
+
+  protected e54() {
+    if (this.$.filled('media')) return undefined as never
+    if (!this.headed.value) return undefined as never
+    if (!this.$.filled('trailing')) return undefined as never
+    return styles.trailing
+  }
+
+  protected e55() {
+    if (this.$.filled('media')) return undefined as never
+    if (this.headed.value) return undefined as never
+    return this.$p.title !== undefined
+  }
+
+  protected e56() {
+    if (this.$.filled('media')) return undefined as never
+    if (this.headed.value) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return classes(
+      styles.title,
+      this.record.value ? styles.name : undefined,
+      this.alone.value ? styles.alone : undefined,
+    )
+  }
+
+  protected e57() {
+    if (this.$.filled('media')) return undefined as never
+    if (this.headed.value) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return this.titleId.value
+  }
+
+  protected e58() {
+    if (this.$.filled('media')) return undefined as never
+    if (this.headed.value) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return this.$p.title
+  }
+
+  protected e59() {
+    if (this.$.filled('media')) return undefined as never
+    if (this.headed.value) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return this.$p.headingLevel === 4 ? 'h4' : this.$p.headingLevel === 3 ? 'h3' : 'h2'
+  }
+
+  protected e60() {
     if (this.$.filled('media')) return undefined as never
     return this.$p.href !== undefined
   }
 
-  protected e30() {
+  protected e61() {
     if (this.$.filled('media')) return undefined as never
     if (!(this.$p.href !== undefined)) return undefined as never
     return styles.cover
   }
 
-  protected e31() {
+  protected e62() {
     if (this.$.filled('media')) return undefined as never
     if (!(this.$p.href !== undefined)) return undefined as never
     return this.$p.href
   }
 
-  protected e32() {
+  protected e63() {
     if (this.$.filled('media')) return undefined as never
     if (!(this.$p.href !== undefined)) return undefined as never
     return this.$p.label
@@ -658,7 +1138,7 @@ export class Card {
     this.route.value($event)
   }
 
-  protected e33() {
+  protected e64() {
     return this.$p.as
   }
 

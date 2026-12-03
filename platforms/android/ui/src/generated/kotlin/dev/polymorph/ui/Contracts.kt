@@ -1201,15 +1201,36 @@ enum class PMCardHeadingLevel(val value: Int) {
     HeadingLevel4(4),
 }
 
+/** `Card.size`. */
+enum class PMCardSize(val value: String) {
+    Sm("sm"),
+    Md("md"),
+}
+
 /** Card's props (`design/components/card.md`): A bordered surface that groups related content. */
 data class PMCardProps(
     /**
      * The card's heading, drawn before the children in the section-heading recipe Dashboard.Panel
-     * and SettingsRow.Group use.
+     * and SettingsRow.Group use. In a record (a card with `href`, `leading`, `description` or
+     * `trailing`) it is the record's name, drawn as a name.
      */
     val title: String? = null,
     /** The title's element, `2` by default; it changes the outline, never the look. */
     val headingLevel: PMCardHeadingLevel? = null,
+    /** One line under the title that says what the record is: a role, an owner, a place. */
+    val description: String? = null,
+    /** One mark before the title: an Avatar or an Icon. Not a control. */
+    val leading: PMContent? = null,
+    /**
+     * One member at the end of the title's row: a Badge. In a card that is not a link it may be a
+     * control, such as a Menu; a linked card's link covers it, as it covers the children.
+     */
+    val trailing: PMContent? = null,
+    /**
+     * `md`, the default, has the surface inset, for a panel of a page. `sm` has the pane inset, for
+     * a card that is one of many: an issue on a board, a picture in a grid, a person.
+     */
+    val size: PMCardSize? = null,
     val patch: PMCardPatch? = null,
     val `as`: PMCardAs? = null,
     /** The navigation target, rendered as a stretched link over the card. */

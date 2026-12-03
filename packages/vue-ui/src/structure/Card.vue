@@ -8,7 +8,14 @@
  */
 import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
 
-import { agentMember, agentPress, appNavigation, devWarning, useListening } from '@polymorph/vue'
+import {
+  agentMember,
+  agentPress,
+  appNavigation,
+  devWarning,
+  useListening,
+  useTrackedSlots,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/card.module.css'
 
 export type CardElement = NonNullable<CardProps['as']>
@@ -24,6 +31,10 @@ export interface CardPatch {
 
 export interface CardProps {
   as?: 'div' | 'section' | 'article'
+  /**
+   * One line under the title that says what the record is: a role, an owner, a place.
+   */
+  description?: string
   /**
    * The title's element, `2` by default; it changes the outline, never the look.
    */
@@ -44,25 +55,34 @@ export interface CardProps {
   size?: 'sm' | 'md'
   /**
    * The card's heading, drawn before the children in the section-heading recipe Dashboard.Panel
-   * and SettingsRow.Group use.
+   * and SettingsRow.Group use. In a record (a card with `href`, `leading`, `description` or
+   * `trailing`) it is the record's name, drawn as a name.
    */
   title?: string
 }
 
 defineOptions({ name: 'Card', inheritAttrs: false })
 
-const props = withDefaults(defineProps<CardProps>(), { as: 'div', headingLevel: 2 })
+const props = withDefaults(defineProps<CardProps>(), { as: 'div', headingLevel: 2, size: 'md' })
 const emit = defineEmits<{ navigate: [href: string] }>()
-defineSlots<{
+const callerSlots = defineSlots<{
   default?: (props: Record<string, never>) => unknown
+  leading?: (props: Record<string, never>) => unknown
   media?: (props: Record<string, never>) => unknown
+  trailing?: (props: Record<string, never>) => unknown
 }>()
+const slots = useTrackedSlots(callerSlots)
 const uid = useId()
 const listening = useListening()
 const cover = useTemplateRef<HTMLElement>('cover')
 const mediaPart = useTemplateRef<HTMLElement>('mediaPart')
 const root = useTemplateRef<HTMLElement>('root')
 const titleId = computed(() => `${uid}-title`)
+const headed = computed(
+  () => props.description !== undefined || Boolean(slots.leading) || Boolean(slots.trailing),
+)
+const record = computed(() => props.href !== undefined || headed.value)
+const alone = computed(() => !slots.default)
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
@@ -166,6 +186,7 @@ onBeforeUnmount(() => release4?.())
     :class="styles.card"
     :aria-labelledby="title !== undefined && as !== 'div' ? titleId : undefined"
     :data-interactive="href !== undefined ? '' : undefined"
+    :data-size="size"
     :data-media="$slots.media ? '' : undefined"
     :data-p="$slots.media || patch?.p === undefined ? undefined : String(patch.p)"
     :data-px="$slots.media || patch?.px === undefined ? undefined : String(patch.px)"
@@ -186,15 +207,60 @@ onBeforeUnmount(() => release4?.())
         :data-px="!$slots.media || patch?.px === undefined ? undefined : String(patch.px)"
         :data-py="!$slots.media || patch?.py === undefined ? undefined : String(patch.py)"
       >
-        <!-- title -->
-        <component
-          v-if="title !== undefined"
-          :is="headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'"
-          :class="styles.title"
-          :id="titleId"
+        <!-- header -->
+        <div
+          v-if="headed"
+          :class="[styles.header, alone ? styles.alone : undefined]"
+          data-card-part="header"
         >
-          {{ title }}
-        </component>
+          <!-- leading -->
+          <div v-if="$slots.leading" :class="styles.leading" data-card-part="leading">
+            <slot name="leading" />
+          </div>
+          <!-- text -->
+          <div :class="styles.text">
+            <!-- title -->
+            <component
+              v-if="title !== undefined"
+              :is="headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'"
+              :class="[
+                styles.title,
+                record ? styles.name : undefined,
+                alone ? styles.alone : undefined,
+              ]"
+              :id="titleId"
+            >
+              {{ title }}
+            </component>
+            <!-- description -->
+            <p
+              v-if="description !== undefined"
+              :class="styles.description"
+              data-card-part="description"
+            >
+              {{ description }}
+            </p>
+          </div>
+          <!-- trailing -->
+          <div v-if="$slots.trailing" :class="styles.trailing" data-card-part="trailing">
+            <slot name="trailing" />
+          </div>
+        </div>
+        <template v-else>
+          <!-- title -->
+          <component
+            v-if="title !== undefined"
+            :is="headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'"
+            :class="[
+              styles.title,
+              record ? styles.name : undefined,
+              alone ? styles.alone : undefined,
+            ]"
+            :id="titleId"
+          >
+            {{ title }}
+          </component>
+        </template>
         <slot />
         <!-- cover -->
         <a
@@ -208,15 +274,60 @@ onBeforeUnmount(() => release4?.())
       </div>
     </template>
     <template v-else>
-      <!-- title -->
-      <component
-        v-if="title !== undefined"
-        :is="headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'"
-        :class="styles.title"
-        :id="titleId"
+      <!-- header -->
+      <div
+        v-if="headed"
+        :class="[styles.header, alone ? styles.alone : undefined]"
+        data-card-part="header"
       >
-        {{ title }}
-      </component>
+        <!-- leading -->
+        <div v-if="$slots.leading" :class="styles.leading" data-card-part="leading">
+          <slot name="leading" />
+        </div>
+        <!-- text -->
+        <div :class="styles.text">
+          <!-- title -->
+          <component
+            v-if="title !== undefined"
+            :is="headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'"
+            :class="[
+              styles.title,
+              record ? styles.name : undefined,
+              alone ? styles.alone : undefined,
+            ]"
+            :id="titleId"
+          >
+            {{ title }}
+          </component>
+          <!-- description -->
+          <p
+            v-if="description !== undefined"
+            :class="styles.description"
+            data-card-part="description"
+          >
+            {{ description }}
+          </p>
+        </div>
+        <!-- trailing -->
+        <div v-if="$slots.trailing" :class="styles.trailing" data-card-part="trailing">
+          <slot name="trailing" />
+        </div>
+      </div>
+      <template v-else>
+        <!-- title -->
+        <component
+          v-if="title !== undefined"
+          :is="headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'"
+          :class="[
+            styles.title,
+            record ? styles.name : undefined,
+            alone ? styles.alone : undefined,
+          ]"
+          :id="titleId"
+        >
+          {{ title }}
+        </component>
+      </template>
       <slot />
       <!-- cover -->
       <a
