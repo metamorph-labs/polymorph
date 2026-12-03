@@ -19,7 +19,7 @@ import type { Density, Preferences, StartPage, TextSize, Toolbar } from '../data
 import { isLive } from '../logic/tree'
 import { navigate, paths, SETTINGS_SECTIONS, type SettingsSection } from '../router'
 import { accountOf, personOf, useWiki } from '../state/store'
-import { chooseTheme, currentTheme, THEMES } from '../theme'
+import { chooseTheme, THEMES, useTheme } from '../theme'
 import { SETTINGS } from '../words'
 
 const DENSITIES: readonly Density[] = ['system', 'compact', 'standard', 'comfortable']
@@ -29,7 +29,7 @@ const REVIEW_MONTHS = [6, 12, 24] as const
 function General() {
   const { state, dispatch } = useWiki()
   const words = SETTINGS.general
-  const [theme, setTheme] = useState(currentTheme)
+  const { system: theme } = useTheme()
   const preferences = accountOf(state).preferences
   const change = (patch: Partial<Preferences>) => dispatch({ type: 'preferences', patch })
 
@@ -46,7 +46,6 @@ function General() {
               value={theme}
               onChange={(next) => {
                 if (next === null) return
-                setTheme(next)
                 void chooseTheme(next)
               }}
             />

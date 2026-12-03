@@ -15,6 +15,13 @@ export const SHELL = {
     help: 'Help',
     settings: 'Settings',
   },
+  look: {
+    label: 'Appearance',
+    system: 'Design system',
+    palette: 'Palette',
+    mode: 'Mode',
+    modes: { light: 'Light', dark: 'Dark', system: 'System' },
+  },
   topbar: {
     palette: 'Search or jump to',
     newPage: 'New page',
