@@ -29,6 +29,13 @@
   min-inline-size: 0;
 }
 
+/* With a description the text asks for a column a sentence can be read in, so on a narrow
+   page a wide action goes under the text and does not leave the description three words to a
+   line. One icon button still fits beside it on a phone. */
+.text:has(> .description) {
+  min-inline-size: min(100%, calc(var(--pm-space-10) * 2.5));
+}
+
 /* A title edited in place grows from DetailPage's identity basis rather than from its content,
    so the field takes the width the column already has, and the actions keep their place when
    it opens. */
