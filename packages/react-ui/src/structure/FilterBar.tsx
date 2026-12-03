@@ -147,7 +147,7 @@ export function FilterBar({
       {...memberAttr('FilterBar')}
     >
       <Inline gap={3} align="center" wrap>
-        {search}
+        {search === undefined ? null : <span className={styles.search}>{search}</span>}
         {folded ? (
           // One control for every filter. The clear control beside it says that
           // something is filtered.

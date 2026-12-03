@@ -32,7 +32,7 @@ export interface SkeletonProps {
   /**
    * The step whose line box this stands in for.
    */
-  textStep?: 'sm' | 'md' | 'lg' | 'xs' | 'xl' | '2xl' | '3xl'
+  textStep?: 'sm' | 'md' | 'lg' | 'xl' | 'xs' | '2xl' | '3xl'
   /**
    * A space step, the full width of whatever holds it, or a share of that width.
    */

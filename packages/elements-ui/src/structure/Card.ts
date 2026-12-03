@@ -17,6 +17,7 @@ export const definition: ElementDefinition = {
     href: 'string',
     label: 'string',
     patch: 'json',
+    size: 'string',
     title: 'string',
   },
   events: { onNavigate: { type: 'poly-navigate', listened: true } },
@@ -26,7 +27,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-card>` element. */
 export type PolyCardElement = MemberElement<
   CardProps,
-  'as' | 'headingLevel' | 'href' | 'label' | 'patch' | 'title'
+  'as' | 'headingLevel' | 'href' | 'label' | 'patch' | 'size' | 'title'
 >
 
 export const PolyCard = define(definition, Card)

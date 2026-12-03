@@ -149,8 +149,16 @@
   color: var(--pm-text-secondary);
 }
 
-.meta {
-  white-space: nowrap;
+/* Two lines at most, then an ellipsis. A description is a summary of the item, and the item is
+   where the whole text is read; a third line makes a list of rows a list of paragraphs. The
+   whole text stays in the document, so it stays the item's description to assistive
+   technology. */
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 /* On a line of their own the meta and the trailing part sit at the row's end, where they
@@ -159,6 +167,7 @@
    the first in the middle. */
 .meta {
   margin-inline-start: auto;
+  white-space: nowrap;
 }
 
 .text + .trailing {

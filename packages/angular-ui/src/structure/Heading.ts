@@ -23,6 +23,13 @@ export interface HeadingProps {
    * 2 renders `<h2>`, 3 `<h3>`, 4 `<h4>`; never 1, because PageHeader owns the page title.
    */
   level?: 2 | 3 | 4
+  /**
+   * The size the heading is drawn at, where it is not its level's: `xl` is level 2's, `lg` level
+   * 3's and `md` level 4's. The level is the heading's place in the page's outline and the size
+   * is what fits where it is drawn, so a section's heading in a narrow column or on a card is a
+   * level 2 drawn at `md`.
+   */
+  size?: 'md' | 'lg' | 'xl'
 }
 
 /** Section headings, levels 2 to 4, for a working screen. */
@@ -67,9 +74,16 @@ export class Heading {
   readonly level = input<Exclude<HeadingProps['level'], undefined>, HeadingProps['level']>(2, {
     transform: (value: HeadingProps['level']) => (value === undefined ? 2 : value),
   })
+  /**
+   * The size the heading is drawn at, where it is not its level's: `xl` is level 2's, `lg` level
+   * 3's and `md` level 4's. The level is the heading's place in the page's outline and the size
+   * is what fits where it is drawn, so a section's heading in a narrow column or on a card is a
+   * level 2 drawn at `md`.
+   */
+  readonly size = input<HeadingProps['size']>(undefined)
   protected readonly $ = useMember({
     events: [],
-    props: { id: () => this.id(), level: () => this.level() },
+    props: { id: () => this.id(), level: () => this.level(), size: () => this.size() },
   })
   protected readonly $p = this.$.props
 

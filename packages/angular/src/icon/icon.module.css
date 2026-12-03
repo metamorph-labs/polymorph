@@ -14,6 +14,11 @@
   /* Aligns with the text baseline grid without a wrapper. */
   vertical-align: text-bottom;
 
+  /* Drawn at its token size in a row too. In a flex row beside text that wraps, an icon that
+     may shrink is squeezed to a few pixels and no longer reads as the same mark as the rows
+     around it. */
+  flex: none;
+
   /* Stroke width is per size and optically compensated, so every size looks
      equally heavy (see `deriveIcons` in `packages/theme/src/derive.ts`). The
      unsuffixed token is the md value, and the fallback for a theme sheet with a

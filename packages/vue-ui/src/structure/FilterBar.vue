@@ -133,7 +133,10 @@ onBeforeUnmount(() => release2?.())
     data-member="filter-bar"
   >
     <Inline :gap="3" align="center" :wrap="true">
-      <slot name="search" />
+      <!-- search -->
+      <span :class="styles.search">
+        <slot name="search" />
+      </span>
       <!-- fold -->
       <span v-if="folded" :class="styles.fold">
         <Popover

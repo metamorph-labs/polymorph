@@ -21,6 +21,13 @@ export interface HeadingProps {
    * 2 renders `<h2>`, 3 `<h3>`, 4 `<h4>`; never 1, because PageHeader owns the page title.
    */
   level?: 2 | 3 | 4
+  /**
+   * The size the heading is drawn at, where it is not its level's: `xl` is level 2's, `lg` level
+   * 3's and `md` level 4's. The level is the heading's place in the page's outline and the size
+   * is what fits where it is drawn, so a section's heading in a narrow column or on a card is a
+   * level 2 drawn at `md`.
+   */
+  size?: 'md' | 'lg' | 'xl'
 }
 
 defineOptions({ name: 'Heading', inheritAttrs: false })

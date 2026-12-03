@@ -58,6 +58,11 @@ export interface CardProps {
   onNavigate?: (href: string) => void
   patch?: CardPatch
   /**
+   * `md`, the default, has the surface inset, for a panel of a page. `sm` has the pane inset,
+   * for a card that is one of many: an issue on a board, a picture in a grid, a person.
+   */
+  size?: 'sm' | 'md'
+  /**
    * The card's heading, drawn before the children in the section-heading recipe Dashboard.Panel
    * and SettingsRow.Group use.
    */
@@ -75,10 +80,11 @@ let {
   media,
   onNavigate,
   patch,
+  size,
   title,
 }: CardProps = $props()
 const uid = $props.id()
-const joined = joinSlot(undefined, () => ({ label: labelOwn }))
+const joined = joinSlot(undefined, () => ({ label: labelOwn, size: size }))
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )

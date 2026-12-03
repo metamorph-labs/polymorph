@@ -147,7 +147,8 @@ export default describeMember({
         {
           slots: {
             default: [
-              slot('search'),
+              // The search field's seat in the row, which the recipe sizes. Empty, it draws nothing.
+              el('span', { part: 'search', class: ['search'] }, [slot('search')]),
               filters,
               // Only while there is something to clear; a permanent one would say filters are set.
               cond('isFiltered', [

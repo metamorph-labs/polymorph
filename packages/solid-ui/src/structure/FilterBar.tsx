@@ -144,7 +144,8 @@ export default function FilterBar(given: FilterBarProps): JSX.Element {
         ref={root.attach}
       >
         <Inline gap={3} align="center" wrap={true}>
-          {props.search}
+          {/* search */}
+          <span class={styles.search}>{props.search}</span>
           {folded.value ? (
             <span class={styles.fold}>
               <Popover

@@ -75,46 +75,49 @@ data-member="filter-bar"
 [gap]="e4()"
 align="center"
 [wrap]="e5()"
-><ng-container [pmSlotOutlet]="'search'" [pmSlotOf]="$" pmSlotInto="default" />
-@if (e6()) {<!-- fold -->
+><!-- search -->
 <span
-[attr.class]="e7()"
+[attr.class]="e6()"
+><ng-container [pmSlotOutlet]="'search'" [pmSlotOf]="$" pmSlotInto="default" /></span>
+@if (e7()) {<!-- fold -->
+<span
+[attr.class]="e8()"
 ><pm-popover
-[label]="e8()"
+[label]="e9()"
 presentation="sheet"
-[open]="e9()"
+[open]="e10()"
 (openChange)="h1($event)"
 ><ng-container ngProjectAs="[slot=trigger]"><pm-button
 variant="outline"
 tone="neutral"
 size="sm"
 icon="filter"
-[label]="e10()"
+[label]="e11()"
 ></pm-button></ng-container>
 <!-- panel -->
 <div
-[attr.class]="e11()"
-><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" pmSlotInto="default" /></div></pm-popover></span>} @else {@if (e12()) {<!-- filters -->
+[attr.class]="e12()"
+><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" pmSlotInto="default" /></div></pm-popover></span>} @else {@if (e13()) {<!-- filters -->
 <div
-[attr.class]="e13()"
+[attr.class]="e14()"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" pmSlotInto="default" /></div>} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" pmSlotInto="default" />}}
-@if (e14()) {<!-- clear -->
+@if (e15()) {<!-- clear -->
 <span
-[attr.class]="e15()"
+[attr.class]="e16()"
 [pmRef]="clearRegion"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
 icon="clear"
-[label]="e16()"
+[label]="e17()"
 (click)="h2()"
 ></pm-button></span>}
-@if (e17()) {<!-- count -->
+@if (e18()) {<!-- count -->
 <span
-[attr.class]="e18()"
+[attr.class]="e19()"
 aria-live="polite"
->{{ e19() }}</span>}</pm-inline></div>`,
+>{{ e20() }}</span>}</pm-inline></div>`,
 })
 export class FilterBar {
   /**
@@ -204,20 +207,24 @@ export class FilterBar {
   }
 
   protected e6() {
-    return this.folded.value
+    return styles.search
   }
 
   protected e7() {
+    return this.folded.value
+  }
+
+  protected e8() {
     if (!this.folded.value) return undefined as never
     return styles.fold
   }
 
-  protected e8(): PopoverProps['label'] {
+  protected e9(): PopoverProps['label'] {
     if (!this.folded.value) return undefined as never
     return this.say.value.filters
   }
 
-  protected e9(): PopoverProps['open'] {
+  protected e10(): PopoverProps['open'] {
     if (!this.folded.value) return undefined as never
     return this.panelOpen.value
   }
@@ -227,37 +234,37 @@ export class FilterBar {
     this.panelOpen.value = $event
   }
 
-  protected e10(): ButtonProps['label'] {
+  protected e11(): ButtonProps['label'] {
     if (!this.folded.value) return undefined as never
     return this.say.value.filters
   }
 
-  protected e11() {
+  protected e12() {
     if (!this.folded.value) return undefined as never
     return styles.panel
   }
 
-  protected e12() {
+  protected e13() {
     if (this.folded.value) return undefined as never
     return this.$p.fold === 'narrow'
   }
 
-  protected e13() {
+  protected e14() {
     if (this.folded.value) return undefined as never
     if (!(this.$p.fold === 'narrow')) return undefined as never
     return styles.filters
   }
 
-  protected e14() {
+  protected e15() {
     return this.$p.isFiltered
   }
 
-  protected e15() {
+  protected e16() {
     if (!this.$p.isFiltered) return undefined as never
     return styles.clear
   }
 
-  protected e16(): ButtonProps['label'] {
+  protected e17(): ButtonProps['label'] {
     if (!this.$p.isFiltered) return undefined as never
     return this.say.value.clear
   }
@@ -267,16 +274,16 @@ export class FilterBar {
     this.$.emit(this.onClear, 'onClear')
   }
 
-  protected e17() {
+  protected e18() {
     return this.$p.resultCount !== undefined
   }
 
-  protected e18() {
+  protected e19() {
     if (!(this.$p.resultCount !== undefined)) return undefined as never
     return styles.count
   }
 
-  protected e19() {
+  protected e20() {
     if (!(this.$p.resultCount !== undefined)) return undefined as never
     return this.say.value.resultCount(this.$p.resultCount)
   }

@@ -132,8 +132,8 @@ onDestroy(() => release2?.())
     data-folded={(folded) ? '' : undefined}
     data-member="filter-bar"
     ><Inline gap={3} align="center" wrap={true}
-      >{@render search?.()
-      }{#if folded
+      ><span class={styles.search}>{@render search?.()}</span
+      >{#if folded
         }<span class={styles.fold}
           >{#snippet triggerOfPopover1()
             }<Button variant="outline" tone="neutral" size="sm" icon="filter" label={say.filters}

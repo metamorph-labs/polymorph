@@ -53,6 +53,11 @@ export interface CardProps {
   label?: string
   patch?: CardPatch
   /**
+   * `md`, the default, has the surface inset, for a panel of a page. `sm` has the pane inset,
+   * for a card that is one of many: an issue on a board, a picture in a grid, a person.
+   */
+  size?: 'sm' | 'md'
+  /**
    * The card's heading, drawn before the children in the section-heading recipe Dashboard.Panel
    * and SettingsRow.Group use.
    */
@@ -321,6 +326,11 @@ export class Card {
   readonly label = input<CardProps['label']>(undefined)
   readonly patch = input<CardProps['patch']>(undefined)
   /**
+   * `md`, the default, has the surface inset, for a panel of a page. `sm` has the pane inset,
+   * for a card that is one of many: an issue on a board, a picture in a grid, a person.
+   */
+  readonly size = input<CardProps['size']>(undefined)
+  /**
    * The card's heading, drawn before the children in the section-heading recipe Dashboard.Panel
    * and SettingsRow.Group use.
    */
@@ -339,6 +349,7 @@ export class Card {
       href: () => this.href(),
       label: () => this.label(),
       patch: () => this.patch(),
+      size: () => this.size(),
       title: () => this.title(),
     },
   })

@@ -11,13 +11,13 @@ import Heading, { type HeadingProps } from '@polymorph/solid-ui/structure/Headin
 export const definition: ElementDefinition = {
   tag: 'poly-heading',
   member: 'Heading',
-  props: { id: 'string', level: 'number' },
+  props: { id: 'string', level: 'number', size: 'string' },
   events: {},
   slots: ['children'],
 }
 
 /** The `<poly-heading>` element. */
-export type PolyHeadingElement = MemberElement<HeadingProps, 'id' | 'level'>
+export type PolyHeadingElement = MemberElement<HeadingProps, 'id' | 'level' | 'size'>
 
 export const PolyHeading = define(definition, Heading)
 
