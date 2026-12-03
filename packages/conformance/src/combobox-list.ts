@@ -1,8 +1,10 @@
+import { userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import { harness } from './harness'
+import { expectInReach } from './list-reach'
 
 /**
  * The law for the name of a Combobox's list (`design/components/combobox.md`,
@@ -129,6 +131,30 @@ export function comboboxListLaw({ shell, mount, namedByChevron = false }: Combob
       labelled('label')
       await mount({ options: OPTIONS, defaultOpen: true, id: FIELD_ID, messages: HOST })
       expect(harness.nameOf(await list())).toBe(alone('Propositions'))
+    })
+  })
+
+  /*
+   * The field drives its list by `aria-activedescendant`, so the list and its options are in the
+   * accessibility tree while it is open, however it opened (`list-reach.ts`).
+   */
+  describe(`${shell} Combobox — the open list is in the accessibility tree`, () => {
+    beforeAll(installTestTheme)
+
+    it('keeps a list open from the first render in reach', async () => {
+      await mount({ options: OPTIONS, defaultOpen: true, 'aria-label': 'Assignee' })
+      const element = await list()
+      await vi.waitFor(() => expectInReach(element), { timeout: 2000, interval: 25 })
+    })
+
+    it('keeps a list the reader opens by typing in reach', async () => {
+      await mount({ options: OPTIONS, defaultOpen: false, 'aria-label': 'Assignee' })
+      const field = [...document.querySelectorAll<HTMLElement>('[role="combobox"]')].at(-1)
+      if (field === undefined) throw new Error('the Combobox drew no field')
+      await userEvent.click(field)
+      await userEvent.keyboard('a')
+      const element = await list()
+      await vi.waitFor(() => expectInReach(element), { timeout: 2000, interval: 25 })
     })
   })
 }

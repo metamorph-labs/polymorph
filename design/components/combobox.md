@@ -161,6 +161,12 @@ names the field, or only a `<label for>` does, as FormField's does, the list's n
 list by the button that opens it: "Suggestions Show options". React's default is React Aria's
 "Suggestions", which React Aria says in the page's locale; a generated member's default is English. RTL: the existing origin helper flips popper alignment.
 
+While the list is open the rest of the page may be hidden from assistive software, as React
+Aria hides it, and the list itself never is: the list and its options stay in the accessibility
+tree, so a screen reader's own navigation reaches them as the arrow keys do. The law
+(`packages/conformance/src/combobox-list.ts`) holds it in every renderer, and MultiSelect's and
+PhoneInput's laws hold it for their lists.
+
 ```contract
 role trigger combobox
 attr trigger aria-expanded=false when closed rest

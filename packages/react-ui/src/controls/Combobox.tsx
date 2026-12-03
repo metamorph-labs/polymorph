@@ -4,6 +4,8 @@ import * as PopoverPrimitive from '@radix-ui/react-popover'
 import {
   useEffect,
   useRef,
+  useState,
+  useSyncExternalStore,
   type FocusEvent,
   type MouseEvent,
   type RefObject,
@@ -156,6 +158,14 @@ const SKELETON_ROWS = [0, 1, 2]
 /** The "scrolled to its end" margin. It allows for a wheel's last notch, about one option row. */
 const LOAD_MORE_EDGE_PX = 32
 
+/**
+ * Whether the page is drawn in a browser, read through `useSyncExternalStore`
+ * from a store that never changes: `false` on the server and while hydrating.
+ */
+const subscribeNothing = () => () => {}
+const inBrowser = () => true
+const onServer = () => false
+
 export function Combobox({
   options,
   value,
@@ -268,6 +278,24 @@ export function Combobox({
     { ...shared, inputRef, listBoxRef, popoverRef, buttonRef },
     state,
   )
+
+  /*
+   * The list must be in the page in the commit that opens it. React Aria hides the rest of the page
+   * from assistive software in an effect when the list opens, and keeps hiding each node added to
+   * the page after that, so a popover mounted a commit later is hidden with the page and its
+   * options are out of a screen reader's reach. Radix's popover mounts its content a commit later
+   * twice over: its portal waits for a layout effect to find `document.body`, and the presence
+   * around its content waits for one to turn on. So the portal is given the body, and is mounted
+   * anew for each opening, keyed by the opening, so its presence starts on. A closed popover keeps
+   * its portal until the next opening, and the presence plays the exit. On the server and while
+   * hydrating there is no body, and Radix's own wait applies.
+   */
+  const [opening, setOpening] = useState({ open: false, count: 0 })
+  if (opening.open !== state.isOpen) {
+    setOpening({ open: state.isOpen, count: opening.count + (state.isOpen ? 1 : 0) })
+  }
+  const hydrated = useSyncExternalStore(subscribeNothing, inBrowser, onServer)
+  const portalTo = hydrated ? document.body : undefined
   const { buttonProps: chevronProps } = useButton(buttonProps, buttonRef)
 
   const count = state.collection.size
@@ -550,7 +578,7 @@ export function Combobox({
           </div>
         </SheetSurface>
       ) : (
-        <PopoverPrimitive.Portal>
+        <PopoverPrimitive.Portal key={opening.count} container={portalTo}>
           {/*
             Positioning and dismissal only. `role` is cleared because a listbox popup is not a
             dialog. Auto-focus on open and close is prevented because focus is in the input and
