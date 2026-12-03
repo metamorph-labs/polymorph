@@ -391,6 +391,13 @@ button > .content[data-width='fill'] {
   padding-block: var(--pm-space-6);
 }
 
+/* One step less in a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing"). */
+@container (width < 40rem) {
+  .table[data-empty] {
+    padding-block: var(--pm-space-5);
+  }
+}
+
 /* Reduced motion: the bar fades in without moving. */
 @media (prefers-reduced-motion: reduce) {
   @keyframes data-table-bulk-enter {

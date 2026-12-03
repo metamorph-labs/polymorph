@@ -51,6 +51,14 @@
   gap: var(--pm-space-3) var(--pm-space-6);
 }
 
+/* In a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") the room between the
+   term column and the values is one step smaller, and goes to the values. */
+@container (width < 40rem) {
+  .root[data-orientation='horizontal'] {
+    gap: var(--pm-space-3) var(--pm-space-5);
+  }
+}
+
 .root[data-orientation='horizontal'] .pair {
   display: contents;
 }
