@@ -175,14 +175,19 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
       'archetypes/master-detail-page.module.css',
       'archetypes/app-shell.module.css',
     ],
-    pattern: /@container \(width < (\d+)rem\)/,
+    // The first step sets the padding on both axes. The phone step, a second
+    // container line, sets the inline padding alone and is not read here.
+    pattern:
+      /@container \(width < (\d+)rem\) \{\s*\.[\w-]+ \{[^}]*(?:--pm-page-padding-y|\bpadding):/,
     unit: 'rem',
     doc: "The width below which a page column, and AppShell's reading column, steps its insets down one space step.",
   },
   {
     name: 'appShellDrawerBelow',
     recipes: ['archetypes/app-shell.module.css'],
-    pattern: /@media \(width (?:<|>=) (\d+)rem\)/,
+    // The frame's phone step is a window line too. It opens on the topbar's
+    // inline padding and is not the drawer's line.
+    pattern: /@media \(width (?:<|>=) (\d+)rem\) \{(?!\s*\.topbar \{\s*padding-inline)/,
     unit: 'rem',
     doc: "The window width below which AppShell's rail is a drawer.",
   },
@@ -234,7 +239,8 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
   {
     name: 'heroNarrowBelow',
     recipes: ['structure/hero.module.css'],
-    pattern: /@container \(width < (\d+)rem\)/,
+    // The title's line. Hero's padding steps at the page's line, which is not read here.
+    pattern: /@container \(width < (\d+)rem\) \{\s*\.title \{/,
     unit: 'rem',
     doc: "The width below which a Hero's title takes the `display.md` step.",
   },
