@@ -20,6 +20,7 @@
     "@polymorph/analytics",
     "@polymorph/wiki",
     "@polymorph/scheduler",
-    "@polymorph/studio"
+    "@polymorph/studio",
+    "@polymorph/landing"
   ]
 }
