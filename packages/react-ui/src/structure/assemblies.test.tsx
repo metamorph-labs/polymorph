@@ -10,6 +10,7 @@ import { Button } from '../controls/Button'
 import { DateRangePicker } from '../controls/DateRangePicker'
 import { FormField } from '../controls/FormField'
 import { SearchInput, type SearchInputProps } from '../controls/SearchInput'
+import { SegmentedControl } from '../controls/SegmentedControl'
 import { Select } from '../controls/Select'
 import { Slider } from '../controls/Slider'
 import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
@@ -893,6 +894,41 @@ describe('FilterBar: the folded form', () => {
     expect(field.getBoundingClientRect().right).toBeLessThanOrEqual(
       (price as HTMLElement).getBoundingClientRect().left,
     )
+    host.remove()
+  })
+
+  it('keeps a SegmentedControl at its own width, so no option is cut short', () => {
+    const host = fixedWidthHost(1100)
+    render(
+      <FilterBar isFiltered={false} onClear={() => {}} fold="narrow">
+        <Select
+          size="sm"
+          aria-label="Company"
+          emptyOption="Any company"
+          options={[{ value: 'northwind', label: 'Northwind' }]}
+        />
+        <SegmentedControl
+          size="sm"
+          label="Show"
+          options={[
+            { value: 'all', label: 'Everyone' },
+            { value: 'work', label: 'Work' },
+            { value: 'personal', label: 'Personal' },
+            { value: 'favourites', label: 'Favourites' },
+          ]}
+        />
+      </FilterBar>,
+      { container: host },
+    )
+    const bar = host.firstElementChild as HTMLElement
+    const filters = [...(bar.firstElementChild?.firstElementChild?.children ?? [])] as HTMLElement[]
+    expect(lines(filters), 'the filters did not share the row').toBe(1)
+    for (const option of screen.getAllByRole('radio')) {
+      const words = option.lastElementChild as HTMLElement
+      expect(words.scrollWidth, `${option.textContent ?? ''} is cut short`).toBeLessThanOrEqual(
+        words.clientWidth,
+      )
+    }
     host.remove()
   })
 
