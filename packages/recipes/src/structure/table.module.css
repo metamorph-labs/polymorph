@@ -16,7 +16,15 @@
   composes: focusRing from '../conventions/focus.module.css';
   container-type: inline-size;
   min-inline-size: 0;
-  max-inline-size: 100%;
+
+  /* Inside a Card the table reaches the card's edges, and its edge cells take the card's
+     inset, so the first column's text starts where the card's title does
+     (`--pm-surface-bleed`, `card.module.css`). Anywhere else the bleed is nothing and the edge
+     cells keep the pane inset. */
+  --pm-table-edge: max(var(--pm-inset-pane), var(--pm-surface-bleed, var(--pm-space-0)));
+
+  max-inline-size: calc(100% + 2 * var(--pm-surface-bleed, var(--pm-space-0)));
+  margin-inline: calc(-1 * var(--pm-surface-bleed, var(--pm-space-0)));
 }
 
 /* Scrollable only when there is something to scroll, which the sticky header
@@ -44,6 +52,9 @@
  * columns that can wrap first. A column of text then runs one word a line
  * beside badge columns at full width, and the table often still scrolls. */
 .table {
+  /* What a cell holds stays inside the cell. */
+  --pm-surface-bleed: var(--pm-space-0);
+
   inline-size: 100%;
   min-inline-size: max-content;
   border-collapse: collapse;
@@ -131,19 +142,19 @@
    Card or a page's panel, whose corner the content must clear and whose inset the content of
    the surfaces around it keeps. */
 .header:first-child {
-  padding-inline-start: var(--pm-inset-pane);
+  padding-inline-start: var(--pm-table-edge);
 }
 
 .cell:first-child {
-  padding-inline-start: var(--pm-inset-pane);
+  padding-inline-start: var(--pm-table-edge);
 }
 
 .header:last-child {
-  padding-inline-end: var(--pm-inset-pane);
+  padding-inline-end: var(--pm-table-edge);
 }
 
 .cell:last-child {
-  padding-inline-end: var(--pm-inset-pane);
+  padding-inline-end: var(--pm-table-edge);
 }
 
 /* Totals: styled like headers, with the rule mirrored to the top and no bottom

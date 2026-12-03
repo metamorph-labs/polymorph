@@ -15,6 +15,14 @@
   padding: var(--pm-inset-surface);
   background: var(--pm-bg-surface);
 
+  /* The inset a Table or a List inside the card gives back (`--pm-surface-bleed`). Both are
+     drawn to the edges of the surface that holds them, so inside a card they reach its edges
+     and their first and last columns take the card's inset: their text starts where the
+     card's title does, and their rules cross the whole card. A layout that divides the card's
+     width, or a padding patch, sets it to nothing (`layout.module.css`), so only a table or a
+     list that spans the card reaches its edges. */
+  --pm-surface-bleed: var(--pm-inset-surface);
+
   /* Present at every depth. With a shadow it defines the edge. Without one it is
      the only separation. */
   border: 1px solid var(--pm-border-subtle);
@@ -32,10 +40,22 @@
    still decide. */
 .card[data-size='sm'] {
   padding: var(--pm-inset-pane);
+
+  --pm-surface-bleed: var(--pm-inset-pane);
 }
 
 .card[data-size='sm'] > .body {
   padding: var(--pm-inset-pane);
+}
+
+/* A padding patch decides the card's padding, so the card no longer states an inset to give
+   back. One rule for each attribute, as the law that reads every recipe rule asks. */
+.card[data-p] {
+  --pm-surface-bleed: var(--pm-space-0);
+}
+
+.card[data-px] {
+  --pm-surface-bleed: var(--pm-space-0);
 }
 
 .card[data-size='sm'] > .title {

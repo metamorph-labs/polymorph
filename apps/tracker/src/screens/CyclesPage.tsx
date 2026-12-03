@@ -41,6 +41,7 @@ export function CyclesPage({ cycleId }: CyclesPageProps) {
       title={words.title}
       description={words.description}
       listLabel={words.list}
+      defaultRatio={0.4}
       backLabel={words.back}
       onBack={() => navigate(paths.cycles)}
       emptyState={
@@ -68,15 +69,13 @@ export function CyclesPage({ cycleId }: CyclesPageProps) {
               <List.Item
                 key={cycle.id}
                 title={cycle.name}
-                description={daySpan(cycle.start, cycle.end, today)}
-                meta={words.summary(progress.done, progress.total)}
+                description={`${daySpan(cycle.start, cycle.end, today)} · ${words.summary(progress.done, progress.total)}`}
                 trailing={
-                  <Badge
-                    tone={phase === 'current' ? 'accent' : 'neutral'}
-                    variant={phase === 'past' ? 'outline' : 'soft'}
-                  >
-                    {words.phase[phase]}
-                  </Badge>
+                  phase === 'past' ? undefined : (
+                    <Badge tone={phase === 'current' ? 'accent' : 'neutral'}>
+                      {words.phase[phase]}
+                    </Badge>
+                  )
                 }
                 current={cycle.id === cycleId}
                 href={paths.cycle(cycle.id)}

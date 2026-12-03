@@ -247,12 +247,25 @@ ol.layout {
 
 /* flow --------------------------------------------------------------------- */
 
+/* A Table or a List reaches the edges of the Card that holds it (`--pm-surface-bleed`,
+   `card.module.css`). Inside a layout that has padding of its own, or that divides the width
+   into columns, it stays inside its own box. */
+.layout[data-p] {
+  --pm-surface-bleed: var(--pm-space-0);
+}
+
+.layout[data-px] {
+  --pm-surface-bleed: var(--pm-space-0);
+}
+
 .stack {
   display: flex;
   flex-direction: column;
 }
 
 .inline {
+  --pm-surface-bleed: var(--pm-space-0);
+
   display: flex;
   flex-direction: row;
 }
@@ -293,6 +306,8 @@ ol.layout {
  * `auto` everywhere the vocabulary already places a Grid.
  */
 .grid {
+  --pm-surface-bleed: var(--pm-space-0);
+
   container-type: inline-size;
   display: grid;
   inline-size: 100%;

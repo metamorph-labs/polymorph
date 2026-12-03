@@ -10,8 +10,16 @@
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
-  margin: 0;
   padding: 0;
+
+  /* Inside a Card the list reaches the card's edges and a row's side padding is the card's
+     inset, so a row's text starts where the card's title does and its rule and its fill cross
+     the whole card (`--pm-surface-bleed`, `card.module.css`). Anywhere else the bleed is
+     nothing. */
+  --pm-list-edge: max(var(--pm-space-4), var(--pm-surface-bleed, var(--pm-space-0)));
+
+  margin-block: 0;
+  margin-inline: calc(-1 * var(--pm-surface-bleed, var(--pm-space-0)));
   list-style: none;
 }
 
@@ -26,7 +34,10 @@
   gap: var(--pm-space-3);
   align-items: center;
   min-block-size: var(--pm-control-height-lg);
-  padding: var(--pm-space-3) var(--pm-space-4);
+  padding: var(--pm-space-3) var(--pm-list-edge);
+
+  /* What a row holds stays inside the row. */
+  --pm-surface-bleed: var(--pm-space-0);
 }
 
 /* The surface the list sits in is the outer boundary, so the first row draws no

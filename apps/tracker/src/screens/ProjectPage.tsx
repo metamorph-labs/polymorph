@@ -216,7 +216,6 @@ export function ProjectPage({ projectId }: ProjectPageProps) {
               <BarChart
                 label={words.components}
                 orientation="horizontal"
-                size="sm"
                 loading={!loaded}
                 data={byComponent}
                 series={[{ key: 'open', label: words.componentsSeries }]}
@@ -256,7 +255,6 @@ export function ProjectPage({ projectId }: ProjectPageProps) {
               <BarChart
                 label={words.load}
                 orientation="horizontal"
-                size="sm"
                 loading={!loaded}
                 data={load.map((entry) => ({ person: entry.person.name, points: entry.points }))}
                 series={[{ key: 'points', label: words.loadSeries }]}

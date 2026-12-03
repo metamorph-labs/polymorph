@@ -420,7 +420,9 @@ function Loaded({ issue }: { issue: Issue }) {
       <Stack gap={7}>
         <Stack gap={3} as="section">
           <Inline gap={3} align="center" justify="between">
-            <Heading level={2}>{words.description}</Heading>
+            <Heading level={2} size="md">
+              {words.description}
+            </Heading>
             {editingDescription ? null : (
               <Button
                 variant="ghost"
@@ -532,7 +534,9 @@ function SubIssues({ issue }: { issue: Issue }) {
   return (
     <Stack gap={3} as="section">
       <Inline gap={3} align="center" justify="between" wrap>
-        <Heading level={2}>{words.subIssues}</Heading>
+        <Heading level={2} size="md">
+          {words.subIssues}
+        </Heading>
         {children.length === 0 ? null : (
           <Text size="sm" tone="secondary">
             {words.subProgress(done, counted.length)}
@@ -573,24 +577,26 @@ function SubIssues({ issue }: { issue: Issue }) {
           add()
         }}
       >
-        <Inline gap={2} align="center">
+        <Stack>
           <Input
-            size="sm"
             aria-label={words.addSub}
             placeholder={words.addSubPlaceholder}
             maxLength={140}
             value={title}
             onChange={setTitle}
+            trailing={
+              <Button
+                type="submit"
+                variant="ghost"
+                tone="neutral"
+                size="sm"
+                icon="add"
+                label={words.addSubAction}
+                disabled={title.trim() === ''}
+              />
+            }
           />
-          <Button
-            type="submit"
-            variant="soft"
-            size="sm"
-            icon="add"
-            label={words.addSubAction}
-            disabled={title.trim() === ''}
-          />
-        </Inline>
+        </Stack>
       </form>
     </Stack>
   )

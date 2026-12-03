@@ -66,11 +66,14 @@
 
 /* sizes --------------------------------------------------------------------- */
 
+/* The small circle is too small for `text.xs`: two capitals at that size reach its edge. The
+   initials are drawn at a little under half the diameter, the ratio the two larger sizes have,
+   so they keep the same room inside the circle at every size. */
 .avatar[data-size='sm'] {
   inline-size: var(--pm-space-6);
   block-size: var(--pm-space-6);
   font-family: var(--pm-text-xs-family);
-  font-size: var(--pm-text-xs-size);
+  font-size: calc(var(--pm-space-6) * 0.44);
   font-weight: var(--pm-text-xs-weight);
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
@@ -102,7 +105,9 @@
  *
  * The ring is the charts' 2px surface gap around a circle: marks are separated by
  * the surface colour, never a stroke, and each face stays legible. The overlap is
- * a quarter of the diameter, a ratio, so every size stacks alike. */
+ * an eighth of the diameter, a ratio, so every size stacks alike. With the ring it
+ * covers no more than the room beside two initials, so a neighbour never cuts a
+ * letter. */
 
 .group {
   display: inline-flex;
@@ -124,13 +129,13 @@
 }
 
 .group .avatar:not(:first-child) {
-  margin-inline-start: calc(var(--pm-space-7) / -4);
+  margin-inline-start: calc(var(--pm-space-7) / -8);
 }
 
 .group .avatar[data-size='sm']:not(:first-child) {
-  margin-inline-start: calc(var(--pm-space-6) / -4);
+  margin-inline-start: calc(var(--pm-space-6) / -8);
 }
 
 .group .avatar[data-size='lg']:not(:first-child) {
-  margin-inline-start: calc(var(--pm-space-8) / -4);
+  margin-inline-start: calc(var(--pm-space-8) / -8);
 }

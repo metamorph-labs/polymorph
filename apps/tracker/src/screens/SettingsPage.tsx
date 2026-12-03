@@ -62,8 +62,8 @@ export function SettingsPage() {
             />
           }
         />
-        <SettingsRow label={words.role} control={<Text>{me.role}</Text>} />
-        <SettingsRow label={words.email} control={<Text>{me.email}</Text>} />
+        <SettingsRow label={words.role} control={<Text size="sm">{me.role}</Text>} />
+        <SettingsRow label={words.email} control={<Text size="sm">{me.email}</Text>} />
       </SettingsRow.Group>
       <SettingsRow.Group title={words.appearance}>
         <SettingsRow
