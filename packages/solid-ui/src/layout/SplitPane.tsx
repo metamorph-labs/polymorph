@@ -25,10 +25,10 @@ export type SplitPaneOrientation = NonNullable<SplitPaneProps['orientation']>
 export interface SplitPaneProps {
   defaultRatio?: number
   /**
-   * The second pane. One that holds nothing (`null`, `undefined`, a boolean) draws no separator
-   * and no second pane.
+   * The second pane. Left out, or holding nothing (`null`, `undefined`, a boolean), it draws no
+   * separator and no second pane, and the start pane fills the split.
    */
-  end: JSX.Element
+  end?: JSX.Element
   endMin?: number
   /**
    * The separator's accessible name, such as "Resize navigator" rather than "Divider".

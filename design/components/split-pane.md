@@ -16,7 +16,7 @@ position and no way to dismiss a side, because a pane the reader can hide is a D
 which the vocabulary already has. For the same reason Enter (the WAI pattern's optional
 collapse toggle) is not wired.
 
-An `end` that holds nothing draws the start pane alone: it fills the split, with no
+An `end` left out or holding nothing draws the start pane alone: it fills the split, with no
 separator, because there is nothing to resize. This is for a page whose second pane the
 application gives and takes away, such as ConversationPage's aside. The start pane is the
 same element with or without the end pane, so what it holds keeps its state when the end
@@ -49,7 +49,8 @@ divider's position is measured against, and the divider would not stay under the
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `start` / `end` | `ReactNode` | required | the two panes, in reading order; each scrolls itself (the grid's `min-size: 0` allows this). An `end` that holds nothing draws the start pane alone, with no separator |
+| `start` | `ReactNode` | required | the first pane in reading order; it scrolls itself (the grid's `min-size: 0` allows this) |
+| `end` | `ReactNode` | — | the second pane, which scrolls itself as the first does. An `end` left out or holding nothing draws the start pane alone, with no separator |
 | `label` | `string` | required | names the separator, for example "Resize navigator", not "Divider" |
 | `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | the axis the panes sit on: `horizontal` is side by side (as in Stepper). The separator's `aria-orientation` describes the *divider line's* axis, so ARIA uses the opposite word |
 | `ratio` / `defaultRatio` / `onRatioChange(ratio)` | `number` 0–1 | `0.5` | the start pane's share; controlled the same way as Slider |

@@ -190,11 +190,11 @@ public struct PMConversationPage: PMConversationPageRendering {
                   failure
                   composer
                 }),
+              label: asideLabel,
               end: AnyView(
                 aside
                   .padding(.leading, space.s2)
                   .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)),
-              label: asideLabel,
               defaultRatio: props.defaultRatio ?? Double(PMRecipe.conversationThreadShare),
               onCommit: props.onCommit,
               startMin: Double(PMRecipe.conversationThreadMin),

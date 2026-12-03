@@ -44,8 +44,12 @@ export type SplitPaneOrientation = 'horizontal' | 'vertical'
 export interface SplitPaneProps {
   /** The first pane in reading order: inline-start, or block-start when stacked. */
   start: ReactNode
-  /** The second pane. One that holds nothing (`null`, `undefined`, a boolean) draws no separator and no second pane. */
-  end: ReactNode
+  /**
+   * The second pane. Left out, or holding nothing (`null`, `undefined`, a
+   * boolean), it draws no separator and no second pane, and the start pane
+   * fills the split.
+   */
+  end?: ReactNode
   /** The separator's accessible name, such as "Resize navigator" rather than "Divider". */
   label: string
   /** The axis of the panes; `horizontal` means side by side, as in Stepper. */

@@ -9,7 +9,7 @@ import { Button } from '../controls/Button'
 import { FormField } from '../controls/FormField'
 import { Input } from '../controls/Input'
 import { reachCuts, shadowCuts, shadowReach, tokenLength } from '../controls/token-probe'
-import { SplitPane, type SplitPaneProps } from './SplitPane'
+import { SplitPane, type SplitPaneOrientation, type SplitPaneProps } from './SplitPane'
 import { Stack } from './Stack'
 import { states } from './split-pane.states'
 
@@ -451,11 +451,12 @@ describe('room at the seam', () => {
  * holds stays when the end pane comes and goes.
  */
 describe('one pane', () => {
-  function Held({ end }: { end: boolean }) {
+  function Held({ end, orientation }: { end: boolean; orientation?: SplitPaneOrientation }) {
     return (
       <div style={{ inlineSize: '600px', blockSize: '300px' }}>
         <SplitPane
           label="Resize navigator"
+          orientation={orientation}
           start={<textarea aria-label="Draft" />}
           end={end ? <p>canvas</p> : null}
           startMin={320}
@@ -472,6 +473,15 @@ describe('one pane', () => {
     expect(split.children).toHaveLength(1)
     const pane = split.firstElementChild as HTMLElement
     expect(pane.getBoundingClientRect().width).toBeCloseTo(600, 0)
+    expect(pane.getBoundingClientRect().height).toBeCloseTo(300, 0)
+  })
+
+  it('fills a stacked split too, with no room kept for a seam', () => {
+    const { container } = render(<Held end={false} orientation="vertical" />)
+    const split = container.querySelector('[data-member="split-pane"]') as HTMLElement
+    const pane = split.firstElementChild as HTMLElement
+    const style = getComputedStyle(pane)
+    expect([style.marginBlockEnd, style.paddingBlockEnd]).toEqual(['0px', '0px'])
     expect(pane.getBoundingClientRect().height).toBeCloseTo(300, 0)
   })
 

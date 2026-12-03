@@ -44,7 +44,7 @@ const props = withDefaults(defineProps<SplitPaneProps>(), {
 })
 const emit = defineEmits<{ commit: [ratio: number]; ratioChange: [ratio: number] }>()
 const callerSlots = defineSlots<{
-  end: (props: Record<string, never>) => unknown
+  end?: (props: Record<string, never>) => unknown
   start: (props: Record<string, never>) => unknown
 }>()
 const slots = useTrackedSlots(callerSlots)

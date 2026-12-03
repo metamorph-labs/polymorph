@@ -115,11 +115,11 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
     PMSplitPane(
       props: PMSplitPaneProps(
         start: AnyView(listPane),
+        label: props.listLabel,
         end: AnyView(
           detailPane
             .padding(.leading, theme.defaultDensity.space.s5)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)),
-        label: props.listLabel,
         defaultRatio: props.defaultRatio ?? Double(PMRecipe.masterDetailListShare),
         onCommit: props.onCommit,
         startMin: Double(PMRecipe.masterDetailListMin),

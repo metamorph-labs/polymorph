@@ -3131,8 +3131,8 @@ fun PMSplitButton(
 @Composable
 fun PMSplitPane(
     start: PMContent,
-    end: PMContent,
     label: String,
+    end: PMContent? = null,
     orientation: PMSplitPaneOrientation? = null,
     ratio: Double? = null,
     defaultRatio: Double? = null,
@@ -3141,7 +3141,7 @@ fun PMSplitPane(
     startMin: Double? = null,
     endMin: Double? = null,
 ) {
-    PMSplitPane.Render(PMSplitPaneProps(start = start, end = end, label = label, orientation = orientation, ratio = ratio, defaultRatio = defaultRatio, onRatioChange = onRatioChange, onCommit = onCommit, startMin = startMin, endMin = endMin))
+    PMSplitPane.Render(PMSplitPaneProps(start = start, label = label, end = end, orientation = orientation, ratio = ratio, defaultRatio = defaultRatio, onRatioChange = onRatioChange, onCommit = onCommit, startMin = startMin, endMin = endMin))
 }
 
 /**

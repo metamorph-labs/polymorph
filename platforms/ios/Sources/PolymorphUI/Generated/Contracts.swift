@@ -8816,11 +8816,11 @@ public enum PMSplitPaneOrientation: String, CaseIterable, Sendable {
 public struct PMSplitPaneProps {
   /// The first pane in reading order: inline-start, or block-start when stacked.
   public var start: PMContent
-  /// The second pane. One that holds nothing (`null`, `undefined`, a boolean) draws no separator
-  /// and no second pane.
-  public var end: PMContent
   /// The separator's accessible name, such as "Resize navigator" rather than "Divider".
   public var label: String
+  /// The second pane. Left out, or holding nothing (`null`, `undefined`, a boolean), it draws no
+  /// separator and no second pane, and the start pane fills the split.
+  public var end: PMContent?
   /// The axis of the panes; `horizontal` means side by side, as in Stepper.
   public var orientation: PMSplitPaneOrientation?
   /// The start pane's share, 0–1, controlled like Slider's value.
@@ -8836,8 +8836,8 @@ public struct PMSplitPaneProps {
 
   public init(
     start: PMContent,
-    end: PMContent,
     label: String,
+    end: PMContent? = nil,
     orientation: PMSplitPaneOrientation? = nil,
     ratio: Double? = nil,
     defaultRatio: Double? = nil,
@@ -8847,8 +8847,8 @@ public struct PMSplitPaneProps {
     endMin: Double? = nil
   ) {
     self.start = start
-    self.end = end
     self.label = label
+    self.end = end
     self.orientation = orientation
     self.ratio = ratio
     self.defaultRatio = defaultRatio

@@ -167,12 +167,13 @@
    the floors say, because there is nothing to share the box with. It has no
    seam, so it takes no room past its edges, and it clips nothing, because the
    edges it would clip at are the region's own. It is one section, placed
-   after the stacked one, because it outranks every axis. */
+   after the stacked one, because it outranks every axis: the pane's selector
+   is as specific as the stacked first pane's, and later. */
 .root:has(> .pane:only-child) {
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 
-.root > .pane:only-child {
+.root:has(> .pane:only-child) > .pane {
   margin: 0;
   padding: 0;
   overflow: visible;
