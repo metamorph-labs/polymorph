@@ -9,9 +9,9 @@
  */
 export const SITE = {
   name: 'Polymorph',
-  tagline: 'one design system, any look you want',
+  tagline: 'you direct, your agent builds',
   description:
-    'One set of components for React, Vue, Svelte, Solid, Angular and plain HTML, with native SwiftUI and Jetpack Compose versions of most of them. Restyle everything at once by changing a couple of small files.',
+    'One UI system that you and your coding agent share. Components for React, Vue, Svelte, Solid, Angular and plain HTML, with native SwiftUI and Jetpack Compose versions of most of them, and the checks that keep every screen consistent and accessible.',
   url: (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, '') ?? null,
   repository: 'https://github.com/metamorph-labs/polymorph',
   npm: 'https://www.npmjs.com/org/metamorph-labs',
