@@ -938,6 +938,9 @@ internal object PMChartGeometry {
     /** A band label's line, as a multiple of the estimated type size, on a vertical band axis. */
     const val LABEL_LINE = 1.5
 
+    /** A Heatmap row label's pitch, as a multiple of the estimated type size (`ROW_LABEL_LINE`). */
+    const val ROW_LABEL_LINE = 1.2
+
     /** Two end labels' least distance, as a multiple of the estimated type size (`endLabelsFor`). */
     const val END_LABEL_SPACING = 1.4
 

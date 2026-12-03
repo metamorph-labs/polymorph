@@ -849,6 +849,14 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     doc: "The line the engine estimates a chart's words take, as a multiple of `chartTextEstimate`: FunnelChart's, Treemap's and RadarChart's `LINE_PX`.",
   },
   {
+    name: 'chartRowLineEstimate',
+    root: 'packages/engine/src',
+    recipes: ['charts/grid.ts'],
+    pattern: /const ROW_LABEL_LINE = (\d*\.?\d+)/,
+    unit: 'fraction',
+    doc: "The pitch a Heatmap's row label needs down the side, as a multiple of `chartTextEstimate`: the engine's `ROW_LABEL_LINE`.",
+  },
+  {
     name: 'chartMonthDays',
     root: 'packages/engine/src',
     recipes: ['charts/cartesian.ts'],

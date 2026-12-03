@@ -418,6 +418,10 @@ enum PMRecipe {
   /// `packages/engine/src/charts/radar-chart.ts`.
   static let chartLineEstimate: CGFloat = 1.5
 
+  /// The pitch a Heatmap's row label needs down the side, as a multiple of `chartTextEstimate`: the
+  /// engine's `ROW_LABEL_LINE`. 1.2, from `packages/engine/src/charts/grid.ts`.
+  static let chartRowLineEstimate: CGFloat = 1.2
+
   /// A month's length in days when a time axis's stated granularity sets its tick count, the
   /// engine's `GRANULARITY_MS`. 30.44, from `packages/engine/src/charts/cartesian.ts`.
   static let chartMonthDays: CGFloat = 30.44

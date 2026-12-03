@@ -392,10 +392,11 @@ struct HeatmapModel {
     return PMChartThinning.kept(columns.count, capacity: capacity).map { columns[$0] }
   }
 
-  /// The rows whose labels are drawn down a plot `height` tall, a line box each.
+  /// The rows whose labels are drawn down a plot `height` tall, each the
+  /// text at a tight line height (`gridGeometry`'s `ROW_LABEL_LINE`).
   func keptRows(height: CGFloat?) -> [String] {
     guard let height else { return rows }
-    let line = PMRecipe.chartTextEstimate * PMRecipe.chartLineEstimate
+    let line = PMRecipe.chartTextEstimate * PMRecipe.chartRowLineEstimate
     return PMChartThinning.kept(rows.count, capacity: PMChartThinning.capacity(height, each: line))
       .map { rows[$0] }
   }

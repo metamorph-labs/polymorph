@@ -484,7 +484,11 @@ Solid and Angular members draw the same anatomy from the description builders in
 Tick values come from the d3 scale (`nice()`d, about five on the value axis). Labels come
 from `Intl`. Band labels are never rotated and never clipped. They are thinned to fit, and
 when they can no longer be read, a horizontal `BarChart`, the tooltip or the twin shows the
-names. Tick text is `--pm-text-muted` with tabular figures. The only axis stroke is the zero
+names. Labels along x are thinned by their estimated width and the label gap. Labels stacked down
+a horizontal `BarChart`'s side take a line box each, 1.5 times the text's size. A `Heatmap`'s row
+labels each sit on their own row, so a row label needs only the text at a tight line height, 1.2
+times its size (`ROW_LABEL_LINE`), from one row's centre to the next: twelve rows in a card's
+plot are all named. Tick text is `--pm-text-muted` with tabular figures. The only axis stroke is the zero
 baseline in `--pm-chart-axis`. Gridlines are hairlines in `--pm-chart-grid` on the value
 axis only.
 
