@@ -25,24 +25,40 @@
 }
 
 /* Negative margins rather than a Card patch, so the rules between rows reach the
-   Card's border. Rules that stopped short would look like a mistake. */
+   Card's border. Rules that stopped short would look like a mistake. The margin is
+   the inset the Card gives back (`--pm-surface-bleed`, `card.module.css`), so it is
+   the Card's inset at any width: one step smaller in a narrow container, as the
+   Card's own is. Each row pads its text in by the same inset. */
 .rows {
+  --pm-settings-edge: var(--pm-surface-bleed, var(--pm-inset-surface));
+
   display: flex;
   flex-direction: column;
-  margin: calc(var(--pm-space-6) * -1);
+  margin: calc(var(--pm-settings-edge) * -1);
 }
 
 /* The row wraps. A control that cannot share the line with the text column's
    basis moves under the text, at the start of its own line. Without the wrap a
    wide control (a NumberInput with a suffix, an Input) takes the whole row in a
-   narrow group, and the text column is left no width. */
+   narrow group, and the text column is left no width. A Table or a List in a row
+   stays inside the row's padding, so the row gives back no inset of its own. */
 .row {
+  --pm-surface-bleed: var(--pm-space-0);
+
   display: flex;
   flex-wrap: wrap;
   gap: var(--pm-space-3) var(--pm-space-6);
   align-items: center;
   justify-content: space-between;
-  padding: var(--pm-space-4) var(--pm-space-6);
+  padding: var(--pm-space-4) var(--pm-settings-edge);
+}
+
+/* In a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") the room between the
+   text and the control is one step smaller, and goes to the text. */
+@container (width < 40rem) {
+  .row {
+    gap: var(--pm-space-3) var(--pm-space-5);
+  }
 }
 
 /* The Card's own border is the outer boundary, so the first row draws none. */

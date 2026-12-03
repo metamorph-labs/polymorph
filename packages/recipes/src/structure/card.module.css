@@ -52,6 +52,18 @@
   --pm-card-gap: var(--pm-space-3);
 }
 
+/* In a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") the card has the
+   surface inset's narrow companion, one step smaller where the system assigns a large step: on
+   a phone a page's margin and a card's inset would otherwise spend a fifth of the width before
+   the card's content. The container is the page or the Grid the card sits in, never the card,
+   because no element can query its own width. The small card's pane inset is already a narrow
+   column's room, so it stays. */
+@container (width < 40rem) {
+  .card {
+    --pm-card-inset: var(--pm-inset-surface-narrow);
+  }
+}
+
 /* A padding patch decides the card's padding, so the card no longer states an inset to give
    back. One rule for each attribute, as the law that reads every recipe rule asks. */
 .card[data-p] {
