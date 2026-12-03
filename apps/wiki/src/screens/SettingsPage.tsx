@@ -2,6 +2,7 @@ import { useState } from 'react'
 
 import {
   Button,
+  Card,
   ConfirmDialog,
   DescriptionList,
   ModeSwitch,
@@ -247,8 +248,9 @@ function Data() {
 
   return (
     <>
-      <SettingsRow.Group title={words.kept}>
+      <Card title={words.kept}>
         <DescriptionList
+          orientation="horizontal"
           items={[
             { term: words.facts.pages, detail: String(live.length) },
             {
@@ -261,6 +263,8 @@ function Data() {
             { term: words.facts.following, detail: String(account.following.length) },
           ]}
         />
+      </Card>
+      <SettingsRow.Group title={words.searchesGroup}>
         <SettingsRow
           label={words.searches}
           description={words.searchesHelp(account.recentSearches.length)}

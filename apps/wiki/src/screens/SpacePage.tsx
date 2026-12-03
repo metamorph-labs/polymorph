@@ -19,7 +19,7 @@ import {
 
 import type { Page } from '../data/types'
 import { dayText } from '../format'
-import { outline, plain, readingMinutes, wordCount } from '../logic/body'
+import { opening, outline, readingMinutes, wordCount } from '../logic/body'
 import { branches, canShift, childrenOf, descendants, isLive, treeItems } from '../logic/tree'
 import { usePageActs } from '../parts/acts'
 import { Missing } from '../parts/Missing'
@@ -36,7 +36,7 @@ function Detail({ page }: { page: Page }) {
   const [moving, setMoving] = useState(false)
   const words = SPACE.detail
   const contents = outline(page.body)
-  const text = plain(page.body)
+  const text = opening(page.body)
   const under = descendants(state.pages, page.id).filter((id) => {
     const held = pageOf(state, id)
     return held !== undefined && isLive(held)

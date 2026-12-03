@@ -187,8 +187,8 @@ export function HistoryPage({ pageId, version }: { pageId: string; version: numb
             return (
               <List.Item
                 key={held.number}
-                title={`${HISTORY.version(held.number)}: ${held.note}`}
-                description={HISTORY.by(personOf(state, held.by).name, dayText(held.at))}
+                title={HISTORY.by(HISTORY.version(held.number), dayText(held.at))}
+                description={held.note}
                 meta={
                   held.number === latest ? HISTORY.current : `+${changes.added} −${changes.removed}`
                 }

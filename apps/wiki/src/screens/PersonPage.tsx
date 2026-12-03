@@ -9,7 +9,6 @@ import {
   Inline,
   Link,
   List,
-  RelativeTime,
   Stack,
   Stat,
   Tabs,
@@ -21,6 +20,7 @@ import { events } from '../logic/activity'
 import { NO_FILTERS, contributors, toQueryString } from '../logic/search'
 import { isLive } from '../logic/tree'
 import { Missing } from '../parts/Missing'
+import { When } from '../parts/When'
 import { goBack, paths } from '../router'
 import { pageOf, spaceOf, useWiki } from '../state/store'
 import { ACTIVITY, PEOPLE } from '../words'
@@ -124,7 +124,7 @@ export function PersonPage({ personId }: { personId: string }) {
                     title={page.title}
                     description={spaceOf(state, page.spaceId)?.name}
                     href={paths.page(page.id)}
-                    trailing={<RelativeTime value={page.updatedAt} format="narrow" />}
+                    trailing={<When at={page.updatedAt} />}
                   />
                 ))}
               </List>
@@ -141,7 +141,7 @@ export function PersonPage({ personId }: { personId: string }) {
                     title={`${ACTIVITY.kinds[event.kind]} “${pageOf(state, event.pageId)?.title ?? ''}”`}
                     description={event.detail}
                     href={paths.page(event.pageId)}
-                    trailing={<RelativeTime value={event.at} format="narrow" />}
+                    trailing={<When at={event.at} />}
                   />
                 ))}
               </List>

@@ -225,6 +225,19 @@ export function plain(doc: RichTextDocument): string {
   return richTextPlainText(doc, { blockSeparator: ' ' }).replace(/\s+/g, ' ').trim()
 }
 
+/**
+ * The words a page opens with: what stands before its first heading, or its first block of
+ * prose when it starts with a heading. A heading's own words are left out, because run together
+ * with the prose under them they read as one broken sentence.
+ */
+export function opening(doc: RichTextDocument): string {
+  const first = doc.blocks.findIndex((block) => block.type !== 'heading')
+  if (first === -1) return ''
+  const rest = doc.blocks.slice(first)
+  const end = rest.findIndex((block) => block.type === 'heading')
+  return plain({ ...doc, blocks: end === -1 ? rest : rest.slice(0, end) })
+}
+
 export function wordCount(doc: RichTextDocument): number {
   const text = plain(doc)
   return text === '' ? 0 : text.split(' ').length

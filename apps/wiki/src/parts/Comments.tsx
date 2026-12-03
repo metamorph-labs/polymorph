@@ -41,6 +41,8 @@ export interface CommentsProps {
   active?: string
   pending: PendingComment | null
   onPendingDone: () => void
+  /** A thread was started. The page marks it as the one in hand. */
+  onStarted: (threadId: string) => void
   /** Closes the drawer and marks the thread's words in the page. */
   onShow: (threadId: string) => void
 }
@@ -84,6 +86,7 @@ export function Comments({
   active,
   pending,
   onPendingDone,
+  onStarted,
   onShow,
 }: CommentsProps) {
   const { state, dispatch, now } = useWiki()
@@ -120,6 +123,7 @@ export function Comments({
     }
     dispatch({ type: 'startThread', thread, body: pending.anchor(id) })
     onPendingDone()
+    onStarted(id)
     toast.success(COMMENTS.toasts.posted, { durationMs: 3000 })
   }
 
@@ -280,7 +284,7 @@ export function Comments({
                       entities={sources}
                       minRows={1}
                       autoFocus
-                      submitLabel={COMMENTS.reply}
+                      submitLabel={COMMENTS.send}
                       cancelLabel={COMMENTS.cancel}
                       onCancel={() => setReplying(null)}
                       onSubmit={(body) => {

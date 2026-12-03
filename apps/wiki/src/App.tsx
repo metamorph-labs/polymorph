@@ -193,20 +193,20 @@ function useCommands(state: WikiState, route: Route): CommandItem[] {
   const here = route.name === 'page' ? pageOf(state, route.pageId) : undefined
   return [
     {
-      id: 'new',
-      label: words.newPage,
-      icon: 'add',
-      hint: 'C',
-      group: words.actions,
-      onSelect: () => navigate(paths.create()),
-    },
-    {
       id: 'search',
       label: words.searchAll,
       icon: 'search',
       hint: '/',
       group: words.actions,
       onSelect: () => navigate(paths.search()),
+    },
+    {
+      id: 'new',
+      label: words.newPage,
+      icon: 'add',
+      hint: 'C',
+      group: words.actions,
+      onSelect: () => navigate(paths.create()),
     },
     ...(here === undefined || !isLive(here)
       ? []

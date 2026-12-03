@@ -38,6 +38,7 @@ import { Missing } from '../parts/Missing'
 import { MoveDialog } from '../parts/MoveDialog'
 import { PageBody } from '../parts/PageBody'
 import { PersonLink } from '../parts/Person'
+import { When } from '../parts/When'
 import { goBack, navigate, paths, useParam } from '../router'
 import { accountOf, isOpen, pageOf, personOf, spaceOf, threadsOf, useWiki } from '../state/store'
 import { PAGE, SHELL } from '../words'
@@ -208,7 +209,7 @@ export function ReadPage({ pageId }: { pageId: string }) {
       title={child.title}
       href={paths.page(child.id)}
       leading={<Badge icon="document" variant="outline" />}
-      trailing={<RelativeTime value={child.updatedAt} format="narrow" />}
+      trailing={<When at={child.updatedAt} />}
     />
   )
 
@@ -268,10 +269,10 @@ export function ReadPage({ pageId }: { pageId: string }) {
             />
           ) : (
             <>
-              <Tooltip content={PAGE.actions.starHelp}>
+              <Tooltip content={acts.isStarred(page) ? PAGE.actions.starOn : PAGE.actions.starHelp}>
                 <Button
                   variant="ghost"
-                  tone="neutral"
+                  tone={acts.isStarred(page) ? 'accent' : 'neutral'}
                   iconOnly
                   icon="favorite"
                   pressed={acts.isStarred(page)}
@@ -279,10 +280,12 @@ export function ReadPage({ pageId }: { pageId: string }) {
                   onClick={() => acts.star(page)}
                 />
               </Tooltip>
-              <Tooltip content={PAGE.actions.followHelp}>
+              <Tooltip
+                content={acts.isFollowed(page) ? PAGE.actions.followOn : PAGE.actions.followHelp}
+              >
                 <Button
                   variant="ghost"
-                  tone="neutral"
+                  tone={acts.isFollowed(page) ? 'accent' : 'neutral'}
                   iconOnly
                   icon="watch"
                   pressed={acts.isFollowed(page)}
@@ -432,6 +435,7 @@ export function ReadPage({ pageId }: { pageId: string }) {
         {...(active === undefined ? {} : { active })}
         pending={pending}
         onPendingDone={() => setPending(null)}
+        onStarted={setActive}
         onShow={show}
       />
       {moving ? <MoveDialog page={page} open onOpenChange={setMoving} /> : null}

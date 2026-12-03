@@ -16,7 +16,7 @@ export const SETTINGS = {
     modes: { label: 'Mode', light: 'Light', dark: 'Dark', system: 'System' },
     density: 'Density',
     densityHelp: 'How much room each row and control takes.',
-    densities: { system: 'Device', compact: 'Compact', standard: 'Standard', comfortable: 'Roomy' },
+    densities: { system: 'Device', compact: 'Tight', standard: 'Medium', comfortable: 'Roomy' },
     start: 'Where Brindle opens',
     startPage: 'After you sign in',
     startHelp: 'The page you land on.',
@@ -63,6 +63,7 @@ export const SETTINGS = {
       starred: 'Starred',
       following: 'Following',
     },
+    searchesGroup: 'Search',
     searches: 'Recent searches',
     searchesHelp: (count: number) =>
       count === 0
@@ -73,7 +74,7 @@ export const SETTINGS = {
     demo: 'The demo',
     reset: 'Reset the demo data',
     resetHelp:
-      'Puts every page, comment, draft and setting back as the demo started. You stay signed in.',
+      'Puts every page, comment, draft and setting back as the demo started. The theme and the mode stay, and you stay signed in.',
     resetButton: 'Reset the demo data',
     resetConfirm: {
       title: 'Reset the demo data?',

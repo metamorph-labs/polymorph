@@ -54,7 +54,6 @@ export function PeoplePage() {
           <Select
             aria-label={PEOPLE.team}
             size="sm"
-            placeholder={PEOPLE.anyTeam}
             emptyOption={PEOPLE.anyTeam}
             value={team}
             options={teams.map((held) => ({ value: held, label: held }))}

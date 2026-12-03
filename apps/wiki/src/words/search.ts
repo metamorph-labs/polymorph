@@ -40,5 +40,5 @@ export const SEARCH = {
   },
   recent: 'Your recent searches',
   tryTitle: 'Things people look for',
-  tries: ['expenses', 'on-call', 'refund', 'release', 'timetable import', 'accessibility'],
+  tries: ['expenses', 'on-call', 'holiday timetable', 'incident', 'release', 'accessibility'],
 } as const

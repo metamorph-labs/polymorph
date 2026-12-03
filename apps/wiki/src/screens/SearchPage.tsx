@@ -95,7 +95,6 @@ export function SearchPage() {
           <Select
             aria-label={SEARCH.filters.space}
             size="sm"
-            placeholder={SEARCH.filters.anySpace}
             emptyOption={SEARCH.filters.anySpace}
             value={query.spaceId}
             options={state.spaces.map((space) => ({ value: space.id, label: space.name }))}
@@ -104,7 +103,6 @@ export function SearchPage() {
           <Select
             aria-label={SEARCH.filters.author}
             size="sm"
-            placeholder={SEARCH.filters.anyAuthor}
             emptyOption={SEARCH.filters.anyAuthor}
             value={query.authorId}
             options={people.map((person) => ({

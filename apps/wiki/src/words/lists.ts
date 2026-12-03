@@ -67,7 +67,7 @@ export const PEOPLE = {
   title: 'People',
   description: 'Everyone at Marlow Transit, and what they have written.',
   search: 'Find a person',
-  searchPlaceholder: 'A name, a role or a team',
+  searchPlaceholder: 'Name, role or team',
   team: 'Team',
   anyTeam: 'Every team',
   open: (name: string) => `Open ${name}’s profile`,
@@ -123,7 +123,7 @@ export const HELP = {
     key: 'Keys',
     does: 'What it does',
     rows: [
-      ['⌘K', 'Search or jump to a page, a person or a command'],
+      ['⌘K', 'Jump to a page or a person'],
       ['/', 'Search every page'],
       ['C', 'Start a new page'],
       ['E', 'Edit the page you are reading'],

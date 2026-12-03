@@ -69,7 +69,6 @@ export function MoveDialog({ page, open, onOpenChange }: MoveDialogProps) {
             items={treeItems(state.pages, spaceId, { without: page.id })}
             value={parentId}
             emptyOption={MOVE.top}
-            placeholder={MOVE.top}
             onChange={setParentId}
           />
         </FormField>

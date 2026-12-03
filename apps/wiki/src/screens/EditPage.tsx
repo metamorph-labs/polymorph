@@ -627,7 +627,6 @@ export function NewPage() {
             }))}
             value={templateId}
             emptyOption={EDIT.fields.blank}
-            placeholder={EDIT.fields.blank}
             onChange={setTemplateId}
           />
         </FormField>
@@ -638,7 +637,6 @@ export function NewPage() {
           items={treeItems(state.pages, spaceId)}
           value={parentId}
           emptyOption={EDIT.fields.top}
-          placeholder={EDIT.fields.top}
           onChange={setParentId}
         />
       </FormField>

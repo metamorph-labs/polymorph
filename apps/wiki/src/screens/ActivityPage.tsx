@@ -79,7 +79,6 @@ export function ActivityPage() {
           <Select
             aria-label={ACTIVITY.filters.kind}
             size="sm"
-            placeholder={ACTIVITY.filters.all}
             emptyOption={ACTIVITY.filters.all}
             value={KINDS.includes(kind as EventKind) ? kind : null}
             options={KINDS.map((value) => ({ value, label: ACTIVITY.filters.options[value] }))}
@@ -88,7 +87,6 @@ export function ActivityPage() {
           <Select
             aria-label={ACTIVITY.filters.space}
             size="sm"
-            placeholder={ACTIVITY.filters.anySpace}
             emptyOption={ACTIVITY.filters.anySpace}
             value={spaceId}
             options={state.spaces.map((space) => ({ value: space.id, label: space.name }))}
@@ -97,7 +95,6 @@ export function ActivityPage() {
           <Select
             aria-label={ACTIVITY.filters.person}
             size="sm"
-            placeholder={ACTIVITY.filters.anyone}
             emptyOption={ACTIVITY.filters.anyone}
             value={personId}
             options={people.map((person) => ({ value: person.id, label: person.name }))}

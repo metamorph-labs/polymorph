@@ -9,7 +9,6 @@ import {
   Inline,
   Link,
   List,
-  RelativeTime,
   Skeleton,
   Stack,
   Text,
@@ -19,11 +18,13 @@ import {
 import type { Page } from '../data/types'
 import { events, since, type WikiEvent } from '../logic/activity'
 import { isLive } from '../logic/tree'
+import { When } from '../parts/When'
 import { navigate, paths } from '../router'
 import { accountOf, isOpen, pageOf, personOf, useWiki, type WikiState } from '../state/store'
 import { HOME } from '../words'
 
 const RECENT = 8
+const BRIEF = 72
 const DAY_MS = 86_400_000
 
 function greeting(now: string, name: string): string {
@@ -45,15 +46,18 @@ function perDay(list: WikiEvent[], now: string): number[] {
   return days
 }
 
+/** A change's note or a comment's opening, short enough for one row of the list. */
+const brief = (text: string) => (text.length > BRIEF ? `${text.slice(0, BRIEF).trimEnd()}…` : text)
+
 function eventLine(state: WikiState, event: WikiEvent): string {
-  const name = personOf(state, event.by).name
+  const name = personOf(state, event.by).name.split(' ')[0] ?? ''
   switch (event.kind) {
     case 'created':
       return HOME.changed.created(name)
     case 'edited':
-      return HOME.changed.edited(name, event.detail)
+      return HOME.changed.edited(name, brief(event.detail))
     case 'commented':
-      return HOME.changed.commented(name, event.detail)
+      return HOME.changed.commented(name, brief(event.detail))
     case 'resolved':
       return HOME.changed.resolved(name)
   }
@@ -81,7 +85,7 @@ const pageRow = (state: WikiState, page: Page) => (
     title={page.title}
     description={state.spaces.find((space) => space.id === page.spaceId)?.name}
     href={paths.page(page.id)}
-    trailing={<RelativeTime value={page.updatedAt} format="narrow" />}
+    trailing={<When at={page.updatedAt} />}
   />
 )
 
@@ -198,7 +202,7 @@ export function HomePage() {
                       description={page === undefined ? HOME.drafts.newPage : undefined}
                       href={page === undefined ? paths.create() : paths.edit(page.id)}
                       leading={<Badge tone="warning">{HOME.drafts.saved}</Badge>}
-                      trailing={<RelativeTime value={draft.savedAt} format="narrow" />}
+                      trailing={<When at={draft.savedAt} />}
                     />
                   )
                 })}
@@ -218,7 +222,7 @@ export function HomePage() {
                       description={eventLine(state, event)}
                       href={paths.page(event.pageId)}
                       leading={<Avatar name={personOf(state, event.by).name} size="sm" />}
-                      trailing={<RelativeTime value={event.at} format="narrow" />}
+                      trailing={<When at={event.at} />}
                     />
                   ))}
                 </List>
