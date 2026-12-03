@@ -17,7 +17,8 @@ export function soundOf(attachmentId: string): string | undefined {
   return sounds.get(attachmentId)
 }
 
-export type RecorderFault = 'unsupported' | 'denied'
+/** `waiting`: the browser has asked the person and has no answer yet. */
+export type RecorderFault = 'unsupported' | 'denied' | 'waiting'
 
 interface Held {
   recorder: MediaRecorder
@@ -69,8 +70,15 @@ export function useRecorder(
       onFault('unsupported')
       return
     }
+    // A browser may hold its question open for as long as the person leaves it, and the page is
+    // told nothing meanwhile. After a moment the page says what it waits for.
+    let answered = false
+    window.setTimeout(() => {
+      if (!answered) onFault('waiting')
+    }, 1500)
     devices.getUserMedia({ audio: true }).then(
       (stream) => {
+        answered = true
         const recorder = new MediaRecorder(stream)
         const chunks: Blob[] = []
         const began = performance.now()
@@ -115,7 +123,10 @@ export function useRecorder(
         recorder.start()
         setRecording(true)
       },
-      () => onFault('denied'),
+      () => {
+        answered = true
+        onFault('denied')
+      },
     )
   }
 

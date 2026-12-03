@@ -179,6 +179,8 @@ export function Composer({
           description: CHAT.voice.unsupported,
           durationMs: 8000,
         })
+      } else if (fault === 'waiting') {
+        toast.info(CHAT.voice.waitingTitle, { description: CHAT.voice.waiting, durationMs: 8000 })
       } else {
         toast.danger(CHAT.voice.deniedTitle, { description: CHAT.voice.denied, durationMs: 8000 })
       }

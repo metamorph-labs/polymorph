@@ -66,7 +66,8 @@ export const PROJECT = {
   },
   tabs: { conversations: 'Conversations', sources: 'Sources', artifacts: 'Artifacts' },
   conversations: {
-    row: (messages: number, day: string) => `${plural(messages, 'message')} · ${day}`,
+    row: (messages: number, day: string, state: string) =>
+      `${state === '' ? '' : `${state} · `}${plural(messages, 'message')} · ${day}`,
     pinned: 'Pinned',
     archived: 'Archived',
     more: (title: string) => `Actions for ${title}`,
@@ -236,6 +237,7 @@ export const HISTORY = {
   pinned: 'Pinned',
   archived: 'Archived',
   row: (project: string, messages: number) => `${project} · ${plural(messages, 'message')}`,
+  state: (state: string, rest: string) => (state === '' ? rest : `${state} · ${rest}`),
   more: (title: string) => `Actions for ${title}`,
   noMatch: {
     title: (query: string) => `Nothing said matches "${query}"`,
@@ -260,11 +262,11 @@ export const SETTINGS = {
     mode: 'Mode',
     modes: { label: 'Mode', light: 'Light', dark: 'Dark', system: 'Device' },
     density: 'Density',
-    densityHelp: 'How closely rows and controls sit.',
+    densityHelp: 'How closely rows and controls sit. Auto follows the theme.',
     densities: {
-      system: 'Theme',
-      compact: 'Compact',
-      standard: 'Standard',
+      system: 'Auto',
+      compact: 'Tight',
+      standard: 'Normal',
       comfortable: 'Roomy',
     } satisfies Record<Density, string>,
   },

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 
 import {
-  Badge,
   Button,
   ConfirmDialog,
   FilterBar,
@@ -143,22 +142,14 @@ export function HistoryPage() {
                 <List.Item
                   key={conversation.id}
                   title={conversation.title}
-                  description={
+                  description={words.state(
+                    archived ? words.archived : conversation.pinned ? words.pinned : '',
                     excerpt === ''
                       ? words.row(project?.name ?? '', thread(conversation).length)
-                      : `${project?.name ?? ''} · ${excerpt}`
-                  }
+                      : `${project?.name ?? ''} · ${excerpt}`,
+                  )}
                   meta={dayText(conversation.updatedAt)}
                   href={paths.chat(conversation.projectId, conversation.id)}
-                  leading={
-                    archived ? (
-                      <Badge icon="archive">{words.archived}</Badge>
-                    ) : conversation.pinned ? (
-                      <Badge icon="pinned" tone="accent">
-                        {words.pinned}
-                      </Badge>
-                    ) : undefined
-                  }
                   trailing={
                     <Menu
                       align="end"

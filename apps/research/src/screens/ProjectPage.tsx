@@ -1,7 +1,6 @@
 import { useState } from 'react'
 
 import {
-  Badge,
   Button,
   ConfirmDialog,
   DescriptionList,
@@ -123,17 +122,13 @@ export function ProjectPage({ projectId }: { projectId: string }) {
                   description={words.conversations.row(
                     thread(conversation).length,
                     dayText(conversation.updatedAt),
+                    conversation.archivedAt !== null
+                      ? words.conversations.archived
+                      : conversation.pinned
+                        ? words.conversations.pinned
+                        : '',
                   )}
                   href={paths.chat(projectId, conversation.id)}
-                  leading={
-                    conversation.archivedAt !== null ? (
-                      <Badge icon="archive">{words.conversations.archived}</Badge>
-                    ) : conversation.pinned ? (
-                      <Badge icon="pinned" tone="accent">
-                        {words.conversations.pinned}
-                      </Badge>
-                    ) : undefined
-                  }
                   trailing={
                     <Menu
                       align="end"

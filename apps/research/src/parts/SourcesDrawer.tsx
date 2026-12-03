@@ -11,7 +11,7 @@ import {
 } from '@polymorph/react-ui'
 
 import type { Conversation, Message } from '../data/types'
-import { terms } from '../logic/search'
+import { marks } from '../logic/search'
 import { clip } from '../logic/text'
 import { promptOf } from '../logic/tree'
 import { paths } from '../router'
@@ -36,7 +36,6 @@ export function SourcesDrawer({ conversation, message, onClose }: SourcesDrawerP
   const sources = state.sources.filter((source) => source.projectId === conversation.projectId)
   const cited = message === null ? [] : citedSources(message, sources, conversation.projectId)
   const asked = message === null ? '' : (promptOf(conversation, message)?.text ?? '')
-  const marked = terms(asked)
 
   return (
     <Drawer
@@ -78,7 +77,10 @@ export function SourcesDrawer({ conversation, message, onClose }: SourcesDrawerP
                 </Text>
               )}
               <Text>
-                <Highlight text={source.paragraphs[cite.paragraph] ?? ''} query={marked} />
+                <Highlight
+                  text={source.paragraphs[cite.paragraph] ?? ''}
+                  ranges={marks(source.paragraphs[cite.paragraph] ?? '', asked)}
+                />
               </Text>
               <Link
                 href={paths.library(conversation.projectId, source.id, cite.paragraph + 1)}

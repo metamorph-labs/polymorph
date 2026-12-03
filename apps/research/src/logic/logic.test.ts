@@ -70,11 +70,9 @@ describe('the tree', () => {
   })
 
   it('names a conversation from its first words', () => {
-    expect(titleFrom('What do the sources say riders want most?')).toBe(
-      'What do the sources say riders want most',
-    )
+    expect(titleFrom('What do riders want most?')).toBe('What do riders want most')
     expect(
       titleFrom('A very long question about the night bus network and everything in it').length,
-    ).toBeLessThan(52)
+    ).toBeLessThan(42)
   })
 })

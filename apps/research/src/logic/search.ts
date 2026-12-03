@@ -44,6 +44,20 @@ export function terms(text: string): string[] {
   return out
 }
 
+/**
+ * Where a text holds the words of a question: the start and end of each whole word that shares a
+ * stem with one of them. Whole words, so `four` is not marked inside `fourteen`.
+ */
+export function marks(text: string, question: string): [number, number][] {
+  const asked = new Set(terms(question))
+  const out: [number, number][] = []
+  for (const match of text.matchAll(/[\p{L}\p{N}]+/gu)) {
+    if (asked.has(stem(match[0].toLowerCase())))
+      out.push([match.index, match.index + match[0].length])
+  }
+  return out
+}
+
 export interface Passage extends Cite {
   /** How many of the question's terms the paragraph holds. */
   score: number
@@ -131,6 +145,8 @@ export function findConversations(conversations: Conversation[], query: string):
       const start = Math.max(0, text.lastIndexOf(' ', Math.max(0, at - 40)))
       const flat = text
         .slice(start, start + 140)
+        // The marks of the reply's markdown are not words a person said.
+        .replace(/\*\*|`|\[\d+\]|^#+\s/gm, '')
         .replace(/\s+/g, ' ')
         .trim()
       excerpt = `${start > 0 ? '…' : ''}${flat}${start + 140 < text.length ? '…' : ''}`

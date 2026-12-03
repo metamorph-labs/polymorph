@@ -362,17 +362,15 @@ function FernTurn({
                 />
               </Tooltip>
             )}
-            {locked || promptId === null ? null : (
-              <Tooltip
-                content={message.status === 'complete' ? CHAT.turn.regenerate : CHAT.turn.retry}
-              >
+            {locked || promptId === null || message.status !== 'complete' ? null : (
+              <Tooltip content={CHAT.turn.regenerate}>
                 <Button
                   variant="ghost"
                   tone="neutral"
                   size="sm"
                   iconOnly
                   icon="refresh"
-                  label={message.status === 'complete' ? CHAT.turn.regenerate : CHAT.turn.retry}
+                  label={CHAT.turn.regenerate}
                   disabled={busy}
                   onClick={() => acts.regenerate(promptId)}
                 />
@@ -475,6 +473,22 @@ function FernTurn({
       })}
       {settled && cited.length > 0 ? (
         <SourceList sources={cited} label={CHAT.turn.sources} />
+      ) : null}
+      {/* A reply that did not finish says so beside the way to ask again, where it is read. */}
+      {(message.status === 'stopped' || message.status === 'error') &&
+      !locked &&
+      promptId !== null ? (
+        <Inline>
+          <Button
+            variant="outline"
+            tone="neutral"
+            size="sm"
+            icon="refresh"
+            label={CHAT.turn.retry}
+            disabled={busy}
+            onClick={() => acts.regenerate(promptId)}
+          />
+        </Inline>
       ) : null}
     </ChatMessage>
   )

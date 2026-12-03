@@ -267,7 +267,7 @@ export interface ScreenViewProps extends ViewProps {
 /** A screen drawn live from its spec. A press on its button shows what the page was told. */
 export function LiveScreen({ artifact, version, onAnswers }: ScreenViewProps) {
   const [sent, setSent] = useState<ScreenAction | null>(null)
-  const [faults, setFaults] = useState(0)
+  const [faults, setFaults] = useState<string[]>([])
   return (
     <Stack gap={4}>
       <Text size="sm" tone="secondary">
@@ -282,10 +282,21 @@ export function LiveScreen({ artifact, version, onAnswers }: ScreenViewProps) {
         allow={SCREEN_MEMBERS}
         addresses="refused"
         onAction={(action) => setSent(action)}
-        onFault={() => setFaults((count) => count + 1)}
+        onFault={(fault) => {
+          const line = `${fault.path}: ${fault.message}`
+          setFaults((held) => (held.includes(line) ? held : [...held, line]))
+        }}
       />
-      {faults > 0 && version.streaming !== true ? (
-        <Alert tone="warning">{ARTIFACT.screen.faults(faults)}</Alert>
+      {faults.length > 0 && version.streaming !== true ? (
+        <Alert tone="warning" title={ARTIFACT.screen.faults(faults.length)}>
+          <Stack gap={1}>
+            {faults.map((line) => (
+              <Text key={line} size="sm">
+                {line}
+              </Text>
+            ))}
+          </Stack>
+        </Alert>
       ) : null}
       {sent === null ? null : (
         <Card title={ARTIFACT.screen.sent} headingLevel={3}>

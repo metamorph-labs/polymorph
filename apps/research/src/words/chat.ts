@@ -149,6 +149,9 @@ export const CHAT = {
     deniedTitle: 'The microphone is not available',
     denied:
       'Recording needs your permission, and a microphone to record from. Allow the microphone for this page and press record again.',
+    waitingTitle: 'Waiting for the microphone',
+    waiting:
+      'Your browser is asking whether this page may record. Recording starts when you allow it. If you see no question, this browser does not offer the microphone here.',
     added: 'Voice note attached',
     addedBody: 'It stays in your browser and plays back on your message.',
     player: (length: string) => `Voice note, ${length}`,
