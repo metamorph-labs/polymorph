@@ -6,7 +6,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 
 import * as zag from '@zag-js/checkbox'
 import { normalizeProps, useMachine } from '@zag-js/vue'
@@ -55,6 +55,7 @@ const props = withDefaults(defineProps<CheckboxProps>(), {
 })
 const emit = defineEmits<{ checkedChange: [checked: CheckedState] }>()
 const uid = useId()
+const shown = ref('confirm' as 'confirm' | 'indeterminate')
 const box = useTemplateRef<HTMLElement>('box')
 const indicator = useTemplateRef<HTMLElement>('indicator')
 const documentDirection = useDirection(() => box.value)
@@ -79,10 +80,18 @@ const api = computed(() => zag.connect(service, normalizeProps))
 const dataState = computed(() =>
   api.value.indeterminate ? 'indeterminate' : api.value.checked ? 'checked' : 'unchecked',
 )
+const glyph = computed(() =>
+  api.value.indeterminate ? 'indeterminate' : api.value.checked ? 'confirm' : shown.value,
+)
 const indicatorPresent = usePresence(() => api.value.checked || api.value.indeterminate, indicator)
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  shown.value = glyph.value
+}
+onMounted(effect1)
+watch(() => glyph.value, effect1, { flush: 'post' })
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
   const ran = agentMember({
     member: 'Checkbox',
     element: () => box.value,
@@ -95,12 +104,12 @@ const effect1 = () => {
       uncheck: () => api.value.setChecked(false),
     },
   })
-  release1 = () => {
+  release2 = () => {
     ran()
   }
 }
-onMounted(effect1)
-onBeforeUnmount(() => release1?.())
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
@@ -132,7 +141,9 @@ onBeforeUnmount(() => release1?.())
   >
     <!-- indicator -->
     <span v-if="indicatorPresent" ref="indicator" :class="styles.indicator" :data-state="dataState">
-      <Icon :name="api.indeterminate ? 'indeterminate' : 'confirm'" size="sm" />
+      <span :class="styles.glyph" :key="glyph">
+        <Icon :name="glyph" size="sm" />
+      </span>
     </span>
   </button>
   <label
@@ -177,7 +188,9 @@ onBeforeUnmount(() => release1?.())
         :class="styles.indicator"
         :data-state="dataState"
       >
-        <Icon :name="api.indeterminate ? 'indeterminate' : 'confirm'" size="sm" />
+        <span :class="styles.glyph" :key="glyph">
+          <Icon :name="glyph" size="sm" />
+        </span>
       </span>
     </button>
     <!-- label -->

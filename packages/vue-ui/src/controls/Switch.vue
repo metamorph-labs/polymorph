@@ -6,12 +6,12 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
 
 import * as zag from '@zag-js/switch'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
-import { agentMember, useDirection } from '@polymorph/vue'
+import { agentMember, followPlace, useDirection } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/switch.module.css'
 
 export interface SwitchProps {
@@ -47,6 +47,7 @@ const props = withDefaults(defineProps<SwitchProps>(), {
 })
 const emit = defineEmits<{ checkedChange: [checked: boolean] }>()
 const uid = useId()
+const thumb = useTemplateRef<HTMLElement>('thumb')
 const track = useTemplateRef<HTMLElement>('track')
 const documentDirection = useDirection(() => track.value)
 const service = useMachine(
@@ -70,6 +71,17 @@ const dataState = computed(() => (api.value.checked ? 'on' : 'off'))
 let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
+  const ran = followPlace(thumb.value, 'switch.thumb')
+  release1 = () => {
+    ran()
+  }
+}
+onMounted(effect1)
+watch(() => thumb.value, effect1, { flush: 'post' })
+onBeforeUnmount(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
   const ran = agentMember({
     member: 'Switch',
     element: () => track.value,
@@ -79,12 +91,12 @@ const effect1 = () => {
       uncheck: () => api.value.setChecked(false),
     },
   })
-  release1 = () => {
+  release2 = () => {
     ran()
   }
 }
-onMounted(effect1)
-onBeforeUnmount(() => release1?.())
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
@@ -112,7 +124,7 @@ onBeforeUnmount(() => release1?.())
     @click="api.toggleChecked()"
   >
     <!-- thumb -->
-    <span :class="styles.thumb" :data-state="dataState" />
+    <span ref="thumb" :class="styles.thumb" :data-state="dataState" />
   </button>
   <label
     v-else
@@ -146,7 +158,7 @@ onBeforeUnmount(() => release1?.())
       @click="api.toggleChecked()"
     >
       <!-- thumb -->
-      <span :class="styles.thumb" :data-state="dataState" />
+      <span ref="thumb" :class="styles.thumb" :data-state="dataState" />
     </button>
     <!-- label -->
     <span :class="styles.label">

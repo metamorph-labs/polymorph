@@ -15,6 +15,7 @@ import {
   Icon,
   agentMember,
   attributes,
+  followPlace,
   idPart,
   joinSlot,
   normalizeProps,
@@ -72,6 +73,7 @@ let {
 }: TabsProps = $props()
 const uid = $props.id()
 const joined = joinSlot(undefined, () => ({}))
+let indicator = $state<HTMLElement | null>(null)
 let list = $state<HTMLElement | null>(null)
 const documentDirection = useDirection(() => list)
 const service = useMachine(
@@ -123,6 +125,16 @@ watchEffect(effect2, { watch: () => api.value, mount: false })
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
+  const ran = followPlace(indicator, 'tabs.indicator')
+  release3 = () => {
+    ran()
+  }
+}
+watchEffect(effect3, { watch: () => indicator })
+onDestroy(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const ran = agentMember({
     member: 'Tabs',
     element: () => list,
@@ -138,12 +150,12 @@ const effect3 = () => {
       choose: { argument: 'id', run: (value) => value === api.value || api.setValue(value) },
     },
   })
-  release3 = () => {
+  release4 = () => {
     ran()
   }
 }
-watchEffect(effect3)
-onDestroy(() => release3?.())
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -175,8 +187,9 @@ onDestroy(() => release3?.())
         }</button
       >{/each
       }<div
+        bind:this={indicator}
         {...attributes(api.getIndicatorProps())}
-        class={[styles.indicator, styles.slide]}
+        class={styles.indicator}
         style:inline-size={orientation === 'vertical' ? undefined : Object(api.getIndicatorProps().style)['--width']}
         style:block-size={orientation === 'vertical' ? Object(api.getIndicatorProps().style)['--height'] : undefined}
       ></div

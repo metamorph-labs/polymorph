@@ -243,8 +243,8 @@ class BehaviourTest {
 
     /**
      * Banner (`banner.md`): the dismiss button is named by `dismissLabel`, or
-     * the spec's "Dismiss", and a press calls `onDismiss`; a Banner without it
-     * has no button. The root is a live region with its role's politeness:
+     * the spec's "Dismiss", and a press plays Alert's departure and then calls
+     * `onDismiss`; a Banner without it has no button. The root is a live region with its role's politeness:
      * polite for `status`, assertive for danger's `alert`.
      */
     @Test
@@ -259,11 +259,11 @@ class BehaviourTest {
                 }
             }
         }
+        onAllNodes(member("Button")).assertCountEquals(2)
         onNode(button(PMStrings().dismiss)).performSemanticsAction(SemanticsActions.OnClick)
         onNode(button("Masquer")).performSemanticsAction(SemanticsActions.OnClick)
         waitForIdle()
         assertEquals(listOf("Sunday", "Monday"), dismissed)
-        onAllNodes(member("Button")).assertCountEquals(2)
         val live = { tone: String -> onNode(member("Banner", "tone" to tone)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.LiveRegion) }
         assertEquals(LiveRegionMode.Polite, live("info"))
         assertEquals(LiveRegionMode.Polite, live("neutral"))

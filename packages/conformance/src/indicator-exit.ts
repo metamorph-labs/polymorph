@@ -12,6 +12,9 @@ import type { Mounted, MountAdapter } from './run'
  * written here. When a choice is undone, the indicator takes `data-state="unchecked"` and stays in
  * the document while its recipe fades it out at the control exit duration. It leaves once the fade
  * has played, and not before.
+ *
+ * A Checkbox's glyph pops in each time it appears: when the box is checked, and when it changes
+ * between the dash and the check.
  */
 export interface IndicatorExitLaw {
   /** The shell's name as the law's titles say it: `Svelte`. */
@@ -116,5 +119,35 @@ export function indicatorExitLaw(law: IndicatorExitLaw): void {
         expect(playedAtRemoval, 'the indicator left before its exit had played').toBe('finished')
       })
     }
+
+    it('Checkbox pops the check in where the dash was when an indeterminate box is checked', async () => {
+      mounted = await law.adapter.mount('Checkbox', {
+        state: 'unchecked',
+        overrides: { defaultChecked: 'indeterminate' },
+      })
+      const root = mounted.root
+      const box = one(root, '[role="checkbox"]')
+      const indicator = await vi.waitFor(() => one(box, '[data-state="indeterminate"]'))
+      const dash = one(indicator, '[data-icon="indeterminate"]').parentElement as HTMLElement
+      await vi.waitFor(() => expect(dash.getAnimations()).toHaveLength(0))
+
+      // The new glyph's pop is read as it is drawn, before a frame can end it.
+      let popped: boolean | undefined
+      const drawn = new MutationObserver(() => {
+        const check = indicator.querySelector('[data-icon="confirm"]')?.parentElement
+        if (popped !== undefined || check === null || check === undefined) return
+        popped = check.getAnimations().some((animation) => animation instanceof CSSAnimation)
+      })
+      drawn.observe(indicator, { childList: true, subtree: true })
+      try {
+        await userEvent.click(box)
+        await vi.waitFor(() => expect(indicator.dataset['state']).toBe('checked'))
+        await vi.waitFor(() => expect(popped).toBeDefined())
+      } finally {
+        drawn.disconnect()
+      }
+      expect(popped, 'the check appeared with no pop').toBe(true)
+      expect(dash.isConnected).toBe(false)
+    })
   })
 }

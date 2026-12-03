@@ -141,8 +141,10 @@ export const ENGINE_HELPERS: readonly string[] = [
   'followHighlight',
   'returnFocus',
   'revealInline',
-  // The travel of SegmentedControl's chip between its segments.
+  // The travel of SegmentedControl's chip between its segments, and the spring of a mark whose
+  // place the stylesheet or a machine sets (Switch's thumb, the Tabs rule).
   'slideIndicator',
+  'followPlace',
   // A scroll region held at its end while content arrives (ChatThread, LogView).
   'followEnd',
   'jumpToEnd',

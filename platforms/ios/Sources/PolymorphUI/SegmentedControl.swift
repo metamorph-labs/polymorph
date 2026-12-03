@@ -16,8 +16,10 @@
 // `radius.sm`, inset half `space-2` on every side, its text `text.primary`. The
 // chip is the selection's second channel, so no accent is needed. A disabled
 // segment is `text.disabled`; a chosen disabled one keeps its chip, without the
-// shadow, so its place stays legible. Selection snaps: the chip does not slide
-// and nothing fades.
+// shadow, so its place stays legible. The chip slides from the segment it left
+// to the one chosen (`segmentedcontrol.chip`: the surface duration, standard
+// easing), as UIKit's own segmented control moves its selection; Reduce Motion
+// and the `none` temperament move it at once.
 //
 // It always holds a value: without `value` or `defaultValue` the first option
 // is chosen. `value` with `onChange` is the controlled pair. Each segment is a
@@ -31,6 +33,8 @@ import SwiftUI
 
 public struct PMSegmentedControl: PMSegmentedControlRendering {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Namespace private var chipNamespace
   @State private var draft: String?
   private let props: PMSegmentedControlProps
 
@@ -44,6 +48,7 @@ public struct PMSegmentedControl: PMSegmentedControlRendering {
     let metrics = PMControlMetrics(size, theme)
     let disabled = props.disabled ?? false
     let current = props.value ?? draft
+    let motion = theme.defaultMotion
 
     PMEqualSegments {
       ForEach(props.options, id: \.value) { option in
@@ -56,13 +61,18 @@ public struct PMSegmentedControl: PMSegmentedControlRendering {
             Text(option.label).lineLimit(1)
           }
         }
-        .buttonStyle(PMSegmentStyle(checked: checked, controlSize: size))
+        .buttonStyle(
+          PMSegmentStyle(checked: checked, controlSize: size, chipNamespace: chipNamespace))
         .disabled(disabled || option.disabled == true)
         .accessibilityLabel(Text(option.label))
         .accessibilityAddTraits(checked ? .isSelected : [])
         .accessibilityShowsLargeContentViewer()
       }
     }
+    .animation(
+      reduceMotion ? nil : motion.easing.standard.animation(duration: motion.duration.surface),
+      value: current
+    )
     .background(
       theme.colors.bgSubtle.color, in: RoundedRectangle(cornerRadius: theme.radius.control)
     )
@@ -122,9 +132,13 @@ struct PMEqualSegments: Layout {
 private struct PMSegmentStyle: ButtonStyle {
   let checked: Bool
   let controlSize: PMControlSize
+  let chipNamespace: Namespace.ID
 
   func makeBody(configuration: Configuration) -> some View {
-    PMSegment(checked: checked, controlSize: controlSize, pressed: configuration.isPressed) {
+    PMSegment(
+      checked: checked, controlSize: controlSize, pressed: configuration.isPressed,
+      chipNamespace: chipNamespace
+    ) {
       configuration.label
     }
   }
@@ -137,6 +151,8 @@ private struct PMSegment<Label: View>: View {
   let checked: Bool
   let controlSize: PMControlSize
   let pressed: Bool
+  /// The namespace of the control's one chip, which moves between the segments.
+  let chipNamespace: Namespace.ID
   @ViewBuilder let label: () -> Label
 
   var body: some View {
@@ -160,11 +176,12 @@ private struct PMSegment<Label: View>: View {
           chip.fill(colors.bgSurface.color)
             .pmShadow(enabled ? theme.shadows.control : PMShadow(layers: []))
             .padding(inset)
+            .matchedGeometryEffect(id: "chip", in: chipNamespace)
         }
       }
       // The hit area is the button's own, so it reaches the hit target past the track.
       .pmHitTargetOutset()
-      // Hover's text change eases; the chip and the chosen text snap.
+      // Hover's text change eases; the chip moves with the control's value (above).
       .animation(
         motion.easing.standard.animation(duration: motion.duration.control), value: hovering)
       .onHover { hovering = $0 }

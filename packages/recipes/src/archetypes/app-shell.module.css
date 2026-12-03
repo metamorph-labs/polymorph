@@ -15,6 +15,30 @@
   --pm-shell-sidebar-width: calc(var(--pm-space-10) * 2 + var(--pm-space-7));
   --pm-shell-sidebar-width-collapsed: calc(var(--pm-space-7) + var(--pm-space-5));
 
+  /* Where a folded rail's glyph and avatar start, so each sits centred in the folded rail: half
+     of what the rail leaves around it, after the rail's end border (1px), its folded padding
+     and, for a NavItem, the item's two borders. They start there rather than being centred in
+     the row, so they do not move to the middle of a rail that has not narrowed yet. */
+  --pm-shell-glyph-inset: calc(
+    (
+        var(--pm-shell-sidebar-width-collapsed) - 1px - 2 * var(--pm-space-2) - 2px -
+          var(--pm-icon-size-md)
+      ) /
+      2
+  );
+  --pm-shell-avatar-inset: calc(
+    (var(--pm-shell-sidebar-width-collapsed) - 1px - 2 * var(--pm-space-2) - var(--pm-space-7)) / 2
+  );
+
+  /* The easing of everything that moves when the rail folds or opens: the column, the rail's
+     padding, the glyph and the avatar. Reduced motion moves none of them (below). */
+  --pm-shell-move-easing: var(--pm-motion-easing-standard);
+
+  /* How long the rows' words take to fade: half the column's move (`appshell.sidebar`, the
+     `collapse` pattern's persistent mode). Folding, they fade before the column moves; opening,
+     over the last half of its move. */
+  --pm-shell-words-fade: calc(var(--pm-motion-duration-surface) / 2);
+
   display: grid;
   grid-template:
     'banner banner' auto
@@ -36,8 +60,16 @@
      whose ornament level disables it, and the colour underneath is exactly
      `bg.app`. */
   background: var(--pm-texture-page) var(--pm-bg-app);
-  transition: grid-template-columns var(--pm-motion-duration-surface)
-    var(--pm-motion-easing-standard);
+  transition: grid-template-columns var(--pm-motion-duration-surface) var(--pm-shell-move-easing);
+}
+
+/* Reduced motion keeps the words' fade and moves nothing else (`design/motion/motion.md`, the
+   collapse projection). Each move jumps to its end where it would have started, so the column,
+   the glyph and the avatar take their folded places when the words have gone. */
+@media (prefers-reduced-motion: reduce) {
+  .shell {
+    --pm-shell-move-easing: step-start;
+  }
 }
 
 @supports (height: 1dvh) {
@@ -517,9 +549,12 @@
 
 /* collapsed ----------------------------------------------------------------- */
 
+/* Folding, the words fade before the column moves (`app-shell.md`, Motion), so the column and
+   the rail's padding wait for them. Opening, the column moves at once. */
 @media (width >= 48rem) {
   .shell[data-collapsed] {
     grid-template-columns: var(--pm-shell-sidebar-width-collapsed) minmax(0, 1fr);
+    transition-delay: var(--pm-shell-words-fade);
   }
 }
 
@@ -755,8 +790,13 @@
    glyph centres in the remaining width instead of in a box offset by the
    sidebar's inset. */
 @media (width >= 48rem) {
+  .sidebar {
+    transition: padding-inline var(--pm-motion-duration-surface) var(--pm-shell-move-easing);
+  }
+
   .shell[data-collapsed] .sidebar {
     padding-inline: var(--pm-space-2);
+    transition-delay: var(--pm-shell-words-fade);
   }
 
   /* The head stacks when the rail narrows. A mark and a control do not fit side
@@ -782,8 +822,7 @@
  * rail: the shell owns one item, not the whole nav. */
   .shell[data-collapsed] .navItem {
     gap: 0;
-    justify-content: center;
-    padding-inline: 0;
+    padding-inline: var(--pm-shell-glyph-inset) 0;
   }
 
   /* Visually hidden but still read aloud. The label is the accessible name in
@@ -818,11 +857,98 @@
     display: none;
   }
 
-  /* The avatar centres in the remaining width, in the same way as the nav glyph. */
+  /* The avatar centres in the folded rail, in the same way as the nav glyph. */
   .shell[data-collapsed] .userCard {
     gap: 0;
-    justify-content: center;
-    padding-inline: 0;
+    padding-inline: var(--pm-shell-avatar-inset) 0;
+  }
+
+  /* The fold's motion, once the rail has folded or opened since the shell was drawn
+     (`data-moved`), so a rail drawn folded or open does not move. A row may be drawn anew
+     when the rail folds or opens (a folded row is wrapped in its Tooltip), so these are
+     animations, which play on a new element, and not transitions.
+
+     Folding, the words fade while the row keeps its open layout, and then the glyph and the
+     avatar move to their folded places with the column. */
+  .shell[data-moved][data-collapsed] :is(.navLabel, .navEnd, .userText) {
+    animation: shell-words-out var(--pm-shell-words-fade) var(--pm-motion-easing-exit);
+  }
+
+  .shell[data-moved][data-collapsed] .navItem {
+    animation: shell-glyph-fold var(--pm-motion-duration-surface) var(--pm-shell-move-easing)
+      var(--pm-shell-words-fade) backwards;
+  }
+
+  .shell[data-moved][data-collapsed] .userCard {
+    animation: shell-avatar-fold var(--pm-motion-duration-surface) var(--pm-shell-move-easing)
+      var(--pm-shell-words-fade) backwards;
+  }
+
+  /* Opening, the glyph and the avatar move to their open places with the column, and the words
+     fade in over the last half of its move, when it has most of its width. */
+  .shell[data-moved]:not([data-collapsed], [data-navigation='top']) .navItem {
+    animation: shell-glyph-open var(--pm-motion-duration-surface) var(--pm-shell-move-easing);
+  }
+
+  .shell[data-moved]:not([data-collapsed], [data-navigation='top']) .userCard {
+    animation: shell-avatar-open var(--pm-motion-duration-surface) var(--pm-shell-move-easing);
+  }
+
+  .shell[data-moved]:not([data-collapsed], [data-navigation='top'])
+    :is(.navLabel, .navEnd, .userText) {
+    animation: shell-words-in var(--pm-shell-words-fade) var(--pm-motion-easing-enter)
+      var(--pm-shell-words-fade) backwards;
+  }
+}
+
+/* The folded words are clipped to one pixel (above). While they fade they are drawn in the row
+   as an open rail draws them. */
+@keyframes shell-words-out {
+  from {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+  }
+
+  to {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    clip-path: none;
+    opacity: 0;
+  }
+}
+
+@keyframes shell-words-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes shell-glyph-fold {
+  from {
+    gap: var(--pm-space-3);
+    padding-inline: var(--pm-space-3);
+  }
+}
+
+@keyframes shell-glyph-open {
+  from {
+    padding-inline: var(--pm-shell-glyph-inset) var(--pm-space-3);
+  }
+}
+
+@keyframes shell-avatar-fold {
+  from {
+    gap: var(--pm-space-3);
+    padding-inline: var(--pm-space-3);
+  }
+}
+
+@keyframes shell-avatar-open {
+  from {
+    padding-inline: var(--pm-shell-avatar-inset) var(--pm-space-3);
   }
 }
 

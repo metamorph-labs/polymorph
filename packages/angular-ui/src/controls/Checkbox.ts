@@ -14,6 +14,7 @@ import {
   MEMBER_PROVIDERS,
   Ref,
   agentMember,
+  cell,
   derived,
   elementRef,
   fieldValue,
@@ -25,6 +26,7 @@ import {
   useDirection,
   useMachine,
   useMember,
+  watchEffect,
   type IconProps,
 } from '@polymorph/angular'
 import { usePresence } from '@polymorph/angular/motion'
@@ -94,55 +96,61 @@ data-member="checkbox"
 [attr.class]="e16()"
 [attr.data-state]="e17()"
 [pmRef]="indicator"
+><span
+[attr.class]="e18()"
+[attr.key]="e19()"
 ><pm-icon
-[name]="e18()"
+[name]="e20()"
 size="sm"
-></pm-icon></span>}</button>} @else {<!-- row -->
+></pm-icon></span></span>}</button>} @else {<!-- row -->
 <label
-[attr.class]="e19()"
-[attr.data-state]="e20()"
-[attr.data-disabled]="e21()"
-[attr.data-invalid]="e22()"
-[attr.data-required]="e23()"
+[attr.class]="e21()"
+[attr.data-state]="e22()"
+[attr.data-disabled]="e23()"
+[attr.data-invalid]="e24()"
+[attr.data-required]="e25()"
 data-member="checkbox"
 ><!-- box -->
 <button
-[attr.class]="e24()"
+[attr.class]="e26()"
 type="button"
 role="checkbox"
-[attr.id]="e25()"
-[attr.aria-checked]="e26()"
-[attr.disabled]="e27()"
-[attr.aria-label]="e28()"
-[attr.aria-labelledby]="e29()"
-[attr.aria-describedby]="e30()"
-[attr.aria-required]="e31()"
-[attr.aria-invalid]="e32()"
-[attr.data-state]="e20()"
-[attr.data-disabled]="e21()"
-[attr.data-required]="e23()"
-[attr.data-invalid]="e22()"
+[attr.id]="e27()"
+[attr.aria-checked]="e28()"
+[attr.disabled]="e29()"
+[attr.aria-label]="e30()"
+[attr.aria-labelledby]="e31()"
+[attr.aria-describedby]="e32()"
+[attr.aria-required]="e33()"
+[attr.aria-invalid]="e34()"
+[attr.data-state]="e22()"
+[attr.data-disabled]="e23()"
+[attr.data-required]="e25()"
+[attr.data-invalid]="e24()"
 data-member="checkbox"
 (click)="h3()"
 (keydown)="h4($event)"
 [pmRef]="box"
->@if (e33()) {<!-- indicator -->
+>@if (e35()) {<!-- indicator -->
 <span
-[attr.class]="e34()"
-[attr.data-state]="e35()"
+[attr.class]="e36()"
+[attr.data-state]="e37()"
 [pmRef]="indicator"
+><span
+[attr.class]="e38()"
+[attr.key]="e39()"
 ><pm-icon
-[name]="e36()"
+[name]="e40()"
 size="sm"
-></pm-icon></span>}</button>
+></pm-icon></span></span>}</button>
 <!-- label -->
 <span
-[attr.class]="e37()"
->{{ e38() }}</span></label>}
-@if (e39()) {<input
+[attr.class]="e41()"
+>{{ e42() }}</span></label>}
+@if (e43()) {<input
 type="hidden"
-[attr.name]="e40()"
-[value]="e41()"
+[attr.name]="e44()"
+[value]="e45()"
 />}`,
 })
 export class Checkbox {
@@ -206,6 +214,7 @@ export class Checkbox {
   })
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
+  protected readonly shown = cell(() => 'confirm' as 'confirm' | 'indeterminate')
   protected readonly box = elementRef<HTMLElement>()
   protected readonly indicator = elementRef<HTMLElement>()
   protected readonly documentDirection = useDirection(() => this.box.value)
@@ -239,17 +248,29 @@ export class Checkbox {
         ? 'checked'
         : 'unchecked',
   )
+  protected readonly glyph = derived(() =>
+    this.api.value.indeterminate
+      ? 'indeterminate'
+      : this.api.value.checked
+        ? 'confirm'
+        : this.shown.value,
+  )
   protected readonly indicatorPresent = setup(() =>
     usePresence(
       () => this.api.value.checked || this.api.value.indeterminate,
       () => this.indicator.value,
     ),
   )
-  private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.release1?.())
-    mountEffect(() => this.effect1())
+    watchEffect(
+      () => this.glyph.value,
+      () => this.effect1(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1() {
@@ -357,68 +378,80 @@ export class Checkbox {
     return this.dataState.value
   }
 
-  protected e18(): IconProps['name'] {
+  protected e18() {
     if (!(this.$p.label === undefined)) return undefined as never
     if (!this.indicatorPresent.value()) return undefined as never
-    return this.api.value.indeterminate ? 'indeterminate' : 'confirm'
+    return styles.glyph
   }
 
   protected e19() {
-    if (this.$p.label === undefined) return undefined as never
-    return styles.row
+    if (!(this.$p.label === undefined)) return undefined as never
+    if (!this.indicatorPresent.value()) return undefined as never
+    return this.glyph.value
   }
 
-  protected e20() {
-    if (this.$p.label === undefined) return undefined as never
-    return this.dataState.value
+  protected e20(): IconProps['name'] {
+    if (!(this.$p.label === undefined)) return undefined as never
+    if (!this.indicatorPresent.value()) return undefined as never
+    return this.glyph.value
   }
 
   protected e21() {
     if (this.$p.label === undefined) return undefined as never
-    return this.$p.disabled ? '' : undefined
+    return styles.row
   }
 
   protected e22() {
     if (this.$p.label === undefined) return undefined as never
-    return this.$p.invalid ? '' : undefined
+    return this.dataState.value
   }
 
   protected e23() {
     if (this.$p.label === undefined) return undefined as never
-    return this.$p['aria-required'] ? '' : undefined
+    return this.$p.disabled ? '' : undefined
   }
 
   protected e24() {
     if (this.$p.label === undefined) return undefined as never
-    return styles.box
+    return this.$p.invalid ? '' : undefined
   }
 
   protected e25() {
     if (this.$p.label === undefined) return undefined as never
-    return this.$p.id
+    return this.$p['aria-required'] ? '' : undefined
   }
 
   protected e26() {
     if (this.$p.label === undefined) return undefined as never
-    return this.api.value.indeterminate ? 'mixed' : this.api.value.checked
+    return styles.box
   }
 
   protected e27() {
     if (this.$p.label === undefined) return undefined as never
-    return presence(this.$p.disabled)
+    return this.$p.id
   }
 
   protected e28() {
     if (this.$p.label === undefined) return undefined as never
-    return this.$p['aria-label']
+    return this.api.value.indeterminate ? 'mixed' : this.api.value.checked
   }
 
   protected e29() {
     if (this.$p.label === undefined) return undefined as never
-    return this.$p.label === undefined ? this.$p['aria-labelledby'] : undefined
+    return presence(this.$p.disabled)
   }
 
   protected e30() {
+    if (this.$p.label === undefined) return undefined as never
+    return this.$p['aria-label']
+  }
+
+  protected e31() {
+    if (this.$p.label === undefined) return undefined as never
+    return this.$p.label === undefined ? this.$p['aria-labelledby'] : undefined
+  }
+
+  protected e32() {
     if (this.$p.label === undefined) return undefined as never
     return (
       [
@@ -430,12 +463,12 @@ export class Checkbox {
     )
   }
 
-  protected e31() {
+  protected e33() {
     if (this.$p.label === undefined) return undefined as never
     return this.$p['aria-required']
   }
 
-  protected e32() {
+  protected e34() {
     if (this.$p.label === undefined) return undefined as never
     return this.$p.invalid ? true : undefined
   }
@@ -452,55 +485,71 @@ export class Checkbox {
     }
   }
 
-  protected e33() {
+  protected e35() {
     if (this.$p.label === undefined) return undefined as never
     return this.indicatorPresent.value()
   }
 
-  protected e34() {
+  protected e36() {
     if (this.$p.label === undefined) return undefined as never
     if (!this.indicatorPresent.value()) return undefined as never
     return styles.indicator
   }
 
-  protected e35() {
+  protected e37() {
     if (this.$p.label === undefined) return undefined as never
     if (!this.indicatorPresent.value()) return undefined as never
     return this.dataState.value
   }
 
-  protected e36(): IconProps['name'] {
+  protected e38() {
     if (this.$p.label === undefined) return undefined as never
     if (!this.indicatorPresent.value()) return undefined as never
-    return this.api.value.indeterminate ? 'indeterminate' : 'confirm'
+    return styles.glyph
   }
 
-  protected e37() {
+  protected e39() {
+    if (this.$p.label === undefined) return undefined as never
+    if (!this.indicatorPresent.value()) return undefined as never
+    return this.glyph.value
+  }
+
+  protected e40(): IconProps['name'] {
+    if (this.$p.label === undefined) return undefined as never
+    if (!this.indicatorPresent.value()) return undefined as never
+    return this.glyph.value
+  }
+
+  protected e41() {
     if (this.$p.label === undefined) return undefined as never
     return styles.label
   }
 
-  protected e38() {
+  protected e42() {
     if (this.$p.label === undefined) return undefined as never
     return this.$p.label
   }
 
-  protected e39() {
+  protected e43() {
     return this.$p.name !== undefined && this.api.value.checked
   }
 
-  protected e40() {
+  protected e44() {
     if (!(this.$p.name !== undefined && this.api.value.checked)) return undefined as never
     return this.$p.name
   }
 
-  protected e41() {
+  protected e45() {
     if (!(this.$p.name !== undefined && this.api.value.checked)) return undefined as never
     return fieldValue(this.$p.value ?? 'on')
   }
 
   private effect1(): void {
-    this.release1?.()
+    this.shown.value = this.glyph.value
+  }
+
+  private effect2(): void {
+    this.release2?.()
     const ran = agentMember({
       member: 'Checkbox',
       element: () => this.box.value,
@@ -513,7 +562,7 @@ export class Checkbox {
         uncheck: () => this.api.value.setChecked(false),
       },
     })
-    this.release1 = () => {
+    this.release2 = () => {
       ran()
     }
   }

@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
+import { createMemo, createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
 
 import * as zag from '@zag-js/switch'
 import { normalizeProps } from '@zag-js/solid'
@@ -15,8 +15,10 @@ import {
   claimSlot,
   createDerived,
   elementRef,
+  followPlace,
   useDirection,
   useMachine,
+  watchEffect,
   type Defaults,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/controls/switch.module.css'
@@ -52,6 +54,7 @@ export default function Switch(given: SwitchProps): JSX.Element {
     claimSlot(given, 'row-labelled'),
   )
   const uid = createUniqueId()
+  const thumb = elementRef<HTMLElement>()
   const track = elementRef<HTMLElement>()
   const documentDirection = useDirection(() => track.value)
   const service = useMachine(
@@ -76,6 +79,20 @@ export default function Switch(given: SwitchProps): JSX.Element {
   let release1: (() => void) | undefined
   const effect1 = () => {
     release1?.()
+    const ran = followPlace(thumb.value, 'switch.thumb')
+    release1 = () => {
+      ran()
+    }
+  }
+  watchEffect(
+    createMemo(() => thumb.value),
+    effect1,
+    true,
+  )
+  onCleanup(() => release1?.())
+  let release2: (() => void) | undefined
+  const effect2 = () => {
+    release2?.()
     const ran = agentMember({
       member: 'Switch',
       element: () => track.value,
@@ -85,12 +102,12 @@ export default function Switch(given: SwitchProps): JSX.Element {
         uncheck: () => api.value.setChecked(false),
       },
     })
-    release1 = () => {
+    release2 = () => {
       ran()
     }
   }
-  onMount(effect1)
-  onCleanup(() => release1?.())
+  onMount(effect2)
+  onCleanup(() => release2?.())
   return (
     <>
       {props.label === undefined ? (
@@ -120,7 +137,7 @@ export default function Switch(given: SwitchProps): JSX.Element {
           ref={track.attach}
         >
           {/* thumb */}
-          <span class={styles.thumb} data-state={dataState.value} />
+          <span class={styles.thumb} data-state={dataState.value} ref={thumb.attach} />
         </button>
       ) : (
         <label
@@ -157,7 +174,7 @@ export default function Switch(given: SwitchProps): JSX.Element {
             ref={track.attach}
           >
             {/* thumb */}
-            <span class={styles.thumb} data-state={dataState.value} />
+            <span class={styles.thumb} data-state={dataState.value} ref={thumb.attach} />
           </button>
           {/* label */}
           <span class={styles.label}>{props.label}</span>

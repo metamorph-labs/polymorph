@@ -48,8 +48,8 @@ identifies the control.
 
 ## Recipe (exact tokens)
 
-Track transitions `background-color, border-color`; thumb transitions `transform` (see
-Motion).
+Track transitions `background-color, border-color`; the thumb has no transition of its own
+and springs on `translate` (see Motion).
 
 | State | Tokens |
 | --- | --- |
@@ -86,11 +86,13 @@ shipped pairing and mode, over WCAG 1.4.11's 3:1 for the part that shows a compo
 
 ## Motion
 
-Thumb position: spring `snappy` (the motion patterns' engine,
-`packages/engine/src/motion/patterns.ts`). The spring keeps its velocity and can be
-interrupted mid-flight, so toggling rapidly never makes the thumb jump. Track colour over
-`--pm-motion-duration-control` × `--pm-motion-easing-standard`. At `none`: the thumb
-jumps and the colour snaps.
+Thumb position: the `switch.thumb` binding, spring `snappy`, run by the motion engine in
+every web renderer (`followPlace`): the recipe places the thumb by its state with no
+transition, and the thumb springs from where it is on screen to its new place. The spring
+keeps its velocity and can be interrupted mid-flight, so toggling rapidly never makes the
+thumb jump. Track colour over `--pm-motion-duration-control` ×
+`--pm-motion-easing-standard`. At `none` and under reduced motion the thumb jumps; at
+`none` the colour snaps too.
 
 ## Icons
 

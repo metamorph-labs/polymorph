@@ -5,20 +5,23 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
+import { createMemo, createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
 
 import * as zag from '@zag-js/checkbox'
 import { normalizeProps } from '@zag-js/solid'
 
 import {
   Icon,
+  Keyed,
   agentMember,
   claimSlot,
+  createCell,
   createDerived,
   elementRef,
   scope,
   useDirection,
   useMachine,
+  watchEffect,
   type Defaults,
 } from '@polymorph/solid'
 import { usePresence } from '@polymorph/solid/motion'
@@ -64,6 +67,7 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
     const uid = createUniqueId()
     const box = elementRef<HTMLElement>()
     const indicator = elementRef<HTMLElement>()
+    const shown = createCell('confirm' as 'confirm' | 'indeterminate')
     const documentDirection = useDirection(() => box.value)
     const service = useMachine(
       zag.machine,
@@ -87,13 +91,24 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
     const dataState = createDerived(() =>
       api.value.indeterminate ? 'indeterminate' : api.value.checked ? 'checked' : 'unchecked',
     )
+    const glyph = createDerived(() =>
+      api.value.indeterminate ? 'indeterminate' : api.value.checked ? 'confirm' : shown.value,
+    )
     const indicatorPresent = usePresence(
       () => api.value.checked || api.value.indeterminate,
       () => indicator.value,
     )
-    let release1: (() => void) | undefined
     const effect1 = () => {
-      release1?.()
+      shown.value = glyph.value
+    }
+    watchEffect(
+      createMemo(() => glyph.value),
+      effect1,
+      true,
+    )
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
       const ran = agentMember({
         member: 'Checkbox',
         element: () => box.value,
@@ -106,12 +121,12 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
           uncheck: () => api.value.setChecked(false),
         },
       })
-      release1 = () => {
+      release2 = () => {
         ran()
       }
     }
-    onMount(effect1)
-    onCleanup(() => release1?.())
+    onMount(effect2)
+    onCleanup(() => release2?.())
     return (
       <>
         {props.label === undefined ? (
@@ -145,7 +160,13 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
           >
             {indicatorPresent() ? (
               <span class={styles.indicator} data-state={dataState.value} ref={indicator.attach}>
-                <Icon name={api.value.indeterminate ? 'indeterminate' : 'confirm'} size="sm" />
+                <Keyed by={glyph.value}>
+                  {() => (
+                    <span class={styles.glyph}>
+                      <Icon name={glyph.value} size="sm" />
+                    </span>
+                  )}
+                </Keyed>
               </span>
             ) : null}
           </button>
@@ -191,7 +212,13 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
             >
               {indicatorPresent() ? (
                 <span class={styles.indicator} data-state={dataState.value} ref={indicator.attach}>
-                  <Icon name={api.value.indeterminate ? 'indeterminate' : 'confirm'} size="sm" />
+                  <Keyed by={glyph.value}>
+                    {() => (
+                      <span class={styles.glyph}>
+                        <Icon name={glyph.value} size="sm" />
+                      </span>
+                    )}
+                  </Keyed>
                 </span>
               ) : null}
             </button>

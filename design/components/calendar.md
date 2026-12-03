@@ -85,11 +85,14 @@ leaves.
 
 ## Motion
 
-Month change: the outgoing grid `fade`s at `control-exit`, and the incoming grid
-enters by `slide-fade` `sm` from the travel direction (`next` → from end,
-RTL-aware), `surface` class. One pattern, no parallax. Day hover/press use
-`stateFeedback` colours + the press scale. At `none` / reduced motion: instant month
-swap (`slide-fade` projects to `fade`; `none` zeroes it).
+Month change: the `calendar.month` binding. The incoming grid enters by `slide-fade`
+`sm` from the travel direction (`next` → from end, RTL-aware), `surface` class. Only the
+entrance animates: the outgoing grid is replaced in place, not dismissed, because fading
+it out before the new month arrived would leave a gap where the dates are, and
+cross-fading would need both months mounted and out of flow, at the different heights of
+a 4-week and a 6-week month. One pattern, no parallax. Day hover/press use
+`stateFeedback` colours + the press scale. Under reduced motion `slide-fade` projects to
+`fade`, so the new month fades in without travel; at `none` the swap is instant.
 
 ## Icons
 

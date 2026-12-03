@@ -497,9 +497,20 @@ collapsed fixture entries do.
 ## Motion
 
 Sidebar collapse: `collapse` pattern on inline-size (width), `--pm-motion-duration-surface`
-× `--pm-motion-easing-standard`, with content reflowing alongside (grid transition). Label
-and text fade at `-surface-exit` before the width moves, so text is never squeezed. At
-`none`: instant snap. This is the only animated structural change in the shell.
+× `--pm-motion-easing-standard`, with content reflowing alongside (grid transition). This is
+the only animated structural change in the shell.
+
+- Folding, the rows' labels, ends and the user card's text fade out over half the column's
+  duration while each row keeps its open layout, so text is never squeezed. The column waits
+  for them, then narrows, and each glyph and the avatar move to their folded places with it.
+- Opening, the column widens at once, with each glyph and the avatar moving to their open
+  places. The words fade in over the last half of its move, when it has most of its width.
+- A rail drawn folded or open does not move on its first draw.
+- Reduced motion: the words still fade, and the column, the glyphs and the avatar jump to their
+  places when they would have started to move.
+- At `none`: instant snap.
+- The brand and the rail's head row change at once: a folded head stacks its mark above the
+  fold button.
 
 ## Icons
 

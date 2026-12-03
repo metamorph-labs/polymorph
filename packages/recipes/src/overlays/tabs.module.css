@@ -61,30 +61,20 @@
 
    Positioned from the start edges and offset by transform, because the engine
    animates `x`/`y`, and a rule anchored to the opposite edge would need an
-   inverted measurement for no benefit. */
+   inverted measurement for no benefit.
+
+   The rule moves on the `tabs.indicator` spring through the motion engine in
+   every renderer: React's `MotionIndicator` sets its place and springs it, and
+   a renderer on Zag's machine springs it from where it was to the place the
+   machine gives it (`followPlace`), scaled from its physical top-left corner.
+   Zag writes a transition of the rule's place and size inline, so the
+   transition is turned off here, and no transition runs under the spring. */
 .indicator {
   inset-block: auto 0;
   block-size: 2px;
   background: var(--pm-accent-bg);
-}
-
-/* The rule's slide in a shell whose machine moves it with a CSS transition
-   (Zag's tabs machine). The machine writes the transition inline, with a
-   duration of its own, so these replace its duration and curve with the
-   motion tokens: a temperament rescales the slide, and `none`, where the
-   tokens are 0ms, makes it a jump. The React member slides the rule through
-   the motion engine (`MotionIndicator`, the `tabs.indicator` spring) and draws
-   no transition, so it does not take this class. */
-.slide {
-  transition-duration: var(--pm-motion-duration-surface) !important;
-  transition-timing-function: var(--pm-motion-easing-standard) !important;
-}
-
-/* Reduced motion: the rule jumps to the new tab (`tabs.indicator`'s projection). */
-@media (prefers-reduced-motion: reduce) {
-  .slide {
-    transition-property: none !important;
-  }
+  transform-origin: left top;
+  transition-property: none !important;
 }
 
 .content {

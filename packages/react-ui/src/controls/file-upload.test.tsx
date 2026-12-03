@@ -488,6 +488,59 @@ describe('the list', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(zone()))
   })
 
+  it('slides the rows below a removed one into its gap, from where they were drawn', async () => {
+    function Removing() {
+      const [files, setFiles] = useState<FileUploadItem[]>([
+        { id: 'a', name: 'a.txt', status: 'done' },
+        { id: 'b', name: 'b.txt', status: 'done' },
+        { id: 'c', name: 'c.txt', status: 'done' },
+      ])
+      return (
+        <FileUpload
+          aria-label="Attachments"
+          files={files}
+          onFilesAdd={noop}
+          onReject={noop}
+          onRemove={(id) => setFiles((was) => was.filter((one) => one.id !== id))}
+        />
+      )
+    }
+    render(<Removing />)
+    const row = (name: string) =>
+      screen.getByRole('button', { name: `Remove ${name}` }).closest('li') as HTMLElement
+    const below = [row('b.txt'), row('c.txt')]
+    await vi.waitFor(() => expect(below.flatMap((one) => one.getAnimations())).toHaveLength(0))
+    const top = (one: HTMLElement) => one.getBoundingClientRect().top
+    const before = below.map(top)
+
+    // The slides the motion engine starts on the rows below, read as they start.
+    const slides: Animation[] = []
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (this: Element, keyframes, options) {
+      const animation = animate.call(this, keyframes, options)
+      const first = Array.isArray(keyframes) ? keyframes[0] : keyframes
+      if (below.includes(this as HTMLElement) && first != null && 'transform' in first) {
+        slides.push(animation)
+      }
+      return animation
+    }
+    try {
+      await userEvent.click(screen.getByRole('button', { name: 'Remove a.txt' }))
+      await vi.waitFor(() => expect(slides).toHaveLength(below.length))
+    } finally {
+      Element.prototype.animate = animate
+    }
+
+    // At its first frame each row is drawn where it was, and at its last it is higher.
+    for (const slide of slides) {
+      slide.pause()
+      slide.currentTime = 0
+    }
+    below.forEach((one, index) => expect(Math.abs(top(one) - (before[index] ?? 0))).toBeLessThan(1))
+    for (const slide of slides) slide.finish()
+    below.forEach((one, index) => expect(top(one)).toBeLessThan((before[index] ?? 0) - 1))
+  })
+
   it('renders no list at all when there are no files', () => {
     const root = mount(
       <FileUpload onFilesAdd={noop} onReject={noop} onRemove={noop} aria-label="Attachments" />,

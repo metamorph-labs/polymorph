@@ -1,3 +1,4 @@
+import { page } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -8,7 +9,10 @@ import { installTestTheme } from '@polymorph/engine/testing'
  * calls with a mount of its own. A toast raised after the viewport is drawn slides in. When a
  * card leaves, the cards that move on screen slide into its gap, and the cards that do not move
  * stay still. The viewport is pinned to the window's bottom edge, so the cards above a leaving
- * card move down and the cards below it stay where they are.
+ * card move down and the cards below it stay where they are. A slide starts where the card is on
+ * screen, also after the window has been resized since the last change moved it. A leaving card plays its enter
+ * reversed, sliding back toward the bottom edge as it fades, and nothing animates its height: the
+ * gap closes by the other cards' slide.
  *
  * The law reads the animations the motion engine starts on each card as they start, so a test
  * reads a slide at its first frame however loaded the machine is.
@@ -73,6 +77,12 @@ async function stack(law: ToastMotionLaw, titles: readonly string[]): Promise<HT
 
 const top = (card: HTMLElement) => card.getBoundingClientRect().top
 
+/** Where the card is drawn on screen. */
+const place = (card: HTMLElement) => {
+  const box = card.getBoundingClientRect()
+  return { x: box.left, y: box.top }
+}
+
 export function toastMotionLaw(law: ToastMotionLaw): void {
   describe(`the toast stack's motion in ${law.shell}`, () => {
     beforeAll(installTestTheme)
@@ -96,6 +106,29 @@ export function toastMotionLaw(law: ToastMotionLaw): void {
       } finally {
         watch.stop()
       }
+    })
+
+    it('plays a dismissed card’s enter reversed, and animates no height', async () => {
+      const [card] = await stack(law, ['Leaving'])
+      const watch = watchAnimations()
+      try {
+        closeOf(card as HTMLElement).click()
+        await vi.waitFor(() => expect(card?.isConnected).toBe(false), { timeout: 3000 })
+      } finally {
+        watch.stop()
+      }
+      const exit = watch.started.filter((entry) => entry.target === card)
+      const animated = exit.flatMap((entry) => entry.properties)
+      expect(animated).toContain('opacity')
+      expect(animated).toContain('translate')
+      expect(animated).not.toContain('height')
+      expect(animated).not.toContain('blockSize')
+      const travel = exit.find((entry) => entry.properties.includes('translate'))
+      const effect = travel?.animation.effect
+      const last =
+        effect instanceof KeyframeEffect ? effect.getKeyframes().at(-1)?.['translate'] : ''
+      const [, down = '0'] = String(last ?? '').split(/\s+/)
+      expect(Number.parseFloat(down), 'the card left without sliding down').toBeGreaterThan(0)
     })
 
     it('slides the cards above down into the gap the bottom card leaves', async () => {
@@ -129,6 +162,47 @@ export function toastMotionLaw(law: ToastMotionLaw): void {
       )
       for (const slide of slides) slide.animation.finish()
       rest.forEach((card, index) => expect(top(card)).toBeGreaterThan((before[index] ?? 0) + 1))
+    })
+
+    it('slides the cards from where they are after the window is resized', async () => {
+      const size = { width: innerWidth, height: innerHeight }
+      try {
+        const drawn = await stack(law, ['First', 'Second'])
+        const first = drawn[0] as HTMLElement
+        const was = top(first)
+        // A shorter window moves the bottom-pinned stack up and leaves its size as it was.
+        await page.viewport(size.width, size.height - 120)
+        await vi.waitFor(() => expect(Math.abs(top(first) - was)).toBeGreaterThan(1))
+        const before = drawn.map(place)
+        const watch = watchAnimations()
+        let slides: Started[] = []
+        try {
+          law.raise('Third')
+          slides = await vi.waitFor(() => {
+            const found = watch.started.filter(
+              (entry) =>
+                drawn.includes(entry.target as HTMLElement) &&
+                entry.properties.includes('transform'),
+            )
+            expect(found).toHaveLength(drawn.length)
+            return found
+          })
+        } finally {
+          watch.stop()
+        }
+        for (const slide of slides) {
+          slide.animation.pause()
+          slide.animation.currentTime = 0
+        }
+        drawn.forEach((card, index) => {
+          const now = place(card)
+          expect(Math.abs(now.x - (before[index]?.x ?? 0))).toBeLessThan(1)
+          expect(Math.abs(now.y - (before[index]?.y ?? 0))).toBeLessThan(1)
+        })
+        for (const slide of slides) slide.animation.finish()
+      } finally {
+        await page.viewport(size.width, size.height)
+      }
     })
 
     it('keeps the cards below still when the top card leaves', async () => {

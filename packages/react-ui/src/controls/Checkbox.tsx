@@ -78,6 +78,15 @@ export function Checkbox({
     onCheckedChange?.(next)
   }
 
+  // The glyph the box shows: the check or the dash of its state, and, while an unchecked box fades
+  // its indicator out, the one it showed last, so the dash fades as the check does. The glyph is
+  // keyed on its name, so a change between check and dash pops the new one in.
+  const [shown, setShown] = useState<'confirm' | 'indeterminate'>(
+    current === 'indeterminate' ? 'indeterminate' : 'confirm',
+  )
+  const glyph = current === 'indeterminate' ? 'indeterminate' : current ? 'confirm' : shown
+  if (glyph !== shown) setShown(glyph)
+
   const boxRef = useRef<HTMLButtonElement>(null)
   useAgentMember({
     member: 'Checkbox',
@@ -116,7 +125,9 @@ export function Checkbox({
       {...memberAttr('Checkbox')}
     >
       <CheckboxPrimitive.Indicator className={styles.indicator}>
-        <Icon name={current === 'indeterminate' ? 'indeterminate' : 'confirm'} size="sm" />
+        <span key={glyph} className={styles.glyph}>
+          <Icon name={glyph} size="sm" />
+        </span>
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   )

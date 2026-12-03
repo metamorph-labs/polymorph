@@ -16,6 +16,7 @@ import {
   derived,
   elementRef,
   fieldValue,
+  followPlace,
   mountEffect,
   normalizeProps,
   presence,
@@ -24,6 +25,7 @@ import {
   useDirection,
   useMachine,
   useMember,
+  watchEffect,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/controls/switch.module.css'
 
@@ -81,6 +83,7 @@ data-member="switch"
 <span
 [attr.class]="e13()"
 [attr.data-state]="e10()"
+[pmRef]="thumb"
 ></span></button>} @else {<!-- row -->
 <label
 [attr.class]="e14()"
@@ -110,6 +113,7 @@ data-member="switch"
 <span
 [attr.class]="e26()"
 [attr.data-state]="e15()"
+[pmRef]="thumb"
 ></span></button>
 <!-- label -->
 <span
@@ -170,6 +174,7 @@ export class Switch {
   })
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
+  protected readonly thumb = elementRef<HTMLElement>()
   protected readonly track = elementRef<HTMLElement>()
   protected readonly documentDirection = useDirection(() => this.track.value)
   protected readonly service: { readonly value: zag.Service } = setup(() =>
@@ -196,10 +201,17 @@ export class Switch {
   )
   protected readonly dataState = derived(() => (this.api.value.checked ? 'on' : 'off'))
   private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
-    mountEffect(() => this.effect1())
+    watchEffect(
+      () => this.thumb.value,
+      () => this.effect1(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1() {
@@ -381,6 +393,14 @@ export class Switch {
 
   private effect1(): void {
     this.release1?.()
+    const ran = followPlace(this.thumb.value, 'switch.thumb')
+    this.release1 = () => {
+      ran()
+    }
+  }
+
+  private effect2(): void {
+    this.release2?.()
     const ran = agentMember({
       member: 'Switch',
       element: () => this.track.value,
@@ -390,7 +410,7 @@ export class Switch {
         uncheck: () => this.api.value.setChecked(false),
       },
     })
-    this.release1 = () => {
+    this.release2 = () => {
       ran()
     }
   }

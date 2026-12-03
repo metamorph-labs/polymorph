@@ -99,6 +99,7 @@ const invalid = $derived(
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
+let shown = $state('confirm' as 'confirm' | 'indeterminate')
 let box = $state<HTMLElement | null>(null)
 let indicator = $state<HTMLElement | null>(null)
 const documentDirection = useDirection(() => box)
@@ -124,25 +125,30 @@ const api = $derived(zag.connect(service, normalizeProps))
 const dataState = $derived(
   api.indeterminate ? 'indeterminate' : api.checked ? 'checked' : 'unchecked',
 )
+const glyph = $derived(api.indeterminate ? 'indeterminate' : api.checked ? 'confirm' : shown)
 const indicatorPresent = usePresence(
   () => api.checked || api.indeterminate,
   () => indicator,
 )
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  shown = glyph
+}
+watchEffect(effect1, { watch: () => glyph })
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
   const ran = agentMember({
     member: 'Checkbox',
     element: () => box,
     state: () => ({ checked: api.indeterminate ? 'mixed' : api.checked, disabled: disabled }),
     actions: { check: () => api.setChecked(true), uncheck: () => api.setChecked(false) },
   })
-  release1 = () => {
+  release2 = () => {
     ran()
   }
 }
-watchEffect(effect1)
-onDestroy(() => release1?.())
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -170,8 +176,8 @@ onDestroy(() => release1?.())
       onkeydown={(event) => { if (event.key === 'Enter') event.preventDefault() }}
       >{#if indicatorPresent.current
         }<span bind:this={indicator} class={styles.indicator} data-state={dataState}
-          ><Icon name={api.indeterminate ? 'indeterminate' : 'confirm'} size="sm"
-        /></span
+          >{#key glyph}<span class={styles.glyph}><Icon name={glyph} size="sm" /></span>{/key
+        }</span
       >{/if
     }</button
   >{:else
@@ -204,8 +210,8 @@ onDestroy(() => release1?.())
         onkeydown={(event) => { if (event.key === 'Enter') event.preventDefault() }}
         >{#if indicatorPresent.current
           }<span bind:this={indicator} class={styles.indicator} data-state={dataState}
-            ><Icon name={api.indeterminate ? 'indeterminate' : 'confirm'} size="sm"
-          /></span
+            >{#key glyph}<span class={styles.glyph}><Icon name={glyph} size="sm" /></span>{/key
+          }</span
         >{/if
       }</button
       ><span class={styles.label}>{label}</span

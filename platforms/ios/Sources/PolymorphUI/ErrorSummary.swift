@@ -13,6 +13,14 @@
 // hover line has no counterpart, and each link's row is at least the hit
 // target tall, which spaces the rows further apart than the web's `space.2`.
 //
+// It enters as the field errors it lists do (`formfield.error`, by reference):
+// a fade with a `space.2` slide down from above, at the control duration with
+// the enter easing, when its list goes from empty to drawn, as FormField's
+// error row enters when the field turns invalid. A summary drawn with its
+// errors on the screen's first draw is there at once, as an error row is.
+// Under Reduce Motion it fades in place, and at the `none` temperament it
+// appears at once. It has no exit: it goes when its list is empty.
+//
 // It is announced when it appears and again when its errors change, at high
 // priority, as the web's `role="alert"` is, and focus does not move. The
 // spoken text is the title, then each message.
@@ -29,6 +37,7 @@ import SwiftUI
 
 public struct PMErrorSummary: PMErrorSummaryRendering {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   private let props: PMErrorSummaryProps
 
   public init(props: PMErrorSummaryProps) {
@@ -39,6 +48,7 @@ public struct PMErrorSummary: PMErrorSummaryRendering {
     let space = theme.defaultDensity.space
     let colors = theme.colors
     let shape = RoundedRectangle(cornerRadius: theme.radius.lg)
+    let motion = theme.defaultMotion
 
     if !props.errors.isEmpty {
       HStack(alignment: .top, spacing: space.s3) {
@@ -67,6 +77,12 @@ public struct PMErrorSummary: PMErrorSummaryRendering {
       .accessibilityElement(children: .contain)
       .pmMember("ErrorSummary", ["errors": String(props.errors.count)])
       .pmLiveAnnouncement(spoken, assertive: true)
+      .transition(
+        .asymmetric(
+          insertion: (reduceMotion
+            ? AnyTransition.opacity : .opacity.combined(with: .offset(y: -space.s2)))
+            .animation(motion.easing.enter.animation(duration: motion.duration.control)),
+          removal: .identity))
     }
   }
 

@@ -17,9 +17,9 @@ import {
   SlotTemplate,
   Spread,
   agentMember,
-  classes,
   derived,
   elementRef,
+  followPlace,
   getters,
   idPart,
   mergeParts,
@@ -109,6 +109,7 @@ size="sm"
 <!-- indicator -->
 <div
 [pmSpread]="e14()"
+[pmRef]="indicator"
 ></div></div>
 <ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>`,
 })
@@ -151,6 +152,7 @@ export class Tabs {
   })
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
+  protected readonly indicator = elementRef<HTMLElement>()
   protected readonly list = elementRef<HTMLElement>()
   protected readonly documentDirection = useDirection(() => this.list.value)
   protected readonly service: { readonly value: zag.Service } = setup(() =>
@@ -178,6 +180,7 @@ export class Tabs {
   )
   private release1: (() => void) | undefined
   private release3: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
     this.$.owner = getters<TabsOwner>({
@@ -192,7 +195,13 @@ export class Tabs {
       false,
     )
     inject(DestroyRef).onDestroy(() => this.release3?.())
-    mountEffect(() => this.effect3())
+    watchEffect(
+      () => this.indicator.value,
+      () => this.effect3(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected e1() {
@@ -265,7 +274,7 @@ export class Tabs {
 
   protected e14() {
     return mergeParts(this.api.value.getIndicatorProps(), {
-      class: classes(styles.indicator, styles.slide),
+      class: styles.indicator,
       style: {
         'inline-size':
           this.$p.orientation === 'vertical'
@@ -298,6 +307,14 @@ export class Tabs {
 
   private effect3(): void {
     this.release3?.()
+    const ran = followPlace(this.indicator.value, 'tabs.indicator')
+    this.release3 = () => {
+      ran()
+    }
+  }
+
+  private effect4(): void {
+    this.release4?.()
     const ran = agentMember({
       member: 'Tabs',
       element: () => this.list.value,
@@ -316,7 +333,7 @@ export class Tabs {
         },
       },
     })
-    this.release3 = () => {
+    this.release4 = () => {
       ran()
     }
   }

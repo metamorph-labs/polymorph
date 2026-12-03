@@ -59,11 +59,11 @@ const CURRENT = `list?.querySelector('[data-state="active"]')`
 /**
  * Tabs (`design/components/tabs.md`): peer views in one place, one at a time.
  * Zag's machine owns the value, the roving focus and the keys. The indicator is
- * Zag's measured rule, placed under the current tab. Zag slides it with a CSS
- * transition, whose duration and curve the recipe's `slide` class takes from
- * the motion tokens, and which reduced motion and `none` turn into a jump. The
- * React member plays the `tabs.indicator` spring through the motion engine; a
- * shell plays the tokens' duration and curve instead.
+ * Zag's measured rule, placed under the current tab. The recipe turns off the
+ * transition Zag writes, and the rule springs to each new place on the
+ * `tabs.indicator` binding through the motion engine (`followPlace`), as the
+ * React member's `MotionIndicator` does. Reduced motion and `none` make it a
+ * jump.
  *
  * A horizontal strip wider than its container scrolls inside it. The recipe
  * does the scrolling, the edge fade and the room for the focus ring, and the
@@ -114,6 +114,7 @@ export default describeMember({
     { run: `revealInline(list, ${CURRENT}, true)`, resize: ['list'] },
     // Travel, so smooth where the motion tokens and the reader's setting allow it.
     { watch: 'api.value', mount: false, run: `revealInline(list, ${CURRENT})` },
+    { watch: 'indicator', run: "followPlace(indicator, 'tabs.indicator')", release: 'ran()' },
   ],
   template: el(
     'div',
@@ -170,7 +171,8 @@ export default describeMember({
           ]),
           el('div', {
             part: 'indicator',
-            class: ['indicator', 'slide'],
+            class: ['indicator'],
+            ref: 'indicator',
             spread: ['api.getIndicatorProps()'],
             // Zag measures the current tab; the rule takes its length along the strip.
             geometry: {

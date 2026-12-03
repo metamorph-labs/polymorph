@@ -80,8 +80,10 @@ Transitions: `background-color, border-color` over `--pm-motion-duration-control
 ## Motion
 
 Indicator glyph enters with `spring-pop` (scale from ~0.5, spring `snappy`) and exits
-with `fade` at `--pm-motion-duration-control-exit`. The checked-state colour changes
-over the control duration. At `none`: the glyph appears and disappears instantly.
+with `fade` at `--pm-motion-duration-control-exit`. The tick and the indeterminate dash
+move alike: the glyph that leaves is the one the box showed, and a change between tick
+and dash pops the new glyph in. The checked-state colour changes over the control
+duration. At `none`: the glyph appears and disappears instantly.
 
 ## Icons
 

@@ -95,6 +95,14 @@ describe('the three states', () => {
     expect(partial.getAttribute('aria-checked')).toBe('mixed')
   })
 
+  it('fades out the dash, not the tick, when an indeterminate box is unchecked', () => {
+    const { rerender } = render(<Checkbox checked="indeterminate" label="Some" />)
+    rerender(<Checkbox checked={false} label="Some" />)
+    const leaving = control().querySelector<HTMLElement>('[data-state="unchecked"]')
+    expect(leaving, 'the indicator left without its exit').not.toBeNull()
+    expect(leaving?.querySelector('svg')?.dataset['icon']).toBe('indeterminate')
+  })
+
   it('shows nothing at all when unchecked', () => {
     mount(<Checkbox label="Unchecked" />)
     expect(control().querySelector('svg')).toBeNull()

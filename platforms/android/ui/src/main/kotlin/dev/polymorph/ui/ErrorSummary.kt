@@ -13,6 +13,13 @@
 // hover line has no counterpart, and each link's row is at least the hit
 // target tall, which spaces the rows further apart than the web's `space.2`.
 //
+// It enters as the field errors it lists do (`formfield.error`, by reference):
+// a fade with a `space.2` slide down from above, at the control duration with
+// the enter easing, when its list goes from empty to drawn, as FormField's
+// error row enters when the field turns invalid. A summary drawn with its
+// errors on the screen's first draw is there at once, as an error row is. It
+// has no exit: it goes when its list is empty.
+//
 // It is an assertive live region, as the web's `role="alert"` is: TalkBack
 // reads it when its errors change, and focus does not move.
 //
@@ -26,6 +33,10 @@
 
 package dev.polymorph.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -49,7 +61,21 @@ import androidx.compose.ui.unit.dp
 object PMErrorSummary : PMErrorSummaryRendering {
     @Composable
     override fun Render(props: PMErrorSummaryProps) {
-        if (props.errors.isEmpty()) return
+        val motion = PM.theme.defaultMotion
+        val offset = with(LocalDensity.current) { PM.theme.defaultDensity.spacing.s2.roundToPx() }
+        AnimatedVisibility(
+            visible = props.errors.isNotEmpty(),
+            enter = fadeIn(motion.easing.enter.tween(motion.duration.control)) +
+                slideInVertically(motion.easing.enter.tween(motion.duration.control)) { -offset },
+            exit = ExitTransition.None,
+        ) {
+            Panel(props)
+        }
+    }
+
+    /** The danger panel: the glyph, the title and the list of links. */
+    @Composable
+    private fun Panel(props: PMErrorSummaryProps) {
         val theme = PM.theme
         val space = theme.defaultDensity.spacing
         val colors = theme.colors

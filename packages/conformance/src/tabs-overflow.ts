@@ -21,7 +21,7 @@ import type { MountAdapter } from './run'
  * that left the reveal out fails it.
  *
  * The React shell is not run through it: a press selects on another event
- * there, and its rule is the motion engine's. `packages/react-ui/src/overlays/tabs.test.tsx`
+ * there, and its rule is placed by `MotionIndicator`. `packages/react-ui/src/overlays/tabs.test.tsx`
  * holds the same claims for it.
  *
  * Every machine is given the document's direction, and writes it on the root

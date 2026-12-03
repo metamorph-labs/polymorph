@@ -227,6 +227,35 @@ describe('the dots', () => {
     })
   })
 
+  it('eases the width of the dot that becomes current and the one that stops being it', async () => {
+    mount(<Carousel slides={TOUR} {...labels} />)
+    const eased: string[] = []
+    for (const name of ['Compose', 'Send']) {
+      dot(name).addEventListener('transitionrun', (event) => {
+        if (event.propertyName === 'width') eased.push(name)
+      })
+    }
+    await userEvent.click(dot('Send'))
+    await vi.waitFor(() => expect(eased.sort()).toEqual(['Compose', 'Send']))
+  })
+
+  it('changes the dot’s width at once at `none`', async () => {
+    document.documentElement.setAttribute('data-motion', 'none')
+    try {
+      mount(<Carousel slides={TOUR} {...labels} />)
+      const eased: string[] = []
+      dot('Send').addEventListener('transitionrun', (event) => eased.push(event.propertyName))
+      await userEvent.click(dot('Send'))
+      expect(current()).toEqual(['Send'])
+      // A transition's events are dispatched on a later frame, so the check waits for two.
+      await new Promise(requestAnimationFrame)
+      await new Promise(requestAnimationFrame)
+      expect(eased).toEqual([])
+    } finally {
+      document.documentElement.removeAttribute('data-motion')
+    }
+  })
+
   it('wraps a rail too long for its line, inside the carousel', () => {
     const many = Array.from({ length: 14 }, (_, at) => ({
       id: `slide-${at}`,

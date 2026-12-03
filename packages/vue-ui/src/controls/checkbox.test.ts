@@ -1,7 +1,8 @@
 import { h, nextTick, reactive } from 'vue'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { createAgentBridge } from '@polymorph/engine/agent'
+import { installTestTheme } from '@polymorph/engine/testing'
 
 import { mount } from '../mount'
 import Checkbox from './Checkbox.vue'
@@ -119,5 +120,24 @@ describe('an agent', () => {
     } finally {
       bridge.dispose()
     }
+  })
+})
+
+/**
+ * The glyph an unchecked box fades out is the one it showed, which the description remembers for
+ * every generated renderer (`packages/shells/src/members/checkbox.ts`): an indeterminate box fades
+ * out its dash, as a checked box fades out its tick.
+ */
+describe('the glyph that leaves', () => {
+  beforeAll(installTestTheme)
+
+  it('is the dash when an indeterminate box is unchecked', async () => {
+    const held = reactive({ checked: 'indeterminate' as boolean | 'indeterminate' })
+    await mount(() => h(Checkbox, { label: 'Select all', checked: held.checked }))
+    held.checked = false
+    await nextTick()
+    const leaving = box('Select all').querySelector<HTMLElement>('[data-state="unchecked"]')
+    expect(leaving, 'the indicator left without its exit').not.toBeNull()
+    expect(leaving?.querySelector('svg')?.dataset['icon']).toBe('indeterminate')
   })
 })

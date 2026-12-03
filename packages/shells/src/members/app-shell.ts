@@ -335,6 +335,9 @@ export default describeMember({
     // Whether the rail's destinations fit the bar on a phone, counted from the rail in the
     // document. Until it has counted it takes them to fit, which a frame that asks for a bar does.
     fits: 'true',
+    // Whether the rail has folded or opened since the shell was drawn. The recipe plays the fold's
+    // motion only then, so a rail drawn folded or open does not move on its first draw.
+    moved: 'false',
   },
   derived: {
     held: 'collapsed ?? uncontrolled',
@@ -350,6 +353,7 @@ export default describeMember({
   },
   provide: { collapsed: 'isCollapsed' },
   effects: [
+    { watch: 'isCollapsed', mount: false, run: 'moved = true' },
     // Focus follows the drawer: into the rail when it opens, back to its button when it closes
     // with focus in the rail or nowhere. A page change moves it to the new page instead.
     {
@@ -450,6 +454,7 @@ export default describeMember({
       ref: 'frame',
       attrs: {
         'data-collapsed': flag('isCollapsed'),
+        'data-moved': flag('moved'),
         'data-navigation': when("navigation === 'top'", lit('top')),
         'data-bar': flag('bar'),
         'data-drawer': flag('drawer'),

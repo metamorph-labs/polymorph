@@ -83,9 +83,10 @@ belong to Button and Link.
 
 ## Motion
 
-The chip's colours run on `stateFeedback`. Entering and leaving a row is
-PromptInput's reflow, not the chip's, because a chip knows nothing about its
-neighbours (the same split as TagInput).
+The chip's colours run on `stateFeedback`. The chip has no entrance or exit of its
+own, because a chip knows nothing about its neighbours: what a row does when a chip
+arrives or leaves is its container's (the same split as TagInput). PromptInput draws
+its chips by re-render and does not animate the row (`prompt-input.md`, Motion).
 
 ## Icons
 

@@ -23,10 +23,13 @@
 // message, where it starts where the message starts. The dismiss button stays
 // at the end of the first line. Right to left, the row and the pair mirror.
 //
-// No motion: the frame does not animate, so the Banner appears and leaves at
-// once. A press on the dismiss button calls `onDismiss`; the app removes the
-// Banner, and focus moves nowhere. The reading and focus order is the message,
-// the action, then the dismiss button. The glyph is decorative.
+// No enter motion: the Banner appears with the frame. A press on the dismiss
+// button plays Alert's departure (`alert.dismiss`): the Banner fades over the
+// first half of the surface exit duration and its row closes over the second,
+// so the frame under it moves up rather than jumping, and then `onDismiss`
+// runs; the app removes the Banner, and focus moves nowhere. A Banner the app
+// removes for another reason leaves at once. The reading and focus order is
+// the message, the action, then the dismiss button. The glyph is decorative.
 //
 // The root is a live region, the web's roles: polite for neutral, info and
 // warning (`status`), and assertive for danger (`alert`), so TalkBack reads a
@@ -35,6 +38,12 @@
 
 package dev.polymorph.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +57,8 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -69,6 +80,39 @@ object PMBanner : PMBannerRendering {
     override fun Render(props: PMBannerProps) {
         val theme = PM.theme
         val tone = props.tone ?: PMBannerTone.Neutral
+        val motion = theme.defaultMotion
+        val half = motion.duration.surfaceExit / 2
+        val shown = remember { MutableTransitionState(true) }
+        // Called once the row has closed, as Alert calls it.
+        LaunchedEffect(shown.isIdle, shown.currentState) {
+            if (shown.isIdle && !shown.currentState) props.onDismiss?.invoke()
+        }
+
+        Box(
+            Modifier
+                .pmMember("Banner", mapOf("tone" to tone.value))
+                .semantics {
+                    liveRegion = if (tone == PMBannerTone.Danger) LiveRegionMode.Assertive else LiveRegionMode.Polite
+                    isTraversalGroup = true
+                }
+                .fillMaxWidth(),
+        ) {
+            AnimatedVisibility(
+                visibleState = shown,
+                // No enter motion: a Banner appears with the frame.
+                enter = EnterTransition.None,
+                exit = fadeOut(tween(half, easing = motion.easing.exit.easing)) +
+                    shrinkVertically(tween(half, half, motion.easing.exit.easing)),
+            ) {
+                Content(props, tone) { shown.targetState = false }
+            }
+        }
+    }
+
+    /** The glyph, the message and the action, and the dismiss button, on the tone's wash. */
+    @Composable
+    private fun Content(props: PMBannerProps, tone: PMBannerTone, dismiss: () -> Unit) {
+        val theme = PM.theme
         val recipe = BannerRecipe(tone, theme.colors)
         val density = theme.defaultDensity
         val space = density.spacing
@@ -80,11 +124,6 @@ object PMBanner : PMBannerRendering {
 
         Row(
             Modifier
-                .pmMember("Banner", mapOf("tone" to tone.value))
-                .semantics {
-                    liveRegion = if (tone == PMBannerTone.Danger) LiveRegionMode.Assertive else LiveRegionMode.Polite
-                    isTraversalGroup = true
-                }
                 .fillMaxWidth()
                 .background(recipe.wash.color)
                 .drawBehind {
@@ -121,7 +160,7 @@ object PMBanner : PMBannerRendering {
                     Box(Modifier.heightIn(min = line), contentAlignment = Alignment.CenterStart) { action() }
                 }
             }
-            props.onDismiss?.let { dismiss ->
+            if (props.onDismiss != null) {
                 PMButton(
                     icon = PMIconRole.Close,
                     iconOnly = true,
