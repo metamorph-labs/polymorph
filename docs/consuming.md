@@ -341,7 +341,7 @@ What the plugin does:
 | --- | --- | --- |
 | `systems` | required | paths to the system documents, relative to the Vite root |
 | `palettes` | required | paths to the palette documents; each system's `defaultPalette` must be among them |
-| `defaultSystem` | the first of `systems` | the system used on a first visit |
+| `defaultSystem` | the first of `systems` | the system used on a first visit, which opens in that system's `defaultMode`. The plugin takes no mode: to open in another, list a system document of your own ([theming.md](theming.md#the-system-document)) |
 | `pairings` | `'all'` | which other pairings to compile: every system × palette, or a list of `{ system, palette }` |
 | `fonts` | `true` | import each pairing's font packages from the theme module |
 

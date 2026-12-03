@@ -75,6 +75,14 @@ first paint ([Before first paint](#before-first-paint)). So a first visit to a p
 `terminal`, whose default is `dark`, opens dark on a light device. On iOS and Android the same
 field is `theme.preferredColorScheme` and `theme.preferredDark` ([native.md](native.md)).
 
+The mode a first visit opens in is the worn system's decision, so the theme plugin and
+`hydrateTheme` take no mode of their own. An application that wants a house system in another
+first mode wears a system document of its own: the house document under its own `name`, with
+that `defaultMode`, listed in `polymorphTheme({ systems })` and named by `defaultSystem`
+([Bringing your own system and palette](#bringing-your-own-system-and-palette)). Calling `setMode`
+on a first visit is not the same: it runs after the pre-paint script has applied the system's
+default, and it stores the mode as the reader's own choice.
+
 A default is never stored, so a later change of a system's default, or a switch of system, still
 reaches a reader who never chose. A stored `system` is read as the reader's choice, so a returning
 reader whose storage holds it keeps following the device whatever the system's default. That
