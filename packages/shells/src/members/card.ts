@@ -141,13 +141,13 @@ export default describeMember({
     navigatesHere: NAVIGATES_HERE,
     // The cover's click that would navigate this tab is the app's router's.
     route: `(event: MouseEvent): void => { if (href === undefined || !navigatesHere(event)) return; ${routeTo('href')} }`,
-    // A press on the media that lands on none of its controls is the cover's.
     // A control under the cover, other than the media's, which the cover does not cover.
     coversControls:
       "(): boolean => root !== null && cover !== null && [...root.querySelectorAll('a, button, input, select, textarea, [tabindex]')].some((node) => node !== cover && !(mediaPart?.contains(node) ?? false))",
     // The surface the card sits on, when it is one: another Card, or a ListPage's panelled body.
     surfaceAround:
       "(): 'card' | 'panel' | null => { const outside = root?.parentElement; if (!outside) return null; if (outside.closest('[data-member=\"card\"]')) return 'card'; const panel = outside.closest('[data-list-page-part=\"body\"]'); return panel !== null && panel.parentElement?.getAttribute('data-body') !== 'bare' ? 'panel' : null }",
+    // A press on the media that lands on none of its controls is the cover's.
     pressMedia:
       '(event: MouseEvent): void => { const link = cover; if (href === undefined || !link || event.defaultPrevented) return; const control = (event.target as Element).closest(\'a[href], button, input, select, textarea, label, summary, [role="button"], [role="link"]\'); if (control !== null && (event.currentTarget as Element).contains(control)) return; link.dispatchEvent(new MouseEvent(\'click\', { bubbles: true, cancelable: true, button: event.button, ctrlKey: event.ctrlKey, metaKey: event.metaKey, shiftKey: event.shiftKey, altKey: event.altKey })) }',
   },
