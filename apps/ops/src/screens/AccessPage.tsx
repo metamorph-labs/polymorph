@@ -200,8 +200,10 @@ export function AccessPage() {
               ))}
             </Table.Body>
           </Table>
-          <Stack gap={3} p={4}>
-            <Heading level={2}>{words.cli.title}</Heading>
+          <Stack gap={3} p={5}>
+            <Heading level={2} size="lg">
+              {words.cli.title}
+            </Heading>
             <Text tone="secondary">{words.cli.body}</Text>
             <CodeBlock
               label={words.cli.label}

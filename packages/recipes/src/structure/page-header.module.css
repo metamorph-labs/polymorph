@@ -20,7 +20,12 @@
   margin-block-end: calc(var(--pm-space-2) - var(--pm-space-4));
 }
 
+/* Grows from a basis rather than from its content. A description as wide as the header would
+   otherwise fill the first row and send the actions under it; from a basis the text wraps in
+   the room the actions leave, and the actions keep their place at the header's end. They go
+   to a row of their own only where the header cannot hold the basis beside them. */
 .text {
+  flex: 1 1 calc(var(--pm-space-10) * 3);
   min-inline-size: 0;
 }
 
@@ -38,12 +43,6 @@
  * The InlineEdit is beside the `<h1>`, at the `lg` step the app gives it. Both forms of the
  * row are one title line or one `lg` control height, whichever is taller, so a title on one line
  * keeps the header's height when the field opens. */
-
-/* Grows from DetailPage's identity basis rather than from its content, so the field takes the
-   width the column already has, and the actions keep their place when it opens. */
-.text:has(> .titleRow) {
-  flex: 1 1 calc(var(--pm-space-10) * 3);
-}
 
 .titleRow {
   position: relative;
