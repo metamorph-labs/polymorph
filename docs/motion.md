@@ -215,6 +215,8 @@ functions stay out of those surfaces: a member names a binding and never sees a 
   spring. Each other web foundation's `src/motion/presence` module does the same job for its
   framework. `slideIndicator`, in the engine's root, starts SegmentedControl's chip at the segment
   it left and lets the recipe's own transition carry it, the same way in every framework.
+  `followPlace`, in the engine's root, springs Switch's thumb on `switch.thumb` from where it is
+  on screen to the place the recipe gives it, through the engine, in every framework.
 
 `@polymorph/react/motion` exports:
 

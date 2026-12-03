@@ -32,7 +32,14 @@ const track = el(
     },
     on: { click: run('api.toggleChecked()') },
   },
-  [el('span', { part: 'thumb', class: ['thumb'], attrs: { 'data-state': 'dataState' } })],
+  [
+    el('span', {
+      part: 'thumb',
+      class: ['thumb'],
+      ref: 'thumb',
+      attrs: { 'data-state': 'dataState' },
+    }),
+  ],
 )
 
 /** Switch (`design/components/switch.md`): an immediate on/off setting. */
@@ -56,6 +63,9 @@ export default describeMember({
   },
   // Not named `state`: Svelte reads `$state` as a store of a value of that name.
   derived: { dataState: "api.checked ? 'on' : 'off'" },
+  // The recipe places the thumb by its state, and the thumb springs to each new place on
+  // `switch.thumb`, as React's does.
+  effects: [{ watch: 'thumb', run: "followPlace(thumb, 'switch.thumb')", release: 'ran()' }],
   // The spec's `agent` fence. The machine owns the value, controlled or not, so an action sets
   // it through the machine and the machine calls `checkedChange`.
   agent: {

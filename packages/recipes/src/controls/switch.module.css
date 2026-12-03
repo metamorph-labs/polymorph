@@ -48,10 +48,10 @@
   content: '';
 }
 
-/* The `switch.thumb` binding is spring `snappy` in the registry but a token-timed CSS
-   transition here. A CSS transition keeps its velocity when reversed (motion.md's first
-   interruption law), which matters for a control people toggle rapidly. It has no
-   overshoot. The motion engine can take over this binding if a thumb ever needs one.
+/* The thumb's place is set here by its state, with no transition. The member springs it to
+   each new place on the `switch.thumb` binding (spring `snappy`) through the motion engine
+   (`followPlace`), which carries the thumb's velocity into the next move when it is toggled
+   mid-flight. A CSS transition reversed mid-flight starts again from rest, so it cannot.
 
    Position is the primary signal and colour the secondary, so the state stays readable
    at temperament `none`, where the duration token is 0s and the thumb jumps.
@@ -66,7 +66,6 @@
   border: 1px solid transparent;
   border-radius: var(--pm-radius-pill);
   box-shadow: var(--pm-shadow-raised);
-  transition: transform var(--pm-motion-duration-control) var(--pm-motion-easing-standard);
 }
 
 .label {
@@ -145,14 +144,6 @@
 
 .row[data-disabled] .label {
   color: var(--pm-text-disabled);
-}
-
-/* Reduced-motion version (motion.md): the thumb jumps. Position shows the state, so
-   removing the transition loses nothing. */
-@media (prefers-reduced-motion: reduce) {
-  .thumb {
-    transition: none;
-  }
 }
 
 /* The required marker, rendered here because a row-labelled field has no field-level

@@ -215,8 +215,9 @@ export { followHighlight, returnFocus, roveRadio } from './conventions/roving'
 export { revealInline } from './conventions/reveal'
 
 /* The travel of an indicator that marks one item of a row, such as SegmentedControl's chip,
-   which every framework's member starts after a change of its value. */
-export { slideIndicator } from './conventions/indicator'
+   which every framework's member starts after a change of its value, and the spring of a mark
+   whose place the stylesheet or a machine sets, such as Switch's thumb. */
+export { followPlace, slideIndicator } from './conventions/indicator'
 
 /* A toolbar's roving tab stop and keys, and the places of a bar at the selected
    text and of a list at a token, which every framework's RichTextInput draws by. */

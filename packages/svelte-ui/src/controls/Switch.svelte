@@ -11,7 +11,14 @@ import { onDestroy } from 'svelte'
 import * as zag from '@zag-js/switch'
 import { useMachine } from '@zag-js/svelte'
 
-import { agentMember, joinSlot, normalizeProps, useDirection, watchEffect } from '@polymorph/svelte'
+import {
+  agentMember,
+  followPlace,
+  joinSlot,
+  normalizeProps,
+  useDirection,
+  watchEffect,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/controls/switch.module.css'
 
 export interface SwitchProps {
@@ -79,6 +86,7 @@ const id = $derived(
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
+let thumb = $state<HTMLElement | null>(null)
 let track = $state<HTMLElement | null>(null)
 const documentDirection = useDirection(() => track)
 const service = useMachine(
@@ -103,18 +111,28 @@ const dataState = $derived(api.checked ? 'on' : 'off')
 let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
+  const ran = followPlace(thumb, 'switch.thumb')
+  release1 = () => {
+    ran()
+  }
+}
+watchEffect(effect1, { watch: () => thumb })
+onDestroy(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
   const ran = agentMember({
     member: 'Switch',
     element: () => track,
     state: () => ({ checked: api.checked, disabled: disabled }),
     actions: { check: () => api.setChecked(true), uncheck: () => api.setChecked(false) },
   })
-  release1 = () => {
+  release2 = () => {
     ran()
   }
 }
-watchEffect(effect1)
-onDestroy(() => release1?.())
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -137,7 +155,7 @@ onDestroy(() => release1?.())
       data-required={(ariaRequired) ? '' : undefined}
       data-member="switch"
       onclick={() => { api.toggleChecked() }}
-      ><span class={styles.thumb} data-state={dataState}></span
+      ><span bind:this={thumb} class={styles.thumb} data-state={dataState}></span
     ></button
   >{:else
     }<label
@@ -163,7 +181,7 @@ onDestroy(() => release1?.())
         data-required={(ariaRequired) ? '' : undefined}
         data-member="switch"
         onclick={() => { api.toggleChecked() }}
-        ><span class={styles.thumb} data-state={dataState}></span
+        ><span bind:this={thumb} class={styles.thumb} data-state={dataState}></span
       ></button
       ><span class={styles.label}>{label}</span
     ></label

@@ -332,7 +332,8 @@ the React vocabulary's `TriggerAnchor`: the machine's ARIA moves onto the caller
 focus returns to it), `followHighlight`, `returnFocus` and `roveRadio` (the focus and key handling a
 machine leaves to its renderer), `revealInline` (the scroll that brings the current tab inside a
 Tabs strip wider than its container, and scrolls nothing else), `slideIndicator` (the travel of
-SegmentedControl's chip from the segment it marked to the one it marks now), `watchSections` and
+SegmentedControl's chip from the segment it marked to the one it marks now), `followPlace` (the
+spring of Switch's thumb to each new place), `watchSections` and
 `jumpToSection` (the section of a page a TableOfContents marks, and its links' clicks),
 `devWarning` (a development
 warning for a law a type cannot express, as React's `useDevWarning`), `agentMember`, `agentFill`

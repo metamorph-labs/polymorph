@@ -1,10 +1,10 @@
 'use client'
 
 import * as SwitchPrimitive from '@radix-ui/react-switch'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import styles from '@polymorph/recipes/controls/switch.module.css'
-import { type ControlKind, memberAttr, useAgentMember } from '@polymorph/react'
+import { type ControlKind, followPlace, memberAttr, useAgentMember } from '@polymorph/react'
 
 /**
  * Immediate on/off setting (`design/components/switch.md`). A choice that waits for
@@ -68,6 +68,10 @@ export function Switch({
   }
 
   const trackRef = useRef<HTMLButtonElement>(null)
+  // The recipe places the thumb by its state, and the thumb springs to each new place on
+  // `switch.thumb` (`followPlace`), as the other renderers' thumbs do.
+  const thumbRef = useRef<HTMLSpanElement>(null)
+  useEffect(() => followPlace(thumbRef.current, 'switch.thumb'), [])
   useAgentMember({
     member: 'Switch',
     element: () => trackRef.current,
@@ -105,7 +109,7 @@ export function Switch({
       data-state={state}
       {...memberAttr('Switch')}
     >
-      <SwitchPrimitive.Thumb className={styles.thumb} data-state={state} />
+      <SwitchPrimitive.Thumb ref={thumbRef} className={styles.thumb} data-state={state} />
     </SwitchPrimitive.Root>
   )
 
