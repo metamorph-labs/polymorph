@@ -231,7 +231,10 @@ describe('the scatter model', () => {
         locale: 'en-GB',
       }),
     )
-    expect(model.categories).toEqual(['3 Dec, 14:05', '3 Dec, 14:40', '3 Dec, 15:20'])
+    // The locale joins the day and the time: "3 Dec, 14:05", or "3 Dec at 14:05" in WebKit.
+    expect(
+      model.categories.map((label) => /^3 Dec\b.*\b(\d{1,2}:\d{2})$/.exec(label)?.[1]),
+    ).toEqual(['14:05', '14:40', '15:20'])
     const labels = (model.axes?.x ?? []).map((tick) => tick.label).filter((label) => label !== '')
     expect(labels.length).toBeGreaterThanOrEqual(3)
     for (const label of labels) expect(label).toMatch(/^\d{1,2}:\d{2}$/)
