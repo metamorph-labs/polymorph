@@ -327,8 +327,8 @@ describe('DataTable row expansion', () => {
 
     await userEvent.click(disclosure('Webhook retries'))
     const detail = details()[0] as HTMLElement
-    // Below `36rem` the table is as wide as its columns need. The detail wraps inside that
-    // width instead of setting it.
+    // The table is as wide as its columns need. The detail wraps inside that width instead of
+    // setting it.
     expect(grid.getBoundingClientRect().width).toBe(closed)
     expect(detail.getBoundingClientRect().width).toBeLessThanOrEqual(closed)
     host.remove()

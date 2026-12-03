@@ -102,17 +102,17 @@
 }
 
 /* A container, so what the detail holds responds to the detail's width. Inline
-   containment also keeps a long detail out of the table's own width: below
-   `36rem` the table is as wide as its content (`table.module.css`), and a
-   paragraph in a spanning cell would otherwise make it one line wide.
+   containment also keeps a long detail out of the table's own width: the table
+   is never narrower than its content (`table.module.css`), and a paragraph in
+   a spanning cell would otherwise make it one line wide.
  *
- * The detail is as wide as the part of the table a reader sees. Below `36rem`
- * the table is wider than its wrapper and pans inside it, and a detail as wide
- * as the table would run past the visible edge: a reader would pan to finish a
- * sentence. `100cqi` is the width of Table's wrapper, the nearest container
- * above the detail, and the cell's padding comes off both sides. `sticky`
- * keeps the detail at the wrapper's inline start while the table pans, one
- * padding in, where it sits when the table does not pan.
+ * The detail is as wide as the part of the table a reader sees. When its
+ * columns do not fit, the table is wider than its wrapper and pans inside it,
+ * and a detail as wide as the table would run past the visible edge: a reader
+ * would pan to finish a sentence. `100cqi` is the width of Table's wrapper, the
+ * nearest container above the detail, and the cell's padding comes off both
+ * sides. `sticky` keeps the detail at the wrapper's inline start while the
+ * table pans, one padding in, where it sits when the table does not pan.
  *
  * A sticky box is positioned, and it comes after the header. Table raises its
  * sticky header over the rows, so the detail scrolls under it
