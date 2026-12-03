@@ -67,7 +67,8 @@ export function CalendarPage({ view, day: given }: CalendarPageProps) {
   const [status, setStatus] = useState<AppointmentStatus | null>(null)
   const [picking, setPicking] = useState(false)
 
-  const go = (nextView: CalendarView, nextDay: string) => navigate(paths.calendar(nextView, nextDay))
+  const go = (nextView: CalendarView, nextDay: string) =>
+    navigate(paths.calendar(nextView, nextDay))
   const step = (direction: 1 | -1) =>
     go(
       view,
@@ -116,7 +117,9 @@ export function CalendarPage({ view, day: given }: CalendarPageProps) {
         ? words.weekTitle(format.day(days[0] ?? day), format.day(days[6] ?? day, ''))
         : format.month(monthOf(day))
 
-  const change = clockChangeIn(view === 'month' ? days.filter((entry) => monthOf(entry) === monthOf(day)) : days)
+  const change = clockChangeIn(
+    view === 'month' ? days.filter((entry) => monthOf(entry) === monthOf(day)) : days,
+  )
 
   const dayVisits = visitsOn(scoped, day, null)
   const dayHeld = dayVisits.filter(holdsTime)
@@ -249,7 +252,9 @@ export function CalendarPage({ view, day: given }: CalendarPageProps) {
               </Stack>
             </Table.Cell>
             {days.map((entry) => {
-              const own = shifts.filter((shift) => shift.staffId === person.id && shift.day === entry)
+              const own = shifts.filter(
+                (shift) => shift.staffId === person.id && shift.day === entry,
+              )
               const count = held.filter(
                 (visit) => visit.staffId === person.id && visit.day === entry,
               ).length
@@ -339,7 +344,9 @@ export function CalendarPage({ view, day: given }: CalendarPageProps) {
       title={title}
       description={words.description(
         clinic?.name ?? WORDS.common.allClinics,
-        view === 'day' ? dayHeld.length : held.filter((entry) => view !== 'month' || monthOf(entry.day) === monthOf(day)).length,
+        view === 'day'
+          ? dayHeld.length
+          : held.filter((entry) => view !== 'month' || monthOf(entry.day) === monthOf(day)).length,
       )}
       body="bare"
       actions={
@@ -408,7 +415,9 @@ export function CalendarPage({ view, day: given }: CalendarPageProps) {
             setStatus(null)
             setStaffId(me.role === 'practitioner' ? me.id : null)
           }}
-          {...(view === 'day' ? { resultCount: { shown: dayShown.length, total: dayHeld.length } } : {})}
+          {...(view === 'day'
+            ? { resultCount: { shown: dayShown.length, total: dayHeld.length } }
+            : {})}
           messages={{
             clear: words.clear,
             filters: words.filters,
@@ -472,9 +481,17 @@ export function CalendarPage({ view, day: given }: CalendarPageProps) {
               ),
             }
           : closed
-            ? { icon: 'calendar', title: words.closedTitle(clinic.name), description: words.closedBody }
+            ? {
+                icon: 'calendar',
+                title: words.closedTitle(clinic.name),
+                description: words.closedBody,
+              }
             : dayHeld.length > 0
-              ? { icon: 'filter', title: words.emptyFilterTitle, description: words.emptyFilterBody }
+              ? {
+                  icon: 'filter',
+                  title: words.emptyFilterTitle,
+                  description: words.emptyFilterBody,
+                }
               : { icon: 'calendar', title: words.emptyDayTitle, description: words.emptyDayBody }
       }
     >

@@ -300,190 +300,180 @@ export function TodayPage() {
         stats={stats}
         primary={
           <Tour.Target name="day">
-            <Dashboard.Panel title={practitioner ? words.yourDay : words.dayTitle}>
-              <Stack gap={5}>
-                {change === null ? null : (
-                  <Alert tone="info" title={words.clockTitle(change.kind)}>
-                    {words.clockBody(change.kind, format.time(change.at), durationText(change.by))}
-                  </Alert>
-                )}
-                {practitioner ? null : (
-                  <Inline>
-                    <SegmentedControl
-                      size="sm"
-                      label={words.groupBy}
-                      options={[
-                        { value: 'staff', label: words.byStaff },
-                        { value: 'room', label: words.byRoom },
-                      ]}
-                      value={groupBy}
-                      onChange={(value) => setGroupBy(value as GroupBy)}
+            <Stack gap={5}>
+              {change === null ? null : (
+                <Alert tone="info" title={words.clockTitle(change.kind)}>
+                  {words.clockBody(change.kind, format.time(change.at), durationText(change.by))}
+                </Alert>
+              )}
+              {practitioner ? null : (
+                <Inline>
+                  <SegmentedControl
+                    size="sm"
+                    label={words.groupBy}
+                    options={[
+                      { value: 'staff', label: words.byStaff },
+                      { value: 'room', label: words.byRoom },
+                    ]}
+                    value={groupBy}
+                    onChange={(value) => setGroupBy(value as GroupBy)}
+                  />
+                </Inline>
+              )}
+              {!ready ? (
+                <Grid columns={2} gap={5}>
+                  <ColumnSkeleton />
+                  <ColumnSkeleton />
+                </Grid>
+              ) : practitioner && columns.length === 0 ? (
+                <EmptyState
+                  icon="calendar"
+                  title={words.noVisitsTitle}
+                  description={words.noVisitsBody}
+                  action={
+                    <Link href={paths.rota()} variant="button" buttonVariant="soft">
+                      {words.noVisitsAction}
+                    </Link>
+                  }
+                />
+              ) : !practitioner && !open ? (
+                <EmptyState
+                  icon="calendar"
+                  title={words.closedTitle(clinic?.name ?? WORDS.common.clinic)}
+                  description={words.closedBody}
+                  action={
+                    <Link href={paths.calendar('week')} variant="button" buttonVariant="soft">
+                      {words.closedAction}
+                    </Link>
+                  }
+                />
+              ) : columns.length === 0 ? (
+                <EmptyState
+                  icon="team"
+                  title={words.noStaffTitle}
+                  description={words.noStaffBody}
+                />
+              ) : (
+                <Grid columns={practitioner ? 1 : 2} gap={5} align="start">
+                  {columns.map((entry) => (
+                    <ColumnCard
+                      key={`${entry.clinicId}:${entry.column.key}`}
+                      column={entry.column}
+                      clinicId={entry.clinicId}
                     />
-                  </Inline>
-                )}
-                {!ready ? (
-                  <Grid columns={2} gap={5}>
-                    <ColumnSkeleton />
-                    <ColumnSkeleton />
-                  </Grid>
-                ) : practitioner && columns.length === 0 ? (
-                  <EmptyState
-                    icon="calendar"
-                    title={words.noVisitsTitle}
-                    description={words.noVisitsBody}
-                    action={
-                      <Link href={paths.rota()} variant="button" buttonVariant="soft">
-                        {words.noVisitsAction}
-                      </Link>
-                    }
-                  />
-                ) : !practitioner && !open ? (
-                  <EmptyState
-                    icon="calendar"
-                    title={words.closedTitle(clinic?.name ?? WORDS.common.clinic)}
-                    description={words.closedBody}
-                    action={
-                      <Link href={paths.calendar('week')} variant="button" buttonVariant="soft">
-                        {words.closedAction}
-                      </Link>
-                    }
-                  />
-                ) : columns.length === 0 ? (
-                  <EmptyState
-                    icon="team"
-                    title={words.noStaffTitle}
-                    description={words.noStaffBody}
-                  />
-                ) : (
-                  <Grid columns={practitioner ? 1 : 2} gap={5} align="start">
-                    {columns.map((entry) => (
-                      <ColumnCard
-                        key={`${entry.clinicId}:${entry.column.key}`}
-                        column={entry.column}
-                        clinicId={entry.clinicId}
-                      />
-                    ))}
-                  </Grid>
-                )}
-              </Stack>
-            </Dashboard.Panel>
+                  ))}
+                </Grid>
+              )}
+            </Stack>
           </Tour.Target>
         }
         secondary={
           <>
             <Dashboard.Panel title={words.progress}>
-              <Card>
-                <Stack gap={3}>
-                  <Progress
-                    value={held.length === 0 ? 0 : Math.round((done / held.length) * 100)}
-                    label={words.progress}
-                  />
-                  <Text size="sm" tone="secondary">
-                    {words.progressLabel(done, held.length)}
-                  </Text>
-                </Stack>
-              </Card>
+              <Stack gap={3}>
+                <Progress
+                  value={held.length === 0 ? 0 : Math.round((done / held.length) * 100)}
+                  label={words.progress}
+                />
+                <Text size="sm" tone="secondary">
+                  {words.progressLabel(done, held.length)}
+                </Text>
+              </Stack>
             </Dashboard.Panel>
             {practitioner ? (
               <Dashboard.Panel title={words.next}>
-                <Card>
-                  {!ready ? (
-                    <Skeleton width="threeQuarters" />
-                  ) : next === undefined ? (
-                    <Text tone="secondary">{words.nextEmpty}</Text>
-                  ) : (
-                    <List label={words.next}>
-                      <List.Item
-                        title={words.visit(
-                          format.time(next.start),
-                          patientName(app.patient(next.patientId)),
-                        )}
-                        description={
-                          next.note === ''
-                            ? words.visitDetail(
-                                app.service(next.serviceId)?.name ?? WORDS.common.unknownService,
-                                durationText(next.minutes),
-                              )
-                            : next.note
-                        }
-                        trailing={<StatusBadge status={next.status} late={lateBy(next, now)} />}
-                        onSelect={() => ui.openVisit(next.id)}
-                      />
-                    </List>
-                  )}
-                </Card>
+                {!ready ? (
+                  <Skeleton width="threeQuarters" />
+                ) : next === undefined ? (
+                  <Text tone="secondary">{words.nextEmpty}</Text>
+                ) : (
+                  <List label={words.next}>
+                    <List.Item
+                      title={words.visit(
+                        format.time(next.start),
+                        patientName(app.patient(next.patientId)),
+                      )}
+                      description={
+                        next.note === ''
+                          ? words.visitDetail(
+                              app.service(next.serviceId)?.name ?? WORDS.common.unknownService,
+                              durationText(next.minutes),
+                            )
+                          : next.note
+                      }
+                      trailing={<StatusBadge status={next.status} late={lateBy(next, now)} />}
+                      onSelect={() => ui.openVisit(next.id)}
+                    />
+                  </List>
+                )}
               </Dashboard.Panel>
             ) : (
               <Tour.Target name="arrivals">
                 <Dashboard.Panel title={words.arrivals}>
-                  <Card>
-                    {!ready ? (
-                      <Stack gap={3}>
-                        <Skeleton width="threeQuarters" />
-                        <Skeleton width="half" />
-                        <Skeleton width="twoThirds" />
-                      </Stack>
-                    ) : due.length === 0 ? (
-                      <Text tone="secondary">{words.arrivalsEmpty}</Text>
-                    ) : (
-                      <List label={words.arrivalsList}>
-                        {due.map((visit) => (
-                          <List.Item
-                            key={visit.id}
-                            title={words.visit(
-                              format.time(visit.start),
-                              patientName(app.patient(visit.patientId)),
-                            )}
-                            description={words.arrivalDetail(
-                              app.person(visit.staffId)?.name ?? WORDS.common.unknownPerson,
-                              app.roomName(visit.clinicId, visit.roomId),
-                            )}
-                            onSelect={() => ui.openVisit(visit.id)}
-                            trailing={
-                              <Button
-                                size="sm"
-                                variant="soft"
-                                label={words.checkIn}
-                                onClick={() => checkIn(visit)}
-                              />
-                            }
-                          />
-                        ))}
-                      </List>
-                    )}
-                  </Card>
+                  {!ready ? (
+                    <Stack gap={3}>
+                      <Skeleton width="threeQuarters" />
+                      <Skeleton width="half" />
+                      <Skeleton width="twoThirds" />
+                    </Stack>
+                  ) : due.length === 0 ? (
+                    <Text tone="secondary">{words.arrivalsEmpty}</Text>
+                  ) : (
+                    <List label={words.arrivalsList}>
+                      {due.map((visit) => (
+                        <List.Item
+                          key={visit.id}
+                          title={words.visit(
+                            format.time(visit.start),
+                            patientName(app.patient(visit.patientId)),
+                          )}
+                          description={words.arrivalDetail(
+                            app.person(visit.staffId)?.name ?? WORDS.common.unknownPerson,
+                            app.roomName(visit.clinicId, visit.roomId),
+                          )}
+                          onSelect={() => ui.openVisit(visit.id)}
+                          trailing={
+                            <Button
+                              size="sm"
+                              variant="soft"
+                              label={words.checkIn}
+                              onClick={() => checkIn(visit)}
+                            />
+                          }
+                        />
+                      ))}
+                    </List>
+                  )}
                 </Dashboard.Panel>
               </Tour.Target>
             )}
             {can.desk ? (
               <Dashboard.Panel title={words.waitlist}>
-                <Card>
-                  <Stack gap={3}>
-                    {state.waitlist.length === 0 ? (
-                      <Text tone="secondary">{words.waitlistEmpty}</Text>
-                    ) : (
-                      <List label={words.waitlistList}>
-                        {state.waitlist
-                          .filter((entry) => entry.clinicId === clinicId)
-                          .slice(0, 4)
-                          .map((entry) => (
-                            <List.Item
-                              key={entry.id}
-                              title={patientName(app.patient(entry.patientId))}
-                              description={words.waiting(
-                                app.service(entry.serviceId)?.name ?? WORDS.common.unknownService,
-                                daysBetween(entry.added, today),
-                              )}
-                              href={paths.waiting(entry.id)}
-                            />
-                          ))}
-                      </List>
-                    )}
-                    <Link href={paths.waitlist} variant="standalone">
-                      {words.waitlistAll}
-                    </Link>
-                  </Stack>
-                </Card>
+                <Stack gap={3}>
+                  {state.waitlist.length === 0 ? (
+                    <Text tone="secondary">{words.waitlistEmpty}</Text>
+                  ) : (
+                    <List label={words.waitlistList}>
+                      {state.waitlist
+                        .filter((entry) => entry.clinicId === clinicId)
+                        .slice(0, 4)
+                        .map((entry) => (
+                          <List.Item
+                            key={entry.id}
+                            title={patientName(app.patient(entry.patientId))}
+                            description={words.waiting(
+                              app.service(entry.serviceId)?.name ?? WORDS.common.unknownService,
+                              daysBetween(entry.added, today),
+                            )}
+                            href={paths.waiting(entry.id)}
+                          />
+                        ))}
+                    </List>
+                  )}
+                  <Link href={paths.waitlist} variant="standalone">
+                    {words.waitlistAll}
+                  </Link>
+                </Stack>
               </Dashboard.Panel>
             ) : null}
           </>

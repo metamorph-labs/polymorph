@@ -4,8 +4,12 @@ import { PageTransitions, Toaster, TooltipProvider } from '@polymorph/react-ui'
 
 import type { Data } from './data/types'
 import { matchRoute, navigate, paths, usePathname, type Route } from './router'
+import { BookPage } from './screens/BookPage'
 import { CalendarPage } from './screens/CalendarPage'
+import { IntakePage } from './screens/IntakePage'
 import { NotFound } from './screens/NotFound'
+import { PatientPage } from './screens/PatientPage'
+import { PatientsPage } from './screens/PatientsPage'
 import { SignInPage } from './screens/SignInPage'
 import { TodayPage } from './screens/TodayPage'
 import { rightFor, Shell } from './shell/Shell'
@@ -31,6 +35,16 @@ function Screen({ route }: { route: Route }) {
       return <TodayPage />
     case 'calendar':
       return <CalendarPage view={route.view} day={route.day} />
+    case 'book':
+      return <BookPage />
+    case 'patients':
+      return <PatientsPage />
+    case 'newPatient':
+      return <IntakePage key="new" />
+    case 'editPatient':
+      return <IntakePage key={route.patientId} patientId={route.patientId} />
+    case 'patient':
+      return <PatientPage key={route.patientId} patientId={route.patientId} />
     default:
       return <NotFound />
   }
