@@ -1386,7 +1386,9 @@ extension PMConversationPage {
     @ViewBuilder aside: () -> AsideContent = { EmptyView() },
     asideLabel: String? = nil,
     backLabel: String? = nil,
-    onBack: (@MainActor () -> Void)? = nil
+    onBack: (@MainActor () -> Void)? = nil,
+    defaultRatio: Double? = nil,
+    onCommit: (@MainActor (Double) -> Void)? = nil
   ) {
     self.init(props: PMConversationPageProps(
       loadStatus: loadStatus,
@@ -1399,7 +1401,9 @@ extension PMConversationPage {
       aside: AsideContent.self == EmptyView.self ? nil : AnyView(aside()),
       asideLabel: asideLabel,
       backLabel: backLabel,
-      onBack: onBack
+      onBack: onBack,
+      defaultRatio: defaultRatio,
+      onCommit: onCommit
     ))
   }
 }

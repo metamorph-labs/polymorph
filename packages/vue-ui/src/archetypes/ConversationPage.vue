@@ -24,14 +24,21 @@ export interface ConversationPageProps {
    * The way back's name, handed to the PageHeader, which draws it with `onBack`.
    */
   backLabel?: string
+  /**
+   * The thread's share of the split, 0–1, when the page is drawn: SplitPane's `defaultRatio`.
+   * Default `0.58`. A product that remembers where a person left the split passes the share
+   * `onCommit` last gave it. The split is drawn once for the page's life, so it keeps where a
+   * person leaves it while the aside comes and goes.
+   */
+  defaultRatio?: number
   description?: string
   title: string
 }
 
 defineOptions({ name: 'ConversationPage', inheritAttrs: false })
 
-const props = defineProps<ConversationPageProps>()
-const emit = defineEmits<{ back: [] }>()
+const props = withDefaults(defineProps<ConversationPageProps>(), { defaultRatio: 0.58 })
+const emit = defineEmits<{ back: []; commit: [ratio: number] }>()
 const callerSlots = defineSlots<{
   actions?: (props: Record<string, never>) => unknown
   aside?: (props: Record<string, never>) => unknown
@@ -106,7 +113,13 @@ watch(() => Boolean(slots.aside), effect3, { flush: 'post' })
     </PageHeader>
     <!-- body -->
     <div :class="styles.body">
-      <SplitPane :label="asideLabel ?? ''" :defaultRatio="0.58" :startMin="320" :endMin="280">
+      <SplitPane
+        :label="asideLabel ?? ''"
+        :defaultRatio="defaultRatio"
+        :startMin="320"
+        :endMin="280"
+        @commit="emit('commit', $event)"
+      >
         <template #start>
           <!-- conversation -->
           <div :class="styles.conversation">

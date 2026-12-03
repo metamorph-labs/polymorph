@@ -13,15 +13,21 @@ import ConversationPage, {
 export const definition: ElementDefinition = {
   tag: 'poly-conversation-page',
   member: 'ConversationPage',
-  props: { asideLabel: 'string', backLabel: 'string', description: 'string', title: 'string' },
-  events: { onBack: { type: 'poly-back', listened: true } },
+  props: {
+    asideLabel: 'string',
+    backLabel: 'string',
+    defaultRatio: 'number',
+    description: 'string',
+    title: 'string',
+  },
+  events: { onBack: { type: 'poly-back', listened: true }, onCommit: { type: 'poly-commit' } },
   slots: ['actions', 'aside', 'composer', 'thread'],
 }
 
 /** The `<poly-conversation-page>` element. */
 export type PolyConversationPageElement = MemberElement<
   ConversationPageProps,
-  'asideLabel' | 'backLabel' | 'description' | 'title'
+  'asideLabel' | 'backLabel' | 'defaultRatio' | 'description' | 'title'
 >
 
 export const PolyConversationPage = define(definition, ConversationPage)

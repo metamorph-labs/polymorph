@@ -1103,8 +1103,10 @@ fun PMConversationPage(
     asideLabel: String? = null,
     backLabel: String? = null,
     onBack: (() -> Unit)? = null,
+    defaultRatio: Double? = null,
+    onCommit: ((Double) -> Unit)? = null,
 ) {
-    PMConversationPage.Render(PMConversationPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, thread = thread, composer = composer, description = description, actions = actions, aside = aside, asideLabel = asideLabel, backLabel = backLabel, onBack = onBack))
+    PMConversationPage.Render(PMConversationPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, thread = thread, composer = composer, description = description, actions = actions, aside = aside, asideLabel = asideLabel, backLabel = backLabel, onBack = onBack, defaultRatio = defaultRatio, onCommit = onCommit))
 }
 
 /**

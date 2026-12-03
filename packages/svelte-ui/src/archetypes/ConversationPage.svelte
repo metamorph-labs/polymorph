@@ -37,11 +37,23 @@ export interface ConversationPageProps {
    * A PromptInput.
    */
   composer: Snippet
+  /**
+   * The thread's share of the split, 0–1, when the page is drawn: SplitPane's `defaultRatio`.
+   * Default `0.58`. A product that remembers where a person left the split passes the share
+   * `onCommit` last gave it. The split is drawn once for the page's life, so it keeps where a
+   * person leaves it while the aside comes and goes.
+   */
+  defaultRatio?: number
   description?: string
   /**
    * Returns to where the page was reached from, drawn with `backLabel`.
    */
   onBack?: () => void
+  /**
+   * Called with the thread's share when a person lets go of the separator and after each key
+   * that moves it: SplitPane's `onCommit`, so a product can keep the split across a reload.
+   */
+  onCommit?: (ratio: number) => void
   /**
    * A ChatThread.
    */
@@ -57,8 +69,10 @@ let {
   asideLabel,
   backLabel,
   composer,
+  defaultRatio = 0.58,
   description,
   onBack,
+  onCommit,
   thread,
   title,
 }: ConversationPageProps = $props()
@@ -66,6 +80,9 @@ const joined = joinSlot(undefined, () => ({}))
 const listening = {
   get back() {
     return onBack !== undefined
+  },
+  get commit() {
+    return onCommit !== undefined
   },
 }
 const slots = {
@@ -155,9 +172,10 @@ watchEffect(effect3, { watch: () => Boolean(slots.aside), mount: false })
       }{#snippet endOfSplitPane3()}<div class={styles.aside}>{@render aside?.()}</div>{/snippet
       }<SplitPane
         label={asideLabel ?? ''}
-        defaultRatio={0.58}
+        {defaultRatio}
         startMin={320}
         endMin={280}
+        onCommit={(event) => { onCommit?.(event) }}
         start={startOfSplitPane2}
         end={slots.aside && !narrow ? endOfSplitPane3 : undefined}
     /></div

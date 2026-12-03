@@ -2800,6 +2800,14 @@ public struct PMConversationPageProps {
   public var backLabel: String?
   /// Returns to where the page was reached from, drawn with `backLabel`.
   public var onBack: (@MainActor () -> Void)?
+  /// The thread's share of the split, 0–1, when the page is drawn: SplitPane's `defaultRatio`.
+  /// Default `0.58`. A product that remembers where a person left the split passes the share
+  /// `onCommit` last gave it. The split is drawn once for the page's life, so it keeps where a
+  /// person leaves it while the aside comes and goes.
+  public var defaultRatio: Double?
+  /// Called with the thread's share when a person lets go of the separator and after each key that
+  /// moves it: SplitPane's `onCommit`, so a product can keep the split across a reload.
+  public var onCommit: (@MainActor (Double) -> Void)?
 
   public init(
     loadStatus: PMLoadStatus,
@@ -2812,7 +2820,9 @@ public struct PMConversationPageProps {
     aside: PMContent? = nil,
     asideLabel: String? = nil,
     backLabel: String? = nil,
-    onBack: (@MainActor () -> Void)? = nil
+    onBack: (@MainActor () -> Void)? = nil,
+    defaultRatio: Double? = nil,
+    onCommit: (@MainActor (Double) -> Void)? = nil
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
@@ -2825,6 +2835,8 @@ public struct PMConversationPageProps {
     self.asideLabel = asideLabel
     self.backLabel = backLabel
     self.onBack = onBack
+    self.defaultRatio = defaultRatio
+    self.onCommit = onCommit
   }
 }
 

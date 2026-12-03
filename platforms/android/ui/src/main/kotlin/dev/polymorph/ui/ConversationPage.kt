@@ -130,10 +130,11 @@ object PMConversationPage : PMConversationPageRendering {
                     if (split) {
                         CompositionLocalProvider(LocalPMSplitPaneLayout provides PMSplitPaneLayout.Split) {
                             PMSplitPane(
-                                defaultRatio = PMRecipe.conversationThreadShare.toDouble(),
+                                defaultRatio = props.defaultRatio ?: PMRecipe.conversationThreadShare.toDouble(),
                                 end = { Box(Modifier.fillMaxSize().padding(start = space.s2)) { aside() } },
                                 endMin = PMRecipe.conversationAsideMin.value.toDouble(),
                                 label = name,
+                                onCommit = props.onCommit,
                                 start = { Conversation(props) },
                                 startMin = PMRecipe.conversationThreadMin.value.toDouble(),
                             )

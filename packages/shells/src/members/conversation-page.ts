@@ -2,6 +2,7 @@ import {
   cond,
   describeMember,
   el,
+  emit,
   fx,
   identity,
   js,
@@ -22,6 +23,9 @@ import { TURNS } from './chat-thread'
  * query cannot tell it.
  */
 const ONE_COLUMN_BELOW_REM = 48
+
+/** The thread's share of the split unless the page is given one (`defaultRatio`). */
+const THREAD_RATIO = 0.58
 
 /** The two panes' content floors in px (`split-pane.md`). */
 const THREAD_MIN_PX = 320
@@ -89,6 +93,7 @@ export default describeMember({
   member: 'ConversationPage',
   dir: 'archetypes',
   recipe: 'archetypes/conversation-page',
+  defaults: { defaultRatio: String(THREAD_RATIO) },
   state: { narrow: 'false', asideOpen: 'false' },
   derived: {
     measure: `() => { if (root === null) return; const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; const below = root.getBoundingClientRect().width < ${ONE_COLUMN_BELOW_REM} * rem; narrow = below; if (!below) asideOpen = false }`,
@@ -157,11 +162,12 @@ export default describeMember({
           'SplitPane',
           {
             label: "asideLabel ?? ''",
-            defaultRatio: '0.58',
+            defaultRatio: 'defaultRatio',
             startMin: String(THREAD_MIN_PX),
             endMin: String(ASIDE_MIN_PX),
           },
           {
+            on: { commit: emit('commit', { args: ['$event'] }) },
             slots: {
               start: [conversation],
               end: [el('div', { part: 'aside', class: ['aside'] }, [slot('aside')])],

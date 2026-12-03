@@ -144,3 +144,59 @@ describe('the aside', () => {
     host.remove()
   })
 })
+
+/**
+ * The ratio. The page passes SplitPane's `defaultRatio` and `onCommit` through, so a product
+ * starts the thread at its own share and keeps where a person left the split. The split is drawn
+ * once for the page's life, so where a person leaves it stays while the aside comes and goes.
+ */
+describe('the ratio', () => {
+  function Page({
+    aside,
+    ...rest
+  }: {
+    aside: boolean
+    defaultRatio?: number
+    onCommit?: (ratio: number) => void
+  }) {
+    return aside ? (
+      <ConversationPage
+        title="Chat"
+        thread={<p>thread</p>}
+        composer={<p>composer</p>}
+        aside={<p>artifact</p>}
+        asideLabel="Artifact"
+        {...rest}
+      />
+    ) : (
+      <ConversationPage title="Chat" thread={<p>thread</p>} composer={<p>composer</p>} {...rest} />
+    )
+  }
+
+  it('draws the split at 0.58 of the thread unless it is given a share', async () => {
+    const host = box(1000)
+    render(<Page aside />, { container: host })
+    const separator = await screen.findByRole('separator', { name: 'Artifact' })
+    expect(separator.getAttribute('aria-valuenow')).toBe('58')
+    host.remove()
+  })
+
+  it('starts the thread at the share it is given, reports where a key leaves it, and keeps it while the aside comes and goes', async () => {
+    const host = box(1000)
+    const onCommit = vi.fn()
+    const view = render(<Page aside defaultRatio={0.5} onCommit={onCommit} />, { container: host })
+    const separator = await screen.findByRole('separator', { name: 'Artifact' })
+    expect(separator.getAttribute('aria-valuenow')).toBe('50')
+    separator.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await vi.waitFor(() => expect(separator.getAttribute('aria-valuenow')).toBe('52'))
+    expect(onCommit).toHaveBeenCalledTimes(1)
+    expect(onCommit.mock.calls[0]?.[0]).toBeCloseTo(0.52, 5)
+    view.rerender(<Page aside={false} defaultRatio={0.5} onCommit={onCommit} />)
+    await vi.waitFor(() => expect(screen.queryByRole('separator')).toBeNull())
+    view.rerender(<Page aside defaultRatio={0.5} onCommit={onCommit} />)
+    const again = await screen.findByRole('separator', { name: 'Artifact' })
+    expect(again.getAttribute('aria-valuenow')).toBe('52')
+    host.remove()
+  })
+})

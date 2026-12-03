@@ -62,6 +62,20 @@ export type ConversationPageProps = {
   backLabel?: string
   /** Returns to where the page was reached from, drawn with `backLabel`. */
   onBack?: () => void
+  /**
+   * The thread's share of the split, 0–1, when the page is drawn: SplitPane's
+   * `defaultRatio`. Default `0.58`. A product that remembers where a person
+   * left the split passes the share `onCommit` last gave it. The split is
+   * drawn once for the page's life, so it keeps where a person leaves it while
+   * the aside comes and goes.
+   */
+  defaultRatio?: number
+  /**
+   * Called with the thread's share when a person lets go of the separator and
+   * after each key that moves it: SplitPane's `onCommit`, so a product can
+   * keep the split across a reload.
+   */
+  onCommit?: (ratio: number) => void
 } & (
   | { aside?: undefined; asideLabel?: undefined }
   | {
@@ -80,6 +94,9 @@ export type ConversationPageProps = {
  */
 const ONE_COLUMN_BELOW_REM = 48
 
+/** The thread's share of the split, as SplitPane's `defaultRatio`, unless the page is given one. */
+const THREAD_RATIO = 0.58
+
 /** The minimum widths of the two panes in px, set by their content (`split-pane.md`). */
 const THREAD_MIN_PX = 320
 const ASIDE_MIN_PX = 280
@@ -94,6 +111,8 @@ export function ConversationPage({
   asideLabel,
   backLabel,
   onBack,
+  defaultRatio = THREAD_RATIO,
+  onCommit,
 }: ConversationPageProps) {
   const root = useRef<HTMLDivElement>(null)
   const [narrow, setNarrow] = useState(false)
@@ -175,7 +194,8 @@ export function ConversationPage({
             </div>
           }
           end={withAside && !narrow ? <div className={styles.aside}>{aside}</div> : null}
-          defaultRatio={0.58}
+          defaultRatio={defaultRatio}
+          onCommit={onCommit}
           startMin={THREAD_MIN_PX}
           endMin={ASIDE_MIN_PX}
         />

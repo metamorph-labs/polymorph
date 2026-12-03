@@ -1919,6 +1919,18 @@ data class PMConversationPageProps(
     val backLabel: String? = null,
     /** Returns to where the page was reached from, drawn with `backLabel`. */
     val onBack: (() -> Unit)? = null,
+    /**
+     * The thread's share of the split, 0–1, when the page is drawn: SplitPane's `defaultRatio`.
+     * Default `0.58`. A product that remembers where a person left the split passes the share
+     * `onCommit` last gave it. The split is drawn once for the page's life, so it keeps where a
+     * person leaves it while the aside comes and goes.
+     */
+    val defaultRatio: Double? = null,
+    /**
+     * Called with the thread's share when a person lets go of the separator and after each key that
+     * moves it: SplitPane's `onCommit`, so a product can keep the split across a reload.
+     */
+    val onCommit: ((Double) -> Unit)? = null,
 )
 
 /**

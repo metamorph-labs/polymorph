@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { createMemo, onCleanup, onMount, type JSX } from 'solid-js'
+import { createMemo, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
 
 import {
   claimSlot,
@@ -16,6 +16,7 @@ import {
   resolveSlot,
   scope,
   watchEffect,
+  type Defaults,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/archetypes/conversation-page.module.css'
 import Button from '../controls/Button'
@@ -45,11 +46,23 @@ export interface ConversationPageProps {
    * A PromptInput.
    */
   composer: JSX.Element
+  /**
+   * The thread's share of the split, 0–1, when the page is drawn: SplitPane's `defaultRatio`.
+   * Default `0.58`. A product that remembers where a person left the split passes the share
+   * `onCommit` last gave it. The split is drawn once for the page's life, so it keeps where a
+   * person leaves it while the aside comes and goes.
+   */
+  defaultRatio?: number
   description?: string
   /**
    * Returns to where the page was reached from, drawn with `backLabel`.
    */
   onBack?: () => void
+  /**
+   * Called with the thread's share when a person lets go of the separator and after each key
+   * that moves it: SplitPane's `onCommit`, so a product can keep the split across a reload.
+   */
+  onCommit?: (ratio: number) => void
   /**
    * A ChatThread.
    */
@@ -59,7 +72,10 @@ export interface ConversationPageProps {
 
 /** The conversation screen, with a thread above a composer. */
 export default function ConversationPage(given: ConversationPageProps): JSX.Element {
-  const props = claimSlot(given)
+  const props = mergeProps(
+    { defaultRatio: 0.58 } as Defaults<ConversationPageProps, 'defaultRatio'>,
+    claimSlot(given),
+  )
   return scope(() => {
     const root = elementRef<HTMLElement>()
     const actionsSlot = resolveSlot(() => props.actions)
@@ -137,9 +153,10 @@ export default function ConversationPage(given: ConversationPageProps): JSX.Elem
         <div class={styles.body}>
           <SplitPane
             label={props.asideLabel ?? ''}
-            defaultRatio={0.58}
+            defaultRatio={props.defaultRatio}
             startMin={320}
             endMin={280}
+            onCommit={($event) => props.onCommit?.($event)}
             start={
               <div class={styles.conversation}>
                 {/* thread */}

@@ -37,6 +37,8 @@ interface ConversationPageProps {
   asideLabel?: string // the aside's name: the separator's, the drawer's title, the toggle's label. Required with aside, paired at the type level
   backLabel?: string // handed to the PageHeader: the way back above the title, drawn with onBack (page-header.md, The way back)
   onBack?: () => void // called by the way back, drawn with backLabel
+  defaultRatio?: number // default 0.58: the thread's share of the split when the page is drawn, SplitPane's defaultRatio
+  onCommit?: (ratio: number) => void // the thread's share when a person lets go of the separator or a key moves it, SplitPane's onCommit
 }
 ```
 
@@ -87,6 +89,15 @@ arrangement. When the aside arrives, leaves or moves between the split and the
 drawer, the composer keeps a draft the application does not hold and the focus
 it had, and the thread keeps where the reader scrolled to.
 
+The ratio is the page's default, not its decision. `defaultRatio` and `onCommit` are SplitPane's
+own, passed through under SplitPane's names, as MasterDetailPage passes them
+(`master-detail-page.md`): a product starts the thread at its own share, and a product that keeps
+where a person left the split stores the share `onCommit` gives it and passes it back as
+`defaultRatio`. The floors hold whatever the ratio asks. The split is drawn once for the page's
+life, so `defaultRatio` is read when the page is drawn, and the split keeps where a person left
+it while the aside comes and goes. The page takes no controlled `ratio` and no `onRatioChange`:
+the split is a person's to move, and what a product keeps is where they let it go.
+
 ## Recipe (exact tokens)
 
 | Part | Tokens |
@@ -133,6 +144,7 @@ with the same name, present only in the arrangement that needs it. The way back 
 PageHeader's, before the `<h1>`.
 
 ```contract
+key ArrowRight activates on divider when with an aside
 role back button when a way back
 name back from backLabel when a way back
 click activates on back when a way back
