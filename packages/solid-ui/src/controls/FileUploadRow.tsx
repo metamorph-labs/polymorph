@@ -21,6 +21,10 @@ export interface FileUploadRowProps {
    */
   open: boolean
   /**
+   * The row joined after the list’s first render, so it plays its enter.
+   */
+  appear: boolean
+  /**
    * The size, formatted by the messages.
    */
   size?: string
@@ -52,6 +56,12 @@ export default function FileUploadRow(given: FileUploadRowProps): JSX.Element {
       () => props.open,
       () => row.value,
       'fileupload.row',
+      {
+        get appear() {
+          return props.appear
+        },
+        reflow: 'fileupload.reflow',
+      },
     )
     const effect1 = () => {
       void (present() || props.onDone?.())

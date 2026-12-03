@@ -174,6 +174,7 @@ const listening = {
 }
 let dragover = $state(false)
 let pressed = $state(null as { id: string; at: number } | null)
+let settled = $state(false)
 let picker = $state<HTMLElement | null>(null)
 let root = $state<HTMLElement | null>(null)
 let rowList = $state<HTMLElement | null>(null)
@@ -202,6 +203,10 @@ const rows = useListPresence(
   (file: FileUploadItem) => file.id,
 )
 const effect1 = () => {
+  settled = true
+}
+watchEffect(effect1)
+const effect2 = () => {
   pressed = focusAfterListRemoval(
     pressed,
     files.map((file) => file.id),
@@ -210,10 +215,10 @@ const effect1 = () => {
     pressed === null ? null : rowOf(pressed.id),
   )
 }
-watchEffect(effect1, { watch: () => files, mount: false })
-let release2: (() => void) | undefined
-const effect2 = () => {
-  release2?.()
+watchEffect(effect2, { watch: () => files, mount: false })
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'FileUpload',
     element: () => zone,
@@ -239,12 +244,12 @@ const effect2 = () => {
     },
     withholds: () => root,
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-watchEffect(effect2)
-onDestroy(() => release2?.())
+watchEffect(effect3)
+onDestroy(() => release3?.())
 </script>
 
 {@render joined.start?.()
@@ -293,6 +298,7 @@ onDestroy(() => release2?.())
           }<FileUploadRow
             file={row.item}
             open={row.open}
+            appear={settled}
             size={row.item.size === undefined ? undefined : messages.formatSize(row.item.size)}
             retryable={listening.retry === true}
             {disabled}

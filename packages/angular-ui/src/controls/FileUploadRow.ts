@@ -30,6 +30,10 @@ export interface FileUploadRowProps {
    */
   open: boolean
   /**
+   * The row joined after the list’s first render, so it plays its enter.
+   */
+  appear: boolean
+  /**
    * The size, formatted by the messages.
    */
   size?: string
@@ -123,6 +127,10 @@ export class FileUploadRow {
    */
   readonly open = input.required<FileUploadRowProps['open']>()
   /**
+   * The row joined after the list’s first render, so it plays its enter.
+   */
+  readonly appear = input.required<FileUploadRowProps['appear']>()
+  /**
    * The size, formatted by the messages.
    */
   readonly size = input<FileUploadRowProps['size']>(undefined)
@@ -149,6 +157,7 @@ export class FileUploadRow {
     props: {
       file: () => this.file(),
       open: () => this.open(),
+      appear: () => this.appear(),
       size: () => this.size(),
       retryable: () => this.retryable(),
       disabled: () => this.disabled(),
@@ -164,6 +173,7 @@ export class FileUploadRow {
       () => this.$p.open,
       () => this.row.value,
       'fileupload.row',
+      () => ({ appear: this.$p.appear, reflow: 'fileupload.reflow' }),
     ),
   )
 

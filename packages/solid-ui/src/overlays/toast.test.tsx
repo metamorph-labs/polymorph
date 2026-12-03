@@ -4,6 +4,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { toastFocusLaw } from '@polymorph/conformance/toast-focus'
 import { toastModalLaw } from '@polymorph/conformance/toast-modal'
+import { toastMotionLaw } from '@polymorph/conformance/toast-motion'
 import { toastSwipeLaw } from '@polymorph/conformance/toast-swipe'
 import { toastTimerLaw } from '@polymorph/conformance/toast-timer'
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -61,6 +62,13 @@ toastSwipeLaw({
   mount: () => mount(() => <Toast.Viewport />),
   raise: (title) => void toast({ title, durationMs: Number.POSITIVE_INFINITY }),
   held: () => getToasts().length,
+  clear: () => getToasts().forEach((record) => removeToast(record.id)),
+})
+
+toastMotionLaw({
+  shell: 'Solid',
+  mount: () => mount(() => <Toast.Viewport />),
+  raise: (title) => void toast({ title, durationMs: Number.POSITIVE_INFINITY }),
   clear: () => getToasts().forEach((record) => removeToast(record.id)),
 })
 

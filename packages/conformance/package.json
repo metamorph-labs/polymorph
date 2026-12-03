@@ -11,6 +11,7 @@
     "./tabs-overflow": "./src/tabs-overflow.ts",
     "./tabs-ids": "./src/tabs-ids.ts",
     "./pager-hold": "./src/pager-hold.ts",
+    "./toast-motion": "./src/toast-motion.ts",
     "./toast-swipe": "./src/toast-swipe.ts",
     "./toast-focus": "./src/toast-focus.ts",
     "./toast-modal": "./src/toast-modal.ts",

@@ -166,6 +166,9 @@ export default describeMember({
         // The layer the region is drawn in, made once the viewport mounts. The region, and what
         // reads it, waits for it, so a server draws no viewport.
         layer: 'null as HTMLElement | null',
+        // Whether the list has been drawn: only a toast raised after it plays its enter, as a
+        // React toast that joins after the viewport's first render does.
+        settled: 'false',
       },
       derived: {
         say: "messages ?? { dismiss: 'Dismiss', notification: 'Notification', viewport: 'Notifications (F8)' }",
@@ -191,6 +194,7 @@ export default describeMember({
         // Focus in a card that leaves the page by any route moves on, and the list records where
         // focus came from as it enters.
         { watch: 'list', run: 'followToastFocus(list)', release: 'ran()' },
+        { watch: 'list', run: 'settled = list !== null && list !== undefined' },
         // A toast is said as it is raised, and again when an update changes its words, read
         // once the change is drawn, because a toast's content is read from its card. It follows
         // `version`, which also moves as the viewport mounts, and the list, in which the toasts
@@ -240,6 +244,7 @@ export default describeMember({
                   each('records', 'record', 'record.key', [
                     member('ToastCard', {
                       record: 'record',
+                      appear: 'settled',
                       dismissLabel: 'say.dismiss',
                       paused: 'paused',
                     }),
@@ -294,6 +299,10 @@ export default describeMember({
       purpose: 'one toast in the viewport, with its timer, its dismissal and its exit',
       props: {
         record: { type: 'ToastRecord' },
+        appear: {
+          type: 'boolean',
+          doc: 'The toast was raised after the viewport drew its list, so it plays its enter.',
+        },
         dismissLabel: { type: 'string', doc: 'The close button’s accessible name.' },
         paused: { type: 'boolean', doc: 'The reader is on the list, so the timer waits.' },
       },
@@ -318,8 +327,16 @@ export default describeMember({
         // Past the threshold the card leaves; short of it, it springs back.
         lift: "(): void => { if (!tracking) return; tracking = false; if (swipe !== 'move') return; if (deltaX > 50) { swipe = 'end'; dismiss() } else { swipe = 'cancel'; deltaX = 0 } }",
       },
+      // A toast raised after the list was drawn plays its enter, and every card slides into the
+      // gap a leaving one leaves, as React's cards do.
       presence: {
-        present: { open: 'record.closing !== true', ref: 'card', binding: 'toast.enter' },
+        present: {
+          open: 'record.closing !== true',
+          ref: 'card',
+          binding: 'toast.enter',
+          appear: 'appear',
+          reflow: 'toast.reflow',
+        },
       },
       effects: [
         // Focus in a card whose toast starts to leave moves to the next toast, else the previous

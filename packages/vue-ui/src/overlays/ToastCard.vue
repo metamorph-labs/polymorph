@@ -26,6 +26,10 @@ import Button from '../controls/Button.vue'
 export interface ToastCardProps {
   record: ToastRecord
   /**
+   * The toast was raised after the viewport drew its list, so it plays its enter.
+   */
+  appear: boolean
+  /**
    * The close button’s accessible name.
    */
   dismissLabel: string
@@ -83,7 +87,12 @@ const lift = computed(() => (): void => {
     deltaX.value = 0
   }
 })
-const present = usePresence(() => props.record.closing !== true, card, 'toast.enter')
+const present = usePresence(() => props.record.closing !== true, card, 'toast.enter', {
+  get appear() {
+    return props.appear
+  },
+  reflow: 'toast.reflow',
+})
 const effect1 = () => {
   props.record.closing === true && focusAfterToast(card.value)
 }

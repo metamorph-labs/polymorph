@@ -42,6 +42,7 @@ const version = ref(0)
 const paused = ref(false)
 const said = ref(TOAST_QUIET)
 const layer = ref(null as HTMLElement | null)
+const settled = ref(false)
 const list = useTemplateRef<HTMLElement>('list')
 const region = useTemplateRef<HTMLElement>('region')
 const say = computed(
@@ -115,14 +116,19 @@ onMounted(effect5)
 watch(() => list.value, effect5, { flush: 'post' })
 onBeforeUnmount(() => release5?.())
 const effect6 = () => {
+  settled.value = list.value !== null && list.value !== undefined
+}
+onMounted(effect6)
+watch(() => list.value, effect6, { flush: 'post' })
+const effect7 = () => {
   list.value &&
     (said.value = announceToasts(said.value, records.value, list.value, say.value.notification))
 }
-onMounted(effect6)
-watch(() => [version.value, list.value], effect6, { flush: 'post' })
-let release7: (() => void) | undefined
-const effect7 = () => {
-  release7?.()
+onMounted(effect7)
+watch(() => [version.value, list.value], effect7, { flush: 'post' })
+let release8: (() => void) | undefined
+const effect8 = () => {
+  release8?.()
   const ran = agentMember({
     member: 'Toast',
     element: () => region.value,
@@ -133,12 +139,12 @@ const effect7 = () => {
     },
     withholds: () => [...(list.value?.querySelectorAll('[data-member="toast"] > div ~ div') ?? [])],
   })
-  release7 = () => {
+  release8 = () => {
     ran()
   }
 }
-onMounted(effect7)
-onBeforeUnmount(() => release7?.())
+onMounted(effect8)
+onBeforeUnmount(() => release8?.())
 </script>
 
 <template>
@@ -149,7 +155,12 @@ onBeforeUnmount(() => release7?.())
         <!-- list -->
         <ol ref="list" :class="styles.viewport" tabindex="-1" data-toast-part="list">
           <template v-for="record in records" :key="record.key">
-            <ToastCard :record="record" :dismissLabel="say.dismiss" :paused="paused" />
+            <ToastCard
+              :record="record"
+              :appear="settled"
+              :dismissLabel="say.dismiss"
+              :paused="paused"
+            />
           </template>
         </ol>
         <!-- polite -->

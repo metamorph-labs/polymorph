@@ -53,6 +53,7 @@ export default function ToastViewport(given: ToastViewportProps): JSX.Element {
     const paused = createCell(false)
     const said = createCell(TOAST_QUIET)
     const layer = createCell(null as HTMLElement | null)
+    const settled = createCell(false)
     const say = createDerived(
       () =>
         props.messages ?? {
@@ -130,6 +131,14 @@ export default function ToastViewport(given: ToastViewportProps): JSX.Element {
     )
     onCleanup(() => release5?.())
     const effect6 = () => {
+      settled.value = list.value !== null && list.value !== undefined
+    }
+    watchEffect(
+      createMemo(() => list.value),
+      effect6,
+      true,
+    )
+    const effect7 = () => {
       void (
         list.value &&
         (said.value = announceToasts(said.value, records.value, list.value, say.value.notification))
@@ -137,12 +146,12 @@ export default function ToastViewport(given: ToastViewportProps): JSX.Element {
     }
     watchEffect(
       createMemo(() => [version.value, list.value]),
-      effect6,
+      effect7,
       true,
     )
-    let release7: (() => void) | undefined
-    const effect7 = () => {
-      release7?.()
+    let release8: (() => void) | undefined
+    const effect8 = () => {
+      release8?.()
       const ran = agentMember({
         member: 'Toast',
         element: () => region.value,
@@ -158,12 +167,12 @@ export default function ToastViewport(given: ToastViewportProps): JSX.Element {
           ...(list.value?.querySelectorAll('[data-member="toast"] > div ~ div') ?? []),
         ],
       })
-      release7 = () => {
+      release8 = () => {
         ran()
       }
     }
-    onMount(effect7)
-    onCleanup(() => release7?.())
+    onMount(effect8)
+    onCleanup(() => release8?.())
     return (
       <>
         {layer.value !== null ? (
@@ -176,6 +185,7 @@ export default function ToastViewport(given: ToastViewportProps): JSX.Element {
                     {(record) => (
                       <ToastCard
                         record={record}
+                        appear={settled.value}
                         dismissLabel={say.value.dismiss}
                         paused={paused.value}
                       />
