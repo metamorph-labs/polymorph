@@ -65,7 +65,7 @@ const GROUPS: readonly { label: string; items: readonly Destination[] }[] = [
         label: SHELL.nav.services,
         holds: ['services', 'service'],
       },
-      { href: paths.logs, icon: 'terminal', label: SHELL.nav.logs, holds: ['logs'] },
+      { href: paths.stream('all'), icon: 'terminal', label: SHELL.nav.logs, holds: ['logs'] },
     ],
   },
   {

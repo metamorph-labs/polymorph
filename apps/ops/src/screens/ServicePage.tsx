@@ -682,26 +682,6 @@ export function ServicePage({ serviceId, tab }: ServicePageProps) {
           </Link>
         </>
       }
-      tabs={
-        <Tabs
-          tabs={SERVICE_TABS.map((value) => ({ value, label: words.tabs[value] }))}
-          value={tab}
-          onChange={(value) => navigate(paths.service(service.id, value as ServiceTab))}
-        >
-          <Tabs.Content value="overview">
-            <OverviewTab {...tabProps} />
-          </Tabs.Content>
-          <Tabs.Content value="instances">
-            <InstancesTab {...tabProps} />
-          </Tabs.Content>
-          <Tabs.Content value="config">
-            <ConfigTab {...tabProps} />
-          </Tabs.Content>
-          <Tabs.Content value="releases">
-            <ReleasesTab {...tabProps} />
-          </Tabs.Content>
-        </Tabs>
-      }
       aside={
         <>
           <Card title={words.aside.about}>
@@ -750,6 +730,25 @@ export function ServicePage({ serviceId, tab }: ServicePageProps) {
           </Card>
         </>
       }
-    />
+    >
+      <Tabs
+        tabs={SERVICE_TABS.map((value) => ({ value, label: words.tabs[value] }))}
+        value={tab}
+        onChange={(value) => navigate(paths.service(service.id, value as ServiceTab))}
+      >
+        <Tabs.Content value="overview">
+          <OverviewTab {...tabProps} />
+        </Tabs.Content>
+        <Tabs.Content value="instances">
+          <InstancesTab {...tabProps} />
+        </Tabs.Content>
+        <Tabs.Content value="config">
+          <ConfigTab {...tabProps} />
+        </Tabs.Content>
+        <Tabs.Content value="releases">
+          <ReleasesTab {...tabProps} />
+        </Tabs.Content>
+      </Tabs>
+    </DetailPage>
   )
 }

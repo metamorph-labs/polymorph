@@ -41,7 +41,9 @@ const RATES_VERSIONS = [
 
 function versionsOf(service: Service): string[] {
   if (service.id === 'rates') return RATES_VERSIONS
-  let [major, minor, patch] = service.firstVersion
+  const major = service.firstVersion[0]
+  let minor = service.firstVersion[1]
+  let patch = service.firstVersion[2]
   const versions = [`${major}.${minor}.${patch}`]
   for (let index = 1; index < RELEASES_EACH; index += 1) {
     if (unit(`${service.id}:bump:${index}`) < 0.55) {

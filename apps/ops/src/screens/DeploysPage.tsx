@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import {
   Badge,
@@ -67,10 +67,8 @@ export function DeploysPage() {
 
   const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
   // A filter that shortens the list leaves no page past its end.
-  useEffect(() => {
-    if (page > pageCount) setPage(pageCount)
-  }, [page, pageCount])
-  const shown = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+  const current = Math.min(page, pageCount)
+  const shown = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
   const filtered = query !== '' || serviceId !== null || status !== null
   const clear = () => {
     setQuery('')
@@ -194,7 +192,7 @@ export function DeploysPage() {
         </Table>
         {pageCount > 1 ? (
           <Pagination
-            page={page}
+            page={current}
             pageCount={pageCount}
             onPageChange={setPage}
             label={words.pages}

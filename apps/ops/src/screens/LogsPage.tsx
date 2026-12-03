@@ -55,19 +55,20 @@ function useTail(env: EnvId, paused: boolean): LogEntry[] {
     entries: logsBetween(env, now - BACKLOG_MS, now, effects),
   }))
 
-  useEffect(() => {
-    if (paused) return
-    setTail((held) => {
-      if (held.env !== env || now - held.to > BACKLOG_MS) {
-        return { env, to: now, entries: logsBetween(env, now - BACKLOG_MS, now, effects) }
-      }
-      if (now <= held.to) return held
-      const entries = [...held.entries, ...logsBetween(env, held.to, now, effects)]
-      return { env, to: now, entries: entries.slice(-MAX_LINES) }
-    })
-  }, [env, now, effects, paused])
+  // The tail is brought up to the clock while the page draws, so a line is on the page in the
+  // same pass as the moment it belongs to.
+  let current = tail
+  if (!paused) {
+    if (tail.env !== env || now - tail.to > BACKLOG_MS) {
+      current = { env, to: now, entries: logsBetween(env, now - BACKLOG_MS, now, effects) }
+    } else if (now > tail.to) {
+      const entries = [...tail.entries, ...logsBetween(env, tail.to, now, effects)]
+      current = { env, to: now, entries: entries.slice(-MAX_LINES) }
+    }
+  }
+  if (current !== tail) setTail(current)
 
-  return tail.env === env ? tail.entries : []
+  return current.env === env ? current.entries : []
 }
 
 export interface LogsPageProps {
@@ -92,13 +93,6 @@ export function LogsPage({ stream }: LogsPageProps) {
   const env = state.env
   const entries = useTail(env, paused)
   const wrap = state.settings.wrapLogs
-
-  // On a wide page the tail of every service is open on arrival. On a phone the streams are.
-  useEffect(() => {
-    if (stream === null && window.matchMedia('(min-width: 48rem)').matches) {
-      navigate(paths.stream('all'), { replace: true })
-    }
-  }, [stream])
 
   // The key the search field shows. It is left alone while a person types in any field.
   useEffect(() => {

@@ -3,7 +3,6 @@ import { useState } from 'react'
 import {
   Badge,
   Button,
-  Card,
   CheckboxGroup,
   Code,
   CodeBlock,
@@ -11,6 +10,7 @@ import {
   CopyButton,
   Dialog,
   FormField,
+  Heading,
   Inline,
   List,
   ListPage,
@@ -200,18 +200,17 @@ export function AccessPage() {
               ))}
             </Table.Body>
           </Table>
-          <Card title={words.cli.title}>
-            <Stack gap={3}>
-              <Text tone="secondary">{words.cli.body}</Text>
-              <CodeBlock
-                label={words.cli.label}
-                copyLabel={words.cli.copy}
-                copiedLabel={WORDS.common.copied}
-              >
-                {SETUP}
-              </CodeBlock>
-            </Stack>
-          </Card>
+          <Stack gap={3} p={4}>
+            <Heading level={2}>{words.cli.title}</Heading>
+            <Text tone="secondary">{words.cli.body}</Text>
+            <CodeBlock
+              label={words.cli.label}
+              copyLabel={words.cli.copy}
+              copiedLabel={WORDS.common.copied}
+            >
+              {SETUP}
+            </CodeBlock>
+          </Stack>
         </Stack>
       </ListPage>
       <Dialog

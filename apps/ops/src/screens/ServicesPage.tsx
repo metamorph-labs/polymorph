@@ -10,9 +10,7 @@ import {
   SearchInput,
   Select,
   Skeleton,
-  Stack,
   Table,
-  Text,
 } from '@polymorph/react-ui'
 
 import { SERVICES } from '../data/catalog'
@@ -195,12 +193,7 @@ export function ServicesPage() {
           {rows.map(({ service, sample, health: state, version }) => (
             <Table.Row key={service.id}>
               <Table.Cell>
-                <Stack gap={1}>
-                  <Link href={paths.service(service.id)}>{service.name}</Link>
-                  <Text size="sm" tone="secondary">
-                    {service.summary}
-                  </Text>
-                </Stack>
+                <Link href={paths.service(service.id)}>{service.name}</Link>
               </Table.Cell>
               <Table.Cell>
                 {loading ? (

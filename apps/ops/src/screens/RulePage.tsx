@@ -223,15 +223,18 @@ function RuleForm({ rule, start }: FormProps) {
               }}
             />
           </FormField>
-          <SegmentedControl
-            label={words.comparison}
-            options={[
-              { value: 'above', label: COMPARISON_LABEL.above },
-              { value: 'below', label: COMPARISON_LABEL.below },
-            ]}
-            value={draft.comparison}
-            onChange={(value) => set({ comparison: value as AlertRule['comparison'] })}
-          />
+          <Stack gap={2}>
+            <Text size="sm">{words.comparison}</Text>
+            <SegmentedControl
+              label={words.comparison}
+              options={[
+                { value: 'above', label: COMPARISON_LABEL.above },
+                { value: 'below', label: COMPARISON_LABEL.below },
+              ]}
+              value={draft.comparison}
+              onChange={(value) => set({ comparison: value as AlertRule['comparison'] })}
+            />
+          </Stack>
           <FormField
             id={IDS.threshold}
             label={words.threshold}

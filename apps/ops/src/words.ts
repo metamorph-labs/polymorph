@@ -165,7 +165,7 @@ export const SHELL = {
     declare: 'Declare an incident',
     newRule: 'New alert rule',
     environment: (name: string) => `Switch to ${name}`,
-    escape: 'to close',
+    escape: 'esc',
   },
 } as const
 
@@ -195,7 +195,7 @@ export const OVERVIEW = {
     errorsNote: 'Share of requests that fail',
     latency: 'Slowest critical p95',
     latencyNote: (name: string) => `Set by ${name}`,
-    deltaHour: 'vs an hour ago',
+    deltaHour: 'in an hour',
   },
   traffic: {
     title: 'Traffic by team',

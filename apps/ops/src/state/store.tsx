@@ -5,7 +5,6 @@ import {
   useEffect,
   useMemo,
   useReducer,
-  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -103,7 +102,7 @@ export function AppProvider({
     ...initial,
   }))
   const [now, setNow] = useState(() => clock.now())
-  const loaded = useRef(new Set<string>()).current
+  const [loaded] = useState(() => new Set<string>())
 
   useEffect(() => {
     if (persist) writeStored(state)
@@ -111,19 +110,20 @@ export function AppProvider({
 
   useEffect(() => {
     if (!state.live) return undefined
-    setNow(clock.now())
     return clock.every(TICK_MS, () => setNow(clock.now()))
   }, [clock, state.live])
 
   // The effects are the same list from one tick to the next until a deploy changes what is
   // running. The same array is handed down while they are, so a chart is not computed each tick.
-  const held = useRef<{ key: string; effects: readonly Effect[] }>({ key: '', effects: [] })
-  const live = useMemo<Live>(() => {
-    const effects = [...deployEffects(state.deploys, now), ...incidentEffects(state.incidents)]
-    const key = JSON.stringify(effects)
-    if (key !== held.current.key) held.current = { key, effects }
-    return { now, effects: held.current.effects }
-  }, [state.deploys, state.incidents, now])
+  const computed = useMemo<readonly Effect[]>(
+    () => [...deployEffects(state.deploys, now), ...incidentEffects(state.incidents)],
+    [state.deploys, state.incidents, now],
+  )
+  const key = JSON.stringify(computed)
+  const [held, setHeld] = useState({ key, effects: computed })
+  if (key !== held.key) setHeld({ key, effects: computed })
+  const effects = key === held.key ? held.effects : computed
+  const live = useMemo<Live>(() => ({ now, effects }), [now, effects])
 
   // A deploy that has ended is written to the trail once, and announced.
   useEffect(() => {
@@ -145,7 +145,8 @@ export function AppProvider({
     }
   }, [state.deploys, state.settings.notifyDeploys, state.accountId, now])
 
-  const releases = useMemo(() => releasesOf(state), [state.seededAt])
+  const seededAt = state.seededAt
+  const releases = useMemo(() => releasesOf({ seededAt }), [seededAt])
 
   const nameOf = useCallback(
     (personId: string) =>
