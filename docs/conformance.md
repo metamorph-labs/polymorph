@@ -653,7 +653,12 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   ModeSwitch's press does to the document's mode, and how it follows a mode another caller sets,
   another ModeSwitch and the operating system's mode under `system`, are held by `modeSwitchLaw`
   (`packages/conformance/src/mode-switch.ts`), which every shell's `mode-switch.test` calls with
-  a mount of its own.
+  a mount of its own. That a toast raised while a Dialog or a Drawer is open stays in the
+  accessibility tree while the page behind is hidden, is drawn above the surface where a press
+  acts on it, takes focus from F8 and is dismissed by Escape with the surface left open, and is
+  on the page again once the surface closes, is held by `toastModalLaw`
+  (`packages/conformance/src/toast-modal.ts`), which every shell's `toast.test` calls with a
+  mount of its own, the React shell's too.
 - **What a media element does.** A statement reads the document, and not a media element's
   own state. What an AudioPlayer does with a real recording, its press, its end, one player
   pausing another, a seek and a failure, is held by `audioPlayerLaw`
