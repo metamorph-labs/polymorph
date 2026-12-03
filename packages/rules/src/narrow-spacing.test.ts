@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+import { composeTheme, DENSITIES, parsePalette, parseSystem, resolveTheme } from '@polymorph/engine'
 import { describe, expect, it } from 'vitest'
 
 /**
@@ -8,14 +9,21 @@ import { describe, expect, it } from 'vitest'
  * spacing").
  *
  * A member's large spacing between regions steps down one space step in a container narrower
- * than `40rem`. Each recipe states its narrow value itself, under a condition that holds only
+ * than `30rem`. Each recipe states its narrow value itself, under a condition that holds only
  * below a width, because only the recipe knows which of its spacing is region spacing and which
  * is a size. This law holds every recipe to it: a rule whose padding, margin or gap reads
  * `--pm-space-6`, `--pm-space-7`, `--pm-space-8` or `--pm-inset-surface`, or that declares a
  * custom property as one of them, has a counterpart. The counterpart is a rule with the same
- * selector that declares the same property with another value, inside an `@container` or
- * `@media` block that holds below a width. Without one, the rule is listed in `LEFT` with the
+ * selector that declares the same property with another value, inside a block that holds below
+ * one of the lines the law names (`answers`). Without one, the rule is listed in `LEFT` with the
  * reason its spacing stays at every width.
+ *
+ * The lines: a member steps at `@container (width < 30rem)`, the members' line. A page's own
+ * root (`.page` in an archetype's recipe) steps its padding and gutter at the page's lines,
+ * `40rem` and `28rem`, which the region around the page answers. A frame or an overlay steps at
+ * a `@media` line, because the window is its container. A member that stepped at the page's
+ * `40rem` would step on a desktop wherever a page's reading measure is under `40rem`, a form's
+ * for one, so only the page's root may.
  *
  * Steps 5 and under stay at every width, and steps 9 and 10 are measures, so neither is read.
  * A custom property declared as a `calc()` of steps is a size (a topbar's height, a column's
@@ -222,6 +230,31 @@ function rulesIn(source: string): Rule[] {
 /** An `@container` or `@media` block that holds only below a width. */
 const NARROWING = /^@(?:container|media)\b.*\bwidth\s*<=?/
 
+/** The members' line, in rems: the phone register's `30rem`, measured by container. */
+const MEMBER_LINE_REM = 30
+
+const MEMBER_LINE = new RegExp(`^@container \\(width < ${MEMBER_LINE_REM}rem\\)$`)
+
+/** The page's own lines, which only a page's root steps at: its padding and gutter. */
+const PAGE_LINES = /^@container \(width < (?:40|28)rem\)$/
+
+/** A line of the window, for a frame or an overlay. */
+const WINDOW_LINE = /^@media\b.*\bwidth\s*<=?/
+
+/** A page's own root: the rule the page's lines are for. */
+const isPageRoot = (file: string, selector: string) =>
+  file.startsWith(`${RECIPES}archetypes/`) && selector === '.page'
+
+/** Whether a narrow rule's block is a line the law takes as an answer for this selector. */
+function answers(file: string, selector: string, within: readonly string[]): boolean {
+  return within.some(
+    (prelude) =>
+      MEMBER_LINE.test(prelude) ||
+      WINDOW_LINE.test(prelude) ||
+      (PAGE_LINES.test(prelude) && isPageRoot(file, selector)),
+  )
+}
+
 const SPACING =
   /^(?:(?:padding|margin)(?:-(?:block|inline)(?:-(?:start|end))?|-(?:top|right|bottom|left))?|(?:row-|column-)?gap)$/
 
@@ -257,6 +290,7 @@ function unanswered(file: string, source: string): Finding[] {
               !narrow.some(
                 (other) =>
                   other.selectors.includes(selector) &&
+                  answers(file, selector, other.within) &&
                   other.declarations.some(
                     ({ property, value }) =>
                       property === declaration.property && value !== declaration.value,
@@ -267,7 +301,8 @@ function unanswered(file: string, source: string): Finding[] {
             key: `${file}|${selector}|${declaration.property}`,
             message:
               `${file}:${declaration.line} ${selector} { ${declaration.property}: ` +
-              `${declaration.value} } has no narrow form and no reason to stay`,
+              `${declaration.value} } has no narrow form at the members' ${MEMBER_LINE_REM}rem ` +
+              `line, or a page's or the window's, and no reason to stay`,
           })),
       ),
     )
@@ -310,19 +345,36 @@ describe('the narrow-spacing law reports what it should (seeded)', () => {
     ])
   })
 
-  it('accepts one with a narrow form under a container or a media query', () => {
+  it('accepts one with a narrow form at the members’ line or a window’s', () => {
     const base = '.list { padding: var(--pm-space-7) var(--pm-space-5); }'
     const narrow = '.list { padding: var(--pm-space-6) var(--pm-space-5); }'
-    expect(report(`${base}\n@container (width < 40rem) { ${narrow} }`)).toEqual([])
+    expect(report(`${base}\n@container (width < 30rem) { ${narrow} }`)).toEqual([])
     expect(report(`${base}\n@media (width <= 680px) { ${narrow} }`)).toEqual([])
   })
 
   it('reports a narrow form that keeps the same value, or holds above a width', () => {
     const base = '.list { gap: var(--pm-space-6); }'
-    expect(report(`${base} @container (width < 40rem) { ${base} }`)).toHaveLength(1)
+    expect(report(`${base} @container (width < 30rem) { ${base} }`)).toHaveLength(1)
     const wide = '.list { gap: var(--pm-space-5); }'
-    expect(report(`${base} @container (width >= 40rem) { ${wide} }`)).toHaveLength(1)
+    expect(report(`${base} @container (width >= 30rem) { ${wide} }`)).toHaveLength(1)
     expect(report(`${base} @container style(--pm-axis-depth: glass) { ${wide} }`)).toHaveLength(1)
+  })
+
+  it('reports a member that steps at the page’s line, and takes it from a page’s root', () => {
+    const member = '.list { gap: var(--pm-space-6); }'
+    const narrowMember = '.list { gap: var(--pm-space-5); }'
+    // A form's reading measure is under 40rem on a desktop, so this would step there.
+    expect(report(`${member} @container (width < 40rem) { ${narrowMember} }`)).toHaveLength(1)
+    expect(report(`${member} @container (width < 36rem) { ${narrowMember} }`)).toHaveLength(1)
+    const page = '.page { --pm-page-padding-x: var(--pm-space-7); }'
+    const narrowPage = '.page { --pm-page-padding-x: var(--pm-space-6); }'
+    const archetype = `${RECIPES}archetypes/probe-page.module.css`
+    expect(unanswered(archetype, `${page} @container (width < 40rem) { ${narrowPage} }`)).toEqual(
+      [],
+    )
+    expect(
+      unanswered('probe.module.css', `${page} @container (width < 40rem) { ${narrowPage} }`),
+    ).toHaveLength(1)
   })
 
   it('reads the surface inset and a custom property that names a large step', () => {
@@ -346,7 +398,122 @@ describe('the narrow-spacing law reports what it should (seeded)', () => {
 
   it('matches each selector of a list on its own', () => {
     const css =
-      '.a, .b { gap: var(--pm-space-6); }\n@container (width < 40rem) { .a { gap: var(--pm-space-5); } }'
+      '.a, .b { gap: var(--pm-space-6); }\n@container (width < 30rem) { .a { gap: var(--pm-space-5); } }'
     expect(report(css)).toEqual(['probe.module.css|.b|gap'])
+  })
+})
+
+/**
+ * The members' line is under every page's reading measure (`docs/layout.md`, "Narrow spacing").
+ *
+ * A page archetype's root is the container what it holds measures, and its content box is the
+ * page's measure, `--pm-page-max-width` less the inline padding at each side, on a desktop. A
+ * member line above the smallest measure would step a form's title, cards and stacks on every
+ * desktop. So every measure, in every shipped system at every density, is wider than `30rem`,
+ * read from the recipes and the systems' own space scales. The smallest is named in
+ * `docs/layout.md`, so the doc says the margin the line keeps. A rem is 16px here, the root size
+ * the space scale is written against.
+ */
+describe('the members’ line is under every page’s reading measure', () => {
+  const ARCHETYPES = `${RECIPES}archetypes`
+  const linePx = MEMBER_LINE_REM * 16
+
+  /** Evaluates a `calc()` of space steps, with each step's length in px. */
+  function evaluate(expression: string, space: Readonly<Record<number, number>>): number {
+    const source = expression
+      .replace(/var\(\s*--pm-space-(\d+)\s*\)/g, (_, step: string) => String(space[Number(step)]))
+      .replace(/calc\(/g, '(')
+    expect(source, expression).toMatch(/^[\d\s.+\-*/()]+$/)
+    const tokens = source.match(/\d+(?:\.\d+)?|[-+*/()]/g) ?? []
+    let at = 0
+    const primary = (): number => {
+      const token = tokens[at++]
+      if (token !== '(') return Number(token)
+      const value = sum()
+      at++
+      return value
+    }
+    const product = (): number => {
+      let value = primary()
+      while (tokens[at] === '*' || tokens[at] === '/') {
+        const operator = tokens[at++]
+        const right = primary()
+        value = operator === '*' ? value * right : value / right
+      }
+      return value
+    }
+    const sum = (): number => {
+      let value = product()
+      while (tokens[at] === '+' || tokens[at] === '-') {
+        const operator = tokens[at++]
+        const right = product()
+        value = operator === '+' ? value + right : value - right
+      }
+      return value
+    }
+    const value = sum()
+    expect(at, expression).toBe(tokens.length)
+    return value
+  }
+
+  /** Each page whose root is the container its content measures, with its measure's terms. */
+  const pages = readdirSync(resolve(ROOT, ARCHETYPES))
+    .filter((name) => name.endsWith('.module.css'))
+    .sort()
+    .flatMap((name) => {
+      const root = rulesIn(read(`${ARCHETYPES}/${name}`)).find(
+        (rule) => !narrowing(rule) && rule.selectors.length === 1 && rule.selectors[0] === '.page',
+      )
+      const value = (property: string) =>
+        root?.declarations.find((declaration) => declaration.property === property)?.value
+      if (value('container-type') !== 'inline-size') return []
+      const maxWidth = value('--pm-page-max-width')
+      const paddingX = value('--pm-page-padding-x')
+      return maxWidth && paddingX ? [{ name, maxWidth, paddingX }] : []
+    })
+
+  const SYSTEMS = 'design/systems'
+  const palette = parsePalette(JSON.parse(read('design/palettes/amethyst.json')))
+  const scales = readdirSync(resolve(ROOT, SYSTEMS))
+    .filter((name) => name.endsWith('.json'))
+    .sort()
+    .flatMap((name) => {
+      const theme = resolveTheme(
+        composeTheme(parseSystem(JSON.parse(read(`${SYSTEMS}/${name}`))), palette),
+      )
+      return DENSITIES.map((density) => ({
+        system: theme.system,
+        density,
+        space: Object.fromEntries(
+          Object.entries(theme.tokens.density[density].space).map(([step, length]) => [
+            Number(step),
+            Number.parseFloat(length),
+          ]),
+        ) as Record<number, number>,
+      }))
+    })
+
+  const measures = pages.flatMap((page) =>
+    scales.map((scale) => ({
+      at: `${page.name} in ${scale.system} at ${scale.density}`,
+      measure: evaluate(page.maxWidth, scale.space) - 2 * evaluate(page.paddingX, scale.space),
+    })),
+  )
+
+  it('reads the pages and the systems, so a pass is meaningful', () => {
+    expect(pages.map(({ name }) => name)).toEqual(
+      expect.arrayContaining(['form-page.module.css', 'settings-page.module.css']),
+    )
+    expect(pages.length).toBeGreaterThanOrEqual(8)
+    expect(scales.length).toBeGreaterThanOrEqual(DENSITIES.length * 10)
+  })
+
+  it('keeps every measure wider than the members’ line', () => {
+    expect(measures.filter(({ measure }) => measure <= linePx)).toEqual([])
+  })
+
+  it('names the smallest measure in the layout doc', () => {
+    const smallest = Math.min(...measures.map(({ measure }) => measure))
+    expect(read('docs/layout.md')).toContain(`${smallest}px`)
   })
 })
