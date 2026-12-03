@@ -38,124 +38,131 @@ description="Sent to the triage queue."
 (dismiss)="e6()($event)"
 [durationMs]="e7()"
 ></pm-toast>
+<pm-button
+variant="outline"
+tone="neutral"
+size="sm"
+label="Raise a toast"
+(click)="e8()($event)"
+></pm-button>
 <pm-toast-viewport
 [pmOverrides]="overrides()"
 ></pm-toast-viewport>}
 @case (1) {<pm-inline
-[gap]="e13()"
-[wrap]="e14()"
+[gap]="e14()"
+[wrap]="e15()"
 ><pm-button
 variant="outline"
 tone="neutral"
 size="sm"
 label="neutral"
-(click)="e8()($event)"
-></pm-button>
-<pm-button
-variant="outline"
-tone="neutral"
-size="sm"
-label="success"
 (click)="e9()($event)"
 ></pm-button>
 <pm-button
 variant="outline"
 tone="neutral"
 size="sm"
-label="danger"
+label="success"
 (click)="e10()($event)"
 ></pm-button>
 <pm-button
 variant="outline"
 tone="neutral"
 size="sm"
-label="warning"
+label="danger"
 (click)="e11()($event)"
 ></pm-button>
 <pm-button
 variant="outline"
 tone="neutral"
 size="sm"
-label="info"
+label="warning"
 (click)="e12()($event)"
+></pm-button>
+<pm-button
+variant="outline"
+tone="neutral"
+size="sm"
+label="info"
+(click)="e13()($event)"
 ></pm-button></pm-inline>}
 @case (2) {<pm-inline
-[gap]="e17()"
-[wrap]="e18()"
+[gap]="e18()"
+[wrap]="e19()"
 ><pm-button
 variant="outline"
 tone="neutral"
 size="sm"
 label="Archive a ticket"
-(click)="e15()($event)"
+(click)="e16()($event)"
 ></pm-button>
 <pm-button
 variant="outline"
 tone="neutral"
 size="sm"
 label="Fail to delete one"
-(click)="e16()($event)"
+(click)="e17()($event)"
 ></pm-button></pm-inline>}
 @case (3) {<pm-inline
-[gap]="e20()"
-[wrap]="e21()"
+[gap]="e21()"
+[wrap]="e22()"
 ><pm-button
 variant="outline"
 tone="neutral"
 size="sm"
 label="Raise a pinned toast"
-(click)="e19()($event)"
+(click)="e20()($event)"
 ></pm-button></pm-inline>}
 @case (4) {<pm-inline
-[gap]="e24()"
-[wrap]="e25()"
+[gap]="e25()"
+[wrap]="e26()"
 ><pm-button
 variant="outline"
 tone="neutral"
 size="sm"
 label="Archive, resolving"
-(click)="e22()($event)"
+(click)="e23()($event)"
 ></pm-button>
 <pm-button
 variant="outline"
 tone="neutral"
 size="sm"
 label="Archive, failing"
-(click)="e23()($event)"
+(click)="e24()($event)"
 ></pm-button></pm-inline>}
 @case (5) {<pm-inline
-[gap]="e27()"
-[wrap]="e28()"
+[gap]="e28()"
+[wrap]="e29()"
 ><pm-button
 variant="outline"
 tone="neutral"
 size="sm"
 label="Raise, then update it"
-(click)="e26()($event)"
+(click)="e27()($event)"
 ></pm-button></pm-inline>}
 @case (6) {<pm-inline
-[gap]="e32()"
-[wrap]="e33()"
+[gap]="e33()"
+[wrap]="e34()"
 ><pm-button
 variant="outline"
 tone="neutral"
 size="sm"
 label="Raise 4"
-(click)="e29()($event)"
+(click)="e30()($event)"
 ></pm-button>
 <pm-button
 variant="outline"
 tone="neutral"
 size="sm"
 label="Raise more than it will keep"
-(click)="e30()($event)"
+(click)="e31()($event)"
 ></pm-button>
 <pm-button
 variant="ghost"
 tone="danger"
 size="sm"
 label="Dismiss all"
-(click)="e31()($event)"
+(click)="e32()($event)"
 ></pm-button></pm-inline>}
 }`,
 })
@@ -205,6 +212,10 @@ export class ToastStates {
   }
 
   protected e8() {
+    return (() => toast({ title: 'Ticket closed' })) as (...args: unknown[]) => unknown
+  }
+
+  protected e9() {
     return (() =>
       toast({
         title: 'Neutral',
@@ -213,7 +224,7 @@ export class ToastStates {
       })) as (...args: unknown[]) => unknown
   }
 
-  protected e9() {
+  protected e10() {
     return (() =>
       toast({
         title: 'Success',
@@ -222,7 +233,7 @@ export class ToastStates {
       })) as (...args: unknown[]) => unknown
   }
 
-  protected e10() {
+  protected e11() {
     return (() =>
       toast({
         title: 'Danger',
@@ -231,7 +242,7 @@ export class ToastStates {
       })) as (...args: unknown[]) => unknown
   }
 
-  protected e11() {
+  protected e12() {
     return (() =>
       toast({
         title: 'Warning',
@@ -240,7 +251,7 @@ export class ToastStates {
       })) as (...args: unknown[]) => unknown
   }
 
-  protected e12() {
+  protected e13() {
     return (() =>
       toast({
         title: 'Info',
@@ -249,22 +260,22 @@ export class ToastStates {
       })) as (...args: unknown[]) => unknown
   }
 
-  protected e13(): InlineProps['gap'] {
+  protected e14(): InlineProps['gap'] {
     return 2
   }
 
-  protected e14(): InlineProps['wrap'] {
+  protected e15(): InlineProps['wrap'] {
     return true
   }
 
-  protected e15() {
+  protected e16() {
     return (() =>
       toast.success('Ticket archived', {
         action: { label: 'Undo', onClick: () => undefined },
       })) as (...args: unknown[]) => unknown
   }
 
-  protected e16() {
+  protected e17() {
     return (() =>
       toast.danger('Could not delete', {
         description: 'The ticket is referenced by another.',
@@ -272,15 +283,15 @@ export class ToastStates {
       })) as (...args: unknown[]) => unknown
   }
 
-  protected e17(): InlineProps['gap'] {
+  protected e18(): InlineProps['gap'] {
     return 2
   }
 
-  protected e18(): InlineProps['wrap'] {
+  protected e19(): InlineProps['wrap'] {
     return true
   }
 
-  protected e19() {
+  protected e20() {
     return (() =>
       toast({
         title: 'Still working',
@@ -289,15 +300,15 @@ export class ToastStates {
       })) as (...args: unknown[]) => unknown
   }
 
-  protected e20(): InlineProps['gap'] {
+  protected e21(): InlineProps['gap'] {
     return 2
   }
 
-  protected e21(): InlineProps['wrap'] {
+  protected e22(): InlineProps['wrap'] {
     return true
   }
 
-  protected e22() {
+  protected e23() {
     return (() =>
       toast.promise(new Promise((resolve) => setTimeout(resolve, 2500)), {
         loading: 'Archiving ticket…',
@@ -306,7 +317,7 @@ export class ToastStates {
       })) as (...args: unknown[]) => unknown
   }
 
-  protected e23() {
+  protected e24() {
     return (() =>
       toast.promise(new Promise((_, reject) => setTimeout(reject, 2500)), {
         loading: 'Archiving ticket…',
@@ -315,15 +326,15 @@ export class ToastStates {
       })) as (...args: unknown[]) => unknown
   }
 
-  protected e24(): InlineProps['gap'] {
+  protected e25(): InlineProps['gap'] {
     return 2
   }
 
-  protected e25(): InlineProps['wrap'] {
+  protected e26(): InlineProps['wrap'] {
     return true
   }
 
-  protected e26() {
+  protected e27() {
     return (() => {
       toast({ id: 'update-demo', title: 'Exporting 0 of 3…', durationMs: Number.POSITIVE_INFINITY })
       setTimeout(
@@ -339,37 +350,37 @@ export class ToastStates {
     }) as (...args: unknown[]) => unknown
   }
 
-  protected e27(): InlineProps['gap'] {
+  protected e28(): InlineProps['gap'] {
     return 2
   }
 
-  protected e28(): InlineProps['wrap'] {
+  protected e29(): InlineProps['wrap'] {
     return true
   }
 
-  protected e29() {
+  protected e30() {
     return (() => {
       for (let index = 1; index <= TOAST_MAX_VISIBLE; index += 1)
         toast({ title: `Toast ${index}`, durationMs: Number.POSITIVE_INFINITY })
     }) as (...args: unknown[]) => unknown
   }
 
-  protected e30() {
+  protected e31() {
     return (() => {
       for (let index = 1; index <= TOAST_MAX_VISIBLE + 3; index += 1)
         toast({ title: `Overflow ${index}` })
     }) as (...args: unknown[]) => unknown
   }
 
-  protected e31() {
+  protected e32() {
     return (() => toast.dismiss()) as (...args: unknown[]) => unknown
   }
 
-  protected e32(): InlineProps['gap'] {
+  protected e33(): InlineProps['gap'] {
     return 2
   }
 
-  protected e33(): InlineProps['wrap'] {
+  protected e34(): InlineProps['wrap'] {
     return true
   }
 }

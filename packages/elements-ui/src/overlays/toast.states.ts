@@ -21,6 +21,7 @@ export const states: ComponentStates = {
       html: `<poly-toast title="Ticket archived" tone="success"></poly-toast>
 <poly-toast title="Ticket created"></poly-toast>
 <poly-toast title="Ticket assigned" description="Sent to the triage queue."></poly-toast>
+<poly-button variant="outline" tone="neutral" size="sm" label="Raise a toast"></poly-button>
 <poly-toast-viewport></poly-toast-viewport>`,
       subject: 'poly-toast-viewport',
       setup: (find) => {
@@ -44,6 +45,8 @@ export const states: ComponentStates = {
           document.dispatchEvent(new CustomEvent('polymorph:fixturecall', { detail: 'onDismiss' })),
         )
         e2.durationMs = Number.POSITIVE_INFINITY
+        const e3 = find('poly-button', 0)
+        listen(e3, 'poly-click', () => toast({ title: 'Ticket closed' }))
       },
     },
     {

@@ -447,9 +447,14 @@ export default describeMember({
     {
       name: 'the viewport, with a pinned title, a description and an action',
       part: 'Viewport',
-      before: PINNED.map((options) =>
-        fx('Toast', { ...options, durationMs: js('Number.POSITIVE_INFINITY') }),
-      ),
+      // The viewport is drawn in its layer and not in its place, so the entry also holds a
+      // launcher, which is what it draws there.
+      before: [
+        ...PINNED.map((options) =>
+          fx('Toast', { ...options, durationMs: js('Number.POSITIVE_INFINITY') }),
+        ),
+        launcher('Raise a toast', "() => toast({ title: 'Ticket closed' })"),
+      ],
     },
     {
       name: 'every tone — the card is the same, the glyph is not',

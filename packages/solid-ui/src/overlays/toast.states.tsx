@@ -55,6 +55,13 @@ export const states: ComponentStates = {
               }
               durationMs={Number.POSITIVE_INFINITY}
             />
+            <Button
+              variant="outline"
+              tone="neutral"
+              size="sm"
+              label="Raise a toast"
+              onClick={() => toast({ title: 'Ticket closed' })}
+            />
             <ToastViewport {...overrides} />
           </>
         )
