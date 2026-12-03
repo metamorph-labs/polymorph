@@ -305,6 +305,12 @@ export interface ChartMessages {
   groupColumn: string
   itemColumn: string
   /**
+   * `RadarChart`'s twin heading for its first column, which lists the axes'
+   * names. Each axis has a label, and the column of them has none a prop
+   * gives.
+   */
+  axisColumn: string
+  /**
    * The quarter label on a date axis, given the quarter's number 1–4: `Q3` in
    * English, `T3` for a French host. It is the only key here that is notation,
    * not prose. It is in the catalog because the grammar gives composed text to

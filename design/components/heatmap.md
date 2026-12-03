@@ -68,7 +68,9 @@ are unchanged.
 which on a grid is where a band label already sits, so "Jul 14" and "Date" would overlap.
 `ChartAxis`'s own doc also says most charts do not need one, because the panel title does the
 job better. The labels are still used: `y.label` heads the twin's first column, which is where
-a reader who needs the axis name looks for it.
+a reader who needs the axis name looks for it. With no `y.label`, the y field's name heads it
+(`weekDay` reads "Week day"), as a series chart's x field heads its twin, so no heading is
+empty.
 
 ## Recipe (exact tokens)
 

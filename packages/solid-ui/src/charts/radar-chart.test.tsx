@@ -132,6 +132,10 @@ describe('RadarChart', () => {
 
     await userEvent.click(getByRole(host, 'button', { name: 'Show the data table for Refit' }))
     const table = getByRole(host, 'table', { name: 'Refit — data' })
+    // The column of axis names has a heading a screen reader can say.
+    expect(
+      [...table.querySelectorAll('th')].map((header) => header.textContent?.trim() ?? ''),
+    ).toEqual(['Axis', 'Agent', 'Team'])
     expect(table.querySelectorAll('tbody tr')).toHaveLength(5)
     expect(table.textContent).toContain('Agent')
     expect(table.textContent).toContain('40')

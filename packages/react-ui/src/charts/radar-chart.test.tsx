@@ -125,6 +125,10 @@ describe('RadarChart', () => {
     render(<RadarChart axes={AXES} data={ROWS} series={PAIR} label="Twin" />)
     await userEvent.click(screen.getByRole('button', { name: 'Show the data table for Twin' }))
     const table = screen.getByRole('table', { name: 'Twin — data' })
+    // The column of axis names has a heading a screen reader can say.
+    expect(
+      [...table.querySelectorAll('th')].map((header) => header.textContent?.trim() ?? ''),
+    ).toEqual(['Axis', 'Agent', 'Team'])
     // One row per axis, one column per series.
     expect(table.querySelectorAll('tbody tr')).toHaveLength(5)
     expect(table.textContent).toContain('Escalation')

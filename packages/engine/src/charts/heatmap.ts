@@ -19,6 +19,7 @@ import {
 import type { MeasuredBox } from './measured-box'
 import { DEFAULT_GRID_MESSAGES, spokenSummary } from './messages'
 import type { ReadingPosition, ReadingView } from './reading'
+import { columnName } from './readout'
 import {
   chartState,
   type ChartDatum,
@@ -275,7 +276,9 @@ export function heatmapModel(input: HeatmapInput): HeatmapModel {
     scale,
     twin: {
       columns: [
-        { key: '__y', label: y.label ?? '' },
+        // A header with no text is a column a screen reader cannot name, so an
+        // axis with no label is headed by its field, as a cartesian x is.
+        { key: '__y', label: y.label ?? columnName(y.key) },
         ...(grid?.columns ?? []).map((column) => ({
           key: column,
           label: formatValue(column, x.format, locale, messages),

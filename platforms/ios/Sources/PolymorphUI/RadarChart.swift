@@ -342,7 +342,7 @@ private struct RadarModel {
         label: props.label, axes: Double(props.axes.count), series: Double(painted.count),
         max: props.data.isEmpty ? "" : text.number(domain.upper, props.format)))
     self.twin = PMChartTwinModel(
-      columns: [PMChartTwinModel.Column(label: "")]
+      columns: [PMChartTwinModel.Column(label: messages.axisColumn)]
         + painted.map { PMChartTwinModel.Column(label: $0.label, numeric: true) },
       rows: props.axes.enumerated().map { index, axis in
         [axis.label]

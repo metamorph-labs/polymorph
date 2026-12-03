@@ -427,8 +427,9 @@ chart and no prop can carry a raw colour, a formatter function or a draw callbac
 - **`ChartXAxis` / `ChartYAxis`** — `key`, `scale` (`band` default, `time`, `linear`),
   `label`, `format`, `ticks`; `domain: 'auto' | 'zero'` on y. No chart draws an axis title,
   so a label is read as words. `x.label` heads the first column of the twin's table; on a
-  `Heatmap`, whose rows run down y, `y.label` heads it. On `BarChart`, `LineChart`,
-  `AreaChart` and `ScatterChart`, `y.label` names the measure the values are in, and a
+  `Heatmap`, whose rows run down y, `y.label` heads it. An axis with no label heads it with its
+  field's name (`firstResponse` reads "First response"), so no heading of a twin is empty. On
+  `BarChart`, `LineChart`, `AreaChart` and `ScatterChart`, `y.label` names the measure the values are in, and a
   `ScatterChart`'s `x.label` names its other measure. The chart says each once, in its
   summary sentence, through the catalog's `summary` (its `measure` and `xMeasure` facts). Every
   series is in that one measure, so the tooltip, the live region and the twin's value columns

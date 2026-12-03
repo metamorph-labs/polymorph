@@ -372,7 +372,7 @@ export function radarChartModel(input: RadarChartInput): RadarChartModel {
     legend: legendFor(painted) !== null,
     twin: {
       columns: [
-        { key: '__axis', label: '' },
+        { key: '__axis', label: messages.axisColumn },
         ...painted.map((entry) => ({ key: entry.key, label: entry.label, numeric: true })),
       ],
       rows: axes.map((axis, index) => [

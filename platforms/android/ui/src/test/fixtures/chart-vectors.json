@@ -12343,7 +12343,7 @@
           "columns": [
             {
               "key": "__y",
-              "label": ""
+              "label": "Day"
             },
             {
               "key": "Morning",
@@ -12899,7 +12899,7 @@
           "columns": [
             {
               "key": "__y",
-              "label": ""
+              "label": "Service"
             },
             {
               "key": "00",
@@ -14721,7 +14721,7 @@
           "columns": [
             {
               "key": "__axis",
-              "label": ""
+              "label": "Axis"
             },
             {
               "key": "agent",
@@ -15110,7 +15110,7 @@
           "columns": [
             {
               "key": "__axis",
-              "label": ""
+              "label": "Axis"
             },
             {
               "key": "day",

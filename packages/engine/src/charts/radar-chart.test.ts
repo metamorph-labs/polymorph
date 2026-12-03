@@ -187,7 +187,7 @@ describe('the radar model', () => {
     const gapped = ROWS.map((row, index) => (index === 2 ? { agent: null, team: 3 } : row))
     const model = radarChartModel(chart({ data: gapped, format: { style: 'percent' } }))
     expect(model.twin.columns).toEqual([
-      { key: '__axis', label: '' },
+      { key: '__axis', label: 'Axis' },
       { key: 'agent', label: 'Agent', numeric: true },
       { key: 'team', label: 'Team', numeric: true },
     ])
@@ -196,6 +196,13 @@ describe('the radar model', () => {
     expect(model.twin.rows[2]?.[1]).toBe('')
     expect(model.legend).toBe(true)
     expect(radarChartModel(chart({ series: [PAIR[0]!] })).legend).toBe(false)
+  })
+
+  it('heads the column of axis names with the catalog\'s axisColumn, never with no text', () => {
+    const localized = radarChartModel(
+      chart({ messages: { ...DEFAULT_CHART_MESSAGES, axisColumn: 'Axe' } }),
+    )
+    expect(localized.twin.columns[0]).toEqual({ key: '__axis', label: 'Axe' })
   })
 })
 

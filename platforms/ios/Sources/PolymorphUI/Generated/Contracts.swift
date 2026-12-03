@@ -10675,6 +10675,7 @@ public struct PMChartMessages {
   public var continued: @MainActor (String) -> String
   public var groupColumn: String
   public var itemColumn: String
+  public var axisColumn: String
   /// The quarter label on a date axis, given the quarter 1–4: `Q3` in English.
   public var quarter: @MainActor (Double) -> String
 
@@ -10701,6 +10702,7 @@ public struct PMChartMessages {
     continued: @escaping @MainActor (String) -> String,
     groupColumn: String,
     itemColumn: String,
+    axisColumn: String,
     quarter: @escaping @MainActor (Double) -> String
   ) {
     self.summary = summary
@@ -10725,6 +10727,7 @@ public struct PMChartMessages {
     self.continued = continued
     self.groupColumn = groupColumn
     self.itemColumn = itemColumn
+    self.axisColumn = axisColumn
     self.quarter = quarter
   }
 }

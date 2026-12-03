@@ -116,10 +116,10 @@ export function twinRows(
  * A field name as a column heading, when the axis does not carry one.
  *
  * `firstResponse` → `First response`. It is deliberately not a general
- * humaniser. It is the fallback for an x axis with no label, and the fix is to
- * give the axis a label, so this stays small.
+ * humaniser. It is the fallback for an axis with no label (a cartesian x, a
+ * Heatmap's y), and the fix is to give the axis a label, so this stays small.
  */
-function columnName(key: string): string {
+export function columnName(key: string): string {
   const spaced = key.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ')
   return spaced.charAt(0).toUpperCase() + spaced.slice(1).toLowerCase()
 }

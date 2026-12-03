@@ -1079,6 +1079,7 @@ object PMSpecDefault {
         continued = { rate -> "$rate continued" },
         groupColumn = "Group",
         itemColumn = "Item",
+        axisColumn = "Axis",
         quarter = { quarter -> "Q${whole(quarter)}" },
     )
 

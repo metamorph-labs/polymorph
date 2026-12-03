@@ -149,6 +149,11 @@ describe('the heatmap model', () => {
       ['Wed', '30', '31', '32'],
     ])
   })
+
+  it('heads the twin\'s first column with the y field when y has no label', () => {
+    const model = heatmapModel(input({ y: { key: 'weekDay' } }))
+    expect(model.twin.columns[0]).toEqual({ key: '__y', label: 'Week day' })
+  })
 })
 
 describe('the heatmap readout', () => {

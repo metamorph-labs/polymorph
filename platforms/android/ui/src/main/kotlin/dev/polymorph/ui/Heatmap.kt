@@ -121,7 +121,7 @@ internal class PMHeatmapModel(
         )
         val cells = cellsAt(box)
         twin = PMChartTwin(
-            listOf(PMChartTwinColumn(props.y.label ?: "")) + columnLabels.map { PMChartTwinColumn(it, numeric = true) },
+            listOf(PMChartTwinColumn(props.y.label ?: PMChartReadouts.columnName(props.y.key))) + columnLabels.map { PMChartTwinColumn(it, numeric = true) },
             if (box == null || !drawable) {
                 emptyList()
             } else {

@@ -445,6 +445,7 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       },
       { name: 'groupColumn', type: 'string' },
       { name: 'itemColumn', type: 'string' },
+      { name: 'axisColumn', type: 'string' },
       {
         name: 'quarter',
         type: '(quarter: number) => string',
