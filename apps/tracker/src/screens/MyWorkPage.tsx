@@ -82,6 +82,7 @@ export function MyWorkPage() {
   const columns: DataTableColumn<Issue>[] = [
     {
       key: 'issue',
+      width: 'fill',
       header: words.columns.issue,
       cell: (issue) => <IssueKeyLink issue={issue} withTitle />,
     },
@@ -92,10 +93,16 @@ export function MyWorkPage() {
     },
     {
       key: 'priority',
+      hideOrder: 1,
       header: words.columns.priority,
       cell: (issue) => <PriorityBadge priority={issue.priority} />,
     },
-    { key: 'due', header: words.columns.due, cell: (issue) => <DueBadge issue={issue} /> },
+    {
+      key: 'due',
+      hideOrder: 2,
+      header: words.columns.due,
+      cell: (issue) => <DueBadge issue={issue} />,
+    },
   ]
 
   return (

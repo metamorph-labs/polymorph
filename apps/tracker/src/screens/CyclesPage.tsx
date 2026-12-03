@@ -108,6 +108,7 @@ function CycleDetail({ cycle }: { cycle: Cycle }) {
   const columns: DataTableColumn<Issue>[] = [
     {
       key: 'issue',
+      width: 'fill',
       header: words.columns.issue,
       cell: (issue) => <IssueKeyLink issue={issue} withTitle />,
     },
@@ -118,11 +119,13 @@ function CycleDetail({ cycle }: { cycle: Cycle }) {
     },
     {
       key: 'assignee',
+      hideOrder: 1,
       header: words.columns.assignee,
       cell: (issue) => <PersonLink personId={issue.assigneeId} />,
     },
     {
       key: 'points',
+      hideOrder: 2,
       header: words.columns.points,
       numeric: true,
       cell: (issue) => (issue.estimate === null ? '' : String(issue.estimate)),

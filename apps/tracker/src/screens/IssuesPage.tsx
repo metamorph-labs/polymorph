@@ -104,24 +104,28 @@ export function IssuesPage() {
   const optional: Record<ColumnKey, DataTableColumn<Issue>> = {
     status: {
       key: 'status',
+      hideOrder: 7,
       header: words.columns.status,
       sortable: true,
       cell: (issue) => <StatusBadge status={issue.status} />,
     },
     priority: {
       key: 'priority',
+      hideOrder: 6,
       header: words.columns.priority,
       sortable: true,
       cell: (issue) => <PriorityBadge priority={issue.priority} />,
     },
     assignee: {
       key: 'assignee',
+      hideOrder: 4,
       header: words.columns.assignee,
       sortable: true,
       cell: (issue) => <PersonLink personId={issue.assigneeId} short />,
     },
     labels: {
       key: 'labels',
+      hideOrder: 1,
       header: words.columns.labels,
       cell: (issue) => (
         <Inline gap={1}>
@@ -138,6 +142,7 @@ export function IssuesPage() {
     },
     estimate: {
       key: 'estimate',
+      hideOrder: 3,
       header: words.columns.estimate,
       sortable: true,
       numeric: true,
@@ -145,12 +150,14 @@ export function IssuesPage() {
     },
     due: {
       key: 'due',
+      hideOrder: 5,
       header: words.columns.due,
       sortable: true,
       cell: (issue) => <DueBadge issue={issue} />,
     },
     updated: {
       key: 'updated',
+      hideOrder: 2,
       header: words.columns.updated,
       sortable: true,
       cell: (issue) => <RelativeTime value={issue.updatedAt} />,
@@ -170,6 +177,7 @@ export function IssuesPage() {
     },
     {
       key: 'title',
+      width: 'fill',
       header: words.columns.title,
       sortable: true,
       cell: (issue) => {

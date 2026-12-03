@@ -104,8 +104,11 @@ button > .content {
   max-inline-size: var(--pm-data-table-fill-most);
 }
 
+/* A sortable header's label is a box inside a button, which centres its text.
+   The box is wider than its words, so it states the column's own alignment. */
 button > .content[data-width='fill'] {
   min-inline-size: var(--pm-data-table-fill-label);
+  text-align: start;
 }
 
 /* Stated widths ---------------------------------------------------------------
