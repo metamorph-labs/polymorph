@@ -12,7 +12,7 @@ export const CONTACTS = {
   add: 'New contact',
   filters: {
     search: 'Search contacts',
-    searchPlaceholder: 'Name, company or address',
+    searchPlaceholder: 'Search contacts',
     clearSearch: 'Clear the search',
     company: 'Company',
     anyCompany: 'Any company',

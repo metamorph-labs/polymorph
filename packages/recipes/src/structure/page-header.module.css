@@ -25,8 +25,14 @@
    the room the actions leave, and the actions keep their place at the header's end. They go
    to a row of their own only where the header cannot hold the basis beside them. */
 .text {
-  flex: 1 1 calc(var(--pm-space-10) * 3);
+  flex: 1 1 calc(var(--pm-space-10) * 2);
   min-inline-size: 0;
+}
+
+/* A title edited in place grows from DetailPage's identity basis, so the field takes the width
+   the column already has when it opens. */
+.text:has(> .titleRow) {
+  flex-basis: calc(var(--pm-space-10) * 3);
 }
 
 .title {
