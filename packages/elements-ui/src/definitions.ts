@@ -1296,7 +1296,10 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       placeholder: 'string',
       spoken: 'property',
     },
-    events: { onOpenChange: { type: 'poly-open-change' } },
+    events: {
+      onOpenChange: { type: 'poly-open-change' },
+      onQueryChange: { type: 'poly-query-change' },
+    },
     slots: [],
     callbacks: { items: [{ at: '', name: 'onSelect', type: 'poly-select' }] },
     controlled: { open: 'onOpenChange' },

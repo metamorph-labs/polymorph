@@ -82,7 +82,7 @@ const props = withDefaults(defineProps<CommandProps>(), {
   spoken: ({ loading, count }: Parameters<CommandSpoken>[0]) =>
     loading ? 'Loading commands…' : count === 1 ? '1 command' : `${count} commands`,
 })
-const emit = defineEmits<{ openChange: [open: boolean] }>()
+const emit = defineEmits<{ openChange: [open: boolean]; queryChange: [query: string] }>()
 const uid = useId()
 const query = ref('')
 const returnTo = ref(null as ReturnType<typeof focusPlace>)
@@ -178,7 +178,7 @@ onBeforeUnmount(() => release2?.())
           :loading="loading"
           :emptyMessage="emptyMessage"
           :spoken="spoken"
-          @queryChange="query = $event"
+          @queryChange="((query = $event), emit('queryChange', $event))"
           @command="closeOnSelect && api.setOpen(false)"
         />
       </div>

@@ -63,6 +63,11 @@ export interface CommandProps {
   loading?: boolean
   onOpenChange?: (open: boolean) => void
   /**
+   * The field's text: called as the palette opens, where it is empty, and on every change after.
+   * With `filter={false}` the app filters `items` by it.
+   */
+  onQueryChange?: (query: string) => void
+  /**
    * The app owns the ⌘K binding, because a global hotkey is app policy, not vocabulary.
    */
   open: boolean
@@ -86,6 +91,7 @@ let {
   label: labelOwn = 'Command palette',
   loading = false,
   onOpenChange,
+  onQueryChange,
   open,
   placeholder = 'Type a command…',
   spoken = ({ loading, count }: Parameters<CommandSpoken>[0]) =>
@@ -196,7 +202,7 @@ onDestroy(() => release2?.())
             {loading}
             {emptyMessage}
             {spoken}
-            onQueryChange={(event) => { query = event }}
+            onQueryChange={(event) => { ((query = event), onQueryChange?.(event)) }}
             onCommand={() => { closeOnSelect && api.setOpen(false) }}
         /></div
       ></div

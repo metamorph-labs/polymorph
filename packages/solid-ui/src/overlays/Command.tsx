@@ -68,6 +68,11 @@ export interface CommandProps {
   loading?: boolean
   onOpenChange: (open: boolean) => void
   /**
+   * The field's text: called as the palette opens, where it is empty, and on every change after.
+   * With `filter={false}` the app filters `items` by it.
+   */
+  onQueryChange?: (query: string) => void
+  /**
    * The app owns the ⌘K binding, because a global hotkey is app policy, not vocabulary.
    */
   open: boolean
@@ -215,7 +220,10 @@ export default function Command(given: CommandProps): JSX.Element {
                     loading={props.loading}
                     emptyMessage={props.emptyMessage}
                     spoken={props.spoken}
-                    onQueryChange={($event) => (query.value = $event)}
+                    onQueryChange={($event) => (
+                      (query.value = $event),
+                      props.onQueryChange?.($event)
+                    )}
                     onCommand={() => props.closeOnSelect && api.value.setOpen(false)}
                   />
                 </div>

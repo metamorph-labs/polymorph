@@ -241,7 +241,9 @@ export default describeMember({
               },
               {
                 on: {
-                  queryChange: run('query = $event'),
+                  // The palette keeps the query for Escape and reports it to the app: as the
+                  // panel mounts, where it is empty, and on every change after.
+                  queryChange: run("((query = $event), emit('queryChange', $event))"),
                   // A command ran: the palette closes unless it chains.
                   command: run('closeOnSelect && api.setOpen(false)'),
                 },

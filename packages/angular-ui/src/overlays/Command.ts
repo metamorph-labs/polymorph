@@ -193,8 +193,13 @@ export class Command {
     },
   )
   readonly onOpenChange = output<boolean>({ alias: 'openChange' })
+  /**
+   * The field's text: called as the palette opens, where it is empty, and on every change after.
+   * With `filter={false}` the app filters `items` by it.
+   */
+  readonly onQueryChange = output<string>({ alias: 'queryChange' })
   protected readonly $ = useMember({
-    events: ['openChange'],
+    events: ['openChange', 'queryChange'],
     props: {
       closeOnSelect: () => this.closeOnSelect(),
       emptyMessage: () => this.emptyMessage(),
@@ -333,7 +338,7 @@ export class Command {
 
   protected h1($event: Emitted<CommandPanel['onQueryChange']>): void {
     if (!this.panelPresent.value()) return
-    this.query.value = $event
+    void ((this.query.value = $event), this.$.emit(this.onQueryChange, 'onQueryChange', $event))
   }
 
   protected h2(): void {

@@ -28,6 +28,7 @@ owns modality and focus. The Combobox collection hooks own the input, the filter
 | `label` | `string` | `"Command palette"` | the dialog's accessible name (its visually hidden title), and the listbox's in the generated members (A11y, below). Apps localize by passing |
 | `escapeHint` | `string` | `"esc"` | the dismiss key's label beside the search field. It is localizable because keyboards are not all labelled in English |
 | `filter` | `'contains' \| false` | `'contains'` | `false` means the app filters (async command sources). The locale-aware default is `useFilter`'s |
+| `onQueryChange` | `(query: string) => void` | — | the field's text: called as the palette opens, where it is empty, and on every change after, a cleared query included, however the text arrived. With `filter={false}` the app filters `items` by it |
 | `loading` / `emptyMessage` | as Combobox | — | async loading, same shapes as Combobox |
 | `spoken` | `(status: { loading: boolean; count: number }) => string` | `` ({ loading, count }) => loading ? 'Loading commands…' : count === 1 ? '1 command' : `${count} commands` `` | what the status region says while the commands load and once some are shown (A11y, below), the localization seam. One function rather than two phrases, as Stepper's `spoken`, because the words around the number are grammar. With nothing shown, the region says `emptyMessage` |
 | `closeOnSelect` | `boolean` | `true` | selection runs `onSelect`, then closes. Use `false` for palettes that chain |
@@ -85,7 +86,7 @@ conventions §13's focus-zoom floor, which changes metrics only.
 | Entry | Render | Expect |
 | --- | --- | --- |
 | open | `open` + items | panel present; first item `data-highlighted` |
-| open with a query | `open`, a query typed into the field | subset; Escape clears the query and the palette stays open |
+| open with a query | `open`, a query typed into the field | subset; the top shown item `data-highlighted`, and Enter runs it; with nothing shown, nothing is highlighted, and Enter runs nothing and keeps the query; Escape clears the query and the palette stays open |
 | groups | two groups | labels in order |
 | with hints + icons | both | Kbd hints rendered |
 | **loading** / **empty** | each | skeletons / message |
