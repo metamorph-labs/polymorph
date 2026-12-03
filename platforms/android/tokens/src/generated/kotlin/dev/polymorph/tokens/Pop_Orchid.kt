@@ -561,6 +561,10 @@ internal object Pop_Orchid {
                 light = PMRgba(181, 44, 161, 0.16f),
                 dark = PMRgba(181, 44, 161, 0.16f),
             ),
+            neutralSubtle = PMDynamicColor(
+                light = PMRgba(249, 235, 245, 1f),
+                dark = PMRgba(57, 45, 54, 1f),
+            ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(13, 9, 12, 1f),
                 dark = PMRgba(254, 248, 253, 1f),

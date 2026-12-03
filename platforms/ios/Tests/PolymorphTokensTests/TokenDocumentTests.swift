@@ -104,6 +104,19 @@ final class TokenDocumentTests: XCTestCase {
     assertSame(theme, try XCTUnwrap(PMTheme.named(system: entry.system, palette: entry.palette)))
   }
 
+  /// A document written before the neutral wash has no `neutral.subtle`. Its
+  /// engine drew a neutral mark in `bg.subtle`, so the theme reads that as it.
+  func testADocumentWithNoNeutralWashReadsBgSubtleAsIt() throws {
+    let entry = try TokenDocuments.shared().catalogue[0]
+    let older = try edited(entry.document) { root in
+      for mode in ["light", "dark"] {
+        root[path: ["mode", mode, "color", "neutral.subtle"]] = nil
+      }
+    }
+    let theme = try PMTheme(tokenDocument: older)
+    XCTAssertEqual(theme.colors.neutralSubtle, theme.colors.bgSubtle)
+  }
+
   // MARK: Refusals
 
   func testAnotherFormatIsRefused() throws {

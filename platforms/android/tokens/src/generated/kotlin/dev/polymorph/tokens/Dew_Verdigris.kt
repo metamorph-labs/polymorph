@@ -545,6 +545,10 @@ internal object Dew_Verdigris {
                 light = PMRgba(0, 132, 114, 0.16f),
                 dark = PMRgba(0, 132, 114, 0.16f),
             ),
+            neutralSubtle = PMDynamicColor(
+                light = PMRgba(247, 245, 242, 1f),
+                dark = PMRgba(51, 49, 46, 1f),
+            ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(11, 10, 8, 1f),
                 dark = PMRgba(251, 250, 247, 1f),

@@ -726,7 +726,9 @@ platform as `theme.fonts.heading`, and the heading steps, `text.lg` to `text.3xl
 family (and, in Kotlin and Dart, the `slot` `heading`). In a system that states none it is the
 body slot. A document written before the slot existed has no `fonts.heading`, and its heading
 steps name `font.body`: `PMTheme(tokenDocument:)` reads it with the body slot as its heading slot,
-and `PMFonts(body:display:mono:)` without a heading does the same. The SwiftUI and Compose
+and `PMFonts(body:display:mono:)` without a heading does the same. A document written before the
+neutral wash has no `neutral.subtle`, and `PMTheme(tokenDocument:)` reads its `bg.subtle` as it,
+the fill that document's engine drew a neutral mark in. The SwiftUI and Compose
 Heading at level 4 and ArtifactPane's title draw at `text.md` in `text.xl`'s weight and face
 (`heading(like:)` on a `PMTextStyle`), and Hero's lede and Avatar's `lg` initials draw at
 `text.lg` in the body face, as on the web.

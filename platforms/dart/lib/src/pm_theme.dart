@@ -162,6 +162,7 @@ final class PMColors {
     required this.accentUnderline,
     required this.accentContrast,
     required this.accentGlow,
+    required this.neutralSubtle,
     required this.textPrimary,
     required this.textSecondary,
     required this.textMuted,
@@ -238,6 +239,7 @@ final class PMColors {
   final PMDynamicColor accentUnderline;
   final PMDynamicColor accentContrast;
   final PMDynamicColor accentGlow;
+  final PMDynamicColor neutralSubtle;
   final PMDynamicColor textPrimary;
   final PMDynamicColor textSecondary;
   final PMDynamicColor textMuted;

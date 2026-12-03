@@ -561,6 +561,10 @@ internal object Desktop_Azure {
                 light = PMRgba(0, 116, 200, 0.16f),
                 dark = PMRgba(0, 116, 200, 0.16f),
             ),
+            neutralSubtle = PMDynamicColor(
+                light = PMRgba(243, 245, 247, 1f),
+                dark = PMRgba(48, 50, 52, 1f),
+            ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(9, 10, 11, 1f),
                 dark = PMRgba(249, 250, 252, 1f),

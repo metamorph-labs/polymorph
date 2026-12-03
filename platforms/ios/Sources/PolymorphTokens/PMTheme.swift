@@ -698,6 +698,7 @@ public struct PMColors: Sendable, Hashable {
   public let accentUnderline: PMDynamicColor
   public let accentContrast: PMDynamicColor
   public let accentGlow: PMDynamicColor
+  public let neutralSubtle: PMDynamicColor
   public let textPrimary: PMDynamicColor
   public let textSecondary: PMDynamicColor
   public let textMuted: PMDynamicColor
@@ -774,6 +775,7 @@ public struct PMColors: Sendable, Hashable {
     accentUnderline: PMDynamicColor,
     accentContrast: PMDynamicColor,
     accentGlow: PMDynamicColor,
+    neutralSubtle: PMDynamicColor,
     textPrimary: PMDynamicColor,
     textSecondary: PMDynamicColor,
     textMuted: PMDynamicColor,
@@ -849,6 +851,7 @@ public struct PMColors: Sendable, Hashable {
     self.accentUnderline = accentUnderline
     self.accentContrast = accentContrast
     self.accentGlow = accentGlow
+    self.neutralSubtle = neutralSubtle
     self.textPrimary = textPrimary
     self.textSecondary = textSecondary
     self.textMuted = textMuted

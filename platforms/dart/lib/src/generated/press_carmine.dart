@@ -417,6 +417,7 @@ const PMTheme theme = PMTheme(
       dark: PMRgba(255, 255, 255, 1.0),
     ),
     accentGlow: PMDynamicColor(light: PMRgba(178, 69, 116, 0.22), dark: PMRgba(178, 69, 116, 0.22)),
+    neutralSubtle: PMDynamicColor(light: PMRgba(242, 239, 240, 1.0), dark: PMRgba(62, 60, 61, 1.0)),
     textPrimary: PMDynamicColor(light: PMRgba(11, 10, 10, 1.0), dark: PMRgba(251, 249, 250, 1.0)),
     textSecondary: PMDynamicColor(light: PMRgba(92, 90, 91, 1.0), dark: PMRgba(204, 202, 202, 1.0)),
     textMuted: PMDynamicColor(light: PMRgba(104, 101, 102, 1.0), dark: PMRgba(179, 176, 177, 1.0)),

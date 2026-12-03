@@ -516,6 +516,10 @@ internal object Press_Carmine {
                 light = PMRgba(178, 69, 116, 0.22f),
                 dark = PMRgba(178, 69, 116, 0.22f),
             ),
+            neutralSubtle = PMDynamicColor(
+                light = PMRgba(242, 239, 240, 1f),
+                dark = PMRgba(62, 60, 61, 1f),
+            ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(11, 10, 10, 1f),
                 dark = PMRgba(251, 249, 250, 1f),

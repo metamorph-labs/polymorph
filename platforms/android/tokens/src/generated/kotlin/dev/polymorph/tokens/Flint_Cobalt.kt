@@ -561,6 +561,10 @@ internal object Flint_Cobalt {
                 light = PMRgba(0, 121, 179, 0.16f),
                 dark = PMRgba(0, 121, 179, 0.16f),
             ),
+            neutralSubtle = PMDynamicColor(
+                light = PMRgba(232, 242, 249, 1f),
+                dark = PMRgba(42, 51, 57, 1f),
+            ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(9, 10, 11, 1f),
                 dark = PMRgba(249, 250, 252, 1f),

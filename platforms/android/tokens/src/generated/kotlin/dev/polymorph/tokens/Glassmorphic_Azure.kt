@@ -545,6 +545,10 @@ internal object Glassmorphic_Azure {
                 light = PMRgba(0, 116, 200, 0.16f),
                 dark = PMRgba(0, 116, 200, 0.16f),
             ),
+            neutralSubtle = PMDynamicColor(
+                light = PMRgba(231, 242, 253, 1f),
+                dark = PMRgba(41, 51, 61, 1f),
+            ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(9, 10, 11, 1f),
                 dark = PMRgba(249, 250, 252, 1f),
