@@ -32,7 +32,7 @@ the engine's `charts/types.ts`, and mean what `docs/charts.md` says.
 | `y` | `ChartYAxis` | — | `domain` is always `'zero'`, because a truncated bar misrepresents the value; `'auto'` is a dev-warning and ignored. `label` names the measure the values are in, which the summary sentence says once (`docs/charts.md`); no axis title is drawn |
 | `orientation` | `'vertical' \| 'horizontal'` | `'vertical'` | horizontal for long category names; never rotate a label |
 | `mode` | `'grouped' \| 'stacked' \| 'diverging'` | `'grouped'` | applies at ≥ 2 series. `stacked` with mixed-sign data is a dev-warning and renders grouped, so nothing is silently clamped (the Likert form is `diverging`, below). `diverging` is the Likert form, on `stackOffsetDiverging` (installed). **The neutral split is data logic**: the app pre-signs the values, and the member never derives a neutral key. Paint uses the arms by distance from zero on each side, an ordinal scale around a centre, which is what the arms are for. **The mixed-sign dev-warning inverts for this mode**: signed data is expected, and an all-positive or all-negative dataset is what warns |
-| `size` | `ChartSize` | `'md'` | frame heights below |
+| `size` | `ChartSize` | `'md'` | frame heights below. On a horizontal chart the frame follows its rows: it is the size's height at least, and past it takes a row per category (`--pm-chart-height-row`), so a chart of twelve bars is not drawn in the frame of three and every bar keeps a line for its name. Grouped and stacked bars count their categories, not their series |
 | `label` | `string` | required | the accessible name |
 | `locale` | `string` | — | `Intl` formats; omitted, the runtime's resolved locale |
 | `tooltip` | `ChartTooltipConfig \| false` | on, `'dot'` | `false` removes the visual layer only |
@@ -43,7 +43,8 @@ the engine's `charts/types.ts`, and mean what `docs/charts.md` says.
 | `loading` | `boolean` | `false` | refetch dims the previous frame; first render is the quiet skeleton |
 | `messages` | `ChartMessages` | English | the tier's string catalog and its localization point (`docs/charts.md`). This member uses `summary`, `activationHint` (with `onSelect`), `empty`, `noData` (a gap, in the tooltip and the live region), `quarter` (the quarter label on a quarterly date axis, such as `Q3`, or `T3` for a French host, given the year as a second argument where two quarters would read alike (`Q1 2025`), used on the ticks, the twin's first column and the live region) and the twin's three keys (`showTable`, `hideTable`, `tableLabel`). Pass all keys or none, and pass the same object to every chart on the screen. Omitting it keeps the generic English |
 
-Attributes: `data-size`, `data-state="loading" | "empty"` on the frame;
+Attributes: `data-size`, `data-state="loading" | "empty"`, and on a horizontal chart with rows
+`data-rows` (the category count, which the frame's height follows) on the frame;
 `data-orientation`, `data-mode` on the marks layer; `data-active` on the mark
 under the reading position.
 
@@ -88,6 +89,7 @@ hidden key's treatment once, for every member with a legend.
 | Part | Tokens |
 | --- | --- |
 | frame heights | `--pm-chart-height-{sm,md,lg}` — **144 / 224 / 336px** at standard density, derived from the space ladder (`space-10 + space-8` · `space-10 × 2 + space-7` · `space-10 × 3 + space-8`) so density scales them; declared only in `chart-frame.module.css` |
+| row (horizontal) | `--pm-chart-height-row`: one line of the axis label (`text.xs` size × line height) and `space-4`, **30.75px** at standard density. The band takes four fifths of it, so a bar at its cap has about 7px of air to the next. The frame is the size's height or the rows' height and the x axis's band, whichever is taller; declared only in `chart-frame.module.css` |
 | bar fill | the series `paint`: a `var(--pm-chart-N)` reference from `resolveSeries`, never a colour value |
 | bar thickness | ≤ `--pm-space-6` (24). This is a cap; bars never fill the band, and the rest of the band stays empty |
 | data-end | 4px rounded, **square at the baseline**: the engine's `BAR_END_RADIUS` constant, drawn as a path. Progress's rule applies: rounded data-ends stay at every geometry, because a square-ended mark looks like a rendering artifact |
@@ -114,34 +116,36 @@ Example data comes from Relay. Entries:
 3. **stacked** — by priority per weekday, three series (urgent/high/normal)
 4. **horizontal** — tickets by agent, five agents with long names ("Priya
    Raghunathan-Iyer" fits here without rotation)
-5. **signed single** — backlog delta by week `[+12, −8, +3, −15]` → auto `pos`/`neg`
-6. **status-toned** — SLA breaches, one series `tone="danger"`
-7. **baseline** — grouped + `baseline={{ value: 40, label: 'Target' }}`
-8. **emphasis** — grouped ×4 series, `emphasis="resolved"`
-9. **max series** — 8 series, one bar band (the case the legend is for)
-10. **y format** — compact (`{ style: 'compact' }`) on thousands-scale data
-11. **empty** — `data={[]}` (expect `data-state="empty"`)
-12. **loading** — with data (expect `data-state="loading"`)
-13. **tooltip off** — `tooltip={false}`
-14. **diverging (Likert)** — survey agreement by question, `mode="diverging"`,
+5. **horizontal, many rows** — tickets by team, twelve teams: more rows than `md` holds, so the
+   frame takes a row per team past it and names every bar (`data-rows="12"`)
+6. **signed single** — backlog delta by week `[+12, −8, +3, −15]` → auto `pos`/`neg`
+7. **status-toned** — SLA breaches, one series `tone="danger"`
+8. **baseline** — grouped + `baseline={{ value: 40, label: 'Target' }}`
+9. **emphasis** — grouped ×4 series, `emphasis="resolved"`
+10. **max series** — 8 series, one bar band (the case the legend is for)
+11. **y format** — compact (`{ style: 'compact' }`) on thousands-scale data
+12. **empty** — `data={[]}` (expect `data-state="empty"`)
+13. **loading** — with data (expect `data-state="loading"`)
+14. **tooltip off** — `tooltip={false}`
+15. **diverging (Likert)** — survey agreement by question, `mode="diverging"`,
     horizontal: pre-signed values per question (Disagree −16 · Strongly disagree
     −9 · Agree +31 · Strongly agree +14), **declared mild before extreme per
     side**. Stacking never reorders, so declaration order is how the app controls
     placement: the mild answers sit nearest zero in arm 1, and the strong answers
     stack outermost in the stronger arm, which is the reading a diverging Likert
     chart exists for
-15. **line** — tickets opened over ten weeks as bars, with the app's trailing
+16. **line** — tickets opened over ten weeks as bars, with the app's trailing
     four-week average as a `lines` entry
-16. **grouped with line** — the grouped pair, with opened last week as a line
-17. **stacked with line** — the priority stack, with the team's capacity as a line
+17. **grouped with line** — the grouped pair, with opened last week as a line
+18. **stacked with line** — the priority stack, with the team's capacity as a line
     read against each stack's total
-18. **line with a gap** — the weekly chart with one week's average `null`: the line
+19. **line with a gap** — the weekly chart with one week's average `null`: the line
     breaks there and the twin shows the missing value
-19. **signed with line** — the signed single series (arm 3 by sign) with its trend
+20. **signed with line** — the signed single series (arm 3 by sign) with its trend
     as a line, below zero at the end
-20. **long labels with line** — tickets by agent, vertical, with last month as a
+21. **long labels with line** — tickets by agent, vertical, with last month as a
     line: the band labels thin to fit, and the tooltip and the twin name every agent
-21. **selectable** — the single series with `onSelect`: the summary names the activation, and
+22. **selectable** — the single series with `onSelect`: the summary names the activation, and
     an agent can pick a bar (Agent, below)
 
 `requiredSelectors`: `[data-state='empty']`, `[data-state='loading']`,

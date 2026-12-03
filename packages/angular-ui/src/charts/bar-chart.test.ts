@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core'
 
 import { barLinesLaw } from '@polymorph/conformance/bar-lines'
+import { barRowsLaw } from '@polymorph/conformance/bar-rows'
 import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { barChartReadingLaw, type BarReadingLawProps } from '@polymorph/conformance/chart-reading'
 import { barChartMeasureLaw } from '@polymorph/conformance/chart-measure'
@@ -21,6 +22,12 @@ import { states } from './bar-chart.states'
 barLinesLaw({
   shell: 'Angular',
   // A prop the law leaves out is an input the test does not set.
+  mount: async (props) => (await mountComponent(BarChart, { ...props })).host,
+})
+
+/* A horizontal chart's height follows its rows (`@polymorph/conformance/bar-rows`). */
+barRowsLaw({
+  shell: 'Angular',
   mount: async (props) => (await mountComponent(BarChart, { ...props })).host,
 })
 

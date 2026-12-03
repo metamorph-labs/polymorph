@@ -135,6 +135,32 @@ describe('barChartModel: grouped', () => {
     expect(opened && opened.right - opened.left).toBeGreaterThan(24)
   })
 
+  it('gives a horizontal chart’s frame a row per category, whatever the series', () => {
+    expect(barChartModel(input({ orientation: 'horizontal' })).rows).toBe(3)
+    // Grouped and stacked bars count their categories, and a category met twice is one band.
+    const stacked = input({ orientation: 'horizontal', mode: 'stacked' })
+    expect(barChartModel(stacked).rows).toBe(3)
+    expect(barChartModel({ ...stacked, data: [...ROWS, ROWS[0]!] }).rows).toBe(3)
+    // It is known before the plot is measured, because the plot's height follows it.
+    expect(barChartModel(input({ orientation: 'horizontal', box: null })).rows).toBe(3)
+    // A vertical chart and an empty one take their size's height.
+    expect(barChartModel(input()).rows).toBeNull()
+    expect(barChartModel(input({ orientation: 'horizontal', data: [] })).rows).toBeNull()
+  })
+
+  it('names every category of a horizontal chart in a plot of a row each', () => {
+    const teams = Array.from({ length: 12 }, (_, index) => ({
+      day: `Team ${index + 1}`,
+      opened: 40 - index,
+      resolved: 30 - index,
+    }))
+    // Twelve rows of the frame's row token at standard density (30.75px each).
+    const model = barChartModel(
+      input({ orientation: 'horizontal', data: teams, box: { width: 400, height: 12 * 30.75 } }),
+    )
+    expect(model.axes?.y.map((tick) => tick.label)).toEqual(teams.map((row) => row.day))
+  })
+
   it('anchors the value labels at the plot’s ends when horizontal, and leaves the y axis centred', () => {
     const horizontal = barChartModel(input({ orientation: 'horizontal' }))
     const x = horizontal.axes?.x ?? []

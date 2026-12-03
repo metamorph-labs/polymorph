@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned, type ChartDatum } from '@polymorph/react'
 import { barLinesLaw } from '@polymorph/conformance/bar-lines'
+import { barRowsLaw } from '@polymorph/conformance/bar-rows'
 import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { barChartReadingLaw } from '@polymorph/conformance/chart-reading'
 import { barChartMeasureLaw } from '@polymorph/conformance/chart-measure'
@@ -45,6 +46,14 @@ describe('the closed surface', () => {
 
 /* The lines over the bars are the law every shell runs (`@polymorph/conformance/bar-lines`). */
 barLinesLaw({
+  shell: 'React',
+  async mount(props) {
+    return render(<BarChart {...props} />).container
+  },
+})
+
+/* A horizontal chart's height follows its rows (`@polymorph/conformance/bar-rows`). */
+barRowsLaw({
   shell: 'React',
   async mount(props) {
     return render(<BarChart {...props} />).container

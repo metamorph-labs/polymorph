@@ -155,250 +155,252 @@ export interface BarChartProps {
   template: `<!-- frame -->
 <figure
 [attr.class]="e1()"
-[attr.data-size]="e2()"
-[attr.data-state]="e3()"
-[attr.data-position]="e4()"
-[attr.aria-label]="e5()"
+[style.--pm-chart-rows]="e2()"
+[attr.data-size]="e3()"
+[attr.data-rows]="e4()"
+[attr.data-state]="e5()"
+[attr.data-position]="e6()"
+[attr.aria-label]="e7()"
 data-member="bar-chart"
 [pmRef]="frame"
 ><!-- region -->
 <div
-[attr.class]="e6()"
+[attr.class]="e8()"
 ><!-- y axis -->
 <div
-[attr.class]="e7()"
->@if (e8()) {<!-- y axis ticks -->
-<div
 [attr.class]="e9()"
+>@if (e10()) {<!-- y axis ticks -->
+<div
+[attr.class]="e11()"
 data-orientation="y"
 aria-hidden="true"
->@for (tick of e10(); track e11(tick)) {<span
-[attr.class]="e12()"
-[style.top]="e13(tick)"
-[attr.data-align]="e14(tick)"
->{{ e15(tick) }}</span>}</div>}</div>
+>@for (tick of e12(); track e13(tick)) {<span
+[attr.class]="e14()"
+[style.top]="e15(tick)"
+[attr.data-align]="e16(tick)"
+>{{ e17(tick) }}</span>}</div>}</div>
 <!-- plot -->
 <div
-[attr.class]="e16()"
-[pmRef]="plot"
->@if (e17()) {<div
 [attr.class]="e18()"
-><span>{{ e19() }}</span></div>} @else {<!-- surface -->
-<div
+[pmRef]="plot"
+>@if (e19()) {<div
 [attr.class]="e20()"
+><span>{{ e21() }}</span></div>} @else {<!-- surface -->
+<div
+[attr.class]="e22()"
 tabindex="0"
 role="img"
-[attr.aria-label]="e21()"
+[attr.aria-label]="e23()"
 (keydown)="h1($event)"
 (click)="h2()"
 (pointermove)="h3($event)"
 (pointerleave)="h4()"
 (blur)="h5()"
->@if (e22()) {<!-- marks -->
+>@if (e24()) {<!-- marks -->
 <svg
-[attr.class]="e23()"
-[style.--pm-chart-zero]="e24()"
-[attr.data-orientation]="e25()"
-[attr.data-mode]="e26()"
-[attr.data-reading]="e27()"
-[attr.width]="e28()"
-[attr.height]="e29()"
+[attr.class]="e25()"
+[style.--pm-chart-zero]="e26()"
+[attr.data-orientation]="e27()"
+[attr.data-mode]="e28()"
+[attr.data-reading]="e29()"
+[attr.width]="e30()"
+[attr.height]="e31()"
 aria-hidden="true"
 focusable="false"
 ><!-- grid -->
 <g
-[attr.class]="e30()"
->@for (line of e31(); track e32(line)) {<path
-[attr.d]="e33(line)"
+[attr.class]="e32()"
+>@for (line of e33(); track e34(line)) {<path
+[attr.d]="e35(line)"
 ></path>}</g>
-@if (e34()) {<!-- annotation wash -->
+@if (e36()) {<!-- annotation wash -->
 <g
-[attr.class]="e35()"
->@for (span of e36(); track e37(span)) {<rect
-[attr.class]="e38()"
-[attr.x]="e39(span)"
-[attr.y]="e40(span)"
-[attr.width]="e41(span)"
-[attr.height]="e42(span)"
+[attr.class]="e37()"
+>@for (span of e38(); track e39(span)) {<rect
+[attr.class]="e40()"
+[attr.x]="e41(span)"
+[attr.y]="e42(span)"
+[attr.width]="e43(span)"
+[attr.height]="e44(span)"
 ></rect>}</g>}
 <!-- bands -->
 <g
-[attr.class]="e43()"
->@for (band of e44(); track e45(band)) {<g
-[attr.data-active]="e46(band)"
+[attr.class]="e45()"
+>@for (band of e46(); track e47(band)) {<g
+[attr.data-active]="e48(band)"
 ><rect
-[attr.class]="e47()"
-[attr.x]="e48(band)"
-[attr.y]="e49(band)"
-[attr.width]="e50(band)"
-[attr.height]="e51(band)"
+[attr.class]="e49()"
+[attr.x]="e50(band)"
+[attr.y]="e51(band)"
+[attr.width]="e52(band)"
+[attr.height]="e53(band)"
 (pointerenter)="h6(band)"
 ></rect>
-@for (mark of e52(band); track e53(mark)) {<path
-[attr.class]="e54()"
-[style.--pm-chart-mark]="e55(mark)"
-[attr.data-active]="e56(band, mark)"
-[attr.d]="e57(mark)"
+@for (mark of e54(band); track e55(mark)) {<path
+[attr.class]="e56()"
+[style.--pm-chart-mark]="e57(mark)"
+[attr.data-active]="e58(band, mark)"
+[attr.d]="e59(mark)"
 ></path>}</g>}</g>
 <!-- zero -->
 <path
-[attr.class]="e58()"
-[attr.d]="e59()"
+[attr.class]="e60()"
+[attr.d]="e61()"
 ></path>
-@if (e60()) {<!-- annotation ink -->
+@if (e62()) {<!-- annotation ink -->
 <g
-[attr.class]="e61()"
->@for (span of e62(); track e63(span)) {<g><path
-[attr.class]="e64()"
-[attr.d]="e65(span)"
+[attr.class]="e63()"
+>@for (span of e64(); track e65(span)) {<g><path
+[attr.class]="e66()"
+[attr.d]="e67(span)"
 ></path>
 <path
-[attr.class]="e64()"
-[attr.d]="e66(span)"
+[attr.class]="e66()"
+[attr.d]="e68(span)"
 ></path></g>}
-@for (rule of e67(); track e68(rule)) {<path
-[attr.class]="e69()"
-[attr.d]="e70(rule)"
+@for (rule of e69(); track e70(rule)) {<path
+[attr.class]="e71()"
+[attr.d]="e72(rule)"
 ></path>}
-@for (mark of e71(); track e72(mark)) {<circle
-[attr.class]="e73()"
-[attr.cx]="e74(mark)"
-[attr.cy]="e75(mark)"
-[attr.r]="e76(mark)"
+@for (mark of e73(); track e74(mark)) {<circle
+[attr.class]="e75()"
+[attr.cx]="e76(mark)"
+[attr.cy]="e77(mark)"
+[attr.r]="e78(mark)"
 ></circle>}
-@for (note of e77(); track e78(note)) {<text
-[attr.class]="e79()"
-[attr.x]="e80(note)"
-[attr.y]="e81(note)"
-[attr.text-anchor]="e82(note)"
->{{ e83(note) }}</text>}</g>}
-@if (e84()) {<!-- lines -->
+@for (note of e79(); track e80(note)) {<text
+[attr.class]="e81()"
+[attr.x]="e82(note)"
+[attr.y]="e83(note)"
+[attr.text-anchor]="e84(note)"
+>{{ e85(note) }}</text>}</g>}
+@if (e86()) {<!-- lines -->
 <g
-[attr.class]="e85()"
->@for (line of e86(); track e87(line)) {<g
-[style.--pm-chart-mark]="e88(line)"
+[attr.class]="e87()"
+>@for (line of e88(); track e89(line)) {<g
+[style.--pm-chart-mark]="e90(line)"
 ><path
-[attr.class]="e89()"
-[attr.d]="e90(line)"
+[attr.class]="e91()"
+[attr.d]="e92(line)"
 ></path>
-@for (point of e91(line); track e92(point)) {<circle
-[attr.class]="e93()"
-[attr.cx]="e94(point)"
-[attr.cy]="e95(point)"
-[attr.r]="e96(point)"
-[attr.data-active]="e97(line, point)"
+@for (point of e93(line); track e94(point)) {<circle
+[attr.class]="e95()"
+[attr.cx]="e96(point)"
+[attr.cy]="e97(point)"
+[attr.r]="e98(point)"
+[attr.data-active]="e99(line, point)"
 ></circle>}</g>}</g>}</svg>}</div>}
-@if (e98()) {<!-- tooltip -->
+@if (e100()) {<!-- tooltip -->
 <div
-[attr.class]="e99()"
-[style.--pm-chart-tip-x]="e100()"
-[style.--pm-chart-tip-y]="e101()"
-[attr.data-indicator]="e102()"
-[attr.data-side]="e103()"
+[attr.class]="e101()"
+[style.--pm-chart-tip-x]="e102()"
+[style.--pm-chart-tip-y]="e103()"
+[attr.data-indicator]="e104()"
+[attr.data-side]="e105()"
 aria-hidden="true"
->@if (e104()) {<p
-[attr.class]="e105()"
->{{ e106() }}</p>}
-<ul
+>@if (e106()) {<p
 [attr.class]="e107()"
->@for (row of e108(); track e109(row)) {<li
-[attr.class]="e110()"
+>{{ e108() }}</p>}
+<ul
+[attr.class]="e109()"
+>@for (row of e110(); track e111(row)) {<li
+[attr.class]="e112()"
 ><span
-[attr.class]="e111()"
-[style.--pm-chart-key]="e112(row)"
-></span>
-<span
 [attr.class]="e113()"
->{{ e114(row) }}</span>
+[style.--pm-chart-key]="e114(row)"
+></span>
 <span
 [attr.class]="e115()"
->{{ e116(row) }}</span></li>}</ul></div>}</div>
+>{{ e116(row) }}</span>
+<span
+[attr.class]="e117()"
+>{{ e118(row) }}</span></li>}</ul></div>}</div>
 <!-- x axis -->
 <div
-[attr.class]="e117()"
->@if (e118()) {<!-- x axis ticks -->
-<div
 [attr.class]="e119()"
+>@if (e120()) {<!-- x axis ticks -->
+<div
+[attr.class]="e121()"
 data-orientation="x"
 aria-hidden="true"
->@for (tick of e120(); track e121(tick)) {<span
-[attr.class]="e122()"
-[style.left]="e123(tick)"
-[attr.data-align]="e124(tick)"
->{{ e125(tick) }}</span>}</div>}</div></div>
-@if (e126()) {@if (e127()) {<!-- legend -->
+>@for (tick of e122(); track e123(tick)) {<span
+[attr.class]="e124()"
+[style.left]="e125(tick)"
+[attr.data-align]="e126(tick)"
+>{{ e127(tick) }}</span>}</div>}</div></div>
+@if (e128()) {@if (e129()) {<!-- legend -->
 <ul
-[attr.class]="e128()"
+[attr.class]="e130()"
 data-key-shape="rect"
->@for (entry of e129(); track e130(entry)) {<li
-[attr.class]="e131()"
-[attr.data-key-shape]="e132(entry)"
-><button
+>@for (entry of e131(); track e132(entry)) {<li
 [attr.class]="e133()"
+[attr.data-key-shape]="e134(entry)"
+><button
+[attr.class]="e135()"
 type="button"
-[attr.aria-pressed]="e134(entry)"
+[attr.aria-pressed]="e136(entry)"
 (click)="h7(entry)"
 ><span
-[attr.class]="e135()"
-[style.--pm-chart-key]="e136(entry)"
+[attr.class]="e137()"
+[style.--pm-chart-key]="e138(entry)"
 aria-hidden="true"
 ></span>
-@if (e137(entry)) {<span
-[attr.class]="e138(entry)"
+@if (e139(entry)) {<span
+[attr.class]="e140(entry)"
 ><pm-icon
-[name]="e139(entry)"
+[name]="e141(entry)"
 size="sm"
 ></pm-icon></span>}
 <span
-[attr.class]="e140()"
->{{ e141(entry) }}</span></button></li>}</ul>}}
+[attr.class]="e142()"
+>{{ e143(entry) }}</span></button></li>}</ul>}}
 <!-- summary -->
 <span
-[attr.class]="e142()"
->{{ e143() }}</span>
+[attr.class]="e144()"
+>{{ e145() }}</span>
 <!-- twin -->
 <div
-[attr.class]="e144()"
-[attr.data-state]="e145()"
-><div
 [attr.class]="e146()"
+[attr.data-state]="e147()"
+><div
+[attr.class]="e148()"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
 icon="table"
-[iconOnly]="e147()"
-[label]="e148()"
+[iconOnly]="e149()"
+[label]="e150()"
 (click)="h8()"
 ></pm-button></div>
-@if (e149()) {<div
-[attr.class]="e150()"
+@if (e151()) {<div
+[attr.class]="e152()"
 ><pm-table
-[label]="e151()"
-[caption]="e152()"
+[label]="e153()"
+[caption]="e154()"
 ><thead
 pmTableHead
 ><tr
 pmTableRow
->@for (column of e153(); track e154(column)) {<th
+>@for (column of e155(); track e156(column)) {<th
 pmTableHeader
-[numeric]="e155(column)"
->{{ e156(column) }}</th>}</tr></thead>
+[numeric]="e157(column)"
+>{{ e158(column) }}</th>}</tr></thead>
 <tbody
 pmTableBody
->@for (row of e157(); track e158($index); let line = $index) {<tr
+>@for (row of e159(); track e160($index); let line = $index) {<tr
 pmTableRow
->@for (cell of e159(row); track e160($index); let cellIndex = $index) {<td
+>@for (cell of e161(row); track e162($index); let cellIndex = $index) {<td
 pmTableCell
-[numeric]="e161(cellIndex)"
->{{ e162(cell) }}</td>}</tr>}</tbody></pm-table></div>}</div>
+[numeric]="e163(cellIndex)"
+>{{ e164(cell) }}</td>}</tr>}</tbody></pm-table></div>}</div>
 <!-- live region -->
 <span
-[attr.class]="e142()"
+[attr.class]="e144()"
 ><div
 aria-live="polite"
 aria-atomic="true"
->{{ e163() }}</div></span></figure>`,
+>{{ e165() }}</div></span></figure>`,
 })
 export class BarChart {
   /**
@@ -632,91 +634,99 @@ export class BarChart {
   }
 
   protected e2() {
-    return this.$p.size
+    return this.model.value.rows ?? undefined
   }
 
   protected e3() {
-    return this.model.value.state
+    return this.$p.size
   }
 
   protected e4() {
-    return this.view.value.active ? this.view.value.index : undefined
+    return this.model.value.rows
   }
 
   protected e5() {
-    return this.$p.label
+    return this.model.value.state
   }
 
   protected e6() {
-    return chartFrame.region
+    return this.view.value.active ? this.view.value.index : undefined
   }
 
   protected e7() {
-    return chartFrame.yAxis
+    return this.$p.label
   }
 
   protected e8() {
-    return this.model.value.axes?.y !== undefined
+    return chartFrame.region
   }
 
   protected e9() {
+    return chartFrame.yAxis
+  }
+
+  protected e10() {
+    return this.model.value.axes?.y !== undefined
+  }
+
+  protected e11() {
     if (!(this.model.value.axes?.y !== undefined)) return undefined as never
     return chartAxis.axis
   }
 
-  e10() {
+  e12() {
     if (!(this.model.value.axes?.y !== undefined)) return undefined as never
     return this.model.value.axes?.y ?? []
   }
 
-  protected e11(tick: Each<ReturnType<BarChart['e10']>>) {
+  protected e13(tick: Each<ReturnType<BarChart['e12']>>) {
     return tick.key
   }
 
-  protected e12() {
+  protected e14() {
     if (!(this.model.value.axes?.y !== undefined)) return undefined as never
     return chartAxis.tick
   }
 
-  protected e13(tick: Each<ReturnType<BarChart['e10']>>) {
+  protected e15(tick: Each<ReturnType<BarChart['e12']>>) {
     if (!(this.model.value.axes?.y !== undefined)) return undefined as never
     return `${tick.at}px`
   }
 
-  protected e14(tick: Each<ReturnType<BarChart['e10']>>) {
+  protected e16(tick: Each<ReturnType<BarChart['e12']>>) {
     if (!(this.model.value.axes?.y !== undefined)) return undefined as never
     return tick.align
   }
 
-  protected e15(tick: Each<ReturnType<BarChart['e10']>>) {
+  protected e17(tick: Each<ReturnType<BarChart['e12']>>) {
     if (!(this.model.value.axes?.y !== undefined)) return undefined as never
     return tick.label
   }
 
-  protected e16() {
+  protected e18() {
     return chartFrame.plot
   }
 
-  protected e17() {
+  protected e19() {
     return this.model.value.state === 'empty'
   }
 
-  protected e18() {
+  protected e20() {
     if (!(this.model.value.state === 'empty')) return undefined as never
     return chartFrame.empty
   }
 
-  protected e19() {
+  protected e21() {
     if (!(this.model.value.state === 'empty')) return undefined as never
     return this.$p.messages.empty
   }
 
-  protected e20() {
+  protected e22() {
     if (this.model.value.state === 'empty') return undefined as never
     return styles.surface
   }
 
-  protected e21() {
+  protected e23() {
     if (this.model.value.state === 'empty') return undefined as never
     return this.$p.label
   }
@@ -746,215 +756,215 @@ export class BarChart {
     this.reading.value.clear()
   }
 
-  protected e22() {
-    if (this.model.value.state === 'empty') return undefined as never
-    return this.model.value.plot !== null
-  }
-
-  protected e23() {
-    if (this.model.value.state === 'empty') return undefined as never
-    if (!(this.model.value.plot !== null)) return undefined as never
-    return styles.marks
-  }
-
   protected e24() {
     if (this.model.value.state === 'empty') return undefined as never
-    if (!(this.model.value.plot !== null)) return undefined as never
-    return `${this.model.value.plot?.zero}px`
+    return this.model.value.plot !== null
   }
 
   protected e25() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
-    return this.$p.orientation
+    return styles.marks
   }
 
   protected e26() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
-    return this.model.value.drawn
+    return `${this.model.value.plot?.zero}px`
   }
 
   protected e27() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
-    return this.view.value.active ? '' : undefined
+    return this.$p.orientation
   }
 
   protected e28() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
-    return this.model.value.plot?.width
+    return this.model.value.drawn
   }
 
   protected e29() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
-    return this.model.value.plot?.height
+    return this.view.value.active ? '' : undefined
   }
 
   protected e30() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
+    return this.model.value.plot?.width
+  }
+
+  protected e31() {
+    if (this.model.value.state === 'empty') return undefined as never
+    if (!(this.model.value.plot !== null)) return undefined as never
+    return this.model.value.plot?.height
+  }
+
+  protected e32() {
+    if (this.model.value.state === 'empty') return undefined as never
+    if (!(this.model.value.plot !== null)) return undefined as never
     return styles.grid
   }
 
-  e31() {
+  e33() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return this.model.value.plot?.grid ?? []
   }
 
-  protected e32(line: Each<ReturnType<BarChart['e31']>>) {
+  protected e34(line: Each<ReturnType<BarChart['e33']>>) {
     return line.key
   }
 
-  protected e33(line: Each<ReturnType<BarChart['e31']>>) {
+  protected e35(line: Each<ReturnType<BarChart['e33']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return line.d
   }
 
-  protected e34() {
+  protected e36() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return (this.model.value.plot?.wash ?? []).length > 0
   }
 
-  protected e35() {
+  protected e37() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.wash ?? []).length > 0)) return undefined as never
     return chartNotes.washes
   }
 
-  e36() {
+  e38() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.wash ?? []).length > 0)) return undefined as never
     return this.model.value.plot?.wash ?? []
   }
 
-  protected e37(span: Each<ReturnType<BarChart['e36']>>) {
+  protected e39(span: Each<ReturnType<BarChart['e38']>>) {
     return span.key
   }
 
-  protected e38() {
+  protected e40() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.wash ?? []).length > 0)) return undefined as never
     return chartNotes.span
   }
 
-  protected e39(span: Each<ReturnType<BarChart['e36']>>) {
+  protected e41(span: Each<ReturnType<BarChart['e38']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.wash ?? []).length > 0)) return undefined as never
     return span.x
   }
 
-  protected e40(span: Each<ReturnType<BarChart['e36']>>) {
+  protected e42(span: Each<ReturnType<BarChart['e38']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.wash ?? []).length > 0)) return undefined as never
     return span.y
   }
 
-  protected e41(span: Each<ReturnType<BarChart['e36']>>) {
+  protected e43(span: Each<ReturnType<BarChart['e38']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.wash ?? []).length > 0)) return undefined as never
     return span.width
   }
 
-  protected e42(span: Each<ReturnType<BarChart['e36']>>) {
+  protected e44(span: Each<ReturnType<BarChart['e38']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.wash ?? []).length > 0)) return undefined as never
     return span.height
   }
 
-  protected e43() {
+  protected e45() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return styles.bands
   }
 
-  e44() {
+  e46() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return this.model.value.plot?.bands ?? []
   }
 
-  protected e45(band: Each<ReturnType<BarChart['e44']>>) {
+  protected e47(band: Each<ReturnType<BarChart['e46']>>) {
     return band.key
   }
 
-  protected e46(band: Each<ReturnType<BarChart['e44']>>) {
+  protected e48(band: Each<ReturnType<BarChart['e46']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return this.view.value.index === band.index ? '' : undefined
   }
 
-  protected e47() {
+  protected e49() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return styles.hit
   }
 
-  protected e48(band: Each<ReturnType<BarChart['e44']>>) {
+  protected e50(band: Each<ReturnType<BarChart['e46']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return band.hit.x
   }
 
-  protected e49(band: Each<ReturnType<BarChart['e44']>>) {
+  protected e51(band: Each<ReturnType<BarChart['e46']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return band.hit.y
   }
 
-  protected e50(band: Each<ReturnType<BarChart['e44']>>) {
+  protected e52(band: Each<ReturnType<BarChart['e46']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return band.hit.width
   }
 
-  protected e51(band: Each<ReturnType<BarChart['e44']>>) {
+  protected e53(band: Each<ReturnType<BarChart['e46']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return band.hit.height
   }
 
-  protected h6(band: Each<ReturnType<BarChart['e44']>>): void {
+  protected h6(band: Each<ReturnType<BarChart['e46']>>): void {
     if (this.model.value.state === 'empty') return
     if (!(this.model.value.plot !== null)) return
     this.reading.value.moveTo(band.index, this.reading.value.now().series)
   }
 
-  e52(band: Each<ReturnType<BarChart['e44']>>) {
+  e54(band: Each<ReturnType<BarChart['e46']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return band.marks
   }
 
-  protected e53(mark: Each<ReturnType<BarChart['e52']>>) {
+  protected e55(mark: Each<ReturnType<BarChart['e54']>>) {
     return mark.key
   }
 
-  protected e54() {
+  protected e56() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return styles.bar
   }
 
-  protected e55(mark: Each<ReturnType<BarChart['e52']>>) {
+  protected e57(mark: Each<ReturnType<BarChart['e54']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return mark.paint
   }
 
-  protected e56(band: Each<ReturnType<BarChart['e44']>>, mark: Each<ReturnType<BarChart['e52']>>) {
+  protected e58(band: Each<ReturnType<BarChart['e46']>>, mark: Each<ReturnType<BarChart['e54']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return this.view.value.index === band.index && this.view.value.series === mark.series
@@ -962,264 +972,264 @@ export class BarChart {
       : undefined
   }
 
-  protected e57(mark: Each<ReturnType<BarChart['e52']>>) {
+  protected e59(mark: Each<ReturnType<BarChart['e54']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return mark.d
   }
 
-  protected e58() {
+  protected e60() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return styles.zero
   }
 
-  protected e59() {
+  protected e61() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return this.model.value.plot?.zeroRule
   }
 
-  protected e60() {
+  protected e62() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return (this.model.value.plot?.ink ?? null) !== null
   }
 
-  protected e61() {
+  protected e63() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return chartNotes.ink
   }
 
-  e62() {
+  e64() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return (this.model.value.plot?.ink ?? null)?.spans ?? []
   }
 
-  protected e63(span: Each<ReturnType<BarChart['e62']>>) {
+  protected e65(span: Each<ReturnType<BarChart['e64']>>) {
     return span.key
   }
 
-  protected e64() {
+  protected e66() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return chartNotes.edge
   }
 
-  protected e65(span: Each<ReturnType<BarChart['e62']>>) {
+  protected e67(span: Each<ReturnType<BarChart['e64']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return span.from
   }
 
-  protected e66(span: Each<ReturnType<BarChart['e62']>>) {
+  protected e68(span: Each<ReturnType<BarChart['e64']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return span.to
   }
 
-  e67() {
+  e69() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return (this.model.value.plot?.ink ?? null)?.rules ?? []
   }
 
-  protected e68(rule: Each<ReturnType<BarChart['e67']>>) {
+  protected e70(rule: Each<ReturnType<BarChart['e69']>>) {
     return rule.key
   }
 
-  protected e69() {
+  protected e71() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return chartNotes.rule
   }
 
-  protected e70(rule: Each<ReturnType<BarChart['e67']>>) {
+  protected e72(rule: Each<ReturnType<BarChart['e69']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return rule.d
   }
 
-  e71() {
+  e73() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return (this.model.value.plot?.ink ?? null)?.marks ?? []
   }
 
-  protected e72(mark: Each<ReturnType<BarChart['e71']>>) {
+  protected e74(mark: Each<ReturnType<BarChart['e73']>>) {
     return mark.key
   }
 
-  protected e73() {
+  protected e75() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return chartNotes.mark
   }
 
-  protected e74(mark: Each<ReturnType<BarChart['e71']>>) {
+  protected e76(mark: Each<ReturnType<BarChart['e73']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return mark.cx
   }
 
-  protected e75(mark: Each<ReturnType<BarChart['e71']>>) {
+  protected e77(mark: Each<ReturnType<BarChart['e73']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return mark.cy
   }
 
-  protected e76(mark: Each<ReturnType<BarChart['e71']>>) {
+  protected e78(mark: Each<ReturnType<BarChart['e73']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return mark.r
   }
 
-  e77() {
+  e79() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return (this.model.value.plot?.ink ?? null)?.labels ?? []
   }
 
-  protected e78(note: Each<ReturnType<BarChart['e77']>>) {
+  protected e80(note: Each<ReturnType<BarChart['e79']>>) {
     return note.key
   }
 
-  protected e79() {
+  protected e81() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return chartNotes.label
   }
 
-  protected e80(note: Each<ReturnType<BarChart['e77']>>) {
+  protected e82(note: Each<ReturnType<BarChart['e79']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return note.x
   }
 
-  protected e81(note: Each<ReturnType<BarChart['e77']>>) {
+  protected e83(note: Each<ReturnType<BarChart['e79']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return note.y
   }
 
-  protected e82(note: Each<ReturnType<BarChart['e77']>>) {
+  protected e84(note: Each<ReturnType<BarChart['e79']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return note.anchor
   }
 
-  protected e83(note: Each<ReturnType<BarChart['e77']>>) {
+  protected e85(note: Each<ReturnType<BarChart['e79']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.ink ?? null) !== null)) return undefined as never
     return note.text
   }
 
-  protected e84() {
+  protected e86() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     return (this.model.value.plot?.lines ?? []).length > 0
   }
 
-  protected e85() {
+  protected e87() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.lines ?? []).length > 0)) return undefined as never
     return styles.lines
   }
 
-  e86() {
+  e88() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.lines ?? []).length > 0)) return undefined as never
     return this.model.value.plot?.lines ?? []
   }
 
-  protected e87(line: Each<ReturnType<BarChart['e86']>>) {
+  protected e89(line: Each<ReturnType<BarChart['e88']>>) {
     return line.key
   }
 
-  protected e88(line: Each<ReturnType<BarChart['e86']>>) {
+  protected e90(line: Each<ReturnType<BarChart['e88']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.lines ?? []).length > 0)) return undefined as never
     return line.paint
   }
 
-  protected e89() {
+  protected e91() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.lines ?? []).length > 0)) return undefined as never
     return styles.line
   }
 
-  protected e90(line: Each<ReturnType<BarChart['e86']>>) {
+  protected e92(line: Each<ReturnType<BarChart['e88']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.lines ?? []).length > 0)) return undefined as never
     return line.d
   }
 
-  e91(line: Each<ReturnType<BarChart['e86']>>) {
+  e93(line: Each<ReturnType<BarChart['e88']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.lines ?? []).length > 0)) return undefined as never
     return line.points
   }
 
-  protected e92(point: Each<ReturnType<BarChart['e91']>>) {
+  protected e94(point: Each<ReturnType<BarChart['e93']>>) {
     return point.key
   }
 
-  protected e93() {
+  protected e95() {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.lines ?? []).length > 0)) return undefined as never
     return styles.point
   }
 
-  protected e94(point: Each<ReturnType<BarChart['e91']>>) {
+  protected e96(point: Each<ReturnType<BarChart['e93']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.lines ?? []).length > 0)) return undefined as never
     return point.cx
   }
 
-  protected e95(point: Each<ReturnType<BarChart['e91']>>) {
+  protected e97(point: Each<ReturnType<BarChart['e93']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.lines ?? []).length > 0)) return undefined as never
     return point.cy
   }
 
-  protected e96(point: Each<ReturnType<BarChart['e91']>>) {
+  protected e98(point: Each<ReturnType<BarChart['e93']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.lines ?? []).length > 0)) return undefined as never
     return point.r
   }
 
-  protected e97(line: Each<ReturnType<BarChart['e86']>>, point: Each<ReturnType<BarChart['e91']>>) {
+  protected e99(line: Each<ReturnType<BarChart['e88']>>, point: Each<ReturnType<BarChart['e93']>>) {
     if (this.model.value.state === 'empty') return undefined as never
     if (!(this.model.value.plot !== null)) return undefined as never
     if (!((this.model.value.plot?.lines ?? []).length > 0)) return undefined as never
@@ -1229,267 +1239,267 @@ export class BarChart {
       : undefined
   }
 
-  protected e98() {
-    return this.readout.value.tooltip !== null
-  }
-
-  protected e99() {
-    if (!(this.readout.value.tooltip !== null)) return undefined as never
-    return chartTooltip.tooltip
-  }
-
   protected e100() {
-    if (!(this.readout.value.tooltip !== null)) return undefined as never
-    return `${this.readout.value.tooltip?.x}px`
+    return this.readout.value.tooltip !== null
   }
 
   protected e101() {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
-    return `${this.readout.value.tooltip?.y}px`
+    return chartTooltip.tooltip
   }
 
   protected e102() {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
-    return this.readout.value.tooltip?.indicator
+    return `${this.readout.value.tooltip?.x}px`
   }
 
   protected e103() {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
-    return this.readout.value.tooltip?.side
+    return `${this.readout.value.tooltip?.y}px`
   }
 
   protected e104() {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
-    return this.readout.value.tooltip?.header !== undefined
+    return this.readout.value.tooltip?.indicator
   }
 
   protected e105() {
+    if (!(this.readout.value.tooltip !== null)) return undefined as never
+    return this.readout.value.tooltip?.side
+  }
+
+  protected e106() {
+    if (!(this.readout.value.tooltip !== null)) return undefined as never
+    return this.readout.value.tooltip?.header !== undefined
+  }
+
+  protected e107() {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
     if (!(this.readout.value.tooltip?.header !== undefined)) return undefined as never
     return chartTooltip.header
   }
 
-  protected e106() {
+  protected e108() {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
     if (!(this.readout.value.tooltip?.header !== undefined)) return undefined as never
     return this.readout.value.tooltip?.header
   }
 
-  protected e107() {
+  protected e109() {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
     return chartTooltip.rows
   }
 
-  e108() {
+  e110() {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
     return this.readout.value.tooltip?.rows ?? []
   }
 
-  protected e109(row: Each<ReturnType<BarChart['e108']>>) {
+  protected e111(row: Each<ReturnType<BarChart['e110']>>) {
     return row.key
   }
 
-  protected e110() {
+  protected e112() {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
     return chartTooltip.row
   }
 
-  protected e111() {
+  protected e113() {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
     return chartTooltip.key
   }
 
-  protected e112(row: Each<ReturnType<BarChart['e108']>>) {
+  protected e114(row: Each<ReturnType<BarChart['e110']>>) {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
     return row.paint
   }
 
-  protected e113() {
+  protected e115() {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
     return chartTooltip.value
   }
 
-  protected e114(row: Each<ReturnType<BarChart['e108']>>) {
+  protected e116(row: Each<ReturnType<BarChart['e110']>>) {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
     return row.value
   }
 
-  protected e115() {
+  protected e117() {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
     return chartTooltip.label
   }
 
-  protected e116(row: Each<ReturnType<BarChart['e108']>>) {
+  protected e118(row: Each<ReturnType<BarChart['e110']>>) {
     if (!(this.readout.value.tooltip !== null)) return undefined as never
     return row.label
   }
 
-  protected e117() {
+  protected e119() {
     return chartFrame.xAxis
   }
 
-  protected e118() {
+  protected e120() {
     return this.model.value.axes?.x !== undefined
   }
 
-  protected e119() {
+  protected e121() {
     if (!(this.model.value.axes?.x !== undefined)) return undefined as never
     return chartAxis.axis
   }
 
-  e120() {
+  e122() {
     if (!(this.model.value.axes?.x !== undefined)) return undefined as never
     return this.model.value.axes?.x ?? []
   }
 
-  protected e121(tick: Each<ReturnType<BarChart['e120']>>) {
+  protected e123(tick: Each<ReturnType<BarChart['e122']>>) {
     return tick.key
   }
 
-  protected e122() {
+  protected e124() {
     if (!(this.model.value.axes?.x !== undefined)) return undefined as never
     return chartAxis.tick
   }
 
-  protected e123(tick: Each<ReturnType<BarChart['e120']>>) {
+  protected e125(tick: Each<ReturnType<BarChart['e122']>>) {
     if (!(this.model.value.axes?.x !== undefined)) return undefined as never
     return `${tick.at}px`
   }
 
-  protected e124(tick: Each<ReturnType<BarChart['e120']>>) {
+  protected e126(tick: Each<ReturnType<BarChart['e122']>>) {
     if (!(this.model.value.axes?.x !== undefined)) return undefined as never
     return tick.align
   }
 
-  protected e125(tick: Each<ReturnType<BarChart['e120']>>) {
+  protected e127(tick: Each<ReturnType<BarChart['e122']>>) {
     if (!(this.model.value.axes?.x !== undefined)) return undefined as never
     return tick.label
   }
 
-  protected e126() {
+  protected e128() {
     return this.model.value.legend
   }
 
-  protected e127() {
+  protected e129() {
     if (!this.model.value.legend) return undefined as never
     return this.model.value.painted.length > 0
   }
 
-  protected e128() {
+  protected e130() {
     if (!this.model.value.legend) return undefined as never
     if (!(this.model.value.painted.length > 0)) return undefined as never
     return styles.legend
   }
 
-  e129() {
+  e131() {
     if (!this.model.value.legend) return undefined as never
     if (!(this.model.value.painted.length > 0)) return undefined as never
     return this.model.value.painted
   }
 
-  protected e130(entry: Each<ReturnType<BarChart['e129']>>) {
+  protected e132(entry: Each<ReturnType<BarChart['e131']>>) {
     return entry.key
-  }
-
-  protected e131() {
-    if (!this.model.value.legend) return undefined as never
-    if (!(this.model.value.painted.length > 0)) return undefined as never
-    return chartLegend.item
-  }
-
-  protected e132(entry: Each<ReturnType<BarChart['e129']>>) {
-    if (!this.model.value.legend) return undefined as never
-    if (!(this.model.value.painted.length > 0)) return undefined as never
-    return this.model.value.lineKeys.includes(entry.key) ? 'line' : undefined
   }
 
   protected e133() {
     if (!this.model.value.legend) return undefined as never
     if (!(this.model.value.painted.length > 0)) return undefined as never
-    return chartLegend.key
+    return chartLegend.item
   }
 
-  protected e134(entry: Each<ReturnType<BarChart['e129']>>) {
+  protected e134(entry: Each<ReturnType<BarChart['e131']>>) {
     if (!this.model.value.legend) return undefined as never
     if (!(this.model.value.painted.length > 0)) return undefined as never
-    return this.hidden.value.has(entry.key) ? 'false' : 'true'
-  }
-
-  protected h7(entry: Each<ReturnType<BarChart['e129']>>): void {
-    if (!this.model.value.legend) return
-    if (!(this.model.value.painted.length > 0)) return
-    this.hidden.value = toggleSeries(this.hidden.value, entry.key)
+    return this.model.value.lineKeys.includes(entry.key) ? 'line' : undefined
   }
 
   protected e135() {
     if (!this.model.value.legend) return undefined as never
     if (!(this.model.value.painted.length > 0)) return undefined as never
+    return chartLegend.key
+  }
+
+  protected e136(entry: Each<ReturnType<BarChart['e131']>>) {
+    if (!this.model.value.legend) return undefined as never
+    if (!(this.model.value.painted.length > 0)) return undefined as never
+    return this.hidden.value.has(entry.key) ? 'false' : 'true'
+  }
+
+  protected h7(entry: Each<ReturnType<BarChart['e131']>>): void {
+    if (!this.model.value.legend) return
+    if (!(this.model.value.painted.length > 0)) return
+    this.hidden.value = toggleSeries(this.hidden.value, entry.key)
+  }
+
+  protected e137() {
+    if (!this.model.value.legend) return undefined as never
+    if (!(this.model.value.painted.length > 0)) return undefined as never
     return chartLegend.swatch
   }
 
-  protected e136(entry: Each<ReturnType<BarChart['e129']>>) {
+  protected e138(entry: Each<ReturnType<BarChart['e131']>>) {
     if (!this.model.value.legend) return undefined as never
     if (!(this.model.value.painted.length > 0)) return undefined as never
     return entry.paint
   }
 
-  protected e137(entry: Each<ReturnType<BarChart['e129']>>) {
+  protected e139(entry: Each<ReturnType<BarChart['e131']>>) {
     if (!this.model.value.legend) return undefined as never
     if (!(this.model.value.painted.length > 0)) return undefined as never
     return entry.icon !== undefined
   }
 
-  protected e138(entry: Each<ReturnType<BarChart['e129']>>) {
+  protected e140(entry: Each<ReturnType<BarChart['e131']>>) {
     if (!this.model.value.legend) return undefined as never
     if (!(this.model.value.painted.length > 0)) return undefined as never
     if (!(entry.icon !== undefined)) return undefined as never
     return chartLegend.glyph
   }
 
-  protected e139(entry: Each<ReturnType<BarChart['e129']>>): IconProps['name'] {
+  protected e141(entry: Each<ReturnType<BarChart['e131']>>): IconProps['name'] {
     if (!this.model.value.legend) return undefined as never
     if (!(this.model.value.painted.length > 0)) return undefined as never
     if (!(entry.icon !== undefined)) return undefined as never
     return entry.icon
   }
 
-  protected e140() {
+  protected e142() {
     if (!this.model.value.legend) return undefined as never
     if (!(this.model.value.painted.length > 0)) return undefined as never
     return chartLegend.label
   }
 
-  protected e141(entry: Each<ReturnType<BarChart['e129']>>) {
+  protected e143(entry: Each<ReturnType<BarChart['e131']>>) {
     if (!this.model.value.legend) return undefined as never
     if (!(this.model.value.painted.length > 0)) return undefined as never
     return entry.label
   }
 
-  protected e142() {
+  protected e144() {
     return a11y.visuallyHidden
   }
 
-  protected e143() {
+  protected e145() {
     return this.model.value.summary
   }
 
-  protected e144() {
+  protected e146() {
     return chartTwin.twin
   }
 
-  protected e145() {
+  protected e147() {
     return this.twinOpen.value ? 'open' : 'closed'
   }
 
-  protected e146() {
+  protected e148() {
     return chartTwin.toggle
   }
 
-  protected e147(): ButtonProps['iconOnly'] {
+  protected e149(): ButtonProps['iconOnly'] {
     return true
   }
 
-  protected e148(): ButtonProps['label'] {
+  protected e150(): ButtonProps['label'] {
     return this.twinOpen.value
       ? this.$p.messages.hideTable(this.$p.label)
       : this.$p.messages.showTable(this.$p.label)
@@ -1499,73 +1509,73 @@ export class BarChart {
     this.twinOpen.value = !this.twinOpen.value
   }
 
-  protected e149() {
+  protected e151() {
     return this.twinOpen.value
   }
 
-  protected e150() {
+  protected e152() {
     if (!this.twinOpen.value) return undefined as never
     return chartTwin.table
   }
 
-  protected e151(): TableProps['label'] {
+  protected e153(): TableProps['label'] {
     if (!this.twinOpen.value) return undefined as never
     return this.$p.messages.tableLabel(this.$p.label)
   }
 
-  protected e152(): TableProps['caption'] {
+  protected e154(): TableProps['caption'] {
     if (!this.twinOpen.value) return undefined as never
     return this.$p.messages.tableLabel(this.$p.label)
   }
 
-  e153() {
+  e155() {
     if (!this.twinOpen.value) return undefined as never
     return this.model.value.twin.columns
   }
 
-  protected e154(column: Each<ReturnType<BarChart['e153']>>) {
+  protected e156(column: Each<ReturnType<BarChart['e155']>>) {
     return column.key
   }
 
-  protected e155(column: Each<ReturnType<BarChart['e153']>>): TableHeaderProps['numeric'] {
+  protected e157(column: Each<ReturnType<BarChart['e155']>>): TableHeaderProps['numeric'] {
     if (!this.twinOpen.value) return undefined as never
     return column.numeric
   }
 
-  protected e156(column: Each<ReturnType<BarChart['e153']>>) {
+  protected e158(column: Each<ReturnType<BarChart['e155']>>) {
     if (!this.twinOpen.value) return undefined as never
     return column.label
   }
 
-  e157() {
+  e159() {
     if (!this.twinOpen.value) return undefined as never
     return this.model.value.twin.rows
   }
 
-  protected e158(line: number) {
+  protected e160(line: number) {
     return line
   }
 
-  e159(row: Each<ReturnType<BarChart['e157']>>) {
+  e161(row: Each<ReturnType<BarChart['e159']>>) {
     if (!this.twinOpen.value) return undefined as never
     return row
   }
 
-  protected e160(cellIndex: number) {
+  protected e162(cellIndex: number) {
     return this.model.value.twin.columns[cellIndex]?.key ?? cellIndex
   }
 
-  protected e161(cellIndex: number): TableCellProps['numeric'] {
+  protected e163(cellIndex: number): TableCellProps['numeric'] {
     if (!this.twinOpen.value) return undefined as never
     return this.model.value.twin.columns[cellIndex]?.numeric
   }
 
-  protected e162(cell: Each<ReturnType<BarChart['e159']>>) {
+  protected e164(cell: Each<ReturnType<BarChart['e161']>>) {
     if (!this.twinOpen.value) return undefined as never
     return cell === '' ? '—' : cell
   }
 
-  protected e163() {
+  protected e165() {
     return this.readout.value.announcement
   }
 

@@ -1,4 +1,5 @@
 import { barLinesLaw } from '@polymorph/conformance/bar-lines'
+import { barRowsLaw } from '@polymorph/conformance/bar-rows'
 import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { barChartReadingLaw } from '@polymorph/conformance/chart-reading'
 import { barChartMeasureLaw } from '@polymorph/conformance/chart-measure'
@@ -18,6 +19,12 @@ import './BarChart'
  * mounts each entry as the page's markup.
  */
 barLinesLaw({
+  shell: 'Elements',
+  mount: async (props) => (await mountElement('poly-bar-chart', props)).host,
+})
+
+/* A horizontal chart's height follows its rows (`@polymorph/conformance/bar-rows`). */
+barRowsLaw({
   shell: 'Elements',
   mount: async (props) => (await mountElement('poly-bar-chart', props)).host,
 })

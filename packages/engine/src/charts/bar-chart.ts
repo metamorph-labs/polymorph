@@ -14,7 +14,7 @@ import { DEFAULT_CHART_MESSAGES } from './messages'
 import { linePath, type MaybePoint } from './paths'
 import type { ReadingPosition, ReadingView } from './reading'
 import { announcement, readingRows, seriesAnnouncement, twinColumns, twinRows } from './readout'
-import { seriesValues } from './scales'
+import { bandDomain, seriesValues } from './scales'
 import {
   divergingArms,
   emphasised,
@@ -184,6 +184,14 @@ export interface BarChartModel {
   axes: { y: AxisTick[]; x: AxisTick[] } | null
   /** Each row's centre along the band axis, in px, for the pointer. */
   positions: (number | null)[]
+  /**
+   * How many rows the frame's height follows: the bands of a horizontal chart,
+   * one per category however many series it groups or stacks. The frame takes
+   * a row (`--pm-chart-height-row`) per band past its size's height, so every
+   * band keeps a line for its name. `null` on a vertical chart and on a chart
+   * with no rows, whose height is its size's.
+   */
+  rows: number | null
   /** The marks, or `null` before the plot is measured. */
   plot: BarPlot | null
 }
@@ -638,6 +646,7 @@ export function barChartModel(input: BarChartInput): BarChartModel {
     },
     axes,
     positions: geometry?.positions ?? [],
+    rows: vertical || data.length === 0 ? null : bandDomain(data, x.key).length,
     plot,
   }
 }

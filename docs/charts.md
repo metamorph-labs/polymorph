@@ -87,6 +87,7 @@ per mode, and frame heights the **chart frame declares**.
 | `--pm-chart-grid`, `--pm-chart-axis` | theme | hairline gridlines; the zero baseline and annotation ink |
 | `--pm-chart-cap` | theme | an integer, not a colour: how many series an any-neighbour form may carry in this palette |
 | `--pm-chart-height-sm` / `-md` / `-lg` | `packages/recipes/src/charts/frame/chart-frame.module.css` | frame heights: 144 / 224 / 336px at standard density, written as `calc()` over the space ladder so density scales them |
+| `--pm-chart-height-row` | `packages/recipes/src/charts/frame/chart-frame.module.css` | one row of a horizontal `BarChart`: a line of `text.xs` and `space-4`, 30.75px at standard density |
 
 The colour roles are defined in
 [`packages/theme/src/roles.ts`](../packages/theme/src/roles.ts) (`CHART_ROLES`), resolved in
@@ -436,7 +437,9 @@ chart and no prop can carry a raw colour, a formatter function or a draw callbac
   name each value by its series and leave the measure out. A `Histogram`'s `x.label` and
   `y.label` head its range and count columns, and `y.label` also names the count in its
   tooltip, because a sample has no series to name it.
-- **`size`** — `sm | md | lg` sets the frame height. Width always follows the container.
+- **`size`** — `sm | md | lg` sets the frame height. Width always follows the container. A
+  horizontal `BarChart` takes the size's height at least and a row per category past it (the
+  frame, below).
 - **`label`** is required: it is the accessible name.
 - **`locale`** — `Intl` formats with it. When it is omitted, the runtime's resolved locale
   applies.
@@ -460,6 +463,12 @@ Solid and Angular members draw the same anatomy from the description builders in
 - **The plot region is a 2×2 CSS grid** (`auto 1fr` × `1fr auto`): the y column sizes to
   its widest tick label and the x row to one line of text. The frame height therefore
   *includes* the x-axis band, and a chart never contains a nested scrollbar.
+- **A horizontal `BarChart`'s height follows its rows.** Its categories stack down the plot,
+  so the frame takes the size's height at least, and past it a row per category
+  (`--pm-chart-height-row`: one line of the axis label and `space-4`) and the x axis's band.
+  The engine gives the count (the model's `rows`, the categories, whatever the series), and the
+  frame carries it as `data-rows` and `--pm-chart-rows`. A chart of three bars is as tall as
+  the charts beside it, and one of twelve is taller and names every bar.
 - **Width is measured, never scaled.** The plot cell is observed with `ResizeObserver` (the
   engine's `observeBox`, which React's `useMeasuredBox` binds, or `measureBox` from a
   described member's resize effect), and the marks are laid out in real pixels. A stretched

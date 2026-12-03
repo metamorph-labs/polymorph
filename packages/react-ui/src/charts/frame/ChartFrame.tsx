@@ -1,7 +1,7 @@
 'use client'
 
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
-import { type ReactNode, type Ref } from 'react'
+import { type CSSProperties, type ReactNode, type Ref } from 'react'
 
 import { type ChartSize, type ChartState, memberAttr } from '@polymorph/react'
 import styles from '@polymorph/recipes/charts/frame/chart-frame.module.css'
@@ -43,6 +43,13 @@ export interface ChartFrameProps {
    * height *includes* the x-axis band, so a chart never has its own scrollbar.
    */
   size?: ChartSize
+  /**
+   * The rows the height follows, for a chart whose categories stack down the
+   * plot (a horizontal BarChart, the engine's `rows`). The size's height is
+   * then the least, and the plot takes a row per category past it. Absent,
+   * the height is the size's.
+   */
+  rows?: number | null
   /** `loading` takes precedence over `empty`; both are derived from the data and props. */
   state?: ChartState
   /** The marks, drawn at the measured plot size. */
@@ -100,6 +107,7 @@ export function ChartFrame({
   member,
   label,
   size = 'md',
+  rows = null,
   state = 'ready',
   children,
   plotRef,
@@ -119,6 +127,9 @@ export function ChartFrame({
       ref={frameRef}
       className={styles.frame}
       data-size={size}
+      data-rows={rows ?? undefined}
+      // The row count is geometry the stylesheet multiplies by the row's token, not a design value.
+      style={rows === null ? undefined : ({ '--pm-chart-rows': rows } as CSSProperties)}
       data-state={state}
       data-position={position ?? undefined}
       aria-label={label}
