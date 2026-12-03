@@ -6,12 +6,28 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, inject, onBeforeUnmount, onMounted, provide, useId, useTemplateRef } from 'vue'
+import {
+  computed,
+  inject,
+  onBeforeUnmount,
+  onMounted,
+  provide,
+  useId,
+  useTemplateRef,
+  watch,
+} from 'vue'
 
 import * as zag from '@zag-js/radio-group'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
-import { Icon, agentMember, roveRadio, useDirection, type IconRole } from '@polymorph/vue'
+import {
+  Icon,
+  agentMember,
+  roveRadio,
+  slideIndicator,
+  useDirection,
+  type IconRole,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/segmented-control.module.css'
 
 export type SegmentedControlSize = NonNullable<SegmentedControlProps['size']>
@@ -57,6 +73,7 @@ const lender = inject<{ element?: () => Element | null | undefined } | undefined
   undefined,
 )
 provide('polymorph:borrowed', undefined)
+const chip = useTemplateRef<HTMLElement>('chip')
 const track = useTemplateRef<HTMLElement>('track')
 const documentDirection = useDirection(() => track.value)
 const service = useMachine(
@@ -78,13 +95,21 @@ const stop = computed(
     api.value.value ??
     props.options.find((option) => !(props.disabled || option.disabled === true))?.value,
 )
+const checkedAt = computed(() =>
+  props.options.findIndex((option) => option.value === api.value.value),
+)
 const effect1 = () => {
   lender && (lender.element = () => track.value)
 }
 onMounted(effect1)
-let release2: (() => void) | undefined
 const effect2 = () => {
-  release2?.()
+  slideIndicator(chip.value, track.value?.querySelector(':scope > [data-state="checked"]'))
+}
+onMounted(effect2)
+watch(() => api.value.value, effect2, { flush: 'post' })
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'SegmentedControl',
     element: () => track.value,
@@ -104,12 +129,12 @@ const effect2 = () => {
       },
     },
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-onMounted(effect2)
-onBeforeUnmount(() => release2?.())
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
@@ -122,6 +147,14 @@ onBeforeUnmount(() => release2?.())
     :data-disabled="disabled ? '' : undefined"
     :data-member="lent ?? 'segmented-control'"
   >
+    <span
+      v-if="checkedAt !== -1"
+      ref="chip"
+      :class="styles.chip"
+      :style="{ gridColumnStart: String(checkedAt + 1) }"
+      aria-hidden="true"
+      :data-disabled="disabled || options[checkedAt]?.disabled === true ? '' : undefined"
+    />
     <template v-for="option in options" :key="option.value">
       <!-- segment -->
       <button
@@ -141,7 +174,6 @@ onBeforeUnmount(() => release2?.())
             : roveRadio($event, (next) => api.setValue(next))
         "
       >
-        <span v-if="api.value === option.value" :class="styles.chip" data-state="checked" />
         <span v-if="option.icon !== undefined" :class="styles.glyph">
           <Icon :name="option.icon" :size="size" />
         </span>

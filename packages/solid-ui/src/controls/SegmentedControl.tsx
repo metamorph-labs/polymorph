@@ -5,7 +5,15 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { createUniqueId, mergeProps, onCleanup, onMount, useContext, type JSX } from 'solid-js'
+import {
+  createMemo,
+  createUniqueId,
+  mergeProps,
+  onCleanup,
+  onMount,
+  useContext,
+  type JSX,
+} from 'solid-js'
 
 import * as zag from '@zag-js/radio-group'
 import { normalizeProps } from '@zag-js/solid'
@@ -22,8 +30,10 @@ import {
   provide,
   roveRadio,
   scope,
+  slideIndicator,
   useDirection,
   useMachine,
+  watchEffect,
   type Defaults,
   type IconRole,
 } from '@polymorph/solid'
@@ -73,6 +83,7 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
   return scope(() => {
     provide(BORROWED, undefined)
     const uid = createUniqueId()
+    const chip = elementRef<HTMLElement>()
     const track = elementRef<HTMLElement>()
     const documentDirection = useDirection(() => track.value)
     const service = useMachine(
@@ -95,13 +106,24 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
         api.value.value ??
         props.options.find((option) => !(props.disabled || option.disabled === true))?.value,
     )
+    const checkedAt = createDerived(() =>
+      props.options.findIndex((option) => option.value === api.value.value),
+    )
     const effect1 = () => {
       void (lender && (lender.element = () => track.value))
     }
     onMount(effect1)
-    let release2: (() => void) | undefined
     const effect2 = () => {
-      release2?.()
+      slideIndicator(chip.value, track.value?.querySelector(':scope > [data-state="checked"]'))
+    }
+    watchEffect(
+      createMemo(() => api.value.value),
+      effect2,
+      true,
+    )
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
       const ran = agentMember({
         member: 'SegmentedControl',
         element: () => track.value,
@@ -121,12 +143,12 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
           },
         },
       })
-      release2 = () => {
+      release3 = () => {
         ran()
       }
     }
-    onMount(effect2)
-    onCleanup(() => release2?.())
+    onMount(effect3)
+    onCleanup(() => release3?.())
     return (
       <div
         class={styles.track}
@@ -137,6 +159,17 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
         data-member={lent ?? 'segmented-control'}
         ref={track.attach}
       >
+        {checkedAt.value !== -1 ? (
+          <span
+            class={styles.chip}
+            style={{ 'grid-column-start': String(checkedAt.value + 1) }}
+            aria-hidden="true"
+            data-disabled={
+              props.disabled || props.options[checkedAt.value]?.disabled === true ? '' : undefined
+            }
+            ref={chip.attach}
+          />
+        ) : null}
         <Each of={props.options} by={(option) => option.value} renew>
           {(option) => (
             <button
@@ -156,9 +189,6 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
                   : roveRadio($event, (next) => api.value.setValue(next))
               }
             >
-              {api.value.value === option.value ? (
-                <span class={styles.chip} data-state="checked" />
-              ) : null}
               {option.icon !== undefined ? (
                 <span class={styles.glyph}>
                   <Icon name={option.icon} size={props.size} />

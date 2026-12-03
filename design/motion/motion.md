@@ -150,8 +150,12 @@ spec's motion section.
   tooltip bubble, toast enter/exit/reflow, checkbox and radio indicators, switch thumb,
   button press/spinner, input clear, form-field error, skeleton sheen, sidebar
   collapse, list-page body swap, empty-state enter, table sort icon, menu content,
-  popover panel, tabs indicator/content, progress fill, avatar image, data-table bulk
-  bar, filter-bar clear and the standalone spinner.
+  popover panel, tabs indicator/content, segmented-control chip, progress fill, avatar
+  image, data-table bulk bar, filter-bar clear and the standalone spinner.
+  `segmentedcontrol.chip` is a transition of the chip's `translate` and `scale`, `surface` ×
+  `standard`, from the segment it left to the chosen one. It eases and never springs, because
+  the control sets a value, and it jumps under reduced motion and at `none`. ModeSwitch and
+  ArtifactPane's switch use it by reference.
 - **The heavier members** (definitions in each spec):
   `accordion.content` / `collapsible.content` = `collapse` persistent, `surface` (the
   sidebar's precedent, the Radix measured height as input) · `drawer.panel` /

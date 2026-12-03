@@ -94,8 +94,8 @@ controls' states belong to SegmentedControl and Button.
 
 ## Motion
 
-Switching readings is a re-render. The switch's spring is SegmentedControl's own
-`tabs.indicator`-style motion, and the body just shows the chosen reading. The
+Switching readings is a re-render. The switch's chip slides on SegmentedControl's own
+`segmentedcontrol.chip` binding, and the body just shows the chosen reading. The
 spinner is Spinner's loop. Nothing else moves, because animating the pane when its
 content changes would animate the thing the reader is reading.
 

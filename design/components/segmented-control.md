@@ -23,11 +23,14 @@ How it differs from its two nearest neighbours:
 
 ```
 [root — the track (Radix radio group): one joined row]
-  [segment (Radix item)]* — [chip surface (checked only)] [icon?] [label]
+  [chip surface — one, over the checked segment]
+  [segment (Radix item)]* — [icon?] [label]
 ```
 
 Segments divide the track equally (`grid-auto-columns: 1fr`; the widest label sets the
 segment width). It is one control with N positions, not N separate buttons side by side.
+The chip is one element in the track, placed in the checked segment's column, so it can
+travel between segments (Motion).
 
 ## API
 
@@ -53,7 +56,7 @@ options is a RadioGroup.
 | track | height `--pm-control-height-sm\|md` (§2) · bg `--pm-bg-subtle` · radius `--pm-radius-md` (control class, §3) · at most its container's width: offered less than its natural width, the segments share what it is offered equally, each segment's side padding gives way first, and only a label that does not fit at the least padding ends in an ellipsis, its whole text still the segment's name *(the track's least width is otherwise its widest label times the count, and it runs past a phone's settings row)* |
 | segment | full-height cell, transparent · `text.xs\|sm` quartet per §2 · color `--pm-text-secondary` · padding-x per §2, which gives way down to `--pm-space-3` before the label is cut (below) · icon per §2's size and gap columns, decorative, never smaller · `cursor: pointer` |
 | segment hover (unchecked) | color `--pm-text-primary` (as Tabs' trigger hover). §11's ghost wash would be invisible on the track's `--pm-bg-subtle`, and §11 only requires that hover never preview the selected treatment |
-| **segment checked** | chip surface bg `--pm-bg-surface` · shadow `--pm-shadow-control` · text `--pm-text-primary` · the chip is inset `calc(var(--pm-space-2) / 2)` (2, the same as Switch's thumb inset) on every side · chip radius `--pm-radius-sm` (the nested radius step, §3's Checkbox-box slot) |
+| **segment checked** | chip surface bg `--pm-bg-surface` · shadow `--pm-shadow-control` · text `--pm-text-primary` · the chip is inset `calc(var(--pm-space-2) / 2)` (2, the same as Switch's thumb inset) on every side · chip radius the track's radius less that inset, so the chip's corner and the track's share a centre at every control radius |
 | segment checked hover | nothing changes (§11: the segment is already selected) |
 | segment disabled | text `--pm-text-disabled` · no hover · `cursor: not-allowed` |
 | checked + disabled | chip keeps `--pm-bg-surface` so the position stays legible (as Switch does when disabled and on), shadow `none`, text `--pm-text-disabled` |
@@ -80,7 +83,7 @@ as it would with that padding alone. The recipe holds the rest of §2's padding 
 each side that shrinks before the label does. SwiftUI and Compose share the width and cut a
 label the same way, at §2's padding: their padding does not give way.
 
-**Hit target:** the inset is visual only. The chip is drawn *inside* the segment, not
+**Hit target:** the inset is visual only. The chip is drawn *over* the segment's cell, not
 carved out of it by track padding, so each segment's hit area is the full track height and
 §2's minimum holds at every density.
 
@@ -100,13 +103,14 @@ carved out of it by track padding, so each segment's hit area is the full track 
 
 ## Motion
 
-Selection **snaps**: no sliding thumb and no fade. A `chart.frame`-class fade on the chip
-is rejected because a value change is not playful (`progress.md`: value changes ease and
-never spring, because data should not look playful), and a travelling thumb draws
-attention to the control itself. Tabs' indicator slides because tabs are navigation; this
-control sets data. The hover text change transitions on §7's shared state-feedback list. The
-`data-state` change is excluded from that list, so chip, seat and text change in the same
-frame. At `none`: no change, because selection already snaps.
+The chip **slides** from the segment it left to the one chosen (`segmentedcontrol.chip`, a
+`surface`-class transition of its `translate` and `scale` with `standard` easing). It eases
+and never springs, because a value change is not playful (`progress.md`), and it is the
+surface class Tabs' indicator takes. The chip is in its place on the first paint, so nothing
+moves when the control is drawn. A change during the slide starts from where the chip is on
+screen. Under reduced motion and at `none` the chip jumps. The segment text's colour, for
+hover and for a change of the checked segment, transitions on §7's shared state-feedback
+list.
 
 ## Icons
 
@@ -117,7 +121,8 @@ Per-option `icon`, leading, decorative, §2's sizes and gaps. Relay uses
 
 Radix radiogroup semantics: root `role="radiogroup"` named by `label`, and one tab stop.
 Arrow keys move focus *and* selection (roving focus). This is acceptable here because the
-control always holds a value and a snapping selection is cheap (see Motion). The label
+control always holds a value and a change of it is cheap: it applies at once and the chip's
+slide never holds the next key. The label
 text is each segment's accessible name. The chip and icon are decorative, and
 `aria-checked` carries the state. The value applies immediately, as with Switch; nothing
 waits for a submit.
