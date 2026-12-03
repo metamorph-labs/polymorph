@@ -62,7 +62,11 @@ internal class PMScatterChartModel(
     val points: List<Pair<Double, Double>?>
     val plot: Plot?
 
+    /** What the readout says for each annotation whose label has no clear place (`annotationNotes`). */
+    val notes: List<PMChartAnnotations.Note>
+
     init {
+        var found: List<PMChartAnnotations.Note> = emptyList()
         var format = props.x.format
         var radiusOf: ((Double) -> Double)? = null
         var xScale: PMContinuousScale? = null
@@ -126,7 +130,25 @@ internal class PMScatterChartModel(
                     vertical = true,
                 )
             }
-            val layers = mapped?.let { PMChartAnnotations.layers(it, upright = true, box.width, box.height, estimate) }
+            val groups = visible.mapIndexed { series, entry ->
+                Group(
+                    entry.key, series, entry.paint,
+                    rows.indices.mapNotNull { index ->
+                        val point = points.getOrNull(series * rows.size + index) ?: return@mapNotNull null
+                        val r = radiusOf?.invoke(props.bubble?.let { rows[index].measure(it.key) } ?: 0.0) ?: PMChartGeometry.MARKER_RADIUS
+                        Dot(index, point.first, point.second, r)
+                    },
+                )
+            }
+            val layers = mapped?.let {
+                PMChartAnnotations.layers(
+                    it, upright = true, box.width, box.height, estimate,
+                    PMChartAnnotations.Data(boxes = groups.flatMap { group -> group.dots.map { dot -> PMChartAnnotations.dot(dot.x, dot.y, dot.r) } }),
+                )
+            }
+            found = PMChartAnnotations.notes(props.annotations, null, mapped, layers, props.y?.format, text) { x, y ->
+                PMChartGeometry.nearest2D(points, x, y, Double.POSITIVE_INFINITY).takeIf { it >= 0 }
+            }
             val c = PMChartGeometry::crisp
             val zero = buildList {
                 if (ys.domain.first <= 0 && ys.domain.second >= 0) c(ys.at(0.0), 1.0).let { add(PMChartRule(0.0, it, box.width, it)) }
@@ -138,16 +160,7 @@ internal class PMScatterChartModel(
                 yTicks.map { PMChartRule(0.0, c(it.at, 1.0), box.width, c(it.at, 1.0)) } + xTicks.map { PMChartRule(c(it.at, 1.0), 0.0, c(it.at, 1.0), box.height) },
                 zero,
                 layers,
-                visible.mapIndexed { series, entry ->
-                    Group(
-                        entry.key, series, entry.paint,
-                        rows.indices.mapNotNull { index ->
-                            val point = points.getOrNull(series * rows.size + index) ?: return@mapNotNull null
-                            val r = radiusOf?.invoke(props.bubble?.let { rows[index].measure(it.key) } ?: 0.0) ?: PMChartGeometry.MARKER_RADIUS
-                            Dot(index, point.first, point.second, r)
-                        },
-                    )
-                },
+                groups,
             )
         }
         val bubble = props.bubble
@@ -157,6 +170,7 @@ internal class PMScatterChartModel(
                 if (bubble == null) row else row + text.value(rows[index][bubble.key], bubble.format)
             },
         )
+        notes = found
     }
 
     private fun xValueOf(row: PMChartRow, key: String): Double? =
@@ -166,8 +180,19 @@ internal class PMScatterChartModel(
     fun drawsPoint(props: PMScatterChartProps, row: PMChartRow, key: String): Boolean =
         xValueOf(row, props.x.key) != null && row.measure(key) != null && (props.bubble == null || row.measure(props.bubble.key) != null)
 
-    /** The readout's rows at a mark (`scatterChartReadout`): its y, then its bubble. */
-    fun rows(props: PMScatterChartProps, text: PMChartFormat, index: Int, series: Int, noData: String): List<PMChartReadoutRow> {
+    /**
+     * The readout's rows at a mark (`scatterChartReadout`): its y, then its bubble, then the notes
+     * read at it. The composition's model is at a unit box, so it passes the notes of the model at
+     * the drawn box.
+     */
+    fun rows(
+        props: PMScatterChartProps,
+        text: PMChartFormat,
+        index: Int,
+        series: Int,
+        noData: String,
+        notes: List<PMChartAnnotations.Note> = this.notes,
+    ): List<PMChartReadoutRow> {
         val entry = visible.getOrNull(series) ?: return emptyList()
         val row = rows.getOrNull(index) ?: return emptyList()
         val value = row.measure(entry.key)
@@ -176,18 +201,27 @@ internal class PMScatterChartModel(
         val bubbleText = if (bubble == null) "" else text.value(row[bubble.key], bubble.format)
         val bubbleKey = entry.key + BUBBLE_SUFFIX
         return listOf(PMChartReadoutRow(entry.key, entry.label, y, entry.paint)) +
-            (if (bubble != null && bubbleText.isNotEmpty()) listOf(PMChartReadoutRow(bubbleKey, bubbleLabel, bubbleText, entry.paint)) else emptyList())
+            (if (bubble != null && bubbleText.isNotEmpty()) listOf(PMChartReadoutRow(bubbleKey, bubbleLabel, bubbleText, entry.paint)) else emptyList()) +
+            PMChartAnnotations.notesAt(notes, series * rows.size + index)
     }
 
-    /** What a reader hears at a mark: "4.2, 4.6, 88: CSAT". */
-    fun announcement(props: PMScatterChartProps, text: PMChartFormat, index: Int, series: Int, noData: String): String {
+    /** What a reader hears at a mark: "4.2, 4.6, 88: CSAT", then each note read at it. */
+    fun announcement(
+        props: PMScatterChartProps,
+        text: PMChartFormat,
+        index: Int,
+        series: Int,
+        noData: String,
+        notes: List<PMChartAnnotations.Note> = this.notes,
+    ): String {
         val entry = visible.getOrNull(series) ?: return ""
         val row = rows.getOrNull(index) ?: return ""
         val value = row.measure(entry.key)
         val y = if (value == null) noData else text.number(value, props.y?.format)
         val bubble = props.bubble
         val bubbleText = if (bubble == null) "" else text.value(row[bubble.key], bubble.format)
-        return "${categories.getOrNull(index) ?: ""}, $y${if (bubbleText.isEmpty()) "" else ", $bubbleText"}: ${entry.label}"
+        val noted = PMChartAnnotations.notesAt(notes, series * rows.size + index).joinToString("") { ", ${it.label} ${it.value}" }
+        return "${categories.getOrNull(index) ?: ""}, $y${if (bubbleText.isEmpty()) "" else ", $bubbleText"}: ${entry.label}$noted"
     }
 
     fun anchor(index: Int, series: Int): PMChartAnchor? {
@@ -227,13 +261,17 @@ object PMScatterChart : PMScatterChartRendering {
         var hiddenSeries by remember { mutableStateOf(hidden) }
         // The x axis's words follow its ticks' step, not its size, so the composition reads them at a unit box.
         val model = PMScatterChartModel(props, hiddenSeries, text, messages, PMChartUnitBox)
+        val measured = rememberPMChartMeasured()
+        val notes = measured.at?.takeIf { !props.annotations.isNullOrEmpty() }
+            ?.let { (box, estimate) -> PMScatterChartModel(props, hiddenSeries, text, messages, box, estimate).notes }
+            .orEmpty()
         val count = props.data.size
         val seriesCount = model.visible.size
         val view = PMChartWalk.view(shown, count, seriesCount)
         val active = PMChartWalk.active(view, count)
         val series = view.series ?: 0
         val style = PMChartTooltipStyle.of(props.tooltip)
-        val announcement = if (active) model.announcement(props, text, view.index ?: 0, series, messages.noData) else ""
+        val announcement = if (active) model.announcement(props, text, view.index ?: 0, series, messages.noData, notes) else ""
         val flat = view.index?.let { series * count + it }
 
         PMChartFrame(
@@ -269,7 +307,7 @@ object PMScatterChart : PMScatterChartRendering {
                 spoken = if (active) announcement else model.summary,
                 selectable = props.onSelect != null,
                 reading = PMChartReading(flat),
-                announcements = List(seriesCount * count) { model.announcement(props, text, it % count, it / count, messages.noData) },
+                announcements = List(seriesCount * count) { model.announcement(props, text, it % count, it / count, messages.noData, notes) },
                 xAxis = true,
                 onKey = { key, _ ->
                     val next = PMChartWalk.key(view, key, count, seriesCount, walkSeries = true, seriesStart = 0)
@@ -284,11 +322,12 @@ object PMScatterChart : PMScatterChartRendering {
                 readout = if (style.visible) {
                     {
                         val index = view.index ?: 0
-                        PMChartReadout(if (style.hideLabel) null else model.categories.getOrNull(index), model.rows(props, text, index, series, messages.noData), style)
+                        PMChartReadout(if (style.hideLabel) null else model.categories.getOrNull(index), model.rows(props, text, index, series, messages.noData, notes), style)
                     }
                 } else {
                     null
                 },
+                onMeasured = measured::report,
             ) { box, estimate ->
                 val measured = PMScatterChartModel(props, hiddenSeries, text, messages, box, estimate)
                 measured.plot?.let { Geometry(measured, it, view, lift, entrance, theme) }

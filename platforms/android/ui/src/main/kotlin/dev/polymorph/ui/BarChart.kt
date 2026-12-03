@@ -67,7 +67,11 @@ internal class PMBarChartModel(
     val positions: List<Double?>
     val plot: Plot?
 
+    /** What the readout says for each annotation whose label has no clear place (`annotationNotes`). */
+    val notes: List<PMChartAnnotations.Note>
+
     init {
+        var found: List<PMChartAnnotations.Note> = emptyList()
         val mode = props.mode ?: PMBarChartMode.Grouped
         val lines = if (vertical) props.lines.orEmpty() else emptyList()
         val resolution = PMChartSeriesMath.resolve(props.series + lines)
@@ -134,7 +138,6 @@ internal class PMBarChartModel(
             } else {
                 PMChartAnnotations.map(props.annotations, props.baseline, { geometry.value.at(it) }, geometry.categoryAt, vertical)
             }
-            val layers = mapped?.let { PMChartAnnotations.layers(it, vertical, box.width, box.height, estimate) }
             val bands = rows.mapIndexed { index, row ->
                 val center = geometry.positions.getOrNull(index) ?: 0.0
                 val bandWidth = geometry.band?.bandwidth ?: 0.0
@@ -206,6 +209,26 @@ internal class PMBarChartModel(
                     points.mapIndexedNotNull { index, point -> point?.let { LinePoint(index, it.first, it.second) } },
                 )
             }
+            val layers = mapped?.let {
+                PMChartAnnotations.layers(
+                    it, vertical, box.width, box.height, estimate,
+                    PMChartAnnotations.Data(
+                        boxes = bands.flatMap { band ->
+                            band.marks.map { mark ->
+                                val shape = mark.shape
+                                PMChartAnnotations.Box(shape.x, shape.x + shape.width, shape.y, shape.y + shape.height)
+                            }
+                        } + barLines.flatMap { line ->
+                            line.points.map { point -> PMChartAnnotations.dot(point.x, point.y, PMChartGeometry.MARKER_RADIUS) }
+                        },
+                        strokes = barLines.map { line -> points(line.key, geometry.positions) { geometry.value.at(it) } },
+                        curve = PMChartCurve.Monotone,
+                    ),
+                )
+            }
+            found = PMChartAnnotations.notes(props.annotations, props.baseline, mapped, layers, props.y?.format, text) { x, y ->
+                PMChartGeometry.nearestIndex(geometry.positions, if (vertical) x else y).takeIf { it >= 0 }
+            }
             val c = PMChartGeometry::crisp
             Plot(
                 width = box.width,
@@ -228,6 +251,7 @@ internal class PMBarChartModel(
                 lines = barLines,
             )
         }
+        notes = found
     }
 
     /** A line series' points (`barLinePoints`): each value at its band's centre, a gap none. */
@@ -238,16 +262,31 @@ internal class PMBarChartModel(
             if (value == null || at == null) null else at to toPx(value)
         }
 
-    /** Every series at a band, as the readout lists them (`readingRows`). */
-    fun rows(index: Int, format: PMValueFormat?, text: PMChartFormat, noData: String): List<PMChartReadoutRow> =
-        PMChartReadouts.rows(rows, index, visible, format, text, noData)
+    /**
+     * Every series at a band, as the readout lists them (`readingRows`), then the notes read
+     * there. The composition's model has no box, so it passes the notes of the model at the drawn box.
+     */
+    fun rows(
+        index: Int,
+        format: PMValueFormat?,
+        text: PMChartFormat,
+        noData: String,
+        notes: List<PMChartAnnotations.Note> = this.notes,
+    ): List<PMChartReadoutRow> =
+        PMChartReadouts.rows(rows, index, visible, format, text, noData) + PMChartAnnotations.notesAt(notes, index)
 
-    /** What a reader hears at a reading (`barChartReadout`'s announcement). */
-    fun announcement(reading: PMChartReading, format: PMValueFormat?, text: PMChartFormat, noData: String): String {
+    /** What a reader hears at a reading (`barChartReadout`'s announcement): a walked series says only itself. */
+    fun announcement(
+        reading: PMChartReading,
+        format: PMValueFormat?,
+        text: PMChartFormat,
+        noData: String,
+        notes: List<PMChartAnnotations.Note> = this.notes,
+    ): String {
         val index = reading.index ?: return ""
-        val rows = rows(index, format, text, noData)
+        val rows = rows(index, format, text, noData, notes)
         val category = categories.getOrNull(index) ?: ""
-        val walked = reading.series?.let { rows.getOrNull(it) }
+        val walked = reading.series?.takeIf { it < visible.size }?.let { rows.getOrNull(it) }
         return if (walked == null) PMChartReadouts.announcement(category, rows) else PMChartReadouts.seriesAnnouncement(category, walked)
     }
 
@@ -286,13 +325,17 @@ object PMBarChart : PMBarChartRendering {
         var shownReading by remember { mutableStateOf(reading) }
         var hiddenSeries by remember { mutableStateOf(hidden) }
         val model = PMBarChartModel(props, hiddenSeries, text, messages, null)
+        val measured = rememberPMChartMeasured()
+        val notes = measured.at?.takeIf { props.baseline != null || !props.annotations.isNullOrEmpty() }
+            ?.let { (box, estimate) -> PMBarChartModel(props, hiddenSeries, text, messages, box, estimate).notes }
+            .orEmpty()
         val count = props.data.size
         val view = PMChartWalk.view(shownReading, count, model.visible.size)
         val active = PMChartWalk.active(view, count)
         val state = PMChartState.of(props.data.isEmpty(), props.loading)
         val style = PMChartTooltipStyle.of(props.tooltip)
         val format = props.y?.format
-        val announcement = if (active) model.announcement(view, format, text, messages.noData) else ""
+        val announcement = if (active) model.announcement(view, format, text, messages.noData, notes) else ""
         val identity = mapOf("orientation" to (props.orientation ?: PMBarChartOrientation.Vertical).value, "mode" to model.drawn)
 
         fun activate() {
@@ -333,7 +376,7 @@ object PMBarChart : PMBarChartRendering {
                 spoken = if (active) announcement else model.summary,
                 selectable = props.onSelect != null,
                 reading = view,
-                announcements = List(count) { index -> model.announcement(PMChartReading(index), format, text, messages.noData) },
+                announcements = List(count) { index -> model.announcement(PMChartReading(index), format, text, messages.noData, notes) },
                 xAxis = true,
                 onKey = { key, _ ->
                     val next = PMChartWalk.key(shownReading, key, count, model.visible.size, walkSeries = true)
@@ -345,11 +388,12 @@ object PMBarChart : PMBarChartRendering {
                 readout = if (style.visible) {
                     {
                         val index = view.index ?: 0
-                        PMChartReadout(model.categories.getOrNull(index), model.rows(index, format, text, messages.noData), style)
+                        PMChartReadout(model.categories.getOrNull(index), model.rows(index, format, text, messages.noData, notes), style)
                     }
                 } else {
                     null
                 },
+                onMeasured = measured::report,
             ) { box, estimate ->
                 val measured = PMBarChartModel(props, hiddenSeries, text, messages, box, estimate)
                 measured.plot?.let { plot -> Geometry(measured, plot, view, lift, entrance, theme) }

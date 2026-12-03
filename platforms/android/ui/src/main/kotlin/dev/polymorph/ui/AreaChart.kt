@@ -54,7 +54,11 @@ internal class PMAreaChartModel(
     val xTicks: List<PMChartAxisTick>
     val plot: Plot?
 
+    /** What the readout says for each annotation whose label has no clear place (`annotationNotes`). */
+    val notes: List<PMChartAnnotations.Note>
+
     init {
+        var found: List<PMChartAnnotations.Note> = emptyList()
         val keys = visible.map { it.key }
         val allKeys = painted.map { it.key }
         val negative = rows.any { row -> allKeys.any { (row.measure(it) ?: 0.0) < 0 } }
@@ -90,7 +94,8 @@ internal class PMAreaChartModel(
             } else {
                 PMChartAnnotations.map(props.annotations, target, { geometry.value.at(it) }, geometry.categoryAt, vertical = true)
             }
-            val layers = mapped?.let { PMChartAnnotations.layers(it, upright = true, box.width, box.height, estimate) }
+            // What the bands cover, which an annotation's label keeps clear of.
+            val fills = mutableListOf<PMChartAnnotations.Fill>()
             val bands = visible.mapIndexed { at, entry ->
                 val layer = segments.getOrNull(at).orEmpty()
                 val band = rows.indices.map { index ->
@@ -102,7 +107,18 @@ internal class PMAreaChartModel(
                         Triple(position, geometry.value.at(segment.to), geometry.value.at(segment.from))
                     }
                 }
-                Band(entry.key, entry.paint, bandPath(band), PMChartPaths.line(band.map { point -> point?.let { it.first to it.second } }))
+                val edge = band.map { point -> point?.let { it.first to it.second } }
+                fills += PMChartAnnotations.Fill(edge, band.map { it?.third ?: 0.0 })
+                Band(entry.key, entry.paint, bandPath(band), PMChartPaths.line(edge))
+            }
+            val layers = mapped?.let {
+                PMChartAnnotations.layers(
+                    it, upright = true, box.width, box.height, estimate,
+                    PMChartAnnotations.Data(fills = fills, curve = PMChartCurve.Monotone),
+                )
+            }
+            found = PMChartAnnotations.notes(props.annotations, target, mapped, layers, props.y?.format, text) { x, _ ->
+                PMChartGeometry.nearestIndex(positions, x).takeIf { it >= 0 }
             }
             val c = PMChartGeometry::crisp
             Plot(box.width, box.height, geometry.valueTicks.map { PMChartRule(0.0, c(it.at, 1.0), box.width, c(it.at, 1.0)) }, layers, bands)
@@ -117,6 +133,7 @@ internal class PMAreaChartModel(
                 }
             },
         )
+        notes = found
     }
 
     /** A series' value at a row as the readout and the twin print it, with its share in a percent stack (`cellOf`). */
@@ -129,15 +146,31 @@ internal class PMAreaChartModel(
         return "$value · ${text.number(share, PERCENT)}"
     }
 
-    /** Every shown series at a row, as the readout lists them (`areaChartReadout`). */
-    fun rows(props: PMAreaChartProps, text: PMChartFormat, index: Int, noData: String): List<PMChartReadoutRow> =
+    /**
+     * Every shown series at a row, as the readout lists them (`areaChartReadout`), then the notes
+     * read there. The composition's model is at a unit box, so it passes the notes of the model at
+     * the drawn box.
+     */
+    fun rows(
+        props: PMAreaChartProps,
+        text: PMChartFormat,
+        index: Int,
+        noData: String,
+        notes: List<PMChartAnnotations.Note> = this.notes,
+    ): List<PMChartReadoutRow> =
         visible.mapIndexed { at, entry ->
             val cell = cell(props, text, index, entry.key, at)
             PMChartReadoutRow(entry.key, entry.label, cell.ifEmpty { noData }, entry.paint)
-        }
+        } + PMChartAnnotations.notesAt(notes, index)
 
-    fun announcement(props: PMAreaChartProps, text: PMChartFormat, index: Int, noData: String): String =
-        PMChartReadouts.announcement(categories.getOrNull(index) ?: "", rows(props, text, index, noData))
+    fun announcement(
+        props: PMAreaChartProps,
+        text: PMChartFormat,
+        index: Int,
+        noData: String,
+        notes: List<PMChartAnnotations.Note> = this.notes,
+    ): String =
+        PMChartReadouts.announcement(categories.getOrNull(index) ?: "", rows(props, text, index, noData, notes))
 
     fun anchor(index: Int): PMChartAnchor? {
         val drawn = plot ?: return null
@@ -211,6 +244,10 @@ object PMAreaChart : PMAreaChartRendering {
         var brush by remember { mutableStateOf<PMChartBrushState?>(null) }
         // The x axis's words follow its ticks' step, not its size, so the composition reads them at a unit box.
         val model = PMAreaChartModel(props, hiddenSeries, text, messages, PMChartUnitBox)
+        val measured = rememberPMChartMeasured()
+        val notes = measured.at?.takeIf { props.baseline != null || !props.annotations.isNullOrEmpty() }
+            ?.let { (box, estimate) -> PMAreaChartModel(props, hiddenSeries, text, messages, box, estimate).notes }
+            .orEmpty()
         val count = props.data.size
         val group = model.syncGroup
         val synced = group?.let { PMChartSync.value(it) }
@@ -222,7 +259,7 @@ object PMAreaChart : PMAreaChartRendering {
         val view = PMChartWalk.view(shown, count)
         val active = PMChartWalk.active(view, count)
         val style = PMChartTooltipStyle.of(props.tooltip)
-        val announcement = if (active) model.announcement(props, text, view.index ?: 0, messages.noData) else ""
+        val announcement = if (active) model.announcement(props, text, view.index ?: 0, messages.noData, notes) else ""
         val identity = mapOf("variant" to (props.variant ?: PMAreaChartVariant.Stacked).value)
 
         fun read(next: PMChartReading) {
@@ -291,7 +328,7 @@ object PMAreaChart : PMAreaChartRendering {
                 spoken = if (active) announcement else model.summary,
                 selectable = props.onSelect != null,
                 reading = view,
-                announcements = List(count) { model.announcement(props, text, it, messages.noData) },
+                announcements = List(count) { model.announcement(props, text, it, messages.noData, notes) },
                 xAxis = true,
                 onKey = { key, shift ->
                     val span = brush
@@ -327,12 +364,13 @@ object PMAreaChart : PMAreaChartRendering {
                 readout = if (style.visible) {
                     {
                         val index = view.index ?: 0
-                        PMChartReadout(if (style.hideLabel) null else model.categories.getOrNull(index), model.rows(props, text, index, messages.noData), style)
+                        PMChartReadout(if (style.hideLabel) null else model.categories.getOrNull(index), model.rows(props, text, index, messages.noData, notes), style)
                     }
                 } else {
                     null
                 },
                 brush = if (model.brushOn) gesture else null,
+                onMeasured = measured::report,
             ) { box, estimate ->
                 val measured = PMAreaChartModel(props, hiddenSeries, text, messages, box, estimate)
                 measured.plot?.let { Geometry(measured, it, view, brush, entrance, theme) }

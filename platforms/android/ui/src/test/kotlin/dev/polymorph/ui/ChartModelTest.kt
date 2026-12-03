@@ -896,7 +896,8 @@ class ChartModelTest {
         assertEquals(labels.map { it["text"] }, got.labels.map { it.text }, "$label labels")
         labels.forEachIndexed { index, entry ->
             near(listOf(entry["x"].d(), entry["y"].d()), listOf(got.labels[index].x, got.labels[index].y), "$label label $index")
-            assertEquals(entry["anchor"] == "end", got.labels[index].end, "$label label $index anchor")
+            assertEquals(entry["anchor"], got.labels[index].anchor.value, "$label label $index anchor")
         }
+        assertEquals(want["unlabelled"], got.unlabelled, "$label unlabelled")
     }
 }

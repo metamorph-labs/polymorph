@@ -1325,23 +1325,6 @@ internal object PMChartAnnotations {
         return Box(x - width, x, y - estimate * PMChartGeometry.END_LABEL_SPACING, y)
     }
 
-    fun centred(text: String, x: Double, y: Double, estimate: Double): Box {
-        val width = PMChartGeometry.textWidth(text, estimate)
-        return Box(x - width / 2, x + width / 2, y - estimate * PMChartGeometry.END_LABEL_SPACING, y)
-    }
-
-    /** `collidingLabels`: every label that overlaps another is dropped, both of the pair. */
-    fun colliding(boxes: List<Box>): List<Boolean> {
-        val drops = MutableList(boxes.size) { false }
-        for (a in boxes.indices) for (b in a + 1 until boxes.size) {
-            if (overlap(boxes[a], boxes[b])) {
-                drops[a] = true
-                drops[b] = true
-            }
-        }
-        return drops
-    }
-
     private fun overlap(left: Box, right: Box): Boolean =
         !(left.x1 <= right.x0 || right.x1 <= left.x0 || left.y1 <= right.y0 || right.y1 <= left.y0)
 
@@ -1356,7 +1339,7 @@ internal object PMChartAnnotations {
         estimate: Double = PMChartGeometry.ESTIMATED_TEXT,
     ): List<PMChartCartesian.EndLabel> {
         val asked = ink?.labels.orEmpty().map {
-            if (it.end) endAligned(it.text, it.x, it.y, estimate) else centred(it.text, it.x, it.y, estimate)
+            boxAt(PMChartGeometry.textWidth(it.text, estimate), it.x, it.y, it.anchor, estimate)
         }
         val covers = ends.any { end ->
             val box = endAligned(end.text, x, end.baseline, estimate)
@@ -1367,26 +1350,119 @@ internal object PMChartAnnotations {
 
     data class Wash(val key: String, val x: Double, val y: Double, val width: Double, val height: Double)
 
-    /** A label drawn on the annotation layer: its end at `x` (`end`) or its centre, its baseline at `y`. */
-    data class Label(val key: String, val text: String, val x: Double, val y: Double, val end: Boolean)
+    /** Which part of a label sits on its `x`: its end, its middle or its start (`AnnotationLabel.anchor`). */
+    enum class Anchor(val value: String) { End("end"), Middle("middle"), Start("start") }
+
+    /** A label drawn on the annotation layer, at its anchor, its baseline at `y`. */
+    data class Label(val key: String, val text: String, val x: Double, val y: Double, val anchor: Anchor)
 
     data class Ink(
         val spans: List<Pair<PMChartRule, PMChartRule>>,
         val rules: List<PMChartRule>,
         val marks: List<Pair<Double, Double>>,
+        /** The labels with a clear place. The annotation of a label with none still draws. */
         val labels: List<Label>,
+        /** The keys of the annotations whose label has no clear place, which the readout says instead. */
+        val unlabelled: List<String>,
     )
 
     data class Layers(val wash: List<Wash>, val ink: Ink?)
 
-    /** The gap between a rule and its label above it (`RULE_LABEL_GAP`). */
+    /** A filled area: its top edge, and the y its fill reaches down to at each point (`DataFill`). */
+    data class Fill(val tops: List<Pair<Double, Double>?>, val floors: List<Double>)
+
+    /** What a member draws of its data, which an annotation's label keeps clear of (`DataInk`). */
+    data class Data(
+        val boxes: List<Box> = emptyList(),
+        val strokes: List<List<Pair<Double, Double>?>> = emptyList(),
+        val fills: List<Fill> = emptyList(),
+        val curve: PMChartCurve = PMChartCurve.Linear,
+    )
+
+    /** The gap between a rule and its label (`RULE_LABEL_GAP`). */
     private const val RULE_LABEL_GAP = 4.0
 
-    /** A rule's label's baseline on a horizontal chart, where the rule is upright (`ROTATED_LABEL_BASELINE`). */
+    /** The first line box below the plot's top edge, for a label at the top (`ROTATED_LABEL_BASELINE`). */
     private const val ROTATED_LABEL_BASELINE = 12.0
 
-    /** `annotationLayers`: the washes under the marks, and the rules, marks and labels over them. */
-    fun layers(mapped: Mapped, upright: Boolean, width: Double, height: Double, estimate: Double = PMChartGeometry.ESTIMATED_TEXT): Layers {
+    /** The air a label keeps from a stroke (`STROKE_CLEARANCE`). */
+    private const val STROKE_CLEARANCE = 2.0
+
+    /** The box a marker or a point of radius `r` covers, its ring included (`dotBox`). */
+    fun dot(x: Double, y: Double, r: Double): Box {
+        val reach = r + 2
+        return Box(x - reach, x + reach, y - reach, y + reach)
+    }
+
+    /** A label's box of width `width` at `x` with `anchor`, on `baseline` (`boxAt`). */
+    private fun boxAt(width: Double, x: Double, baseline: Double, anchor: Anchor, estimate: Double): Box {
+        val x0 = when (anchor) {
+            Anchor.End -> x - width
+            Anchor.Middle -> x - width / 2
+            Anchor.Start -> x
+        }
+        return Box(x0, x0 + width, baseline - estimate * PMChartGeometry.END_LABEL_SPACING, baseline)
+    }
+
+    /** The y range the curve from `from` to `to` covers between `x0` and `x1`, or null (`curveSpan`). */
+    private fun curveSpan(
+        from: Pair<Double, Double>,
+        to: Pair<Double, Double>,
+        x0: Double,
+        x1: Double,
+        curve: PMChartCurve,
+    ): Pair<Double, Double>? {
+        val (fx, fy) = from
+        val (tx, ty) = to
+        val low = max(x0, min(fx, tx))
+        val high = min(x1, max(fx, tx))
+        if (low > high) return null
+        val rise = abs(ty - fy)
+        if (curve == PMChartCurve.Step) {
+            val turns = tx >= low && tx <= high
+            return if (turns) min(fy, ty) to max(fy, ty) else fy to fy
+        }
+        if (fx == tx) return min(fy, ty) to max(fy, ty)
+        fun at(x: Double) = fy + ((ty - fy) * (x - fx)) / (tx - fx)
+        val stray = if (curve == PMChartCurve.Monotone) rise / 4 else 0.0
+        return max(min(at(low), at(high)) - stray, min(fy, ty)) to min(max(at(low), at(high)) + stray, max(fy, ty))
+    }
+
+    /** Whether a label's box would be drawn over any of the data (`overData`). */
+    private fun overData(box: Box, data: Data): Boolean {
+        if (data.boxes.any { overlap(box, it) }) return true
+        val near = Box(box.x0 - STROKE_CLEARANCE, box.x1 + STROKE_CLEARANCE, box.y0 - STROKE_CLEARANCE, box.y1 + STROKE_CLEARANCE)
+        fun reaches(points: List<Pair<Double, Double>?>, index: Int, floors: List<Double>): Boolean {
+            val from = points.getOrNull(index - 1) ?: return false
+            val to = points.getOrNull(index) ?: return false
+            val (y0, y1) = curveSpan(from, to, near.x0, near.x1, data.curve) ?: return false
+            return !(near.y1 < (floors + y0).min() || (floors + y1).max() < near.y0)
+        }
+        return data.strokes.any { stroke -> stroke.indices.any { reaches(stroke, it, emptyList()) } } ||
+            data.fills.any { fill ->
+                fill.tops.indices.any { index ->
+                    reaches(fill.tops, index, listOf(fill.floors.getOrNull(index - 1) ?: 0.0, fill.floors.getOrNull(index) ?: 0.0))
+                }
+            }
+    }
+
+    private class Candidate(val x: Double, val y: Double, val anchor: Anchor, val box: Box)
+
+    /**
+     * `annotationLayers`: the washes under the marks, and the rules, marks and
+     * labels over them, each label at its first place inside the plot that is
+     * clear of the data, of every other annotation's point and of every label
+     * placed before it. A label with none is not drawn, and its key is in
+     * `unlabelled`.
+     */
+    fun layers(
+        mapped: Mapped,
+        upright: Boolean,
+        width: Double,
+        height: Double,
+        estimate: Double = PMChartGeometry.ESTIMATED_TEXT,
+        data: Data = Data(),
+    ): Layers {
         val across = if (upright) width else height
         val wash = mapped.spans.map { span ->
             val near = min(span.from, span.to)
@@ -1396,29 +1472,117 @@ internal object PMChartAnnotations {
         if (mapped.rules.isEmpty() && mapped.spans.isEmpty() && mapped.marks.isEmpty()) return Layers(wash, null)
         val c = PMChartGeometry::crisp
         fun ruleAt(at: Double) = if (upright) PMChartRule(0.0, c(at, 1.0), across, c(at, 1.0)) else PMChartRule(c(at, 1.0), 0.0, c(at, 1.0), height)
-        val labels = mutableListOf<Pair<Label, Box>>()
-        fun endLabel(key: String, text: String, at: Double) {
-            val x = if (upright) width else at
-            val y = if (upright) PMChartCartesian.labelBaseline(at, RULE_LABEL_GAP, estimate) else ROTATED_LABEL_BASELINE
-            labels += Label(key, text, x, y, end = true) to endAligned(text, x, y, estimate)
+        fun inside(candidate: Candidate): Boolean {
+            val box = candidate.box
+            return box.x0 >= 0 && box.x1 <= width && box.y1 - estimate >= 0 && box.y1 <= height
         }
-        for (rule in mapped.rules) rule.label?.let { endLabel(rule.key, it, rule.at) }
-        for (span in mapped.spans) span.label?.let { endLabel(span.key, it, min(span.from, span.to)) }
-        for (mark in mapped.marks) {
-            val y = PMChartCartesian.labelBaseline(mark.y, PMChartGeometry.MARKER_RADIUS + PMChartGeometry.END_LABEL_GAP, estimate)
-            labels += Label(mark.key, mark.label, mark.x, y, end = false) to centred(mark.label, mark.x, y, estimate)
+        fun besideRule(text: String, at: Double): List<Candidate> {
+            val span = PMChartGeometry.textWidth(text, estimate)
+            fun place(x: Double, y: Double, anchor: Anchor) = Candidate(x, y, anchor, boxAt(span, x, y, anchor, estimate))
+            if (upright) {
+                val above = at - RULE_LABEL_GAP
+                val below = at + RULE_LABEL_GAP + estimate
+                return listOf(place(width, above, Anchor.End), place(width, below, Anchor.End), place(0.0, above, Anchor.Start), place(0.0, below, Anchor.Start))
+            }
+            val top = ROTATED_LABEL_BASELINE
+            val bottom = height - RULE_LABEL_GAP
+            return listOf(place(at, top, Anchor.End), place(at + RULE_LABEL_GAP, top, Anchor.Start), place(at, bottom, Anchor.End), place(at + RULE_LABEL_GAP, bottom, Anchor.Start))
         }
-        val drops = colliding(labels.map { it.second })
+        fun byPoint(text: String, x: Double, y: Double): List<Candidate> {
+            val span = PMChartGeometry.textWidth(text, estimate)
+            fun around(baseline: Double): Candidate {
+                val anchor = if (x - span / 2 < 0) Anchor.Start else if (x + span / 2 > width) Anchor.End else Anchor.Middle
+                val at = when (anchor) {
+                    Anchor.Start -> 0.0
+                    Anchor.End -> width
+                    Anchor.Middle -> x
+                }
+                return Candidate(at, baseline, anchor, boxAt(span, at, baseline, anchor, estimate))
+            }
+            val gap = PMChartGeometry.MARKER_RADIUS + 2
+            val top = around(ROTATED_LABEL_BASELINE)
+            return listOfNotNull(
+                around(y - gap),
+                around(y + gap + estimate),
+                top.takeUnless { overlap(it.box, dot(x, y, PMChartGeometry.MARKER_RADIUS)) },
+            )
+        }
+        val points = mapped.marks.map { it.key to dot(it.x, it.y, PMChartGeometry.MARKER_RADIUS) }
+        val placed = mutableListOf<Label>()
+        val taken = mutableListOf<Box>()
+        val unlabelled = mutableListOf<String>()
+        fun place(key: String, text: String, candidates: List<Candidate>) {
+            val clear = candidates.firstOrNull { candidate ->
+                inside(candidate) &&
+                    !overData(candidate.box, data) &&
+                    points.none { (other, box) -> other != key && overlap(candidate.box, box) } &&
+                    taken.none { overlap(candidate.box, it) }
+            }
+            if (clear == null) {
+                unlabelled += key
+                return
+            }
+            placed += Label(key, text, clear.x, clear.y, clear.anchor)
+            taken += clear.box
+        }
+        for (rule in mapped.rules) rule.label?.let { place(rule.key, it, besideRule(it, rule.at)) }
+        for (span in mapped.spans) span.label?.let { place(span.key, it, besideRule(it, min(span.from, span.to))) }
+        for (mark in mapped.marks) place(mark.key, mark.label, byPoint(mark.label, mark.x, mark.y))
         return Layers(
             wash,
             Ink(
                 spans = mapped.spans.map { ruleAt(it.from) to ruleAt(it.to) },
                 rules = mapped.rules.map { ruleAt(it.at) },
                 marks = mapped.marks.map { it.x to it.y },
-                labels = labels.filterIndexed { index, _ -> !drops[index] }.map { it.first },
+                labels = placed,
+                unlabelled = unlabelled,
             ),
         )
     }
+
+    /** What the readout says of an annotation whose label is not drawn, and the reading it is read at (`AnnotationNote`). */
+    data class Note(val at: Int?, val row: PMChartReadoutRow)
+
+    /**
+     * `annotationNotes`: a note for each annotation whose label has no clear
+     * place, a line's and a band's read at every reading, a point's at the
+     * reading `readingAt` gives for its place.
+     */
+    fun notes(
+        annotations: List<PMChartAnnotation>?,
+        baseline: PMChartBaseline?,
+        mapped: Mapped?,
+        layers: Layers?,
+        format: PMValueFormat?,
+        text: PMChartFormat,
+        readingAt: (Double, Double) -> Int?,
+    ): List<Note> {
+        val unlabelled = layers?.ink?.unlabelled.orEmpty()
+        if (unlabelled.isEmpty()) return emptyList()
+        fun note(key: String, label: String, value: String, at: Int?) = Note(at, PMChartReadoutRow("annotation-$key", label, value, PMChartPaint.Axis))
+        return unlabelled.mapNotNull { key ->
+            if (key == "baseline") {
+                val label = baseline?.label ?: return@mapNotNull null
+                return@mapNotNull note(key, label, text.number(baseline.value, format), null)
+            }
+            when (val annotation = annotations?.getOrNull(key.substringAfter('-').toInt())) {
+                is PMChartAnnotation.Line -> annotation.value.label?.let { note(key, it, text.number(annotation.value.value, format), null) }
+                is PMChartAnnotation.Band -> annotation.value.label?.let {
+                    val low = min(annotation.value.from, annotation.value.to)
+                    val high = max(annotation.value.from, annotation.value.to)
+                    note(key, it, "${text.number(low, format)}–${text.number(high, format)}", null)
+                }
+                is PMChartAnnotation.Point -> {
+                    val mark = mapped?.marks?.firstOrNull { it.key == key }
+                    mark?.let { readingAt(it.x, it.y) }?.let { at -> note(key, annotation.value.label, text.number(annotation.value.y, format), at) }
+                }
+                null -> null
+            }
+        }
+    }
+
+    /** The notes read at a reading: every line's and band's, and each point's nearest it (`notesAt`). */
+    fun notesAt(notes: List<Note>, at: Int): List<PMChartReadoutRow> = notes.filter { it.at == null || it.at == at }.map { it.row }
 }
 
 /* The readout and the twin ------------------------------------------------- */

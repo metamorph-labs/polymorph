@@ -580,6 +580,24 @@ internal object PMChartSync {
     }
 }
 
+/**
+ * The plot's box and the estimate it was last measured at, null before its
+ * first measure. A member reads its annotation notes at it, because which
+ * label has a clear place depends on the drawn size.
+ */
+internal class PMChartMeasured {
+    var at by mutableStateOf<Pair<PMChartBox, Double>?>(null)
+        private set
+
+    fun report(box: PMChartBox, estimate: Double) {
+        val next = box to estimate
+        if (at != next) at = next
+    }
+}
+
+@Composable
+internal fun rememberPMChartMeasured(): PMChartMeasured = remember { PMChartMeasured() }
+
 /** The plot last measured, which its drawing, its touch and its keys read. */
 private class PMChartPlotHolder {
     var geometry: PMChartPlotGeometry? = null
@@ -596,7 +614,9 @@ private class PMChartPlotHolder {
  * readout. `geometry` is the member's model at a box in dp, with the engine's
  * estimate of a word's type size, which follows the font scale. `overlay` is
  * text laid out over the marks and under the readout, in the geometry's
- * `overlay` box (DonutChart's centre).
+ * `overlay` box (DonutChart's centre). `onMeasured` receives the plot's box
+ * and the estimate after each measure, for what the composition reads at the
+ * drawn size (the notes of annotations whose label has no clear place).
  */
 @Composable
 internal fun PMChartPlot(
@@ -612,6 +632,7 @@ internal fun PMChartPlot(
     readout: (@Composable () -> Unit)?,
     brush: PMChartBrushGesture? = null,
     overlay: (@Composable () -> Unit)? = null,
+    onMeasured: ((PMChartBox, Double) -> Unit)? = null,
     geometry: (PMChartBox, Double) -> PMChartPlotGeometry?,
 ) {
     val theme = PM.theme
@@ -641,7 +662,9 @@ internal fun PMChartPlot(
                 val provisional = geometry(PMChartBox(max(0f, width - gap).toDp().value.toDouble(), plotHeight.toDp().value.toDouble()), estimate)
                 val gutter = provisional?.yTicks?.maxOfOrNull { ink.measurer.measure(it.label, ink.tick).size.width }?.toFloat() ?: 0f
                 val plotWidth = max(0f, width - gutter - gap)
-                val found = geometry(PMChartBox(plotWidth.toDp().value.toDouble(), plotHeight.toDp().value.toDouble()), estimate)
+                val plotBox = PMChartBox(plotWidth.toDp().value.toDouble(), plotHeight.toDp().value.toDouble())
+                val found = geometry(plotBox, estimate)
+                onMeasured?.invoke(plotBox, estimate)
                 val rtl = layoutDirection == LayoutDirection.Rtl
                 holder.geometry = found
                 holder.gutter = gutter
@@ -948,11 +971,15 @@ internal fun DrawScope.drawChartMarker(x: Double, y: Double, color: Color, ink: 
     drawCircle(ink.surface, r, center, style = Stroke(ring))
 }
 
-/** A label drawn at its baseline: its end at `x`, or centred on it. */
-internal fun DrawScope.drawChartLabel(text: String, x: Double, baseline: Double, ink: PMChartInk, end: Boolean, style: TextStyle = ink.tick) {
+/** A label drawn at its baseline, with its end, its middle or its start at `x`. */
+internal fun DrawScope.drawChartLabel(text: String, x: Double, baseline: Double, ink: PMChartInk, anchor: PMChartAnnotations.Anchor, style: TextStyle = ink.tick) {
     if (text.isEmpty()) return
     val layout = ink.measurer.measure(text, style)
-    val left = if (end) px(x) - layout.size.width else px(x) - layout.size.width / 2f
+    val left = when (anchor) {
+        PMChartAnnotations.Anchor.End -> px(x) - layout.size.width
+        PMChartAnnotations.Anchor.Middle -> px(x) - layout.size.width / 2f
+        PMChartAnnotations.Anchor.Start -> px(x)
+    }
     drawText(layout, topLeft = Offset(left, px(baseline) - layout.firstBaseline))
 }
 
@@ -971,7 +998,7 @@ internal fun DrawScope.drawChartWash(layers: PMChartAnnotations.Layers?, ink: PM
 /**
  * The annotation layer's ink: a line is a dashed hairline in `chart.axis`, a
  * band's edges solid hairlines, a point a marker in `chart.axis`, each label
- * `text.xs` in `text.muted`, colliding labels dropped.
+ * `text.xs` in `text.muted` where the engine found it a clear place.
  */
 internal fun DrawScope.drawChartInk(layers: PMChartAnnotations.Layers?, ink: PMChartInk) {
     val drawn = layers?.ink ?: return
@@ -981,7 +1008,7 @@ internal fun DrawScope.drawChartInk(layers: PMChartAnnotations.Layers?, ink: PMC
     }
     for (rule in drawn.rules) drawChartRule(rule, ink.axis, dashed = true)
     for ((x, y) in drawn.marks) drawChartMarker(x, y, ink.axis, ink)
-    for (label in drawn.labels) drawChartLabel(label.text, label.x, label.y, ink, end = label.end)
+    for (label in drawn.labels) drawChartLabel(label.text, label.x, label.y, ink, label.anchor)
 }
 
 /** The opacity the marks not read ease to while a position is read (`chartLift`), over the control duration. */
