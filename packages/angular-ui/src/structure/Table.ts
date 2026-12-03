@@ -42,11 +42,12 @@ export type SortDirection = 'asc' | 'desc'
 /** A styled native table, the main data display in ListPage: the inputs it takes, by the React member's prop names. */
 export interface TableProps {
   /**
-   * Names the **table** with a real `<caption>`, its first child. `label` names the *scroll
-   * region*, which exists only while the columns overflow, so a table that fits has no name.
-   * That is fine for a page's main table, but a dashboard's chart twin tables would be announced
-   * as "table, table, table". Announced but not drawn unless `captionVisible`, because most
-   * tables already have their name on screen: a page title, or the chart they are the twin of.
+   * Names the **table** with a real `<caption>`, its first child. This is the table's accessible
+   * name, which `label` is not. `label` names the *scroll region*, which exists only while the
+   * columns overflow, so a table with only a `label` has no name while it fits. That is fine for
+   * a page's main table, but a dashboard's chart twin tables would be announced as "table,
+   * table, table". Announced but not drawn unless `captionVisible`, because most tables already
+   * have their name on screen: a page title, or the chart they are the twin of.
    */
   caption?: string
   /**
@@ -63,7 +64,10 @@ export interface TableProps {
    */
   grid?: boolean
   /**
-   * Names the scroll region for keyboard users, usually the page's title.
+   * Names the **scroll region**, not the table: usually the page's title. The wrapper is a named
+   * `region` and a tab stop only while the columns overflow, so a keyboard reader who reaches it
+   * hears what scrolls. A table that fits has no region, and this name is not announced. The
+   * table's own name is `caption`.
    */
   label?: string
   /**
@@ -115,11 +119,12 @@ data-member="table"
 })
 export class Table {
   /**
-   * Names the **table** with a real `<caption>`, its first child. `label` names the *scroll
-   * region*, which exists only while the columns overflow, so a table that fits has no name.
-   * That is fine for a page's main table, but a dashboard's chart twin tables would be announced
-   * as "table, table, table". Announced but not drawn unless `captionVisible`, because most
-   * tables already have their name on screen: a page title, or the chart they are the twin of.
+   * Names the **table** with a real `<caption>`, its first child. This is the table's accessible
+   * name, which `label` is not. `label` names the *scroll region*, which exists only while the
+   * columns overflow, so a table with only a `label` has no name while it fits. That is fine for
+   * a page's main table, but a dashboard's chart twin tables would be announced as "table,
+   * table, table". Announced but not drawn unless `captionVisible`, because most tables already
+   * have their name on screen: a page title, or the chart they are the twin of.
    */
   readonly caption = input<TableProps['caption']>(undefined)
   /**
@@ -143,7 +148,10 @@ export class Table {
     transform: (value: TableProps['grid']) => (value === undefined ? false : value),
   })
   /**
-   * Names the scroll region for keyboard users, usually the page's title.
+   * Names the **scroll region**, not the table: usually the page's title. The wrapper is a named
+   * `region` and a tab stop only while the columns overflow, so a keyboard reader who reaches it
+   * hears what scrolls. A table that fits has no region, and this name is not announced. The
+   * table's own name is `caption`.
    */
   readonly label = input<TableProps['label']>(undefined)
   /**

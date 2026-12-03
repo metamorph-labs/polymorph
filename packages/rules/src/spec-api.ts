@@ -227,13 +227,6 @@ export const SPEC_API_EXEMPTIONS: readonly SpecApiExemption[] = [
       'spec that owns the prop it lives on.',
   },
   {
-    subject: 'Table',
-    prop: 'label',
-    reason:
-      'Names the scroll region for a keyboard reader. Part of the grid model; table.md lists ' +
-      'only `stickyHeader` on the root and has no row for it.',
-  },
-  {
     subject: 'Table.Row',
     prop: 'onClick',
     reason:

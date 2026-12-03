@@ -128,6 +128,15 @@ describe('the caption', () => {
     expect(screen.getByRole('grid', { name: 'Tickets' })).toBeTruthy()
   })
 
+  it('is the table’s only name: `label` names the region that scrolls, not the table', async () => {
+    const host = fixedWidthHost(120)
+    render(<Basic label="Tickets" />, { container: host })
+    const wrapper = host.firstElementChild as HTMLElement
+    await vi.waitFor(() => expect(wrapper.getAttribute('role')).toBe('region'))
+    expect(screen.getByRole('region', { name: 'Tickets' })).toBe(wrapper)
+    expect(screen.queryByRole('table', { name: 'Tickets' })).toBeNull()
+    host.remove()
+  })
 })
 
 describe('sorting', () => {

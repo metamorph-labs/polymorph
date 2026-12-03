@@ -26,8 +26,9 @@ columns). Head, Body and Foot take their rows and nothing else.
 | Component | Prop | Type | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `Table` | `stickyHeader` | `boolean` | `false` | |
-| | `caption` | `string \| undefined` | — | names the table, as a `<caption>`. Announced, not drawn |
+| | `caption` | `string \| undefined` | — | **the table's name**, as a `<caption>`. Announced, not drawn. A table a reader finds by its name takes it |
 | | `captionVisible` | `boolean` | `false` | draw it above the table as well |
+| | `label` | `string \| undefined` | — | names the **scroll region**, not the table: the wrapper is a named `region` only while the columns overflow, so a keyboard reader who tabs to it hears what scrolls. A table that fits has no region and announces no `label`. Give a table its name with `caption` |
 | `Table.Head` | `children` | `ReactNode` | — | the header rows |
 | `Table.Body` | `children` | `ReactNode` | — | the body rows |
 | `Table.Foot` | `children` | `ReactNode` | — | the totals rows |
@@ -109,13 +110,18 @@ else; tables do not animate their data.
 
 Native `<table>` semantics end to end.
 
-**The table carries its own name.** `caption` renders a real `<caption>` as the first
-child of the `<table>`. That is where a table's name belongs, and it is the name a screen
-reader uses when it lists the tables on a page. It is a *different* name from `label`
-below, on purpose. `label` names the scroll region, which exists only while the columns
-overflow, so a table that fits has no other name. That is acceptable when the table is a
-page's main content, but not for a chart twin: a dashboard renders several charts, each
-with a twin, and an uncaptioned twin announces only as "table".
+**The table carries its own name, and `caption` gives it.** `caption` renders a real
+`<caption>` as the first child of the `<table>`. That is where a table's name belongs, and
+it is the name a screen reader uses when it lists the tables on a page. `label` is a
+*different* name, on purpose, and it does not name the table: other members take `label`
+as their accessible name, and Table does not. `label` names the scroll region, which exists
+only while the columns overflow, so a table with a `label` and no `caption` that fits has
+no name at all and announces as "table". A page's main table under a PageHeader can live
+with that. A chart twin cannot: a dashboard renders several charts, each with a twin, and
+an uncaptioned twin announces only as "table". A table that should be found by its name
+takes `caption`, and `label` as well when it may scroll. On iOS and Android the table is one
+accessibility element with no scroll region of its own, so its name there is `caption`, or
+`label` when it has no caption.
 
 By default the caption is announced but not drawn (`captionVisible` draws it), because
 the table's name is usually already on screen, in a PageHeader above it or in the chart
