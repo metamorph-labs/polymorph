@@ -554,7 +554,8 @@ export function barChartModel(input: BarChartInput): BarChartModel {
 
       return {
         // A band's own value, as the band scale holds it, never its label: two
-        // bands can share a label (`Q1` a year apart), and a key must not.
+        // bands can share a label (`Q1` a year apart, for a host whose catalog
+        // writes no year), and a key must not.
         key: String(row[x.key] ?? ''),
         index,
         hit: {

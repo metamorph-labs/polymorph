@@ -174,7 +174,10 @@ export interface ShapeField {
   /**
    * The type as the web's declaration spells it, where that spelling is one
    * the reader does not parse (`Exclude<…>`); `type` is the same type written
-   * out, which the contract maps.
+   * out, which the contract maps. On a function it may also be the web's
+   * type where the native closure leaves out a trailing optional parameter
+   * the platforms never pass, said in a comment beside it; `type` is then the
+   * closure the contract maps.
    */
   web?: string
 }
@@ -449,6 +452,9 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       {
         name: 'quarter',
         type: '(quarter: number) => string',
+        // The web gives the year as well, where two quarters would read alike. A date on a native
+        // axis writes no year (`docs/charts.md`), so the native closure takes the quarter only.
+        web: '(quarter: number, year?: number) => string',
         doc: 'The quarter label on a date axis, given the quarter 1–4: `Q3` in English.',
       },
     ],

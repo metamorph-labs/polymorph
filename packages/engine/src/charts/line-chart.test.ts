@@ -610,8 +610,15 @@ describe('rows of calendar dates on a time axis', () => {
       'Jan',
       'Feb',
     ])
-    // The ticks step by the quarter, which the catalog writes without a year.
-    expect(tickLabels(model)).toEqual(['Q1', 'Q2', 'Q3', 'Q4', 'Q1', 'Q2'])
+    // The ticks step by the quarter. Two of them would read `Q1`, so every tick writes its year.
+    expect(tickLabels(model)).toEqual([
+      'Q1 2025',
+      'Q2 2025',
+      'Q3 2025',
+      'Q4 2025',
+      'Q1 2026',
+      'Q2 2026',
+    ])
 
     // Within one year, months and ticks are the months alone.
     const within = lineChartModel(chart(months(2026, 3, 6)))
