@@ -251,11 +251,13 @@ export function LibraryPage() {
         description={words.description(live.length, state.albums.length)}
         body="bare"
         actions={
-          <Tooltip content={words.addKey}>
-            <Link href={paths.add(query.album === UNSORTED ? null : query.album)} variant="button">
-              {words.add}
-            </Link>
-          </Tooltip>
+          query.album === null || query.album === UNSORTED ? undefined : (
+            <Tooltip content={words.addKey}>
+              <Link href={paths.add(query.album)} variant="button">
+                {words.add}
+              </Link>
+            </Tooltip>
+          )
         }
         filters={
           <FilterBar

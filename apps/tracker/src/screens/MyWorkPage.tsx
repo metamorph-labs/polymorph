@@ -22,7 +22,6 @@ import { cycleIssues, daysLeft, phaseOf, progressOf } from '../logic/cycles'
 import { isOpen, isOverdue } from '../logic/issues'
 import { paths } from '../router'
 import { DueBadge, IssueKeyLink, PriorityBadge, showIssues, StatusBadge } from '../shell/parts'
-import { useUi } from '../shell/ui'
 import { useApp, useLoaded } from '../state/store'
 import { WORDS } from '../words'
 
@@ -31,7 +30,6 @@ const SHOWN = 8
 /** The signed-in person's own work: what they carry, what is due, and what moved lately. */
 export function MyWorkPage() {
   const app = useApp()
-  const ui = useUi()
   const { data, state, me, person } = app
   const words = WORDS.myWork
   const loaded = useLoaded('my-work')
@@ -108,7 +106,6 @@ export function MyWorkPage() {
           ? words.noCycle
           : words.description(current.name, daysLeft(current, today))
       }
-      actions={<Button icon="add" label={words.newIssue} onClick={() => ui.create('blank')} />}
       stats={(
         [
           {

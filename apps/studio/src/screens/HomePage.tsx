@@ -57,14 +57,9 @@ export function HomePage() {
       title={words.title(me.name.split(' ')[0] ?? me.name)}
       description={words.description}
       actions={
-        <>
-          <Link href={paths.newEpisode} variant="button" buttonVariant="outline">
-            {words.newEpisode}
-          </Link>
-          <Link href={paths.add()} variant="button" buttonVariant="solid">
-            {words.add}
-          </Link>
-        </>
+        <Link href={paths.newEpisode} variant="button" buttonVariant="outline">
+          {words.newEpisode}
+        </Link>
       }
       stats={[
         {

@@ -3,7 +3,6 @@ import { useState } from 'react'
 import {
   Avatar,
   Badge,
-  Button,
   Dashboard,
   EmptyState,
   Inline,
@@ -19,7 +18,7 @@ import type { Page } from '../data/types'
 import { events, since, type WikiEvent } from '../logic/activity'
 import { isLive } from '../logic/tree'
 import { When } from '../parts/When'
-import { navigate, paths } from '../router'
+import { paths } from '../router'
 import { accountOf, isOpen, pageOf, personOf, useWiki, type WikiState } from '../state/store'
 import { HOME } from '../words'
 
@@ -143,7 +142,6 @@ export function HomePage() {
     <Dashboard
       title={greeting(at, me.name)}
       description={HOME.description}
-      actions={<Button icon="add" label={HOME.newPage} onClick={() => navigate(paths.create())} />}
       onRefresh={refresh}
       refreshing={refreshing}
       refreshLabel={HOME.refresh}
