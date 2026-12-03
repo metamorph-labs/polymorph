@@ -3,6 +3,7 @@ import { plural } from '../format'
 /** The words of the public pages after the first three: customers, changelog, help, contact, legal. */
 
 export const CUSTOMERS = {
+  stories: 'Customer stories',
   title: 'People who got their afternoons back',
   lede: 'Three stories, each from someone who invoices for a living and would rather be doing the work.',
   read: (business: string) => `Read the story of ${business}`,

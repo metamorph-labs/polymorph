@@ -41,7 +41,7 @@ describe('Invoices', () => {
   })
 
   it('marks several sent invoices as paid at once', async () => {
-    open('/app/invoices?status=sent', { initial: start() })
+    open('/app/invoices?status=open', { initial: start() })
     const table = screen.getByRole('grid', { name: words.table })
     const boxes = within(table).getAllByRole('checkbox')
     await userEvent.click(boxes[1]!)

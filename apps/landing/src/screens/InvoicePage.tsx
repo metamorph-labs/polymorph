@@ -29,7 +29,7 @@ import { useInvoiceActs } from '../product/acts'
 import { useProduct } from '../product/ProductShell'
 import { navigate, paths } from '../router'
 import { useAccount, useStore } from '../state/store'
-import { APP, INVOICE } from '../words/app'
+import { APP, INVOICE, INVOICES } from '../words/app'
 
 const ICONS: Record<InvoiceEvent['kind'], TimelineEvent['icon']> = {
   created: 'document',
@@ -75,7 +75,7 @@ export function InvoicePage({ id }: { id: string }) {
   if (invoice === undefined) {
     return (
       <DetailPage
-        title={APP.missing.title}
+        title={INVOICES.title}
         backLabel={words.back}
         onBack={() => navigate(paths.invoices())}
       >

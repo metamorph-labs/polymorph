@@ -216,7 +216,6 @@ export const DASHBOARD = {
     daysNote: 'Average over 90 days',
     daysNone: 'No payment yet',
     loading: 'Loading',
-    spark: (label: string) => `${label}, last six months`,
   },
   income: {
     title: 'Income',
@@ -513,10 +512,12 @@ export const CLIENTS = {
     name: 'Client',
     contact: 'Contact',
     city: 'City',
+    trend: 'Six months',
     invoices: 'Invoices',
     invoiced: 'Invoiced',
     outstanding: 'Outstanding',
   },
+  trend: (name: string) => `Invoiced to ${name}, last six months`,
   row: (name: string) => `Edit ${name}`,
   empty: {
     none: {

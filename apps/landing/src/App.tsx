@@ -57,7 +57,7 @@ function publicPage(route: Route): PublicPage | null {
     case 'story':
       return { layout: 'full', page: <StoryPage key={route.slug} slug={route.slug} /> }
     case 'changelog':
-      return { layout: 'full', page: <ChangelogPage /> }
+      return { layout: 'page', page: <ChangelogPage /> }
     case 'help':
       return { layout: 'full', page: <HelpPage /> }
     case 'article':

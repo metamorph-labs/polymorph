@@ -89,8 +89,6 @@ export function DashboardPage() {
           : { value: `${Math.abs(change)}%`, direction: change >= 0 ? 'up' : 'down' },
       deltaLabel: ({ value, direction }) =>
         words.stats.paidDelta(`${direction === 'up' ? 'Up' : 'Down'} ${value}`),
-      spark: income.slice(-6).map((month) => month.paid),
-      sparkLabel: words.stats.spark,
     },
     {
       label: words.stats.overdue,

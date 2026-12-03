@@ -221,7 +221,7 @@ export function ArticlePage({ slug }: ArticlePageProps) {
 
   if (article === undefined) {
     return (
-      <DetailPage title={words.missing.title} backLabel={words.back} onBack={back}>
+      <DetailPage title={HELP.title} backLabel={words.back} onBack={back}>
         <EmptyState
           icon="search"
           title={words.missing.title}

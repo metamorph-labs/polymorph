@@ -87,20 +87,16 @@ export function FeaturesPage() {
                 </Inline>
               ) : null}
             </Stack>
-            <Card
-              media={
-                <Lightbox
-                  label={words.pictures}
-                  images={gallery}
-                  defaultIndex={index}
-                  trigger={
-                    <Image
-                      src={drawn.src}
-                      alt={drawn.alt}
-                      aspectRatio={PICTURE_RATIO}
-                      loading={index === 0 ? 'eager' : 'lazy'}
-                    />
-                  }
+            <Lightbox
+              label={words.pictures}
+              images={gallery}
+              defaultIndex={index}
+              trigger={
+                <Image
+                  src={drawn.src}
+                  alt={drawn.alt}
+                  aspectRatio={PICTURE_RATIO}
+                  loading={index === 0 ? 'eager' : 'lazy'}
                 />
               }
             />

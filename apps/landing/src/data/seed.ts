@@ -266,7 +266,22 @@ function settled(invoices: Invoice[], today: string): Invoice[] {
     .filter(({ age }) => age >= 33 && age <= 70)
     .map(({ index }) => index)
   const chosen = new Set([late[0], late[Math.floor(late.length / 2)]])
+  // One invoice of the last month was paid yesterday, so the month's income is seldom nothing.
+  const yesterday = addDays(today, -1)
+  const recent = invoices.findLastIndex((invoice, index) => {
+    const age = daysBetween(invoice.issued, today)
+    return index < newest - 1 && age >= 8 && age <= 31
+  })
   return invoices.map((invoice, index) => {
+    if (index === recent) {
+      const paidAt = at(yesterday, 14)
+      return {
+        ...unpaid(invoice, false),
+        status: 'paid',
+        paidAt,
+        events: [...unpaid(invoice, false).events, { at: paidAt, kind: 'paid' }],
+      }
+    }
     if (index === newest) {
       return {
         ...invoice,
@@ -339,7 +354,20 @@ export function sampleFor(account: Account, now: string): Pick<Account, 'clients
     .filter((invoice) => ids.has(invoice.clientId) && !taken.has(invoice.number))
     .slice(-8)
     .map((invoice) => ({ ...invoice, id: `${invoice.id}-s` }))
-  return { clients: [...account.clients, ...clients], invoices: [...account.invoices, ...invoices] }
+  // A sample always holds one invoice somebody still owes, so the dashboard's list has a row.
+  const waiting = invoices.some((invoice) => invoice.status === 'sent')
+  const owed = invoices.findLastIndex((invoice) => invoice.status === 'paid')
+  const sample = invoices.map((invoice, index): Invoice =>
+    !waiting && index === owed
+      ? {
+          ...invoice,
+          status: 'sent',
+          paidAt: null,
+          events: invoice.events.filter((event) => event.kind !== 'paid'),
+        }
+      : invoice,
+  )
+  return { clients: [...account.clients, ...clients], invoices: [...account.invoices, ...sample] }
 }
 
 export function buildSeed(now: string): Stored {

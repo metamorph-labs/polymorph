@@ -12,6 +12,7 @@ import {
   Link,
   ListPage,
   SearchInput,
+  Sparkline,
   Stack,
   Text,
   toast,
@@ -20,8 +21,8 @@ import {
 } from '@polymorph/react-ui'
 
 import type { Client } from '../data/types'
-import { money } from '../format'
-import { clientTotals, type ClientTotals } from '../logic/invoices'
+import { addMonths, dayOf, money, monthOf } from '../format'
+import { clientTotals, totalOf, type ClientTotals } from '../logic/invoices'
 import { isEmail, makeId } from '../logic/validate'
 import { useSearchKey } from '../parts/keys'
 import { paths, useParam, withParam, navigate } from '../router'
@@ -135,6 +136,10 @@ export function ClientsPage() {
     })
   }
 
+  // The six months up to this one, oldest first.
+  const thisMonth = monthOf(dayOf(now()))
+  const months = Array.from({ length: 6 }, (_, index) => addMonths(thisMonth, index - 5))
+
   const columns: DataTableColumn<ClientTotals>[] = [
     {
       key: 'name',
@@ -149,6 +154,26 @@ export function ClientsPage() {
     },
     { key: 'contact', header: words.columns.contact, cell: (row) => row.client.contact },
     { key: 'city', header: words.columns.city, cell: (row) => row.client.city },
+    {
+      key: 'trend',
+      header: words.columns.trend,
+      cell: (row) => (
+        <Sparkline
+          size="sm"
+          label={words.trend(row.client.name)}
+          data={months.map((month) =>
+            account.invoices
+              .filter(
+                (invoice) =>
+                  invoice.clientId === row.client.id &&
+                  invoice.status !== 'draft' &&
+                  monthOf(invoice.issued) === month,
+              )
+              .reduce((sum, invoice) => sum + totalOf(invoice), 0),
+          )}
+        />
+      ),
+    },
     {
       key: 'invoices',
       header: words.columns.invoices,

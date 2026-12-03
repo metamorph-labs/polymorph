@@ -88,7 +88,7 @@ export function StoryPage({ slug }: StoryPageProps) {
   if (story === undefined) {
     return (
       <DetailPage
-        title={words.missing.title}
+        title={CUSTOMERS.stories}
         backLabel={words.back}
         onBack={() => navigate(paths.customers)}
       >
@@ -154,7 +154,7 @@ export function StoryPage({ slug }: StoryPageProps) {
     >
       <Stack gap={6}>
         <Text>{story.summary}</Text>
-        <Grid columns={3} gap={4}>
+        <Inline gap={7} align="start" wrap>
           {story.results.map((result) => (
             <Stat
               key={result.label}
@@ -163,7 +163,7 @@ export function StoryPage({ slug }: StoryPageProps) {
               description={result.note}
             />
           ))}
-        </Grid>
+        </Inline>
         <Markdown>{story.body}</Markdown>
       </Stack>
     </DetailPage>
