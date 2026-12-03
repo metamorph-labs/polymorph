@@ -45,12 +45,26 @@
  * `40rem` is a rem literal, documented here (`docs/layout.md`, and the shell's
  * reasoning). A breakpoint belongs to geometry, not the theme, and scaling it
  * with density would move the page's margins for a reader who only changed
- * control density. The narrow padding is one space step smaller, not a new
- * number, because the space scale applies on phones too. */
+ * control density. The narrow padding and gutter are one space step smaller,
+ * not a new number, because the space scale applies on phones too. The members
+ * on the page step their own large spacing at the same line, measured against
+ * the page's content box (`docs/layout.md`, "Narrow spacing"). */
 @container (width < 40rem) {
   .page {
     --pm-page-padding-x: var(--pm-space-6);
     --pm-page-padding-y: var(--pm-space-5);
+    --pm-content-gutter: var(--pm-space-5);
+  }
+}
+
+/* The phone step. In a region narrower than `28rem`, a phone held upright and
+   the line Grid draws one column below, the inline padding is one step smaller
+   again, `space-5`: a 375px screen keeps 16px at each side, and the cards on
+   the page start where a phone's own lists do. The block padding stays at the
+   narrow step's `space-5`. */
+@container (width < 28rem) {
+  .page {
+    --pm-page-padding-x: var(--pm-space-5);
   }
 }
 

@@ -407,6 +407,14 @@
   }
 }
 
+/* The phone step, as on every page archetype (`list-page.module.css`): in a
+   region narrower than `28rem` the inline padding is `space-5`. */
+@container (width < 28rem) {
+  .page {
+    padding-inline: var(--pm-space-5);
+  }
+}
+
 /* The dock: a floating layer over the content region.
  *
  * It uses the same grid cell as the content instead of a row below it.
@@ -435,6 +443,22 @@
    still belongs to the page. The dock's children re-enable it. */
 .dock > * {
   pointer-events: auto;
+}
+
+/* The frame's phone step. In a window narrower than `28rem` the topbar's and the
+   dock's inline padding is `space-5`, the page's own inline padding at that
+   width (`.page` above, and every page archetype), so the menu button, the page's
+   title and the composer start on one line. The frame queries the window
+   (`docs/layout.md`): below `48rem` the rail is a drawer, so the content region
+   is as wide as the window and this line is the page's line. */
+@media (width < 28rem) {
+  .topbar {
+    padding-inline: var(--pm-space-5);
+  }
+
+  .dock {
+    padding: 0 var(--pm-space-5) var(--pm-space-5);
+  }
 }
 
 /* Off-screen until it receives keyboard focus, then clearly visible. `raise` on

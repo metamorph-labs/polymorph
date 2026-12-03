@@ -110,6 +110,42 @@
   min-inline-size: 100%;
 }
 
+/* The narrow header (`docs/layout.md`, "Narrow spacing"). In a container narrower than `40rem`
+   the title is one type step smaller, `text.xl`, so a phone's title is not a third of its first
+   screen, and the room under the header one space step smaller. The whole step swaps, because
+   tracking belongs to its step, and the title row's line box follows it. The page the header
+   sits on answers the query, because no element can query its own width. */
+@container (width < 40rem) {
+  .header {
+    padding-block-end: var(--pm-space-5);
+  }
+
+  .title {
+    font-family: var(--pm-text-xl-family);
+    font-size: var(--pm-text-xl-size);
+    font-weight: var(--pm-text-xl-weight);
+    line-height: var(--pm-text-xl-line-height);
+    letter-spacing: var(--pm-text-xl-tracking);
+  }
+
+  .titleRow > .title {
+    padding-block: calc(
+      (
+          max(var(--pm-control-height-lg), var(--pm-text-xl-line-height) * var(--pm-text-xl-size)) -
+            var(--pm-text-xl-line-height) * var(--pm-text-xl-size)
+        ) /
+        2
+    );
+  }
+
+  .titleEdit {
+    min-block-size: max(
+      var(--pm-control-height-lg),
+      var(--pm-text-xl-line-height) * var(--pm-text-xl-size)
+    );
+  }
+}
+
 /* Limited to about 75 characters, because longer lines are hard to read. Its own width is
    nothing and its least width is the text's, up to that limit: it fills the text's box and
    wraps there, and the header's row is sized by the title and the actions alone. A least

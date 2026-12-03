@@ -35,6 +35,14 @@
   }
 }
 
+/* The phone step, explained in `list-page.module.css`: the inline padding is `space-5` in a
+   region narrower than `28rem`. */
+@container (width < 28rem) {
+  .page {
+    --pm-page-padding-x: var(--pm-space-5);
+  }
+}
+
 /* What is left after the header: the split, or the one column. */
 .body {
   display: flex;
