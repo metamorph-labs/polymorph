@@ -138,7 +138,7 @@ export function HomePage() {
         <Hero
           align="center"
           title="Build exceptional UI, effortlessly"
-          lede="Polymorph is the UI infrastructure your agents use to build web and mobile apps with consistency, compliance and speed. It enforces your design system and UI/UX best practices."
+          lede="Polymorph gives your agents the UI infrastructure to build web and mobile apps with speed, consistency, and design-system compliance. It encodes your design system, interaction patterns, and accessibility standards—and enforces them on every screen."
           actions={
             <>
               <Link variant="button" buttonVariant="solid" size="lg" href="/install">
