@@ -4,7 +4,7 @@
 // many lines as they need, `space-1` apart, inside `space-1` and `space-2` of
 // padding (Input's inset at the start while there is no chip), at least the
 // control height of `size` tall. A chip is the shared
-// pill (`PMChip`) with its remove button; the text entry takes the rest of
+// chip (`PMChip`) with its remove button; the text entry takes the rest of
 // its line, at least half a `space-10` step wide.
 //
 // Return or a comma commits the typed text, and pasted text is split at commas

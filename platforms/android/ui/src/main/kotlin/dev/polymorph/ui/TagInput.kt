@@ -4,7 +4,7 @@
 // text entry wrap onto as many lines as they need (`PMChipFlow`, whose lines
 // are the hit target tall once they wrap), `space.1` apart, inside `space.1`
 // by `space.2` of padding, at least the control height of `size` tall. A chip
-// is a `neutral.subtle` pill in a `border.subtle` hairline, the small
+// is a `neutral.subtle` chip in a `border.subtle` hairline, the small
 // control height less `space.2` tall, its label `text.sm`, cut with an
 // ellipsis past two `space.10` steps, and its remove button the `close` glyph,
 // muted, in `danger.text` under the pointer and while pressed. The entry

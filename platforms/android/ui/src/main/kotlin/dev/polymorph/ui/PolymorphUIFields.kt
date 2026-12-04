@@ -301,8 +301,9 @@ fun PMEmbeddedButton(
 }
 
 /**
- * A value's chip, TagInput's and MultiSelect's: a `bg.subtle` pill in a
- * `border.subtle` hairline, the small control height less `space.2` tall, its
+ * A value's chip, TagInput's and MultiSelect's: a `neutral.subtle` fill in a
+ * `border.subtle` hairline at Badge's corner, `radius.detail`, the small
+ * control height less `space.2` tall, its
  * label in `text.sm` cut with an ellipsis past two `space.10` steps, and,
  * unless the field is disabled, its remove button, the `close` glyph, muted,
  * in `danger.text` under the pointer and while pressed, named by
@@ -313,7 +314,7 @@ fun PMEmbeddedButton(
  * should after a key or a keyboard press, and not after a touch.
  *
  * The remove button's touch area is the hit target centred on it, which
- * reaches past the pill's end: the chip reserves that reach after the pill,
+ * reaches past the chip's end: the chip reserves that reach after itself,
  * so the next chip or the entry starts beyond it. The field gives the touch
  * area its height: the field's own hit area while the chips are one line, and
  * a line the hit target tall once they wrap (`PMChipFlow`).
@@ -332,7 +333,7 @@ fun PMValueChip(
     val motion = theme.defaultMotion
     val space = theme.defaultDensity.spacing
     val height = theme.defaultDensity.controlHeight.sm.dp - space.s2
-    val pill = theme.rounded(theme.radius.pill)
+    val corner = theme.rounded(theme.radius.detail)
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
@@ -351,14 +352,14 @@ fun PMValueChip(
         motion.easing.standard.tween(motion.duration.control),
         label = "glyph",
     )
-    // How far the remove button's touch area reaches past the pill's end.
+    // How far the remove button's touch area reaches past the chip's end.
     val reach = if (disabled) 0.dp else ((theme.defaultDensity.hitTarget.dp - height) / 2 - space.s2).coerceAtLeast(0.dp)
     Row(
         modifier = Modifier
             .padding(end = reach)
             .height(height)
-            .background(colors.neutralSubtle.color, pill)
-            .border(PMGeometry.hairline, edge, pill)
+            .background(colors.neutralSubtle.color, corner)
+            .border(PMGeometry.hairline, edge, corner)
             .padding(horizontal = space.s2),
         horizontalArrangement = Arrangement.spacedBy(space.s1),
         verticalAlignment = Alignment.CenterVertically,
@@ -393,7 +394,7 @@ fun PMValueChip(
                     }
                     .size(height)
                     .pmPressFeedback(pressed)
-                    .pmFocusRing(focused, theme.radius.pill.dp),
+                    .pmFocusRing(focused, theme.radius.detail.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 PMIconView(PMIconRole.Close, PMControlSize.Sm, tint = glyph)

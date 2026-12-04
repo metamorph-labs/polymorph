@@ -57,9 +57,14 @@ Attributes: container `data-size`, `data-invalid?`, `data-disabled?`,
 | duplicate flash | existing chip border `--pm-accent-bg` for one `--pm-motion-duration-control` (see Motion) |
 | at max | input present and read-only: `cursor: default` on the container, because there is nothing to type into, and the field still takes focus when the container passes it on |
 
+**On iOS and Android** the chip has the web's corner, `radius.detail`, and its own measure: the
+small control height less `--pm-space-2` tall and `--pm-space-2` across, with the remove glyph
+inside that inset, because the remove button's touch area is the platform's hit target around the
+glyph and not a square in the chip's end.
+
 **On Android**: a touch area is the 48dp hit target, and Android publishes it less what a
 later neighbour covers. A chip's remove button is smaller than that, so the chip reserves the
-room its touch area reaches past the pill's end, and the next chip starts beyond it: chips stand
+room its touch area reaches past the chip's end, and the next chip starts beyond it: chips stand
 8dp apart at the standard density, not `--pm-space-1`. Once the chips wrap, each line is at
 least 48dp tall, so the touch areas on neighbouring lines do not overlap. A disabled field's
 chips have no remove button, reserve nothing, and stand `--pm-space-1` apart.

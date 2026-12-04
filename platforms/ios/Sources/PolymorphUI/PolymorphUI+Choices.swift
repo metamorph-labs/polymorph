@@ -117,8 +117,9 @@ struct PMFlowLayout: Layout {
 /// A chip (`tag-input.md`): the value's label in `text.sm` `text.primary`,
 /// cut with an ellipsis past `PMRecipe.chipLabelMeasure` `space-10` steps, and
 /// its remove button, the `close` glyph `sm` in `text.muted` and `danger.text`
-/// under the pointer, on a `neutral.subtle` pill in a `border.subtle` hairline, the
-/// small control height less `space-2` tall, `space-2` across. `flashing`
+/// under the pointer, on a `neutral.subtle` fill in a `border.subtle` hairline at
+/// Badge's corner, `radius.detail`, the small control height less `space-2` tall,
+/// `space-2` across. `flashing`
 /// draws the hairline `accent.bg` (a duplicate is pointed at); `focused`,
 /// `border.focus`. With no `onRemove`, a disabled field's chip, there is no
 /// remove button.
@@ -135,6 +136,7 @@ struct PMChip: View {
     let colors = theme.colors
     let height = density.controlHeight.sm - space.s2
     let widest = space.s10 * PMRecipe.chipLabelMeasure
+    let corner = RoundedRectangle(cornerRadius: theme.radius.detail)
     HStack(spacing: space.s1) {
       Text(label)
         .pmTextStyle(theme.text.sm)
@@ -153,9 +155,9 @@ struct PMChip: View {
     }
     .padding(.horizontal, space.s2)
     .frame(height: height)
-    .background(colors.neutralSubtle.color, in: Capsule())
+    .background(colors.neutralSubtle.color, in: corner)
     .overlay {
-      Capsule().strokeBorder((flashing ? colors.accentBg : colors.borderSubtle).color, lineWidth: 1)
+      corner.strokeBorder((flashing ? colors.accentBg : colors.borderSubtle).color, lineWidth: 1)
     }
     .accessibilityElement(children: .contain)
   }
