@@ -344,6 +344,7 @@ What the plugin does:
 | `defaultSystem` | the first of `systems` | the system used on a first visit, which opens in that system's `defaultMode`. The plugin takes no mode: to open in another, list a system document of your own ([theming.md](theming.md#the-system-document)) |
 | `pairings` | `'all'` | which other pairings to compile: every system × palette, or a list of `{ system, palette }` |
 | `fonts` | `true` | import each pairing's font packages from the theme module |
+| `storage` | none | the name the reader's stored choice is kept under, for two applications served from one origin: `'cairn'` stores `cairn:pm-system` and the other keys under it. A slug of lowercase letters, digits and hyphens ([theming.md](theming.md#switching)) |
 
 Switching changes attributes on `<html>`. `@polymorph/engine/runtime` contains the setters and
 none of the theme engine's derivation code (no `zod`, no `culori`). Await `ensurePairing` before

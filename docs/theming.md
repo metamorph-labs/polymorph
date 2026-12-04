@@ -766,6 +766,17 @@ application imports it as `@polymorph/engine/runtime`:
 `setSystem` also moves the mode of a reader who has not chosen one to the new system's
 `defaultMode`, and stores no mode. A mode the reader chose stays.
 
+`localStorage` belongs to the origin, so two applications served from one origin (one at `/` and
+one at `/tracker/`) read each other's choice. Each such application names its stored choice with
+`storage`, a slug of lowercase letters, digits and hyphens. With `storage: 'cairn'` every key is
+stored under that name and a colon: `cairn:pm-system`, `cairn:pm-mode` and the rest. The
+build-time plugin takes it as an option, `polymorphTheme({ …, storage: 'cairn' })`, and passes it
+to hydration and to the pre-paint script. An application without the plugin passes the same
+option to each call: `hydrateTheme(fallback, installed, { storage: 'cairn' })` or
+`hydrateMode(modes, { storage: 'cairn' })`, and `prepaintScript({ …, storage: 'cairn' })`. The
+setters take no name, because they store under the name the page last hydrated with. Without
+`storage` the keys are the ones in the table, and only they are migrated from `pm-theme`.
+
 Each mode's block also declares `color-scheme`, the one declaration in the sheet that is not a
 token. The browser reads it and draws what no recipe styles in that mode: a scrollbar, a date
 field's picker, a text field's autofill and the canvas under the page. An inverse region declares

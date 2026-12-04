@@ -59,6 +59,13 @@ export interface PolymorphThemeOptions {
   pairings?: 'all' | readonly { system: string; palette: string }[]
   /** Import each pairing's font packages from the theme module. Default `true`. */
   fonts?: boolean
+  /**
+   * The name the reader's stored choice is kept under, for two applications served from one
+   * origin. With `'cairn'`, hydration, the setters and the pre-paint script use `cairn:pm-system`
+   * and the other keys under that name. A slug of lowercase letters, digits and hyphens. Without
+   * it the keys are unnamed and shared by every application on the origin that names none.
+   */
+  storage?: string
 }
 
 const THEME = 'virtual:polymorph/theme'
@@ -83,6 +90,7 @@ interface Compiled {
   }
   defaultSystem: string
   defaultPalette: string
+  prepaint: string
   eager: string
   others: Map<string, string>
   fonts: string[]
@@ -174,6 +182,13 @@ function compile(root: string, options: PolymorphThemeOptions): Compiled {
     catalogue,
     defaultSystem,
     defaultPalette,
+    // Built here so that a `storage` that is not a slug, which `prepaintScript` refuses, fails
+    // the build with the other options' faults.
+    prepaint: prepaintScript({
+      modes: catalogue.modes,
+      system: defaultSystem,
+      storage: options.storage,
+    }),
     eager: eager.join('\n'),
     others,
     fonts: options.fonts === false ? [] : [...fonts].sort(),
@@ -181,10 +196,11 @@ function compile(root: string, options: PolymorphThemeOptions): Compiled {
   }
 }
 
-function themeModule(compiled: Compiled): string {
+function themeModule(compiled: Compiled, storage: string | undefined): string {
   const loaders = [...compiled.others.keys()].map(
     (key) => `  ${JSON.stringify(key)}: () => import(${JSON.stringify(`${PAIRING}${key}`)}),`,
   )
+  const named = storage === undefined ? '' : `, ${JSON.stringify({ storage })}`
   return [
     `import ${JSON.stringify(THEME_CSS)}`,
     ...compiled.fonts.map((font) => `import ${JSON.stringify(font)}`),
@@ -203,7 +219,7 @@ function themeModule(compiled: Compiled): string {
     '  return load ? load().then(() => undefined) : Promise.resolve()',
     '}',
     '',
-    'hydrateTheme(defaultSystem, catalogue)',
+    `hydrateTheme(defaultSystem, catalogue${named})`,
     '{',
     '  const system = getSystem()',
     '  const palette = getPalette()',
@@ -254,7 +270,7 @@ export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
       const theme = current()
       for (const file of theme.files) this.addWatchFile(file)
 
-      if (id === THEME_ID) return themeModule(theme)
+      if (id === THEME_ID) return themeModule(theme, options.storage)
       if (id === THEME_CSS_ID) return theme.eager
       if (id.startsWith(PAIRING_ID)) {
         const key = id.slice(PAIRING_ID.length)
@@ -271,7 +287,7 @@ export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
       // The default pairing goes on <html>, so a first visit is themed before any
       // script runs. The pre-paint script then applies a stored choice over it,
       // and with none stored the default mode of the system the page wears.
-      const { catalogue, defaultSystem, defaultPalette } = current()
+      const { defaultSystem, defaultPalette, prepaint } = current()
       const tagged = /<html(?![^>]*data-system)/.test(html)
         ? html.replace(
             /<html/,
@@ -280,13 +296,7 @@ export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
         : html
       return {
         html: tagged,
-        tags: [
-          {
-            tag: 'script',
-            children: prepaintScript({ modes: catalogue.modes, system: defaultSystem }),
-            injectTo: 'head-prepend',
-          },
-        ],
+        tags: [{ tag: 'script', children: prepaint, injectTo: 'head-prepend' }],
       }
     },
   }

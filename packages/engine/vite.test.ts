@@ -177,3 +177,36 @@ describe('a first visit', () => {
     expect(tags[0]?.children).toBe(PREPAINT_SCRIPT)
   })
 })
+
+describe('a named storage', () => {
+  const options: PolymorphThemeOptions = {
+    systems: ['night.json', 'system.json'],
+    palettes: ['tide.json', 'tide-strong.json'],
+    storage: 'cairn',
+  }
+
+  it('inlines the pre-paint script built with the name', () => {
+    const { tags } = transformed(options, '<html lang="en"><head></head></html>')
+    expect(tags[0]?.children).toBe(
+      prepaintScript({
+        modes: { nightshift: 'dark', harbourside: 'light' },
+        system: 'nightshift',
+        storage: 'cairn',
+      }),
+    )
+    expect(tags[0]?.children).toContain(`s.getItem('cairn:pm-system')`)
+  })
+
+  it('hydrates with the same name, so the setters write under it', () => {
+    const module_ = loaded(options, '\0polymorph:theme')
+    expect(module_).toContain('hydrateTheme(defaultSystem, catalogue, {"storage":"cairn"})')
+  })
+
+  it('fails the build on a name that is not a slug', () => {
+    for (const storage of ['Cairn', 'cairn app', '</script>', '']) {
+      expect(() => loaded({ ...options, storage }, '\0polymorph:theme'), storage).toThrow(
+        `polymorph: storage ${JSON.stringify(storage)} is not a slug of lowercase letters, digits and hyphens`,
+      )
+    }
+  })
+})

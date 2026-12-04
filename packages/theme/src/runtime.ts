@@ -10,6 +10,10 @@ import type { Mode, ModePreference } from './theme'
  * `<head>`, so switching a pairing is a CSS scope change, not a React render.
  */
 
+/**
+ * The keys a reader's choices are stored under. A page hydrated with a
+ * `storage` name stores each under that name and a colon (`cairn:pm-system`).
+ */
 export const STORAGE_KEYS = {
   system: 'pm-system',
   palette: 'pm-palette',
@@ -24,6 +28,19 @@ export const STORAGE_KEYS = {
  * removes it.
  */
 const LEGACY_THEME_KEY = 'pm-theme'
+
+/**
+ * What comes before each of `STORAGE_KEYS` in this document: the empty string,
+ * or the `storage` name the last hydration was given and a colon. Hydration
+ * sets it and every setter reads it, so a setter stores under the name the
+ * page hydrated with. The setters take no name of their own for that reason.
+ */
+let prefix = ''
+
+const prefixOf = (storage: string | undefined): string => (storage ? `${storage}:` : '')
+
+/** The key this document stores one choice under. */
+const keyOf = (choice: keyof typeof STORAGE_KEYS): string => prefix + STORAGE_KEYS[choice]
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
@@ -128,13 +145,13 @@ export function appendThemeCSS(css: string, pairId: string): void {
  */
 export function setSystem(name: string): void {
   apply(DATA_ATTRS.system, name)
-  write(STORAGE_KEYS.system, name)
+  write(keyOf('system'), name)
   if (defaulted && defaultModeOf(name) !== applied) applyDefault(name)
 }
 
 export function setPalette(name: string): void {
   apply(DATA_ATTRS.palette, name)
-  write(STORAGE_KEYS.palette, name)
+  write(keyOf('palette'), name)
 }
 
 export function getSystem(): string | null {
@@ -180,7 +197,7 @@ function defaultModeOf(system: string | null): ModePreference {
 
 /** The stored preference, or `null` where nothing valid is stored. */
 function storedMode(): ModePreference | null {
-  const stored = read(STORAGE_KEYS.mode)
+  const stored = read(keyOf('mode'))
   return stored === 'light' || stored === 'dark' || stored === 'system' ? stored : null
 }
 
@@ -206,7 +223,7 @@ function prefersDark(): boolean {
  */
 export function setMode(preference: ModePreference): void {
   defaulted = false
-  write(STORAGE_KEYS.mode, preference)
+  write(keyOf('mode'), preference)
   applyMode(preference)
 }
 
@@ -318,12 +335,12 @@ export function watchMode(listener: () => void): () => void {
  */
 export function setDensityDefault(density: Density | null): void {
   apply(DATA_ATTRS.density, density)
-  write(STORAGE_KEYS.density, density)
+  write(keyOf('density'), density)
 }
 
 export function setMotionTemperament(temperament: MotionTemperament | null): void {
   apply(DATA_ATTRS.motion, temperament)
-  write(STORAGE_KEYS.motion, temperament)
+  write(keyOf('motion'), temperament)
 }
 
 /**
@@ -354,9 +371,12 @@ function defaultPaletteOf(system: string | null, installed?: InstalledCatalogue)
  *
  * Only the catalogue knows a system's palette. Without it nothing is migrated
  * **and the legacy key is kept** for a later hydration.
+ *
+ * It runs only for the unscoped keys. The legacy key has no name, so a page
+ * hydrated with a `storage` name cannot tell whether it was that page's.
  */
 function migrateLegacyTheme(installed?: InstalledCatalogue): void {
-  if (installed === undefined) return
+  if (installed === undefined || prefix !== '') return
   if (read(STORAGE_KEYS.system) !== null) return
 
   const legacy = read(LEGACY_THEME_KEY)
@@ -398,12 +418,23 @@ function migrateLegacyTheme(installed?: InstalledCatalogue): void {
  * applied and not stored, for the same reason: only `setMode` stores a mode, so
  * a reader who never chose one follows the system's default, and the next
  * system's after a `setSystem`.
+ *
+ * **`options.storage`** names the stored choice, for two applications served
+ * from one origin. With `{ storage: 'cairn' }`, hydration reads `cairn:pm-system`
+ * and the other keys under that name, and every setter writes under it until
+ * the next hydration. Without it the keys are `STORAGE_KEYS`. The pre-paint
+ * script is built with the same name (`prepaintScript`).
  */
-export function hydrateTheme(fallbackSystem?: string, installed?: InstalledCatalogue): void {
+export function hydrateTheme(
+  fallbackSystem?: string,
+  installed?: InstalledCatalogue,
+  options: { readonly storage?: string } = {},
+): void {
+  prefix = prefixOf(options.storage)
   migrateLegacyTheme(installed)
 
-  const storedSystem = read(STORAGE_KEYS.system)
-  const storedPalette = read(STORAGE_KEYS.palette)
+  const storedSystem = read(keyOf('system'))
+  const storedPalette = read(keyOf('palette'))
 
   const systemStale =
     storedSystem !== null && installed !== undefined && !(storedSystem in installed.systems)
@@ -413,10 +444,10 @@ export function hydrateTheme(fallbackSystem?: string, installed?: InstalledCatal
   // A stale system also clears its palette, chosen for a pairing that no longer
   // exists. A palette key left alone would make the next load differ from this.
   if (systemStale) {
-    write(STORAGE_KEYS.system, null)
-    write(STORAGE_KEYS.palette, null)
+    write(keyOf('system'), null)
+    write(keyOf('palette'), null)
   } else if (paletteStale) {
-    write(STORAGE_KEYS.palette, null)
+    write(keyOf('palette'), null)
   }
 
   const system = (systemStale ? null : storedSystem) ?? fallbackSystem ?? null
@@ -428,13 +459,13 @@ export function hydrateTheme(fallbackSystem?: string, installed?: InstalledCatal
   if (system !== null || systemStale) apply(DATA_ATTRS.system, system)
   if (palette !== null || systemStale || paletteStale) apply(DATA_ATTRS.palette, palette)
 
-  const density = read(STORAGE_KEYS.density)
+  const density = read(keyOf('density'))
   if (density) apply(DATA_ATTRS.density, density)
 
-  const motion = read(STORAGE_KEYS.motion)
+  const motion = read(keyOf('motion'))
   if (motion) apply(DATA_ATTRS.motion, motion)
 
-  hydrateMode(installed?.modes)
+  hydrateMode(installed?.modes, options)
 }
 
 /**
@@ -452,8 +483,14 @@ export function hydrateTheme(fallbackSystem?: string, installed?: InstalledCatal
  * judge them by: the pairing stays as the pre-paint script and the markup left
  * it. A repeat call is safe, and the last call's `modes` is the one `setSystem`
  * reads.
+ *
+ * `options.storage` names the stored choice, as it does for `hydrateTheme`.
  */
-export function hydrateMode(modes: Readonly<Record<string, ModePreference>> = {}): void {
+export function hydrateMode(
+  modes: Readonly<Record<string, ModePreference>> = {},
+  options: { readonly storage?: string } = {},
+): void {
+  prefix = prefixOf(options.storage)
   defaultModes = modes
   // A choice this document made, then a stored one, then the default.
   const chosen = applied !== null && !defaulted ? applied : storedMode()
@@ -463,8 +500,8 @@ export function hydrateMode(modes: Readonly<Record<string, ModePreference>> = {}
 
 /**
  * For tests: releases the `prefers-color-scheme` subscription and forgets the
- * applied preference and the catalogue's default modes, so the next read is
- * the stored one.
+ * applied preference, the catalogue's default modes and the `storage` name, so
+ * the next read is the stored one under the unscoped keys.
  */
 export function teardownTheme(): void {
   stopWatchingSystem?.()
@@ -472,18 +509,20 @@ export function teardownTheme(): void {
   applied = null
   defaulted = false
   defaultModes = {}
+  prefix = ''
 }
 
 /**
  * The pre-paint script, with `unstored` as the expression for the preference
- * of a reader who stored none, after the declarations in `declare`.
+ * of a reader who stored none, after the declarations in `declare`, reading
+ * each key with `scope` before it.
  */
-const prepaint = (unstored: string, declare = ''): string =>
+const prepaint = (unstored: string, declare = '', scope = ''): string =>
   `(function(){try{var d=document.documentElement,s=localStorage,a=function(k,v){d.setAttribute(k,v)},` +
-  `t=s.getItem('${STORAGE_KEYS.system}'),p=s.getItem('${STORAGE_KEYS.palette}'),` +
+  `t=s.getItem('${scope}${STORAGE_KEYS.system}'),p=s.getItem('${scope}${STORAGE_KEYS.palette}'),` +
   declare +
-  `m=s.getItem('${STORAGE_KEYS.mode}')||${unstored},` +
-  `y=s.getItem('${STORAGE_KEYS.density}'),o=s.getItem('${STORAGE_KEYS.motion}');` +
+  `m=s.getItem('${scope}${STORAGE_KEYS.mode}')||${unstored},` +
+  `y=s.getItem('${scope}${STORAGE_KEYS.density}'),o=s.getItem('${scope}${STORAGE_KEYS.motion}');` +
   `if(t)a('${DATA_ATTRS.system}',t);if(p)a('${DATA_ATTRS.palette}',p);` +
   `a('${DATA_ATTRS.mode}',m==='system'?(matchMedia('${DARK_QUERY}').matches?'dark':'light'):m);` +
   `if(y)a('${DATA_ATTRS.density}',y);` +
@@ -521,6 +560,14 @@ export interface PrepaintOptions {
    * its markup: the fallback `hydrateTheme` is given.
    */
   readonly system?: string
+  /**
+   * The name the page's stored choice is kept under, the `storage` that
+   * `hydrateTheme` or `hydrateMode` is given. With `cairn` the script reads
+   * `cairn:pm-system` and the other keys under that name. It is a slug of
+   * lowercase letters, digits and hyphens, because it is written into the
+   * script, and any other name throws.
+   */
+  readonly storage?: string
 }
 
 /**
@@ -530,16 +577,24 @@ export interface PrepaintOptions {
  * as the page's markup writes it, else `system`. So a page whose system opens
  * dark is dark from the first paint.
  *
- * It is `PREPAINT_SCRIPT` when no system's default is `light` or `dark`. Each
- * such system adds its name and mode to the script, which blocks parsing, so
- * `runtime.test.ts` holds the script built for the house catalogue to a budget
- * of its own.
+ * It is `PREPAINT_SCRIPT` when no system's default is `light` or `dark` and no
+ * `storage` is named. Each such system adds its name and mode to the script,
+ * which blocks parsing, so `runtime.test.ts` holds the script built for the
+ * house catalogue to a budget of its own. A `storage` name adds itself and a
+ * colon before each of the five keys.
  */
 export function prepaintScript(options: PrepaintOptions = {}): string {
+  const { storage } = options
+  if (storage !== undefined && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(storage)) {
+    throw new Error(
+      `polymorph: storage ${JSON.stringify(storage)} is not a slug of lowercase letters, digits and hyphens`,
+    )
+  }
+  const scope = prefixOf(storage)
   const fixed = Object.entries(options.modes ?? {})
     .filter(([, mode]) => mode === 'light' || mode === 'dark')
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-  if (fixed.length === 0) return PREPAINT_SCRIPT
+  if (fixed.length === 0) return scope === '' ? PREPAINT_SCRIPT : prepaint(`'system'`, '', scope)
   // JSON is a JavaScript literal. `<` is escaped so a name cannot close the inline script.
   const literal = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c')
   const worn =
@@ -548,6 +603,7 @@ export function prepaintScript(options: PrepaintOptions = {}): string {
   return prepaint(
     `M.hasOwnProperty(n)&&M[n]||'system'`,
     `n=${worn},M=${literal(Object.fromEntries(fixed))},`,
+    scope,
   )
 }
 

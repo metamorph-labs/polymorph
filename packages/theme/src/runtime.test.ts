@@ -895,6 +895,174 @@ describe('prepaintScript', () => {
   })
 })
 
+/**
+ * A `storage` name keeps one application's stored choice apart from another's
+ * on the same origin. Hydration takes the name, the setters write under the
+ * name the page hydrated with, and the pre-paint script built with it reads
+ * the same keys.
+ */
+describe('a named storage', () => {
+  const CAIRN = { storage: 'cairn' } as const
+  const named = (key: string, storage = 'cairn') => `${storage}:${key}`
+
+  it('stores every setter’s choice under the name the page hydrated with', () => {
+    stubMatchMedia(false)
+    hydrateTheme('pastel', INSTALLED, CAIRN)
+    setSystem('terminal')
+    setPalette('orchid')
+    setMode('dark')
+    setDensityDefault('compact')
+    setMotionTemperament('none')
+
+    expect(localStorage.getItem(named(STORAGE_KEYS.system))).toBe('terminal')
+    expect(localStorage.getItem(named(STORAGE_KEYS.palette))).toBe('orchid')
+    expect(localStorage.getItem(named(STORAGE_KEYS.mode))).toBe('dark')
+    expect(localStorage.getItem(named(STORAGE_KEYS.density))).toBe('compact')
+    expect(localStorage.getItem(named(STORAGE_KEYS.motion))).toBe('none')
+    for (const key of Object.values(STORAGE_KEYS)) expect(localStorage.getItem(key), key).toBeNull()
+
+    setDensityDefault(null)
+    setMotionTemperament(null)
+    expect(localStorage.getItem(named(STORAGE_KEYS.density))).toBeNull()
+    expect(localStorage.getItem(named(STORAGE_KEYS.motion))).toBeNull()
+  })
+
+  it('reads every choice under its name, and none of the unscoped keys', () => {
+    stubMatchMedia(false)
+    for (const key of Object.values(STORAGE_KEYS)) localStorage.setItem(key, 'unscoped')
+    localStorage.setItem(named(STORAGE_KEYS.system), 'terminal')
+    localStorage.setItem(named(STORAGE_KEYS.palette), 'orchid')
+    localStorage.setItem(named(STORAGE_KEYS.mode), 'dark')
+    localStorage.setItem(named(STORAGE_KEYS.density), 'comfortable')
+    localStorage.setItem(named(STORAGE_KEYS.motion), 'expressive')
+
+    hydrateTheme('pastel', INSTALLED, CAIRN)
+
+    expect(html().getAttribute('data-system')).toBe('terminal')
+    expect(html().getAttribute('data-palette')).toBe('orchid')
+    expect(html().getAttribute('data-density')).toBe('comfortable')
+    expect(html().getAttribute('data-motion')).toBe('expressive')
+    expect(readMode()).toEqual({ preference: 'dark', mode: 'dark' })
+  })
+
+  it('clears a stale name under its own name and leaves the unscoped keys', () => {
+    stubMatchMedia(false)
+    localStorage.setItem(STORAGE_KEYS.system, 'ghost')
+    localStorage.setItem(named(STORAGE_KEYS.system), 'ghost')
+    localStorage.setItem(named(STORAGE_KEYS.palette), 'petrol')
+
+    hydrateTheme('pastel', INSTALLED, CAIRN)
+
+    expect(html().getAttribute('data-system')).toBe('pastel')
+    expect(localStorage.getItem(named(STORAGE_KEYS.system))).toBeNull()
+    expect(localStorage.getItem(named(STORAGE_KEYS.palette))).toBeNull()
+    expect(localStorage.getItem(STORAGE_KEYS.system)).toBe('ghost')
+  })
+
+  it('keeps two names, and the unscoped keys, from seeing each other’s choice', () => {
+    stubMatchMedia(false)
+    hydrateTheme('pastel', WITH_MODES, CAIRN)
+    setSystem('terminal')
+    setMode('light')
+
+    teardownTheme()
+    for (const attr of ATTRS) html().removeAttribute(attr)
+    hydrateTheme('pastel', WITH_MODES, { storage: 'tracker' })
+    expect(html().getAttribute('data-system')).toBe('pastel')
+    expect(readMode()).toEqual({ preference: 'system', mode: 'light' })
+    setSystem('terminal')
+    expect(readMode()).toEqual({ preference: 'dark', mode: 'dark' })
+
+    teardownTheme()
+    for (const attr of ATTRS) html().removeAttribute(attr)
+    hydrateTheme('pastel', WITH_MODES)
+    expect(html().getAttribute('data-system')).toBe('pastel')
+    expect(readMode()).toEqual({ preference: 'system', mode: 'light' })
+
+    expect(localStorage.getItem(named(STORAGE_KEYS.mode))).toBe('light')
+    expect(localStorage.getItem(named(STORAGE_KEYS.system, 'tracker'))).toBe('terminal')
+    expect(localStorage.getItem(named(STORAGE_KEYS.mode, 'tracker'))).toBeNull()
+  })
+
+  it('reads and writes the mode under the name hydrateMode is given', () => {
+    stubMatchMedia(false)
+    html().setAttribute('data-system', 'terminal')
+    localStorage.setItem(STORAGE_KEYS.mode, 'dark')
+    localStorage.setItem(named(STORAGE_KEYS.mode), 'light')
+
+    hydrateMode({ terminal: 'dark' }, CAIRN)
+    expect(readMode()).toEqual({ preference: 'light', mode: 'light' })
+
+    setMode('system')
+    expect(localStorage.getItem(named(STORAGE_KEYS.mode))).toBe('system')
+    expect(localStorage.getItem(STORAGE_KEYS.mode)).toBe('dark')
+  })
+
+  it('migrates the legacy key only under the unscoped keys', () => {
+    stubMatchMedia(false)
+    localStorage.setItem(LEGACY_KEY, 'terminal')
+
+    hydrateTheme('pastel', INSTALLED, CAIRN)
+
+    expect(html().getAttribute('data-system')).toBe('pastel')
+    expect(localStorage.getItem(named(STORAGE_KEYS.system))).toBeNull()
+    expect(localStorage.getItem(STORAGE_KEYS.system)).toBeNull()
+    // Kept for the unscoped page whose choice it may be.
+    expect(localStorage.getItem(LEGACY_KEY)).toBe('terminal')
+  })
+
+  it('writes under the unscoped keys again after teardown', () => {
+    hydrateTheme('pastel', INSTALLED, CAIRN)
+    teardownTheme()
+    setSystem('terminal')
+
+    expect(localStorage.getItem(STORAGE_KEYS.system)).toBe('terminal')
+    expect(localStorage.getItem(named(STORAGE_KEYS.system))).toBeNull()
+  })
+
+  it('builds the pre-paint script that reads the name’s keys, and only them', () => {
+    stubMatchMedia(false)
+    localStorage.setItem(STORAGE_KEYS.system, 'pastel')
+    localStorage.setItem(STORAGE_KEYS.mode, 'light')
+    localStorage.setItem(named(STORAGE_KEYS.system), 'terminal')
+    localStorage.setItem(named(STORAGE_KEYS.palette), 'orchid')
+    localStorage.setItem(named(STORAGE_KEYS.density), 'compact')
+    localStorage.setItem(named(STORAGE_KEYS.motion), 'none')
+
+    new Function(prepaintScript({ modes: WITH_MODES.modes, system: 'pastel', ...CAIRN }))()
+
+    expect(html().getAttribute('data-system')).toBe('terminal')
+    expect(html().getAttribute('data-palette')).toBe('orchid')
+    expect(html().getAttribute('data-density')).toBe('compact')
+    expect(html().getAttribute('data-motion')).toBe('none')
+    // Terminal's default, because the unscoped `light` is another page's choice.
+    expect(html().getAttribute('data-mode')).toBe('dark')
+
+    localStorage.setItem(named(STORAGE_KEYS.mode), 'light')
+    new Function(prepaintScript(CAIRN))()
+    expect(html().getAttribute('data-mode')).toBe('light')
+  })
+
+  it('changes nothing in the script but the name before each key', () => {
+    const house = { modes: houseModes(), system: 'plain' }
+    const unname = (script: string) => script.replaceAll(`'cairn:pm-`, `'pm-`)
+
+    expect(prepaintScript({ storage: undefined })).toBe(PREPAINT_SCRIPT)
+    expect(unname(prepaintScript(CAIRN))).toBe(PREPAINT_SCRIPT)
+    expect(unname(prepaintScript({ ...house, ...CAIRN }))).toBe(prepaintScript(house))
+    expect(prepaintScript(CAIRN).length - PREPAINT_SCRIPT.length).toBe(5 * 'cairn:'.length)
+  })
+
+  it('refuses a name that is not a slug, because the script carries it', () => {
+    for (const storage of ['Cairn', 'cairn app', "cairn'", '</script>', 'cairn:x', '-cairn', '']) {
+      expect(() => prepaintScript({ storage }), storage).toThrow(
+        `polymorph: storage ${JSON.stringify(storage)} is not a slug of lowercase letters, digits and hyphens`,
+      )
+    }
+    expect(() => prepaintScript({ storage: 'demo-2' })).not.toThrow()
+  })
+})
+
 describe('environment containment', () => {
   it('keeps every other module in the package free of DOM and node globals', () => {
     // The engine must run anywhere (build step, server, worker). Only
