@@ -1,5 +1,4 @@
 import {
-  Badge,
   Card,
   CodeBlock,
   Grid,
@@ -17,8 +16,9 @@ import type { ReactNode } from 'react'
 
 import { AgentSetup } from '../home/AgentSetup'
 import { BuildFlow } from '../home/BuildFlow'
-import { DemoGallery } from '../home/DemoGallery'
-import { DEMOS } from '../home/demos'
+import { DemoSwitcher } from '../home/DemoSwitcher'
+import { LOGO_BOX, LOGO_MARKS } from '../harness/logo-marks'
+import { LogoRow } from '../harness/LogoRow'
 import { LookPicker } from '../home/LookPicker'
 import { useMeta } from '../meta'
 import { SITE } from '../site'
@@ -33,31 +33,6 @@ import { COUNTS, DESIGNED_SYSTEMS } from 'virtual:polymorph-docs/counts'
  * Its words are hand-written. Every number comes from the registry or from a list a test holds
  * to the tree, and every command comes from `src/reference/install.ts`.
  */
-
-/**
- * What the validator prints for a screen spec that names a component the vocabulary does not
- * have, and for the same spec once the name is one of the three it offered. Both are the
- * validator's own wording.
- */
-const CAUGHT = `$ polymorph validate inbox.screen.json
-inbox.screen.json  $.root  no component called \`Modal\` — did you mean \`Dialog\`, \`Drawer\`, \`Popover\`?
-1 fault.
-
-$ polymorph validate inbox.screen.json
-No violations.`
-
-/**
- * What the validator prints for a Button given a `style` of its own in application code: the
- * fault, the fix it can apply, and the lawful ways to get a different look. The message is one
- * line in a terminal, and is broken here where a narrow terminal would wrap it.
- */
-const STRAY_STYLE = `$ polymorph validate src/Billing.tsx
-src/Billing.tsx:7:31  polymorph/no-raw-styles
-  Unexpected \`style\` on <Button>. A member takes none, so the fix removes it.
-  Set its \`variant="…"\` or \`tone="…"\` (rung 1). Other looks go in a
-  \`<Bespoke reason="…">\` zone (rung 4).
-    fix    remove the reported text
-    use    variant (rung 1) · tone (rung 1) · <Bespoke reason> (rung 4)`
 
 /**
  * One piece of work as an agent with a shell does it: find the component, check the code, apply
@@ -83,16 +58,21 @@ sampled desktop  1440×900
 No layout faults.`
 
 /** What the same vocabulary is drawn by: the web renderers, then the two native ones. */
-const PLATFORMS = [
+const PLATFORM_NAMES = [
   'React',
   'Vue',
   'Svelte',
   'Solid',
   'Angular',
   'Web Components',
-  'SwiftUI',
-  'Jetpack Compose',
-]
+  'iOS',
+  'Android',
+] as const
+
+const PLATFORMS = PLATFORM_NAMES.map((name) => {
+  const d = (LOGO_MARKS as Record<string, string | undefined>)[name]
+  return d ? { name, mark: { viewBox: LOGO_BOX, d } } : { name }
+})
 
 /** A destination's command to start a new app, from the install page's own list. */
 function startCommand(value: string): string {
@@ -131,7 +111,7 @@ function Section({
 }: {
   id?: string
   title: string
-  lede: string
+  lede?: string
   children: ReactNode
 }) {
   return (
@@ -140,7 +120,7 @@ function Section({
         <Heading level={2} id={id}>
           {title}
         </Heading>
-        <Text tone="secondary">{lede}</Text>
+        {lede ? <Text tone="secondary">{lede}</Text> : null}
       </Stack>
       {children}
     </Stack>
@@ -156,50 +136,31 @@ export function HomePage() {
             system and is not a working screen. */}
         <Hero
           align="center"
-          title="You direct. Your agent builds. Polymorph keeps it right."
-          lede="One UI system that you and your coding agent share, so every screen comes out consistent, accessible and yours, on the web and on mobile."
+          title="Build exceptional UI, effortlessly"
+          lede="Polymorph gives your agents the UI infrastructure to build web and mobile apps with speed, consistency, and design-system compliance. It encodes your design system, interaction patterns, and accessibility standards—and enforces them on every screen."
           actions={
             <>
-              <Link variant="button" buttonVariant="solid" size="lg" href="#demos">
-                Explore the demos
-              </Link>
-              <Link
-                variant="button"
-                buttonVariant="outline"
-                tone="neutral"
-                size="lg"
-                href="/install"
-              >
+              <Link variant="button" buttonVariant="solid" size="lg" href="/install">
                 Get started
               </Link>
-              <Link variant="button" buttonVariant="ghost" tone="neutral" size="lg" href="/guides">
-                Read the docs
+              <Link variant="button" buttonVariant="outline" tone="neutral" size="lg" href="#demos">
+                See the demo apps
               </Link>
             </>
           }
         />
-        <Stack gap={3} align="center">
-          {/* One row that wraps from its centre, so a phone keeps the names centred. */}
-          <Inline gap={2} wrap justify="center">
-            {PLATFORMS.map((platform) => (
-              <Badge key={platform} variant="outline">
-                {platform}
-              </Badge>
-            ))}
-          </Inline>
-          <Text size="sm" tone="secondary">
-            Free and open source, under the MIT licence.
-          </Text>
+        <Stack gap={3}>
+          <LogoRow label="Frameworks and platforms" items={PLATFORMS} />
+          <Stack align="center">
+            <Text size="sm" tone="secondary">
+              Free and open source, under the MIT licence.
+            </Text>
+          </Stack>
         </Stack>
-        <BuildFlow />
       </Stack>
 
-      <Section
-        id="demos"
-        title={`${DEMOS.length} apps. One system. No two alike.`}
-        lede="Polymorph keeps an app coherent. It doesn’t give it a house style. Every app here is built from the same components, and each has its own type, corners, spacing, colour and motion."
-      >
-        <DemoGallery />
+      <Section id="demos" title="See what agents can build on Polymorph">
+        <DemoSwitcher />
         <Text tone="secondary">
           The heavy parts are components too: charts, data tables, a rich text editor, date pickers,
           a command menu and a chat thread. Whole pages come ready-made as well, like a list page, a
@@ -209,61 +170,10 @@ export function HomePage() {
       </Section>
 
       <Section
-        title="From a direction to a working screen"
-        lede="You don’t need a design system project before you can build. Four steps, and the first one takes a minute."
+        title="You direct. Your agent builds. Polymorph keeps it right."
+        lede="You say what the screen is for. Your agent builds it from real components, and a checker catches its mistakes before you see them."
       >
-        <Grid columns={2} gap={4}>
-          <Card>
-            <Stack gap={2}>
-              <Heading level={3} size="md">
-                1. Choose a look, or describe one
-              </Heading>
-              <Text>
-                {`Start from one of ${DESIGNED_SYSTEMS.length} ready-made looks and ${COUNTS.palettes} palettes, or say what you’re after in plain words. Polymorph turns it into a theme and checks it, contrast included.`}
-              </Text>
-            </Stack>
-          </Card>
-          <Card>
-            <Stack gap={2}>
-              <Heading level={3} size="md">
-                2. Say what the product should do
-              </Heading>
-              <Text>
-                Give your agent a brief, or write the code yourself. People and agents use the same
-                components, the same patterns and the same docs.
-              </Text>
-            </Stack>
-          </Card>
-          <Card>
-            <Stack gap={2}>
-              <Heading level={3} size="md">
-                3. Build inside the system
-              </Heading>
-              <Text>
-                {`${COUNTS.components} components and whole page layouts come with their spacing, their behaviour on a phone, their keyboard support and their native versions. Your code picks them and fills in the content.`}
-              </Text>
-            </Stack>
-          </Card>
-          <Card>
-            <Stack gap={2}>
-              <Heading level={3} size="md">
-                4. Catch mistakes before they spread
-              </Heading>
-              <Text>
-                Invent a component, reach for an option that doesn’t exist or slip in a one-off
-                colour, and the checker says exactly where, and what to use instead.
-              </Text>
-            </Stack>
-          </Card>
-        </Grid>
-        <Stack gap={3}>
-          <Heading level={3}>A mistake, caught and fixed</Heading>
-          <Text tone="secondary">
-            An agent reached for a Modal. There isn’t one, so the checker offered the three
-            components that do that job. The agent picked Dialog, and the screen passed.
-          </Text>
-          <CodeBlock label="The checker, before and after the fix">{CAUGHT}</CodeBlock>
-        </Stack>
+        <BuildFlow />
         <Stack gap={3}>
           <Heading level={3}>Then try it in another look</Heading>
           <Text tone="secondary">
@@ -316,15 +226,6 @@ export function HomePage() {
             </List>
           </Card>
         </Grid>
-        <Stack gap={3}>
-          <Heading level={3}>It stays on brand without being told</Heading>
-          <Text tone="secondary">
-            Here an agent gave a button a purple of its own. The checker refused the style, offered
-            to remove it, and named what the agent could do instead: use a look the theme already
-            has, or mark the spot as a deliberate one-off.
-          </Text>
-          <CodeBlock label="The checker on a one-off style">{STRAY_STYLE}</CodeBlock>
-        </Stack>
         <Stack gap={3}>
           <Heading level={3}>A whole job, start to finish</Heading>
           <Text tone="secondary">
