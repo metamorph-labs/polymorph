@@ -17,7 +17,6 @@ import type { ReactNode } from 'react'
 import { AgentSetup } from '../home/AgentSetup'
 import { BuildFlow } from '../home/BuildFlow'
 import { DemoSwitcher } from '../home/DemoSwitcher'
-import { DEMOS } from '../home/demos'
 import { LOGO_BOX, LOGO_MARKS } from '../harness/logo-marks'
 import { LogoRow } from '../harness/LogoRow'
 import { LookPicker } from '../home/LookPicker'
@@ -112,7 +111,7 @@ function Section({
 }: {
   id?: string
   title: string
-  lede: string
+  lede?: string
   children: ReactNode
 }) {
   return (
@@ -121,7 +120,7 @@ function Section({
         <Heading level={2} id={id}>
           {title}
         </Heading>
-        <Text tone="secondary">{lede}</Text>
+        {lede ? <Text tone="secondary">{lede}</Text> : null}
       </Stack>
       {children}
     </Stack>
@@ -160,11 +159,7 @@ export function HomePage() {
         </Stack>
       </Stack>
 
-      <Section
-        id="demos"
-        title={`${DEMOS.length} apps. One system. No two alike.`}
-        lede="Polymorph keeps an app coherent. It doesn’t give it a house style. Every app here is built from the same components, and each has its own type, corners, spacing, colour and motion."
-      >
+      <Section id="demos" title="See what agents can build on Polymorph">
         <DemoSwitcher />
         <Text tone="secondary">
           The heavy parts are components too: charts, data tables, a rich text editor, date pickers,
