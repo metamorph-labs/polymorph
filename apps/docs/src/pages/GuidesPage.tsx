@@ -11,6 +11,34 @@ import { useMeta } from '../meta'
  * It is composed from members with no archetype around it, so its route uses
  * the shell's `'page'` content layout and the page adds no outer padding.
  */
+/**
+ * The site's own pages that show the system live, which the top bar does not list. They sit
+ * with the guides because a reader looks for them in the same place.
+ */
+const LIVE_PAGES = [
+  {
+    path: '/systems',
+    title: 'Systems',
+    description:
+      'Every ready-made look, with its palettes, on real components. Switch and compare.',
+  },
+  {
+    path: '/tokens',
+    title: 'Tokens',
+    description: 'The colours, type, spacing and other values a look is made of.',
+  },
+  {
+    path: '/motion',
+    title: 'Motion',
+    description: 'How things move in each look, and what a person who wants less motion gets.',
+  },
+  {
+    path: '/principles',
+    title: 'Principles',
+    description: 'The ideas behind the rules, and the ways to make an exception.',
+  },
+]
+
 export function GuidesPage() {
   useMeta({
     title: 'Guides',
@@ -46,6 +74,26 @@ export function GuidesPage() {
           </Grid>
         </Stack>
       ))}
+      <Stack as="section" gap={4}>
+        <Stack gap={1}>
+          <Heading>See the system live</Heading>
+          <Text tone="secondary">
+            Pages that show Polymorph itself, so you can look before you read.
+          </Text>
+        </Stack>
+        <Grid columns={4} gap={4}>
+          {LIVE_PAGES.map((entry) => (
+            <Card key={entry.path} href={entry.path} label={entry.title}>
+              <Stack gap={2}>
+                <Heading level={3}>{entry.title}</Heading>
+                <Text size="sm" tone="secondary">
+                  {entry.description}
+                </Text>
+              </Stack>
+            </Card>
+          ))}
+        </Grid>
+      </Stack>
     </Stack>
   )
 }
