@@ -35,7 +35,7 @@ const STEPS: PlanStep[] = [
 
 export function BuildFlow() {
   return (
-    <Grid columns={3} gap={4} align="start">
+    <Grid columns={3} gap={4}>
       <Card title="You direct" headingLevel={3}>
         <ChatMessage role="user" author="You">
           A support dashboard: this week’s numbers, who needs a reply, and a quick reply box. Calm,

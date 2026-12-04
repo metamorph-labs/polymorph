@@ -1,0 +1,69 @@
+/* The landing page's row of frameworks and platforms (`LogoRow.tsx`). Harness
+   CSS: a row that keeps to one line and travels when it does not fit is a
+   layout no member has. Every value is a token. */
+
+.row {
+  overflow: hidden;
+}
+
+.track {
+  display: flex;
+  inline-size: max-content;
+  margin-inline: auto;
+}
+
+.group {
+  display: flex;
+  gap: var(--pm-space-7);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* The second copy exists for the travelling row only. */
+.group[data-copy] {
+  display: none;
+}
+
+.item {
+  display: inline-flex;
+  gap: var(--pm-space-2);
+  align-items: center;
+  font-family: var(--pm-text-md-family);
+  font-size: var(--pm-text-md-size);
+  font-weight: var(--pm-text-md-weight);
+  line-height: var(--pm-text-md-leading);
+  color: var(--pm-text-secondary);
+  white-space: nowrap;
+}
+
+.mark {
+  flex: none;
+  block-size: var(--pm-space-5);
+  inline-size: var(--pm-space-5);
+  fill: currentcolor;
+}
+
+/* The names do not fit and the row travels (`LogoRow.tsx` moves the track):
+   both copies show, each followed by the gap that separates two names, so one
+   copy's width is exactly half the track's. */
+.row[data-fit='travel'] .track {
+  margin-inline: 0;
+}
+
+.row[data-fit='travel'] .group {
+  padding-inline-end: var(--pm-space-7);
+}
+
+.row[data-fit='travel'] .group[data-copy] {
+  display: flex;
+}
+
+/* The names do not fit and the row may not move: it scrolls by hand. */
+.row[data-fit='scroll'] {
+  overflow-x: auto;
+}
+
+.row[data-fit='scroll'] .track {
+  margin-inline: 0;
+}
