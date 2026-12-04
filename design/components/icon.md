@@ -28,7 +28,7 @@ No `className`/`style` and no `color` prop. **Icons never set their own colour**
 | width/height | `--pm-icon-size-sm\|md\|lg` (14/16/20 base, aligned to text line boxes) |
 | stroke | `stroke="currentColor"` · `stroke-width: var(--pm-icon-stroke-sm\|md\|lg, var(--pm-icon-stroke))`. Set per size and optically compensated, so every size looks as heavy as the md-tuned weight (pastel 1.25 · terminal 1.75, tuned in derivation; `icons.md` rule 4). The unsuffixed token is the md value and the fallback for a trailing theme sheet |
 | fill | none (lucide stroke set) |
-| alignment | `display: inline-block; vertical-align: text-bottom`, so it sits on the text baseline without extra wrappers |
+| alignment | `display: inline-block; vertical-align: text-bottom`, so it sits on the text baseline without extra wrappers · `flex: none`, so in a flex row it keeps its token size *(beside text that wraps, an icon that may shrink is squeezed to a few pixels and no longer reads as the same mark as the rows around it)* |
 | color | `currentColor`, always |
 
 Implementation containment: `packages/react/src/icon/map.tsx` (with its test) is the only file

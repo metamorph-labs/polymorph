@@ -39,7 +39,7 @@ control).
 ```
 [root .bar — container, data-filtered?, data-folded?]
   [Inline gap 3 wrap]
-    [search?]
+    [search? — .search, the field's seat]
     [filters]                       — in the row while not folded; with fold="narrow",
                                       compact fields of one width
     [fold control]                  — while folded: Button outline/neutral/sm icon="filter",
@@ -57,6 +57,7 @@ fold control), clear, count.
 
 | Part | Tokens |
 | --- | --- |
+| search | a `.search` part around the field: grid · `flex: 1 1 auto` · min-width `0` · max-width `calc(var(--pm-space-10) * 4)` · not drawn without `search` *(the field starts at its own width and takes the room the row has left, up to four of `--pm-space-10`, so its placeholder is read whole where there is room. It grows from the field's own width, so it never sends a control to the next line that fitted beside it at that width. The count's margin takes what the seat leaves)* |
 | clear | Button `ghost/neutral/sm icon="clear" label="Clear filters"`, rendered only while `isFiltered` |
 | count | `text.sm` · `--pm-text-muted` · margin-left auto (right-aligned on the row) |
 | root | `container-type: inline-size` · `inline-size: 100%` *(container-first responsiveness: the 100% is required, because a size container's width does not come from its contents)* |

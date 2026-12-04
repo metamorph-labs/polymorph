@@ -18,7 +18,9 @@ children measure the Grid.
 
 No `areas` and no per-cell spans. A screen that needs them is an archetype or a `<Bespoke>`
 zone. Children fill tracks in order. Tracks use `minmax(0, 1fr)`, so content never overflows
-its track, and truncation stays the cell owner's decision.
+its track, and truncation stays the cell owner's decision. A Grid sets `--pm-surface-bleed` to
+nothing, so a Table or a List in a track stands inside it and does not reach the edges of a Card
+around the Grid (`card.md`, Inside the card).
 
 ## Responsive law
 
@@ -47,7 +49,7 @@ halved count. Twelve tracks with `span 12/N` give exactly the widths and gutters
 
 There are no breakpoint props, so every screen built on Grid works on a phone without
 per-instance changes. Archetypes may set a *region's* count. The Dashboard stat row does, in
-its own stylesheet: N from `44rem` and two below it (`dashboard.md`), because a stat's figure
+its own stylesheet: N from `52rem` and two below it (`dashboard.md`), because a stat's figure
 steps down to fit a half-width card.
 
 ## States

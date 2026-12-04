@@ -109,13 +109,15 @@ that state from the view the app passes.
 | root | row · `justify: between` · `align: start` · column-gap `--pm-space-5` · padding-bottom `--pm-space-6`, `--pm-space-5` in a container narrower than `30rem` · **no border** (the page body's own structure separates it, and a rule here would double up with Table headers) |
 | back | Button ghost/neutral/sm · a row of its own (`flex-basis: 100%`) · `--pm-space-2` above the title (its margin-block-end is `--pm-space-2` less the root's row gap) *(tighter than the row gap, because the way back belongs to the title under it)* |
 | title | `text.2xl` quartet (gets the title weight through derivation: the personality's, or the system file's `overrides.type.titleWeight`) · `--pm-text-primary` · `text.xl` quartet in a container narrower than `30rem` *(one type step down, so a phone's title is not a third of its first screen; the page the header sits on answers the query, and the line is under every page's reading measure, so a narrow page on a desktop, a form, keeps the wide title, `docs/layout.md`, "Narrow spacing")* |
-| description | `text.md` · `--pm-text-secondary` · top gap `--pm-space-2` · max-width `calc(var(--pm-space-10) * 6)` (576, which keeps the line length ≤ ~75ch) |
-| actions | `<Inline gap={3}>`; wraps under title at narrow widths (root wraps, row-gap `--pm-space-4`) |
-| text column, with `titleEdit` | grows from a basis of `calc(var(--pm-space-10) * 3)`, DetailPage's identity column's *(the column's width does not follow its content, so the field that opens in it takes the width the column already has, and the actions keep their place)* |
+| text column | `flex: 1 1 auto` · min-width `0` *(as wide as its title on one line at least, and it takes the room the actions leave)* · with a description, min-width `min(100%, calc(var(--pm-space-10) * 2.5))` *(a column a sentence can be read in, so on a narrow page a wide action goes under the text and does not leave the description three words to a line; one icon button still fits beside it on a phone)* |
+| description | `text.md` · `--pm-text-secondary` · top gap `--pm-space-2` · width `0` · min-width `min(100%, calc(var(--pm-space-10) * 6))` · max-width `calc(var(--pm-space-10) * 6)` (576, which keeps the line length ≤ ~75ch) *(it adds nothing to the width the text column asks for: it fills the column and wraps there, so the header's row is sized by the title and the actions alone, and the actions keep their place beside a long description. A least width is used because a width would let the description set how wide the text asks to be)* |
+| actions | `<Inline gap={3}>` · beside the title while the header holds the title on one line beside them; under it, on a row of their own, where it does not (root wraps, row-gap `--pm-space-4`) |
 | title row | flex row · `align-items: flex-start` · gap `--pm-space-2` · `position: relative` |
 | title, in the title row | padding-block half of `max(--pm-control-height-lg, the title's line)` less the title's line, so its first line is centred on the edit control |
-| titleEdit | grid · `align-items: center` · min-block-size `max(--pm-control-height-lg, the title's line)`, so the InlineEdit fills its width; while the field is open it takes the row (`flex: 1 1 0`) and the field fills it |
-| title, while the field is open | visually hidden (Conventions' `visuallyHidden` clip): it stays in the accessibility tree and leaves the layout |
+| titleEdit | grid · `align-items: center` · min-block-size `max(--pm-control-height-lg, the title's line)`, so the InlineEdit fills its width |
+| title row, while the field is open | a grid of one column, `minmax(0, 1fr)`: the `<h1>` and titleEdit share its one cell, so the field opens in the title's own cell |
+| title, while the field is open | in the cell, clipped to nothing (conventions' `visuallyHidden` clip, `clip-path: inset(50%)`, block-size 1px, in the flow): it stays in the accessibility tree · padding-inline-end `calc(--pm-control-height-lg + --pm-space-2)`, so it keeps the width it asked for with the edit control beside it |
+| titleEdit, while the field is open | in the same cell · width `0` · min-width `100%`: it asks for no width of its own and fills the cell *(the text column asks for the same width open and closed, so the actions do not move when the field opens)* |
 
 **The two forms keep the header's height.** The reading row is one title line or one `lg`
 control height, whichever is taller, and so is the open row, at any size the InlineEdit has. So a title that fits one line does
@@ -139,7 +141,7 @@ surface, so dangerous actions stay separate.
 | with description | — | — |
 | with actions | primary + ghost | — |
 | full | all props | — |
-| long title + actions | overflow behaviour | title wraps, actions keep their place |
+| long title + actions | overflow behaviour | a title that does not fit on one line beside the actions takes the whole line, and the actions go under it |
 | a title edited in place | `titleEdit` · description · actions | the edit control beside the `<h1>`, outside it |
 | renaming | `titleEdit` with `defaultEditing` · description · actions | the field in the title's place, the `<h1>` visually hidden |
 | with a way back | `backLabel` · `onBack` · description · actions | the back Button above the `<h1>`, before it in the document |

@@ -28,9 +28,14 @@ same choice Switch makes for its pill (`switch.md`).
 
 | Size | Diameter | Initials step |
 | --- | --- | --- |
-| `sm` | `--pm-space-6` (24) | `text.xs` |
+| `sm` | `--pm-space-6` (24) | `text.xs`, drawn at `calc(--pm-space-6 × 0.44)` |
 | `md` | `--pm-space-7` (32) | `text.sm` |
 | `lg` | `--pm-space-8` (48) | `text.lg` |
+
+The small circle is too small for `text.xs`: two capitals at that size reach its edge. Its
+initials take `text.xs`'s family, weight, line height and tracking at 0.44 of the diameter, a
+little under half, the ratio the two larger sizes have, so the initials keep the same room inside
+the circle at every size.
 
 | Part | Tokens |
 | --- | --- |
@@ -68,7 +73,7 @@ interface AvatarGroupProps {
 | Part | Tokens |
 | --- | --- |
 | ring | `2px` of `--pm-bg-surface` around every mark. This is the charts' 2px-surface-gap rule applied to a circle: touching marks are separated by the surface showing through, never by a stroke |
-| overlap | each mark after the first overlaps the previous one by **a quarter of its own diameter** (`margin-inline-start: calc(size-token / -4)`). It is a ratio, not a length, so every size stacks the same way. The 2px surface ring keeps each mark legible where it is overlapped. A quarter is enough to read as one group and small enough that every face stays recognisable |
+| overlap | each mark after the first overlaps the previous one by **an eighth of its own diameter** (`margin-inline-start: calc(size-token / -8)`). It is a ratio, not a length, so every size stacks the same way. The 2px surface ring keeps each mark legible where it is overlapped. With the ring, an eighth covers no more than the room beside two initials, so a neighbour never cuts a letter, and it still reads as one group. A quarter with the ring reaches into the second initial of the mark it overlaps |
 | surplus chip | Avatar's own geometry (size table, circle) with the icon fallback's bg `--pm-neutral-subtle`. The count uses the size's initials step in `--pm-text-secondary`, one step stronger than the fallback glyph's muted, because a count is read as text |
 
 Members share one `size`. A mix triggers a dev-warning, because the overlap arithmetic

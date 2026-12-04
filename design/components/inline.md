@@ -14,6 +14,9 @@ It shares everything else with Stack, so this spec lists only the differences.
 
 `display: flex; flex-direction: row`.
 
+An Inline sets `--pm-surface-bleed` to nothing, so a Table or a List in a row stands inside its
+own box and does not reach the edges of a Card around the row (`card.md`, Inside the card).
+
 ## States
 
 | Entry | Render | Expect |

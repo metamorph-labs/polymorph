@@ -6,9 +6,10 @@
 A SettingsRow whose control does not fit beside its label stacks on every platform. On the web the
 row already wrapped, but a SegmentedControl (and so a ModeSwitch at `md`) kept its widest label
 times its count as its least width and ran past the card at a phone's width. Its track is now
-never wider than its container: offered less than its natural width, the segments share what it
-is offered equally and a label that does not fit ends in an ellipsis, its whole text still the
-segment's name, as the SwiftUI and Compose members already did.
+never wider than its container: offered less than its natural width, its padding gives way, and
+where its labels still do not fit the track pans sideways with every label whole (SegmentedControl's
+note in this release). The SwiftUI and Compose members already shared the width, cutting a label
+that does not fit.
 
 SwiftUI and Compose: `PMSettingsRow` moves its control under the label, at the row's start and at
 most the row's width, when the room beside the control is less than the text column's basis

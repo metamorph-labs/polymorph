@@ -38,6 +38,12 @@ as written (`docs/layout.md`, "Narrow spacing"). The author's step is still the 
 nearest container around the Stack answers, so a Stack with none around it keeps the wide step.
 Inline and Grid share the table.
 
+**A Card's bleed.** A Card publishes its inset as `--pm-surface-bleed`, so a Table or a List
+that spans the card reaches its edges (`card.md`, Inside the card). A Stack with `p` or `px` sets
+it to nothing, because a table or a list inside it stands inside the padding. A Stack with no
+padding passes it on, and so does one with `py` alone. Inline and Grid always set it to nothing
+(`inline.md`, `grid.md`).
+
 ## States
 
 | Entry | Render | Expect |

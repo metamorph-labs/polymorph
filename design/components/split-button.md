@@ -83,7 +83,11 @@ refuses two options of its own:
 
 - **One radius pair, outer corners only.** The group uses `--pm-radius-md` (control
   class, §3) on its outside corners. The inner corners of both halves are `0`, because
-  rounded inner corners would make it look like two buttons.
+  rounded inner corners would make it look like two buttons. The halves' inner corners and
+  inner border widths are set under the group (`.group .primary`, `.group .chevron`), so they
+  outrank Button's rules. Every recipe that composes Button carries a copy of Button's rules,
+  and a copy loaded after this recipe would otherwise give both halves four round corners and
+  a border on the seam.
 - **The divider uses a colour the halves already use.** It is 1px, full height, with no
   new tokens. For the filled variants it is the variant's `active` fill step (`solid`:
   `--pm-accent-bg-active`; `soft`: `--pm-accent-subtle-active`). The deepest step of the
@@ -100,10 +104,13 @@ refuses two options of its own:
 
 Each half uses **Button's recipe unchanged** for the group's `variant` × `tone` at the
 group's `size`: the rest, hover, active, disabled and loading cells in full, including
-solid's gradient and seat and the wash ladders. The halves hover and press
-**independently**. Only the half under the pointer responds, and the seam and the other
-half stay unchanged. The group offers two actions, so the styling must show which one a
-press triggers. Focus: two tab stops, each with the shared focus ring (conventions §4).
+solid's gradient and seat and the wash ladders. One exception: in `solid` `accent` the chevron
+draws no gradient and fills with the colour the gradient ends on (`--pm-accent-gradient-to`),
+which in a theme with no gradient is the accent fill itself. A theme's gradient is drawn once
+per element, so two halves that each drew it would start it again at the seam; the group shows
+one fill. The halves hover and press **independently**. Only the half under the pointer
+responds, and the seam and the other half stay unchanged. The group offers two actions, so the
+styling must show which one a press triggers. Focus: two tab stops, each with the shared focus ring (conventions §4).
 The ring lies inside each half's edge. The focused half still sits above the other (`z-index`), so a ring a system draws outside the edge is not covered at the seam.
 The chevron's glyph: Icon `expand` at §2's size for the control, `currentColor` from its
 half's recipe.

@@ -392,7 +392,7 @@ one thing.)*
 | Part | Tokens |
 | --- | --- |
 | group | column · gap `--pm-space-2` |
-| label | `text.xs` quartet + uppercase · `--pm-text-muted` · padding `--pm-space-4` `--pm-space-3` `--pm-space-1` (the top value is the space between groups. It sits on the label rather than the group so a group with no drawn heading does not reserve it. The first group's top value collapses) |
+| label | `text.xs` quartet + uppercase · `--pm-text-muted` · padding `--pm-space-4` `--pm-space-3` `--pm-space-1` (the top value is the space between groups. It sits on the label rather than the group so a group with no drawn heading does not reserve it. The first group's top value collapses) · border-inline 1px transparent (a NavItem's border, drawn in no colour, so the label's words start where a row's glyph and text do) |
 | children | NavItems, unchanged |
 
 The reference draws its group labels in sentence case. The house draws every section

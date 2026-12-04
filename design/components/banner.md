@@ -43,7 +43,7 @@ one, because a stack of bars pushes the page down and each added bar is read les
 | tone icon | role per tone (`info`, `warning`, `error`) · `--pm-{tone}-text` · none on `neutral` · one `--pm-control-height-sm` tall, so it sits on the centre line of the action and of the first line of the message |
 | content | the message and the action, a row that wraps · gap `--pm-space-2` `--pm-space-3` · takes the free width between the icon and dismiss |
 | message | `text.sm` quartet · `--pm-text-primary` · padded so one line is one `--pm-control-height-sm` tall · basis `calc(var(--pm-space-10) * 2)`, the narrowest column a sentence reads in: a short message keeps its action beside it on a phone, and the action wraps under the message before the message is squeezed further |
-| action | never shrinks. On a narrow frame it moves under the message and starts where the message starts |
+| action | never shrinks · min-block-size `--pm-control-height-sm` · `text.sm` quartet, the message's step *(a Button action is one small control tall and sets its own text; a Link action takes the step it stands in, so the box gives it the message's step and one small control's height, and it sits on the centre line the icon and the dismiss button share)* · on a narrow frame it moves under the message and starts where the message starts |
 | dismiss | Button `ghost/neutral/sm iconOnly icon="close"` · stays at the end of the first line when the message wraps |
 
 **On Android**: the action and the dismiss button reserve the 48dp hit target in the layout, so
