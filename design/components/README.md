@@ -321,7 +321,9 @@ part that holds one label and nothing else (a day, a nav item, a command) fills 
 holds on it. A selected part that holds content of its own (a table row's cells, a list
 item with a trailing control, a bar of actions) fills with `--pm-selection-surface`, and
 its content keeps its colours: the law holds every text role on that fill, as on a
-background. The split exists because an achromatic system draws `--pm-selection-bg` as its
+background. Both fills stand a lightness step past `--pm-bg-subtle`, the hover fill and the
+surface a navigation rail is drawn in, so a selected item differs from a hovered one and from
+the rail in lightness as well as hue (`docs/theming.md`). The split exists because an achromatic system draws `--pm-selection-bg` as its
 ink, the colour of primary text. That system has no hue to mark the selected surface with,
 so the surface is a neutral wash, and a law holds it a lightness step from the hover fill
 and from every surface (`docs/theming.md`). The **choice controls**, whose job
@@ -381,6 +383,7 @@ member adds a second spelling.
 | panel | attached to the bottom edge, full-width · bg `--pm-bg-overlay` · shadow `--pm-shadow-transient` (default `--pm-shadow-overlay`; flat systems still give it this shadow, because a transient surface detaches in every system) · border-block-start only, `1px solid --pm-border-subtle` · top corners `--pm-radius-surface` (default `--pm-radius-lg`), bottom corners `0` |
 | height | as tall as its content, up to drawer-bottom's own `md` cap: `66vh` → `66dvh`. The `vh` base comes first, then the `dvh` override in an `@supports (height: 1dvh)` gate right after it, so engines without `dvh` keep the `vh` behaviour. The fallback is a `@supports` gate and not a pair of declarations, because a deduplicating minifier (esbuild included) deletes the pair and ships `dvh` alone. On phones `100vh` includes collapsed browser chrome, so a cap measured against it hides the sheet's last row behind the URL bar (`docs/layout.md`) |
 | safe area | `padding-block-end` adds `env(safe-area-inset-bottom, 0px)` to the member's own edge padding; it is zero where there is no notch. Without it the home indicator hides the last row, and adaptation may degrade composition but never content (`docs/layout.md`) |
+| rows | a sheet that holds rows (Menu, ContextMenu, SplitButton's menu, Select, Combobox, MultiSelect) draws them at a thumb's measure: `--pm-control-height-lg` tall, as a minimum where a label may wrap · inset `--pm-space-4`, one step past the popper's row, so with the list's own inset the words start where a page's words do on a phone · a group label at the same inset · `--pm-space-3` above the first row, which clears the panel's rounded top corners · a row keeps its height in a list longer than the cap, and the list scrolls |
 | motion | the `sheet` pattern (`design/motion/motion.md`, Drawer's edge entrance): `translateY(100%)` → 0, opacity 1 throughout, `overlay` class, structural distance. Reduced motion **snaps**: the panel fades in place (Drawer's projection, because a surface held off-screen by a transform cannot appear from nowhere at opacity 0). At `none`: instant |
 
 **No drag-to-dismiss, so no grabber handle.** A handle that cannot be dragged promises

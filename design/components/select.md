@@ -116,8 +116,10 @@ Under `presentation="auto"` the content panel becomes conventions §12's sheet: 
 the bottom, full width, with safe-area padding, the `sheet` motion binding, and
 `data-presentation="sheet"` on the panel. The popper rows (`sideOffset`, min-width of the
 trigger) stop applying, and §12's `dvh` cap replaces the available-height max-height. The
-trigger, the `options` shape, the empty choice and every item recipe above stay the same
-inside the sheet.
+trigger, the `options` shape, the empty choice and every item's colours, type and states above
+stay the same inside the sheet. The sheet's rows take conventions §12's row measure: at least
+`--pm-control-height-lg` tall, inset `--pm-space-4`, with `--pm-space-3` above the first row. A
+row is a minimum and not a fixed height here, because an option's label may wrap.
 
 **The lane:** Radix select ties its listbox semantics to its popper, so sheet mode renders
 the listbox with react-aria instead (§12; the focus-management boundary,

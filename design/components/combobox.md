@@ -83,7 +83,9 @@ is conventions §13's focus-zoom floor and changes metrics only.
 
 Under `presentation="auto"` the popup becomes conventions §12's sheet: bottom-attached,
 full-width, §12's cap, safe-area insets, `sheet` motion and `data-presentation="sheet"`. The
-popper rows above no longer apply. The trigger field does not move or change.
+popper rows above no longer apply. The trigger field does not move or change. An option in
+the sheet takes §12's row measure: at least `--pm-control-height-lg` tall and inset
+`--pm-space-4`.
 
 **The focus boundary still applies in the sheet** (§12; `README-substrates.md` §4). DOM focus
 never leaves the input, the sheet takes no focus scope, and `aria-activedescendant` still drives

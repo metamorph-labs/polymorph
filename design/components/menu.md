@@ -70,8 +70,11 @@ anchored-surface constant, same as Select).
 Under `presentation="auto"` the panel becomes the sheet from conventions §12: attached to the
 bottom and full-width (the `min-width` and `sideOffset` rules stop applying, because a sheet has
 no anchor), with §12's cap, safe-area padding and motion, and `data-presentation="sheet"` on the
-content. The trigger, the `items` grammar and every item recipe above are unchanged. The rows
-apply inside the sheet as they are, which is the reason for having one shared sheet.
+content. The trigger, the `items` grammar and every item's colours, type and states above are
+unchanged. The sheet's rows take conventions §12's row measure: `--pm-control-height-lg` tall,
+inset `--pm-space-4`, a group label at the same inset, and the list's top padding
+`--pm-space-3`. A row keeps that height in a list longer than the sheet's cap, and the list
+scrolls.
 
 **The lane:** Radix dropdown-menu ties its menu semantics to its popper, so in sheet mode the
 semantics come from react-aria instead (§12; the `README-substrates.md` §4 boundary: react-aria

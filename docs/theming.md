@@ -665,6 +665,15 @@ inputs. It is not an inversion of the light values and not a second hand-maintai
   (`WASH_MIN_DELTA_L`), the floor an achromatic selected surface is held to. `bg.subtle` is not
   one of them: in light mode it has the resting wash's lightness, and in dark mode it lies below
   `bg.surface`.
+- **A selected fill stands past `bg.subtle` as well.** `selection.bg`, `selection.surface` and
+  their hover steps are the accent wash placed past `bg.subtle` and the four surfaces
+  (`selectionWash`, `packages/theme/src/color/role-map.ts`). A navigation rail is `bg.subtle` and
+  its current item is `selection.bg`, and `bg.subtle` is the hover fill of a row, so a selected
+  fill at `bg.subtle`'s lightness marks the item by hue alone, and by nothing where the accent has
+  little chroma. In light mode the selected fills are therefore one step deeper than the other
+  washes. In dark mode `bg.subtle` lies under the surfaces, so they are the wash. The law holds
+  `selection.bg` and `selection.bgHover` at least ΔL 0.025 past `bg.subtle`. A system with no hue
+  selects with its ink and is not placed by this rule.
 - **A neutral mark is drawn in `neutral.subtle`, not `bg.subtle`.** `bg.subtle` is the rail, the
   wells, a track and the hover fill of a row or a ghost Button, which sit into the surface. The
   neutral wash is the surfaces' own ramp at the resting wash's lightness. In light mode that is
