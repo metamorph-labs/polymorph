@@ -9,6 +9,7 @@ import { appShellTopLaw } from '@polymorph/conformance/app-shell-top'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { Button } from '../controls/Button'
+import { Input } from '../controls/Input'
 import { Menu } from '../overlays/Menu'
 
 import { Table } from '../structure/Table'
@@ -1757,6 +1758,46 @@ describe('AppShell — a trail in the topbar on a phone', () => {
     await page.viewport(1280, 800)
     const { inBar } = framed()
     expect(inBar()).toEqual(['Workspaces', 'Northwind', 'Ticket #4182'])
+  })
+})
+
+/**
+ * A field in the topbar on a phone (`app-shell.md`, the topbar). The leading slot keeps one line
+ * and clips along it, so a field in it narrows to the room the menu button leaves. In a 320px
+ * window that room is narrower than the field's natural width.
+ */
+describe('AppShell — a field in the topbar on a phone', () => {
+  afterEach(async () => {
+    cleanup()
+    await page.viewport(1280, 800)
+  })
+
+  it('narrows the field to the room beside the menu button, so the slot does not cut it', async () => {
+    await page.viewport(320, 740)
+    const { container } = render(
+      <AppShell
+        sidebar={<AppShell.NavItem icon="inbox" label="Inbox" href="#inbox" current />}
+        topbar={{
+          leading: <Input size="sm" icon="search" placeholder="Search…" aria-label="Search" />,
+          trailing: <Button size="sm" icon="add" label="New ticket" />,
+        }}
+      >
+        <p>The content region.</p>
+      </AppShell>,
+    )
+    const header = (container.firstElementChild as HTMLElement).querySelector(
+      'header',
+    ) as HTMLElement
+    const menu = screen.getByRole('button', { name: 'Open navigation' })
+    await vi.waitFor(() => expect(menu.getBoundingClientRect().width).toBeGreaterThan(0))
+    const slot = (header.firstElementChild as HTMLElement).getBoundingClientRect()
+    const field = (
+      screen.getByRole('textbox', { name: 'Search' }).parentElement as HTMLElement
+    ).getBoundingClientRect()
+    expect(field.right).toBeLessThanOrEqual(slot.right + 0.5)
+    expect(field.left).toBeGreaterThanOrEqual(menu.getBoundingClientRect().right)
+    // The menu button keeps its square.
+    expect(menu.getBoundingClientRect().width).toBeCloseTo(menu.getBoundingClientRect().height, 0)
   })
 })
 

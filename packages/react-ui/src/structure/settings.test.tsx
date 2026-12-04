@@ -633,6 +633,26 @@ describe('SettingsRow', () => {
     expect(insets[1]).toBeLessThan(insets[0] as number)
   })
 
+  it('pads a row outside a group by the surface inset, so its control keeps room for its focus mark', () => {
+    // Only a group sets the rows' edge. A row outside one, as in a ScrollArea, pads by the
+    // surface inset, so a box that clips does not cut the focus mark a Switch draws outside it.
+    const host = fixedWidthHost(400)
+    render(<SettingsRow label="Daily digest" control={<Switch />} />, { container: host })
+    const control = screen.getByRole('switch')
+    const row = control.closest('div')?.parentElement as HTMLElement
+    const style = getComputedStyle(row)
+    const inset = Number.parseFloat(style.getPropertyValue('--pm-inset-surface'))
+    expect(inset).toBeGreaterThan(0)
+    expect(Number.parseFloat(style.paddingInlineStart)).toBe(inset)
+    expect(Number.parseFloat(style.paddingInlineEnd)).toBe(inset)
+    expect(Number.parseFloat(style.paddingTop)).toBeGreaterThan(0)
+    expect(row.getBoundingClientRect().right - control.getBoundingClientRect().right).toBeCloseTo(
+      inset,
+      0,
+    )
+    host.remove()
+  })
+
   /**
    * An easy bug to ship: a control drops a prop it does not expect, so the
    * row's label names nothing. Label and control both render, and only a screen

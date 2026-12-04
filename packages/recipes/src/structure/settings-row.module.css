@@ -41,7 +41,13 @@
    basis moves under the text, at the start of its own line. Without the wrap a
    wide control (a NumberInput with a suffix, an Input) takes the whole row in a
    narrow group, and the text column is left no width. A Table or a List in a row
-   stays inside the row's padding, so the row gives back no inset of its own. */
+   stays inside the row's padding, so the row gives back no inset of its own.
+
+   A row outside a group pads its text in by the surface inset, as a group's rows
+   do in a Card at full width. Only the group sets `--pm-settings-edge`, so the
+   padding names a fallback. Without one the declaration is invalid where the
+   property is unset, the row has no padding, and a box that clips, such as a
+   ScrollArea, cuts the focus mark a Switch draws outside its edge. */
 .row {
   --pm-surface-bleed: var(--pm-space-0);
 
@@ -50,7 +56,7 @@
   gap: var(--pm-space-3) var(--pm-space-6);
   align-items: center;
   justify-content: space-between;
-  padding: var(--pm-space-4) var(--pm-settings-edge);
+  padding: var(--pm-space-4) var(--pm-settings-edge, var(--pm-inset-surface));
 }
 
 /* In a container narrower than `30rem` (`docs/layout.md`, "Narrow spacing") the room between the

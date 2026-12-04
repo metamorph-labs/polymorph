@@ -517,6 +517,15 @@
     overflow-x: clip;
   }
 
+  /* On the slot's one line, what the slot holds beside the menu button narrows to the room the
+     button leaves. A field's value gives way (`input.module.css`), and a trail's crumbs narrow
+     (`breadcrumbs.module.css`). A flex item is otherwise as wide as its content at least, and a
+     field's content includes its native input's default width, so without this the slot cuts a
+     field it has no room for. The menu button keeps its width. */
+  .topbarSlot:first-child > :not(.drawerToggle) {
+    min-inline-size: 0;
+  }
+
   .topbarSlot:last-child {
     flex: none;
   }
