@@ -12,6 +12,7 @@ import { Button } from '../controls/Button'
 import { Menu } from '../overlays/Menu'
 
 import { Table } from '../structure/Table'
+import { Breadcrumbs } from '../structure/Breadcrumbs'
 import { agentRegistrations, fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
 import { Grid } from '../layout/Grid'
 import { Card } from '../structure/Card'
@@ -941,6 +942,19 @@ describe('AppShell.NavGroup', () => {
     expect(getComputedStyle(label).textTransform).toBe('uppercase')
   })
 
+  it('starts its label’s words where a row’s glyph starts', () => {
+    // The label carries a NavItem's border, drawn in no colour, so its inset is a row's.
+    grouped()
+    const words = document.createRange()
+    words.selectNodeContents(screen.getByText('Platform'))
+    const glyph = screen
+      .getByRole('button', { name: 'Inbox' })
+      .querySelector('svg') as SVGSVGElement
+    expect(
+      Math.abs(words.getBoundingClientRect().left - glyph.getBoundingClientRect().left),
+    ).toBeLessThanOrEqual(0.5)
+  })
+
   it('does not put a heading above the page’s only h1', () => {
     const root = grouped()
     // A rail is not a document outline, and five sections would add five headings.
@@ -1680,6 +1694,71 @@ appShellBarLaw({ shell: 'React', adapter: reactAdapter })
 /* The topbar's actions on a phone, from the fixture's entry, as every web shell's AppShell test
    states it. */
 appShellFoldLaw({ shell: 'React', adapter: reactAdapter })
+
+/**
+ * A trail in the topbar on a phone (`app-shell.md`, the topbar). In a window narrower than
+ * `30rem` the topbar sets `--pm-trail: folded`, and a Breadcrumbs trail in it draws the current
+ * page alone, so the topbar keeps one row. A trail anywhere else draws every crumb.
+ */
+describe('AppShell — a trail in the topbar on a phone', () => {
+  afterEach(async () => {
+    cleanup()
+    await page.viewport(1280, 800)
+  })
+
+  const CRUMBS = [
+    { label: 'Workspaces', href: '#workspaces' },
+    { label: 'Northwind', href: '#northwind' },
+    { label: 'Ticket #4182' },
+  ]
+
+  function framed() {
+    const { container } = render(
+      <AppShell
+        sidebar={<AppShell.NavItem icon="inbox" label="Inbox" href="#inbox" current />}
+        topbar={{
+          leading: <Breadcrumbs items={CRUMBS} />,
+          trailing: <Button size="sm" label="New ticket" />,
+        }}
+      >
+        <Breadcrumbs items={CRUMBS} />
+      </AppShell>,
+    )
+    const root = container.firstElementChild as HTMLElement
+    const header = root.querySelector('header') as HTMLElement
+    const drawn = (trail: Element) =>
+      [...trail.querySelectorAll('li')]
+        .filter((item) => getComputedStyle(item).display !== 'none')
+        .map((item) => item.textContent)
+    return {
+      root,
+      header,
+      inBar: () => drawn(header.querySelector('nav') as HTMLElement),
+      inPage: () => drawn(screen.getByRole('main').querySelector('nav') as HTMLElement),
+    }
+  }
+
+  it('draws the current page alone in the topbar, which keeps one row', async () => {
+    await page.viewport(375, 740)
+    const { root, header, inBar, inPage } = framed()
+    await vi.waitFor(() => expect(inBar()).toEqual(['Ticket #4182']))
+    expect(
+      Math.abs(
+        header.getBoundingClientRect().height - scopedLength(root, '--pm-shell-topbar-height'),
+      ),
+    ).toBeLessThanOrEqual(0.5)
+    const [leading, trailing] = [...header.children].map((slot) => slot.getBoundingClientRect())
+    expect(trailing?.top).toBeLessThan(leading?.bottom ?? 0)
+    // The trail in the page draws every crumb.
+    expect(inPage()).toEqual(['Workspaces', 'Northwind', 'Ticket #4182'])
+  })
+
+  it('draws every crumb in the topbar of a wider window', async () => {
+    await page.viewport(1280, 800)
+    const { inBar } = framed()
+    expect(inBar()).toEqual(['Workspaces', 'Northwind', 'Ticket #4182'])
+  })
+})
 
 describe('AppShell — which rails become the bar on a phone', () => {
   const PHONE = 375

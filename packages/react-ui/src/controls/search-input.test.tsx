@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { useState } from 'react'
+import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned } from '@polymorph/react'
@@ -77,6 +78,21 @@ describe('it fills the width it is given', () => {
     const width = root.getBoundingClientRect().width
     expect(width).toBeLessThan(WIDE)
     expect(frame().getBoundingClientRect().width).toBeCloseTo(width, 0)
+  })
+
+  it('is as wide focused as at rest with a shortcut, the hint hidden in its own room', async () => {
+    // A field as wide as its content, as FilterBar seats one, would narrow on focus if the hint
+    // left the layout, and every filter after it would move.
+    const root = inWideColumn(<SearchInput shortcut="⌘K" aria-label="Search tickets" />)
+    const hint = screen.getByText('⌘K')
+    const resting = root.getBoundingClientRect().width
+    expect(getComputedStyle(hint).visibility).toBe('visible')
+
+    await userEvent.click(screen.getByRole('searchbox'))
+    await vi.waitFor(() => expect(root.hasAttribute('data-shortcut')).toBe(false))
+    expect(screen.getByText('⌘K')).toBe(hint)
+    expect(getComputedStyle(hint).visibility).toBe('hidden')
+    expect(Math.abs(root.getBoundingClientRect().width - resting)).toBeLessThanOrEqual(0.5)
   })
 })
 

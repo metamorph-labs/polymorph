@@ -136,8 +136,12 @@ const route = $derived((event: MouseEvent): void => {
       >{/if
       }{#if description !== undefined}<span class={styles.description}>{description}</span>{/if
     }</span
-    >{#if meta !== undefined}<span class={styles.meta}>{meta}</span>{/if
-    }{#if slots.trailing}<span class={styles.trailing}>{@render trailing?.()}</span>{/if
+    >{#if meta !== undefined || slots.trailing
+      }<span class={styles.end}
+        >{#if meta !== undefined}<span class={styles.meta}>{meta}</span>{/if
+        }{#if slots.trailing}<span class={styles.trailing}>{@render trailing?.()}</span>{/if
+      }</span
+    >{/if
   }</li
 >{/if
 }{@render joined.end?.()}

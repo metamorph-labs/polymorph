@@ -104,11 +104,13 @@ const route = computed(() => (event: MouseEvent): void => {
         {{ description }}
       </span>
     </span>
-    <span v-if="meta !== undefined" :class="styles.meta">
-      {{ meta }}
-    </span>
-    <span v-if="$slots.trailing" :class="styles.trailing">
-      <slot name="trailing" />
+    <span v-if="meta !== undefined || $slots.trailing" :class="styles.end">
+      <span v-if="meta !== undefined" :class="styles.meta">
+        {{ meta }}
+      </span>
+      <span v-if="$slots.trailing" :class="styles.trailing">
+        <slot name="trailing" />
+      </span>
     </span>
   </li>
 </template>

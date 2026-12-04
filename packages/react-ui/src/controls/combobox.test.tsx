@@ -695,6 +695,18 @@ describe('the sheet, below 30rem', () => {
     expect(sheetPanel()).toBeNull()
   })
 
+  it('draws an option at the sheet’s row measure: one large control tall, inset one step further', async () => {
+    await openSheet(<Combobox options={PEOPLE} aria-label="Assignee" />)
+    const tall = Number.parseFloat(tokenLength('--pm-control-height-lg'))
+    const inset = tokenLength('--pm-space-4')
+    await vi.waitFor(() => expect(options().length).toBeGreaterThan(0))
+    for (const option of options()) {
+      const style = getComputedStyle(option)
+      expect(Math.abs(option.getBoundingClientRect().height - tall)).toBeLessThanOrEqual(0.5)
+      expect([style.paddingLeft, style.paddingRight]).toEqual([inset, inset])
+    }
+  })
+
   it('passes axe open', async () => {
     await openSheet(<Combobox options={PEOPLE} defaultValue="ada" aria-label="Assignee" />)
     expect(await audit(document.body)).toEqual([])

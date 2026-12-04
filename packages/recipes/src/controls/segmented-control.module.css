@@ -19,8 +19,8 @@
    the track equally. Offered less than that, the track takes the width it is offered and each
    segment's side padding gives way down to its least (`.segment` below). A column is never
    narrower than its own label at that least padding (`min-content`), so where equal shares
-   would cut a long label, the short labels keep their own width and the long ones share what
-   is left: no label is cut while the labels fit the track at all.
+   would cut a long label, the long label's column keeps its own width and the short ones share
+   what is left: no label is cut while the labels fit the track at all.
 
    Where they do not fit at all, the track pans sideways and no bar is drawn: every label
    stays whole, arrow keys bring the focused segment into view, and a touch or a trackpad pans.

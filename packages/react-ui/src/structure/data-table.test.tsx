@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react'
-import { userEvent } from 'vitest/browser'
+import type { ReactNode } from 'react'
+import { page, userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { createAgentBridge } from '@polymorph/engine/agent'
@@ -12,6 +13,7 @@ import {
   type DataTableProps,
   type DataTableRowDetail,
 } from './DataTable'
+import { states } from './data-table.states'
 import { Table } from './Table'
 
 /**
@@ -928,5 +930,92 @@ describe('DataTable, when the focused row leaves', () => {
     rows.again({ data: DATA.filter((row) => row.id !== 'b') })
     await new Promise((settle) => setTimeout(settle, 50))
     expect(document.activeElement).toBe(filter)
+  })
+})
+
+/**
+ * Columns that leave and columns a reader resizes (`design/components/data-table.md`), from the
+ * states fixture's entries. An agent reads the columns that have left as `hidden`, by key. Below
+ * a phone width the table draws no separators. A separator takes the tab stop after its header's,
+ * and the grid leaves the keys pressed on it to it.
+ */
+describe('DataTable: columns that leave and columns a reader resizes', () => {
+  function entry(prefix: string): ReactNode {
+    const found = states.entries.find((candidate) => candidate.name.startsWith(prefix))
+    if (found === undefined) throw new Error(`no DataTable fixture entry starts "${prefix}"`)
+    return found.render()
+  }
+
+  const keys = (root: ParentNode) =>
+    [...root.querySelectorAll('thead [data-column]')].map((box) => box.getAttribute('data-column'))
+
+  it('tells an agent which columns have left, by key', async () => {
+    const host = fixedWidthHost(320)
+    render(<>{entry('columns that leave')}</>, { container: host })
+    await vi.waitFor(() => expect(keys(host)).toEqual(['subject', 'minutes']))
+    const bridge = createAgentBridge()
+    try {
+      const hidden = () => {
+        const data = bridge.snapshot().members.find((member) => member.member === 'DataTable')
+        return [...((data?.state as { hidden?: string[] } | undefined)?.hidden ?? ['none'])].sort()
+      }
+      expect(hidden()).toEqual(['requester', 'status'])
+
+      host.style.width = '1400px'
+      await vi.waitFor(() =>
+        expect(keys(host)).toEqual(['subject', 'requester', 'status', 'minutes']),
+      )
+      expect(hidden()).toEqual([])
+    } finally {
+      bridge.dispose()
+      host.remove()
+    }
+  })
+
+  it('draws a separator on each column a reader may resize, and none below a phone width', async () => {
+    const host = fixedWidthHost(1000)
+    try {
+      render(<>{entry('resizable')}</>, { container: host })
+      const separators = () =>
+        [...host.querySelectorAll('thead [role="separator"]')].map((separator) =>
+          separator.getAttribute('data-resizes'),
+        )
+      await vi.waitFor(() => expect(separators()).toEqual(['requester', 'status', 'minutes']))
+      const requester = () => host.querySelector('thead [data-column="requester"]')
+      expect(requester()?.hasAttribute('data-resized')).toBe(true)
+
+      await page.viewport(375, 800)
+      await vi.waitFor(() => expect(separators()).toEqual([]))
+      // Every column takes its own width, so the width the reader gave the requester is not drawn.
+      expect(requester()?.hasAttribute('data-resized')).toBe(false)
+    } finally {
+      await page.viewport(1280, 800)
+      host.remove()
+    }
+  })
+
+  it('gives a separator the tab stop after its header’s, and leaves the keys pressed on it to it', async () => {
+    const host = fixedWidthHost(1000)
+    render(<>{entry('resizable')}</>, { container: host })
+    const grid = screen.getByRole('grid')
+    const header = host
+      .querySelector('thead [data-column="requester"]')
+      ?.closest('th') as HTMLElement
+    const separator = host.querySelector('[data-resizes="requester"]') as HTMLElement
+    await vi.waitFor(() => expect(separator.isConnected).toBe(true))
+
+    ;(grid.querySelector('[tabindex="0"]') as HTMLElement).focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await vi.waitFor(() => expect(document.activeElement).toBe(header))
+
+    await userEvent.tab()
+    expect(document.activeElement).toBe(separator)
+    await userEvent.tab({ shift: true })
+    expect(document.activeElement).toBe(header)
+
+    await userEvent.tab()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(document.activeElement).toBe(separator)
+    host.remove()
   })
 })

@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
-import { assertGoverned } from '@polymorph/react'
+import { assertGoverned, Icon } from '@polymorph/react'
 import { tokenColor, tokenLength } from '../controls/token-probe'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { Avatar, avatarTone, initialsOf, type AvatarProps } from './Avatar'
@@ -293,6 +293,13 @@ describe('Avatar', () => {
     expect(getComputedStyle(sm).inlineSize).toBe(tokenLength('--pm-space-6'))
     expect(getComputedStyle(lg).inlineSize).toBe(tokenLength('--pm-space-8'))
   })
+
+  it('draws a small avatar’s initials at 0.44 of its diameter, so two capitals keep clear of its edge', () => {
+    const sm = mount(<Avatar name="Ada Lovelace" size="sm" />)
+    const diameter = Number.parseFloat(tokenLength('--pm-space-6'))
+    expect(sm.getBoundingClientRect().width).toBeCloseTo(diameter, 1)
+    expect(Number.parseFloat(getComputedStyle(sm).fontSize)).toBeCloseTo(diameter * 0.44, 1)
+  })
 })
 
 describe('Avatar.Group', () => {
@@ -403,5 +410,30 @@ describe('Avatar.Group', () => {
     } finally {
       warned.mockRestore()
     }
+  })
+})
+
+/**
+ * Icon in a row (`icon.md`, Recipe). The glyph is the foundation's, and every member draws it
+ * beside text, so its size in a flex row is held here beside the other small primitives.
+ */
+describe('Icon', () => {
+  it('keeps its token size in a flex row beside text that wraps', () => {
+    const row = mount(
+      <div style={{ display: 'flex', inlineSize: '160px' }}>
+        <Icon name="inbox" />
+        <span>Replies sent by email are delayed while the mail queue catches up</span>
+      </div>,
+    )
+    // The words run to more than one line, so the row is narrower than its items' own widths.
+    const words = document.createRange()
+    words.selectNodeContents(row.lastElementChild as HTMLElement)
+    expect(
+      new Set([...words.getClientRects()].map((line) => Math.round(line.top))).size,
+    ).toBeGreaterThan(1)
+    const glyph = (row.querySelector('svg') as SVGSVGElement).getBoundingClientRect()
+    const size = Number.parseFloat(tokenLength('--pm-icon-size-md'))
+    expect(glyph.width).toBeCloseTo(size, 1)
+    expect(glyph.height).toBeCloseTo(size, 1)
   })
 })

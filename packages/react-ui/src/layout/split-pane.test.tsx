@@ -476,6 +476,21 @@ describe('one pane', () => {
     expect(pane.getBoundingClientRect().height).toBeCloseTo(300, 0)
   })
 
+  it('takes no end at all, and then draws the start pane alone', () => {
+    const { container } = render(
+      <div style={{ inlineSize: '600px', blockSize: '300px' }}>
+        <SplitPane label="Resize navigator" start={<textarea aria-label="Draft" />} />
+      </div>,
+    )
+    const split = container.querySelector('[data-member="split-pane"]') as HTMLElement
+    expect(screen.queryByRole('separator')).toBeNull()
+    expect(split.children).toHaveLength(1)
+    expect((split.firstElementChild as HTMLElement).getBoundingClientRect().width).toBeCloseTo(
+      600,
+      0,
+    )
+  })
+
   it('fills a stacked split too, with no room kept for a seam', () => {
     const { container } = render(<Held end={false} orientation="vertical" />)
     const split = container.querySelector('[data-member="split-pane"]') as HTMLElement

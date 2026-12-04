@@ -520,6 +520,84 @@ describe('the sheet lane carries the member’s own name', () => {
 })
 
 /**
+ * The sheet's rows. A row in a sheet is pressed with a thumb, so it is one large control tall
+ * and stands one space step further in than the popper's row. A group label stands clear of the
+ * rows around it, and the list's top padding clears the sheet's rounded corners. A row keeps its
+ * height in a list longer than the sheet's cap, and the list scrolls. Menu, ContextMenu and
+ * SplitButton each carry these rules in their own recipe.
+ */
+describe('the sheet’s rows', () => {
+  const LONG: MenuEntry[] = Array.from({ length: 30 }, (_, index) => ({
+    label: `Move to folder ${index + 1}`,
+    onSelect: noop,
+  }))
+
+  const OPEN: Record<string, (entries: MenuEntry[]) => Promise<void>> = {
+    Menu: async (entries) => {
+      render(<Menu trigger={TRIGGER} items={entries} />)
+      await userEvent.click(screen.getByRole('button', { name: 'Actions' }))
+    },
+    ContextMenu: async (entries) => {
+      render(
+        <ContextMenu entries={entries}>
+          <div>The ticket surface</div>
+        </ContextMenu>,
+      )
+      await userEvent.click(screen.getByText('The ticket surface'), { button: 'right' })
+    },
+    SplitButton: async (entries) => {
+      render(<SplitButton label="Resolve" entries={entries} menuLabel="More resolve options" />)
+      await userEvent.click(screen.getByRole('button', { name: 'More resolve options' }))
+    },
+  }
+
+  async function sheetOf(member: string, entries: MenuEntry[]): Promise<HTMLElement> {
+    await page.viewport(NARROW, 800)
+    await (OPEN[member] as (entries: MenuEntry[]) => Promise<void>)(entries)
+    await vi.waitFor(() => expect(sheetPanel()).not.toBeNull())
+    return menuList() as HTMLElement
+  }
+
+  const tall = () => Number.parseFloat(tokenLength('--pm-control-height-lg'))
+
+  for (const member of Object.keys(OPEN)) {
+    it(`${member} — draws a row one large control tall and one step in, and a label row clear of the rows`, async () => {
+      const list = await sheetOf(member, ENTRIES)
+      const inset = tokenLength('--pm-space-4')
+      await vi.waitFor(() => {
+        for (const row of menuItems()) {
+          expect(Math.abs(row.getBoundingClientRect().height - tall())).toBeLessThanOrEqual(0.5)
+        }
+      })
+      for (const row of menuItems()) {
+        const style = getComputedStyle(row)
+        expect([style.paddingLeft, style.paddingRight], row.textContent ?? '').toEqual([
+          inset,
+          inset,
+        ])
+      }
+      const label = getComputedStyle(screen.getByText('Danger zone'))
+      expect([
+        label.paddingTop,
+        label.paddingRight,
+        label.paddingBottom,
+        label.paddingLeft,
+      ]).toEqual([tokenLength('--pm-space-3'), inset, tokenLength('--pm-space-2'), inset])
+      expect(getComputedStyle(list).paddingTop).toBe(tokenLength('--pm-space-3'))
+    })
+
+    it(`${member} — keeps each row’s height in a list longer than the sheet, and scrolls the list`, async () => {
+      const list = await sheetOf(member, LONG)
+      await vi.waitFor(() => expect(list.scrollHeight).toBeGreaterThan(list.clientHeight))
+      expect(menuItems()).toHaveLength(LONG.length)
+      for (const row of menuItems()) {
+        expect(Math.abs(row.getBoundingClientRect().height - tall())).toBeLessThanOrEqual(0.5)
+      }
+    })
+  }
+})
+
+/**
  * A sheet opened from inside a Dialog is portalled out of it, to the end of
  * the body. It is a layer and a focus scope of its own, so the Dialog's trap
  * does not pull focus out of it, Escape closes the sheet and not the Dialog,

@@ -375,6 +375,81 @@ describe('DetailPage', () => {
   })
 
   /**
+   * The header row is sized by the title and the actions (`detail-page.md`, Recipe). The meta
+   * row adds no width to it. A title that fits beside the actions stays on one line, and one that
+   * does not keeps its line and sends the actions under it.
+   */
+  describe('the header row', () => {
+    const TITLE = 'Quarterly vendor renewal for Northwind'
+
+    it('keeps the title on one line, and the actions beside it only while they fit', () => {
+      const host = fixedWidthHost(1000)
+      render(
+        <DetailPage
+          backLabel="Back"
+          onBack={() => {}}
+          title={TITLE}
+          meta={
+            <>
+              <span>opened by Dana Whitfield</span>
+              <span>assigned to the procurement team</span>
+              <span>due in 12 days</span>
+              <span>last changed 4 minutes ago</span>
+              <span>renews on the first of March</span>
+            </>
+          }
+          actions={
+            <>
+              <Button variant="outline" tone="neutral" label="Snooze" />
+              <Button label="Renew" />
+            </>
+          }
+        >
+          <Card>body</Card>
+        </DetailPage>,
+        { container: host },
+      )
+      const title = screen.getByRole('heading', { level: 1, name: TITLE })
+      const identity = title.parentElement as HTMLElement
+      const row = identity.parentElement as HTMLElement
+      const meta = identity.lastElementChild as HTMLElement
+      const actions = screen.getByRole('button', { name: 'Renew' }).parentElement as HTMLElement
+      const box = (element: Element) => element.getBoundingClientRect()
+      const words = document.createRange()
+      words.selectNodeContents(title)
+      const lines = () =>
+        new Set([...words.getClientRects()].map((line) => Math.round(line.top))).size
+      // The page is below its widest, so the host's width less the row's is the page's inset.
+      const inset = box(host).width - box(row).width
+      const rowOf = (width: number) => {
+        host.style.width = `${width + inset}px`
+      }
+
+      expect(lines()).toBe(1)
+      const titleWidth = words.getBoundingClientRect().width
+      const gap = Number.parseFloat(getComputedStyle(row).columnGap)
+      const actionsWidth = box(actions).width
+      const metaWidth =
+        [...meta.children].reduce((sum, item) => sum + box(item).width, 0) +
+        Number.parseFloat(getComputedStyle(meta).columnGap) * (meta.children.length - 1)
+
+      // Room for the title beside the actions, and less than the meta row on one line.
+      rowOf(titleWidth + gap + actionsWidth + 16)
+      expect(metaWidth).toBeGreaterThan(box(identity).width)
+      expect(lines()).toBe(1)
+      expect(box(actions).top).toBe(box(identity).top)
+      expect(Math.abs(box(actions).right - box(row).right)).toBeLessThanOrEqual(0.5)
+
+      // Less room than the title and the actions need on one line.
+      rowOf(titleWidth + gap + actionsWidth / 2)
+      expect(lines()).toBe(1)
+      expect(box(actions).top).toBeGreaterThanOrEqual(box(identity).bottom)
+      expect(Math.abs(box(identity).width - box(row).width)).toBeLessThanOrEqual(0.5)
+      host.remove()
+    })
+  })
+
+  /**
    * The aside that stays in view, inside the frame it is built for. The law
    * below holds it when the document scrolls; here AppShell's content region
    * scrolls, and the aside's height comes from that region through `100cqb`,
@@ -666,7 +741,7 @@ describe('Dashboard', () => {
  * space its regions have, because the inset is subtracted before the query is
  * answered. So a stat row queries the page and gets the width it actually
  * occupies: its full count where the page has room, and two across below
- * `44rem`, because a stat's figure steps down to fit a half-width card
+ * `52rem`, because a stat's figure steps down to fit a half-width card
  * (`dashboard.md`). It is written in the archetype, not a `Grid`, because this
  * row's gutter is the page's own token and `Grid`'s gap is a space step.
  *
@@ -696,13 +771,31 @@ describe('the archetype grids', () => {
     host.remove()
   })
 
-  it('draws the stat row two across below 44rem, down to a phone’s width', () => {
+  it('draws the stat row two across below 52rem, down to a phone’s width', () => {
     for (const width of [700, 400, 360]) {
       for (const count of [2, 3, 4]) {
         const { host, tracks } = statsIn(width, count)
         expect(tracks, `${count} stats at ${width}px`).toBe(2)
         host.remove()
       }
+    }
+  })
+
+  it('turns the stat row at 52rem of the page’s content, not at the body’s 44rem', () => {
+    // Between the two lines a card in a row of four is narrower than a label of three words.
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize)
+    for (const count of [3, 4]) {
+      const { host } = statsIn(1000, count)
+      const stats = host.querySelector('[data-count]') as HTMLElement
+      const tracks = () => getComputedStyle(stats).gridTemplateColumns.split(' ').length
+      // The page is below its widest, so the host's width less the row's is the page's inset.
+      const inset = host.getBoundingClientRect().width - stats.getBoundingClientRect().width
+
+      host.style.width = `${52 * rem - 8 + inset}px`
+      expect(tracks(), `${count} stats below 52rem`).toBe(2)
+      host.style.width = `${52 * rem + 8 + inset}px`
+      expect(tracks(), `${count} stats from 52rem`).toBe(count)
+      host.remove()
     }
   })
 

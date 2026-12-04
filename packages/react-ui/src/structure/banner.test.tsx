@@ -5,6 +5,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { AppShell } from '../archetypes/AppShell'
 import { Button } from '../controls/Button'
+import { Link } from '../controls/Link'
+import { tokenLength } from '../controls/token-probe'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { Banner, type BannerProps } from './Banner'
@@ -195,6 +197,35 @@ describe('the bar', () => {
     ).toBeLessThanOrEqual(1)
     expect(
       Math.abs(centre(screen.getByRole('button', { name: 'Dismiss' })) - line),
+    ).toBeLessThanOrEqual(1)
+  })
+
+  it('draws a Link action one small control tall, in the message’s step and on its centre line', () => {
+    render(
+      <div style={{ inlineSize: 960 }}>
+        <Banner tone="info" action={<Link href="#status">Status page</Link>} onDismiss={() => {}}>
+          Scheduled maintenance on Sunday.
+        </Banner>
+      </div>,
+    )
+    const message = screen.getByText('Scheduled maintenance on Sunday.')
+    const link = screen.getByRole('link', { name: 'Status page' })
+    const action = link.parentElement as HTMLElement
+    expect(
+      Math.abs(
+        action.getBoundingClientRect().height -
+          Number.parseFloat(tokenLength('--pm-control-height-sm')),
+      ),
+    ).toBeLessThanOrEqual(0.5)
+    expect(getComputedStyle(link).fontSize).toBe(getComputedStyle(message).fontSize)
+    expect(getComputedStyle(link).fontSize).toBe(tokenLength('--pm-text-sm-size'))
+    const centre = (element: Element) => {
+      const box = element.getBoundingClientRect()
+      return (box.top + box.bottom) / 2
+    }
+    expect(Math.abs(centre(link) - centre(message))).toBeLessThanOrEqual(1)
+    expect(
+      Math.abs(centre(screen.getByRole('button', { name: 'Dismiss' })) - centre(message)),
     ).toBeLessThanOrEqual(1)
   })
 

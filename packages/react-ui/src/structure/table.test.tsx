@@ -13,9 +13,11 @@ import {
   resolveTheme,
 } from '@polymorph/engine'
 import { createAgentBridge } from '@polymorph/engine/agent'
+import { Button } from '../controls/Button'
 import { Checkbox } from '../controls/Checkbox'
-import { tokenColor } from '../controls/token-probe'
+import { tokenColor, tokenLength } from '../controls/token-probe'
 import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
+import { Card } from './Card'
 import { Table, type CellProps, type HeaderProps, type RowProps, type TableProps } from './Table'
 
 /**
@@ -437,6 +439,145 @@ describe('the foot', () => {
     render(<Basic />)
     const cells = [...document.querySelectorAll('tbody td')] as HTMLElement[]
     expect(getComputedStyle(cells[cells.length - 1] as HTMLElement).borderBottomWidth).toBe('1px')
+  })
+})
+
+/**
+ * The rows and their edges (`table.md`, Recipe). A row is one large control tall, whether it
+ * holds a line of text or a small control. The first and last cells of a row stand
+ * `--pm-table-edge` in from the table's edges: the pane inset on a page, and the card's inset
+ * inside a Card, whose edges the table then reaches.
+ */
+describe('the rows and their edges', () => {
+  function Ledger() {
+    return (
+      <Table>
+        <Table.Head>
+          <Table.Row>
+            <Table.Header>Ticket</Table.Header>
+            <Table.Header>Subject</Table.Header>
+            <Table.Header numeric>Replies</Table.Header>
+          </Table.Row>
+        </Table.Head>
+        <Table.Body>
+          <Table.Row>
+            <Table.Cell>T-1041</Table.Cell>
+            <Table.Cell>Refund not received</Table.Cell>
+            <Table.Cell numeric>4</Table.Cell>
+          </Table.Row>
+          <Table.Row>
+            <Table.Cell>
+              <Checkbox aria-label="Pick T-1039" />
+            </Table.Cell>
+            <Table.Cell>Webhook retries stop</Table.Cell>
+            <Table.Cell numeric>
+              <Button size="sm" variant="outline" tone="neutral" label="Assign" />
+            </Table.Cell>
+          </Table.Row>
+        </Table.Body>
+        <Table.Foot>
+          <Table.Row>
+            <Table.Cell>Total</Table.Cell>
+            <Table.Cell>2 open</Table.Cell>
+            <Table.Cell numeric>16</Table.Cell>
+          </Table.Row>
+        </Table.Foot>
+      </Table>
+    )
+  }
+
+  const rows = () => [...document.querySelectorAll('tr')] as HTMLTableRowElement[]
+  const edgeCells = (row: HTMLTableRowElement) => {
+    const cells = [...row.cells]
+    return [cells[0], cells[cells.length - 1]] as [HTMLElement, HTMLElement]
+  }
+
+  it('stands the first and last cell of every row the pane inset in, and the cells between at their own', () => {
+    render(<Ledger />)
+    const edge = tokenLength('--pm-inset-pane')
+    const own = tokenLength('--pm-space-4')
+    for (const row of rows()) {
+      const [first, middle, last] = [...row.cells].map((cell) => getComputedStyle(cell))
+      expect([first?.paddingLeft, first?.paddingRight]).toEqual([edge, own])
+      expect([middle?.paddingLeft, middle?.paddingRight]).toEqual([own, own])
+      expect([last?.paddingLeft, last?.paddingRight]).toEqual([own, edge])
+    }
+  })
+
+  it('draws a row of text and a row that holds a small control one large control tall', () => {
+    render(<Ledger />)
+    const tall = Number.parseFloat(tokenLength('--pm-control-height-lg'))
+    const [, text, control, foot] = rows()
+    for (const row of [text, control, foot] as HTMLTableRowElement[]) {
+      expect(Math.abs(row.getBoundingClientRect().height - tall)).toBeLessThanOrEqual(0.5)
+    }
+  })
+
+  it('reaches a Card’s edges and starts its first column where the card’s title starts', () => {
+    const host = fixedWidthHost(800)
+    render(
+      <Card title="Open tickets">
+        <Ledger />
+      </Card>,
+      { container: host },
+    )
+    const card = host.firstElementChild as HTMLElement
+    const style = getComputedStyle(card)
+    const wrapper = card.querySelector('[data-member="table"]') as HTMLElement
+    const inner = card.getBoundingClientRect()
+    expect(
+      Math.abs(
+        wrapper.getBoundingClientRect().left -
+          inner.left -
+          Number.parseFloat(style.borderLeftWidth),
+      ),
+    ).toBeLessThanOrEqual(0.5)
+    expect(
+      Math.abs(
+        inner.right -
+          Number.parseFloat(style.borderRightWidth) -
+          wrapper.getBoundingClientRect().right,
+      ),
+    ).toBeLessThanOrEqual(0.5)
+    for (const row of rows()) {
+      const [first, last] = edgeCells(row)
+      expect(getComputedStyle(first).paddingLeft).toBe(style.paddingLeft)
+      expect(getComputedStyle(last).paddingRight).toBe(style.paddingRight)
+    }
+    const words = document.createRange()
+    words.selectNodeContents(screen.getByRole('columnheader', { name: 'Ticket' }))
+    const title = screen.getByRole('heading', { name: 'Open tickets' })
+    expect(
+      Math.abs(words.getBoundingClientRect().left - title.getBoundingClientRect().left),
+    ).toBeLessThanOrEqual(0.5)
+    host.remove()
+  })
+
+  it('stays inside the padding a patch gives the Card, with the pane inset at its edges', () => {
+    const host = fixedWidthHost(800)
+    render(
+      <Card patch={{ p: 4 }}>
+        <Ledger />
+      </Card>,
+      { container: host },
+    )
+    const card = host.firstElementChild as HTMLElement
+    const style = getComputedStyle(card)
+    const wrapper = card.querySelector('[data-member="table"]') as HTMLElement
+    expect(
+      Math.abs(
+        wrapper.getBoundingClientRect().left -
+          card.getBoundingClientRect().left -
+          Number.parseFloat(style.borderLeftWidth) -
+          Number.parseFloat(style.paddingLeft),
+      ),
+    ).toBeLessThanOrEqual(0.5)
+    for (const row of rows()) {
+      const [first, last] = edgeCells(row)
+      expect(getComputedStyle(first).paddingLeft).toBe(tokenLength('--pm-inset-pane'))
+      expect(getComputedStyle(last).paddingRight).toBe(tokenLength('--pm-inset-pane'))
+    }
+    host.remove()
   })
 })
 

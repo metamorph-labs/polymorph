@@ -11,12 +11,13 @@ import {
 } from '@polymorph/conformance/segmented-control-fit'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
-import { installTestTheme } from '@polymorph/engine/testing'
+import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
 import {
   SegmentedControl,
   type SegmentedControlOption,
   type SegmentedControlProps,
 } from './SegmentedControl'
+import { tokenLength } from './token-probe'
 
 /**
  * SegmentedControl, in a real browser.
@@ -179,6 +180,96 @@ describe('accessibility', () => {
     const withIcon = segment('Light')
     const svg = withIcon.querySelector('svg')
     expect(svg?.getAttribute('aria-hidden')).toBe('true')
+  })
+})
+
+/**
+ * The corners (`segmented-control.md`, Recipe). A segment has the track's corner, so the focus
+ * mark on a segment follows the corner the track clips it to. The chip's corner is the track's
+ * less the chip's inset, so the two corners share a centre at every control radius.
+ */
+describe('the corners', () => {
+  it('gives a segment the track’s corner, and the chip the track’s less its inset', () => {
+    mount()
+    const corner = (element: Element) =>
+      Number.parseFloat(getComputedStyle(element).borderTopLeftRadius)
+    const chip = track().querySelector(':scope > [aria-hidden="true"]') as HTMLElement
+    const inset = Number.parseFloat(tokenLength('--pm-space-2')) / 2
+
+    for (const name of ['Open', 'Pending', 'Closed']) {
+      expect(corner(segment(name)), name).toBe(corner(track()))
+    }
+    expect(corner(chip)).toBe(corner(track()) - inset)
+  })
+})
+
+/**
+ * Offered less than its natural width (`segmented-control.md`, Recipe: track). The fit law above
+ * holds the padding that gives way and the track that pans. These tests hold a long label among
+ * short ones, and the arrow keys in a track that pans.
+ */
+describe('offered less than its natural width', () => {
+  const labelOf = (segment: HTMLElement) => segment.lastElementChild as HTMLElement
+  const least = () => Number.parseFloat(tokenLength('--pm-space-3'))
+
+  it('keeps a long label’s column at its own width, and the short labels share what is left', () => {
+    const options = [
+      { value: 'all', label: 'All' },
+      { value: 'mine', label: 'Mine' },
+      { value: 'waiting', label: 'Waiting on the customer' },
+    ]
+    const host = fixedWidthHost(900)
+    render(<SegmentedControl options={options} label="Queue scope" />, { container: host })
+    const [all, mine, waiting] = options.map((option) => segment(option.label)) as [
+      HTMLButtonElement,
+      HTMLButtonElement,
+      HTMLButtonElement,
+    ]
+    const own = (each: HTMLElement) => labelOf(each).getBoundingClientRect().width + 2 * least()
+    // Room for the long label and two columns of the wider short one, each at the least padding,
+    // and less than three columns as wide as the long one.
+    const width = own(waiting) + 2 * Math.max(own(all), own(mine)) + 8
+    expect(width).toBeLessThan(3 * own(waiting))
+    host.style.width = `${width}px`
+
+    expect(track().scrollWidth).toBeLessThanOrEqual(track().clientWidth)
+    for (const each of [all, mine, waiting]) {
+      const label = labelOf(each)
+      expect(label.scrollWidth, label.textContent ?? '').toBeLessThanOrEqual(label.clientWidth)
+    }
+    expect(Math.abs(waiting.getBoundingClientRect().width - own(waiting))).toBeLessThanOrEqual(0.5)
+    expect(
+      Math.abs(all.getBoundingClientRect().width - mine.getBoundingClientRect().width),
+    ).toBeLessThanOrEqual(0.5)
+    host.remove()
+  })
+
+  it('brings the segment the arrow keys choose into view in a track that pans', async () => {
+    const host = fixedWidthHost(180)
+    render(
+      <SegmentedControl
+        options={[
+          { value: 'upcoming', label: 'Upcoming', icon: 'calendar' },
+          { value: 'past', label: 'Past', icon: 'time' },
+          { value: 'cancelled', label: 'Cancelled', icon: 'close' },
+        ]}
+        label="Show"
+      />,
+      { container: host },
+    )
+    const group = screen.getByRole('radiogroup', { name: 'Show' })
+    expect(group.scrollWidth).toBeGreaterThan(group.clientWidth)
+    segment('Upcoming').focus()
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}')
+    const last = segment('Cancelled')
+    await vi.waitFor(() => expect(document.activeElement).toBe(last))
+    await vi.waitFor(() => {
+      const shown = group.getBoundingClientRect()
+      const box = last.getBoundingClientRect()
+      expect(box.left).toBeGreaterThanOrEqual(shown.left - 0.5)
+      expect(box.right).toBeLessThanOrEqual(shown.right + 0.5)
+    })
+    host.remove()
   })
 })
 

@@ -146,9 +146,14 @@ export function ListItem({
           <span className={styles.description}>{description}</span>
         )}
       </span>
-      {meta === undefined ? null : <span className={styles.meta}>{meta}</span>}
-      {/* After the title in the document, so it is drawn above the title's stretched target. */}
-      {trailing === undefined ? null : <span className={styles.trailing}>{trailing}</span>}
+      {/* One box for the meta and the trailing part, so they wrap to the next line together. */}
+      {meta === undefined && trailing === undefined ? null : (
+        <span className={styles.end}>
+          {meta === undefined ? null : <span className={styles.meta}>{meta}</span>}
+          {/* After the title in the document, so it is drawn above the title's stretched target. */}
+          {trailing === undefined ? null : <span className={styles.trailing}>{trailing}</span>}
+        </span>
+      )}
     </li>
   )
 }

@@ -572,6 +572,57 @@ describe('recipe', () => {
     expect(getComputedStyle(chip).borderTopLeftRadius).toBe(tokenLength('--pm-radius-detail'))
   })
 
+  it('draws a chip at Badge’s height and inset, with the remove button a square in its end', () => {
+    const root = mount(<TagInput defaultValue={['billing']} aria-label="Labels" />)
+    const chip = partOf(root, styles.chip as string)
+    const style = getComputedStyle(chip)
+    const length = (name: string) => Number.parseFloat(tokenLength(name))
+    const outer = chip.getBoundingClientRect()
+    const remove = screen.getByRole('button', { name: 'Remove billing' }).getBoundingClientRect()
+    const inner = outer.height - 2 * Number.parseFloat(style.borderTopWidth)
+
+    expect(outer.height).toBeCloseTo(length('--pm-control-height-sm') - length('--pm-space-3'), 1)
+    expect(style.paddingLeft).toBe(tokenLength('--pm-space-3'))
+    expect(style.paddingRight).toBe('0px')
+    expect(remove.height).toBeCloseTo(inner, 1)
+    expect(remove.width).toBeCloseTo(inner, 1)
+    expect(outer.right - Number.parseFloat(style.borderRightWidth) - remove.right).toBeCloseTo(0, 1)
+    expect(
+      getComputedStyle(screen.getByRole('button', { name: 'Remove billing' })).borderTopLeftRadius,
+    ).toBe(tokenLength('--pm-radius-detail'))
+  })
+
+  it('stands a chip the field’s padding from the field’s edge and from the next chip', () => {
+    const root = mount(<TagInput defaultValue={['billing', 'refunds']} aria-label="Labels" />)
+    const style = getComputedStyle(root)
+    const step = tokenLength('--pm-space-2')
+    expect([style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft]).toEqual([
+      step,
+      step,
+      step,
+      step,
+    ])
+    expect([style.rowGap, style.columnGap]).toEqual([step, step])
+
+    const [first, second] = [...root.querySelectorAll('li')].map((chip) =>
+      chip.getBoundingClientRect(),
+    ) as [DOMRect, DOMRect]
+    const edge = root.getBoundingClientRect()
+    const room = Number.parseFloat(step)
+    expect(first.left - edge.left - Number.parseFloat(style.borderLeftWidth)).toBeCloseTo(room, 1)
+    expect(second.left - first.right).toBeCloseTo(room, 1)
+
+    // The small field is shorter than a chip and the default padding, so it keeps one step
+    // above and below.
+    const small = getComputedStyle(
+      mount(<TagInput size="sm" defaultValue={['billing']} aria-label="Labels" />),
+    )
+    expect([small.paddingTop, small.paddingBottom]).toEqual([
+      tokenLength('--pm-space-1'),
+      tokenLength('--pm-space-1'),
+    ])
+  })
+
   it('grows with its rows, unlike Input', () => {
     // The same width for both, so the only difference is the number of chips.
     const narrow = (node: React.ReactElement) =>

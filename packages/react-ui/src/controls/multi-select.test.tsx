@@ -12,6 +12,7 @@ import { Dialog } from '../overlays/Dialog'
 import { Combobox } from './Combobox'
 import { MultiSelect, type MultiSelectOption, type MultiSelectProps } from './MultiSelect'
 import { TagInput } from './TagInput'
+import { tokenLength } from './token-probe'
 
 /**
  * MultiSelect, in a real browser.
@@ -815,6 +816,35 @@ describe('the recipes resolve to their parents’', () => {
     expect(box(panel)).toEqual(box(parentPanel))
     expect(sibling).toBeTruthy()
   })
+
+  it('the chips are TagInput’s: Badge’s height and inset, a square remove button, one step apart', () => {
+    const field = mount(
+      <MultiSelect options={ASSIGNEES} defaultValue={['ada', 'grace']} aria-label="Assignees" />,
+    )
+    const [first, second] = [...field.querySelectorAll('ul li')] as [HTMLElement, HTMLElement]
+    const style = getComputedStyle(first)
+    const length = (name: string) => Number.parseFloat(tokenLength(name))
+    const outer = first.getBoundingClientRect()
+    const button = screen.getByRole('button', { name: 'Remove Ada Lovelace' })
+    const remove = button.getBoundingClientRect()
+    const inner = outer.height - 2 * Number.parseFloat(style.borderTopWidth)
+
+    expect(outer.height).toBeCloseTo(length('--pm-control-height-sm') - length('--pm-space-3'), 1)
+    expect(style.paddingLeft).toBe(tokenLength('--pm-space-3'))
+    expect(style.paddingRight).toBe('0px')
+    expect(style.borderTopLeftRadius).toBe(tokenLength('--pm-radius-detail'))
+    expect(getComputedStyle(button).borderTopLeftRadius).toBe(tokenLength('--pm-radius-detail'))
+    expect(remove.height).toBeCloseTo(inner, 1)
+    expect(remove.width).toBeCloseTo(inner, 1)
+    expect(outer.right - Number.parseFloat(style.borderRightWidth) - remove.right).toBeCloseTo(0, 1)
+
+    const gap = getComputedStyle(field)
+    expect([gap.rowGap, gap.columnGap]).toEqual([
+      tokenLength('--pm-space-2'),
+      tokenLength('--pm-space-2'),
+    ])
+    expect(second.getBoundingClientRect().left - outer.right).toBeCloseTo(length('--pm-space-2'), 1)
+  })
 })
 
 /**
@@ -964,6 +994,18 @@ describe('the sheet, below 30rem', () => {
     mount(<MultiSelect options={ASSIGNEES} defaultOpen aria-label="Assignees" />)
     await vi.waitFor(() => expect(listbox()).not.toBeNull())
     expect(sheetPanel()).toBeNull()
+  })
+
+  it('draws an option at the sheet’s row measure: one large control tall, inset one step further', async () => {
+    await openSheet(<MultiSelect options={ASSIGNEES} aria-label="Assignees" />)
+    const tall = Number.parseFloat(tokenLength('--pm-control-height-lg'))
+    const inset = tokenLength('--pm-space-4')
+    await vi.waitFor(() => expect(options().length).toBeGreaterThan(0))
+    for (const option of options()) {
+      const style = getComputedStyle(option)
+      expect(Math.abs(option.getBoundingClientRect().height - tall)).toBeLessThanOrEqual(0.5)
+      expect([style.paddingLeft, style.paddingRight]).toEqual([inset, inset])
+    }
   })
 
   it('passes axe open', async () => {

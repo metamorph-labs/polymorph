@@ -14,7 +14,7 @@ of rows.
 ```
 [List — <ul aria-label>]
   [List.Item — <li>]*
-    [leading?] [text: [title — <a> | <button> | text] [description?]] [meta?] [trailing?]
+    [leading?] [text: [title — <a> | <button> | text] [description?]] [end?: [meta?] [trailing?]]
 ```
 
 ## API
@@ -79,8 +79,9 @@ per item, and a trailing control is a second, separate stop.
 | text column | grows from a measure of `min(calc(--pm-space-10 × 2), 60%)` and takes the free width · gap `--pm-space-1` · a word longer than the row breaks, so an item never widens its container |
 | title | `text.sm` quartet · `--pm-text-primary` · no underline on a link |
 | description | `text.xs` quartet · `--pm-text-secondary` · two lines at most, then an ellipsis (`-webkit-line-clamp: 2`) *(a description summarises the item, and the item is where the whole text is read; a third line makes a list of rows a list of paragraphs)* |
-| meta | `text.xs` quartet · `--pm-text-secondary` · one line, never shrinks · `margin-inline-start: auto` |
-| leading, trailing | never shrink · a trailing part right after the text has `margin-inline-start: auto` |
+| end | the box around the meta and the trailing part, drawn when the item has either · a row · gap `--pm-space-3` · never shrinks · `margin-inline-start: auto` |
+| meta | `text.xs` quartet · `--pm-text-secondary` · one line, never shrinks |
+| leading, trailing | never shrink |
 | interactive item, hover | bg `--pm-bg-subtle` · `cursor: pointer` |
 | current item | bg `--pm-selection-surface` · with hover, `--pm-selection-surface-hover`, which is the same colour in an achromatic system · the text keeps its colours, because the contrast law holds every text role on the selected surface, and a trailing control is drawn on it too. Selection takes precedence over hover, as in Table (`README.md` §11) |
 | focus | the shared ring's tokens on the item, drawn inside its edge at every system's offset (`outline-offset: calc(var(--pm-focus-width) * -1)`), because rows share their edges and a ring outside would be cut by the surface around the list |
@@ -90,8 +91,9 @@ than three fifths of the row. Where the row cannot hold the measure beside the m
 trailing part, which never shrink, those two go to a line of their own at the row's end, and the
 text takes the whole first line beside its leading part. In a row with room nothing wraps, and
 the text takes what the others leave. Without the measure a narrow row leaves the text a word a
-line, and a long word breaks inside itself. The auto margin sits on whichever of the meta and the
-trailing part comes first, so on their own line they stand at the row's end together.
+line, and a long word breaks inside itself. The meta and the trailing part are one box, the
+`end` part, so they go to the next line together and never one without the other, and the box's
+auto margin stands it at the row's end.
 
 **Inside a Card** the list reaches the card's edges, because a Card publishes its inset as
 `--pm-surface-bleed` (`card.md`) and a row's side padding takes it. A padding patch on the Card

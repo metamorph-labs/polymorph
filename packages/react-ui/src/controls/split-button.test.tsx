@@ -6,9 +6,12 @@ import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
+import buttonStyles from '@polymorph/recipes/controls/button.module.css'
+import splitButtonStyles from '@polymorph/recipes/controls/split-button.module.css'
 import type { MenuEntry } from '../overlays/Menu'
 import { Button } from './Button'
 import { SplitButton, type SplitButtonAppearance, type SplitButtonProps } from './SplitButton'
+import { tokenBackground, tokenColor } from './token-probe'
 
 /**
  * SplitButton, in a real browser.
@@ -113,6 +116,84 @@ describe('the seam', () => {
     expect(box.width).toBe(1)
     expect(box.height).toBe(group.getBoundingClientRect().height)
     expect(getComputedStyle(seam).pointerEvents).toBe('none')
+  })
+})
+
+/**
+ * One control on every page (`split-button.md`, Recipe). Every recipe that composes Button
+ * carries a copy of Button's rules, and a page may load one of them after SplitButton's: Link,
+ * Pagination and CursorPagination do. This file loads SplitButton after Button, so each test
+ * here appends a copy of Button's rules to the end of the document's styles first.
+ */
+describe('one control wherever Button’s rules load', () => {
+  /** Appends a copy of the stylesheet that holds Button's own rules, after every other. */
+  function loadButtonRulesLast(): HTMLStyleElement {
+    const button = (buttonStyles.button as string).split(' ')[0] as string
+    const group = (splitButtonStyles.group as string).split(' ')[0] as string
+    const source = [...document.querySelectorAll('style')].find(
+      (style) =>
+        (style.textContent ?? '').includes(`.${button}`) &&
+        !(style.textContent ?? '').includes(`.${group}`),
+    )
+    if (source === undefined) throw new Error('no stylesheet on the page holds Button’s rules')
+    const copy = document.createElement('style')
+    copy.textContent = source.textContent
+    document.head.append(copy)
+    return copy
+  }
+
+  /** Moves the real pointer to the window's bottom-left corner, off every half. */
+  async function restPointer(): Promise<void> {
+    const corner = document.createElement('div')
+    corner.style.cssText = 'position: fixed; left: 0; bottom: 0; width: 8px; height: 8px'
+    document.body.append(corner)
+    await userEvent.hover(corner, { force: true })
+    corner.remove()
+  }
+
+  it('squares the halves’ inner corners and draws no border on the seam', () => {
+    const copy = loadButtonRulesLast()
+    try {
+      const group = mount(
+        <SplitButton
+          variant="outline"
+          tone="neutral"
+          label="Resolve"
+          entries={ENTRIES}
+          menuLabel="More resolve options"
+        />,
+      )
+      const start = getComputedStyle(primary(group))
+      expect(start.borderTopRightRadius).toBe('0px')
+      expect(start.borderBottomRightRadius).toBe('0px')
+      expect(start.borderRightWidth).toBe('0px')
+      const end = getComputedStyle(chevron(group))
+      expect(end.borderTopLeftRadius).toBe('0px')
+      expect(end.borderBottomLeftRadius).toBe('0px')
+      expect(end.borderLeftWidth).toBe('0px')
+    } finally {
+      copy.remove()
+    }
+  })
+
+  it('fills the chevron with the colour the accent gradient ends on, in solid accent', async () => {
+    const copy = loadButtonRulesLast()
+    try {
+      await restPointer()
+      const group = mount(
+        <SplitButton label="Resolve" entries={ENTRIES} menuLabel="More resolve options" />,
+      )
+      // The primary half draws the gradient once, and the chevron does not start it again.
+      expect(tokenBackground('--pm-accent-gradient')).toContain('gradient')
+      expect(getComputedStyle(primary(group)).backgroundImage).toBe(
+        tokenBackground('--pm-accent-gradient'),
+      )
+      const end = getComputedStyle(chevron(group))
+      expect(end.backgroundImage).toBe('none')
+      expect(end.backgroundColor).toBe(tokenColor('--pm-accent-gradient-to'))
+    } finally {
+      copy.remove()
+    }
   })
 })
 

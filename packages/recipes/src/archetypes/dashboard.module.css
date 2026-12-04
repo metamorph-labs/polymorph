@@ -72,7 +72,7 @@
  * page-scoped token, and `Grid`'s `gap` only takes a space step.
  *
  * The page answers the query, and its content box is exactly this row's
- * width, with the padding already subtracted. `44rem` is a rem literal for the
+ * width, with the padding already subtracted. `52rem` is a rem literal for the
  * usual reason: geometry, not theme.
  *
  * The row turns at `52rem`, not at the body's `44rem`: four across between the two, a card

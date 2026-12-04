@@ -32,6 +32,9 @@ export function roveRadio(event: KeyboardEvent, select: (value: string) => void)
   const next = radios[(at + step + radios.length) % radios.length] as HTMLElement
   event.preventDefault()
   next.focus()
+  // In a group that pans (SegmentedControl's track), the radio comes into view. A browser
+  // scrolls to a focused element that is out of view, and not to one cut by the group's edge.
+  next.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   select(next.getAttribute('value') ?? '')
 }
 

@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { FixtureBox } from '../conventions/FixtureBox'
 import { assertGoverned } from '@polymorph/react'
 import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
+import { Card } from '../structure/Card'
 import { Grid, type GridColumns, type GridProps } from './Grid'
 import { Inline, type InlineProps } from './Inline'
 import { Stack, type StackProps } from './Stack'
@@ -378,6 +379,61 @@ describe('Grid — the ceiling adapts to the container', () => {
     const cell = (root.firstElementChild as HTMLElement).getBoundingClientRect().width
     expect(cell).toBeCloseTo((WIDE - gap * 2) / 3, 0)
     host.remove()
+  })
+})
+
+/**
+ * A Card's bleed (`stack.md`, "A Card's bleed"). A Card publishes its inset as
+ * `--pm-surface-bleed`, so a Table or a List that spans the card reaches its edges. A Stack with
+ * no padding, or with `py` alone, passes it on. A Stack with `p` or `px`, an Inline and a Grid
+ * set it to nothing, so what they hold stands inside their own box.
+ */
+describe('a Card’s bleed', () => {
+  type Layout = (probe: React.ReactElement) => React.ReactElement
+
+  /** The bleed inside `layout` in a Card, read from a probe as wide as the property. */
+  function bleedIn(layout: Layout): { inset: number; bleed: number } {
+    const host = fixedWidthHost(WIDE)
+    render(
+      <Card>
+        {layout(<div data-probe="" style={{ inlineSize: 'var(--pm-surface-bleed, 0px)' }} />)}
+      </Card>,
+      { container: host },
+    )
+    const card = host.firstElementChild as HTMLElement
+    const probe = host.querySelector('[data-probe]') as HTMLElement
+    const measured = {
+      inset: Number.parseFloat(getComputedStyle(card).paddingLeft),
+      bleed: probe.getBoundingClientRect().width,
+    }
+    host.remove()
+    return measured
+  }
+
+  it('passes the card’s inset on through a Stack with no padding or py alone, and nothing else', () => {
+    const passes: Record<string, Layout> = {
+      'a Stack': (probe) => <Stack gap={3}>{probe}</Stack>,
+      'a Stack with py': (probe) => (
+        <Stack gap={3} py={4}>
+          {probe}
+        </Stack>
+      ),
+    }
+    for (const [name, layout] of Object.entries(passes)) {
+      const { inset, bleed } = bleedIn(layout)
+      expect(inset, name).toBeGreaterThan(0)
+      expect(bleed, name).toBeCloseTo(inset, 1)
+    }
+
+    const stops: Record<string, Layout> = {
+      'a Stack with p': (probe) => <Stack p={4}>{probe}</Stack>,
+      'a Stack with px': (probe) => <Stack px={4}>{probe}</Stack>,
+      'an Inline': (probe) => <Inline gap={3}>{probe}</Inline>,
+      'a Grid': (probe) => <Grid columns={2}>{probe}</Grid>,
+    }
+    for (const [name, layout] of Object.entries(stops)) {
+      expect(bleedIn(layout).bleed, name).toBe(0)
+    }
   })
 })
 

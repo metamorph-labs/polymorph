@@ -5,10 +5,12 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
-import { installTestTheme } from '@polymorph/engine/testing'
+import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
 import { Button } from '../controls/Button'
 import { Switch } from '../controls/Switch'
+import { Avatar } from './Avatar'
 import { Badge } from './Badge'
+import { Card } from './Card'
 import { List, type ListItemProps, type ListProps } from './List'
 
 /**
@@ -368,6 +370,127 @@ describe('a long title', () => {
     expect(drawn.getBoundingClientRect().height).toBeGreaterThan(
       parseFloat(getComputedStyle(drawn).lineHeight),
     )
+  })
+})
+
+/**
+ * A row's lines (`list.md`, "A row wraps"). The text asks for a measure, and where the row
+ * cannot hold it beside the meta and the trailing part those two go to a line of their own at
+ * the row's end. A description is two lines at most.
+ */
+describe('a row', () => {
+  const box = (element: Element) => element.getBoundingClientRect()
+  const TITLE = 'Invoice dispute for the northern region'
+
+  function rowIn(width: number) {
+    const host = fixedWidthHost(width)
+    render(
+      <List label="Tickets">
+        <List.Item
+          leading={<Avatar name="Ada Okafor" size="sm" />}
+          title={TITLE}
+          description="Opened by Ada Okafor"
+          meta="2 hours ago"
+          trailing={<Badge tone="warning">Waiting</Badge>}
+        />
+      </List>,
+      { container: host },
+    )
+    const item = screen.getByRole('listitem')
+    const style = getComputedStyle(item)
+    return {
+      host,
+      item,
+      gap: Number.parseFloat(style.columnGap),
+      end: box(item).right - Number.parseFloat(style.paddingRight),
+      leading: item.firstElementChild as HTMLElement,
+      text: screen.getByText(TITLE).parentElement as HTMLElement,
+      meta: screen.getByText('2 hours ago'),
+      trailing: screen.getByText('Waiting').parentElement as HTMLElement,
+    }
+  }
+
+  /**
+   * The text takes the first line beside the leading part, and the meta and the trailing part
+   * share the next one at the row's end.
+   */
+  function expectTwoLines(row: ReturnType<typeof rowIn>) {
+    expect(Math.abs(box(row.text).left - box(row.leading).right - row.gap)).toBeLessThanOrEqual(0.5)
+    expect(Math.abs(box(row.text).right - row.end)).toBeLessThanOrEqual(0.5)
+    expect(box(row.meta).top).toBeGreaterThanOrEqual(box(row.text).bottom)
+    expect(Math.abs(box(row.trailing).right - row.end)).toBeLessThanOrEqual(0.5)
+    expect(Math.abs(box(row.meta).right + row.gap - box(row.trailing).left)).toBeLessThanOrEqual(
+      0.5,
+    )
+  }
+
+  it('sends the meta and the trailing part to a line of their own at the row’s end where the text has no room', () => {
+    // At 224 the measure does not fit beside the meta.
+    const narrow = rowIn(224)
+    expectTwoLines(narrow)
+    narrow.host.remove()
+
+    // A row with room keeps one line.
+    const wide = rowIn(800)
+    expect(box(wide.meta).top).toBeLessThan(box(wide.text).bottom)
+    expect(Math.abs(box(wide.trailing).right - wide.end)).toBeLessThanOrEqual(0.5)
+    wide.host.remove()
+  })
+
+  it('sends both to their own line where the measure fits beside the meta and not beside both', () => {
+    // At 320 the measure and the meta fit on the first line, and the trailing part does not.
+    const row = rowIn(320)
+    expectTwoLines(row)
+    row.host.remove()
+  })
+
+  it('draws two lines of a long description at most, and keeps the whole text in the document', () => {
+    const DESCRIPTION =
+      'The customer was charged twice for the March renewal, asked for one charge back, was told it would arrive in five days, and wrote again after ten when it had not.'
+    const host = fixedWidthHost(320)
+    render(
+      <List label="Tickets">
+        <List.Item title={TITLE} description={DESCRIPTION} />
+      </List>,
+      { container: host },
+    )
+    const description = screen.getByText(DESCRIPTION)
+    const line = Number.parseFloat(getComputedStyle(description).lineHeight)
+    expect(description.textContent).toBe(DESCRIPTION)
+    expect(description.scrollHeight).toBeGreaterThan(description.clientHeight)
+    expect(Math.abs(box(description).height - 2 * line)).toBeLessThanOrEqual(0.5)
+    host.remove()
+  })
+
+  it('reaches a Card’s edges, and starts a row’s text where the card’s title starts', () => {
+    const host = fixedWidthHost(800)
+    render(
+      <Card title="Members">
+        <List label="Members">
+          <List.Item title="Ada Okafor" meta="Owner" />
+          <List.Item title="Bao Tran" meta="Member" />
+        </List>
+      </Card>,
+      { container: host },
+    )
+    const card = host.firstElementChild as HTMLElement
+    const style = getComputedStyle(card)
+    const list = screen.getByRole('list', { name: 'Members' })
+    expect(
+      Math.abs(box(list).left - box(card).left - Number.parseFloat(style.borderLeftWidth)),
+    ).toBeLessThanOrEqual(0.5)
+    expect(
+      Math.abs(box(card).right - Number.parseFloat(style.borderRightWidth) - box(list).right),
+    ).toBeLessThanOrEqual(0.5)
+    for (const item of screen.getAllByRole('listitem')) {
+      expect(getComputedStyle(item).paddingLeft).toBe(style.paddingLeft)
+      expect(getComputedStyle(item).paddingRight).toBe(style.paddingRight)
+    }
+    const title = screen.getByRole('heading', { name: 'Members' })
+    expect(
+      Math.abs(box(screen.getByText('Ada Okafor')).left - box(title).left),
+    ).toBeLessThanOrEqual(0.5)
+    host.remove()
   })
 })
 

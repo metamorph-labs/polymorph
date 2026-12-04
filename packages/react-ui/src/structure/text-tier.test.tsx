@@ -91,6 +91,30 @@ describe('Heading', () => {
     expect(four.weight).toBe(step('xl').weight)
   })
 
+  it('draws the step `size` names, and keeps the element and the outline of its level', () => {
+    // The level is the heading's place in the outline, and the size is what fits where it is
+    // drawn: each size is the rule of the level it names.
+    const card = mount(<Heading size="md">Members</Heading>)
+    expect(card.tagName).toBe('H2')
+    expect(card.dataset['level']).toBe('2')
+    expect(card.dataset['size']).toBe('md')
+    expect(quartet(card)).toEqual({
+      ...step('md'),
+      family: step('xl').family,
+      weight: step('xl').weight,
+    })
+
+    const raised = mount(
+      <Heading level={4} size="xl">
+        By email
+      </Heading>,
+    )
+    expect(raised.tagName).toBe('H4')
+    expect(quartet(raised)).toEqual(step('xl'))
+    expect(quartet(mount(<Heading size="lg">Invited</Heading>))).toEqual(step('lg'))
+    expect(mount(<Heading>Members</Heading>).hasAttribute('data-size')).toBe(false)
+  })
+
   it('puts its id on the heading element, so a fragment link names the section it opens', () => {
     const heading = mount(<Heading id="members">Members</Heading>)
     expect(heading.tagName).toBe('H2')

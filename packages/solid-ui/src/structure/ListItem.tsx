@@ -129,8 +129,12 @@ export default function ListItem(given: ListItemProps): JSX.Element {
             <span class={styles.description}>{props.description}</span>
           ) : null}
         </span>
-        {props.meta !== undefined ? <span class={styles.meta}>{props.meta}</span> : null}
-        {trailingSlot.filled() ? <span class={styles.trailing}>{trailingSlot()}</span> : null}
+        {props.meta !== undefined || trailingSlot.filled() ? (
+          <span class={styles.end}>
+            {props.meta !== undefined ? <span class={styles.meta}>{props.meta}</span> : null}
+            {trailingSlot.filled() ? <span class={styles.trailing}>{trailingSlot()}</span> : null}
+          </span>
+        ) : null}
       </li>
     )
   })

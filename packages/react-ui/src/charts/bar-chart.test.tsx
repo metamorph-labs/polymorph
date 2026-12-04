@@ -10,6 +10,7 @@ import { barChartReadingLaw } from '@polymorph/conformance/chart-reading'
 import { barChartMeasureLaw } from '@polymorph/conformance/chart-measure'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { reactAdapter } from '../conformance/react'
+import { DensityScope } from '../exceptions/Scopes'
 import { BarChart, type BarChartProps } from './BarChart'
 import { states } from './bar-chart.states'
 
@@ -423,6 +424,31 @@ describe('BarChart', () => {
       (tick) => tick.textContent ?? '',
     )
     expect(ticks.some((label) => Number(label.replace(/[^\d]/g, '')) >= 120)).toBe(true)
+  })
+
+  it('names every bar of a horizontal chart at compact density, where a row is one line of its name and a smaller step', async () => {
+    const teams = Array.from({ length: 12 }, (_, index) => ({
+      team: `Team ${index + 1}`,
+      open: 60 - index * 4,
+    }))
+    const { container } = render(
+      <DensityScope value="compact">
+        <BarChart
+          data={teams}
+          series={[{ key: 'open', label: 'Open' }]}
+          x={{ key: 'team', label: 'Team' }}
+          orientation="horizontal"
+          label="Open tickets by team"
+        />
+      </DensityScope>,
+    )
+    await vi.waitFor(() =>
+      expect(
+        [...container.querySelectorAll('[data-orientation="y"] [class*="tick"]')].map(
+          (tick) => tick.textContent ?? '',
+        ),
+      ).toEqual(teams.map((row) => row.team)),
+    )
   })
 })
 

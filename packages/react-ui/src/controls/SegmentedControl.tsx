@@ -197,6 +197,13 @@ export function SegmentedControl({
           value={option.value}
           disabled={option.disabled}
           {...arrows}
+          // In a track that pans, focus brings its segment into view. A browser scrolls to a
+          // focused element that is out of view, and not to one that is cut by the track's edge.
+          // The arrow selection's own focus handler runs first.
+          onFocus={(event) => {
+            arrows.onFocus(event)
+            event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+          }}
         >
           {option.icon === undefined ? null : (
             <span className={styles.glyph}>

@@ -127,9 +127,14 @@ export default describeMember({
               el('span', { class: ['description'] }, [text('description')]),
             ]),
           ]),
-          cond('meta !== undefined', [el('span', { class: ['meta'] }, [text('meta')])]),
-          // After the title in the document, so it is drawn above the title's stretched target.
-          cond('slots.trailing', [el('span', { class: ['trailing'] }, [slot('trailing')])]),
+          // One box for the meta and the trailing part, so they wrap to the next line together.
+          cond('meta !== undefined || slots.trailing', [
+            el('span', { class: ['end'] }, [
+              cond('meta !== undefined', [el('span', { class: ['meta'] }, [text('meta')])]),
+              // After the title in the document, so it is drawn above the title's stretched target.
+              cond('slots.trailing', [el('span', { class: ['trailing'] }, [slot('trailing')])]),
+            ]),
+          ]),
         ],
       ),
     },

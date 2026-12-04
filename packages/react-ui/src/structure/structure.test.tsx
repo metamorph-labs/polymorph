@@ -7,6 +7,7 @@ import { cardMediaLaw } from '@polymorph/conformance/card-media'
 import { cardRecordLaw } from '@polymorph/conformance/card-record'
 import { cardWarningsLaw } from '@polymorph/conformance/card-warnings'
 import { reactAdapter } from '../conformance/react'
+import { Button } from '../controls/Button'
 import { tokenColor, tokenLength } from '../controls/token-probe'
 import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
 import { Stack } from '../layout/Stack'
@@ -847,6 +848,42 @@ describe('PageHeader', () => {
   it('renders no actions row when there are none', () => {
     const header = mount(<PageHeader title="Tickets" />)
     expect(header.children).toHaveLength(1)
+  })
+
+  it('keeps the actions beside a long description, which wraps in the text’s own column', () => {
+    // The description asks for no width, so the row holds the title and the actions. The text
+    // asks for a column of `2.5 × space-10` once it has a description, and the actions take a
+    // row of their own where the header cannot give it that column beside them.
+    const ACTIONS = (
+      <>
+        <Button variant="outline" tone="neutral" label="Export" />
+        <Button label="New ticket" />
+      </>
+    )
+    const DESCRIPTION =
+      'Every ticket a customer has opened in the last ninety days, with its status, its owner and the time since anyone answered it.'
+    const headerIn = (width: number) =>
+      render(<PageHeader title="Tickets" description={DESCRIPTION} actions={ACTIONS} />, {
+        container: fixedWidthHost(width),
+      }).container.firstElementChild as HTMLElement
+    const box = (element: Element) => element.getBoundingClientRect()
+
+    const wide = headerIn(640)
+    const [text, actions] = [...wide.children] as [HTMLElement, HTMLElement]
+    const description = text.querySelector('p') as HTMLElement
+    expect(box(actions).top).toBe(box(text).top)
+    expect(Math.abs(box(actions).right - box(wide).right)).toBeLessThanOrEqual(0.5)
+    expect(
+      Math.abs(
+        box(text).right + Number.parseFloat(tokenLength('--pm-space-5')) - box(actions).left,
+      ),
+    ).toBeLessThanOrEqual(0.5)
+    expect(Math.abs(box(description).width - box(text).width)).toBeLessThanOrEqual(0.5)
+
+    const narrow = headerIn(400)
+    const [column, row] = [...narrow.children] as [HTMLElement, HTMLElement]
+    expect(box(row).top).toBeGreaterThanOrEqual(box(column).bottom)
+    expect(Math.abs(box(column).width - box(narrow).width)).toBeLessThanOrEqual(0.5)
   })
 
   it('steps its title down one type step in a narrow container', () => {

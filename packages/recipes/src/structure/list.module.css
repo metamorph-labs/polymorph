@@ -33,7 +33,7 @@
   display: flex;
 
   /* A row too narrow for its text beside its meta and its trailing part sends those to a line
-     of their own, at the row's end (`.text`, `.meta`, `.trailing` below). */
+     of their own, at the row's end (`.text` and `.end` below). */
   flex-wrap: wrap;
   gap: var(--pm-space-3);
   align-items: center;
@@ -161,17 +161,20 @@
   -webkit-line-clamp: 2;
 }
 
-/* On a line of their own the meta and the trailing part sit at the row's end, where they
-   sit beside the text. Beside the text the margin is nothing, because the text has taken
-   the room. One margin only, on whichever comes first: two would share the room and leave
-   the first in the middle. */
-.meta {
+/* The meta and the trailing part are one box that never shrinks, so they go to the next line
+   together and never one without the other. On a line of its own the box sits at the row's
+   end, where it sits beside the text. Beside the text the margin is nothing, because the text
+   has taken the room. */
+.end {
+  display: flex;
+  flex: none;
+  gap: var(--pm-space-3);
+  align-items: center;
   margin-inline-start: auto;
-  white-space: nowrap;
 }
 
-.text + .trailing {
-  margin-inline-start: auto;
+.meta {
+  white-space: nowrap;
 }
 
 /* states -------------------------------------------------------------------- */

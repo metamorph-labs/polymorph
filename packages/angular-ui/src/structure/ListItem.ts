@@ -82,10 +82,12 @@ type="button"
 >{{ e20() }}</span>}</span>
 @if (e21()) {<span
 [attr.class]="e22()"
->{{ e23() }}</span>}
-@if (e24()) {<span
-[attr.class]="e25()"
-><ng-container [pmSlotOutlet]="'trailing'" [pmSlotOf]="$" /></span>}`,
+>@if (e23()) {<span
+[attr.class]="e24()"
+>{{ e25() }}</span>}
+@if (e26()) {<span
+[attr.class]="e27()"
+><ng-container [pmSlotOutlet]="'trailing'" [pmSlotOf]="$" /></span>}</span>}`,
 })
 export class ListItem {
   /**
@@ -272,24 +274,38 @@ export class ListItem {
   }
 
   protected e21() {
-    return this.$p.meta !== undefined
+    return this.$p.meta !== undefined || this.$.filled('trailing')
   }
 
   protected e22() {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing'))) return undefined as never
+    return styles.end
+  }
+
+  protected e23() {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing'))) return undefined as never
+    return this.$p.meta !== undefined
+  }
+
+  protected e24() {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing'))) return undefined as never
     if (!(this.$p.meta !== undefined)) return undefined as never
     return styles.meta
   }
 
-  protected e23() {
+  protected e25() {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing'))) return undefined as never
     if (!(this.$p.meta !== undefined)) return undefined as never
     return this.$p.meta
   }
 
-  protected e24() {
+  protected e26() {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing'))) return undefined as never
     return this.$.filled('trailing')
   }
 
-  protected e25() {
+  protected e27() {
+    if (!(this.$p.meta !== undefined || this.$.filled('trailing'))) return undefined as never
     if (!this.$.filled('trailing')) return undefined as never
     return styles.trailing
   }

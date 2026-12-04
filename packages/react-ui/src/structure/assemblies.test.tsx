@@ -14,7 +14,9 @@ import { SearchInput, type SearchInputProps } from '../controls/SearchInput'
 import { SegmentedControl } from '../controls/SegmentedControl'
 import { Select } from '../controls/Select'
 import { Slider } from '../controls/Slider'
+import { tokenLength } from '../controls/token-probe'
 import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
+import { Card } from './Card'
 import { DataTable, type DataTableColumn, type DataTableProps } from './DataTable'
 import { FilterBar, type FilterBarProps } from './FilterBar'
 import { Pagination, paginationWindow, type PaginationProps } from './Pagination'
@@ -690,6 +692,21 @@ describe('FilterBar: the toolbar wraps, then stacks', () => {
     host.remove()
   })
 
+  it('grows the search field to four of space-10 in a row with room to spare', () => {
+    // At its own width a placeholder of three words ends in an ellipsis.
+    const { host, row, clusters } = barIn(1100)
+    const seat = row.firstElementChild as HTMLElement
+    const field = screen
+      .getByRole('searchbox')
+      .closest('[data-member="search-input"]') as HTMLElement
+    const most = 4 * Number.parseFloat(tokenLength('--pm-space-10'))
+    expect(field.parentElement).toBe(seat)
+    expect(Math.abs(seat.getBoundingClientRect().width - most)).toBeLessThanOrEqual(0.5)
+    expect(Math.abs(field.getBoundingClientRect().width - most)).toBeLessThanOrEqual(0.5)
+    expect(lines(clusters)).toBe(1)
+    host.remove()
+  })
+
   it('measures its container and not the window', () => {
     // Two bars in one window give two results, which is the core of the
     // container-first rule.
@@ -930,6 +947,10 @@ describe('FilterBar: the folded form', () => {
         words.clientWidth,
       )
     }
+    // A track narrower than its labels keeps each label whole and pans. At its own width the
+    // track does not pan.
+    const track = screen.getByRole('radiogroup', { name: 'Show' })
+    expect(track.scrollWidth).toBeLessThanOrEqual(track.clientWidth)
     host.remove()
   })
 
@@ -1402,5 +1423,53 @@ describe('DataTable: the toolbar rows in their container', () => {
     expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth + 1)
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
     host.remove()
+  })
+
+  it('stands the bulk bar and the pager the pane inset in from its edge, and nothing in a Card', () => {
+    // The table's edge cells stand the pane inset in, so the pager's words end where the last
+    // column's do. A Card's inset is already around the assembly, so the frame inset is nothing.
+    const pagination = <Pagination page={4} pageCount={9} onPageChange={vi.fn()} />
+    const inset = Number.parseFloat(tokenLength('--pm-inset-pane'))
+    const near = (value: number, length: number) =>
+      expect(Math.abs(value - length)).toBeLessThanOrEqual(0.5)
+
+    for (const [frame, wrap] of [
+      [inset, (node: React.ReactElement) => node],
+      [0, (node: React.ReactElement) => <Card>{node}</Card>],
+    ] as const) {
+      const host = fixedWidthHost(900)
+      render(
+        wrap(
+          <DataTable
+            columns={COLUMNS}
+            data={DATA}
+            getRowId={(row) => row.id}
+            label="Tickets"
+            emptyState={{ title: 'Nothing here', description: 'Try a wider filter.' }}
+            selection={new Set(['a'])}
+            onSelectionChange={vi.fn()}
+            pagination={pagination}
+          />,
+        ),
+        { container: host },
+      )
+      const root = host.querySelector('[data-member="data-table"]') as HTMLElement
+      const edge = root.getBoundingClientRect()
+      const bulk = root.firstElementChild as HTMLElement
+      const bar = bulk.getBoundingClientRect()
+      near(bar.left - edge.left, frame)
+      near(edge.right - bar.right, frame)
+      // The bar slides in from below as it enters, so the room above it is read from its margin.
+      near(Number.parseFloat(getComputedStyle(bulk).marginTop), frame)
+
+      const pager = getComputedStyle(root.lastElementChild as HTMLElement)
+      expect(pager.paddingTop).toBe(tokenLength('--pm-space-4'))
+      for (const side of [pager.paddingLeft, pager.paddingRight, pager.paddingBottom]) {
+        near(Number.parseFloat(side), frame)
+      }
+      const nav = screen.getByRole('navigation').getBoundingClientRect()
+      near(edge.right - nav.right, frame)
+      host.remove()
+    }
   })
 })
