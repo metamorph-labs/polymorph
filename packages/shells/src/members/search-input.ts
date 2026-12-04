@@ -8,9 +8,11 @@ import { describeMember, el, flag, identity, lit, member, run, text } from '../d
  * The shortcut hint gives way to the clear button: it shows only while the
  * field is empty, unfocused and enabled. The value is mirrored while the
  * caller does not control it, so the hint knows when the field holds text.
- * The hint is Input's `trailing` slot, passed only while it shows, because
- * Input draws its trailing box whenever the slot is passed, as React's Input
- * does when `trailing` is not `undefined`.
+ * The hint is Input's `trailing` slot, passed while the field is empty and
+ * enabled, because Input draws its trailing box whenever the slot is passed,
+ * as React's Input does when `trailing` is not `undefined`. While the field
+ * has focus the slot stays and the recipe hides the hint, so the hint keeps
+ * its room and the field is as wide focused as at rest.
  */
 export default describeMember({
   member: 'SearchInput',
@@ -20,6 +22,7 @@ export default describeMember({
   state: { focused: 'false', mirror: "defaultValue ?? ''" },
   derived: {
     current: 'value ?? mirror',
+    holdsShortcut: "shortcut !== undefined && current === '' && !disabled",
     showShortcut: "shortcut !== undefined && current === '' && !focused && !disabled",
   },
   // The spec's `agent` fence. One search box is one member: this one registers and withholds
@@ -73,7 +76,7 @@ export default describeMember({
               ]),
             ],
           },
-          slotWhen: { trailing: 'showShortcut' },
+          slotWhen: { trailing: 'holdsShortcut' },
         },
       ),
     ],

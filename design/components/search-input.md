@@ -8,7 +8,7 @@ clearable, search semantics and an optional shortcut hint.
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `value` / `onChange` / `placeholder` / `size` / `disabled` | as Input | — | `icon` and `clearable` are pre-set and not exposed |
-| `shortcut` | `string` | — | e.g. `"⌘K"`; rendered as Kbd(s) in the trailing slot, **display only** (the app wires any global binding). Hidden while the field has a value or focus, so that `clear` can take its place |
+| `shortcut` | `string` | — | e.g. `"⌘K"`; rendered as Kbd(s) in the trailing slot, **display only** (the app wires any global binding). Removed while the field has a value, so that `clear` can take its place, and while it is disabled. Hidden while the field has focus, keeping its room, so the field is as wide focused as at rest |
 | `clearLabel` | `string` | `'Clear'` | Input's prop, passed through *(the localization seam)*. `clearable` stays pre-set, but its name can be translated |
 | `aria-label` | `string` | required unless inside FormField | search boxes are usually label-less |
 
@@ -28,7 +28,9 @@ the same reason.
 
 The native `type="search"` decoration is suppressed, because the vocabulary's `clear` button is
 the only cancel control. Shortcut hint: Kbd per `kbd.md`, right inset `--pm-space-3`, in a
-`--pm-text-muted` context. The phone floor comes from the inner Input's §13 rule (`input.md`;
+`--pm-text-muted` context. While the field has focus the hint is `visibility: hidden` and keeps
+its room in the trailing slot. A field sized by its content that narrowed on focus would move
+what follows it in its row. The phone floor comes from the inner Input's §13 rule (`input.md`;
 conventions §13).
 
 There is deliberately no debounce. SearchInput is a controlled input, and when to filter is

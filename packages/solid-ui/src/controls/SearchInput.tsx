@@ -65,6 +65,9 @@ export default function SearchInput(given: SearchInputProps): JSX.Element {
     const focused = createCell(false)
     const mirror = createCell(props.defaultValue ?? '')
     const current = createDerived(() => props.value ?? mirror.value)
+    const holdsShortcut = createDerived(
+      () => props.shortcut !== undefined && current.value === '' && !props.disabled,
+    )
     const showShortcut = createDerived(
       () =>
         props.shortcut !== undefined && current.value === '' && !focused.value && !props.disabled,
@@ -117,7 +120,7 @@ export default function SearchInput(given: SearchInputProps): JSX.Element {
           name={props.name}
           onChange={($event) => ((mirror.value = $event), props.onChange?.($event))}
           trailing={
-            showShortcut.value ? (
+            holdsShortcut.value ? (
               <span class={styles.hint} aria-hidden="true">
                 <Kbd>{props.shortcut}</Kbd>
               </span>

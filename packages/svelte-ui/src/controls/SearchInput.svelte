@@ -79,6 +79,7 @@ let focused = $state(false)
 let mirror = $state(defaultValue ?? '')
 let frame = $state<HTMLElement | null>(null)
 const current = $derived(value ?? mirror)
+const holdsShortcut = $derived(shortcut !== undefined && current === '' && !disabled)
 const showShortcut = $derived(shortcut !== undefined && current === '' && !focused && !disabled)
 let release1: (() => void) | undefined
 const effect1 = () => {
@@ -129,7 +130,7 @@ onDestroy(() => release1?.())
       {id}
       {name}
       onChange={(event) => { (mirror = event, onChange?.(event)) }}
-      trailing={showShortcut ? trailingOfInput1 : undefined}
+      trailing={holdsShortcut ? trailingOfInput1 : undefined}
   /></span
 >{/if
 }{@render joined.end?.()}

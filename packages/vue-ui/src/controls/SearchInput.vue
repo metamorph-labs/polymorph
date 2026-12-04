@@ -54,6 +54,9 @@ const focused = ref(false)
 const mirror = ref(props.defaultValue ?? '')
 const frame = useTemplateRef<HTMLElement>('frame')
 const current = computed(() => props.value ?? mirror.value)
+const holdsShortcut = computed(
+  () => props.shortcut !== undefined && current.value === '' && !props.disabled,
+)
 const showShortcut = computed(
   () => props.shortcut !== undefined && current.value === '' && !focused.value && !props.disabled,
 )
@@ -107,7 +110,7 @@ onBeforeUnmount(() => release1?.())
       :name="name"
       @change="((mirror = $event), emit('change', $event))"
     >
-      <template v-if="showShortcut" #trailing>
+      <template v-if="holdsShortcut" #trailing>
         <span :class="styles.hint" aria-hidden="true">
           <Kbd>
             {{ shortcut }}

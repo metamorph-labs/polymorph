@@ -157,6 +157,9 @@ export class SearchInput {
   protected readonly mirror = cell(() => this.$p.defaultValue ?? '')
   protected readonly frame = elementRef<HTMLElement>()
   protected readonly current = derived(() => this.$p.value ?? this.mirror.value)
+  protected readonly holdsShortcut = derived(
+    () => this.$p.shortcut !== undefined && this.current.value === '' && !this.$p.disabled,
+  )
   protected readonly showShortcut = derived(
     () =>
       this.$p.shortcut !== undefined &&
@@ -248,7 +251,7 @@ export class SearchInput {
   }
 
   protected e17() {
-    return this.showShortcut.value
+    return this.holdsShortcut.value
   }
 
   private effect1(): void {
