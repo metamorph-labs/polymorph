@@ -18,6 +18,7 @@ import { AgentSetup } from '../home/AgentSetup'
 import { BuildFlow } from '../home/BuildFlow'
 import { DemoSwitcher } from '../home/DemoSwitcher'
 import { DEMOS } from '../home/demos'
+import { LOGO_BOX, LOGO_MARKS } from '../harness/logo-marks'
 import { LogoRow } from '../harness/LogoRow'
 import { LookPicker } from '../home/LookPicker'
 import { useMeta } from '../meta'
@@ -58,16 +59,10 @@ sampled desktop  1440×900
 No layout faults.`
 
 /** What the same vocabulary is drawn by: the web renderers, then the two native ones. */
-const PLATFORMS = [
-  { name: 'React' },
-  { name: 'Vue' },
-  { name: 'Svelte' },
-  { name: 'Solid' },
-  { name: 'Angular' },
-  { name: 'Web Components' },
-  { name: 'iOS' },
-  { name: 'Android' },
-]
+const PLATFORMS = Object.entries(LOGO_MARKS).map(([name, d]) => ({
+  name,
+  mark: { viewBox: LOGO_BOX, d },
+}))
 
 /** A destination's command to start a new app, from the install page's own list. */
 function startCommand(value: string): string {

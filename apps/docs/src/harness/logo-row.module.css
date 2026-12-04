@@ -39,8 +39,8 @@
 
 .mark {
   flex: none;
-  block-size: var(--pm-space-5);
-  inline-size: var(--pm-space-5);
+  block-size: var(--pm-space-6);
+  inline-size: var(--pm-space-6);
   fill: currentcolor;
 }
 
