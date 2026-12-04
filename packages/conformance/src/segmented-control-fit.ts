@@ -123,8 +123,10 @@ export function segmentedControlFitLaw(law: SegmentedControlFitLaw): void {
         const label = labelOf(segment)
         expect(label.scrollWidth, label.textContent ?? '').toBeLessThanOrEqual(label.clientWidth)
       }
-      // The widest label sets every segment's width, so its segment has §2's padding and no more.
-      const widest = sides(segments[2] as HTMLElement)
+      // The widest label sets every segment's width, so its segment has §2's padding and no
+      // more. Which label is widest is the font's to say, so it is measured.
+      const width = (segment: HTMLElement) => labelOf(segment).getBoundingClientRect().width
+      const widest = sides(segments.reduce((a, b) => (width(b) > width(a) ? b : a)))
       expect(widest.start).toBeCloseTo(tokenPixels(DESIGNED), 0)
       expect(widest.end).toBeCloseTo(tokenPixels(DESIGNED), 0)
     })

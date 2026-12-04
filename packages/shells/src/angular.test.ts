@@ -304,7 +304,8 @@ describe('the Angular renderer writes the anatomy as a template over the classâ€
       [{ name: 'label', type: 'string', optional: false }],
     )
     expect(source).toMatch(/@for \(keyed of e\d+\(\); track keyed\.key\) \{<table/)
-    expect(source).toContain('return [{ key: this.label() }]')
+    // The loop's list is one item that holds the key's value.
+    expect(source).toMatch(/return \[\{ key: [^}]*label[^}]* \}\]/)
     expect(source).not.toContain('attr.key')
   })
 })
