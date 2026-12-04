@@ -231,7 +231,9 @@ describe('the data types a member’s props take', () => {
       '- **SelectOption** · description: string · disabled: boolean · label*: string · value*: string',
     )
     expect(line(card, 'SelectOptionGroup')).toContain(' · options*: SelectOption[]')
-    expect(card).toContain('- **DataTableColumn<Row>** · cell: fn · header*: string · key*: string')
+    expect(card).toContain(
+      '- **DataTableColumn<Row>** · cell: fn · header*: string · hideOrder: number · key*: string',
+    )
     expect(card).toContain('- **MenuEntry** = MenuItemEntry | MenuCheckboxEntry')
     expect(line(card, 'MenuItemEntry')).toContain(' · onSelect*: () => void')
   })

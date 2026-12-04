@@ -8,11 +8,12 @@ import { installTestTheme } from '@polymorph/engine/testing'
  * The law for a SegmentedControl offered less than its natural width
  * (`design/components/segmented-control.md`, Recipe: track, and Padding gives way before a
  * label is cut), which every web shell's SegmentedControl test calls with a mount of its own.
- * The track is never wider than what holds it, and the segments share the width it is offered
- * equally. A segment's side padding gives way first, down to `--pm-space-3`, so a label that
- * fits at that padding is drawn whole. Only a label that does not fit even then ends in an
- * ellipsis, with the least padding on both sides and its icon at full size. Each segment's
- * name is its whole label. A control with room draws §2's padding.
+ * The track is never wider than what holds it, and with room the segments are equal. A
+ * segment's side padding gives way first, down to `--pm-space-3`, and a segment is never
+ * narrower than its label at that padding, so no label is cut. Where the labels do not fit the
+ * track at all, the track pans sideways with every label whole, the least padding on both
+ * sides and each icon at full size. Each segment's name is its whole label. A control with
+ * room draws §2's padding.
  */
 
 export interface SegmentedControlFitOption {
@@ -150,28 +151,29 @@ export function segmentedControlFitLaw(law: SegmentedControlFitLaw): void {
       ).toBeGreaterThan(longest.getBoundingClientRect().width)
     })
 
-    it('takes the width it is offered, the segments equal, the labels cut at the least padding with their names whole', async () => {
+    it('stays in the width it is offered and pans, every label whole at the least padding', async () => {
       const { box, group, segments } = await offered(law, 180)
       expect(group.getBoundingClientRect().right).toBeLessThanOrEqual(
         box.getBoundingClientRect().right + 0.5,
       )
-      const widths = segments.map((segment) => Math.round(segment.getBoundingClientRect().width))
-      expect(new Set(widths).size, `the segments are ${widths.join(', ')} wide`).toBe(1)
-      const cut = labelOf(segments[2] as HTMLElement)
-      expect(cut.textContent?.trim()).toBe('Cancelled')
-      expect(cut.scrollWidth, 'the longest label is not cut').toBeGreaterThan(cut.clientWidth)
-      expect(getComputedStyle(cut).textOverflow).toBe('ellipsis')
-      // Cut, the segment keeps the least padding on both sides, so the text never meets its edge.
-      const { start, end } = sides(segments[2] as HTMLElement)
-      expect(start).toBeCloseTo(tokenPixels(LEAST), 0)
-      expect(end).toBeCloseTo(tokenPixels(LEAST), 0)
+      // The three labels do not fit 180px at the least padding, so the track holds more than it shows.
+      expect(group.scrollWidth, 'the track does not pan').toBeGreaterThan(group.clientWidth)
       for (const segment of segments) {
+        const label = labelOf(segment)
+        expect(label.scrollWidth, `"${label.textContent}" is cut`).toBeLessThanOrEqual(
+          label.clientWidth,
+        )
+        // A segment at its least width keeps the least padding on both sides.
+        const { start, end } = sides(segment)
+        expect(start).toBeCloseTo(tokenPixels(LEAST), 0)
+        expect(end).toBeCloseTo(tokenPixels(LEAST), 0)
         const glyph = segment.querySelector('svg')
         if (glyph === null) throw new Error('a segment draws no icon')
         const { width, height } = glyph.getBoundingClientRect()
         expect(width, 'an icon has no width').toBeGreaterThan(0)
         expect(Math.abs(width - height), `an icon is ${width} by ${height}`).toBeLessThan(0.5)
       }
+      expect(getByRole(group, 'radio', { name: 'Cancelled' })).toBe(segments[2])
     })
   })
 }

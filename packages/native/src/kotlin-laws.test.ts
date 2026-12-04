@@ -798,7 +798,8 @@ describe('the Kotlin laws detect faults', () => {
  * vocabulary type `PM` + its name, a member's type parameter itself, `void`
  * (or a promise of it) as a result `Unit`, a result that is an element a
  * composable slot of the parameters, and a DOM event parameter left out.
- * `ReadonlySet<T>` is `Set<T>`, `Blob` is `ByteArray`, a `ReactNode` is
+ * `ReadonlySet<T>` is `Set<T>`, `Readonly<T>` is `T`, `Record<K, V>` is
+ * `Map<K, V>`, `Blob` is `ByteArray`, a `ReactNode` is
  * `PMContent`, `[A, B]` is `Pair<A, B>`, a name in `SHAPE_ALIASES` is its
  * shape's, and functions a
  * member's mode chooses between, alike but for a parameter whose branches are
@@ -921,6 +922,8 @@ function byKotlinTable(
       if (type.name === 'Blob' && type.args.length === 0) return 'ByteArray'
       const args = type.args.map((arg) => byKotlinTable(arg, parameters))
       if (args.includes(null)) return null
+      if (type.name === 'Readonly' && args.length === 1) return args[0] as string
+      if (type.name === 'Record' && args.length === 2) return `Map<${args.join(', ')}>`
       if (['ReadonlySet', 'Set'].includes(type.name)) return `Set<${args.join(', ')}>`
       const name = `PM${(SHAPE_ALIASES[type.name] ?? type.name).replace(/\./g, '')}`
       return args.length === 0 ? name : `${name}<${args.join(', ')}>`

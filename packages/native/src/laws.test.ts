@@ -1157,6 +1157,7 @@ describe('events keep their web names and payloads', () => {
           '  public var getRowLabel: (@MainActor (Row) -> String)?',
           '  public var getRowName: (@MainActor (Row) -> String)?',
           '  public var isRowExpandable: (@MainActor (Row) -> Bool)?',
+          '  public var onColumnWidthsChange: (@MainActor ([String: Double]) -> Void)?',
           '  public var onExpandedChange: (@MainActor (Set<String>) -> Void)?',
           '  public var onRowClick: (@MainActor (Row) -> Void)?',
           '  public var onSelectionChange: (@MainActor (Set<String>) -> Void)?',

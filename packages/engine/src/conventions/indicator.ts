@@ -1,5 +1,3 @@
-'use client'
-
 import { animateProperty } from '../motion/animate'
 import { readMotionEnvironment } from '../motion/environment'
 import { resolveBinding } from '../motion/patterns'

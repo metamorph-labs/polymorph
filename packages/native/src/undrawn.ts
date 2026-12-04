@@ -214,23 +214,34 @@ export const UNDRAWN: readonly UndrawnProps[] = [
     android: ['DataTable', 'Table'],
   },
   {
-    props: [
-      'overflow',
-      'DataTableColumn.width',
-      'DataTableColumn.hideOrder',
-      'columnWidths',
-      'onColumnWidthsChange',
-      'DataTableMessages.resizeLabel',
-    ],
+    props: ['overflow', 'columnWidths', 'onColumnWidthsChange', 'DataTableMessages.resizeLabel'],
     reason:
-      'They say how the web’s table meets a container narrower than its columns: which column ' +
-      'takes the room the others leave, whether that column gives it up before the table ' +
-      'pans, which columns leave it, in what order, and the widths a reader drags its ' +
-      'columns to. The SwiftUI and Compose tables lay their columns out on their own terms, and how ' +
-      'a phone’s table fits its columns is decided apart from the web’s. Each records `overflow` ' +
-      'in its identifier.',
+      'They say how the web’s table meets a container narrower than its columns: whether the ' +
+      'column that takes the spare room gives it up before the table pans, and the widths a ' +
+      'reader drags its columns to. The SwiftUI and Compose tables lay their columns out on ' +
+      'their own terms, and how a phone’s table fits its columns is decided apart from the ' +
+      'web’s. Each records `overflow` in its identifier.',
     ios: ['DataTable'],
     android: ['DataTable'],
+  },
+  {
+    props: ['DataTableColumn.width', 'DataTableColumn.hideOrder'],
+    reason:
+      'A column’s part in how the web’s table meets a narrow container: whether it takes the ' +
+      'room the others leave, the width it names, and its turn to leave the table. The Compose ' +
+      'table lays its columns out on its own terms, as the entry above says. The SwiftUI ' +
+      'column is a shape the law does not read field by field, so iOS has nothing to declare.',
+    ios: [],
+    android: ['DataTable'],
+  },
+  {
+    props: ['TableHeaderProps.end'],
+    reason:
+      'The web draws DataTable’s column separator there, the handle a reader drags a column’s ' +
+      'width with. The SwiftUI and Compose tables do not resize their columns (the entries ' +
+      'above), so no rendering passes a header anything to draw after its words.',
+    ios: ['Table'],
+    android: ['Table'],
   },
   {
     props: ['stickyAside'],

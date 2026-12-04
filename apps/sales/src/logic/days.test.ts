@@ -12,9 +12,10 @@ import {
 } from './days'
 
 describe('days', () => {
-  it('counts a day from the epoch in UTC', () => {
-    expect(dayOfMs(0)).toBe(0)
-    expect(dayOfMs(Date.UTC(1970, 0, 2, 23, 59))).toBe(1)
+  it('counts a moment’s local calendar day from the first of 1970', () => {
+    // The moments are built in the machine’s zone, the zone `dayOfMs` reads them in.
+    expect(dayOfMs(new Date(1970, 0, 1, 0, 1).getTime())).toBe(0)
+    expect(dayOfMs(new Date(1970, 0, 2, 23, 59).getTime())).toBe(1)
     expect(dayOfYmd(1970, 0, 1)).toBe(0)
   })
 

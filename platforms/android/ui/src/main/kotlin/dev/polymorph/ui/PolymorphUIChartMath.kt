@@ -1559,7 +1559,7 @@ internal object PMChartAnnotations {
     ): List<Note> {
         val unlabelled = layers?.ink?.unlabelled.orEmpty()
         if (unlabelled.isEmpty()) return emptyList()
-        fun note(key: String, label: String, value: String, at: Int?) = Note(at, PMChartReadoutRow("annotation-$key", label, value, PMChartPaint.Axis))
+        fun note(key: String, label: String, value: String, at: Int?) = Note(at, PMChartReadoutRow(key = "annotation-$key", label, value, PMChartPaint.Axis))
         return unlabelled.mapNotNull { key ->
             if (key == "baseline") {
                 val label = baseline?.label ?: return@mapNotNull null
