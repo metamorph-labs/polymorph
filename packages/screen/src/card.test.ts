@@ -114,9 +114,19 @@ import { VOCABULARY } from './vocabulary'
  *
  * It also includes FormPage's `stepFocus` with its two values (30 characters)
  * and AudioPlayer's `onPositionChange` with its type (46).
+ *
+ * It also includes props given to members already on the card, each with its
+ * type: Card's `description`, `leading`, `trailing` and `size` (73 characters),
+ * the record's header; Heading's `size` (23), the drawn step apart from the
+ * level; Table.Header's `end` (12); DataTable's `overflow`, `columnWidths` and
+ * `onColumnWidthsChange`, and an `emptyState` that may be `null` (156); and a
+ * column's `width` and `hideOrder` with the `resizeLabel` message (69). The
+ * system card's budget (`packages/registry/src/card.test.ts`) gives each one's
+ * reason. Card's, Heading's and Table.Header's are on the subset's card too, so
+ * its budget takes the same 108.
  */
-const BUDGET_CHARS = 63_295
-const SUBSET_BUDGET_CHARS = 13_676
+const BUDGET_CHARS = 63_628
+const SUBSET_BUDGET_CHARS = 13_784
 
 /** What a host that draws forms, lists and simple pages might allow. */
 const SUBSET = [

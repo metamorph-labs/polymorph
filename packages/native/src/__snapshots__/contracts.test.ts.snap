@@ -83,7 +83,9 @@ public struct PMButtonProps {
   /// them: a pair the grid excludes cannot be written.
   public var appearance: PMButtonAppearance?
   public var size: PMControlSize?
-  /// Leading icon. It is decorative, because the label names the action.
+  /// Leading icon. It is decorative, because the label names the action. Where the region the
+  /// button sits in folds labels (AppShell's topbar on a phone), the button draws the icon alone,
+  /// and the label stays its name and shows as its name tip.
   public var icon: PMIconRole?
   public var trailingIcon: PMIconRole?
   /// Square (width = control height). \`label\` is still required as the accessible name.
@@ -172,6 +174,12 @@ public protocol PMButtonRendering: View {
 exports[`the generated contracts (platforms/ios/Sources/PolymorphUI/Generated) > DataTable's contract, generic over its row type 1`] = `
 "// MARK: - DataTable
 
+/// \`DataTable.overflow\`.
+public enum PMDataTableOverflow: String, CaseIterable, Sendable {
+  case scroll
+  case fit
+}
+
 /// DataTable's props (\`design/components/data-table.md\`): Table with sorting, selection,
 /// pagination, loading and empty states. On iOS it is adapted: a list on iPhone, a table on iPad.
 /// Generic over \`Row\`, the web's type parameter.
@@ -179,8 +187,10 @@ public struct PMDataTableProps<Row> {
   public var columns: [PMDataTableColumn<Row>]
   public var data: [Row]
   public var getRowId: @MainActor (Row) -> String
-  /// Required, because a list without a designed empty state has a bug.
-  public var emptyState: PMEmptyStateProps
+  /// What the table shows in its body's place when it has no rows. Required, because a list without
+  /// a designed empty state has a bug. \`null\` where the page around the table owns the empty case
+  /// (a ListPage's or a SearchPage's own): the table then keeps its header over no rows.
+  public var emptyState: PMEmptyStateProps?
   public var label: String
   /// Controlled; the type allows exactly one sorted column.
   public var sort: PMDataTableSort?
@@ -221,6 +231,16 @@ public struct PMDataTableProps<Row> {
   /// A \`Pagination\` or a \`CursorPagination\`, rendered below the table.
   public var pagination: PMContent?
   public var stickyHeader: Bool?
+  /// \`fit\`, the default: the columns that \`fill\` give up their room before the table pans.
+  /// \`scroll\`: every column keeps its own width and the table pans when they do not fit.
+  public var overflow: PMDataTableOverflow?
+  /// The widths the reader gave the columns, in pixels, by key. Passing it turns resizing on, even
+  /// as an empty record: each column but a \`fill\` one takes a separator at its end. The table
+  /// stores nothing. It calls \`onColumnWidthsChange\` with the next widths when the reader lets go
+  /// of a separator and after each key step, and draws them once they are passed back. Below a
+  /// phone width the table draws no separators and its columns take their own widths.
+  public var columnWidths: [String: Double]?
+  public var onColumnWidthsChange: (@MainActor ([String: Double]) -> Void)?
   /// Omit for the generic English defaults; localized hosts pass their own.
   public var messages: PMDataTableMessages?
 
@@ -228,7 +248,7 @@ public struct PMDataTableProps<Row> {
     columns: [PMDataTableColumn<Row>],
     data: [Row],
     getRowId: @escaping @MainActor (Row) -> String,
-    emptyState: PMEmptyStateProps,
+    emptyState: PMEmptyStateProps?,
     label: String,
     sort: PMDataTableSort? = nil,
     onSortChange: (@MainActor (PMDataTableSort) -> Void)? = nil,
@@ -246,6 +266,9 @@ public struct PMDataTableProps<Row> {
     loading: Bool? = nil,
     pagination: PMContent? = nil,
     stickyHeader: Bool? = nil,
+    overflow: PMDataTableOverflow? = nil,
+    columnWidths: [String: Double]? = nil,
+    onColumnWidthsChange: (@MainActor ([String: Double]) -> Void)? = nil,
     messages: PMDataTableMessages? = nil
   ) {
     self.columns = columns
@@ -269,6 +292,9 @@ public struct PMDataTableProps<Row> {
     self.loading = loading
     self.pagination = pagination
     self.stickyHeader = stickyHeader
+    self.overflow = overflow
+    self.columnWidths = columnWidths
+    self.onColumnWidthsChange = onColumnWidthsChange
     self.messages = messages
   }
 }

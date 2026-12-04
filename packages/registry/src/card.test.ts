@@ -218,8 +218,21 @@ const card = renderSystemCard(registry)
  *
  * It also includes AudioPlayer's `onPositionChange` (18 characters), without
  * which an application cannot follow a recording as it plays.
+ *
+ * It also includes the `neutral` colour family's line (31 characters), the one
+ * role a neutral mark fills with, and props given to members already on the
+ * card. Card's `description`, `leading`, `trailing` and `size` (38) are the
+ * record's header: without them an application builds a record's mark, name,
+ * line and status from layout members in every card. Heading's `size` (6) draws
+ * a heading at a step apart from its level, without which an application picks
+ * a level for its look and breaks the outline. Table.Header's `end` (5) seats a
+ * control in a header cell. DataTable's `overflow`, `columnWidths` and
+ * `onColumnWidthsChange`, with the `hidden` an agent reads (54), say what a
+ * table does with columns that do not fit, and let a person's widths be kept.
+ * Each is the shortest name that says what it holds, and none of these members'
+ * purposes had a word left to shorten in its place.
  */
-const BUDGET_CHARS = 41_332
+const BUDGET_CHARS = 41_466
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the

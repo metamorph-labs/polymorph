@@ -76,7 +76,11 @@ data class PMButtonProps(
      */
     val appearance: PMButtonAppearance? = null,
     val size: PMControlSize? = null,
-    /** Leading icon. It is decorative, because the label names the action. */
+    /**
+     * Leading icon. It is decorative, because the label names the action. Where the region the
+     * button sits in folds labels (AppShell's topbar on a phone), the button draws the icon alone,
+     * and the label stays its name and shows as its name tip.
+     */
     val icon: PMIconRole? = null,
     val trailingIcon: PMIconRole? = null,
     /** Square (width = control height). \`label\` is still required as the accessible name. */
@@ -139,6 +143,12 @@ fun interface PMButtonRendering {
 exports[`the generated Kotlin contracts (platforms/android/ui/src/generated/kotlin/dev/polymorph/ui) > DataTable's contract, generic over its row type 1`] = `
 "// DataTable
 
+/** \`DataTable.overflow\`. */
+enum class PMDataTableOverflow(val value: String) {
+    Scroll("scroll"),
+    Fit("fit"),
+}
+
 /**
  * DataTable's props (\`design/components/data-table.md\`): Table with sorting, selection, pagination,
  * loading and empty states. On Android it is adapted: a list on phones, a table on tablets. Generic
@@ -148,8 +158,13 @@ data class PMDataTableProps<Row>(
     val columns: List<PMDataTableColumn<Row>>,
     val data: List<Row>,
     val getRowId: (Row) -> String,
-    /** Required, because a list without a designed empty state has a bug. */
-    val emptyState: PMEmptyStateProps,
+    /**
+     * What the table shows in its body's place when it has no rows. Required, because a list
+     * without a designed empty state has a bug. \`null\` where the page around the table owns the
+     * empty case (a ListPage's or a SearchPage's own): the table then keeps its header over no
+     * rows.
+     */
+    val emptyState: PMEmptyStateProps?,
     val label: String,
     /** Controlled; the type allows exactly one sorted column. */
     val sort: PMDataTableSort? = null,
@@ -202,6 +217,20 @@ data class PMDataTableProps<Row>(
     /** A \`Pagination\` or a \`CursorPagination\`, rendered below the table. */
     val pagination: PMContent? = null,
     val stickyHeader: Boolean? = null,
+    /**
+     * \`fit\`, the default: the columns that \`fill\` give up their room before the table pans.
+     * \`scroll\`: every column keeps its own width and the table pans when they do not fit.
+     */
+    val overflow: PMDataTableOverflow? = null,
+    /**
+     * The widths the reader gave the columns, in pixels, by key. Passing it turns resizing on, even
+     * as an empty record: each column but a \`fill\` one takes a separator at its end. The table
+     * stores nothing. It calls \`onColumnWidthsChange\` with the next widths when the reader lets go
+     * of a separator and after each key step, and draws them once they are passed back. Below a
+     * phone width the table draws no separators and its columns take their own widths.
+     */
+    val columnWidths: Map<String, Double>? = null,
+    val onColumnWidthsChange: ((Map<String, Double>) -> Unit)? = null,
     /** Omit for the generic English defaults; localized hosts pass their own. */
     val messages: PMDataTableMessages? = null,
 )
