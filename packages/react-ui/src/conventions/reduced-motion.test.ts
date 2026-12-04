@@ -288,6 +288,8 @@ describe('the law covers every stylesheet', () => {
   it('sees the animations it is meant to govern', () => {
     // The named five are CSS bindings known to carry a projection. If the
     // parser stops finding them, the law passes without checking anything.
+    // Toast's returning card transitions the `translate` longhand, so the
+    // list holds the longhand as well as the shorthand.
     const seen = Object.entries(SHEETS)
       .filter(([, css]) => {
         const sheet = read(css)
@@ -299,7 +301,7 @@ describe('the law covers every stylesheet', () => {
       expect.arrayContaining([
         'controls/select.module.css',
         'controls/checkbox.module.css',
-        'controls/switch.module.css',
+        'overlays/toast.module.css',
         'controls/form-field.module.css',
         'structure/data-table.module.css',
       ]),

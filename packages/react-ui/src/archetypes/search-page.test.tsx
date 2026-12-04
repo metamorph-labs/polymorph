@@ -229,10 +229,11 @@ describe('the geometry', () => {
     form.remove()
   })
 
-  it('steps its padding down one space step in a narrow region', () => {
+  /** The page's inline padding, and a space token's length inside the page, in a region `width` wide. */
+  function paddingIn(width: number, token: string): { padding: string; step: string } {
     // The region answers the page's query, as AppShell's content area does.
     const region = document.createElement('div')
-    region.style.cssText = 'container-type: inline-size; inline-size: 375px'
+    region.style.cssText = `container-type: inline-size; inline-size: ${width}px`
     document.body.append(region)
     render(
       <SearchPage
@@ -243,12 +244,27 @@ describe('the geometry', () => {
       />,
       { container: region },
     )
+    const searchPage = region.querySelector<HTMLElement>('[data-member="search-page"]')
     const probe = document.createElement('div')
-    probe.style.inlineSize = 'var(--pm-space-6)'
-    root().append(probe)
-    expect(getComputedStyle(root()).paddingInlineStart).toBe(getComputedStyle(probe).inlineSize)
+    probe.style.inlineSize = `var(${token})`
+    searchPage?.append(probe)
+    const measured = {
+      padding: getComputedStyle(searchPage as HTMLElement).paddingInlineStart,
+      step: getComputedStyle(probe).inlineSize,
+    }
     probe.remove()
     region.remove()
+    return measured
+  }
+
+  it('steps its inline padding down one space step in a region narrower than 40rem', () => {
+    const { padding, step } = paddingIn(560, '--pm-space-6')
+    expect(padding).toBe(step)
+  })
+
+  it('takes the phone step in a region narrower than 28rem: the inline padding is space-5', () => {
+    const { padding, step } = paddingIn(375, '--pm-space-5')
+    expect(padding).toBe(step)
   })
 })
 

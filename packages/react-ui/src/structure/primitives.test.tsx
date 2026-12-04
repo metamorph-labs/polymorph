@@ -341,7 +341,7 @@ describe('Avatar.Group', () => {
     expect(set.textContent).not.toContain('+')
   })
 
-  it('overlaps each mark onto the previous one by a quarter of its diameter', () => {
+  it('overlaps each mark onto the previous one by an eighth of its diameter', () => {
     const set = group(3)
     const marks = [...set.children] as HTMLElement[]
     const diameter = Number.parseFloat(tokenLength('--pm-space-7'))
@@ -349,7 +349,7 @@ describe('Avatar.Group', () => {
     expect(getComputedStyle(marks[0] as HTMLElement).marginInlineStart).toBe('0px')
     for (const mark of marks.slice(1)) {
       expect(Number.parseFloat(getComputedStyle(mark).marginInlineStart)).toBeCloseTo(
-        -diameter / 4,
+        -diameter / 8,
         1,
       )
     }

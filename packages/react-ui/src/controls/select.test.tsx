@@ -697,17 +697,19 @@ describe('the sheet, below 30rem', () => {
     }
   })
 
-  it('styles rows with the popper recipes: minimum height, highlight, muted labels', async () => {
+  it('draws rows at the sheet’s row measure, with the popper’s highlight', async () => {
     await openSheet(<Select options={OPTIONS} defaultValue="high" aria-label="Priority" />)
     const rows = items()
-    // The row without the highlight uses the rest recipe at the popper's minimum height.
+    // The row without the highlight uses the rest recipe at the sheet's row measure: a thumb's
+    // height, `control-height-lg`, and the inset one step past the popper's row.
     const rest = rows.find((row) => !row.hasAttribute('data-highlighted')) as HTMLElement
     await vi.waitFor(() => {
       expect(rest.getBoundingClientRect().height).toBeCloseTo(
-        Number.parseFloat(tokenLength('--pm-control-height-sm')),
+        Number.parseFloat(tokenLength('--pm-control-height-lg')),
         0,
       )
     })
+    expect(getComputedStyle(rest).paddingInlineStart).toBe(tokenLength('--pm-space-4'))
     // The highlighted row uses the accent background. This is Radix's single-attribute
     // model, achieved with react-aria through real focus.
     const highlighted = rows.find((row) => row.hasAttribute('data-highlighted')) as HTMLElement

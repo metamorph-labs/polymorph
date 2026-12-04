@@ -355,8 +355,9 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     // its own, so the search stays out of it.
     expander:
       ':scope [data-member="data-table"] tbody tr:not([data-detail]) [data-member="button"]',
-    // A resizable column's separator, at its header's end.
-    resize: ':scope [data-member="data-table"] th [role="separator"]',
+    // A resizable column's separator, at its header's end, by the attribute that names its
+    // column. The contract claims its role, so the locator does not read the role.
+    resize: ':scope [data-member="data-table"] th [data-resizes]',
     // A Button a column's own cell draws, in the last column, where no disclosure is.
     action: ':scope [data-member="data-table"] tbody td:last-child [data-member="button"]',
   },

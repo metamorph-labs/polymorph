@@ -18,6 +18,24 @@
   inline-size: 100%;
 }
 
+/* The search field's seat. It takes the room the row has left, up to four of the space scale's
+   largest step, so the field's placeholder is read whole where there is room: at its natural
+   width a placeholder of three words ends in an ellipsis in a row with room to spare. It
+   grows from the field's natural width, so it sends no control to the next line that fits
+   at that width. The count's margin takes what the seat leaves. A grid, so the field fills
+   it. With no search the seat is empty and draws nothing. It comes before the narrow rule
+   below, which overrides its flex and its cap. */
+.search {
+  display: grid;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  max-inline-size: calc(var(--pm-space-10) * 4);
+}
+
+.search:empty {
+  display: none;
+}
+
 /* Below `36rem` each cluster takes a full line, because a search field, a
    `Select` and a count side by side in a 340px row are too cramped.
  *
@@ -31,6 +49,13 @@
 @container (width < 36rem) {
   .bar > * > * {
     flex: 1 0 100%;
+  }
+
+  /* The search field's seat takes the whole line, as every cluster does. Its cap is for a row
+     it shares with the filters, and on a line of its own it would end short of the filters
+     under it. */
+  .bar > * > .search {
+    max-inline-size: none;
   }
 
   /* Folded, only the search takes a line of its own. The fold control, the
@@ -68,23 +93,6 @@
 .filters > :is(:has([data-segment]), [role='radiogroup'], :has([role='radiogroup'])) {
   flex-basis: auto;
   min-inline-size: auto;
-}
-
-/* The search field's seat. It takes the room the row has left, up to four of the space scale's
-   largest step, so the field's placeholder is read whole where there is room: at its natural
-   width a placeholder of three words ended in an ellipsis in a row with room to spare. It
-   grows from the field's natural width, so it never sends a control to the next line that
-   fitted before. The count's margin takes what the seat leaves. A grid, so the field fills
-   it. With no search the seat is empty and draws nothing. */
-.search {
-  display: grid;
-  flex: 1 1 auto;
-  min-inline-size: 0;
-  max-inline-size: calc(var(--pm-space-10) * 4);
-}
-
-.search:empty {
-  display: none;
 }
 
 /* The fold control's seat in the row: an inline box, so the Popover's trigger

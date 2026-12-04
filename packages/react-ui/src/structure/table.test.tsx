@@ -246,7 +246,7 @@ describe('rows', () => {
       </Table>,
     )
     const cell = screen.getByRole('cell', { name: 'Selected' })
-    expect(getComputedStyle(cell).backgroundColor).toBe(tokenColor('--pm-accent-subtle'))
+    expect(getComputedStyle(cell).backgroundColor).toBe(tokenColor('--pm-selection-surface'))
     // The hover rule excludes selected rows rather than relying on specificity,
     // so the reader's selection stays visible under the pointer.
     expect(cell.closest('tr')?.dataset['selected']).toBe('')

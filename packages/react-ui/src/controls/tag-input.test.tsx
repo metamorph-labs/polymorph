@@ -566,11 +566,10 @@ describe('recipe', () => {
     expect(getComputedStyle(disabled).cursor).toBe('not-allowed')
   })
 
-  it('keeps the tag a pill, whatever the geometry axis', () => {
+  it('gives the tag Badge’s corner, the detail radius', () => {
     const root = mount(<TagInput defaultValue={['billing']} aria-label="Labels" />)
     const chip = partOf(root, styles.chip as string)
-    const radius = Number.parseFloat(getComputedStyle(chip).borderTopLeftRadius)
-    expect(radius).toBeGreaterThanOrEqual(chip.getBoundingClientRect().height / 2)
+    expect(getComputedStyle(chip).borderTopLeftRadius).toBe(tokenLength('--pm-radius-detail'))
   })
 
   it('grows with its rows, unlike Input', () => {

@@ -43,10 +43,10 @@ it('fits the auth card, setup image and all six verification cells at 320px', as
     <AuthPage title="Verify your account" brand="Template account">
       <Stack gap={4}>
         <img
-          width={240}
-          height={240}
+          width={320}
+          height={320}
           alt="Authenticator setup"
-          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'/%3E"
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'/%3E"
         />
         <FormField label="Verification code">
           <OTPInput defaultValue="123456" />
@@ -56,8 +56,13 @@ it('fits the auth card, setup image and all six verification cells at 320px', as
   )
   const main = screen.getByRole('main')
   expect(main.scrollWidth).toBe(main.clientWidth)
+  // The image is as wide as the window, so no card with an inset holds it whole. It shrinks to
+  // the card's column and keeps its proportions.
   const image = screen.getByRole('img')
-  expect(image.getBoundingClientRect().width).toBeLessThan(240)
+  const column = (image.parentElement as HTMLElement).getBoundingClientRect().width
+  expect(column).toBeLessThan(320)
+  expect(image.getBoundingClientRect().width).toBeCloseTo(column, 0)
+  expect(image.getBoundingClientRect().height).toBeCloseTo(column, 0)
   const input = screen.getByLabelText('Verification code')
   const group = input.parentElement!
   expect(group.scrollWidth).toBe(group.clientWidth)

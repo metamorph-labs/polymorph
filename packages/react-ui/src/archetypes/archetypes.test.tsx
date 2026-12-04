@@ -83,6 +83,21 @@ function scopedLength(scope: Element, name: string): number {
   return value
 }
 
+/** The horizontal centre of a box, in the viewport. */
+function middle(node: Element): number {
+  const box = node.getBoundingClientRect()
+  return box.left + box.width / 2
+}
+
+/**
+ * The horizontal centre of the rail inside its end border, in the viewport. The border is drawn
+ * at the rail's end only, so the box inside it starts at the rail's start and is `clientWidth`
+ * wide.
+ */
+function railMiddle(rail: HTMLElement): number {
+  return rail.getBoundingClientRect().left + rail.clientLeft + rail.clientWidth / 2
+}
+
 describe('the closed surfaces', () => {
   it('leave no way to style either archetype from a call site', () => {
     assertGoverned<AppShellProps>(true)
@@ -799,8 +814,12 @@ describe('AppShell.NavItem', () => {
     const label = item.querySelector('span:nth-of-type(2)') as HTMLElement
 
     expect(label.getBoundingClientRect().width).toBeLessThan(2)
-    expect(item.querySelector('svg')).not.toBeNull()
-    expect(getComputedStyle(item).justifyContent).toBe('center')
+    const glyph = item.querySelector('svg')
+    expect(glyph).not.toBeNull()
+    // The glyph centres in the folded rail. The item places it by a start inset, not by the
+    // row's alignment, so the test measures where its centre is.
+    const rail = screen.getByRole('navigation', { name: 'Primary' })
+    expect(middle(glyph as SVGSVGElement)).toBeCloseTo(railMiddle(rail), 0)
   })
 
   it('shows a tooltip only when the rail is collapsed', async () => {
@@ -1032,11 +1051,13 @@ describe('AppShell.UserCard', () => {
     const name = screen.getByText('Rowan Ellis')
     expect(name.getBoundingClientRect().width).toBeLessThan(2)
 
-    // The avatar stays and centres in the remaining width. `.userText` is a
+    // The avatar stays and centres in the folded rail, as the nav glyph does. `.userText` is a
     // span, so the row is the nearest div above it.
     const card = name.closest('div') as HTMLElement
-    expect(getComputedStyle(card).justifyContent).toBe('center')
-    expect(card.querySelector('svg, img, span[data-size]')).not.toBeNull()
+    const avatar = card.querySelector('svg, img, span[data-size]')
+    expect(avatar).not.toBeNull()
+    const rail = screen.getByRole('navigation', { name: 'Primary' })
+    expect(middle(avatar as Element)).toBeCloseTo(railMiddle(rail), 0)
 
     // The control leaves the tab order instead of being clipped to a pixel. An
     // invisible trigger with an off-screen focus ring is what the drawer's
