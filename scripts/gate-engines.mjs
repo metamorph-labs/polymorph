@@ -64,13 +64,27 @@ if (missing.length > 0) {
   process.exit(1)
 }
 
+/**
+ * The heap one engine's run may use, in megabytes. One `vitest run` holds every browser
+ * project's module graph and results in one process, and with every app's project in the run it
+ * passes Node's default ceiling: the Firefox run ends in "heap out of memory" at about 4 GB.
+ */
+const HEAP_MB = 8192
+const NODE_OPTIONS = [process.env.NODE_OPTIONS, `--max-old-space-size=${HEAP_MB}`]
+  .filter(Boolean)
+  .join(' ')
+
 const run = ({ name }) =>
   new Promise((done) => {
     const start = Date.now()
     const child = spawn(
       join(root, 'node_modules', '.bin', 'vitest'),
       ['run', '--project', `*-${name}`, ...passed],
-      { cwd: root, stdio: 'inherit', env: { ...process.env, PM_BROWSER_MATRIX: '1' } },
+      {
+        cwd: root,
+        stdio: 'inherit',
+        env: { ...process.env, PM_BROWSER_MATRIX: '1', NODE_OPTIONS },
+      },
     )
     child.on('error', (error) => {
       process.stderr.write(`gate:engines: could not run vitest: ${error.message}\n`)

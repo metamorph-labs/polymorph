@@ -10,7 +10,8 @@ import { installTestTheme } from '@polymorph/engine/testing'
  * card leaves, the cards that move on screen slide into its gap, and the cards that do not move
  * stay still. The viewport is pinned to the window's bottom edge, so the cards above a leaving
  * card move down and the cards below it stay where they are. A slide starts where the card is on
- * screen, also after the window has been resized since the last change moved it. A leaving card plays its enter
+ * screen, also after the window has been resized since the last change moved it: the stack
+ * records its cards' places when the window dispatches `resize`. A leaving card plays its enter
  * reversed, sliding back toward the bottom edge as it fades, and nothing animates its height: the
  * gap closes by the other cards' slide.
  *
@@ -166,13 +167,20 @@ export function toastMotionLaw(law: ToastMotionLaw): void {
 
     it('slides the cards from where they are after the window is resized', async () => {
       const size = { width: innerWidth, height: innerHeight }
+      let resized = false
+      const onResize = () => void (resized = true)
       try {
         const drawn = await stack(law, ['First', 'Second'])
         const first = drawn[0] as HTMLElement
         const was = top(first)
-        // A shorter window moves the bottom-pinned stack up and leaves its size as it was.
+        // A shorter window moves the bottom-pinned stack up and leaves its size as it was. The
+        // stack records the cards' new places when the window dispatches `resize`, at the
+        // window's next frame. Firefox lays out the shorter window as soon as a place is read,
+        // before that frame, so the toast is raised after the event.
+        addEventListener('resize', onResize)
         await page.viewport(size.width, size.height - 120)
-        await vi.waitFor(() => expect(Math.abs(top(first) - was)).toBeGreaterThan(1))
+        await vi.waitFor(() => expect(resized, 'the window dispatched no resize').toBe(true))
+        expect(Math.abs(top(first) - was)).toBeGreaterThan(1)
         const before = drawn.map(place)
         const watch = watchAnimations()
         let slides: Started[] = []
@@ -201,6 +209,7 @@ export function toastMotionLaw(law: ToastMotionLaw): void {
         })
         for (const slide of slides) slide.animation.finish()
       } finally {
+        removeEventListener('resize', onResize)
         await page.viewport(size.width, size.height)
       }
     })
