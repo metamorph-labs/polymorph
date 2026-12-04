@@ -49,7 +49,10 @@ describe('The pipeline', () => {
     await userEvent.click(await screen.findByRole('combobox', { name: 'Owner' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Tobias Lindqvist' }))
     await vi.waitFor(() => expect(screen.queryByText(/^79 of 79 deals$/)).toBeNull())
-    expect(screen.getByRole('link', { name: 'Fjordline Cargo: Network rollout' })).toBeTruthy()
+    // A Select's list hides the rest of the page from roles until it has closed.
+    expect(
+      await screen.findByRole('link', { name: 'Fjordline Cargo: Network rollout' }),
+    ).toBeTruthy()
     expect(screen.queryByRole('link', { name: 'Ostrander Mills: Fleet rollout' })).toBeNull()
   })
 

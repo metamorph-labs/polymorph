@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import { audit, open } from '../test/open'
@@ -33,7 +33,8 @@ describe('The forecast', () => {
     )
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Best case' }))
     expect((await screen.findAllByText(`${NAME} is now Best case`)).length).toBeGreaterThan(0)
-    expect(row().textContent).toContain('Best case')
+    // A Menu hides the rest of the page from roles until it has closed.
+    await vi.waitFor(() => expect(row().textContent).toContain('Best case'))
     const undo = await screen.findAllByRole('button', { name: 'Undo' })
     await userEvent.click(undo.at(-1)!)
     expect(await within(row()).findByText('Commit')).toBeTruthy()

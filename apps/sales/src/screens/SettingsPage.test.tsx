@@ -37,7 +37,8 @@ describe('Settings', () => {
     await userEvent.click(screen.getByRole('combobox', { name: 'Fiscal year starts' }))
     await userEvent.click(await screen.findByRole('option', { name: 'February' }))
     expect(await screen.findByText(/Today is in Q4 FY27\./)).toBeTruthy()
-    await userEvent.click(screen.getAllByRole('link', { name: 'Forecast' })[0]!)
+    // A Select's list hides the rest of the page from roles until it has closed.
+    await userEvent.click((await screen.findAllByRole('link', { name: 'Forecast' }))[0]!)
     expect(await screen.findByText('Q4 FY27, Nov 1, 2026 – Jan 31, 2027')).toBeTruthy()
   })
 
