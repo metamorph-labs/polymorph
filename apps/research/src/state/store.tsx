@@ -113,6 +113,16 @@ export function fromSeed(seed: Seed): AppState {
   }
 }
 
+/**
+ * The state of a first visit. A build that sets `VITE_DEMO_START` to `signed-in` starts as the
+ * demo person, who is the one the sign-in screen offers first. Any other build starts signed out.
+ */
+function firstState(seed: Seed): AppState {
+  const state = fromSeed(seed)
+  if (import.meta.env.VITE_DEMO_START !== 'signed-in') return state
+  return { ...state, me: seed.people[0]?.id ?? null }
+}
+
 const workspaceOf = (state: AppState): Workspace => ({
   projects: state.projects,
   sources: state.sources,
@@ -421,7 +431,7 @@ export function AppProvider({
     const stored = initial === undefined ? readStored() : null
     const base =
       stored === null
-        ? fromSeed(makeSeed(clock()))
+        ? firstState(makeSeed(clock()))
         : { ...stored, loaded: false, failed: false, retried: [] }
     return { ...base, ...initial }
   })

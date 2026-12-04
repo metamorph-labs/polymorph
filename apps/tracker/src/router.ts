@@ -23,27 +23,51 @@ export type Route =
   | { name: 'settings' }
   | { name: 'notFound' }
 
+/**
+ * The address the app is served under, without its trailing slash. It is empty when the app is
+ * served at the root, so every address is then the path itself.
+ */
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+/** A path of the app as an address under the base. */
+export function withBase(path: string, base: string = BASE): string {
+  return `${base}${path}`
+}
+
+/** The path of the app an address names, or `null` for an address outside the base. */
+export function withoutBase(pathname: string, base: string = BASE): string | null {
+  if (base === '') return pathname
+  if (pathname === base) return '/'
+  return pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : null
+}
+
 export const paths = {
-  signIn: '/sign-in',
-  myWork: '/my-work',
-  issues: '/issues',
-  newIssue: '/issues/new',
-  issue: (issueId: string) => `/issues/${issueId}`,
-  board: (projectId?: string) => (projectId === undefined ? '/board' : `/board/${projectId}`),
-  cycles: '/cycles',
-  cycle: (cycleId: string) => `/cycles/${cycleId}`,
-  projects: '/projects',
-  project: (projectId: string) => `/projects/${projectId}`,
-  team: '/team',
-  person: (personId: string) => `/team/${personId}`,
-  inbox: '/inbox',
-  note: (noteId: string) => `/inbox/${noteId}`,
-  settings: '/settings',
+  signIn: withBase('/sign-in'),
+  myWork: withBase('/my-work'),
+  issues: withBase('/issues'),
+  newIssue: withBase('/issues/new'),
+  issue: (issueId: string) => withBase(`/issues/${issueId}`),
+  board: (projectId?: string) =>
+    withBase(projectId === undefined ? '/board' : `/board/${projectId}`),
+  cycles: withBase('/cycles'),
+  cycle: (cycleId: string) => withBase(`/cycles/${cycleId}`),
+  projects: withBase('/projects'),
+  project: (projectId: string) => withBase(`/projects/${projectId}`),
+  team: withBase('/team'),
+  person: (personId: string) => withBase(`/team/${personId}`),
+  inbox: withBase('/inbox'),
+  note: (noteId: string) => withBase(`/inbox/${noteId}`),
+  settings: withBase('/settings'),
 } as const
 
-/** The route a path names. A path that names none is `notFound`. */
-export function matchRoute(pathname: string): Route {
-  const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent)
+/**
+ * The route an address names. An address that names none is `notFound`, and so is one outside the
+ * base.
+ */
+export function matchRoute(pathname: string, base: string = BASE): Route {
+  const path = withoutBase(pathname, base)
+  if (path === null) return { name: 'notFound' }
+  const parts = path.split('/').filter(Boolean).map(decodeURIComponent)
   const [first, second] = parts
   if (parts.length === 0) return { name: 'home' }
   if (parts.length === 1) {

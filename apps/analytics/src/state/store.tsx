@@ -55,6 +55,17 @@ export interface AppProviderProps {
   children: ReactNode
 }
 
+/**
+ * The state of a first visit. A build that sets `VITE_DEMO_START` to `signed-in` starts as the
+ * demo person, who is the account the sign-in screen offers first. Any other build starts signed
+ * out.
+ */
+function firstState(now: number): AppState {
+  const state = seedState(now)
+  if (import.meta.env.VITE_DEMO_START !== 'signed-in') return state
+  return { ...state, accountId: PEOPLE[0]?.id ?? null }
+}
+
 const datasets = new Map<number, Dataset>()
 
 /** The event stream for a seed day, made once: it is the same every time. */
@@ -75,7 +86,7 @@ export function AppProvider({
   children,
 }: AppProviderProps) {
   const [state, dispatch] = useReducer(reducer, undefined, () => ({
-    ...((persist ? readStored() : null) ?? seedState(clock.now())),
+    ...((persist ? readStored() : null) ?? firstState(clock.now())),
     ...initial,
   }))
   const [loaded] = useState(() => new Set<string>())

@@ -48,37 +48,72 @@ function query(values: Record<string, string | undefined>): string {
   return text === '' ? '' : `?${text}`
 }
 
+/**
+ * The address the app is served under, without its trailing slash. It is empty when the app is
+ * served at the root, so every address is then the path itself.
+ */
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+/** A path of the app as an address under the base. */
+export function withBase(path: string, base: string = BASE): string {
+  return `${base}${path}`
+}
+
+/** The path of the app an address names, or `null` for an address outside the base. */
+export function withoutBase(pathname: string, base: string = BASE): string | null {
+  if (base === '') return pathname
+  if (pathname === base) return '/'
+  return pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : null
+}
+
+/**
+ * The address of a link a page's content holds. Content names a page of the wiki by its path, which
+ * goes under the base. An address on another site is left as it is.
+ */
+export function contentHref(href: string, base: string = BASE): string {
+  return href.startsWith('/') && !href.startsWith('//') ? withBase(href, base) : href
+}
+
 export const paths = {
-  signIn: '/sign-in',
-  home: '/',
+  signIn: withBase('/sign-in'),
+  home: withBase('/'),
   space: (spaceId: string, pageId?: string | null) =>
-    pageId === undefined || pageId === null
-      ? `/spaces/${part(spaceId)}`
-      : `/spaces/${part(spaceId)}/${part(pageId)}`,
+    withBase(
+      pageId === undefined || pageId === null
+        ? `/spaces/${part(spaceId)}`
+        : `/spaces/${part(spaceId)}/${part(pageId)}`,
+    ),
   page: (pageId: string, version?: number) =>
-    `/pages/${part(pageId)}${version === undefined ? '' : `?v=${version}`}`,
-  edit: (pageId: string) => `/pages/${part(pageId)}/edit`,
+    withBase(`/pages/${part(pageId)}${version === undefined ? '' : `?v=${version}`}`),
+  edit: (pageId: string) => withBase(`/pages/${part(pageId)}/edit`),
   history: (pageId: string, version?: number | null) =>
-    version === undefined || version === null
-      ? `/pages/${part(pageId)}/history`
-      : `/pages/${part(pageId)}/history/${version}`,
-  create: (from: NewPageQuery = {}) => `/new${query({ ...from })}`,
-  search: (text?: string) => `/search${query({ q: text })}`,
-  activity: '/activity',
-  people: '/people',
-  person: (personId: string) => `/people/${part(personId)}`,
-  templates: '/templates',
-  archive: '/archive',
-  help: '/help',
+    withBase(
+      version === undefined || version === null
+        ? `/pages/${part(pageId)}/history`
+        : `/pages/${part(pageId)}/history/${version}`,
+    ),
+  create: (from: NewPageQuery = {}) => withBase(`/new${query({ ...from })}`),
+  search: (text?: string) => withBase(`/search${query({ q: text })}`),
+  activity: withBase('/activity'),
+  people: withBase('/people'),
+  person: (personId: string) => withBase(`/people/${part(personId)}`),
+  templates: withBase('/templates'),
+  archive: withBase('/archive'),
+  help: withBase('/help'),
   settings: (section: SettingsSection = 'general') =>
-    section === 'general' ? '/settings' : `/settings/${section}`,
+    withBase(section === 'general' ? '/settings' : `/settings/${section}`),
 } as const
 
-/** The route an address names. An address that names none is `notFound`. */
-export function matchRoute(pathname: string): Route {
+/**
+ * The route an address names. An address that names none is `notFound`, and so is one outside the
+ * base.
+ */
+export function matchRoute(pathname: string, base: string = BASE): Route {
+  const path = withoutBase(pathname, base)
+  if (path === null) return { name: 'notFound' }
   let parts: string[]
   try {
-    parts = pathname.split('/').filter(Boolean).map(decodeURIComponent)
+    parts = path.split('/').filter(Boolean).map(decodeURIComponent)
   } catch {
     return { name: 'notFound' }
   }

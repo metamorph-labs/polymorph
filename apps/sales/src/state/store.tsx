@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 
+import { SIGN_IN_IDS } from '../data/catalog'
 import type { Account, Day, Person } from '../data/types'
 import { dayOfMs } from '../logic/days'
 import { seedState } from './seed'
@@ -50,6 +51,21 @@ export interface AppProviderProps {
   children: ReactNode
 }
 
+/**
+ * The state a visit starts in: what the browser kept, else the seed. When the build asks for a
+ * signed-in start and the browser kept nothing, the seed is signed in as the first person the
+ * sign-in page offers. A kept state that is signed out stays signed out.
+ */
+export function startState(clock: Clock, persist: boolean): AppState {
+  const stored = persist ? readStored() : null
+  if (stored !== null) return stored
+  const seed = seedState(clock.now())
+  const demo = SIGN_IN_IDS[0]
+  return import.meta.env.VITE_DEMO_START === 'signed-in' && demo !== undefined
+    ? reducer(seed, { type: 'signIn', accountId: demo })
+    : seed
+}
+
 export function AppProvider({
   clock = REAL_CLOCK,
   initial,
@@ -58,7 +74,7 @@ export function AppProvider({
   children,
 }: AppProviderProps) {
   const [state, dispatch] = useReducer(reducer, undefined, () => ({
-    ...((persist ? readStored() : null) ?? seedState(clock.now())),
+    ...startState(clock, persist),
     ...initial,
   }))
   const [loaded] = useState(() => new Set<string>())

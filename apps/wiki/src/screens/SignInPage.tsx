@@ -4,7 +4,7 @@ import { AuthPage, Badge, Button, ChoiceCard, Image, Stack, Text } from '@polymo
 
 import pages from '../art/pages.svg?url'
 import { ACCOUNT_IDS } from '../data/cast'
-import { navigate, paths } from '../router'
+import { matchRoute, navigate, paths } from '../router'
 import { personOf, useWiki } from '../state/store'
 import { SHELL } from '../words'
 
@@ -32,8 +32,8 @@ export function SignInPage() {
       onSubmit={() => {
         // The front door opens on the page the person chose in Settings. Any other address is kept.
         const start = state.accounts.find((account) => account.personId === personId)?.preferences
-        const front =
-          window.location.pathname === paths.home || window.location.pathname === paths.signIn
+        const asked = matchRoute(window.location.pathname).name
+        const front = asked === 'home' || asked === 'signIn'
         dispatch({ type: 'signIn', personId })
         if (!front) return
         navigate(

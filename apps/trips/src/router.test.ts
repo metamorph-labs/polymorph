@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { matchRoute, paths } from './router'
+import { at, matchRoute, paths, under } from './router'
 
 describe('the route a path names', () => {
   it('names each top-level screen', () => {
@@ -59,6 +59,34 @@ describe('the route a path names', () => {
       '/settings/x',
     ]) {
       expect(matchRoute(path)).toEqual({ name: 'notFound' })
+    }
+  })
+})
+
+describe('the router under a base other than the root', () => {
+  it('writes an address under the base', () => {
+    expect(at('/explore', '/demos/trips')).toBe('/demos/trips/explore')
+    expect(at('/trips/trip-lisbon/budget', '/demos/trips')).toBe(
+      '/demos/trips/trips/trip-lisbon/budget',
+    )
+    expect(at('/explore', '')).toBe('/explore')
+  })
+
+  it('reads a path under the base', () => {
+    expect(under('/demos/trips', '/demos/trips')).toBe('/')
+    expect(matchRoute('/demos/trips/', '/demos/trips')).toEqual({ name: 'explore' })
+    expect(matchRoute('/demos/trips/trips', '/demos/trips')).toEqual({ name: 'trips' })
+    expect(matchRoute(at('/stays/kyoto-machiya', '/demos/trips'), '/demos/trips')).toEqual({
+      name: 'stay',
+      stayId: 'kyoto-machiya',
+    })
+  })
+
+  it('names nothing for a path outside the base', () => {
+    expect(under('/trips', '/demos/trips')).toBeNull()
+    expect(under('/demos/tripster', '/demos/trips')).toBeNull()
+    for (const path of ['/', '/trips', '/demos', '/demos/sales/settings', '/demos/tripster']) {
+      expect(matchRoute(path, '/demos/trips')).toEqual({ name: 'notFound' })
     }
   })
 })

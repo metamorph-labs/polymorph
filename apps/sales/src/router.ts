@@ -19,21 +19,44 @@ export type Route =
   | { name: 'settings' }
   | { name: 'notFound' }
 
+/**
+ * The address the app is served under, without its trailing slash. It is empty when the app is
+ * served at the root, and `/demos/sales` when the build's base is `/demos/sales/`.
+ */
+export const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '')
+
+/** An address of the app under the base: the base, then the path from the app's own root. */
+export function at(path: string, base: string = BASE): string {
+  return `${base}${path}`
+}
+
+/** The path from the app's own root that an address holds, or null when it is outside the base. */
+export function under(pathname: string, base: string = BASE): string | null {
+  if (base === '') return pathname
+  if (pathname === base) return '/'
+  return pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : null
+}
+
 export const paths = {
-  signIn: '/sign-in',
-  overview: '/',
-  pipeline: '/pipeline',
-  deal: (dealId: string) => `/deals/${dealId}`,
-  forecast: '/forecast',
-  accounts: '/accounts',
-  account: (accountId: string) => `/accounts/${accountId}`,
-  team: '/team',
-  settings: '/settings',
+  signIn: at('/sign-in'),
+  overview: at('/'),
+  pipeline: at('/pipeline'),
+  deal: (dealId: string) => at(`/deals/${dealId}`),
+  forecast: at('/forecast'),
+  accounts: at('/accounts'),
+  account: (accountId: string) => at(`/accounts/${accountId}`),
+  team: at('/team'),
+  settings: at('/settings'),
 } as const
 
-/** The route a path names. A path that names none is `notFound`. */
-export function matchRoute(pathname: string): Route {
-  const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent)
+/**
+ * The route a path names. A path that names none is `notFound`, and so is a path outside the
+ * base.
+ */
+export function matchRoute(pathname: string, base: string = BASE): Route {
+  const local = under(pathname, base)
+  if (local === null) return { name: 'notFound' }
+  const parts = local.split('/').filter(Boolean).map(decodeURIComponent)
   const [first, second] = parts
   if (parts.length === 0) return { name: 'overview' }
   if (parts.length === 1) {

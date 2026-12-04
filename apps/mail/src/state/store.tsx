@@ -10,7 +10,7 @@ import {
 
 import { richTextFromText } from '@polymorph/engine/rich-text'
 
-import { buildSeed } from '../data/seed'
+import { buildSeed, PERSONAS } from '../data/seed'
 import type {
   AccountId,
   Arrival,
@@ -568,7 +568,7 @@ export function MailProvider({
         ? revive(stored, clock())
         : initial?.signedIn === true
           ? fromSeed(makeSeed('maya'), 'maya')
-          : signedOut(clock())
+          : firstState(makeSeed, clock())
     return { ...base, ...initial }
   })
 
@@ -731,6 +731,17 @@ export function MailProvider({
   }, [ready, pace.arrivalMs])
 
   return <MailContext.Provider value={mail}>{children}</MailContext.Provider>
+}
+
+/**
+ * The state of a sitting with nothing stored. A build that sets `VITE_DEMO_START` to `signed-in`
+ * starts signed in as the first account the sign-in screen offers, as signing in does. Any other
+ * build starts signed out.
+ */
+function firstState(makeSeed: (personaId: string) => Seed, now: string): MailState {
+  const [first] = PERSONAS
+  if (import.meta.env.VITE_DEMO_START !== 'signed-in' || first === undefined) return signedOut(now)
+  return reduce(signedOut(now), { type: 'signIn', seed: seedFor(makeSeed, first.id) })
 }
 
 /** A seed with the chosen persona first, which is the one the reducer signs in. */

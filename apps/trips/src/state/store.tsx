@@ -72,22 +72,35 @@ export type Action =
 
 const SIGNED_IN = 'outbound:signed-in'
 
-/** Storage that is absent or refused (a private window) reads as signed out and stores nothing. */
-function readSignedIn(): boolean {
+/**
+ * What the browser kept: signed in, signed out, or nothing. Storage that is absent or refused
+ * (a private window) reads as nothing and stores nothing.
+ */
+function readSignedIn(): boolean | null {
   try {
-    return window.localStorage.getItem(SIGNED_IN) === 'yes'
+    const kept = window.localStorage.getItem(SIGNED_IN)
+    return kept === 'yes' ? true : kept === 'no' ? false : null
   } catch {
-    return false
+    return null
   }
 }
 
+/** Signing out is written down too, so a later visit can tell it from a first visit. */
 function writeSignedIn(signedIn: boolean): void {
   try {
-    if (signedIn) window.localStorage.setItem(SIGNED_IN, 'yes')
-    else window.localStorage.removeItem(SIGNED_IN)
+    window.localStorage.setItem(SIGNED_IN, signedIn ? 'yes' : 'no')
   } catch {
     // Nothing to do: the session still holds the answer.
   }
+}
+
+/**
+ * Whether a visit starts signed in. What the browser kept decides it. When the browser kept
+ * nothing, the visit starts signed out, unless the build asks for a signed-in start: then it
+ * starts as the person the data file names.
+ */
+export function startsSignedIn(): boolean {
+  return readSignedIn() ?? import.meta.env.VITE_DEMO_START === 'signed-in'
 }
 
 export function initialState(data: Data, signedIn: boolean): AppState {
@@ -208,7 +221,7 @@ export interface AppProviderProps {
 export function AppProvider({ data: given, initial, pace, children }: AppProviderProps) {
   const data = useMemo(() => given ?? loadData(), [given])
   const [state, dispatch] = useReducer(reduce, undefined, () => ({
-    ...initialState(data, readSignedIn()),
+    ...initialState(data, startsSignedIn()),
     ...initial,
   }))
   const player = useRef<Player | null>(null)

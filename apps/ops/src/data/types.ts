@@ -179,7 +179,7 @@ export interface AuditEvent {
   action: string
   /** What it was done to, in words. */
   target: string
-  /** Where the target is, when it has a page. */
+  /** The path of the target's page, when it has one. A screen puts the router's base before it. */
   href: string | null
   source: AuditSource
   ip: string

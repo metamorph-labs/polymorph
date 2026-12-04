@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { matchRoute, paths } from './router'
+import { matchRoute, paths, withBase, withoutBase } from './router'
 
 describe('matchRoute', () => {
   it('reads every address the app writes', () => {
@@ -43,5 +43,49 @@ describe('matchRoute', () => {
     expect(matchRoute('/nowhere')).toEqual({ name: 'notFound' })
     expect(matchRoute('/services/rates/nothing')).toEqual({ name: 'notFound' })
     expect(matchRoute('/deploys/d-1/extra')).toEqual({ name: 'notFound' })
+  })
+})
+
+describe('the base', () => {
+  const base = '/demos/ops'
+
+  it('is empty when the app is served at the root, so an address is its path', () => {
+    expect(paths.deploys).toBe('/deploys')
+    expect(paths.overview).toBe('/')
+    expect(withBase('/deploys')).toBe('/deploys')
+    expect(withoutBase('/deploys')).toBe('/deploys')
+  })
+
+  it('starts every address the app writes', () => {
+    expect(withBase('/deploys/d-1243', base)).toBe('/demos/ops/deploys/d-1243')
+    expect(withBase('/deploys/new?service=rates', base)).toBe(
+      '/demos/ops/deploys/new?service=rates',
+    )
+    expect(withBase('/', base)).toBe('/demos/ops/')
+  })
+
+  it('is taken off an address the app reads', () => {
+    expect(withoutBase('/demos/ops/deploys/d-1243', base)).toBe('/deploys/d-1243')
+    expect(withoutBase('/demos/ops/', base)).toBe('/')
+    expect(withoutBase('/demos/ops', base)).toBe('/')
+  })
+
+  it('reads an address under the base as the page its path names', () => {
+    expect(matchRoute('/demos/ops/', base)).toEqual({ name: 'overview' })
+    expect(matchRoute('/demos/ops', base)).toEqual({ name: 'overview' })
+    expect(matchRoute('/demos/ops/services/rates/config', base)).toEqual({
+      name: 'service',
+      serviceId: 'rates',
+      tab: 'config',
+    })
+    expect(matchRoute('/demos/ops/nowhere', base)).toEqual({ name: 'notFound' })
+  })
+
+  it('reads an address outside the base as not found', () => {
+    expect(withoutBase('/deploys', base)).toBeNull()
+    expect(withoutBase('/demos/ops-two/deploys', base)).toBeNull()
+    expect(matchRoute('/deploys', base)).toEqual({ name: 'notFound' })
+    expect(matchRoute('/', base)).toEqual({ name: 'notFound' })
+    expect(matchRoute('/demos/other/deploys', base)).toEqual({ name: 'notFound' })
   })
 })

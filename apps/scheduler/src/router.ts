@@ -27,23 +27,42 @@ export type Route =
   | { name: 'settings' }
   | { name: 'notFound' }
 
+/**
+ * The address the app is served under, without its trailing slash. It is empty when the app is
+ * served at the root. The build sets it.
+ */
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+/** A path inside the app as an address: the base, then the path. */
+export function toAddress(path: string, base: string = BASE): string {
+  return `${base}${path}`
+}
+
+/** The path inside the app an address names, or `null` for an address outside the base. */
+export function fromAddress(pathname: string, base: string = BASE): string | null {
+  if (base === '') return pathname
+  if (pathname === base) return '/'
+  return pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : null
+}
+
+/** Every address the app writes. Each starts with the base. */
 export const paths = {
-  signIn: '/sign-in',
-  today: '/today',
+  signIn: toAddress('/sign-in'),
+  today: toAddress('/today'),
   calendar: (view: CalendarView = 'day', day?: string) =>
-    day === undefined ? `/calendar/${view}` : `/calendar/${view}/${day}`,
-  book: '/book',
-  patients: '/patients',
-  newPatient: '/patients/new',
-  patient: (patientId: string) => `/patients/${patientId}`,
-  editPatient: (patientId: string) => `/patients/${patientId}/edit`,
-  waitlist: '/waiting-list',
-  waiting: (entryId: string) => `/waiting-list/${entryId}`,
-  rota: (month?: string) => (month === undefined ? '/rota' : `/rota/${month}`),
-  clinics: '/clinics',
-  clinic: (clinicId: string) => `/clinics/${clinicId}`,
-  insights: '/insights',
-  settings: '/settings',
+    toAddress(day === undefined ? `/calendar/${view}` : `/calendar/${view}/${day}`),
+  book: toAddress('/book'),
+  patients: toAddress('/patients'),
+  newPatient: toAddress('/patients/new'),
+  patient: (patientId: string) => toAddress(`/patients/${patientId}`),
+  editPatient: (patientId: string) => toAddress(`/patients/${patientId}/edit`),
+  waitlist: toAddress('/waiting-list'),
+  waiting: (entryId: string) => toAddress(`/waiting-list/${entryId}`),
+  rota: (month?: string) => toAddress(month === undefined ? '/rota' : `/rota/${month}`),
+  clinics: toAddress('/clinics'),
+  clinic: (clinicId: string) => toAddress(`/clinics/${clinicId}`),
+  insights: toAddress('/insights'),
+  settings: toAddress('/settings'),
 } as const
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
@@ -63,9 +82,14 @@ export function isMonth(text: string): boolean {
 const isView = (text: string | undefined): text is CalendarView =>
   CALENDAR_VIEWS.includes(text as CalendarView)
 
-/** The route a path names. A path that names none is `notFound`. */
-export function matchRoute(pathname: string): Route {
-  const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent)
+/**
+ * The route an address names. An address that names none is `notFound`, and so is one outside the
+ * base.
+ */
+export function matchRoute(pathname: string, base: string = BASE): Route {
+  const inside = fromAddress(pathname, base)
+  if (inside === null) return { name: 'notFound' }
+  const parts = inside.split('/').filter(Boolean).map(decodeURIComponent)
   const [first, second, third] = parts
   if (parts.length === 0) return { name: 'home' }
   if (parts.length === 1) {

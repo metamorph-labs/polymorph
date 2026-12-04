@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isEntry, isProduct, matchRoute, paths } from './router'
+import { at, isEntry, isProduct, matchRoute, paths, under } from './router'
 
 describe('the router', () => {
   it('names each public address', () => {
@@ -36,5 +36,35 @@ describe('the router', () => {
     expect(isProduct(matchRoute('/pricing'))).toBe(false)
     expect(isEntry(matchRoute('/sign-in'))).toBe(true)
     expect(isEntry(matchRoute('/app'))).toBe(false)
+  })
+
+  it('writes an address under a base other than the root', () => {
+    expect(at('/', '/demos/landing')).toBe('/demos/landing/')
+    expect(at('/app/invoices?status=overdue', '/demos/landing')).toBe(
+      '/demos/landing/app/invoices?status=overdue',
+    )
+    expect(at('/pricing', '')).toBe('/pricing')
+  })
+
+  it('reads a path under a base other than the root', () => {
+    expect(under('/demos/landing', '/demos/landing')).toBe('/')
+    expect(under('/demos/landing/', '/demos/landing')).toBe('/')
+    expect(matchRoute('/demos/landing/', '/demos/landing')).toEqual({ name: 'home' })
+    expect(matchRoute('/demos/landing/app/account/plan', '/demos/landing')).toEqual({
+      name: 'account',
+      section: 'plan',
+    })
+    expect(matchRoute(at('/help/reminders', '/demos/landing'), '/demos/landing')).toEqual({
+      name: 'article',
+      slug: 'reminders',
+    })
+  })
+
+  it('calls a path outside the base not found', () => {
+    expect(under('/pricing', '/demos/landing')).toBeNull()
+    expect(under('/demos/landingpage', '/demos/landing')).toBeNull()
+    for (const path of ['/', '/pricing', '/demos', '/demos/tracker/app', '/demos/landingpage']) {
+      expect(matchRoute(path, '/demos/landing')).toEqual({ name: 'notFound' })
+    }
   })
 })

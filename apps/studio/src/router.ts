@@ -47,27 +47,52 @@ export interface LibraryQuery {
   page?: string
 }
 
+/**
+ * The address the app is served under, without its trailing slash. It is empty when the app is
+ * served at the root. The build sets it.
+ */
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+/** A path inside the app as an address: the base, then the path. */
+export function toAddress(path: string, base: string = BASE): string {
+  return `${base}${path}`
+}
+
+/** The path inside the app an address names, or `null` for an address outside the base. */
+export function fromAddress(pathname: string, base: string = BASE): string | null {
+  if (base === '') return pathname
+  if (pathname === base) return '/'
+  return pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : null
+}
+
+/** Every address the app writes. Each starts with the base. */
 export const paths = {
-  signIn: '/sign-in',
-  home: '/',
-  library: (from: LibraryQuery = {}) => `/library${query({ ...from })}`,
-  add: (album?: string | null) => `/library/add${query({ album })}`,
-  photo: (pictureId: string) => `/photos/${part(pictureId)}`,
-  edit: (pictureId: string) => `/photos/${part(pictureId)}/edit`,
+  signIn: toAddress('/sign-in'),
+  home: toAddress('/'),
+  library: (from: LibraryQuery = {}) => toAddress(`/library${query({ ...from })}`),
+  add: (album?: string | null) => toAddress(`/library/add${query({ album })}`),
+  photo: (pictureId: string) => toAddress(`/photos/${part(pictureId)}`),
+  edit: (pictureId: string) => toAddress(`/photos/${part(pictureId)}/edit`),
   albums: (albumId?: string | null) =>
-    albumId === undefined || albumId === null ? '/albums' : `/albums/${part(albumId)}`,
-  episodes: '/episodes',
-  newEpisode: '/episodes/new',
-  episode: (episodeId: string, tab?: string) => `/episodes/${part(episodeId)}${query({ tab })}`,
+    toAddress(albumId === undefined || albumId === null ? '/albums' : `/albums/${part(albumId)}`),
+  episodes: toAddress('/episodes'),
+  newEpisode: toAddress('/episodes/new'),
+  episode: (episodeId: string, tab?: string) =>
+    toAddress(`/episodes/${part(episodeId)}${query({ tab })}`),
   settings: (section: SettingsSection = 'appearance') =>
-    section === 'appearance' ? '/settings' : `/settings/${section}`,
+    toAddress(section === 'appearance' ? '/settings' : `/settings/${section}`),
 } as const
 
-/** The route an address names. An address that names none is `notFound`. */
-export function matchRoute(pathname: string): Route {
+/**
+ * The route an address names. An address that names none is `notFound`, and so is one outside the
+ * base.
+ */
+export function matchRoute(pathname: string, base: string = BASE): Route {
+  const inside = fromAddress(pathname, base)
+  if (inside === null) return { name: 'notFound' }
   let parts: string[]
   try {
-    parts = pathname.split('/').filter(Boolean).map(decodeURIComponent)
+    parts = inside.split('/').filter(Boolean).map(decodeURIComponent)
   } catch {
     return { name: 'notFound' }
   }

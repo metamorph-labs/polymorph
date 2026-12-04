@@ -60,6 +60,16 @@ function writeStored(state: AppState): void {
   }
 }
 
+/**
+ * The account a visit with no stored session starts as. A build that sets `VITE_DEMO_START` to
+ * `signed-in` starts as the first account the sign-in screen offers. Any other build starts
+ * signed out.
+ */
+function demoAccount(data: Data): string | null {
+  if (import.meta.env.VITE_DEMO_START !== 'signed-in') return null
+  return data.accountIds[0] ?? null
+}
+
 /** How long the simulated work takes. A test passes zeros. */
 export interface Pace {
   /** A page's first load in a visit, in milliseconds. */
@@ -114,13 +124,16 @@ export function AppProvider({ data: given, initial, pace: givenPace, children }:
   const [state, dispatch] = useReducer(
     (held: AppState, action: Action) => reduce(held, action, data),
     undefined,
-    (): AppState => ({
-      ...initialState(data, null),
-      ...(given === undefined ? readStored() : null),
-      selection: [],
-      undo: null,
-      ...initial,
-    }),
+    (): AppState => {
+      const stored = given === undefined ? readStored() : null
+      return {
+        ...initialState(data, stored === null ? demoAccount(data) : null),
+        ...stored,
+        selection: [],
+        undo: null,
+        ...initial,
+      }
+    },
   )
   const [visits] = useState(() => new Set<string>())
   const latest = useRef(state)

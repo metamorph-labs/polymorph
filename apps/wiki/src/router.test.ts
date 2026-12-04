@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { matchRoute, paths } from './router'
+import { mapLinks } from './parts/links'
+import { contentHref, matchRoute, paths, withBase, withoutBase } from './router'
 
 describe('matchRoute', () => {
   it('reads every address the app writes', () => {
@@ -64,5 +65,102 @@ describe('paths', () => {
       '/new?space=design&template=spec',
     )
     expect(paths.create()).toBe('/new')
+  })
+})
+
+describe('the base', () => {
+  const base = '/demos/wiki'
+
+  it('is empty when the app is served at the root, so an address is its path', () => {
+    expect(paths.home).toBe('/')
+    expect(paths.activity).toBe('/activity')
+    expect(withBase('/activity')).toBe('/activity')
+    expect(withoutBase('/activity')).toBe('/activity')
+    expect(contentHref('/pages/des-maps')).toBe('/pages/des-maps')
+  })
+
+  it('starts every address the app writes', () => {
+    expect(withBase('/pages/des-maps?v=2', base)).toBe('/demos/wiki/pages/des-maps?v=2')
+    expect(withBase('/', base)).toBe('/demos/wiki/')
+  })
+
+  it('is taken off an address the app reads', () => {
+    expect(withoutBase('/demos/wiki/pages/des-maps', base)).toBe('/pages/des-maps')
+    expect(withoutBase('/demos/wiki/', base)).toBe('/')
+    expect(withoutBase('/demos/wiki', base)).toBe('/')
+  })
+
+  it('reads an address under the base as the route its path names', () => {
+    expect(matchRoute('/demos/wiki/', base)).toEqual({ name: 'home' })
+    expect(matchRoute('/demos/wiki', base)).toEqual({ name: 'home' })
+    expect(matchRoute('/demos/wiki/pages/des-maps/history/2', base)).toEqual({
+      name: 'history',
+      pageId: 'des-maps',
+      version: 2,
+    })
+    expect(matchRoute('/demos/wiki/nowhere', base)).toEqual({ name: 'notFound' })
+  })
+
+  it('reads an address outside the base as not found', () => {
+    expect(withoutBase('/activity', base)).toBeNull()
+    expect(withoutBase('/demos/wiki-two/activity', base)).toBeNull()
+    expect(matchRoute('/activity', base)).toEqual({ name: 'notFound' })
+    expect(matchRoute('/', base)).toEqual({ name: 'notFound' })
+    expect(matchRoute('/demos/other/activity', base)).toEqual({ name: 'notFound' })
+  })
+
+  it('starts a link a page holds to another page, and leaves a link to another site', () => {
+    expect(contentHref('/pages/hb-time-off', base)).toBe('/demos/wiki/pages/hb-time-off')
+    expect(contentHref('https://example.com/a', base)).toBe('https://example.com/a')
+    expect(contentHref('//example.com/a', base)).toBe('//example.com/a')
+    expect(contentHref('mailto:someone@example.com', base)).toBe('mailto:someone@example.com')
+  })
+})
+
+describe('mapLinks', () => {
+  it('rewrites the address of every link in a document and changes nothing else', () => {
+    const doc = {
+      format: 1,
+      blocks: [
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'See ' },
+            {
+              type: 'text',
+              text: 'Time off',
+              marks: [{ type: 'bold' }, { type: 'link', href: '/pages/hb-time-off' }],
+            },
+          ],
+        },
+        {
+          type: 'bulletList',
+          items: [
+            [
+              {
+                type: 'paragraph',
+                content: [
+                  {
+                    type: 'text',
+                    text: 'Maps',
+                    marks: [{ type: 'link', href: '/pages/des-maps' }],
+                  },
+                ],
+              },
+            ],
+          ],
+        },
+      ],
+    }
+    const drawn = mapLinks(doc, (href) => contentHref(href, '/demos/wiki'))
+    expect(JSON.stringify(drawn)).toBe(
+      JSON.stringify(doc)
+        .replace('"/pages/hb-time-off"', '"/demos/wiki/pages/hb-time-off"')
+        .replace('"/pages/des-maps"', '"/demos/wiki/pages/des-maps"'),
+    )
+    expect(doc.blocks[0]?.content?.[1]?.marks?.[1]).toEqual({
+      type: 'link',
+      href: '/pages/hb-time-off',
+    })
   })
 })

@@ -22,27 +22,51 @@ export type Route =
   | { name: 'settings' }
   | { name: 'notFound' }
 
+/**
+ * The address the app is served under, without its trailing slash. It is empty when the app is
+ * served at the root. The build sets it.
+ */
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+/** A path inside the app as an address: the base, then the path. */
+export function toAddress(path: string, base: string = BASE): string {
+  return `${base}${path}`
+}
+
+/** The path inside the app an address names, or `null` for an address outside the base. */
+export function fromAddress(pathname: string, base: string = BASE): string | null {
+  if (base === '') return pathname
+  if (pathname === base) return '/'
+  return pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : null
+}
+
+/** Every address the app writes. Each starts with the base. */
 export const paths = {
-  signIn: '/sign-in',
-  home: '/',
-  reports: '/reports',
-  newReport: (kind: ReportKind) => `/reports/new/${kind}`,
-  report: (reportId: string) => `/reports/${reportId}`,
-  accounts: '/accounts',
-  account: (accountId: string) => `/accounts/${accountId}`,
-  segments: '/segments',
-  newSegment: '/segments/new',
-  segment: (segmentId: string) => `/segments/${segmentId}`,
-  annotations: '/annotations',
-  settings: '/settings',
+  signIn: toAddress('/sign-in'),
+  home: toAddress('/'),
+  reports: toAddress('/reports'),
+  newReport: (kind: ReportKind) => toAddress(`/reports/new/${kind}`),
+  report: (reportId: string) => toAddress(`/reports/${reportId}`),
+  accounts: toAddress('/accounts'),
+  account: (accountId: string) => toAddress(`/accounts/${accountId}`),
+  segments: toAddress('/segments'),
+  newSegment: toAddress('/segments/new'),
+  segment: (segmentId: string) => toAddress(`/segments/${segmentId}`),
+  annotations: toAddress('/annotations'),
+  settings: toAddress('/settings'),
 } as const
 
 const isKind = (value: string | undefined): value is ReportKind =>
   KINDS.includes(value as ReportKind)
 
-/** The route a path names. A path that names none is `notFound`. */
-export function matchRoute(pathname: string): Route {
-  const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent)
+/**
+ * The route an address names. An address that names none is `notFound`, and so is one outside the
+ * base.
+ */
+export function matchRoute(pathname: string, base: string = BASE): Route {
+  const inside = fromAddress(pathname, base)
+  if (inside === null) return { name: 'notFound' }
+  const parts = inside.split('/').filter(Boolean).map(decodeURIComponent)
   const [first, second, third] = parts
   if (parts.length === 0) return { name: 'home' }
   if (parts.length === 1) {

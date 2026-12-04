@@ -17,7 +17,9 @@ import {
 
 import type { Source, TextSize } from '../data/types'
 import { parts, type Part } from '../logic/body'
+import { contentHref } from '../router'
 import { PAGE } from '../words'
+import { withAddresses } from './links'
 import { PersonLink } from './Person'
 
 export interface Commenting {
@@ -64,7 +66,7 @@ function entityOf(sources: Source[]) {
             title: source.title,
             domain: source.origin,
             snippet: source.snippet,
-            ...(source.href === undefined ? {} : { href: source.href }),
+            ...(source.href === undefined ? {} : { href: contentHref(source.href) }),
           }}
         />
       )
@@ -166,7 +168,7 @@ export function PageBody({ body, sources, size = 'md', address, commenting }: Pa
   // A section is a top-level heading with what follows it, and a deeper heading starts a group
   // inside it, so the space above a heading is wider than the space under it.
   const sections: Part[][][] = []
-  for (const part of parts(body)) {
+  for (const part of parts(withAddresses(body))) {
     const top = part.kind === 'heading' && part.level === 1
     if (top || sections.length === 0) sections.push([[part]])
     else if (part.kind === 'heading') sections[sections.length - 1]?.push([part])

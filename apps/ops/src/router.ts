@@ -29,35 +29,58 @@ export type Route =
   | { name: 'settings' }
   | { name: 'notFound' }
 
+/**
+ * The address the app is served under, without its trailing slash. It is empty when the app is
+ * served at the root, so every address is then the path itself.
+ */
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+/** A path of the app as an address under the base. */
+export function withBase(path: string, base: string = BASE): string {
+  return `${base}${path}`
+}
+
+/** The path of the app an address names, or `null` for an address outside the base. */
+export function withoutBase(pathname: string, base: string = BASE): string | null {
+  if (base === '') return pathname
+  if (pathname === base) return '/'
+  return pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : null
+}
+
 export const paths = {
-  signIn: '/sign-in',
-  overview: '/',
-  services: '/services',
+  signIn: withBase('/sign-in'),
+  overview: withBase('/'),
+  services: withBase('/services'),
   service: (serviceId: string, tab: ServiceTab = 'overview') =>
-    tab === 'overview' ? `/services/${serviceId}` : `/services/${serviceId}/${tab}`,
-  logs: '/logs',
-  stream: (stream: string) => `/logs/${stream}`,
-  deploys: '/deploys',
+    withBase(tab === 'overview' ? `/services/${serviceId}` : `/services/${serviceId}/${tab}`),
+  logs: withBase('/logs'),
+  stream: (stream: string) => withBase(`/logs/${stream}`),
+  deploys: withBase('/deploys'),
   newDeploy: (serviceId?: string) =>
-    serviceId === undefined ? '/deploys/new' : `/deploys/new?service=${serviceId}`,
-  deploy: (deployId: string) => `/deploys/${deployId}`,
-  incidents: '/incidents',
-  newIncident: '/incidents/new',
-  incident: (incidentId: string) => `/incidents/${incidentId}`,
-  alerts: '/alerts',
-  newRule: '/alerts/new',
-  rule: (ruleId: string) => `/alerts/${ruleId}`,
-  access: '/access',
-  audit: '/audit',
-  settings: '/settings',
+    withBase(serviceId === undefined ? '/deploys/new' : `/deploys/new?service=${serviceId}`),
+  deploy: (deployId: string) => withBase(`/deploys/${deployId}`),
+  incidents: withBase('/incidents'),
+  newIncident: withBase('/incidents/new'),
+  incident: (incidentId: string) => withBase(`/incidents/${incidentId}`),
+  alerts: withBase('/alerts'),
+  newRule: withBase('/alerts/new'),
+  rule: (ruleId: string) => withBase(`/alerts/${ruleId}`),
+  access: withBase('/access'),
+  audit: withBase('/audit'),
+  settings: withBase('/settings'),
 } as const
 
 const isTab = (value: string | undefined): value is ServiceTab =>
   SERVICE_TABS.includes(value as ServiceTab)
 
-/** The route a path names. A path that names none is `notFound`. */
-export function matchRoute(pathname: string): Route {
-  const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent)
+/**
+ * The route an address names. An address that names none is `notFound`, and so is one outside the
+ * base.
+ */
+export function matchRoute(pathname: string, base: string = BASE): Route {
+  const path = withoutBase(pathname, base)
+  if (path === null) return { name: 'notFound' }
+  const parts = path.split('/').filter(Boolean).map(decodeURIComponent)
   const [first, second, third] = parts
   if (parts.length === 0) return { name: 'overview' }
   if (parts.length === 1) {

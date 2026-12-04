@@ -33,33 +33,63 @@ function query(values: Record<string, string | number | undefined | null>): stri
   return text === '' ? '' : `?${text}`
 }
 
+/**
+ * The address the app is served under, without its trailing slash. It is empty when the app is
+ * served at the root. The build sets it.
+ */
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+/** A path inside the app as an address: the base, then the path. */
+export function toAddress(path: string, base: string = BASE): string {
+  return `${base}${path}`
+}
+
+/** The path inside the app an address names, or `null` for an address outside the base. */
+export function fromAddress(pathname: string, base: string = BASE): string | null {
+  if (base === '') return pathname
+  if (pathname === base) return '/'
+  return pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : null
+}
+
+/** Every address the app writes. Each starts with the base. */
 export const paths = {
-  signIn: '/sign-in',
-  projects: '/',
+  signIn: toAddress('/sign-in'),
+  projects: toAddress('/'),
   project: (projectId: string, tab?: ProjectTab) =>
-    `/projects/${part(projectId)}${query({ tab: tab === 'conversations' ? undefined : tab })}`,
+    toAddress(
+      `/projects/${part(projectId)}${query({ tab: tab === 'conversations' ? undefined : tab })}`,
+    ),
   /** A conversation, or with no id the empty one a first prompt starts. */
   chat: (projectId: string, conversationId?: string | null, artifactId?: string | null) =>
-    `/projects/${part(projectId)}/chat${
-      conversationId === undefined || conversationId === null ? '' : `/${part(conversationId)}`
-    }${query({ artifact: artifactId })}`,
+    toAddress(
+      `/projects/${part(projectId)}/chat${
+        conversationId === undefined || conversationId === null ? '' : `/${part(conversationId)}`
+      }${query({ artifact: artifactId })}`,
+    ),
   /** The library, a source in it, and with `paragraph` the passage to mark, counted from 1. */
   library: (projectId: string, sourceId?: string | null, paragraph?: number) =>
-    `/projects/${part(projectId)}/library${
-      sourceId === undefined || sourceId === null ? '' : `/${part(sourceId)}`
-    }${query({ passage: paragraph })}`,
-  artifacts: '/artifacts',
+    toAddress(
+      `/projects/${part(projectId)}/library${
+        sourceId === undefined || sourceId === null ? '' : `/${part(sourceId)}`
+      }${query({ passage: paragraph })}`,
+    ),
+  artifacts: toAddress('/artifacts'),
   artifact: (artifactId: string, version?: number) =>
-    `/artifacts/${part(artifactId)}${query({ v: version })}`,
-  history: (text?: string) => `/history${query({ q: text })}`,
-  settings: '/settings',
+    toAddress(`/artifacts/${part(artifactId)}${query({ v: version })}`),
+  history: (text?: string) => toAddress(`/history${query({ q: text })}`),
+  settings: toAddress('/settings'),
 } as const
 
-/** The route an address names. An address that names none is `notFound`. */
-export function matchRoute(pathname: string): Route {
+/**
+ * The route an address names. An address that names none is `notFound`, and so is one outside the
+ * base.
+ */
+export function matchRoute(pathname: string, base: string = BASE): Route {
+  const inside = fromAddress(pathname, base)
+  if (inside === null) return { name: 'notFound' }
   let parts: string[]
   try {
-    parts = pathname.split('/').filter(Boolean).map(decodeURIComponent)
+    parts = inside.split('/').filter(Boolean).map(decodeURIComponent)
   } catch {
     return { name: 'notFound' }
   }

@@ -40,5 +40,8 @@ export const THEME_OPTIONS: PolymorphThemeOptions = {
   systems: SYSTEMS.map((name) => `../../design/systems/${name}.json`),
   palettes: PALETTES.map((name) => `../../design/palettes/${name}.json`),
   defaultSystem: 'desktop',
+  // The site serves every demo from one origin, and a browser keeps one store for an origin.
+  // The name keeps this app's theme choice apart from the site's and the other demos'.
+  storage: 'mail',
   pairings: 'all',
 }

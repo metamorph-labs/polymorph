@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { isDay, isMonth, matchRoute, paths } from './router'
+import { fromAddress, isDay, isMonth, matchRoute, paths, toAddress } from './router'
 
 describe('the addresses', () => {
   it('reads each page’s own address back as its route', () => {
@@ -40,6 +40,40 @@ describe('the addresses', () => {
     expect(matchRoute('/calendar/day/2027-02-30')).toEqual({ name: 'notFound' })
     expect(matchRoute('/rota/2027-13')).toEqual({ name: 'notFound' })
     expect(matchRoute('/patients/p-1/edit/more')).toEqual({ name: 'notFound' })
+  })
+})
+
+describe('the addresses under a base', () => {
+  const base = '/demos/scheduler'
+
+  it('writes an address with the base before the path', () => {
+    expect(toAddress('/today', base)).toBe('/demos/scheduler/today')
+    expect(toAddress('/today', '')).toBe('/today')
+  })
+
+  it('reads the path under the base', () => {
+    expect(fromAddress('/demos/scheduler/patients/p-0007', base)).toBe('/patients/p-0007')
+    expect(matchRoute('/demos/scheduler/patients/p-0007', base)).toEqual({
+      name: 'patient',
+      patientId: 'p-0007',
+    })
+    expect(matchRoute('/demos/scheduler/calendar/week', base)).toEqual({
+      name: 'calendar',
+      view: 'week',
+      day: null,
+    })
+  })
+
+  it('reads the base itself as the home route, with and without its last slash', () => {
+    expect(matchRoute('/demos/scheduler/', base)).toEqual({ name: 'home' })
+    expect(matchRoute('/demos/scheduler', base)).toEqual({ name: 'home' })
+  })
+
+  it('finds nothing at an address outside the base', () => {
+    expect(fromAddress('/today', base)).toBeNull()
+    expect(matchRoute('/today', base)).toEqual({ name: 'notFound' })
+    expect(matchRoute('/', base)).toEqual({ name: 'notFound' })
+    expect(matchRoute('/demos/scheduler-two/today', base)).toEqual({ name: 'notFound' })
   })
 })
 

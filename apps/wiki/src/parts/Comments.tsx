@@ -24,6 +24,7 @@ import type { Comment, Page, Thread } from '../data/types'
 import { plain } from '../logic/body'
 import { accountOf, isOpen, personOf, threadsOf, useWiki, type WikiState } from '../state/store'
 import { COMMENTS } from '../words'
+import { withAddresses } from './links'
 import { PersonLink } from './Person'
 
 /** The words a reader chose to comment on, before the thread exists. */
@@ -220,7 +221,12 @@ export function Comments({
             }}
           />
         ) : (
-          <RichTextContent value={held.body} size="sm" entity={entity} annotations={[]} />
+          <RichTextContent
+            value={withAddresses(held.body)}
+            size="sm"
+            entity={entity}
+            annotations={[]}
+          />
         )}
       </CommentThread.Comment>
     )

@@ -1,5 +1,7 @@
 /** What the global shortcuts read from the page: where focus is, and whether a key is being typed. */
 
+import { paths } from '../router'
+
 const TYPING =
   'input:not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable="true"], [role="textbox"], [role="combobox"], [role="searchbox"], [role="spinbutton"], [role="slider"]'
 
@@ -15,12 +17,15 @@ export function overlayOpen(): boolean {
   return document.querySelector(OVERLAY) !== null
 }
 
-const ISSUE_LINK = 'a[href^="/issues/"]'
+/** What the address of every issue starts with. */
+const ISSUE_ADDRESS = `${paths.issues}/`
+
+const ISSUE_LINK = `a[href^="${ISSUE_ADDRESS}"]`
 
 /** The key of the issue a link names, or `null` for the new-issue link. */
 function keyOf(link: Element | null): string | null {
   const href = link?.getAttribute('href') ?? ''
-  const id = decodeURIComponent(href.replace('/issues/', ''))
+  const id = decodeURIComponent(href.replace(ISSUE_ADDRESS, ''))
   return id === '' || id === 'new' || id.includes('/') ? null : id
 }
 

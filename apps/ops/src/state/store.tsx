@@ -90,6 +90,18 @@ export interface AppProviderProps {
   children: ReactNode
 }
 
+/**
+ * The state of a visit with nothing stored. A build that sets `VITE_DEMO_START` to `signed-in`
+ * starts signed in as the first account the sign-in screen offers, and the trail records it as a
+ * sign-in. Any other build starts signed out.
+ */
+function firstState(now: number): AppState {
+  const seed = seedState(now)
+  const first = PEOPLE.find((person) => person.account)
+  if (import.meta.env.VITE_DEMO_START !== 'signed-in' || first === undefined) return seed
+  return reduce(seed, { type: 'signIn', accountId: first.id, at: now })
+}
+
 export function AppProvider({
   clock = REAL_CLOCK,
   initial,
@@ -98,7 +110,7 @@ export function AppProvider({
   children,
 }: AppProviderProps) {
   const [state, dispatch] = useReducer(reduce, undefined, () => ({
-    ...((persist ? readStored() : null) ?? seedState(clock.now())),
+    ...((persist ? readStored() : null) ?? firstState(clock.now())),
     ...initial,
   }))
   const [now, setNow] = useState(() => clock.now())

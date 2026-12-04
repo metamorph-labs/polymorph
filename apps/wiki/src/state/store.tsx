@@ -11,6 +11,7 @@ import {
 
 import { removeRichTextAnnotation, type RichTextDocument } from '@polymorph/engine/rich-text'
 
+import { ACCOUNT_IDS } from '../data/cast'
 import { buildSeed, DEFAULT_PREFERENCES } from '../data/seed'
 import type {
   Account,
@@ -428,6 +429,17 @@ function writeStored(state: WikiState): void {
   }
 }
 
+/**
+ * The state of a sitting with nothing stored. A build that sets `VITE_DEMO_START` to `signed-in`
+ * starts signed in as the first account the sign-in screen offers. Any other build starts signed
+ * out.
+ */
+function firstState(seed: Seed): WikiState {
+  const state = fromSeed(seed)
+  if (import.meta.env.VITE_DEMO_START !== 'signed-in') return state
+  return reduce(state, { type: 'signIn', personId: ACCOUNT_IDS[0] })
+}
+
 /** How long the wiki's waits are. A test passes short ones. */
 export interface Pace {
   /** The first load of a sitting, and a retry of a page that failed. */
@@ -470,7 +482,7 @@ export function WikiProvider({
   const [state, dispatch] = useReducer(reduce, undefined, (): WikiState => {
     const stored = initial === undefined ? readStored() : null
     const base =
-      stored === null ? fromSeed(makeSeed(clock())) : { ...stored, loaded: false, retried: [] }
+      stored === null ? firstState(makeSeed(clock())) : { ...stored, loaded: false, retried: [] }
     return { ...base, ...initial }
   })
 

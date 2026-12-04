@@ -35,7 +35,7 @@ import {
   windowOf,
   WINDOWS,
 } from '../logic/metrics'
-import { navigate, paths } from '../router'
+import { navigate, paths, withBase } from '../router'
 import { openIncidents } from '../state/state'
 import { useApp, useFirstLoad, useLive, useRefresh } from '../state/store'
 import {
@@ -364,7 +364,7 @@ export function OverviewPage() {
                   detail: event.target,
                   time: ago(event.at, now),
                   icon: actionIcon(event.action),
-                  href: event.href ?? undefined,
+                  href: event.href === null ? undefined : withBase(event.href),
                 }))}
               />
               <Inline>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { matchRoute, paths } from './router'
+import { matchRoute, paths, withBase, withoutBase } from './router'
 
 describe('matchRoute', () => {
   it('names each page by its path', () => {
@@ -27,5 +27,45 @@ describe('matchRoute', () => {
     expect(matchRoute('/nope')).toEqual({ name: 'notFound' })
     expect(matchRoute('/issues/MOB-1/extra')).toEqual({ name: 'notFound' })
     expect(matchRoute('/settings/profile')).toEqual({ name: 'notFound' })
+  })
+})
+
+describe('the base', () => {
+  const base = '/demos/tracker'
+
+  it('is empty when the app is served at the root, so an address is its path', () => {
+    expect(paths.issues).toBe('/issues')
+    expect(withBase('/issues')).toBe('/issues')
+    expect(withoutBase('/issues')).toBe('/issues')
+  })
+
+  it('starts every address the app writes', () => {
+    expect(withBase('/issues/MOB-12', base)).toBe('/demos/tracker/issues/MOB-12')
+    expect(withBase('/', base)).toBe('/demos/tracker/')
+  })
+
+  it('is taken off an address the app reads', () => {
+    expect(withoutBase('/demos/tracker/issues/MOB-12', base)).toBe('/issues/MOB-12')
+    expect(withoutBase('/demos/tracker/', base)).toBe('/')
+    expect(withoutBase('/demos/tracker', base)).toBe('/')
+  })
+
+  it('names each page by its path under the base', () => {
+    expect(matchRoute('/demos/tracker/', base)).toEqual({ name: 'home' })
+    expect(matchRoute('/demos/tracker', base)).toEqual({ name: 'home' })
+    expect(matchRoute('/demos/tracker/my-work', base)).toEqual({ name: 'myWork' })
+    expect(matchRoute('/demos/tracker/issues/MOB-12', base)).toEqual({
+      name: 'issue',
+      issueId: 'MOB-12',
+    })
+    expect(matchRoute('/demos/tracker/nope', base)).toEqual({ name: 'notFound' })
+  })
+
+  it('names nothing for an address outside the base', () => {
+    expect(withoutBase('/issues', base)).toBeNull()
+    expect(withoutBase('/demos/tracker-two/issues', base)).toBeNull()
+    expect(matchRoute('/issues', base)).toEqual({ name: 'notFound' })
+    expect(matchRoute('/', base)).toEqual({ name: 'notFound' })
+    expect(matchRoute('/demos/other/issues', base)).toEqual({ name: 'notFound' })
   })
 })

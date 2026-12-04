@@ -114,6 +114,25 @@ function writeStored(state: AppState, seeded: readonly Appointment[]): void {
   }
 }
 
+/** The person a demo start signs in: the account the sign-in screen offers first. */
+const DEMO_ACCOUNT_ID = 'priya'
+
+/**
+ * The state of a first visit. A build that sets `VITE_DEMO_START` to `signed-in` starts as the
+ * demo person with the tour taken, so the first screen is the day. Any other build starts signed
+ * out.
+ */
+function firstState(data: Data): AppState {
+  const state = initialState(data, null)
+  if (import.meta.env.VITE_DEMO_START !== 'signed-in') return state
+  if (!data.staff.some((person) => person.id === DEMO_ACCOUNT_ID)) return state
+  return {
+    ...state,
+    accountId: DEMO_ACCOUNT_ID,
+    prefs: { ...state.prefs, toured: [DEMO_ACCOUNT_ID] },
+  }
+}
+
 /** How long the simulated work takes. A test passes zeros. */
 export interface Pace {
   /** A page's first load in a visit, in milliseconds. */
@@ -202,7 +221,7 @@ export function AppProvider({
   }, [clock])
   const [state, dispatch] = useReducer(reduce, undefined, (): AppState => {
     const stored = given === undefined ? readStored() : null
-    return { ...(stored ?? initialState(given ?? seed(), null)), ...initial }
+    return { ...(stored ?? firstState(given ?? seed())), ...initial }
   })
   // The seed the stored visits are compared with: the data a test gave, or the seed of the
   // moment the state was built against.

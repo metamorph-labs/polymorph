@@ -23,6 +23,7 @@ import type {
   Version,
 } from '../data/types'
 import { currentOf } from '../logic/library'
+import { paths } from '../router'
 
 /**
  * Everything a person changes in the studio: the pictures and their versions, the albums, the
@@ -94,6 +95,16 @@ export function fromSeed(seed: Seed): StudioState {
   }
 }
 
+/**
+ * The state of a first visit. A build that sets `VITE_DEMO_START` to `signed-in` starts as the
+ * demo person, who is the one the sign-in screen offers first. Any other build starts signed out.
+ */
+function firstState(seed: Seed): StudioState {
+  const state = fromSeed(seed)
+  if (import.meta.env.VITE_DEMO_START !== 'signed-in') return state
+  return { ...state, me: seed.people[0]?.id ?? null }
+}
+
 /** The most activity the studio keeps. */
 const ACTIVITY_KEPT = 200
 
@@ -129,7 +140,7 @@ function subjectOf(state: StudioState, ids: readonly string[]): string {
 }
 
 const hrefOf = (ids: readonly string[]): string =>
-  ids.length === 1 && ids[0] !== undefined ? `/photos/${ids[0]}` : '/library'
+  ids.length === 1 && ids[0] !== undefined ? paths.photo(ids[0]) : paths.library()
 
 export function reduce(state: StudioState, action: Action): StudioState {
   switch (action.type) {
@@ -170,7 +181,7 @@ export function reduce(state: StudioState, action: Action): StudioState {
           action.at,
           'added',
           one ? first.name : `${action.pictures.length} pictures`,
-          one ? `/photos/${first.id}` : '/library',
+          one ? paths.photo(first.id) : paths.library(),
         ),
       }
     }
@@ -301,7 +312,7 @@ export function reduce(state: StudioState, action: Action): StudioState {
           action.album.createdAt,
           'album',
           action.album.name,
-          `/albums/${action.album.id}`,
+          paths.albums(action.album.id),
         ),
       }
     case 'patchAlbum':
@@ -328,7 +339,7 @@ export function reduce(state: StudioState, action: Action): StudioState {
           action.episode.updatedAt,
           'episode',
           action.episode.title,
-          `/episodes/${action.episode.id}`,
+          paths.episode(action.episode.id),
         ),
       }
     case 'patchEpisode': {
@@ -341,7 +352,7 @@ export function reduce(state: StudioState, action: Action): StudioState {
         activity:
           action.log === undefined
             ? state.activity
-            : logged(state, action.at, action.log, next.title, `/episodes/${next.id}`),
+            : logged(state, action.at, action.log, next.title, paths.episode(next.id)),
       }
     }
     case 'deleteEpisode':
@@ -422,7 +433,7 @@ export function StudioProvider({
   const [state, dispatch] = useReducer(reduce, undefined, (): StudioState => {
     const stored = initial === undefined ? readStored() : null
     const base =
-      stored === null ? fromSeed(makeSeed(clock())) : { ...stored, loaded: false, retried: [] }
+      stored === null ? firstState(makeSeed(clock())) : { ...stored, loaded: false, retried: [] }
     return { ...base, ...initial }
   })
 

@@ -44,31 +44,56 @@ const isSection = (value: string | undefined): value is SettingsSection =>
 
 export const INBOX: View = { kind: 'folder', folder: 'inbox' }
 
+/**
+ * The address the app is served under, without its trailing slash. It is empty when the app is
+ * served at the root, so every address is then the path itself.
+ */
+export const BASE = import.meta.env.BASE_URL.replace(/\/$/, '')
+
+/** A path of the app as an address under the base. */
+export function withBase(path: string, base: string = BASE): string {
+  return `${base}${path}`
+}
+
+/** The path of the app an address names, or `null` for an address outside the base. */
+export function withoutBase(pathname: string, base: string = BASE): string | null {
+  if (base === '') return pathname
+  if (pathname === base) return '/'
+  return pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : null
+}
+
 /** A view's address, with the conversation open in it when one is. */
 export function mailPath(view: View, conversationId?: string | null): string {
-  const base = view.kind === 'folder' ? `/mail/${view.folder}` : `/mail/label/${view.labelId}`
-  return conversationId === undefined || conversationId === null
-    ? base
-    : `${base}/${encodeURIComponent(conversationId)}`
+  const list = view.kind === 'folder' ? `/mail/${view.folder}` : `/mail/label/${view.labelId}`
+  return withBase(
+    conversationId === undefined || conversationId === null
+      ? list
+      : `${list}/${encodeURIComponent(conversationId)}`,
+  )
 }
 
 export const paths = {
-  signIn: '/sign-in',
-  inbox: '/mail/inbox',
+  signIn: withBase('/sign-in'),
+  inbox: withBase('/mail/inbox'),
   folder: (folder: Folder) => mailPath({ kind: 'folder', folder }),
   label: (labelId: string) => mailPath({ kind: 'label', labelId }),
-  compose: (draftId: string) => `/compose/${encodeURIComponent(draftId)}`,
-  search: '/search',
-  thread: (conversationId: string) => `/thread/${encodeURIComponent(conversationId)}`,
-  contacts: '/contacts',
-  contact: (contactId: string) => `/contacts/${encodeURIComponent(contactId)}`,
+  compose: (draftId: string) => withBase(`/compose/${encodeURIComponent(draftId)}`),
+  search: withBase('/search'),
+  thread: (conversationId: string) => withBase(`/thread/${encodeURIComponent(conversationId)}`),
+  contacts: withBase('/contacts'),
+  contact: (contactId: string) => withBase(`/contacts/${encodeURIComponent(contactId)}`),
   settings: (section: SettingsSection = 'general') =>
-    section === 'general' ? '/settings' : `/settings/${section}`,
+    withBase(section === 'general' ? '/settings' : `/settings/${section}`),
 } as const
 
-/** The route an address names. An address that names none is `notFound`. */
-export function matchRoute(pathname: string): Route {
-  const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent)
+/**
+ * The route an address names. An address that names none is `notFound`, and so is one outside the
+ * base.
+ */
+export function matchRoute(pathname: string, base: string = BASE): Route {
+  const path = withoutBase(pathname, base)
+  if (path === null) return { name: 'notFound' }
+  const parts = path.split('/').filter(Boolean).map(decodeURIComponent)
   const [first, second, third, fourth] = parts
   if (parts.length === 0) return { name: 'mail', view: INBOX, conversationId: null }
   if (first === 'sign-in' && parts.length === 1) return { name: 'signIn' }

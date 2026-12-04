@@ -5,6 +5,7 @@ import {
 } from '@polymorph/engine/rich-text'
 
 import { ART, CROPS } from '../art/pictures'
+import { paths } from '../router'
 import library from './albums.json'
 import { EPISODES, type EpisodeScript } from './show'
 import type {
@@ -242,7 +243,7 @@ function notesOf(script: EpisodeScript): RichTextDocument {
         {
           type: 'text',
           text: 'open the picture',
-          marks: [{ type: 'link', href: `/photos/${script.cover}` }],
+          marks: [{ type: 'link', href: paths.photo(script.cover) }],
         },
         text('.'),
       ],
@@ -339,7 +340,7 @@ function buildActivity(pictures: Picture[], episodes: Episode[], albums: Album[]
       by: first.addedBy,
       verb: 'added',
       subject: held.length === 1 ? first.name : `${held.length} pictures`,
-      href: held.length === 1 ? `/photos/${first.id}` : '/library',
+      href: held.length === 1 ? paths.photo(first.id) : paths.library(),
     })
   }
   for (const picture of pictures) {
@@ -351,7 +352,7 @@ function buildActivity(pictures: Picture[], episodes: Episode[], albums: Album[]
         by: edit.by,
         verb: 'edited',
         subject: picture.name,
-        href: `/photos/${picture.id}`,
+        href: paths.photo(picture.id),
       })
     }
     if (picture.deletedAt !== null) {
@@ -372,11 +373,11 @@ function buildActivity(pictures: Picture[], episodes: Episode[], albums: Album[]
       by: album.createdBy,
       verb: 'album',
       subject: album.name,
-      href: `/albums/${album.id}`,
+      href: paths.albums(album.id),
     })
   }
   for (const episode of episodes) {
-    const href = `/episodes/${episode.id}`
+    const href = paths.episode(episode.id)
     if (episode.publishedAt !== null) {
       acts.push({
         id: `published:${episode.id}`,

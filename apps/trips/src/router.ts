@@ -21,25 +21,48 @@ export type Route =
   | { name: 'settings' }
   | { name: 'notFound' }
 
+/**
+ * The address the app is served under, without its trailing slash. It is empty when the app is
+ * served at the root, and `/demos/trips` when the build's base is `/demos/trips/`.
+ */
+export const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '')
+
+/** An address of the app under the base: the base, then the path from the app's own root. */
+export function at(path: string, base: string = BASE): string {
+  return `${base}${path}`
+}
+
+/** The path from the app's own root that an address holds, or null when it is outside the base. */
+export function under(pathname: string, base: string = BASE): string | null {
+  if (base === '') return pathname
+  if (pathname === base) return '/'
+  return pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : null
+}
+
 export const paths = {
-  signIn: '/sign-in',
-  explore: '/explore',
-  stay: (stayId: string) => `/stays/${stayId}`,
-  book: (stayId: string, step: BookStep = 'dates') => `/stays/${stayId}/book/${step}`,
-  trips: '/trips',
-  itinerary: (tripId: string) => `/trips/${tripId}`,
-  booking: (tripId: string, itemId: string) => `/trips/${tripId}/bookings/${itemId}`,
-  budget: (tripId: string) => `/trips/${tripId}/budget`,
-  assistant: '/assistant',
-  settings: '/settings',
+  signIn: at('/sign-in'),
+  explore: at('/explore'),
+  stay: (stayId: string) => at(`/stays/${stayId}`),
+  book: (stayId: string, step: BookStep = 'dates') => at(`/stays/${stayId}/book/${step}`),
+  trips: at('/trips'),
+  itinerary: (tripId: string) => at(`/trips/${tripId}`),
+  booking: (tripId: string, itemId: string) => at(`/trips/${tripId}/bookings/${itemId}`),
+  budget: (tripId: string) => at(`/trips/${tripId}/budget`),
+  assistant: at('/assistant'),
+  settings: at('/settings'),
 } as const
 
 const isStep = (value: string | undefined): value is BookStep =>
   BOOK_STEPS.includes(value as BookStep)
 
-/** The route a path names. A path that names none is `notFound`. */
-export function matchRoute(pathname: string): Route {
-  const parts = pathname.split('/').filter(Boolean).map(decodeURIComponent)
+/**
+ * The route a path names. A path that names none is `notFound`, and so is a path outside the
+ * base.
+ */
+export function matchRoute(pathname: string, base: string = BASE): Route {
+  const local = under(pathname, base)
+  if (local === null) return { name: 'notFound' }
+  const parts = local.split('/').filter(Boolean).map(decodeURIComponent)
   const [first, second, third, fourth] = parts
   if (parts.length === 0) return { name: 'explore' }
   if (parts.length === 1) {

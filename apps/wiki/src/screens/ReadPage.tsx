@@ -39,7 +39,7 @@ import { MoveDialog } from '../parts/MoveDialog'
 import { PageBody } from '../parts/PageBody'
 import { PersonLink } from '../parts/Person'
 import { When } from '../parts/When'
-import { goBack, navigate, paths, useParam } from '../router'
+import { contentHref, goBack, navigate, paths, useParam } from '../router'
 import { accountOf, isOpen, pageOf, personOf, spaceOf, threadsOf, useWiki } from '../state/store'
 import { PAGE, SHELL } from '../words'
 
@@ -413,7 +413,7 @@ export function ReadPage({ pageId }: { pageId: string }) {
                   title: source.title,
                   domain: source.origin,
                   snippet: source.snippet,
-                  ...(source.href === undefined ? {} : { href: source.href }),
+                  ...(source.href === undefined ? {} : { href: contentHref(source.href) }),
                 }))}
               />
             </Stack>

@@ -22,6 +22,7 @@ import {
 import { PEOPLE } from '../data/catalog'
 import { count } from '../format'
 import { auditWindow, filterAudit, type Cursor } from '../logic/audit'
+import { withBase } from '../router'
 import { useApp, useFirstLoad } from '../state/store'
 import { AUDIT, AUDIT_ACTION, WORDS } from '../words'
 import { useClockText } from './parts'
@@ -157,7 +158,7 @@ export function AuditPage() {
                   event.href === null ? (
                     event.target
                   ) : (
-                    <Link href={event.href}>{event.target}</Link>
+                    <Link href={withBase(event.href)}>{event.target}</Link>
                   ),
               },
               {
@@ -229,7 +230,11 @@ export function AuditPage() {
                 {
                   term: words.drawer.target,
                   detail:
-                    open.href === null ? open.target : <Link href={open.href}>{open.target}</Link>,
+                    open.href === null ? (
+                      open.target
+                    ) : (
+                      <Link href={withBase(open.href)}>{open.target}</Link>
+                    ),
                 },
                 { term: words.drawer.source, detail: words.sources[open.source] },
                 { term: words.drawer.address, detail: <Code>{open.ip}</Code> },

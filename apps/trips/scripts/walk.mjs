@@ -75,9 +75,9 @@ async function newPage({ width, height, signedIn, system, palette, mode }) {
     ([signed, sys, pal, mod]) => {
       if (signed) window.localStorage.setItem('outbound:signed-in', 'yes')
       else window.localStorage.removeItem('outbound:signed-in')
-      if (sys) window.localStorage.setItem('pm-system', sys)
-      if (pal) window.localStorage.setItem('pm-palette', pal)
-      if (mod) window.localStorage.setItem('pm-mode', mod)
+      if (sys) window.localStorage.setItem('trips:pm-system', sys)
+      if (pal) window.localStorage.setItem('trips:pm-palette', pal)
+      if (mod) window.localStorage.setItem('trips:pm-mode', mod)
     },
     [signedIn, system ?? null, palette ?? null, mode ?? null],
   )
