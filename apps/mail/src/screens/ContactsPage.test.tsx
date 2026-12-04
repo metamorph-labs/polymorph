@@ -207,7 +207,10 @@ describe('Contacts', () => {
   it('leaves the list as it was when the dialog is cancelled', async () => {
     openContacts()
     const add = screen.getByRole('button', { name: 'New contact' })
-    await userEvent.click(add)
+    // Opened from the keyboard. WebKit leaves a pressed button unfocused, so a dialog a pointer
+    // opened has no button to give focus back to.
+    add.focus()
+    await userEvent.keyboard('{Enter}')
     const dialog = await screen.findByRole('dialog', { name: 'New contact' })
     await userEvent.type(within(dialog).getByRole('textbox', { name: 'Name' }), 'Rory Callan')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))

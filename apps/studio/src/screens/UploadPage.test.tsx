@@ -5,8 +5,12 @@ import { userEvent } from 'vitest/browser'
 import { faults } from '../test/axe'
 import { open } from '../test/open'
 
+/**
+ * A PNG two pixels square. Every chunk carries its true checksum, because Firefox refuses a PNG
+ * whose pixel data fails its checksum, where Chromium and WebKit draw it.
+ */
 const PIXEL =
-  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHxcCAr7cWDkAAAAASUVORK5CYII='
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR42mPQiOr5f2KBzX8GGAMATyIJYXxwzk0AAAAASUVORK5CYII='
 
 function png(name: string): File {
   const bytes = Uint8Array.from(atob(PIXEL), (letter) => letter.charCodeAt(0))

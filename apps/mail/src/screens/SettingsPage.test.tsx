@@ -114,7 +114,10 @@ describe('General settings', () => {
   it('keeps the mailbox when the person says so, and gives focus back', async () => {
     open('/settings')
     const reset = screen.getByRole('button', { name: 'Reset the mailbox' })
-    await userEvent.click(reset)
+    // Opened from the keyboard. WebKit leaves a pressed button unfocused, so a dialog a pointer
+    // opened has no button to give focus back to.
+    reset.focus()
+    await userEvent.keyboard('{Enter}')
     const dialog = await screen.findByRole('alertdialog', { name: 'Reset the mailbox?' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Keep my changes' }))
     await vi.waitFor(() => expect(document.activeElement).toBe(reset))

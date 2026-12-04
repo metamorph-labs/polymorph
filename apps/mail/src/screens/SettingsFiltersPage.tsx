@@ -86,7 +86,9 @@ export function SettingsFiltersPage() {
         label: words.done.undo,
         onClick: () => {
           dispatch({ type: 'undo' })
-          toast({ id: 'filters-ran', title: words.done.undone, durationMs: 3000 })
+          // It takes no id. The toast dismisses the card whose action was pressed, by its id,
+          // after this runs, so words raised under that id would leave with it.
+          toast({ title: words.done.undone, durationMs: 3000 })
         },
       },
       durationMs: 8000,

@@ -169,7 +169,10 @@ describe('Filter settings', () => {
   it('keeps a filter when the person says so, and gives focus back', async () => {
     openFilters()
     const remove = screen.getByRole('button', { name: 'Delete Payroll' })
-    await userEvent.click(remove)
+    // Opened from the keyboard. WebKit leaves a pressed button unfocused, so a dialog a pointer
+    // opened has no button to give focus back to.
+    remove.focus()
+    await userEvent.keyboard('{Enter}')
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete Payroll?' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Keep it' }))
     await vi.waitFor(() => expect(document.activeElement).toBe(remove))

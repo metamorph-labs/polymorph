@@ -7,7 +7,9 @@ import { audit, open } from '../test/open'
 const rows = () => document.querySelectorAll('[role="log"] > *, [role="log"] li').length
 
 describe('Logs', () => {
-  it('tails every service and passes axe', async () => {
+  // The tail holds twenty minutes of every service's lines, and axe reads each one. WebKit takes
+  // longer over them than a test's usual limit, so this test states its own.
+  it('tails every service and passes axe', { timeout: 120_000 }, async () => {
     open('/logs/all')
     expect(await screen.findByRole('log', { name: 'All services log' })).toBeTruthy()
     expect(await audit()).toEqual([])

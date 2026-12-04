@@ -39,16 +39,14 @@ export function clockTime(at: number, clock: ClockZone): string {
   }).format(at)
 }
 
-/** A day and a time: 3 Dec, 14:05. */
+/**
+ * A day and a time: 3 Dec, 14:05. The day and the time are formatted apart and joined here,
+ * because each browser engine joins a date and a time with words of its own: one writes
+ * "3 Dec, 14:05" and another "3 Dec at 14:05".
+ */
 export function dayTime(at: number, clock: ClockZone): string {
-  return formatter(`day:${clock}`, {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-    ...zone(clock),
-  }).format(at)
+  const day = formatter(`day:${clock}`, { day: 'numeric', month: 'short', ...zone(clock) })
+  return `${day.format(at)}, ${clockTime(at, clock)}`
 }
 
 /** The zone's short name beside a time, so a reader knows which clock it is. */

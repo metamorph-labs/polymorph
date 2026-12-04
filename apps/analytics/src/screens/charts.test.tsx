@@ -12,6 +12,17 @@ import { audit, open } from '../test/open'
  */
 
 const figure = (name: string) => screen.findByRole('figure', { name })
+
+/**
+ * Moves the pointer onto the page's heading, which is above every chart. A press in an earlier
+ * test leaves the pointer where it was, and a pointer over a plot moves the chart's reading to
+ * the row under it. A test that reads a chart with the keys rests the pointer once the chart is
+ * drawn, so the keys start from no reading.
+ */
+async function restPointer(): Promise<void> {
+  await userEvent.hover(screen.getByRole('heading', { level: 1 }))
+}
+
 const draft = (def: ReportDef) => ({ initial: { drafts: { [`new:${def.kind}`]: def } } })
 const base = { range: { preset: '90d' as const }, filters: [], segmentId: null }
 
@@ -52,6 +63,7 @@ describe('Every chart a report draws', () => {
   it('reads a trend with the arrow keys, one point after another', async () => {
     open('/reports/r-signups')
     const chart = await figure('Sign-ups against last quarter')
+    await restPointer()
     const plot = chart.querySelector('[tabindex="0"]') as HTMLElement
     plot.focus()
     await userEvent.keyboard('{ArrowRight}')
@@ -66,6 +78,7 @@ describe('Every chart a report draws', () => {
   it('opens the accounts behind a point chosen with the keyboard', async () => {
     open('/reports/r-upgrades')
     const chart = await figure('Upgrades by week')
+    await restPointer()
     const plot = chart.querySelector('[tabindex="0"]') as HTMLElement
     plot.focus()
     await userEvent.keyboard('{ArrowRight}{ArrowRight}{Enter}')
@@ -76,6 +89,7 @@ describe('Every chart a report draws', () => {
   it('brushes a range of dates with the keyboard and the report takes it', async () => {
     open('/reports/r-signups')
     const chart = await figure('Sign-ups against last quarter')
+    await restPointer()
     const plot = chart.querySelector('[tabindex="0"]') as HTMLElement
     plot.focus()
     await userEvent.keyboard(

@@ -98,7 +98,10 @@ describe('Signature and reply settings', () => {
   it('keeps the signature when the dialog is cancelled, and gives focus back', async () => {
     openReplies()
     const edit = screen.getByRole('button', { name: 'Edit work signature' })
-    await userEvent.click(edit)
+    // Opened from the keyboard. WebKit leaves a pressed button unfocused, so a dialog a pointer
+    // opened has no button to give focus back to.
+    edit.focus()
+    await userEvent.keyboard('{Enter}')
     const dialog = await screen.findByRole('dialog', { name: 'Work signature' })
     const field = within(dialog).getByRole('textbox', {
       name: 'Signature for maya@haldenrowe.example',
