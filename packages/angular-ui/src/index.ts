@@ -129,7 +129,13 @@ export type {
   FirstDayOfWeek,
 } from './controls/Calendar'
 export { Card } from './structure/Card'
-export type { CardElement, CardHeadingLevel, CardPatch, CardProps } from './structure/Card'
+export type {
+  CardElement,
+  CardHeadingLevel,
+  CardPatch,
+  CardProps,
+  CardSize,
+} from './structure/Card'
 export { Carousel } from './structure/Carousel'
 export type { CarouselProps, CarouselSlide } from './structure/Carousel'
 export { ChatMessage } from './ai/ChatMessage'
@@ -240,7 +246,7 @@ export type { FunnelChartProps } from './charts/FunnelChart'
 export { Grid } from './layout/Grid'
 export type { GridAlign, GridColumns, GridElement, GridProps } from './layout/Grid'
 export { Heading } from './structure/Heading'
-export type { HeadingLevel, HeadingProps } from './structure/Heading'
+export type { HeadingLevel, HeadingProps, HeadingSize } from './structure/Heading'
 export { Heatmap } from './charts/Heatmap'
 export type { HeatmapProps } from './charts/Heatmap'
 export { Hero } from './structure/Hero'

@@ -106,8 +106,9 @@
 }
 
 /* The header row of a record (`leading`, `description`, `trailing`), as List.Item draws its
-   row: the mark, the name over its line, and the part at the row's end, centred on one
-   another. It has the room under it a title alone has. */
+   row: the mark, the name over its line, and the part at the row's end. The mark is centred on
+   the text, and the part stands on the name's first line (`.trailing` below). It has the room
+   under it a title alone has. */
 .header {
   display: flex;
 

@@ -655,9 +655,7 @@ aria-hidden="true"
 [attr.class]="e191()"
 role="status"
 aria-live="polite"
->@if (e192()) {<span
-[attr.key]="e193()"
->{{ e194() }}</span>}</div>
+>@if (e192()) {@for (keyed of e193(); track keyed.key) {<span>{{ e194() }}</span>}}</div>
 @if (e195()) {<input
 type="hidden"
 [attr.name]="e196()"
@@ -3226,7 +3224,7 @@ export class RichTextInput {
 
   protected e193() {
     if (!(this.said.value.text !== '')) return undefined as never
-    return this.said.value.at
+    return [{ key: this.said.value.at }]
   }
 
   protected e194() {

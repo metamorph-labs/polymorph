@@ -22,6 +22,8 @@ export type CardElement = NonNullable<CardProps['as']>
 
 export type CardHeadingLevel = NonNullable<CardProps['headingLevel']>
 
+export type CardSize = NonNullable<CardProps['size']>
+
 export interface CardPatch {
   p?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10
   px?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10

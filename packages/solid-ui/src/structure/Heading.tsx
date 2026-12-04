@@ -13,6 +13,8 @@ import styles from '@polymorph/recipes/structure/heading.module.css'
 
 export type HeadingLevel = NonNullable<HeadingProps['level']>
 
+export type HeadingSize = NonNullable<HeadingProps['size']>
+
 export interface HeadingProps {
   children: JSX.Element
   /**

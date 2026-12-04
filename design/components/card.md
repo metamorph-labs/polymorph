@@ -84,7 +84,9 @@ grid of records is not a grid of sections.
 name, as List's line is one step under its title.
 
 **The row.** The header is one row: the mark, the name over its line, and the trailing part at
-the row's end, centred on one another, `--pm-space-3` apart, as a List row. It sits before the
+the row's end, `--pm-space-3` apart, as a List row. The mark is centred on the text. The
+trailing part stands on the name's first line, one name line tall, so beside a name of two lines
+it reads as the name's status and does not sit between the name and its line. It sits before the
 children with the room a title alone has under it (`--pm-space-4`, or `--pm-space-3` in a small
 card), and in a card with no children it has none, so the card's inset is the same on every
 side.
@@ -114,7 +116,8 @@ draw no Card title. A record inside one of them is a List.Item, because cards do
 
 On iOS and Android the record is drawn the same way: the header row before the children, the
 name in Heading's `md` step, the line under it, the mark and the trailing part beside them at
-their own size, and the text wrapping in the width they leave. The trailing part stays in the
+their own size, and the text wrapping in the width they leave. The trailing part is centred on
+the text there, as the mark is, and not on the name's first line. The trailing part stays in the
 row on a phone, where a card is as wide as the screen. The pressable layer of a linked card
 covers the header, as it covers the body. `size` gives the pane inset there too.
 
@@ -210,6 +213,7 @@ hands it to the link. VoiceOver and TalkBack reach the link by its `label`, afte
 | header text | a column · gap `--pm-space-1` · grows from `min(2 × --pm-space-10, 60%)` · no minimum width · a long word breaks, so the header never widens the card |
 | description | `text.sm` quartet · `--pm-text-secondary` · no margin |
 | leading, trailing | never shrink · the trailing part keeps the row's end when it wraps to a line of its own |
+| trailing | `align-self: flex-start` · min-block-size one line of the name (`text.md`'s line height × its size), its content centred in it |
 | interactive hover | shadow steps one rung up the ladder to `var(--pm-shadow-overlay), var(--pm-shadow-inset-top)`, and the border to `--pm-border-default` (one step up, as Input's hover does; in flat systems, whose shadows resolve to `none`, this is the whole hover) · `cursor: pointer` · transitions per Button's shared state-feedback list, so `box-shadow` animates with the colours |
 | interactive focus | the shared focus ring (conventions §4) drawn **on the card** via `:has(.cover:focus-visible)`. The link takes focus, but the card is what the eye tracks. A control in the media draws its own ring, and the card draws none for it |
 | with media | root: padding `0` · `overflow: clip`, so what it holds follows its corners. Media: a block, no padding. Body: padding `--pm-inset-surface`, or the padding patch |

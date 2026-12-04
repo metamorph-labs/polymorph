@@ -1083,7 +1083,8 @@ method of the class (`e3(tab)`), its loop variables its parameters, and each han
 TypeScript narrows its values as it narrows them in the template of another framework. A loop's
 row methods type their item by the list method's return (`Each<ReturnType<Tabs['e5']>>`). A
 condition is `@if`, a loop `@for` tracked by the description's key over the row's own item and
-index, a tag a prop chooses an `@switch` with one branch per tag the prop's type names, a portal
+index, an element with a `key` the one row of an `@for` over that key (`track keyed.key`), so a
+new key makes the element again as Vue's `:key` does, a tag a prop chooses an `@switch` with one branch per tag the prop's type names, a portal
 the foundation's `pmPortal`, and a node inside a value the foundation's `pmRender`. Angular keeps a
 space where whitespace touches text, so the renderer puts each line break inside a tag or between
 two elements, never beside text. The template is written as Prettier would not, so it carries a

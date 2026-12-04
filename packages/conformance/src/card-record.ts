@@ -116,11 +116,17 @@ export function cardRecordLaw({ shell, adapter }: CardRecordLaw): void {
       expect(px(line.fontSize)).toBeCloseTo(token('--pm-text-sm-size').length, 1)
       expect(line.color).toBe(token('--pm-text-secondary').colour)
 
-      // One row: the mark and the status centred on the text, the status at the row's end.
+      // One row: the mark centred on the text, and the status at the row's end, centred on the
+      // name's first line, so it reads as the name's status and not as the line's.
       const centre = (element: Element) => box(element).top + box(element).height / 2
       const text = (title as HTMLElement).parentElement as HTMLElement
       expect(Math.abs(centre(leading) - centre(text))).toBeLessThan(1)
-      expect(Math.abs(centre(trailing) - centre(text))).toBeLessThan(1)
+      const nameLine = px(getComputedStyle(title as HTMLElement).lineHeight)
+      const firstLine = box(title as HTMLElement).top + nameLine / 2
+      expect(
+        Math.abs(centre(trailing) - firstLine),
+        'the status is on the name’s first line',
+      ).toBeLessThan(1)
       expect(box(leading).right).toBeLessThanOrEqual(box(text).left)
       expect(Math.abs(box(trailing).right - box(header).right)).toBeLessThan(1)
     })

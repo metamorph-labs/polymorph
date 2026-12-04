@@ -238,17 +238,23 @@ export function pageTitleLaw({ shell, mount }: PageTitleLaw): void {
           await userEvent.keyboard('Acme')
           oneHeading(TITLE)
           outsideHeading()
+          // The `<h1>` and the field share the title row's one cell. The `<h1>` stays in the flow,
+          // across the cell, clipped to nothing and one pixel high, and the field fills the cell.
           const h1 = headings()[0] as HTMLElement
-          expect(h1.getBoundingClientRect().width, 'the h1 is visually hidden').toBeLessThanOrEqual(
-            1,
-          )
-          // The `<h1>` leaves the layout, so the field takes the whole title row.
+          expect(getComputedStyle(h1).clipPath, 'the h1 is clipped to nothing').toBe('inset(50%)')
+          const named = h1.getBoundingClientRect()
+          expect(named.height, 'the h1 is one pixel high').toBeCloseTo(1, 1)
           const row = (h1.parentElement as HTMLElement).getBoundingClientRect()
-          const edit = input.closest('[data-member="inline-edit"]') as HTMLElement
-          expect(
-            Math.abs(edit.getBoundingClientRect().width - row.width),
-            'the field takes the title row',
-          ).toBeLessThan(0.5)
+          expect(Math.abs(named.width - row.width), 'the h1 is in the flow').toBeLessThan(0.5)
+          const edit = (
+            input.closest('[data-member="inline-edit"]') as HTMLElement
+          ).getBoundingClientRect()
+          expect(Math.abs(edit.left - named.left), 'the field is in the h1’s cell').toBeLessThan(
+            0.5,
+          )
+          expect(Math.abs(edit.width - row.width), 'the field takes the title row').toBeLessThan(
+            0.5,
+          )
         })
 
         it('reports the new text once, holds the field while the save is pending, and returns focus to the edit control', async () => {

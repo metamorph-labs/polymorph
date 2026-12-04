@@ -1352,6 +1352,23 @@ export function renderAngularMember(
   }
 
   const renderElement = (node: ElementNode, at: At): Markup => {
+    // A description's `key` replaces the element when it changes. An Angular template has no
+    // key on an element, so the element is the one row of a loop over its key, which a new key
+    // makes again. The row is tracked by a property of its item: a loop tracked by the item itself
+    // warns in development each time it makes every row again.
+    if (node.attrs !== undefined && Object.hasOwn(node.attrs, 'key')) {
+      const { key: by, ...attrs } = node.attrs
+      if (at.loops.some((loop) => loop.name === 'keyed')) {
+        throw new Error(
+          `shells: ${shell.member} keys an element inside a loop over "keyed", the name its key's loop takes`,
+        )
+      }
+      const keyed = value(by as Expr, at, (code) => `[{ key: ${code} }]`)
+      return {
+        text: `@for (keyed of ${keyed}; track keyed.key) {${renderElement({ ...node, attrs }, at).text}}`,
+        inline: false,
+      }
+    }
     if (typeof node.tag === 'string') {
       if (/^[A-Z]/.test(node.tag)) return renderForeignElement(node.tag, node, at)
       return renderPlain(node.tag, node, at, [])

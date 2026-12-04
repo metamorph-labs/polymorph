@@ -7,6 +7,7 @@ export default describeMember({
   recipe: 'structure/heading',
   types: {
     HeadingLevel: "NonNullable<HeadingProps['level']>",
+    HeadingSize: "NonNullable<HeadingProps['size']>",
   },
   defaults: { level: '2' },
   template: el(

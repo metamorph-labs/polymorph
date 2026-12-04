@@ -160,9 +160,7 @@ role="toolbar"
 role="status"
 aria-live="polite"
 [pmRef]="status"
->@if (e16()) {<span
-[attr.key]="e17()"
->{{ e18() }}</span>}</div>}</div>`,
+>@if (e16()) {@for (keyed of e17(); track keyed.key) {<span>{{ e18() }}</span>}}</div>}</div>`,
 })
 export class RichTextContent {
   /**
@@ -663,7 +661,7 @@ export class RichTextContent {
   protected e17() {
     if (!this.offering.value) return undefined as never
     if (!(this.said.value.text !== '')) return undefined as never
-    return this.said.value.at
+    return [{ key: this.said.value.at }]
   }
 
   protected e18() {

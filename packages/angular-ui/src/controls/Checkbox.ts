@@ -96,13 +96,12 @@ data-member="checkbox"
 [attr.class]="e16()"
 [attr.data-state]="e17()"
 [pmRef]="indicator"
-><span
-[attr.class]="e18()"
-[attr.key]="e19()"
+>@for (keyed of e18(); track keyed.key) {<span
+[attr.class]="e19()"
 ><pm-icon
 [name]="e20()"
 size="sm"
-></pm-icon></span></span>}</button>} @else {<!-- row -->
+></pm-icon></span>}</span>}</button>} @else {<!-- row -->
 <label
 [attr.class]="e21()"
 [attr.data-state]="e22()"
@@ -136,13 +135,12 @@ data-member="checkbox"
 [attr.class]="e36()"
 [attr.data-state]="e37()"
 [pmRef]="indicator"
-><span
-[attr.class]="e38()"
-[attr.key]="e39()"
+>@for (keyed of e38(); track keyed.key) {<span
+[attr.class]="e39()"
 ><pm-icon
 [name]="e40()"
 size="sm"
-></pm-icon></span></span>}</button>
+></pm-icon></span>}</span>}</button>
 <!-- label -->
 <span
 [attr.class]="e41()"
@@ -381,13 +379,13 @@ export class Checkbox {
   protected e18() {
     if (!(this.$p.label === undefined)) return undefined as never
     if (!this.indicatorPresent.value()) return undefined as never
-    return styles.glyph
+    return [{ key: this.glyph.value }]
   }
 
   protected e19() {
     if (!(this.$p.label === undefined)) return undefined as never
     if (!this.indicatorPresent.value()) return undefined as never
-    return this.glyph.value
+    return styles.glyph
   }
 
   protected e20(): IconProps['name'] {
@@ -505,13 +503,13 @@ export class Checkbox {
   protected e38() {
     if (this.$p.label === undefined) return undefined as never
     if (!this.indicatorPresent.value()) return undefined as never
-    return styles.glyph
+    return [{ key: this.glyph.value }]
   }
 
   protected e39() {
     if (this.$p.label === undefined) return undefined as never
     if (!this.indicatorPresent.value()) return undefined as never
-    return this.glyph.value
+    return styles.glyph
   }
 
   protected e40(): IconProps['name'] {

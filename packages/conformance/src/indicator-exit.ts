@@ -137,7 +137,7 @@ export function indicatorExitLaw(law: IndicatorExitLaw): void {
       const box = one(root, '[role="checkbox"]')
       const indicator = await vi.waitFor(() => one(box, '[data-state="indeterminate"]'))
       const dash = await vi.waitFor(() => {
-        const glyph = indicator.querySelector('[data-icon="indeterminate"]')?.parentElement
+        const glyph = indicator.querySelector('[data-icon="indeterminate"]')?.closest('span')
         if (glyph === null || glyph === undefined) throw new Error('the box draws no dash')
         return glyph
       })
@@ -146,7 +146,9 @@ export function indicatorExitLaw(law: IndicatorExitLaw): void {
       // The new glyph's pop is read as it is drawn, before a frame can end it.
       let popped: boolean | undefined
       const drawn = new MutationObserver(() => {
-        const check = indicator.querySelector('[data-icon="confirm"]')?.parentElement
+        // The glyph is the span around the icon. Angular draws the icon inside an element of
+        // its own, so the span is not always the icon's parent.
+        const check = indicator.querySelector('[data-icon="confirm"]')?.closest('span')
         if (popped !== undefined || check === null || check === undefined) return
         popped = check.getAnimations().some((animation) => animation instanceof CSSAnimation)
       })

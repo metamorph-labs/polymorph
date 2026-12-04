@@ -135,7 +135,13 @@ export type {
   FirstDayOfWeek,
 } from './controls/Calendar.vue'
 export { default as Card } from './structure/Card.vue'
-export type { CardElement, CardHeadingLevel, CardPatch, CardProps } from './structure/Card.vue'
+export type {
+  CardElement,
+  CardHeadingLevel,
+  CardPatch,
+  CardProps,
+  CardSize,
+} from './structure/Card.vue'
 export { default as Carousel } from './structure/Carousel.vue'
 export type { CarouselProps, CarouselSlide } from './structure/Carousel.vue'
 export { default as ChatMessage } from './ai/ChatMessage.vue'
@@ -257,7 +263,7 @@ export type { FunnelChartProps } from './charts/FunnelChart.vue'
 export { default as Grid } from './layout/Grid.vue'
 export type { GridAlign, GridColumns, GridElement, GridProps } from './layout/Grid.vue'
 export { default as Heading } from './structure/Heading.vue'
-export type { HeadingLevel, HeadingProps } from './structure/Heading.vue'
+export type { HeadingLevel, HeadingProps, HeadingSize } from './structure/Heading.vue'
 export { default as Heatmap } from './charts/Heatmap.vue'
 export type { HeatmapProps } from './charts/Heatmap.vue'
 export { default as Hero } from './structure/Hero.vue'

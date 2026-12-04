@@ -12,6 +12,8 @@ import styles from '@polymorph/recipes/structure/heading.module.css'
 
 export type HeadingLevel = NonNullable<HeadingProps['level']>
 
+export type HeadingSize = NonNullable<HeadingProps['size']>
+
 /** Section headings, levels 2 to 4, for a working screen: the inputs it takes, by the React member's prop names. */
 export interface HeadingProps {
   /**

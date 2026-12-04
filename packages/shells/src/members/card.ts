@@ -195,6 +195,7 @@ export default describeMember({
   types: {
     CardElement: "NonNullable<CardProps['as']>",
     CardHeadingLevel: "NonNullable<CardProps['headingLevel']>",
+    CardSize: "NonNullable<CardProps['size']>",
 
     CardPatch:
       "{ p?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10; px?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10; py?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10; radius?: 'none' | 'sm' | 'md' | 'lg' | 'pill' }",

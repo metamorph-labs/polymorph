@@ -120,26 +120,26 @@ icon="next"
 [disabled]="e9()"
 (click)="h4()"
 ></pm-button></div>
-<!-- grid -->
+@for (keyed of e10(); track keyed.key) {<!-- grid -->
 <table
-[pmSpread]="e10()"
+[pmSpread]="e11()"
 ><thead
 aria-hidden="true"
-><tr>@for (weekday of e11(); track e12(weekday)) {<th
+><tr>@for (weekday of e12(); track e13(weekday)) {<th
 scope="col"
-[attr.aria-label]="e12(weekday)"
+[attr.aria-label]="e13(weekday)"
 ><span
 aria-hidden="true"
->{{ e13(weekday) }}</span></th>}</tr></thead>
-<tbody>@for (week of e14(); track e15($index); let at = $index) {<tr>@for (day of e16(week); track e17(day)) {@if (e18(day)) {<td></td>} @else {<td
-[attr.class]="e19(day)"
+>{{ e14(weekday) }}</span></th>}</tr></thead>
+<tbody>@for (week of e15(); track e16($index); let at = $index) {<tr>@for (day of e17(week); track e18(day)) {@if (e19(day)) {<td></td>} @else {<td
+[attr.class]="e20(day)"
 role="gridcell"
-[attr.aria-disabled]="e20(day)"
-[attr.aria-selected]="e21(day)"
+[attr.aria-disabled]="e21(day)"
+[attr.aria-selected]="e22(day)"
 ><!-- day -->
 <div
-[pmSpread]="e22(day)"
->{{ e23(day) }}</div></td>}}</tr>}</tbody></table></div>`,
+[pmSpread]="e23(day)"
+>{{ e24(day) }}</div></td>}}</tr>}</tbody></table>}</div>`,
 })
 export class Calendar {
   /**
@@ -386,74 +386,77 @@ export class Calendar {
   }
 
   protected e10() {
+    return [{ key: this.api.value.visibleRange.start.toString() }]
+  }
+
+  protected e11() {
     return mergeParts(this.api.value.getTableProps(), {
       class: styles.grid,
-      key: this.api.value.visibleRange.start.toString(),
       tabindex: undefined,
       'aria-label': this.named.value,
       'data-travel': this.travel.value,
     })
   }
 
-  e11() {
+  e12() {
     return this.api.value.weekDays
   }
 
-  protected e12(weekday: Each<ReturnType<Calendar['e11']>>) {
+  protected e13(weekday: Each<ReturnType<Calendar['e12']>>) {
     return weekday.long
   }
 
-  protected e13(weekday: Each<ReturnType<Calendar['e11']>>) {
+  protected e14(weekday: Each<ReturnType<Calendar['e12']>>) {
     return weekday.short
   }
 
-  e14() {
+  e15() {
     return this.weeks.value
   }
 
-  protected e15(at: number) {
+  protected e16(at: number) {
     return at
   }
 
-  e16(week: Each<ReturnType<Calendar['e14']>>) {
+  e17(week: Each<ReturnType<Calendar['e15']>>) {
     return week
   }
 
-  protected e17(day: Each<ReturnType<Calendar['e16']>>) {
+  protected e18(day: Each<ReturnType<Calendar['e17']>>) {
     return day.date.toString()
   }
 
-  protected e18(day: Each<ReturnType<Calendar['e16']>>) {
+  protected e19(day: Each<ReturnType<Calendar['e17']>>) {
     return day.outside
   }
 
-  protected e19(day: Each<ReturnType<Calendar['e16']>>) {
+  protected e20(day: Each<ReturnType<Calendar['e17']>>) {
     if (day.outside) return undefined as never
     return styles.cell
   }
 
-  protected e20(day: Each<ReturnType<Calendar['e16']>>) {
+  protected e21(day: Each<ReturnType<Calendar['e17']>>) {
     if (day.outside) return undefined as never
     return !day.selectable ? 'true' : undefined
   }
 
-  protected e21(day: Each<ReturnType<Calendar['e16']>>) {
+  protected e22(day: Each<ReturnType<Calendar['e17']>>) {
     if (day.outside) return undefined as never
     return day.selected ? 'true' : undefined
   }
 
-  protected h5(day: Each<ReturnType<Calendar['e16']>>): void {
+  protected h5(day: Each<ReturnType<Calendar['e17']>>): void {
     if (day.outside) return
     this.api.value.setFocusedValue(day.date)
   }
 
-  protected h6($event: KeyboardEvent, day: Each<ReturnType<Calendar['e16']>>): void {
+  protected h6($event: KeyboardEvent, day: Each<ReturnType<Calendar['e17']>>): void {
     if (day.outside) return
     if ($event.key === ' ' && day.selectable)
       void ($event.preventDefault(), this.api.value.setValue([day.date]))
   }
 
-  protected e22(day: Each<ReturnType<Calendar['e16']>>) {
+  protected e23(day: Each<ReturnType<Calendar['e17']>>) {
     if (day.outside) return undefined as never
     return mergeParts(this.api.value.getDayTableCellTriggerProps({ value: day.date }), {
       class: styles.day,
@@ -470,7 +473,7 @@ export class Calendar {
     })
   }
 
-  protected e23(day: Each<ReturnType<Calendar['e16']>>) {
+  protected e24(day: Each<ReturnType<Calendar['e17']>>) {
     if (day.outside) return undefined as never
     return day.date.day
   }

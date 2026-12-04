@@ -139,7 +139,13 @@ export type {
   FirstDayOfWeek,
 } from './controls/Calendar.svelte'
 export { default as Card } from './structure/Card.svelte'
-export type { CardElement, CardHeadingLevel, CardPatch, CardProps } from './structure/Card.svelte'
+export type {
+  CardElement,
+  CardHeadingLevel,
+  CardPatch,
+  CardProps,
+  CardSize,
+} from './structure/Card.svelte'
 export { default as Carousel } from './structure/Carousel.svelte'
 export type { CarouselProps, CarouselSlide } from './structure/Carousel.svelte'
 export { default as ChatMessage } from './ai/ChatMessage.svelte'
@@ -265,7 +271,7 @@ export type { FunnelChartProps } from './charts/FunnelChart.svelte'
 export { default as Grid } from './layout/Grid.svelte'
 export type { GridAlign, GridColumns, GridElement, GridProps } from './layout/Grid.svelte'
 export { default as Heading } from './structure/Heading.svelte'
-export type { HeadingLevel, HeadingProps } from './structure/Heading.svelte'
+export type { HeadingLevel, HeadingProps, HeadingSize } from './structure/Heading.svelte'
 export { default as Heatmap } from './charts/Heatmap.svelte'
 export type { HeatmapProps } from './charts/Heatmap.svelte'
 export { default as Hero } from './structure/Hero.svelte'

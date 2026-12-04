@@ -297,6 +297,16 @@ describe('the Angular renderer writes the anatomy as a template over the classâ€
       "@switch (e1()) {\n@case ('section') {<section></section>}\n@default {<div></div>}\n}",
     )
   })
+
+  it('makes an element whose `key` changes again, as the one row of a loop tracked by the key', () => {
+    const source = probe(
+      { template: el('div', {}, [el('table', { attrs: { key: 'label', role: "'grid'" } })]) },
+      [{ name: 'label', type: 'string', optional: false }],
+    )
+    expect(source).toMatch(/@for \(keyed of e\d+\(\); track keyed\.key\) \{<table/)
+    expect(source).toContain('return [{ key: this.label() }]')
+    expect(source).not.toContain('attr.key')
+  })
 })
 
 describe('the Angular renderer writes a member whose React variants differ in their value', () => {
