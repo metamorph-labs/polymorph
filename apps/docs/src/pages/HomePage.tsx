@@ -59,10 +59,21 @@ sampled desktop  1440×900
 No layout faults.`
 
 /** What the same vocabulary is drawn by: the web renderers, then the two native ones. */
-const PLATFORMS = Object.entries(LOGO_MARKS).map(([name, d]) => ({
-  name,
-  mark: { viewBox: LOGO_BOX, d },
-}))
+const PLATFORM_NAMES = [
+  'React',
+  'Vue',
+  'Svelte',
+  'Solid',
+  'Angular',
+  'Web Components',
+  'iOS',
+  'Android',
+] as const
+
+const PLATFORMS = PLATFORM_NAMES.map((name) => {
+  const d = (LOGO_MARKS as Record<string, string | undefined>)[name]
+  return d ? { name, mark: { viewBox: LOGO_BOX, d } } : { name }
+})
 
 /** A destination's command to start a new app, from the install page's own list. */
 function startCommand(value: string): string {
