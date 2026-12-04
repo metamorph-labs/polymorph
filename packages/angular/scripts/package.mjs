@@ -20,7 +20,10 @@
  *     that exports its class names and its rules; point the import at it and
  *     add the rules to the component's `styles`. A recipe is compiled through
  *     the reach-through transform, so a selector that reads a parent or a
- *     sibling also matches through a member's host.
+ *     sibling also matches through a member's host. The rules are minified as
+ *     an application's Vite build minifies a stylesheet, because the Angular
+ *     CLI adds a library component's `styles` to the application's JavaScript
+ *     as the library wrote them, and a recipe's comments would ship with it.
  *  3. Compile with `ngc` in partial mode into `dist/`, with declarations. A
  *     workspace package the source imports is read from its published
  *     declarations, so only this package is emitted.
@@ -37,6 +40,7 @@
  * The vocabulary's base layer (`@polymorph/recipes/base.css`) ships as
  * `dist/base.css`, which an application lists among its global styles.
  */
+import { Buffer } from 'node:buffer'
 import { execFileSync } from 'node:child_process'
 import {
   cpSync,
@@ -63,6 +67,8 @@ const ENGINE_DIST = join(ROOT, 'packages/engine/dist/types')
 
 const require = createRequire(join(PACKAGE, 'package.json'))
 const { build, preprocessCSS, resolveConfig } = await import(require.resolve('vite'))
+// Vite's own CSS minifier, which it runs over an application's stylesheets in a production build.
+const { transform: transformCss } = createRequire(require.resolve('vite'))('lightningcss')
 // The recipes as the Angular members need them: each selector that reads a
 // parent or a sibling also matches through a member's host (`data-pm-host`).
 const { ANGULAR_HOST, reachThroughCss } = await import(
@@ -118,7 +124,11 @@ async function sheet(path) {
   const module = join(STAGE, `${local}.ts`)
   const entry = {
     module,
-    css: result.code,
+    css: transformCss({
+      filename: path,
+      code: Buffer.from(result.code),
+      minify: true,
+    }).code.toString(),
     deps: [...(result.deps ?? [])].filter((dep) => dep.endsWith('.css')),
   }
   sheets.set(path, entry)
@@ -129,7 +139,7 @@ async function sheet(path) {
       `/** The class names of \`${relative(ROOT, path)}\`, compiled, and its rules. */`,
       `const classes: { readonly [name: string]: string } = ${JSON.stringify(result.modules ?? {})}`,
       'export default classes',
-      `export const css = ${JSON.stringify(result.code)}`,
+      `export const css = ${JSON.stringify(entry.css)}`,
       '',
     ].join('\n'),
   )

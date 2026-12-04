@@ -163,11 +163,21 @@ describe('the build of @polymorph/angular-ui', () => {
 
   it('compiles the recipes through the reach-through transform, so a rule reaches through a host', () => {
     const bundle = readFileSync(BUNDLE, 'utf8')
-    // Grid's column span is read over `.grid > *`, which a member's host stands in.
+    // Grid's column span is read over `.grid > *`, which a member's host stands in. The rules are
+    // minified, so the combinator has no spaces.
     const grid = declarationOf(bundle, 'Grid')
-    expect(grid, 'Grid’s styles reach through a host').toContain(':where([data-pm-host]) > *')
+    expect(grid, 'Grid’s styles reach through a host').toContain(':where([data-pm-host])>*')
     const row = declarationOf(bundle, 'SettingsRow')
     expect(row, 'SettingsRow’s rule reaches through a host').toContain(':where([data-pm-host])')
+  })
+
+  it('minifies the styles, so no comment of a recipe ships in an application’s script', () => {
+    const bundle = readFileSync(BUNDLE, 'utf8')
+    const styles = [...bundle.matchAll(/styles: \[((?:\s*"(?:[^"\\]|\\.)*",?)+)\s*\]/g)].map(
+      ([, strings]) => strings,
+    )
+    expect(styles.length).toBeGreaterThan(100)
+    expect(styles.filter((strings) => strings.includes('/*'))).toEqual([])
   })
 
   it('declares its source entry, which imports the base layer, as having side effects', () => {

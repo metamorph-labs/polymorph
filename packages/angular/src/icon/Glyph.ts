@@ -7,12 +7,15 @@ import {
   ViewEncapsulation,
 } from '@angular/core'
 
-import { isIconRole, sayUnknownIconRole, type IconRole } from '@polymorph/engine'
+import { sayUnknownGlyph, type IconRole } from '@polymorph/engine'
 
 import { devWarning } from '../conventions/dev'
 
 import { Spread } from '../zag/spread'
 import { GLYPHS } from './glyphs'
+
+/** Angular's development flag, which the Angular CLI defines as `false` in a production build. */
+declare const ngDevMode: unknown
 
 /**
  * Draws a role's glyph inside its `<svg>` (`design/components/icon.md`):
@@ -59,10 +62,13 @@ export class Glyph {
   readonly pmGlyph = input.required<IconRole>()
   protected readonly drawing = computed(() => {
     const glyph = this.pmGlyph()
-    return isIconRole(glyph) ? GLYPHS[glyph] : []
+    return Object.hasOwn(GLYPHS, glyph) ? GLYPHS[glyph] : []
   })
 
   constructor() {
-    effect(() => sayUnknownIconRole(this.pmGlyph(), devWarning))
+    // A production build says nothing, so it creates no effect, and Angular's `effect` and the
+    // message stay out of a page whose other members use neither.
+    if (typeof ngDevMode === 'undefined' || ngDevMode)
+      effect(() => sayUnknownGlyph(this.pmGlyph(), GLYPHS, devWarning))
   }
 }

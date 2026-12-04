@@ -8,15 +8,15 @@
     "css": 6
   },
   "list-page": {
-    "js": 78,
+    "js": 79,
     "css": 8
   },
   "dialog": {
-    "js": 88,
+    "js": 89,
     "css": 7
   },
   "runtime-engine": {
-    "js": 54,
+    "js": 55,
     "css": 1
   },
   "vue-button": {
@@ -28,11 +28,11 @@
     "css": 6
   },
   "solid-button": {
-    "js": 19,
+    "js": 20,
     "css": 6
   },
   "angular-button": {
-    "js": 108,
+    "js": 100,
     "css": 5
   },
   "agent-bridge": {
@@ -40,19 +40,19 @@
     "css": 7
   },
   "elements-button": {
-    "js": 45,
-    "css": 49
+    "js": 46,
+    "css": 52
   },
   "elements-all": {
-    "js": 600,
-    "css": 49
+    "js": 603,
+    "css": 52
   },
   "elements-agent": {
     "js": 48,
-    "css": 49
+    "css": 52
   },
   "elements-screen": {
     "js": 91,
-    "css": 49
+    "css": 52
   }
 }

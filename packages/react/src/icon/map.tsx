@@ -110,7 +110,14 @@ import {
   type IconNode,
 } from 'lucide'
 
-import { devWarning, isIconRole, sayUnknownIconRole, type IconRole } from '@polymorph/engine'
+import { devWarning, sayUnknownGlyph, type IconRole } from '@polymorph/engine'
+
+/**
+ * `process.env.NODE_ENV` is the bare member expression an application's bundler replaces, so a
+ * production build drops the gateway's warning and its message. It is declared here, because this
+ * package compiles with no ambient environment types.
+ */
+declare const process: { env: { NODE_ENV?: string } }
 
 /** One glyph: the SVG elements that draw it, each as a tag and its attributes. */
 export type Glyph = IconNode
@@ -300,8 +307,8 @@ export function GlyphSvg({
   glyph,
   ...props
 }: { glyph: IconRole } & Omit<SVGProps<SVGSVGElement>, 'children'>) {
-  sayUnknownIconRole(glyph, devWarning)
-  const drawing = isIconRole(glyph) ? ICON_MAP[glyph] : []
+  if (process.env.NODE_ENV !== 'production') sayUnknownGlyph(glyph, ICON_MAP, devWarning)
+  const drawing = Object.hasOwn(ICON_MAP, glyph) ? ICON_MAP[glyph] : []
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

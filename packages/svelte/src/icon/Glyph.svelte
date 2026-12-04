@@ -1,3 +1,12 @@
+<script module lang="ts">
+  /**
+   * `process.env.NODE_ENV` is the bare member expression an application's bundler replaces, so a
+   * production build drops the gateway's warning and its message. It is declared here, because
+   * this package compiles with no ambient environment types.
+   */
+  declare const process: { env: { NODE_ENV?: string } }
+</script>
+
 <script lang="ts">
   /**
    * Draws a role's glyph: the `<svg>` around its elements
@@ -16,15 +25,16 @@
    * `<svg>` with nothing in it rather than throwing, which would take the page
    * around it down, and a development build says so once for the name.
    */
-  import { devWarning, isIconRole, sayUnknownIconRole, type IconRole } from '@polymorph/engine'
+  import { devWarning, sayUnknownGlyph, type IconRole } from '@polymorph/engine'
 
   import { GLYPHS } from './glyphs'
 
   let { glyph, ...rest }: { glyph: IconRole; [attribute: string]: unknown } = $props()
 
-  const drawing = $derived(isIconRole(glyph) ? GLYPHS[glyph] : [])
+  const drawing = $derived(Object.hasOwn(GLYPHS, glyph) ? GLYPHS[glyph] : [])
 
-  $effect(() => sayUnknownIconRole(glyph, devWarning))
+  if (process.env.NODE_ENV !== 'production')
+    $effect(() => sayUnknownGlyph(glyph, GLYPHS, devWarning))
 </script>
 
 <svg

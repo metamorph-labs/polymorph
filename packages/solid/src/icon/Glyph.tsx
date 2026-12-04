@@ -1,9 +1,16 @@
 import { createEffect, For, splitProps, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 
-import { devWarning, isIconRole, sayUnknownIconRole, type IconRole } from '@polymorph/engine'
+import { devWarning, sayUnknownGlyph, type IconRole } from '@polymorph/engine'
 
 import { GLYPHS } from './glyphs'
+
+/**
+ * `process.env.NODE_ENV` is the bare member expression an application's bundler replaces, so a
+ * production build drops the gateway's warning and its message. It is declared here, because this
+ * package compiles with no ambient environment types.
+ */
+declare const process: { env: { NODE_ENV?: string } }
 
 /**
  * SVG's `focusable`, which Solid's element types do not list: an old Internet
@@ -38,7 +45,8 @@ export interface GlyphProps extends JSX.SvgSVGAttributes<SVGSVGElement> {
  */
 export function Glyph(props: GlyphProps): JSX.Element {
   const [own, attributes] = splitProps(props, ['glyph'])
-  createEffect(() => sayUnknownIconRole(own.glyph, devWarning))
+  if (process.env.NODE_ENV !== 'production')
+    createEffect(() => sayUnknownGlyph(own.glyph, GLYPHS, devWarning))
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -53,7 +61,7 @@ export function Glyph(props: GlyphProps): JSX.Element {
       {...UNFOCUSABLE}
       {...attributes}
     >
-      <For each={isIconRole(own.glyph) ? GLYPHS[own.glyph] : []}>
+      <For each={Object.hasOwn(GLYPHS, own.glyph) ? GLYPHS[own.glyph] : []}>
         {([tag, drawing]) => <Dynamic component={tag} {...drawing} />}
       </For>
     </svg>

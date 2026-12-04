@@ -1,8 +1,15 @@
 import { h, type FunctionalComponent } from 'vue'
 
-import { devWarning, isIconRole, sayUnknownIconRole, type IconRole } from '@polymorph/engine'
+import { devWarning, sayUnknownGlyph, type IconRole } from '@polymorph/engine'
 
 import { GLYPHS } from './glyphs'
+
+/**
+ * `process.env.NODE_ENV` is the bare member expression an application's bundler replaces, so a
+ * production build drops the gateway's warning and its message. It is declared here, because this
+ * package compiles with no ambient environment types.
+ */
+declare const process: { env: { NODE_ENV?: string } }
 
 /**
  * What `Glyph` takes: the role to draw, and any attribute for the `<svg>`
@@ -30,7 +37,7 @@ export interface GlyphProps {
  * draws, and the name is said once however often it is drawn.
  */
 export const Glyph: FunctionalComponent<GlyphProps> = ({ glyph }, { attrs }) => {
-  sayUnknownIconRole(glyph, devWarning)
+  if (process.env.NODE_ENV !== 'production') sayUnknownGlyph(glyph, GLYPHS, devWarning)
   return h(
     'svg',
     {
@@ -46,7 +53,9 @@ export const Glyph: FunctionalComponent<GlyphProps> = ({ glyph }, { attrs }) => 
       focusable: 'false',
       ...attrs,
     },
-    (isIconRole(glyph) ? GLYPHS[glyph] : []).map(([tag, attributes]) => h(tag, attributes)),
+    (Object.hasOwn(GLYPHS, glyph) ? GLYPHS[glyph] : []).map(([tag, attributes]) =>
+      h(tag, attributes),
+    ),
   )
 }
 

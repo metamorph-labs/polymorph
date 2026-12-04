@@ -1,5 +1,7 @@
 import iconSet from '../../../../design/icons.json' with { type: 'json' }
 
+import { sayUnknownGlyph } from './unknown'
+
 /**
  * The closed semantic icon-role enum, derived from `design/icons.json` instead
  * of copied. With one source, a role cannot exist in the map but not in the
@@ -46,9 +48,6 @@ export function isIconRole(value: string): value is IconRole {
   return ROLE_SET.has(value)
 }
 
-/** The names `sayUnknownIconRole` has said are not roles, so each is said once. */
-const SAID_UNKNOWN = new Set<string>()
-
 /**
  * Says, once for each name, that a name a glyph gateway was given is not an
  * icon role. `say` is the foundation's development warning, which decides
@@ -59,15 +58,14 @@ const SAID_UNKNOWN = new Set<string>()
  * added. The gateway draws an empty glyph for it rather than throwing, because
  * a throw while rendering takes the page around the icon down with it. A page
  * that draws the name in every row says it once.
+ *
+ * It looks the name up in the role data (`ICON_ROLE_META`), so a bundle that
+ * calls it ships that data. A gateway calls `sayUnknownGlyph` with its own
+ * glyph table instead, which says the same message, once for each name.
  */
 export function sayUnknownIconRole(
   name: string,
   say: (unlawful: boolean, message: string) => void,
 ): void {
-  if (isIconRole(name) || SAID_UNKNOWN.has(name)) return
-  SAID_UNKNOWN.add(name)
-  say(
-    true,
-    `Icon: "${name}" is not an icon role, so its glyph draws nothing. Name a meaning from design/icons.json (ICON_ROLES).`,
-  )
+  sayUnknownGlyph(name, ROLES, say)
 }
