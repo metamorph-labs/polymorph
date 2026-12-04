@@ -52,19 +52,22 @@ const table = () => screen.getByRole('grid', { name: 'Your filters' })
 
 const row = (name: string) => within(table()).getByRole('row', { name: new RegExp(`^${name}`) })
 
-/** The filter names the table shows, in its order. */
+/**
+ * The filter names the table shows, in its order. A browser names a grid's `<td>` a gridcell, and
+ * testing-library names it a cell, because it reads the role without the table's own.
+ */
 const names = () =>
   within(table())
     .getAllByRole('row')
     .slice(1)
-    .map((each) => within(each).getAllByRole('gridcell')[0]?.textContent)
+    .map((each) => within(each).getAllByRole('cell')[0]?.textContent)
 
 /** How many conversations the labels page says carry Finance. */
 async function financeCount(): Promise<string | null | undefined> {
   navigate(paths.settings('labels'))
   const labels = await screen.findByRole('grid', { name: 'Your labels' })
   const finance = within(labels).getByRole('row', { name: /^Finance/ })
-  return within(finance).getAllByRole('gridcell')[1]?.textContent
+  return within(finance).getAllByRole('cell')[1]?.textContent
 }
 
 describe('Filter settings', () => {

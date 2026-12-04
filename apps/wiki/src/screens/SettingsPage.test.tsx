@@ -59,7 +59,7 @@ describe('Settings', () => {
 
   it('resets the demo data after a confirmation', async () => {
     const { container } = open('/archive')
-    const table = screen.getByRole('table', { name: 'Archived pages' })
+    const table = screen.getByRole('grid', { name: 'Archived pages' })
     const rows = within(table).getAllByRole('row').length
     await userEvent.click(within(table).getAllByRole('button', { name: /^Restore “/ })[0]!)
     await userEvent.click(screen.getByRole('link', { name: 'Settings' }))
@@ -70,7 +70,7 @@ describe('Settings', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Reset everything' }))
     expect(await screen.findByText('The demo is as it started')).toBeTruthy()
     await userEvent.click(await screen.findByRole('link', { name: /^Archive/ }))
-    const again = await screen.findByRole('table', { name: 'Archived pages' })
+    const again = await screen.findByRole('grid', { name: 'Archived pages' })
     expect(within(again).getAllByRole('row').length).toBe(rows)
   })
 })

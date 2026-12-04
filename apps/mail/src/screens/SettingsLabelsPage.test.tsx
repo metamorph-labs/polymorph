@@ -36,12 +36,15 @@ const table = () => screen.getByRole('grid', { name: 'Your labels' })
 
 const row = (name: string) => within(table()).getByRole('row', { name: new RegExp(`^${name}`) })
 
-/** The label names the table shows, in its order. */
+/**
+ * The label names the table shows, in its order. A browser names a grid's `<td>` a gridcell, and
+ * testing-library names it a cell, because it reads the role without the table's own.
+ */
 const names = () =>
   within(table())
     .getAllByRole('row')
     .slice(1)
-    .map((each) => within(each).getAllByRole('gridcell')[0]?.textContent)
+    .map((each) => within(each).getAllByRole('cell')[0]?.textContent)
 
 const menu = async (name: string) => {
   await userEvent.click(screen.getByRole('button', { name: `Manage the ${name} label` }))

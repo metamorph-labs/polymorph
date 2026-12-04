@@ -41,7 +41,8 @@ describe('A deal', () => {
     ).toBeGreaterThan(0)
     await userEvent.click(within(dialog).getByRole('combobox', { name: /Reason/ }))
     await userEvent.click((await screen.findAllByRole('option'))[0]!)
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Mark lost' }))
+    // A Select's list hides the rest of the page from roles until it has closed.
+    await userEvent.click(await within(dialog).findByRole('button', { name: 'Mark lost' }))
     expect((await screen.findAllByText(`${NAME} marked lost`)).length).toBeGreaterThan(0)
     expect(await screen.findByText('Lost because')).toBeTruthy()
     const undo = await screen.findAllByRole('button', { name: 'Undo' })
