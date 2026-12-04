@@ -1712,6 +1712,8 @@ that logs an error or links to an address of the site that has no page, and on t
 title. `VITE_SITE_URL` names the site's public address, which the canonical links, the pages'
 structured data and `sitemap.xml` need. The build also writes the files an agent reads:
 `llms.txt`, the system card, and each guide as markdown at `/guides/<slug>.md`.
+The step builds every demo application too, into `dist/demos/<app>/`, and the landing page shows
+the chosen one running in a frame (`--no-demos` leaves them out).
 [apps/docs/README.md](../apps/docs/README.md) describes the step and what a host must serve.
 
 The workbench and the docs site both browse components, on purpose. The docs site is the

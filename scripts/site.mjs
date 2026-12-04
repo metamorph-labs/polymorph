@@ -31,17 +31,26 @@
  *  - `og.png`, the picture a link preview shows;
  *  - `robots.txt`, and `sitemap.xml` when the address is known.
  *
+ * It also builds every demo application into `dist/demos/<app>/`, so the
+ * landing page can show each one running and link to it. A demo is an app
+ * under `apps/` with a `theme.config.ts`, but for this site and the workbench.
+ * Each is built to be served under `/demos/<app>/` (`DEMO_BASE`) and to start
+ * past its sign-in (`VITE_DEMO_START`), and the site is built knowing the
+ * demos are there (`VITE_DEMOS`). A link to a demo is checked against what was
+ * built and is not saved as a page: the demo is an application of its own.
+ *
  * The site's address is `VITE_SITE_URL`, read by the build
  * (`apps/docs/src/site.ts`) and here. Without it the canonical links, the
  * preview image's URL, the structured data and the sitemap are left out, and
  * the run says so.
  *
- *   pnpm site                # build apps/docs, then write the pages
+ *   pnpm site                # build apps/docs and the demos, then write the pages
+ *   pnpm site --no-demos     # the same without the demos: the landing page shows their pictures
  *   pnpm site --no-build     # write the pages from the dist that is there
  */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { availableParallelism } from 'node:os'
 import { dirname, extname, join, normalize, resolve } from 'node:path'
@@ -69,6 +78,8 @@ const TYPES = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
   '.txt': 'text/plain; charset=utf-8',
@@ -80,8 +91,44 @@ function fail(message) {
   process.exit(1)
 }
 
+/** Where the demos are served, under the site's own address. */
+const DEMOS_AT = '/demos/'
+/** The apps that are not demos: this site, and the workbench that develops the members. */
+const NOT_DEMOS = ['docs', 'workbench']
+const DEMO_APPS = process.argv.includes('--no-demos')
+  ? []
+  : readdirSync(resolve(ROOT, 'apps'), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory() && !NOT_DEMOS.includes(entry.name))
+      .filter((entry) => existsSync(resolve(ROOT, 'apps', entry.name, 'theme.config.ts')))
+      .map((entry) => entry.name)
+
 if (!process.argv.includes('--no-build')) {
-  execFileSync('pnpm', ['--filter', '@polymorph/docs', 'build'], { cwd: ROOT, stdio: 'inherit' })
+  execFileSync('pnpm', ['--filter', '@polymorph/docs', 'build'], {
+    cwd: ROOT,
+    stdio: 'inherit',
+    env: { ...process.env, VITE_DEMOS: DEMO_APPS.length > 0 ? 'built' : '' },
+  })
+  // After the site's own build, which empties `dist`.
+  for (const app of DEMO_APPS) {
+    execFileSync(
+      'pnpm',
+      [
+        '--filter',
+        `@polymorph/${app}`,
+        'exec',
+        'vite',
+        'build',
+        '--outDir',
+        join(DIST, 'demos', app),
+        '--emptyOutDir',
+      ],
+      {
+        cwd: ROOT,
+        stdio: 'inherit',
+        env: { ...process.env, DEMO_BASE: `${DEMOS_AT}${app}/`, VITE_DEMO_START: 'signed-in' },
+      },
+    )
+  }
 }
 if (!existsSync(join(DIST, 'index.html'))) {
   fail('apps/docs/dist is missing. Run `pnpm site` without --no-build.')
@@ -104,7 +151,16 @@ if (TEMPLATE.includes(SAVED)) {
  * and the application's document for a path that names a page. A path with an
  * extension that names no file is answered 404, so a page that asks for a
  * script, picture or font the build lacks logs an error and fails the step.
+ * A path under a demo that names no file is answered with that demo's own
+ * document.
  */
+/** The demo a path is under, when that demo was built. */
+function demoOf(path) {
+  if (!path.startsWith(DEMOS_AT)) return null
+  const app = path.slice(DEMOS_AT.length).split('/')[0] ?? ''
+  return app !== '' && existsSync(join(DIST, 'demos', app, 'index.html')) ? app : null
+}
+
 const server = createServer((request, response) => {
   const path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname)
   const file = normalize(join(DIST, path))
@@ -126,8 +182,9 @@ const server = createServer((request, response) => {
     response.end('Not found')
     return
   }
+  const demo = demoOf(path)
   response.writeHead(200, { 'Content-Type': TYPES['.html'] })
-  response.end(TEMPLATE)
+  response.end(demo === null ? TEMPLATE : readFileSync(join(DIST, 'demos', demo, 'index.html')))
 })
 await new Promise((done) => server.listen(0, '127.0.0.1', done))
 const ORIGIN = `http://127.0.0.1:${server.address().port}`
@@ -170,6 +227,9 @@ async function draw(route) {
       )
       const css = themes.map((style) => style.textContent ?? '').join('\n')
       for (const style of themes) style.remove()
+      // A demo's frame is added once the page is on screen. The saved page is the markup the
+      // application draws first, which has none.
+      for (const frame of document.querySelectorAll('[data-demo]')) frame.remove()
       return {
         links,
         css,
@@ -232,6 +292,13 @@ async function worker() {
         const next = routeOf(href)
         if (next === null || linkedFrom.has(next)) continue
         linkedFrom.set(next, route)
+        // A demo is an application of its own: its address is checked, and no page is saved.
+        if (next.startsWith(DEMOS_AT)) {
+          if (demoOf(`${next}/`) === null) {
+            problems.push(`${route} links to ${next}, and no demo was built there`)
+          }
+          continue
+        }
         queue.push(next)
       }
     }

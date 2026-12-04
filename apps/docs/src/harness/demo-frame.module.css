@@ -1,0 +1,77 @@
+/* A demo's frame (`DemoFrame.tsx`). Harness CSS: it layers a running application over its
+   picture, which no member does. Every value is a token. */
+
+/* The picture's box, which the app fills. A container, so the app and its button are drawn
+   only in a frame wide enough for a working screen. */
+.frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  container-type: inline-size;
+  background: var(--pm-bg-subtle);
+}
+
+.picture,
+.app,
+.cover {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.picture {
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Over the picture, and unseen until it has loaded, so the picture stays until the app has
+   drawn. The app paints its own page surface. */
+.app {
+  visibility: hidden;
+  border: 0;
+}
+
+.app[data-loaded] {
+  visibility: visible;
+}
+
+/* The whole frame is the button that hands the app over. It draws nothing but its hint, so the
+   running app shows through it. */
+.cover {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--pm-space-5);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.cover:focus-visible {
+  outline: 2px solid var(--pm-border-focus);
+  outline-offset: -2px;
+}
+
+/* The hint is the inverse surface with its own text role, so it stands on any app's screen. */
+.hint {
+  padding: var(--pm-space-2) var(--pm-space-4);
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-inverse);
+  background: var(--pm-bg-inverse);
+  border-radius: var(--pm-radius-control);
+  box-shadow: var(--pm-shadow-overlay);
+}
+
+/* A narrow frame keeps the picture. The member asks for no app there, and one that was asked
+   for in a wider frame is put away. */
+@container (width < 40rem) {
+  .app,
+  .cover {
+    display: none;
+  }
+}

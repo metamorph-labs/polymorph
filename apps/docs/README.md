@@ -101,6 +101,16 @@ the site from the root of its address, serve `<route>.html` for `/<route>`, and 
 for an address with no file. GitHub Pages, Cloudflare Pages and Netlify do all three as they
 come. A server that maps an address to a file only by its exact name, such as nginx or an object
 store, needs a rule for the second: in nginx, `try_files $uri $uri.html =404`.
+
+The step also builds each demo application into `dist/demos/<app>/` (`--no-demos` leaves them
+out). The landing page shows the chosen demo running in a frame over its picture
+(`src/harness/DemoFrame.tsx`) and links to it. A demo is an application with its own router, so
+only its `index.html` exists as a file. A reader who moves about inside a demo stays on that
+document. A reader who reloads on an address inside a demo, or opens such an address from a
+link, gets the site's `404.html` unless the host serves `/demos/<app>/index.html` for every
+address under `/demos/<app>/`: in nginx, a `location /demos/<app>/` block with
+`try_files $uri /demos/<app>/index.html`. The landing page links only to each demo's root.
+
 Set `VITE_SITE_URL` to the site's public address when building: the canonical links, the absolute
 address of the sharing picture, the structured data and `sitemap.xml` are written only when it is
 set, and the links in the files for agents are then written in full.

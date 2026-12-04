@@ -498,7 +498,15 @@ It fails on:
 
 It then writes what each page rendered as `dist/<route>.html`, with `404.html`, the sharing
 picture, `robots.txt` and, when `VITE_SITE_URL` names the site's address, `sitemap.xml`.
-`pnpm gate` runs it with `--no-build`, on the build `pnpm build` has just made.
+
+It also builds every demo application into `dist/demos/<app>/`, each to be served under that
+address and to start past its sign-in, and builds the site knowing they are there. The landing
+page then shows the chosen demo running in a frame over its picture, and links to it. A link to a
+demo is checked against what was built, and a demo's own pages are not opened or saved: it is an
+application of its own. `--no-demos` leaves them out, and the landing page shows the pictures.
+
+`pnpm gate` runs it with `--no-build`, on the build `pnpm build` has just made. That build has no
+demos, so the gate checks the site with the pictures.
 [apps/docs/README.md](../apps/docs/README.md) says what a host must serve.
 
 ## The full gate
