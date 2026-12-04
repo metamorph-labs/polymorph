@@ -1543,6 +1543,9 @@ internal object PMChartAnnotations {
     /** What the readout says of an annotation whose label is not drawn, and the reading it is read at (`AnnotationNote`). */
     data class Note(val at: Int?, val row: PMChartReadoutRow)
 
+    /** What a note's row key starts with, so it never meets a series' key. */
+    private const val NOTE_KEY = "annotation-"
+
     /**
      * `annotationNotes`: a note for each annotation whose label has no clear
      * place, a line's and a band's read at every reading, a point's at the
@@ -1559,7 +1562,7 @@ internal object PMChartAnnotations {
     ): List<Note> {
         val unlabelled = layers?.ink?.unlabelled.orEmpty()
         if (unlabelled.isEmpty()) return emptyList()
-        fun note(key: String, label: String, value: String, at: Int?) = Note(at, PMChartReadoutRow(key = "annotation-$key", label, value, PMChartPaint.Axis))
+        fun note(key: String, label: String, value: String, at: Int?) = Note(at, PMChartReadoutRow(NOTE_KEY + key, label, value, PMChartPaint.Axis))
         return unlabelled.mapNotNull { key ->
             if (key == "baseline") {
                 val label = baseline?.label ?: return@mapNotNull null
