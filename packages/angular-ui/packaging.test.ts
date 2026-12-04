@@ -174,7 +174,7 @@ describe('the build of @polymorph/angular-ui', () => {
   it('minifies the styles, so no comment of a recipe ships in an application’s script', () => {
     const bundle = readFileSync(BUNDLE, 'utf8')
     const styles = [...bundle.matchAll(/styles: \[((?:\s*"(?:[^"\\]|\\.)*",?)+)\s*\]/g)].map(
-      ([, strings]) => strings,
+      ([, strings]) => strings ?? '',
     )
     expect(styles.length).toBeGreaterThan(100)
     expect(styles.filter((strings) => strings.includes('/*'))).toEqual([])
