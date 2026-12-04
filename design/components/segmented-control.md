@@ -27,8 +27,9 @@ How it differs from its two nearest neighbours:
   [segment (Radix item)]* — [icon?] [label]
 ```
 
-Segments divide the track equally (`grid-auto-columns: 1fr`; the widest label sets the
-segment width). It is one control with N positions, not N separate buttons side by side.
+With room, segments divide the track equally (`grid-auto-columns: minmax(min-content, 1fr)`;
+the widest label sets the segment width). It is one control with N positions, not N separate
+buttons side by side.
 The chip is one element in the track, placed in the checked segment's column, so it can
 travel between segments (Motion).
 
@@ -53,8 +54,8 @@ options is a RadioGroup.
 
 | Part | Tokens |
 | --- | --- |
-| track | height `--pm-control-height-sm\|md` (§2) · bg `--pm-bg-subtle` · radius `--pm-radius-md` (control class, §3) · at most its container's width: offered less than its natural width, the segments share what it is offered equally, each segment's side padding gives way first, and only a label that does not fit at the least padding ends in an ellipsis, its whole text still the segment's name *(the track's least width is otherwise its widest label times the count, and it runs past a phone's settings row)* |
-| segment | full-height cell, transparent · `text.xs\|sm` quartet per §2 · color `--pm-text-secondary` · padding-x per §2, which gives way down to `--pm-space-3` before the label is cut (below) · icon per §2's size and gap columns, decorative, never smaller · `cursor: pointer` |
+| track | height `--pm-control-height-sm\|md` (§2) · bg `--pm-bg-subtle` · radius `--pm-radius-md` (control class, §3) · columns `minmax(min-content, 1fr)` · at most its container's width: offered less than its natural width, each segment's side padding gives way first, and a column is never narrower than its label at the least padding, so short labels give room to a long one and no label is cut · where the labels do not fit at the least padding, `overflow-x: auto` with no scroll bar drawn: the track pans sideways, every label whole *(the track's least width is otherwise its widest label times the count, and it runs past a phone's settings row)* |
+| segment | full-height cell, transparent · `text.xs\|sm` quartet per §2 · color `--pm-text-secondary` · padding-x per §2, which gives way down to `--pm-space-3`, and the label is never cut (below) · icon per §2's size and gap columns, decorative, never smaller · `cursor: pointer` |
 | segment hover (unchecked) | color `--pm-text-primary` (as Tabs' trigger hover). §11's ghost wash would be invisible on the track's `--pm-bg-subtle`, and §11 only requires that hover never preview the selected treatment |
 | **segment checked** | chip surface bg `--pm-bg-surface` · shadow `--pm-shadow-control` · text `--pm-text-primary` · the chip is inset `calc(var(--pm-space-2) / 2)` (2, the same as Switch's thumb inset) on every side · chip radius the track's radius less that inset, so the chip's corner and the track's share a centre at every control radius |
 | segment checked hover | nothing changes (§11: the segment is already selected) |
@@ -76,12 +77,18 @@ segment.
 padding on both sides draws its side padding smaller, equal on both sides, so the label stays
 whole: six ratios ("1:1" to "21:9") in 319 pixels keep every label whole, where §2's padding
 cuts the longer ones. The padding never goes below `--pm-space-3`, which keeps the text clear
-of the segment's edge and of the chip's edge, inset half `--pm-space-2` inside it. A segment
-too narrow even then keeps `--pm-space-3` on each side and its icon at full size, and the
-label ends in an ellipsis. A control whose segments fit at §2's padding draws exactly
-as it would with that padding alone. The recipe holds the rest of §2's padding as a spacer on
-each side that shrinks before the label does. SwiftUI and Compose share the width and cut a
-label the same way, at §2's padding: their padding does not give way.
+of the segment's edge and of the chip's edge, inset half `--pm-space-2` inside it. A column is
+never narrower than its label at that padding, so where equal shares would cut a long label, the
+long label's column keeps that least width and the short labels share what is left. Where the
+labels do not fit the track even at the least padding, the track pans sideways: every label
+stays whole with `--pm-space-3` on each side and its icon at full size, the arrow keys bring the
+focused segment into view, and a touch or a trackpad pans. No label ends in an ellipsis, because
+CSS cannot both share the room by each label's least width and fall back to cutting a label. A
+control whose segments fit at §2's padding draws exactly as it would with that padding alone.
+The recipe holds the rest of §2's padding as a column on each side of the segment's content,
+`minmax(0, rest)`: it counts whole in the control's natural width and gives way to nothing
+before a label loses room. SwiftUI and Compose share the width equally and cut a label at §2's padding: their padding
+does not give way, and their track does not pan.
 
 **Hit target:** the inset is visual only. The chip is drawn *over* the segment's cell, not
 carved out of it by track padding, so each segment's hit area is the full track height and

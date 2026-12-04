@@ -88,19 +88,27 @@ export function indicatorExitLaw(law: IndicatorExitLaw): void {
         const indicator = await vi.waitFor(() => entry.indicator(root))
         await vi.waitFor(() => expect(indicator.getAnimations()).toHaveLength(0))
 
-        // The exit is read as the member writes the state, before a frame can end it. Its
-        // removal is read as it happens, with how far the exit had played.
+        // The exit is read as the member writes the state, before a frame can end it. Whether
+        // it has played is kept from its `finished` promise, because an animation whose element
+        // has left the document is cancelled and reads `idle`. The removal is read as it happens.
         let exit: Animation | undefined
-        let playedAtRemoval: AnimationPlayState | 'not running' | undefined
+        let played = false
+        let playedAtRemoval: boolean | undefined
         const state = new MutationObserver(() => {
           if (exit !== undefined || indicator.dataset['state'] !== 'unchecked') return
           exit = indicator.getAnimations().find((animation) => animation instanceof CSSAnimation)
+          exit?.finished.then(
+            () => {
+              played = true
+            },
+            () => undefined,
+          )
         })
         state.observe(indicator, { attributes: true, attributeFilter: ['data-state'] })
         const parent = indicator.parentElement as HTMLElement
         const removal = new MutationObserver(() => {
           if (playedAtRemoval !== undefined || indicator.isConnected) return
-          playedAtRemoval = exit?.playState ?? 'not running'
+          playedAtRemoval = played
         })
         removal.observe(parent, { childList: true })
 
@@ -116,7 +124,7 @@ export function indicatorExitLaw(law: IndicatorExitLaw): void {
         const token = getComputedStyle(parent).getPropertyValue('--pm-motion-duration-control-exit')
         expect(milliseconds(token)).toBeGreaterThan(0)
         expect(exit?.effect?.getComputedTiming().duration).toBe(milliseconds(token))
-        expect(playedAtRemoval, 'the indicator left before its exit had played').toBe('finished')
+        expect(playedAtRemoval, 'the indicator left before its exit had played').toBe(true)
       })
     }
 
@@ -128,7 +136,11 @@ export function indicatorExitLaw(law: IndicatorExitLaw): void {
       const root = mounted.root
       const box = one(root, '[role="checkbox"]')
       const indicator = await vi.waitFor(() => one(box, '[data-state="indeterminate"]'))
-      const dash = one(indicator, '[data-icon="indeterminate"]').parentElement as HTMLElement
+      const dash = await vi.waitFor(() => {
+        const glyph = indicator.querySelector('[data-icon="indeterminate"]')?.parentElement
+        if (glyph === null || glyph === undefined) throw new Error('the box draws no dash')
+        return glyph
+      })
       await vi.waitFor(() => expect(dash.getAnimations()).toHaveLength(0))
 
       // The new glyph's pop is read as it is drawn, before a frame can end it.

@@ -49,20 +49,23 @@
    segment's cell rather than created by track padding, so each segment's hit area is the full
    track height and meets the minimum target size at every density.
 
-   The side padding gives way before the label is cut. The segment's padding is the least
-   side space, `--pm-space-3`, which keeps the text clear of the segment's edge and of the
-   chip's, inset half `--pm-space-2` inside it. The rest of the designed padding (§2's
-   padding-x) is a spacer on each side, `::before` and `::after`, which shrinks to nothing
-   while the label keeps its width. The label does not shrink: it takes the room the icon
-   leaves, at most, and only then ends in an ellipsis. A segment with room draws the spacers
-   whole, so the padding is §2's and the drawing is the same as with padding alone. The
-   icon–label gap is the icon's margin, because a flex gap would also fall between each
-   spacer and the content. */
+   The side padding gives way before a label is cut. The segment's padding is the least side
+   space, `--pm-space-3`, which keeps the text clear of the segment's edge and of the chip's,
+   inset half `--pm-space-2` inside it. The rest of the designed padding (§2's padding-x) is
+   the segment's first and last column, `minmax(0, rest)`. A column of that kind counts whole
+   in the segment's widest width and as nothing in its narrowest. So a track with room is sized
+   by its widest label at §2's padding, and a track offered less takes the side columns down to
+   nothing before any label loses room. A flex spacer that may shrink counts as nothing in both
+   widths, which draws the widest segment at the least padding even where there is room.
+
+   The icon and the label take the two middle columns at their own widths, and the content is
+   centred in a segment wider than it. The icon–label gap is the icon's margin, because a
+   column gap would also fall beside each side column. */
 .segment {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback from '../conventions/motion.module.css';
   position: relative;
-  display: inline-flex;
+  display: inline-grid;
   align-items: center;
   justify-content: center;
   min-inline-size: 0;
@@ -78,24 +81,15 @@
   border-radius: var(--pm-radius-control);
 }
 
-.segment::before,
-.segment::after {
-  flex: 0 1 auto;
-  min-inline-size: 0;
-  content: '';
-}
-
 .track[data-size='sm'] .segment {
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);
   font-weight: var(--pm-text-xs-weight);
   line-height: var(--pm-text-xs-line-height);
   letter-spacing: var(--pm-text-xs-tracking);
-}
-
-.track[data-size='sm'] .segment::before,
-.track[data-size='sm'] .segment::after {
-  flex-basis: calc(var(--pm-space-4) - var(--pm-space-3));
+  grid-template-columns:
+    minmax(0, calc(var(--pm-space-4) - var(--pm-space-3))) max-content max-content
+    minmax(0, calc(var(--pm-space-4) - var(--pm-space-3)));
 }
 
 .track[data-size='md'] .segment {
@@ -104,11 +98,9 @@
   font-weight: var(--pm-text-sm-weight);
   line-height: var(--pm-text-sm-line-height);
   letter-spacing: var(--pm-text-sm-tracking);
-}
-
-.track[data-size='md'] .segment::before,
-.track[data-size='md'] .segment::after {
-  flex-basis: calc(var(--pm-space-5) - var(--pm-space-3));
+  grid-template-columns:
+    minmax(0, calc(var(--pm-space-5) - var(--pm-space-3))) max-content max-content
+    minmax(0, calc(var(--pm-space-5) - var(--pm-space-3)));
 }
 
 /* The chip surface: one element in the track, placed over the checked segment.
@@ -153,36 +145,24 @@
 .glyph {
   position: relative;
   display: inline-flex;
-  flex: none;
+  grid-column: 2;
   align-items: center;
 }
 
-/* The label keeps its width while the spacers shrink, and is never wider than the room
-   the segment's least padding and its icon leave: there it ends in an ellipsis. */
+/* The label is whole at every width: its column is its own width, and the track pans where
+   the labels do not fit. */
 .label {
   position: relative;
-  flex: none;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  grid-column: 3;
 }
 
-/* The icon–label gap (§2), and the label's room beside the icon at each size. */
+/* The icon–label gap (§2) at each size. */
 .track[data-size='sm'] .glyph {
   margin-inline-end: var(--pm-space-2);
 }
 
-.track[data-size='sm'] .glyph + .label {
-  max-inline-size: calc(100% - var(--pm-icon-size-sm) - var(--pm-space-2));
-}
-
 .track[data-size='md'] .glyph {
   margin-inline-end: var(--pm-space-3);
-}
-
-.track[data-size='md'] .glyph + .label {
-  max-inline-size: calc(100% - var(--pm-icon-size-md) - var(--pm-space-3));
 }
 
 /* states -------------------------------------------------------------------- */
