@@ -43,6 +43,7 @@ export default function Heading(given: HeadingProps): JSX.Element {
         class={styles.heading}
         id={props.id}
         data-level={props.level}
+        data-size={props.size}
         data-member="heading"
       >
         {props.children}

@@ -375,7 +375,9 @@ describe('the data types come from the types the props name', () => {
     expect(field('SelectOption', 'label')).toMatchObject({ type: 'string', optional: false })
     // A generic type keeps its parameter, as a field's type names it.
     expect(byName.get('DataTableColumn')?.params).toEqual(['Row'])
-    expect(field('DataTableColumn', 'cell')?.type).toContain('(row: Row) => ReactNode')
+    expect(field('DataTableColumn', 'cell')?.type).toContain(
+      '(row: Row, index: number) => ReactNode',
+    )
     expect(field('StatProps', 'label')).toMatchObject({ optional: false })
     expect(field('MenuItemEntry', 'onSelect')).toMatchObject({
       type: '() => void',
@@ -769,8 +771,8 @@ describe('the attribute contract comes from the stylesheet', () => {
     expect(valuesOf('Button', 'data-icon-only')).toBeUndefined()
   })
 
-  it('reads Heading’s level, which no fixture and no required selector mentions', () => {
-    expect(attributes('Heading')).toEqual(['data-level'])
+  it('reads Heading’s level, which no required selector mentions', () => {
+    expect(attributes('Heading')).toEqual(['data-level', 'data-size'])
   })
 
   it('publishes a contract for every component whose CSS keys on one', () => {

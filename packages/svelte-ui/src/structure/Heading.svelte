@@ -49,6 +49,7 @@ const id = $derived(
     class={styles.heading}
     {id}
     data-level={level}
+    data-size={size}
     data-member="heading"
     >{@render children?.()
   }</svelte:element

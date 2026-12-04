@@ -41,23 +41,26 @@ export interface HeadingProps {
   imports: [SlotOutlet, SlotTemplate],
   // prettier-ignore
   template: `<ng-template pmSlot="default" [pmSlotOf]="$"><ng-content /></ng-template>
-@switch (e4()) {
+@switch (e5()) {
 @case ('h4') {<h4
 [attr.class]="e1()"
 [attr.id]="e2()"
 [attr.data-level]="e3()"
+[attr.data-size]="e4()"
 data-member="heading"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></h4>}
 @case ('h3') {<h3
 [attr.class]="e1()"
 [attr.id]="e2()"
 [attr.data-level]="e3()"
+[attr.data-size]="e4()"
 data-member="heading"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></h3>}
 @default {<h2
 [attr.class]="e1()"
 [attr.id]="e2()"
 [attr.data-level]="e3()"
+[attr.data-size]="e4()"
 data-member="heading"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></h2>}
 }`,
@@ -100,6 +103,10 @@ export class Heading {
   }
 
   protected e4() {
+    return this.$p.size
+  }
+
+  protected e5() {
     return this.$p.level === 4 ? 'h4' : this.$p.level === 3 ? 'h3' : 'h2'
   }
 }

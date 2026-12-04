@@ -30,6 +30,11 @@ export const states: ComponentStates = {
       expect: { 'data-level': '4' },
     },
     {
+      name: 'a size apart from the level',
+      render: () => <Heading size="md">Members</Heading>,
+      expect: { 'data-level': '2', 'data-size': 'md' },
+    },
+    {
       // The id carries the member's name, because a gallery shows every entry on one page.
       name: 'with an id — the section a fragment link names',
       render: () => <Heading id="heading-members">Members</Heading>,

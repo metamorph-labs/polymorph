@@ -42,6 +42,7 @@ defineSlots<{ default: (props: Record<string, never>) => unknown }>()
     :class="styles.heading"
     :id="id"
     :data-level="level"
+    :data-size="size"
     data-member="heading"
   >
     <slot />

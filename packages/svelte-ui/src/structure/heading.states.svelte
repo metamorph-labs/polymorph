@@ -22,11 +22,16 @@ export const states: ComponentStates = {
       expect: { 'data-level': '4' },
     },
     {
-      name: 'with an id — the section a fragment link names',
+      name: 'a size apart from the level',
       render: entry4,
+      expect: { 'data-level': '2', 'data-size': 'md' },
+    },
+    {
+      name: 'with an id — the section a fragment link names',
+      render: entry5,
       expect: { id: 'heading-members' },
     },
-    { name: 'with a caption beside it — composition, not a note prop', render: entry5 },
+    { name: 'with a caption beside it — composition, not a note prop', render: entry6 },
   ],
 }
 </script>
@@ -34,5 +39,6 @@ export const states: ComponentStates = {
 {#snippet entry1(overrides: Overrides)}<Heading {...overrides}>Members</Heading>{/snippet}
 {#snippet entry2(overrides: Overrides)}<Heading level={3} {...overrides}>Invited</Heading>{/snippet}
 {#snippet entry3(overrides: Overrides)}<Heading level={4} {...overrides}>By email</Heading>{/snippet}
-{#snippet entry4(overrides: Overrides)}<Heading id="heading-members" {...overrides}>Members</Heading>{/snippet}
-{#snippet entry5(overrides: Overrides)}<Stack gap={1}><Heading {...overrides}>Members</Heading><Text size="sm" tone="secondary">Everyone who can open a ticket in this workspace.</Text></Stack>{/snippet}
+{#snippet entry4(overrides: Overrides)}<Heading size="md" {...overrides}>Members</Heading>{/snippet}
+{#snippet entry5(overrides: Overrides)}<Heading id="heading-members" {...overrides}>Members</Heading>{/snippet}
+{#snippet entry6(overrides: Overrides)}<Stack gap={1}><Heading {...overrides}>Members</Heading><Text size="sm" tone="secondary">Everyone who can open a ticket in this workspace.</Text></Stack>{/snippet}

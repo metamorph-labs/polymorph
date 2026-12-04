@@ -10,9 +10,12 @@ export default describeMember({
   },
   defaults: { level: '2' },
   template: el(
-    // The element and the recipe use the same number, so the outline matches the size.
+    // The element is the level's. The recipe draws the level's size unless `size` names another.
     { expr: "level === 4 ? 'h4' : level === 3 ? 'h3' : 'h2'" },
-    { class: ['heading'], attrs: { id: 'id', 'data-level': 'level', ...identity('Heading') } },
+    {
+      class: ['heading'],
+      attrs: { id: 'id', 'data-level': 'level', 'data-size': 'size', ...identity('Heading') },
+    },
     [slot()],
   ),
   states: [
@@ -28,6 +31,12 @@ export default describeMember({
       props: { level: 4 },
       slots: { default: ['By email'] },
       expect: { 'data-level': '4' },
+    },
+    {
+      name: 'a size apart from the level',
+      props: { size: 'md' },
+      slots: { default: ['Members'] },
+      expect: { 'data-level': '2', 'data-size': 'md' },
     },
     {
       name: 'with an id — the section a fragment link names',

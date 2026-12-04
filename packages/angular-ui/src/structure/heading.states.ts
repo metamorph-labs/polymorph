@@ -31,10 +31,14 @@ import { Text } from './Text'
 [pmOverrides]="overrides()"
 >By email</pm-heading>}
 @case (3) {<pm-heading
+size="md"
+[pmOverrides]="overrides()"
+>Members</pm-heading>}
+@case (4) {<pm-heading
 id="heading-members"
 [pmOverrides]="overrides()"
 >Members</pm-heading>}
-@case (4) {<pm-stack
+@case (5) {<pm-stack
 [gap]="e3()"
 ><pm-heading
 [pmOverrides]="overrides()"
@@ -72,6 +76,7 @@ export const states: ComponentStates = {
       name: 'sub-subsection — body’s size, weight marking the rung',
       expect: { 'data-level': '4' },
     },
+    { name: 'a size apart from the level', expect: { 'data-level': '2', 'data-size': 'md' } },
     { name: 'with an id — the section a fragment link names', expect: { id: 'heading-members' } },
     { name: 'with a caption beside it — composition, not a note prop' },
   ],

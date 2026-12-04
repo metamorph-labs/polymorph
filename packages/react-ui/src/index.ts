@@ -280,7 +280,13 @@ export type { BannerProps, BannerTone } from './structure/Banner'
 export { Breadcrumbs } from './structure/Breadcrumbs'
 export type { BreadcrumbItem, BreadcrumbsProps } from './structure/Breadcrumbs'
 export { Card } from './structure/Card'
-export type { CardElement, CardHeadingLevel, CardPatch, CardProps } from './structure/Card'
+export type {
+  CardElement,
+  CardHeadingLevel,
+  CardPatch,
+  CardProps,
+  CardSize,
+} from './structure/Card'
 export { Carousel } from './structure/Carousel'
 export type { CarouselProps, CarouselSlide } from './structure/Carousel'
 export { Code } from './structure/Code'
@@ -324,7 +330,7 @@ export type { ErrorSummaryError, ErrorSummaryProps } from './structure/ErrorSumm
 export { FilterBar } from './structure/FilterBar'
 export type { FilterBarMessages, FilterBarProps, FilterResultCount } from './structure/FilterBar'
 export { Heading } from './structure/Heading'
-export type { HeadingLevel, HeadingProps } from './structure/Heading'
+export type { HeadingLevel, HeadingProps, HeadingSize } from './structure/Heading'
 export { Hero } from './structure/Hero'
 export type { HeroAlign, HeroProps } from './structure/Hero'
 export { Highlight } from './structure/Highlight'

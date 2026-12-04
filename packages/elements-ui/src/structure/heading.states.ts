@@ -34,6 +34,12 @@ export const states: ComponentStates = {
       expect: { 'data-level': '4' },
     },
     {
+      name: 'a size apart from the level',
+      html: `<poly-heading size="md">Members</poly-heading>`,
+      subject: 'poly-heading',
+      expect: { 'data-level': '2', 'data-size': 'md' },
+    },
+    {
       name: 'with an id — the section a fragment link names',
       html: `<poly-heading id="heading-members">Members</poly-heading>`,
       subject: 'poly-heading',

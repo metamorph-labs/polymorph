@@ -479,7 +479,7 @@ describe('every member, prop and part a text names', () => {
     expect(factFaults('```tsx\n<Heading tone="secondary">x</Heading>\n```')).not.toEqual([])
     expect(factFaults('```tsx\n<Card patch={{ gap: 2 }}>x</Card>\n```')).not.toEqual([])
     expect(
-      factFaults('```json\n{ "component": "Heading", "props": { "size": "lg" } }\n```'),
+      factFaults('```json\n{ "component": "Heading", "props": { "weight": "bold" } }\n```'),
     ).not.toEqual([])
     expect(factFaults("```tsx\nimport { Map } from 'maps'\n<Map center={c} />\n```")).toEqual([])
     expect(factFaults('`Button` and `Table.Row`')).toEqual([])

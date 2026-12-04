@@ -3,7 +3,9 @@
 // another. Level 2 is `text.xl`, level 3 `text.lg`; level 4 is `text.md` at the
 // `text.xl` weight, because below `text.lg` the sizes are body sizes and weight
 // marks the level, and in `text.xl`'s face, so every level is in the heading
-// slot's face. No margins: the Stack around it owns the rhythm.
+// slot's face. No margins: the Stack around it owns the rhythm. `size` draws the
+// step of the level it names, whatever the level: the level is the heading's
+// place in the outline, and the size is what fits where it is drawn.
 //
 // On iOS a heading is a header trait with its level, so VoiceOver's headings
 // rotor lists it at the level the web's `<h2>`–`<h4>` give.
@@ -21,15 +23,26 @@ public struct PMHeading: PMHeadingRendering {
 
   public var body: some View {
     let level = props.level ?? .level2
+    var attributes = ["level": String(level.rawValue)]
+    if let size = props.size { attributes["size"] = size.rawValue }
 
-    Text(props.children)
-      .pmTextStyle(Self.style(level, in: theme))
+    return Text(props.children)
+      .pmTextStyle(Self.style(props.size.map(Self.level) ?? level, in: theme))
       .foregroundStyle(theme.colors.textPrimary.color)
       .multilineTextAlignment(.leading)
       .fixedSize(horizontal: false, vertical: true)
       .accessibilityAddTraits(.isHeader)
       .accessibilityHeading(Self.heading(level))
-      .pmMember("Heading", ["level": String(level.rawValue)])
+      .pmMember("Heading", attributes)
+  }
+
+  /// The level whose step a size names: `xl` is level 2's, `lg` level 3's, `md` level 4's.
+  static func level(_ size: PMHeadingSize) -> PMHeadingLevel {
+    switch size {
+    case .xl: .level2
+    case .lg: .level3
+    case .md: .level4
+    }
   }
 
   /// A level's type step. RichTextContent reads it for a heading it draws
@@ -91,6 +104,11 @@ public struct HeadingStates: PMStates {
       },
       PMStateEntry("sub-subsection", expect: ["level": "4", "label": Self.subSubsection]) {
         PMHeading(props: PMHeadingProps(level: .level4, children: Self.subSubsection))
+      },
+      PMStateEntry(
+        "a size apart from the level", expect: ["level": "2", "size": "md", "label": Self.section]
+      ) {
+        PMHeading(props: PMHeadingProps(size: .md, children: Self.section))
       },
     ]
   }

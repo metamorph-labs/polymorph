@@ -37,6 +37,15 @@ export const states: ComponentStates = {
       expect: { 'data-level': '4' },
     },
     {
+      name: 'a size apart from the level',
+      render: (overrides = {}) => (
+        <Heading size="md" {...overrides}>
+          Members
+        </Heading>
+      ),
+      expect: { 'data-level': '2', 'data-size': 'md' },
+    },
+    {
       name: 'with an id — the section a fragment link names',
       render: (overrides = {}) => (
         <Heading id="heading-members" {...overrides}>
