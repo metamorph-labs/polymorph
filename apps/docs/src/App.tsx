@@ -32,10 +32,6 @@ const SECTIONS = [
   { path: '/install', label: 'Get started' },
   { path: '/guides', label: 'Guides' },
   { path: '/components', label: 'Components' },
-  { path: '/systems', label: 'Systems' },
-  { path: '/tokens', label: 'Tokens' },
-  { path: '/motion', label: 'Motion' },
-  { path: '/principles', label: 'Principles' },
 ] as const
 
 /**
