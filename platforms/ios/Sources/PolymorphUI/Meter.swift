@@ -21,6 +21,13 @@
 // because the gauge's value already says it, and the glyph is read after the
 // gauge as an image named "High" or "Critical". A change of value is not
 // announced, as on the web.
+//
+// The gauge draws the bar as its style (`PMMeterBar`), so its element has the
+// bar's frame, and VoiceOver outlines the bar. A gauge given as the bar's
+// accessibility representation is published at the gauge's own height, which
+// includes its label's line: at the largest text size that frame reaches far
+// under the bar, over what follows the meter. A style draws no label, so the
+// gauge takes no name from it, and the meter names it.
 
 import PolymorphTokens
 import SwiftUI
@@ -55,13 +62,12 @@ public struct PMMeter: PMMeterRendering {
     let tone = Self.tone(props.value, warning: props.warning, danger: props.danger)
 
     VStack(alignment: .leading, spacing: theme.defaultDensity.space.s2) {
-      bar(ratio: ratio, tone: tone)
-        .accessibilityRepresentation {
-          Gauge(value: shown, in: low...Swift.max(low, high)) {
-            Text(props.label)
-          }
-          .accessibilityValue(Text(props.valueText ?? shown.formatted()))
-        }
+      Gauge(value: shown, in: low...Swift.max(low, high)) {
+        Text(props.label)
+      }
+      .gaugeStyle(PMMeterBar(bar: bar(ratio: ratio, tone: tone)))
+      .accessibilityLabel(Text(props.label))
+      .accessibilityValue(Text(props.valueText ?? shown.formatted()))
       if tone != .accent || props.valueText != nil {
         readout(tone)
       }
@@ -117,6 +123,17 @@ public struct PMMeter: PMMeterRendering {
           .accessibilityHidden(true)
       }
     }
+  }
+}
+
+/// A meter's gauge drawn as the meter's bar, which the meter passes in. The bar
+/// reads the value the meter computed rather than the configuration's, so a range
+/// with no width draws an empty fill.
+private struct PMMeterBar<Bar: View>: GaugeStyle {
+  let bar: Bar
+
+  func makeBody(configuration: Configuration) -> some View {
+    bar
   }
 }
 

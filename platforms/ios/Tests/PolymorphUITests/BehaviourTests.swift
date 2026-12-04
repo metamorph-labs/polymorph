@@ -2773,7 +2773,9 @@
 
     // MARK: Meter
 
-    func testAMeterIsAGaugeNamedByItsLabelThatSaysTheAppsWordsOrTheClampedValue() throws {
+    func testAMeterIsAGaugeInTheBarsFrameNamedByItsLabelThatSaysTheAppsWordsOrTheClampedValue()
+      throws
+    {
       let worded = Scene(
         PMMeter(
           props: PMMeterProps(
@@ -2785,6 +2787,12 @@
       // words a reader hears as its value description.
       XCTAssertEqual(attribute(gauge, "accessibilityValue"), "0.84")
       XCTAssertEqual(attribute(gauge, "accessibilityValueDescription"), "42 GB of 50 GB")
+      // The gauge is the bar, so a screen reader outlines the bar. A gauge
+      // published at its own height would cover the line under the bar, and
+      // at the largest text size what follows the meter.
+      XCTAssertEqual(
+        frame(gauge).height, PMTheme.default.defaultDensity.space.s2, accuracy: 0.5,
+        "the gauge's frame is the bar's")
       XCTAssertNotNil(
         worded.element(named: "High"), "the warning glyph is an image named by its message")
       XCTAssertNil(
