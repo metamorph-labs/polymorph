@@ -138,7 +138,7 @@ const COUNTS = 'virtual:polymorph-docs/counts'
  * Serves the few facts the landing page states, read from the registry when the
  * site is built or served.
  *
- * The page shows five counts and offers the designed systems by name. Importing
+ * The page shows two counts and offers the designed systems by name. Importing
  * the registry for them would send the whole catalogue to every first visit, so
  * they are counted here from `registry/registry.json`, which `predev` and
  * `prebuild` have just regenerated.
@@ -156,20 +156,13 @@ function registryCounts(): Plugin {
       this.addWatchFile(file)
       const registry = JSON.parse(readFileSync(file, 'utf8')) as {
         components: { tier: string }[]
-        frameworks: string[]
-        platforms: string[]
-        theme: { systems: { name: string; kind: string }[]; palettes: unknown[] }
+        theme: { systems: { name: string; kind: string }[] }
       }
       const designed = registry.theme.systems
         .filter((system) => system.kind === 'designed')
         .map((system) => system.name)
       const counts = {
         components: registry.components.length,
-        // Every renderer: the web frameworks, and each platform that is not the web.
-        renderers:
-          registry.frameworks.length +
-          registry.platforms.filter((platform) => platform !== 'web').length,
-        palettes: registry.theme.palettes.length,
         pages: registry.components.filter((component) => component.tier === 'archetypes').length,
       }
       return [

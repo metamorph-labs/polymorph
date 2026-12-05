@@ -8,7 +8,6 @@ import {
   Link,
   List,
   Stack,
-  Stat,
   Tabs,
   Text,
 } from '@polymorph/react-ui'
@@ -23,7 +22,6 @@ import { LogoRow } from '../harness/LogoRow'
 import { useMeta } from '../meta'
 import { SITE } from '../site'
 import { OWN_THE_CODE, QUICK_START, TARGETS } from '../reference/install'
-import { COUNTS, DESIGNED_SYSTEMS } from 'virtual:polymorph-docs/counts'
 
 /**
  * The landing page. It makes one promise, that a person directs, an agent builds and Polymorph
@@ -319,20 +317,6 @@ export function HomePage() {
                 a page you don’t want a toolchain for.
               </Text>
             </Stack>
-          </Card>
-        </Grid>
-        <Grid columns={3} gap={4}>
-          <Card>
-            <Stat label="Frameworks and platforms" value={String(COUNTS.renderers)} />
-          </Card>
-          <Card>
-            {/* Counted apart from palettes because they are different things: a
-                system is how things are built and a palette is colour. Any
-                palette works on any system. */}
-            <Stat label="Ready-made looks" value={String(DESIGNED_SYSTEMS.length)} />
-          </Card>
-          <Card>
-            <Stat label="Colour palettes" value={String(COUNTS.palettes)} />
           </Card>
         </Grid>
       </Section>

@@ -17,9 +17,6 @@ declare module 'virtual:polymorph-docs/counts' {
   export const COUNTS: Readonly<{
     /** How many members the vocabulary has. */
     components: number
-    /** The web frameworks, and each platform that is not the web. */
-    renderers: number
-    palettes: number
     /** The page archetypes: whole pages, and the frame around them. */
     pages: number
   }>

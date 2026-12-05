@@ -97,9 +97,11 @@ export function BuiltIn() {
             names={PAGES}
           />
         </Grid>
-        <Link variant="standalone" href="/components">
-          Browse the components
-        </Link>
+        <Stack align="center">
+          <Link variant="standalone" href="/components">
+            Browse the components
+          </Link>
+        </Stack>
       </Stack>
       <Stack gap={5}>
         <Stack gap={2}>
@@ -126,9 +128,11 @@ export function BuiltIn() {
             </Card>
           ))}
         </Grid>
-        <Link variant="standalone" href="/guides/theming">
-          How theming works
-        </Link>
+        <Stack align="center">
+          <Link variant="standalone" href="/guides/theming">
+            How theming works
+          </Link>
+        </Stack>
       </Stack>
     </Stack>
   )
