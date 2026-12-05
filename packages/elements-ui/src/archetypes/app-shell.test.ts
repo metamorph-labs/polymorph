@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import { appShellBarLaw } from '@polymorph/conformance/app-shell-bar'
 import { appShellFoldLaw } from '@polymorph/conformance/app-shell-fold'
+import { appShellResizeLaw } from '@polymorph/conformance/app-shell-resize'
 import { appShellTopLaw } from '@polymorph/conformance/app-shell-top'
 import { installTestTheme } from '@polymorph/engine/testing'
 
@@ -23,6 +24,25 @@ appShellBarLaw({ shell: 'Elements', adapter: elementsAdapter })
 /** The topbar's actions on a phone (`design/archetypes/app-shell.md`, The title and the frame's
  * bars), as `@polymorph/conformance/app-shell-fold` states it for every web shell. */
 appShellFoldLaw({ shell: 'Elements', adapter: elementsAdapter })
+
+/** A resizable rail's handle (`design/archetypes/app-shell.md`, The rail's handle), as
+ * `@polymorph/conformance/app-shell-resize` states it for every web shell. A collapse the law
+ * holds is the page's: an element follows the reader on a controlled prop unless the page cancels
+ * the prop's change event, so the page here cancels `poly-collapsed-change`. */
+appShellResizeLaw({
+  shell: 'Elements',
+  adapter: {
+    async mount(member, props) {
+      const mounted = await elementsAdapter.mount(member, props)
+      if (props.overrides?.collapsed !== undefined) {
+        mounted.root
+          .querySelector('poly-app-shell')
+          ?.addEventListener('poly-collapsed-change', (event) => event.preventDefault())
+      }
+      return mounted
+    },
+  },
+})
 
 /**
  * The drawer below the breakpoint, from the keyboard (`design/archetypes/app-shell.md`, A11y):

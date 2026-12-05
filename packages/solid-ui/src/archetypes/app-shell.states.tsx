@@ -218,6 +218,72 @@ export const states: ComponentStates = {
       expect: { 'data-collapsed': '' },
     },
     {
+      name: 'resizable — a handle on the rail’s edge, which a drag widens and a press folds',
+      render: (overrides = {}) => (
+        <AppShell
+          resizable={true}
+          topbar={{ trailing: <Button size="sm" icon="add" label="New ticket" /> }}
+          brand={
+            <Badge variant="solid" tone="accent">
+              Relay
+            </Badge>
+          }
+          sidebar={
+            <>
+              <AppShellNavGroup label="Platform">
+                <AppShellNavItem
+                  icon="inbox"
+                  label="Inbox"
+                  current={true}
+                  end={<Badge>12</Badge>}
+                />
+                <AppShellNavItem icon="add" label="New ticket" />
+                <AppShellNavItem icon="archive" label="Archive" />
+              </AppShellNavGroup>
+              <AppShellNavGroup label="Workspace">
+                <AppShellNavItem icon="team" label="Members" />
+                <AppShellNavItem icon="settings" label="Settings" />
+              </AppShellNavGroup>
+            </>
+          }
+          sidebarFooter={
+            <AppShellUserCard
+              name="Rowan Ellis"
+              detail="rowan@relay.example"
+              end={
+                <Menu
+                  align="end"
+                  items={[
+                    { label: 'Account settings', icon: 'settings', onSelect: () => {} },
+                    { kind: 'separator' },
+                    { label: 'Sign out', icon: 'back', tone: 'danger', onSelect: () => {} },
+                  ]}
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      tone="neutral"
+                      size="sm"
+                      iconOnly={true}
+                      icon="overflow"
+                      label="Account"
+                    />
+                  }
+                />
+              }
+            />
+          }
+          {...overrides}
+        >
+          <Stack gap={4} p={6}>
+            <p>
+              Drag the rail’s edge to widen or narrow it, or press it to fold the rail to its
+              glyphs.
+            </p>
+          </Stack>
+        </AppShell>
+      ),
+    },
+    {
       name: 'no topbar slots — no empty band across the frame',
       render: (overrides = {}) => (
         <AppShell

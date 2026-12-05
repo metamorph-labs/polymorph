@@ -322,6 +322,17 @@ export const UNDRAWN: readonly UndrawnProps[] = [
     android: ['AppShell'],
   },
   {
+    props: ['resizable'],
+    reason:
+      'It draws a handle on the web’s rail, which a drag widens and a press folds. Each ' +
+      'platform keeps its own sidebar, which a reader does not drag: iPadOS’s split view gives ' +
+      'its sidebar column the width the shell asks for, and a Material navigation rail or ' +
+      'drawer has a fixed width. Each still folds the rail through `collapsed`: the split ' +
+      'view’s own sidebar button on iOS, the rail’s toggle on Android.',
+    ios: ['AppShell'],
+    android: ['AppShell'],
+  },
+  {
     props: ['defaultOpen'],
     reason:
       'The system’s menu and colour picker open only from a person’s tap, so nothing can open ' +

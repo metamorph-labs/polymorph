@@ -276,13 +276,14 @@ fun PMAppShell(
     collapsed: Boolean? = null,
     defaultCollapsed: Boolean? = null,
     onCollapsedChange: ((Boolean) -> Unit)? = null,
+    resizable: Boolean? = null,
     contentLayout: PMAppShellContentLayout? = null,
     transitionKey: String? = null,
     pending: Boolean? = null,
     messages: PMUnsupportedAppShellMessages? = null,
     children: PMContent,
 ) {
-    PMAppShell.Render(PMAppShellProps(sidebar = sidebar, navigation = navigation, compactNavigation = compactNavigation, brand = brand, sidebarFooter = sidebarFooter, topbar = topbar, banner = banner, dock = dock, collapsed = collapsed, defaultCollapsed = defaultCollapsed, onCollapsedChange = onCollapsedChange, contentLayout = contentLayout, transitionKey = transitionKey, pending = pending, messages = messages, children = children))
+    PMAppShell.Render(PMAppShellProps(sidebar = sidebar, navigation = navigation, compactNavigation = compactNavigation, brand = brand, sidebarFooter = sidebarFooter, topbar = topbar, banner = banner, dock = dock, collapsed = collapsed, defaultCollapsed = defaultCollapsed, onCollapsedChange = onCollapsedChange, resizable = resizable, contentLayout = contentLayout, transitionKey = transitionKey, pending = pending, messages = messages, children = children))
 }
 
 /**

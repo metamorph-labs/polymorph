@@ -6,7 +6,13 @@ import { mount } from '../mount'
  * structurally, as the Solid and Vue adapters write it. The law assigns the
  * adapter to the runner's `MountAdapter`, so the two cannot drift.
  */
-type Override = string | ((...args: never[]) => void)
+type Override =
+  | string
+  | number
+  | boolean
+  | readonly unknown[]
+  | ((...args: never[]) => void)
+  | { readonly [key: string]: unknown }
 interface MountProps {
   state: string
   overrides?: Readonly<Record<string, Override>>

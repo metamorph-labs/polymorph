@@ -42,7 +42,9 @@
 //
 // `navigation`, which lays the web's rail along the top of a wide window,
 // draws nothing here: both containers are drawn whatever it says
-// (`undrawn.ts`). The
+// (`undrawn.ts`). Nor does `resizable`, which draws a handle on the web's
+// rail: the split view's sidebar column is the system's, at the shell's rail
+// width, and folds through the system's sidebar button. The
 // content region carries the app background; `contentLayout: .page` puts the
 // children in a bounded, centred reading column. `dock` floats over the
 // content's foot and the content leaves room for it. `pending` draws the

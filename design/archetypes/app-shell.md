@@ -19,6 +19,7 @@ is mounted, are declared on its root, and may be referenced only by files listed
   [sidebar <nav>]
     [head row: brand slot? + collapse toggle]
     [nav slot — AppShell.NavItem list] [footer slot?]
+  [handle? — role="separator" on the sidebar's end edge, with resizable]
   [topbar <header>?]
     [leading slot (breadcrumbs/search…)] [trailing slot (actions, user…)]
   [content <main id="content">]
@@ -50,18 +51,23 @@ and Angular, `Toast.Viewport` takes `ToastHost`'s place, mounted once beside the
 | `banner` | `ReactNode` | — | one `Banner` (`banner.md`): the notice that holds on every page until its cause ends. It takes a row across the whole frame, above the rail and the topbar, and the frame under it shortens by its height |
 | `dock` | `ReactNode` | — | a floating layer over the content region's foot, for an always-present control that *is* the product (a prompt, a player, a selection bar). A page with a dock leaves room at its foot. |
 | `collapsed` / `defaultCollapsed` / `onCollapsedChange` | `boolean` | `false` | controlled or not |
+| `resizable` | `boolean` | `false` | draws a handle on the rail's end edge at frame widths: a drag sets the rail's width, within the rail's bounds, the arrow keys step it, and a press or Enter folds the rail and opens it again through `collapsed` (§The rail's handle). The width lasts for the shell's life. With the navigation on top, in the drawer and in the bar no handle is drawn |
 | `children` | page content | required | |
 | `contentLayout` | `'full' \| 'page'` | `'full'` | `'full'` gives the content region to a page archetype, which brings its own measure and insets. `'page'` is for a screen composed directly from controls with no archetype around it. The shell wraps `children` in a bounded, centred reading surface: max-inline-size `calc(var(--pm-space-10) * 16)`, padding `--pm-space-8`, stepping to `--pm-space-6` below a `40rem` region and its inline padding to `--pm-space-5` below a `28rem` region, as a page archetype's does |
 | `transitionKey` / `pending` | `string` / `boolean` | — / `false` | the page-transition opt-in described at the top of this spec. The key identifies the displayed page and restarts the arrival fade without keying or remounting `children`. `pending` reports foreground loading to the shared ribbon |
-| `messages` | `{ primaryNavigation: string; expandSidebar: string; collapseSidebar: string; closeNavigation: string; openNavigation: string; skipToContent?: string }` | English | the names of the landmark and the navigation controls, desktop and mobile, and the skip link's text *(the localization seam: the skip link is the first thing a keyboard user meets on every page, so a host must be able to translate it)*. The five navigation names go together. `skipToContent` is optional only so an existing host keeps compiling. A localized host passes all six |
+| `messages` | `{ primaryNavigation: string; expandSidebar: string; collapseSidebar: string; closeNavigation: string; openNavigation: string; skipToContent?: string; resizeSidebar?: string }` | English | the names of the landmark and the navigation controls, desktop and mobile, the skip link's text *(the localization seam: the skip link is the first thing a keyboard user meets on every page, so a host must be able to translate it)* and the name of a resizable rail's handle. The five navigation names go together. `skipToContent` and `resizeSidebar` are optional only so an existing host keeps compiling. A localized host passes all seven |
 
 Attributes on root: `data-collapsed?`, `data-navigation="top"?`, `data-bar?` (the bar is the
-phone's navigation: `compactNavigation="bar"` and a rail that fits it).
+phone's navigation: `compactNavigation="bar"` and a rail that fits it), `data-resizing?` (while a
+drag or a key held on the rail's handle changes the rail's width). On the handle:
+`data-state="dragging"` while a drag moves it. The vocabulary sets it from the pointer interaction
+it owns, as SplitPane does. At rest the attribute is absent.
 
 Localized hosts supply `messages` with `primaryNavigation`, `expandSidebar`, `collapseSidebar`,
 `closeNavigation` and `openNavigation`. These labels cover the desktop and mobile navigation
 controls. If omitted, the component's English defaults apply: "Primary", "Expand sidebar",
-"Collapse sidebar", "Close navigation", "Open navigation" and "Skip to content".
+"Collapse sidebar", "Close navigation", "Open navigation", "Skip to content" and "Resize
+sidebar".
 
 ## Routing
 
@@ -285,6 +291,42 @@ not pass `compactNavigation` is unchanged.
   NavItem a `NavigationBarItem`, its `end` the item's badge, Material's indicator in
   `selection.bg` behind the current glyph. From a 48rem window the rail is drawn.
 
+## The rail's handle
+
+`resizable` draws a handle on the rail's end edge, so a reader sets how wide the rail is: wider
+for long names, narrower for more of the page. It is the collapse toggle's companion, not a second
+collapse: a press on it folds the rail as the toggle does. A frame that does not pass `resizable`
+is unchanged.
+
+- **Where it is drawn.** At frame widths with the rail layout. With the navigation on top there is
+  no rail, and below the drawer breakpoint the rail is the drawer or the bar, which keep the rail's
+  own width, so no handle is drawn there.
+- **A drag** sets the rail's width, and the edge follows the pointer from where it went down. The
+  width stays between `--pm-shell-sidebar-width-min` and `--pm-shell-sidebar-width-max` (Pattern
+  tokens): seven eighths of the rail's width, where a row's label still shows a word beside its
+  glyph and count, and twice it, at most half the window, so the page keeps the larger share. A
+  window that narrows draws the rail at the most it allows, and the width comes back when the
+  window widens. The column does not ease while it is dragged (Motion).
+- **A press** that the pointer does not move past a few pixels (the slop in the engine's
+  `rail-resize.ts`) folds the rail, and on a folded rail opens it, as the collapse toggle does: it
+  sets `collapsed`, so a controlled shell hears `onCollapsedChange` and stays where its caller
+  holds it. A drag toward the end of a folded rail opens it at the width the pointer gives, at
+  least the least; a drag toward its start does nothing.
+- **Keys.** The handle is a tab stop after the rail and its foot. SplitPane's keys move it: the
+  arrow toward the rail's end widens it and the other narrows it, by 2 of 100 of the frame's width,
+  PageUp and PageDown by a tenth, and Home and End go to the least and the most. The arrows follow
+  the writing direction. Enter folds and opens the rail, as a press does; it is the WAI
+  window-splitter's collapse key, which SplitPane does not wire because its panes cannot be
+  hidden. On a folded rail the keys that narrow do nothing, and a key that widens opens it.
+- **The width lasts for the shell's life.** The shell holds it while it stays mounted under the
+  app's router, through folding and opening, and a new mount starts at the rail's own width. No
+  prop sets the width and no callback reports it: a width in pixels passed from application code
+  is a length in app code, which the red rules refuse, and nothing the shell draws needs one.
+- **iOS and Android** keep the platform's own sidebar, which a reader does not drag: iPadOS's
+  split view draws its sidebar column at the shell's rail width, and Android's rail keeps it, as a
+  Material navigation rail or drawer keeps a fixed width. Each still folds through `collapsed`.
+  `packages/native/src/undrawn.ts` declares the field.
+
 ## Pattern tokens (declared on root — the shell's own decision surface)
 
 | Token | Value | (std/compact/comfortable) |
@@ -292,6 +334,13 @@ not pass `compactNavigation` is unchanged.
 | `--pm-shell-topbar-height` | `calc(var(--pm-space-7) + var(--pm-space-6))` | 56 / 48 / 64 |
 | `--pm-shell-sidebar-width` | `calc(var(--pm-space-10) * 2 + var(--pm-space-7))` | 224 / 192 / 256 |
 | `--pm-shell-sidebar-width-collapsed` | `calc(var(--pm-space-7) + var(--pm-space-5))` | 48 / 42 / 54 |
+| `--pm-shell-sidebar-width-min` | `calc(var(--pm-shell-sidebar-width) * 7 / 8)` | 196 / 168 / 224 |
+| `--pm-shell-sidebar-width-max` | `min(calc(var(--pm-shell-sidebar-width) * 2), 50vw)` | 448 / 384 / 512, at most half the window |
+
+The last two bound a resizable rail (§The rail's handle). The width the reader gives it is data,
+not a decision: the member writes it on the root as `--pm-app-shell-rail`, in pixels, which the
+stylesheet declares as the rail's own width until the member writes one, as SplitPane writes its
+ratio. The rail is drawn at that width within the two bounds.
 
 The tokens are density-scoped by construction (they are space arithmetic), so a compact
 theme gets a tighter frame with no extra declarations. Consumers (this file's CSS and
@@ -321,6 +370,14 @@ them.
 | dock | shares the content cell (`grid-area: content`) · `align-self: end` · centred · padding `0 --pm-space-6 --pm-space-5`, the inline padding `--pm-space-5` in a window narrower than `28rem` · `z-index --pm-z-raise` · `pointer-events: none`, children `auto` *(It shares the cell instead of taking its own row, so the page keeps its height, the layer floats over it, and a collapsing rail re-centres it automatically. It is not a child of `<main>`, because an absolutely positioned child of a scroll container scrolls with it, and a dock must not scroll away.)* |
 | announcer | a `role="status"` region after the content region, visually hidden (`conventions/a11y.module.css`), empty until the first page change |
 | skip link | visually hidden until `:focus-visible`; then a `--pm-bg-surface` chip, `text.sm` `--pm-accent-text`, inset `--pm-space-3`, ring per conventions §4 |
+| root, resizable | from `48rem`, with a handle: the rail's column is `clamp(--pm-shell-sidebar-width-min, --pm-app-shell-rail, --pm-shell-sidebar-width-max)` · folded, the collapsed width, as without the handle · `data-resizing`: no transition on the column or the rail's padding, and no text selection |
+| handle | `resizable`, from `48rem` with the rail layout: in the sidebar's grid area at its end, `--pm-space-2` thick, reaching `--pm-space-1` past the edge, so it straddles it · `z-index --pm-z-raise`, above the content region · cursor `col-resize` · `touch-action: none` · not drawn below `48rem` |
+| handle line | a 1px pseudo over the rail's end border, full length, transparent at rest, so the border is the line · colour transitions `--pm-motion-duration-control` × `--pm-motion-easing-standard` |
+| handle hover | line `--pm-border-strong` |
+| handle dragging / focus | line `--pm-accent-bg`, widened to 2px to show the handle is active, as SplitPane's divider |
+| handle hit area | a pseudo `--pm-control-height-sm` wide, from `--pm-space-1` inside the rail into the content region's padding, full length *(SplitPane's 24px floor; it starts short of a folded rail's glyphs, so it takes none of their presses)* |
+| handle focus | the shared focus ring (conventions §4), on the handle |
+| bounds probes | two boxes, `position: absolute`, `visibility: hidden`, as wide as `--pm-shell-sidebar-width-min` and `-max`: the engine draws each in the frame for as long as it takes to read its width, because a script names no shell token |
 | root, navigation on top | from `48rem`: rows `banner` / `sidebar topbar` / `content content`, columns `auto minmax(min-content, 1fr)` |
 | root, bar | below `48rem` with `data-bar`: rows `banner` / `topbar` / `content` / `sidebar`, one column |
 | sidebar, bar | below `48rem` with `data-bar`: in the grid, not fixed, and visible · a row · padding `--pm-space-1` `--pm-space-2`, with `env(safe-area-inset-bottom, 0px)` added below · bg `--pm-shell-topbar-bg` · border-top `1px solid --pm-shell-topbar-border` · no end border · the head and the foot are not drawn · the nav slot is a row of equal cells, not a scroll container · a NavGroup draws no box of its own and its label is not drawn |
@@ -478,6 +535,7 @@ collapsed fixture entries do.
 | --- | --- | --- |
 | default | all slots stubbed | landmarks present |
 | collapsed | `defaultCollapsed` | `data-collapsed`, grid uses collapsed width |
+| resizable | `resizable`, the grouped rail with `UserCard` at its foot | a handle on the rail's end edge, a separator with the rail's width as its value; a drag widens the rail, a press folds it |
 | no topbar slots | omit `topbar` | at frame widths the topbar is not drawn and the content starts at the frame's top; below the breakpoint it holds the `menu` button |
 | minimal | sidebar + children only | — |
 | with a banner | a warning `Banner` in `banner` | the banner spans the frame; the rail starts under it |
@@ -501,7 +559,13 @@ collapsed fixture entries do.
 | user card, long | a name and an address that overrun the rail | both truncate with an ellipsis |
 
 `requiredSelectors`: `[data-collapsed]`, `[data-current]`, `[data-navigation="top"]`,
-`[data-bar]`, `:hover`, `:focus-visible` (skip link, toggle, nav items).
+`[data-bar]`, `[data-resizing]`, `[data-state="dragging"]` (the handle), `:hover`,
+`:focus-visible` (skip link, toggle, nav items, handle).
+
+The handle's value and bounds (`aria-valuenow`, `-min`, `-max`, in pixels, measured from the rail
+as drawn) are written once the rail is drawn, and a drag or a key changes them. The fixture harness
+cannot check them, so the contract and the resizing law (`@polymorph/conformance/app-shell-resize`)
+do.
 
 ## Motion
 
@@ -520,6 +584,11 @@ the only animated structural change in the shell.
 - At `none`: instant snap.
 - The brand and the rail's head row change at once: a folded head stacks its mark above the
   fold button.
+- A resizable rail's width does not ease while a drag or a held key changes it (`data-resizing`):
+  the edge follows the pointer, and a transitioned column would lag behind it, as SplitPane's
+  divider would. A press or Enter on the handle folds and opens the rail with the motion above,
+  because the drag or the key has ended by the time the fold is drawn. The handle's line changes
+  colour through `stateFeedback`'s timing, and nothing else of it moves.
 
 ## Icons
 
@@ -564,6 +633,17 @@ first page is not an arrival, and a page counts as arrived only once its arrival
 page that starts loading in the frame after it changed still arrives when it is drawn
 (`arriveAtPage` in the engine).
 
+**The rail's handle.** The WAI window-splitter pattern, as SplitPane's divider: a focusable
+`role="separator"` named by `messages.resizeSidebar`, `aria-orientation="vertical"`, and
+`aria-controls` naming the rail. Its value is the rail's width in pixels, as drawn, and its bounds
+are the least and the most an open rail is drawn at, measured from the recipe's tokens and kept
+current as the rail and the window change size (`markRailHandle` in the engine). A folded rail's
+value is its folded width, which is also its least. The arrow toward the rail's end raises the
+value and the other lowers it, Home and End go to the bounds, and the arrows across the edge do
+nothing (§The rail's handle). Enter folds and opens the rail, as a press does, and the collapse
+toggle keeps its name and state. The handle comes after the rail in the document, so Tab reaches
+it after the rail's foot and before the topbar.
+
 ```contract
 role skip link
 name skip from children
@@ -571,6 +651,20 @@ role sidebar navigation
 role topbar banner
 role content main
 announces live:polite when default
+role handle separator when resizable
+attr handle tabindex=0 when resizable
+attr handle aria-valuenow when resizable
+attr handle aria-valuemin when resizable
+attr handle aria-valuemax when resizable
+attr handle aria-controls when resizable
+attr handle aria-orientation=vertical when resizable
+key ArrowRight increments on handle when resizable
+key ArrowLeft decrements on handle when resizable
+key ArrowUp nothing on handle when resizable
+key Home decrements on handle when resizable
+key End increments on handle when resizable
+key Enter activates on handle when resizable
+click activates on handle when resizable
 ```
 
 ## Agent
@@ -603,6 +697,11 @@ The navigation is one element in the rail, along the top and in the drawer, so t
 read the same in all three. While the drawer is closed its items stay in the document, out of
 sight, so an agent reads the same destinations and `go` presses an item without opening the
 drawer. The page the item routes to brings a new `transitionKey`, which keeps the drawer closed.
+
+An agent does not read or set a resizable rail's width. The width is the reader's, set with the
+handle for the shell's life, and `collapse` and `expand` fold and open the rail at the width the
+reader gave it, as a press on the handle does. The handle is no member, so the bridge lists
+nothing for it.
 
 The shell withholds its two controls, the collapse toggle and the drawer's button, so an agent
 sees the shell where a person sees its frame. The members in the rail are listed whether the

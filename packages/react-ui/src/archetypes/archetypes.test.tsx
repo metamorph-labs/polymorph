@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import { appShellBarLaw } from '@polymorph/conformance/app-shell-bar'
 import { appShellFoldLaw } from '@polymorph/conformance/app-shell-fold'
+import { appShellResizeLaw } from '@polymorph/conformance/app-shell-resize'
 import { appShellTopLaw } from '@polymorph/conformance/app-shell-top'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
@@ -1736,6 +1737,10 @@ appShellBarLaw({ shell: 'React', adapter: reactAdapter })
 /* The topbar's actions on a phone, from the fixture's entry, as every web shell's AppShell test
    states it. */
 appShellFoldLaw({ shell: 'React', adapter: reactAdapter })
+
+/* A resizable rail's handle, from the fixture's entry, as every web shell's AppShell test states
+   it. */
+appShellResizeLaw({ shell: 'React', adapter: reactAdapter })
 
 /**
  * A trail in the topbar on a phone (`app-shell.md`, the topbar). In a window narrower than

@@ -4,6 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 
 import { appShellBarLaw } from '@polymorph/conformance/app-shell-bar'
 import { appShellFoldLaw } from '@polymorph/conformance/app-shell-fold'
+import { appShellResizeLaw } from '@polymorph/conformance/app-shell-resize'
 import { appShellTopLaw } from '@polymorph/conformance/app-shell-top'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { PageTransitions } from '@polymorph/vue'
@@ -29,6 +30,10 @@ appShellBarLaw({ shell: 'Vue', adapter: vueAdapter })
 /** The topbar's actions on a phone (`design/archetypes/app-shell.md`, The title and the frame's
  * bars), as `@polymorph/conformance/app-shell-fold` states it for every web shell. */
 appShellFoldLaw({ shell: 'Vue', adapter: vueAdapter })
+
+/** A resizable rail's handle (`design/archetypes/app-shell.md`, The rail's handle), as
+ * `@polymorph/conformance/app-shell-resize` states it for every web shell. */
+appShellResizeLaw({ shell: 'Vue', adapter: vueAdapter })
 
 /**
  * The drawer below the breakpoint, from the keyboard (`design/archetypes/app-shell.md`, A11y):

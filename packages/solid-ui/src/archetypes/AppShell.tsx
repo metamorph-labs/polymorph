@@ -13,6 +13,7 @@ import {
   agentMember,
   anchorFocusReturns,
   arriveAtPage,
+  beginRailDrag,
   claimSlot,
   classes,
   createCell,
@@ -20,12 +21,17 @@ import {
   createKept,
   currentRailDestination,
   elementRef,
+  endRailDrag,
   focusFromScript,
   goToRailDestination,
+  markRailHandle,
   ownerContext,
   provide,
   railDestinations,
+  railDragWidth,
   railFitsBar,
+  railPress,
+  railWidthForKey,
   resolveSlot,
   scope,
   watchEffect,
@@ -91,6 +97,7 @@ export interface AppShellProps {
     closeNavigation: string
     openNavigation: string
     skipToContent?: string
+    resizeSidebar?: string
   }
   /**
    * Where the navigation is drawn at frame widths. `'rail'` is the column at the frame's start.
@@ -101,6 +108,14 @@ export interface AppShellProps {
   navigation?: 'top' | 'rail'
   onCollapsedChange?: (collapsed: boolean) => void
   pending?: boolean
+  /**
+   * Draws a handle on the rail's end edge at frame widths. A drag on it sets the rail's width,
+   * within bounds the shell's tokens give, and the arrow keys step it. A press, or Enter, folds
+   * the rail, and on a folded rail opens it, as the collapse toggle does. The width lasts for
+   * the shell's life. The navigation on top, the drawer and the bar have no edge to drag, so
+   * none is drawn there.
+   */
+  resizable?: boolean
   /**
    * Nav content, from the vocabulary.
    */
@@ -127,7 +142,11 @@ export default function AppShell(given: AppShellProps): JSX.Element {
       navigation: 'rail',
       compactNavigation: 'drawer',
       pending: false,
-    } as Defaults<AppShellProps, 'contentLayout' | 'navigation' | 'compactNavigation' | 'pending'>,
+      resizable: false,
+    } as Defaults<
+      AppShellProps,
+      'contentLayout' | 'navigation' | 'compactNavigation' | 'pending' | 'resizable'
+    >,
     claimSlot(given),
   )
   return scope(() => {
@@ -141,6 +160,7 @@ export default function AppShell(given: AppShellProps): JSX.Element {
     const announcer = elementRef<HTMLElement>()
     const drawerToggle = elementRef<HTMLElement>()
     const frame = elementRef<HTMLElement>()
+    const handle = elementRef<HTMLElement>()
     const rail = elementRef<HTMLElement>()
     const railToggle = elementRef<HTMLElement>()
     const bannerSlot = resolveSlot(() => props.banner)
@@ -151,6 +171,9 @@ export default function AppShell(given: AppShellProps): JSX.Element {
     const drawer = createCell(false)
     const fits = createCell(true)
     const moved = createCell(false)
+    const width = createCell(null as number | null)
+    const dragging = createCell(false)
+    const stepping = createCell(false)
     const held = createDerived(() => props.collapsed ?? uncontrolled.value)
     const wantsBar = createDerived(
       () => props.compactNavigation === 'bar' && !sidebarFooterSlot.filled(),
@@ -171,6 +194,48 @@ export default function AppShell(given: AppShellProps): JSX.Element {
       const next = !held.value
       uncontrolled.value = next
       props.onCollapsedChange?.(next)
+    })
+    const handled = createDerived(() => props.resizable && props.navigation === 'rail')
+    const railBounds = createDerived(() => ({ least: styles.railLeast, most: styles.railMost }))
+    const dragTo = createDerived(() => (next: number): void => {
+      const first = !dragging.value
+      dragging.value = true
+      width.value = next
+      if (first && held.value) toggle.value()
+    })
+    const beginDrag = createDerived(
+      () =>
+        (event: PointerEvent): void =>
+          beginRailDrag(frame.value, event, handle.value, railBounds.value),
+    )
+    const moveDrag = createDerived(() => (event: PointerEvent): void => {
+      const next = railDragWidth(frame.value, event, handle.value)
+      if (next !== null) dragTo.value(next)
+    })
+    const endDrag = createDerived(() => (event: PointerEvent): void => {
+      const next = endRailDrag(frame.value, event, handle.value)
+      if (next !== null) dragTo.value(next)
+      dragging.value = false
+    })
+    const cancelDrag = createDerived(() => (event: PointerEvent): void => {
+      endRailDrag(frame.value, event, handle.value)
+      dragging.value = false
+    })
+    const pressHandle = createDerived(() => (): void => {
+      if (railPress(handle.value)) toggle.value()
+    })
+    const stepRail = createDerived(() => (event: KeyboardEvent): void => {
+      if (event.key === 'Enter') {
+        event.preventDefault()
+        toggle.value()
+        return
+      }
+      const next = railWidthForKey(frame.value, event, railBounds.value)
+      if (next === null) return
+      event.preventDefault()
+      stepping.value = true
+      width.value = next
+      if (held.value) toggle.value()
     })
     const effect1 = () => {
       moved.value = true
@@ -262,6 +327,25 @@ export default function AppShell(given: AppShellProps): JSX.Element {
     const effect7 = () => {
       release7?.()
       const run = () => {
+        void (handled.value && markRailHandle(frame.value, handle.value, railBounds.value))
+      }
+      const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+      for (const element of [frame.value, rail.value]) if (element) resize?.observe(element)
+      release7 = () => {
+        resize?.disconnect()
+      }
+      run()
+    }
+    watchEffect(
+      createMemo(() => handled.value),
+      effect7,
+      true,
+    )
+    onCleanup(() => release7?.())
+    let release8: (() => void) | undefined
+    const effect8 = () => {
+      release8?.()
+      const run = () => {
         void (
           wantsBar.value &&
           rail.value &&
@@ -273,32 +357,13 @@ export default function AppShell(given: AppShellProps): JSX.Element {
       for (const element of [rail.value])
         if (element)
           mutation?.observe(element, { childList: true, characterData: true, subtree: true })
-      release7 = () => {
+      release8 = () => {
         mutation?.disconnect()
       }
       run()
     }
     watchEffect(
       createMemo(() => wantsBar.value),
-      effect7,
-      true,
-    )
-    onCleanup(() => release7?.())
-    let release8: (() => void) | undefined
-    const effect8 = () => {
-      release8?.()
-      const ran = arriveAtPage(
-        frame.value?.querySelector<HTMLElement>(':scope > main'),
-        announcer.value,
-        props.transitionKey,
-        props.pending,
-      )
-      release8 = () => {
-        ran()
-      }
-    }
-    watchEffect(
-      createMemo(() => [props.transitionKey, props.pending]),
       effect8,
       true,
     )
@@ -306,6 +371,25 @@ export default function AppShell(given: AppShellProps): JSX.Element {
     let release9: (() => void) | undefined
     const effect9 = () => {
       release9?.()
+      const ran = arriveAtPage(
+        frame.value?.querySelector<HTMLElement>(':scope > main'),
+        announcer.value,
+        props.transitionKey,
+        props.pending,
+      )
+      release9 = () => {
+        ran()
+      }
+    }
+    watchEffect(
+      createMemo(() => [props.transitionKey, props.pending]),
+      effect9,
+      true,
+    )
+    onCleanup(() => release9?.())
+    let release10: (() => void) | undefined
+    const effect10 = () => {
+      release10?.()
       const ran = agentMember({
         member: 'AppShell',
         element: () => rail.value,
@@ -372,20 +456,25 @@ export default function AppShell(given: AppShellProps): JSX.Element {
         },
         withholds: () => [railToggle.value, drawerToggle.value],
       })
-      release9 = () => {
+      release10 = () => {
         ran()
       }
     }
-    onMount(effect9)
-    onCleanup(() => release9?.())
+    onMount(effect10)
+    onCleanup(() => release10?.())
     return (
       <div
         class={styles.shell}
+        style={{
+          '--pm-app-shell-rail':
+            handled.value && width.value !== null ? `${width.value}px` : undefined,
+        }}
         data-collapsed={isCollapsed.value ? '' : undefined}
         data-moved={moved.value ? '' : undefined}
         data-navigation={props.navigation === 'top' ? 'top' : undefined}
         data-bar={bar.value ? '' : undefined}
         data-drawer={drawer.value ? '' : undefined}
+        data-resizing={handled.value && (dragging.value || stepping.value) ? '' : undefined}
         data-member="app-shell"
         ref={frame.attach}
       >
@@ -433,6 +522,27 @@ export default function AppShell(given: AppShellProps): JSX.Element {
             <div class={styles.sidebarFooter}>{sidebarFooterSlot()}</div>
           ) : null}
         </nav>
+        {handled.value ? (
+          <div
+            class={styles.resize}
+            data-app-shell-part="handle"
+            role="separator"
+            tabindex="0"
+            aria-label={say.value.resizeSidebar ?? 'Resize sidebar'}
+            aria-orientation="vertical"
+            aria-controls={uid}
+            data-state={dragging.value ? 'dragging' : undefined}
+            onpointerdown={($event: PointerEvent) => beginDrag.value($event)}
+            onpointermove={($event: PointerEvent) => moveDrag.value($event)}
+            onpointerup={($event: PointerEvent) => endDrag.value($event)}
+            onpointercancel={($event: PointerEvent) => cancelDrag.value($event)}
+            onclick={() => pressHandle.value()}
+            onkeydown={($event: KeyboardEvent) => stepRail.value($event)}
+            onkeyup={() => (stepping.value = false)}
+            onblur={() => (stepping.value = false)}
+            ref={handle.attach}
+          />
+        ) : null}
         {/* topbar */}
         <header class={styles.topbar} inert={drawer.value}>
           {/* leading */}

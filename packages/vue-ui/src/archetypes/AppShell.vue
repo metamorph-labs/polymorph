@@ -23,11 +23,17 @@ import {
   agentMember,
   anchorFocusReturns,
   arriveAtPage,
+  beginRailDrag,
   currentRailDestination,
+  endRailDrag,
   focusFromScript,
   goToRailDestination,
+  markRailHandle,
   railDestinations,
+  railDragWidth,
   railFitsBar,
+  railPress,
+  railWidthForKey,
   useTrackedSlots,
 } from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/app-shell.module.css'
@@ -72,6 +78,7 @@ export interface AppShellProps {
     closeNavigation: string
     openNavigation: string
     skipToContent?: string
+    resizeSidebar?: string
   }
   /**
    * Where the navigation is drawn at frame widths. `'rail'` is the column at the frame's start.
@@ -81,6 +88,14 @@ export interface AppShellProps {
    */
   navigation?: 'top' | 'rail'
   pending?: boolean
+  /**
+   * Draws a handle on the rail's end edge at frame widths. A drag on it sets the rail's width,
+   * within bounds the shell's tokens give, and the arrow keys step it. A press, or Enter, folds
+   * the rail, and on a folded rail opens it, as the collapse toggle does. The width lasts for
+   * the shell's life. The navigation on top, the drawer and the bar have no edge to drag, so
+   * none is drawn there.
+   */
+  resizable?: boolean
   topbar?: AppShellTopbar
   /**
    * Presentation identity for page arrivals; does not key or remount children. A new key also
@@ -98,6 +113,7 @@ const props = withDefaults(defineProps<AppShellProps>(), {
   defaultCollapsed: undefined,
   navigation: 'rail',
   pending: false,
+  resizable: false,
 })
 const emit = defineEmits<{ collapsedChange: [collapsed: boolean] }>()
 const callerSlots = defineSlots<{
@@ -114,9 +130,13 @@ const uncontrolled = ref(props.defaultCollapsed ?? false)
 const drawer = ref(false)
 const fits = ref(true)
 const moved = ref(false)
+const width = ref(null as number | null)
+const dragging = ref(false)
+const stepping = ref(false)
 const announcer = useTemplateRef<HTMLElement>('announcer')
 const drawerToggle = useTemplateRef<HTMLElement>('drawerToggle')
 const frame = useTemplateRef<HTMLElement>('frame')
+const handle = useTemplateRef<HTMLElement>('handle')
 const rail = useTemplateRef<HTMLElement>('rail')
 const railToggle = useTemplateRef<HTMLElement>('railToggle')
 const held = computed(() => props.collapsed ?? uncontrolled.value)
@@ -137,6 +157,48 @@ const toggle = computed(() => (): void => {
   const next = !held.value
   uncontrolled.value = next
   emit('collapsedChange', next)
+})
+const handled = computed(() => props.resizable && props.navigation === 'rail')
+const railBounds = computed(() => ({ least: styles.railLeast, most: styles.railMost }))
+const dragTo = computed(() => (next: number): void => {
+  const first = !dragging.value
+  dragging.value = true
+  width.value = next
+  if (first && held.value) toggle.value()
+})
+const beginDrag = computed(
+  () =>
+    (event: PointerEvent): void =>
+      beginRailDrag(frame.value, event, handle.value, railBounds.value),
+)
+const moveDrag = computed(() => (event: PointerEvent): void => {
+  const next = railDragWidth(frame.value, event, handle.value)
+  if (next !== null) dragTo.value(next)
+})
+const endDrag = computed(() => (event: PointerEvent): void => {
+  const next = endRailDrag(frame.value, event, handle.value)
+  if (next !== null) dragTo.value(next)
+  dragging.value = false
+})
+const cancelDrag = computed(() => (event: PointerEvent): void => {
+  endRailDrag(frame.value, event, handle.value)
+  dragging.value = false
+})
+const pressHandle = computed(() => (): void => {
+  if (railPress(handle.value)) toggle.value()
+})
+const stepRail = computed(() => (event: KeyboardEvent): void => {
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    toggle.value()
+    return
+  }
+  const next = railWidthForKey(frame.value, event, railBounds.value)
+  if (next === null) return
+  event.preventDefault()
+  stepping.value = true
+  width.value = next
+  if (held.value) toggle.value()
 })
 provide('polymorph:AppShell', {
   get collapsed() {
@@ -212,6 +274,22 @@ let release7: (() => void) | undefined
 const effect7 = () => {
   release7?.()
   const run = () => {
+    handled.value && markRailHandle(frame.value, handle.value, railBounds.value)
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [frame.value, rail.value]) if (element) resize?.observe(element)
+  release7 = () => {
+    resize?.disconnect()
+  }
+  run()
+}
+onMounted(effect7)
+watch(() => handled.value, effect7, { flush: 'post' })
+onBeforeUnmount(() => release7?.())
+let release8: (() => void) | undefined
+const effect8 = () => {
+  release8?.()
+  const run = () => {
     wantsBar.value &&
       rail.value &&
       (fits.value = railFitsBar(rail.value, { item: styles.navItem, label: styles.navLabel }))
@@ -219,33 +297,33 @@ const effect7 = () => {
   const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
   for (const element of [rail.value])
     if (element) mutation?.observe(element, { childList: true, characterData: true, subtree: true })
-  release7 = () => {
+  release8 = () => {
     mutation?.disconnect()
   }
   run()
 }
-onMounted(effect7)
-watch(() => wantsBar.value, effect7, { flush: 'post' })
-onBeforeUnmount(() => release7?.())
-let release8: (() => void) | undefined
-const effect8 = () => {
-  release8?.()
+onMounted(effect8)
+watch(() => wantsBar.value, effect8, { flush: 'post' })
+onBeforeUnmount(() => release8?.())
+let release9: (() => void) | undefined
+const effect9 = () => {
+  release9?.()
   const ran = arriveAtPage(
     frame.value?.querySelector<HTMLElement>(':scope > main'),
     announcer.value,
     props.transitionKey,
     props.pending,
   )
-  release8 = () => {
+  release9 = () => {
     ran()
   }
 }
-onMounted(effect8)
-watch(() => [props.transitionKey, props.pending], effect8, { flush: 'post' })
-onBeforeUnmount(() => release8?.())
-let release9: (() => void) | undefined
-const effect9 = () => {
-  release9?.()
+onMounted(effect9)
+watch(() => [props.transitionKey, props.pending], effect9, { flush: 'post' })
+onBeforeUnmount(() => release9?.())
+let release10: (() => void) | undefined
+const effect10 = () => {
+  release10?.()
   const ran = agentMember({
     member: 'AppShell',
     element: () => rail.value,
@@ -296,23 +374,25 @@ const effect9 = () => {
     },
     withholds: () => [railToggle.value, drawerToggle.value],
   })
-  release9 = () => {
+  release10 = () => {
     ran()
   }
 }
-onMounted(effect9)
-onBeforeUnmount(() => release9?.())
+onMounted(effect10)
+onBeforeUnmount(() => release10?.())
 </script>
 
 <template>
   <div
     ref="frame"
     :class="styles.shell"
+    :style="{ '--pm-app-shell-rail': handled && width !== null ? `${width}px` : undefined }"
     :data-collapsed="isCollapsed ? '' : undefined"
     :data-moved="moved ? '' : undefined"
     :data-navigation="navigation === 'top' ? 'top' : undefined"
     :data-bar="bar ? '' : undefined"
     :data-drawer="drawer ? '' : undefined"
+    :data-resizing="handled && (dragging || stepping) ? '' : undefined"
     data-member="app-shell"
   >
     <!-- skip -->
@@ -364,6 +444,27 @@ onBeforeUnmount(() => release9?.())
         <slot name="sidebarFooter" />
       </div>
     </nav>
+    <!-- handle -->
+    <div
+      v-if="handled"
+      ref="handle"
+      :class="styles.resize"
+      data-app-shell-part="handle"
+      role="separator"
+      tabindex="0"
+      :aria-label="say.resizeSidebar ?? 'Resize sidebar'"
+      aria-orientation="vertical"
+      :aria-controls="uid"
+      :data-state="dragging ? 'dragging' : undefined"
+      @pointerdown="beginDrag($event)"
+      @pointermove="moveDrag($event)"
+      @pointerup="endDrag($event)"
+      @pointercancel="cancelDrag($event)"
+      @click="pressHandle()"
+      @keydown="stepRail($event)"
+      @keyup="stepping = false"
+      @blur="stepping = false"
+    />
     <!-- topbar -->
     <header :class="styles.topbar" :inert="drawer">
       <!-- leading -->
