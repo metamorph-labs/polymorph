@@ -17,6 +17,7 @@
  */
 
 import type { Syntax } from './prism'
+import type * as TokenizerModule from './tokenize'
 import type { CodeToken } from './types'
 
 export type { CodeToken } from './types'
@@ -115,13 +116,18 @@ const ALIASES: Readonly<Record<string, CodeLanguage>> = {
  * (`language-ts`); both are read. Case does not matter.
  */
 export function codeLanguage(name: string | undefined): CodeLanguage | undefined {
-  const word = name?.trim().split(/\s+/)[0]?.toLowerCase().replace(/^language-/, '')
+  const word = name
+    ?.trim()
+    .split(/\s+/)[0]
+    ?.toLowerCase()
+    .replace(/^language-/, '')
   if (!word) return undefined
   if (Object.prototype.hasOwnProperty.call(GRAMMARS, word)) return word as CodeLanguage
   return ALIASES[word]
 }
 
-type Tokenizer = typeof import('./tokenize')
+/** The tokenizer's module, imported for its type only: the module itself is fetched on first use. */
+type Tokenizer = typeof TokenizerModule
 
 let tokenizer: Tokenizer | undefined
 let fetching: Promise<Tokenizer> | undefined
@@ -177,7 +183,10 @@ export function codeLines(runs: readonly CodeToken[]): CodeToken[][] {
   for (const run of runs) {
     run.text.split('\n').forEach((piece, index) => {
       if (index > 0) lines.push([])
-      if (piece !== '') lines[lines.length - 1]?.push(run.kind === undefined ? { text: piece } : { text: piece, kind: run.kind })
+      if (piece !== '')
+        lines[lines.length - 1]?.push(
+          run.kind === undefined ? { text: piece } : { text: piece, kind: run.kind },
+        )
     })
   }
   return lines

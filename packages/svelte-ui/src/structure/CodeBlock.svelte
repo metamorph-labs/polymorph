@@ -62,6 +62,7 @@ let copied = $state(false)
 let copies = $state(0)
 let loaded = $state(undefined as string | undefined)
 let block = $state<HTMLElement | null>(null)
+const childrenText = new SlotText(() => children)
 const runs = $derived(
   loaded !== undefined && loaded === language
     ? codeTokens(childrenText.current, language)
@@ -77,7 +78,6 @@ const copy = $derived(
       () => undefined,
     ),
 )
-const childrenText = new SlotText(() => children)
 let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()

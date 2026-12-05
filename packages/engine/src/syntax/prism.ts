@@ -70,8 +70,16 @@ export interface Syntax {
 /** The instance the grammars register on and the tokenizer reads. */
 export interface Prism {
   languages: Languages
-  util: { clone: <T>(value: T) => T; type: (value: unknown) => string; objId: (value: object) => number }
-  hooks: { all: Record<string, Hook[]>; add: (name: string, hook: Hook) => void; run: (name: string, env: HookEnvironment) => void }
+  util: {
+    clone: <T>(value: T) => T
+    type: (value: unknown) => string
+    objId: (value: object) => number
+  }
+  hooks: {
+    all: Record<string, Hook[]>
+    add: (name: string, hook: Hook) => void
+    run: (name: string, env: HookEnvironment) => void
+  }
   plugins: Record<string, unknown>
   Token: typeof Token
   tokenize: (text: string, grammar: Grammar) => TokenStream
@@ -81,7 +89,12 @@ export interface Prism {
 export interface Languages {
   [language: string]: unknown
   extend: (id: string, redefinition: Grammar) => Grammar
-  insertBefore: (inside: string, before: string, insert: Grammar, root?: Record<string, unknown>) => Grammar
+  insertBefore: (
+    inside: string,
+    before: string,
+    insert: Grammar,
+    root?: Record<string, unknown>,
+  ) => Grammar
   DFS: (
     value: Record<string, unknown>,
     callback: (this: Record<string, unknown>, key: string, value: unknown, type: string) => void,
@@ -143,7 +156,8 @@ function clone<T>(value: T, visited: Map<unknown, unknown> = new Map()): T {
   const copy: Record<string, unknown> = {}
   visited.set(value, copy)
   for (const key in value as Record<string, unknown>) {
-    if (own(value as object, key)) copy[key] = clone((value as Record<string, unknown>)[key], visited)
+    if (own(value as object, key))
+      copy[key] = clone((value as Record<string, unknown>)[key], visited)
   }
   return copy as T
 }

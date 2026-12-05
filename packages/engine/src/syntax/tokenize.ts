@@ -1,6 +1,13 @@
 import type { CodeTokenKind } from '@polymorph/theme'
 
-import { createPrism, type Grammar, type HookEnvironment, type Syntax, Token, type TokenStream } from './prism'
+import {
+  createPrism,
+  type Grammar,
+  type HookEnvironment,
+  type Syntax,
+  Token,
+  type TokenStream,
+} from './prism'
 import type { CodeToken } from './types'
 
 /**

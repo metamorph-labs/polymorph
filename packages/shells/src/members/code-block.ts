@@ -32,13 +32,19 @@ const code: Node = el('code', {}, [
   cond(
     'runs !== undefined',
     [
-      each('runs ?? []', 'run', 'index', [
-        cond(
-          'run.kind !== undefined',
-          [el('span', { attrs: { 'data-token': 'run.kind' } }, [text('run.text')])],
-          [text('run.text')],
-        ),
-      ], 'index'),
+      each(
+        'runs ?? []',
+        'run',
+        'index',
+        [
+          cond(
+            'run.kind !== undefined',
+            [el('span', { attrs: { 'data-token': 'run.kind' } }, [text('run.text')])],
+            [text('run.text')],
+          ),
+        ],
+        'index',
+      ),
     ],
     [slot()],
   ),
