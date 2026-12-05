@@ -55,6 +55,9 @@ const edge = (handle: Element) => {
 /** Waits for the next frame, so a width the member wrote is drawn. */
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
 
+/** How long a fold or an opening may take to reach its width: the words' fade, then the column. */
+const SETTLE = 3000
+
 export function appShellResizeLaw({ shell, adapter }: AppShellResizeLaw): void {
   describe(`${shell} AppShell — the rail's handle`, () => {
     beforeAll(installTestTheme)
@@ -163,26 +166,37 @@ export function appShellResizeLaw({ shell, adapter }: AppShellResizeLaw): void {
     it('folds the rail on a press, opens it on the next, and keeps the width it was given', async () => {
       const { root, rail } = await draw(RESIZABLE)
       const handle = await handleOf(root)
+      const before = width(rail)
       const x = edge(handle)
+      // The move is drawn before the release, as a reader's drag is, so the column does not ease.
       handle.dispatchEvent(pointer('pointerdown', x))
       handle.dispatchEvent(pointer('pointermove', x + 40))
+      await vi.waitFor(() => expect(root.hasAttribute('data-resizing')).toBe(true))
       handle.dispatchEvent(pointer('pointerup', x + 40))
-      await vi.waitFor(() => expect(root.hasAttribute('data-resizing')).toBe(false))
+      await vi.waitFor(() => {
+        expect(root.hasAttribute('data-resizing')).toBe(false)
+        expect(width(rail)).toBeCloseTo(before + 40, 0)
+      })
       const given = Math.round(width(rail))
 
       await userEvent.click(handle)
       await vi.waitFor(() => expect(root.hasAttribute('data-collapsed')).toBe(true))
-      // The fold's own motion plays, so the column eases to the folded width.
+      // The fold's own motion plays, so the column eases to the folded width, and the handle's
+      // value follows the rail as it is drawn.
       expect(getComputedStyle(root).transitionProperty).not.toBe('none')
-      await vi.waitFor(() =>
-        expect(Number(handle.getAttribute('aria-valuenow'))).toBe(Math.round(width(rail))),
+      await vi.waitFor(
+        () => {
+          const now = Number(handle.getAttribute('aria-valuenow'))
+          expect(now).toBeLessThan(given)
+          expect(now).toBe(Math.round(width(rail)))
+          expect(handle.getAttribute('aria-valuemin')).toBe(String(now))
+        },
+        { timeout: SETTLE },
       )
-      expect(Number(handle.getAttribute('aria-valuenow'))).toBeLessThan(given)
-      expect(handle.getAttribute('aria-valuemin')).toBe(handle.getAttribute('aria-valuenow'))
 
       await userEvent.click(handle)
       await vi.waitFor(() => expect(root.hasAttribute('data-collapsed')).toBe(false))
-      await vi.waitFor(() => expect(Math.round(width(rail))).toBe(given))
+      await vi.waitFor(() => expect(Math.round(width(rail))).toBe(given), { timeout: SETTLE })
     })
 
     it('folds and opens the rail with Enter, and a key that widens a folded rail opens it', async () => {

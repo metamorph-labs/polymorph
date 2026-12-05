@@ -26,8 +26,23 @@ appShellBarLaw({ shell: 'Elements', adapter: elementsAdapter })
 appShellFoldLaw({ shell: 'Elements', adapter: elementsAdapter })
 
 /** A resizable rail's handle (`design/archetypes/app-shell.md`, The rail's handle), as
- * `@polymorph/conformance/app-shell-resize` states it for every web shell. */
-appShellResizeLaw({ shell: 'Elements', adapter: elementsAdapter })
+ * `@polymorph/conformance/app-shell-resize` states it for every web shell. A collapse the law
+ * holds is the page's: an element follows the reader on a controlled prop unless the page cancels
+ * the prop's change event, so the page here cancels `poly-collapsed-change`. */
+appShellResizeLaw({
+  shell: 'Elements',
+  adapter: {
+    async mount(member, props) {
+      const mounted = await elementsAdapter.mount(member, props)
+      if (props.overrides?.collapsed !== undefined) {
+        mounted.root
+          .querySelector('poly-app-shell')
+          ?.addEventListener('poly-collapsed-change', (event) => event.preventDefault())
+      }
+      return mounted
+    },
+  },
+})
 
 /**
  * The drawer below the breakpoint, from the keyboard (`design/archetypes/app-shell.md`, A11y):
