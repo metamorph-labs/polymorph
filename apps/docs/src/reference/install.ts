@@ -42,29 +42,28 @@ export const STARTER = [`${TOOLS} init my-app --template app`, 'cd my-app && npm
 export const INIT_WRITES: readonly { title: string; description: string; file: string }[] = [
   {
     title: 'The packages',
-    description: `The engine, the React components and the lint rules, at release ${RELEASE}.`,
+    description: 'The components, the theme engine and the lint rules.',
     file: 'package.json',
   },
   {
     title: 'A theme',
-    description: `The ${INIT_SYSTEM} system and its palette, compiled by the Vite plugin. You can start from any other system instead.`,
+    description: `The ${INIT_SYSTEM} look, ready to change or swap whenever you like.`,
     file: 'src/theme/',
   },
   {
     title: 'The lint rules',
-    description: 'ESLint and Stylelint configs that keep styling out of your screens.',
+    description:
+      'Checks that keep one-off styling out of your screens, so everything stays consistent.',
     file: 'eslint.config.js',
   },
   {
-    title: 'Your agent, connected',
-    description:
-      'The MCP server, the skills, the system card and an AGENTS.md for Claude Code, Codex and Cursor.',
+    title: 'Set up for your agent',
+    description: 'Everything Claude Code, Codex or Cursor needs to build with Polymorph.',
     file: '.mcp.json',
   },
   {
     title: 'A first screen',
-    description:
-      'A screen written as a spec, the component made from it, and the app that shows it.',
+    description: 'A simple page to build from.',
     file: 'src/screens/',
   },
 ]
@@ -125,7 +124,7 @@ function dependencies(foundation: string, vocabulary: string, framework?: string
  * needs no `.npmrc` and no token (`docs/consuming.md`, "Registry access").
  */
 const PACKAGES_HELP =
-  'They’re public on npm, so there’s nothing to set up first. Each one installs under its @polymorph name, so your imports match these docs.'
+  'They’re on npm, so there’s nothing to set up first. Each one keeps its short @polymorph name, so your imports match these docs.'
 
 /** A file of the repository at this release, as a reader downloads it. */
 const releaseFile = (path: string): string =>
@@ -133,7 +132,7 @@ const releaseFile = (path: string): string =>
 
 const themeStep: Snippet = {
   title: 'Copy a theme into your project',
-  help: 'A theme is two small JSON files: a system and a palette. Start from a house one and change it later.',
+  help: 'A theme is two small files: a system and a palette. Start with one of ours and change it later.',
   language: 'bash',
   code: [
     'mkdir -p src/theme',
@@ -172,7 +171,7 @@ function entryStep(entry: string, extra = ''): Snippet {
 
 const lintStep: Snippet = {
   title: 'Turn on the lint rules',
-  help: 'They keep styling out of your screens. The full guide has the ESLint and Stylelint config. To try them first, run this in your app. It needs no setup.',
+  help: 'They catch one-off styling in your screens. Try them on your code with this command, which needs no setup. The full guide shows how to keep them on.',
   language: 'bash',
   code: `${TOOLS} check src`,
 }
@@ -199,7 +198,7 @@ export const TARGETS: readonly Target[] = [
   {
     value: 'react',
     label: 'React',
-    intro: `All ${REGISTRY.components.length} components, written by hand for React on React Aria and Radix.`,
+    intro: `All ${REGISTRY.components.length} components, built for React on React Aria and Radix.`,
     create: createStep(null),
     add: [
       {
@@ -371,10 +370,10 @@ import { Button } from '@polymorph/vue-ui'
   {
     value: 'html',
     label: 'HTML',
-    intro: `${shipped('elements')}, as custom elements like <poly-button>. For a static page, a server-rendered template, htmx or Turbo. Nothing to install and no build step.`,
+    intro: `${shipped('elements')}, as tags like <poly-button>. Use them on a static page, a server-rendered template, or with htmx or Turbo. There’s nothing to install and no build step.`,
     create: {
       title: 'Start a new site',
-      help: 'This copies the files your page loads into the new site, ready to serve as they are.',
+      help: 'This puts the files your page loads into a new folder, ready to serve as they are.',
       language: 'bash',
       code: `${TOOLS} init my-site --framework elements`,
     },
@@ -382,7 +381,7 @@ import { Button } from '@polymorph/vue-ui'
     add: [
       {
         title: 'Use the elements like any other tag',
-        help: 'init writes an example page. Link the two stylesheets and the script, and you can use every element.',
+        help: 'You get an example page to start from. Link the two stylesheets and the script, and every element is ready to use.',
         language: 'html',
         code: `<!doctype html>
 <html lang="en" data-system="${INIT_SYSTEM}" data-palette="${PALETTE}">
@@ -425,14 +424,14 @@ import { Button } from '@polymorph/vue-ui'
       'The components drawn in SwiftUI, for iOS 17 and macOS 14 or later. A few web-only ones, like Tooltip, have a native stand-in instead.',
     create: {
       title: 'Start a new app',
-      help: 'This writes a small app you can open in Xcode and run right away: a tab bar, a list, a settings page and a test for each. Give it your own bundle identifier with --id, and another name with --name.',
+      help: 'This makes a small app you can open in Xcode and run straight away, with tabs, a list, a settings page and tests. Use --id for your own bundle ID, and --name to call it something else.',
       language: 'bash',
       code: `${TOOLS} init my-app --platform ios --id com.yourcompany.myapp`,
     },
     add: [
       {
         title: 'Add the Swift package',
-        help: `Add it by the repository's URL, and Swift Package Manager picks up each release from its tag. In Xcode, use File › Add Package Dependencies… and paste the URL.`,
+        help: 'In Xcode, choose File › Add Package Dependencies… and paste the repository’s URL. Each release is a tag, so new ones show up as updates.',
         language: 'swift',
         code: `// Package.swift
 dependencies: [.package(url: "${SITE.repository}", from: "${RELEASE}")],
@@ -466,14 +465,14 @@ RootView().pmTheme(.terminal_petrol)`,
       'The components drawn in Jetpack Compose. The charts and a few web-only components have a stand-in instead.',
     create: {
       title: 'Start a new app',
-      help: 'This writes a small app you can open in Android Studio or build with ./gradlew: a navigation bar, a list, a settings page and tests. Give it your own application id with --id, and a Kotlin package with --package if it differs.',
+      help: 'This makes a small app you can open in Android Studio, with a navigation bar, a list, a settings page and tests. Use --id for your own application ID, and --package if your Kotlin package is different.',
       language: 'bash',
       code: `${TOOLS} init my-app --platform android --id com.yourcompany.myapp`,
     },
     add: [
       {
         title: 'Add JitPack to your repositories',
-        help: 'JitPack builds the library straight from our release tags. The first build of a release takes a few minutes.',
+        help: 'JitPack builds the library straight from each release. The first download of a new release can take a few minutes.',
         language: 'kotlin',
         code: `// settings.gradle.kts
 dependencyResolutionManagement {
@@ -486,7 +485,7 @@ dependencyResolutionManagement {
       },
       {
         title: 'Add the dependencies',
-        help: 'Prefer a checkout? Clone the repository at the release tag and use includeBuild("../polymorph/platforms/android") with dev.polymorph:tokens and dev.polymorph:ui instead.',
+        help: 'Rather build from a copy of the code? Clone the repository at the release tag, then use includeBuild("../polymorph/platforms/android") with dev.polymorph:tokens and dev.polymorph:ui.',
         language: 'kotlin',
         code: `// app/build.gradle.kts
 dependencies {
@@ -538,7 +537,7 @@ dependencies:
 /** Vendoring members instead of installing the vocabulary (`docs/tooling.md`). */
 export const OWN_THE_CODE: Snippet = {
   title: 'Copy, compare, update',
-  help: 'diff shows what you changed and what changed upstream. update brings in new releases for the files you left alone.',
+  help: 'Later, diff shows what you’ve changed and what’s new, and update brings new releases into the files you haven’t touched.',
   language: 'bash',
   code: `${TOOLS} add button dialog\n${TOOLS} diff\n${TOOLS} update`,
 }
@@ -547,13 +546,13 @@ export const OWN_THE_CODE: Snippet = {
 export const THEME_STEPS: readonly Snippet[] = [
   {
     title: 'Check it',
-    help: 'Your theme goes through the same checks as ours, contrast in light and dark included. The report also lists the fonts to install.',
+    help: 'This runs the same checks as our own themes, including contrast in light and dark. It also tells you which fonts to install.',
     language: 'bash',
     code: `${TOOLS} theme validate my-system.json my-palette.json`,
   },
   {
     title: 'Use it',
-    help: 'Point the Vite plugin at your files. It compiles them when you build, and a theme that fails a check stops the build.',
+    help: 'Point the theme plugin at your files. If a theme fails a check, the build stops, so a broken one never ships.',
     language: 'ts',
     code: `polymorphTheme({\n  systems: ['design/my-system.json'],\n  palettes: ['design/my-palette.json'],\n})`,
   },
@@ -565,14 +564,14 @@ export const THEME_STEPS: readonly Snippet[] = [
  */
 export const AGENT_SETUP: readonly Snippet[] = [
   {
-    title: 'Set up your agent’s files',
-    help: 'Adds a short section to AGENTS.md, the skills and the MCP server for Claude Code, Codex and Cursor. Run it again after you upgrade: anything you’ve edited stays yours.',
+    title: 'Set up your agent',
+    help: 'Run this in your app to give your agent what it needs. Run it again after you upgrade: anything you’ve edited is kept.',
     language: 'bash',
     code: `${TOOLS} agents`,
   },
   {
     title: 'Or add the plugin',
-    help: 'Claude Code installs the skills and the server in one go. In Codex, add the same repository with codex plugin marketplace add, then run codex plugin add polymorph@metamorph-labs.',
+    help: 'In Claude Code, this sets everything up in one go. Codex works the same way: codex plugin marketplace add metamorph-labs/polymorph, then codex plugin add polymorph@metamorph-labs.',
     language: 'bash',
     code: 'claude plugin marketplace add metamorph-labs/polymorph\nclaude plugin install polymorph@metamorph-labs',
   },

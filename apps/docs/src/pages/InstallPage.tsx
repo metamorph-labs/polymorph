@@ -1,6 +1,6 @@
 import {
-  Code,
   CodeBlock,
+  Collapsible,
   Grid,
   Heading,
   Link,
@@ -34,6 +34,8 @@ import { GuideNav, INSTALL_PAGE } from '../shell/GuideNav'
 /**
  * The get-started page, for a reader outside this repository: the quickest way to a running app,
  * then each framework and platform, then a theme of their own, then the tools for a coding agent.
+ * The prose is for a person setting up an app. The agent's tools sit in a Collapsible, because a
+ * person needs them only to look one up.
  *
  * Every command, package name and file comes from `src/reference/install.ts` and
  * `src/reference/facts.ts`, which read the registry and are held to their sources by tests.
@@ -119,7 +121,7 @@ export function InstallPage() {
       <Stack gap={8}>
         <PageHeader
           title="Get started"
-          description={`Start a new app with one command, or add Polymorph to an app you already have. These steps install release ${RELEASE}.`}
+          description={`Set up a new app with one command, or add Polymorph to one you already have. Everything here installs release ${RELEASE}.`}
           actions={
             <Link variant="button" buttonVariant="outline" tone="neutral" href={GUIDE}>
               Full setup guide
@@ -130,7 +132,7 @@ export function InstallPage() {
         <Section
           id="quick-start"
           title="The quickest way in"
-          lede="One command sets up a new React app with the components, a theme, the lint rules and a first screen. There’s nothing to clone first: npx fetches the tools for you."
+          lede="Run this to get a new React app with the components, a theme and a first page, all set up. There’s nothing to download first."
         >
           <Grid columns={2} gap={6}>
             <Stack gap={3}>
@@ -138,15 +140,13 @@ export function InstallPage() {
                 {QUICK_START}
               </CodeBlock>
               <Text size="sm" tone="secondary">
-                {`You’ll need Node 24 or later. The new app installs its packages from npm with the package manager you ran the command with, and needs no token. Rather install from ${REGISTRY_ACCESS.host}? Add --registry github, and have a token that can read the packages ready.`}
+                {`You’ll need Node 24 or later. Installing from ${REGISTRY_ACCESS.host} instead of npm? Add --registry github, and have a token ready.`}
               </Text>
-              <Heading level={3}>Or start from a frame</Heading>
+              <Heading level={3}>Or start with an app layout</Heading>
               <Text>
-                Add --template app and you get an app shell with two pages already wired: a list of
-                items and a settings page with a light and dark switch. Navigation runs through a
-                small router of your own, and a test checks each page’s layout on a phone and on a
-                desktop. It works the same way in Vue, Svelte, Solid and Angular: add --framework
-                with the one you use.
+                Add --template app to get navigation, a list page and a settings page with a light
+                and dark switch, all wired up and tested at phone and desktop sizes. Using Vue,
+                Svelte, Solid or Angular? Add --framework and its name.
               </Text>
               <CodeBlock copyable label="Start from a frame" language="bash">
                 {STARTER}
@@ -173,7 +173,7 @@ export function InstallPage() {
         <Section
           id="frameworks"
           title="Pick your framework"
-          lede="The same components and the same themes work in every one. Start fresh, or follow the steps to add Polymorph to what you have."
+          lede="The same components and themes work in all of them. Start a new app, or follow the steps to add Polymorph to one you have."
         >
           <Tabs tabs={TARGETS.map((target) => ({ value: target.value, label: target.label }))}>
             {TARGETS.map((target) => (
@@ -208,7 +208,7 @@ export function InstallPage() {
         <Section
           id="own-the-code"
           title="Own the code instead"
-          lede="Prefer to keep the component source in your own repository? polymorph add copies the components you name, with their styles, and sets up the lint rules for them. You can change them however you like."
+          lede="Rather have the components’ code in your own project? polymorph add copies the ones you pick, styles and all, and you can change them however you like."
         >
           <CopyStep step={OWN_THE_CODE} />
         </Section>
@@ -218,15 +218,15 @@ export function InstallPage() {
         <Section
           id="your-theme"
           title="Make it look like yours"
-          lede="A theme is two small JSON files. The system sets the shape of things: corners, depth, spacing, type and motion. The palette sets the colours. Any palette works with any system."
+          lede="A theme is two small files. The system sets the shape of things, like corners, spacing, type and motion, and the palette sets the colours. Any system works with any palette."
         >
           <Stack gap={6}>
             <CopyStep index={0} step={THEME_STEPS[0]!} />
             <CopyStep index={1} step={THEME_STEPS[1]!} />
             <Text tone="secondary">
-              Not sure where to start? Copy a system from the{' '}
-              <Link href="/systems">systems page</Link> and change what you like. Or describe the
-              feel you want, and your agent can draft a theme with <Code>propose_theme</Code>.
+              Not sure where to start? Copy a look from the{' '}
+              <Link href="/systems">systems page</Link> and change what you like, or describe the
+              feel you want and let your agent draft one.
             </Text>
           </Stack>
         </Section>
@@ -236,7 +236,7 @@ export function InstallPage() {
         <Section
           id="agents"
           title="Build with your coding agent"
-          lede="Polymorph comes with skills and an MCP server for your coding agent. It can look up components, check its code against the lint rules, and see the screens it builds."
+          lede="Polymorph works with Claude Code, Codex, Cursor and other coding agents. Your agent can look up the right component, check its own work and see what it built."
         >
           <Stack gap={7}>
             <Stack gap={6}>
@@ -245,16 +245,16 @@ export function InstallPage() {
             </Stack>
             <Grid columns={2} gap={6}>
               <Step
-                title="Connect it"
-                help="polymorph init writes this for you as .mcp.json, and it works on any machine. For an app you already have, add it to your client's config and start your client in the app's folder."
+                title="Using another agent?"
+                help="Add this to its MCP settings and start it in your app’s folder. A new app already has it, in .mcp.json."
               >
                 <CodeBlock copyable label="MCP server config" language="json">
                   {MCP_CONFIG}
                 </CodeBlock>
               </Step>
               <Step
-                title="Point it at the docs"
-                help="This site serves three plain-text files written for agents."
+                title="Docs your agent can read"
+                help="Plain-text versions of the docs, made for agents to read."
               >
                 <Stack gap={4}>
                   <Stack gap={1}>
@@ -262,7 +262,7 @@ export function InstallPage() {
                       {AGENT_FILES.index}
                     </Link>
                     <Text size="sm" tone="secondary">
-                      A short introduction, the rules, and links to the two files below.
+                      Start here: a short introduction and the rules.
                     </Text>
                   </Stack>
                   <Stack gap={1}>
@@ -270,7 +270,7 @@ export function InstallPage() {
                       {AGENT_FILES.card}
                     </Link>
                     <Text size="sm" tone="secondary">
-                      The system card: every component, its props and the token names in one read.
+                      Every component and its options, in one file.
                     </Text>
                   </Stack>
                   <Stack gap={1}>
@@ -278,25 +278,27 @@ export function InstallPage() {
                       {AGENT_FILES.full}
                     </Link>
                     <Text size="sm" tone="secondary">
-                      The system card followed by the full rules, with the exception ladder.
+                      All of that, plus the rules in full.
                     </Text>
                   </Stack>
                 </Stack>
               </Step>
             </Grid>
-            <Grid columns={2} gap={6}>
-              <Stack gap={3}>
-                <Heading level={3}>What it can look up</Heading>
-                <ToolList label="Tools that only read" tools={MCP_READ_TOOLS} />
-              </Stack>
-              <Stack gap={3}>
-                <Heading level={3}>What it can write</Heading>
-                <Text size="sm" tone="secondary">
-                  Each one checks first, and writes nothing if the check fails.
-                </Text>
-                <ToolList label="Tools that write to your project" tools={MCP_WRITE_TOOLS} />
-              </Stack>
-            </Grid>
+            <Collapsible label="See every tool your agent gets">
+              <Grid columns={2} gap={6}>
+                <Stack gap={3}>
+                  <Heading level={3}>Looking things up</Heading>
+                  <ToolList label="Tools that only read" tools={MCP_READ_TOOLS} />
+                </Stack>
+                <Stack gap={3}>
+                  <Heading level={3}>Making changes</Heading>
+                  <Text size="sm" tone="secondary">
+                    Each one checks first, and changes nothing if the check fails.
+                  </Text>
+                  <ToolList label="Tools that write to your project" tools={MCP_WRITE_TOOLS} />
+                </Stack>
+              </Grid>
+            </Collapsible>
           </Stack>
         </Section>
       </Stack>
