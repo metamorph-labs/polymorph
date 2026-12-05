@@ -1,11 +1,23 @@
-import { Badge, Card, Grid, Heading, Inline, Link, Stack, Stat, Text } from '@polymorph/react-ui'
+import {
+  Badge,
+  Card,
+  Grid,
+  Heading,
+  Inline,
+  Link,
+  Separator,
+  Stack,
+  Stat,
+  Text,
+} from '@polymorph/react-ui'
 import { COUNTS } from 'virtual:polymorph-docs/counts'
 
 /**
  * The parts are built already, and how they look is the reader's to decide. The first row says
- * what is in the box, with its two counts read from the registry. The second shows how far a
- * product can move from it, from every screen at once down to a component of its own, in the
- * order of the exception ladder (`docs/rules.md`).
+ * what is in the box, with its two counts read from the registry. The second shows how a product
+ * departs from it where it needs to: the last three rungs of the exception ladder
+ * (`docs/rules.md`), in its order. The look itself is the first step of How it works, so it is not
+ * repeated here.
  */
 
 const COMPONENTS = [
@@ -19,21 +31,6 @@ const COMPONENTS = [
 const PAGES = ['List', 'Dashboard', 'Settings', 'Sign-in', 'Search', 'Chat']
 
 const CHANGES = [
-  {
-    reach: 'Every screen',
-    title: 'Your look',
-    text: 'Pick a ready-made look and palette, or set the decisions yourself in two small files.',
-  },
-  {
-    reach: 'One component',
-    title: 'A variant',
-    text: 'Every component comes in variants, tones and sizes. Pick the one that fits.',
-  },
-  {
-    reach: 'One area',
-    title: 'Denser or calmer',
-    text: 'Make one table denser or set one panel in another tone, and leave the rest of the page alone.',
-  },
   {
     reach: 'One value',
     title: 'A small adjustment',
@@ -103,36 +100,37 @@ export function BuiltIn() {
           </Link>
         </Stack>
       </Stack>
-      <Stack gap={5}>
-        <Stack gap={2}>
+      <Grid columns={2} gap={7}>
+        <Stack gap={3}>
           <Heading level={3}>Customise as per your needs</Heading>
           <Text tone="secondary">
             Polymorph has a built-in mechanism that lets you customise specific parts of your UI.
           </Text>
+          <Inline>
+            <Link variant="standalone" href="/guides/rules">
+              How customising works
+            </Link>
+          </Inline>
         </Stack>
-        <Grid columns={3} gap={5}>
-          {CHANGES.map((change) => (
-            <Card key={change.title}>
-              <Stack gap={3}>
-                <Inline>
-                  <Badge tone="accent" variant="soft">
-                    {change.reach}
-                  </Badge>
-                </Inline>
+        <Card>
+          <Stack gap={5}>
+            {CHANGES.map((change, index) => (
+              <Stack key={change.title} gap={5}>
+                {index === 0 ? null : <Separator />}
                 <Stack gap={2}>
+                  <Inline>
+                    <Badge tone="accent" variant="soft">
+                      {change.reach}
+                    </Badge>
+                  </Inline>
                   <Heading level={4}>{change.title}</Heading>
                   <Text tone="secondary">{change.text}</Text>
                 </Stack>
               </Stack>
-            </Card>
-          ))}
-        </Grid>
-        <Stack align="center">
-          <Link variant="standalone" href="/guides/theming">
-            How theming works
-          </Link>
-        </Stack>
-      </Stack>
+            ))}
+          </Stack>
+        </Card>
+      </Grid>
     </Stack>
   )
 }
