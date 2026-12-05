@@ -141,7 +141,7 @@ export function DemoSwitcher() {
                 variant="ghost"
                 tone="neutral"
                 iconOnly
-                icon="mode-light"
+                icon="droplet"
                 label={`Change ${demo.name}’s look`}
               />
             }
