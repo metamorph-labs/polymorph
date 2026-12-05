@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import {
   AppShell,
@@ -107,14 +107,19 @@ function useCrumbs(route: Route): BreadcrumbItem[] {
  * no foot, which a bar has no place for.
  */
 function Shell({ route }: ScreenProps) {
+  // The rail's state is held here because a wordmark is wider than the collapsed rail: the brand
+  // draws the product name's first letter while the rail is collapsed.
+  const [collapsed, setCollapsed] = useState(false)
   const { data } = useApp()
   const crumbs = useCrumbs(route)
 
   return (
     <AppShell
+      collapsed={collapsed}
+      onCollapsedChange={setCollapsed}
       brand={
         <Badge variant="solid" tone="accent">
-          {data.product.name}
+          {collapsed ? data.product.name.charAt(0) : data.product.name}
         </Badge>
       }
       compactNavigation="bar"

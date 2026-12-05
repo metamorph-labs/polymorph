@@ -316,6 +316,9 @@ function useCommands(open: (on: boolean) => void): CommandItem[] {
  * every page reads, the live switch and the command palette.
  */
 function Shell({ route }: ScreenProps) {
+  // The rail's state is held here because a wordmark is wider than the collapsed rail: the brand
+  // draws the product name's first letter while the rail is collapsed.
+  const [collapsed, setCollapsed] = useState(false)
   const { state, dispatch, me, clock } = useApp()
   const { now, effects } = useLive()
   const crumbs = useCrumbs(route)
@@ -356,9 +359,11 @@ function Shell({ route }: ScreenProps) {
 
   return (
     <AppShell
+      collapsed={collapsed}
+      onCollapsedChange={setCollapsed}
       brand={
         <Badge variant="solid" tone="accent" icon="watch">
-          {PRODUCT.name}
+          {collapsed ? PRODUCT.name.charAt(0) : PRODUCT.name}
         </Badge>
       }
       transitionKey={screenKey(route)}

@@ -99,6 +99,9 @@ export interface ShellProps {
  * keyboard: every single-key shortcut is bound here.
  */
 export function Shell({ route, children }: ShellProps) {
+  // The rail's state is held here because a wordmark is wider than the collapsed rail: the brand
+  // draws the product name's first letter while the rail is collapsed.
+  const [collapsed, setCollapsed] = useState(false)
   const app = useApp()
   const { data, state, dispatch, me, project, issue, cycle, person } = app
   const words = WORDS.shell
@@ -326,9 +329,11 @@ export function Shell({ route, children }: ShellProps) {
   return (
     <UiContext.Provider value={ui}>
       <AppShell
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
         brand={
           <Badge variant="solid" tone="accent">
-            {WORDS.product.name}
+            {collapsed ? WORDS.product.name.charAt(0) : WORDS.product.name}
           </Badge>
         }
         messages={{

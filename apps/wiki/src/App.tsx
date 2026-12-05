@@ -302,6 +302,9 @@ function useCommands(state: WikiState, route: Route): CommandItem[] {
  * everything the navigation does.
  */
 function Shell({ route }: ScreenProps) {
+  // The rail's state is held here because a wordmark is wider than the collapsed rail: the brand
+  // draws the product name's first letter while the rail is collapsed.
+  const [collapsed, setCollapsed] = useState(false)
   const { state, dispatch } = useWiki()
   const [palette, setPalette] = useState(false)
   const chord = useRef(0)
@@ -355,9 +358,11 @@ function Shell({ route }: ScreenProps) {
   return (
     <>
       <AppShell
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
         brand={
           <Badge variant="solid" tone="accent">
-            {SHELL.product}
+            {collapsed ? SHELL.product.charAt(0) : SHELL.product}
           </Badge>
         }
         transitionKey={screenKey(route)}

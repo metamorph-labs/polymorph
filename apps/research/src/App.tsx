@@ -270,6 +270,9 @@ function KeysDialog({
  * side, the acts that are always in reach along the top, and the screen the address names.
  */
 function Shell({ route }: ScreenProps) {
+  // The rail's state is held here because a wordmark is wider than the collapsed rail: the brand
+  // draws the product name's first letter while the rail is collapsed.
+  const [collapsed, setCollapsed] = useState(false)
   const { state, dispatch } = useApp()
   const acts = useActs()
   const [palette, setPalette] = useState(false)
@@ -349,9 +352,11 @@ function Shell({ route }: ScreenProps) {
   return (
     <>
       <AppShell
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
         brand={
           <Badge variant="solid" tone="accent">
-            {SHELL.product}
+            {collapsed ? SHELL.product.charAt(0) : SHELL.product}
           </Badge>
         }
         transitionKey={state.failed ? 'failed' : screenKey(route)}

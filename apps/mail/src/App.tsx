@@ -146,6 +146,9 @@ function screenKey(route: Route): string {
  * the keys reach everything the navigation does.
  */
 function Shell({ route }: ScreenProps) {
+  // The rail's state is held here because a wordmark is wider than the collapsed rail: the brand
+  // draws the product name's first letter while the rail is collapsed.
+  const [collapsed, setCollapsed] = useState(false)
   const mail = useMail()
   const { state, dispatch, now } = mail
   const commands = useCommands()
@@ -298,9 +301,11 @@ function Shell({ route }: ScreenProps) {
   return (
     <>
       <AppShell
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
         brand={
           <Badge variant="solid" tone="accent">
-            {SHELL.product}
+            {collapsed ? SHELL.product.charAt(0) : SHELL.product}
           </Badge>
         }
         transitionKey={key}

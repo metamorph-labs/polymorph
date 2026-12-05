@@ -236,6 +236,9 @@ function Shortcuts({
  * page sits, the way to a new deal, and the command palette.
  */
 function Shell({ route }: ScreenProps) {
+  // The rail's state is held here because a wordmark is wider than the collapsed rail: the brand
+  // draws the product name's first letter while the rail is collapsed.
+  const [collapsed, setCollapsed] = useState(false)
   const { dispatch, me } = useApp()
   const { edit: newDeal } = useDealActions()
   const [commandOpen, setCommandOpen] = useState(false)
@@ -268,9 +271,11 @@ function Shell({ route }: ScreenProps) {
 
   return (
     <AppShell
+      collapsed={collapsed}
+      onCollapsedChange={setCollapsed}
       brand={
         <Badge variant="solid" tone="accent" icon="ledger">
-          {SHELL.brand}
+          {collapsed ? SHELL.brand.charAt(0) : SHELL.brand}
         </Badge>
       }
       transitionKey={screenKey(route)}

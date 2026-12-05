@@ -67,6 +67,7 @@ export function ProductShell({ route, transitionKey, children }: ProductShellPro
   const account = useAccount()
   const [editing, setEditing] = useState<{ invoice: Invoice | null; key: number } | null>(null)
   const [limited, setLimited] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
   const [, setTourOpen] = useSitting<boolean>('tour:open', false)
   const chord = useRef(0)
   const today = dayOf(now())
@@ -129,7 +130,9 @@ export function ProductShell({ route, transitionKey, children }: ProductShellPro
   return (
     <ProductContext.Provider value={product}>
       <AppShell
-        brand={<Brand href={paths.dashboard} />}
+        collapsed={collapsed}
+        onCollapsedChange={setCollapsed}
+        brand={<Brand href={paths.dashboard} markOnly={collapsed} />}
         transitionKey={transitionKey}
         banner={resume}
         messages={{
