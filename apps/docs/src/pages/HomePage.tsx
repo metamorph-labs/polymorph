@@ -15,6 +15,7 @@ import {
 import type { ReactNode } from 'react'
 
 import { AgentSetup } from '../home/AgentSetup'
+import { BuiltIn } from '../home/BuiltIn'
 import { DemoSwitcher } from '../home/DemoSwitcher'
 import { HowItWorks } from '../home/HowItWorks'
 import { LOGO_BOX, LOGO_MARKS } from '../harness/logo-marks'
@@ -164,6 +165,10 @@ export function HomePage() {
 
       <Section title="How it works">
         <HowItWorks />
+      </Section>
+
+      <Section title="Build fast with what’s built in, in a look that’s yours">
+        <BuiltIn />
       </Section>
 
       <Section
