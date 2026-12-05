@@ -31,10 +31,11 @@ describe('Pricing', () => {
     expect(kept.site.period).toBe('monthly')
   })
 
-  it('answers a question when it is opened', async () => {
+  it('opens on the first answer, and answers another question when it is opened', async () => {
     open('/pricing')
-    const first = FAQS[0]!
-    await userEvent.click(screen.getByRole('button', { name: first.question }))
+    const [first, second] = [FAQS[0]!, FAQS[1]!]
     expect(await screen.findByText(first.answer)).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: second.question }))
+    expect(await screen.findByText(second.answer)).toBeTruthy()
   })
 })
