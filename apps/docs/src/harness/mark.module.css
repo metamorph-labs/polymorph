@@ -1,13 +1,14 @@
 /* The site's mark (`Mark.tsx`). Harness CSS: a brand mark is the site's own
    drawing, and no member draws one. It reads only tokens, so it follows the
-   pairing. It takes the text colour, as the name beside it does, and its width
-   follows from the drawing's proportions. */
+   pairing. It takes the palette's accent in the role that keeps text contrast
+   on every surface, so the mark changes with the look while the name beside it
+   stays the text colour. Its width follows from the drawing's proportions. */
 
 .mark {
   display: block;
   flex: none;
   inline-size: auto;
   block-size: var(--pm-space-6);
-  fill: var(--pm-text-primary);
-  stroke: var(--pm-text-primary);
+  fill: var(--pm-accent-text);
+  stroke: var(--pm-accent-text);
 }

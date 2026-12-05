@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { componentsByTier, findComponent, REGISTRY, TIERS } from '../registry'
+import { findComponent, REGISTRY, TIERS } from '../registry'
 import {
   FOUNDATION_PACKAGE,
   importLine,
@@ -16,6 +16,7 @@ import {
   splitUnion,
   VOCABULARY_PACKAGE,
 } from './catalogue'
+import { orderedTier } from './groups'
 import { TIER_COPY } from './tiers'
 
 const member = (name: string) => {
@@ -54,15 +55,16 @@ describe('the index lists every member once', () => {
     expect(Object.keys(TIER_COPY).sort()).toEqual([...TIERS].sort())
   })
 
-  it('lists each member exactly once with no query, in gallery order within its tier', () => {
+  it('lists each member exactly once with no query, in the site’s order within its tier', () => {
     const listed = listTiers('').flatMap((group) => group.members.map((entry) => entry.component))
     expect(listed.map((component) => component.name).sort()).toEqual(
       REGISTRY.components.map((component) => component.name).sort(),
     )
     for (const group of listTiers('')) {
       expect(group.members.map((entry) => entry.component.name)).toEqual(
-        componentsByTier(group.tier).map((component) => component.name),
+        orderedTier(group.tier).map((component) => component.name),
       )
+      expect(group.groups.flatMap((part) => part.members)).toEqual(group.members)
     }
   })
 
@@ -164,7 +166,7 @@ describe('prop types as a reader writes them', () => {
 describe('previous and next', () => {
   it('stays within the tier and stops at its ends', () => {
     for (const tier of TIERS) {
-      const members = componentsByTier(tier)
+      const members = orderedTier(tier)
       const first = members[0]
       const last = members[members.length - 1]
       if (!first || !last) continue

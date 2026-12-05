@@ -5,8 +5,10 @@ import {
   EmptyState,
   Grid,
   Heading,
+  Inline,
   Link,
   Markdown,
+  PageHeader,
   SectionNav,
   Separator,
   Skeleton,
@@ -33,20 +35,21 @@ import {
   type LinkContext,
   type ParsedGuide,
 } from '../guides'
+import { DocsLayout } from '../harness/DocsLayout'
 import { useMeta } from '../meta'
 import { componentSlug, REGISTRY } from '../registry'
 import { navigate } from '../router'
+import { GuideNav } from '../shell/GuideNav'
 import { SITE } from '../site'
 
 /**
  * One guide: `docs/<slug>.md` drawn through the vocabulary.
  *
- * The page is a DetailPage. Its title is the guide's `#` heading, the page's
- * one `<h1>`, and the guide's body starts after it. The aside holds a
- * TableOfContents of the guide's `##` and `###` headings and stays in view
- * while the guide scrolls. A SectionNav above the body links the guides of the
- * same group, and two linked Cards at the foot go to the guides before and
- * after this one.
+ * The page is drawn in the reference pages' layout (`DocsLayout`): every guide down the start,
+ * the guide, and a TableOfContents of its `##` and `###` headings down the end, each where there
+ * is room. Its title is the guide's `#` heading, the page's one `<h1>`, and the guide's body
+ * starts after it. Where the list of guides is not drawn, a SectionNav above the guide links the
+ * guides of its group. Two linked Cards at the foot go to the guides before and after this one.
  *
  * The page draws each heading with Heading and an id, and hands Markdown the
  * prose between headings (`parseGuide` in `guides.ts` says why).
@@ -142,27 +145,12 @@ function GuideView({ guide }: { guide: Guide }) {
   const { previous, next } = neighbours(guide.slug)
 
   return (
-    <DetailPage
-      backLabel="All guides"
-      onBack={() => navigate('/guides')}
-      title={guide.title}
-      meta={<Badge>{group.title}</Badge>}
-      actions={
-        <Link
-          variant="button"
-          buttonVariant="ghost"
-          size="sm"
-          external
-          href={`${SITE.repository}/blob/main/docs/${guide.slug}.md`}
-        >
-          View on GitHub
-        </Link>
-      }
-      // Always an element, so the page has its two columns while the text loads.
+    <DocsLayout
+      navLabel="Guides"
+      nav={<GuideNav current={guidePath(guide.slug)} />}
+      // Always an element, so the page keeps its columns while the text loads.
       aside={<GuideContents guide={text} />}
-      stickyAside
-    >
-      <Stack gap={8}>
+      compact={
         <SectionNav
           label={`${group.title} guides`}
           current={guidePath(guide.slug)}
@@ -171,6 +159,30 @@ function GuideView({ guide }: { guide: Guide }) {
             href: guidePath(sibling.slug),
           }))}
         />
+      }
+    >
+      <Stack gap={8}>
+        <Stack gap={4}>
+          <PageHeader
+            title={guide.title}
+            backLabel="All guides"
+            onBack={() => navigate('/guides')}
+            actions={
+              <Link
+                variant="button"
+                buttonVariant="ghost"
+                size="sm"
+                external
+                href={`${SITE.repository}/blob/main/docs/${guide.slug}.md`}
+              >
+                View on GitHub
+              </Link>
+            }
+          />
+          <Inline>
+            <Badge>{group.title}</Badge>
+          </Inline>
+        </Stack>
         {text === null ? <GuideSkeleton /> : <GuideBody guide={text} />}
         <Stack gap={6}>
           <Separator />
@@ -182,7 +194,7 @@ function GuideView({ guide }: { guide: Guide }) {
           </Grid>
         </Stack>
       </Stack>
-    </DetailPage>
+    </DocsLayout>
   )
 }
 

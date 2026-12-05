@@ -1,0 +1,8 @@
+/* The box the Agent accessible demo's log fills (`AgentAccessible.tsx`). Harness CSS: a LogView
+   fills its parent's height, and a section of a page gives it none. The box keeps one height
+   while the transcript grows and the log follows its newest line inside it, so the page below
+   never moves. */
+
+.box {
+  block-size: 20rem;
+}

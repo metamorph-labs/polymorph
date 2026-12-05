@@ -16,17 +16,19 @@ import { useDeferredValue, useMemo, useState } from 'react'
 
 import { BLURBS } from '../components/blurbs'
 import { listTiers, reachNote, type ListedMember } from '../components/catalogue'
+import { ComponentNav } from '../components/ComponentNav'
 import { TIER_COPY } from '../components/tiers'
+import { DocsLayout, StickyBand } from '../harness/DocsLayout'
 import { useMeta } from '../meta'
 import { componentSlug, REGISTRY } from '../registry'
 
 /**
- * The Components index: every member, grouped by tier, with a filter.
+ * The Components index: every member, grouped by tier and by kind inside a tier, with a filter
+ * that stays at the top of the page while the cards scroll under it.
  *
- * It is composed for the shell's `'page'` layout, so it adds no outer padding.
- * No page archetype fits it. ListPage panels one table, and cards do not nest
- * in its panel. SearchPage's measure is for a column of results, not a grid of
- * cards.
+ * It is drawn in the reference pages' layout (`DocsLayout`), with every component listed down
+ * the start where there is room. No page archetype fits it. ListPage panels one table, and cards
+ * do not nest in its panel. SearchPage's measure is for a column of results, not a grid of cards.
  *
  * The filter ranks with the registry's own search (`listTiers`), the rule the
  * workbench and the MCP server use, so a query finds the same members
@@ -56,78 +58,85 @@ export function ComponentsPage() {
   })
 
   return (
-    <Stack gap={8}>
+    <DocsLayout navLabel="Components" nav={<ComponentNav />}>
       <Stack gap={6}>
         <PageHeader
           title="Components"
           description={`Every component in Polymorph, ${total} in all, grouped by what it’s for. Open one to try it live in every state and see exactly how to use it.`}
         />
-        <FilterBar
-          search={
-            <SearchInput
-              aria-label="Filter components"
-              placeholder="Filter components"
-              value={query}
-              onChange={setQuery}
+        <StickyBand>
+          <Stack gap={4}>
+            <FilterBar
+              search={
+                <SearchInput
+                  aria-label="Filter components"
+                  placeholder="Filter components"
+                  value={query}
+                  onChange={setQuery}
+                />
+              }
+              isFiltered={query !== ''}
+              onClear={() => setQuery('')}
+              resultCount={{ shown, total }}
+              messages={{
+                clear: 'Clear',
+                resultCount: (count) =>
+                  count.total === undefined || count.shown === count.total
+                    ? `${count.shown} components`
+                    : `${count.shown} of ${count.total} components`,
+              }}
             />
-          }
-          isFiltered={query !== ''}
-          onClear={() => setQuery('')}
-          resultCount={{ shown, total }}
-          messages={{
-            clear: 'Clear',
-            resultCount: (count) =>
-              count.total === undefined || count.shown === count.total
-                ? `${count.shown} components`
-                : `${count.shown} of ${count.total} components`,
-          }}
-        />
+            {/* One link per tier still on the page, in a row that wraps. */}
+            {tiers.length === 0 ? null : (
+              <Inline gap={5} wrap>
+                {tiers.map((group) => (
+                  <Link key={group.tier} variant="standalone" href={`#${group.tier}`}>
+                    {TIER_COPY[group.tier].title}
+                  </Link>
+                ))}
+              </Inline>
+            )}
+          </Stack>
+        </StickyBand>
+
+        {tiers.length === 0 ? (
+          <EmptyState
+            icon="search"
+            title={`Nothing matches “${deferred.trim()}”`}
+            description="Try a shorter word, or a prop name like placeholder. You can also clear the filter and browse everything."
+            action={<Button variant="soft" label="Clear the filter" onClick={() => setQuery('')} />}
+          />
+        ) : (
+          <Stack gap={9}>
+            {tiers.map((group) => (
+              <Stack key={group.tier} gap={5}>
+                <Stack gap={1}>
+                  <Heading id={group.tier}>{TIER_COPY[group.tier].title}</Heading>
+                  <Text tone="secondary">{TIER_COPY[group.tier].lede}</Text>
+                </Stack>
+                {group.groups.map((part, index) => (
+                  <Stack key={part.title ?? index} gap={3}>
+                    {part.title === null ? null : <Heading level={3}>{part.title}</Heading>}
+                    <Grid columns={3} gap={4}>
+                      {part.members.map((member) => (
+                        <MemberCard
+                          key={member.component.name}
+                          member={member}
+                          query={deferred.trim().toLowerCase()}
+                        />
+                      ))}
+                    </Grid>
+                  </Stack>
+                ))}
+              </Stack>
+            ))}
+          </Stack>
+        )}
         <Text tone="secondary">
           Writing tests? <Link href="/testing">Find each component by its role and name</Link>.
         </Text>
-        {/* One link per group still on the page, in a row that wraps. A row,
-            not a list beside the header: the groups are few and short, and a
-            row leaves the cards the page's whole width. */}
-        {tiers.length === 0 ? null : (
-          <Inline gap={5} wrap>
-            {tiers.map((group) => (
-              <Link key={group.tier} variant="standalone" href={`#${group.tier}`}>
-                {TIER_COPY[group.tier].title}
-              </Link>
-            ))}
-          </Inline>
-        )}
       </Stack>
-
-      {tiers.length === 0 ? (
-        <EmptyState
-          icon="search"
-          title={`Nothing matches “${deferred.trim()}”`}
-          description="Try a shorter word, or a prop name like placeholder. You can also clear the filter and browse everything."
-          action={<Button variant="soft" label="Clear the filter" onClick={() => setQuery('')} />}
-        />
-      ) : (
-        <Stack gap={9}>
-          {tiers.map((group) => (
-            <Stack key={group.tier} gap={5}>
-              <Stack gap={1}>
-                <Heading id={group.tier}>{TIER_COPY[group.tier].title}</Heading>
-                <Text tone="secondary">{TIER_COPY[group.tier].lede}</Text>
-              </Stack>
-              <Grid columns={4} gap={4}>
-                {group.members.map((member) => (
-                  <MemberCard
-                    key={member.component.name}
-                    member={member}
-                    query={deferred.trim().toLowerCase()}
-                  />
-                ))}
-              </Grid>
-            </Stack>
-          ))}
-        </Stack>
-      )}
-    </Stack>
+    </DocsLayout>
   )
 }
 
@@ -155,7 +164,7 @@ function MemberCard({ member, query }: { member: ListedMember; query: string }) 
     // uppercase overline, and a member's name is an identifier a reader types.
     <Card href={`/components/${componentSlug(component.name)}`} label={component.name}>
       <Stack gap={2}>
-        <Heading level={3}>{component.name}</Heading>
+        <Heading level={4}>{component.name}</Heading>
         <Text size="sm" tone="secondary">
           {BLURBS[component.name] ?? component.purpose}
         </Text>

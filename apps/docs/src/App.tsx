@@ -110,14 +110,14 @@ export function App() {
 
   const route = ((): Route => {
     if (path === '/') return { layout: 'page', page: <HomePage /> }
-    if (path === '/components') return { layout: 'page', page: <ComponentsPage /> }
+    if (path === '/components') return { layout: 'full', page: <ComponentsPage /> }
     if (path.startsWith('/components/')) {
       return {
         layout: 'full',
         page: <ComponentDetailPage slug={path.slice('/components/'.length)} />,
       }
     }
-    if (path === '/guides') return { layout: 'page', page: <GuidesPage /> }
+    if (path === '/guides') return { layout: 'full', page: <GuidesPage /> }
     if (path.startsWith('/guides/')) {
       return { layout: 'full', page: <GuidePage slug={path.slice('/guides/'.length)} /> }
     }

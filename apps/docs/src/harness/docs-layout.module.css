@@ -1,0 +1,93 @@
+/* The reference pages' layout (`DocsLayout.tsx`): the section's list down the start, the page,
+   and the page's contents down the end. Harness CSS: no page archetype has a column of
+   navigation beside the page, because in an application the shell's rail is that column.
+
+   The layout queries the shell's content region, which is the nearest container. The list is
+   drawn from `60rem`, where the page beside it still has room for a three-column grid, and the
+   contents from `80rem`. Narrower, the page has the whole width and the section's index is the
+   way to the other pages. */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: var(--pm-space-8);
+  inline-size: 100%;
+  max-inline-size: calc(var(--pm-space-10) * 16);
+  margin-inline: auto;
+  padding: var(--pm-space-8);
+}
+
+.main {
+  min-inline-size: 0;
+}
+
+.compact {
+  margin-block-end: var(--pm-space-6);
+}
+
+/* Both columns stay in view while the page scrolls, and each scrolls on its own when it is
+   taller than the region. `100cqb` is the region's visible height. Each is drawn only where the
+   region has room for it (the queries below). */
+.nav,
+.aside {
+  display: none;
+  position: sticky;
+  inset-block-start: 0;
+  align-self: start;
+  max-block-size: 100cqb;
+  margin-block: calc(var(--pm-space-8) * -1);
+  padding-block: var(--pm-space-8);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@container (width >= 60rem) {
+  .layout {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .nav {
+    display: block;
+  }
+
+  .compact {
+    display: none;
+  }
+}
+
+@container (width >= 80rem) {
+  .layout[data-aside] {
+    grid-template-columns: 15rem minmax(0, 1fr) 13rem;
+  }
+
+  .aside {
+    display: block;
+  }
+}
+
+@container (width < 40rem) {
+  .layout {
+    padding: var(--pm-space-6);
+  }
+}
+
+@container (width < 28rem) {
+  .layout {
+    padding-inline: var(--pm-space-5);
+  }
+}
+
+/* A band that stays at the top of the region while the page scrolls under it, on the page's own
+   background. */
+.sticky {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--pm-z-raise);
+  padding-block: var(--pm-space-4);
+  background: var(--pm-bg-app);
+}
+
+/* A section a link goes to stops below the band, not under it. */
+.main:has(.sticky) [id] {
+  scroll-margin-block-start: 9rem;
+}

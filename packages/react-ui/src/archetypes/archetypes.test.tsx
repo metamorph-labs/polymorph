@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -1618,13 +1618,54 @@ describe('AppShell — the navigation on top', () => {
         }}
         {...props}
       >
-        <p>page</p>
+        {props?.children ?? <p>page</p>}
       </AppShell>,
     )
     return { root: container.firstElementChild as HTMLElement, rerender }
   }
 
   const box = (node: Element) => node.getBoundingClientRect()
+
+  it('lays out only its own rail: nav items in the page keep their column', () => {
+    onTop({
+      children: (
+        <AppShell.NavGroup label="Components">
+          <AppShell.NavItem label="Button" href="#button" />
+          <AppShell.NavItem label="Input" href="#input" />
+        </AppShell.NavGroup>
+      ),
+    })
+    const main = screen.getByRole('main')
+    const button = within(main).getByRole('link', { name: 'Button' })
+    const input = within(main).getByRole('link', { name: 'Input' })
+    // A column: the second item is under the first, and the group's label is drawn.
+    expect(box(input).top).toBeGreaterThanOrEqual(box(button).bottom - 1)
+    expect(box(input).left).toBeCloseTo(box(button).left, 0)
+    expect(box(within(main).getByText('Components')).width).toBeGreaterThan(2)
+  })
+
+  it('lets a shell drawn inside its page lay out its own rail', () => {
+    onTop({
+      children: (
+        <AppShell sidebar={<Nested />}>
+          <p>inner page</p>
+        </AppShell>
+      ),
+    })
+    const inner = screen.getAllByRole('navigation', { name: 'Primary' })[1] as HTMLElement
+    const first = within(inner).getByRole('button', { name: 'Reports' })
+    const second = within(inner).getByRole('button', { name: 'Members' })
+    expect(box(second).top).toBeGreaterThanOrEqual(box(first).bottom - 1)
+  })
+
+  function Nested() {
+    return (
+      <>
+        <AppShell.NavItem label="Reports" />
+        <AppShell.NavItem label="Members" />
+      </>
+    )
+  }
 
   it('leaves a frame without the prop on the rail', () => {
     const root = shell()

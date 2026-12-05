@@ -1,8 +1,9 @@
 import type { RegistryComponent, RegistryProp } from '@polymorph/registry'
 import { searchRegistry } from '@polymorph/registry/search'
 
-import { componentsByTier, REGISTRY, TIERS } from '../registry'
+import { REGISTRY, TIERS } from '../registry'
 import { SITE } from '../site'
+import { groupsOf, orderedTier } from './groups'
 
 /**
  * The reshaping the two component pages share. Every value here is read from
@@ -37,6 +38,11 @@ export interface ListedMember {
 export interface ListedTier {
   tier: (typeof TIERS)[number]
   members: ListedMember[]
+  /**
+   * The members again, in the groups the index draws. With no query they are the tier's groups
+   * (`groups.ts`). A query keeps the search's ranking, so its members are one untitled group.
+   */
+  groups: { title: string | null; members: ListedMember[] }[]
 }
 
 /**
@@ -52,38 +58,41 @@ function readMatched(matched: string): ListedMember['matched'] {
 
 /**
  * The members a query finds, grouped by tier in the registry's tier order.
- * An empty query lists every member in gallery order. A query keeps the
- * search's ranking inside each tier, so a name match comes before a prop match.
- * A tier with no match is left out.
+ * An empty query lists every member in the site's order (`groups.ts`). A query
+ * keeps the search's ranking inside each tier, so a name match comes before a
+ * prop match. A tier with no match is left out.
  */
 export function listTiers(query: string): ListedTier[] {
   const trimmed = query.trim()
   if (trimmed === '') {
-    return TIERS.map((tier) => ({
-      tier,
-      members: componentsByTier(tier).map((component) => ({ component, matched: null })),
-    })).filter((group) => group.members.length > 0)
+    return TIERS.map((tier) => {
+      const groups = groupsOf(tier).map((group) => ({
+        title: group.title,
+        members: group.members.map((component) => ({ component, matched: null })),
+      }))
+      return { tier, members: groups.flatMap((group) => group.members), groups }
+    }).filter((group) => group.members.length > 0)
   }
 
   const byName = new Map(REGISTRY.components.map((component) => [component.name, component]))
   const hits = searchRegistry(REGISTRY, { query: trimmed })
-  return TIERS.map((tier) => ({
-    tier,
-    members: hits
+  return TIERS.map((tier) => {
+    const members = hits
       .filter((hit) => hit.tier === tier)
       .flatMap((hit) => {
         const component = byName.get(hit.name)
         return component ? [{ component, matched: readMatched(hit.matched) }] : []
-      }),
-  })).filter((group) => group.members.length > 0)
+      })
+    return { tier, members, groups: [{ title: null, members }] }
+  }).filter((group) => group.members.length > 0)
 }
 
-/** The members before and after this one in its tier, in gallery order. */
+/** The members before and after this one in its tier, in the site's order. */
 export function neighbours(component: RegistryComponent): {
   previous: RegistryComponent | null
   next: RegistryComponent | null
 } {
-  const tier = componentsByTier(component.tier)
+  const tier = orderedTier(component.tier as (typeof TIERS)[number])
   const index = tier.findIndex((candidate) => candidate.name === component.name)
   return {
     previous: index > 0 ? (tier[index - 1] ?? null) : null,

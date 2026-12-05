@@ -387,7 +387,7 @@ export function GenerativeUI() {
       } else {
         say(
           text,
-          'This conversation is recorded, so I can only follow the screens above. Start over to see it again.',
+          'This is a demo to show you how agents can generate UI on the fly. Please click the buttons above, or start over.',
         )
       }
     },

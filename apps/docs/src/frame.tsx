@@ -205,9 +205,10 @@ function measure(): number {
 }
 
 function startAutosize(): void {
-  // Opened standalone (debugging a specimen), there is no element to size.
+  // Opened standalone (debugging a specimen), there is no element to size. A screen's frame has
+  // the size the page gave it (`FixtureFrame`'s `screen`).
   const frame = window.frameElement
-  if (frame === null) return
+  if (frame === null || screen) return
 
   let applied = -1
   let scheduled = false
@@ -249,6 +250,7 @@ const params = new URLSearchParams(window.location.search)
 const componentName = params.get('component') ?? ''
 const rawEntry = params.get('entry')
 const entryIndex = rawEntry === null || rawEntry === '' ? -1 : Number(rawEntry)
+const screen = params.get('screen') === '1'
 const fixture = GALLERIES.find((states) => states.component === componentName)
 const entry = Number.isInteger(entryIndex) ? fixture?.entries[entryIndex] : undefined
 
@@ -269,6 +271,8 @@ function FrameHost() {
   // a Stack), plus the padding step the Card provides on the page. Without it, a
   // focus ring that a system draws outside a part's edge is clipped by the
   // document boundary.
+  // A screen fills the frame's window, so it has no padding around it.
+  if (screen) return entry.render()
   return (
     <Stack p={3}>
       <div>{entry.render()}</div>

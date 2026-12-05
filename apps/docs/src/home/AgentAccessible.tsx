@@ -2,11 +2,11 @@ import {
   Badge,
   Button,
   Card,
-  CodeBlock,
   FormField,
   Grid,
   Inline,
   Input,
+  LogView,
   Select,
   Stack,
   Switch,
@@ -14,6 +14,7 @@ import {
 import type { AgentStep } from '@polymorph/engine/agent'
 import { useEffect, useRef, useState } from 'react'
 
+import { Transcript } from '../harness/Transcript'
 import { Watched } from '../harness/Watched'
 
 /**
@@ -44,13 +45,6 @@ const PRIORITIES = [
   { value: 'normal', label: 'Normal' },
   { value: 'urgent', label: 'Urgent' },
 ]
-
-/**
- * The lines a whole round writes: the snapshot's heading and its four members, then a blank line,
- * the call and its answer for each step. The transcript always holds this many, so the block keeps
- * its height while it fills and the page below it does not move.
- */
-const LINES = 1 + 4 + 4 * 3
 
 /** States the transcript leaves out, because every member in the demo holds them at rest. */
 const QUIET = new Set(['disabled', 'readonly', 'invalid', 'open', 'loading'])
@@ -181,9 +175,14 @@ export function AgentAccessible() {
             </Inline>
           </Stack>
         </Card>
-        <CodeBlock label="What the agent reads and does">
-          {[...log, ...Array<string>(Math.max(0, LINES - log.length)).fill('')].join('\n')}
-        </CodeBlock>
+        {/* A LogView in a box of one height: long lines wrap and the log follows its newest
+            line, so the demo keeps its size while the transcript grows. */}
+        <Transcript>
+          <LogView
+            label="What the agent reads and does"
+            lines={log.map((text, index) => ({ id: `${round}-${index}`, text }))}
+          />
+        </Transcript>
       </Grid>
     </Watched>
   )

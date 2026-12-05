@@ -75,6 +75,7 @@ export function FixtureFrame({
   component,
   index,
   name,
+  screen,
 }: {
   /** The gallery's component name, e.g. `Select`, used as the fixture lookup key. */
   component: string
@@ -82,9 +83,15 @@ export function FixtureFrame({
   index: number
   /** The entry's name, used as the frame's accessible name so AT announces the state. */
   name: string
+  /**
+   * A fixed size, for an entry that fills its window: a frame that is `100vh` tall has no height
+   * of its own to measure, so the page gives it a screen's. Without it the frame is the column's
+   * width and as tall as its content.
+   */
+  screen?: { width?: number; height: number }
 }) {
   const ref = useRef<HTMLIFrameElement>(null)
-  const url = `/frame.html?component=${encodeURIComponent(component)}&entry=${index}`
+  const url = `/frame.html?component=${encodeURIComponent(component)}&entry=${index}${screen === undefined ? '' : '&screen=1'}`
   // No `src` until the frame is near the visible part of the page and has a
   // loading slot. An iframe without one holds an empty document.
   const [src, setSrc] = useState<string | null>(null)
@@ -163,8 +170,8 @@ export function FixtureFrame({
       ref={ref}
       src={src ?? undefined}
       title={name}
-      width="100%"
-      height={240}
+      width={screen?.width ?? '100%'}
+      height={screen?.height ?? 240}
       frameBorder="0"
     />
   )

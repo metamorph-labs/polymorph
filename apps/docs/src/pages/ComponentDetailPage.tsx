@@ -8,7 +8,6 @@ import {
   CodeBlock,
   Collapsible,
   DescriptionList,
-  DetailPage,
   Grid,
   Heading,
   Icon,
@@ -33,6 +32,7 @@ import {
   repositoryFile,
   series,
 } from '../components/catalogue'
+import { ComponentNav } from '../components/ComponentNav'
 import { Contract } from '../components/Contract'
 import { useContainment, useFitsGrid } from '../components/fixtures'
 import { BLURBS } from '../components/blurbs'
@@ -41,6 +41,8 @@ import { Reach } from '../components/Reach'
 import { Section } from '../components/Section'
 import { TIER_COPY } from '../components/tiers'
 import { FixtureFrame } from '../FixtureFrame'
+import { DocsLayout } from '../harness/DocsLayout'
+import { ScreenScale } from '../harness/ScreenScale'
 import { useMeta } from '../meta'
 import { TOOLS } from '../reference/install'
 import { componentBySlug, componentSlug, findComponent, type TIERS } from '../registry'
@@ -62,6 +64,35 @@ const WIDE_TIERS: ReadonlySet<string> = new Set<(typeof TIERS)[number]>([
   'archetypes',
 ])
 
+/**
+ * A page archetype's entries are whole screens, so each is drawn in a frame of a screen's size:
+ * AppShell and AuthPage fill their window (`100vh`), and every page takes its layout from the
+ * width it is given, which in the page's column is a tablet's. An entry for one of the member's
+ * parts (AppShell's "nav item — rest") is drawn as any other entry.
+ */
+
+/**
+ * A desktop's screen, drawn at its size and scaled to the column (`ScreenScale`), and a phone's,
+ * for an entry drawn below a breakpoint.
+ */
+const DESKTOP_SCREEN = { width: 1200, height: 720 }
+const PHONE_SCREEN = { width: 390, height: 680 }
+
+/** `NavItem` as an entry's name writes it: `nav item`. */
+function partWords(part: string): string {
+  return part.replace(/(?<=[a-z])(?=[A-Z])/g, ' ').toLowerCase()
+}
+
+/** The size of the frame an entry is drawn in, or `undefined` for an entry that is not a screen. */
+function screenFor(
+  component: RegistryComponent,
+  entry: string,
+): { width: number; height: number } | undefined {
+  if (component.tier !== 'archetypes') return undefined
+  if (component.parts.some((part) => entry.startsWith(partWords(part.name)))) return undefined
+  return /phone|below the breakpoint|^narrow/.test(entry) ? PHONE_SCREEN : DESKTOP_SCREEN
+}
+
 /** The page above every component, for the title and the breadcrumbs (`meta.ts`). */
 const COMPONENTS_TRAIL = [{ name: 'Components', path: '/components' }]
 
@@ -80,8 +111,10 @@ const SECTION = {
 } as const
 
 /**
- * One page per component, for the shell's `'full'` layout: a DetailPage whose
- * aside holds the page's TableOfContents and stays in view.
+ * One page per component, in the reference pages' layout (`DocsLayout`): every component down
+ * the start, the page, and its TableOfContents down the end, each drawn where there is room.
+ * It is not a DetailPage, whose measure is for one record's fields and leaves a live specimen a
+ * narrow column.
  *
  * The order is the order a reader needs it in. First what the member is and a
  * live example, then how to import it and where it runs, then its props, then
@@ -140,6 +173,14 @@ function MemberPage({ component }: { component: RegistryComponent }) {
   const specimen = (index: number, measured: boolean): ReactNode => {
     const entry = entries[index]
     if (!entry) return null
+    const size = screenFor(component, entry.name)
+    if (size !== undefined) {
+      return (
+        <ScreenScale width={size.width} height={size.height}>
+          <FixtureFrame component={component.name} index={index} name={entry.name} screen={size} />
+        </ScreenScale>
+      )
+    }
     if (contained) {
       return <FixtureFrame component={component.name} index={index} name={entry.name} />
     }
@@ -186,56 +227,53 @@ function MemberPage({ component }: { component: RegistryComponent }) {
   ]
   const shown = (id: string) => sections.some((section) => section.id === id && section.shown)
 
+  const toc = (
+    <TableOfContents
+      label="On this page"
+      items={sections.filter((section) => section.shown).map(({ id, label }) => ({ id, label }))}
+    />
+  )
+
   return (
-    <DetailPage
-      title={component.name}
-      backLabel="All components"
-      onBack={() => navigate('/components')}
-      meta={
-        <>
-          {tier ? <Badge>{tier.title}</Badge> : null}
-          <Text size="sm" tone="secondary">
-            {reachNote(component) ?? 'Web, iOS and Android'}
-          </Text>
-        </>
-      }
-      actions={
-        <>
-          {component.spec === null ? null : (
-            <Link
-              variant="button"
-              buttonVariant="outline"
-              size="sm"
-              external
-              href={repositoryFile(component.spec)}
-            >
-              Read the spec
-            </Link>
-          )}
-          <Link
-            variant="button"
-            buttonVariant="ghost"
-            size="sm"
-            external
-            href={repositoryFile(component.files.source)}
-          >
-            View the source
-          </Link>
-        </>
-      }
-      aside={
-        <TableOfContents
-          label="On this page"
-          items={sections
-            .filter((section) => section.shown)
-            .map(({ id, label }) => ({ id, label }))}
-        />
-      }
-      stickyAside
-    >
+    <DocsLayout navLabel="Components" nav={<ComponentNav current={component.name} />} aside={toc}>
       <Stack gap={9}>
         <Stack gap={5}>
-          <Text>{BLURBS[component.name] ?? component.purpose}</Text>
+          <PageHeader
+            title={component.name}
+            description={BLURBS[component.name] ?? component.purpose}
+            backLabel="All components"
+            onBack={() => navigate('/components')}
+            actions={
+              <>
+                {component.spec === null ? null : (
+                  <Link
+                    variant="button"
+                    buttonVariant="outline"
+                    size="sm"
+                    external
+                    href={repositoryFile(component.spec)}
+                  >
+                    Read the spec
+                  </Link>
+                )}
+                <Link
+                  variant="button"
+                  buttonVariant="ghost"
+                  size="sm"
+                  external
+                  href={repositoryFile(component.files.source)}
+                >
+                  View the source
+                </Link>
+              </>
+            }
+          />
+          <Inline gap={3} align="center" wrap>
+            {tier ? <Badge>{tier.title}</Badge> : null}
+            <Text size="sm" tone="secondary">
+              {reachNote(component) ?? 'Web, iOS and Android'}
+            </Text>
+          </Inline>
           {first === undefined ? null : (
             <Stack gap={2}>
               <Card>{specimen(0, false)}</Card>
@@ -354,7 +392,7 @@ function MemberPage({ component }: { component: RegistryComponent }) {
           </Grid>
         )}
       </Stack>
-    </DetailPage>
+    </DocsLayout>
   )
 }
 
