@@ -19,7 +19,6 @@ import { BuildFlow } from '../home/BuildFlow'
 import { DemoSwitcher } from '../home/DemoSwitcher'
 import { LOGO_BOX, LOGO_MARKS } from '../harness/logo-marks'
 import { LogoRow } from '../harness/LogoRow'
-import { LookPicker } from '../home/LookPicker'
 import { useMeta } from '../meta'
 import { SITE } from '../site'
 import { OWN_THE_CODE, QUICK_START, TARGETS } from '../reference/install'
@@ -174,14 +173,6 @@ export function HomePage() {
         lede="You say what the screen is for. Your agent builds it from real components, and a checker catches its mistakes before you see them."
       >
         <BuildFlow />
-        <Stack gap={3}>
-          <Heading level={3}>Then try it in another look</Heading>
-          <Text tone="secondary">
-            This is one screen, and nobody restyled it by hand. Pick a look and everything follows:
-            the type, the corners, the spacing, the colours, even how things move.
-          </Text>
-        </Stack>
-        <LookPicker />
       </Section>
 
       <Section

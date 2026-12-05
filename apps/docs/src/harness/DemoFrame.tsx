@@ -23,12 +23,17 @@ interface DemoFrameProps {
   /** The app's picture, and what it shows. */
   image: string
   alt: string
+  /**
+   * The look the app is asked to wear, as words. The app reads its look as it starts, so a
+   * change of these words loads the app again where it stands.
+   */
+  look?: string
 }
 
 /** The narrowest frame an app is shown in, in pixels: under it an app draws its phone layout. */
 const LEAST_WIDTH = 640
 
-export function DemoFrame({ name, src, image, alt }: DemoFrameProps) {
+export function DemoFrame({ name, src, image, alt, look = '' }: DemoFrameProps) {
   const box = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const [shown, setShown] = useState(false)
@@ -46,6 +51,15 @@ export function DemoFrame({ name, src, image, alt }: DemoFrameProps) {
     observer.observe(element)
     return () => observer.disconnect()
   }, [src, shown])
+
+  // A new look loads the app again, at the address it is on. The first look is the one the app
+  // starts in, so nothing loads twice.
+  const worn = useRef(look)
+  useEffect(() => {
+    if (worn.current === look) return
+    worn.current = look
+    frame.current?.contentWindow?.location.reload()
+  }, [look])
 
   // Focus goes into the app once it takes input: the button that held focus is gone by then,
   // and an inert frame cannot be focused, so this waits for the commit that hands the app over.

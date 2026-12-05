@@ -30,6 +30,26 @@ describe('the landing page’s demo list', () => {
     expect(demo.palette).toBe(system.defaultPalette)
   })
 
+  it.each(DEMOS)('$name is offered the looks its app compiles', (demo) => {
+    // The page offers every designed system with every palette, so an app that compiles fewer
+    // is marked as having one look, and the page offers it none.
+    const config = readFileSync(`${ROOT}apps/${demo.app}/theme.config.ts`, 'utf8')
+    const listed = (name: string) =>
+      (new RegExp(`const ${name} = \\[([^\\]]*)\\]`).exec(config)?.[1]?.match(/'[a-z]+'/g) ?? [])
+        .map((word) => word.slice(1, -1))
+        .sort()
+    const every = (directory: string) =>
+      readdirSync(`${ROOT}design/${directory}`)
+        .filter((file) => file.endsWith('.json'))
+        .map((file) => file.replace('.json', ''))
+    const all =
+      config.includes("pairings: 'all'") &&
+      every('palettes').every((name) => listed('PALETTES').includes(name)) &&
+      listed('SYSTEMS').length > 1
+    expect(demo.oneLook === true).toBe(!all)
+    expect(config).toContain(`storage: '${demo.app}'`)
+  })
+
   it.each(DEMOS)('$name has its picture', (demo) => {
     expect(existsSync(`${ROOT}apps/docs/public${demo.image}`)).toBe(true)
   })

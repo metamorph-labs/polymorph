@@ -191,14 +191,14 @@ function registryCounts(): Plugin {
  * the site is being worked on.
  *
  * The built site holds each demo under `dist/demos/<app>/` (`scripts/site.mjs`). A development
- * server has no `dist`, so `pnpm site --dev-demos` builds the same files into `.demos/`, and
+ * server has no `dist`, so `pnpm site --dev-demos` builds the same files into `node_modules/.demos/`, outside the sources the lint and the laws walk, and
  * this plugin serves them at the same addresses and tells the page they are there
  * (`VITE_DEMOS`). Without the folder it does nothing, and the page shows the demos' pictures.
  * A demo is a built application here too: a change to an app shows after the next
  * `--dev-demos`.
  */
 function devDemos(): Plugin {
-  const root = src('.demos')
+  const root = src('node_modules/.demos')
   const types: Record<string, string> = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',

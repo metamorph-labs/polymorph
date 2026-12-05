@@ -17,6 +17,8 @@ export interface Demo {
   purpose: string
   system: string
   palette: string
+  /** The app compiles one look only, so the page offers no other system or palette for it. */
+  oneLook?: true
   image: string
   /** What the picture shows, for a reader who cannot see it. */
   alt: string
@@ -125,6 +127,7 @@ export const DEMOS: readonly Demo[] = [
   },
   {
     app: 'trips',
+    oneLook: true,
     name: 'Outbound',
     kind: 'Trip planner',
     purpose: 'Find a place to stay, plan the trip and ask an assistant along the way.',

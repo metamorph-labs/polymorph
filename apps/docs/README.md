@@ -103,7 +103,7 @@ come. A server that maps an address to a file only by its exact name, such as ng
 store, needs a rule for the second: in nginx, `try_files $uri $uri.html =404`.
 
 The step also builds each demo application into `dist/demos/<app>/` (`--no-demos` leaves them
-out). `pnpm site --dev-demos` builds only the demos, into `.demos/`, which the development
+out). `pnpm site --dev-demos` builds only the demos, into `node_modules/.demos/`, which the development
 server serves at the same addresses, so `pnpm dev:docs` runs them too; without that folder the
 development server shows their pictures. The landing page shows the chosen demo running in a frame over its picture
 (`src/harness/DemoFrame.tsx`) and links to it. A demo is an application with its own router, so

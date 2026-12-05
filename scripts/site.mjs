@@ -62,7 +62,7 @@ import { chromium } from 'playwright'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = resolve(ROOT, 'apps/docs/dist')
 /** Where `--dev-demos` builds the demos for the development server. */
-const DEV_DEMOS = resolve(ROOT, 'apps/docs/.demos')
+const DEV_DEMOS = resolve(ROOT, 'apps/docs/node_modules/.demos')
 const SITE_URL = process.env.VITE_SITE_URL?.replace(/\/$/, '') ?? null
 
 /** Pages drawn at once. Each is a tab of one browser. */
