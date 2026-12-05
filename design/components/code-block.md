@@ -72,10 +72,11 @@ kind at the secondary floor, and every kind at 4.5:1 (`CODE_SURFACES` in
 own text colour. A kind changes only colour, never weight, style or size, so no glyph moves
 when the colours arrive.
 
-**The tokenizer.** `@polymorph/engine/syntax` holds a table of languages and nothing else.
-The first time a member names a language, it fetches the tokenizer, a Prism-compatible core
-ported into the engine (about 2 kB compressed), and that language's grammar, refractor's
-Prism grammar for it (`refractor/<language>`, usually 1 to 3 kB compressed), each once.
+**The tokenizer.** `@polymorph/engine/syntax` holds the table of languages and the loader,
+about 1.3 kB compressed, which every member that draws code carries. The first time a member
+names a language, it fetches the tokenizer, a Prism-compatible core ported into the engine
+(about 2 kB compressed), and that language's grammar, refractor's Prism grammar for it
+(`refractor/<language>`, 0.3 to 3 kB compressed), each once.
 A product that names no language fetches neither. Until the grammar arrives, and on the
 server, the block draws plain code; the server's render and the browser's first render are
 the same, so hydration matches.

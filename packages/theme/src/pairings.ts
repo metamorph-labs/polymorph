@@ -1,8 +1,5 @@
 import {
   ACCENT_SOLID_ROLES,
-  CODE_COLORS,
-  CODE_TOKEN_KINDS,
-  type CodeTokenKind,
   STATUS_TONES,
   statusSolidRoles,
   TEXT_BEARING_BACKGROUNDS,
@@ -316,28 +313,14 @@ function boundaryPairings(
 
 /**
  * The surfaces highlighted code is drawn on: the code surface CodeBlock and
- * Diff draw, `bg.subtle`. A Diff's added and removed washes stop at the
- * marker cell, so its code is on the code surface too. Each kind's colour
- * (`CODE_COLORS`) is held to its text floor on each of them, in both modes.
+ * Diff draw, `bg.subtle`. Each kind's colour (`CODE_COLORS`) is a text role the
+ * table below holds on every text-bearing background, a comment's at the muted
+ * floor and the rest at the secondary floor, so no pair is added for code.
+ * `code-colors.test.ts` holds each kind on each surface here.
  */
 export const CODE_SURFACES: readonly ColorRole[] = ['bg.subtle']
 
-/**
- * The floor each kind of code token is read at. A comment is supporting text,
- * as muted text is, and reads at the muted floor. Every other kind is part of
- * the code a reader reads, and reads at the secondary floor, as status text
- * and links do. Every kind is held to 4.5:1, as every text pair is.
- */
-const CODE_FLOORS: Readonly<Record<CodeTokenKind, number>> = {
-  comment: LC_FLOORS.mutedText,
-  keyword: LC_FLOORS.secondaryText,
-  string: LC_FLOORS.secondaryText,
-  number: LC_FLOORS.secondaryText,
-  function: LC_FLOORS.secondaryText,
-  punctuation: LC_FLOORS.secondaryText,
-}
-
-const BASE_PAIRINGS: readonly Pairing[] = [
+export const LAWFUL_PAIRINGS: readonly Pairing[] = [
   ...textPairings('text.primary', LC_FLOORS.bodyText, 'primary body copy'),
   ...textPairings('text.secondary', LC_FLOORS.secondaryText, 'subordinate copy'),
   ...textPairings('text.muted', LC_FLOORS.mutedText, 'hints, metadata and placeholders'),
@@ -511,36 +494,6 @@ const BASE_PAIRINGS: readonly Pairing[] = [
       `a ${tone} edge must show where the control it marks is`,
     ),
   ),
-]
-
-/**
- * Highlighted code: each kind's colour on each surface code is drawn on
- * (`CODE_SURFACES`). A pair the table above already holds at the same floor or
- * a higher one is held once, so with today's map every pair is one the table
- * already holds; a kind mapped to another role brings its pairs here. Text of
- * no kind is `text.primary`, held at the body floor above.
- */
-function codePairings(held: readonly Pairing[]): readonly Pairing[] {
-  const pairs = CODE_TOKEN_KINDS.flatMap((kind) =>
-    CODE_SURFACES.map((background) =>
-      text(CODE_COLORS[kind], background, CODE_FLOORS[kind], `${kind} in highlighted code`),
-    ),
-  )
-  return pairs.filter(
-    (pair) =>
-      !held.some(
-        (other) =>
-          other.kind === 'text' &&
-          other.foreground === pair.foreground &&
-          other.background === pair.background &&
-          other.minLc >= pair.minLc,
-      ),
-  )
-}
-
-export const LAWFUL_PAIRINGS: readonly Pairing[] = [
-  ...BASE_PAIRINGS,
-  ...codePairings(BASE_PAIRINGS),
 ]
 
 /**

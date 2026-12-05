@@ -73,7 +73,9 @@ It contains:
   `richTextLength`, `isRichTextEmpty`, `restrictRichText` and the rest, with no dependency, so a
   server reads and checks a document with the code the members use) and the rich-text editor
   (`@polymorph/engine/rich-text-editor`: `createRichTextEditor`, the only entry that imports
-  ProseMirror). Each foundation re-exports them, so a member reaches them where it reaches
+  ProseMirror), and the syntax highlighter (`@polymorph/engine/syntax`: `codeLanguage`,
+  `loadCodeLanguage`, `codeTokens`, `codeLines`, `CODE_LANGUAGES`), which fetches the tokenizer
+  and a language's grammar the first time that language is asked for. Each foundation re-exports them, so a member reaches them where it reaches
   the rest of the engine.
 - **The agent registry and the agent bridge.** The root keeps the list of mounted members an
   agent may read and operate: each member whose spec has an `## Agent` section registers a
@@ -122,6 +124,7 @@ In this repository the `exports` map points at source. `pnpm build:packages` bui
 | `@polymorph/engine/rich-text` | `src/rich-text/index.ts` | `dist/rich-text.js` |
 | `@polymorph/engine/rich-text-editor` | `src/rich-text-editor/index.ts` | `dist/rich-text-editor.js` |
 | `@polymorph/engine/agent` | `src/agent/index.ts` | `dist/agent.js` |
+| `@polymorph/engine/syntax` | `src/syntax/index.ts` | `dist/syntax.js` |
 | `@polymorph/engine/testing` | `src/testing.ts` | `dist/testing.js` |
 | `@polymorph/engine/runtime` | `src/runtime.ts` | `dist/runtime.js` |
 | `@polymorph/engine/vite` | `src/vite.ts`; Node loads `vite-source.mjs`, which runs the source through jiti, so an app's `vite.config.ts` needs no `--configLoader runner` | `dist/vite.js` |

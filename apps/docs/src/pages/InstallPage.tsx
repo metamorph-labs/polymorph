@@ -88,7 +88,7 @@ function CopyStep({
           {step.help}
         </Text>
       )}
-      <CodeBlock copyable label={step.title}>
+      <CodeBlock copyable label={step.title} language={step.language}>
         {step.code}
       </CodeBlock>
     </Grid>
@@ -131,7 +131,7 @@ export function InstallPage() {
       >
         <Grid columns={2} gap={6}>
           <Stack gap={3}>
-            <CodeBlock copyable label="Quick start">
+            <CodeBlock copyable label="Quick start" language="bash">
               {QUICK_START}
             </CodeBlock>
             <Text size="sm" tone="secondary">
@@ -145,7 +145,7 @@ export function InstallPage() {
               desktop. It works the same way in Vue, Svelte, Solid and Angular: add --framework with
               the one you use.
             </Text>
-            <CodeBlock copyable label="Start from a frame">
+            <CodeBlock copyable label="Start from a frame" language="bash">
               {STARTER}
             </CodeBlock>
           </Stack>
@@ -245,7 +245,7 @@ export function InstallPage() {
               title="Connect it"
               help="polymorph init writes this for you as .mcp.json, and it works on any machine. For an app you already have, add it to your client's config and start your client in the app's folder."
             >
-              <CodeBlock copyable label="MCP server config">
+              <CodeBlock copyable label="MCP server config" language="json">
                 {MCP_CONFIG}
               </CodeBlock>
             </Step>
