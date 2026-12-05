@@ -151,7 +151,7 @@ describe('the install page names the same bins', () => {
   it('runs the CLI and the MCP server from the published package, never by a bare name', () => {
     // A bare `polymorph` is a command no reader has, and `npx polymorph` fetches someone
     // else's package: the tools are run by their scoped name.
-    expect(TOOLS).toBe(`npx -y ${TOOLS_NAME}@${REGISTRY.version}`)
+    expect(TOOLS).toBe(`npx -y ${TOOLS_NAME}@latest`)
     expect(MCP_CONFIG).toContain('"command": "npx"')
     expect(MCP_CONFIG).toContain(`"${TOOLS_NAME}@^${REGISTRY.version}", "mcp"`)
     expect(commands).toContain(`${TOOLS} add`)

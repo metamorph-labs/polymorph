@@ -21,10 +21,14 @@ export const GUIDE = '/guides/consuming'
 export const INIT_SYSTEM = 'plain'
 
 /**
- * The CLI and the MCP server, the published package at this release, run with `npx` by its scoped
- * name. It needs no copy of the repository, and runs in the directory it is started in.
+ * The CLI and the MCP server, the published package, run with `npx` by its scoped name. It needs no
+ * copy of the repository, and runs in the directory it is started in.
+ *
+ * `@latest` rather than this release's number: the site is rebuilt for each release, so the latest
+ * is the release it describes, and a command a reader keeps stays current. A bare name is not
+ * used either, because `npx` then runs a copy it already has in its cache, however old.
  */
-export const TOOLS = `npx -y ${TOOLS_NAME}@${RELEASE}`
+export const TOOLS = `npx -y ${TOOLS_NAME}@latest`
 
 /** The one block that takes a reader from nothing to a running app. */
 export const QUICK_START = [`${TOOLS} init my-app`, 'cd my-app && npm run dev'].join('\n')
