@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process'
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
@@ -185,8 +186,57 @@ function registryCounts(): Plugin {
  * only reshapes the registry and computes nothing the registry does not hold. `llmsFiles` also
  * serves the system card and the rules page as plain text for agents.
  */
+/**
+ * Serves the demo applications to the development server, so the landing page runs them while
+ * the site is being worked on.
+ *
+ * The built site holds each demo under `dist/demos/<app>/` (`scripts/site.mjs`). A development
+ * server has no `dist`, so `pnpm site --dev-demos` builds the same files into `.demos/`, and
+ * this plugin serves them at the same addresses and tells the page they are there
+ * (`VITE_DEMOS`). Without the folder it does nothing, and the page shows the demos' pictures.
+ * A demo is a built application here too: a change to an app shows after the next
+ * `--dev-demos`.
+ */
+function devDemos(): Plugin {
+  const root = src('.demos')
+  const types: Record<string, string> = {
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.webp': 'image/webp',
+    '.woff2': 'font/woff2',
+  }
+  return {
+    name: 'pm-dev-demos',
+    apply: 'serve',
+    config() {
+      return existsSync(root)
+        ? { define: { 'import.meta.env.VITE_DEMOS': JSON.stringify('built') } }
+        : {}
+    },
+    configureServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = decodeURIComponent(request.url?.split('?')[0] ?? '')
+        const [, at, app, ...rest] = path.split('/')
+        if (at !== 'demos' || !app || rest.length === 0 || rest.includes('..')) return next()
+        const home = join(root, app)
+        if (!existsSync(join(home, 'index.html'))) return next()
+        // A file of the app, or the app's own document for an address its router reads.
+        const asked = join(home, ...rest)
+        const file = extname(asked) !== '' && existsSync(asked) ? asked : join(home, 'index.html')
+        response.setHeader('Content-Type', types[extname(file)] ?? 'application/octet-stream')
+        response.end(readFileSync(file))
+      })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), prepaintTheme(), llmsFiles(), emittedScreen(), registryCounts()],
+  plugins: [react(), prepaintTheme(), llmsFiles(), emittedScreen(), registryCounts(), devDemos()],
   /**
    * Pre-scans the lazy pages and the frame document. The workbench config explains why in
    * full. With a cold cache, the optimizer finds a lazy graph's dependencies after the page

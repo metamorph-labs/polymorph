@@ -47,6 +47,7 @@
  *   pnpm site                # build apps/docs and the demos, then write the pages
  *   pnpm site --no-demos     # the same without the demos: the landing page shows their pictures
  *   pnpm site --no-build     # write the pages from the dist that is there
+ *   pnpm site --dev-demos    # build only the demos, where `pnpm dev:docs` serves them from
  */
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -60,6 +61,8 @@ import { chromium } from 'playwright'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = resolve(ROOT, 'apps/docs/dist')
+/** Where `--dev-demos` builds the demos for the development server. */
+const DEV_DEMOS = resolve(ROOT, 'apps/docs/.demos')
 const SITE_URL = process.env.VITE_SITE_URL?.replace(/\/$/, '') ?? null
 
 /** Pages drawn at once. Each is a tab of one browser. */
@@ -102,13 +105,10 @@ const DEMO_APPS = process.argv.includes('--no-demos')
       .filter((entry) => existsSync(resolve(ROOT, 'apps', entry.name, 'theme.config.ts')))
       .map((entry) => entry.name)
 
-if (!process.argv.includes('--no-build')) {
-  execFileSync('pnpm', ['--filter', '@polymorph/docs', 'build'], {
-    cwd: ROOT,
-    stdio: 'inherit',
-    env: { ...process.env, VITE_DEMOS: DEMO_APPS.length > 0 ? 'built' : '' },
-  })
-  // After the site's own build, which empties `dist`.
+/**
+ * Builds every demo into a folder under `to`, one folder per app.
+ */
+function buildDemos(to) {
   for (const app of DEMO_APPS) {
     execFileSync(
       'pnpm',
@@ -119,7 +119,7 @@ if (!process.argv.includes('--no-build')) {
         'vite',
         'build',
         '--outDir',
-        join(DIST, 'demos', app),
+        join(to, app),
         '--emptyOutDir',
       ],
       {
@@ -129,6 +129,24 @@ if (!process.argv.includes('--no-build')) {
       },
     )
   }
+}
+
+// The development server has no `dist`. It serves the demos from this folder when it is there
+// (`apps/docs/vite.config.ts`), so the landing page runs them while the site is being worked on.
+if (process.argv.includes('--dev-demos')) {
+  buildDemos(DEV_DEMOS)
+  process.stdout.write(`site: ${DEMO_APPS.length} demos built for the development server\n`)
+  process.exit(0)
+}
+
+if (!process.argv.includes('--no-build')) {
+  execFileSync('pnpm', ['--filter', '@polymorph/docs', 'build'], {
+    cwd: ROOT,
+    stdio: 'inherit',
+    env: { ...process.env, VITE_DEMOS: DEMO_APPS.length > 0 ? 'built' : '' },
+  })
+  // After the site's own build, which empties `dist`.
+  buildDemos(join(DIST, 'demos'))
 }
 if (!existsSync(join(DIST, 'index.html'))) {
   fail('apps/docs/dist is missing. Run `pnpm site` without --no-build.')
