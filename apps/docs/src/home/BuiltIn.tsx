@@ -1,22 +1,11 @@
-import {
-  Badge,
-  Card,
-  Grid,
-  Heading,
-  Inline,
-  Link,
-  Separator,
-  Stack,
-  Stat,
-  Text,
-} from '@polymorph/react-ui'
+import { Badge, Card, Grid, Heading, Inline, Link, Stack, Stat, Text } from '@polymorph/react-ui'
 import { COUNTS } from 'virtual:polymorph-docs/counts'
 
 /**
  * The parts are built already, and how they look is the reader's to decide. The first row says
  * what is in the box, with its two counts read from the registry. The second shows how a product
- * departs from it where it needs to: the last three rungs of the exception ladder
- * (`docs/rules.md`), in its order. The look itself is the first step of How it works, so it is not
+ * departs from it where it needs to, as three levels of escalation: the last three rungs of the
+ * exception ladder (`docs/rules.md`), in its order. The look itself is the first step of How it works, so it is not
  * repeated here.
  */
 
@@ -30,21 +19,18 @@ const COMPONENTS = [
 ]
 const PAGES = ['List', 'Dashboard', 'Settings', 'Sign-in', 'Search', 'Chat']
 
-const CHANGES = [
+const LEVELS = [
   {
-    reach: 'One value',
-    title: 'A small adjustment',
+    title: 'Adjust one value',
     text: 'Change one spacing or size on one component. It’s allowed, and it’s counted so it doesn’t spread.',
   },
   {
-    reach: 'One zone',
-    title: 'Anything you like',
+    title: 'Step outside the rules',
     text: 'A campaign page or another library’s component goes in a marked zone where the rules step back.',
   },
   {
-    reach: 'Your own',
-    title: 'New components',
-    text: 'Add a component of your own, or copy ours into your repo and own the code. Both are held to the same checks.',
+    title: 'Add your own component',
+    text: 'When a need keeps coming back, make it a component of your own, held to the same checks as ours.',
   },
 ] as const
 
@@ -100,37 +86,36 @@ export function BuiltIn() {
           </Link>
         </Stack>
       </Stack>
-      <Grid columns={2} gap={7}>
-        <Stack gap={3}>
+      <Stack gap={5}>
+        <Stack gap={2}>
           <Heading level={3}>Customise as per your needs</Heading>
           <Text tone="secondary">
             Polymorph has a built-in mechanism that lets you customise specific parts of your UI.
           </Text>
-          <Inline>
-            <Link variant="standalone" href="/guides/rules">
-              How customising works
-            </Link>
-          </Inline>
         </Stack>
-        <Card>
-          <Stack gap={5}>
-            {CHANGES.map((change, index) => (
-              <Stack key={change.title} gap={5}>
-                {index === 0 ? null : <Separator />}
+        <Grid columns={3} gap={5}>
+          {LEVELS.map((level, index) => (
+            <Card key={level.title}>
+              <Stack gap={3}>
+                <Inline>
+                  <Badge tone="accent" variant="soft">
+                    {`Level ${index + 1}`}
+                  </Badge>
+                </Inline>
                 <Stack gap={2}>
-                  <Inline>
-                    <Badge tone="accent" variant="soft">
-                      {change.reach}
-                    </Badge>
-                  </Inline>
-                  <Heading level={4}>{change.title}</Heading>
-                  <Text tone="secondary">{change.text}</Text>
+                  <Heading level={4}>{level.title}</Heading>
+                  <Text tone="secondary">{level.text}</Text>
                 </Stack>
               </Stack>
-            ))}
-          </Stack>
-        </Card>
-      </Grid>
+            </Card>
+          ))}
+        </Grid>
+        <Stack align="center">
+          <Link variant="standalone" href="/guides/rules">
+            How customising works
+          </Link>
+        </Stack>
+      </Stack>
     </Stack>
   )
 }
