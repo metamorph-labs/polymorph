@@ -1,18 +1,18 @@
 ---
-'@polymorph/engine': minor
-'@polymorph/react-ui': minor
-'@polymorph/vue-ui': minor
-'@polymorph/svelte-ui': minor
-'@polymorph/solid-ui': minor
-'@polymorph/angular-ui': minor
-'@polymorph/elements-ui': minor
-'@polymorph/recipes': minor
-'@polymorph/native': minor
+'@polymorph/engine': patch
+'@polymorph/react-ui': patch
+'@polymorph/vue-ui': patch
+'@polymorph/svelte-ui': patch
+'@polymorph/solid-ui': patch
+'@polymorph/angular-ui': patch
+'@polymorph/elements-ui': patch
+'@polymorph/recipes': patch
+'@polymorph/native': patch
 ---
 
 AppShell takes `resizable`, default `false`. With it, the rail's end edge carries a handle at
 frame widths with the rail layout. A drag on the handle sets the rail's width between
-`--pm-shell-sidebar-width-min` (three quarters of the rail's width) and
+`--pm-shell-sidebar-width-min` (seven eighths of the rail's width) and
 `--pm-shell-sidebar-width-max` (twice the rail's width, at most half the window), and a press folds
 the rail or opens it through the same state as the collapse button, so a controlled shell hears
 `onCollapsedChange`. The handle is a focusable separator named by `messages.resizeSidebar`

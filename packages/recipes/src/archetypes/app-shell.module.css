@@ -15,10 +15,10 @@
   --pm-shell-sidebar-width: calc(var(--pm-space-10) * 2 + var(--pm-space-7));
   --pm-shell-sidebar-width-collapsed: calc(var(--pm-space-7) + var(--pm-space-5));
 
-  /* The bounds a resizable rail's handle moves it within: three quarters of the rail's width,
+  /* The bounds a resizable rail's handle moves it within: seven eighths of the rail's width,
      where a row's label still shows a word beside its glyph and count, and twice it, at most
      half the window, so the content region keeps the larger share of the frame. */
-  --pm-shell-sidebar-width-min: calc(var(--pm-shell-sidebar-width) * 3 / 4);
+  --pm-shell-sidebar-width-min: calc(var(--pm-shell-sidebar-width) * 7 / 8);
   --pm-shell-sidebar-width-max: min(calc(var(--pm-shell-sidebar-width) * 2), 50vw);
 
   /* The width the reader gave a resizable rail, which the member writes on the root while it

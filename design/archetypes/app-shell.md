@@ -303,7 +303,7 @@ is unchanged.
   own width, so no handle is drawn there.
 - **A drag** sets the rail's width, and the edge follows the pointer from where it went down. The
   width stays between `--pm-shell-sidebar-width-min` and `--pm-shell-sidebar-width-max` (Pattern
-  tokens): three quarters of the rail's width, where a row's label still shows a word beside its
+  tokens): seven eighths of the rail's width, where a row's label still shows a word beside its
   glyph and count, and twice it, at most half the window, so the page keeps the larger share. A
   window that narrows draws the rail at the most it allows, and the width comes back when the
   window widens. The column does not ease while it is dragged (Motion).
@@ -334,7 +334,7 @@ is unchanged.
 | `--pm-shell-topbar-height` | `calc(var(--pm-space-7) + var(--pm-space-6))` | 56 / 48 / 64 |
 | `--pm-shell-sidebar-width` | `calc(var(--pm-space-10) * 2 + var(--pm-space-7))` | 224 / 192 / 256 |
 | `--pm-shell-sidebar-width-collapsed` | `calc(var(--pm-space-7) + var(--pm-space-5))` | 48 / 42 / 54 |
-| `--pm-shell-sidebar-width-min` | `calc(var(--pm-shell-sidebar-width) * 3 / 4)` | 168 / 144 / 192 |
+| `--pm-shell-sidebar-width-min` | `calc(var(--pm-shell-sidebar-width) * 7 / 8)` | 196 / 168 / 224 |
 | `--pm-shell-sidebar-width-max` | `min(calc(var(--pm-shell-sidebar-width) * 2), 50vw)` | 448 / 384 / 512, at most half the window |
 
 The last two bound a resizable rail (§The rail's handle). The width the reader gives it is data,
