@@ -30,6 +30,7 @@ const long = new Intl.DateTimeFormat(LOCALE, {
 })
 const short = new Intl.DateTimeFormat(LOCALE, { month: 'short', day: 'numeric', timeZone: 'UTC' })
 const month = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const monthShort = new Intl.DateTimeFormat(LOCALE, { month: 'short', timeZone: 'UTC' })
 
 export const FORMAT = {
   locale: LOCALE,
@@ -46,6 +47,8 @@ export const FORMAT = {
   /** A day in the current year: `Dec 4`. */
   dayShort: (day: Day): string => short.format(msOfDay(day)),
   month: (day: Day): string => month.format(msOfDay(day)),
+  /** A month's short name: `Oct`. */
+  monthShort: (day: Day): string => monthShort.format(msOfDay(day)),
   /** A range of days: `Oct 1 – Dec 31, 2026`. */
   range: ({ start, end }: Range): string =>
     ymd(start).year === ymd(end).year

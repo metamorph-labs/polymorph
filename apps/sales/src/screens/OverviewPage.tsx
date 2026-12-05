@@ -2,13 +2,13 @@ import { useMemo } from 'react'
 
 import {
   Badge,
-  BarChart,
   Button,
   Dashboard,
   DonutChart,
   EmptyState,
   FunnelChart,
   Grid,
+  Heatmap,
   Inline,
   LineChart,
   Link,
@@ -17,8 +17,10 @@ import {
   Stack,
   Text,
   Timeline,
+  Treemap,
   type BadgeTone,
   type StatProps,
+  type TreemapItem,
 } from '@polymorph/react-ui'
 
 import { isOpen, OPEN_STAGES } from '../data/types'
@@ -29,10 +31,11 @@ import {
   byStage,
   changeOf,
   conversion,
+  grainOf,
   headline,
   openAt,
-  repRows,
   revenueTrend,
+  wonByRepAndTime,
   wonIn,
   type AttentionReason,
 } from '../logic/metrics'
@@ -73,7 +76,7 @@ export function OverviewPage() {
     const then = headline(deals, beforeDone)
     const teamQuota = reps.reduce((sum, rep) => sum + rep.quota, 0)
     const target = quotaFor(teamQuota, range, period.preset)
-    const rows = repRows(deals, reps, done)
+    const open = deals.filter(isOpen)
     return {
       range,
       done,
@@ -81,9 +84,25 @@ export function OverviewPage() {
       then,
       target,
       trend: revenueTrend(deals, range, period.compare ? before : null, today),
-      stages: byStage(deals.filter(isOpen)),
+      stages: byStage(open).map((entry): TreemapItem => ({
+        key: entry.stage,
+        label: STAGE_LABEL[entry.stage],
+        value: entry.value,
+        children: reps
+          .map((rep) => ({
+            key: `${entry.stage}-${rep.id}`,
+            label: rep.name,
+            value: open
+              .filter((deal) => deal.stage === entry.stage && deal.ownerId === rep.id)
+              .reduce((total, deal) => total + deal.value, 0),
+          }))
+          .filter((part) => part.value > 0),
+      })),
       funnel: conversion(deals, done),
-      rows,
+      repWins: wonByRepAndTime(deals, reps, done, (start, grain) =>
+        grain === 'week' ? FORMAT.dayShort(start) : FORMAT.monthShort(start),
+      ),
+      monthly: grainOf(done) === 'month',
       regions: byRegion(deals, accounts, done),
       wins: wonIn(deals, done)
         .sort((one, other) => other.close - one.close || other.value - one.value)
@@ -222,19 +241,13 @@ export function OverviewPage() {
             <Grid columns={2} gap={6}>
               <Dashboard.Panel title={words.stages.title}>
                 <Stack gap={3}>
-                  <BarChart
+                  <Treemap
                     locale={FORMAT.locale}
                     label={words.stages.label}
                     loading={busy}
-                    data={view.stages.map((entry) => ({
-                      stage: STAGE_LABEL[entry.stage],
-                      value: entry.value,
-                    }))}
-                    orientation="horizontal"
                     size="sm"
-                    x={{ key: 'stage', label: words.stages.x }}
-                    y={{ label: words.stages.measure, format: MONEY_FORMAT }}
-                    series={[{ key: 'value', label: words.stages.series }]}
+                    format={MONEY_FORMAT}
+                    items={view.stages}
                     onSelect={() => navigate(paths.pipeline)}
                   />
                   <Link href={paths.pipeline} variant="standalone">
@@ -262,23 +275,14 @@ export function OverviewPage() {
             </Grid>
             <Dashboard.Panel title={words.reps.title}>
               <Stack gap={3}>
-                <BarChart
+                <Heatmap
                   locale={FORMAT.locale}
-                  label={words.reps.label}
+                  label={view.monthly ? words.reps.labelMonths : words.reps.label}
                   loading={busy}
-                  data={view.rows.map((row) => ({
-                    rep: row.person.name.split(' ')[0] ?? row.person.name,
-                    revenue: row.revenue,
-                    quota: Math.round(quotaFor(row.person.quota, range, period.preset)),
-                  }))}
-                  orientation="horizontal"
-                  x={{ key: 'rep', label: words.reps.x }}
-                  y={{ label: words.reps.measure, format: MONEY_FORMAT }}
-                  series={[
-                    { key: 'revenue', label: words.reps.series },
-                    { key: 'quota', label: words.reps.quota },
-                  ]}
-                  emphasis="revenue"
+                  data={view.repWins.map((cell) => ({ ...cell }))}
+                  x={{ key: 'when', label: view.monthly ? words.reps.whenMonths : words.reps.when }}
+                  y={{ key: 'rep', label: words.reps.rep }}
+                  value={{ key: 'revenue', format: MONEY_FORMAT }}
                 />
                 <Link href={paths.team} variant="standalone">
                   {words.reps.all}

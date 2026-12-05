@@ -26,6 +26,7 @@ import {
   repRows,
   revenueTrend,
   stageAt,
+  wonByRepAndTime,
   wonIn,
 } from './metrics'
 import { quarterOf } from './period'
@@ -177,6 +178,18 @@ describe('reps, regions and accounts', () => {
     // October is two months before December.
     expect(months[3]).toBe(40_000)
     expect(months[5]).toBe(0)
+  })
+
+  it('gives each rep a cell for every week of a quarter, a zero where nothing was won', () => {
+    const cells = wonByRepAndTime(deals, [person('a'), person('b')], QUARTER, (start, grain) =>
+      grain === 'week' ? isoOf(start) : `month ${isoOf(start)}`,
+    )
+    const weeks = buckets(QUARTER, 'week').length
+    expect(cells.length).toBe(2 * weeks)
+    expect(cells.every((cell) => !cell.when.startsWith('month'))).toBe(true)
+    const first = cells.filter((cell) => cell.rep === 'a')
+    expect(first.reduce((total, cell) => total + cell.revenue, 0)).toBe(40_000)
+    expect(cells.filter((cell) => cell.rep === 'b' && cell.revenue > 0).length).toBe(1)
   })
 
   it('splits won revenue by the region of the account', () => {

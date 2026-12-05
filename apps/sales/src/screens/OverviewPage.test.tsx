@@ -13,9 +13,9 @@ describe('The overview', () => {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0)
     for (const name of [
       'Won revenue adding up over the period',
-      'The value of open deals in each stage',
+      'The value of open deals in each stage, by rep',
       'How far the deals closed in the period came',
-      'Won revenue for each rep against quota',
+      'Won revenue for each rep, week by week',
       'Won revenue by the region of the account',
     ])
       expect(screen.getAllByRole('figure', { name: new RegExp(name) }).length).toBe(1)

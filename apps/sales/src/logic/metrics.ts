@@ -176,6 +176,43 @@ export interface RepRow {
   open: number
 }
 
+export interface RepCell {
+  /** The bucket's label, as the period's grain names it. */
+  when: string
+  rep: string
+  revenue: number
+}
+
+/**
+ * Won revenue for each rep in each week of the range, or each month of a range longer than half
+ * a year: one cell per rep and bucket, a zero where the rep won nothing. `label` names a bucket by
+ * its first day and its grain.
+ */
+export function wonByRepAndTime(
+  deals: readonly Deal[],
+  reps: readonly Person[],
+  range: Range,
+  label: (start: Day, grain: Grain) => string,
+): RepCell[] {
+  const grain: Grain = grainOf(range) === 'month' ? 'month' : 'week'
+  const starts = buckets(range, grain)
+  const won = wonIn(deals, range)
+  return reps.flatMap((person) =>
+    starts.map((start, index) => {
+      const end = (starts[index + 1] ?? range.end + 1) - 1
+      return {
+        when: label(start, grain),
+        rep: person.name,
+        revenue: sum(
+          won.filter(
+            (deal) => deal.ownerId === person.id && deal.close >= start && deal.close <= end,
+          ),
+        ),
+      }
+    }),
+  )
+}
+
 /** Each rep's figures over a range, in the order of the people given. */
 export function repRows(deals: readonly Deal[], reps: readonly Person[], range: Range): RepRow[] {
   return reps.map((person) => {
