@@ -160,12 +160,6 @@ export function HomePage() {
 
       <Section id="demos" title="See what agents can build on Polymorph">
         <DemoSwitcher />
-        <Text tone="secondary">
-          The heavy parts are components too: charts, data tables, a rich text editor, date pickers,
-          a command menu and a chat thread. Whole pages come ready-made as well, like a list page, a
-          dashboard and a settings page, which is why a short request is enough to get a good
-          screen.
-        </Text>
       </Section>
 
       <Section
