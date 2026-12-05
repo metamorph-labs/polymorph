@@ -32,29 +32,6 @@ import { OWN_THE_CODE, QUICK_START, TARGETS } from '../reference/install'
  * to the tree, and every command comes from `src/reference/install.ts`.
  */
 
-/**
- * One piece of work as an agent with a shell does it: find the component, check the code, apply
- * the fix the checker offers, then draw the screen at two sizes. Each line of output is the
- * tool's own. The search line is cut before its note on where the match came from, and the
- * render lines after the size of each picture.
- */
-const SESSION = `$ polymorph search "confirm before deleting"
-ConfirmDialog  overlays  A Dialog preset for confirming an action
-
-$ polymorph validate inbox.screen.json
-inbox.screen.json  $.root  no component called \`Modal\` — did you mean \`Dialog\`, \`Drawer\`, \`Popover\`?
-1 fault.
-
-$ polymorph fix src/Billing.tsx
-src/Billing.tsx  rewritten: polymorph/no-raw-styles ×2
-No violations.
-
-$ polymorph render inbox.screen.json --system plain
-plain + neutral, light
-sampled phone  375×812
-sampled desktop  1440×900
-No layout faults.`
-
 /** What the same vocabulary is drawn by: the web renderers, then the two native ones. */
 const PLATFORM_NAMES = [
   'React',
@@ -172,57 +149,8 @@ export function HomePage() {
         <BuiltIn />
       </Section>
 
-      <Section
-        title="Give your agent the same UI system your team uses"
-        lede="Set it up once. Your agent then looks components up, checks its own work and fixes what the checker finds, before you ever see the screen."
-      >
-        <Grid columns={2} gap={5} align="start">
-          <Stack gap={5}>
-            <AgentSetup />
-            <Inline gap={2} wrap>
-              <Text tone="secondary">
-                Prefer to write the code yourself? Install the same components, run the same
-                commands and read the same docs. Nothing here is for agents only.
-              </Text>
-              <Link variant="standalone" href="/components">
-                Browse the components
-              </Link>
-            </Inline>
-          </Stack>
-          <Card title="What your agent gets" headingLevel={3}>
-            <List label="What an agent gets">
-              <List.Item
-                title="Skills"
-                description="The way to build a screen, a theme or a whole app, step by step."
-                href="/guides/harnesses"
-              />
-              <List.Item
-                title="The system card"
-                description="Every component, its options and the rules, in one short read."
-                href="/system-card.md"
-              />
-              <List.Item
-                title="Tools"
-                description="Search, inspect, validate, draw a screen at phone and desktop size, and write the code."
-                href="/guides/tooling"
-              />
-              <List.Item
-                title="Mistakes it can fix"
-                description="Each fault says where it is and what is allowed instead."
-                href="/guides/rules"
-              />
-            </List>
-          </Card>
-        </Grid>
-        <Stack gap={3}>
-          <Heading level={3}>A whole job, start to finish</Heading>
-          <Text tone="secondary">
-            This is what your agent runs while you’re doing something else. It finds the right
-            component, checks its work, lets the checker fix what has only one right answer, and
-            draws the screen at phone and desktop size to make sure nothing overflows.
-          </Text>
-          <CodeBlock label="An agent’s commands and what came back">{SESSION}</CodeBlock>
-        </Stack>
+      <Section title="Agent friendly" lede="Easily add Polymorph to your agent and get going.">
+        <AgentSetup />
       </Section>
 
       <Section
