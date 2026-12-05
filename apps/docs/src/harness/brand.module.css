@@ -1,0 +1,25 @@
+/* The site's brand (`Brand.tsx`). Harness CSS: it shows the top bar's copy by the window's
+   width. Every value is a token, and the two lines are the shell's own: the navigation is a
+   drawer below `48rem`. */
+
+.brand,
+.inTopbar {
+  display: inline-flex;
+  gap: var(--pm-space-2);
+  align-items: center;
+  white-space: nowrap;
+}
+
+/* At frame widths the navigation's row holds the brand, so the top bar's copy is not drawn. */
+@media (width >= 48rem) {
+  .inTopbar {
+    display: none;
+  }
+}
+
+/* Below `20rem` the menu button and the bar's three actions take the row. */
+@media (width < 20rem) {
+  .inTopbar {
+    display: none;
+  }
+}

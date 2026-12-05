@@ -1,9 +1,9 @@
 import { getPalette, getSystem, type ModePreference } from '@polymorph/theme'
-import { AppShell, Button, Inline, Link } from '@polymorph/react-ui'
+import { AppShell, Button } from '@polymorph/react-ui'
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { ChunkBoundary } from './ChunkBoundary'
-import { Mark } from './harness/Mark'
+import { Brand } from './harness/Brand'
 import { RepositoryLink } from './harness/RepositoryLink'
 import { RouteAnnouncer } from './harness/RouteAnnouncer'
 import {
@@ -140,14 +140,7 @@ export function App() {
       navigation="top"
       contentLayout={route.layout}
       transitionKey={path}
-      brand={
-        <Inline gap={2} align="center">
-          <Mark />
-          <Link variant="standalone" href="/">
-            {SITE.name}
-          </Link>
-        </Inline>
-      }
+      brand={<Brand name={SITE.name} />}
       sidebar={
         <>
           {/* `href`, not `onSelect`. With an `href`, NavItem renders an `<a>`
@@ -165,6 +158,7 @@ export function App() {
         </>
       }
       topbar={{
+        leading: <Brand name={SITE.name} inTopbar />,
         trailing: (
           <>
             <Button
