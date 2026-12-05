@@ -1,9 +1,12 @@
 import { systemPrefersDark } from '@polymorph/theme'
 import {
   Badge,
+  Button,
   Card,
+  FormField,
   Inline,
   Link,
+  Popover,
   SegmentedControl,
   Select,
   Stack,
@@ -24,8 +27,8 @@ import { DEMOS, type Demo } from './demos'
  *
  * Where the demos are served beside the site (`pnpm site`, or `pnpm site --dev-demos` for a
  * development server), the app runs in the card, over its picture, and a link opens it at full
- * size. Beside the choice of app are the app's system, palette and mode, so a reader sees one
- * product take another look. Where the demos are not served, the card shows the picture and the
+ * size. Beside the choice of app is a button that opens the app's system, palette and mode,
+ * as each app's own top bar has, so a reader sees one product take another look. Where the demos are not served, the card shows the picture and the
  * names of the system and palette the app opens in.
  *
  * A look is chosen from outside the app, and the app is another document. Each app keeps its
@@ -129,43 +132,61 @@ export function DemoSwitcher() {
           }}
         />
         {look === null ? null : (
-          <>
-            {demo.oneLook === true ? null : (
-              <>
-                <Select
-                  aria-label="System"
-                  options={SYSTEM_OPTIONS}
-                  value={look.system}
-                  onChange={(next) => {
-                    // A system brings its own palette and mode, as it does for a whole product.
-                    if (next !== null) {
-                      wear({
-                        system: next,
-                        palette: findSystem(next).defaultPalette,
-                        mode: homeMode(next),
-                      })
-                    }
-                  }}
-                />
-                <Select
-                  aria-label="Palette"
-                  options={PALETTE_OPTIONS}
-                  value={look.palette}
-                  onChange={(next) => {
-                    if (next !== null) wear({ ...look, palette: next })
-                  }}
-                />
-              </>
-            )}
-            <SegmentedControl
-              label="Light or dark"
-              options={[...MODES]}
-              value={look.mode}
-              onChange={(next) => {
-                wear({ ...look, mode: next as Mode })
-              }}
-            />
-          </>
+          // The apps' own top bars offer the look the same way: an icon button and its panel.
+          <Popover
+            align="start"
+            label={`${demo.name}’s look`}
+            trigger={
+              <Button
+                variant="ghost"
+                tone="neutral"
+                iconOnly
+                icon="mode-light"
+                label={`Change ${demo.name}’s look`}
+              />
+            }
+          >
+            <Stack gap={4}>
+              {demo.oneLook === true ? null : (
+                <>
+                  <FormField label="System">
+                    <Select
+                      options={SYSTEM_OPTIONS}
+                      value={look.system}
+                      onChange={(next) => {
+                        // A system brings its own palette and mode, as it does for a whole
+                        // product.
+                        if (next !== null) {
+                          wear({
+                            system: next,
+                            palette: findSystem(next).defaultPalette,
+                            mode: homeMode(next),
+                          })
+                        }
+                      }}
+                    />
+                  </FormField>
+                  <FormField label="Palette">
+                    <Select
+                      options={PALETTE_OPTIONS}
+                      value={look.palette}
+                      onChange={(next) => {
+                        if (next !== null) wear({ ...look, palette: next })
+                      }}
+                    />
+                  </FormField>
+                </>
+              )}
+              <SegmentedControl
+                label="Light or dark"
+                options={[...MODES]}
+                value={look.mode}
+                onChange={(next) => {
+                  wear({ ...look, mode: next as Mode })
+                }}
+              />
+            </Stack>
+          </Popover>
         )}
       </Inline>
       <Card
