@@ -178,6 +178,7 @@ export function RelayApp({ route }: RelayAppProps) {
       <AppShell
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
+        resizable
         brand={
           <Badge variant="solid" tone="accent">
             {collapsed ? 'R' : 'Relay'}

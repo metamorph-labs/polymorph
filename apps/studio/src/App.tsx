@@ -346,6 +346,7 @@ function Shell({ route }: ScreenProps) {
       <AppShell
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
+        resizable
         brand={
           <Badge variant="solid" tone="accent">
             {collapsed ? SHELL.product.charAt(0) : SHELL.product}

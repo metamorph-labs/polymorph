@@ -132,6 +132,7 @@ export function ProductShell({ route, transitionKey, children }: ProductShellPro
       <AppShell
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
+        resizable
         brand={<Brand href={paths.dashboard} markOnly={collapsed} />}
         transitionKey={transitionKey}
         banner={resume}

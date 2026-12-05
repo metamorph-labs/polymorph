@@ -250,6 +250,7 @@ export function Shell({ route, children }: ShellProps) {
       <AppShell
         collapsed={collapsed}
         onCollapsedChange={setCollapsed}
+        resizable
         brand={
           <Badge variant="solid" tone="accent">
             {collapsed ? WORDS.product.name.charAt(0) : WORDS.product.name}
@@ -262,6 +263,7 @@ export function Shell({ route, children }: ShellProps) {
           openNavigation: words.openNavigation,
           closeNavigation: words.closeNavigation,
           skipToContent: words.skipToContent,
+          resizeSidebar: words.resizeSidebar,
         }}
         transitionKey={screenKey(route)}
         banner={

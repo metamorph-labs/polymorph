@@ -38,6 +38,7 @@ export const WORDS = {
     openNavigation: 'Open navigation',
     closeNavigation: 'Close navigation',
     skipToContent: 'Skip to content',
+    resizeSidebar: 'Resize the sidebar',
     views: 'Views',
     projects: 'Projects',
     search: 'Search and commands',

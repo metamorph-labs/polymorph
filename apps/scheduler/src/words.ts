@@ -144,6 +144,7 @@ const shell = {
   openNavigation: 'Open navigation',
   closeNavigation: 'Close navigation',
   skipToContent: 'Skip to the page',
+  resizeSidebar: 'Resize the sidebar',
   location: 'Where you are',
   book: 'Book a visit',
   help: 'Help',
