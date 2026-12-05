@@ -89,10 +89,7 @@ export function HomePage() {
           <LogoRow label="Frameworks and platforms" items={PLATFORMS} />
           <Stack align="center">
             <Text size="sm" tone="secondary">
-              Free and open source, under the MIT licence.
-            </Text>
-            <Text size="sm" tone="secondary">
-              Brought to you with ♥ by Metamorph Inc.
+              Free and open source, under MIT licence. With ♥ from Metamorph
             </Text>
           </Stack>
         </Stack>
