@@ -1,50 +1,172 @@
-import { Card, Grid, List, Stack, Text } from '@polymorph/react-ui'
-import { COUNTS, DESIGNED_SYSTEMS } from 'virtual:polymorph-docs/counts'
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  FormField,
+  Grid,
+  Inline,
+  Input,
+  Link,
+  Progress,
+  SegmentedControl,
+  Slider,
+  Stack,
+  Switch,
+  Text,
+} from '@polymorph/react-ui'
+import { useMemo, useState } from 'react'
+import { COUNTS } from 'virtual:polymorph-docs/counts'
+
+import { Stage } from '../harness/Stage'
+import { DENSITIES, DEPTHS, derive, GEOMETRIES, OWN_LOOK, STARTING, type Decisions } from './look'
 
 /**
- * The two halves of one promise: the parts are built already, and how they look is the reader's
- * to decide. The first card says what is in the box, the second how a look is changed and what
- * happens when a screen needs something the box does not hold.
+ * The parts are built already, and how they look is the reader's to decide. The page shows both
+ * at once: a few of a look's decisions on one side, and real components that redraw as each one
+ * changes on the other. The look is derived on the page by the engine that derives a product's.
  */
-export function BuiltIn() {
+
+type Mode = 'light' | 'dark'
+
+const title = (word: string) => word.charAt(0).toUpperCase() + word.slice(1)
+const options = (values: readonly string[]) =>
+  values.map((value) => ({ value, label: title(value) }))
+
+/** A small screen made of built-in components, with nothing styled by hand. */
+function Specimen() {
   return (
-    <Grid columns={2} gap={5}>
-      <Card
-        title="Everything’s already built"
-        headingLevel={3}
-        href="/components"
-        label="Browse the components"
-      >
-        <Stack gap={3}>
-          <Text tone="secondary">
-            {`${COUNTS.components} components, and whole pages made from them, so a short request is enough to get a good screen.`}
-          </Text>
-          <List label="What is built in">
-            <List.Item title="Buttons, forms, menus, dialogs and date pickers" />
-            <List.Item title="Data tables, charts and a rich text editor" />
-            <List.Item title="A chat thread, a command menu and file upload" />
-            <List.Item title="Whole pages: a list, a dashboard, settings, sign-in" />
-          </List>
+    <Stack gap={4}>
+      <Card title="Invite your team" headingLevel={3}>
+        <Stack gap={4}>
+          <Inline gap={2} wrap>
+            <Avatar.Group label="Already here" max={3}>
+              <Avatar name="Maya Okafor" />
+              <Avatar name="Leo Hart" />
+              <Avatar name="Ines Duarte" />
+            </Avatar.Group>
+            <Badge tone="success">3 active</Badge>
+            <Badge variant="outline">2 invited</Badge>
+          </Inline>
+          <FormField label="Email">
+            <Input type="email" placeholder="name@company.com" />
+          </FormField>
+          <FormField label="Role">
+            <SegmentedControl
+              label="Role"
+              defaultValue="member"
+              options={[
+                { value: 'member', label: 'Member' },
+                { value: 'admin', label: 'Admin' },
+                { value: 'guest', label: 'Guest' },
+              ]}
+            />
+          </FormField>
+          <Switch label="Send a welcome email" defaultChecked />
+          <Checkbox label="Add to every project" />
+          <Progress label="Seats used" value={60} />
+          <Inline gap={2} justify="end">
+            <Button variant="outline" tone="neutral" label="Cancel" />
+            <Button label="Send invite" />
+          </Inline>
         </Stack>
       </Card>
-      <Card
-        title="The look is yours"
-        headingLevel={3}
-        href="/guides/theming"
-        label="How theming works"
-      >
-        <Stack gap={3}>
-          <Text tone="secondary">
-            {`Start from one of ${DESIGNED_SYSTEMS.length} ready-made looks and ${COUNTS.palettes} colour palettes, or write your own. Nothing about a component’s look is fixed.`}
-          </Text>
-          <List label="How you make it yours">
-            <List.Item title="Your theme is two small files: shape and feel, and colour" />
-            <List.Item title="Bring your brand colour, and light and dark are worked out" />
-            <List.Item title="Adjust one screen without breaking the rest" />
-            <List.Item title="Add your own components, held to the same checks" />
-          </List>
-        </Stack>
-      </Card>
-    </Grid>
+    </Stack>
+  )
+}
+
+export function BuiltIn() {
+  const [decisions, setDecisions] = useState<Decisions>(STARTING)
+  const [mode, setMode] = useState<Mode>('light')
+  // The last look the engine accepted stays drawn while a later one is refused.
+  const [drawn, setDrawn] = useState(() => derive(STARTING))
+  const result = useMemo(() => derive(decisions), [decisions])
+  if ('css' in result && result !== drawn) setDrawn(result)
+
+  const decide = (next: Partial<Decisions>) => {
+    setDecisions((current) => ({ ...current, ...next }))
+  }
+
+  return (
+    <Stack gap={5}>
+      <Grid columns={2} gap={5} align="start">
+        <Card title="Your decisions" headingLevel={3}>
+          <Stack gap={4}>
+            <FormField label="Corners">
+              <SegmentedControl
+                label="Corners"
+                options={options(GEOMETRIES)}
+                value={decisions.geometry}
+                onChange={(next) => {
+                  decide({ geometry: next as Decisions['geometry'] })
+                }}
+              />
+            </FormField>
+            <FormField label="Depth">
+              <SegmentedControl
+                label="Depth"
+                options={options(DEPTHS)}
+                value={decisions.depth}
+                onChange={(next) => {
+                  decide({ depth: next as Decisions['depth'] })
+                }}
+              />
+            </FormField>
+            <FormField label="Density">
+              <SegmentedControl
+                label="Density"
+                options={options(DENSITIES)}
+                value={decisions.density}
+                onChange={(next) => {
+                  decide({ density: next as Decisions['density'] })
+                }}
+              />
+            </FormField>
+            <FormField label="Brand colour">
+              <Slider
+                min={0}
+                max={359}
+                value={decisions.hue}
+                onChange={(next) => {
+                  decide({ hue: next })
+                }}
+              />
+            </FormField>
+            <FormField label="Mode">
+              <SegmentedControl
+                label="Mode"
+                options={options(['light', 'dark'])}
+                value={mode}
+                onChange={(next) => {
+                  setMode(next as Mode)
+                }}
+              />
+            </FormField>
+            {'fault' in result ? <Text tone="secondary">{result.fault}</Text> : null}
+          </Stack>
+        </Card>
+        <Stage
+          system={OWN_LOOK}
+          palette={OWN_LOOK}
+          mode={mode}
+          {...('css' in drawn ? { css: drawn.css } : {})}
+        >
+          <Specimen />
+        </Stage>
+      </Grid>
+      <Inline gap={4} wrap>
+        <Text tone="secondary">
+          A look is a handful of decisions in two small files. Every component follows them, and one
+          screen can still differ where it needs to.
+        </Text>
+        <Link variant="standalone" href="/components">
+          {`Browse all ${COUNTS.components} components`}
+        </Link>
+        <Link variant="standalone" href="/guides/theming">
+          How theming works
+        </Link>
+      </Inline>
+    </Stack>
   )
 }

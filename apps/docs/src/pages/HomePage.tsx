@@ -167,7 +167,10 @@ export function HomePage() {
         <HowItWorks />
       </Section>
 
-      <Section title="Build fast with what’s built in, in a look that’s yours">
+      <Section
+        title="Build fast. Make it yours."
+        lede="The components are already built. How they look is your call: change a decision and watch every one of them follow."
+      >
         <BuiltIn />
       </Section>
 
