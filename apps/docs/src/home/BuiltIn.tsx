@@ -91,17 +91,12 @@ export function BuiltIn() {
           </Link>
         </Stack>
       </Stack>
-      <Grid columns={2} gap={7}>
-        <Stack gap={3}>
+      <Stack gap={5}>
+        <Stack gap={2}>
           <Heading level={3}>Customise as per your needs</Heading>
           <Text tone="secondary">
             Polymorph has a built-in mechanism that lets you customise specific parts of your UI.
           </Text>
-          <Inline>
-            <Link variant="standalone" href="/guides/rules">
-              How customising works
-            </Link>
-          </Inline>
         </Stack>
         <Rail
           label="Ways to customise"
@@ -121,7 +116,12 @@ export function BuiltIn() {
             </Card>
           ))}
         />
-      </Grid>
+        <Stack align="center">
+          <Link variant="standalone" href="/guides/rules">
+            How customising works
+          </Link>
+        </Stack>
+      </Stack>
     </Stack>
   )
 }
