@@ -22,17 +22,28 @@ import {
 } from './pages'
 import { useRoute } from './router'
 import { SiteFooter } from './shell/SiteFooter'
+import { INSTALL_PAGE } from './shell/GuideNav'
 import { ThemeControl } from './shell/ThemeControl'
 import { SITE } from './site'
 import { SiteSearch } from './SiteSearch'
 import { DEFAULT_SYSTEM, findSystem, selectPalette, selectSystem } from './themes'
 
-/** The first-level sections, in the order the top bar draws them. */
+/**
+ * The first-level sections, in the order the top bar draws them. The install page is the first
+ * of the guides, so the Guides section is current on it.
+ */
 const SECTIONS = [
-  { path: '/install', label: 'Get started' },
-  { path: '/guides', label: 'Guides' },
-  { path: '/components', label: 'Components' },
+  { path: '/guides', label: 'Guides', pages: [INSTALL_PAGE.path] },
+  { path: '/components', label: 'Components', pages: [] },
 ] as const
+
+function inSection(path: string, section: (typeof SECTIONS)[number]): boolean {
+  return (
+    path === section.path ||
+    path.startsWith(`${section.path}/`) ||
+    (section.pages as readonly string[]).includes(path)
+  )
+}
 
 /**
  * What a route draws and which content layout the shell gives it. `'page'` is
@@ -130,7 +141,7 @@ export function App() {
     }
     if (path === '/motion') return { layout: 'page', page: <MotionPage system={system} /> }
     if (path === '/principles') return { layout: 'page', page: <PrinciplesPage /> }
-    if (path === '/install') return { layout: 'page', page: <InstallPage /> }
+    if (path === '/install') return { layout: 'full', page: <InstallPage /> }
     if (path === '/testing') return { layout: 'page', page: <TestingPage /> }
     return { layout: 'page', page: <NotFoundPage /> }
   })()
@@ -151,7 +162,7 @@ export function App() {
             <AppShell.NavItem
               key={item.path}
               label={item.label}
-              current={path === item.path || path.startsWith(`${item.path}/`)}
+              current={inSection(path, item)}
               href={item.path}
             />
           ))}
