@@ -105,10 +105,9 @@ export function BuiltIn() {
       </Stack>
       <Stack gap={5}>
         <Stack gap={2}>
-          <Heading level={3}>Change as much or as little as you need</Heading>
+          <Heading level={3}>Customise as per your needs</Heading>
           <Text tone="secondary">
-            Start with the whole product and narrow down. Each step reaches less, so a one-off stays
-            a one-off.
+            Polymorph has a built-in mechanism that lets you customise specific parts of your UI.
           </Text>
         </Stack>
         <Grid columns={3} gap={5}>
