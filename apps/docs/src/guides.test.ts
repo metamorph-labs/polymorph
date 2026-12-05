@@ -41,6 +41,13 @@ const links = (guide: string): LinkContext => ({
   repository: REPOSITORY,
 })
 
+/**
+ * The time a test that reads every guide is given. The first read of each guide goes through
+ * Vite's transform, and with every guide in `docs/` that takes longer than the default five
+ * seconds when other test files share the machine.
+ */
+const GUIDE_READ_TIMEOUT = 30_000
+
 describe('the catalogue', () => {
   it('lists every file in docs/ once, and only those', () => {
     const onDisk = readdirSync(resolve(ROOT, 'docs'))
@@ -53,12 +60,16 @@ describe('the catalogue', () => {
     expect(guideFiles()).toEqual(onDisk)
   })
 
-  it('names each guide by its own # heading', async () => {
-    for (const guide of GUIDES) {
-      const parsed = parseGuide(await loadGuideText(guide.slug))
-      expect(parsed.title, guide.slug).toBe(guide.title)
-    }
-  })
+  it(
+    'names each guide by its own # heading',
+    async () => {
+      for (const guide of GUIDES) {
+        const parsed = parseGuide(await loadGuideText(guide.slug))
+        expect(parsed.title, guide.slug).toBe(guide.title)
+      }
+    },
+    GUIDE_READ_TIMEOUT,
+  )
 
   it('puts each guide in a group, and leaves no group empty', () => {
     const ids = new Set(GUIDE_GROUPS.map((group) => group.id))
@@ -273,12 +284,18 @@ function bodiesOf(guide: ParsedGuide): string[] {
 }
 
 describe('every guide', () => {
-  it('has headings with unique ids', async () => {
-    for (const guide of GUIDES) {
-      const ids = parseGuide(await loadGuideText(guide.slug)).headings.map((heading) => heading.id)
-      expect(new Set(ids).size, guide.slug).toBe(ids.length)
-    }
-  })
+  it(
+    'has headings with unique ids',
+    async () => {
+      for (const guide of GUIDES) {
+        const ids = parseGuide(await loadGuideText(guide.slug)).headings.map(
+          (heading) => heading.id,
+        )
+        expect(new Set(ids).size, guide.slug).toBe(ids.length)
+      }
+    },
+    GUIDE_READ_TIMEOUT,
+  )
 
   it('links to fragments that name a heading on the page they go to', async () => {
     const ids = new Map<string, Set<string>>()
