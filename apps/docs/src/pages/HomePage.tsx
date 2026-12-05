@@ -6,16 +6,17 @@ import {
   Hero,
   Inline,
   Link,
-  List,
   Stack,
   Tabs,
   Text,
 } from '@polymorph/react-ui'
 import type { ReactNode } from 'react'
 
+import { AgentAccessible } from '../home/AgentAccessible'
 import { AgentSetup } from '../home/AgentSetup'
 import { BuiltIn } from '../home/BuiltIn'
 import { DemoSwitcher } from '../home/DemoSwitcher'
+import { GenerativeUI } from '../home/GenerativeUI'
 import { HowItWorks } from '../home/HowItWorks'
 import { LOGO_BOX, LOGO_MARKS } from '../harness/logo-marks'
 import { LogoRow } from '../harness/LogoRow'
@@ -154,58 +155,27 @@ export function HomePage() {
       </Section>
 
       <Section
-        title="Agents can work inside your product, too"
-        lede="Everything above is about agents building your app. These two are about agents using it once it’s running."
+        title="Generative UI"
+        lede="Let your agents generate interactive UI on the fly. A model answers with a screen made of your components, in your look, and every press comes back to your product as data."
       >
-        <Grid columns={2} gap={4}>
-          <Card
-            title="Screens a model writes while your product runs"
-            headingLevel={3}
-            href="/guides/run-time-screens"
-            label="How run-time screens work"
-          >
-            <Stack gap={3}>
-              <Text>
-                A model sends back a short description of a screen, and your product draws it as it
-                arrives, with your real components and your theme.
-              </Text>
-              <List label="What keeps a generated screen safe">
-                <List.Item title="You choose which components it may use" />
-                <List.Item title="It carries data, never code or styling" />
-                <List.Item title="A press comes back to your product as data" />
-                <List.Item title="Drawn live on the web today; on iOS and Android it becomes source" />
-              </List>
-            </Stack>
-          </Card>
-          <Card
-            title="An interface an agent can read and use"
-            headingLevel={3}
-            href="/guides/agents"
-            label="How agents use an interface"
-          >
-            <Stack gap={3}>
-              <Text>
-                An agent sees your web app as named controls with states, not as a screenshot to
-                click on. It asks what is on the page, finds a control and uses it.
-              </Text>
-              <List label="What keeps an agent in bounds">
-                <List.Item title="Your rules can hide a control or refuse an action" />
-                <List.Item title="Passwords and other secrets are never shown to it" />
-                <List.Item title="A person confirms anything destructive" />
-                <List.Item title="Each change is reported, so your app can keep its own record" />
-              </List>
-            </Stack>
-          </Card>
-        </Grid>
-        <Inline gap={2} wrap>
-          <Text tone="secondary">
-            Building a chat product? The thread, the messages, an agent’s plan and its approval
-            requests are components as well.
-          </Text>
-          <Link variant="standalone" href="/guides/conversation">
-            Build a chat screen
+        <GenerativeUI />
+        <Stack align="center">
+          <Link variant="standalone" href="/guides/run-time-screens">
+            How generative UI works
           </Link>
-        </Inline>
+        </Stack>
+      </Section>
+
+      <Section
+        title="Agent accessible"
+        lede="Every component tells an agent what it is, what state it’s in and what it can do. Agents use your app through tools instead of guessing from screenshots, and the browser can reach the same tools through WebMCP."
+      >
+        <AgentAccessible />
+        <Stack align="center">
+          <Link variant="standalone" href="/guides/agents">
+            How agents use your UI
+          </Link>
+        </Stack>
       </Section>
 
       <Section

@@ -1,0 +1,17 @@
+/* The landing page's chat box (`ChatBox.tsx`). Harness CSS: it gives a ChatThread the box it
+   fills, which an application gets from ConversationPage and a section of a page does not. The
+   thread scrolls inside the box and the composer stays under it. */
+
+.box {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--pm-space-4);
+  block-size: 40rem;
+}
+
+/* A phone shows less of the conversation at once, and keeps the composer in view with it. */
+@media (width < 40rem) {
+  .box {
+    block-size: 34rem;
+  }
+}
