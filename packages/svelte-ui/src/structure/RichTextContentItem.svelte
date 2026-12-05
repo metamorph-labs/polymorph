@@ -70,10 +70,14 @@ const owner: Record<string, any> = getContext('polymorph:RichTextContent') ?? {}
           ><RichTextContentBlocks blocks={block.blocks}
         /></blockquote
       >{:else if block.kind === 'codeBlock' && block.at === null
-        }<CodeBlock copyable={block.copyable} label={block.language}>{block.text}</CodeBlock
+        }<CodeBlock copyable={block.copyable} label={block.language} language={block.language}
+          >{block.text
+        }</CodeBlock
       >{:else if block.kind === 'codeBlock'
         }<div {...attributes(richTextPositionAttrs(block.at, true, true))}
-          ><CodeBlock copyable={block.copyable} label={block.language}>{block.text}</CodeBlock
+          ><CodeBlock copyable={block.copyable} label={block.language} language={block.language}
+            >{block.text
+          }</CodeBlock
         ></div
       >{:else if block.kind === 'later' && block.at === null
         }<Text size={owner.size}>{block.text}</Text

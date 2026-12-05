@@ -19,6 +19,7 @@ export const states: ComponentStates = {
       expect: { 'data-overflowing': '', tabindex: '0', role: 'region' },
     },
     { name: 'copyable — the corner control, named "Copy"', render: entry3 },
+    { name: 'highlighted — TypeScript in the code colours', render: entry4 },
   ],
 }
 </script>
@@ -26,3 +27,4 @@ export const states: ComponentStates = {
 {#snippet entry1(overrides: Overrides)}<CodeBlock {...overrides}>{'pnpm install\npnpm dev\npnpm proof'}</CodeBlock>{/snippet}
 {#snippet entry2(overrides: Overrides)}<CodeBlock {...overrides}>polymorph add button dialog drawer command popover menu tabs tooltip toast alert card accordion badge avatar separator kbd spinner progress stepper skeleton table data-table filter-bar pagination stat settings-row breadcrumbs page-header empty-state</CodeBlock>{/snippet}
 {#snippet entry3(overrides: Overrides)}<CodeBlock copyable={true} {...overrides}>pnpm add @polymorph/react-ui</CodeBlock>{/snippet}
+{#snippet entry4(overrides: Overrides)}<CodeBlock language="ts" copyable={true} {...overrides}>{'// Greets one person.\nexport function greet(name: string): string {\n  return `Hello, ${name}`.repeat(1)\n}'}</CodeBlock>{/snippet}

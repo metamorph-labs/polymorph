@@ -8,7 +8,7 @@
  */
 import { onDestroy, type Snippet } from 'svelte'
 
-import { SlotText, joinSlot, watchEffect } from '@polymorph/svelte'
+import { SlotText, codeTokens, joinSlot, loadCodeLanguage, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/code-block.module.css'
 import Button from '../controls/Button.svelte'
 
@@ -34,6 +34,13 @@ export interface CodeBlockProps {
    * block'`, and apps pass a localized one.
    */
   label?: string
+  /**
+   * The language the code is written in, such as `'ts'`, `'python'` or a fence's info string,
+   * which draws its keywords, strings, numbers, functions, comments and punctuation in the
+   * theme's code colours. None, or a language the system does not highlight, draws the code in
+   * one colour.
+   */
+  language?: string
 }
 </script>
 
@@ -44,6 +51,7 @@ let {
   copyable = false,
   copyLabel = 'Copy',
   label: labelOwn = 'Code block',
+  language,
 }: CodeBlockProps = $props()
 const joined = joinSlot(undefined, () => ({ label: labelOwn }))
 const label = $derived(
@@ -52,7 +60,14 @@ const label = $derived(
 let overflowing = $state(false)
 let copied = $state(false)
 let copies = $state(0)
+let loaded = $state(undefined as string | undefined)
 let block = $state<HTMLElement | null>(null)
+const childrenText = new SlotText(() => children)
+const runs = $derived(
+  loaded !== undefined && loaded === language
+    ? codeTokens(childrenText.current, language)
+    : undefined,
+)
 const copy = $derived(
   () =>
     void navigator.clipboard.writeText(childrenText.current).then(
@@ -63,7 +78,6 @@ const copy = $derived(
       () => undefined,
     ),
 )
-const childrenText = new SlotText(() => children)
 let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
@@ -93,6 +107,13 @@ const effect2 = () => {
 }
 watchEffect(effect2, { watch: () => copies, mount: false })
 onDestroy(() => release2?.())
+const effect3 = () => {
+  ;((asked) =>
+    void loadCodeLanguage(asked).then((ready) => {
+      loaded = ready && asked === language ? asked : loaded
+    }))(language)
+}
+watchEffect(effect3, { watch: () => language })
 </script>
 
 {@render joined.start?.()
@@ -108,7 +129,19 @@ onDestroy(() => release2?.())
         role={(overflowing) ? 'region' : undefined}
         aria-label={(overflowing) ? label : undefined}
         data-member="code-block"
-        ><code>{@render children?.()}</code
+        ><code
+          >{#if runs !== undefined
+            }{#each runs ?? [] as run, index (index)
+              }{#if run.kind !== undefined
+                }<span data-token={run.kind}>{run.text}</span
+              >{:else
+                }{run.text
+              }{/if
+            }{/each
+          }{:else
+            }{@render children?.()
+          }{/if
+        }</code
       ></pre
       ><div class={styles.control}
         ><Button
@@ -132,7 +165,19 @@ onDestroy(() => release2?.())
       role={(overflowing) ? 'region' : undefined}
       aria-label={(overflowing) ? label : undefined}
       data-member="code-block"
-      ><code>{@render children?.()}</code
+      ><code
+        >{#if runs !== undefined
+          }{#each runs ?? [] as run, index (index)
+            }{#if run.kind !== undefined
+              }<span data-token={run.kind}>{run.text}</span
+            >{:else
+              }{run.text
+            }{/if
+          }{/each
+        }{:else
+          }{@render children?.()
+        }{/if
+      }</code
     ></pre
   >{/if
 }{/if

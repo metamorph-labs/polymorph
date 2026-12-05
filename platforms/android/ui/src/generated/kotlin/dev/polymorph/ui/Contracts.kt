@@ -1574,6 +1574,13 @@ fun interface PMCodeRendering {
 /** CodeBlock's props (`design/components/code-block.md`): Verbatim code. */
 data class PMCodeBlockProps(
     /**
+     * The language the code is written in, such as `'ts'`, `'python'` or a fence's info string,
+     * which draws its keywords, strings, numbers, functions, comments and punctuation in the
+     * theme's code colours. None, or a language the system does not highlight, draws the code in
+     * one colour.
+     */
+    val language: String? = null,
+    /**
      * The accessible name when the block overflows and becomes a scroll region; defaults to `'Code
      * block'`, and apps pass a localized one.
      */
@@ -2716,6 +2723,11 @@ data class PMDiffProps(
     val context: Double? = null,
     /** Omit for the generic English defaults; localized hosts pass their own. */
     val messages: PMDiffMessages? = null,
+    /**
+     * In `lines`, the language both texts are written in, which draws them in the theme's code
+     * colours (CodeBlock's `language`). `inline` does not use it.
+     */
+    val language: String? = null,
 )
 
 /** Draws Diff from its props. The member's file declares `PMDiff`, an object that implements it. */
@@ -7123,6 +7135,11 @@ data class PMToolCallProps(
     val summary: String? = null,
     /** The arguments, rendered as JsonTree for a value or as CodeBlock for a string. */
     val input: PMJSONValue? = null,
+    /**
+     * The language a string `input` is written in, such as `'bash'` for a command or `'sql'` for a
+     * query, which its CodeBlock highlights (CodeBlock's `language`).
+     */
+    val inputLanguage: String? = null,
     /** The result, such as a CodeBlock, a JsonTree or a Markdown. */
     val output: PMContent? = null,
     /** The app's text for a failure or a refusal. */

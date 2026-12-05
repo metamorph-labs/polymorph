@@ -87,18 +87,20 @@ pmRichTextContentItem
 ></pm-rich-text-content-blocks></blockquote>} @else if (e35(block)) {<pm-code-block
 [copyable]="e36(block)"
 [label]="e37(block)"
->{{ e38(block) }}</pm-code-block>} @else if (e39(block)) {<div
-[pmSpread]="e40(block)"
+[language]="e38(block)"
+>{{ e39(block) }}</pm-code-block>} @else if (e40(block)) {<div
+[pmSpread]="e41(block)"
 ><pm-code-block
-[copyable]="e41(block)"
-[label]="e42(block)"
->{{ e43(block) }}</pm-code-block></div>} @else if (e44(block)) {<pm-text
-[size]="e45(block)"
->{{ e46(block) }}</pm-text>} @else if (e47(block)) {<pm-text
-[size]="e48(block)"
+[copyable]="e42(block)"
+[label]="e43(block)"
+[language]="e44(block)"
+>{{ e45(block) }}</pm-code-block></div>} @else if (e46(block)) {<pm-text
+[size]="e47(block)"
+>{{ e48(block) }}</pm-text>} @else if (e49(block)) {<pm-text
+[size]="e50(block)"
 ><span
-[pmSpread]="e49(block)"
->{{ e50(block) }}</span></pm-text>}}`,
+[pmSpread]="e51(block)"
+>{{ e52(block) }}</span></pm-text>}}`,
 })
 export class RichTextContentBlocks {
   readonly blocks = input.required<RichTextContentBlocksProps['blocks']>()
@@ -427,7 +429,20 @@ export class RichTextContentBlocks {
     return block.language
   }
 
-  protected e38(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
+  protected e38(block: Each<ReturnType<RichTextContentBlocks['e1']>>): CodeBlockProps['language'] {
+    if (block.kind === 'paragraph') return undefined as never
+    if (block.kind === 'heading') return undefined as never
+    if (block.kind === 'ownHeading' && block.level === 4) return undefined as never
+    if (block.kind === 'ownHeading' && block.level === 3) return undefined as never
+    if (block.kind === 'ownHeading') return undefined as never
+    if (block.kind === 'list' && block.ordered) return undefined as never
+    if (block.kind === 'list') return undefined as never
+    if (block.kind === 'quote') return undefined as never
+    if (!(block.kind === 'codeBlock' && block.at === null)) return undefined as never
+    return block.language
+  }
+
+  protected e39(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'ownHeading' && block.level === 4) return undefined as never
@@ -440,7 +455,7 @@ export class RichTextContentBlocks {
     return block.text
   }
 
-  protected e39(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
+  protected e40(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'ownHeading' && block.level === 4) return undefined as never
@@ -453,7 +468,7 @@ export class RichTextContentBlocks {
     return block.kind === 'codeBlock'
   }
 
-  protected e40(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
+  protected e41(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'ownHeading' && block.level === 4) return undefined as never
@@ -467,7 +482,7 @@ export class RichTextContentBlocks {
     return mergeParts(richTextPositionAttrs(block.at, true, true))
   }
 
-  protected e41(block: Each<ReturnType<RichTextContentBlocks['e1']>>): CodeBlockProps['copyable'] {
+  protected e42(block: Each<ReturnType<RichTextContentBlocks['e1']>>): CodeBlockProps['copyable'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'ownHeading' && block.level === 4) return undefined as never
@@ -481,7 +496,7 @@ export class RichTextContentBlocks {
     return block.copyable
   }
 
-  protected e42(block: Each<ReturnType<RichTextContentBlocks['e1']>>): CodeBlockProps['label'] {
+  protected e43(block: Each<ReturnType<RichTextContentBlocks['e1']>>): CodeBlockProps['label'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'ownHeading' && block.level === 4) return undefined as never
@@ -495,7 +510,21 @@ export class RichTextContentBlocks {
     return block.language
   }
 
-  protected e43(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
+  protected e44(block: Each<ReturnType<RichTextContentBlocks['e1']>>): CodeBlockProps['language'] {
+    if (block.kind === 'paragraph') return undefined as never
+    if (block.kind === 'heading') return undefined as never
+    if (block.kind === 'ownHeading' && block.level === 4) return undefined as never
+    if (block.kind === 'ownHeading' && block.level === 3) return undefined as never
+    if (block.kind === 'ownHeading') return undefined as never
+    if (block.kind === 'list' && block.ordered) return undefined as never
+    if (block.kind === 'list') return undefined as never
+    if (block.kind === 'quote') return undefined as never
+    if (block.kind === 'codeBlock' && block.at === null) return undefined as never
+    if (!(block.kind === 'codeBlock')) return undefined as never
+    return block.language
+  }
+
+  protected e45(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'ownHeading' && block.level === 4) return undefined as never
@@ -509,7 +538,7 @@ export class RichTextContentBlocks {
     return block.text
   }
 
-  protected e44(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
+  protected e46(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'ownHeading' && block.level === 4) return undefined as never
@@ -523,7 +552,7 @@ export class RichTextContentBlocks {
     return block.kind === 'later' && block.at === null
   }
 
-  protected e45(block: Each<ReturnType<RichTextContentBlocks['e1']>>): TextProps['size'] {
+  protected e47(block: Each<ReturnType<RichTextContentBlocks['e1']>>): TextProps['size'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'ownHeading' && block.level === 4) return undefined as never
@@ -538,7 +567,7 @@ export class RichTextContentBlocks {
     return this.owner.size
   }
 
-  protected e46(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
+  protected e48(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'ownHeading' && block.level === 4) return undefined as never
@@ -553,7 +582,7 @@ export class RichTextContentBlocks {
     return block.text
   }
 
-  protected e47(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
+  protected e49(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'ownHeading' && block.level === 4) return undefined as never
@@ -568,7 +597,7 @@ export class RichTextContentBlocks {
     return block.kind === 'later'
   }
 
-  protected e48(block: Each<ReturnType<RichTextContentBlocks['e1']>>): TextProps['size'] {
+  protected e50(block: Each<ReturnType<RichTextContentBlocks['e1']>>): TextProps['size'] {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'ownHeading' && block.level === 4) return undefined as never
@@ -584,7 +613,7 @@ export class RichTextContentBlocks {
     return this.owner.size
   }
 
-  protected e49(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
+  protected e51(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'ownHeading' && block.level === 4) return undefined as never
@@ -600,7 +629,7 @@ export class RichTextContentBlocks {
     return mergeParts(richTextPositionAttrs(block.at, true))
   }
 
-  protected e50(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
+  protected e52(block: Each<ReturnType<RichTextContentBlocks['e1']>>) {
     if (block.kind === 'paragraph') return undefined as never
     if (block.kind === 'heading') return undefined as never
     if (block.kind === 'ownHeading' && block.level === 4) return undefined as never

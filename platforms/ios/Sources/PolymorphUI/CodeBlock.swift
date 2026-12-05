@@ -14,7 +14,8 @@
 // press puts the code on the pasteboard, swaps the glyph to `confirm` for
 // 2000ms (the fade at the control duration) and announces `copiedLabel`
 // politely, the string catalog's "Copied" when the app passes none.
-// Syntax highlighting is a non-goal, as on the web.
+// `language` is not drawn: the code is in one colour, as a platform's own
+// text views draw code (`packages/native/src/undrawn.ts`).
 
 import PolymorphTokens
 import SwiftUI

@@ -2281,6 +2281,10 @@ public protocol PMCodeRendering: View {
 
 /// CodeBlock's props (`design/components/code-block.md`): Verbatim code.
 public struct PMCodeBlockProps {
+  /// The language the code is written in, such as `'ts'`, `'python'` or a fence's info string,
+  /// which draws its keywords, strings, numbers, functions, comments and punctuation in the theme's
+  /// code colours. None, or a language the system does not highlight, draws the code in one colour.
+  public var language: String?
   /// The accessible name when the block overflows and becomes a scroll region; defaults to `'Code
   /// block'`, and apps pass a localized one.
   public var label: String?
@@ -2294,12 +2298,14 @@ public struct PMCodeBlockProps {
   public var children: String
 
   public init(
+    language: String? = nil,
     label: String? = nil,
     copyable: Bool? = nil,
     copyLabel: String? = nil,
     copiedLabel: String? = nil,
     children: String
   ) {
+    self.language = language
     self.label = label
     self.copyable = copyable
     self.copyLabel = copyLabel
@@ -3904,6 +3910,9 @@ public struct PMDiffProps {
   public var context: Double?
   /// Omit for the generic English defaults; localized hosts pass their own.
   public var messages: PMDiffMessages?
+  /// In `lines`, the language both texts are written in, which draws them in the theme's code
+  /// colours (CodeBlock's `language`). `inline` does not use it.
+  public var language: String?
 
   public init(
     before: String? = nil,
@@ -3911,7 +3920,8 @@ public struct PMDiffProps {
     display: PMDiffDisplay? = nil,
     label: String? = nil,
     context: Double? = nil,
-    messages: PMDiffMessages? = nil
+    messages: PMDiffMessages? = nil,
+    language: String? = nil
   ) {
     self.before = before
     self.after = after
@@ -3919,6 +3929,7 @@ public struct PMDiffProps {
     self.label = label
     self.context = context
     self.messages = messages
+    self.language = language
   }
 }
 
@@ -10023,6 +10034,9 @@ public struct PMToolCallProps {
   public var summary: String?
   /// The arguments, rendered as JsonTree for a value or as CodeBlock for a string.
   public var input: PMJSONValue?
+  /// The language a string `input` is written in, such as `'bash'` for a command or `'sql'` for a
+  /// query, which its CodeBlock highlights (CodeBlock's `language`).
+  public var inputLanguage: String?
   /// The result, such as a CodeBlock, a JsonTree or a Markdown.
   public var output: PMContent?
   /// The app's text for a failure or a refusal.
@@ -10043,6 +10057,7 @@ public struct PMToolCallProps {
     status: PMToolCallStatus,
     summary: String? = nil,
     input: PMJSONValue? = nil,
+    inputLanguage: String? = nil,
     output: PMContent? = nil,
     message: String? = nil,
     icon: PMIconRole? = nil,
@@ -10056,6 +10071,7 @@ public struct PMToolCallProps {
     self.status = status
     self.summary = summary
     self.input = input
+    self.inputLanguage = inputLanguage
     self.output = output
     self.message = message
     self.icon = icon

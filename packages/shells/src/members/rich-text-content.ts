@@ -303,10 +303,10 @@ const ownHeading = (tag: 'h2' | 'h3' | 'h4'): Node =>
     inlines('block.inlines'),
   ])
 
-/** CodeBlock, copyable when it holds text, named by its language. */
+/** CodeBlock, copyable when it holds text, named and highlighted by its language. */
 const codeBlock: Node = member(
   'CodeBlock',
-  { copyable: 'block.copyable', label: 'block.language' },
+  { copyable: 'block.copyable', label: 'block.language', language: 'block.language' },
   { slots: { default: [text('block.text')] } },
 )
 

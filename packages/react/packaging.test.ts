@@ -454,6 +454,7 @@ describe('the declarations typecheck as a strict consumer reads them', () => {
       '@polymorph/engine/rich-text',
       '@polymorph/engine/rich-text-editor',
       '@polymorph/engine/runtime',
+      '@polymorph/engine/syntax',
       '@polymorph/engine/testing',
       '@polymorph/engine/vite',
       '@polymorph/engine/vite-env',

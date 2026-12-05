@@ -87,7 +87,8 @@
       "status": "native"
     },
     "CodeBlock": {
-      "status": "native"
+      "status": "native",
+      "reason": "Its code is drawn in one colour: the web\u2019s code colours come from a grammar fetched for the language, and a native rendering imports no grammar or tokenizer."
     },
     "Collapsible": {
       "status": "native"
@@ -158,7 +159,8 @@
       "as": "a full-screen dialog on phones, centred on tablets"
     },
     "Diff": {
-      "status": "native"
+      "status": "native",
+      "reason": "Its lines are drawn in one colour, as CodeBlock\u2019s code is."
     },
     "DonutChart": {
       "status": "native"

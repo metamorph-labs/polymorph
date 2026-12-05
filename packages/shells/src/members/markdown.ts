@@ -101,9 +101,10 @@ const blocks = {
         "block.kind === 'code'",
         [
           // A partial command is not worth copying, so the copy control waits for the closing fence.
+          // The fence's info string names the language CodeBlock highlights.
           member(
             'CodeBlock',
-            { copyable: 'block.closed' },
+            { copyable: 'block.closed', language: "block.lang === '' ? undefined : block.lang" },
             { slots: { default: [text('block.text')] } },
           ),
         ],

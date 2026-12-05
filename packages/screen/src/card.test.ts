@@ -124,8 +124,11 @@ import { VOCABULARY } from './vocabulary'
  * system card's budget (`packages/registry/src/card.test.ts`) gives each one's
  * reason. Card's, Heading's and Table.Header's are on the subset's card too, so
  * its budget takes the same 108.
+ *
+ * It also includes the code colours' props with their types: `language` on
+ * CodeBlock and Diff and `inputLanguage` on ToolCall (62 characters).
  */
-const BUDGET_CHARS = 63_628
+const BUDGET_CHARS = 63_690
 const SUBSET_BUDGET_CHARS = 13_784
 
 /** What a host that draws forms, lists and simple pages might allow. */

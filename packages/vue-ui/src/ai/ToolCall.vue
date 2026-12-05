@@ -41,6 +41,11 @@ export interface ToolCallProps {
    */
   input?: unknown
   /**
+   * The language a string `input` is written in, such as `'bash'` for a command or `'sql'` for a
+   * query, which its CodeBlock highlights (CodeBlock's `language`).
+   */
+  inputLanguage?: string
+  /**
    * The app's text for a failure or a refusal.
    */
   message?: string
@@ -200,7 +205,11 @@ onBeforeUnmount(() => release1?.())
           <span :class="styles.heading">
             {{ messages.input }}
           </span>
-          <CodeBlock v-if="typeof input === 'string'" :label="messages.input">
+          <CodeBlock
+            v-if="typeof input === 'string'"
+            :label="messages.input"
+            :language="inputLanguage"
+          >
             {{ input }}
           </CodeBlock>
           <JsonTree v-else :data="input" :label="messages.input" :defaultDepth="1" />

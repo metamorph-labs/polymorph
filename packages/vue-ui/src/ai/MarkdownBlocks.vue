@@ -54,7 +54,11 @@ defineProps<MarkdownBlocksProps>()
     >
       {{ inlineText(block.children) }}
     </Heading>
-    <CodeBlock v-else-if="block.kind === 'code'" :copyable="block.closed">
+    <CodeBlock
+      v-else-if="block.kind === 'code'"
+      :copyable="block.closed"
+      :language="block.lang === '' ? undefined : block.lang"
+    >
       {{ block.text }}
     </CodeBlock>
     <!-- quote -->

@@ -64,7 +64,12 @@ export default function MarkdownBlocks(given: MarkdownBlocksProps): JSX.Element 
                 {inlineText(block.children)}
               </Heading>
             ) : block.kind === 'code' ? (
-              <CodeBlock copyable={block.closed}>{block.text}</CodeBlock>
+              <CodeBlock
+                copyable={block.closed}
+                language={block.lang === '' ? undefined : block.lang}
+              >
+                {block.text}
+              </CodeBlock>
             ) : block.kind === 'quote' ? (
               <blockquote class={styles.quote}>
                 <MarkdownBlocks

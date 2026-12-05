@@ -32,5 +32,13 @@ pnpm proof</poly-code-block>`,
       html: `<poly-code-block copyable>pnpm add @polymorph/react-ui</poly-code-block>`,
       subject: 'poly-code-block',
     },
+    {
+      name: 'highlighted — TypeScript in the code colours',
+      html: `<poly-code-block language="ts" copyable>// Greets one person.
+export function greet(name: string): string {
+  return \`Hello, \${name}\`.repeat(1)
+}</poly-code-block>`,
+      subject: 'poly-code-block',
+    },
   ],
 }

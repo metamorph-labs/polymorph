@@ -1077,7 +1077,15 @@ describe('the selection, in the document’s plain text', () => {
   })
 
   it('maps a selection in a code block by its stored text, and anchors nothing there', async () => {
-    const { selection, next } = await anchor(CODE, () => selectDrawn('request:', 'fetch'))
+    // The block is TypeScript. Its colours arrive with the grammar and redraw its text as runs,
+    // which would drop a selection made before them, so the selection is made once they show,
+    // across the runs.
+    const { selection, next } = await anchor(CODE, async () => {
+      await vi.waitFor(() => expect(root().querySelector('[data-token]')).not.toBeNull(), {
+        timeout: 5000,
+      })
+      selectDrawn('request:', 'fetch')
+    })
     expect(selection.text).toBe('request:const response = await fetch')
     expect(richTextAnnotations(next)).toEqual([
       { id: 'x', text: 'request:', range: { start: 24, end: 32 } },

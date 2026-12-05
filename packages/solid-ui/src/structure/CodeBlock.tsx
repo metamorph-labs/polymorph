@@ -8,10 +8,13 @@
 import { createMemo, mergeProps, onCleanup, type JSX } from 'solid-js'
 
 import {
+  Each,
   claimSlot,
+  codeTokens,
   createCell,
   createDerived,
   elementRef,
+  loadCodeLanguage,
   resolveSlot,
   scope,
   watchEffect,
@@ -42,6 +45,13 @@ export interface CodeBlockProps {
    * block'`, and apps pass a localized one.
    */
   label?: string
+  /**
+   * The language the code is written in, such as `'ts'`, `'python'` or a fence's info string,
+   * which draws its keywords, strings, numbers, functions, comments and punctuation in the
+   * theme's code colours. None, or a language the system does not highlight, draws the code in
+   * one colour.
+   */
+  language?: string
 }
 
 /** Verbatim code. */
@@ -59,6 +69,12 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
     const overflowing = createCell(false)
     const copied = createCell(false)
     const copies = createCell(0)
+    const loaded = createCell(undefined as string | undefined)
+    const runs = createDerived(() =>
+      loaded.value !== undefined && loaded.value === props.language
+        ? codeTokens(childrenSlot.text(), props.language)
+        : undefined,
+    )
     const copy = createDerived(
       () => () =>
         void navigator.clipboard.writeText(childrenSlot.text()).then(
@@ -109,6 +125,17 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
       false,
     )
     onCleanup(() => release2?.())
+    const effect3 = () => {
+      ;((asked) =>
+        void loadCodeLanguage(asked).then((ready) => {
+          loaded.value = ready && asked === props.language ? asked : loaded.value
+        }))(props.language)
+    }
+    watchEffect(
+      createMemo(() => props.language),
+      effect3,
+      true,
+    )
     return (
       <>
         {props.copyable ? (
@@ -123,7 +150,23 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
               data-member="code-block"
               ref={block.attach}
             >
-              <code>{childrenSlot()}</code>
+              <code>
+                {runs.value !== undefined ? (
+                  <Each of={runs.value ?? []} by={(_run, index) => index} renew>
+                    {(run) => (
+                      <>
+                        {run.kind !== undefined ? (
+                          <span data-token={run.kind}>{run.text}</span>
+                        ) : (
+                          run.text
+                        )}
+                      </>
+                    )}
+                  </Each>
+                ) : (
+                  childrenSlot()
+                )}
+              </code>
             </pre>
             <div class={styles.control}>
               <Button
@@ -151,7 +194,23 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
             data-member="code-block"
             ref={block.attach}
           >
-            <code>{childrenSlot()}</code>
+            <code>
+              {runs.value !== undefined ? (
+                <Each of={runs.value ?? []} by={(_run, index) => index} renew>
+                  {(run) => (
+                    <>
+                      {run.kind !== undefined ? (
+                        <span data-token={run.kind}>{run.text}</span>
+                      ) : (
+                        run.text
+                      )}
+                    </>
+                  )}
+                </Each>
+              ) : (
+                childrenSlot()
+              )}
+            </code>
           </pre>
         )}
       </>

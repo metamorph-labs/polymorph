@@ -40,6 +40,7 @@ interface ToolCallProps {
   summary?: string // one line: the file read, the query run
   status: 'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval' | 'stopped'
   input?: unknown // the arguments — a value draws as JsonTree, a string as CodeBlock
+  inputLanguage?: string // the language a string input is written in ('bash', 'sql'), which its CodeBlock highlights
   output?: ReactNode // what came back — a CodeBlock, a JsonTree, a Markdown
   message?: string // the app's words for a failure or a refusal
   icon?: IconRole // the tool's mark; tool by default, terminal / network / document when the app knows

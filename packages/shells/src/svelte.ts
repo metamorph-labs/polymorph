@@ -1116,6 +1116,11 @@ export function renderSvelteMember(
     body.push(`const ${name} = useMediaQuery('${query}')`)
   }
   if (shell.mode) body.push(`const ${shell.mode} = useMode()`)
+  // A slot read as text reads only its snippet, a prop, so it is declared before the derived
+  // values, which may read its text.
+  for (const slot of [...textSlots].sort()) {
+    body.push(`const ${textName(slot)} = new SlotText(() => ${snippetOf(slot)})`)
+  }
 
   // A derived value the machine reads is declared before it; one that reads the
   // machine, after: the machine reads its props when it is made.
@@ -1213,9 +1218,6 @@ export function renderSvelteMember(
     if (node?.take !== undefined) options.push(`take: () => ${sx(node.take)}`)
     // Typed, because what the scope passes may read what the scope holds.
     body.push(`const ${scopeName(slot)}: SlotScope = new SlotScope({ ${options.join(', ')} })`)
-  }
-  for (const slot of [...textSlots].sort()) {
-    body.push(`const ${textName(slot)} = new SlotText(() => ${snippetOf(slot)})`)
   }
   for (const [at, effect] of (shell.effects ?? []).entries()) {
     body.push(...effectLines(effect, at + 1, sx))

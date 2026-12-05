@@ -10,11 +10,15 @@ import { createMemo, createUniqueId, mergeProps, type JSX } from 'solid-js'
 import {
   Each,
   claimSlot,
+  codeTokens,
   createCell,
   createDerived,
   devWarning,
   diffLines,
+  diffRowTokens,
   diffRuns,
+  diffSideTokens,
+  loadCodeLanguage,
   scope,
   watchEffect,
   type Defaults,
@@ -63,6 +67,11 @@ export interface DiffProps {
    */
   label?: string
   /**
+   * In `lines`, the language both texts are written in, which draws them in the theme's code
+   * colours (CodeBlock's `language`). `inline` does not use it.
+   */
+  language?: string
+  /**
    * Omit for the generic English defaults; localized hosts pass their own.
    */
   messages?: DiffMessages
@@ -87,12 +96,32 @@ export default function Diff(given: DiffProps): JSX.Element {
   return scope(() => {
     const uid = createUniqueId()
     const opened = createCell([] as number[])
+    const loaded = createCell(undefined as string | undefined)
     const old = createDerived(() => props.before ?? '')
     const next = createDerived(() => props.after ?? '')
     const runs = createDerived(() =>
       props.display === 'lines' ? diffRuns(diffLines(old.value, next.value), props.context) : [],
     )
+    const sides = createDerived(() =>
+      props.display === 'lines' && loaded.value !== undefined && loaded.value === props.language
+        ? diffSideTokens(
+            codeTokens(old.value.split('\r\n').join('\n'), props.language),
+            codeTokens(next.value.split('\r\n').join('\n'), props.language),
+          )
+        : undefined,
+    )
     const effect1 = () => {
+      ;((asked) =>
+        void loadCodeLanguage(asked).then((ready) => {
+          loaded.value = ready && asked === props.language ? asked : loaded.value
+        }))(props.language)
+    }
+    watchEffect(
+      createMemo(() => props.language),
+      effect1,
+      true,
+    )
+    const effect2 = () => {
       devWarning(
         props.display === 'lines' && props.label === undefined,
         'Diff: the `lines` form is a region, and a region needs a name; pass `label`.',
@@ -100,7 +129,7 @@ export default function Diff(given: DiffProps): JSX.Element {
     }
     watchEffect(
       createMemo(() => props.display === 'lines' && props.label === undefined),
-      effect1,
+      effect2,
       true,
     )
     return (
@@ -167,7 +196,27 @@ export default function Diff(given: DiffProps): JSX.Element {
                                       </span>
                                     ) : null}
                                     {/* text */}
-                                    <span class={styles.text}>{row.text}</span>
+                                    <span class={styles.text}>
+                                      {diffRowTokens(row, sides.value) === undefined ? (
+                                        row.text
+                                      ) : (
+                                        <Each
+                                          of={diffRowTokens(row, sides.value) ?? []}
+                                          by={(_run, index) => index}
+                                          renew
+                                        >
+                                          {(run) => (
+                                            <>
+                                              {run.kind !== undefined ? (
+                                                <span data-token={run.kind}>{run.text}</span>
+                                              ) : (
+                                                run.text
+                                              )}
+                                            </>
+                                          )}
+                                        </Each>
+                                      )}
+                                    </span>
                                   </li>
                                 )}
                               </Each>
@@ -201,7 +250,27 @@ export default function Diff(given: DiffProps): JSX.Element {
                                 </span>
                               ) : null}
                               {/* text */}
-                              <span class={styles.text}>{row.text}</span>
+                              <span class={styles.text}>
+                                {diffRowTokens(row, sides.value) === undefined ? (
+                                  row.text
+                                ) : (
+                                  <Each
+                                    of={diffRowTokens(row, sides.value) ?? []}
+                                    by={(_run, index) => index}
+                                    renew
+                                  >
+                                    {(run) => (
+                                      <>
+                                        {run.kind !== undefined ? (
+                                          <span data-token={run.kind}>{run.text}</span>
+                                        ) : (
+                                          run.text
+                                        )}
+                                      </>
+                                    )}
+                                  </Each>
+                                )}
+                              </span>
                             </li>
                           )}
                         </Each>

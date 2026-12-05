@@ -5,6 +5,9 @@
 
 .block {
   composes: focusRing from '../conventions/focus.module.css';
+
+  /* Highlighted code: each kind's colour, when the block is given a language. */
+  composes: code from '../conventions/code.module.css';
   padding: var(--pm-space-4);
   overflow-x: auto;
   font-family: var(--pm-font-mono);

@@ -74,12 +74,16 @@ export default function RichTextContentBlocks(given: RichTextContentBlocksProps)
                 <RichTextContentBlocks blocks={block.blocks} />
               </blockquote>
             ) : block.kind === 'codeBlock' && block.at === null ? (
-              <CodeBlock copyable={block.copyable} label={block.language}>
+              <CodeBlock copyable={block.copyable} label={block.language} language={block.language}>
                 {block.text}
               </CodeBlock>
             ) : block.kind === 'codeBlock' ? (
               <div {...mergeParts(richTextPositionAttrs(block.at, true, true))}>
-                <CodeBlock copyable={block.copyable} label={block.language}>
+                <CodeBlock
+                  copyable={block.copyable}
+                  label={block.language}
+                  language={block.language}
+                >
                   {block.text}
                 </CodeBlock>
               </div>

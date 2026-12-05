@@ -55,8 +55,8 @@ let {
   variant = 'soft',
 }: BadgeProps = $props()
 const joined = joinSlot(undefined, () => ({}))
-const shown = $derived(count === undefined ? '' : count > max ? String(max) + '+' : String(count))
 const childrenText = new SlotText(() => children)
+const shown = $derived(count === undefined ? '' : count > max ? String(max) + '+' : String(count))
 </script>
 
 {@render joined.start?.()

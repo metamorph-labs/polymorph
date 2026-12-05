@@ -155,6 +155,82 @@ export const states: ComponentStates = {
       expect: { 'aria-label': 'Workspace configuration' },
     },
     {
+      name: 'lines — a language, the code colours once its grammar arrives',
+      html: `<poly-diff display="lines" label="Workspace configuration" language="json" before="{
+  &quot;workspace&quot;: &quot;relay-eu&quot;,
+  &quot;region&quot;: &quot;eu-west-1&quot;,
+  &quot;retention&quot;: {
+    &quot;days&quot;: 30,
+    &quot;archive&quot;: true,
+    &quot;tiers&quot;: [
+      &quot;hot&quot;,
+      &quot;warm&quot;
+    ]
+  },
+  &quot;sync&quot;: {
+    &quot;interval&quot;: 300,
+    &quot;batch&quot;: 500,
+    &quot;retries&quot;: 5,
+    &quot;backoff&quot;: &quot;exponential&quot;
+  },
+  &quot;notifications&quot;: {
+    &quot;email&quot;: true,
+    &quot;digest&quot;: &quot;daily&quot;,
+    &quot;channels&quot;: [
+      &quot;#support&quot;,
+      &quot;#on-call&quot;
+    ]
+  },
+  &quot;limits&quot;: {
+    &quot;seats&quot;: 25,
+    &quot;projects&quot;: 100,
+    &quot;storageGb&quot;: 500
+  },
+  &quot;features&quot;: {
+    &quot;audit&quot;: true,
+    &quot;sso&quot;: false,
+    &quot;exports&quot;: true
+  }
+}" after="{
+  &quot;workspace&quot;: &quot;relay-eu&quot;,
+  &quot;region&quot;: &quot;eu-west-1&quot;,
+  &quot;retention&quot;: {
+    &quot;days&quot;: 30,
+    &quot;archive&quot;: true,
+    &quot;tiers&quot;: [
+      &quot;hot&quot;,
+      &quot;warm&quot;
+    ]
+  },
+  &quot;sync&quot;: {
+    &quot;interval&quot;: 300,
+    &quot;batch&quot;: 500,
+    &quot;retries&quot;: 8,
+    &quot;backoff&quot;: &quot;exponential&quot;
+  },
+  &quot;notifications&quot;: {
+    &quot;email&quot;: true,
+    &quot;digest&quot;: &quot;daily&quot;,
+    &quot;channels&quot;: [
+      &quot;#support&quot;,
+      &quot;#on-call&quot;
+    ]
+  },
+  &quot;limits&quot;: {
+    &quot;seats&quot;: 25,
+    &quot;projects&quot;: 100,
+    &quot;storageGb&quot;: 500
+  },
+  &quot;features&quot;: {
+    &quot;audit&quot;: true,
+    &quot;sso&quot;: false,
+    &quot;exports&quot;: true
+  }
+}"></poly-diff>`,
+      subject: 'poly-diff',
+      expect: { 'aria-label': 'Workspace configuration' },
+    },
+    {
       name: 'lines — a list of ids, one on each line',
       html: `<poly-diff display="lines" label="Granted operations" before="tickets.read
 tickets.write

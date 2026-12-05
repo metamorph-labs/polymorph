@@ -16,8 +16,8 @@ markup, nothing in it is ever partial, and it draws only the nodes the document 
 draw a reply or a document inside a page, never the page: neither produces an `<h1>`. It is
 *not* Text either. A Text is one paragraph whose content the app composes, and a
 RichTextContent is a whole document of blocks, drawn from data. It is *not* CodeBlock: a code
-block is one of the blocks it draws. Syntax highlighting is a non-goal for CodeBlock, so it is a
-non-goal here too.
+block is one of the blocks it draws. A code block's `language` names its CodeBlock's region and
+the grammar CodeBlock highlights it with (`code-block.md`, Highlighting).
 
 **Readable across versions.** The reader accepts any JSON. A node whose type this version does
 not know is drawn as the text found in it: a block as a paragraph of that text, and nothing when
@@ -105,7 +105,7 @@ Each node is drawn by one member, as Markdown draws each construct:
 | `heading` | Heading. The document's level 1 is drawn at `headingLevel`, and each deeper level adds one, floor 4. Heading takes a string, so the content is drawn as its text: an entity as its label, a break as a space, a link and inline code as their text. A heading with no text draws nothing, because a heading names the section under it and one with no name names nothing. A heading that holds a drawn annotation, or any heading while the member maps selections, is drawn by the member as Heading's element, class and level, with its inlines one by one: text without emphasis, the entity token or what `entity` returns, inline code as Code, a link's text without the Link, a break as a space |
 | `list` | `<ul>`, or `<ol>` when `ordered`, of `<li>`, each item its own blocks; a nested list is a later block of its item. A numbered list whose first number is not 1 carries it as `start` |
 | `blockquote` | `<blockquote>` of its blocks |
-| `codeBlock` | CodeBlock, `copyable`, as Markdown's closed fence is, because a stored block is never partial. Its `label` is the block's `language`, the writer's own word for what the block holds, and the scroll region keeps CodeBlock's default name when there is none. A block with no text has nothing to copy and draws no copy control. The copy control keeps CodeBlock's default name, as in Markdown |
+| `codeBlock` | CodeBlock, `copyable`, as Markdown's closed fence is, because a stored block is never partial. Its `label` and its `language` are the block's `language`, the writer's own word for what the block holds: the region is named by it, and the code is highlighted in it when it names a language the system highlights. The scroll region keeps CodeBlock's default name when there is none. A block with no text has nothing to copy and draws no copy control. The copy control keeps CodeBlock's default name, as in Markdown |
 | `text` | its text inside `<strong>`, `<em>` and `<s>` for `bold`, `italic` and `strike`, outermost first, around Code for `code`; a `code` run that holds a drawn annotation is Code's element and class, drawn by the member, with the highlight inside |
 | `text` with `link` | Link, `external` when the target has a scheme (`https:`, `mailto:`, `tel:`), with `onNavigate`. Neighbouring runs with the same target are one Link, so one link is one tab stop and one name. Link takes a string, so the marks every run of the link shares are drawn around it, and the others, and `code`, are dropped, as Markdown drops emphasis inside a link's label |
 | `break` | `<br>` |

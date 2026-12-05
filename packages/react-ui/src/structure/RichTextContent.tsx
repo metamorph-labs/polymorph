@@ -266,9 +266,14 @@ function renderBlocks(blocks: readonly RichTextDrawnBlock[], context: RenderCont
         )
       case 'codeBlock': {
         // The language is the writer's word for what the scroll region holds, and CodeBlock keeps
-        // its own name without one.
+        // its own name without one. It also names the grammar CodeBlock highlights the code with.
         const code = (
-          <CodeBlock key={index} copyable={block.copyable} label={block.language}>
+          <CodeBlock
+            key={index}
+            copyable={block.copyable}
+            label={block.language}
+            language={block.language}
+          >
             {block.text}
           </CodeBlock>
         )

@@ -885,12 +885,13 @@ fun PMCode(
 @Composable
 fun PMCodeBlock(
     children: String,
+    language: String? = null,
     label: String? = null,
     copyable: Boolean? = null,
     copyLabel: String? = null,
     copiedLabel: String? = null,
 ) {
-    PMCodeBlock.Render(PMCodeBlockProps(label = label, copyable = copyable, copyLabel = copyLabel, copiedLabel = copiedLabel, children = children))
+    PMCodeBlock.Render(PMCodeBlockProps(language = language, label = label, copyable = copyable, copyLabel = copyLabel, copiedLabel = copiedLabel, children = children))
 }
 
 /**
@@ -1457,8 +1458,9 @@ fun PMDiff(
     label: String? = null,
     context: Double? = null,
     messages: PMDiffMessages? = null,
+    language: String? = null,
 ) {
-    PMDiff.Render(PMDiffProps(before = before, after = after, display = display, label = label, context = context, messages = messages))
+    PMDiff.Render(PMDiffProps(before = before, after = after, display = display, label = label, context = context, messages = messages, language = language))
 }
 
 /**
@@ -3579,6 +3581,7 @@ fun PMToolCall(
     status: PMToolCallStatus,
     summary: String? = null,
     input: PMJSONValue? = null,
+    inputLanguage: String? = null,
     output: PMContent? = null,
     message: String? = null,
     icon: PMIconRole? = null,
@@ -3588,7 +3591,7 @@ fun PMToolCall(
     onOpenChange: ((Boolean) -> Unit)? = null,
     messages: PMToolCallMessages? = null,
 ) {
-    PMToolCall.Render(PMToolCallProps(name = name, status = status, summary = summary, input = input, output = output, message = message, icon = icon, duration = duration, defaultOpen = defaultOpen, open = open, onOpenChange = onOpenChange, messages = messages))
+    PMToolCall.Render(PMToolCallProps(name = name, status = status, summary = summary, input = input, inputLanguage = inputLanguage, output = output, message = message, icon = icon, duration = duration, defaultOpen = defaultOpen, open = open, onOpenChange = onOpenChange, messages = messages))
 }
 
 /** Tour, drawn by `PMTour` from its props given as arguments: the properties of `PMTourProps`. */

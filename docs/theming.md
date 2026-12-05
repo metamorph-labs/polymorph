@@ -537,6 +537,18 @@ drawn on it, and `danger.text`, which a chip's remove button turns under the poi
 text is held on every text-bearing background, because a field's error and a toast's tone word are
 drawn there.
 
+**Code colours** are not roles of their own. `CODE_COLORS` (`packages/theme/src/roles.ts`) maps
+each kind of code token to a role the pairing already derives: a comment to `text.muted`, a
+keyword to `danger.text`, a string to `success.text`, a number to `warning.text`, a function's
+name to `info.text` and punctuation to `text.secondary`. The four kinds a reader looks for take
+the four status hues, which every palette keeps apart; none takes the accent, which may sit beside
+a status hue. `CODE_SURFACES` (`packages/theme/src/pairings.ts`) names the backgrounds code is
+drawn on, `bg.subtle` alone. Each code colour is a text role the table already holds on every
+text-bearing background, a comment at the muted floor and the rest at the secondary floor, and
+`code-colors.test.ts` measures each on each code surface in every pairing. A pairing therefore
+emits no custom property for code, and a more-contrast partner's code colours are its own roles'
+values.
+
 In a system with no hue the selected surface is a neutral wash, the same at rest and under the
 pointer. A law holds it ΔL ≥ 0.025 in OKLCH from every text-bearing background
 (`INK_SELECTED_MIN_DELTA_L`, `packages/theme/src/color/role-map.ts`), so a selected row can be

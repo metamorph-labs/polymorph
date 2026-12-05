@@ -63,6 +63,8 @@
 /* lines --------------------------------------------------------------------- */
 
 .lines {
+  /* Highlighted code: each kind's colour, when the Diff is given a language. */
+  composes: code from '../conventions/code.module.css';
   overflow: hidden;
   font-family: var(--pm-font-mono);
   font-size: var(--pm-text-sm-size);

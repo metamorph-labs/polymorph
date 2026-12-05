@@ -96,6 +96,17 @@ the reply's shallowest heading, never to the page's levels. The supported syntax
 core that models actually write (`design/components/markdown.md` has the table), plus one addition
 of this tier's own: `[n]` is a `Citation` to the nth item of the `sources` the member receives.
 
+**Code is coloured by the theme.** A reply's fence names its language in its info string
+(` ```ts `), and `Markdown` passes it to `CodeBlock`'s `language`, so the code in a reply is
+highlighted in the pairing's code colours while it streams. A tool call's string input takes
+`ToolCall`'s `inputLanguage`, a changed file takes `Diff`'s `language`, and an artifact or a
+tool's output the app composes is a `CodeBlock` with a `language`. Each kind of token is drawn in
+a colour role the pairing already has (`design/components/code-block.md`, Highlighting), held to
+the contrast floor on the code surface, so a product never adds a highlighter of its own and
+never brings a second set of colours. The grammar of a language is fetched the first time a
+member names it, so a product that shows no code fetches nothing, and code is drawn in one colour
+until its grammar arrives.
+
 **One scroll region, lawfully.** The thread scrolls inside itself, because a conversation outgrows
 any box and must be read from the bottom while it grows. The artifact pane scrolls its body for the
 same reason. Each is a tab stop when, and only when, it overflows (CodeBlock's rule in
@@ -183,8 +194,6 @@ comment that arrives while the reader is on the page is the app's to announce, w
 
 - **No model, no transport.** There is no `useChat`, no SSE client and no message store. Those are
   application logic, and a design system that shipped them would be a framework.
-- **No syntax highlighting.** This is also a non-goal of CodeBlock. Colouring code by token would
-  need a colour system that nobody has specified.
 - **No message editing, branching or regeneration UI beyond a Button.** `actions` on `ChatMessage`
   holds the app's Buttons, and the app decides what they do.
 - **No typing-dots indicator.** The pending bar (Skeleton's shimmer) is the only "nothing yet"

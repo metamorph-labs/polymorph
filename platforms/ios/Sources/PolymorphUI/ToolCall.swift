@@ -109,7 +109,9 @@ public struct PMToolCall: PMToolCallRendering {
         if let input = props.input {
           ToolCallSection(heading: messages.input) {
             if case .string(let command) = input {
-              PMCodeBlock(props: PMCodeBlockProps(label: messages.input, children: command))
+              PMCodeBlock(
+                props: PMCodeBlockProps(
+                  language: props.inputLanguage, label: messages.input, children: command))
             } else {
               PMJsonTree(
                 props: PMJsonTreeProps(data: input, label: messages.input, defaultDepth: 1))

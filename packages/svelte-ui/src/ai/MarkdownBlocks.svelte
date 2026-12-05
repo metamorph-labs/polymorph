@@ -58,7 +58,9 @@ const joined = joinSlot(undefined, () => ({ size: size }))
         >{inlineText(block.children)
       }</Heading
     >{:else if block.kind === 'code'
-      }<CodeBlock copyable={block.closed}>{block.text}</CodeBlock
+      }<CodeBlock copyable={block.closed} language={block.lang === '' ? undefined : block.lang}
+        >{block.text
+      }</CodeBlock
     >{:else if block.kind === 'quote'
       }<blockquote class={styles.quote}
         ><MarkdownBlocks

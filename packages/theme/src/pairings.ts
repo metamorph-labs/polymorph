@@ -313,6 +313,15 @@ function boundaryPairings(
   }))
 }
 
+/**
+ * The surfaces highlighted code is drawn on: the code surface CodeBlock and
+ * Diff draw, `bg.subtle`. Each kind's colour (`CODE_COLORS`) is a text role the
+ * table below holds on every text-bearing background, a comment's at the muted
+ * floor and the rest at the secondary floor, so no pair is added for code.
+ * `code-colors.test.ts` holds each kind on each surface here.
+ */
+export const CODE_SURFACES: readonly ColorRole[] = ['bg.subtle']
+
 export const LAWFUL_PAIRINGS: readonly Pairing[] = [
   ...textPairings('text.primary', LC_FLOORS.bodyText, 'primary body copy'),
   ...textPairings('text.secondary', LC_FLOORS.secondaryText, 'subordinate copy'),

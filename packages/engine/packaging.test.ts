@@ -150,6 +150,8 @@ describe('the published surface exists', () => {
       const richTextEditor = await import('./dist/rich-text-editor.js')
       const agent = await import('./dist/agent.js')
       const webmcp = await import('./dist/webmcp.js')
+      const syntax = await import('./dist/syntax.js')
+      const loaded = await syntax.loadCodeLanguage('ts')
       console.log(JSON.stringify({
         dataAttrs: typeof root.dataAttrs,
         gallerySlug: typeof root.gallerySlug,
@@ -183,10 +185,13 @@ describe('the published surface exists', () => {
         agentAttribute: webmcp.AGENT_ATTRIBUTE,
         agentKeyAttribute: agent.AGENT_KEY_ATTRIBUTE,
         toolDefinitions: webmcp.AGENT_TOOL_DEFINITIONS.map((tool) => tool.name),
+        codeLanguage: syntax.codeLanguage('language-ts'),
+        loaded,
+        codeTokens: syntax.codeTokens('let a = 1', 'ts')?.map((run) => run.kind ?? ''),
         bridgeInWebMCP: ['createAgentBridge', 'agentTools', 'registerWebMCP'].filter(
           (name) => name in webmcp,
         ),
-        subpathsAtRoot: ['qrSymbol', 'linePath', 'parseMarkdown', 'parseRichText', 'createRichTextEditor', 'createAgentBridge', 'agentTools', 'registerWebMCPOnCall', 'applyAgentSetting'].filter(
+        subpathsAtRoot: ['qrSymbol', 'linePath', 'parseMarkdown', 'parseRichText', 'createRichTextEditor', 'createAgentBridge', 'agentTools', 'registerWebMCPOnCall', 'applyAgentSetting', 'codeTokens', 'loadCodeLanguage'].filter(
           (name) => name in root,
         ),
       }))
@@ -245,14 +250,19 @@ describe('the published surface exists', () => {
       agentKeyAttribute: 'data-agent-key',
       // The tools' definitions, which an assistant sends its model before the bridge loads.
       toolDefinitions: ['polymorph_snapshot', 'polymorph_query', 'polymorph_act'],
+      // The syntax highlighter fetches a language's grammar when it is asked
+      // for, and the grammar imports in plain Node as in a browser.
+      codeLanguage: 'typescript',
+      loaded: true,
+      codeTokens: ['keyword', '', 'punctuation', '', 'number'],
       bridgeInWebMCP: [],
       // The QR encoder, the chart paths, the Markdown parser, the rich-text
-      // document and editor, and the agent bridge are subpaths, so an
+      // document and editor, the agent bridge and the syntax highlighter are subpaths, so an
       // application that imports the root for its theme does not load them.
       subpathsAtRoot: [],
     })
     /*
-     * Spawning node and importing twelve built entries takes over a second on an
+     * Spawning node and importing thirteen built entries takes over a second on an
      * idle machine and several on a busy one. Vitest's default per-test timeout
      * is five seconds. `pnpm proof` runs this suite four times while a browser
      * project and a build compete for the same cores, and the default times out
@@ -308,6 +318,34 @@ describe('the published surface exists', () => {
   })
 
   /**
+   * A member that draws code imports `@polymorph/engine/syntax` whether or not
+   * it is given a language, so the entry holds the table of languages and the
+   * loader only. The tokenizer and each grammar are chunks it imports when a
+   * language is first asked for, so a product that never sets `language`
+   * fetches neither.
+   */
+  it('reaches the tokenizer and every grammar from the syntax entry only by a dynamic import', () => {
+    const reached = new Set<string>()
+    const walk = (file: string): void => {
+      if (reached.has(file)) return
+      reached.add(file)
+      const source = readFileSync(dist(file), 'utf8')
+      expect(source, file).not.toMatch(/^import\b[^;]*?from\s*["']refractor\//m)
+      for (const match of source.matchAll(
+        /^(?:import|export)\b[^;'"]*?from\s*["'](\.[^"']+)["']/gm,
+      )) {
+        walk(relative(PACKAGE, resolve(dist(file), '..', match[1] as string)))
+      }
+    }
+    walk('dist/syntax.js')
+    const text = [...reached].map((file) => readFileSync(dist(file), 'utf8')).join('\n')
+    // The tokenizer's own words: the hook it runs before a grammar tokenizes.
+    expect(text).not.toContain('before-tokenize')
+    expect(text).toContain('import("refractor/typescript")')
+    expect(text).toMatch(/import\("\.\/[^"]*tokenize[^"]*"\)/)
+  })
+
+  /**
    * Every bare import left in the build must be a package the consumer has.
    *
    * The theme's dependencies become the engine's when the theme is bundled, and
@@ -350,6 +388,7 @@ describe('the published surface exists', () => {
       'prosemirror-state',
       'prosemirror-transform',
       'prosemirror-view',
+      'refractor',
       'zod',
       'vite',
     ])

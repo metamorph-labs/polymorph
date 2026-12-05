@@ -404,7 +404,8 @@ describe('the published build', () => {
     it('put every element in polymorph-all.js, which imports nothing', () => {
       const all = cdn('polymorph-all.js')
       expect(reached('polymorph-all.js')).toEqual(new Set(['polymorph-all.js']))
-      expect(all).not.toMatch(/\bimport\s*\(/)
+      // A grammar's regular expressions hold `import(?:` as text, which is a group, not a call.
+      expect(all).not.toMatch(/\bimport\s*\((?!\?)/)
       // The minifier writes a string in any of the three quotes.
       for (const tag of Object.keys(DEFINITIONS)) {
         expect(all, tag).toMatch(new RegExp(`tag:["'\`]${tag}["'\`]`))

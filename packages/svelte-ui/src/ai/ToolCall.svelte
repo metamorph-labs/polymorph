@@ -50,6 +50,11 @@ export interface ToolCallProps {
    */
   input?: unknown
   /**
+   * The language a string `input` is written in, such as `'bash'` for a command or `'sql'` for a
+   * query, which its CodeBlock highlights (CodeBlock's `language`).
+   */
+  inputLanguage?: string
+  /**
    * The app's text for a failure or a refusal.
    */
   message?: string
@@ -81,6 +86,7 @@ let {
   duration,
   icon = 'tool',
   input,
+  inputLanguage,
   message,
   messages = (() => ({
     input: 'Input',
@@ -203,7 +209,7 @@ onDestroy(() => release1?.())
             }<div class={styles.section}
               ><span class={styles.heading}>{messages.input}</span
               >{#if typeof input === 'string'
-                }<CodeBlock label={messages.input}>{input}</CodeBlock
+                }<CodeBlock label={messages.input} language={inputLanguage}>{input}</CodeBlock
               >{:else
                 }<JsonTree data={input} label={messages.input} defaultDepth={1}
               />{/if

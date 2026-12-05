@@ -324,6 +324,12 @@ export const ENGINE_HELPERS: readonly string[] = [
   'markdownHeadingLevel',
   'markdownShallowestHeading',
   'markdownEndsInProse',
+  // The syntax highlighter's: a language's grammar, fetched once, and the runs of code it draws.
+  'loadCodeLanguage',
+  'codeTokens',
+  'codeLines',
+  'diffSideTokens',
+  'diffRowTokens',
   'TOAST_TONE_ICON',
   // What an agent reads from the notices a Toast viewport shows, and how it answers one.
   'toastNotices',

@@ -1,6 +1,7 @@
 import {
   cond,
   describeMember,
+  each,
   el,
   flag,
   identity,
@@ -18,6 +19,37 @@ const WIDE_LINE =
   'accordion badge avatar separator kbd spinner progress stepper skeleton table data-table ' +
   'filter-bar pagination stat settings-row breadcrumbs page-header empty-state'
 
+/** A few lines with a comment, keywords, a string, a number, a call and punctuation. */
+const TYPESCRIPT =
+  '// Greets one person.\nexport function greet(name: string): string {\n  return `Hello, ${name}`.repeat(1)\n}'
+
+/**
+ * The code: its runs, each of a kind in a span the code convention colours,
+ * once the language's grammar has arrived; until then, and with no language,
+ * the slot as the caller wrote it.
+ */
+const code: Node = el('code', {}, [
+  cond(
+    'runs !== undefined',
+    [
+      each(
+        'runs ?? []',
+        'run',
+        'index',
+        [
+          cond(
+            'run.kind !== undefined',
+            [el('span', { attrs: { 'data-token': 'run.kind' } }, [text('run.text')])],
+            [text('run.text')],
+          ),
+        ],
+        'index',
+      ),
+    ],
+    [slot()],
+  ),
+])
+
 /** The block: its own scroll container, a tab stop and a named region only while it overflows. */
 const block: Node = el(
   'pre',
@@ -33,7 +65,7 @@ const block: Node = el(
       ...identity('CodeBlock'),
     },
   },
-  [el('code', {}, [slot()])],
+  [code],
 )
 
 /**
@@ -46,6 +78,12 @@ const block: Node = el(
  * text to the clipboard and confirms a successful write for the feedback time
  * CopyButton uses, in `copiedLabel`'s words. A refused write leaves a plain
  * copy control.
+ *
+ * `language` draws the code in the theme's code colours once the engine has
+ * fetched its grammar (`@polymorph/engine/syntax`). The loaded language starts
+ * empty, so a server render and the first render in the browser draw the same
+ * plain code; a grammar that arrives for a language the block no longer names
+ * is not applied.
  */
 export default describeMember({
   member: 'CodeBlock',
@@ -57,8 +95,14 @@ export default describeMember({
     copyLabel: lit('Copy'),
     copiedLabel: lit('Copied'),
   },
-  state: { overflowing: 'false', copied: 'false', copies: '0' },
+  state: {
+    overflowing: 'false',
+    copied: 'false',
+    copies: '0',
+    loaded: 'undefined as string | undefined',
+  },
   derived: {
+    runs: 'loaded !== undefined && loaded === language ? codeTokens(slotText(slots.default), language) : undefined',
     copy: '() => void navigator.clipboard.writeText(slotText(slots.default)).then(() => { copied = true; copies += 1 }, () => undefined)',
   },
   effects: [
@@ -70,6 +114,11 @@ export default describeMember({
       run: 'overflowing = block !== null && block.scrollWidth > block.clientWidth',
     },
     { watch: 'copies', mount: false, delay: '2000', run: 'copied = false' },
+    {
+      watch: 'language',
+      // The language asked for is held, so a grammar that arrives after the language changed is not applied.
+      run: '((asked) => void loadCodeLanguage(asked).then((ready) => { loaded = ready && asked === language ? asked : loaded }))(language)',
+    },
   ],
   template: cond(
     'copyable',
@@ -114,6 +163,11 @@ export default describeMember({
       name: 'copyable — the corner control, named "Copy"',
       props: { copyable: true },
       slots: { default: ['pnpm add @polymorph/react-ui'] },
+    },
+    {
+      name: 'highlighted — TypeScript in the code colours',
+      props: { language: 'ts', copyable: true },
+      slots: { default: [TYPESCRIPT] },
     },
   ],
 })

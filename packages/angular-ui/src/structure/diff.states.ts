@@ -112,39 +112,47 @@ label="Workspace configuration"
 ></pm-diff>}
 @case (8) {<pm-diff
 display="lines"
-label="Granted operations"
+label="Workspace configuration"
+language="json"
 [before]="e6()"
 [after]="e7()"
 [pmOverrides]="overrides()"
 ></pm-diff>}
 @case (9) {<pm-diff
 display="lines"
-label="Message body"
+label="Granted operations"
 [before]="e8()"
 [after]="e9()"
 [pmOverrides]="overrides()"
 ></pm-diff>}
 @case (10) {<pm-diff
 display="lines"
-label="Workspace configuration"
+label="Message body"
 [before]="e10()"
 [after]="e11()"
-[context]="e12()"
 [pmOverrides]="overrides()"
 ></pm-diff>}
 @case (11) {<pm-diff
 display="lines"
-label="Granted operations"
+label="Workspace configuration"
+[before]="e12()"
 [after]="e13()"
+[context]="e14()"
 [pmOverrides]="overrides()"
 ></pm-diff>}
-@case (12) {<div
-[attr.class]="e16()"
+@case (12) {<pm-diff
+display="lines"
+label="Granted operations"
+[after]="e15()"
+[pmOverrides]="overrides()"
+></pm-diff>}
+@case (13) {<div
+[attr.class]="e18()"
 ><pm-diff
 display="lines"
 label="Webhook endpoint"
-[before]="e14()"
-[after]="e15()"
+[before]="e16()"
+[after]="e17()"
 [pmOverrides]="overrides()"
 ></pm-diff></div>}
 }`,
@@ -174,46 +182,54 @@ export class DiffStates {
   }
 
   protected e6(): DiffProps['before'] {
-    return 'tickets.read\ntickets.write\nbilling.read\nreports.export'
-  }
-
-  protected e7(): DiffProps['after'] {
-    return 'tickets.read\ntickets.write\npayments.refund\nreports.export\nmembers.manage'
-  }
-
-  protected e8(): DiffProps['before'] {
-    return 'Hi Ada,\nYour export is ready.\nThanks'
-  }
-
-  protected e9(): DiffProps['after'] {
-    return 'Hello Ada,\nYour export failed and will run again tonight.\nThank you for your patience'
-  }
-
-  protected e10(): DiffProps['before'] {
     return '{\n  "workspace": "relay-eu",\n  "region": "eu-west-1",\n  "retention": {\n    "days": 30,\n    "archive": true,\n    "tiers": [\n      "hot",\n      "warm"\n    ]\n  },\n  "sync": {\n    "interval": 300,\n    "batch": 500,\n    "retries": 5,\n    "backoff": "exponential"\n  },\n  "notifications": {\n    "email": true,\n    "digest": "daily",\n    "channels": [\n      "#support",\n      "#on-call"\n    ]\n  },\n  "limits": {\n    "seats": 25,\n    "projects": 100,\n    "storageGb": 500\n  },\n  "features": {\n    "audit": true,\n    "sso": false,\n    "exports": true\n  }\n}'
   }
 
-  protected e11(): DiffProps['after'] {
+  protected e7(): DiffProps['after'] {
     return '{\n  "workspace": "relay-eu",\n  "region": "eu-west-1",\n  "retention": {\n    "days": 30,\n    "archive": true,\n    "tiers": [\n      "hot",\n      "warm"\n    ]\n  },\n  "sync": {\n    "interval": 300,\n    "batch": 500,\n    "retries": 8,\n    "backoff": "exponential"\n  },\n  "notifications": {\n    "email": true,\n    "digest": "daily",\n    "channels": [\n      "#support",\n      "#on-call"\n    ]\n  },\n  "limits": {\n    "seats": 25,\n    "projects": 100,\n    "storageGb": 500\n  },\n  "features": {\n    "audit": true,\n    "sso": false,\n    "exports": true\n  }\n}'
   }
 
-  protected e12(): DiffProps['context'] {
-    return Infinity
+  protected e8(): DiffProps['before'] {
+    return 'tickets.read\ntickets.write\nbilling.read\nreports.export'
   }
 
-  protected e13(): DiffProps['after'] {
+  protected e9(): DiffProps['after'] {
     return 'tickets.read\ntickets.write\npayments.refund\nreports.export\nmembers.manage'
   }
 
-  protected e14(): DiffProps['before'] {
-    return 'callback=https://hooks.example.org/v1/deliveries/4f0c2a7e9b1d4c53a8e6f1b2c3d4e5f6/acknowledge\nsigning_key=whsec_JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP'
+  protected e10(): DiffProps['before'] {
+    return 'Hi Ada,\nYour export is ready.\nThanks'
+  }
+
+  protected e11(): DiffProps['after'] {
+    return 'Hello Ada,\nYour export failed and will run again tonight.\nThank you for your patience'
+  }
+
+  protected e12(): DiffProps['before'] {
+    return '{\n  "workspace": "relay-eu",\n  "region": "eu-west-1",\n  "retention": {\n    "days": 30,\n    "archive": true,\n    "tiers": [\n      "hot",\n      "warm"\n    ]\n  },\n  "sync": {\n    "interval": 300,\n    "batch": 500,\n    "retries": 5,\n    "backoff": "exponential"\n  },\n  "notifications": {\n    "email": true,\n    "digest": "daily",\n    "channels": [\n      "#support",\n      "#on-call"\n    ]\n  },\n  "limits": {\n    "seats": 25,\n    "projects": 100,\n    "storageGb": 500\n  },\n  "features": {\n    "audit": true,\n    "sso": false,\n    "exports": true\n  }\n}'
+  }
+
+  protected e13(): DiffProps['after'] {
+    return '{\n  "workspace": "relay-eu",\n  "region": "eu-west-1",\n  "retention": {\n    "days": 30,\n    "archive": true,\n    "tiers": [\n      "hot",\n      "warm"\n    ]\n  },\n  "sync": {\n    "interval": 300,\n    "batch": 500,\n    "retries": 8,\n    "backoff": "exponential"\n  },\n  "notifications": {\n    "email": true,\n    "digest": "daily",\n    "channels": [\n      "#support",\n      "#on-call"\n    ]\n  },\n  "limits": {\n    "seats": 25,\n    "projects": 100,\n    "storageGb": 500\n  },\n  "features": {\n    "audit": true,\n    "sso": false,\n    "exports": true\n  }\n}'
+  }
+
+  protected e14(): DiffProps['context'] {
+    return Infinity
   }
 
   protected e15(): DiffProps['after'] {
+    return 'tickets.read\ntickets.write\npayments.refund\nreports.export\nmembers.manage'
+  }
+
+  protected e16(): DiffProps['before'] {
+    return 'callback=https://hooks.example.org/v1/deliveries/4f0c2a7e9b1d4c53a8e6f1b2c3d4e5f6/acknowledge\nsigning_key=whsec_JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP'
+  }
+
+  protected e17(): DiffProps['after'] {
     return 'callback=https://hooks.example.org/v2/deliveries/4f0c2a7e9b1d4c53a8e6f1b2c3d4e5f6/acknowledge\nsigning_key=whsec_JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP'
   }
 
-  protected e16() {
+  protected e18() {
     return styles.harnessNarrow
   }
 }
@@ -231,6 +247,10 @@ export const states: ComponentStates = {
     { name: 'in a Table cell' },
     {
       name: 'lines — one change in a long text, the unchanged runs collapsed',
+      expect: { 'aria-label': 'Workspace configuration' },
+    },
+    {
+      name: 'lines — a language, the code colours once its grammar arrives',
       expect: { 'aria-label': 'Workspace configuration' },
     },
     { name: 'lines — a list of ids, one on each line' },

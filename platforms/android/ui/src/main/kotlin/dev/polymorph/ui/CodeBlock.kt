@@ -15,8 +15,9 @@
 // clipboard (`rememberPMCopy`), swaps the glyph to `confirm` with a fade over
 // the control duration, says `copiedLabel` ("Copied") through a polite live
 // region, and swaps back after 2000ms (`PMSpecDefault.copyFeedbackMs`); a
-// second press restarts the time. Syntax highlighting is a non-goal, as on
-// the web.
+// second press restarts the time. `language` is not drawn: the code is in one
+// colour, as a platform's own text views draw code
+// (`packages/native/src/undrawn.ts`).
 
 package dev.polymorph.ui
 

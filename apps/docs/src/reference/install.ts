@@ -73,6 +73,8 @@ export interface Snippet {
   title: string
   help?: string
   code: string
+  /** The language CodeBlock draws the code in, by the name a fence would give it. */
+  language: string
 }
 
 export interface Target {
@@ -132,6 +134,7 @@ const releaseFile = (path: string): string =>
 const themeStep: Snippet = {
   title: 'Copy a theme into your project',
   help: 'A theme is two small JSON files: a system and a palette. Start from a house one and change it later.',
+  language: 'bash',
   code: [
     'mkdir -p src/theme',
     `curl -fsSLo src/theme/${INIT_SYSTEM}.json ${releaseFile(`design/systems/${INIT_SYSTEM}.json`)}`,
@@ -162,6 +165,7 @@ function entryStep(entry: string, extra = ''): Snippet {
   return {
     title: 'Load the theme before anything renders',
     help: 'One import at the top of your entry file, and one line so TypeScript knows about it.',
+    language: 'ts',
     code: `// ${entry}\nimport 'virtual:polymorph/theme'${extra}\n\n// src/vite-env.d.ts\n/// <reference types="@polymorph/engine/vite-env" />`,
   }
 }
@@ -169,12 +173,14 @@ function entryStep(entry: string, extra = ''): Snippet {
 const lintStep: Snippet = {
   title: 'Turn on the lint rules',
   help: 'They keep styling out of your screens. The full guide has the ESLint and Stylelint config. To try them first, run this in your app. It needs no setup.',
+  language: 'bash',
   code: `${TOOLS} check src`,
 }
 
 const createStep = (framework: string | null, dir = 'my-app'): Snippet => ({
   title: 'Start a new app',
   help: 'Run this wherever you keep your projects. It makes the folder for you.',
+  language: 'bash',
   code: `${TOOLS} init ${dir}${framework === null ? '' : ` --framework ${framework}`}`,
 })
 
@@ -199,11 +205,13 @@ export const TARGETS: readonly Target[] = [
       {
         title: 'Add the packages',
         help: PACKAGES_HELP,
+        language: 'js',
         code: dependencies('@polymorph/react', '@polymorph/react-ui'),
       },
       themeStep,
       {
         title: 'Add the theme plugin',
+        language: 'ts',
         code: viteConfig("import react from '@vitejs/plugin-react'", 'react()', [
           'react',
           'react-dom',
@@ -212,6 +220,7 @@ export const TARGETS: readonly Target[] = [
       entryStep('src/main.tsx'),
       {
         title: 'Use a component',
+        language: 'tsx',
         code: `import { Button } from '@polymorph/react-ui'
 
 <Button variant="solid" tone="accent" label="Save" onClick={save} />`,
@@ -229,17 +238,20 @@ export const TARGETS: readonly Target[] = [
       {
         title: 'Add the packages',
         help: PACKAGES_HELP,
+        language: 'js',
         code: dependencies('@polymorph/vue', '@polymorph/vue-ui', 'vue'),
       },
       themeStep,
       {
         title: 'Add the theme plugin',
+        language: 'ts',
         code: viteConfig("import vue from '@vitejs/plugin-vue'", 'vue()', ['vue']),
       },
       entryStep('src/main.ts'),
       {
         title: 'Use a component',
         help: 'Props keep their names. An onClick prop is the click event.',
+        language: 'html',
         code: `<script setup lang="ts">
 import { Button } from '@polymorph/vue-ui'
 </script>
@@ -261,11 +273,13 @@ import { Button } from '@polymorph/vue-ui'
       {
         title: 'Add the packages',
         help: PACKAGES_HELP,
+        language: 'js',
         code: dependencies('@polymorph/svelte', '@polymorph/svelte-ui', 'svelte'),
       },
       themeStep,
       {
         title: 'Add the theme plugin',
+        language: 'ts',
         code: viteConfig("import { svelte } from '@sveltejs/vite-plugin-svelte'", 'svelte()', [
           'svelte',
         ]),
@@ -274,6 +288,7 @@ import { Button } from '@polymorph/vue-ui'
       {
         title: 'Use a component',
         help: 'Props keep their React names, callbacks included.',
+        language: 'html',
         code: `<script lang="ts">
   import { Button } from '@polymorph/svelte-ui'
 </script>
@@ -293,16 +308,19 @@ import { Button } from '@polymorph/vue-ui'
       {
         title: 'Add the packages',
         help: PACKAGES_HELP,
+        language: 'js',
         code: dependencies('@polymorph/solid', '@polymorph/solid-ui', 'solid'),
       },
       themeStep,
       {
         title: 'Add the theme plugin',
+        language: 'ts',
         code: viteConfig("import solid from 'vite-plugin-solid'", 'solid()', ['solid-js']),
       },
       entryStep('src/main.tsx'),
       {
         title: 'Use a component',
+        language: 'tsx',
         code: `import { Button } from '@polymorph/solid-ui'
 
 <Button variant="solid" tone="accent" label="Save" onClick={save} />`,
@@ -320,11 +338,13 @@ import { Button } from '@polymorph/vue-ui'
       {
         title: 'Add the packages',
         help: PACKAGES_HELP,
+        language: 'js',
         code: dependencies('@polymorph/angular', '@polymorph/angular-ui', 'angular'),
       },
       themeStep,
       {
         title: 'Add the theme plugin',
+        language: 'ts',
         code: viteConfig(
           "import angular from '@analogjs/vite-plugin-angular'",
           "angular({ tsconfig: './tsconfig.json', jit: false })",
@@ -335,6 +355,7 @@ import { Button } from '@polymorph/vue-ui'
       {
         title: 'Use a component',
         help: 'List it in your component’s imports and write it by its selector.',
+        language: 'ts',
         code: `import { Button } from '@polymorph/angular-ui'
 
 @Component({
@@ -354,6 +375,7 @@ import { Button } from '@polymorph/vue-ui'
     create: {
       title: 'Start a new site',
       help: 'This copies the files your page loads into the new site, ready to serve as they are.',
+      language: 'bash',
       code: `${TOOLS} init my-site --framework elements`,
     },
     addTitle: 'Then write your page',
@@ -361,6 +383,7 @@ import { Button } from '@polymorph/vue-ui'
       {
         title: 'Use the elements like any other tag',
         help: 'init writes an example page. Link the two stylesheets and the script, and you can use every element.',
+        language: 'html',
         code: `<!doctype html>
 <html lang="en" data-system="${INIT_SYSTEM}" data-palette="${PALETTE}">
   <head>
@@ -380,6 +403,7 @@ import { Button } from '@polymorph/vue-ui'
       {
         title: 'Already using a bundler?',
         help: 'Install the two elements packages from npm and import them once.',
+        language: 'js',
         code: [
           '// package.json',
           '"dependencies": {',
@@ -402,12 +426,14 @@ import { Button } from '@polymorph/vue-ui'
     create: {
       title: 'Start a new app',
       help: 'This writes a small app you can open in Xcode and run right away: a tab bar, a list, a settings page and a test for each. Give it your own bundle identifier with --id, and another name with --name.',
+      language: 'bash',
       code: `${TOOLS} init my-app --platform ios --id com.yourcompany.myapp`,
     },
     add: [
       {
         title: 'Add the Swift package',
         help: `Add it by the repository's URL, and Swift Package Manager picks up each release from its tag. In Xcode, use File › Add Package Dependencies… and paste the URL.`,
+        language: 'swift',
         code: `// Package.swift
 dependencies: [.package(url: "${SITE.repository}", from: "${RELEASE}")],
 targets: [
@@ -422,6 +448,7 @@ targets: [
       },
       {
         title: 'Pick a theme at the root and use a component',
+        language: 'swift',
         code: `import PolymorphUI
 
 PMBadge(props: .init(children: status, icon: .time))
@@ -440,12 +467,14 @@ RootView().pmTheme(.terminal_petrol)`,
     create: {
       title: 'Start a new app',
       help: 'This writes a small app you can open in Android Studio or build with ./gradlew: a navigation bar, a list, a settings page and tests. Give it your own application id with --id, and a Kotlin package with --package if it differs.',
+      language: 'bash',
       code: `${TOOLS} init my-app --platform android --id com.yourcompany.myapp`,
     },
     add: [
       {
         title: 'Add JitPack to your repositories',
         help: 'JitPack builds the library straight from our release tags. The first build of a release takes a few minutes.',
+        language: 'kotlin',
         code: `// settings.gradle.kts
 dependencyResolutionManagement {
     repositories {
@@ -458,6 +487,7 @@ dependencyResolutionManagement {
       {
         title: 'Add the dependencies',
         help: 'Prefer a checkout? Clone the repository at the release tag and use includeBuild("../polymorph/platforms/android") with dev.polymorph:tokens and dev.polymorph:ui instead.',
+        language: 'kotlin',
         code: `// app/build.gradle.kts
 dependencies {
     implementation("com.github.metamorph-labs.polymorph:tokens:v${RELEASE}")
@@ -467,6 +497,7 @@ dependencies {
       {
         title: 'Provide a theme and use a component',
         help: 'The theme reaches Material 3 too, so your own Material components match.',
+        language: 'kotlin',
         code: `import dev.polymorph.tokens.PMThemes
 import dev.polymorph.ui.PMBadge
 import dev.polymorph.ui.PMIconRole
@@ -488,10 +519,12 @@ ProvidePMTheme(PMThemes.terminal_petrol) {
     add: [
       {
         title: 'Get the package',
+        language: 'bash',
         code: nativeClone,
       },
       {
         title: 'Depend on it',
+        language: 'yaml',
         code: `# pubspec.yaml
 dependencies:
   polymorph_tokens:
@@ -506,6 +539,7 @@ dependencies:
 export const OWN_THE_CODE: Snippet = {
   title: 'Copy, compare, update',
   help: 'diff shows what you changed and what changed upstream. update brings in new releases for the files you left alone.',
+  language: 'bash',
   code: `${TOOLS} add button dialog\n${TOOLS} diff\n${TOOLS} update`,
 }
 
@@ -514,11 +548,13 @@ export const THEME_STEPS: readonly Snippet[] = [
   {
     title: 'Check it',
     help: 'Your theme goes through the same checks as ours, contrast in light and dark included. The report also lists the fonts to install.',
+    language: 'bash',
     code: `${TOOLS} theme validate my-system.json my-palette.json`,
   },
   {
     title: 'Use it',
     help: 'Point the Vite plugin at your files. It compiles them when you build, and a theme that fails a check stops the build.',
+    language: 'ts',
     code: `polymorphTheme({\n  systems: ['design/my-system.json'],\n  palettes: ['design/my-palette.json'],\n})`,
   },
 ]
@@ -531,11 +567,13 @@ export const AGENT_SETUP: readonly Snippet[] = [
   {
     title: 'Set up your agent’s files',
     help: 'Adds a short section to AGENTS.md, the skills and the MCP server for Claude Code, Codex and Cursor. Run it again after you upgrade: anything you’ve edited stays yours.',
+    language: 'bash',
     code: `${TOOLS} agents`,
   },
   {
     title: 'Or add the plugin',
     help: 'Claude Code installs the skills and the server in one go. In Codex, add the same repository with codex plugin marketplace add, then run codex plugin add polymorph@metamorph-labs.',
+    language: 'bash',
     code: 'claude plugin marketplace add metamorph-labs/polymorph\nclaude plugin install polymorph@metamorph-labs',
   },
 ]

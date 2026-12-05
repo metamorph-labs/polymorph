@@ -424,7 +424,7 @@ function Usage({ component }: { component: RegistryComponent }) {
   return (
     <Section id={SECTION.usage} title="How to use it" lede="Import it from the React package:">
       {names.length === 0 ? null : (
-        <CodeBlock copyable copyLabel="Copy the import" label="Import">
+        <CodeBlock copyable copyLabel="Copy the import" label="Import" language="ts">
           {importLine(names)}
         </CodeBlock>
       )}

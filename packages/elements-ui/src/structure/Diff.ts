@@ -17,6 +17,7 @@ export const definition: ElementDefinition = {
     context: 'number',
     display: 'string',
     label: 'string',
+    language: 'string',
     messages: 'property',
   },
   events: {},
@@ -24,7 +25,10 @@ export const definition: ElementDefinition = {
 }
 
 /** The `<poly-diff>` element. */
-export type PolyDiffElement = MemberElement<DiffProps, 'context' | 'display' | 'label' | 'messages'>
+export type PolyDiffElement = MemberElement<
+  DiffProps,
+  'context' | 'display' | 'label' | 'language' | 'messages'
+>
 
 export const PolyDiff = define(definition, Diff)
 

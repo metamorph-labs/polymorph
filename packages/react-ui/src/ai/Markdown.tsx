@@ -43,8 +43,9 @@ import type { CitationSource } from './sources'
  * It refuses raw HTML (rendered as its literal text), `javascript:` and
  * `data:` targets (rendered as their label), and a heading at the page's own
  * level. The reply's shallowest heading is `Heading` level 2, because a reply
- * is content inside a page, never the page. Syntax highlighting is a non-goal
- * for CodeBlock and so also for Markdown.
+ * is content inside a page, never the page. A fence's language reaches
+ * CodeBlock's `language`, so a reply's code is highlighted in the theme's code
+ * colours as any CodeBlock is.
  *
  * No `'use client'` directive, because the render is a pure function of its
  * props. CodeBlock, Citation and Link carry their own directives.
@@ -148,9 +149,10 @@ function renderBlocks(
         )
       case 'code':
         // Copying a partial command is not useful, so the copy button appears
-        // only once the fence closes.
+        // only once the fence closes. The fence's info string names the
+        // language, which CodeBlock highlights while the fence streams.
         return (
-          <CodeBlock key={index} copyable={block.closed}>
+          <CodeBlock key={index} copyable={block.closed} language={block.lang || undefined}>
             {block.text}
           </CodeBlock>
         )
