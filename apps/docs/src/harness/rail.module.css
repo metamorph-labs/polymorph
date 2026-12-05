@@ -1,0 +1,52 @@
+/* The landing page's rail (`Rail.tsx`). Harness CSS: a column of dots joined by a line, one dot
+   beside each box, which no member draws for content that is not a dated event or a step in a
+   flow. Every value is a token. */
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: var(--pm-space-5) minmax(0, 1fr);
+  column-gap: var(--pm-space-4);
+}
+
+/* The marker column runs the item's full height, so the line segments of neighbouring items
+   meet and the line is unbroken from the first dot to the last. */
+.marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.line {
+  flex: 1;
+  inline-size: 1px;
+  background: var(--pm-border-default);
+}
+
+.item:first-child .line:first-child,
+.item:last-child .line:last-child {
+  visibility: hidden;
+}
+
+.dot {
+  flex: none;
+  inline-size: var(--pm-space-3);
+  block-size: var(--pm-space-3);
+  background: var(--pm-accent-bg);
+  border-radius: var(--pm-radius-pill);
+  box-shadow: 0 0 0 var(--pm-space-1) var(--pm-accent-subtle);
+}
+
+/* The space between boxes is padding inside each item rather than a gap between items, so the
+   line crosses it. */
+.body {
+  min-inline-size: 0;
+  padding-block: var(--pm-space-2);
+}

@@ -1,6 +1,8 @@
 import { Badge, Card, Grid, Heading, Inline, Link, Stack, Stat, Text } from '@polymorph/react-ui'
 import { COUNTS } from 'virtual:polymorph-docs/counts'
 
+import { Rail } from '../harness/Rail'
+
 /**
  * The parts are built already, and how they look is the reader's to decide. The first row says
  * what is in the box, with its two counts read from the registry. The second shows how a product
@@ -89,15 +91,21 @@ export function BuiltIn() {
           </Link>
         </Stack>
       </Stack>
-      <Stack gap={5}>
-        <Stack gap={2}>
+      <Grid columns={2} gap={7}>
+        <Stack gap={3}>
           <Heading level={3}>Customise as per your needs</Heading>
           <Text tone="secondary">
             Polymorph has a built-in mechanism that lets you customise specific parts of your UI.
           </Text>
+          <Inline>
+            <Link variant="standalone" href="/guides/rules">
+              How customising works
+            </Link>
+          </Inline>
         </Stack>
-        <Grid columns={3} gap={5}>
-          {LEVELS.map((level) => (
+        <Rail
+          label="Ways to customise"
+          items={LEVELS.map((level) => (
             <Card key={level.title}>
               <Stack gap={3}>
                 <Inline>
@@ -112,13 +120,8 @@ export function BuiltIn() {
               </Stack>
             </Card>
           ))}
-        </Grid>
-        <Stack align="center">
-          <Link variant="standalone" href="/guides/rules">
-            How customising works
-          </Link>
-        </Stack>
-      </Stack>
+        />
+      </Grid>
     </Stack>
   )
 }
