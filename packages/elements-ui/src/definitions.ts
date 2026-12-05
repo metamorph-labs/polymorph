@@ -2459,6 +2459,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       messages: 'json',
       navigation: 'string',
       pending: 'boolean',
+      resizable: 'boolean',
       topbar: 'json',
       transitionKey: 'string',
     },

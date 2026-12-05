@@ -17,21 +17,27 @@ import {
   agentMember,
   anchorFocusReturns,
   arriveAtPage,
+  beginRailDrag,
   cell,
   classes,
   currentRailDestination,
   derived,
   elementRef,
+  endRailDrag,
   focusFromScript,
   getters,
   goToRailDestination,
   isTemplate,
+  markRailHandle,
   measured,
   mountEffect,
   presence,
   provideOwner,
   railDestinations,
+  railDragWidth,
   railFitsBar,
+  railPress,
+  railWidthForKey,
   uniqueId,
   useMember,
   watchEffect,
@@ -80,6 +86,7 @@ export interface AppShellProps {
     closeNavigation: string
     openNavigation: string
     skipToContent?: string
+    resizeSidebar?: string
   }
   /**
    * Where the navigation is drawn at frame widths. `'rail'` is the column at the frame's start.
@@ -89,6 +96,14 @@ export interface AppShellProps {
    */
   navigation?: 'top' | 'rail'
   pending?: boolean
+  /**
+   * Draws a handle on the rail's end edge at frame widths. A drag on it sets the rail's width,
+   * within bounds the shell's tokens give, and the arrow keys step it. A press, or Enter, folds
+   * the rail, and on a folded rail opens it, as the collapse toggle does. The width lasts for
+   * the shell's life. The navigation on top, the drawer and the bar have no edge to drag, so
+   * none is drawn there.
+   */
+  resizable?: boolean
   topbar?: AppShellTopbar
   /**
    * Presentation identity for page arrivals; does not key or remount children. A new key also
@@ -119,115 +134,137 @@ export interface AppShellOwner {
 <!-- root -->
 <div
 [attr.class]="e1()"
-[attr.data-collapsed]="e2()"
-[attr.data-moved]="e3()"
-[attr.data-navigation]="e4()"
-[attr.data-bar]="e5()"
-[attr.data-drawer]="e6()"
+[style.--pm-app-shell-rail]="e2()"
+[attr.data-collapsed]="e3()"
+[attr.data-moved]="e4()"
+[attr.data-navigation]="e5()"
+[attr.data-bar]="e6()"
+[attr.data-drawer]="e7()"
+[attr.data-resizing]="e8()"
 data-member="app-shell"
 [pmRef]="frame"
 ><!-- skip -->
 <a
-[attr.class]="e7()"
+[attr.class]="e9()"
 href="#content"
-[attr.inert]="e8()"
+[attr.inert]="e10()"
 (click)="h1()"
->{{ e9() }}</a>
-@if (e10()) {<!-- banner -->
+>{{ e11() }}</a>
+@if (e12()) {<!-- banner -->
 <div
-[attr.class]="e11()"
-[attr.inert]="e12()"
+[attr.class]="e13()"
+[attr.inert]="e14()"
 ><ng-container [pmSlotOutlet]="'banner'" [pmSlotOf]="$" /></div>}
 <!-- sidebar -->
 <nav
-[attr.class]="e13()"
-[attr.id]="e14()"
-[attr.aria-label]="e15()"
+[attr.class]="e15()"
+[attr.id]="e16()"
+[attr.aria-label]="e17()"
 tabindex="-1"
 [pmRef]="rail"
 ><!-- railHead -->
 <div
-[attr.class]="e16()"
->@if (e17()) {<!-- brand -->
-<div
 [attr.class]="e18()"
+>@if (e19()) {<!-- brand -->
+<div
+[attr.class]="e20()"
 ><ng-container [pmSlotOutlet]="'brand'" [pmSlotOf]="$" /></div>}
 <!-- toggle -->
 <div
-[attr.class]="e19()"
+[attr.class]="e21()"
 [pmRef]="railToggle"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e20()"
-[icon]="e21()"
-[label]="e22()"
+[iconOnly]="e22()"
+[icon]="e23()"
+[label]="e24()"
 (click)="h2()"
 ></pm-button></div></div>
 <!-- nav -->
 <div
-[attr.class]="e23()"
-><ng-container [pmSlotOutlet]="'sidebar'" [pmSlotOf]="$" /></div>
-@if (e24()) {<!-- sidebarFooter -->
-<div
 [attr.class]="e25()"
-><ng-container [pmSlotOutlet]="'sidebarFooter'" [pmSlotOf]="$" /></div>}</nav>
-<!-- topbar -->
-<header
-[attr.class]="e26()"
-[attr.inert]="e8()"
-><!-- leading -->
+><ng-container [pmSlotOutlet]="'sidebar'" [pmSlotOf]="$" /></div>
+@if (e26()) {<!-- sidebarFooter -->
 <div
 [attr.class]="e27()"
+><ng-container [pmSlotOutlet]="'sidebarFooter'" [pmSlotOf]="$" /></div>}</nav>
+@if (e28()) {<!-- handle -->
+<div
+[attr.class]="e29()"
+data-app-shell-part="handle"
+role="separator"
+tabindex="0"
+[attr.aria-label]="e30()"
+aria-orientation="vertical"
+[attr.aria-controls]="e31()"
+[attr.data-state]="e32()"
+(pointerdown)="h3($event)"
+(pointermove)="h4($event)"
+(pointerup)="h5($event)"
+(pointercancel)="h6($event)"
+(click)="h7()"
+(keydown)="h8($event)"
+(keyup)="h9()"
+(blur)="h10()"
+[pmRef]="handle"
+></div>}
+<!-- topbar -->
+<header
+[attr.class]="e33()"
+[attr.inert]="e10()"
+><!-- leading -->
+<div
+[attr.class]="e34()"
 ><!-- drawerToggle -->
 <span
-[attr.class]="e28()"
+[attr.class]="e35()"
 [pmRef]="drawerToggle"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e20()"
+[iconOnly]="e22()"
 icon="menu"
-[label]="e29()"
-[expanded]="e30()"
-[aria-controls]="e31()"
-(click)="h3()"
+[label]="e36()"
+[expanded]="e37()"
+[aria-controls]="e38()"
+(click)="h11()"
 ></pm-button></span>
-@if (e32()) {@if (template(e33())) {<ng-container [pmRender]="e33()" />} @else {{{ e33() }}}}</div>
+@if (e39()) {@if (template(e40())) {<ng-container [pmRender]="e40()" />} @else {{{ e40() }}}}</div>
 <!-- trailing -->
 <div
-[attr.class]="e27()"
->@if (e34()) {@if (template(e35())) {<ng-container [pmRender]="e35()" />} @else {{{ e35() }}}}</div></header>
-@if (e36()) {<!-- scrim -->
+[attr.class]="e34()"
+>@if (e41()) {@if (template(e42())) {<ng-container [pmRender]="e42()" />} @else {{{ e42() }}}}</div></header>
+@if (e43()) {<!-- scrim -->
 <button
-[attr.class]="e37()"
+[attr.class]="e44()"
 type="button"
-[attr.aria-label]="e38()"
-(click)="h4()"
+[attr.aria-label]="e45()"
+(click)="h12()"
 ></button>}
 <!-- content -->
 <main
 pmPageTransition
-[transitionKey]="e39()"
-[pending]="e40()"
-[ribbon]="e41()"
-[attr.class]="e42()"
+[transitionKey]="e46()"
+[pending]="e47()"
+[ribbon]="e48()"
+[attr.class]="e49()"
 id="content"
-[attr.inert]="e8()"
->@if (e43()) {<!-- page -->
+[attr.inert]="e10()"
+>@if (e50()) {<!-- page -->
 <div
-[attr.class]="e44()"
+[attr.class]="e51()"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</main>
-@if (e45()) {<!-- dock -->
+@if (e52()) {<!-- dock -->
 <div
-[attr.class]="e46()"
-[attr.inert]="e47()"
+[attr.class]="e53()"
+[attr.inert]="e54()"
 ><ng-container [pmSlotOutlet]="'dock'" [pmSlotOf]="$" /></div>}
 <!-- announcer -->
 <div
-[attr.class]="e48()"
+[attr.class]="e55()"
 role="status"
 [pmRef]="announcer"
 ></div></div>`,
@@ -277,6 +314,19 @@ export class AppShell {
     false,
     { transform: (value: AppShellProps['pending']) => (value === undefined ? false : value) },
   )
+  /**
+   * Draws a handle on the rail's end edge at frame widths. A drag on it sets the rail's width,
+   * within bounds the shell's tokens give, and the arrow keys step it. A press, or Enter, folds
+   * the rail, and on a folded rail opens it, as the collapse toggle does. The width lasts for
+   * the shell's life. The navigation on top, the drawer and the bar have no edge to drag, so
+   * none is drawn there.
+   */
+  readonly resizable = input<
+    Exclude<AppShellProps['resizable'], undefined>,
+    AppShellProps['resizable']
+  >(false, {
+    transform: (value: AppShellProps['resizable']) => (value === undefined ? false : value),
+  })
   readonly topbar = input<AppShellProps['topbar']>(undefined)
   /**
    * Presentation identity for page arrivals; does not key or remount children. A new key also
@@ -294,6 +344,7 @@ export class AppShell {
       messages: () => this.messages(),
       navigation: () => this.navigation(),
       pending: () => this.pending(),
+      resizable: () => this.resizable(),
       topbar: () => this.topbar(),
       transitionKey: () => this.transitionKey(),
     },
@@ -304,9 +355,13 @@ export class AppShell {
   protected readonly drawer = cell(() => false)
   protected readonly fits = cell(() => true)
   protected readonly moved = cell(() => false)
+  protected readonly width = cell(() => null as number | null)
+  protected readonly dragging = cell(() => false)
+  protected readonly stepping = cell(() => false)
   protected readonly announcer = elementRef<HTMLElement>()
   protected readonly drawerToggle = elementRef<HTMLElement>()
   protected readonly frame = elementRef<HTMLElement>()
+  protected readonly handle = elementRef<HTMLElement>()
   protected readonly rail = elementRef<HTMLElement>()
   protected readonly railToggle = elementRef<HTMLElement>()
   protected readonly held = derived(() => this.$p.collapsed ?? this.uncontrolled.value)
@@ -330,6 +385,51 @@ export class AppShell {
     this.uncontrolled.value = next
     this.$.emit(this.onCollapsedChange, 'onCollapsedChange', next)
   })
+  protected readonly handled = derived(() => this.$p.resizable && this.$p.navigation === 'rail')
+  protected readonly railBounds = derived(() => ({
+    least: styles.railLeast,
+    most: styles.railMost,
+  }))
+  protected readonly dragTo = derived(() => (next: number): void => {
+    const first = !this.dragging.value
+    this.dragging.value = true
+    this.width.value = next
+    if (first && this.held.value) this.toggle.value()
+  })
+  protected readonly beginDrag = derived(
+    () =>
+      (event: PointerEvent): void =>
+        beginRailDrag(this.frame.value, event, this.handle.value, this.railBounds.value),
+  )
+  protected readonly moveDrag = derived(() => (event: PointerEvent): void => {
+    const next = railDragWidth(this.frame.value, event, this.handle.value)
+    if (next !== null) this.dragTo.value(next)
+  })
+  protected readonly endDrag = derived(() => (event: PointerEvent): void => {
+    const next = endRailDrag(this.frame.value, event, this.handle.value)
+    if (next !== null) this.dragTo.value(next)
+    this.dragging.value = false
+  })
+  protected readonly cancelDrag = derived(() => (event: PointerEvent): void => {
+    endRailDrag(this.frame.value, event, this.handle.value)
+    this.dragging.value = false
+  })
+  protected readonly pressHandle = derived(() => (): void => {
+    if (railPress(this.handle.value)) this.toggle.value()
+  })
+  protected readonly stepRail = derived(() => (event: KeyboardEvent): void => {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      this.toggle.value()
+      return
+    }
+    const next = railWidthForKey(this.frame.value, event, this.railBounds.value)
+    if (next === null) return
+    event.preventDefault()
+    this.stepping.value = true
+    this.width.value = next
+    if (this.held.value) this.toggle.value()
+  })
   protected readonly template = isTemplate
   private release3: (() => void) | undefined
   private release4: (() => void) | undefined
@@ -337,6 +437,7 @@ export class AppShell {
   private release7: (() => void) | undefined
   private release8: (() => void) | undefined
   private release9: (() => void) | undefined
+  private release10: (() => void) | undefined
 
   constructor() {
     this.$.owner = getters<AppShellOwner>({ collapsed: () => this.isCollapsed.value })
@@ -363,18 +464,24 @@ export class AppShell {
     mountEffect(() => this.effect6())
     inject(DestroyRef).onDestroy(() => this.release7?.())
     watchEffect(
-      () => this.wantsBar.value,
+      () => this.handled.value,
       () => this.effect7(),
       true,
     )
     inject(DestroyRef).onDestroy(() => this.release8?.())
     watchEffect(
-      () => [this.$p.transitionKey, this.$p.pending],
+      () => this.wantsBar.value,
       () => this.effect8(),
       true,
     )
     inject(DestroyRef).onDestroy(() => this.release9?.())
-    mountEffect(() => this.effect9())
+    watchEffect(
+      () => [this.$p.transitionKey, this.$p.pending],
+      () => this.effect9(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release10?.())
+    mountEffect(() => this.effect10())
   }
 
   protected e1() {
@@ -382,30 +489,38 @@ export class AppShell {
   }
 
   protected e2() {
-    return this.isCollapsed.value ? '' : undefined
+    return this.handled.value && this.width.value !== null ? `${this.width.value}px` : undefined
   }
 
   protected e3() {
-    return this.moved.value ? '' : undefined
+    return this.isCollapsed.value ? '' : undefined
   }
 
   protected e4() {
-    return this.$p.navigation === 'top' ? 'top' : undefined
+    return this.moved.value ? '' : undefined
   }
 
   protected e5() {
-    return this.bar.value ? '' : undefined
+    return this.$p.navigation === 'top' ? 'top' : undefined
   }
 
   protected e6() {
-    return this.drawer.value ? '' : undefined
+    return this.bar.value ? '' : undefined
   }
 
   protected e7() {
-    return styles.skip
+    return this.drawer.value ? '' : undefined
   }
 
   protected e8() {
+    return this.handled.value && (this.dragging.value || this.stepping.value) ? '' : undefined
+  }
+
+  protected e9() {
+    return styles.skip
+  }
+
+  protected e10() {
     return presence(this.drawer.value)
   }
 
@@ -413,62 +528,62 @@ export class AppShell {
     focusFromScript(this.frame.value?.querySelector<HTMLElement>(':scope > main'))
   }
 
-  protected e9() {
+  protected e11() {
     return this.say.value.skipToContent ?? 'Skip to content'
   }
 
-  protected e10() {
+  protected e12() {
     return this.$.filled('banner')
   }
 
-  protected e11() {
+  protected e13() {
     if (!this.$.filled('banner')) return undefined as never
     return styles.banner
   }
 
-  protected e12() {
+  protected e14() {
     if (!this.$.filled('banner')) return undefined as never
     return presence(this.drawer.value)
   }
 
-  protected e13() {
+  protected e15() {
     return styles.sidebar
   }
 
-  protected e14() {
+  protected e16() {
     return this.uid
   }
 
-  protected e15() {
+  protected e17() {
     return this.say.value.primaryNavigation
   }
 
-  protected e16() {
+  protected e18() {
     return styles.railHead
   }
 
-  protected e17() {
+  protected e19() {
     return this.$.filled('brand')
   }
 
-  protected e18() {
+  protected e20() {
     if (!this.$.filled('brand')) return undefined as never
     return styles.brand
   }
 
-  protected e19() {
+  protected e21() {
     return styles.toggle
   }
 
-  protected e20(): ButtonProps['iconOnly'] {
+  protected e22(): ButtonProps['iconOnly'] {
     return true
   }
 
-  protected e21(): ButtonProps['icon'] {
+  protected e23(): ButtonProps['icon'] {
     return this.isCollapsed.value ? 'next' : 'previous'
   }
 
-  protected e22(): ButtonProps['label'] {
+  protected e24(): ButtonProps['label'] {
     return this.isCollapsed.value ? this.say.value.expandSidebar : this.say.value.collapseSidebar
   }
 
@@ -476,127 +591,191 @@ export class AppShell {
     this.toggle.value()
   }
 
-  protected e23() {
+  protected e25() {
     return styles.nav
   }
 
-  protected e24() {
+  protected e26() {
     return this.$.filled('sidebarFooter')
   }
 
-  protected e25() {
+  protected e27() {
     if (!this.$.filled('sidebarFooter')) return undefined as never
     return styles.sidebarFooter
   }
 
-  protected e26() {
-    return styles.topbar
-  }
-
-  protected e27() {
-    return styles.topbarSlot
-  }
-
   protected e28() {
-    return styles.drawerToggle
+    return this.handled.value
   }
 
-  protected e29(): ButtonProps['label'] {
-    return this.drawer.value ? this.say.value.closeNavigation : this.say.value.openNavigation
+  protected e29() {
+    if (!this.handled.value) return undefined as never
+    return styles.resize
   }
 
-  protected e30(): ButtonProps['expanded'] {
-    return this.drawer.value
+  protected e30() {
+    if (!this.handled.value) return undefined as never
+    return this.say.value.resizeSidebar ?? 'Resize sidebar'
   }
 
-  protected e31(): ButtonProps['aria-controls'] {
+  protected e31() {
+    if (!this.handled.value) return undefined as never
     return this.uid
   }
 
-  protected h3(): void {
-    this.drawer.value = !this.drawer.value
+  protected e32() {
+    if (!this.handled.value) return undefined as never
+    return this.dragging.value ? 'dragging' : undefined
   }
 
-  protected e32() {
-    return this.$p.topbar?.leading !== undefined
+  protected h3($event: PointerEvent): void {
+    if (!this.handled.value) return
+    this.beginDrag.value($event)
+  }
+
+  protected h4($event: PointerEvent): void {
+    if (!this.handled.value) return
+    this.moveDrag.value($event)
+  }
+
+  protected h5($event: PointerEvent): void {
+    if (!this.handled.value) return
+    this.endDrag.value($event)
+  }
+
+  protected h6($event: PointerEvent): void {
+    if (!this.handled.value) return
+    this.cancelDrag.value($event)
+  }
+
+  protected h7(): void {
+    if (!this.handled.value) return
+    this.pressHandle.value()
+  }
+
+  protected h8($event: KeyboardEvent): void {
+    if (!this.handled.value) return
+    this.stepRail.value($event)
+  }
+
+  protected h9(): void {
+    if (!this.handled.value) return
+    this.stepping.value = false
+  }
+
+  protected h10(): void {
+    if (!this.handled.value) return
+    this.stepping.value = false
   }
 
   protected e33() {
+    return styles.topbar
+  }
+
+  protected e34() {
+    return styles.topbarSlot
+  }
+
+  protected e35() {
+    return styles.drawerToggle
+  }
+
+  protected e36(): ButtonProps['label'] {
+    return this.drawer.value ? this.say.value.closeNavigation : this.say.value.openNavigation
+  }
+
+  protected e37(): ButtonProps['expanded'] {
+    return this.drawer.value
+  }
+
+  protected e38(): ButtonProps['aria-controls'] {
+    return this.uid
+  }
+
+  protected h11(): void {
+    this.drawer.value = !this.drawer.value
+  }
+
+  protected e39() {
+    return this.$p.topbar?.leading !== undefined
+  }
+
+  protected e40() {
     if (!(this.$p.topbar?.leading !== undefined)) return undefined as never
     return this.$p.topbar?.leading
   }
 
-  protected e34() {
+  protected e41() {
     return this.$p.topbar?.trailing !== undefined
   }
 
-  protected e35() {
+  protected e42() {
     if (!(this.$p.topbar?.trailing !== undefined)) return undefined as never
     return this.$p.topbar?.trailing
   }
 
-  protected e36() {
+  protected e43() {
     return this.drawer.value
   }
 
-  protected e37() {
+  protected e44() {
     if (!this.drawer.value) return undefined as never
     return styles.scrim
   }
 
-  protected e38() {
+  protected e45() {
     if (!this.drawer.value) return undefined as never
     return this.say.value.closeNavigation
   }
 
-  protected h4(): void {
+  protected h12(): void {
     if (!this.drawer.value) return
     this.drawer.value = false
   }
 
-  protected e39() {
+  protected e46() {
     return this.$p.transitionKey
   }
 
-  protected e40() {
+  protected e47() {
     return this.$p.pending
   }
 
-  protected e41() {
+  protected e48() {
     return transitions.indicator
   }
 
-  protected e42() {
+  protected e49() {
     return classes(
       styles.content,
       this.$p.transitionKey !== undefined ? transitions.page : undefined,
     )
   }
 
-  protected e43() {
+  protected e50() {
     return this.$p.contentLayout === 'page'
   }
 
-  protected e44() {
+  protected e51() {
     if (!(this.$p.contentLayout === 'page')) return undefined as never
     return styles.page
   }
 
-  protected e45() {
+  protected e52() {
     return this.$.filled('dock')
   }
 
-  protected e46() {
+  protected e53() {
     if (!this.$.filled('dock')) return undefined as never
     return styles.dock
   }
 
-  protected e47() {
+  protected e54() {
     if (!this.$.filled('dock')) return undefined as never
     return presence(this.drawer.value)
   }
 
-  protected e48() {
+  protected e55() {
     return styles.announcer
   }
 
@@ -672,6 +851,22 @@ export class AppShell {
     this.release7?.()
     const run = () => {
       void (
+        this.handled.value &&
+        markRailHandle(this.frame.value, this.handle.value, this.railBounds.value)
+      )
+    }
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+    for (const element of [this.frame.value, this.rail.value]) if (element) resize?.observe(element)
+    this.release7 = () => {
+      resize?.disconnect()
+    }
+    run()
+  }
+
+  private effect8(): void {
+    this.release8?.()
+    const run = () => {
+      void (
         this.wantsBar.value &&
         this.rail.value &&
         (this.fits.value = railFitsBar(this.rail.value, {
@@ -684,27 +879,27 @@ export class AppShell {
     for (const element of [this.rail.value])
       if (element)
         mutation?.observe(element, { childList: true, characterData: true, subtree: true })
-    this.release7 = () => {
+    this.release8 = () => {
       mutation?.disconnect()
     }
     run()
   }
 
-  private effect8(): void {
-    this.release8?.()
+  private effect9(): void {
+    this.release9?.()
     const ran = arriveAtPage(
       this.frame.value?.querySelector<HTMLElement>(':scope > main'),
       this.announcer.value,
       this.$p.transitionKey,
       this.$p.pending,
     )
-    this.release8 = () => {
+    this.release9 = () => {
       ran()
     }
   }
 
-  private effect9(): void {
-    this.release9?.()
+  private effect10(): void {
+    this.release10?.()
     const ran = agentMember({
       member: 'AppShell',
       element: () => this.rail.value,
@@ -777,7 +972,7 @@ export class AppShell {
       },
       withholds: () => [this.railToggle.value, this.drawerToggle.value],
     })
-    this.release9 = () => {
+    this.release10 = () => {
       ran()
     }
   }

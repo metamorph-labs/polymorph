@@ -9,22 +9,33 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react'
 
 import {
   anchorFocusReturns,
   arriveAtPage,
+  beginRailDrag,
   currentRailDestination,
+  dataAttrs,
   dataFlag,
+  endRailDrag,
   focusFromScript,
   goToRailDestination,
   Icon,
+  markRailHandle,
   memberAttr,
   railDestinations,
+  railDragWidth,
   railFitsBar,
+  railPress,
+  railWidthForKey,
   useAgentMember,
   type IconRole,
+  type RailBounds,
   type RailClasses,
 } from '@polymorph/react'
 import { Button } from '../controls/Button'
@@ -58,9 +69,14 @@ export interface AppShellProps {
      * The skip link's text, which is the first thing a keyboard user reaches on
      * every page. It is optional, unlike the other five, only so that hosts
      * that already pass those five still compile. A localized host passes all
-     * six.
+     * seven.
      */
     skipToContent?: string
+    /**
+     * The name of a resizable rail's handle. It is optional for the same
+     * reason as `skipToContent`.
+     */
+    resizeSidebar?: string
   }
   /** Nav content, from the vocabulary. */
   sidebar: ReactNode
@@ -106,6 +122,15 @@ export interface AppShellProps {
   collapsed?: boolean
   defaultCollapsed?: boolean
   onCollapsedChange?: (collapsed: boolean) => void
+  /**
+   * Draws a handle on the rail's end edge at frame widths. A drag on it sets
+   * the rail's width, within bounds the shell's tokens give, and the arrow
+   * keys step it. A press, or Enter, folds the rail, and on a folded rail
+   * opens it, as the collapse toggle does. The width lasts for the shell's
+   * life. The navigation on top, the drawer and the bar have no edge to drag,
+   * so none is drawn there.
+   */
+  resizable?: boolean
   /** A bounded, responsive reading surface for pages composed directly from controls. */
   contentLayout?: 'full' | 'page'
   /**
@@ -132,8 +157,13 @@ const CollapsedContext = createContext(false)
 
 const DEFAULT_SKIP_TO_CONTENT = 'Skip to content'
 
+const DEFAULT_RESIZE_SIDEBAR = 'Resize sidebar'
+
 /** The classes the recipe gives a NavItem and its label, by which an agent reads the rail. */
 const RAIL_CLASSES: RailClasses = { item: styles.navItem, label: styles.navLabel }
+
+/** The classes of the boxes the recipe sizes to a resizable rail's least and most widths. */
+const RAIL_BOUNDS: RailBounds = { least: styles.railLeast, most: styles.railMost }
 
 export function AppShellRoot({
   messages = {
@@ -154,6 +184,7 @@ export function AppShellRoot({
   collapsed: collapsedProp,
   defaultCollapsed,
   onCollapsedChange,
+  resizable = false,
   contentLayout = 'full',
   transitionKey,
   pending = false,
@@ -185,6 +216,7 @@ export function AppShellRoot({
    * no drawer.
    */
   const [drawer, setDrawer] = useState(false)
+  const frame = useRef<HTMLDivElement>(null)
   const rail = useRef<HTMLElement>(null)
   const drawerToggle = useRef<HTMLSpanElement>(null)
   const railId = useId()
@@ -338,6 +370,92 @@ export function AppShellRoot({
   }, [held, onCollapsedChange])
 
   /*
+   * The rail's handle (`resizable`). The shell holds the width the reader gave
+   * the rail for its life, and the recipe draws it within the rail's bounds,
+   * which hold whatever the window does. The engine reads the rail and its
+   * bounds from the document, turns a key or a pointer into the next width,
+   * and writes the handle's value and bounds as the rail is drawn. A width
+   * that widens a folded rail opens it, through the collapse the toggle uses,
+   * so a controlled shell hears `onCollapsedChange`.
+   *
+   * `dragging` is a drag in progress, from the pointer's first move past the
+   * press's slop, and `stepping` a key held on the handle. While either holds
+   * the root carries `data-resizing` and the column does not ease. A drag
+   * reports one opening of a folded rail, from its first width: a ref, so two
+   * moves in one frame do not both open it.
+   */
+  const handle = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState<number | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const [stepping, setStepping] = useState(false)
+  const drag = useRef(false)
+  const handled = resizable && navigation === 'rail'
+
+  useLayoutEffect(() => {
+    const frameBox = frame.current
+    const railBox = rail.current
+    if (!handled || frameBox === null || railBox === null) return
+    const mark = () => markRailHandle(frameBox, handle.current, RAIL_BOUNDS)
+    mark()
+    const observer = new ResizeObserver(mark)
+    observer.observe(frameBox)
+    observer.observe(railBox)
+    return () => observer.disconnect()
+  }, [handled])
+
+  /* A drag's width; its first opens a folded rail. */
+  function dragTo(next: number) {
+    setWidth(next)
+    if (drag.current) return
+    drag.current = true
+    if (held) toggle()
+  }
+
+  function onHandlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    drag.current = false
+    beginRailDrag(frame.current, event.nativeEvent, handle.current, RAIL_BOUNDS)
+  }
+
+  function onHandlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    const next = railDragWidth(frame.current, event.nativeEvent, handle.current)
+    if (next === null) return
+    setDragging(true)
+    dragTo(next)
+  }
+
+  function onHandlePointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+    const next = endRailDrag(frame.current, event.nativeEvent, handle.current)
+    if (next !== null) dragTo(next)
+    setDragging(false)
+  }
+
+  function onHandlePointerCancel(event: ReactPointerEvent<HTMLDivElement>) {
+    endRailDrag(frame.current, event.nativeEvent, handle.current)
+    setDragging(false)
+  }
+
+  /* A press that was no drag folds or opens the rail; the click a drag's release makes does not. */
+  function onHandleClick() {
+    if (railPress(handle.current)) toggle()
+  }
+
+  /* SplitPane's keys step the width, and Enter folds or opens the rail, as a press does. */
+  function onHandleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    if (event.key === 'Enter') {
+      event.preventDefault()
+      toggle()
+      return
+    }
+    const next = railWidthForKey(frame.current, event.nativeEvent, RAIL_BOUNDS)
+    if (next === null) return
+    event.preventDefault()
+    setStepping(true)
+    setWidth(next)
+    // A key that widens a folded rail opens it.
+    if (held) toggle()
+  }
+
+  /*
    * An agent reads the collapse and the drawer, collapses and expands the rail through the
    * shell's own toggle, and opens and closes the drawer as a press on its menu button does. The
    * collapse control is not drawn below the breakpoint or with the navigation on top, and the
@@ -407,12 +525,24 @@ export function AppShellRoot({
     <TooltipProvider>
       <CollapsedContext value={collapsed}>
         <div
+          ref={frame}
           className={styles.shell}
           data-collapsed={collapsed ? '' : undefined}
           data-moved={moved ? '' : undefined}
           data-navigation={navigation === 'top' ? 'top' : undefined}
           data-bar={bar ? '' : undefined}
           data-drawer={drawer ? '' : undefined}
+          data-resizing={handled && (dragging || stepping) ? '' : undefined}
+          /*
+           * The width the reader gave the rail, as data, as SplitPane writes its
+           * ratio: only this pattern's stylesheet reads it, and draws it within
+           * the rail's bounds.
+           */
+          style={
+            handled && width !== null
+              ? ({ '--pm-app-shell-rail': `${width}px` } as CSSProperties)
+              : undefined
+          }
           {...memberAttr('AppShell')}
         >
           {/* First in the DOM, and invisible until it receives keyboard focus.
@@ -476,6 +606,34 @@ export function AppShellRoot({
               <div className={styles.sidebarFooter}>{sidebarFooter}</div>
             )}
           </nav>
+
+          {/* The rail's handle, after the rail it resizes in the document, as
+            SplitPane's divider follows its start pane. The recipe lays it on
+            the rail's end edge and does not draw it below the breakpoint. The
+            engine writes its value and bounds, in pixels, as the rail is
+            drawn. */}
+          {handled ? (
+            <div
+              ref={handle}
+              // The part hook the conformance runner locates the handle by.
+              data-app-shell-part="handle"
+              role="separator"
+              tabIndex={0}
+              aria-label={messages.resizeSidebar ?? DEFAULT_RESIZE_SIDEBAR}
+              aria-orientation="vertical"
+              aria-controls={railId}
+              className={styles.resize}
+              {...dataAttrs({ state: dragging ? 'dragging' : undefined })}
+              onPointerDown={onHandlePointerDown}
+              onPointerMove={onHandlePointerMove}
+              onPointerUp={onHandlePointerUp}
+              onPointerCancel={onHandlePointerCancel}
+              onClick={onHandleClick}
+              onKeyDown={onHandleKeyDown}
+              onKeyUp={() => setStepping(false)}
+              onBlur={() => setStepping(false)}
+            />
+          ) : null}
 
           {/* The page draws its title, and the topbar holds the app's slots and
             the drawer's button. One that holds neither is not drawn at frame

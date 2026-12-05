@@ -14,12 +14,18 @@ import {
   agentMember,
   anchorFocusReturns,
   arriveAtPage,
+  beginRailDrag,
   currentRailDestination,
+  endRailDrag,
   focusFromScript,
   goToRailDestination,
   joinSlot,
+  markRailHandle,
   railDestinations,
+  railDragWidth,
   railFitsBar,
+  railPress,
+  railWidthForKey,
   watchEffect,
 } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/archetypes/app-shell.module.css'
@@ -82,6 +88,7 @@ export interface AppShellProps {
     closeNavigation: string
     openNavigation: string
     skipToContent?: string
+    resizeSidebar?: string
   }
   /**
    * Where the navigation is drawn at frame widths. `'rail'` is the column at the frame's start.
@@ -92,6 +99,14 @@ export interface AppShellProps {
   navigation?: 'top' | 'rail'
   onCollapsedChange?: (collapsed: boolean) => void
   pending?: boolean
+  /**
+   * Draws a handle on the rail's end edge at frame widths. A drag on it sets the rail's width,
+   * within bounds the shell's tokens give, and the arrow keys step it. A press, or Enter, folds
+   * the rail, and on a folded rail opens it, as the collapse toggle does. The width lasts for
+   * the shell's life. The navigation on top, the drawer and the bar have no edge to drag, so
+   * none is drawn there.
+   */
+  resizable?: boolean
   /**
    * Nav content, from the vocabulary.
    */
@@ -120,6 +135,7 @@ let {
   navigation = 'rail',
   onCollapsedChange,
   pending = false,
+  resizable = false,
   sidebar,
   sidebarFooter,
   topbar,
@@ -152,9 +168,13 @@ let uncontrolled = $state(defaultCollapsed ?? false)
 let drawer = $state(false)
 let fits = $state(true)
 let moved = $state(false)
+let width = $state(null as number | null)
+let dragging = $state(false)
+let stepping = $state(false)
 let announcer = $state<HTMLElement | null>(null)
 let drawerToggle = $state<HTMLElement | null>(null)
 let frame = $state<HTMLElement | null>(null)
+let handle = $state<HTMLElement | null>(null)
 let rail = $state<HTMLElement | null>(null)
 let railToggle = $state<HTMLElement | null>(null)
 const held = $derived(collapsed ?? uncontrolled)
@@ -174,6 +194,46 @@ const toggle = $derived((): void => {
   const next = !held
   uncontrolled = next
   onCollapsedChange?.(next)
+})
+const handled = $derived(resizable && navigation === 'rail')
+const railBounds = $derived({ least: styles.railLeast, most: styles.railMost })
+const dragTo = $derived((next: number): void => {
+  const first = !dragging
+  dragging = true
+  width = next
+  if (first && held) toggle()
+})
+const beginDrag = $derived((event: PointerEvent): void =>
+  beginRailDrag(frame, event, handle, railBounds),
+)
+const moveDrag = $derived((event: PointerEvent): void => {
+  const next = railDragWidth(frame, event, handle)
+  if (next !== null) dragTo(next)
+})
+const endDrag = $derived((event: PointerEvent): void => {
+  const next = endRailDrag(frame, event, handle)
+  if (next !== null) dragTo(next)
+  dragging = false
+})
+const cancelDrag = $derived((event: PointerEvent): void => {
+  endRailDrag(frame, event, handle)
+  dragging = false
+})
+const pressHandle = $derived((): void => {
+  if (railPress(handle)) toggle()
+})
+const stepRail = $derived((event: KeyboardEvent): void => {
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    toggle()
+    return
+  }
+  const next = railWidthForKey(frame, event, railBounds)
+  if (next === null) return
+  event.preventDefault()
+  stepping = true
+  width = next
+  if (held) toggle()
 })
 setContext('polymorph:AppShell', {
   get collapsed() {
@@ -248,36 +308,51 @@ let release7: (() => void) | undefined
 const effect7 = () => {
   release7?.()
   const run = () => {
+    handled && markRailHandle(frame, handle, railBounds)
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [frame, rail]) if (element) resize?.observe(element)
+  release7 = () => {
+    resize?.disconnect()
+  }
+  run()
+}
+watchEffect(effect7, { watch: () => handled })
+onDestroy(() => release7?.())
+let release8: (() => void) | undefined
+const effect8 = () => {
+  release8?.()
+  const run = () => {
     wantsBar && rail && (fits = railFitsBar(rail, { item: styles.navItem, label: styles.navLabel }))
   }
   const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
   for (const element of [rail])
     if (element) mutation?.observe(element, { childList: true, characterData: true, subtree: true })
-  release7 = () => {
+  release8 = () => {
     mutation?.disconnect()
   }
   run()
 }
-watchEffect(effect7, { watch: () => wantsBar })
-onDestroy(() => release7?.())
-let release8: (() => void) | undefined
-const effect8 = () => {
-  release8?.()
+watchEffect(effect8, { watch: () => wantsBar })
+onDestroy(() => release8?.())
+let release9: (() => void) | undefined
+const effect9 = () => {
+  release9?.()
   const ran = arriveAtPage(
     frame?.querySelector<HTMLElement>(':scope > main'),
     announcer,
     transitionKey,
     pending,
   )
-  release8 = () => {
+  release9 = () => {
     ran()
   }
 }
-watchEffect(effect8, { watch: () => [transitionKey, pending] })
-onDestroy(() => release8?.())
-let release9: (() => void) | undefined
-const effect9 = () => {
-  release9?.()
+watchEffect(effect9, { watch: () => [transitionKey, pending] })
+onDestroy(() => release9?.())
+let release10: (() => void) | undefined
+const effect10 = () => {
+  release10?.()
   const ran = agentMember({
     member: 'AppShell',
     element: () => rail,
@@ -328,12 +403,12 @@ const effect9 = () => {
     },
     withholds: () => [railToggle, drawerToggle],
   })
-  release9 = () => {
+  release10 = () => {
     ran()
   }
 }
-watchEffect(effect9)
-onDestroy(() => release9?.())
+watchEffect(effect10)
+onDestroy(() => release10?.())
 </script>
 
 {@render joined.start?.()
@@ -341,11 +416,13 @@ onDestroy(() => release9?.())
   }<div
     bind:this={frame}
     class={styles.shell}
+    style:--pm-app-shell-rail={handled && width !== null ? `${width}px` : undefined}
     data-collapsed={(isCollapsed) ? '' : undefined}
     data-moved={(moved) ? '' : undefined}
     data-navigation={(navigation === 'top') ? 'top' : undefined}
     data-bar={(bar) ? '' : undefined}
     data-drawer={(drawer) ? '' : undefined}
+    data-resizing={(handled && (dragging || stepping)) ? '' : undefined}
     data-member="app-shell"
     ><a
       class={styles.skip}
@@ -379,7 +456,28 @@ onDestroy(() => release9?.())
         }<div class={styles.sidebarFooter}>{@render sidebarFooter?.()}</div
       >{/if
     }</nav
-    ><header class={styles.topbar} inert={drawer}
+    >{#if handled
+      }<div
+        bind:this={handle}
+        class={styles.resize}
+        data-app-shell-part="handle"
+        role="separator"
+        tabindex="0"
+        aria-label={say.resizeSidebar ?? 'Resize sidebar'}
+        aria-orientation="vertical"
+        aria-controls={uid}
+        data-state={dragging ? 'dragging' : undefined}
+        onpointerdown={(event) => { beginDrag(event) }}
+        onpointermove={(event) => { moveDrag(event) }}
+        onpointerup={(event) => { endDrag(event) }}
+        onpointercancel={(event) => { cancelDrag(event) }}
+        onclick={() => { pressHandle() }}
+        onkeydown={(event) => { stepRail(event) }}
+        onkeyup={() => { stepping = false }}
+        onblur={() => { stepping = false }}
+      ></div
+    >{/if
+    }<header class={styles.topbar} inert={drawer}
       ><div class={styles.topbarSlot}
         ><span bind:this={drawerToggle} class={styles.drawerToggle}
           ><Button

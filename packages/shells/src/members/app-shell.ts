@@ -298,14 +298,16 @@ const row: Node = cond(
  * The rail's width collapses through `collapsed`, controlled or not, and the
  * parts read the collapse from the shell (`provide`): a collapsed item shows
  * its label as a Tooltip, because its text is clipped and only its glyph is
- * drawn. Below the drawer breakpoint the rail is a drawer, which the topbar's
- * button opens; it is the shell's own state, because whether the rail
- * overlays the page depends on the viewport. Opening it moves focus into the
- * rail, and closing it returns focus to the button. While it is open the rest
- * of the frame is `inert`, Escape closes it, and a window that grows past the
- * breakpoint closes it. The content region is the foundation's
- * `PageTransition`, so a new `transitionKey` replays the page's arrival
- * without remounting the page, and `pending` holds it still. A new
+ * drawn. A `resizable` rail has a handle on its end edge, a separator that a
+ * drag and the arrow keys move and that a press or Enter folds and opens; the
+ * shell holds the width for its life. Below the drawer breakpoint the rail is
+ * a drawer, which the topbar's button opens; it is the shell's own state,
+ * because whether the rail overlays the page depends on the viewport. Opening
+ * it moves focus into the rail, and closing it returns focus to the button.
+ * While it is open the rest of the frame is `inert`, Escape closes it, and a
+ * window that grows past the breakpoint closes it. The content region is the
+ * foundation's `PageTransition`, so a new `transitionKey` replays the page's
+ * arrival without remounting the page, and `pending` holds it still. A new
  * `transitionKey` also closes the drawer, because the reader chose the new
  * page from it and the shell stays mounted under the app's router, and it
  * moves focus to the new page and says its title (`arriveAtPage`).
@@ -327,6 +329,7 @@ export default describeMember({
     navigation: lit('rail'),
     compactNavigation: lit('drawer'),
     pending: 'false',
+    resizable: 'false',
   },
   state: {
     uncontrolled: 'defaultCollapsed ?? false',
@@ -338,6 +341,12 @@ export default describeMember({
     // Whether the rail has folded or opened since the shell was drawn. The recipe plays the fold's
     // motion only then, so a rail drawn folded or open does not move on its first draw.
     moved: 'false',
+    // A resizable rail: the width the reader gave it, for the shell's life, until then none; a
+    // drag in progress, from the pointer's first move past the press's slop; and a key held on
+    // the handle. While a drag or a key changes the width the column does not ease.
+    width: 'null as number | null',
+    dragging: 'false',
+    stepping: 'false',
   },
   derived: {
     held: 'collapsed ?? uncontrolled',
@@ -350,6 +359,27 @@ export default describeMember({
     say: "messages ?? { primaryNavigation: 'Primary', expandSidebar: 'Expand sidebar', collapseSidebar: 'Collapse sidebar', closeNavigation: 'Close navigation', openNavigation: 'Open navigation' }",
     toggle:
       "(): void => { const next = !held; uncontrolled = next; emit('collapsedChange', next) }",
+    // The rail's handle: drawn with the rail layout, and not along the top. The engine reads the
+    // rail and its bounds from the document, which the recipe draws two boxes as wide as, and
+    // turns a key or a pointer into the next width. A width that widens a folded rail opens it,
+    // through the toggle, so a controlled shell hears `collapsedChange`; a drag opens it once,
+    // with its first width.
+    handled: "resizable && navigation === 'rail'",
+    railBounds: '{ least: styles.railLeast, most: styles.railMost }',
+    dragTo:
+      '(next: number): void => { const first = !dragging; dragging = true; width = next; if (first && held) toggle() }',
+    beginDrag: '(event: PointerEvent): void => beginRailDrag(frame, event, handle, railBounds)',
+    moveDrag:
+      '(event: PointerEvent): void => { const next = railDragWidth(frame, event, handle); if (next !== null) dragTo(next) }',
+    endDrag:
+      '(event: PointerEvent): void => { const next = endRailDrag(frame, event, handle); if (next !== null) dragTo(next); dragging = false }',
+    cancelDrag:
+      '(event: PointerEvent): void => { endRailDrag(frame, event, handle); dragging = false }',
+    // A press that was no drag folds or opens the rail; the click a drag's release makes does not.
+    pressHandle: '(): void => { if (railPress(handle)) toggle() }',
+    // SplitPane's keys step the width, and Enter folds or opens the rail, as a press does.
+    stepRail:
+      "(event: KeyboardEvent): void => { if (event.key === 'Enter') { event.preventDefault(); toggle(); return } const next = railWidthForKey(frame, event, railBounds); if (next === null) return; event.preventDefault(); stepping = true; width = next; if (held) toggle() }",
   },
   provide: { collapsed: 'isCollapsed' },
   effects: [
@@ -386,6 +416,13 @@ export default describeMember({
     {
       resize: ['drawerToggle'],
       run: "!drawer && rail && drawerToggle && window.getComputedStyle(drawerToggle).display !== 'none' && rail.getAnimations?.().forEach((animation) => animation.finish())",
+    },
+    // A resizable rail's handle carries its value and bounds as the rail is drawn, again whenever
+    // the rail or the frame changes size: a drag, a fold and the window move them.
+    {
+      watch: 'handled',
+      resize: ['frame', 'rail'],
+      run: 'handled && markRailHandle(frame, handle, railBounds)',
     },
     // The bar counts the rail's destinations, again whenever the rail's content changes.
     {
@@ -458,7 +495,13 @@ export default describeMember({
         'data-navigation': when("navigation === 'top'", lit('top')),
         'data-bar': flag('bar'),
         'data-drawer': flag('drawer'),
+        'data-resizing': flag('handled && (dragging || stepping)'),
         ...identity('AppShell'),
+      },
+      // The width the reader gave a resizable rail, as data: only the recipe reads it, and draws
+      // it within the rail's bounds.
+      geometry: {
+        '--pm-app-shell-rail': 'handled && width !== null ? `${width}px` : undefined',
       },
     },
     [
@@ -515,6 +558,35 @@ export default describeMember({
           ]),
         ],
       ),
+      // A resizable rail's handle, after the rail in the document, as SplitPane's divider follows
+      // its start pane. The recipe lays it on the rail's end edge and does not draw it below the
+      // breakpoint; the engine writes its value and bounds.
+      cond('handled', [
+        el('div', {
+          part: 'handle',
+          class: ['resize'],
+          ref: 'handle',
+          attrs: {
+            'data-app-shell-part': lit('handle'),
+            role: lit('separator'),
+            tabindex: lit('0'),
+            'aria-label': "say.resizeSidebar ?? 'Resize sidebar'",
+            'aria-orientation': lit('vertical'),
+            'aria-controls': 'uid',
+            'data-state': "dragging ? 'dragging' : undefined",
+          },
+          on: {
+            pointerdown: run('beginDrag($event)'),
+            pointermove: run('moveDrag($event)'),
+            pointerup: run('endDrag($event)'),
+            pointercancel: run('cancelDrag($event)'),
+            click: run('pressHandle()'),
+            keydown: run('stepRail($event)'),
+            keyup: run('stepping = false'),
+            blur: run('stepping = false'),
+          },
+        }),
+      ]),
       // A topbar with nothing in it is not drawn at frame widths, or on a phone with the bar, which
       // the recipe decides: the page draws its title, and the bar holds the app's slots.
       el('header', { part: 'topbar', class: ['topbar'], attrs: { inert: 'drawer' } }, [
@@ -715,6 +787,22 @@ export default describeMember({
         ],
       },
       expect: { 'data-collapsed': '' },
+    },
+    {
+      // A separator on the rail's end edge: a drag sets the rail's width, the arrow keys step it,
+      // and a press or Enter folds the rail and opens it again.
+      name: 'resizable — a handle on the rail’s edge, which a drag widens and a press folds',
+      props: { resizable: true, topbar: { trailing: NEW_TICKET } },
+      slots: {
+        brand: [BRAND],
+        sidebar: GROUPED_NAV,
+        sidebarFooter: [USER],
+        default: [
+          content(
+            'Drag the rail’s edge to widen or narrow it, or press it to fold the rail to its glyphs.',
+          ),
+        ],
+      },
     },
     {
       name: 'no topbar slots — no empty band across the frame',

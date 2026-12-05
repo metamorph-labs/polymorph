@@ -471,6 +471,12 @@ public struct PMAppShellProps {
   public var collapsed: Bool?
   public var defaultCollapsed: Bool?
   public var onCollapsedChange: (@MainActor (Bool) -> Void)?
+  /// Draws a handle on the rail's end edge at frame widths. A drag on it sets the rail's width,
+  /// within bounds the shell's tokens give, and the arrow keys step it. A press, or Enter, folds
+  /// the rail, and on a folded rail opens it, as the collapse toggle does. The width lasts for the
+  /// shell's life. The navigation on top, the drawer and the bar have no edge to drag, so none is
+  /// drawn there.
+  public var resizable: Bool?
   /// A bounded, responsive reading surface for pages composed directly from controls.
   public var contentLayout: PMAppShellContentLayout?
   /// Presentation identity for page arrivals; does not key or remount children. A new key also
@@ -493,6 +499,7 @@ public struct PMAppShellProps {
     collapsed: Bool? = nil,
     defaultCollapsed: Bool? = nil,
     onCollapsedChange: (@MainActor (Bool) -> Void)? = nil,
+    resizable: Bool? = nil,
     contentLayout: PMAppShellContentLayout? = nil,
     transitionKey: String? = nil,
     pending: Bool? = nil,
@@ -510,6 +517,7 @@ public struct PMAppShellProps {
     self.collapsed = collapsed
     self.defaultCollapsed = defaultCollapsed
     self.onCollapsedChange = onCollapsedChange
+    self.resizable = resizable
     self.contentLayout = contentLayout
     self.transitionKey = transitionKey
     self.pending = pending

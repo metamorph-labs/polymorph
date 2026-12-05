@@ -15,6 +15,16 @@
   --pm-shell-sidebar-width: calc(var(--pm-space-10) * 2 + var(--pm-space-7));
   --pm-shell-sidebar-width-collapsed: calc(var(--pm-space-7) + var(--pm-space-5));
 
+  /* The bounds a resizable rail's handle moves it within: three quarters of the rail's width,
+     where a row's label still shows a word beside its glyph and count, and twice it, at most
+     half the window, so the content region keeps the larger share of the frame. */
+  --pm-shell-sidebar-width-min: calc(var(--pm-shell-sidebar-width) * 3 / 4);
+  --pm-shell-sidebar-width-max: min(calc(var(--pm-shell-sidebar-width) * 2), 50vw);
+
+  /* The width the reader gave a resizable rail, which the member writes on the root while it
+     holds one; until then, the rail's own width. */
+  --pm-app-shell-rail: var(--pm-shell-sidebar-width);
+
   /* Where a folded rail's glyph and avatar start, so each sits centred in the folded rail: half
      of what the rail leaves around it, after the rail's end border (1px), its folded padding
      and, for a NavItem, the item's two borders. They start there rather than being centred in
@@ -556,11 +566,98 @@
   transform: translateY(0);
 }
 
+/* The rail's handle -------------------------------------------------------------
+ *
+ * `resizable`: a separator on the rail's end edge, which a drag moves and a press folds or opens.
+ * It is a column of the frame's sidebar area, laid at the area's end and reaching `space-1` past
+ * it, so it straddles the edge, above the content region beside it. Its box is SplitPane's
+ * divider: `space-2` thick, with a hit area a small control's height wide. The hit area reaches
+ * `space-1` into the rail, short of a folded rail's glyphs, and the rest of its width into the
+ * content region's padding. At rest the rail's end border is the line; hover draws the line in
+ * the strong border colour over it, and a drag or keyboard focus draws it in the accent, 2px wide. */
+.resize {
+  composes: focusRing from '../conventions/focus.module.css';
+  position: relative;
+  z-index: var(--pm-z-raise);
+  grid-area: sidebar;
+  justify-self: end;
+  inline-size: var(--pm-space-2);
+  margin-inline-end: calc(var(--pm-space-1) * -1);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  background: transparent;
+}
+
+.resize::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--pm-space-1) - 1px);
+  inline-size: 1px;
+  content: '';
+  background: transparent;
+  transition: background-color var(--pm-motion-duration-control) var(--pm-motion-easing-standard);
+}
+
+.resize::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: var(--pm-control-height-sm);
+  content: '';
+}
+
+.resize:hover::before {
+  background: var(--pm-border-strong);
+}
+
+.resize:focus-visible::before,
+.resize[data-state='dragging']::before {
+  inline-size: 2px;
+  background: var(--pm-accent-bg);
+}
+
+/* The boxes `markRailHandle` measures the rail's bounds by, drawn in the frame out of sight for
+   as long as it takes to read their widths. */
+.railLeast,
+.railMost {
+  position: absolute;
+  visibility: hidden;
+}
+
+.railLeast {
+  inline-size: var(--pm-shell-sidebar-width-min);
+}
+
+.railMost {
+  inline-size: var(--pm-shell-sidebar-width-max);
+}
+
 /* collapsed ----------------------------------------------------------------- */
 
-/* Folding, the words fade before the column moves (`app-shell.md`, Motion), so the column and
-   the rail's padding wait for them. Opening, the column moves at once. */
+/* A resizable rail is as wide as the reader made it, within its bounds, which hold whatever the
+   window does to the most. While a drag or a key changes the width (`data-resizing`) nothing
+   eases: the edge follows the pointer, as SplitPane's divider does, and a transitioned column
+   would lag behind it. A fold or an opening still moves, because the attribute is gone by the
+   time it is drawn. Folding, the words fade before the column moves (`app-shell.md`, Motion),
+   so the column and the rail's padding wait for them. Opening, the column moves at once. */
 @media (width >= 48rem) {
+  .shell:has(> .resize) {
+    grid-template-columns:
+      clamp(
+        var(--pm-shell-sidebar-width-min),
+        var(--pm-app-shell-rail),
+        var(--pm-shell-sidebar-width-max)
+      )
+      minmax(0, 1fr);
+  }
+
+  .shell[data-resizing],
+  .shell[data-resizing] > .sidebar {
+    user-select: none;
+    transition: none;
+  }
+
   .shell[data-collapsed] {
     grid-template-columns: var(--pm-shell-sidebar-width-collapsed) minmax(0, 1fr);
     transition-delay: var(--pm-shell-words-fade);
@@ -647,6 +744,11 @@
      page, not a column of the frame, and a strip of glyphs floating over the
      content is not a useful state. */
   .toggle {
+    display: none;
+  }
+
+  /* No handle either: a drawer's width is the rail's own, and a bar has no edge to drag. */
+  .resize {
     display: none;
   }
 

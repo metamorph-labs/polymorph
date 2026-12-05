@@ -70,6 +70,16 @@ export {
   railFitsBar,
 } from './conventions/rail-destinations'
 export type { RailClasses, RailDestination } from './conventions/rail-destinations'
+export {
+  beginRailDrag,
+  endRailDrag,
+  markRailHandle,
+  railDragWidth,
+  railPress,
+  railSpan,
+  railWidthForKey,
+} from './conventions/rail-resize'
+export type { RailBounds, RailSpan } from './conventions/rail-resize'
 export { chooseListItem, currentListItem, listItems } from './conventions/list-items'
 export type { ListItemChoice } from './conventions/list-items'
 export {

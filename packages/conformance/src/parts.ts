@@ -439,6 +439,8 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     sidebar: ':scope [data-member="app-shell"] > nav',
     topbar: ':scope [data-member="app-shell"] > header',
     content: ':scope [data-member="app-shell"] > main',
+    // A resizable rail's handle, by its hook: its role and values are what the contract checks.
+    handle: ':scope [data-member="app-shell"] > [data-app-shell-part="handle"]',
   },
   Plan: {
     list: ':scope [data-member="plan"] > ol',
@@ -663,6 +665,8 @@ export const WINDOW_SIZES: Readonly<Record<string, Readonly<Record<string, Windo
  */
 export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   Button: ['onClick'],
+  // A press or Enter on a resizable rail's handle folds the rail, which `onCollapsedChange` reports.
+  AppShell: ['onCollapsedChange'],
   ProviderButton: ['onClick'],
   AvatarButton: ['onClick'],
   Input: ['onChange'],

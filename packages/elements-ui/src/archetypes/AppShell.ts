@@ -19,6 +19,7 @@ export const definition: ElementDefinition = {
     messages: 'json',
     navigation: 'string',
     pending: 'boolean',
+    resizable: 'boolean',
     topbar: 'json',
     transitionKey: 'string',
   },
@@ -38,6 +39,7 @@ export type PolyAppShellElement = MemberElement<
   | 'messages'
   | 'navigation'
   | 'pending'
+  | 'resizable'
   | 'topbar'
   | 'transitionKey'
 >

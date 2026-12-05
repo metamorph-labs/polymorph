@@ -56,7 +56,9 @@
 // `navigation`, which lays the web's rail along the top of a wide window,
 // draws nothing here: Material has no bar of first-level destinations for one
 // composable the app passes, so both frames are drawn whatever it says
-// (`undrawn.ts`).
+// (`undrawn.ts`). Nor does `resizable`, which draws a handle on the web's
+// rail: a Material navigation rail or drawer has a fixed width, so the rail
+// keeps the shell's rail width and folds through its toggle.
 //
 // The regions take the shell's tokens: the topbar `space.7 + space.6` tall on
 // `shell.topbar.bg` with its border and the raised shadow, the rail on

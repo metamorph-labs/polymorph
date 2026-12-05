@@ -273,6 +273,27 @@ export const states: ComponentStates = {
       expect: { 'data-collapsed': '' },
     },
     {
+      // A separator on the rail's end edge: a drag sets the rail's width, the arrow keys step
+      // it, and a press or Enter folds the rail and opens it again.
+      name: 'resizable — a handle on the rail’s edge, which a drag widens and a press folds',
+      render: () => (
+        <AppShell
+          resizable
+          brand={BRAND}
+          sidebar={<GroupedNav />}
+          sidebarFooter={<User />}
+          topbar={{ trailing: <Button size="sm" icon="add" label="New ticket" /> }}
+        >
+          <Stack gap={4} p={6}>
+            <p>
+              Drag the rail&rsquo;s edge to widen or narrow it, or press it to fold the rail to its
+              glyphs.
+            </p>
+          </Stack>
+        </AppShell>
+      ),
+    },
+    {
       name: 'no topbar slots — no empty band across the frame',
       render: () => (
         <AppShell brand={BRAND} sidebar={<Nav />}>
@@ -666,7 +687,9 @@ export const states: ComponentStates = {
    * design: whether the rail overlays the page depends on the viewport. Below
    * `48rem` the topbar gets a `menu` button that sets this attribute. A fixture
    * cannot render that state at gallery width, and this list exists for such
-   * states.
+   * states. `[data-resizing]` on the root and the handle's
+   * `[data-state="dragging"]` are here for the same reason: only a drag or a
+   * key held on the handle sets them.
    */
   requiredSelectors: [
     '[data-collapsed]',
@@ -674,6 +697,8 @@ export const states: ComponentStates = {
     '[data-drawer]',
     '[data-navigation="top"]',
     '[data-bar]',
+    '[data-resizing]',
+    '[data-state="dragging"]',
     ':hover',
     ':focus-visible',
   ],

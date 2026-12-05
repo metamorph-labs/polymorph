@@ -137,6 +137,41 @@ export const states: ComponentStates = {
       expect: { 'data-collapsed': '' },
     },
     {
+      name: 'resizable — a handle on the rail’s edge, which a drag widens and a press folds',
+      html: `<poly-app-shell resizable>
+  <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>
+  <poly-app-shell-nav-group slot="sidebar" label="Platform">
+    <poly-app-shell-nav-item icon="inbox" label="Inbox" current>
+      <poly-badge slot="end">12</poly-badge>
+    </poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="add" label="New ticket"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="archive" label="Archive"></poly-app-shell-nav-item>
+  </poly-app-shell-nav-group>
+  <poly-app-shell-nav-group slot="sidebar" label="Workspace">
+    <poly-app-shell-nav-item icon="team" label="Members"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="settings" label="Settings"></poly-app-shell-nav-item>
+  </poly-app-shell-nav-group>
+  <poly-app-shell-user-card slot="sidebar-footer" name="Rowan Ellis" detail="rowan@relay.example">
+    <poly-menu slot="end" align="end">
+      <poly-button slot="trigger" variant="ghost" tone="neutral" size="sm" icon-only icon="overflow" label="Account"></poly-button>
+    </poly-menu>
+  </poly-app-shell-user-card>
+  <poly-stack gap="4" p="6">
+    <p>Drag the rail’s edge to widen or narrow it, or press it to fold the rail to its glyphs.</p>
+  </poly-stack>
+  <poly-button slot="topbar.trailing" size="sm" icon="add" label="New ticket"></poly-button>
+</poly-app-shell>`,
+      subject: 'poly-app-shell',
+      setup: (find) => {
+        const e0 = find('poly-menu', 0)
+        e0.items = [
+          { label: 'Account settings', icon: 'settings', onSelect: () => {} },
+          { kind: 'separator' },
+          { label: 'Sign out', icon: 'back', tone: 'danger', onSelect: () => {} },
+        ]
+      },
+    },
+    {
       name: 'no topbar slots — no empty band across the frame',
       html: `<poly-app-shell>
   <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>

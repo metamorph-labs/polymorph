@@ -13,8 +13,8 @@ class PMUnsupportedAlertIcon
 
 /**
  * `AppShell.messages`: `{ primaryNavigation: string; expandSidebar: string; collapseSidebar:
- * string; closeNavigation: string; openNavigation: string; skipToContent?: string | undefined; } |
- * undefined` — an inline object type.
+ * string; closeNavigation: string; openNavigation: string; skipToContent?: string | undefined;
+ * resizeSidebar?: string | undefined; } | undefined` — an inline object type.
  */
 class PMUnsupportedAppShellMessages
 
@@ -66,7 +66,7 @@ val PMUnsupported.props: List<PMUnsupportedProp>
 
 private val unsupportedProps: List<PMUnsupportedProp> = listOf(
     PMUnsupportedProp(member = "Alert", prop = "icon", typescript = "false", reason = "a single boolean literal, which `Boolean` would widen"),
-    PMUnsupportedProp(member = "AppShell", prop = "messages", typescript = "{ primaryNavigation: string; expandSidebar: string; collapseSidebar: string; closeNavigation: string; openNavigation: string; skipToContent?: string | undefined; } | undefined", reason = "an inline object type"),
+    PMUnsupportedProp(member = "AppShell", prop = "messages", typescript = "{ primaryNavigation: string; expandSidebar: string; collapseSidebar: string; closeNavigation: string; openNavigation: string; skipToContent?: string | undefined; resizeSidebar?: string | undefined; } | undefined", reason = "an inline object type"),
     PMUnsupportedProp(member = "Input", prop = "controlRef", typescript = "Ref<HTMLInputElement> | undefined", reason = "the generic type `Ref<…>`"),
     PMUnsupportedProp(member = "Input", prop = "onCompositionEnd", typescript = "CompositionEventHandler<HTMLInputElement> | undefined", reason = "the generic type `CompositionEventHandler<…>`"),
     PMUnsupportedProp(member = "Input", prop = "onCompositionStart", typescript = "CompositionEventHandler<HTMLInputElement> | undefined", reason = "the generic type `CompositionEventHandler<…>`"),

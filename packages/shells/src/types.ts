@@ -182,6 +182,13 @@ export const ENGINE_HELPERS: readonly string[] = [
   'goToRailDestination',
   // Whether the rail's destinations fit the bar AppShell draws on a phone.
   'railFitsBar',
+  // How a resizable AppShell's handle moves its rail, and whether a click on it is a press.
+  'beginRailDrag',
+  'endRailDrag',
+  'markRailHandle',
+  'railDragWidth',
+  'railPress',
+  'railWidthForKey',
   // The application's navigation, which the application provider gives every member that routes.
   'appNavigation',
   // What an agent picks in a List, read from the list in the document, and how.
