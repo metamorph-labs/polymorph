@@ -435,6 +435,19 @@ ol.layout {
   .grid[data-columns='12'] > * {
     grid-column: span 2;
   }
+
+  /* A last cell that is alone on its row takes the whole row. Three cards at a
+     ceiling of three fold to two columns here, and the third would otherwise
+     sit at half width beside nothing. Only this band needs the rule: at the
+     full count the author chose the columns, and below the band every cell
+     already takes the row. The step of each `nth-child` is the band's column
+     count, so the cell matched is the first of its row and the last of all. */
+  .grid[data-columns='3'] > :last-child:nth-child(2n + 1),
+  .grid[data-columns='4'] > :last-child:nth-child(2n + 1),
+  .grid[data-columns='6'] > :last-child:nth-child(3n + 1),
+  .grid[data-columns='12'] > :last-child:nth-child(6n + 1) {
+    grid-column: span 12;
+  }
 }
 
 /* One column, whatever the ceiling. The selector uses `[data-columns]` so its

@@ -344,6 +344,31 @@ describe('Grid — the ceiling adapts to the container', () => {
     }
   })
 
+  it('gives a last cell that is alone on its row the whole row, in the middle band only', () => {
+    function lastOf(width: number, columns: GridColumns, count: number) {
+      const host = fixedWidthHost(width)
+      const root = mount(
+        <Grid columns={columns} gap={0}>
+          <Cells count={count} />
+        </Grid>,
+        host,
+      )
+      const share = root.lastElementChild!.getBoundingClientRect().width / width
+      host.remove()
+      return share
+    }
+    // One more cell than fills the rows: 3 or 5 at two columns, 4 at three, 7 at six.
+    expect(lastOf(MID, 3, 3)).toBeCloseTo(1, 2)
+    expect(lastOf(MID, 4, 5)).toBeCloseTo(1, 2)
+    expect(lastOf(MID, 6, 4)).toBeCloseTo(1, 2)
+    expect(lastOf(MID, 12, 7)).toBeCloseTo(1, 2)
+    // A last row that is full, or only part empty, keeps its tracks.
+    expect(lastOf(MID, 3, 4)).toBeCloseTo(1 / 2, 2)
+    expect(lastOf(MID, 6, 5)).toBeCloseTo(1 / 3, 2)
+    // At the full count the columns are the author's, so the cell keeps its track.
+    expect(lastOf(WIDE, 3, 4)).toBeCloseTo(1 / 3, 2)
+  })
+
   it('falls to a single column when there is room for one', () => {
     for (const columns of CEILINGS) {
       const { root, host } = gridAt(NARROW, columns)

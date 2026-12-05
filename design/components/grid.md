@@ -34,6 +34,10 @@ different widths at the same moment (members adapt to their container, `docs/lay
 | `28rem`–`44rem` | `ceil(N/2)` | 1 · 1 · 2 · 2 · 3 · 6 |
 | < `28rem` | 1 | 1 · 1 · 1 · 1 · 1 · 1 |
 
+In the middle band a last cell that is alone on its row takes the whole row. Three cells at
+`columns={3}` draw as two and then one at full width, not one at half width beside nothing. At
+the full count the columns are the author's, so a last cell keeps its track there.
+
 `44rem` / `28rem` are rem literals with a comment in the stylesheet, not tokens. A breakpoint
 is geometry, not theme. One that scaled with density would change the layout for a user who
 only changed how compact their controls are (the shell's reasoning; `docs/layout.md`).
