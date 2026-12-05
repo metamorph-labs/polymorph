@@ -114,13 +114,6 @@ export function HomePage() {
       </Section>
 
       <Section
-        title="Get started"
-        lede="Add Polymorph to your agent, or start a new app for the web, iOS or Android."
-      >
-        <AgentSetup />
-      </Section>
-
-      <Section
         title="Generative UI"
         lede="Let your agents generate interactive UI on the fly. A model answers with a screen made of your components, in your look."
       >
@@ -146,6 +139,16 @@ export function HomePage() {
 
       <Section title="Also in the box">
         <Features />
+      </Section>
+
+      {/* Last, so a reader who has seen what the system does ends on how to
+          start. The hero's button takes a reader who is ready sooner to the
+          install page. */}
+      <Section
+        title="Get started"
+        lede="Add Polymorph to your agent, or start a new app for the web, iOS or Android."
+      >
+        <AgentSetup />
       </Section>
     </Stack>
   )
