@@ -131,7 +131,7 @@ export default describeMember({
                     [
                       member(
                         'CodeBlock',
-                        { label: 'messages.input' },
+                        { label: 'messages.input', language: 'inputLanguage' },
                         { slots: { default: [text('input')] } },
                       ),
                     ],

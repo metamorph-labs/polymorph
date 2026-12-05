@@ -27,6 +27,11 @@ import { CodeBlock, type CodeBlockProps } from './CodeBlock'
 [copyable]="e2()"
 [pmOverrides]="overrides()"
 >{{ e3() }}</pm-code-block>}
+@case (3) {<pm-code-block
+language="ts"
+[copyable]="e4()"
+[pmOverrides]="overrides()"
+>{{ e5() }}</pm-code-block>}
 }`,
 })
 export class CodeBlockStates {
@@ -44,6 +49,14 @@ export class CodeBlockStates {
   protected e3() {
     return 'pnpm add @polymorph/react-ui'
   }
+
+  protected e4(): CodeBlockProps['copyable'] {
+    return true
+  }
+
+  protected e5() {
+    return '// Greets one person.\nexport function greet(name: string): string {\n  return `Hello, ${name}`.repeat(1)\n}'
+  }
 }
 
 export const states: ComponentStates = {
@@ -56,5 +69,6 @@ export const states: ComponentStates = {
       expect: { 'data-overflowing': '', tabindex: '0', role: 'region' },
     },
     { name: 'copyable — the corner control, named "Copy"' },
+    { name: 'highlighted — TypeScript in the code colours' },
   ],
 }

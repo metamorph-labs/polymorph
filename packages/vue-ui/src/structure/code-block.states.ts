@@ -42,5 +42,18 @@ export const states: ComponentStates = {
           { default: () => ['pnpm add @polymorph/react-ui'] },
         ),
     },
+    {
+      name: 'highlighted — TypeScript in the code colours',
+      render: (overrides = {}) =>
+        h(
+          CodeBlock,
+          { language: 'ts', copyable: true, ...overrides },
+          {
+            default: () => [
+              '// Greets one person.\nexport function greet(name: string): string {\n  return `Hello, ${name}`.repeat(1)\n}',
+            ],
+          },
+        ),
+    },
   ],
 }

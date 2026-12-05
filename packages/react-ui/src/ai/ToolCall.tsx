@@ -53,6 +53,11 @@ export interface ToolCallProps {
   status: ToolCallStatus
   /** The arguments, rendered as JsonTree for a value or as CodeBlock for a string. */
   input?: unknown
+  /**
+   * The language a string `input` is written in, such as `'bash'` for a command or `'sql'` for a
+   * query, which its CodeBlock highlights (CodeBlock's `language`).
+   */
+  inputLanguage?: string
   /** The result, such as a CodeBlock, a JsonTree or a Markdown. */
   output?: ReactNode
   /** The app's text for a failure or a refusal. */
@@ -104,6 +109,7 @@ export function ToolCall({
   summary,
   status,
   input,
+  inputLanguage,
   output,
   message,
   icon = 'tool',
@@ -183,7 +189,9 @@ export function ToolCall({
               <div className={styles.section}>
                 <span className={styles.heading}>{messages.input}</span>
                 {typeof input === 'string' ? (
-                  <CodeBlock label={messages.input}>{input}</CodeBlock>
+                  <CodeBlock label={messages.input} language={inputLanguage}>
+                    {input}
+                  </CodeBlock>
                 ) : (
                   <JsonTree data={input} label={messages.input} defaultDepth={1} />
                 )}

@@ -37,5 +37,15 @@ export const states: ComponentStates = {
         </CodeBlock>
       ),
     },
+    {
+      name: 'highlighted — TypeScript in the code colours',
+      render: (overrides = {}) => (
+        <CodeBlock language="ts" copyable={true} {...overrides}>
+          {
+            '// Greets one person.\nexport function greet(name: string): string {\n  return `Hello, ${name}`.repeat(1)\n}'
+          }
+        </CodeBlock>
+      ),
+    },
   ],
 }

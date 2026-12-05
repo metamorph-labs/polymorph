@@ -136,6 +136,19 @@ export const states: ComponentStates = {
       expect: { 'aria-label': 'Workspace configuration' },
     },
     {
+      name: 'lines — a language, the code colours once its grammar arrives',
+      render: () => (
+        <Diff
+          display="lines"
+          label="Workspace configuration"
+          language="json"
+          before={CONFIGURATION_BEFORE}
+          after={CONFIGURATION_AFTER}
+        />
+      ),
+      expect: { 'aria-label': 'Workspace configuration' },
+    },
+    {
       name: 'lines — a list of ids, one on each line',
       render: () => (
         <Diff

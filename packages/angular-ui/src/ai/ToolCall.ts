@@ -62,6 +62,11 @@ export interface ToolCallProps {
    */
   input?: unknown
   /**
+   * The language a string `input` is written in, such as `'bash'` for a command or `'sql'` for a
+   * query, which its CodeBlock highlights (CodeBlock's `language`).
+   */
+  inputLanguage?: string
+  /**
    * The app's text for a failure or a refusal.
    */
   message?: string
@@ -140,20 +145,21 @@ size="sm"
 >{{ e25() }}</span>
 @if (e26()) {<pm-code-block
 [label]="e27()"
->{{ e28() }}</pm-code-block>} @else {<pm-json-tree
-[data]="e29()"
-[label]="e30()"
-[defaultDepth]="e31()"
+[language]="e28()"
+>{{ e29() }}</pm-code-block>} @else {<pm-json-tree
+[data]="e30()"
+[label]="e31()"
+[defaultDepth]="e32()"
 ></pm-json-tree>}</div>}
-@if (e32()) {<div
-[attr.class]="e33()"
-><span
+@if (e33()) {<div
 [attr.class]="e34()"
->{{ e35() }}</span>
+><span
+[attr.class]="e35()"
+>{{ e36() }}</span>
 <ng-container [pmSlotOutlet]="'output'" [pmSlotOf]="$" /></div>}
-@if (e36()) {<p
-[attr.class]="e37()"
->{{ e38() }}</p>}</div></div>}</div>`,
+@if (e37()) {<p
+[attr.class]="e38()"
+>{{ e39() }}</p>}</div></div>}</div>`,
 })
 export class ToolCall {
   readonly defaultOpen = input<
@@ -177,6 +183,11 @@ export class ToolCall {
    * The arguments, rendered as JsonTree for a value or as CodeBlock for a string.
    */
   readonly input = input<ToolCallProps['input']>(undefined)
+  /**
+   * The language a string `input` is written in, such as `'bash'` for a command or `'sql'` for a
+   * query, which its CodeBlock highlights (CodeBlock's `language`).
+   */
+  readonly inputLanguage = input<ToolCallProps['inputLanguage']>(undefined)
   /**
    * The app's text for a failure or a refusal.
    */
@@ -238,6 +249,7 @@ export class ToolCall {
       duration: () => this.duration(),
       icon: () => this.icon(),
       input: () => this.input(),
+      inputLanguage: () => this.inputLanguage(),
       message: () => this.message(),
       messages: () => this.messages(),
       name: () => this.name(),
@@ -444,69 +456,76 @@ export class ToolCall {
     return this.$p.messages.input
   }
 
-  protected e28() {
+  protected e28(): CodeBlockProps['language'] {
+    if (!this.hasBody.value) return undefined as never
+    if (!(this.$p.input !== undefined)) return undefined as never
+    if (!(typeof this.$p.input === 'string')) return undefined as never
+    return this.$p.inputLanguage
+  }
+
+  protected e29() {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.input !== undefined)) return undefined as never
     if (!(typeof this.$p.input === 'string')) return undefined as never
     return this.$p.input
   }
 
-  protected e29(): JsonTreeProps['data'] {
+  protected e30(): JsonTreeProps['data'] {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.input !== undefined)) return undefined as never
     if (typeof this.$p.input === 'string') return undefined as never
     return this.$p.input
   }
 
-  protected e30(): JsonTreeProps['label'] {
+  protected e31(): JsonTreeProps['label'] {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.input !== undefined)) return undefined as never
     if (typeof this.$p.input === 'string') return undefined as never
     return this.$p.messages.input
   }
 
-  protected e31(): JsonTreeProps['defaultDepth'] {
+  protected e32(): JsonTreeProps['defaultDepth'] {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.input !== undefined)) return undefined as never
     if (typeof this.$p.input === 'string') return undefined as never
     return 1
   }
 
-  protected e32() {
-    if (!this.hasBody.value) return undefined as never
-    return this.$.filled('output')
-  }
-
   protected e33() {
     if (!this.hasBody.value) return undefined as never
-    if (!this.$.filled('output')) return undefined as never
-    return styles.section
+    return this.$.filled('output')
   }
 
   protected e34() {
     if (!this.hasBody.value) return undefined as never
     if (!this.$.filled('output')) return undefined as never
-    return styles.heading
+    return styles.section
   }
 
   protected e35() {
     if (!this.hasBody.value) return undefined as never
     if (!this.$.filled('output')) return undefined as never
-    return this.$p.messages.output
+    return styles.heading
   }
 
   protected e36() {
     if (!this.hasBody.value) return undefined as never
-    return this.$p.message !== undefined
+    if (!this.$.filled('output')) return undefined as never
+    return this.$p.messages.output
   }
 
   protected e37() {
+    if (!this.hasBody.value) return undefined as never
+    return this.$p.message !== undefined
+  }
+
+  protected e38() {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.message !== undefined)) return undefined as never
     return styles.message
   }
 
-  protected e38() {
+  protected e39() {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.message !== undefined)) return undefined as never
     return this.$p.message

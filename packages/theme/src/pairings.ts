@@ -316,11 +316,11 @@ function boundaryPairings(
 
 /**
  * The surfaces highlighted code is drawn on: the code surface CodeBlock and
- * Diff draw, `bg.subtle`, and the washes of a Diff's added and removed lines.
- * Each kind's colour (`CODE_COLORS`) is held to its text floor on each of
- * them, in both modes.
+ * Diff draw, `bg.subtle`. A Diff's added and removed washes stop at the
+ * marker cell, so its code is on the code surface too. Each kind's colour
+ * (`CODE_COLORS`) is held to its text floor on each of them, in both modes.
  */
-export const CODE_SURFACES: readonly ColorRole[] = ['bg.subtle', 'success.subtle', 'danger.subtle']
+export const CODE_SURFACES: readonly ColorRole[] = ['bg.subtle']
 
 /**
  * The floor each kind of code token is read at. A comment is supporting text,
@@ -516,8 +516,9 @@ const BASE_PAIRINGS: readonly Pairing[] = [
 /**
  * Highlighted code: each kind's colour on each surface code is drawn on
  * (`CODE_SURFACES`). A pair the table above already holds at the same floor or
- * a higher one is held once. Text of no kind is `text.primary`, which the Diff
- * washes hold at the body floor above.
+ * a higher one is held once, so with today's map every pair is one the table
+ * already holds; a kind mapped to another role brings its pairs here. Text of
+ * no kind is `text.primary`, held at the body floor above.
  */
 function codePairings(held: readonly Pairing[]): readonly Pairing[] {
   const pairs = CODE_TOKEN_KINDS.flatMap((kind) =>

@@ -151,20 +151,19 @@ describe('the code colours in a more-contrast partner', () => {
     }
   })
 
-  it('are audited like every text pair, so a string unreadable on a removed line is a fault', () => {
-    // The audit admission runs on the partner as on the palette. A removed
-    // line's wash as dark as the string colour fails only where the two meet.
+  it('are audited like every text pair, so a string unreadable on the code surface is a fault', () => {
+    // The audit admission runs on the partner as on the palette.
     const theme = resolveTheme(composeTheme(parseSystem(SYSTEM), parsePalette(STRONG)))
     const doctored = {
       ...theme,
       color: {
         ...theme.color,
-        light: { ...theme.color.light, 'danger.subtle': theme.color.light['success.text'] },
+        light: { ...theme.color.light, 'bg.subtle': theme.color.light['success.text'] },
       },
     }
     const faults = auditResolvedTheme(doctored).map((fault) => fault.message)
     expect(
-      faults.some((message) => message.includes('success.text') && message.includes('danger.subtle')),
+      faults.some((message) => message.includes('success.text') && message.includes('bg.subtle')),
       faults.join('\n'),
     ).toBe(true)
   })

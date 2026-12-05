@@ -13,10 +13,13 @@ import {
   SlotOutlet,
   SlotTemplate,
   cell,
+  codeTokens,
   elementRef,
+  loadCodeLanguage,
   measured,
   useMember,
   watchEffect,
+  type Each,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/structure/code-block.module.css'
 import { Button, type ButtonProps } from '../controls/Button'
@@ -40,6 +43,13 @@ export interface CodeBlockProps {
    * block'`, and apps pass a localized one.
    */
   label?: string
+  /**
+   * The language the code is written in, such as `'ts'`, `'python'` or a fence's info string,
+   * which draws its keywords, strings, numbers, functions, comments and punctuation in the
+   * theme's code colours. None, or a language the system does not highlight, draws the code in
+   * one colour.
+   */
+  language?: string
 }
 
 /** Verbatim code. */
@@ -63,31 +73,35 @@ export interface CodeBlockProps {
 [attr.aria-label]="e9()"
 data-member="code-block"
 [pmRef]="block"
-><code><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></code></pre>
+><code>@if (e10()) {@for (run of e11(); track e12($index); let index = $index) {@if (e13(run)) {<span
+[attr.data-token]="e14(run)"
+>{{ e15(run) }}</span>} @else {{{ e16(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre>
 <div
-[attr.class]="e10()"
+[attr.class]="e17()"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e11()"
-[icon]="e12()"
-[label]="e13()"
+[iconOnly]="e18()"
+[icon]="e19()"
+[label]="e20()"
 (click)="h1()"
 ></pm-button></div>
 <span
-[attr.class]="e14()"
+[attr.class]="e21()"
 aria-live="polite"
->{{ e15() }}</span></div>} @else {<pre
-[attr.class]="e16()"
-[attr.data-overflowing]="e17()"
-[attr.data-copyable]="e18()"
-[attr.tabindex]="e19()"
-[attr.role]="e20()"
-[attr.aria-label]="e21()"
+>{{ e22() }}</span></div>} @else {<pre
+[attr.class]="e23()"
+[attr.data-overflowing]="e24()"
+[attr.data-copyable]="e25()"
+[attr.tabindex]="e26()"
+[attr.role]="e27()"
+[attr.aria-label]="e28()"
 data-member="code-block"
 [pmRef]="block"
-><code><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></code></pre>}`,
+><code>@if (e29()) {@for (run of e30(); track e31($index); let index = $index) {@if (e32(run)) {<span
+[attr.data-token]="e33(run)"
+>{{ e34(run) }}</span>} @else {{{ e35(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre>}`,
 })
 export class CodeBlock {
   /**
@@ -125,6 +139,13 @@ export class CodeBlock {
     'Code block',
     { transform: (value: CodeBlockProps['label']) => (value === undefined ? 'Code block' : value) },
   )
+  /**
+   * The language the code is written in, such as `'ts'`, `'python'` or a fence's info string,
+   * which draws its keywords, strings, numbers, functions, comments and punctuation in the
+   * theme's code colours. None, or a language the system does not highlight, draws the code in
+   * one colour.
+   */
+  readonly language = input<CodeBlockProps['language']>(undefined)
   protected readonly $ = useMember({
     events: [],
     props: {
@@ -132,13 +153,20 @@ export class CodeBlock {
       copyable: () => this.copyable(),
       copyLabel: () => this.copyLabel(),
       label: () => this.label(),
+      language: () => this.language(),
     },
   })
   protected readonly $p = this.$.props
   protected readonly overflowing = cell(() => false)
   protected readonly copied = cell(() => false)
   protected readonly copies = cell(() => 0)
+  protected readonly loaded = cell(() => undefined as string | undefined)
   protected readonly block = elementRef<HTMLElement>()
+  protected readonly runs = measured(() =>
+    this.loaded.value !== undefined && this.loaded.value === this.$p.language
+      ? codeTokens(this.$.text('default'), this.$p.language)
+      : undefined,
+  )
   protected readonly copy = measured(
     () => () =>
       void navigator.clipboard.writeText(this.$.text('default')).then(
@@ -164,6 +192,11 @@ export class CodeBlock {
       () => this.copies.value,
       () => this.effect2(),
       false,
+    )
+    watchEffect(
+      () => this.$p.language,
+      () => this.effect3(),
+      true,
     )
   }
 
@@ -213,20 +246,62 @@ export class CodeBlock {
 
   protected e10() {
     if (!this.$p.copyable) return undefined as never
+    return this.runs.value !== undefined
+  }
+
+  e11() {
+    if (!this.$p.copyable) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    return this.runs.value ?? []
+  }
+
+  protected e12(index: number) {
+    return index
+  }
+
+  protected e13(run: Each<ReturnType<CodeBlock['e11']>>) {
+    if (!this.$p.copyable) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    return run.kind !== undefined
+  }
+
+  protected e14(run: Each<ReturnType<CodeBlock['e11']>>) {
+    if (!this.$p.copyable) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    if (!(run.kind !== undefined)) return undefined as never
+    return run.kind
+  }
+
+  protected e15(run: Each<ReturnType<CodeBlock['e11']>>) {
+    if (!this.$p.copyable) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    if (!(run.kind !== undefined)) return undefined as never
+    return run.text
+  }
+
+  protected e16(run: Each<ReturnType<CodeBlock['e11']>>) {
+    if (!this.$p.copyable) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    if (run.kind !== undefined) return undefined as never
+    return run.text
+  }
+
+  protected e17() {
+    if (!this.$p.copyable) return undefined as never
     return styles.control
   }
 
-  protected e11(): ButtonProps['iconOnly'] {
+  protected e18(): ButtonProps['iconOnly'] {
     if (!this.$p.copyable) return undefined as never
     return true
   }
 
-  protected e12(): ButtonProps['icon'] {
+  protected e19(): ButtonProps['icon'] {
     if (!this.$p.copyable) return undefined as never
     return this.copied.value ? 'confirm' : 'copy'
   }
 
-  protected e13(): ButtonProps['label'] {
+  protected e20(): ButtonProps['label'] {
     if (!this.$p.copyable) return undefined as never
     return this.$p.copyLabel
   }
@@ -236,44 +311,86 @@ export class CodeBlock {
     this.copy.value()
   }
 
-  protected e14() {
+  protected e21() {
     if (!this.$p.copyable) return undefined as never
     return styles.reader
   }
 
-  protected e15() {
+  protected e22() {
     if (!this.$p.copyable) return undefined as never
     return this.copied.value ? this.$p.copiedLabel : ''
   }
 
-  protected e16() {
+  protected e23() {
     if (this.$p.copyable) return undefined as never
     return styles.block
   }
 
-  protected e17() {
+  protected e24() {
     if (this.$p.copyable) return undefined as never
     return this.overflowing.value ? '' : undefined
   }
 
-  protected e18() {
+  protected e25() {
     if (this.$p.copyable) return undefined as never
     return this.$p.copyable ? '' : undefined
   }
 
-  protected e19() {
+  protected e26() {
     if (this.$p.copyable) return undefined as never
     return this.overflowing.value ? 0 : undefined
   }
 
-  protected e20() {
+  protected e27() {
     if (this.$p.copyable) return undefined as never
     return this.overflowing.value ? 'region' : undefined
   }
 
-  protected e21() {
+  protected e28() {
     if (this.$p.copyable) return undefined as never
     return this.overflowing.value ? this.$p.label : undefined
+  }
+
+  protected e29() {
+    if (this.$p.copyable) return undefined as never
+    return this.runs.value !== undefined
+  }
+
+  e30() {
+    if (this.$p.copyable) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    return this.runs.value ?? []
+  }
+
+  protected e31(index: number) {
+    return index
+  }
+
+  protected e32(run: Each<ReturnType<CodeBlock['e30']>>) {
+    if (this.$p.copyable) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    return run.kind !== undefined
+  }
+
+  protected e33(run: Each<ReturnType<CodeBlock['e30']>>) {
+    if (this.$p.copyable) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    if (!(run.kind !== undefined)) return undefined as never
+    return run.kind
+  }
+
+  protected e34(run: Each<ReturnType<CodeBlock['e30']>>) {
+    if (this.$p.copyable) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    if (!(run.kind !== undefined)) return undefined as never
+    return run.text
+  }
+
+  protected e35(run: Each<ReturnType<CodeBlock['e30']>>) {
+    if (this.$p.copyable) return undefined as never
+    if (!(this.runs.value !== undefined)) return undefined as never
+    if (run.kind !== undefined) return undefined as never
+    return run.text
   }
 
   private effect1(): void {
@@ -301,5 +418,12 @@ export class CodeBlock {
       this.copied.value = false
     }, 2000)
     this.release2 = () => clearTimeout(timer)
+  }
+
+  private effect3(): void {
+    ;((asked) =>
+      void loadCodeLanguage(asked).then((ready) => {
+        this.loaded.value = ready && asked === this.$p.language ? asked : this.loaded.value
+      }))(this.$p.language)
   }
 }

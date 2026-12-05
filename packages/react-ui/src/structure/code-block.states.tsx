@@ -8,6 +8,12 @@ import { CodeBlock } from './CodeBlock'
  * is a real measurement. Its absence on the first entry is the opposite case.
  */
 
+/** A few lines with a comment, keywords, a string, a number, a call and punctuation. */
+const TYPESCRIPT = `// Greets one person.
+export function greet(name: string): string {
+  return \`Hello, \${name}\`.repeat(1)
+}`
+
 const WIDE_LINE =
   'polymorph add button dialog drawer command popover menu tabs tooltip toast alert card ' +
   'accordion badge avatar separator kbd spinner progress stepper skeleton table data-table ' +
@@ -34,6 +40,14 @@ pnpm proof`}</CodeBlock>
     {
       name: 'copyable — the corner control, named "Copy"',
       render: () => <CodeBlock copyable>pnpm add @polymorph/react-ui</CodeBlock>,
+    },
+    {
+      name: 'highlighted — TypeScript in the code colours',
+      render: () => (
+        <CodeBlock language="ts" copyable>
+          {TYPESCRIPT}
+        </CodeBlock>
+      ),
     },
   ],
 

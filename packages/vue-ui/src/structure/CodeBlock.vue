@@ -17,7 +17,7 @@ import {
   watch,
 } from 'vue'
 
-import { useTrackedSlots } from '@polymorph/vue'
+import { codeTokens, loadCodeLanguage, useTrackedSlots } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/code-block.module.css'
 import Button from '../controls/Button.vue'
 
@@ -39,6 +39,13 @@ export interface CodeBlockProps {
    * block'`, and apps pass a localized one.
    */
   label?: string
+  /**
+   * The language the code is written in, such as `'ts'`, `'python'` or a fence's info string,
+   * which draws its keywords, strings, numbers, functions, comments and punctuation in the
+   * theme's code colours. None, or a language the system does not highlight, draws the code in
+   * one colour.
+   */
+  language?: string
 }
 
 defineOptions({ name: 'CodeBlock', inheritAttrs: false })
@@ -66,7 +73,13 @@ const slotText = (slot: ((...args: never[]) => unknown) | undefined): string => 
 const overflowing = ref(false)
 const copied = ref(false)
 const copies = ref(0)
+const loaded = ref(undefined as string | undefined)
 const block = useTemplateRef<HTMLElement>('block')
+const runs = computed(() =>
+  loaded.value !== undefined && loaded.value === props.language
+    ? codeTokens(slotText(slots.default), props.language)
+    : undefined,
+)
 const copy = computed(
   () => () =>
     void navigator.clipboard.writeText(slotText(slots.default)).then(
@@ -107,6 +120,14 @@ const effect2 = () => {
 }
 watch(() => copies.value, effect2, { flush: 'post' })
 onBeforeUnmount(() => release2?.())
+const effect3 = () => {
+  ;((asked) =>
+    void loadCodeLanguage(asked).then((ready) => {
+      loaded.value = ready && asked === props.language ? asked : loaded.value
+    }))(props.language)
+}
+onMounted(effect3)
+watch(() => props.language, effect3, { flush: 'post' })
 </script>
 
 <template>
@@ -120,11 +141,7 @@ onBeforeUnmount(() => release2?.())
       :role="overflowing ? 'region' : undefined"
       :aria-label="overflowing ? label : undefined"
       data-member="code-block"
-    >
-      <code>
-        <slot />
-      </code>
-    </pre>
+    ><code><template v-if="runs !== undefined"><template v-for="(run, index) in runs ?? []" :key="index"><span v-if="run.kind !== undefined" :data-token="run.kind">{{ run.text }}</span><template v-else>{{ run.text }}</template></template></template><template v-else><slot /></template></code></pre>
     <div :class="styles.control">
       <Button
         variant="ghost"
@@ -150,9 +167,5 @@ onBeforeUnmount(() => release2?.())
     :role="overflowing ? 'region' : undefined"
     :aria-label="overflowing ? label : undefined"
     data-member="code-block"
-  >
-    <code>
-      <slot />
-    </code>
-  </pre>
+  ><code><template v-if="runs !== undefined"><template v-for="(run, index) in runs ?? []" :key="index"><span v-if="run.kind !== undefined" :data-token="run.kind">{{ run.text }}</span><template v-else>{{ run.text }}</template></template></template><template v-else><slot /></template></code></pre>
 </template>

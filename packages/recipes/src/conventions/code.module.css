@@ -1,0 +1,35 @@
+/* Highlighted code (`design/components/code-block.md`). A member that draws
+   code composes `code` on the element that holds it and draws each run of a
+   kind as `<span data-token="<kind>">`. Each kind takes the colour role
+   `CODE_COLORS` in `@polymorph/theme` maps it to, and the contrast law holds
+   that role on every surface code is drawn on (`CODE_SURFACES`). A run of no
+   kind keeps the text colour of the element it is in.
+
+   Only colour changes. A kind never changes the weight, the style or the
+   size, so highlighting moves no glyph and a block measures the same with its
+   colours as without them. Under forced colours the browser draws every kind
+   in its own text colour, as it draws all text. */
+
+.code [data-token='comment'] {
+  color: var(--pm-text-muted);
+}
+
+.code [data-token='keyword'] {
+  color: var(--pm-danger-text);
+}
+
+.code [data-token='string'] {
+  color: var(--pm-success-text);
+}
+
+.code [data-token='number'] {
+  color: var(--pm-warning-text);
+}
+
+.code [data-token='function'] {
+  color: var(--pm-info-text);
+}
+
+.code [data-token='punctuation'] {
+  color: var(--pm-text-secondary);
+}

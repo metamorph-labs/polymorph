@@ -11,8 +11,9 @@ Markdown is *not* a document renderer. It draws a reply *inside* a page, so the 
 shallowest heading is Heading level 2, whether the model wrote `#` or `##`. It never produces the
 page's own `<h1>`. It is *not* StreamingText either. StreamingText keeps whitespace and draws no
 structure, for text the app knows is prose. Markdown draws structure and collapses whitespace,
-for text that may contain a heading or a fence. Syntax highlighting is a non-goal for CodeBlock,
-so it is a non-goal here too.
+for text that may contain a heading or a fence. A fence's info string reaches CodeBlock's
+`language`, so the code in a reply is highlighted in the theme's code colours while it streams
+(`code-block.md`, Highlighting), and a fence that names no language is drawn in one colour.
 
 **Streaming-tolerant by construction.** An open fence renders as a code block of what has arrived
 so far. An unclosed `**` renders as two asterisks, and an unfinished link renders as its
@@ -64,7 +65,7 @@ The parser reads the part of CommonMark that models actually write, and nothing 
 | --- | --- |
 | `#`…`######` | Heading, *relative*: the reply's shallowest heading is level 2, each deeper level adds one, capped at level 4. Models write `##` as their top heading more often than `#`, and a top heading at level 3 under the page's h1 would skip a level in the page's outline |
 | paragraph | Text at `size` |
-| ` ``` `/`~~~` fence, with an info string | CodeBlock; `copyable` only once the fence has closed, so a reader cannot copy half a command |
+| ` ``` `/`~~~` fence, with an info string | CodeBlock, its `language` the info string; `copyable` only once the fence has closed, so a reader cannot copy half a command |
 | `>` | a quote: a column of blocks with a rule on the start edge |
 | `-`/`*`/`+`, `1.`/`1)` | lists, nested by indentation; blank lines between items do not end the list |
 | `\| a \| b \|` with a `---` row | Table: Head, Body, `numeric` where the delimiter ends in `:` |

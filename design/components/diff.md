@@ -11,9 +11,9 @@ is a list, a Button and one function. That function is the engine's `diffLines`,
 framework's Diff calls, so the same two texts give the same rows everywhere.
 
 Diff compares and does nothing else. It has no columns side by side, because two columns
-need twice the width and a phone has none to give. It marks no words inside a line and
-colours no syntax, because each is a second comparison or a grammar with a colour system of
-its own. Nothing in it is edited, merged or accepted, and it compares two sides, never
+need twice the width and a phone has none to give. It marks no words inside a line, because
+that is a second comparison. With a `language`, the lines form draws each side's code in the
+theme's code colours, as CodeBlock does (`code-block.md`, Highlighting). Nothing in it is edited, merged or accepted, and it compares two sides, never
 three. It does not compare JSON as a tree: the app passes formatted text, one key per line.
 It is not CodeBlock, which shows one text to read and copy, and not JsonTree, which browses
 one value.
@@ -46,6 +46,7 @@ lines:
 | `label` | `string` | — | names the `lines` form, which is a region: "Workspace configuration", not "Diff". The `lines` form needs it, and a development warning says so when it is missing. The `inline` form does not use it, because it is text inside text that already has a name. The type stays one flat interface, because the description language states props by name and cannot make one depend on another |
 | `context` | `number` | `3` | in `lines`, the unchanged lines kept beside each change. The unchanged lines past them are one row that shows them when pressed. `Infinity` keeps every line. A value that is not a count reads as the count below it, and never below none |
 | `messages` | `DiffMessages` | English | the localization seam: every word the member writes itself |
+| `language` | `string` | — | in `lines`, the language both texts are written in, which draws them in the theme's code colours (CodeBlock's `language`). Each side is highlighted whole and then cut into its lines, so a comment that spans lines is a comment on each of them. A row whose runs do not join to its text is drawn plain. The `inline` form does not use it |
 
 ```ts
 interface DiffMessages {
@@ -130,7 +131,7 @@ surface's own background.
 | marker | centred · one line tall at least, so an empty line is still a row · not selectable, so copied lines carry no marks |
 | marker, added | `+` · `--pm-success-text` on `--pm-success-subtle` |
 | marker, removed | `−` · `--pm-danger-text` on `--pm-danger-subtle` |
-| text | padding-inline `--pm-space-3` · `white-space: pre-wrap` · `overflow-wrap: anywhere`, so a long line wraps and the member never widens its container · `--pm-text-secondary` on an unchanged row, `--pm-text-primary` on a changed one |
+| text | padding-inline `--pm-space-3` · `white-space: pre-wrap` · `overflow-wrap: anywhere`, so a long line wraps and the member never widens its container · `--pm-text-secondary` on an unchanged row, `--pm-text-primary` on a changed one · with a `language`, each run of a kind in its code colour (the shared code convention, `conventions/code`), and text of no kind in the row's colour |
 | run | the toggle's bar: padding `--pm-space-1` `--pm-space-2` · rules `1px solid --pm-border-subtle` above and below, except at the list's own edges |
 | toggle | Button `ghost/neutral/sm`, icon `expand` while closed and `collapse` while open, label from `messages.unchanged` |
 

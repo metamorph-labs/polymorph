@@ -7,7 +7,17 @@
  * run `pnpm shells`.
  */
 
-import { devWarning, diffLines, diffRuns, joinSlot, watchEffect } from '@polymorph/svelte'
+import {
+  codeTokens,
+  devWarning,
+  diffLines,
+  diffRowTokens,
+  diffRuns,
+  diffSideTokens,
+  joinSlot,
+  loadCodeLanguage,
+  watchEffect,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/diff.module.css'
 import Button from '../controls/Button.svelte'
 
@@ -52,6 +62,11 @@ export interface DiffProps {
    */
   label?: string
   /**
+   * In `lines`, the language both texts are written in, which draws them in the theme's code
+   * colours (CodeBlock's `language`). `inline` does not use it.
+   */
+  language?: string
+  /**
    * Omit for the generic English defaults; localized hosts pass their own.
    */
   messages?: DiffMessages
@@ -65,6 +80,7 @@ let {
   context = 3,
   display = 'inline',
   label: labelOwn,
+  language,
   messages = (() => ({
     from: 'from',
     to: 'to',
@@ -79,16 +95,32 @@ const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
 let opened = $state([] as number[])
+let loaded = $state(undefined as string | undefined)
 const old = $derived(before ?? '')
 const next = $derived(after ?? '')
 const runs = $derived(display === 'lines' ? diffRuns(diffLines(old, next), context) : [])
+const sides = $derived(
+  display === 'lines' && loaded !== undefined && loaded === language
+    ? diffSideTokens(
+        codeTokens(old.split('\r\n').join('\n'), language),
+        codeTokens(next.split('\r\n').join('\n'), language),
+      )
+    : undefined,
+)
 const effect1 = () => {
+  ;((asked) =>
+    void loadCodeLanguage(asked).then((ready) => {
+      loaded = ready && asked === language ? asked : loaded
+    }))(language)
+}
+watchEffect(effect1, { watch: () => language })
+const effect2 = () => {
   devWarning(
     display === 'lines' && label === undefined,
     'Diff: the `lines` form is a region, and a region needs a name; pass `label`.',
   )
 }
-watchEffect(effect1, { watch: () => display === 'lines' && label === undefined })
+watchEffect(effect2, { watch: () => display === 'lines' && label === undefined })
 </script>
 
 {@render joined.start?.()
@@ -123,7 +155,19 @@ watchEffect(effect1, { watch: () => display === 'lines' && label === undefined }
                             >{(row.kind === 'added' ? messages.added : messages.removed) + ' '
                           }</span
                         >{/if
-                        }<span class={styles.text}>{row.text}</span
+                        }<span class={styles.text}
+                          >{#if diffRowTokens(row, sides) === undefined
+                            }{row.text
+                          }{:else
+                            }{#each diffRowTokens(row, sides) ?? [] as run, index (index)
+                              }{#if run.kind !== undefined
+                                }<span data-token={run.kind}>{run.text}</span
+                              >{:else
+                                }{run.text
+                              }{/if
+                            }{/each
+                          }{/if
+                        }</span
                       ></li
                     >{/each
                   }</ol
@@ -140,7 +184,19 @@ watchEffect(effect1, { watch: () => display === 'lines' && label === undefined }
                       >{(row.kind === 'added' ? messages.added : messages.removed) + ' '
                     }</span
                   >{/if
-                  }<span class={styles.text}>{row.text}</span
+                  }<span class={styles.text}
+                    >{#if diffRowTokens(row, sides) === undefined
+                      }{row.text
+                    }{:else
+                      }{#each diffRowTokens(row, sides) ?? [] as run, index (index)
+                        }{#if run.kind !== undefined
+                          }<span data-token={run.kind}>{run.text}</span
+                        >{:else
+                          }{run.text
+                        }{/if
+                      }{/each
+                    }{/if
+                  }</span
                 ></li
               >{/each
             }{/if

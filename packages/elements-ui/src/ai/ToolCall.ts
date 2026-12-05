@@ -16,6 +16,7 @@ export const definition: ElementDefinition = {
     duration: 'string',
     icon: 'string',
     input: 'json',
+    inputLanguage: 'string',
     message: 'string',
     messages: 'json',
     name: 'string',
@@ -35,6 +36,7 @@ export type PolyToolCallElement = MemberElement<
   | 'duration'
   | 'icon'
   | 'input'
+  | 'inputLanguage'
   | 'message'
   | 'messages'
   | 'name'

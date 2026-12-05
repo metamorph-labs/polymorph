@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '../controls/Button'
-import { memberAttr } from '@polymorph/react'
+import { memberAttr, useCodeTokens } from '@polymorph/react'
 import styles from '@polymorph/recipes/structure/code-block.module.css'
 
 /**
@@ -14,9 +14,14 @@ import styles from '@polymorph/recipes/structure/code-block.module.css'
  * wide code never makes the page scroll sideways.
  *
  * Whitespace is content: children render verbatim under `white-space: pre`.
- * Syntax highlighting is a **non-goal**: a highlighter is a dependency decision
- * with theme implications, and token colours would be an unspecified colour
- * system.
+ *
+ * With a `language`, the block draws each kind of token in its code colour
+ * (`CODE_COLORS` in `@polymorph/theme`). The engine fetches the tokenizer and
+ * the language's grammar the first time a language is asked for
+ * (`@polymorph/engine/syntax`), so a product that names no language fetches
+ * nothing. Until the grammar arrives, and on the server, the block draws its
+ * code in one colour; the colours change no glyph, so nothing moves when they
+ * come.
  */
 
 /**
@@ -39,6 +44,13 @@ export interface CodeBlockProps {
   /** The code, rendered verbatim including whitespace. */
   children: string
   /**
+   * The language the code is written in, such as `'ts'`, `'python'` or a
+   * fence's info string, which draws its keywords, strings, numbers,
+   * functions, comments and punctuation in the theme's code colours. None, or
+   * a language the system does not highlight, draws the code in one colour.
+   */
+  language?: string
+  /**
    * The accessible name when the block overflows and becomes a scroll region;
    * defaults to `'Code block'`, and apps pass a localized one.
    */
@@ -53,6 +65,7 @@ export interface CodeBlockProps {
 
 export function CodeBlock({
   children,
+  language,
   label = SCROLL_REGION_LABEL,
   copyable = false,
   copyLabel = 'Copy',
@@ -85,6 +98,9 @@ export function CodeBlock({
   // component.
   useEffect(() => () => window.clearTimeout(revert.current), [])
 
+  // Plain until the language's grammar arrives, and on the server.
+  const runs = useCodeTokens(children, language)
+
   function handleCopy() {
     // Fire-and-forget: the confirmation reports success, and a clipboard refusal
     // (permissions policy, insecure context) leaves a plain copy control.
@@ -108,7 +124,19 @@ export function CodeBlock({
       aria-label={overflowing ? label : undefined}
       {...memberAttr('CodeBlock')}
     >
-      <code>{children}</code>
+      <code>
+        {runs === undefined
+          ? children
+          : runs.map((run, index) =>
+              run.kind === undefined ? (
+                run.text
+              ) : (
+                <span key={index} data-token={run.kind}>
+                  {run.text}
+                </span>
+              ),
+            )}
+      </code>
     </pre>
   )
 

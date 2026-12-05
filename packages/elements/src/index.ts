@@ -27,6 +27,7 @@ export * from '@polymorph/engine/markdown'
 export * from '@polymorph/engine/qr'
 export * from '@polymorph/engine/rich-text'
 export * from '@polymorph/engine/rich-text-editor'
+export * from '@polymorph/engine/syntax'
 
 export { getToasts, removeToast, subscribeToasts, toast } from '@polymorph/solid'
 export type {

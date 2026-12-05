@@ -339,6 +339,18 @@ function renderNode(node: Node, depth: number, out: Rendered, directive?: string
         out.lines.push(`${pad}${openTag(tag, attributes, true)}`)
         return
       }
+      if (tag === 'pre') {
+        // Vue keeps the whitespace between nodes inside a `<pre>` as text, so
+        // the template's indentation would show in the block. Its content is
+        // written on one line with nothing between the nodes. No line of the
+        // template starts with whitespace that is content: `staticText` writes
+        // such text as a literal.
+        const inner: Rendered = { lines: [] }
+        renderNodes(children, 0, inner)
+        const content = inner.lines.map((line) => line.trimStart()).join('')
+        out.lines.push(`${pad}${openTag(tag, attributes, false)}${content}</${tag}>`)
+        return
+      }
       out.lines.push(`${pad}${openTag(tag, attributes, false)}`)
       renderNodes(children, depth + 1, out)
       out.lines.push(`${pad}</${tag}>`)

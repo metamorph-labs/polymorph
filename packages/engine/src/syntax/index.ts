@@ -182,3 +182,39 @@ export function codeLines(runs: readonly CodeToken[]): CodeToken[][] {
   }
   return lines
 }
+
+/** Each side of a Diff as runs of code, line by line, from line 1. */
+export interface DiffSideTokens {
+  before: CodeToken[][]
+  after: CodeToken[][]
+}
+
+/**
+ * A Diff's two sides, each highlighted whole and cut into its lines, or
+ * `undefined` unless both are highlighted. Highlighting a side whole keeps a
+ * construct that spans lines, such as a block comment, one kind on each line.
+ */
+export function diffSideTokens(
+  before: readonly CodeToken[] | undefined,
+  after: readonly CodeToken[] | undefined,
+): DiffSideTokens | undefined {
+  if (before === undefined || after === undefined) return undefined
+  return { before: codeLines(before), after: codeLines(after) }
+}
+
+/**
+ * A Diff row's runs: its line on the side it comes from (`diffLines`' row),
+ * or `undefined` to draw the row's text in one colour, which is also what a
+ * row whose runs do not join to its text gets.
+ */
+export function diffRowTokens(
+  row: { kind: string; text: string; beforeLine?: number; afterLine?: number },
+  sides: DiffSideTokens | undefined,
+): CodeToken[] | undefined {
+  if (sides === undefined) return undefined
+  const runs =
+    row.kind === 'removed'
+      ? sides.before[(row.beforeLine ?? 0) - 1]
+      : sides.after[(row.afterLine ?? 0) - 1]
+  return runs !== undefined && runs.map((run) => run.text).join('') === row.text ? runs : undefined
+}

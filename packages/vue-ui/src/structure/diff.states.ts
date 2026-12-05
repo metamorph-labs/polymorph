@@ -143,6 +143,21 @@ export const states: ComponentStates = {
       expect: { 'aria-label': 'Workspace configuration' },
     },
     {
+      name: 'lines — a language, the code colours once its grammar arrives',
+      render: (overrides = {}) =>
+        h(Diff, {
+          display: 'lines',
+          label: 'Workspace configuration',
+          language: 'json',
+          before:
+            '{\n  "workspace": "relay-eu",\n  "region": "eu-west-1",\n  "retention": {\n    "days": 30,\n    "archive": true,\n    "tiers": [\n      "hot",\n      "warm"\n    ]\n  },\n  "sync": {\n    "interval": 300,\n    "batch": 500,\n    "retries": 5,\n    "backoff": "exponential"\n  },\n  "notifications": {\n    "email": true,\n    "digest": "daily",\n    "channels": [\n      "#support",\n      "#on-call"\n    ]\n  },\n  "limits": {\n    "seats": 25,\n    "projects": 100,\n    "storageGb": 500\n  },\n  "features": {\n    "audit": true,\n    "sso": false,\n    "exports": true\n  }\n}',
+          after:
+            '{\n  "workspace": "relay-eu",\n  "region": "eu-west-1",\n  "retention": {\n    "days": 30,\n    "archive": true,\n    "tiers": [\n      "hot",\n      "warm"\n    ]\n  },\n  "sync": {\n    "interval": 300,\n    "batch": 500,\n    "retries": 8,\n    "backoff": "exponential"\n  },\n  "notifications": {\n    "email": true,\n    "digest": "daily",\n    "channels": [\n      "#support",\n      "#on-call"\n    ]\n  },\n  "limits": {\n    "seats": 25,\n    "projects": 100,\n    "storageGb": 500\n  },\n  "features": {\n    "audit": true,\n    "sso": false,\n    "exports": true\n  }\n}',
+          ...overrides,
+        }),
+      expect: { 'aria-label': 'Workspace configuration' },
+    },
+    {
       name: 'lines — a list of ids, one on each line',
       render: (overrides = {}) =>
         h(Diff, {

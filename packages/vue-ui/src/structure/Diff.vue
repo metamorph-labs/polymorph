@@ -8,7 +8,15 @@
  */
 import { computed, onMounted, ref, useId, watch } from 'vue'
 
-import { devWarning, diffLines, diffRuns } from '@polymorph/vue'
+import {
+  codeTokens,
+  devWarning,
+  diffLines,
+  diffRowTokens,
+  diffRuns,
+  diffSideTokens,
+  loadCodeLanguage,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/diff.module.css'
 import Button from '../controls/Button.vue'
 
@@ -53,6 +61,11 @@ export interface DiffProps {
    */
   label?: string
   /**
+   * In `lines`, the language both texts are written in, which draws them in the theme's code
+   * colours (CodeBlock's `language`). `inline` does not use it.
+   */
+  language?: string
+  /**
    * Omit for the generic English defaults; localized hosts pass their own.
    */
   messages?: DiffMessages
@@ -73,19 +86,36 @@ const props = withDefaults(defineProps<DiffProps>(), {
 })
 const uid = useId()
 const opened = ref([] as number[])
+const loaded = ref(undefined as string | undefined)
 const old = computed(() => props.before ?? '')
 const next = computed(() => props.after ?? '')
 const runs = computed(() =>
   props.display === 'lines' ? diffRuns(diffLines(old.value, next.value), props.context) : [],
 )
+const sides = computed(() =>
+  props.display === 'lines' && loaded.value !== undefined && loaded.value === props.language
+    ? diffSideTokens(
+        codeTokens(old.value.split('\r\n').join('\n'), props.language),
+        codeTokens(next.value.split('\r\n').join('\n'), props.language),
+      )
+    : undefined,
+)
 const effect1 = () => {
+  ;((asked) =>
+    void loadCodeLanguage(asked).then((ready) => {
+      loaded.value = ready && asked === props.language ? asked : loaded.value
+    }))(props.language)
+}
+onMounted(effect1)
+watch(() => props.language, effect1, { flush: 'post' })
+const effect2 = () => {
   devWarning(
     props.display === 'lines' && props.label === undefined,
     'Diff: the `lines` form is a region, and a region needs a name; pass `label`.',
   )
 }
-onMounted(effect1)
-watch(() => props.display === 'lines' && props.label === undefined, effect1, { flush: 'post' })
+onMounted(effect2)
+watch(() => props.display === 'lines' && props.label === undefined, effect2, { flush: 'post' })
 </script>
 
 <template>
@@ -143,7 +173,20 @@ watch(() => props.display === 'lines' && props.label === undefined, effect1, { f
                   </span>
                   <!-- text -->
                   <span :class="styles.text">
-                    {{ row.text }}
+                    <template v-if="diffRowTokens(row, sides) === undefined">{{
+                      row.text
+                    }}</template>
+                    <template v-else>
+                      <template
+                        v-for="(run, index) in diffRowTokens(row, sides) ?? []"
+                        :key="index"
+                      >
+                        <span v-if="run.kind !== undefined" :data-token="run.kind">
+                          {{ run.text }}
+                        </span>
+                        <template v-else>{{ run.text }}</template>
+                      </template>
+                    </template>
                   </span>
                 </li>
               </template>
@@ -169,7 +212,15 @@ watch(() => props.display === 'lines' && props.label === undefined, effect1, { f
                 </span>
                 <!-- text -->
                 <span :class="styles.text">
-                  {{ row.text }}
+                  <template v-if="diffRowTokens(row, sides) === undefined">{{ row.text }}</template>
+                  <template v-else>
+                    <template v-for="(run, index) in diffRowTokens(row, sides) ?? []" :key="index">
+                      <span v-if="run.kind !== undefined" :data-token="run.kind">
+                        {{ run.text }}
+                      </span>
+                      <template v-else>{{ run.text }}</template>
+                    </template>
+                  </template>
                 </span>
               </li>
             </template>

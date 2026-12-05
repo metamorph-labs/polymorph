@@ -1,6 +1,7 @@
 import { userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { CODE_COLORS, cssVarName } from '@polymorph/engine'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import type { MountAdapter, MountProps } from './run'
@@ -21,6 +22,19 @@ const STATE = 'copyable — the corner control, named "Copy"'
 
 /** The code the fixture entry shows, which a copy writes. */
 const CODE = 'pnpm add @polymorph/react-ui'
+
+/** The entry that names a language, and the TypeScript it shows. */
+const HIGHLIGHTED = 'highlighted — TypeScript in the code colours'
+const TYPESCRIPT = `// Greets one person.
+export function greet(name: string): string {
+  return \`Hello, \${name}\`.repeat(1)
+}`
+
+/** The kinds the TypeScript holds, each of which the block must draw. */
+const KINDS = ['comment', 'keyword', 'string', 'number', 'function', 'punctuation'] as const
+
+/** How long a grammar may take to arrive: the first request fetches the tokenizer too. */
+const GRAMMAR_WAIT = { timeout: 5000, interval: 25 }
 
 export interface CodeBlockLaw {
   /** The shell's name as the law's titles say it: `Vue`. */
@@ -89,6 +103,68 @@ export function codeBlockLaw({ shell, adapter }: CodeBlockLaw): void {
       const block = await mount({ copiedLabel: 'Copié' })
       await copy(block, 'Copié')
       expect(block.region.textContent).not.toMatch(/Copied/)
+    })
+  })
+
+  describe(`${shell} CodeBlock — the code colours`, () => {
+    beforeAll(installTestTheme)
+
+    const unmounts: (() => void)[] = []
+    afterEach(() => {
+      for (const unmount of unmounts.splice(0)) unmount()
+    })
+
+    /** Mounts an entry, the highlighted one unless named, and returns its `<code>`. */
+    async function mountCode(
+      overrides: MountProps['overrides'] = {},
+      state = HIGHLIGHTED,
+    ): Promise<HTMLElement> {
+      const { root, unmount } = await adapter.mount('CodeBlock', { state, overrides })
+      unmounts.push(unmount)
+      const code = root.querySelector<HTMLElement>('code')
+      if (code === null) throw new Error('the CodeBlock drew no <code>')
+      return code
+    }
+
+    /** The colour a role resolves to where the code is drawn. */
+    function roleColor(code: HTMLElement, role: string): string {
+      const probe = document.createElement('span')
+      probe.style.color = `var(${cssVarName(role)})`
+      code.append(probe)
+      const color = getComputedStyle(probe).color
+      probe.remove()
+      return color
+    }
+
+    it('draws each kind in the role the theme maps it to, and keeps the code as written', async () => {
+      const code = await mountCode()
+      await vi.waitFor(
+        () => expect(code.querySelector('[data-token="keyword"]')).not.toBeNull(),
+        GRAMMAR_WAIT,
+      )
+      expect(code.textContent).toBe(TYPESCRIPT)
+      for (const kind of KINDS) {
+        const runs = [...code.querySelectorAll<HTMLElement>(`[data-token="${kind}"]`)]
+        expect(runs.length, `${kind} is drawn`).toBeGreaterThan(0)
+        const expected = roleColor(code, CODE_COLORS[kind])
+        for (const run of runs) expect(getComputedStyle(run).color, kind).toBe(expected)
+      }
+      // Text of no kind keeps the block's own colour.
+      expect(getComputedStyle(code).color).toBe(roleColor(code, 'text.primary'))
+    })
+
+    it('draws a language it does not highlight in one colour', async () => {
+      const code = await mountCode({ language: 'cobol' })
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(code.querySelector('[data-token]')).toBeNull()
+      expect(code.textContent).toBe(TYPESCRIPT)
+    })
+
+    it('draws no colour without a language', async () => {
+      const code = await mountCode({}, 'command')
+      await new Promise((resolve) => setTimeout(resolve, 100))
+      expect(code.querySelector('[data-token]')).toBeNull()
+      expect(code.textContent).toBe('pnpm install\npnpm dev\npnpm proof')
     })
   })
 }

@@ -54,6 +54,11 @@ export interface ToolCallProps {
    */
   input?: unknown
   /**
+   * The language a string `input` is written in, such as `'bash'` for a command or `'sql'` for a
+   * query, which its CodeBlock highlights (CodeBlock's `language`).
+   */
+  inputLanguage?: string
+  /**
    * The app's text for a failure or a refusal.
    */
   message?: string
@@ -219,7 +224,9 @@ export default function ToolCall(given: ToolCallProps): JSX.Element {
                 <div class={styles.section}>
                   <span class={styles.heading}>{props.messages.input}</span>
                   {typeof props.input === 'string' ? (
-                    <CodeBlock label={props.messages.input}>{props.input}</CodeBlock>
+                    <CodeBlock label={props.messages.input} language={props.inputLanguage}>
+                      {props.input}
+                    </CodeBlock>
                   ) : (
                     <JsonTree data={props.input} label={props.messages.input} defaultDepth={1} />
                   )}

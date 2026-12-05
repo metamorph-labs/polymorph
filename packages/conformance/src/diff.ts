@@ -2,6 +2,7 @@ import { getAllByRole, getByRole, queryByRole } from '@testing-library/dom'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { CODE_COLORS, cssVarName } from '@polymorph/engine'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 /**
@@ -23,6 +24,7 @@ export interface DiffLawProps {
   display?: 'inline' | 'lines'
   label?: string
   context?: number
+  language?: string
 }
 
 export interface DiffLaw {
@@ -255,6 +257,61 @@ export function diffLaw({ shell, mount }: DiffLaw): void {
 
       expect(queryByRole(root(), 'button')).toBeNull()
       expect(lineRows()).toHaveLength(BEFORE.length + 1)
+    })
+  })
+
+  describe(`${shell} Diff — the code colours`, () => {
+    beforeAll(installTestTheme)
+
+    /** A function whose block comment spans lines, before and after one change. */
+    const CODE_BEFORE = ['/* Retries', '   a request. */', 'const retries = 5', 'call(retries)']
+    const CODE_AFTER = CODE_BEFORE.map((line) => line.replace('5', '8'))
+
+    /** The colour a role resolves to inside the Diff. */
+    function roleColor(role: string): string {
+      const probe = document.createElement('span')
+      probe.style.color = `var(${cssVarName(role)})`
+      root().append(probe)
+      const color = getComputedStyle(probe).color
+      probe.remove()
+      return color
+    }
+
+    it('highlights each side whole, keeps every line’s text, and reads the same', async () => {
+      await mount({
+        display: 'lines',
+        label: 'Retries',
+        language: 'ts',
+        context: Infinity,
+        before: CODE_BEFORE.join('\n'),
+        after: CODE_AFTER.join('\n'),
+      })
+      await vi.waitFor(() => expect(root().querySelector('[data-token]')).not.toBeNull(), {
+        timeout: 5000,
+        interval: 25,
+      })
+
+      const rows = lineRows()
+      expect(rows.map(lineOf)).toEqual([
+        '/* Retries',
+        '   a request. */',
+        'const retries = 5',
+        'const retries = 8',
+        'call(retries)',
+      ])
+      // The comment spans two lines, and each is drawn as a comment.
+      for (const row of rows.slice(0, 2)) {
+        const comment = row.querySelector<HTMLElement>('[data-token="comment"]')
+        expect(comment?.textContent).toBe(lineOf(row))
+        expect(getComputedStyle(comment as HTMLElement).color).toBe(roleColor(CODE_COLORS.comment))
+      }
+      // Each side's own line: the removed row's number is the old one, the added row's the new one.
+      expect(rows[2]?.querySelector('[data-token="number"]')?.textContent).toBe('5')
+      expect(rows[3]?.querySelector('[data-token="number"]')?.textContent).toBe('8')
+      expect(rows[2]?.querySelector('[data-token="keyword"]')?.textContent).toBe('const')
+      expect(rows[4]?.querySelector('[data-token="function"]')?.textContent).toBe('call')
+      // A screen reader hears the same words as without colours.
+      expect(diffReading(rows[3] as HTMLElement)).toBe('added const retries = 8')
     })
   })
 }

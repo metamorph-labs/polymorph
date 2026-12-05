@@ -11,7 +11,13 @@ import CodeBlock, { type CodeBlockProps } from '@polymorph/solid-ui/structure/Co
 export const definition: ElementDefinition = {
   tag: 'poly-code-block',
   member: 'CodeBlock',
-  props: { copiedLabel: 'string', copyable: 'boolean', copyLabel: 'string', label: 'string' },
+  props: {
+    copiedLabel: 'string',
+    copyable: 'boolean',
+    copyLabel: 'string',
+    label: 'string',
+    language: 'string',
+  },
   events: {},
   slots: ['children'],
 }
@@ -19,7 +25,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-code-block>` element. */
 export type PolyCodeBlockElement = MemberElement<
   CodeBlockProps,
-  'copiedLabel' | 'copyable' | 'copyLabel' | 'label'
+  'copiedLabel' | 'copyable' | 'copyLabel' | 'label' | 'language'
 >
 
 export const PolyCodeBlock = define(definition, CodeBlock)

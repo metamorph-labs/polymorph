@@ -90,7 +90,29 @@ const row: Node = el(
     cond("row.kind !== 'same'", [
       spoken("(row.kind === 'added' ? messages.added : messages.removed)"),
     ]),
-    el('span', { part: 'text', class: ['text'] }, [text('row.text')]),
+    // Its runs of code once both sides are highlighted, each of a kind in a span the code
+    // convention colours; the text in one colour until then.
+    el('span', { part: 'text', class: ['text'] }, [
+      cond(
+        'diffRowTokens(row, sides) === undefined',
+        [text('row.text')],
+        [
+          each(
+            'diffRowTokens(row, sides) ?? []',
+            'run',
+            'index',
+            [
+              cond(
+                'run.kind !== undefined',
+                [el('span', { attrs: { 'data-token': 'run.kind' } }, [text('run.text')])],
+                [text('run.text')],
+              ),
+            ],
+            'index',
+          ),
+        ],
+      ),
+    ]),
   ],
 )
 
@@ -194,15 +216,23 @@ export default describeMember({
     messages:
       "() => ({ from: 'from', to: 'to', added: 'added', removed: 'removed', unchanged: (count: number) => `${count} unchanged ${count === 1 ? 'line' : 'lines'}` })",
   },
-  // The collapsed runs the reader has opened, by key.
-  state: { opened: '[] as number[]' },
+  // The collapsed runs the reader has opened, by key, and the language whose grammar has arrived.
+  state: { opened: '[] as number[]', loaded: 'undefined as string | undefined' },
   derived: {
     // An empty value draws nothing a reader can see, so it reads as a missing one.
     old: "before ?? ''",
     next: "after ?? ''",
     runs: "display === 'lines' ? diffRuns(diffLines(old, next), context) : []",
+    // Each side highlighted whole, as `diffLines` reads it (`\r\n` as `\n`), then cut into lines.
+    sides:
+      "display === 'lines' && loaded !== undefined && loaded === language ? diffSideTokens(codeTokens(old.split('\\r\\n').join('\\n'), language), codeTokens(next.split('\\r\\n').join('\\n'), language)) : undefined",
   },
   effects: [
+    {
+      watch: 'language',
+      // The language asked for is held, so a grammar that arrives after the language changed is not applied.
+      run: '((asked) => void loadCodeLanguage(asked).then((ready) => { loaded = ready && asked === language ? asked : loaded }))(language)',
+    },
     {
       watch: MISSING_LABEL,
       run: `devWarning(${MISSING_LABEL}, 'Diff: the \`lines\` form is a region, and a region needs a name; pass \`label\`.')`,
@@ -307,6 +337,17 @@ export default describeMember({
       props: {
         display: 'lines',
         label: 'Workspace configuration',
+        before: CONFIGURATION_BEFORE,
+        after: CONFIGURATION_AFTER,
+      },
+      expect: { 'aria-label': 'Workspace configuration' },
+    },
+    {
+      name: 'lines — a language, the code colours once its grammar arrives',
+      props: {
+        display: 'lines',
+        label: 'Workspace configuration',
+        language: 'json',
         before: CONFIGURATION_BEFORE,
         after: CONFIGURATION_AFTER,
       },

@@ -79,6 +79,7 @@ const owner = inject<Record<string, any>>('polymorph:RichTextContent', {})
       v-else-if="block.kind === 'codeBlock' && block.at === null"
       :copyable="block.copyable"
       :label="block.language"
+      :language="block.language"
     >
       {{ block.text }}
     </CodeBlock>
@@ -86,7 +87,7 @@ const owner = inject<Record<string, any>>('polymorph:RichTextContent', {})
       v-else-if="block.kind === 'codeBlock'"
       v-bind="richTextPositionAttrs(block.at, true, true)"
     >
-      <CodeBlock :copyable="block.copyable" :label="block.language">
+      <CodeBlock :copyable="block.copyable" :label="block.language" :language="block.language">
         {{ block.text }}
       </CodeBlock>
     </div>

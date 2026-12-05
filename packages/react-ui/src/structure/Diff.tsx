@@ -2,7 +2,17 @@
 
 import { useId, useMemo, useState } from 'react'
 
-import { diffLines, diffRuns, type DiffRow, memberAttr, useDevWarning } from '@polymorph/react'
+import {
+  diffLines,
+  diffRowTokens,
+  diffRuns,
+  type DiffRow,
+  type DiffSideTokens,
+  diffSideTokens,
+  memberAttr,
+  useCodeTokens,
+  useDevWarning,
+} from '@polymorph/react'
 import styles from '@polymorph/recipes/structure/diff.module.css'
 
 import { Button } from '../controls/Button'
@@ -16,8 +26,10 @@ import { Button } from '../controls/Button'
  *
  * Not CodeBlock, which shows one text to read and copy, and not JsonTree,
  * which browses one value. It compares and nothing else: no columns side by
- * side, no marks inside a line, no syntax colours, and nothing to accept or
- * edit.
+ * side, no marks inside a line, and nothing to accept or edit. With a
+ * `language`, the lines form draws each side's code in the theme's code
+ * colours, as CodeBlock does; each side is highlighted whole, so a comment
+ * that spans lines is a comment on each of them.
  */
 
 /**
@@ -71,10 +83,24 @@ export interface DiffProps {
   context?: number
   /** Omit for the generic English defaults; localized hosts pass their own. */
   messages?: DiffMessages
+  /**
+   * In `lines`, the language both texts are written in, which draws them in
+   * the theme's code colours (CodeBlock's `language`). `inline` does not use it.
+   */
+  language?: string
 }
 
 /** One line of the lines form: its marker, the word a screen reader hears, and its text. */
-function Row({ row, messages }: { row: DiffRow; messages: DiffMessages }) {
+function Row({
+  row,
+  messages,
+  sides,
+}: {
+  row: DiffRow
+  messages: DiffMessages
+  sides: DiffSideTokens | undefined
+}) {
+  const runs = diffRowTokens(row, sides)
   return (
     <li className={styles.row} data-kind={row.kind === 'same' ? undefined : row.kind}>
       {/* `+` and `−` are drawn for the eye. The hidden word says the same to a screen reader. */}
@@ -84,7 +110,19 @@ function Row({ row, messages }: { row: DiffRow; messages: DiffMessages }) {
       {row.kind === 'same' ? null : (
         <span className={styles.spoken}>{`${messages[row.kind]} `}</span>
       )}
-      <span className={styles.text}>{row.text}</span>
+      <span className={styles.text}>
+        {runs === undefined
+          ? row.text
+          : runs.map((run, index) =>
+              run.kind === undefined ? (
+                run.text
+              ) : (
+                <span key={index} data-token={run.kind}>
+                  {run.text}
+                </span>
+              ),
+            )}
+      </span>
     </li>
   )
 }
@@ -100,7 +138,15 @@ const rowKey = (row: DiffRow): string =>
  * holds, and the lines under it once it is pressed. The Button stays where it
  * is when the lines appear, so focus stays on it.
  */
-function Run({ rows, messages }: { rows: readonly DiffRow[]; messages: DiffMessages }) {
+function Run({
+  rows,
+  messages,
+  sides,
+}: {
+  rows: readonly DiffRow[]
+  messages: DiffMessages
+  sides: DiffSideTokens | undefined
+}) {
   const [open, setOpen] = useState(false)
   const id = useId()
   return (
@@ -120,7 +166,7 @@ function Run({ rows, messages }: { rows: readonly DiffRow[]; messages: DiffMessa
       {open ? (
         <ol id={id} className={styles.rows} role="list">
           {rows.map((row) => (
-            <Row key={rowKey(row)} row={row} messages={messages} />
+            <Row key={rowKey(row)} row={row} messages={messages} sides={sides} />
           ))}
         </ol>
       ) : null}
@@ -134,14 +180,20 @@ function DiffLines({
   label,
   context,
   messages,
+  language,
 }: {
   before: string
   after: string
   label: string | undefined
   context: number
   messages: DiffMessages
+  language: string | undefined
 }) {
   const runs = useMemo(() => diffRuns(diffLines(before, after), context), [before, after, context])
+  // Each side is highlighted whole, as `diffLines` reads it: `\r\n` as `\n`.
+  const beforeRuns = useCodeTokens(before.replace(/\r\n/g, '\n'), language)
+  const afterRuns = useCodeTokens(after.replace(/\r\n/g, '\n'), language)
+  const sides = useMemo(() => diffSideTokens(beforeRuns, afterRuns), [beforeRuns, afterRuns])
   useDevWarning(
     label === undefined,
     'Diff: the `lines` form is a region, and a region needs a name; pass `label`.',
@@ -155,9 +207,11 @@ function DiffLines({
       <ol className={styles.rows} role="list">
         {runs.map((run) =>
           run.collapsed ? (
-            <Run key={`run${run.key}`} rows={run.rows} messages={messages} />
+            <Run key={`run${run.key}`} rows={run.rows} messages={messages} sides={sides} />
           ) : (
-            run.rows.map((row) => <Row key={rowKey(row)} row={row} messages={messages} />)
+            run.rows.map((row) => (
+              <Row key={rowKey(row)} row={row} messages={messages} sides={sides} />
+            ))
           ),
         )}
       </ol>
@@ -172,6 +226,7 @@ export function Diff({
   label,
   context = 3,
   messages = DEFAULT_MESSAGES,
+  language,
 }: DiffProps) {
   // An empty value draws nothing a reader can see, so it reads as a missing one.
   const old = before ?? ''
@@ -182,7 +237,14 @@ export function Diff({
 
   if (display === 'lines') {
     return (
-      <DiffLines before={old} after={next} label={label} context={context} messages={messages} />
+      <DiffLines
+        before={old}
+        after={next}
+        label={label}
+        context={context}
+        messages={messages}
+        language={language}
+      />
     )
   }
 

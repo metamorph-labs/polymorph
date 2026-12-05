@@ -10,10 +10,14 @@ import { Component, ViewEncapsulation, input } from '@angular/core'
 import {
   MEMBER_PROVIDERS,
   cell,
+  codeTokens,
   derived,
   devWarning,
   diffLines,
+  diffRowTokens,
   diffRuns,
+  diffSideTokens,
+  loadCodeLanguage,
   uniqueId,
   useMember,
   watchEffect,
@@ -63,6 +67,11 @@ export interface DiffProps {
    * it.
    */
   label?: string
+  /**
+   * In `lines`, the language both texts are written in, which draws them in the theme's code
+   * colours (CodeBlock's `language`). `inline` does not use it.
+   */
+  language?: string
   /**
    * Omit for the generic English defaults; localized hosts pass their own.
    */
@@ -120,69 +129,73 @@ aria-hidden="true"
 <!-- text -->
 <span
 [attr.class]="e27(piece)"
->{{ e28(piece, row) }}</span></li>}</ol>}</li>} @else {@for (row of e29(piece); track e30(row)) {<!-- row -->
+>@if (e28(piece, row)) {{{ e29(piece, row) }}} @else {@for (run of e30(piece, row); track e31($index); let index = $index) {@if (e32(piece, row, run)) {<span
+[attr.data-token]="e33(piece, row, run)"
+>{{ e34(piece, row, run) }}</span>} @else {{{ e35(piece, row, run) }}}}}</span></li>}</ol>}</li>} @else {@for (row of e36(piece); track e37(row)) {<!-- row -->
 <li
-[attr.class]="e31(piece)"
-[attr.data-kind]="e32(piece, row)"
+[attr.class]="e38(piece)"
+[attr.data-kind]="e39(piece, row)"
 ><!-- marker -->
 <span
-[attr.class]="e33(piece)"
+[attr.class]="e40(piece)"
 aria-hidden="true"
->{{ e34(piece, row) }}</span>
-@if (e35(piece, row)) {<span
-[attr.class]="e36(piece, row)"
->{{ e37(piece, row) }}</span>}
+>{{ e41(piece, row) }}</span>
+@if (e42(piece, row)) {<span
+[attr.class]="e43(piece, row)"
+>{{ e44(piece, row) }}</span>}
 <!-- text -->
 <span
-[attr.class]="e38(piece)"
->{{ e39(piece, row) }}</span></li>}}}</ol></section>} @else if (e40()) {<span
-[attr.class]="e41()"
+[attr.class]="e45(piece)"
+>@if (e46(piece, row)) {{{ e47(piece, row) }}} @else {@for (run of e48(piece, row); track e49($index); let index = $index) {@if (e50(piece, row, run)) {<span
+[attr.data-token]="e51(piece, row, run)"
+>{{ e52(piece, row, run) }}</span>} @else {{{ e53(piece, row, run) }}}}}</span></li>}}}</ol></section>} @else if (e54()) {<span
+[attr.class]="e55()"
 data-member="diff"
->{{ e42() }}</span>} @else if (e43()) {<span
-[attr.class]="e44()"
+>{{ e56() }}</span>} @else if (e57()) {<span
+[attr.class]="e58()"
 data-member="diff"
 ><span
-[attr.class]="e45()"
->{{ e46() }}</span>
+[attr.class]="e59()"
+>{{ e60() }}</span>
 <!-- sign -->
 <span
-[attr.class]="e47()"
+[attr.class]="e61()"
 aria-hidden="true"
->{{ e48() }}</span>
+>{{ e62() }}</span>
 <!-- after -->
 <ins
-[attr.class]="e49()"
->{{ e50() }}</ins></span>} @else if (e51()) {<span
-[attr.class]="e52()"
+[attr.class]="e63()"
+>{{ e64() }}</ins></span>} @else if (e65()) {<span
+[attr.class]="e66()"
 data-member="diff"
 ><span
-[attr.class]="e53()"
->{{ e54() }}</span>
+[attr.class]="e67()"
+>{{ e68() }}</span>
 <!-- before -->
 <del
-[attr.class]="e55()"
->{{ e56() }}</del></span>} @else {<span
-[attr.class]="e57()"
+[attr.class]="e69()"
+>{{ e70() }}</del></span>} @else {<span
+[attr.class]="e71()"
 data-member="diff"
 ><span
-[attr.class]="e58()"
->{{ e59() }}</span>
+[attr.class]="e72()"
+>{{ e73() }}</span>
 <!-- before -->
 <del
-[attr.class]="e60()"
->{{ e61() }}</del>
+[attr.class]="e74()"
+>{{ e75() }}</del>
 <!-- arrow -->
 <span
-[attr.class]="e62()"
+[attr.class]="e76()"
 aria-hidden="true"
->{{ e63() }}</span>
+>{{ e77() }}</span>
 <span
-[attr.class]="e58()"
->{{ e64() }}</span>
+[attr.class]="e72()"
+>{{ e78() }}</span>
 <!-- after -->
 <ins
-[attr.class]="e65()"
->{{ e66() }}</ins></span>}}`,
+[attr.class]="e79()"
+>{{ e80() }}</ins></span>}}`,
 })
 export class Diff {
   /**
@@ -217,6 +230,11 @@ export class Diff {
    */
   readonly label = input<DiffProps['label']>(undefined)
   /**
+   * In `lines`, the language both texts are written in, which draws them in the theme's code
+   * colours (CodeBlock's `language`). `inline` does not use it.
+   */
+  readonly language = input<DiffProps['language']>(undefined)
+  /**
    * Omit for the generic English defaults; localized hosts pass their own.
    */
   readonly messages = input<Exclude<DiffProps['messages'], undefined>, DiffProps['messages']>(
@@ -248,12 +266,14 @@ export class Diff {
       context: () => this.context(),
       display: () => this.display(),
       label: () => this.label(),
+      language: () => this.language(),
       messages: () => this.messages(),
     },
   })
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
   protected readonly opened = cell(() => [] as number[])
+  protected readonly loaded = cell(() => undefined as string | undefined)
   protected readonly old = derived(() => this.$p.before ?? '')
   protected readonly next = derived(() => this.$p.after ?? '')
   protected readonly runs = derived(() =>
@@ -261,11 +281,26 @@ export class Diff {
       ? diffRuns(diffLines(this.old.value, this.next.value), this.$p.context)
       : [],
   )
+  protected readonly sides = derived(() =>
+    this.$p.display === 'lines' &&
+    this.loaded.value !== undefined &&
+    this.loaded.value === this.$p.language
+      ? diffSideTokens(
+          codeTokens(this.old.value.split('\r\n').join('\n'), this.$p.language),
+          codeTokens(this.next.value.split('\r\n').join('\n'), this.$p.language),
+        )
+      : undefined,
+  )
 
   constructor() {
     watchEffect(
-      () => this.$p.display === 'lines' && this.$p.label === undefined,
+      () => this.$p.language,
       () => this.effect1(),
+      true,
+    )
+    watchEffect(
+      () => this.$p.display === 'lines' && this.$p.label === undefined,
+      () => this.effect2(),
       true,
     )
   }
@@ -472,58 +507,135 @@ export class Diff {
     if (!(this.$p.display === 'lines')) return undefined as never
     if (!piece.collapsed) return undefined as never
     if (!this.opened.value.includes(piece.key)) return undefined as never
+    return diffRowTokens(row, this.sides.value) === undefined
+  }
+
+  protected e29(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e18']>>) {
+    if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
+    if (!(this.$p.display === 'lines')) return undefined as never
+    if (!piece.collapsed) return undefined as never
+    if (!this.opened.value.includes(piece.key)) return undefined as never
+    if (!(diffRowTokens(row, this.sides.value) === undefined)) return undefined as never
     return row.text
   }
 
-  e29(piece: Each<ReturnType<Diff['e6']>>) {
+  e30(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e18']>>) {
+    if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
+    if (!(this.$p.display === 'lines')) return undefined as never
+    if (!piece.collapsed) return undefined as never
+    if (!this.opened.value.includes(piece.key)) return undefined as never
+    if (diffRowTokens(row, this.sides.value) === undefined) return undefined as never
+    return diffRowTokens(row, this.sides.value) ?? []
+  }
+
+  protected e31(index: number) {
+    return index
+  }
+
+  protected e32(
+    piece: Each<ReturnType<Diff['e6']>>,
+    row: Each<ReturnType<Diff['e18']>>,
+    run: Each<ReturnType<Diff['e30']>>,
+  ) {
+    if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
+    if (!(this.$p.display === 'lines')) return undefined as never
+    if (!piece.collapsed) return undefined as never
+    if (!this.opened.value.includes(piece.key)) return undefined as never
+    if (diffRowTokens(row, this.sides.value) === undefined) return undefined as never
+    return run.kind !== undefined
+  }
+
+  protected e33(
+    piece: Each<ReturnType<Diff['e6']>>,
+    row: Each<ReturnType<Diff['e18']>>,
+    run: Each<ReturnType<Diff['e30']>>,
+  ) {
+    if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
+    if (!(this.$p.display === 'lines')) return undefined as never
+    if (!piece.collapsed) return undefined as never
+    if (!this.opened.value.includes(piece.key)) return undefined as never
+    if (diffRowTokens(row, this.sides.value) === undefined) return undefined as never
+    if (!(run.kind !== undefined)) return undefined as never
+    return run.kind
+  }
+
+  protected e34(
+    piece: Each<ReturnType<Diff['e6']>>,
+    row: Each<ReturnType<Diff['e18']>>,
+    run: Each<ReturnType<Diff['e30']>>,
+  ) {
+    if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
+    if (!(this.$p.display === 'lines')) return undefined as never
+    if (!piece.collapsed) return undefined as never
+    if (!this.opened.value.includes(piece.key)) return undefined as never
+    if (diffRowTokens(row, this.sides.value) === undefined) return undefined as never
+    if (!(run.kind !== undefined)) return undefined as never
+    return run.text
+  }
+
+  protected e35(
+    piece: Each<ReturnType<Diff['e6']>>,
+    row: Each<ReturnType<Diff['e18']>>,
+    run: Each<ReturnType<Diff['e30']>>,
+  ) {
+    if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
+    if (!(this.$p.display === 'lines')) return undefined as never
+    if (!piece.collapsed) return undefined as never
+    if (!this.opened.value.includes(piece.key)) return undefined as never
+    if (diffRowTokens(row, this.sides.value) === undefined) return undefined as never
+    if (run.kind !== undefined) return undefined as never
+    return run.text
+  }
+
+  e36(piece: Each<ReturnType<Diff['e6']>>) {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (!(this.$p.display === 'lines')) return undefined as never
     if (piece.collapsed) return undefined as never
     return piece.rows
   }
 
-  protected e30(row: Each<ReturnType<Diff['e29']>>) {
+  protected e37(row: Each<ReturnType<Diff['e36']>>) {
     return row.kind === 'removed'
       ? `r${row.beforeLine}`
       : `${row.kind === 'added' ? 'a' : 's'}${row.afterLine}`
   }
 
-  protected e31(piece: Each<ReturnType<Diff['e6']>>) {
+  protected e38(piece: Each<ReturnType<Diff['e6']>>) {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (!(this.$p.display === 'lines')) return undefined as never
     if (piece.collapsed) return undefined as never
     return styles.row
   }
 
-  protected e32(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e29']>>) {
+  protected e39(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e36']>>) {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (!(this.$p.display === 'lines')) return undefined as never
     if (piece.collapsed) return undefined as never
     return row.kind === 'same' ? undefined : row.kind
   }
 
-  protected e33(piece: Each<ReturnType<Diff['e6']>>) {
+  protected e40(piece: Each<ReturnType<Diff['e6']>>) {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (!(this.$p.display === 'lines')) return undefined as never
     if (piece.collapsed) return undefined as never
     return styles.marker
   }
 
-  protected e34(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e29']>>) {
+  protected e41(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e36']>>) {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (!(this.$p.display === 'lines')) return undefined as never
     if (piece.collapsed) return undefined as never
     return row.kind === 'added' ? '+' : row.kind === 'removed' ? '−' : ''
   }
 
-  protected e35(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e29']>>) {
+  protected e42(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e36']>>) {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (!(this.$p.display === 'lines')) return undefined as never
     if (piece.collapsed) return undefined as never
     return row.kind !== 'same'
   }
 
-  protected e36(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e29']>>) {
+  protected e43(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e36']>>) {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (!(this.$p.display === 'lines')) return undefined as never
     if (piece.collapsed) return undefined as never
@@ -531,7 +643,7 @@ export class Diff {
     return styles.spoken
   }
 
-  protected e37(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e29']>>) {
+  protected e44(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e36']>>) {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (!(this.$p.display === 'lines')) return undefined as never
     if (piece.collapsed) return undefined as never
@@ -539,48 +651,119 @@ export class Diff {
     return (row.kind === 'added' ? this.$p.messages.added : this.$p.messages.removed) + ' '
   }
 
-  protected e38(piece: Each<ReturnType<Diff['e6']>>) {
+  protected e45(piece: Each<ReturnType<Diff['e6']>>) {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (!(this.$p.display === 'lines')) return undefined as never
     if (piece.collapsed) return undefined as never
     return styles.text
   }
 
-  protected e39(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e29']>>) {
+  protected e46(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e36']>>) {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (!(this.$p.display === 'lines')) return undefined as never
     if (piece.collapsed) return undefined as never
+    return diffRowTokens(row, this.sides.value) === undefined
+  }
+
+  protected e47(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e36']>>) {
+    if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
+    if (!(this.$p.display === 'lines')) return undefined as never
+    if (piece.collapsed) return undefined as never
+    if (!(diffRowTokens(row, this.sides.value) === undefined)) return undefined as never
     return row.text
   }
 
-  protected e40() {
+  e48(piece: Each<ReturnType<Diff['e6']>>, row: Each<ReturnType<Diff['e36']>>) {
+    if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
+    if (!(this.$p.display === 'lines')) return undefined as never
+    if (piece.collapsed) return undefined as never
+    if (diffRowTokens(row, this.sides.value) === undefined) return undefined as never
+    return diffRowTokens(row, this.sides.value) ?? []
+  }
+
+  protected e49(index: number) {
+    return index
+  }
+
+  protected e50(
+    piece: Each<ReturnType<Diff['e6']>>,
+    row: Each<ReturnType<Diff['e36']>>,
+    run: Each<ReturnType<Diff['e48']>>,
+  ) {
+    if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
+    if (!(this.$p.display === 'lines')) return undefined as never
+    if (piece.collapsed) return undefined as never
+    if (diffRowTokens(row, this.sides.value) === undefined) return undefined as never
+    return run.kind !== undefined
+  }
+
+  protected e51(
+    piece: Each<ReturnType<Diff['e6']>>,
+    row: Each<ReturnType<Diff['e36']>>,
+    run: Each<ReturnType<Diff['e48']>>,
+  ) {
+    if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
+    if (!(this.$p.display === 'lines')) return undefined as never
+    if (piece.collapsed) return undefined as never
+    if (diffRowTokens(row, this.sides.value) === undefined) return undefined as never
+    if (!(run.kind !== undefined)) return undefined as never
+    return run.kind
+  }
+
+  protected e52(
+    piece: Each<ReturnType<Diff['e6']>>,
+    row: Each<ReturnType<Diff['e36']>>,
+    run: Each<ReturnType<Diff['e48']>>,
+  ) {
+    if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
+    if (!(this.$p.display === 'lines')) return undefined as never
+    if (piece.collapsed) return undefined as never
+    if (diffRowTokens(row, this.sides.value) === undefined) return undefined as never
+    if (!(run.kind !== undefined)) return undefined as never
+    return run.text
+  }
+
+  protected e53(
+    piece: Each<ReturnType<Diff['e6']>>,
+    row: Each<ReturnType<Diff['e36']>>,
+    run: Each<ReturnType<Diff['e48']>>,
+  ) {
+    if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
+    if (!(this.$p.display === 'lines')) return undefined as never
+    if (piece.collapsed) return undefined as never
+    if (diffRowTokens(row, this.sides.value) === undefined) return undefined as never
+    if (run.kind !== undefined) return undefined as never
+    return run.text
+  }
+
+  protected e54() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     return this.old.value === this.next.value
   }
 
-  protected e41() {
+  protected e55() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (!(this.old.value === this.next.value)) return undefined as never
     return styles.inline
   }
 
-  protected e42() {
+  protected e56() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (!(this.old.value === this.next.value)) return undefined as never
     return this.next.value
   }
 
-  protected e43() {
+  protected e57() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
     return this.old.value === ''
   }
 
-  protected e44() {
+  protected e58() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -588,7 +771,7 @@ export class Diff {
     return styles.inline
   }
 
-  protected e45() {
+  protected e59() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -596,7 +779,7 @@ export class Diff {
     return styles.spoken
   }
 
-  protected e46() {
+  protected e60() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -604,7 +787,7 @@ export class Diff {
     return this.$p.messages.added + ' '
   }
 
-  protected e47() {
+  protected e61() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -612,7 +795,7 @@ export class Diff {
     return styles.sign
   }
 
-  protected e48() {
+  protected e62() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -620,7 +803,7 @@ export class Diff {
     return '+'
   }
 
-  protected e49() {
+  protected e63() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -628,7 +811,7 @@ export class Diff {
     return styles.after
   }
 
-  protected e50() {
+  protected e64() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -636,7 +819,7 @@ export class Diff {
     return this.next.value
   }
 
-  protected e51() {
+  protected e65() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -644,7 +827,7 @@ export class Diff {
     return this.next.value === ''
   }
 
-  protected e52() {
+  protected e66() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -653,7 +836,7 @@ export class Diff {
     return styles.inline
   }
 
-  protected e53() {
+  protected e67() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -662,7 +845,7 @@ export class Diff {
     return styles.spoken
   }
 
-  protected e54() {
+  protected e68() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -671,7 +854,7 @@ export class Diff {
     return this.$p.messages.removed + ' '
   }
 
-  protected e55() {
+  protected e69() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -680,7 +863,7 @@ export class Diff {
     return styles.before
   }
 
-  protected e56() {
+  protected e70() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -689,7 +872,7 @@ export class Diff {
     return this.old.value
   }
 
-  protected e57() {
+  protected e71() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -698,7 +881,7 @@ export class Diff {
     return styles.inline
   }
 
-  protected e58() {
+  protected e72() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -707,7 +890,7 @@ export class Diff {
     return styles.spoken
   }
 
-  protected e59() {
+  protected e73() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -716,7 +899,7 @@ export class Diff {
     return this.$p.messages.from + ' '
   }
 
-  protected e60() {
+  protected e74() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -725,7 +908,7 @@ export class Diff {
     return styles.before
   }
 
-  protected e61() {
+  protected e75() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -734,7 +917,7 @@ export class Diff {
     return this.old.value
   }
 
-  protected e62() {
+  protected e76() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -743,7 +926,7 @@ export class Diff {
     return styles.arrow
   }
 
-  protected e63() {
+  protected e77() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -752,7 +935,7 @@ export class Diff {
     return '→'
   }
 
-  protected e64() {
+  protected e78() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -761,7 +944,7 @@ export class Diff {
     return ' ' + this.$p.messages.to + ' '
   }
 
-  protected e65() {
+  protected e79() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -770,7 +953,7 @@ export class Diff {
     return styles.after
   }
 
-  protected e66() {
+  protected e80() {
     if (!(this.old.value !== '' || this.next.value !== '')) return undefined as never
     if (this.$p.display === 'lines') return undefined as never
     if (this.old.value === this.next.value) return undefined as never
@@ -780,6 +963,13 @@ export class Diff {
   }
 
   private effect1(): void {
+    ;((asked) =>
+      void loadCodeLanguage(asked).then((ready) => {
+        this.loaded.value = ready && asked === this.$p.language ? asked : this.loaded.value
+      }))(this.$p.language)
+  }
+
+  private effect2(): void {
     devWarning(
       this.$p.display === 'lines' && this.$p.label === undefined,
       'Diff: the `lines` form is a region, and a region needs a name; pass `label`.',
