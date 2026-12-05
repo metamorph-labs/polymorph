@@ -15,8 +15,8 @@ import {
 import type { ReactNode } from 'react'
 
 import { AgentSetup } from '../home/AgentSetup'
-import { BuildFlow } from '../home/BuildFlow'
 import { DemoSwitcher } from '../home/DemoSwitcher'
+import { HowItWorks } from '../home/HowItWorks'
 import { LOGO_BOX, LOGO_MARKS } from '../harness/logo-marks'
 import { LogoRow } from '../harness/LogoRow'
 import { useMeta } from '../meta'
@@ -162,11 +162,8 @@ export function HomePage() {
         <DemoSwitcher />
       </Section>
 
-      <Section
-        title="You direct. Your agent builds. Polymorph keeps it right."
-        lede="You say what the screen is for. Your agent builds it from real components, and a checker catches its mistakes before you see them."
-      >
-        <BuildFlow />
+      <Section title="How it works">
+        <HowItWorks />
       </Section>
 
       <Section
