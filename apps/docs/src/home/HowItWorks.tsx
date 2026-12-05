@@ -28,10 +28,9 @@ export function HowItWorks() {
       </Card>
       <Card title="Enforces the design system" headingLevel={3}>
         <Text tone="secondary">
-          This is a design system a machine enforces, not a guide people try to follow. Your look is
-          checked for readable contrast and touch sizes before you use it. Code that invents a
-          component or hand-picks a colour fails as it’s written. Finished screens are checked in a
-          real browser, at phone and desktop sizes.
+          A machine enforces this design system, so it isn’t a guide people try to follow. Code that
+          invents a component or hand-picks a colour fails as it’s written, and finished screens are
+          checked in a real browser.
         </Text>
       </Card>
     </Grid>
