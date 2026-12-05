@@ -194,6 +194,10 @@ const card = renderSystemCard(registry)
  * and `inputLanguage` on ToolCall, 35 characters of prop names. A model not
  * told of them draws a reply's code in one colour.
  *
+ * It also includes AppShell's `resizable` (11 characters with its separator).
+ * A model not told of it cannot give a reader a rail they widen and fold from
+ * its edge.
+ *
  * `packages/mcp/src/tools.test.ts` and `packages/mcp/transcript.test.ts` check
  * the same number from the tool that serves the card, so the three move
  * together.
@@ -236,7 +240,7 @@ const card = renderSystemCard(registry)
  * Each is the shortest name that says what it holds, and none of these members'
  * purposes had a word left to shorten in its place.
  */
-const BUDGET_CHARS = 41_501
+const BUDGET_CHARS = 41_512
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the

@@ -127,8 +127,11 @@ import { VOCABULARY } from './vocabulary'
  *
  * It also includes the code colours' props with their types: `language` on
  * CodeBlock and Diff and `inputLanguage` on ToolCall (62 characters).
+ *
+ * It also includes AppShell's `resizable` and its handle's `resizeSidebar`
+ * message, each with its type (45 characters).
  */
-const BUDGET_CHARS = 63_690
+const BUDGET_CHARS = 63_735
 const SUBSET_BUDGET_CHARS = 13_784
 
 /** What a host that draws forms, lists and simple pages might allow. */
