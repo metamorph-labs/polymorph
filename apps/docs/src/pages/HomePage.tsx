@@ -169,7 +169,7 @@ export function HomePage() {
 
       <Section
         title="Build fast. Make it yours."
-        lede="Start from parts that are already built and tested, then shape them as far as you need."
+        lede="The components carry no style of their own. Every colour, size, corner and shadow comes from your design system, so they adapt to it fully."
       >
         <BuiltIn />
       </Section>
