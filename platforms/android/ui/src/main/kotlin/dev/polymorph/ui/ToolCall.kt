@@ -214,7 +214,7 @@ object PMToolCall : PMToolCallRendering {
             ) {
                 props.input?.let { value ->
                     Section(input) {
-                        if (value is PMJSONValue.Text) PMCodeBlock(children = value.value) else PMJsonTree(data = value, label = input)
+                        if (value is PMJSONValue.Text) PMCodeBlock(children = value.value, language = props.inputLanguage) else PMJsonTree(data = value, label = input)
                     }
                 }
                 props.output?.let { content -> Section(output) { content() } }

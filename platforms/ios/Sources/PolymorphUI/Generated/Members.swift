@@ -1050,12 +1050,14 @@ extension PMCodeBlock {
   /// CodeBlock from its props, its words first: the fields of `PMCodeBlockProps`.
   public init(
     _ children: String,
+    language: String? = nil,
     label: String? = nil,
     copyable: Bool? = nil,
     copyLabel: String? = nil,
     copiedLabel: String? = nil
   ) {
     self.init(props: PMCodeBlockProps(
+      language: language,
       label: label,
       copyable: copyable,
       copyLabel: copyLabel,
@@ -1911,7 +1913,8 @@ extension PMDiff {
     display: PMDiffDisplay? = nil,
     label: String? = nil,
     context: Double? = nil,
-    messages: PMDiffMessages? = nil
+    messages: PMDiffMessages? = nil,
+    language: String? = nil
   ) {
     self.init(props: PMDiffProps(
       before: before,
@@ -1919,7 +1922,8 @@ extension PMDiff {
       display: display,
       label: label,
       context: context,
-      messages: messages
+      messages: messages,
+      language: language
     ))
   }
 }
@@ -5070,6 +5074,7 @@ extension PMToolCall {
     status: PMToolCallStatus,
     summary: String? = nil,
     input: PMJSONValue? = nil,
+    inputLanguage: String? = nil,
     @ViewBuilder output: () -> OutputContent = { EmptyView() },
     message: String? = nil,
     icon: PMIconRole? = nil,
@@ -5084,6 +5089,7 @@ extension PMToolCall {
       status: status,
       summary: summary,
       input: input,
+      inputLanguage: inputLanguage,
       output: OutputContent.self == EmptyView.self ? nil : AnyView(output()),
       message: message,
       icon: icon,

@@ -577,4 +577,22 @@ export const UNDRAWN: readonly UndrawnProps[] = [
       'app anchors a comment from a control of its own.',
     android: ['RichTextContent'],
   },
+  {
+    props: ['language'],
+    reason:
+      'The code colours. On the web a grammar for the language is fetched when it is asked for ' +
+      'and the code is cut into kinds of token. A native rendering imports no grammar and no ' +
+      'tokenizer, so it draws the code in one colour, the text colour of the code surface, as ' +
+      'the platform’s own text views draw code.',
+    ios: ['CodeBlock', 'Diff'],
+    android: ['CodeBlock', 'Diff'],
+  },
+  {
+    props: ['inputLanguage'],
+    reason:
+      'The code colours of a string input. The rendering hands it to its CodeBlock as `language`, ' +
+      'which a native CodeBlock does not draw, for the reason given for CodeBlock.',
+    ios: ['ToolCall'],
+    android: ['ToolCall'],
+  },
 ]
