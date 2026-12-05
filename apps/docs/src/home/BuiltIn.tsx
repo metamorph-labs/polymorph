@@ -21,16 +21,19 @@ const PAGES = ['List', 'Dashboard', 'Settings', 'Sign-in', 'Search', 'Chat']
 
 const LEVELS = [
   {
-    title: 'Adjust one value',
+    reach: 'One value',
+    title: 'A small adjustment',
     text: 'Change one spacing or size on one component. It’s allowed, and it’s counted so it doesn’t spread.',
   },
   {
-    title: 'Step outside the rules',
+    reach: 'One zone',
+    title: 'Anything you like',
     text: 'A campaign page or another library’s component goes in a marked zone where the rules step back.',
   },
   {
-    title: 'Add your own component',
-    text: 'When a need keeps coming back, make it a component of your own, held to the same checks as ours.',
+    reach: 'Your own',
+    title: 'New components',
+    text: 'Add a component of your own, or copy ours into your repo and own the code. Both are held to the same checks.',
   },
 ] as const
 
@@ -94,12 +97,12 @@ export function BuiltIn() {
           </Text>
         </Stack>
         <Grid columns={3} gap={5}>
-          {LEVELS.map((level, index) => (
+          {LEVELS.map((level) => (
             <Card key={level.title}>
               <Stack gap={3}>
                 <Inline>
                   <Badge tone="accent" variant="soft">
-                    {`Level ${index + 1}`}
+                    {level.reach}
                   </Badge>
                 </Inline>
                 <Stack gap={2}>
