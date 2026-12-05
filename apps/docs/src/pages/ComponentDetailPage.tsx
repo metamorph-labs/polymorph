@@ -47,15 +47,7 @@ import { useMeta } from '../meta'
 import { TOOLS } from '../reference/install'
 import { componentBySlug, componentSlug, findComponent, type TIERS } from '../registry'
 import { navigate } from '../router'
-
-/** A slug as typed in the address. A malformed escape is shown as it is. */
-function readable(slug: string): string {
-  try {
-    return decodeURIComponent(slug)
-  } catch {
-    return slug
-  }
-}
+import { MissingComponentPage } from './MissingComponentPage'
 
 /** The tiers whose states are drawn one per row: overlays, charts and whole pages. */
 const WIDE_TIERS: ReadonlySet<string> = new Set<(typeof TIERS)[number]>([
@@ -140,21 +132,7 @@ export function ComponentDetailPage({ slug }: { slug: string }) {
         }
       : { title: 'Component not found', noindex: true },
   )
-  if (!component) {
-    return (
-      <Stack p={7}>
-        <PageHeader
-          title="We couldn’t find that component"
-          description={`There’s no component called “${readable(slug)}”. Have a look through the full list instead.`}
-          actions={
-            <Link variant="button" buttonVariant="soft" href="/components">
-              See all components
-            </Link>
-          }
-        />
-      </Stack>
-    )
-  }
+  if (!component) return <MissingComponentPage slug={slug} />
   // Keyed, so each member starts with fresh containment and layout decisions.
   return <MemberPage key={component.name} component={component} />
 }

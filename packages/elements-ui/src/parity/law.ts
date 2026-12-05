@@ -2,6 +2,7 @@ import { render } from 'solid-js/web'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { PolyElement } from '@polymorph/elements'
+import { CODE_LANGUAGES, loadCodeLanguage } from '@polymorph/engine/syntax'
 import { installTestTheme } from '@polymorph/engine/testing'
 import type { ComponentStates } from '@polymorph/solid'
 
@@ -172,6 +173,12 @@ const solidEntry = (component: string, name: string) =>
  */
 export function parityLaw(first: string, last: string): void {
   beforeAll(installTestTheme)
+  // Every grammar is fetched before any entry mounts. A code member colours its code once its
+  // grammar arrives, and a fetch that ends after the mount has settled would leave one rendering
+  // plain and the other coloured. Loaded first, both colour on their first draw.
+  beforeAll(async () => {
+    await Promise.all(CODE_LANGUAGES.map((language) => loadCodeLanguage(language)))
+  })
   const galleries = GALLERIES.filter((states) => {
     const letter = states.component.charAt(0)
     return letter >= first && letter <= last
