@@ -9,6 +9,7 @@
     "./qr": "./src/qr/index.ts",
     "./charts": "./src/charts/index.ts",
     "./markdown": "./src/markdown/index.ts",
+    "./syntax": "./src/syntax/index.ts",
     "./rich-text": "./src/rich-text/index.ts",
     "./rich-text-editor": "./src/rich-text-editor/index.ts",
     "./agent": "./src/agent/index.ts",
@@ -45,6 +46,7 @@
     "prosemirror-state": "^1.4.4",
     "prosemirror-transform": "^1.12.7",
     "prosemirror-view": "^1.43.0",
+    "refractor": "5.0.0",
     "zod": "^4.4.3"
   },
   "peerDependencies": {
@@ -88,6 +90,10 @@
       "./markdown": {
         "types": "./dist/types/markdown/index.d.ts",
         "import": "./dist/markdown.js"
+      },
+      "./syntax": {
+        "types": "./dist/types/syntax/index.d.ts",
+        "import": "./dist/syntax.js"
       },
       "./rich-text": {
         "types": "./dist/types/rich-text/index.d.ts",

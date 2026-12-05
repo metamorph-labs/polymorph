@@ -7,14 +7,15 @@ const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 /**
  * The dist build for `@polymorph/engine` (`pnpm build:packages`).
  *
- * Twelve entries, one per JS entry in the package's `exports` map. The root is
+ * Thirteen entries, one per JS entry in the package's `exports` map. The root is
  * the theme engine, the framework-free conventions, the agent registry and the
  * icon roles, and any web framework can import it. `motion` is the motion engine, for component
  * internals, and application code must not import it. `qr`, `charts`,
- * `markdown`, `rich-text` and `rich-text-editor` are the helpers only one
- * member family needs (the QR encoder, the chart engine over `d3-scale`,
- * `d3-array` and `d3-shape`, the Markdown parser, the rich-text document, and
- * the rich-text editor over ProseMirror), kept off the root so an application
+ * `markdown`, `syntax`, `rich-text` and `rich-text-editor` are the helpers
+ * only one member family needs (the QR encoder, the chart engine over
+ * `d3-scale`, `d3-array` and `d3-shape`, the Markdown parser, the code
+ * highlighter's table of languages, the rich-text document, and the rich-text
+ * editor over ProseMirror), kept off the root so an application
  * that imports it for its theme does not load them. The document and its
  * editor are two entries, so a page that shows documents and edits none loads
  * no ProseMirror. `agent` is the agent bridge, which reads the registry
@@ -28,8 +29,8 @@ const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url))
  *
  * Which dependencies are external and which are bundled:
  *
- *  - `culori`, `zod`, the three d3 packages, the nine ProseMirror packages and
- *    `@internationalized/date` stay external. They are declared dependencies, so the consumer's package
+ *  - `culori`, `zod`, the three d3 packages, the nine ProseMirror packages,
+ *    `refractor` and `@internationalized/date` stay external. They are declared dependencies, so the consumer's package
  *    manager installs one copy of each. One copy matters most for ProseMirror,
  *    whose packages check each other's classes with `instanceof`.
  *  - `vite` stays external because it is the host the build plugin runs inside.
@@ -55,6 +56,7 @@ export default defineConfig({
         qr: entry('./src/qr/index.ts'),
         charts: entry('./src/charts/index.ts'),
         markdown: entry('./src/markdown/index.ts'),
+        syntax: entry('./src/syntax/index.ts'),
         'rich-text': entry('./src/rich-text/index.ts'),
         'rich-text-editor': entry('./src/rich-text-editor/index.ts'),
         agent: entry('./src/agent/index.ts'),
@@ -84,6 +86,9 @@ export default defineConfig({
         'prosemirror-state',
         'prosemirror-transform',
         'prosemirror-view',
+        // The grammars the highlighter fetches, one module per language, which
+        // the consumer's bundler splits into a chunk each.
+        /^refractor\//,
         '@internationalized/date',
         /^node:/,
       ],

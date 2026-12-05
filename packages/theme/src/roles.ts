@@ -333,6 +333,55 @@ export function chartDivergingRole(
   return `chart.${side}.${step}`
 }
 
+/**
+ * The kinds of token highlighted code is divided into
+ * (`design/components/code-block.md`). The engine's tokenizer
+ * (`@polymorph/engine/highlight`) reports each token as one of these kinds or
+ * as none, and text of no kind, such as a variable's name, is drawn in
+ * `text.primary`.
+ *
+ * Six, because a reader tells code apart by a few kinds and no more: what is
+ * set back (a comment, punctuation) and what is looked for (a keyword, a
+ * string, a literal, a name that is called or declared).
+ */
+export const CODE_TOKEN_KINDS = [
+  'comment',
+  'keyword',
+  'string',
+  'number',
+  'function',
+  'punctuation',
+] as const
+export type CodeTokenKind = (typeof CODE_TOKEN_KINDS)[number]
+
+/**
+ * The colour each kind of code token is drawn in: a colour role the theme
+ * already derives, not a role of its own.
+ *
+ * Code colours are roles the pairing already has, so a pairing's stylesheet
+ * grows by no byte for them and a product that never highlights code ships
+ * nothing for it. They change with the palette as the roles do, in both modes
+ * and in a palette's more-contrast partner. The contrast law holds each on
+ * every surface code is drawn on (`CODE_SURFACES` in `pairings.ts`).
+ *
+ * What a reader skims past is grey: a comment is muted text and punctuation
+ * secondary text. What a reader looks for takes one of the four status hues,
+ * which every palette keeps apart from each other: a keyword the danger hue, a
+ * string the success hue, a number the warning hue and a function the info
+ * hue. This is how the common editor themes divide them (keywords warm,
+ * strings green, calls blue). The accent is not used, because an accent near
+ * one of the status hues, such as a blue brand beside the info hue, would draw
+ * two kinds alike.
+ */
+export const CODE_COLORS: Readonly<Record<CodeTokenKind, ColorRole>> = {
+  comment: 'text.muted',
+  keyword: 'danger.text',
+  string: 'success.text',
+  number: 'warning.text',
+  function: 'info.text',
+  punctuation: 'text.secondary',
+}
+
 export const COLOR_ROLE_GROUPS = {
   background: BACKGROUND_ROLES,
   accent: ACCENT_ROLES,
