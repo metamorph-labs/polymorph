@@ -288,6 +288,20 @@ describe('update-in-place by id', () => {
     await settled(1)
     expect(cards()[0]?.textContent).toContain('First of its name')
   })
+
+  it('keeps a toast that its own action updated in place', async () => {
+    render(<Toaster />)
+    toast({
+      id: 'run',
+      title: 'Filter ran',
+      action: { label: 'Undo', onClick: () => toast({ id: 'run', title: 'Undone' }) },
+    })
+    await userEvent.click(await screen.findByRole('button', { name: 'Undo' }))
+    expect(getToasts()).toMatchObject([{ id: 'run', title: 'Undone' }])
+    expect(getToasts()[0]?.closing).not.toBe(true)
+    expect(cards()).toHaveLength(1)
+    expect(cards()[0]?.textContent).toContain('Undone')
+  })
 })
 
 describe('toast.promise', () => {

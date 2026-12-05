@@ -129,7 +129,10 @@ const effect8 = () => {
     state: () => ({ notices: toastNotices(getToasts()), details: toastDetails(getToasts()) }),
     actions: {
       dismiss: { argument: 'id', run: (value) => dismissToastNotice(toast, getToasts(), value) },
-      act: { argument: 'id', run: (value) => actOnToastNotice(toast, getToasts(), value) },
+      act: {
+        argument: 'id',
+        run: (value) => actOnToastNotice(toast, getToasts(), value, getToasts),
+      },
     },
     withholds: () => [...(list?.querySelectorAll('[data-member="toast"] > div ~ div') ?? [])],
   })

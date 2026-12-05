@@ -131,7 +131,9 @@ the timer restarts. An unknown id raises a new toast as normal. `toast.promise` 
 contract and is not a special path.
 
 A toast that is leaving cannot be updated, so its id raises a new toast while its card plays its
-exit. The two share the id and are two cards: each record has a `key` of its own, which the
+exit. A press on a toast's action runs the action and then dismisses the toast, unless the action
+updated that toast in place: "Undo" answering under the same id with what was undone. The card
+then holds the answer, and it stays. The two share the id and are two cards: each record has a `key` of its own, which the
 viewport keys its cards by, and the leaving card takes only its own record out of the store when
 its exit ends. The key is the id, except for a toast raised while a leaving card holds the id. So
 an id its owner removes and raises again in one turn, as `ToastNotice` does under a new

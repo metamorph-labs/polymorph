@@ -215,7 +215,7 @@ export default describeMember({
         state: { notices: 'toastNotices(getToasts())', details: 'toastDetails(getToasts())' },
         actions: {
           dismiss: { argument: 'id', run: 'dismissToastNotice(toast, getToasts(), value)' },
-          act: { argument: 'id', run: 'actOnToastNotice(toast, getToasts(), value)' },
+          act: { argument: 'id', run: 'actOnToastNotice(toast, getToasts(), value, getToasts)' },
         },
         withholds: '[...(list?.querySelectorAll(\'[data-member="toast"] > div ~ div\') ?? [])]',
       },
@@ -319,7 +319,9 @@ export default describeMember({
         clock: 'toastClock()',
         dismissible: 'record.dismissible !== false',
         dismiss: '(): void => { if (dismissible) toast.dismiss(record.id) }',
-        act: '(): void => { record.action?.onClick(); toast.dismiss(record.id) }',
+        // The toast leaves after its action, unless the action updated it in place: the card then
+        // holds the action's answer, and a dismissal would take those words away.
+        act: '(): void => { record.action?.onClick(); if (getToasts().some((each) => each.key === record.key && each.revision === record.revision)) toast.dismiss(record.id) }',
         // A press on the card, not on one of its buttons, may start a swipe to the right.
         press:
           "(event: PointerEvent): void => { if (!dismissible || event.button !== 0 || (event.target as Element).closest('button') !== null) return; tracking = true; startX = event.clientX; deltaX = 0 }",

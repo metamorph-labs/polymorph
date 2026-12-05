@@ -60,6 +60,17 @@ describe('an answer', () => {
     expect(toastNotices(get())).toEqual([])
   })
 
+  it('leaves a notice that its own action updated in place', () => {
+    const { toast, get } = createToastStore<never>()
+    const id = toast({
+      id: 'run',
+      title: 'Filter ran',
+      action: { label: 'Undo', onClick: () => toast({ id: 'run', title: 'Undone' }) },
+    })
+    actOnToastNotice(toast, get(), id, get)
+    expect(toastNotices(get())).toMatchObject([{ id: 'run', label: 'Undone' }])
+  })
+
   it('refuses to dismiss a notice that cannot be, and to act on one with no action', () => {
     const { toast, get } = createToastStore<never>()
     const onDismiss = vi.fn()

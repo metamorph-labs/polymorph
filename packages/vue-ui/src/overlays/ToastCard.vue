@@ -12,6 +12,7 @@ import {
   Icon,
   TOAST_TONE_ICON,
   focusAfterToast,
+  getToasts,
   removeToast,
   toast,
   toastClock,
@@ -57,7 +58,12 @@ const dismiss = computed(() => (): void => {
 })
 const act = computed(() => (): void => {
   props.record.action?.onClick()
-  toast.dismiss(props.record.id)
+  if (
+    getToasts().some(
+      (each) => each.key === props.record.key && each.revision === props.record.revision,
+    )
+  )
+    toast.dismiss(props.record.id)
 })
 const press = computed(() => (event: PointerEvent): void => {
   if (

@@ -268,7 +268,12 @@ function ToastCard({
             label={record.action.label}
             onClick={() => {
               record.action?.onClick()
-              toast.dismiss(record.id)
+              // The toast leaves after its action, unless the action updated it in place: the
+              // card then holds the action's answer, and a dismissal would take those words away.
+              const same = getToasts().some(
+                (each) => each.key === record.key && each.revision === record.revision,
+              )
+              if (same) toast.dismiss(record.id)
             }}
           />
         </div>
@@ -379,7 +384,7 @@ export function Toaster({
     state: () => ({ notices: toastNotices(getToasts()), details: toastDetails(getToasts()) }),
     actions: {
       dismiss: { argument: 'id', run: (id) => dismissToastNotice(toast, getToasts(), id) },
-      act: { argument: 'id', run: (id) => actOnToastNotice(toast, getToasts(), id) },
+      act: { argument: 'id', run: (id) => actOnToastNotice(toast, getToasts(), id, getToasts) },
     },
     withholds: () => [...(list.current?.querySelectorAll(CARD_CONTROLS) ?? [])],
   })

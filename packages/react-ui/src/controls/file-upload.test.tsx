@@ -340,6 +340,22 @@ describe('the gate', () => {
 })
 
 describe('the list', () => {
+  it('starts each row at the zone’s edge, with no marker', () => {
+    mount(
+      <FileUpload
+        files={[DONE]}
+        onFilesAdd={noop}
+        onReject={noop}
+        onRemove={noop}
+        aria-label="Attachments"
+      />,
+    )
+    const row = screen.getByRole('listitem')
+    const zone = screen.getByRole('button', { name: /Attachments/ })
+    expect(row.getBoundingClientRect().left).toBeCloseTo(zone.getBoundingClientRect().left, 0)
+    expect(getComputedStyle(screen.getByRole('list')).listStyleType).toBe('none')
+  })
+
   it('renders one row per file, each with its status', () => {
     mount(
       <FileUpload

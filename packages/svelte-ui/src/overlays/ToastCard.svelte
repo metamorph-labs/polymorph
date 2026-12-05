@@ -13,6 +13,7 @@ import {
   Render,
   TOAST_TONE_ICON,
   focusAfterToast,
+  getToasts,
   joinSlot,
   removeToast,
   toast,
@@ -59,7 +60,8 @@ const dismiss = $derived((): void => {
 })
 const act = $derived((): void => {
   record.action?.onClick()
-  toast.dismiss(record.id)
+  if (getToasts().some((each) => each.key === record.key && each.revision === record.revision))
+    toast.dismiss(record.id)
 })
 const press = $derived((event: PointerEvent): void => {
   if (!dismissible || event.button !== 0 || (event.target as Element).closest('button') !== null)

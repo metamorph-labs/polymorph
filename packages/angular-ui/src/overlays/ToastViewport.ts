@@ -306,7 +306,10 @@ export class ToastViewport {
       state: () => ({ notices: toastNotices(getToasts()), details: toastDetails(getToasts()) }),
       actions: {
         dismiss: { argument: 'id', run: (value) => dismissToastNotice(toast, getToasts(), value) },
-        act: { argument: 'id', run: (value) => actOnToastNotice(toast, getToasts(), value) },
+        act: {
+          argument: 'id',
+          run: (value) => actOnToastNotice(toast, getToasts(), value, getToasts),
+        },
       },
       withholds: () => [
         ...(this.list.value?.querySelectorAll('[data-member="toast"] > div ~ div') ?? []),

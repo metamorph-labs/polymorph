@@ -17,6 +17,7 @@ import {
   derived,
   elementRef,
   focusAfterToast,
+  getToasts,
   hostRef,
   isTemplate,
   removeToast,
@@ -166,7 +167,12 @@ export class ToastCard {
   })
   protected readonly act = derived(() => (): void => {
     this.$p.record.action?.onClick()
-    toast.dismiss(this.$p.record.id)
+    if (
+      getToasts().some(
+        (each) => each.key === this.$p.record.key && each.revision === this.$p.record.revision,
+      )
+    )
+      toast.dismiss(this.$p.record.id)
   })
   protected readonly press = derived(() => (event: PointerEvent): void => {
     if (

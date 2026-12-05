@@ -85,15 +85,20 @@ export function dismissToastNotice<Content>(
 
 /**
  * Runs a notice's action as its action control does: the action's `onClick`,
- * then the store's `toast.dismiss`. Refuses a notice with no action.
+ * then the store's `toast.dismiss`, unless the action updated the notice in place.
+ * `current` reads the records after the action. Refuses a notice with no action.
  */
 export function actOnToastNotice<Content>(
   toast: ToastFunction<Content>,
   records: readonly ToastStoreRecord<Content>[],
   id: string,
+  current: () => readonly ToastStoreRecord<Content>[] = () => records,
 ): void {
   const record = noticeOf(records, id)
   if (record.action === undefined) throw new Error(`The notice "${record.title}" has no action.`)
   record.action.onClick()
-  toast.dismiss(id)
+  const same = current().some(
+    (each) => each.key === record.key && each.revision === record.revision,
+  )
+  if (same) toast.dismiss(id)
 }

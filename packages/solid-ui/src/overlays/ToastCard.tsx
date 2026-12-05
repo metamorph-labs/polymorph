@@ -16,6 +16,7 @@ import {
   createDerived,
   elementRef,
   focusAfterToast,
+  getToasts,
   removeToast,
   scope,
   toast,
@@ -64,7 +65,12 @@ export default function ToastCard(given: ToastCardProps): JSX.Element {
     })
     const act = createDerived(() => (): void => {
       props.record.action?.onClick()
-      toast.dismiss(props.record.id)
+      if (
+        getToasts().some(
+          (each) => each.key === props.record.key && each.revision === props.record.revision,
+        )
+      )
+        toast.dismiss(props.record.id)
     })
     const press = createDerived(() => (event: PointerEvent): void => {
       if (
