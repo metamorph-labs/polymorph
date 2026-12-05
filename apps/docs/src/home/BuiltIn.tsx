@@ -1,172 +1,135 @@
-import {
-  Avatar,
-  Badge,
-  Button,
-  Card,
-  Checkbox,
-  FormField,
-  Grid,
-  Inline,
-  Input,
-  Link,
-  Progress,
-  SegmentedControl,
-  Slider,
-  Stack,
-  Switch,
-  Text,
-} from '@polymorph/react-ui'
-import { useMemo, useState } from 'react'
+import { Badge, Card, Grid, Heading, Inline, Link, Stack, Stat, Text } from '@polymorph/react-ui'
 import { COUNTS } from 'virtual:polymorph-docs/counts'
 
-import { Stage } from '../harness/Stage'
-import { DENSITIES, DEPTHS, derive, GEOMETRIES, OWN_LOOK, STARTING, type Decisions } from './look'
-
 /**
- * The parts are built already, and how they look is the reader's to decide. The page shows both
- * at once: a few of a look's decisions on one side, and real components that redraw as each one
- * changes on the other. The look is derived on the page by the engine that derives a product's.
+ * The parts are built already, and how they look is the reader's to decide. The first row says
+ * what is in the box, with its two counts read from the registry. The second shows how far a
+ * product can move from it, from every screen at once down to a component of its own, in the
+ * order of the exception ladder (`docs/rules.md`).
  */
 
-type Mode = 'light' | 'dark'
+const COMPONENTS = [
+  'Data table',
+  'Charts',
+  'Date picker',
+  'Command menu',
+  'Rich text',
+  'Chat thread',
+]
+const PAGES = ['List', 'Dashboard', 'Settings', 'Sign-in', 'Search', 'Chat']
 
-const title = (word: string) => word.charAt(0).toUpperCase() + word.slice(1)
-const options = (values: readonly string[]) =>
-  values.map((value) => ({ value, label: title(value) }))
+const CHANGES = [
+  {
+    reach: 'Every screen',
+    title: 'Your look',
+    text: 'Pick a ready-made look and palette, or set the decisions yourself in two small files.',
+  },
+  {
+    reach: 'One component',
+    title: 'A variant',
+    text: 'Every component comes in variants, tones and sizes. Pick the one that fits.',
+  },
+  {
+    reach: 'One area',
+    title: 'Denser or calmer',
+    text: 'Make one table denser or set one panel in another tone, and leave the rest of the page alone.',
+  },
+  {
+    reach: 'One value',
+    title: 'A small adjustment',
+    text: 'Change one spacing or size on one component. It’s allowed, and it’s counted so it doesn’t spread.',
+  },
+  {
+    reach: 'One zone',
+    title: 'Anything you like',
+    text: 'A campaign page or another library’s component goes in a marked zone where the rules step back.',
+  },
+  {
+    reach: 'Your own',
+    title: 'New components',
+    text: 'Add a component of your own, or copy ours into your repo and own the code. Both are held to the same checks.',
+  },
+] as const
 
-/** A small screen made of built-in components, with nothing styled by hand. */
-function Specimen() {
+function InTheBox({
+  label,
+  value,
+  text,
+  names,
+}: {
+  label: string
+  value: number
+  text: string
+  names: readonly string[]
+}) {
   return (
-    <Stack gap={4}>
-      <Card title="Invite your team" headingLevel={3}>
-        <Stack gap={4}>
-          <Inline gap={2} wrap>
-            <Avatar.Group label="Already here" max={3}>
-              <Avatar name="Maya Okafor" />
-              <Avatar name="Leo Hart" />
-              <Avatar name="Ines Duarte" />
-            </Avatar.Group>
-            <Badge tone="success">3 active</Badge>
-            <Badge variant="outline">2 invited</Badge>
-          </Inline>
-          <FormField label="Email">
-            <Input type="email" placeholder="name@company.com" />
-          </FormField>
-          <FormField label="Role">
-            <SegmentedControl
-              label="Role"
-              defaultValue="member"
-              options={[
-                { value: 'member', label: 'Member' },
-                { value: 'admin', label: 'Admin' },
-                { value: 'guest', label: 'Guest' },
-              ]}
-            />
-          </FormField>
-          <Switch label="Send a welcome email" defaultChecked />
-          <Checkbox label="Add to every project" />
-          <Progress label="Seats used" value={60} />
-          <Inline gap={2} justify="end">
-            <Button variant="outline" tone="neutral" label="Cancel" />
-            <Button label="Send invite" />
-          </Inline>
-        </Stack>
-      </Card>
-    </Stack>
+    <Card>
+      <Stack gap={4}>
+        <Stat label={label} value={String(value)} />
+        <Text tone="secondary">{text}</Text>
+        <Inline gap={2} wrap>
+          {names.map((name) => (
+            <Badge key={name} variant="outline">
+              {name}
+            </Badge>
+          ))}
+        </Inline>
+      </Stack>
+    </Card>
   )
 }
 
 export function BuiltIn() {
-  const [decisions, setDecisions] = useState<Decisions>(STARTING)
-  const [mode, setMode] = useState<Mode>('light')
-  // The last look the engine accepted stays drawn while a later one is refused.
-  const [drawn, setDrawn] = useState(() => derive(STARTING))
-  const result = useMemo(() => derive(decisions), [decisions])
-  if ('css' in result && result !== drawn) setDrawn(result)
-
-  const decide = (next: Partial<Decisions>) => {
-    setDecisions((current) => ({ ...current, ...next }))
-  }
-
   return (
-    <Stack gap={5}>
-      <Grid columns={2} gap={5} align="start">
-        <Card title="Your decisions" headingLevel={3}>
-          <Stack gap={4}>
-            <FormField label="Corners">
-              <SegmentedControl
-                label="Corners"
-                options={options(GEOMETRIES)}
-                value={decisions.geometry}
-                onChange={(next) => {
-                  decide({ geometry: next as Decisions['geometry'] })
-                }}
-              />
-            </FormField>
-            <FormField label="Depth">
-              <SegmentedControl
-                label="Depth"
-                options={options(DEPTHS)}
-                value={decisions.depth}
-                onChange={(next) => {
-                  decide({ depth: next as Decisions['depth'] })
-                }}
-              />
-            </FormField>
-            <FormField label="Density">
-              <SegmentedControl
-                label="Density"
-                options={options(DENSITIES)}
-                value={decisions.density}
-                onChange={(next) => {
-                  decide({ density: next as Decisions['density'] })
-                }}
-              />
-            </FormField>
-            <FormField label="Brand colour">
-              <Slider
-                min={0}
-                max={359}
-                value={decisions.hue}
-                onChange={(next) => {
-                  decide({ hue: next })
-                }}
-              />
-            </FormField>
-            <FormField label="Mode">
-              <SegmentedControl
-                label="Mode"
-                options={options(['light', 'dark'])}
-                value={mode}
-                onChange={(next) => {
-                  setMode(next as Mode)
-                }}
-              />
-            </FormField>
-            {'fault' in result ? <Text tone="secondary">{result.fault}</Text> : null}
-          </Stack>
-        </Card>
-        <Stage
-          system={OWN_LOOK}
-          palette={OWN_LOOK}
-          mode={mode}
-          {...('css' in drawn ? { css: drawn.css } : {})}
-        >
-          <Specimen />
-        </Stage>
-      </Grid>
-      <Inline gap={4} wrap>
-        <Text tone="secondary">
-          A look is a handful of decisions in two small files. Every component follows them, and one
-          screen can still differ where it needs to.
-        </Text>
+    <Stack gap={8}>
+      <Stack gap={4}>
+        <Grid columns={2} gap={5}>
+          <InTheBox
+            label="Components"
+            value={COUNTS.components}
+            text="From buttons and forms to the heavy parts, each one tested with a keyboard in three browsers."
+            names={COMPONENTS}
+          />
+          <InTheBox
+            label="Whole pages"
+            value={COUNTS.pages}
+            text="Ready-made pages and the app frame around them, so a short request is enough to get a good screen."
+            names={PAGES}
+          />
+        </Grid>
         <Link variant="standalone" href="/components">
-          {`Browse all ${COUNTS.components} components`}
+          Browse the components
         </Link>
+      </Stack>
+      <Stack gap={5}>
+        <Stack gap={2}>
+          <Heading level={3}>Change as much or as little as you need</Heading>
+          <Text tone="secondary">
+            Start with the whole product and narrow down. Each step reaches less, so a one-off stays
+            a one-off.
+          </Text>
+        </Stack>
+        <Grid columns={3} gap={5}>
+          {CHANGES.map((change) => (
+            <Card key={change.title}>
+              <Stack gap={3}>
+                <Inline>
+                  <Badge tone="accent" variant="soft">
+                    {change.reach}
+                  </Badge>
+                </Inline>
+                <Stack gap={2}>
+                  <Heading level={4}>{change.title}</Heading>
+                  <Text tone="secondary">{change.text}</Text>
+                </Stack>
+              </Stack>
+            </Card>
+          ))}
+        </Grid>
         <Link variant="standalone" href="/guides/theming">
           How theming works
         </Link>
-      </Inline>
+      </Stack>
     </Stack>
   )
 }

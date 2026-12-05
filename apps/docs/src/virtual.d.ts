@@ -20,6 +20,8 @@ declare module 'virtual:polymorph-docs/counts' {
     /** The web frameworks, and each platform that is not the web. */
     renderers: number
     palettes: number
+    /** The page archetypes: whole pages, and the frame around them. */
+    pages: number
   }>
   /** The designed systems' names, in the registry's order. */
   export const DESIGNED_SYSTEMS: readonly string[]

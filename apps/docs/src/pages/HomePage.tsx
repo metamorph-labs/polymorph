@@ -169,7 +169,7 @@ export function HomePage() {
 
       <Section
         title="Build fast. Make it yours."
-        lede="The components are already built. How they look is your call: change a decision and watch every one of them follow."
+        lede="Start from parts that are already built and tested, then shape them as far as you need."
       >
         <BuiltIn />
       </Section>
@@ -320,44 +320,8 @@ export function HomePage() {
               </Text>
             </Stack>
           </Card>
-          <Card>
-            <Stack gap={2}>
-              <Heading level={3} size="md">
-                Room for one-offs
-              </Heading>
-              <Text>
-                A campaign page or a truly custom screen goes in a marked zone where the rules step
-                back. You can host another library’s component the same way.
-              </Text>
-            </Stack>
-          </Card>
-          <Card>
-            <Stack gap={2}>
-              <Heading level={3} size="md">
-                Own the code if you want
-              </Heading>
-              <Text>
-                Copy any component’s source into your repo, see what you changed, and pull in
-                updates for the files you left alone.
-              </Text>
-            </Stack>
-          </Card>
-          <Card>
-            <Stack gap={2}>
-              <Heading level={3} size="md">
-                One redesign, every screen
-              </Heading>
-              <Text>
-                Your theme is two small files. Change them and the whole product follows, on the web
-                and on mobile.
-              </Text>
-            </Stack>
-          </Card>
         </Grid>
-        <Grid columns={4} gap={4}>
-          <Card>
-            <Stat label="Components" value={String(COUNTS.components)} />
-          </Card>
+        <Grid columns={3} gap={4}>
           <Card>
             <Stat label="Frameworks and platforms" value={String(COUNTS.renderers)} />
           </Card>
