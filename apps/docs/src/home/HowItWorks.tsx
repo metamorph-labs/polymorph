@@ -27,14 +27,14 @@ export function HowItWorks() {
             hundreds of token values.
           </Text>
         </Step>
-        <Step title="Applied everywhere">
+        <Step title="Polymorph applies it everywhere">
           <Text tone="secondary">
             Those decisions become every colour, size, shadow and animation, in light and dark.
             Every component and page picks them up, on web and mobile. Change a decision and every
             screen follows, with nothing to restyle.
           </Text>
         </Step>
-        <Step title="Enforced by machine">
+        <Step title="Enforces the design system">
           <Text tone="secondary">
             This is a design system a machine enforces, not a guide people try to follow. Your look
             is checked for readable contrast and touch sizes before you use it. Code that invents a
