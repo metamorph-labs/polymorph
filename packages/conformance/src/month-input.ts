@@ -135,7 +135,8 @@ export function monthInputLaw({ shell, mount }: MonthInputLaw): void {
       await userEvent.keyboard('2029')
       await vi.waitFor(() => expect(onChange).toHaveBeenLastCalledWith('2029-07'))
       expect(reported(onChange)).toEqual(['0002-07', '0020-07', '0202-07', '2029-07'])
-      expect(texts()).toEqual(['7', '2029'])
+      // Angular calls the handler before its next change detection draws the year.
+      await vi.waitFor(() => expect(texts()).toEqual(['7', '2029']))
     })
 
     it('waits for a second digit while one could fit, and moves on once none could', async () => {
