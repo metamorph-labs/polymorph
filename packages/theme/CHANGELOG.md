@@ -1,5 +1,195 @@
 # @polymorph/theme
 
+## 1.0.20
+
+### Patch Changes
+
+- 914864d: CodeBlock takes an optional `language` (`'ts'`, `'python'`, a fence's info string) and draws the
+  code's comments, keywords, strings, numbers, function names and punctuation in the theme's code
+  colours. Diff's `lines` form takes the same `language`, ToolCall takes `inputLanguage` for a
+  string input, and Markdown and RichTextContent pass a fenced block's language on. A CodeBlock
+  with no `language`, or with one the system does not highlight, draws exactly as before.
+
+  The code colours are roles every pairing already has: a comment in `text.muted`, a keyword in
+  `danger.text`, a string in `success.text`, a number in `warning.text`, a function's name in
+  `info.text` and punctuation in `text.secondary` (`CODE_COLORS` and `CODE_TOKEN_KINDS` in the
+  theme). The contrast law holds each on the code surface, so a pairing emits no new custom
+  property.
+
+  `@polymorph/engine/syntax` is the highlighter, and each foundation re-exports it:
+  `codeLanguage`, `loadCodeLanguage`, `codeTokens`, `codeLines` and `CODE_LANGUAGES`. The
+  tokenizer and each language's grammar are fetched the first time that language is asked for, so
+  a page that never sets `language` loads neither. The first render is plain, on the server and in
+  the browser, and the colours arrive when the grammar does. `useCodeTokens` in `@polymorph/react`
+  is the hook the React members read the runs with.
+
+  On iOS and Android, `language` and `inputLanguage` are in the contracts and draw nothing: the
+  native members draw code in one colour.
+
+  In Vue, a CodeBlock's code no longer starts with the template's indentation.
+
+- 3abe699: Spacing between regions is one step of the space scale smaller on a narrow screen, so a phone's
+  screen spends less of its width on margins and insets. A padding, gap or margin between regions
+  of step 6, 7 or 8 goes one step down; step 5 and under, and steps 9 and 10, stay. Sizes and the
+  spacing inside a control do not change.
+
+  The members step in a container narrower than `30rem`, the phone register's line, and answer the
+  nearest container around them, never the window. A page archetype is that container, and its
+  content box is its reading measure, so the line is under every page's measure at every density
+  (the smallest is FormPage's at compact density, 518px): a form on a desktop keeps its wide title
+  and Card insets, and a page in a narrow region of a wide monitor steps as a phone does. A member
+  with no container around it keeps its wide spacing. A page archetype steps its own padding and
+  gutter at `40rem` and `28rem` of the region around it.
+
+  This is a visible change on narrow screens. Nothing changes for a member in a container `30rem`
+  or wider, or for a page in a region `40rem` or wider. No prop, export or arrangement changes. The values at standard density, with the surface inset
+  every shipped system assigns (`space-6`):
+
+  | Where                                                                                                                             | Wide       | Narrow, before | Narrow, after                      |
+  | --------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------- | ---------------------------------- |
+  | a page's inline padding (ListPage, FormPage, DetailPage, SettingsPage, Dashboard, SearchPage, MasterDetailPage, ConversationPage) | 32         | 24             | 24 below `40rem`, 16 below `28rem` |
+  | a page's block padding                                                                                                            | 24         | 16             | 16                                 |
+  | a page's content gutter (the first six; the other two are already 16)                                                             | 24         | 24             | 16                                 |
+  | AppShell `contentLayout="page"` padding                                                                                           | 48         | 32             | 32, the inline 16 below `28rem`    |
+  | AppShell topbar and dock inline padding, window under `28rem`                                                                     | 24         | 24             | 16                                 |
+  | a page's title (PageHeader, DetailPage, AuthPage's card), where the page's content is under `30rem`                               | `text.2xl` | `text.2xl`     | `text.xl`                          |
+  | PageHeader's padding under it                                                                                                     | 24         | 24             | 16                                 |
+  | Card's inset (`size="md"`), and the rows of SettingsRow.Group, in a container under `30rem`                                       | 24         | 24             | 16                                 |
+  | Stack, Inline and Grid `gap`, `p`, `px`, `py` of 6, 7, 8, given or patched                                                        | 24, 32, 48 | 24, 32, 48     | 16, 24, 32                         |
+  | a full-screen Dialog's and a Dialog sheet's padding, below `30rem`                                                                | 24         | 24             | 16                                 |
+  | the room above a phone Dialog's footer                                                                                            | 24         | 24             | 16                                 |
+  | the toast stack's bottom inset, below `30rem`                                                                                     | 24         | 24             | 16                                 |
+  | Hero's block padding                                                                                                              | 48 / 32    | 48 / 32        | 32 / 24                            |
+  | EmptyState's padding                                                                                                              | 48 / 24    | 48 / 24        | 32 / 16                            |
+  | AuthPage's card inset (Card's and its own)                                                                                        | 36         | 36             | 16                                 |
+  | AuthPage's column and card gaps                                                                                                   | 24         | 24             | 16                                 |
+  | AuthPage `layout="illustrated"` below 680px: gutters, masthead padding, card gap                                                  | 24, 32, 32 | 24, 32, 32     | 16, 16, 24                         |
+  | DescriptionList's horizontal column gap; SettingsRow's gap beside the control                                                     | 24         | 24             | 16                                 |
+  | ChoiceCard's option, FileUpload's zone and ImageEditor's dropzone padding                                                         | 24         | 24             | 16                                 |
+  | ChatThread's gap between turns; vertical Tabs' gap; DataTable's empty padding                                                     | 24         | 24             | 16                                 |
+
+  A Dialog's and a Drawer's body is now a container below `30rem` of window, so on a phone what
+  they hold measures the body and takes the narrow steps. On a wider window the panel's width is
+  its size, a measure as a page's is, so a Card or a Stack in a desktop Dialog keeps its wide
+  steps. The columns of a wide page (DetailPage's
+  aside, Dashboard's regions, the panes of MasterDetailPage and SplitPane) are not containers, so
+  cards side by side keep one inset.
+
+  The theme emits one new token, `--pm-inset-surface-narrow`: the surface inset one step down when
+  the system assigns it step 6, 7 or 8, and the same step otherwise. A system's inset exception on
+  the surface class moves it with the class. It is a CSS token; the token document and the native
+  token sources do not carry it.
+
+  What to check after upgrading: a screen that relied on a Card's or a Stack's wide spacing on a
+  phone now has less of it. Nothing needs to change in application code. A screen that needs the
+  wide spacing in one place climbs the exception ladder (`docs/rules.md`) as for any other
+  spacing decision.
+
+- c8ed0d9: Selected rows, days, commands and navigation items are one step deeper in every light theme that
+  has a hue. `selection.bg`, `selection.surface` and their hover steps are now the accent wash
+  placed past `bg.subtle` as well as past the surfaces. A navigation rail is `bg.subtle`, and in
+  light mode its current item had the rail's own lightness, so an accent with little chroma marked
+  nothing: in pebble/umber the selected fill moves from `#f8f4f0` to `#f0eae3`.
+
+  Dark themes do not change, and a system with no hue still selects with its ink. The wash law
+  holds `selection.bg` and `selection.bgHover` at least ΔL 0.025 past `bg.subtle`. Text on a
+  selected fill keeps its colour and still clears the contrast floors. The Swift, Kotlin and Dart
+  token sources carry the new values.
+
+  A guest pairing that pins a colour drawn on a selected fill is judged against the deeper fill and
+  may need its pin moved.
+
+- fd0f0b6: Every dark theme looks different: its washes are now lighter than the surfaces they sit on. A
+  wash is the tinted fill of a soft badge, an avatar's initials, an alert, a banner, a soft button,
+  a selected row and a selected list item (`accent.subtle`, `{tone}.subtle`, their hover and
+  pressed steps, and `selection.bg` and `selection.surface` with their hover steps). In dark mode
+  they were drawn at the ladder's steps 3 to 5, so the resting wash had the lightness of a card and
+  was darker than a raised surface or a popover: a soft badge or an avatar on a card looked like a
+  hole in it.
+
+  A wash's lightness is now derived from the surfaces it is drawn on (`bg.app`, `bg.surface`,
+  `bg.raised` and `bg.overlay`). In dark mode the resting wash is 0.03 lighter in OKLCH than the
+  lightest of them, and the hover and pressed steps are 0.015 and 0.03 lighter again. In light mode
+  the wash is the same distance darker than the deepest of them. Its hue and chroma are the ramp's
+  at that lightness. A law holds every pairing to it: each wash stands at least 0.025 past each of
+  those surfaces, darker in light mode and lighter in dark.
+
+  |                                                                                                      | Before                                                | After                                                                                                  |
+  | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+  | Dark washes, rest / hover / pressed                                                                  | L 0.205 / 0.245 / 0.285                               | L 0.315 / 0.33 / 0.345 in a quiet system, 0.36 / 0.375 / 0.39 in a stark one (harbor, press, terminal) |
+  | Light washes in a tinted or stark system (flint, glassmorphic, pastel, pop, harbor, press, terminal) | L 0.97 / 0.955 / 0.94                                 | one ladder step deeper, so they stand clear of the tinted page                                         |
+  | Light washes in any other system                                                                     | unchanged                                             | unchanged                                                                                              |
+  | `border.field` in dark mode                                                                          | white at 42%                                          | white at 43.5%, so a field still clears 3:1 on the lighter pressed wash                                |
+  | `border.focusSolid` in dark mode with petrol or verdigris                                            | the palette's step that cleared 3:1 on the old washes | a lighter step, the first that clears 3:1 on the new ones                                              |
+
+  Text on a wash keeps its colour and still clears the contrast floors.
+
+  **A new colour role, `neutral.subtle` (`--pm-neutral-subtle`), is the neutral wash**, derived by
+  the same rule and held by the same law. The members that draw a neutral mark on a surface read it
+  instead of `bg.subtle`: a neutral soft `Badge`, an `Avatar` with no tone and an avatar group's
+  surplus chip, `Kbd`, inline `Code` (and inline code in `Markdown` and `RichTextContent`), the chips
+  of `TagInput` and `MultiSelect`, `EmptyState`'s icon well and a neutral icon mark in `Timeline`, on
+  the web, in SwiftUI and in Compose. In light mode `neutral.subtle` is `bg.subtle`'s colour in every
+  pairing, so these members look the same. In dark mode they stand lighter than the card under them.
+  `bg.subtle` itself does not move: it stays the rail, the wells, a track and the hover fill of a row
+  or a ghost button. `PMColors` has a `neutralSubtle` field in Swift, Kotlin and Dart: code that
+  builds a `PMColors` by hand passes it. `PMTheme(tokenDocument:)` reads a document from a server
+  that has not upgraded, which has no `neutral.subtle`, with its `bg.subtle` as the neutral wash.
+
+  **A guest pairing derived from the engine moves with it** when it upgrades, with no change to its
+  file. **A palette that pins `border.focusSolid` may now be refused** by admission (`admitTheme`,
+  the Vite plugin, `polymorph theme validate`): a mid-grey ring that cleared 3:1 on the old dark
+  washes can miss it on the lighter ones. The report names the wash and the ratio. Pin a lighter
+  ring for dark mode and a deeper one for light, or remove the pin.
+
+  The native token sources (Swift, Kotlin, Dart) carry the new values. An app takes the release and
+  regenerates nothing.
+
+- d784a78: Text and tonal colours have moved. The contrast law now holds every pairing to WCAG 2.x AA as
+  well as APCA, with no role allowed to fall between them, so the colours the platforms' own audits
+  measure (axe, Apple's accessibility audit, Android's Accessibility Test Framework) pass them.
+
+  - **Every text role clears 4.5:1** on every surface it is drawn on, in both modes, at both stops
+    of a gradient and on a glass pane: primary, secondary and muted text (placeholders are muted
+    text), links, each tone's text on its wash and on the page, and the label on every solid fill.
+    `text.disabled` stays exempt, as WCAG exempts inactive components.
+  - **A control's edge clears 3:1** where it is the only thing that shows the control:
+    `border.field` (a field, a checkbox, a radio, a switch's track), `border.strong` (the same edge
+    under the pointer, a slider's thumb) and each tone's border (an invalid field's edge).
+
+  What moved most. Light mode moved most, because there WCAG's floor is the higher of the two.
+  Dark-mode text already cleared 4.5:1 and keeps its steps; in dark mode the shared fills, the
+  edges and the focus ring move.
+
+  | Role                                                                        | Before                                                                       | After                                                                                                                                                       |
+  | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | solid fills (`accent.bg`, `{tone}.solid`) and their hover and pressed steps | L 0.62 / 0.588 / 0.556; a white label at 3.4:1 and up                        | L 0.55 / 0.51 / 0.47; a white label at 4.5:1 and up on every hue. The fills are the same in dark mode, so dark-mode buttons and solid badges are darker too |
+  | `text.secondary`                                                            | L 0.556; 3.8 to 4.7:1 on `bg.subtle`                                         | L 0.47; 5.9 to 6.3:1                                                                                                                                        |
+  | `text.muted`                                                                | L 0.588 (0.62 in a soft system); 3.2 to 3.8:1 on `bg.subtle`                 | L 0.51; 5.0 to 5.3:1                                                                                                                                        |
+  | `accent.text`, `{tone}.text`, `selection.text`                              | L 0.556; from 3.9:1 on the pressed wash                                      | L 0.47; from 5.6:1                                                                                                                                          |
+  | `border.field`                                                              | 1.0 to 1.3:1 on `bg.subtle` in light, 1.3 to 2.0:1 in dark                   | the neutral ladder's step 9 in light (about 4.9:1 on white), white at 42% in dark (4.1:1)                                                                   |
+  | `border.strong`                                                             | a hairline step, 1.2 to 2.0:1                                                | step 11 in light, the dark ladder's step 9 in dark                                                                                                          |
+  | `{tone}.border`                                                             | a pale hairline step at the tone's hue, 1.2 to 2.9:1                         | step 9 of the tone's ramp, 4.8:1 and up                                                                                                                     |
+  | `border.focusSolid`                                                         | one colour in both modes in most hued systems; mid-grey in an achromatic one | the solid in light mode and a lighter step in dark mode in every hued system; the ink fill (near-black, near-white) in an achromatic one                    |
+
+  A soft contrast temperament no longer draws lighter secondary and muted text: no lighter step
+  clears 4.5:1, so every temperament shares the text steps and a soft system stays soft in its
+  hairlines and surfaces. Amber and yellow fills read as ochre at the new lightness.
+
+  The law states the new floors (`TEXT_MIN_RATIO`, `NON_TEXT_MIN_RATIO`, `BOUNDARY_ROLES`) and holds
+  three more groups of pairings members draw: each tone's text on every surface, body copy and links
+  on each tone's wash, and the control edges above. A report names the floor a pairing missed:
+  `accent.contrast on accent.bg reached 3.44:1, floor is 4.5:1.`
+
+  **A guest pairing derived from the engine moves with it**: a palette in another repository gets
+  the new colours when it upgrades, with no change to its file. **A palette that pins a colour is
+  held to the new floors too.** A pinned `accent.bg` whose label cleared Lc 60 and not 4.5:1 is now
+  refused by admission (`admitTheme`, the Vite plugin, `polymorph theme validate`): darken the pinned
+  fill until white reaches 4.5:1 on it, and pin its hover and pressed steps darker still.
+
+  The native token sources (Swift, Kotlin, Dart) carry the new values. An app takes the release and
+  regenerates nothing.
+
 ## 1.0.19
 
 ### Patch Changes

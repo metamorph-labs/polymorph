@@ -1,5 +1,272 @@
 # @polymorph/tools
 
+## 1.0.20
+
+### Patch Changes
+
+- e1cc465: AppShell and Skeleton state their roles and names in their behaviour contracts, so the registry's
+  `behaviour`, the system card and the site's testing page list them: AppShell's skip link (a link
+  named by its text), its navigation, banner and main landmarks and its polite status region;
+  Skeleton hidden when decorative, and a `status` named by `label` when it has one. The conformance
+  law runs each statement on every web renderer.
+- 8c3f8da: A screen emitted for Vue, Svelte, Solid or Angular types an input that is a node (`ReactNode` or
+  `ReactElement` from `react` in the spec) with the framework's own node type and imports it from
+  there: `VNode` from `vue`, `Snippet` from `svelte`, `JSX.Element` from `solid-js`, and
+  `NodeTemplate` from `@polymorph/angular-ui`. Each draws the node where the spec binds it: Vue as
+  `<component :is>`, Svelte with `{@render}`, Angular through `NgTemplateOutlet`. These screens
+  imported the type from `react`, which those apps do not install, and Vue and Svelte wrote the node
+  out as text.
+
+  An Angular screen whose member has a node-typed prop and text between its tags is emitted; the
+  emitter threw on it.
+
+  A SwiftUI screen writes a table's body as `PMTableBody`, the view the member package declares. It
+  wrote `PMTable.Body`, which does not exist, because SwiftUI's `View` reserves the name `Body`.
+
+- 5445807: `emit` formats a web screen it prints with the Prettier config that applies in the current
+  directory, as it formats one it writes with its path's config. A printed screen was formatted with
+  Prettier's defaults (double quotes, semicolons), so a project that redirected it formatted it again.
+- 0fdef85: A screen spec's slot whose one value is a `$when` is now absent while no answer draws, on every
+  emitter. Before, the slot was always passed and drew nothing, so the member ran its "slot given"
+  branch: an AuthPage drew an empty description and a back row, a Card an empty media part. TSX
+  writes `undefined` where it wrote `null`; Vue writes a `<template v-if>` for each answer; Svelte
+  passes a snippet or `undefined`, the snippet declared at the top of the markup or, inside a
+  `$each`, in the list's block; SwiftUI writes `test ? AnyView(…) : nil` and Compose
+  `if (test) { { … } } else { null }`. Angular already read such a slot as empty. Emit a screen again
+  to take the change; a slot whose value is anything else is written as before.
+- 19b0014: `polymorph init <dir> --platform ios` and `--platform android` write a native app from the
+  platform's starter, so a new app on every platform is one command. The app carries its own name
+  (`--name`, by default the directory's name as `MyApp`), its bundle identifier or application id
+  (`--id`, by default `com.example.<name>`, a placeholder no store accepts) and, on Android, its
+  Kotlin package (`--package`, by default the application id) in place of the starter's, in the
+  files and in their paths: the Xcode project, its targets, scheme and products, the library and the
+  types on iOS; the Gradle project, label, theme, namespace, `package` lines and source directories
+  on Android. Polymorph is named at the release the command line is: by URL, `from:` that release,
+  in `Package.swift`, and by its JitPack coordinates in `app/build.gradle.kts`, with the starter's
+  `includeBuild` block left out. An Android app also gets the Gradle wrapper. Each name is held to
+  what the platform takes, and on iOS a name whose Swift module the Mac's SDKs or Polymorph ship is
+  refused (`Home` would make `HomeKit`). `--platform web` is the default and writes what `init`
+  wrote before; the web flags are refused with a native platform, and the native ones without it.
+  The published tools carry both starters in one bundle, `starters.json`.
+
+  The starters now read the same in the repository and in a written app: each README's last
+  section describes the starter in this repository and is left out of an app, the iOS starter's
+  `emit.sh` runs the command line at the release `Package.swift` names, as the Android one does, and
+  the comments that told a person how to copy and rename the starter by hand say what `init` does.
+
+- 6fa9499: `polymorph init <dir> --template app` writes a starter in place of the welcome screen, for React:
+  an AppShell whose two destinations are a rail at frame widths and a bar along a phone's foot, a
+  ListPage of four rows and a SettingsPage with the ModeSwitch, the app's own router (the History
+  API, a few lines) given once to `PageTransitions`, and a test that measures each page with
+  `measureLayout` at 375px and 1280px in Vitest's browser mode. The manifest adds a `test` script
+  and `vitest`, `@vitest/browser-playwright` and `playwright` as dev dependencies, and nothing the app
+  runs with. `--template` with a `--framework` other than React is refused, and an unknown template
+  name is refused with the names there are. Without `--template`, `init` writes what it wrote before.
+  The setup skill names the starter, and the screen skill says where a new page goes in one.
+- fc2b872: `polymorph init <dir> --template app` writes the starter in Vue, Svelte, Solid and Angular as well
+  as React: add `--framework vue`, `svelte`, `solid` or `angular`. Each is the React starter in the
+  framework's idiom, with the same members, words and test: an AppShell with a ListPage and a
+  SettingsPage, a small router of the app's own given once to the foundation's `PageTransitions`,
+  and a layout test that runs `measureLayout` over each page at 375px and 1280px in Chromium
+  (`npm test`). The files are `src/App.vue`, `src/App.svelte`, `src/App.tsx` or `src/app.ts`, a
+  `src/router.ts`, two pages under `src/pages/`, the test and `vitest.config.ts`; the manifest adds
+  the `test` script, `vitest`, `@vitest/browser-playwright` and `playwright`.
+
+  Before, `--template app` with another framework was refused. With `--framework elements` it is
+  still refused, with a message that a page with no build has no starter and the command that
+  writes the example page. `init` now checks that the framework ships every member the starter
+  uses before it writes anything, as it does for the welcome screen.
+
+  The `polymorph-setup` and `polymorph-screen` skills say the starter is written in every framework
+  with a build; run `polymorph agents` to take the new texts.
+
+- fba7856: `@polymorph/engine/testing` exports `measureLayout`, the layout measure `pnpm layout` and
+  `render_screen` run. A screen test in Vitest's browser mode calls it in the page it rendered
+  into, at the window it set with `page.viewport`, and gets the page's layout faults: a page or
+  region that scrolls sideways, text a box cuts, a control a box hides, a small control beside
+  another, two members that touch, a focus mark that cannot be seen. `docs/consuming.md`, "Layout
+  faults", has an example.
+
+  The measure reports a new fault, `broken-figure`: a number, with its sign, currency or unit, laid
+  over more than one line. `render_screen` reports it too. A screen that answered with no fault can
+  now answer with one where a member breaks a figure too wide for it.
+
+- fb2cea4: `measureLayout` (`@polymorph/engine/testing`, and the measure `render_screen` answers with) waits
+  for the page's motion to end before it measures: every running animation that ends, up to three
+  seconds. A page that is still fading in as it arrives is measured as it will stay, so its controls'
+  focus marks are no longer reported as unseen. A loop, such as a spinner, is not waited for. A test
+  that waited for the fade itself before calling the measure can drop that wait.
+- a050ef7: `polymorph/no-raw-styles` answers two cases with the route that applies to them.
+
+  - A length in a media or container query (`matchMedia('(width < 30rem)')`, an `@media` key) is a
+    breakpoint, not a space step. Its report says members follow the width themselves, names
+    `docs/layout.md`, and offers the layout members that adapt to their container, where it used to
+    offer `gap={…}` and `p={…}`.
+  - A `className`, `class` or `style` on a member says which rung answers it. One that sets a space
+    or a radius step names the member's `patch` (`p-0` on a `Card` is
+    `<Card patch={{ p: 0 }}>`, rung 3). Otherwise the report names the `patch` on a member that
+    takes one, the member's own `variant` and `tone` on one that does not (rung 1), and a
+    `<Bespoke>` zone for any other look (rung 4).
+
+  The rule reports the same code as before, and only the messages change. A test that matches the
+  old text of either message needs the new text.
+
+- c8ed0d9: Selected rows, days, commands and navigation items are one step deeper in every light theme that
+  has a hue. `selection.bg`, `selection.surface` and their hover steps are now the accent wash
+  placed past `bg.subtle` as well as past the surfaces. A navigation rail is `bg.subtle`, and in
+  light mode its current item had the rail's own lightness, so an accent with little chroma marked
+  nothing: in pebble/umber the selected fill moves from `#f8f4f0` to `#f0eae3`.
+
+  Dark themes do not change, and a system with no hue still selects with its ink. The wash law
+  holds `selection.bg` and `selection.bgHover` at least ΔL 0.025 past `bg.subtle`. Text on a
+  selected fill keeps its colour and still clears the contrast floors. The Swift, Kotlin and Dart
+  token sources carry the new values.
+
+  A guest pairing that pins a colour drawn on a selected fill is judged against the deeper fill and
+  may need its pin moved.
+
+- e0882ca: The agent skills name the forms a screen now has: a `ListPage` with `body="bare"` for a collection
+  of cards, a card's and a detail page's `media`, the router given once to `PageTransitions`, AppShell's
+  `compactNavigation="bar"` on a phone, and `measureLayout` and `focusAfter` from
+  `@polymorph/engine/testing` for a screen's tests. The SwiftUI reference names `PMTableBody`, the
+  Foundation date bridges of `PMCalendarDate` and the image loader Image and Avatar read. The native
+  skill's example of a part a phone does not carry is AppShell's `NavGroup` and `UserCard`: Table's
+  `Head`, `Body` and `Foot` are carried now, and `pnpm agents` refused to write the skills while the
+  text said they were not.
+- c07397d: A screen spec draws a list and a case from its inputs, and a native screen takes a view the app
+  passes.
+
+  - `{ "$each": "replies", "as": "reply", "key": "id", "element": { … } }` draws the element once
+    for each item of a list input, in order; bindings inside it read the item (`reply.body`). Every
+    web emitter writes its framework's loop (`map` with a key, `<For>`, `v-for`, `{#each}`,
+    `@for`), SwiftUI a `ForEach`, and Compose `forEach` with `key`.
+  - `{ "$when": "status", "cases": { "open": …, "solved": … } }` draws the case its value names: a
+    boolean's `"true"` and `"false"`, or the literals of an input typed as a union of string
+    literals. There is no operator: the store decides, the spec says what each answer draws.
+  - `{ "$": "onOpen", "with": ["reply.id"] }` calls an action with the item of an enclosing
+    `$each`, then with as many of the event's arguments as the action takes.
+  - The check refuses each form where nothing is drawn, a list that is no list, a case the type
+    never takes, an item read outside its list, and a main Button an `$each` repeats in one
+    section. A binding with an index is refused with the route: `$each`, or an input of its own.
+  - On iOS and Android an input typed `ReactNode` (from `react`) is a view the app passes: a
+    parameter of the view after the model and the actions (`let composer: PMContent`), drawn where
+    the spec binds it. Before, it passed the check and the emitter refused it.
+  - The native type table maps `Readonly<T>`, `Record<string, V>` and a union of text and numbers
+    the member package names (`string | number` is `PMChartValue`), so a chart's rows are an input
+    on iOS (`[[String: PMChartValue?]]`).
+  - A screen drawn at run time draws neither form: `checkScreen` and the walk report each as a
+    fault and draw nothing in its place.
+
+  Nothing an existing spec emits changes.
+
+- 3b0ec5a: Every refusal of a screen spec says what to write instead.
+
+  - The native emitter's refusals name the lawful form: an input bound to a prop of another type is
+    told the prop's type and which vocabulary types to import for it (`ChoiceValue` from
+    `@polymorph/react-ui`), a value no case holds lists the cases, an object lists its fields, and a
+    variant and tone that name no one cell list the cells.
+  - `ariaLabel` on a member is told that a spec names the prop as the web does, `aria-label`, which
+    Swift and Kotlin write as `ariaLabel`.
+  - A binding to an input the screen does not declare says to declare it; an exception at the wrong
+    rung names the rung; an exception on a member that takes none says to remove it.
+  - `docs/screen-spec.md` is the format's reference, written by `pnpm spec:reference` from the
+    schema, the native type table and the check's own words, and held fresh by a law.
+
+- c17f7ee: The component specs the tools hand an agent say what the members do: Input's and OTPInput's rest
+  edge is `--pm-border-field`, the edge the contrast law holds at 3:1; Rating's two colours are held
+  to WCAG's 4.5:1 as well as APCA; Button names the layout measure where it now lives
+  (`measureLayout`, `@polymorph/engine/testing`).
+- fd0f0b6: Every dark theme looks different: its washes are now lighter than the surfaces they sit on. A
+  wash is the tinted fill of a soft badge, an avatar's initials, an alert, a banner, a soft button,
+  a selected row and a selected list item (`accent.subtle`, `{tone}.subtle`, their hover and
+  pressed steps, and `selection.bg` and `selection.surface` with their hover steps). In dark mode
+  they were drawn at the ladder's steps 3 to 5, so the resting wash had the lightness of a card and
+  was darker than a raised surface or a popover: a soft badge or an avatar on a card looked like a
+  hole in it.
+
+  A wash's lightness is now derived from the surfaces it is drawn on (`bg.app`, `bg.surface`,
+  `bg.raised` and `bg.overlay`). In dark mode the resting wash is 0.03 lighter in OKLCH than the
+  lightest of them, and the hover and pressed steps are 0.015 and 0.03 lighter again. In light mode
+  the wash is the same distance darker than the deepest of them. Its hue and chroma are the ramp's
+  at that lightness. A law holds every pairing to it: each wash stands at least 0.025 past each of
+  those surfaces, darker in light mode and lighter in dark.
+
+  |                                                                                                      | Before                                                | After                                                                                                  |
+  | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+  | Dark washes, rest / hover / pressed                                                                  | L 0.205 / 0.245 / 0.285                               | L 0.315 / 0.33 / 0.345 in a quiet system, 0.36 / 0.375 / 0.39 in a stark one (harbor, press, terminal) |
+  | Light washes in a tinted or stark system (flint, glassmorphic, pastel, pop, harbor, press, terminal) | L 0.97 / 0.955 / 0.94                                 | one ladder step deeper, so they stand clear of the tinted page                                         |
+  | Light washes in any other system                                                                     | unchanged                                             | unchanged                                                                                              |
+  | `border.field` in dark mode                                                                          | white at 42%                                          | white at 43.5%, so a field still clears 3:1 on the lighter pressed wash                                |
+  | `border.focusSolid` in dark mode with petrol or verdigris                                            | the palette's step that cleared 3:1 on the old washes | a lighter step, the first that clears 3:1 on the new ones                                              |
+
+  Text on a wash keeps its colour and still clears the contrast floors.
+
+  **A new colour role, `neutral.subtle` (`--pm-neutral-subtle`), is the neutral wash**, derived by
+  the same rule and held by the same law. The members that draw a neutral mark on a surface read it
+  instead of `bg.subtle`: a neutral soft `Badge`, an `Avatar` with no tone and an avatar group's
+  surplus chip, `Kbd`, inline `Code` (and inline code in `Markdown` and `RichTextContent`), the chips
+  of `TagInput` and `MultiSelect`, `EmptyState`'s icon well and a neutral icon mark in `Timeline`, on
+  the web, in SwiftUI and in Compose. In light mode `neutral.subtle` is `bg.subtle`'s colour in every
+  pairing, so these members look the same. In dark mode they stand lighter than the card under them.
+  `bg.subtle` itself does not move: it stays the rail, the wells, a track and the hover fill of a row
+  or a ghost button. `PMColors` has a `neutralSubtle` field in Swift, Kotlin and Dart: code that
+  builds a `PMColors` by hand passes it. `PMTheme(tokenDocument:)` reads a document from a server
+  that has not upgraded, which has no `neutral.subtle`, with its `bg.subtle` as the neutral wash.
+
+  **A guest pairing derived from the engine moves with it** when it upgrades, with no change to its
+  file. **A palette that pins `border.focusSolid` may now be refused** by admission (`admitTheme`,
+  the Vite plugin, `polymorph theme validate`): a mid-grey ring that cleared 3:1 on the old dark
+  washes can miss it on the lighter ones. The report names the wash and the ratio. Pin a lighter
+  ring for dark mode and a deeper one for light, or remove the pin.
+
+  The native token sources (Swift, Kotlin, Dart) carry the new values. An app takes the release and
+  regenerates nothing.
+
+- d784a78: Text and tonal colours have moved. The contrast law now holds every pairing to WCAG 2.x AA as
+  well as APCA, with no role allowed to fall between them, so the colours the platforms' own audits
+  measure (axe, Apple's accessibility audit, Android's Accessibility Test Framework) pass them.
+
+  - **Every text role clears 4.5:1** on every surface it is drawn on, in both modes, at both stops
+    of a gradient and on a glass pane: primary, secondary and muted text (placeholders are muted
+    text), links, each tone's text on its wash and on the page, and the label on every solid fill.
+    `text.disabled` stays exempt, as WCAG exempts inactive components.
+  - **A control's edge clears 3:1** where it is the only thing that shows the control:
+    `border.field` (a field, a checkbox, a radio, a switch's track), `border.strong` (the same edge
+    under the pointer, a slider's thumb) and each tone's border (an invalid field's edge).
+
+  What moved most. Light mode moved most, because there WCAG's floor is the higher of the two.
+  Dark-mode text already cleared 4.5:1 and keeps its steps; in dark mode the shared fills, the
+  edges and the focus ring move.
+
+  | Role                                                                        | Before                                                                       | After                                                                                                                                                       |
+  | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | solid fills (`accent.bg`, `{tone}.solid`) and their hover and pressed steps | L 0.62 / 0.588 / 0.556; a white label at 3.4:1 and up                        | L 0.55 / 0.51 / 0.47; a white label at 4.5:1 and up on every hue. The fills are the same in dark mode, so dark-mode buttons and solid badges are darker too |
+  | `text.secondary`                                                            | L 0.556; 3.8 to 4.7:1 on `bg.subtle`                                         | L 0.47; 5.9 to 6.3:1                                                                                                                                        |
+  | `text.muted`                                                                | L 0.588 (0.62 in a soft system); 3.2 to 3.8:1 on `bg.subtle`                 | L 0.51; 5.0 to 5.3:1                                                                                                                                        |
+  | `accent.text`, `{tone}.text`, `selection.text`                              | L 0.556; from 3.9:1 on the pressed wash                                      | L 0.47; from 5.6:1                                                                                                                                          |
+  | `border.field`                                                              | 1.0 to 1.3:1 on `bg.subtle` in light, 1.3 to 2.0:1 in dark                   | the neutral ladder's step 9 in light (about 4.9:1 on white), white at 42% in dark (4.1:1)                                                                   |
+  | `border.strong`                                                             | a hairline step, 1.2 to 2.0:1                                                | step 11 in light, the dark ladder's step 9 in dark                                                                                                          |
+  | `{tone}.border`                                                             | a pale hairline step at the tone's hue, 1.2 to 2.9:1                         | step 9 of the tone's ramp, 4.8:1 and up                                                                                                                     |
+  | `border.focusSolid`                                                         | one colour in both modes in most hued systems; mid-grey in an achromatic one | the solid in light mode and a lighter step in dark mode in every hued system; the ink fill (near-black, near-white) in an achromatic one                    |
+
+  A soft contrast temperament no longer draws lighter secondary and muted text: no lighter step
+  clears 4.5:1, so every temperament shares the text steps and a soft system stays soft in its
+  hairlines and surfaces. Amber and yellow fills read as ochre at the new lightness.
+
+  The law states the new floors (`TEXT_MIN_RATIO`, `NON_TEXT_MIN_RATIO`, `BOUNDARY_ROLES`) and holds
+  three more groups of pairings members draw: each tone's text on every surface, body copy and links
+  on each tone's wash, and the control edges above. A report names the floor a pairing missed:
+  `accent.contrast on accent.bg reached 3.44:1, floor is 4.5:1.`
+
+  **A guest pairing derived from the engine moves with it**: a palette in another repository gets
+  the new colours when it upgrades, with no change to its file. **A palette that pins a colour is
+  held to the new floors too.** A pinned `accent.bg` whose label cleared Lc 60 and not 4.5:1 is now
+  refused by admission (`admitTheme`, the Vite plugin, `polymorph theme validate`): darken the pinned
+  fill until white reaches 4.5:1 on it, and pin its hover and pressed steps darker still.
+
+  The native token sources (Swift, Kotlin, Dart) carry the new values. An app takes the release and
+  regenerates nothing.
+
 ## 1.0.19
 
 ### Patch Changes

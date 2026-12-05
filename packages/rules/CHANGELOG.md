@@ -1,5 +1,162 @@
 # @polymorph/rules
 
+## 1.0.20
+
+### Patch Changes
+
+- 9fb9eb1: The SwiftUI and Compose members take their props in a meaningful order. This changes the native
+  API: every Swift call that passes more than one prop to a member writes its labels in the new
+  order, and the compiler names each argument that must move ("argument 'gap' must precede
+  argument 'children'").
+
+  **Props in the spec's order.** A generated initialiser, constructor or composable takes a
+  member's props in the contract order: a page archetype's `loadStatus` and `onRetry`, then the
+  props the web's type requires, then the optional ones, each in the order the member's spec names
+  them, and `children` last. It was the props' names in alphabetical order.
+
+  ```swift
+  // Before
+  PMButton(props: .init(label: "Save", onClick: save, size: .sm, appearance: .outlineNeutral))
+  PMStack(props: .init(children: AnyView(rows), gap: .s4))
+  // After
+  PMButton(props: .init(label: "Save", appearance: .outlineNeutral, size: .sm, onClick: save))
+  PMStack(props: .init(gap: .s4, children: AnyView(rows)))
+  ```
+
+  Kotlin calls name their arguments and need no change; a call that passed props by position binds
+  them in the new order. The registry publishes each member's `specOrder`, the props its spec names
+  in the order it names them, and `@polymorph/rules/spec-api` exports `specPropOrder`, which reads
+  it from a spec's text.
+
+  **A controlled value is the app's own state.** No native type has two levels of optionality any
+  more, and no value is wrapped: Swift's `T??` and Kotlin's `PMSome` are gone. A member whose
+  `value` may be empty (Select, Combobox, Tree, TreeSelect, Calendar, DatePicker, DateRangePicker,
+  TimeInput, MonthInput, NumberInput, DurationInput, Rating) has two initialisers, or two
+  composables: without `value` the member holds its own from `defaultValue`, and with `value: T?`
+  the app holds it and `nil` or `null` is no value. `defaultValue`, and Diff's `before` and `after`,
+  are one optional `T?`. Slider, Accordion and ChoiceCard take their value as their mode's own type,
+  and the call no longer writes the mode: `range`, `type` and `mode` are set by the initialiser
+  the value's type picks.
+
+  ```swift
+  // Before
+  PMSelect(props: .init(onChange: { store.currency = $0 }, options: currencies, value: .some(store.currency)))
+  PMSlider(props: .init(onChange: { if case .single(let v) = $0 { store.price = v } }, value: .single(store.price)))
+  PMChoiceCard(props: .init(label: "Add-ons", mode: .multiple, options: addOns, value: .multiple(store.addOns)))
+  // After
+  PMSelect(props: .init(options: currencies, value: store.currency, onChange: { store.currency = $0 }))
+  PMSlider(props: .init(value: store.price, onChange: { store.price = $0 }))
+  PMChoiceCard(props: .init(options: addOns, label: "Add-ons", value: store.addOns))
+  ```
+
+  ```kotlin
+  // Before
+  PMSelect(options = currencies, value = PMSome(state.currency), onChange = { store.setCurrency(it) })
+  PMSlider(value = PMSliderValue.Single(state.price), onChange = { (it as? PMSliderValue.Single)?.let { v -> store.setPrice(v.value) } })
+  // After
+  PMSelect(options = currencies, value = state.currency, onChange = { store.setCurrency(it) })
+  PMSlider(value = state.price, onChange = { store.setPrice(it) })
+  ```
+
+  A ChoiceCard in `multiple` mode, or an Accordion of `type` `multiple`, that starts with nothing
+  chosen passes `defaultValue: []`; a range Slider passes its pair as `value` or `defaultValue`. A
+  member's own rendering reads a held value with `props.value.or(own)` (`PMHeld`). A screen spec
+  that typed an input `ChoiceValue` types it `string` or `string[]`, as its mode takes.
+
+  **SwiftUI reads like SwiftUI.** Every member and part with a view has initialisers generated from
+  its contract (`Generated/Members.swift`) that take its props as arguments: words first and
+  unlabelled, each content slot a view builder, and `children` the trailing one. Text, Alert,
+  Banner and Collapsible also take their words as a string. The `props:` initialiser stays, and the
+  screen emitter writes it. In Compose, a member's words now lead its composable, and the same
+  members have a composable that takes their words as `text`. This is additive in use, though the
+  Compose parameter order changes with the rest.
+
+  ```swift
+  // Before
+  PMStack(props: .init(children: AnyView(Group {
+    PMHeading(props: .init(children: "Inbox", level: .level2))
+    PMText(props: .init(children: AnyView(Text(verbatim: summary)), tone: .secondary))
+  }), gap: .s4))
+  // After
+  PMStack(gap: .s4) {
+    PMHeading("Inbox", level: .level2)
+    PMText(summary, tone: .secondary)
+  }
+  ```
+
+  ```kotlin
+  // Before
+  PMText(tone = PMTextTone.Secondary) { Text(summary) }
+  // After
+  PMText(summary, tone = PMTextTone.Secondary)
+  ```
+
+- a050ef7: `polymorph/no-raw-styles` answers two cases with the route that applies to them.
+
+  - A length in a media or container query (`matchMedia('(width < 30rem)')`, an `@media` key) is a
+    breakpoint, not a space step. Its report says members follow the width themselves, names
+    `docs/layout.md`, and offers the layout members that adapt to their container, where it used to
+    offer `gap={…}` and `p={…}`.
+  - A `className`, `class` or `style` on a member says which rung answers it. One that sets a space
+    or a radius step names the member's `patch` (`p-0` on a `Card` is
+    `<Card patch={{ p: 0 }}>`, rung 3). Otherwise the report names the `patch` on a member that
+    takes one, the member's own `variant` and `tone` on one that does not (rung 1), and a
+    `<Bespoke>` zone for any other look (rung 4).
+
+  The rule reports the same code as before, and only the messages change. A test that matches the
+  old text of either message needs the new text.
+
+- Updated dependencies [534dcbf]
+- Updated dependencies [2b3d4f4]
+- Updated dependencies [0f14224]
+- Updated dependencies [3fb034f]
+- Updated dependencies [80cecda]
+- Updated dependencies [25390f0]
+- Updated dependencies [d6d223e]
+- Updated dependencies [7cfba95]
+- Updated dependencies [be42291]
+- Updated dependencies [d8fbdb5]
+- Updated dependencies [2a63c41]
+- Updated dependencies [914864d]
+- Updated dependencies [18b7907]
+- Updated dependencies [b5ef618]
+- Updated dependencies [019a84e]
+- Updated dependencies [a13c382]
+- Updated dependencies [2a5139a]
+- Updated dependencies [73c129a]
+- Updated dependencies [accb494]
+- Updated dependencies [b2a0e3c]
+- Updated dependencies [ffb1d31]
+- Updated dependencies [287f7de]
+- Updated dependencies [41ba7b5]
+- Updated dependencies [1647dae]
+- Updated dependencies [35c0818]
+- Updated dependencies [c98d15e]
+- Updated dependencies [fba7856]
+- Updated dependencies [fb2cea4]
+- Updated dependencies [5e97eb7]
+- Updated dependencies [31e6f21]
+- Updated dependencies [22f3c91]
+- Updated dependencies [3abe699]
+- Updated dependencies [d5b648e]
+- Updated dependencies [a3450fc]
+- Updated dependencies [a5790f7]
+- Updated dependencies [c87f593]
+- Updated dependencies [414f1f0]
+- Updated dependencies [c8ed0d9]
+- Updated dependencies [851879a]
+- Updated dependencies [ba05429]
+- Updated dependencies [6203ad6]
+- Updated dependencies [da3ba20]
+- Updated dependencies [56a5dce]
+- Updated dependencies [2f4b2bb]
+- Updated dependencies [eeedc3d]
+- Updated dependencies [d0def88]
+- Updated dependencies [c339eed]
+- Updated dependencies [fd0f0b6]
+- Updated dependencies [d784a78]
+  - @polymorph/engine@1.0.20
+
 ## 1.0.19
 
 ### Patch Changes

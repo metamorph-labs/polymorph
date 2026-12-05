@@ -1,5 +1,66 @@
 # @polymorph/conformance
 
+## 1.0.20
+
+### Patch Changes
+
+- Updated dependencies [534dcbf]
+- Updated dependencies [2b3d4f4]
+- Updated dependencies [0f14224]
+- Updated dependencies [3fb034f]
+- Updated dependencies [a9904b4]
+- Updated dependencies [80cecda]
+- Updated dependencies [25390f0]
+- Updated dependencies [d6d223e]
+- Updated dependencies [7cfba95]
+- Updated dependencies [be42291]
+- Updated dependencies [d8fbdb5]
+- Updated dependencies [2a63c41]
+- Updated dependencies [a1135e7]
+- Updated dependencies [914864d]
+- Updated dependencies [18b7907]
+- Updated dependencies [e3b1237]
+- Updated dependencies [b5ef618]
+- Updated dependencies [019a84e]
+- Updated dependencies [a13c382]
+- Updated dependencies [2a5139a]
+- Updated dependencies [73c129a]
+- Updated dependencies [accb494]
+- Updated dependencies [b2a0e3c]
+- Updated dependencies [ffb1d31]
+- Updated dependencies [287f7de]
+- Updated dependencies [41ba7b5]
+- Updated dependencies [97dd176]
+- Updated dependencies [1647dae]
+- Updated dependencies [35c0818]
+- Updated dependencies [c98d15e]
+- Updated dependencies [fba7856]
+- Updated dependencies [fb2cea4]
+- Updated dependencies [5e97eb7]
+- Updated dependencies [31e6f21]
+- Updated dependencies [22f3c91]
+- Updated dependencies [3abe699]
+- Updated dependencies [9fb9eb1]
+- Updated dependencies [d5b648e]
+- Updated dependencies [a3450fc]
+- Updated dependencies [a5790f7]
+- Updated dependencies [c87f593]
+- Updated dependencies [414f1f0]
+- Updated dependencies [c8ed0d9]
+- Updated dependencies [851879a]
+- Updated dependencies [ba05429]
+- Updated dependencies [6203ad6]
+- Updated dependencies [da3ba20]
+- Updated dependencies [56a5dce]
+- Updated dependencies [2f4b2bb]
+- Updated dependencies [eeedc3d]
+- Updated dependencies [d0def88]
+- Updated dependencies [c339eed]
+- Updated dependencies [fd0f0b6]
+- Updated dependencies [d784a78]
+  - @polymorph/engine@1.0.20
+  - @polymorph/registry@1.0.20
+
 ## 1.0.19
 
 ### Patch Changes

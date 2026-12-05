@@ -4,7 +4,7 @@
     "polymorph": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@metamorph-labs/polymorph@1.0.19", "mcp", "--read-only"]
+      "args": ["-y", "@metamorph-labs/polymorph@1.0.20", "mcp", "--read-only"]
     }
   }
 }

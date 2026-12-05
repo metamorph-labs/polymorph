@@ -1,5 +1,183 @@
 # @polymorph/spec
 
+## 1.0.20
+
+### Patch Changes
+
+- a9904b4: SwiftUI: `ProviderButton` takes `provider: .apple`, which AuthenticationServices' own
+  `SignInWithAppleButton` draws, because no Polymorph package may contain Apple's mark. The app puts
+  `pmAppleSignIn(title:onRequest:onCompletion:)` around the screen to choose Apple's title, fill
+  Apple's request and take its answer, and adds the Sign in with Apple capability to its target. No
+  other platform takes the value: the platform map's new `adds` and `lacks` say which platform draws
+  a value of a prop and why the others do not, and a screen spec, `pnpm emit` and the run-time check
+  refuse `provider: "apple"` on the web and on Android with that reason. On the web, Apple's own Sign
+  in with Apple JS button goes in a `Bespoke` zone.
+- 5445807: `pnpm emit:examples --check` holds every example app's emitted screens, found by a convention
+  instead of a list: an example under `platforms/<platform>/Examples/`, `platforms/<platform>/examples/`
+  or `apps/` keeps its specs in `Screens/` or `screens/`, and each spec's file is the one in the
+  example whose emitter header declares its screen. The three demo apps' screens are held with no
+  change to them.
+- 8c3f8da: A screen emitted for Vue, Svelte, Solid or Angular types an input that is a node (`ReactNode` or
+  `ReactElement` from `react` in the spec) with the framework's own node type and imports it from
+  there: `VNode` from `vue`, `Snippet` from `svelte`, `JSX.Element` from `solid-js`, and
+  `NodeTemplate` from `@polymorph/angular-ui`. Each draws the node where the spec binds it: Vue as
+  `<component :is>`, Svelte with `{@render}`, Angular through `NgTemplateOutlet`. These screens
+  imported the type from `react`, which those apps do not install, and Vue and Svelte wrote the node
+  out as text.
+
+  An Angular screen whose member has a node-typed prop and text between its tags is emitted; the
+  emitter threw on it.
+
+  A SwiftUI screen writes a table's body as `PMTableBody`, the view the member package declares. It
+  wrote `PMTable.Body`, which does not exist, because SwiftUI's `View` reserves the name `Body`.
+
+- 5445807: `emit` formats a web screen it prints with the Prettier config that applies in the current
+  directory, as it formats one it writes with its path's config. A printed screen was formatted with
+  Prettier's defaults (double quotes, semicolons), so a project that redirected it formatted it again.
+- 0fdef85: A screen spec's slot whose one value is a `$when` is now absent while no answer draws, on every
+  emitter. Before, the slot was always passed and drew nothing, so the member ran its "slot given"
+  branch: an AuthPage drew an empty description and a back row, a Card an empty media part. TSX
+  writes `undefined` where it wrote `null`; Vue writes a `<template v-if>` for each answer; Svelte
+  passes a snippet or `undefined`, the snippet declared at the top of the markup or, inside a
+  `$each`, in the list's block; SwiftUI writes `test ? AnyView(…) : nil` and Compose
+  `if (test) { { … } } else { null }`. Angular already read such a slot as empty. Emit a screen again
+  to take the change; a slot whose value is anything else is written as before.
+- 9fb9eb1: The SwiftUI and Compose members take their props in a meaningful order. This changes the native
+  API: every Swift call that passes more than one prop to a member writes its labels in the new
+  order, and the compiler names each argument that must move ("argument 'gap' must precede
+  argument 'children'").
+
+  **Props in the spec's order.** A generated initialiser, constructor or composable takes a
+  member's props in the contract order: a page archetype's `loadStatus` and `onRetry`, then the
+  props the web's type requires, then the optional ones, each in the order the member's spec names
+  them, and `children` last. It was the props' names in alphabetical order.
+
+  ```swift
+  // Before
+  PMButton(props: .init(label: "Save", onClick: save, size: .sm, appearance: .outlineNeutral))
+  PMStack(props: .init(children: AnyView(rows), gap: .s4))
+  // After
+  PMButton(props: .init(label: "Save", appearance: .outlineNeutral, size: .sm, onClick: save))
+  PMStack(props: .init(gap: .s4, children: AnyView(rows)))
+  ```
+
+  Kotlin calls name their arguments and need no change; a call that passed props by position binds
+  them in the new order. The registry publishes each member's `specOrder`, the props its spec names
+  in the order it names them, and `@polymorph/rules/spec-api` exports `specPropOrder`, which reads
+  it from a spec's text.
+
+  **A controlled value is the app's own state.** No native type has two levels of optionality any
+  more, and no value is wrapped: Swift's `T??` and Kotlin's `PMSome` are gone. A member whose
+  `value` may be empty (Select, Combobox, Tree, TreeSelect, Calendar, DatePicker, DateRangePicker,
+  TimeInput, MonthInput, NumberInput, DurationInput, Rating) has two initialisers, or two
+  composables: without `value` the member holds its own from `defaultValue`, and with `value: T?`
+  the app holds it and `nil` or `null` is no value. `defaultValue`, and Diff's `before` and `after`,
+  are one optional `T?`. Slider, Accordion and ChoiceCard take their value as their mode's own type,
+  and the call no longer writes the mode: `range`, `type` and `mode` are set by the initialiser
+  the value's type picks.
+
+  ```swift
+  // Before
+  PMSelect(props: .init(onChange: { store.currency = $0 }, options: currencies, value: .some(store.currency)))
+  PMSlider(props: .init(onChange: { if case .single(let v) = $0 { store.price = v } }, value: .single(store.price)))
+  PMChoiceCard(props: .init(label: "Add-ons", mode: .multiple, options: addOns, value: .multiple(store.addOns)))
+  // After
+  PMSelect(props: .init(options: currencies, value: store.currency, onChange: { store.currency = $0 }))
+  PMSlider(props: .init(value: store.price, onChange: { store.price = $0 }))
+  PMChoiceCard(props: .init(options: addOns, label: "Add-ons", value: store.addOns))
+  ```
+
+  ```kotlin
+  // Before
+  PMSelect(options = currencies, value = PMSome(state.currency), onChange = { store.setCurrency(it) })
+  PMSlider(value = PMSliderValue.Single(state.price), onChange = { (it as? PMSliderValue.Single)?.let { v -> store.setPrice(v.value) } })
+  // After
+  PMSelect(options = currencies, value = state.currency, onChange = { store.setCurrency(it) })
+  PMSlider(value = state.price, onChange = { store.setPrice(it) })
+  ```
+
+  A ChoiceCard in `multiple` mode, or an Accordion of `type` `multiple`, that starts with nothing
+  chosen passes `defaultValue: []`; a range Slider passes its pair as `value` or `defaultValue`. A
+  member's own rendering reads a held value with `props.value.or(own)` (`PMHeld`). A screen spec
+  that typed an input `ChoiceValue` types it `string` or `string[]`, as its mode takes.
+
+  **SwiftUI reads like SwiftUI.** Every member and part with a view has initialisers generated from
+  its contract (`Generated/Members.swift`) that take its props as arguments: words first and
+  unlabelled, each content slot a view builder, and `children` the trailing one. Text, Alert,
+  Banner and Collapsible also take their words as a string. The `props:` initialiser stays, and the
+  screen emitter writes it. In Compose, a member's words now lead its composable, and the same
+  members have a composable that takes their words as `text`. This is additive in use, though the
+  Compose parameter order changes with the rest.
+
+  ```swift
+  // Before
+  PMStack(props: .init(children: AnyView(Group {
+    PMHeading(props: .init(children: "Inbox", level: .level2))
+    PMText(props: .init(children: AnyView(Text(verbatim: summary)), tone: .secondary))
+  }), gap: .s4))
+  // After
+  PMStack(gap: .s4) {
+    PMHeading("Inbox", level: .level2)
+    PMText(summary, tone: .secondary)
+  }
+  ```
+
+  ```kotlin
+  // Before
+  PMText(tone = PMTextTone.Secondary) { Text(summary) }
+  // After
+  PMText(summary, tone = PMTextTone.Secondary)
+  ```
+
+- c07397d: A screen spec draws a list and a case from its inputs, and a native screen takes a view the app
+  passes.
+
+  - `{ "$each": "replies", "as": "reply", "key": "id", "element": { … } }` draws the element once
+    for each item of a list input, in order; bindings inside it read the item (`reply.body`). Every
+    web emitter writes its framework's loop (`map` with a key, `<For>`, `v-for`, `{#each}`,
+    `@for`), SwiftUI a `ForEach`, and Compose `forEach` with `key`.
+  - `{ "$when": "status", "cases": { "open": …, "solved": … } }` draws the case its value names: a
+    boolean's `"true"` and `"false"`, or the literals of an input typed as a union of string
+    literals. There is no operator: the store decides, the spec says what each answer draws.
+  - `{ "$": "onOpen", "with": ["reply.id"] }` calls an action with the item of an enclosing
+    `$each`, then with as many of the event's arguments as the action takes.
+  - The check refuses each form where nothing is drawn, a list that is no list, a case the type
+    never takes, an item read outside its list, and a main Button an `$each` repeats in one
+    section. A binding with an index is refused with the route: `$each`, or an input of its own.
+  - On iOS and Android an input typed `ReactNode` (from `react`) is a view the app passes: a
+    parameter of the view after the model and the actions (`let composer: PMContent`), drawn where
+    the spec binds it. Before, it passed the check and the emitter refused it.
+  - The native type table maps `Readonly<T>`, `Record<string, V>` and a union of text and numbers
+    the member package names (`string | number` is `PMChartValue`), so a chart's rows are an input
+    on iOS (`[[String: PMChartValue?]]`).
+  - A screen drawn at run time draws neither form: `checkScreen` and the walk report each as a
+    fault and draw nothing in its place.
+
+  Nothing an existing spec emits changes.
+
+- 3b0ec5a: Every refusal of a screen spec says what to write instead.
+
+  - The native emitter's refusals name the lawful form: an input bound to a prop of another type is
+    told the prop's type and which vocabulary types to import for it (`ChoiceValue` from
+    `@polymorph/react-ui`), a value no case holds lists the cases, an object lists its fields, and a
+    variant and tone that name no one cell list the cells.
+  - `ariaLabel` on a member is told that a spec names the prop as the web does, `aria-label`, which
+    Swift and Kotlin write as `ariaLabel`.
+  - A binding to an input the screen does not declare says to declare it; an exception at the wrong
+    rung names the rung; an exception on a member that takes none says to remove it.
+  - `docs/screen-spec.md` is the format's reference, written by `pnpm spec:reference` from the
+    schema, the native type table and the check's own words, and held fresh by a law.
+
+- Updated dependencies [a9904b4]
+- Updated dependencies [a1135e7]
+- Updated dependencies [e3b1237]
+- Updated dependencies [73c129a]
+- Updated dependencies [97dd176]
+- Updated dependencies [9fb9eb1]
+- Updated dependencies [a050ef7]
+  - @polymorph/registry@1.0.20
+  - @polymorph/rules@1.0.20
+
 ## 1.0.19
 
 ### Patch Changes

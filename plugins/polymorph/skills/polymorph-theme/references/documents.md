@@ -5,8 +5,8 @@ Schema is the whole contract. Write it beside the documents, and an editor check
 document whose `$schema` names it. `theme validate` and the Vite plugin ignore that key:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.19 theme schema system --out src/theme/system.schema.json
-npx -y @metamorph-labs/polymorph@1.0.19 theme schema palette --out src/theme/palette.schema.json
+npx -y @metamorph-labs/polymorph@1.0.20 theme schema system --out src/theme/system.schema.json
+npx -y @metamorph-labs/polymorph@1.0.20 theme schema palette --out src/theme/palette.schema.json
 ```
 
 Check every edit with `theme validate` (the skill's step 5).
@@ -192,7 +192,7 @@ this palette:
 - Pin the same values in `dark`. The engine draws a hued accent fill the same in both modes, and a
   mode with no pins draws the fill `accentHue` derives, not the brand's.
 - Set `accentHue` to the colour's OKLCH hue in whole degrees, which
-  `npx -y @metamorph-labs/polymorph@1.0.19 theme hue "#1F4FD8"` prints: `#1F4FD8` is `oklch(0.491 0.216 264.5)`, and its
+  `npx -y @metamorph-labs/polymorph@1.0.20 theme hue "#1F4FD8"` prints: `#1F4FD8` is `oklch(0.491 0.216 264.5)`, and its
   `accentHue` is 265. `accentHue` colours what surrounds the button: the washes, links,
   selection, focus ring and chart colours.
 - Under `chromaBudget` `none`, which `neutral` has, the pins hold and the links,

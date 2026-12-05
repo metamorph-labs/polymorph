@@ -1,5 +1,71 @@
 # @polymorph/cli
 
+## 1.0.20
+
+### Patch Changes
+
+- 19b0014: `polymorph init <dir> --platform ios` and `--platform android` write a native app from the
+  platform's starter, so a new app on every platform is one command. The app carries its own name
+  (`--name`, by default the directory's name as `MyApp`), its bundle identifier or application id
+  (`--id`, by default `com.example.<name>`, a placeholder no store accepts) and, on Android, its
+  Kotlin package (`--package`, by default the application id) in place of the starter's, in the
+  files and in their paths: the Xcode project, its targets, scheme and products, the library and the
+  types on iOS; the Gradle project, label, theme, namespace, `package` lines and source directories
+  on Android. Polymorph is named at the release the command line is: by URL, `from:` that release,
+  in `Package.swift`, and by its JitPack coordinates in `app/build.gradle.kts`, with the starter's
+  `includeBuild` block left out. An Android app also gets the Gradle wrapper. Each name is held to
+  what the platform takes, and on iOS a name whose Swift module the Mac's SDKs or Polymorph ship is
+  refused (`Home` would make `HomeKit`). `--platform web` is the default and writes what `init`
+  wrote before; the web flags are refused with a native platform, and the native ones without it.
+  The published tools carry both starters in one bundle, `starters.json`.
+
+  The starters now read the same in the repository and in a written app: each README's last
+  section describes the starter in this repository and is left out of an app, the iOS starter's
+  `emit.sh` runs the command line at the release `Package.swift` names, as the Android one does, and
+  the comments that told a person how to copy and rename the starter by hand say what `init` does.
+
+- 6fa9499: `polymorph init <dir> --template app` writes a starter in place of the welcome screen, for React:
+  an AppShell whose two destinations are a rail at frame widths and a bar along a phone's foot, a
+  ListPage of four rows and a SettingsPage with the ModeSwitch, the app's own router (the History
+  API, a few lines) given once to `PageTransitions`, and a test that measures each page with
+  `measureLayout` at 375px and 1280px in Vitest's browser mode. The manifest adds a `test` script
+  and `vitest`, `@vitest/browser-playwright` and `playwright` as dev dependencies, and nothing the app
+  runs with. `--template` with a `--framework` other than React is refused, and an unknown template
+  name is refused with the names there are. Without `--template`, `init` writes what it wrote before.
+  The setup skill names the starter, and the screen skill says where a new page goes in one.
+- fc2b872: `polymorph init <dir> --template app` writes the starter in Vue, Svelte, Solid and Angular as well
+  as React: add `--framework vue`, `svelte`, `solid` or `angular`. Each is the React starter in the
+  framework's idiom, with the same members, words and test: an AppShell with a ListPage and a
+  SettingsPage, a small router of the app's own given once to the foundation's `PageTransitions`,
+  and a layout test that runs `measureLayout` over each page at 375px and 1280px in Chromium
+  (`npm test`). The files are `src/App.vue`, `src/App.svelte`, `src/App.tsx` or `src/app.ts`, a
+  `src/router.ts`, two pages under `src/pages/`, the test and `vitest.config.ts`; the manifest adds
+  the `test` script, `vitest`, `@vitest/browser-playwright` and `playwright`.
+
+  Before, `--template app` with another framework was refused. With `--framework elements` it is
+  still refused, with a message that a page with no build has no starter and the command that
+  writes the example page. `init` now checks that the framework ships every member the starter
+  uses before it writes anything, as it does for the welcome screen.
+
+  The `polymorph-setup` and `polymorph-screen` skills say the starter is written in every framework
+  with a build; run `polymorph agents` to take the new texts.
+
+- Updated dependencies [a9904b4]
+- Updated dependencies [a1135e7]
+- Updated dependencies [914864d]
+- Updated dependencies [e3b1237]
+- Updated dependencies [73c129a]
+- Updated dependencies [97dd176]
+- Updated dependencies [3abe699]
+- Updated dependencies [9fb9eb1]
+- Updated dependencies [a050ef7]
+- Updated dependencies [c8ed0d9]
+- Updated dependencies [fd0f0b6]
+- Updated dependencies [d784a78]
+  - @polymorph/registry@1.0.20
+  - @polymorph/theme@1.0.20
+  - @polymorph/rules@1.0.20
+
 ## 1.0.19
 
 ### Patch Changes

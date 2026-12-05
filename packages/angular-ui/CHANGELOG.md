@@ -1,5 +1,1037 @@
 # @polymorph/angular-ui
 
+## 1.0.20
+
+### Patch Changes
+
+- b284182: Each Angular member's `styles` are minified, as an application's Vite build minifies a stylesheet.
+  The Angular CLI adds a library component's `styles` to the application's JavaScript as the library
+  wrote them, so the recipes' comments and whitespace shipped in every Angular application. The
+  rules are the same; a page that draws one Angular Button ships about 9 kB less gzipped JavaScript.
+- e1759e0: Link, Card's link, `List.Item`, SectionNav and Breadcrumbs route a click through the application's
+  navigation given to `PageTransitions` in Vue, Svelte, Solid and Angular, and in the elements, which
+  draw the Solid members, as they do in React and as `AppShell.NavItem` already did: a member with no `navigate` of its own hands a click
+  that would navigate this tab to the application's router instead of the browser. A member's own
+  `navigate` still wins, and with neither the browser follows the link. In every renderer, React
+  included, a crumb chosen from Breadcrumbs' overflow does the same, where it opened the address
+  before.
+- 534dcbf: `PageTransitions`, the provider an application mounts once, takes the application's router:
+  `onNavigate` in React, Svelte and Solid, `@navigate` in Vue, `(navigate)` in Angular. A member that
+  routes its clicks and has no `onNavigate` of its own hands a click that would navigate this tab to
+  it, in place of the browser; a member's own `onNavigate` still wins, and with neither the browser
+  follows the link. In React every member that routes through the shared click handler reads it
+  (Link, `AppShell.NavItem`, Card's link, `List.Item`, SectionNav, a Breadcrumbs crumb). In Vue,
+  Svelte, Solid, Angular and the elements, `AppShell.NavItem` reads it. The engine exports
+  `provideAppNavigation` and `appNavigation`, through which the provider gives it.
+- 2b3d4f4: AppShell takes `compactNavigation`, `'drawer'` or `'bar'`. `'drawer'` is the default and draws what
+  a phone drew before. `'bar'` draws the NavItems the app already passes in `sidebar` as a bar along
+  the frame's foot below the drawer breakpoint, in place of the drawer: each item its glyph over its
+  label, the current one in the selection treatment, its `end` at the glyph's top end. The bar holds
+  one to five NavItems and no `sidebarFooter`; a rail with more, or with a foot, stays the drawer on a
+  phone, so no destination and no account control is lost. At frame widths nothing changes. The
+  root carries `data-bar` while the phone's navigation is the bar. A frame that wants the bar and
+  has an account in a UserCard foot moves the account to `topbar.trailing`.
+
+  On iOS the bar is the system's tab bar (a `TabView` with one tab per NavItem, each tab keeping its
+  own navigation stack), and on Android Material's `NavigationBar` inside the pairing's Material
+  bridge. Both platforms now have `AppShell.NavItem` (`PMAppShell.NavItem` in SwiftUI,
+  `PMAppShellNavItem` in Compose), the rail's row, which is how the bar reads the destinations:
+  `sidebar` takes NavItems on every platform. A rail of other views keeps working and stays the
+  drawer.
+
+  The engine exports `railFitsBar` and `APP_SHELL_BAR_MOST`, the count every renderer uses.
+
+- 9f2e0e8: AppShell no longer draws a topbar that holds nothing. The page draws its title, and the topbar
+  holds the app's `leading` and `trailing` slots and the drawer's `menu` button. A frame given no
+  `topbar` slot now draws no band across its top at frame widths with the rail, and on a phone with
+  the bar: the content region starts at the frame's top. With `navigation="top"` the topbar is drawn
+  as before, because it continues the navigation's row, and on a phone with the drawer it is drawn
+  for its `menu` button.
+
+  What changes for an existing app: a frame that passes no `topbar` at all loses the empty 56px band
+  at desktop widths, so its pages start 56px higher. A frame that wants the band back passes what
+  belongs in it (a search field, Breadcrumbs, the account). The topbar's grid row is now `auto` and
+  the topbar carries the `--pm-shell-topbar-height` minimum itself, so a drawn topbar is the same
+  height as before.
+
+  On iOS the navigation bar of the tab bar's root page is hidden when the topbar holds no slot, and
+  on Android the topbar is not drawn when it holds no slot and has no menu button.
+
+- d6d223e: `AppShell.NavGroup`'s label carries a NavItem's 1px border, drawn in no colour, so its words
+  start where a row's glyph and text do: 21px from the rail's edge at standard density, where they
+  started at 20px.
+
+  On a phone, in a window narrower than `30rem`, a `Breadcrumbs` trail in AppShell's topbar draws
+  the current page alone, so the topbar keeps one row. Before, the trail took the topbar's first row
+  and the actions a second. The topbar sets `--pm-trail: folded` and Breadcrumbs' recipe answers it;
+  a trail anywhere else draws every crumb. The leading slot gives up its room before the bar wraps,
+  down to the menu button and one shortened crumb, and it clips along the line, so words that still
+  do not fit end at the slot and are not drawn over the actions. The page under the bar draws its
+  own title and its way back. No prop is added. The SwiftUI and Compose shells are unchanged.
+
+- 0f14224: AppShell takes `resizable`, default `false`. With it, the rail's end edge carries a handle at
+  frame widths with the rail layout. A drag on the handle sets the rail's width between
+  `--pm-shell-sidebar-width-min` (seven eighths of the rail's width) and
+  `--pm-shell-sidebar-width-max` (twice the rail's width, at most half the window), and a press folds
+  the rail or opens it through the same state as the collapse button, so a controlled shell hears
+  `onCollapsedChange`. The handle is a focusable separator named by `messages.resizeSidebar`
+  (default "Resize sidebar") with the rail's width as its value: the arrows step it by two
+  hundredths of the frame, PageUp and PageDown by a tenth, Home and End go to the least and the most
+  width, and Enter folds or opens the rail. The width lasts as long as the shell is mounted, and the
+  shell takes no width prop and reports none. A shell without `resizable` is unchanged, and no
+  handle is drawn below the drawer breakpoint or with `navigation="top"`.
+
+  The engine exports `beginRailDrag`, `endRailDrag`, `markRailHandle`, `railDragWidth`,
+  `railPress`, `railSpan` and `railWidthForKey`. On iOS and Android `resizable` is a field of the
+  contract the SwiftUI and Compose shells do not draw: the platform's own sidebar keeps its width.
+
+- f06b6ec: AppShell starts a new page at its top: a new `transitionKey` scrolls the content region, the
+  frame's scroll container, back to the top, which a router's own scroll restoration cannot reach.
+  The first page keeps the scroll the browser gave it. An app that scrolled `main` to the top itself
+  on each page change can drop it.
+
+  A window that narrows past the drawer breakpoint now draws the rail closed at once, as the drawer it
+  has become, instead of showing it over the page while it slides away.
+
+- 3fb034f: On a phone, in a window narrower than `30rem`, AppShell's topbar draws a `Button` or a
+  `SplitButton` that has an `icon` beside its label as its icon alone, square at its control height,
+  so the topbar's slots and its `menu` button keep one row. The label stays in the button: it is
+  still the button's name, for a screen reader and for an agent, and it shows as the button's name
+  tip on hover and keyboard focus, as an icon-only Button's does. A Button with no `icon` keeps its
+  label, and above `30rem` nothing changes. No prop is added and an application changes nothing. A
+  topbar that wants a label kept on a phone passes the Button without an `icon`.
+
+  The fold is CSS, so a page rendered on a server draws the icons alone from its first paint. The
+  topbar sets `--pm-action-label: folded`, and Button's recipe answers with a style query on a
+  Button that carries the new `data-leading-icon` attribute (on a SplitButton, its primary half).
+  The engine's `nameTip` takes an optional fourth argument, `folds`: with it the tip opens only while
+  the control's recipe has folded its label.
+
+  The SwiftUI and Compose shells do not fold.
+
+- e7279d5: `ApprovalCard` takes `tone="neutral"` for an everyday request, such as sending a message or adding
+  an event. The card is drawn on `bg.subtle` inside `border.default` with a `help` glyph, and keeps
+  its pending and decided faces and its accent approve Button. On iOS it is `tone: .neutral` and on
+  Android `tone = PMApprovalCardTone.Neutral`. The default is still `warning`, so an existing card
+  draws as before.
+- 702b0c3: `AudioPlayer` takes an optional `onPositionChange(seconds)`, called with the position its clock
+  shows, in whole seconds, each time that changes: once a second as the recording plays, each second
+  the scrubber passes as a person moves it, and the length at the end. It is not called for the
+  position the player is first drawn at, and a pause does not call it. It adds no timer: it follows
+  the clock the player already draws. Vue emits `positionChange`, Svelte and Solid take
+  `onPositionChange`, Angular binds `(positionChange)`, and an element dispatches
+  `poly-position-change` with the seconds as its `detail`. On iOS and Android `PMAudioPlayerProps`
+  takes `onPositionChange` and the SwiftUI and Compose players call it the same way.
+- 10ea498: `AuthPage` takes an optional `onSubmit`. With it the card's fields and actions are a real form, so
+  Enter in a field submits the step, and a submit while a field is invalid focuses that field
+  instead, as `FormPage`'s does. On iOS and Android a `submit` Button in the card submits it, and on
+  Android so does the keyboard's action key.
+
+  A new `transitionKey` now moves focus to the new step's title once it is drawn, unless the step
+  put focus in one of its fields, as `AppShell` arrives at a new page. Focus was left on the
+  document when the control that was pressed left with the old step.
+
+  `backAction` sits on its own line above the title on every platform, as `DetailPage` draws its
+  back. Beside the title, a labelled back control squeezed the title into a narrow column. A page
+  with a back action is one line taller.
+
+- d6d223e: A small `Avatar`'s initials are drawn at 0.44 of its diameter, 10.6px in the 24px circle, where
+  they were `text.xs` (12.5px) and two capitals reached the circle's edge. The family, weight and
+  tracking stay `text.xs`'s. The `md` and `lg` sizes are unchanged.
+
+  In an `Avatar.Group`, each mark overlaps the one before it by an eighth of its diameter, where it
+  was a quarter: 3px, 4px and 6px at `sm`, `md` and `lg`, where they were 6px, 8px and 12px. With
+  the 2px ring, a quarter reached into the second initial of the mark it covered. A group is wider
+  by the difference for each mark after the first.
+
+- d6d223e: A `Banner`'s `action` box is one small control tall (`--pm-control-height-sm`, 32px at standard
+  density) and sets the message's text step, `text.sm`. A `Link` action, which takes the step it
+  stands in, was drawn in the page's body text beside the smaller message and sat above the centre line the
+  icon and the dismiss button share; it is now in the message's step on that line. A Button action
+  is unchanged, because it sets its own height and text.
+- 25390f0: A horizontal stacked or diverging BarChart takes each segment's 2px surface gap at its baseline
+  end, as a vertical one does. Before, the gap was taken at the data end, so the first two segments
+  of a stack touched and the outermost ended 2px short of the stack's total.
+- 7cfba95: A horizontal BarChart's height follows its categories. Its frame takes its `size`'s height at
+  least, as before, and past it a row per category (`--pm-chart-height-row`: one line of the axis
+  label and `space-4`, 30.75px at standard density), so a chart of twelve bars is taller than one of
+  three and names every bar instead of every other one. Grouped and stacked bars count their
+  categories, not their series. A vertical chart, and a chart with no rows, keeps its size's height.
+  The frame carries the count as `data-rows`, and the engine's `barChartModel` gives it as `rows`.
+  A layout that set a horizontal chart's `size` to fit its bars now gets at least that height; one
+  that relied on a fixed height for many bars gets a taller chart. The SwiftUI and Compose charts are
+  unchanged.
+- 1263050: A `Button` that draws its own label keeps it as its accessible name inside a `SettingsRow`. The row
+  named its control by the row's label, so a "Sign out" Button beside a row that names the person
+  was announced as the person's name, and a person who speaks the words they see could not name it
+  (WCAG 2.5.3). On the web the ids a caller passes in `aria-labelledby` now describe a labelled
+  Button (`aria-describedby`) and still name an icon-only one; on Android the row's label names an
+  icon-only Button only. A labelled Button in a SettingsRow is now announced by its own words, with
+  the row's label as its description on the web.
+- c2603f7: Card takes `media`: a picture at the top of the card, edge to edge and clipped to the card's
+  corners, such as an Image or a Carousel of Images. The title and the children keep the card's
+  padding under it, and a padding patch pads them and leaves the media edge to edge. In a linked
+  card, a media part that holds controls (a Carousel's Buttons, its dots and its swipe) keeps them
+  operable: the stretched link covers the body, and a press on the media that lands on none of its
+  controls opens the card, with its modifier keys. A media part with no control, such as one
+  Image, stays under the link. The card carries `data-media`; the parts carry
+  `data-card-part="media"` and `data-card-part="body"`. The SwiftUI and Compose Card take the same
+  prop (`media`), and a tap on the picture opens the card.
+
+  The linked card's focus mark now follows its link alone (`:has(.cover:focus-visible)`), so a
+  control in the media draws its own mark and the card none. A linked card without media holds no
+  control, so nothing changes for one. Cards without `media` draw as before.
+
+- 3bd5e6f: Card has a record form. A card that stands for one thing (a project, a person, an album) takes
+  List.Item's parts: `description` (one line under the title), `leading` (a mark before it: an
+  Avatar or an Icon) and `trailing` (a Badge at the end of the title's row, or a control in a card
+  with no link). A card with any of them, or with `href`, is a record: its title is drawn as a name
+  (Heading's `md` step, the primary colour, the case it was written in) and the parts sit in one
+  header row before the children, which wrap and never widen the card. A card with a title alone
+  is a section and keeps its overline. A control in `trailing` of a linked card is under the link
+  and gives the development warning a control in the children gives. The parts carry
+  `data-card-part="header"`, `"leading"`, `"description"` and `"trailing"`.
+
+  Card takes `size`, `'sm'` or `'md'` (the default). `sm` has the pane inset and one step less room
+  under the title, for a card that is one of many. A padding patch still decides on a small card,
+  and on its body under a media part. Every card carries `data-size`.
+
+  A title or a header row with nothing under it has no room under it, so the card's inset is the
+  same on every side. A Card publishes its inset as `--pm-surface-bleed`, and a Table or a List
+  that is its child reaches its edges.
+
+  The SwiftUI and Compose Card take the same props and draw the record's header row, the name and
+  the small inset.
+
+- 846a863: Card gives React's development warnings in every renderer: a linked card whose cover covers a
+  control, which cannot then be reached, and a Card inside another Card or inside a ListPage's
+  panelled body, as cards do not nest. A production build says nothing.
+- e01eb5e: Carousel's `previousLabel` and `nextLabel` are optional. Without them the travel Buttons are named
+  "Previous slide" and "Next slide", the same words on every platform: on iOS and Android they are
+  `PMStrings.carouselPrevious` and `carouselNext`, which an app translates as it does every
+  default. A Carousel that passes its own names is unchanged.
+- 7fd622c: `ChatThread`'s "Jump to latest" control stands on an opaque backing (`bg.overlay` at the control
+  radius with the transient shadow), as Lightbox's controls do. The outline Button had no fill, so
+  the turn under it showed through its label.
+- d6d223e: `TagInput`'s and `MultiSelect`'s chips take Badge's shape, so a value reads the same as a chip in a
+  field and as a Badge in a table, and the chip's corner sits inside the field's. At standard density:
+
+  |                                                    | Before                                              | After                                                                                   |
+  | -------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------- |
+  | a chip's corner, and its remove button's           | a pill (`--pm-radius-pill`)                         | Badge's, `--pm-radius-detail` (4px in the reference system)                             |
+  | a chip's height                                    | 28px (`--pm-control-height-sm` less `--pm-space-2`) | 24px (less `--pm-space-3`)                                                              |
+  | a chip's label inset                               | 4px (`--pm-space-2`)                                | 8px (`--pm-space-3`), Badge's                                                           |
+  | the remove button                                  | inside the chip's inset                             | in the chip's end, square at the chip's inner height (22px); its hit area is still 32px |
+  | the room between chips, and between lines of chips | 2px (`--pm-space-1`)                                | 4px (`--pm-space-2`)                                                                    |
+  | the field's block padding                          | 2px                                                 | 4px (`--pm-space-2`), the same as its inline padding; 2px at `sm`                       |
+
+  A chip stands the field's padding from the field's edge on every side, and the same distance from
+  the next chip. The SwiftUI and Compose chips take `radius.detail` in place of the pill and keep
+  their own measure.
+
+- 65d8aa1: `ChoiceCard` takes `invalid` and `id`, and a `FormField` governs it as it governs `RadioGroup`:
+  the field's label names the group, its error describes it and marks it invalid, and its `id` is on
+  the group, so an `ErrorSummary` link to a choice the form refused puts focus on the first card.
+  An invalid group draws every card that is not chosen in the danger border, on every platform.
+- 580430e: `CitationSource.href` is optional. A source with no address, such as a file the reader uploaded,
+  draws its Citation mark as text with no link and no preview, and its SourceList title as text with
+  no glyph. A source with an `href` draws as before.
+- a1135e7: `Citation` takes an optional `onNavigate(href)`, the routing seam Link has, for a source inside the
+  application. Given it, the mark opens in this tab, with no `target`, and a click with the primary
+  button and no modifier key goes to `onNavigate` with the source's `href` in place of the browser's
+  navigation; a click that opens a tab or a window stays the browser's. Without it the mark opens
+  its source in a new tab, as before. Vue listens with `@navigate`, Angular binds `(navigate)`, an
+  element dispatches `poly-navigate`. On iOS and Android `PMCitationProps` takes `onNavigate`, which
+  receives the tap in place of opening the address. A React Citation without `onNavigate` stays a
+  server component.
+- 914864d: CodeBlock takes an optional `language` (`'ts'`, `'python'`, a fence's info string) and draws the
+  code's comments, keywords, strings, numbers, function names and punctuation in the theme's code
+  colours. Diff's `lines` form takes the same `language`, ToolCall takes `inputLanguage` for a
+  string input, and Markdown and RichTextContent pass a fenced block's language on. A CodeBlock
+  with no `language`, or with one the system does not highlight, draws exactly as before.
+
+  The code colours are roles every pairing already has: a comment in `text.muted`, a keyword in
+  `danger.text`, a string in `success.text`, a number in `warning.text`, a function's name in
+  `info.text` and punctuation in `text.secondary` (`CODE_COLORS` and `CODE_TOKEN_KINDS` in the
+  theme). The contrast law holds each on the code surface, so a pairing emits no new custom
+  property.
+
+  `@polymorph/engine/syntax` is the highlighter, and each foundation re-exports it:
+  `codeLanguage`, `loadCodeLanguage`, `codeTokens`, `codeLines` and `CODE_LANGUAGES`. The
+  tokenizer and each language's grammar are fetched the first time that language is asked for, so
+  a page that never sets `language` loads neither. The first render is plain, on the server and in
+  the browser, and the colours arrive when the grammar does. `useCodeTokens` in `@polymorph/react`
+  is the hook the React members read the runs with.
+
+  On iOS and Android, `language` and `inputLanguage` are in the contracts and draw nothing: the
+  native members draw code in one colour.
+
+  In Vue, a CodeBlock's code no longer starts with the template's indentation.
+
+- b6c2202: Command reports its query. `onQueryChange` (Vue's `@query-change`, Angular's `(queryChange)`,
+  the element's `poly-query-change`) is called with the field's text as the palette opens, where it
+  is empty, and on every change after. With `filter={false}`, an application
+  filters `items` by it, so a palette whose commands the application finds itself now works.
+- e8999aa: `ConfirmDialog`'s `description` is optional on every platform. A confirm whose consequence is
+  plain from its question ("Sign out?") draws its title alone above the footer; on iOS the
+  system's confirmation has no message, and on Android the sheet has no body text. A call that
+  passes a description draws as before. The spec now writes down where focus starts: on cancel at
+  `danger`, on confirm at `accent`, in the phrase field with `confirmWith`, however the dialog
+  opens. It also records that on iOS the system may draw no cancel words: on an iPad and on iOS 26
+  the confirmation is a popover that a tap outside cancels.
+- f7ca65f: Below its breakpoint, a ConversationPage whose aside arrives after the page is drawn opens the
+  aside's drawer, which takes focus by Drawer's policy and gives it back to the composer when it
+  closes. An aside the page is drawn with stays behind its toggle, as before. SwiftUI and Compose
+  open their drawer the same way.
+- 2ecaf72: ConversationPage keeps its thread and composer when the aside arrives, leaves or moves between
+  the split and the drawer: a draft the application does not hold, the focus in the composer and
+  the thread's scroll position stay. The page's body is always a SplitPane, and a SplitPane whose
+  `end` holds nothing (`null`, `undefined` or a boolean in React, an empty `end` slot elsewhere)
+  draws its start pane alone, with no separator, filling the split. Its floors are measured again
+  when the separator arrives. In the Angular foundation, `watchMeasured` compares a watched list
+  value by value, so an effect that watches several values, one of them read from a slot, runs when
+  one of them changes and not after every render.
+- a9c0f4b: ConversationPage takes SplitPane's `defaultRatio` and `onCommit`, both optional and under
+  SplitPane's names, as MasterDetailPage does: the thread's share of the split when the page is
+  drawn (default `0.58`, as before), and the share where a person lets go of the separator or a key
+  moves it. A product stores that share and passes it back as `defaultRatio` to keep the split
+  across a reload. Vue reports it as `@commit`, Angular as `(commit)` and an element as
+  `poly-commit`; Svelte, Solid, SwiftUI and Compose take `onCommit`.
+- b5ef618: Countdown takes `largestUnit`, `'hour'` (the default) or `'day'`. With `'day'`, a time of a day or
+  more is written with the days in front of the clock, as the locale abbreviates a number of days
+  (`5d 01:02:05`), and said with them ("5 days, 1 hour, 2 minutes, 5 seconds"). It is
+  `largestUnit: .day` in SwiftUI and `largestUnit = PMCountdownLargestUnit.Day` in Compose. Nothing
+  changes for a Countdown that does not pass it: the hours still count past a day (`121:02:05`).
+
+  The spec and `until`'s doc comment on every platform now list the forms `until` is read in. A
+  time followed by a zone's name in brackets, which `ZonedDateTime.toString()` writes, names no
+  moment and draws nothing; pass `toInstant().toString()`.
+
+- 879360f: Dashboard's stat row is two across below `52rem` on the web, and below `44rem` in SwiftUI and
+  Compose, where it followed Grid's rule and fell to one stat per row below `28rem`. Three stats no
+  longer fill a phone's first screen before the first panel. A stat's figure steps down to fit its
+  half-width card rather than break, so the numbers stay whole. What changes for a consumer: a
+  Dashboard on a phone, or in any page narrower than that line, draws its stats two to a row (two
+  side by side, three as two and one, four as two and two). The web's line is `52rem`, not the
+  body's `44rem`, because four across between the two leaves a card narrower than a label of three
+  words and its icon, and the label takes three lines. Nothing else moves, and Grid itself is
+  unchanged.
+- 765dd0e: A `DataTable` column's `cell` receives the row's index in `data` as a second argument,
+  `cell(row, index)`, from `0`, for a cell that numbers its rows. A cell that takes the row alone
+  works as before. In Svelte the snippet takes it as its second parameter
+  (`{#snippet cell(row, index)}`); in Angular the template reads it from its `args`
+  (`<ng-template #cell let-row let-args="args">`, `args[1]`). The SwiftUI and Compose tables pass
+  the row only.
+- 0a98e87: `DataTable`'s `emptyState` takes `null` where the page around the table owns the empty case, as
+  a ListPage or a SearchPage does with its own EmptyState. With no rows the table then keeps its
+  header over no rows and its name, and its root takes no `data-empty`. The prop stays required,
+  so every table still says what it shows with no rows; a table with an `emptyState` draws as
+  before. On iOS and Android the contract's `emptyState` is optional in type and keeps its place
+  in the initialiser, so a call that passes one compiles as before, and the SwiftUI and Compose
+  tables draw the header over no rows for `nil`.
+- aa78213: `DataTable` fits the width it is given. A column may say `width: 'fill'`: it takes the room the
+  other columns leave and wraps its text there. The new `overflow` prop says what the table does in
+  a container narrower than its columns: `'fit'`, the default, lets the fill columns give their room
+  up first, down to a floor of two of `--pm-space-10`, before the table pans; `'scroll'` keeps every
+  column at its own width and pans. Every other column keeps its own width, so a short value is
+  never broken to make room. A table written without `width` draws as before.
+
+  Each data header and cell now holds its content in one `<span>` box, which carries the column's
+  `data-width`; the root carries `data-overflow`. The types `DataTableColumnWidth` and
+  `DataTableOverflow` are exported. On iOS and Android the column's `width` and the table's
+  `overflow` are fields of the contract that the SwiftUI and Compose tables do not draw.
+
+- 019a84e: A `DataTable` column may take a `hideOrder`. In a `fit` table that does not fit once its fill
+  columns are at their floor, such columns leave one at a time, the lowest order first, and of two
+  with the same order the one further along the row first; they come back in the reverse order once
+  the table's own region has room for them. The sorted column never leaves; the first column leaves
+  like any other when it has a `hideOrder`, so a table whose first column is an id or a date keeps the
+  column that names its rows. A table that still does not fit pans. A column that has left is not
+  drawn, header and cells together, and its data is drawn nowhere else. In `scroll` no column leaves.
+  A table whose columns carry no `hideOrder` draws as before.
+
+  The agent bridge reads the columns that have left as `hidden`, by key. The engine exports
+  `fitTableColumns`, which every renderer's DataTable measures with. On iOS and Android `hideOrder` is
+  a field of the contract that the SwiftUI and Compose tables do not draw.
+
+- d6d223e: A `DataTable`'s pager and bulk bar stand the pane inset, 16px at standard density, in from the edge
+  of the panel or page the table sits on, as the table's first and last cells do. The pager takes it
+  on its sides and below it, where its words ended at a panel's edge and a rounded corner cut them;
+  the 12px above it is unchanged. The bulk bar takes it above it and on its sides, where it had none;
+  the 8px under it is unchanged. Inside a `Card` they take nothing more, because the card's own inset
+  is already round them. The SwiftUI and Compose tables are unchanged.
+- a13c382: `DataTable` columns can be resized. Passing `columnWidths`, even as an empty record, gives each
+  column but a `fill` one a separator at its header's end, which a reader drags or moves with
+  SplitPane's keys: the arrows by two hundredths of the region, PageUp and PageDown by a tenth, Home
+  and End to the least and the most width. The table stores nothing: it calls
+  `onColumnWidthsChange` with the widths, in pixels by column key, when the reader lets go and after
+  each key step, and draws them once the application passes them back. Every column keeps at least
+  one of `--pm-space-10`, or its own width when that is less. Below a phone width there are no
+  separators and the columns take their own widths. `messages.resizeLabel` names a separator from
+  its column's header; the default is "Resize {header}".
+
+  The grid gives a header's separator the tab stop after the header's and leaves its keys to it.
+  `Table.Header` takes `end`, drawn in the cell after the content and the sort control, where
+  DataTable draws the separator. The engine exports `beginColumnDrag`, `columnDragWidth`,
+  `columnSpan`, `columnWidthForKey`, `endColumnDrag` and `markColumnSeparators`. On iOS and Android
+  `columnWidths`, `onColumnWidthsChange` and `resizeLabel` are fields of the contract the SwiftUI
+  and Compose tables do not draw.
+
+- d7cc4f5: A `DataTable` column may state its width: `width: 'sm'`, `'md'` or `'lg'` makes its content one,
+  two or three of `--pm-space-10` wide in `fit` and in `scroll`. Its text wraps at that width,
+  content that cannot wrap widens the column, and the column takes spare room only after the
+  others. `DataTableColumnWidth` is now `'fill' | 'sm' | 'md' | 'lg'`; a table that states no width
+  draws as before. The SwiftUI and Compose tables do not draw the new values.
+- f7a3af2: A press on a `DatePicker`'s or a `DateRangePicker`'s field opens its calendar, on every web
+  renderer. It used to focus a segment and open nothing, so only the calendar button opened it.
+
+  - A mouse press, a touch tap or a pen press opens it, on a segment or between or around the
+    segments. Focus stays in the field: in the pressed segment, or, for a press between or around
+    the segments, in a segment (the last one before the press, else the field's last, and back to
+    the first empty one). The calendar takes no focus on this path, so the person can type the date
+    at once, and the calendar marks the date they type, or press a day.
+  - Focus alone opens nothing: Tab, a script's `focus()`, or focus returned to the field. A
+    disabled field opens nothing. The clear button and the calendar button keep what they do.
+  - While the calendar is open, a press on the field leaves it open. Escape closes it and leaves
+    focus in the field. A press on a day commits it, closes the calendar and moves focus to the
+    calendar button, as before. Focus or a press outside the field and the calendar closes it.
+  - The calendar button, Enter, Space and Alt+ArrowDown still move focus to the calendar's day.
+    Alt+ArrowDown in a segment while the calendar is open moves focus there too.
+  - Below `30rem`, where the calendar is a sheet, a press on the field opens the sheet with focus
+    on the calendar's day, as the calendar button does.
+
+  No prop is new and none changed.
+
+- af516c0: DetailPage takes `media`, the entity's picture: an Image, or a Carousel of them, drawn after the
+  back control and before the header at the width of the page's content box, at the picture's own
+  ratio, with the page's gutter above the header. It carries `data-detail-page-part="media"`. The
+  SwiftUI and Compose DetailPage draw it in the same place, in every load state. A page without
+  `media` draws as before.
+- 6f9b351: DetailPage's `backLabel` and `onBack` are optional. Given together, they draw the back Button
+  first, as before. With neither, the page draws no back control and the picture, or the header,
+  is its first line: a DetailPage pushed onto a SwiftUI `NavigationStack`, whose bar already draws
+  Back, passes neither and shows one way back instead of two. One without the other draws nothing.
+  A page that passes both draws as before.
+
+  On iOS the generated `PMDetailPageProps` and `PMDetailPage` initialisers now take `title` before
+  `backLabel` and `onBack`, because required arguments come first: a call that passes `backLabel`
+  and `onBack` before `title` moves them after it. On Android the named arguments are unchanged.
+
+- 7ce1d32: `EmptyState` takes `headingLevel` (2, 3 or 4, default 2), as Card does: the title's element and
+  the level a screen reader announces, never its look. An empty state inside a section titled at
+  level 2 takes 3. On iOS it is the heading level VoiceOver reads; Android's headings have no level,
+  so it is recorded in the member's identifier. An EmptyState without it draws as before.
+- 278e190: `ErrorSummary` moves focus into a field whose id is on a group, in every web renderer. A
+  `DateRangePicker` inside a `FormField` puts the field's id on the group around its segments, and a
+  group takes no focus, so the summary's link scrolled to the field and left focus on the link. The
+  link now focuses the field's first control.
+- 2a5139a: A figure never breaks inside itself. A Stat's value, and the value in a DonutChart's centre, is
+  one line in every renderer: when it is wider than its box at its size, it is drawn a step of the
+  type scale smaller (Stat: `text.3xl`, `2xl`, `xl`, `lg`; DonutChart's centre: `text.2xl`, `xl`,
+  `lg`), and when even the last step is too wide, at that step scaled down to the box. Before, a
+  Stat in a narrow card inside AppShell broke "JP¥158,460" into "JP¥158,46" and "0", and SwiftUI
+  and Compose wrapped a long value onto a second line.
+
+  What changes for a consumer: a value that fits draws as before. A value that did not fit is now
+  smaller and on one line, and the stat keeps the height of one whose value fits. A delta's value
+  no longer wraps. DonutChart's centre is now text laid out over the ring, in the square inscribed
+  in its hole, with the label under the value, where the label could be drawn over a tall value
+  before. The engine's `DonutCenterDrawing` gains `width`, that square's side; `labelY` is kept and
+  no member reads it. No prop is added.
+
+- 7d23b7b: A FileUpload item takes an optional `retryable` (default `true`). A failed row whose `retryable`
+  is `false`, a failure sending again cannot mend such as a file over the size limit, draws no retry
+  Button even when the field has `onRetry`, and an agent's retry of it is refused. SwiftUI and
+  Compose take it on `PMFileUploadItem`.
+- b2ffd88: FilterBar can fold its filters behind one control: one optional prop, `fold`. `fold="narrow"`
+  keeps the filters in the row from a `36rem` bar, as compact fields of one width, and below it
+  puts them behind an outline "Filters" Button that opens them in Popover's sheet presentation (a
+  bottom sheet on a phone, a panel anchored to the Button where there is room). `fold="always"`
+  folds them at every width. The search field, the clear control and the result count stay in the
+  row, so the clear control still says that something is filtered. The bar measures its own width,
+  so a bar in a narrow pane folds whatever the window. Without `fold` the bar is unchanged.
+
+  The filters in the panel unmount when it closes, so each holds its value in the application
+  (`value` with `onChange`), as a records screen's filters already do.
+
+  `messages` takes its keys one at a time: each key is optional, and a key left out keeps its
+  English default. It gains `filters`, the fold control's label ("Filters"). Code that passes every
+  key is unchanged.
+
+  SwiftUI: `PMFilterBarProps` takes `fold: PMFilterBarFold?`, and every field of
+  `PMFilterBarMessages` is optional. Compose: `PMFilterBar` takes `fold`, and every field of
+  `PMFilterBarMessages` is optional with a `null` default. Both platforms open the filters in
+  `PMPopover` with `presentation = .sheet`: a sheet on a phone, anchored on a tablet. A Kotlin call
+  to `PMFilterBar` that passes its arguments by position needs names, because `fold` comes first.
+
+- d6d223e: A `FilterBar`'s `search` starts at the field's own width and takes the room the row has left, up
+  to four of `--pm-space-10` (384px at standard density), so a placeholder of three words is read
+  whole where the row has room. It grows from the field's own width, so it never sends a filter to
+  the next line that fitted beside it before. The result count's auto margin takes what the field
+  leaves. The FilterBar now draws the field inside a `<span>` of its own, the `.search` part, in
+  every renderer; a FilterBar with no `search` draws no such element. A test that read the search
+  field as the row's first child reads one level deeper. Below a `36rem` bar the search takes a line
+  of its own, whole, as before.
+- 689b15a: `FormField` gives its label an id for every kind of control and names a field control with it
+  through `aria-labelledby`, unless the control is named already. A `NumberInput` in a `FormField`
+  no longer logs React Aria's missing-label warning, and its steppers are named with the field's
+  label ("Increase Seats").
+- 24095ae: `FormPage` moves focus to the first invalid field after a submit its handler refused by marking
+  fields invalid, once the page is drawn with the errors. On the web a handler that moved focus
+  itself, to an ErrorSummary, a dialog or the next page, keeps it. SwiftUI and Compose do the same
+  after every submit that leaves a field invalid: keyboard focus for a field that takes text and
+  VoiceOver's for any other on iOS, focus into the field's control on Android.
+- b2a0e3c: `FormPage` now moves focus when the step of a flow changes. The page reads the step from the
+  `Stepper` among its children, and when that step changes after the page is drawn, the new step's
+  heading takes focus once the step is drawn: the first heading after the Stepper, usually the
+  step's Card title, or the page's title when none follows it. Focus was left on the button that
+  was pressed, so a screen reader heard nothing of the new step and the next Tab left the form.
+  Focus does not move on the page's first draw, when anything else on the page changes, or when
+  focus is outside the page, in a dialog for example.
+
+  This changes the default. The new optional `stepFocus` prop says where focus goes: `'heading'`,
+  the default, or `'none'`, which leaves focus where it is, for a product that moves it itself. A
+  product that already moves focus to the new step's first field passes `stepFocus="none"`. Vue and
+  Svelte take `stepFocus`, Angular binds `[stepFocus]`, and an element takes `step-focus`. The
+  engine exports the rule as `followFormSteps`. On iOS and Android `PMFormPageProps` takes
+  `stepFocus` and draws nothing from it, because the page cannot read into the view of its
+  children.
+
+- d6d223e: `Heading` takes `size`, `'xl'`, `'lg'` or `'md'`, the step it is drawn at where that is not its
+  level's: `xl` is level 2's (`text.xl`), `lg` level 3's (`text.lg`) and `md` level 4's (`text.md`
+  at `text.xl`'s weight). The level still decides the element, `<h2>` to `<h4>`, and the page's
+  outline; the size decides only the drawn step. A section's heading in a narrow column or on a
+  card is a level 2 drawn at `md`, so an application no longer picks a lower level for its look and
+  breaks the outline. Without `size` a heading draws as before. A Heading given `size` carries
+  `data-size` beside its `data-level`.
+
+  SwiftUI's `PMHeadingProps` and Compose's take `size` after `id`, and draw the step of the level it
+  names. `@polymorph/react-ui` exports the `HeadingSize` type, and the `CardSize` type for Card's
+  `size`.
+
+- 8d7fdfd: Image takes `onClick`. With it the frame is a `<button type="button">` named by `alt`, with the
+  shared focus mark on its edge and at least the hit target's size, and it carries `data-pressable`.
+  A Lightbox or a Dialog that takes an Image as its `trigger` hands it the press, as it hands one
+  to a Button, so `<Lightbox trigger={<Image … />}>` opens from the picture. A pressable Image with
+  an empty `alt` warns in development. The SwiftUI and Compose Image take `onClick` too, and read
+  the overlay's opening action as Button does, so an Image is a Lightbox's trigger there as well.
+  An Image without `onClick` draws as before.
+- 0728e84: An Image with no size given keeps drawing a picture that has no size of its own (an SVG with a
+  view box only) at its container's width when the picture is heard to load a second time. A
+  picture the page already holds is settled when the Image mounts and then loaded as well, and the
+  second check measured the picture at the width the first had given it and took the fill away, so
+  a Lightbox opened on a picture shown in the page drew nothing. A picture with a size of its own
+  draws as before.
+- 8d7fdfd: An Image with no size given now draws a picture that has no size of its own, such as an SVG with a
+  view box and no width or height, as wide as its container at the picture's ratio. Before, the
+  frame was the picture's own box, which such a picture does not have, and it was drawn at 0 by 0.
+  Lightbox draws its pictures through Image, so such a picture now fills the window as far as its
+  ratio allows, where the dialog opened empty before. The frame carries `data-sizeless` while it
+  holds one. A picture with a size of its own draws as before.
+- 283a8d3: A press on a Combobox's or a MultiSelect's field opens its list, as a press on its chevron does,
+  and PhoneInput's country list opens the same way. Before, a click on the field only focused it,
+  and only the chevron or a key opened the list. The press may land on the text, on a chip's words
+  or on the space beside them; focus stays in the text, so the reader can type at once, and the
+  typing filters the list. Combobox shows every option after the press, as after the chevron, until
+  the reader types. A full MultiSelect, whose text is read-only, opens too. A press on an open field
+  leaves it open, and the clear button, a chip's remove button and the chevron keep their own
+  presses. Keyboard focus alone still opens nothing, so tabbing through a form, or focus put back on
+  the field by a closing overlay, leaves the list closed; a disabled field opens nothing. No prop
+  changes. In a window narrow enough for the sheet, a tap on the field opens the sheet, with focus
+  left in the text as the chevron leaves it.
+- 88cfb4b: ListPage takes `body`, `'panel'` or `'bare'`. `'panel'` is the default and draws what the page drew
+  before. `'bare'` draws no surface, border, shadow, radius or clip around the body, so a `Grid` of
+  Cards sits on the page, flush with the page's content box. Cards do not nest, and the body panel is
+  Card's surface, so a collection of cards belongs in a bare body. The empty state of a bare body is
+  drawn on the page too. The root carries `data-body="bare"` while the body is bare, and the body
+  region carries `data-list-page-part="body"`. The SwiftUI and Compose ListPage take the same prop
+  (`PMListPageBody`) and draw every load state of a bare body on the page.
+
+  The React Card warns in development when it mounts inside another Card, or inside a ListPage's
+  panelled body, and names the way out: a Stack inside a Card, `body="bare"` on the ListPage.
+
+- d6d223e: A `List` row too narrow for its text beside its meta and its trailing part sends those two to a
+  line of their own at the row's end, and the text takes the whole first line beside its leading
+  part. Before, the meta and the trailing part kept their place and left the text a word a line, and
+  a long word broke inside itself. The text column asks for a measure of two of `--pm-space-10`,
+  never more than three fifths of the row; a row with room for it draws as before. A `List.Item` now
+  draws its meta and its trailing part inside one `<span>`, the `end` part, in every renderer, so
+  the two wrap together; an item with neither draws no such element.
+
+  A `List.Item`'s `description` is two lines at most and ends in an ellipsis. Before, it wrapped
+  to any number of lines. The whole text stays in the document, so it is still the item's
+  description to assistive technology.
+
+  Inside a `Card`, a List that is the card's child reaches the card's edges: its rules and its
+  hover and current fills cross the whole card, and a row's sides take the card's inset, so a row's
+  text starts where the card's title does. A padding patch on the Card, a padded layout, an
+  `Inline` or a `Grid` between them keeps the List inside its own box. The SwiftUI and Compose rows
+  draw the whole description and do not wrap their meta.
+
+- 35c0818: More members move as `design/motion/motion.md` binds them, the same way on every web renderer.
+  Each motion is still instant at the `none` temperament and under reduced motion.
+
+  - `Switch`'s thumb springs to its new place on the `switch.thumb` spring. It used to ease on a CSS
+    transition, which starts again from rest when a person toggles the switch mid-move; the spring
+    carries its speed into the reversal. In a right-to-left page an on Switch holds its thumb at the
+    track's left end; it used to sit past the track's right edge.
+  - `Tabs`' rule springs to the current tab on the `tabs.indicator` spring in the Vue, Svelte, Solid,
+    Angular and element renderers, as React's does. It used to ease on the transition Zag's machine
+    writes, which the recipe now turns off.
+  - `Checkbox`'s indeterminate dash pops in and fades out as the tick does, and a change between
+    tick and dash pops the new glyph in. An indeterminate box that was unchecked used to fade out a
+    tick. The glyph is drawn inside a new `span` in the indicator.
+  - `Carousel`'s current dot widens and narrows on the state-feedback timing. A composed colour
+    transition used to replace the dot's own, so the width changed at once.
+  - `AppShell`'s rail folds as `appshell.sidebar` binds it: the rows' words fade out over half the
+    column's move, then the column narrows and each glyph and the avatar move with it. Opening,
+    the column widens with them and the words fade in over the last half of its move. The words
+    used to vanish at once, and the glyphs jumped to the middle of a rail that had not narrowed
+    yet. Under reduced motion the words still fade and the column changes width at once; it used
+    to animate. A rail drawn folded or open does not move.
+  - A toast that slides into a gap starts where it is on screen after the window has been resized
+    since the last change. It used to start from where it was drawn before the resize.
+
+  `@polymorph/engine` exports `followPlace(mark, binding)` from its root, which springs an
+  always-present mark from where it is on screen to the place its stylesheet or machine gives it.
+  It is not for application code.
+
+- b326fb4: MasterDetailPage takes SplitPane's `defaultRatio` and `onCommit`, both optional and under
+  SplitPane's names: the list's share of the split when it is drawn (default `0.32`, as before), and
+  the share where a person lets go of the separator or a key moves it. A product stores that share
+  and passes it back as `defaultRatio` to keep the split across a reload. Vue reports it as
+  `@commit`, Angular as `(commit)` and an element as `poly-commit`; Svelte, Solid, SwiftUI and
+  Compose take `onCommit`.
+- 5e97eb7: Members that drew a change with no motion now move as `design/motion/motion.md` binds them, on
+  every web renderer. Each motion is still instant at the `none` temperament and under reduced
+  motion, and nothing moves on a member's first draw.
+
+  - `SegmentedControl`'s chip slides from the segment it left to the one chosen, at the surface
+    duration (the new `segmentedcontrol.chip` binding). `ModeSwitch` and `ArtifactPane`'s switch
+    take it with the track. A change during the slide starts from where the chip is on screen.
+  - `Checkbox`'s check, `RadioGroup`'s dot and `ChoiceCard`'s glyph fade out at the control exit
+    duration when the choice is undone. They used to disappear at once while their enter played.
+  - `Banner`'s close button plays `Alert`'s departure: the words fade, then the row closes.
+    `onDismiss` now runs once the row has closed, not on the press, and the Banner draws its
+    content in an inner panel, so a test that read the Banner's children directly reads one level
+    deeper.
+  - `ErrorSummary` enters with a short slide and fade, so a summary that appears on a failed submit
+    is seen to arrive.
+  - The toast stack slides into the gap a leaving card leaves. It used to jump: when the top card
+    left, the cards below it dropped and slid back up, and when the bottom card left, the cards
+    above it jumped down. In the Vue, Svelte, Solid, Angular and element renderers, a toast raised
+    after the viewport is drawn now plays its enter, and `FileUpload`'s rows enter and slide into a
+    removed row's gap, as React's do.
+
+  `@polymorph/engine` exports `slideIndicator(indicator, item)` from its root, which starts an
+  always-present marker at the item it marked and lets the marker's own CSS transition carry it to
+  the new one, and `reflowPlace(element)` from `@polymorph/engine/motion`, which the foundations'
+  reflows read. Neither is for application code.
+
+  An overlay plays its enter and exit only when its `open` changes on a mounted member. An
+  application that keys a `Command` or another overlay on its content mounts it already open and
+  unmounts it while open, so it never plays either: keep one mounted member and change what it
+  shows.
+
+- 31e6f21: Where focus starts and returns in a modal surface (Dialog, ConfirmDialog, Drawer, Command,
+  Lightbox, Tour):
+
+  - Focus starts on the body's first tab stop, and a control with a negative `tabindex` is not one.
+    A body that starts with a tab strip whose first tab is not the selected one, or a toolbar whose
+    stop is not its first button, opens on the stop, where it opened on the first button.
+  - A Dialog whose field takes focus as it mounts (`autoFocus`) returns focus to the control that
+    opened it. In React, Solid and the elements it returned focus to the page's body. Drawer, and
+    React's Command and Lightbox, read where focus returns in the same way.
+  - A dialog opened from a command in a Menu, as a ConfirmDialog guarding a destructive command,
+    returns focus to the Menu's trigger, and not to the control nearest where the command was.
+    The engine's new `openedFrom` gives that control for the element that had focus.
+
+- 473ebc0: ModeSwitch takes `order`: the three modes in the order its segments are drawn, each once, such as
+  `['system', 'light', 'dark']`. It reorders and never removes a mode, because a ModeSwitch without
+  System is a light and dark toggle, and one without a pinned mode offers no choice. An order that
+  leaves a mode out or names one twice draws the default order, with a development warning.
+  Without `order` the segments are Light, Dark and System, as before. The arrow keys and an agent's
+  list of choices follow the order drawn.
+
+  Compose: `PMModeSwitch` takes `order: List<PMModePreference>?`. iOS has no ModeSwitch.
+
+- d5b648e: NumberInput's `format` takes `currencyDisplay`, as a chart's `ValueFormat` does: `symbol` (the
+  default, the locale's symbol, "CA$" in American English), `narrowSymbol` ("$"), `code` ("CAD") or
+  `name` ("Canadian dollars"), so a field writes money the way a chart beside it does. Each reads
+  back what it writes. A currency field also reads a figure written with any of its currency's marks
+  in its locale: "CAD 1,234.50" pasted into a field that writes "CA$1,234.50" commits 1234.5, where
+  the web refused it before. SwiftUI's `PMNumberFormat` and Compose's take `currencyDisplay` too;
+  Android writes the ISO code for `name`, as its charts do, because the platform's class library has
+  no plural currency names. The engine exports `withoutOtherCurrency`, the rule every web renderer
+  reads with. What changes for an existing consumer: on React a paste that replaces the whole field
+  is read by the field's locale as typed text is, so "1.234,50" pasted into an American field is
+  refused instead of read as 1.2345.
+- a3450fc: `NumberInput` commits typed or pasted text only when it reads as one whole figure in the field's
+  locale, on every web renderer. A figure written another locale's way restores the committed number
+  and reports nothing, where it was read as another number: in American English `1.234,50` reported
+  1.2345. The Vue, Svelte, Solid, Angular and elements members read the browser's language after
+  mount, as React Aria does, and read and write the field in that locale when the field has no
+  `format`, where they read `1,234.50` as 1 and wrote 1234.5 without its grouping. The engine
+  exports the reading, `readsAsFigure(text, locale, format?)`.
+- e188eef: `OTPInput` takes a code that arrives whole, however it arrives, on every platform. A paste
+  already filled the cells from the first. Text the browser inserts in one step (a drop, the code a
+  keyboard's suggestion or autofill writes) was cut by the input's `maxlength` before its digits
+  were read, so `Code: 123-456` became nothing and a code inserted into cells that held digits lost
+  its end. The input has no `maxlength` now, every write is cut at `length`, and more than one digit
+  arriving at once replaces the code. On iOS a pasted or offered code was appended to the digits
+  the field held (`42` and `123456` became `421234`), and a new code pasted over a full one was
+  ignored; it now replaces them. On iOS and Android `onComplete` fires once, when the code becomes
+  full, as on the web: a full code replaced by another is not completed again.
+- d6d223e: `PageHeader`'s text and `DetailPage`'s identity are as wide as their title on one line at
+  least, and take the room the actions leave. A description, or DetailPage's `meta` row, adds
+  nothing to that width: it fills the column and wraps there. So:
+
+  - The actions keep their place beside a long description, where the description pushed them
+    under the title.
+  - A title that fits beside the actions stays on one line. One that does not takes the whole line,
+    and the actions go under it. Before, DetailPage's identity grew from a basis of three of
+    `--pm-space-10`, so a title of three words wrapped beside its actions on a page with room for it
+    on one line, and a long title wrapped beside them.
+  - With a description, or a `meta` row, the text column is at least two and a half of
+    `--pm-space-10` wide (240px at standard density), or the whole row where that is narrower, so on
+    a phone a wide action goes under the text and does not leave the description three words to a
+    line. One icon button still fits beside it.
+
+  With `titleEdit`, the field opens in the title's own cell: the `<h1>`, clipped to nothing for
+  the eye and still read by a screen reader, keeps the width it asked for beside the edit control,
+  and the field fills that width. The header asks for the same width with the field open or closed,
+  so the actions do not move when the field opens. No prop changes. The SwiftUI and Compose headers
+  are unchanged.
+
+- 8cd1852: ListPage, DetailPage, Dashboard, SearchPage and MasterDetailPage take `onRefresh`, `refreshing`
+  (default `false`) and `refreshLabel` (default `'Refresh'`, the localization seam). Without
+  `onRefresh` nothing changes.
+
+  - On the web the page draws a Refresh control at the end of its header's actions, after the
+    application's own: an icon-only, ghost, neutral Button with the `refresh` icon, named
+    `refreshLabel`. While `refreshing` it is `loading` (busy, its press detached), and the page keeps
+    drawing what it holds. There is no pull gesture on the web. An app that drew its own Refresh
+    Button in `actions` can pass `onRefresh` and `refreshing` instead.
+  - On iOS the page's scroll view takes SwiftUI's pull to refresh. A pull calls `onRefresh`, and the
+    system's spinner shows until `refreshing` is false again; a refresh that ends at once, without
+    `refreshing`, ends the pull. The page's own scroll views inside it do not take the pull. An app
+    removes its own `.refreshable` and passes the two props.
+  - On Android the page's scroll container takes Material 3's pull to refresh, its indicator shown
+    while `refreshing`, and TalkBack is offered the refresh as an action named `refreshLabel` on the
+    page's title (Android's `PMStrings` gains `refresh`, "Refresh"). An app removes its own
+    `PullToRefreshBox` and passes the props.
+  - On both platforms `refreshing` never replaces the body, which `loadStatus` draws, and a page
+    whose `loadStatus` is `loading` offers no refresh. MasterDetailPage takes the pull on both panes.
+    The page's identifier carries `refresh=ready`, or `refresh=running`, while it offers one.
+
+- 8cd1852: PageHeader takes `backLabel` and `onBack`. Given together, they draw the page's way back on a row
+  of its own above the title: a ghost, neutral, small Button with the `back` icon, named
+  `backLabel`, `--pm-space-2` above the title and before the `<h1>` in the document, where
+  DetailPage draws its own. With neither, or one of them, nothing is drawn and the header is drawn
+  as before.
+
+  ListPage, Dashboard, FormPage, SettingsPage, SearchPage and ConversationPage take the same two
+  optional props and hand them to their PageHeader. MasterDetailPage takes them as `pageBackLabel`
+  and `onPageBack`, because its `backLabel` and `onBack` are the way from the detail to the list; in
+  its one-pane arrangement with the detail alone, both ways back are drawn. DetailPage's way back,
+  and MasterDetailPage's way to the list, are drawn by the same part as PageHeader's, so all of them
+  draw alike; neither changes what it draws. The DetailPage back's box carries
+  `data-detail-page-part="back"`, and PageHeader's `data-page-header-part="back"`.
+
+  The SwiftUI and Compose renderings take the same props and draw the same Button above the title.
+  A page pushed onto a navigation stack whose bar draws the system's Back passes neither. An app
+  that put a "Back" Button in a Dashboard's or a MasterDetailPage's `actions` can move it to these
+  props.
+
+- a5790f7: Pasting into a segmented field fills it. Text of more than one character that arrives in a
+  segment of `DatePicker`, `DateRangePicker`, `TimeInput`, `MonthInput` or `DurationInput` as one
+  insertion (a paste, a drop, dictated words, a keyboard's suggestion) is read whole and spread
+  over the segments from the focused one, on every web renderer. It used to go into the focused
+  segment alone: the React date fields showed every digit in that one segment and kept no date, and
+  the other fields took the first segment's digits or nothing.
+
+  - A date in the locale's own order fills the field with or without separators (`10/12/2026`,
+    `10122026`), and an ISO date fills it by name in any locale (`2026-12-10`, and
+    `2026-12-10T09:30` where the field shows a time).
+  - A date written with its month's name in the field's locale fills the month by name, and the
+    day and the year by their widths, whatever order the text has them in: `10 Dec 2026`,
+    `Dec 10, 2026` and `December 10, 2026` in `en-US` and `en-GB`, `10. Dezember 2026` in `de-DE`.
+    A weekday's name before the date is skipped (`Thu, 10 Dec 2026`), and `MonthInput` takes
+    `Dec 2026`.
+  - Text that holds a word the field does not know writes nothing, so digits beside it are never
+    read as another date. The words known are the locale's month, weekday and day period names,
+    the words its own formats write between a date's parts, and ISO 8601's `T` and `Z`; in
+    `DurationInput`, its unit names.
+  - `DateRangePicker` reads on from its start into its end, so one paste of two dates fills the
+    range (`10/12/2026 – 14/12/2026`, `2026-12-10/2026-12-14`, `Dec 10, 2026 – Dec 14, 2026`).
+  - `TimeInput` takes AM or PM from the text, and reads an hour past twelve on a 24-hour clock in a
+    12-hour field. `MonthInput` takes `12/2026` and `2026-12`. `DurationInput` takes `1 12 30`,
+    `2h 30m` and ISO 8601's `PT90M`.
+  - A value a segment cannot hold ends the reading there, a read-only or disabled field takes
+    nothing, and no segment shows the raw text. A date the text completes is reported through
+    `onChange` once.
+
+  Nothing changes for typed keys, and no prop is new. `@polymorph/engine` exports the readers a
+  vendored or hand-written field uses: `insertedText`, `isSegmentText`, `readSegmentText`,
+  `typeTextIntoSegments` and `typeTextIntoDuration`. Each foundation re-exports them.
+
+- 9894719: A FormField's label targets a PhoneInput's number with `for`, so a press on the label puts focus
+  in the number. PhoneInput declares itself a `field` control to FormField (`controlKind`), as Input
+  does; the label still names the group and the number, and the description and error still reach
+  the group and both controls. Before, the label named the group by association alone and a press
+  on it did nothing.
+- d0c1320: `PromptInput` takes `suggestedPrompts`, a list of prompts the reader can start from. They are
+  drawn as one row of `outline/neutral/sm` Buttons above the composer while its field is empty, a
+  group named `messages.suggestedPrompts` ("Suggested prompts") at every width, which scrolls
+  sideways inside itself when it does not fit. A press writes the prompt into the field, as one
+  `onChange` with the whole prompt, and moves focus there with the caret at the end; it sends
+  nothing, so the reader edits and sends it as their own words. The row is not offered while the
+  field holds words, so a press never writes over what the reader typed, and it leaves once a prompt
+  is in the field. The Buttons are disabled while a reply streams. On iOS and Android it is the same
+  row, in a horizontal scroll view; on iOS the press also moves VoiceOver to the field. A row of
+  Buttons in an `Inline` inside a horizontal `ScrollArea` can move to it.
+- 09e2b59: A Dialog's, a Drawer's or a Popover sheet's body that scrolls is a tab stop while it overflows,
+  a `group` named by the title (by `label` for the Popover), and draws the focus mark inside its
+  edge. A reader who cannot point now reaches and scrolls a long body that holds no control, which
+  axe reported as `scrollable-region-focusable`. A body that fits is unchanged.
+- 3d97085: A `SearchInput` with a `shortcut` is as wide focused as at rest. While the field has focus the
+  shortcut hint is hidden and keeps its room in the field, where it used to leave the layout: in a
+  `FilterBar`, the field went from 194.6px to 173px on focus and every filter after it moved 21.6px.
+  The hint is still removed while the field holds a value, so the clear button takes its place, and
+  while it is disabled. `data-shortcut` is still present only while the hint shows.
+- 3caa094: SearchPage takes `stickySearch`. With it, the search landmark, the field with its filters, stays
+  at the top of the box that scrolls while the results scroll under it, on the page's background,
+  and a result that takes focus is scrolled into view below it. The root carries
+  `data-sticky-search` and the measured `--pm-page-search-block`. Without the prop the page is
+  unchanged. The SwiftUI and Compose SearchPage take the prop and draw nothing for it: the field
+  scrolls with the page there.
+- 4db4e84: A `SegmentedControl` offered less than its natural width no longer cuts a label. First its
+  segments' side padding gives way, equally on both sides, down to `--pm-space-3`. Then a column is
+  never narrower than its own label at that padding, so where equal shares would cut a long label,
+  its column keeps that width and the short labels share what is left. Where the labels do not fit
+  the track even then, the track pans sideways inside the width it is offered: every label stays
+  whole with `--pm-space-3` on each side and its icon at full size, no scroll bar is drawn, the arrow
+  keys bring the focused segment into view, and a touch or a trackpad pans. No label ends in an
+  ellipsis. Six short labels such as aspect ratios fit whole in a phone's settings row, and a
+  `ModeSwitch` in a `SettingsRow` on a phone draws "System" whole. A control whose segments fit at
+  the designed padding draws exactly as before, its segments equal.
+
+  A segment's corner is the track's, `--pm-radius-control`, so the focus mark on a segment follows
+  the track's corner, and the chip's corner is the track's less the chip's 2px inset, so the two
+  corners share a centre. Both were `--pm-radius-sm`: in the reference system the segment's corner
+  moves from 4px to 8px and the chip's from 4px to 6px, and a system with a larger control radius no
+  longer draws a square chip in a round track.
+
+  The control takes no new prop. The SwiftUI and Compose members are unchanged: they share the width
+  equally and cut a label at the designed padding.
+
+- 7aaba19: A `ProviderButton`, a `SplitButton`, a `CopyButton` and an `AvatarButton` in a `SettingsRow` are
+  described by the row's label and description. Each takes `aria-labelledby` and `aria-describedby`
+  (`ProviderButton` already took the second), and both describe it: the member keeps its required
+  `label` as its accessible name, which a ProviderButton and a SplitButton's primary half draw and a
+  CopyButton and an AvatarButton show in their name tip. A SplitButton's chevron keeps `menuLabel`.
+  Before, the row's ids did not reach these members on the web, so nothing tied the row's words to
+  the control. On iOS the row was one element named by its own label, which hid the words a
+  ProviderButton or a SplitButton draws and left a SplitButton's chevron with nothing VoiceOver could
+  press. The row is now named by the member's `label`, with the row's label first in the hint, and a
+  SplitButton stays two controls: its primary half takes the row's label and description as its
+  hint, and its chevron is an element of its own. On Android the row's label, which the row hid from
+  TalkBack, is read as a node of its own.
+- b7d34af: Every control in a `SettingsRow` that draws its own words keeps them as its accessible name, and
+  the row's label describes it, as a labelled Button already did (WCAG 2.5.3). A Checkbox or a Switch
+  that draws its own `label` was named by the row's label on every platform but Android; it now
+  keeps its label, and the ids a caller passes in `aria-labelledby` describe it. `Link` takes
+  `aria-labelledby` and `aria-describedby`, both of which describe it, because a link always shows its
+  words: a Link in a row was named by its words but the row's label and description did not reach it.
+  On iOS a Link, and a Checkbox or Switch with its own label, is the row's name with the row's label
+  first in the hint. On Android a Button, a Link, or a Checkbox or Switch with its own label keeps its
+  words, and the row's label, which the row hid from TalkBack, is now read as a node of its own.
+  `PMFieldControl` on Android has `ownName`. A control that draws no words of its own (an icon-only
+  Button, a Switch or a Checkbox without a label, a Select) is named by the row's label as before.
+- d6d223e: The rows of a `Menu`, `ContextMenu`, `SplitButton`, `Select`, `Combobox` and `MultiSelect` drawn
+  as a bottom sheet, in a window narrower than `30rem`, are pressed with a thumb, so they are taller
+  and stand further in. At standard density:
+
+  |                                                                            | Before                          | After                                                                                                                          |
+  | -------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+  | a row's height (a Select's, Combobox's or MultiSelect's: its least height) | 32px (`--pm-control-height-sm`) | 40px (`--pm-control-height-lg`)                                                                                                |
+  | a row's side padding                                                       | 8px (`--pm-space-3`)            | 12px (`--pm-space-4`), so with the list's 4px a row's words start 16px from the sheet's edge, where a phone page's words start |
+  | a group label's padding, Menu's, ContextMenu's, SplitButton's and Select's | 4px 8px                         | 8px 12px 4px                                                                                                                   |
+  | the list's top padding, Menu's, ContextMenu's, SplitButton's and Select's  | 4px                             | 8px (`--pm-space-3`), so the first row clears the sheet's rounded corners                                                      |
+
+  A Menu's, ContextMenu's or SplitButton's row keeps its height in a list longer than the sheet's
+  cap, and the list scrolls. Before, the rows of a long list shrank to their line of text, 21px,
+  before anything scrolled. The popover above `30rem`, and `presentation="popover"`, draw as before.
+  TreeSelect's and the date pickers' sheets are unchanged, and so are the SwiftUI and Compose
+  members.
+
+- 58936b0: Skeleton takes the shape of what it stands for. A `rect` takes `aspectRatio` in place of `size`:
+  width over height, the ratio Image takes, so a picture's placeholder is the picture's box and
+  nothing moves when the picture arrives. It is as wide as `width` gives (the full width by
+  default) and carries `data-ratio`. `width` also takes a share of the width that holds the
+  skeleton: `'quarter'`, `'third'`, `'half'`, `'twoThirds'` or `'threeQuarters'`, so a paragraph's
+  placeholder can end on a shorter line. The SwiftUI and Compose Skeleton take the same values
+  (`PMSkeletonWidth.twoThirds`, `aspectRatio`). Existing calls draw as before.
+- eb439e6: `Slider`'s track asks for `--pm-space-10` × 2, so a `FormField` holding a Slider in a row that sizes
+  its items to their content, such as a wrapping filter row, is that wide instead of its label's
+  width (33px in an 800px row). In a narrower box the slider still shrinks to the box. SwiftUI's
+  Slider takes the same width as its ideal, and Compose's as its least width when a parent measures
+  its intrinsic width. The states fixtures gain an entry with the Slider in a `FormField`.
+- d6d223e: A `SplitButton` draws as one control on every page. Its halves' inner corners and the border on
+  their seam are now set under the group, so they win over Button's rules wherever a copy of
+  Button's recipe loads. Every recipe that composes Button carries one, and on a page that loaded
+  `Link`, `Pagination` or `CursorPagination` after `SplitButton`, both halves had four round
+  corners and a border on the seam, so the control read as two buttons.
+
+  In `solid` `accent`, the chevron half no longer draws the theme's gradient. It fills with the
+  colour the gradient ends on, `--pm-accent-gradient-to`, so the fill does not start again at the
+  seam. In a theme with no gradient that colour is the accent fill, and nothing changes. The
+  SwiftUI and Compose members are unchanged.
+
+- cf20468: A Stat's spark gives way to its value in a narrow card. Where the value does not fit beside the
+  spark even at its smallest step, `text.lg`, the spark is not drawn and the value is fitted to the
+  whole row, where it was scaled down beside the spark until it could not be read (a four-stat
+  Dashboard at 375 pixels drew its values at about 2 pixels). The spark's wrapper carries
+  `data-yielded` while it gives way, and it comes back when the card widens. The row keeps its
+  height, so a row of stats keeps one height. The SwiftUI and Compose Stats are unchanged.
+- d6d223e: A `Table`'s first and last cells in each row stand the pane inset in from the table's edges, and a
+  body row of text is as tall as a List's row. `DataTable` draws its table with this recipe, so it
+  changes the same way. At standard density:
+
+  |                                                           | Before                                                            | After                                                                       |
+  | --------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------- |
+  | first and last cells' outer side, header, body and foot   | 12px                                                              | 16px (`--pm-inset-pane`), or the card's inset inside a Card                 |
+  | a body cell's block size                                  | its content and 8px of padding above and below, 37px for one line | at least 40px (`--pm-control-height-lg`)                                    |
+  | a body cell's block padding                               | 8px                                                               | 3.5px: what a small control leaves of the 40px row, less the row's 1px rule |
+  | a row that holds a small Button, Checkbox or Menu trigger | 49px                                                              | 40px, as tall as a row of text                                              |
+  | a foot cell's block padding                               | 8px, as a header cell's                                           | 3.5px, and at least 40px tall, as a body cell                               |
+
+  Inside a `Card`, a Table that is the card's child reaches the card's edges: its rules cross the
+  whole card, and its first and last cells take the card's inset, so the first column's text starts
+  where the card's title does. A Card publishes its inset as `--pm-surface-bleed`; a padding patch on
+  the Card, a padded layout, an `Inline` or a `Grid` between them sets it to nothing. A Table or a
+  List inside a cell stays inside the cell. The columns between the first and the last keep 12px.
+  The SwiftUI and Compose tables are unchanged.
+
+- 2aa2edc: Table's documentation says which name is which: `caption` is the table's accessible name, and
+  `label` names the scroll region, which exists only while the columns overflow. On iOS and
+  Android `label` names the table when it has no `caption`, as before.
+- 851879a: A press on a control in a clickable `Table.Row`, and so in a `DataTable` row with `onRowClick`, is
+  the control's alone: a link, a button, a switch, a field, a `label`, an element with a widget role
+  or any other focusable element no longer opens the row as well. A press that reaches the row from
+  a portal, such as a menu opened from a cell, does not open it either. A press on a cell or on a
+  cell's text opens the row as before. The engine exports `rowOwnsPress`, which every renderer's row
+  reads.
+- 9a69415: A Tabs value may be any text. A value with a space made a tab's id and its `aria-controls` hold
+  the space, so the tab named its panel by two ids, neither of them the panel's. Each id now holds
+  the value written as an id part, and `value`, `defaultValue` and `onChange` still give and
+  receive the application's own value.
+- da3ba20: A Timeline event can open its detail or be picked, as a List item can. Each `TimelineEvent` takes
+  three optional fields with List.Item's meaning: `href` makes the title a link, `onSelect` makes it a
+  button (or runs beside the link's click), and `current` marks the event whose detail is open, with
+  `aria-current` (`page` on a link, `true` on a button) and `data-current`. The link's or the
+  button's target covers the event's row, so each event is one tab stop named by its title, and the
+  row carries `data-interactive`. The Timeline takes `onNavigate`, the routing seam for every event
+  with an `href`; without it the application's navigation given to `PageTransitions` routes the
+  click, in React and in Vue, Svelte, Solid, Angular and the elements alike, and with neither the
+  browser follows the link.
+
+  A Timeline with an interactive event draws every event on the same box: `--pm-space-2` inside on
+  every side, `--pm-space-1` between events, the rule carried through to every mark. An interactive
+  event washes in `--pm-bg-subtle` under the pointer or a press, the current one is filled with the
+  selected surface, and the focus mark is drawn on the event's edge. A Timeline whose events take
+  none of the new fields is drawn, announced and server-rendered exactly as before: no control, no
+  tab stop, no client component in React, and no entry for an agent.
+
+  An agent on the page reads the events a person can open or pick, and the current one, and chooses
+  one, as it picks a List's item (`state items`, `state current`, `action choose`). The engine's
+  `listItems`, `currentListItem` and `chooseListItem` read an `<ol>` as they read a `<ul>`.
+
+  The SwiftUI and Compose Timelines take the same fields (`PMTimelineEvent.href`, `onSelect`,
+  `current`, `PMTimelineProps.onNavigate`): an event is a `Link` or a Button on iOS and one clickable
+  node on Android, selected while current, at least the hit target tall.
+
+- 56a5dce: A toast whose action updates it in place keeps the update. An "Undo" that answered under the
+  toast's own id (`toast({ id, title: 'Undone' })`) had its answer dismissed with the toast, because
+  the action's press dismisses the toast by id after it runs. The press now leaves a toast the
+  action updated. A toast whose action does not update it is dismissed as before, and `onClick`
+  still runs before `onDismiss`.
+
+  A file list in FileUpload starts at the dropzone's edge. The list kept the browser's own inset,
+  so each row stood 40px in from the zone.
+
+- d0def88: A toast raised while a Dialog, a Drawer or another modal surface is open is read, reached and
+  pressed. The toast viewport is drawn in a layer of its own, which sits at the end of the topmost
+  open modal surface (an element marked `aria-modal="true"`, or a native `<dialog>` opened with
+  `showModal()`) while one is open, and at the end of the page while none is. The layer is in the
+  top layer, so the toasts show above the surface. Before, the surface hid the viewport from assistive
+  technology with the page behind it, and its focus trap kept F8 and Tab out of it; in Vue, Svelte,
+  Solid, Angular and the elements its live regions were hidden too. The page behind the surface stays
+  hidden. Inside a surface, Escape on a toast or one of its own controls dismisses the toast and
+  leaves the surface open. The viewport is now drawn after it mounts, so a server renders none. The
+  engine exports `openToastLayer` and `toastEscape`, which every viewport uses.
+- f8c3b64: `ToolCall` and `Plan` take a `stopped` status, so a reply the reader stopped leaves no call or
+  step running. A stopped call or step draws the muted `stop` glyph, is not busy and says "Stopped";
+  a Plan's status line names a stopped step as it names a failed one. When a run is stopped, set
+  its running calls and steps to `stopped` and the steps that never started to `skipped`.
+  `messages.status.stopped` is optional, so a catalog written before it still type-checks and says
+  the English word for it. On iOS and Android the status enums gain `.stopped` / `Stopped`; a Swift
+  `switch` over `PMToolCallStatus` or `PMPlanStatus` needs the new case.
+- Updated dependencies [b284182]
+- Updated dependencies [534dcbf]
+- Updated dependencies [2b3d4f4]
+- Updated dependencies [0f14224]
+- Updated dependencies [3fb034f]
+- Updated dependencies [80cecda]
+- Updated dependencies [25390f0]
+- Updated dependencies [d6d223e]
+- Updated dependencies [7cfba95]
+- Updated dependencies [be42291]
+- Updated dependencies [d8fbdb5]
+- Updated dependencies [2a63c41]
+- Updated dependencies [914864d]
+- Updated dependencies [18b7907]
+- Updated dependencies [2ecaf72]
+- Updated dependencies [b5ef618]
+- Updated dependencies [019a84e]
+- Updated dependencies [a13c382]
+- Updated dependencies [2a5139a]
+- Updated dependencies [73c129a]
+- Updated dependencies [accb494]
+- Updated dependencies [b2a0e3c]
+- Updated dependencies [ffb1d31]
+- Updated dependencies [d6d223e]
+- Updated dependencies [287f7de]
+- Updated dependencies [41ba7b5]
+- Updated dependencies [1647dae]
+- Updated dependencies [35c0818]
+- Updated dependencies [c98d15e]
+- Updated dependencies [fba7856]
+- Updated dependencies [fb2cea4]
+- Updated dependencies [5e97eb7]
+- Updated dependencies [31e6f21]
+- Updated dependencies [22f3c91]
+- Updated dependencies [3abe699]
+- Updated dependencies [d5b648e]
+- Updated dependencies [a3450fc]
+- Updated dependencies [a5790f7]
+- Updated dependencies [c87f593]
+- Updated dependencies [414f1f0]
+- Updated dependencies [c8ed0d9]
+- Updated dependencies [851879a]
+- Updated dependencies [ba05429]
+- Updated dependencies [6203ad6]
+- Updated dependencies [da3ba20]
+- Updated dependencies [56a5dce]
+- Updated dependencies [2f4b2bb]
+- Updated dependencies [eeedc3d]
+- Updated dependencies [d0def88]
+- Updated dependencies [c339eed]
+- Updated dependencies [fd0f0b6]
+- Updated dependencies [d784a78]
+  - @polymorph/angular@1.0.20
+  - @polymorph/engine@1.0.20
+
 ## 1.0.19
 
 ### Patch Changes

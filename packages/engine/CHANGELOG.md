@@ -1,5 +1,675 @@
 # @polymorph/engine
 
+## 1.0.20
+
+### Patch Changes
+
+- 534dcbf: `PageTransitions`, the provider an application mounts once, takes the application's router:
+  `onNavigate` in React, Svelte and Solid, `@navigate` in Vue, `(navigate)` in Angular. A member that
+  routes its clicks and has no `onNavigate` of its own hands a click that would navigate this tab to
+  it, in place of the browser; a member's own `onNavigate` still wins, and with neither the browser
+  follows the link. In React every member that routes through the shared click handler reads it
+  (Link, `AppShell.NavItem`, Card's link, `List.Item`, SectionNav, a Breadcrumbs crumb). In Vue,
+  Svelte, Solid, Angular and the elements, `AppShell.NavItem` reads it. The engine exports
+  `provideAppNavigation` and `appNavigation`, through which the provider gives it.
+- 2b3d4f4: AppShell takes `compactNavigation`, `'drawer'` or `'bar'`. `'drawer'` is the default and draws what
+  a phone drew before. `'bar'` draws the NavItems the app already passes in `sidebar` as a bar along
+  the frame's foot below the drawer breakpoint, in place of the drawer: each item its glyph over its
+  label, the current one in the selection treatment, its `end` at the glyph's top end. The bar holds
+  one to five NavItems and no `sidebarFooter`; a rail with more, or with a foot, stays the drawer on a
+  phone, so no destination and no account control is lost. At frame widths nothing changes. The
+  root carries `data-bar` while the phone's navigation is the bar. A frame that wants the bar and
+  has an account in a UserCard foot moves the account to `topbar.trailing`.
+
+  On iOS the bar is the system's tab bar (a `TabView` with one tab per NavItem, each tab keeping its
+  own navigation stack), and on Android Material's `NavigationBar` inside the pairing's Material
+  bridge. Both platforms now have `AppShell.NavItem` (`PMAppShell.NavItem` in SwiftUI,
+  `PMAppShellNavItem` in Compose), the rail's row, which is how the bar reads the destinations:
+  `sidebar` takes NavItems on every platform. A rail of other views keeps working and stays the
+  drawer.
+
+  The engine exports `railFitsBar` and `APP_SHELL_BAR_MOST`, the count every renderer uses.
+
+- 0f14224: AppShell takes `resizable`, default `false`. With it, the rail's end edge carries a handle at
+  frame widths with the rail layout. A drag on the handle sets the rail's width between
+  `--pm-shell-sidebar-width-min` (seven eighths of the rail's width) and
+  `--pm-shell-sidebar-width-max` (twice the rail's width, at most half the window), and a press folds
+  the rail or opens it through the same state as the collapse button, so a controlled shell hears
+  `onCollapsedChange`. The handle is a focusable separator named by `messages.resizeSidebar`
+  (default "Resize sidebar") with the rail's width as its value: the arrows step it by two
+  hundredths of the frame, PageUp and PageDown by a tenth, Home and End go to the least and the most
+  width, and Enter folds or opens the rail. The width lasts as long as the shell is mounted, and the
+  shell takes no width prop and reports none. A shell without `resizable` is unchanged, and no
+  handle is drawn below the drawer breakpoint or with `navigation="top"`.
+
+  The engine exports `beginRailDrag`, `endRailDrag`, `markRailHandle`, `railDragWidth`,
+  `railPress`, `railSpan` and `railWidthForKey`. On iOS and Android `resizable` is a field of the
+  contract the SwiftUI and Compose shells do not draw: the platform's own sidebar keeps its width.
+
+- 3fb034f: On a phone, in a window narrower than `30rem`, AppShell's topbar draws a `Button` or a
+  `SplitButton` that has an `icon` beside its label as its icon alone, square at its control height,
+  so the topbar's slots and its `menu` button keep one row. The label stays in the button: it is
+  still the button's name, for a screen reader and for an agent, and it shows as the button's name
+  tip on hover and keyboard focus, as an icon-only Button's does. A Button with no `icon` keeps its
+  label, and above `30rem` nothing changes. No prop is added and an application changes nothing. A
+  topbar that wants a label kept on a phone passes the Button without an `icon`.
+
+  The fold is CSS, so a page rendered on a server draws the icons alone from its first paint. The
+  topbar sets `--pm-action-label: folded`, and Button's recipe answers with a style query on a
+  Button that carries the new `data-leading-icon` attribute (on a SplitButton, its primary half).
+  The engine's `nameTip` takes an optional fourth argument, `folds`: with it the tip opens only while
+  the control's recipe has folded its label.
+
+  The SwiftUI and Compose shells do not fold.
+
+- 80cecda: An axis along x whose ticks the scale chooses (a time or linear x, a horizontal BarChart's values)
+  draws its labels at an even stride, the first and the last kept, where two neighbours would come
+  nearer than the label gap, so two dates at a phone's width no longer read as one. Every tick and
+  gridline stays. Compose charts leave out the same labels, and so do SwiftUI's time and linear x
+  axes.
+- 25390f0: A horizontal stacked or diverging BarChart takes each segment's 2px surface gap at its baseline
+  end, as a vertical one does. Before, the gap was taken at the data end, so the first two segments
+  of a stack touched and the outermost ended 2px short of the stack's total.
+- d6d223e: A horizontal `BarChart` names every bar whose row has a line for its name. The engine counted the
+  side-by-side label gap between names stacked down the y axis, so a row had to be two and a half
+  lines tall to keep its name, and a chart of seven categories in the `md` frame named every other
+  bar. A line box holds its own leading, so stacked names now keep no gap between them, as the
+  Heatmap's row names keep none. A vertical chart's names, side by side along the x axis, keep the
+  gap. The SwiftUI and Compose charts are unchanged: they still keep the gap between stacked names.
+- 7cfba95: A horizontal BarChart's height follows its categories. Its frame takes its `size`'s height at
+  least, as before, and past it a row per category (`--pm-chart-height-row`: one line of the axis
+  label and `space-4`, 30.75px at standard density), so a chart of twelve bars is taller than one of
+  three and names every bar instead of every other one. Grouped and stacked bars count their
+  categories, not their series. A vertical chart, and a chart with no rows, keeps its size's height.
+  The frame carries the count as `data-rows`, and the engine's `barChartModel` gives it as `rows`.
+  A layout that set a horizontal chart's `size` to fit its bars now gets at least that height; one
+  that relied on a fixed height for many bars gets a taller chart. The SwiftUI and Compose charts are
+  unchanged.
+- be42291: A chart annotation's label is drawn only in clear space, never over a mark. A rule's or a band's
+  label takes the first place inside the plot that is clear of the bars, lines, fills, markers and
+  points and of every label placed before it: above its rule at the plot's end, below it, then the
+  same at the plot's start; on a horizontal BarChart, beside the rule at the plot's top and then at
+  its bottom. A point's label takes the first of above the point, below it, and the plot's top over
+  it. A label is no longer dropped because another overlaps it; it moves to its next clear place.
+  Where a label has no clear place it is not drawn, its rule, band or point still is, and the tooltip
+  and the live region read it after the series, as a thinned axis label is read: a line's or a
+  band's at every reading (`Target 40`, `Usual 30–35`), a point's at the reading nearest it. A
+  LineChart's end labels, dropped where one would cover an annotation's label, are drawn more often,
+  because that label now keeps clear of the line. `AnnotationInk` has `unlabelled`, the keys of the
+  annotations whose label is not drawn; `AnnotationLabel.anchor` may be `'start'`;
+  `annotationLayers` takes what the member draws (`DataInk`) as an optional fifth argument; and the
+  BarChart, LineChart, AreaChart and ScatterChart readouts carry the notes. The Compose charts place
+  every label the same way and read one with no clear place in the readout and the spoken reading.
+  The SwiftUI charts place a line's and a band's label the same way on a vertical value axis and read
+  one with no clear place after the series; a horizontal BarChart's rule labels stay at the rule's
+  top, ending on it or starting past it, and a point's label stays above its point, where Swift
+  Charts places it.
+- d8fbdb5: A chart tells two periods apart. A band of dates is keyed by each band's value, not by its label,
+  so thirteen monthly bars from one December to the next are thirteen bands and React logs no
+  duplicate key. A date below a year writes its year only where two of the labels would otherwise
+  read alike across years, on the axis, in the tooltip, the live region and the table twin:
+  `Dec 2025` and `Dec 2026`, `Dec 5, 2025` and `Dec 5, 2026`, in the locale's own form. Dates that
+  only cross a new year read as before: twelve months from March to February are `Mar` to `Feb`.
+  Rows of calendar dates on a time axis are named at their own spacing where they are nearer together
+  than the ticks, so weekly rows on an axis that steps by the month read `Oct 6`, not four `Oct`s.
+  The SwiftUI and Compose charts are unchanged.
+- 2a63c41: A quarter writes its year where two quarters would otherwise read alike, as a month does: five
+  quarters from the first of one year to the first of the next read `Q1 2025` to `Q1 2026`, on the
+  axis, in the tooltip, the live region and the table twin. Three quarters across a new year still
+  read `Q3`, `Q4`, `Q1`. The catalog places the year: `ChartMessages.quarter` is now
+  `(quarter: number, year?: number) => string`, and the engine gives the year as the second
+  argument only where it is needed. A host's own `quarter` that takes the quarter only keeps working
+  and writes no year. A host adds the year by taking the second argument and writing it where its
+  language puts a year when it is given, for example
+  ``(quarter, year) => (year === undefined ? `T${quarter}` : `T${quarter} ${year}`)``. The SwiftUI and Compose charts are unchanged: a date
+  on a native axis writes no year, and `PMChartMessages.quarter` takes the quarter only.
+- 914864d: CodeBlock takes an optional `language` (`'ts'`, `'python'`, a fence's info string) and draws the
+  code's comments, keywords, strings, numbers, function names and punctuation in the theme's code
+  colours. Diff's `lines` form takes the same `language`, ToolCall takes `inputLanguage` for a
+  string input, and Markdown and RichTextContent pass a fenced block's language on. A CodeBlock
+  with no `language`, or with one the system does not highlight, draws exactly as before.
+
+  The code colours are roles every pairing already has: a comment in `text.muted`, a keyword in
+  `danger.text`, a string in `success.text`, a number in `warning.text`, a function's name in
+  `info.text` and punctuation in `text.secondary` (`CODE_COLORS` and `CODE_TOKEN_KINDS` in the
+  theme). The contrast law holds each on the code surface, so a pairing emits no new custom
+  property.
+
+  `@polymorph/engine/syntax` is the highlighter, and each foundation re-exports it:
+  `codeLanguage`, `loadCodeLanguage`, `codeTokens`, `codeLines` and `CODE_LANGUAGES`. The
+  tokenizer and each language's grammar are fetched the first time that language is asked for, so
+  a page that never sets `language` loads neither. The first render is plain, on the server and in
+  the browser, and the colours arrive when the grammar does. `useCodeTokens` in `@polymorph/react`
+  is the hook the React members read the runs with.
+
+  On iOS and Android, `language` and `inputLanguage` are in the contracts and draw nothing: the
+  native members draw code in one colour.
+
+  In Vue, a CodeBlock's code no longer starts with the template's indentation.
+
+- 18b7907: The theme sheet tells the browser each mode's `color-scheme`, so what the browser draws follows
+  the mode: a scrollbar, a date field's picker, a text field's autofill and the canvas under the
+  page. Before, a page in dark mode had the browser's light scrollbar. An inverse region declares
+  the other mode's scheme.
+
+  An empty `MultiSelect` or `TagInput` starts its text at `Input`'s inset, and a `MultiSelect`'s
+  chevron sits where `Select`'s and `Combobox`'s do. Before, both were at a chip's distance from the
+  edge, so the placeholder and the chevron did not line up with the field beside them. Chips keep
+  their place. On iOS and Android the placeholder and the entry start at Input's inset
+  too.
+
+- b5ef618: Countdown takes `largestUnit`, `'hour'` (the default) or `'day'`. With `'day'`, a time of a day or
+  more is written with the days in front of the clock, as the locale abbreviates a number of days
+  (`5d 01:02:05`), and said with them ("5 days, 1 hour, 2 minutes, 5 seconds"). It is
+  `largestUnit: .day` in SwiftUI and `largestUnit = PMCountdownLargestUnit.Day` in Compose. Nothing
+  changes for a Countdown that does not pass it: the hours still count past a day (`121:02:05`).
+
+  The spec and `until`'s doc comment on every platform now list the forms `until` is read in. A
+  time followed by a zone's name in brackets, which `ZonedDateTime.toString()` writes, names no
+  moment and draws nothing; pass `toInstant().toString()`.
+
+- 019a84e: A `DataTable` column may take a `hideOrder`. In a `fit` table that does not fit once its fill
+  columns are at their floor, such columns leave one at a time, the lowest order first, and of two
+  with the same order the one further along the row first; they come back in the reverse order once
+  the table's own region has room for them. The sorted column never leaves; the first column leaves
+  like any other when it has a `hideOrder`, so a table whose first column is an id or a date keeps the
+  column that names its rows. A table that still does not fit pans. A column that has left is not
+  drawn, header and cells together, and its data is drawn nowhere else. In `scroll` no column leaves.
+  A table whose columns carry no `hideOrder` draws as before.
+
+  The agent bridge reads the columns that have left as `hidden`, by key. The engine exports
+  `fitTableColumns`, which every renderer's DataTable measures with. On iOS and Android `hideOrder` is
+  a field of the contract that the SwiftUI and Compose tables do not draw.
+
+- a13c382: `DataTable` columns can be resized. Passing `columnWidths`, even as an empty record, gives each
+  column but a `fill` one a separator at its header's end, which a reader drags or moves with
+  SplitPane's keys: the arrows by two hundredths of the region, PageUp and PageDown by a tenth, Home
+  and End to the least and the most width. The table stores nothing: it calls
+  `onColumnWidthsChange` with the widths, in pixels by column key, when the reader lets go and after
+  each key step, and draws them once the application passes them back. Every column keeps at least
+  one of `--pm-space-10`, or its own width when that is less. Below a phone width there are no
+  separators and the columns take their own widths. `messages.resizeLabel` names a separator from
+  its column's header; the default is "Resize {header}".
+
+  The grid gives a header's separator the tab stop after the header's and leaves its keys to it.
+  `Table.Header` takes `end`, drawn in the cell after the content and the sort control, where
+  DataTable draws the separator. The engine exports `beginColumnDrag`, `columnDragWidth`,
+  `columnSpan`, `columnWidthForKey`, `endColumnDrag` and `markColumnSeparators`. On iOS and Android
+  `columnWidths`, `onColumnWidthsChange` and `resizeLabel` are fields of the contract the SwiftUI
+  and Compose tables do not draw.
+
+- 2a5139a: A figure never breaks inside itself. A Stat's value, and the value in a DonutChart's centre, is
+  one line in every renderer: when it is wider than its box at its size, it is drawn a step of the
+  type scale smaller (Stat: `text.3xl`, `2xl`, `xl`, `lg`; DonutChart's centre: `text.2xl`, `xl`,
+  `lg`), and when even the last step is too wide, at that step scaled down to the box. Before, a
+  Stat in a narrow card inside AppShell broke "JP¥158,460" into "JP¥158,46" and "0", and SwiftUI
+  and Compose wrapped a long value onto a second line.
+
+  What changes for a consumer: a value that fits draws as before. A value that did not fit is now
+  smaller and on one line, and the stat keeps the height of one whose value fits. A delta's value
+  no longer wraps. DonutChart's centre is now text laid out over the ring, in the square inscribed
+  in its hole, with the label under the value, where the label could be drawn over a tall value
+  before. The engine's `DonutCenterDrawing` gains `width`, that square's side; `labelY` is kept and
+  no member reads it. No prop is added.
+
+- 73c129a: The theme plugin's `defaultSystem` option, `docs/consuming.md`, `docs/theming.md` and the system
+  card say where a first visit's mode comes from: the worn system's `defaultMode`. The plugin takes
+  no mode of its own. An application that wants a house system to open in another mode lists a
+  system document of its own, the house document under its own `name` with that `defaultMode`, and
+  names it in `defaultSystem`. Calling `setMode` on a first visit instead stores the mode as the
+  reader's choice and runs after the first paint. Nothing about the behaviour changes.
+- accb494: `@polymorph/engine/testing` exports `focusAfter(action, { timeout })`. It runs an action, waits
+  for focus to settle, and returns the element that has focus, so a test states where focus went.
+  It throws when focus is on the document's body once the wait is over: the element that had focus
+  left the page and nothing took its place. `docs/consuming.md`, "Lost focus", has an example.
+
+  The docs site has a Testing page: for every member whose spec's behaviour contract states a role,
+  the role and name a test finds each part by, the keys and clicks that drive it, and where focus
+  goes when it opens and closes. It is read from the registry, so it changes when a spec changes.
+
+- b2a0e3c: `FormPage` now moves focus when the step of a flow changes. The page reads the step from the
+  `Stepper` among its children, and when that step changes after the page is drawn, the new step's
+  heading takes focus once the step is drawn: the first heading after the Stepper, usually the
+  step's Card title, or the page's title when none follows it. Focus was left on the button that
+  was pressed, so a screen reader heard nothing of the new step and the next Tab left the form.
+  Focus does not move on the page's first draw, when anything else on the page changes, or when
+  focus is outside the page, in a dialog for example.
+
+  This changes the default. The new optional `stepFocus` prop says where focus goes: `'heading'`,
+  the default, or `'none'`, which leaves focus where it is, for a product that moves it itself. A
+  product that already moves focus to the new step's first field passes `stepFocus="none"`. Vue and
+  Svelte take `stepFocus`, Angular binds `[stepFocus]`, and an element takes `step-focus`. The
+  engine exports the rule as `followFormSteps`. On iOS and Android `PMFormPageProps` takes
+  `stepFocus` and draws nothing from it, because the page cannot read into the view of its
+  children.
+
+- ffb1d31: A Heatmap names every row whose row is as tall as its label's text at a tight line height. It
+  reserved a full line box for each name, so twelve rows in a card's plot drew every other name.
+  The Compose and SwiftUI heatmaps name the same rows.
+- 287f7de: Two icon roles: `signout`, which ends the person's session (lucide's `log-out`), and `location`, a
+  place such as an address or a store (lucide's `map-pin`). On iOS they draw
+  `rectangle.portrait.and.arrow.right` and `mappin.and.ellipse`; on Android, `logout` (mirrored in a
+  right-to-left layout) and `location_on`. `signin` is not the opposite of `signout`: it is the agent
+  runtime's saved sign-in. The site's page for Icon now draws every role with its name.
+- 41ba7b5: An Icon whose name is not an icon role draws an empty glyph instead of throwing, so one unknown
+  name no longer takes the page around it down. Such a name is still a type error; it reaches an
+  Icon only around the types, through a cast, data or an element's attribute. A development build
+  warns once for each such name (`polymorph: Icon: "chart" is not an icon role…`). The engine
+  exports `sayUnknownGlyph`, which each foundation's glyph gateway calls with its own glyph table and
+  development warning, so a page that draws an icon does not ship the icon role data, and
+  `sayUnknownIconRole`, which says the same of a name the role data lacks.
+- 1647dae: A LineChart drops its end labels where one would be drawn over a baseline's or an annotation's
+  label, which stays: a last value just above its target no longer prints over the target's name.
+  The end labels are one reading that the legend and the tooltip also carry, so the whole set drops,
+  as it does when two end labels would collide. The SwiftUI and Compose LineCharts do the same.
+- 35c0818: More members move as `design/motion/motion.md` binds them, the same way on every web renderer.
+  Each motion is still instant at the `none` temperament and under reduced motion.
+
+  - `Switch`'s thumb springs to its new place on the `switch.thumb` spring. It used to ease on a CSS
+    transition, which starts again from rest when a person toggles the switch mid-move; the spring
+    carries its speed into the reversal. In a right-to-left page an on Switch holds its thumb at the
+    track's left end; it used to sit past the track's right edge.
+  - `Tabs`' rule springs to the current tab on the `tabs.indicator` spring in the Vue, Svelte, Solid,
+    Angular and element renderers, as React's does. It used to ease on the transition Zag's machine
+    writes, which the recipe now turns off.
+  - `Checkbox`'s indeterminate dash pops in and fades out as the tick does, and a change between
+    tick and dash pops the new glyph in. An indeterminate box that was unchecked used to fade out a
+    tick. The glyph is drawn inside a new `span` in the indicator.
+  - `Carousel`'s current dot widens and narrows on the state-feedback timing. A composed colour
+    transition used to replace the dot's own, so the width changed at once.
+  - `AppShell`'s rail folds as `appshell.sidebar` binds it: the rows' words fade out over half the
+    column's move, then the column narrows and each glyph and the avatar move with it. Opening,
+    the column widens with them and the words fade in over the last half of its move. The words
+    used to vanish at once, and the glyphs jumped to the middle of a rail that had not narrowed
+    yet. Under reduced motion the words still fade and the column changes width at once; it used
+    to animate. A rail drawn folded or open does not move.
+  - A toast that slides into a gap starts where it is on screen after the window has been resized
+    since the last change. It used to start from where it was drawn before the resize.
+
+  `@polymorph/engine` exports `followPlace(mark, binding)` from its root, which springs an
+  always-present mark from where it is on screen to the place its stylesheet or machine gives it.
+  It is not for application code.
+
+- c98d15e: `measureLayout` asks a control for its hit area only once every scrolling region around it shows
+  all of it. A control cut by a region's edge, with its centre still in view, was measured by the
+  part in view and reported as a `small-target`. It is now scrolled into its region first, as a
+  control outside the window already was, and the region is put back afterwards.
+- fba7856: `@polymorph/engine/testing` exports `measureLayout`, the layout measure `pnpm layout` and
+  `render_screen` run. A screen test in Vitest's browser mode calls it in the page it rendered
+  into, at the window it set with `page.viewport`, and gets the page's layout faults: a page or
+  region that scrolls sideways, text a box cuts, a control a box hides, a small control beside
+  another, two members that touch, a focus mark that cannot be seen. `docs/consuming.md`, "Layout
+  faults", has an example.
+
+  The measure reports a new fault, `broken-figure`: a number, with its sign, currency or unit, laid
+  over more than one line. `render_screen` reports it too. A screen that answered with no fault can
+  now answer with one where a member breaks a figure too wide for it.
+
+- fb2cea4: `measureLayout` (`@polymorph/engine/testing`, and the measure `render_screen` answers with) waits
+  for the page's motion to end before it measures: every running animation that ends, up to three
+  seconds. A page that is still fading in as it arrives is measured as it will stay, so its controls'
+  focus marks are no longer reported as unseen. A loop, such as a spinner, is not waited for. A test
+  that waited for the fade itself before calling the measure can drop that wait.
+- 5e97eb7: Members that drew a change with no motion now move as `design/motion/motion.md` binds them, on
+  every web renderer. Each motion is still instant at the `none` temperament and under reduced
+  motion, and nothing moves on a member's first draw.
+
+  - `SegmentedControl`'s chip slides from the segment it left to the one chosen, at the surface
+    duration (the new `segmentedcontrol.chip` binding). `ModeSwitch` and `ArtifactPane`'s switch
+    take it with the track. A change during the slide starts from where the chip is on screen.
+  - `Checkbox`'s check, `RadioGroup`'s dot and `ChoiceCard`'s glyph fade out at the control exit
+    duration when the choice is undone. They used to disappear at once while their enter played.
+  - `Banner`'s close button plays `Alert`'s departure: the words fade, then the row closes.
+    `onDismiss` now runs once the row has closed, not on the press, and the Banner draws its
+    content in an inner panel, so a test that read the Banner's children directly reads one level
+    deeper.
+  - `ErrorSummary` enters with a short slide and fade, so a summary that appears on a failed submit
+    is seen to arrive.
+  - The toast stack slides into the gap a leaving card leaves. It used to jump: when the top card
+    left, the cards below it dropped and slid back up, and when the bottom card left, the cards
+    above it jumped down. In the Vue, Svelte, Solid, Angular and element renderers, a toast raised
+    after the viewport is drawn now plays its enter, and `FileUpload`'s rows enter and slide into a
+    removed row's gap, as React's do.
+
+  `@polymorph/engine` exports `slideIndicator(indicator, item)` from its root, which starts an
+  always-present marker at the item it marked and lets the marker's own CSS transition carry it to
+  the new one, and `reflowPlace(element)` from `@polymorph/engine/motion`, which the foundations'
+  reflows read. Neither is for application code.
+
+  An overlay plays its enter and exit only when its `open` changes on a mounted member. An
+  application that keys a `Command` or another overlay on its content mounts it already open and
+  unmounts it while open, so it never plays either: keep one mounted member and change what it
+  shows.
+
+- 31e6f21: Where focus starts and returns in a modal surface (Dialog, ConfirmDialog, Drawer, Command,
+  Lightbox, Tour):
+
+  - Focus starts on the body's first tab stop, and a control with a negative `tabindex` is not one.
+    A body that starts with a tab strip whose first tab is not the selected one, or a toolbar whose
+    stop is not its first button, opens on the stop, where it opened on the first button.
+  - A Dialog whose field takes focus as it mounts (`autoFocus`) returns focus to the control that
+    opened it. In React, Solid and the elements it returned focus to the page's body. Drawer, and
+    React's Command and Lightbox, read where focus returns in the same way.
+  - A dialog opened from a command in a Menu, as a ConfirmDialog guarding a destructive command,
+    returns focus to the Menu's trigger, and not to the control nearest where the command was.
+    The engine's new `openedFrom` gives that control for the element that had focus.
+
+- 22f3c91: An icon-only Button's name tip opens on hover after a press only once the pointer has moved. A
+  Menu or Dialog that the press opened moves the page under the resting pointer, which enters the
+  trigger or the Dialog's close button again, and the tip that opened there took the first Escape,
+  so the Menu or Dialog stayed open. This holds in every web renderer and for the elements, which
+  all call the engine's `nameTip`.
+- 3abe699: Spacing between regions is one step of the space scale smaller on a narrow screen, so a phone's
+  screen spends less of its width on margins and insets. A padding, gap or margin between regions
+  of step 6, 7 or 8 goes one step down; step 5 and under, and steps 9 and 10, stay. Sizes and the
+  spacing inside a control do not change.
+
+  The members step in a container narrower than `30rem`, the phone register's line, and answer the
+  nearest container around them, never the window. A page archetype is that container, and its
+  content box is its reading measure, so the line is under every page's measure at every density
+  (the smallest is FormPage's at compact density, 518px): a form on a desktop keeps its wide title
+  and Card insets, and a page in a narrow region of a wide monitor steps as a phone does. A member
+  with no container around it keeps its wide spacing. A page archetype steps its own padding and
+  gutter at `40rem` and `28rem` of the region around it.
+
+  This is a visible change on narrow screens. Nothing changes for a member in a container `30rem`
+  or wider, or for a page in a region `40rem` or wider. No prop, export or arrangement changes. The values at standard density, with the surface inset
+  every shipped system assigns (`space-6`):
+
+  | Where                                                                                                                             | Wide       | Narrow, before | Narrow, after                      |
+  | --------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------- | ---------------------------------- |
+  | a page's inline padding (ListPage, FormPage, DetailPage, SettingsPage, Dashboard, SearchPage, MasterDetailPage, ConversationPage) | 32         | 24             | 24 below `40rem`, 16 below `28rem` |
+  | a page's block padding                                                                                                            | 24         | 16             | 16                                 |
+  | a page's content gutter (the first six; the other two are already 16)                                                             | 24         | 24             | 16                                 |
+  | AppShell `contentLayout="page"` padding                                                                                           | 48         | 32             | 32, the inline 16 below `28rem`    |
+  | AppShell topbar and dock inline padding, window under `28rem`                                                                     | 24         | 24             | 16                                 |
+  | a page's title (PageHeader, DetailPage, AuthPage's card), where the page's content is under `30rem`                               | `text.2xl` | `text.2xl`     | `text.xl`                          |
+  | PageHeader's padding under it                                                                                                     | 24         | 24             | 16                                 |
+  | Card's inset (`size="md"`), and the rows of SettingsRow.Group, in a container under `30rem`                                       | 24         | 24             | 16                                 |
+  | Stack, Inline and Grid `gap`, `p`, `px`, `py` of 6, 7, 8, given or patched                                                        | 24, 32, 48 | 24, 32, 48     | 16, 24, 32                         |
+  | a full-screen Dialog's and a Dialog sheet's padding, below `30rem`                                                                | 24         | 24             | 16                                 |
+  | the room above a phone Dialog's footer                                                                                            | 24         | 24             | 16                                 |
+  | the toast stack's bottom inset, below `30rem`                                                                                     | 24         | 24             | 16                                 |
+  | Hero's block padding                                                                                                              | 48 / 32    | 48 / 32        | 32 / 24                            |
+  | EmptyState's padding                                                                                                              | 48 / 24    | 48 / 24        | 32 / 16                            |
+  | AuthPage's card inset (Card's and its own)                                                                                        | 36         | 36             | 16                                 |
+  | AuthPage's column and card gaps                                                                                                   | 24         | 24             | 16                                 |
+  | AuthPage `layout="illustrated"` below 680px: gutters, masthead padding, card gap                                                  | 24, 32, 32 | 24, 32, 32     | 16, 16, 24                         |
+  | DescriptionList's horizontal column gap; SettingsRow's gap beside the control                                                     | 24         | 24             | 16                                 |
+  | ChoiceCard's option, FileUpload's zone and ImageEditor's dropzone padding                                                         | 24         | 24             | 16                                 |
+  | ChatThread's gap between turns; vertical Tabs' gap; DataTable's empty padding                                                     | 24         | 24             | 16                                 |
+
+  A Dialog's and a Drawer's body is now a container below `30rem` of window, so on a phone what
+  they hold measures the body and takes the narrow steps. On a wider window the panel's width is
+  its size, a measure as a page's is, so a Card or a Stack in a desktop Dialog keeps its wide
+  steps. The columns of a wide page (DetailPage's
+  aside, Dashboard's regions, the panes of MasterDetailPage and SplitPane) are not containers, so
+  cards side by side keep one inset.
+
+  The theme emits one new token, `--pm-inset-surface-narrow`: the surface inset one step down when
+  the system assigns it step 6, 7 or 8, and the same step otherwise. A system's inset exception on
+  the surface class moves it with the class. It is a CSS token; the token document and the native
+  token sources do not carry it.
+
+  What to check after upgrading: a screen that relied on a Card's or a Stack's wide spacing on a
+  phone now has less of it. Nothing needs to change in application code. A screen that needs the
+  wide spacing in one place climbs the exception ladder (`docs/rules.md`) as for any other
+  spacing decision.
+
+- d5b648e: NumberInput's `format` takes `currencyDisplay`, as a chart's `ValueFormat` does: `symbol` (the
+  default, the locale's symbol, "CA$" in American English), `narrowSymbol` ("$"), `code` ("CAD") or
+  `name` ("Canadian dollars"), so a field writes money the way a chart beside it does. Each reads
+  back what it writes. A currency field also reads a figure written with any of its currency's marks
+  in its locale: "CAD 1,234.50" pasted into a field that writes "CA$1,234.50" commits 1234.5, where
+  the web refused it before. SwiftUI's `PMNumberFormat` and Compose's take `currencyDisplay` too;
+  Android writes the ISO code for `name`, as its charts do, because the platform's class library has
+  no plural currency names. The engine exports `withoutOtherCurrency`, the rule every web renderer
+  reads with. What changes for an existing consumer: on React a paste that replaces the whole field
+  is read by the field's locale as typed text is, so "1.234,50" pasted into an American field is
+  refused instead of read as 1.2345.
+- a3450fc: `NumberInput` commits typed or pasted text only when it reads as one whole figure in the field's
+  locale, on every web renderer. A figure written another locale's way restores the committed number
+  and reports nothing, where it was read as another number: in American English `1.234,50` reported
+  1.2345. The Vue, Svelte, Solid, Angular and elements members read the browser's language after
+  mount, as React Aria does, and read and write the field in that locale when the field has no
+  `format`, where they read `1,234.50` as 1 and wrote 1234.5 without its grouping. The engine
+  exports the reading, `readsAsFigure(text, locale, format?)`.
+- a5790f7: Pasting into a segmented field fills it. Text of more than one character that arrives in a
+  segment of `DatePicker`, `DateRangePicker`, `TimeInput`, `MonthInput` or `DurationInput` as one
+  insertion (a paste, a drop, dictated words, a keyboard's suggestion) is read whole and spread
+  over the segments from the focused one, on every web renderer. It used to go into the focused
+  segment alone: the React date fields showed every digit in that one segment and kept no date, and
+  the other fields took the first segment's digits or nothing.
+
+  - A date in the locale's own order fills the field with or without separators (`10/12/2026`,
+    `10122026`), and an ISO date fills it by name in any locale (`2026-12-10`, and
+    `2026-12-10T09:30` where the field shows a time).
+  - A date written with its month's name in the field's locale fills the month by name, and the
+    day and the year by their widths, whatever order the text has them in: `10 Dec 2026`,
+    `Dec 10, 2026` and `December 10, 2026` in `en-US` and `en-GB`, `10. Dezember 2026` in `de-DE`.
+    A weekday's name before the date is skipped (`Thu, 10 Dec 2026`), and `MonthInput` takes
+    `Dec 2026`.
+  - Text that holds a word the field does not know writes nothing, so digits beside it are never
+    read as another date. The words known are the locale's month, weekday and day period names,
+    the words its own formats write between a date's parts, and ISO 8601's `T` and `Z`; in
+    `DurationInput`, its unit names.
+  - `DateRangePicker` reads on from its start into its end, so one paste of two dates fills the
+    range (`10/12/2026 – 14/12/2026`, `2026-12-10/2026-12-14`, `Dec 10, 2026 – Dec 14, 2026`).
+  - `TimeInput` takes AM or PM from the text, and reads an hour past twelve on a 24-hour clock in a
+    12-hour field. `MonthInput` takes `12/2026` and `2026-12`. `DurationInput` takes `1 12 30`,
+    `2h 30m` and ISO 8601's `PT90M`.
+  - A value a segment cannot hold ends the reading there, a read-only or disabled field takes
+    nothing, and no segment shows the raw text. A date the text completes is reported through
+    `onChange` once.
+
+  Nothing changes for typed keys, and no prop is new. `@polymorph/engine` exports the readers a
+  vendored or hand-written field uses: `insertedText`, `isSegmentText`, `readSegmentText`,
+  `typeTextIntoSegments` and `typeTextIntoDuration`. Each foundation re-exports them.
+
+- c87f593: RadarChart draws its axis names inside its own box. The outer radius is now the largest that
+  leaves each name room past its spoke on both axes, where it was half the plot's shorter side, so
+  the top name no longer draws over whatever sits above a chart that is not in a padded panel. The
+  polygon is smaller by the room its names take: by a line and the 8px offset in a plot whose
+  height binds. The plot's svg no longer lets its overflow show. The SwiftUI and Compose
+  RadarCharts take the same radius from the same estimates.
+- 414f1f0: A RadarChart's table twin heads its column of axis names "Axis", where the heading was empty and a
+  screen reader had no name for the column (axe's `empty-table-header`). The words are the chart
+  catalog's new `axisColumn` key: a host that spreads `DEFAULT_CHART_MESSAGES` is unaffected, and a
+  host that writes its whole `ChartMessages` adds the key, because the catalog takes all keys or
+  none. A Heatmap with no `y.label` heads its twin's first column with the y field's name (`weekDay`
+  reads "Week day"), as a series chart heads its x column. The SwiftUI and Compose RadarCharts and
+  Heatmaps do the same, and `PMChartMessages` takes `axisColumn`.
+- c8ed0d9: Selected rows, days, commands and navigation items are one step deeper in every light theme that
+  has a hue. `selection.bg`, `selection.surface` and their hover steps are now the accent wash
+  placed past `bg.subtle` as well as past the surfaces. A navigation rail is `bg.subtle`, and in
+  light mode its current item had the rail's own lightness, so an accent with little chroma marked
+  nothing: in pebble/umber the selected fill moves from `#f8f4f0` to `#f0eae3`.
+
+  Dark themes do not change, and a system with no hue still selects with its ink. The wash law
+  holds `selection.bg` and `selection.bgHover` at least ΔL 0.025 past `bg.subtle`. Text on a
+  selected fill keeps its colour and still clears the contrast floors. The Swift, Kotlin and Dart
+  token sources carry the new values.
+
+  A guest pairing that pins a colour drawn on a selected fill is judged against the deeper fill and
+  may need its pin moved.
+
+- 851879a: A press on a control in a clickable `Table.Row`, and so in a `DataTable` row with `onRowClick`, is
+  the control's alone: a link, a button, a switch, a field, a `label`, an element with a widget role
+  or any other focusable element no longer opens the row as well. A press that reaches the row from
+  a portal, such as a menu opened from a cell, does not open it either. A press on a cell or on a
+  cell's text opens the row as before. The engine exports `rowOwnsPress`, which every renderer's row
+  reads.
+- ba05429: A reader's stored theme choice can be kept under a name, so two applications served from one
+  origin no longer apply each other's system, palette, mode, density or motion. Pass
+  `storage: 'cairn'` to `polymorphTheme` and every key is stored as `cairn:pm-system`,
+  `cairn:pm-mode` and so on, in hydration, in the setters and in the pre-paint script the plugin
+  inlines. Without the plugin, pass the same option to `hydrateTheme(fallback, installed, { storage })`
+  or `hydrateMode(modes, { storage })` and to `prepaintScript({ …, storage })`; the setters store
+  under the name the page hydrated with. The name is a slug of lowercase letters, digits and
+  hyphens, and the plugin fails the build on any other. An application that passes no name keeps
+  the keys it has today, and a stored choice under them is unchanged.
+- 6203ad6: A chart's time axis under a day labels its ticks by the clock: hours and minutes, or seconds under
+  a minute, and the day at a tick on midnight. A row with a time of day reads as its day and its time
+  (`3 Dec, 14:05`) in the tooltip, the live region and the table twin. Rows of calendar dates label as
+  before.
+- da3ba20: A Timeline event can open its detail or be picked, as a List item can. Each `TimelineEvent` takes
+  three optional fields with List.Item's meaning: `href` makes the title a link, `onSelect` makes it a
+  button (or runs beside the link's click), and `current` marks the event whose detail is open, with
+  `aria-current` (`page` on a link, `true` on a button) and `data-current`. The link's or the
+  button's target covers the event's row, so each event is one tab stop named by its title, and the
+  row carries `data-interactive`. The Timeline takes `onNavigate`, the routing seam for every event
+  with an `href`; without it the application's navigation given to `PageTransitions` routes the
+  click, in React and in Vue, Svelte, Solid, Angular and the elements alike, and with neither the
+  browser follows the link.
+
+  A Timeline with an interactive event draws every event on the same box: `--pm-space-2` inside on
+  every side, `--pm-space-1` between events, the rule carried through to every mark. An interactive
+  event washes in `--pm-bg-subtle` under the pointer or a press, the current one is filled with the
+  selected surface, and the focus mark is drawn on the event's edge. A Timeline whose events take
+  none of the new fields is drawn, announced and server-rendered exactly as before: no control, no
+  tab stop, no client component in React, and no entry for an agent.
+
+  An agent on the page reads the events a person can open or pick, and the current one, and chooses
+  one, as it picks a List's item (`state items`, `state current`, `action choose`). The engine's
+  `listItems`, `currentListItem` and `chooseListItem` read an `<ol>` as they read a `<ul>`.
+
+  The SwiftUI and Compose Timelines take the same fields (`PMTimelineEvent.href`, `onSelect`,
+  `current`, `PMTimelineProps.onNavigate`): an event is a `Link` or a Button on iOS and one clickable
+  node on Android, selected while current, at least the hit target tall.
+
+- 56a5dce: A toast whose action updates it in place keeps the update. An "Undo" that answered under the
+  toast's own id (`toast({ id, title: 'Undone' })`) had its answer dismissed with the toast, because
+  the action's press dismisses the toast by id after it runs. The press now leaves a toast the
+  action updated. A toast whose action does not update it is dismissed as before, and `onClick`
+  still runs before `onDismiss`.
+
+  A file list in FileUpload starts at the dropzone's edge. The list kept the browser's own inset,
+  so each row stood 40px in from the zone.
+
+- 2f4b2bb: Toast's spec and the store's types say how the two raising forms take their words: `toast` takes
+  one options object, and a tone's shorthand (`toast.success`) takes the title first and the other
+  options second, with no options object in the first place. A phase of `toast.promise` is described
+  as its own value, a title or an options object with its title, rather than as what `toast.success`
+  takes.
+- eeedc3d: Focus that has lost its place no longer lands in a toast. When a dialog closes after the control
+  that opened it has left the page, focus goes to the nearest focusable element of the page, and
+  passes over the notifications, which a reader enters with F8. A confirm that removed its row and
+  showed a toast put focus on the toast.
+- d0def88: A toast raised while a Dialog, a Drawer or another modal surface is open is read, reached and
+  pressed. The toast viewport is drawn in a layer of its own, which sits at the end of the topmost
+  open modal surface (an element marked `aria-modal="true"`, or a native `<dialog>` opened with
+  `showModal()`) while one is open, and at the end of the page while none is. The layer is in the
+  top layer, so the toasts show above the surface. Before, the surface hid the viewport from assistive
+  technology with the page behind it, and its focus trap kept F8 and Tab out of it; in Vue, Svelte,
+  Solid, Angular and the elements its live regions were hidden too. The page behind the surface stays
+  hidden. Inside a surface, Escape on a toast or one of its own controls dismisses the toast and
+  leaves the surface open. The viewport is now drawn after it mounts, so a server renders none. The
+  engine exports `openToastLayer` and `toastEscape`, which every viewport uses.
+- c339eed: A chart's `ValueFormat` takes `currencyDisplay`, `Intl`'s own option: `symbol` (the default, the
+  locale's symbol, "JP¥" in English), `narrowSymbol` ("¥"), `code` or `name`. SwiftUI's
+  `PMValueFormat` takes it too, and SwiftUI's charts now round a half away from zero, as `Intl` does
+  on the web, where Foundation's default rounded a half to even: £208.50 is £209 on both. An iOS app
+  formats a figure as its charts do with `PMValueFormat.string(_:locale:)`. What changes for an
+  existing consumer: an iOS chart value that ends in exactly a half of its last digit rounds up,
+  as on the web. NumberInput's `format` does not take `currencyDisplay`.
+- fd0f0b6: Every dark theme looks different: its washes are now lighter than the surfaces they sit on. A
+  wash is the tinted fill of a soft badge, an avatar's initials, an alert, a banner, a soft button,
+  a selected row and a selected list item (`accent.subtle`, `{tone}.subtle`, their hover and
+  pressed steps, and `selection.bg` and `selection.surface` with their hover steps). In dark mode
+  they were drawn at the ladder's steps 3 to 5, so the resting wash had the lightness of a card and
+  was darker than a raised surface or a popover: a soft badge or an avatar on a card looked like a
+  hole in it.
+
+  A wash's lightness is now derived from the surfaces it is drawn on (`bg.app`, `bg.surface`,
+  `bg.raised` and `bg.overlay`). In dark mode the resting wash is 0.03 lighter in OKLCH than the
+  lightest of them, and the hover and pressed steps are 0.015 and 0.03 lighter again. In light mode
+  the wash is the same distance darker than the deepest of them. Its hue and chroma are the ramp's
+  at that lightness. A law holds every pairing to it: each wash stands at least 0.025 past each of
+  those surfaces, darker in light mode and lighter in dark.
+
+  |                                                                                                      | Before                                                | After                                                                                                  |
+  | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+  | Dark washes, rest / hover / pressed                                                                  | L 0.205 / 0.245 / 0.285                               | L 0.315 / 0.33 / 0.345 in a quiet system, 0.36 / 0.375 / 0.39 in a stark one (harbor, press, terminal) |
+  | Light washes in a tinted or stark system (flint, glassmorphic, pastel, pop, harbor, press, terminal) | L 0.97 / 0.955 / 0.94                                 | one ladder step deeper, so they stand clear of the tinted page                                         |
+  | Light washes in any other system                                                                     | unchanged                                             | unchanged                                                                                              |
+  | `border.field` in dark mode                                                                          | white at 42%                                          | white at 43.5%, so a field still clears 3:1 on the lighter pressed wash                                |
+  | `border.focusSolid` in dark mode with petrol or verdigris                                            | the palette's step that cleared 3:1 on the old washes | a lighter step, the first that clears 3:1 on the new ones                                              |
+
+  Text on a wash keeps its colour and still clears the contrast floors.
+
+  **A new colour role, `neutral.subtle` (`--pm-neutral-subtle`), is the neutral wash**, derived by
+  the same rule and held by the same law. The members that draw a neutral mark on a surface read it
+  instead of `bg.subtle`: a neutral soft `Badge`, an `Avatar` with no tone and an avatar group's
+  surplus chip, `Kbd`, inline `Code` (and inline code in `Markdown` and `RichTextContent`), the chips
+  of `TagInput` and `MultiSelect`, `EmptyState`'s icon well and a neutral icon mark in `Timeline`, on
+  the web, in SwiftUI and in Compose. In light mode `neutral.subtle` is `bg.subtle`'s colour in every
+  pairing, so these members look the same. In dark mode they stand lighter than the card under them.
+  `bg.subtle` itself does not move: it stays the rail, the wells, a track and the hover fill of a row
+  or a ghost button. `PMColors` has a `neutralSubtle` field in Swift, Kotlin and Dart: code that
+  builds a `PMColors` by hand passes it. `PMTheme(tokenDocument:)` reads a document from a server
+  that has not upgraded, which has no `neutral.subtle`, with its `bg.subtle` as the neutral wash.
+
+  **A guest pairing derived from the engine moves with it** when it upgrades, with no change to its
+  file. **A palette that pins `border.focusSolid` may now be refused** by admission (`admitTheme`,
+  the Vite plugin, `polymorph theme validate`): a mid-grey ring that cleared 3:1 on the old dark
+  washes can miss it on the lighter ones. The report names the wash and the ratio. Pin a lighter
+  ring for dark mode and a deeper one for light, or remove the pin.
+
+  The native token sources (Swift, Kotlin, Dart) carry the new values. An app takes the release and
+  regenerates nothing.
+
+- d784a78: Text and tonal colours have moved. The contrast law now holds every pairing to WCAG 2.x AA as
+  well as APCA, with no role allowed to fall between them, so the colours the platforms' own audits
+  measure (axe, Apple's accessibility audit, Android's Accessibility Test Framework) pass them.
+
+  - **Every text role clears 4.5:1** on every surface it is drawn on, in both modes, at both stops
+    of a gradient and on a glass pane: primary, secondary and muted text (placeholders are muted
+    text), links, each tone's text on its wash and on the page, and the label on every solid fill.
+    `text.disabled` stays exempt, as WCAG exempts inactive components.
+  - **A control's edge clears 3:1** where it is the only thing that shows the control:
+    `border.field` (a field, a checkbox, a radio, a switch's track), `border.strong` (the same edge
+    under the pointer, a slider's thumb) and each tone's border (an invalid field's edge).
+
+  What moved most. Light mode moved most, because there WCAG's floor is the higher of the two.
+  Dark-mode text already cleared 4.5:1 and keeps its steps; in dark mode the shared fills, the
+  edges and the focus ring move.
+
+  | Role                                                                        | Before                                                                       | After                                                                                                                                                       |
+  | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | solid fills (`accent.bg`, `{tone}.solid`) and their hover and pressed steps | L 0.62 / 0.588 / 0.556; a white label at 3.4:1 and up                        | L 0.55 / 0.51 / 0.47; a white label at 4.5:1 and up on every hue. The fills are the same in dark mode, so dark-mode buttons and solid badges are darker too |
+  | `text.secondary`                                                            | L 0.556; 3.8 to 4.7:1 on `bg.subtle`                                         | L 0.47; 5.9 to 6.3:1                                                                                                                                        |
+  | `text.muted`                                                                | L 0.588 (0.62 in a soft system); 3.2 to 3.8:1 on `bg.subtle`                 | L 0.51; 5.0 to 5.3:1                                                                                                                                        |
+  | `accent.text`, `{tone}.text`, `selection.text`                              | L 0.556; from 3.9:1 on the pressed wash                                      | L 0.47; from 5.6:1                                                                                                                                          |
+  | `border.field`                                                              | 1.0 to 1.3:1 on `bg.subtle` in light, 1.3 to 2.0:1 in dark                   | the neutral ladder's step 9 in light (about 4.9:1 on white), white at 42% in dark (4.1:1)                                                                   |
+  | `border.strong`                                                             | a hairline step, 1.2 to 2.0:1                                                | step 11 in light, the dark ladder's step 9 in dark                                                                                                          |
+  | `{tone}.border`                                                             | a pale hairline step at the tone's hue, 1.2 to 2.9:1                         | step 9 of the tone's ramp, 4.8:1 and up                                                                                                                     |
+  | `border.focusSolid`                                                         | one colour in both modes in most hued systems; mid-grey in an achromatic one | the solid in light mode and a lighter step in dark mode in every hued system; the ink fill (near-black, near-white) in an achromatic one                    |
+
+  A soft contrast temperament no longer draws lighter secondary and muted text: no lighter step
+  clears 4.5:1, so every temperament shares the text steps and a soft system stays soft in its
+  hairlines and surfaces. Amber and yellow fills read as ochre at the new lightness.
+
+  The law states the new floors (`TEXT_MIN_RATIO`, `NON_TEXT_MIN_RATIO`, `BOUNDARY_ROLES`) and holds
+  three more groups of pairings members draw: each tone's text on every surface, body copy and links
+  on each tone's wash, and the control edges above. A report names the floor a pairing missed:
+  `accent.contrast on accent.bg reached 3.44:1, floor is 4.5:1.`
+
+  **A guest pairing derived from the engine moves with it**: a palette in another repository gets
+  the new colours when it upgrades, with no change to its file. **A palette that pins a colour is
+  held to the new floors too.** A pinned `accent.bg` whose label cleared Lc 60 and not 4.5:1 is now
+  refused by admission (`admitTheme`, the Vite plugin, `polymorph theme validate`): darken the pinned
+  fill until white reaches 4.5:1 on it, and pin its hover and pressed steps darker still.
+
+  The native token sources (Swift, Kotlin, Dart) carry the new values. An app takes the release and
+  regenerates nothing.
+
+- Updated dependencies [914864d]
+- Updated dependencies [3abe699]
+- Updated dependencies [c8ed0d9]
+- Updated dependencies [fd0f0b6]
+- Updated dependencies [d784a78]
+  - @polymorph/theme@1.0.20
+
 ## 1.0.19
 
 ### Patch Changes

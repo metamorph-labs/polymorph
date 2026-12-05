@@ -1,5 +1,177 @@
 # @polymorph/react
 
+## 1.0.20
+
+### Patch Changes
+
+- 914864d: CodeBlock takes an optional `language` (`'ts'`, `'python'`, a fence's info string) and draws the
+  code's comments, keywords, strings, numbers, function names and punctuation in the theme's code
+  colours. Diff's `lines` form takes the same `language`, ToolCall takes `inputLanguage` for a
+  string input, and Markdown and RichTextContent pass a fenced block's language on. A CodeBlock
+  with no `language`, or with one the system does not highlight, draws exactly as before.
+
+  The code colours are roles every pairing already has: a comment in `text.muted`, a keyword in
+  `danger.text`, a string in `success.text`, a number in `warning.text`, a function's name in
+  `info.text` and punctuation in `text.secondary` (`CODE_COLORS` and `CODE_TOKEN_KINDS` in the
+  theme). The contrast law holds each on the code surface, so a pairing emits no new custom
+  property.
+
+  `@polymorph/engine/syntax` is the highlighter, and each foundation re-exports it:
+  `codeLanguage`, `loadCodeLanguage`, `codeTokens`, `codeLines` and `CODE_LANGUAGES`. The
+  tokenizer and each language's grammar are fetched the first time that language is asked for, so
+  a page that never sets `language` loads neither. The first render is plain, on the server and in
+  the browser, and the colours arrive when the grammar does. `useCodeTokens` in `@polymorph/react`
+  is the hook the React members read the runs with.
+
+  On iOS and Android, `language` and `inputLanguage` are in the contracts and draw nothing: the
+  native members draw code in one colour.
+
+  In Vue, a CodeBlock's code no longer starts with the template's indentation.
+
+- d6d223e: An `Icon` is `flex: none`, so in a flex row it keeps its token size. Beside text that wraps, an
+  icon could shrink to a few pixels and no longer read as the same mark as the rows around it.
+- 287f7de: Two icon roles: `signout`, which ends the person's session (lucide's `log-out`), and `location`, a
+  place such as an address or a store (lucide's `map-pin`). On iOS they draw
+  `rectangle.portrait.and.arrow.right` and `mappin.and.ellipse`; on Android, `logout` (mirrored in a
+  right-to-left layout) and `location_on`. `signin` is not the opposite of `signout`: it is the agent
+  runtime's saved sign-in. The site's page for Icon now draws every role with its name.
+- 41ba7b5: An Icon whose name is not an icon role draws an empty glyph instead of throwing, so one unknown
+  name no longer takes the page around it down. Such a name is still a type error; it reaches an
+  Icon only around the types, through a cast, data or an element's attribute. A development build
+  warns once for each such name (`polymorph: Icon: "chart" is not an icon role…`). The engine
+  exports `sayUnknownGlyph`, which each foundation's glyph gateway calls with its own glyph table and
+  development warning, so a page that draws an icon does not ship the icon role data, and
+  `sayUnknownIconRole`, which says the same of a name the role data lacks.
+- 35c0818: More members move as `design/motion/motion.md` binds them, the same way on every web renderer.
+  Each motion is still instant at the `none` temperament and under reduced motion.
+
+  - `Switch`'s thumb springs to its new place on the `switch.thumb` spring. It used to ease on a CSS
+    transition, which starts again from rest when a person toggles the switch mid-move; the spring
+    carries its speed into the reversal. In a right-to-left page an on Switch holds its thumb at the
+    track's left end; it used to sit past the track's right edge.
+  - `Tabs`' rule springs to the current tab on the `tabs.indicator` spring in the Vue, Svelte, Solid,
+    Angular and element renderers, as React's does. It used to ease on the transition Zag's machine
+    writes, which the recipe now turns off.
+  - `Checkbox`'s indeterminate dash pops in and fades out as the tick does, and a change between
+    tick and dash pops the new glyph in. An indeterminate box that was unchecked used to fade out a
+    tick. The glyph is drawn inside a new `span` in the indicator.
+  - `Carousel`'s current dot widens and narrows on the state-feedback timing. A composed colour
+    transition used to replace the dot's own, so the width changed at once.
+  - `AppShell`'s rail folds as `appshell.sidebar` binds it: the rows' words fade out over half the
+    column's move, then the column narrows and each glyph and the avatar move with it. Opening,
+    the column widens with them and the words fade in over the last half of its move. The words
+    used to vanish at once, and the glyphs jumped to the middle of a rail that had not narrowed
+    yet. Under reduced motion the words still fade and the column changes width at once; it used
+    to animate. A rail drawn folded or open does not move.
+  - A toast that slides into a gap starts where it is on screen after the window has been resized
+    since the last change. It used to start from where it was drawn before the resize.
+
+  `@polymorph/engine` exports `followPlace(mark, binding)` from its root, which springs an
+  always-present mark from where it is on screen to the place its stylesheet or machine gives it.
+  It is not for application code.
+
+- 5e97eb7: Members that drew a change with no motion now move as `design/motion/motion.md` binds them, on
+  every web renderer. Each motion is still instant at the `none` temperament and under reduced
+  motion, and nothing moves on a member's first draw.
+
+  - `SegmentedControl`'s chip slides from the segment it left to the one chosen, at the surface
+    duration (the new `segmentedcontrol.chip` binding). `ModeSwitch` and `ArtifactPane`'s switch
+    take it with the track. A change during the slide starts from where the chip is on screen.
+  - `Checkbox`'s check, `RadioGroup`'s dot and `ChoiceCard`'s glyph fade out at the control exit
+    duration when the choice is undone. They used to disappear at once while their enter played.
+  - `Banner`'s close button plays `Alert`'s departure: the words fade, then the row closes.
+    `onDismiss` now runs once the row has closed, not on the press, and the Banner draws its
+    content in an inner panel, so a test that read the Banner's children directly reads one level
+    deeper.
+  - `ErrorSummary` enters with a short slide and fade, so a summary that appears on a failed submit
+    is seen to arrive.
+  - The toast stack slides into the gap a leaving card leaves. It used to jump: when the top card
+    left, the cards below it dropped and slid back up, and when the bottom card left, the cards
+    above it jumped down. In the Vue, Svelte, Solid, Angular and element renderers, a toast raised
+    after the viewport is drawn now plays its enter, and `FileUpload`'s rows enter and slide into a
+    removed row's gap, as React's do.
+
+  `@polymorph/engine` exports `slideIndicator(indicator, item)` from its root, which starts an
+  always-present marker at the item it marked and lets the marker's own CSS transition carry it to
+  the new one, and `reflowPlace(element)` from `@polymorph/engine/motion`, which the foundations'
+  reflows read. Neither is for application code.
+
+  An overlay plays its enter and exit only when its `open` changes on a mounted member. An
+  application that keys a `Command` or another overlay on its content mounts it already open and
+  unmounts it while open, so it never plays either: keep one mounted member and change what it
+  shows.
+
+- 31e6f21: Where focus starts and returns in a modal surface (Dialog, ConfirmDialog, Drawer, Command,
+  Lightbox, Tour):
+
+  - Focus starts on the body's first tab stop, and a control with a negative `tabindex` is not one.
+    A body that starts with a tab strip whose first tab is not the selected one, or a toolbar whose
+    stop is not its first button, opens on the stop, where it opened on the first button.
+  - A Dialog whose field takes focus as it mounts (`autoFocus`) returns focus to the control that
+    opened it. In React, Solid and the elements it returned focus to the page's body. Drawer, and
+    React's Command and Lightbox, read where focus returns in the same way.
+  - A dialog opened from a command in a Menu, as a ConfirmDialog guarding a destructive command,
+    returns focus to the Menu's trigger, and not to the control nearest where the command was.
+    The engine's new `openedFrom` gives that control for the element that had focus.
+
+- c13a08c: `ScreenView` (and `useScreen`) given no `onFault` warns in a development build, once for each
+  fault as the screen tells it: a component it may not draw, a prop a member does not take, text
+  that stops being JSON. A host that gives `onFault` is told as before and sees no warning. A
+  production build says nothing.
+- Updated dependencies [534dcbf]
+- Updated dependencies [2b3d4f4]
+- Updated dependencies [0f14224]
+- Updated dependencies [3fb034f]
+- Updated dependencies [a9904b4]
+- Updated dependencies [80cecda]
+- Updated dependencies [25390f0]
+- Updated dependencies [d6d223e]
+- Updated dependencies [7cfba95]
+- Updated dependencies [be42291]
+- Updated dependencies [d8fbdb5]
+- Updated dependencies [2a63c41]
+- Updated dependencies [914864d]
+- Updated dependencies [18b7907]
+- Updated dependencies [b5ef618]
+- Updated dependencies [019a84e]
+- Updated dependencies [a13c382]
+- Updated dependencies [2a5139a]
+- Updated dependencies [73c129a]
+- Updated dependencies [accb494]
+- Updated dependencies [b2a0e3c]
+- Updated dependencies [ffb1d31]
+- Updated dependencies [287f7de]
+- Updated dependencies [41ba7b5]
+- Updated dependencies [1647dae]
+- Updated dependencies [35c0818]
+- Updated dependencies [c98d15e]
+- Updated dependencies [fba7856]
+- Updated dependencies [fb2cea4]
+- Updated dependencies [5e97eb7]
+- Updated dependencies [31e6f21]
+- Updated dependencies [22f3c91]
+- Updated dependencies [3abe699]
+- Updated dependencies [d5b648e]
+- Updated dependencies [a3450fc]
+- Updated dependencies [a5790f7]
+- Updated dependencies [c87f593]
+- Updated dependencies [414f1f0]
+- Updated dependencies [c8ed0d9]
+- Updated dependencies [c07397d]
+- Updated dependencies [851879a]
+- Updated dependencies [ba05429]
+- Updated dependencies [6203ad6]
+- Updated dependencies [da3ba20]
+- Updated dependencies [56a5dce]
+- Updated dependencies [2f4b2bb]
+- Updated dependencies [eeedc3d]
+- Updated dependencies [d0def88]
+- Updated dependencies [c339eed]
+- Updated dependencies [fd0f0b6]
+- Updated dependencies [d784a78]
+  - @polymorph/engine@1.0.20
+  - @polymorph/screen@1.0.20
+
 ## 1.0.19
 
 ### Patch Changes

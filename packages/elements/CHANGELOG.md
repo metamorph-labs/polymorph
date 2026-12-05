@@ -1,5 +1,167 @@
 # @polymorph/elements
 
+## 1.0.20
+
+### Patch Changes
+
+- 914864d: CodeBlock takes an optional `language` (`'ts'`, `'python'`, a fence's info string) and draws the
+  code's comments, keywords, strings, numbers, function names and punctuation in the theme's code
+  colours. Diff's `lines` form takes the same `language`, ToolCall takes `inputLanguage` for a
+  string input, and Markdown and RichTextContent pass a fenced block's language on. A CodeBlock
+  with no `language`, or with one the system does not highlight, draws exactly as before.
+
+  The code colours are roles every pairing already has: a comment in `text.muted`, a keyword in
+  `danger.text`, a string in `success.text`, a number in `warning.text`, a function's name in
+  `info.text` and punctuation in `text.secondary` (`CODE_COLORS` and `CODE_TOKEN_KINDS` in the
+  theme). The contrast law holds each on the code surface, so a pairing emits no new custom
+  property.
+
+  `@polymorph/engine/syntax` is the highlighter, and each foundation re-exports it:
+  `codeLanguage`, `loadCodeLanguage`, `codeTokens`, `codeLines` and `CODE_LANGUAGES`. The
+  tokenizer and each language's grammar are fetched the first time that language is asked for, so
+  a page that never sets `language` loads neither. The first render is plain, on the server and in
+  the browser, and the colours arrive when the grammar does. `useCodeTokens` in `@polymorph/react`
+  is the hook the React members read the runs with.
+
+  On iOS and Android, `language` and `inputLanguage` are in the contracts and draw nothing: the
+  native members draw code in one colour.
+
+  In Vue, a CodeBlock's code no longer starts with the template's indentation.
+
+- d6d223e: An `Icon` is `flex: none`, so in a flex row it keeps its token size. Beside text that wraps, an
+  icon could shrink to a few pixels and no longer read as the same mark as the rows around it.
+- 287f7de: Two icon roles: `signout`, which ends the person's session (lucide's `log-out`), and `location`, a
+  place such as an address or a store (lucide's `map-pin`). On iOS they draw
+  `rectangle.portrait.and.arrow.right` and `mappin.and.ellipse`; on Android, `logout` (mirrored in a
+  right-to-left layout) and `location_on`. `signin` is not the opposite of `signout`: it is the agent
+  runtime's saved sign-in. The site's page for Icon now draws every role with its name.
+- 41ba7b5: An Icon whose name is not an icon role draws an empty glyph instead of throwing, so one unknown
+  name no longer takes the page around it down. Such a name is still a type error; it reaches an
+  Icon only around the types, through a cast, data or an element's attribute. A development build
+  warns once for each such name (`polymorph: Icon: "chart" is not an icon role…`). The engine
+  exports `sayUnknownGlyph`, which each foundation's glyph gateway calls with its own glyph table and
+  development warning, so a page that draws an icon does not ship the icon role data, and
+  `sayUnknownIconRole`, which says the same of a name the role data lacks.
+- 31e6f21: Where focus starts and returns in a modal surface (Dialog, ConfirmDialog, Drawer, Command,
+  Lightbox, Tour):
+
+  - Focus starts on the body's first tab stop, and a control with a negative `tabindex` is not one.
+    A body that starts with a tab strip whose first tab is not the selected one, or a toolbar whose
+    stop is not its first button, opens on the stop, where it opened on the first button.
+  - A Dialog whose field takes focus as it mounts (`autoFocus`) returns focus to the control that
+    opened it. In React, Solid and the elements it returned focus to the page's body. Drawer, and
+    React's Command and Lightbox, read where focus returns in the same way.
+  - A dialog opened from a command in a Menu, as a ConfirmDialog guarding a destructive command,
+    returns focus to the Menu's trigger, and not to the control nearest where the command was.
+    The engine's new `openedFrom` gives that control for the element that had focus.
+
+- Updated dependencies [534dcbf]
+- Updated dependencies [2b3d4f4]
+- Updated dependencies [9f2e0e8]
+- Updated dependencies [c533d41]
+- Updated dependencies [d6d223e]
+- Updated dependencies [0f14224]
+- Updated dependencies [3fb034f]
+- Updated dependencies [14409a2]
+- Updated dependencies [e7279d5]
+- Updated dependencies [10ea498]
+- Updated dependencies [d6d223e]
+- Updated dependencies [80cecda]
+- Updated dependencies [d6d223e]
+- Updated dependencies [25390f0]
+- Updated dependencies [d6d223e]
+- Updated dependencies [7cfba95]
+- Updated dependencies [c2603f7]
+- Updated dependencies [3bd5e6f]
+- Updated dependencies [be42291]
+- Updated dependencies [d8fbdb5]
+- Updated dependencies [2a63c41]
+- Updated dependencies [7fd622c]
+- Updated dependencies [d6d223e]
+- Updated dependencies [65d8aa1]
+- Updated dependencies [580430e]
+- Updated dependencies [914864d]
+- Updated dependencies [18b7907]
+- Updated dependencies [e3b1237]
+- Updated dependencies [2ecaf72]
+- Updated dependencies [b5ef618]
+- Updated dependencies [879360f]
+- Updated dependencies [aa78213]
+- Updated dependencies [019a84e]
+- Updated dependencies [d6d223e]
+- Updated dependencies [a13c382]
+- Updated dependencies [d7cc4f5]
+- Updated dependencies [af516c0]
+- Updated dependencies [2a5139a]
+- Updated dependencies [ac7db46]
+- Updated dependencies [d683eed]
+- Updated dependencies [b2ffd88]
+- Updated dependencies [91e2e44]
+- Updated dependencies [d6d223e]
+- Updated dependencies [73c129a]
+- Updated dependencies [accb494]
+- Updated dependencies [b2a0e3c]
+- Updated dependencies [452e529]
+- Updated dependencies [d6d223e]
+- Updated dependencies [ffb1d31]
+- Updated dependencies [d6d223e]
+- Updated dependencies [287f7de]
+- Updated dependencies [41ba7b5]
+- Updated dependencies [8d7fdfd]
+- Updated dependencies [8d7fdfd]
+- Updated dependencies [1647dae]
+- Updated dependencies [88cfb4b]
+- Updated dependencies [d6d223e]
+- Updated dependencies [35c0818]
+- Updated dependencies [c98d15e]
+- Updated dependencies [fba7856]
+- Updated dependencies [fb2cea4]
+- Updated dependencies [5e97eb7]
+- Updated dependencies [31e6f21]
+- Updated dependencies [22f3c91]
+- Updated dependencies [3abe699]
+- Updated dependencies [d5b648e]
+- Updated dependencies [a3450fc]
+- Updated dependencies [d6d223e]
+- Updated dependencies [8cd1852]
+- Updated dependencies [a5790f7]
+- Updated dependencies [d8890a6]
+- Updated dependencies [0449025]
+- Updated dependencies [d0c1320]
+- Updated dependencies [c87f593]
+- Updated dependencies [414f1f0]
+- Updated dependencies [09e2b59]
+- Updated dependencies [3d97085]
+- Updated dependencies [3caa094]
+- Updated dependencies [4db4e84]
+- Updated dependencies [c8ed0d9]
+- Updated dependencies [7d142f9]
+- Updated dependencies [d6d223e]
+- Updated dependencies [58936b0]
+- Updated dependencies [eb439e6]
+- Updated dependencies [d6d223e]
+- Updated dependencies [48acb60]
+- Updated dependencies [cf20468]
+- Updated dependencies [aaaee98]
+- Updated dependencies [4d1b622]
+- Updated dependencies [d6d223e]
+- Updated dependencies [ba75907]
+- Updated dependencies [851879a]
+- Updated dependencies [ba05429]
+- Updated dependencies [6203ad6]
+- Updated dependencies [da3ba20]
+- Updated dependencies [56a5dce]
+- Updated dependencies [2f4b2bb]
+- Updated dependencies [eeedc3d]
+- Updated dependencies [d0def88]
+- Updated dependencies [f8c3b64]
+- Updated dependencies [c339eed]
+- Updated dependencies [fd0f0b6]
+- Updated dependencies [d784a78]
+  - @polymorph/engine@1.0.20
+  - @polymorph/solid@1.0.20
+  - @polymorph/recipes@1.0.20
+
 ## 1.0.19
 
 ### Patch Changes

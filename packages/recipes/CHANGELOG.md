@@ -1,5 +1,857 @@
 # @polymorph/recipes
 
+## 1.0.20
+
+### Patch Changes
+
+- 2b3d4f4: AppShell takes `compactNavigation`, `'drawer'` or `'bar'`. `'drawer'` is the default and draws what
+  a phone drew before. `'bar'` draws the NavItems the app already passes in `sidebar` as a bar along
+  the frame's foot below the drawer breakpoint, in place of the drawer: each item its glyph over its
+  label, the current one in the selection treatment, its `end` at the glyph's top end. The bar holds
+  one to five NavItems and no `sidebarFooter`; a rail with more, or with a foot, stays the drawer on a
+  phone, so no destination and no account control is lost. At frame widths nothing changes. The
+  root carries `data-bar` while the phone's navigation is the bar. A frame that wants the bar and
+  has an account in a UserCard foot moves the account to `topbar.trailing`.
+
+  On iOS the bar is the system's tab bar (a `TabView` with one tab per NavItem, each tab keeping its
+  own navigation stack), and on Android Material's `NavigationBar` inside the pairing's Material
+  bridge. Both platforms now have `AppShell.NavItem` (`PMAppShell.NavItem` in SwiftUI,
+  `PMAppShellNavItem` in Compose), the rail's row, which is how the bar reads the destinations:
+  `sidebar` takes NavItems on every platform. A rail of other views keeps working and stays the
+  drawer.
+
+  The engine exports `railFitsBar` and `APP_SHELL_BAR_MOST`, the count every renderer uses.
+
+- 9f2e0e8: AppShell no longer draws a topbar that holds nothing. The page draws its title, and the topbar
+  holds the app's `leading` and `trailing` slots and the drawer's `menu` button. A frame given no
+  `topbar` slot now draws no band across its top at frame widths with the rail, and on a phone with
+  the bar: the content region starts at the frame's top. With `navigation="top"` the topbar is drawn
+  as before, because it continues the navigation's row, and on a phone with the drawer it is drawn
+  for its `menu` button.
+
+  What changes for an existing app: a frame that passes no `topbar` at all loses the empty 56px band
+  at desktop widths, so its pages start 56px higher. A frame that wants the band back passes what
+  belongs in it (a search field, Breadcrumbs, the account). The topbar's grid row is now `auto` and
+  the topbar carries the `--pm-shell-topbar-height` minimum itself, so a drawn topbar is the same
+  height as before.
+
+  On iOS the navigation bar of the tab bar's root page is hidden when the topbar holds no slot, and
+  on Android the topbar is not drawn when it holds no slot and has no menu button.
+
+- c533d41: AppShell's navigation modes (on top, collapsed, the drawer and the bar) lay out only the shell's
+  own rail. Before, a NavItem or NavGroup in the page under a shell with `navigation="top"` was
+  drawn as a row item, and a shell drawn inside another shell's page, such as a preview, took the
+  outer shell's mode. Now both keep their own layout.
+- d6d223e: `AppShell.NavGroup`'s label carries a NavItem's 1px border, drawn in no colour, so its words
+  start where a row's glyph and text do: 21px from the rail's edge at standard density, where they
+  started at 20px.
+
+  On a phone, in a window narrower than `30rem`, a `Breadcrumbs` trail in AppShell's topbar draws
+  the current page alone, so the topbar keeps one row. Before, the trail took the topbar's first row
+  and the actions a second. The topbar sets `--pm-trail: folded` and Breadcrumbs' recipe answers it;
+  a trail anywhere else draws every crumb. The leading slot gives up its room before the bar wraps,
+  down to the menu button and one shortened crumb, and it clips along the line, so words that still
+  do not fit end at the slot and are not drawn over the actions. The page under the bar draws its
+  own title and its way back. No prop is added. The SwiftUI and Compose shells are unchanged.
+
+- 0f14224: AppShell takes `resizable`, default `false`. With it, the rail's end edge carries a handle at
+  frame widths with the rail layout. A drag on the handle sets the rail's width between
+  `--pm-shell-sidebar-width-min` (seven eighths of the rail's width) and
+  `--pm-shell-sidebar-width-max` (twice the rail's width, at most half the window), and a press folds
+  the rail or opens it through the same state as the collapse button, so a controlled shell hears
+  `onCollapsedChange`. The handle is a focusable separator named by `messages.resizeSidebar`
+  (default "Resize sidebar") with the rail's width as its value: the arrows step it by two
+  hundredths of the frame, PageUp and PageDown by a tenth, Home and End go to the least and the most
+  width, and Enter folds or opens the rail. The width lasts as long as the shell is mounted, and the
+  shell takes no width prop and reports none. A shell without `resizable` is unchanged, and no
+  handle is drawn below the drawer breakpoint or with `navigation="top"`.
+
+  The engine exports `beginRailDrag`, `endRailDrag`, `markRailHandle`, `railDragWidth`,
+  `railPress`, `railSpan` and `railWidthForKey`. On iOS and Android `resizable` is a field of the
+  contract the SwiftUI and Compose shells do not draw: the platform's own sidebar keeps its width.
+
+- 3fb034f: On a phone, in a window narrower than `30rem`, AppShell's topbar draws a `Button` or a
+  `SplitButton` that has an `icon` beside its label as its icon alone, square at its control height,
+  so the topbar's slots and its `menu` button keep one row. The label stays in the button: it is
+  still the button's name, for a screen reader and for an agent, and it shows as the button's name
+  tip on hover and keyboard focus, as an icon-only Button's does. A Button with no `icon` keeps its
+  label, and above `30rem` nothing changes. No prop is added and an application changes nothing. A
+  topbar that wants a label kept on a phone passes the Button without an `icon`.
+
+  The fold is CSS, so a page rendered on a server draws the icons alone from its first paint. The
+  topbar sets `--pm-action-label: folded`, and Button's recipe answers with a style query on a
+  Button that carries the new `data-leading-icon` attribute (on a SplitButton, its primary half).
+  The engine's `nameTip` takes an optional fourth argument, `folds`: with it the tip opens only while
+  the control's recipe has folded its label.
+
+  The SwiftUI and Compose shells do not fold.
+
+- 14409a2: AppShell's content region wraps with `overflow-wrap: break-word` in place of `anywhere`. A word wider
+  than the region still breaks where it would overflow, and a member's text inside the shell keeps its
+  minimum width, so a label in a narrow cell (a horizontal Stepper's step, a SegmentedControl's
+  segment, a Table's header) breaks between words instead of letter by letter at a phone's width.
+- e7279d5: `ApprovalCard` takes `tone="neutral"` for an everyday request, such as sending a message or adding
+  an event. The card is drawn on `bg.subtle` inside `border.default` with a `help` glyph, and keeps
+  its pending and decided faces and its accent approve Button. On iOS it is `tone: .neutral` and on
+  Android `tone = PMApprovalCardTone.Neutral`. The default is still `warning`, so an existing card
+  draws as before.
+- 10ea498: `AuthPage` takes an optional `onSubmit`. With it the card's fields and actions are a real form, so
+  Enter in a field submits the step, and a submit while a field is invalid focuses that field
+  instead, as `FormPage`'s does. On iOS and Android a `submit` Button in the card submits it, and on
+  Android so does the keyboard's action key.
+
+  A new `transitionKey` now moves focus to the new step's title once it is drawn, unless the step
+  put focus in one of its fields, as `AppShell` arrives at a new page. Focus was left on the
+  document when the control that was pressed left with the old step.
+
+  `backAction` sits on its own line above the title on every platform, as `DetailPage` draws its
+  back. Beside the title, a labelled back control squeezed the title into a narrow column. A page
+  with a back action is one line taller.
+
+- d6d223e: A small `Avatar`'s initials are drawn at 0.44 of its diameter, 10.6px in the 24px circle, where
+  they were `text.xs` (12.5px) and two capitals reached the circle's edge. The family, weight and
+  tracking stay `text.xs`'s. The `md` and `lg` sizes are unchanged.
+
+  In an `Avatar.Group`, each mark overlaps the one before it by an eighth of its diameter, where it
+  was a quarter: 3px, 4px and 6px at `sm`, `md` and `lg`, where they were 6px, 8px and 12px. With
+  the 2px ring, a quarter reached into the second initial of the mark it covered. A group is wider
+  by the difference for each mark after the first.
+
+- d6d223e: A `Banner`'s `action` box is one small control tall (`--pm-control-height-sm`, 32px at standard
+  density) and sets the message's text step, `text.sm`. A `Link` action, which takes the step it
+  stands in, was drawn in the page's body text beside the smaller message and sat above the centre line the
+  icon and the dismiss button share; it is now in the message's step on that line. A Button action
+  is unchanged, because it sets its own height and text.
+- 7cfba95: A horizontal BarChart's height follows its categories. Its frame takes its `size`'s height at
+  least, as before, and past it a row per category (`--pm-chart-height-row`: one line of the axis
+  label and `space-4`, 30.75px at standard density), so a chart of twelve bars is taller than one of
+  three and names every bar instead of every other one. Grouped and stacked bars count their
+  categories, not their series. A vertical chart, and a chart with no rows, keeps its size's height.
+  The frame carries the count as `data-rows`, and the engine's `barChartModel` gives it as `rows`.
+  A layout that set a horizontal chart's `size` to fit its bars now gets at least that height; one
+  that relied on a fixed height for many bars gets a taller chart. The SwiftUI and Compose charts are
+  unchanged.
+- c2603f7: Card takes `media`: a picture at the top of the card, edge to edge and clipped to the card's
+  corners, such as an Image or a Carousel of Images. The title and the children keep the card's
+  padding under it, and a padding patch pads them and leaves the media edge to edge. In a linked
+  card, a media part that holds controls (a Carousel's Buttons, its dots and its swipe) keeps them
+  operable: the stretched link covers the body, and a press on the media that lands on none of its
+  controls opens the card, with its modifier keys. A media part with no control, such as one
+  Image, stays under the link. The card carries `data-media`; the parts carry
+  `data-card-part="media"` and `data-card-part="body"`. The SwiftUI and Compose Card take the same
+  prop (`media`), and a tap on the picture opens the card.
+
+  The linked card's focus mark now follows its link alone (`:has(.cover:focus-visible)`), so a
+  control in the media draws its own mark and the card none. A linked card without media holds no
+  control, so nothing changes for one. Cards without `media` draw as before.
+
+- 3bd5e6f: Card has a record form. A card that stands for one thing (a project, a person, an album) takes
+  List.Item's parts: `description` (one line under the title), `leading` (a mark before it: an
+  Avatar or an Icon) and `trailing` (a Badge at the end of the title's row, or a control in a card
+  with no link). A card with any of them, or with `href`, is a record: its title is drawn as a name
+  (Heading's `md` step, the primary colour, the case it was written in) and the parts sit in one
+  header row before the children, which wrap and never widen the card. A card with a title alone
+  is a section and keeps its overline. A control in `trailing` of a linked card is under the link
+  and gives the development warning a control in the children gives. The parts carry
+  `data-card-part="header"`, `"leading"`, `"description"` and `"trailing"`.
+
+  Card takes `size`, `'sm'` or `'md'` (the default). `sm` has the pane inset and one step less room
+  under the title, for a card that is one of many. A padding patch still decides on a small card,
+  and on its body under a media part. Every card carries `data-size`.
+
+  A title or a header row with nothing under it has no room under it, so the card's inset is the
+  same on every side. A Card publishes its inset as `--pm-surface-bleed`, and a Table or a List
+  that is its child reaches its edges.
+
+  The SwiftUI and Compose Card take the same props and draw the record's header row, the name and
+  the small inset.
+
+- 7fd622c: `ChatThread`'s "Jump to latest" control stands on an opaque backing (`bg.overlay` at the control
+  radius with the transient shadow), as Lightbox's controls do. The outline Button had no fill, so
+  the turn under it showed through its label.
+- d6d223e: `TagInput`'s and `MultiSelect`'s chips take Badge's shape, so a value reads the same as a chip in a
+  field and as a Badge in a table, and the chip's corner sits inside the field's. At standard density:
+
+  |                                                    | Before                                              | After                                                                                   |
+  | -------------------------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------- |
+  | a chip's corner, and its remove button's           | a pill (`--pm-radius-pill`)                         | Badge's, `--pm-radius-detail` (4px in the reference system)                             |
+  | a chip's height                                    | 28px (`--pm-control-height-sm` less `--pm-space-2`) | 24px (less `--pm-space-3`)                                                              |
+  | a chip's label inset                               | 4px (`--pm-space-2`)                                | 8px (`--pm-space-3`), Badge's                                                           |
+  | the remove button                                  | inside the chip's inset                             | in the chip's end, square at the chip's inner height (22px); its hit area is still 32px |
+  | the room between chips, and between lines of chips | 2px (`--pm-space-1`)                                | 4px (`--pm-space-2`)                                                                    |
+  | the field's block padding                          | 2px                                                 | 4px (`--pm-space-2`), the same as its inline padding; 2px at `sm`                       |
+
+  A chip stands the field's padding from the field's edge on every side, and the same distance from
+  the next chip. The SwiftUI and Compose chips take `radius.detail` in place of the pill and keep
+  their own measure.
+
+- 65d8aa1: `ChoiceCard` takes `invalid` and `id`, and a `FormField` governs it as it governs `RadioGroup`:
+  the field's label names the group, its error describes it and marks it invalid, and its `id` is on
+  the group, so an `ErrorSummary` link to a choice the form refused puts focus on the first card.
+  An invalid group draws every card that is not chosen in the danger border, on every platform.
+- 580430e: `CitationSource.href` is optional. A source with no address, such as a file the reader uploaded,
+  draws its Citation mark as text with no link and no preview, and its SourceList title as text with
+  no glyph. A source with an `href` draws as before.
+- 914864d: CodeBlock takes an optional `language` (`'ts'`, `'python'`, a fence's info string) and draws the
+  code's comments, keywords, strings, numbers, function names and punctuation in the theme's code
+  colours. Diff's `lines` form takes the same `language`, ToolCall takes `inputLanguage` for a
+  string input, and Markdown and RichTextContent pass a fenced block's language on. A CodeBlock
+  with no `language`, or with one the system does not highlight, draws exactly as before.
+
+  The code colours are roles every pairing already has: a comment in `text.muted`, a keyword in
+  `danger.text`, a string in `success.text`, a number in `warning.text`, a function's name in
+  `info.text` and punctuation in `text.secondary` (`CODE_COLORS` and `CODE_TOKEN_KINDS` in the
+  theme). The contrast law holds each on the code surface, so a pairing emits no new custom
+  property.
+
+  `@polymorph/engine/syntax` is the highlighter, and each foundation re-exports it:
+  `codeLanguage`, `loadCodeLanguage`, `codeTokens`, `codeLines` and `CODE_LANGUAGES`. The
+  tokenizer and each language's grammar are fetched the first time that language is asked for, so
+  a page that never sets `language` loads neither. The first render is plain, on the server and in
+  the browser, and the colours arrive when the grammar does. `useCodeTokens` in `@polymorph/react`
+  is the hook the React members read the runs with.
+
+  On iOS and Android, `language` and `inputLanguage` are in the contracts and draw nothing: the
+  native members draw code in one colour.
+
+  In Vue, a CodeBlock's code no longer starts with the template's indentation.
+
+- 18b7907: The theme sheet tells the browser each mode's `color-scheme`, so what the browser draws follows
+  the mode: a scrollbar, a date field's picker, a text field's autofill and the canvas under the
+  page. Before, a page in dark mode had the browser's light scrollbar. An inverse region declares
+  the other mode's scheme.
+
+  An empty `MultiSelect` or `TagInput` starts its text at `Input`'s inset, and a `MultiSelect`'s
+  chevron sits where `Select`'s and `Combobox`'s do. Before, both were at a chip's distance from the
+  edge, so the placeholder and the chevron did not line up with the field beside them. Chips keep
+  their place. On iOS and Android the placeholder and the entry start at Input's inset
+  too.
+
+- e3b1237: A ContextMenu's surface lays out as the parent's own child. The member wraps its child in a span
+  with no box, and a parent's rules for its children matched the span: in a Grid, a wrapped Card took
+  one column of twelve. The child now takes from the span what places and sizes it as an item (its
+  grid area, flex sizing, order, alignment and inline size), unless its own recipe sets those. The
+  spec says the member draws that span, where it said it draws no wrapper.
+- 2ecaf72: ConversationPage keeps its thread and composer when the aside arrives, leaves or moves between
+  the split and the drawer: a draft the application does not hold, the focus in the composer and
+  the thread's scroll position stay. The page's body is always a SplitPane, and a SplitPane whose
+  `end` holds nothing (`null`, `undefined` or a boolean in React, an empty `end` slot elsewhere)
+  draws its start pane alone, with no separator, filling the split. Its floors are measured again
+  when the separator arrives. In the Angular foundation, `watchMeasured` compares a watched list
+  value by value, so an effect that watches several values, one of them read from a slot, runs when
+  one of them changes and not after every render.
+- 879360f: Dashboard's stat row is two across below `52rem` on the web, and below `44rem` in SwiftUI and
+  Compose, where it followed Grid's rule and fell to one stat per row below `28rem`. Three stats no
+  longer fill a phone's first screen before the first panel. A stat's figure steps down to fit its
+  half-width card rather than break, so the numbers stay whole. What changes for a consumer: a
+  Dashboard on a phone, or in any page narrower than that line, draws its stats two to a row (two
+  side by side, three as two and one, four as two and two). The web's line is `52rem`, not the
+  body's `44rem`, because four across between the two leaves a card narrower than a label of three
+  words and its icon, and the label takes three lines. Nothing else moves, and Grid itself is
+  unchanged.
+- aa78213: `DataTable` fits the width it is given. A column may say `width: 'fill'`: it takes the room the
+  other columns leave and wraps its text there. The new `overflow` prop says what the table does in
+  a container narrower than its columns: `'fit'`, the default, lets the fill columns give their room
+  up first, down to a floor of two of `--pm-space-10`, before the table pans; `'scroll'` keeps every
+  column at its own width and pans. Every other column keeps its own width, so a short value is
+  never broken to make room. A table written without `width` draws as before.
+
+  Each data header and cell now holds its content in one `<span>` box, which carries the column's
+  `data-width`; the root carries `data-overflow`. The types `DataTableColumnWidth` and
+  `DataTableOverflow` are exported. On iOS and Android the column's `width` and the table's
+  `overflow` are fields of the contract that the SwiftUI and Compose tables do not draw.
+
+- 019a84e: A `DataTable` column may take a `hideOrder`. In a `fit` table that does not fit once its fill
+  columns are at their floor, such columns leave one at a time, the lowest order first, and of two
+  with the same order the one further along the row first; they come back in the reverse order once
+  the table's own region has room for them. The sorted column never leaves; the first column leaves
+  like any other when it has a `hideOrder`, so a table whose first column is an id or a date keeps the
+  column that names its rows. A table that still does not fit pans. A column that has left is not
+  drawn, header and cells together, and its data is drawn nowhere else. In `scroll` no column leaves.
+  A table whose columns carry no `hideOrder` draws as before.
+
+  The agent bridge reads the columns that have left as `hidden`, by key. The engine exports
+  `fitTableColumns`, which every renderer's DataTable measures with. On iOS and Android `hideOrder` is
+  a field of the contract that the SwiftUI and Compose tables do not draw.
+
+- d6d223e: A `DataTable`'s pager and bulk bar stand the pane inset, 16px at standard density, in from the edge
+  of the panel or page the table sits on, as the table's first and last cells do. The pager takes it
+  on its sides and below it, where its words ended at a panel's edge and a rounded corner cut them;
+  the 12px above it is unchanged. The bulk bar takes it above it and on its sides, where it had none;
+  the 8px under it is unchanged. Inside a `Card` they take nothing more, because the card's own inset
+  is already round them. The SwiftUI and Compose tables are unchanged.
+- a13c382: `DataTable` columns can be resized. Passing `columnWidths`, even as an empty record, gives each
+  column but a `fill` one a separator at its header's end, which a reader drags or moves with
+  SplitPane's keys: the arrows by two hundredths of the region, PageUp and PageDown by a tenth, Home
+  and End to the least and the most width. The table stores nothing: it calls
+  `onColumnWidthsChange` with the widths, in pixels by column key, when the reader lets go and after
+  each key step, and draws them once the application passes them back. Every column keeps at least
+  one of `--pm-space-10`, or its own width when that is less. Below a phone width there are no
+  separators and the columns take their own widths. `messages.resizeLabel` names a separator from
+  its column's header; the default is "Resize {header}".
+
+  The grid gives a header's separator the tab stop after the header's and leaves its keys to it.
+  `Table.Header` takes `end`, drawn in the cell after the content and the sort control, where
+  DataTable draws the separator. The engine exports `beginColumnDrag`, `columnDragWidth`,
+  `columnSpan`, `columnWidthForKey`, `endColumnDrag` and `markColumnSeparators`. On iOS and Android
+  `columnWidths`, `onColumnWidthsChange` and `resizeLabel` are fields of the contract the SwiftUI
+  and Compose tables do not draw.
+
+- d7cc4f5: A `DataTable` column may state its width: `width: 'sm'`, `'md'` or `'lg'` makes its content one,
+  two or three of `--pm-space-10` wide in `fit` and in `scroll`. Its text wraps at that width,
+  content that cannot wrap widens the column, and the column takes spare room only after the
+  others. `DataTableColumnWidth` is now `'fill' | 'sm' | 'md' | 'lg'`; a table that states no width
+  draws as before. The SwiftUI and Compose tables do not draw the new values.
+- af516c0: DetailPage takes `media`, the entity's picture: an Image, or a Carousel of them, drawn after the
+  back control and before the header at the width of the page's content box, at the picture's own
+  ratio, with the page's gutter above the header. It carries `data-detail-page-part="media"`. The
+  SwiftUI and Compose DetailPage draw it in the same place, in every load state. A page without
+  `media` draws as before.
+- 2a5139a: A figure never breaks inside itself. A Stat's value, and the value in a DonutChart's centre, is
+  one line in every renderer: when it is wider than its box at its size, it is drawn a step of the
+  type scale smaller (Stat: `text.3xl`, `2xl`, `xl`, `lg`; DonutChart's centre: `text.2xl`, `xl`,
+  `lg`), and when even the last step is too wide, at that step scaled down to the box. Before, a
+  Stat in a narrow card inside AppShell broke "JP¥158,460" into "JP¥158,46" and "0", and SwiftUI
+  and Compose wrapped a long value onto a second line.
+
+  What changes for a consumer: a value that fits draws as before. A value that did not fit is now
+  smaller and on one line, and the stat keeps the height of one whose value fits. A delta's value
+  no longer wraps. DonutChart's centre is now text laid out over the ring, in the square inscribed
+  in its hole, with the label under the value, where the label could be drawn over a tall value
+  before. The engine's `DonutCenterDrawing` gains `width`, that square's side; `labelY` is kept and
+  no member reads it. No prop is added.
+
+- ac7db46: FilterBar with `fold`, while wide, lines up its filters' labels: each filter sits at the top of
+  its line, where it was centred, so a FormField around a Slider that shows its value, taller by
+  that line, no longer puts its label above the others. The SwiftUI and Compose FilterBar now lay
+  out a wide bar that folds as the web does: each filter a compact field of one width
+  (`space.10 × 2`), or the width it needs when it cannot be that narrow, at the top of its line. On
+  Android each filter took the whole line on a tablet before, and the filters stacked.
+- d683eed: A FilterBar with `fold="narrow"` keeps a filter that holds a date field (DatePicker,
+  DateRangePicker, TimeInput and the other fields whose segments carry `data-segment`) at its own
+  width while the filters are in the row. At the compact width a range of two dates overflowed its
+  field and was drawn over the next filter. Every other filter keeps the compact width.
+- b2ffd88: FilterBar can fold its filters behind one control: one optional prop, `fold`. `fold="narrow"`
+  keeps the filters in the row from a `36rem` bar, as compact fields of one width, and below it
+  puts them behind an outline "Filters" Button that opens them in Popover's sheet presentation (a
+  bottom sheet on a phone, a panel anchored to the Button where there is room). `fold="always"`
+  folds them at every width. The search field, the clear control and the result count stay in the
+  row, so the clear control still says that something is filtered. The bar measures its own width,
+  so a bar in a narrow pane folds whatever the window. Without `fold` the bar is unchanged.
+
+  The filters in the panel unmount when it closes, so each holds its value in the application
+  (`value` with `onChange`), as a records screen's filters already do.
+
+  `messages` takes its keys one at a time: each key is optional, and a key left out keeps its
+  English default. It gains `filters`, the fold control's label ("Filters"). Code that passes every
+  key is unchanged.
+
+  SwiftUI: `PMFilterBarProps` takes `fold: PMFilterBarFold?`, and every field of
+  `PMFilterBarMessages` is optional. Compose: `PMFilterBar` takes `fold`, and every field of
+  `PMFilterBarMessages` is optional with a `null` default. Both platforms open the filters in
+  `PMPopover` with `presentation = .sheet`: a sheet on a phone, anchored on a tablet. A Kotlin call
+  to `PMFilterBar` that passes its arguments by position needs names, because `fold` comes first.
+
+- 91e2e44: In a FilterBar with `fold="narrow"`, a filter that is or holds a SegmentedControl or a RadioGroup
+  keeps its own width in the row, as a date field does, so its options are no longer cut to a letter
+  and an ellipsis at the compact width.
+- d6d223e: A `FilterBar`'s `search` starts at the field's own width and takes the room the row has left, up
+  to four of `--pm-space-10` (384px at standard density), so a placeholder of three words is read
+  whole where the row has room. It grows from the field's own width, so it never sends a filter to
+  the next line that fitted beside it before. The result count's auto margin takes what the field
+  leaves. The FilterBar now draws the field inside a `<span>` of its own, the `.search` part, in
+  every renderer; a FilterBar with no `search` draws no such element. A test that read the search
+  field as the row's first child reads one level deeper. Below a `36rem` bar the search takes a line
+  of its own, whole, as before.
+- 452e529: A Grid that has folded to half its columns gives a last cell that is alone on its row the whole
+  row. Three Cards at `columns={3}` draw as two and then one at full width in a container between
+  `28rem` and `44rem`; before, the third sat at half width beside nothing. At the full count and in
+  one column nothing changes.
+- d6d223e: `Heading` takes `size`, `'xl'`, `'lg'` or `'md'`, the step it is drawn at where that is not its
+  level's: `xl` is level 2's (`text.xl`), `lg` level 3's (`text.lg`) and `md` level 4's (`text.md`
+  at `text.xl`'s weight). The level still decides the element, `<h2>` to `<h4>`, and the page's
+  outline; the size decides only the drawn step. A section's heading in a narrow column or on a
+  card is a level 2 drawn at `md`, so an application no longer picks a lower level for its look and
+  breaks the outline. Without `size` a heading draws as before. A Heading given `size` carries
+  `data-size` beside its `data-level`.
+
+  SwiftUI's `PMHeadingProps` and Compose's take `size` after `id`, and draw the step of the level it
+  names. `@polymorph/react-ui` exports the `HeadingSize` type, and the `CardSize` type for Card's
+  `size`.
+
+- 8d7fdfd: Image takes `onClick`. With it the frame is a `<button type="button">` named by `alt`, with the
+  shared focus mark on its edge and at least the hit target's size, and it carries `data-pressable`.
+  A Lightbox or a Dialog that takes an Image as its `trigger` hands it the press, as it hands one
+  to a Button, so `<Lightbox trigger={<Image … />}>` opens from the picture. A pressable Image with
+  an empty `alt` warns in development. The SwiftUI and Compose Image take `onClick` too, and read
+  the overlay's opening action as Button does, so an Image is a Lightbox's trigger there as well.
+  An Image without `onClick` draws as before.
+- 8d7fdfd: An Image with no size given now draws a picture that has no size of its own, such as an SVG with a
+  view box and no width or height, as wide as its container at the picture's ratio. Before, the
+  frame was the picture's own box, which such a picture does not have, and it was drawn at 0 by 0.
+  Lightbox draws its pictures through Image, so such a picture now fills the window as far as its
+  ratio allows, where the dialog opened empty before. The frame carries `data-sizeless` while it
+  holds one. A picture with a size of its own draws as before.
+- 88cfb4b: ListPage takes `body`, `'panel'` or `'bare'`. `'panel'` is the default and draws what the page drew
+  before. `'bare'` draws no surface, border, shadow, radius or clip around the body, so a `Grid` of
+  Cards sits on the page, flush with the page's content box. Cards do not nest, and the body panel is
+  Card's surface, so a collection of cards belongs in a bare body. The empty state of a bare body is
+  drawn on the page too. The root carries `data-body="bare"` while the body is bare, and the body
+  region carries `data-list-page-part="body"`. The SwiftUI and Compose ListPage take the same prop
+  (`PMListPageBody`) and draw every load state of a bare body on the page.
+
+  The React Card warns in development when it mounts inside another Card, or inside a ListPage's
+  panelled body, and names the way out: a Stack inside a Card, `body="bare"` on the ListPage.
+
+- d6d223e: A `List` row too narrow for its text beside its meta and its trailing part sends those two to a
+  line of their own at the row's end, and the text takes the whole first line beside its leading
+  part. Before, the meta and the trailing part kept their place and left the text a word a line, and
+  a long word broke inside itself. The text column asks for a measure of two of `--pm-space-10`,
+  never more than three fifths of the row; a row with room for it draws as before. A `List.Item` now
+  draws its meta and its trailing part inside one `<span>`, the `end` part, in every renderer, so
+  the two wrap together; an item with neither draws no such element.
+
+  A `List.Item`'s `description` is two lines at most and ends in an ellipsis. Before, it wrapped
+  to any number of lines. The whole text stays in the document, so it is still the item's
+  description to assistive technology.
+
+  Inside a `Card`, a List that is the card's child reaches the card's edges: its rules and its
+  hover and current fills cross the whole card, and a row's sides take the card's inset, so a row's
+  text starts where the card's title does. A padding patch on the Card, a padded layout, an
+  `Inline` or a `Grid` between them keeps the List inside its own box. The SwiftUI and Compose rows
+  draw the whole description and do not wrap their meta.
+
+- 35c0818: More members move as `design/motion/motion.md` binds them, the same way on every web renderer.
+  Each motion is still instant at the `none` temperament and under reduced motion.
+
+  - `Switch`'s thumb springs to its new place on the `switch.thumb` spring. It used to ease on a CSS
+    transition, which starts again from rest when a person toggles the switch mid-move; the spring
+    carries its speed into the reversal. In a right-to-left page an on Switch holds its thumb at the
+    track's left end; it used to sit past the track's right edge.
+  - `Tabs`' rule springs to the current tab on the `tabs.indicator` spring in the Vue, Svelte, Solid,
+    Angular and element renderers, as React's does. It used to ease on the transition Zag's machine
+    writes, which the recipe now turns off.
+  - `Checkbox`'s indeterminate dash pops in and fades out as the tick does, and a change between
+    tick and dash pops the new glyph in. An indeterminate box that was unchecked used to fade out a
+    tick. The glyph is drawn inside a new `span` in the indicator.
+  - `Carousel`'s current dot widens and narrows on the state-feedback timing. A composed colour
+    transition used to replace the dot's own, so the width changed at once.
+  - `AppShell`'s rail folds as `appshell.sidebar` binds it: the rows' words fade out over half the
+    column's move, then the column narrows and each glyph and the avatar move with it. Opening,
+    the column widens with them and the words fade in over the last half of its move. The words
+    used to vanish at once, and the glyphs jumped to the middle of a rail that had not narrowed
+    yet. Under reduced motion the words still fade and the column changes width at once; it used
+    to animate. A rail drawn folded or open does not move.
+  - A toast that slides into a gap starts where it is on screen after the window has been resized
+    since the last change. It used to start from where it was drawn before the resize.
+
+  `@polymorph/engine` exports `followPlace(mark, binding)` from its root, which springs an
+  always-present mark from where it is on screen to the place its stylesheet or machine gives it.
+  It is not for application code.
+
+- 5e97eb7: Members that drew a change with no motion now move as `design/motion/motion.md` binds them, on
+  every web renderer. Each motion is still instant at the `none` temperament and under reduced
+  motion, and nothing moves on a member's first draw.
+
+  - `SegmentedControl`'s chip slides from the segment it left to the one chosen, at the surface
+    duration (the new `segmentedcontrol.chip` binding). `ModeSwitch` and `ArtifactPane`'s switch
+    take it with the track. A change during the slide starts from where the chip is on screen.
+  - `Checkbox`'s check, `RadioGroup`'s dot and `ChoiceCard`'s glyph fade out at the control exit
+    duration when the choice is undone. They used to disappear at once while their enter played.
+  - `Banner`'s close button plays `Alert`'s departure: the words fade, then the row closes.
+    `onDismiss` now runs once the row has closed, not on the press, and the Banner draws its
+    content in an inner panel, so a test that read the Banner's children directly reads one level
+    deeper.
+  - `ErrorSummary` enters with a short slide and fade, so a summary that appears on a failed submit
+    is seen to arrive.
+  - The toast stack slides into the gap a leaving card leaves. It used to jump: when the top card
+    left, the cards below it dropped and slid back up, and when the bottom card left, the cards
+    above it jumped down. In the Vue, Svelte, Solid, Angular and element renderers, a toast raised
+    after the viewport is drawn now plays its enter, and `FileUpload`'s rows enter and slide into a
+    removed row's gap, as React's do.
+
+  `@polymorph/engine` exports `slideIndicator(indicator, item)` from its root, which starts an
+  always-present marker at the item it marked and lets the marker's own CSS transition carry it to
+  the new one, and `reflowPlace(element)` from `@polymorph/engine/motion`, which the foundations'
+  reflows read. Neither is for application code.
+
+  An overlay plays its enter and exit only when its `open` changes on a mounted member. An
+  application that keys a `Command` or another overlay on its content mounts it already open and
+  unmounts it while open, so it never plays either: keep one mounted member and change what it
+  shows.
+
+- 3abe699: Spacing between regions is one step of the space scale smaller on a narrow screen, so a phone's
+  screen spends less of its width on margins and insets. A padding, gap or margin between regions
+  of step 6, 7 or 8 goes one step down; step 5 and under, and steps 9 and 10, stay. Sizes and the
+  spacing inside a control do not change.
+
+  The members step in a container narrower than `30rem`, the phone register's line, and answer the
+  nearest container around them, never the window. A page archetype is that container, and its
+  content box is its reading measure, so the line is under every page's measure at every density
+  (the smallest is FormPage's at compact density, 518px): a form on a desktop keeps its wide title
+  and Card insets, and a page in a narrow region of a wide monitor steps as a phone does. A member
+  with no container around it keeps its wide spacing. A page archetype steps its own padding and
+  gutter at `40rem` and `28rem` of the region around it.
+
+  This is a visible change on narrow screens. Nothing changes for a member in a container `30rem`
+  or wider, or for a page in a region `40rem` or wider. No prop, export or arrangement changes. The values at standard density, with the surface inset
+  every shipped system assigns (`space-6`):
+
+  | Where                                                                                                                             | Wide       | Narrow, before | Narrow, after                      |
+  | --------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------- | ---------------------------------- |
+  | a page's inline padding (ListPage, FormPage, DetailPage, SettingsPage, Dashboard, SearchPage, MasterDetailPage, ConversationPage) | 32         | 24             | 24 below `40rem`, 16 below `28rem` |
+  | a page's block padding                                                                                                            | 24         | 16             | 16                                 |
+  | a page's content gutter (the first six; the other two are already 16)                                                             | 24         | 24             | 16                                 |
+  | AppShell `contentLayout="page"` padding                                                                                           | 48         | 32             | 32, the inline 16 below `28rem`    |
+  | AppShell topbar and dock inline padding, window under `28rem`                                                                     | 24         | 24             | 16                                 |
+  | a page's title (PageHeader, DetailPage, AuthPage's card), where the page's content is under `30rem`                               | `text.2xl` | `text.2xl`     | `text.xl`                          |
+  | PageHeader's padding under it                                                                                                     | 24         | 24             | 16                                 |
+  | Card's inset (`size="md"`), and the rows of SettingsRow.Group, in a container under `30rem`                                       | 24         | 24             | 16                                 |
+  | Stack, Inline and Grid `gap`, `p`, `px`, `py` of 6, 7, 8, given or patched                                                        | 24, 32, 48 | 24, 32, 48     | 16, 24, 32                         |
+  | a full-screen Dialog's and a Dialog sheet's padding, below `30rem`                                                                | 24         | 24             | 16                                 |
+  | the room above a phone Dialog's footer                                                                                            | 24         | 24             | 16                                 |
+  | the toast stack's bottom inset, below `30rem`                                                                                     | 24         | 24             | 16                                 |
+  | Hero's block padding                                                                                                              | 48 / 32    | 48 / 32        | 32 / 24                            |
+  | EmptyState's padding                                                                                                              | 48 / 24    | 48 / 24        | 32 / 16                            |
+  | AuthPage's card inset (Card's and its own)                                                                                        | 36         | 36             | 16                                 |
+  | AuthPage's column and card gaps                                                                                                   | 24         | 24             | 16                                 |
+  | AuthPage `layout="illustrated"` below 680px: gutters, masthead padding, card gap                                                  | 24, 32, 32 | 24, 32, 32     | 16, 16, 24                         |
+  | DescriptionList's horizontal column gap; SettingsRow's gap beside the control                                                     | 24         | 24             | 16                                 |
+  | ChoiceCard's option, FileUpload's zone and ImageEditor's dropzone padding                                                         | 24         | 24             | 16                                 |
+  | ChatThread's gap between turns; vertical Tabs' gap; DataTable's empty padding                                                     | 24         | 24             | 16                                 |
+
+  A Dialog's and a Drawer's body is now a container below `30rem` of window, so on a phone what
+  they hold measures the body and takes the narrow steps. On a wider window the panel's width is
+  its size, a measure as a page's is, so a Card or a Stack in a desktop Dialog keeps its wide
+  steps. The columns of a wide page (DetailPage's
+  aside, Dashboard's regions, the panes of MasterDetailPage and SplitPane) are not containers, so
+  cards side by side keep one inset.
+
+  The theme emits one new token, `--pm-inset-surface-narrow`: the surface inset one step down when
+  the system assigns it step 6, 7 or 8, and the same step otherwise. A system's inset exception on
+  the surface class moves it with the class. It is a CSS token; the token document and the native
+  token sources do not carry it.
+
+  What to check after upgrading: a screen that relied on a Card's or a Stack's wide spacing on a
+  phone now has less of it. Nothing needs to change in application code. A screen that needs the
+  wide spacing in one place climbs the exception ladder (`docs/rules.md`) as for any other
+  spacing decision.
+
+- d6d223e: `PageHeader`'s text and `DetailPage`'s identity are as wide as their title on one line at
+  least, and take the room the actions leave. A description, or DetailPage's `meta` row, adds
+  nothing to that width: it fills the column and wraps there. So:
+
+  - The actions keep their place beside a long description, where the description pushed them
+    under the title.
+  - A title that fits beside the actions stays on one line. One that does not takes the whole line,
+    and the actions go under it. Before, DetailPage's identity grew from a basis of three of
+    `--pm-space-10`, so a title of three words wrapped beside its actions on a page with room for it
+    on one line, and a long title wrapped beside them.
+  - With a description, or a `meta` row, the text column is at least two and a half of
+    `--pm-space-10` wide (240px at standard density), or the whole row where that is narrower, so on
+    a phone a wide action goes under the text and does not leave the description three words to a
+    line. One icon button still fits beside it.
+
+  With `titleEdit`, the field opens in the title's own cell: the `<h1>`, clipped to nothing for
+  the eye and still read by a screen reader, keeps the width it asked for beside the edit control,
+  and the field fills that width. The header asks for the same width with the field open or closed,
+  so the actions do not move when the field opens. No prop changes. The SwiftUI and Compose headers
+  are unchanged.
+
+- 8cd1852: PageHeader takes `backLabel` and `onBack`. Given together, they draw the page's way back on a row
+  of its own above the title: a ghost, neutral, small Button with the `back` icon, named
+  `backLabel`, `--pm-space-2` above the title and before the `<h1>` in the document, where
+  DetailPage draws its own. With neither, or one of them, nothing is drawn and the header is drawn
+  as before.
+
+  ListPage, Dashboard, FormPage, SettingsPage, SearchPage and ConversationPage take the same two
+  optional props and hand them to their PageHeader. MasterDetailPage takes them as `pageBackLabel`
+  and `onPageBack`, because its `backLabel` and `onBack` are the way from the detail to the list; in
+  its one-pane arrangement with the detail alone, both ways back are drawn. DetailPage's way back,
+  and MasterDetailPage's way to the list, are drawn by the same part as PageHeader's, so all of them
+  draw alike; neither changes what it draws. The DetailPage back's box carries
+  `data-detail-page-part="back"`, and PageHeader's `data-page-header-part="back"`.
+
+  The SwiftUI and Compose renderings take the same props and draw the same Button above the title.
+  A page pushed onto a navigation stack whose bar draws the system's Back passes neither. An app
+  that put a "Back" Button in a Dashboard's or a MasterDetailPage's `actions` can move it to these
+  props.
+
+- d8890a6: PhoneInput never cuts the calling code. The country has a floor that shows a code of four
+  characters with its plus sign, beside the number's floor of fourteen digits. A row that holds both
+  stays one line, the country taking the room first, as before; a narrower row, such as a sign-in
+  card on a phone or a card on a 320px page, now wraps: the number goes under the country and each
+  is as wide as the row, where before the country shrank until its code was cut ("+4…"). A field
+  narrower than the number's floor no longer scrolls sideways. The SwiftUI and Compose PhoneInput
+  lay out the same row, with both floors growing with Dynamic Type and the font scale.
+- 0449025: `PhoneInput`'s number keeps room for fourteen digits, the longest national number E.164 allows,
+  on every platform. On a phone the country took more than half the row and the number held about
+  ten digits. The number's floor is now nine text-entry ems (nine of the field's type size on iOS
+  and Android) and its padding, and the country gives up the row's shortfall first, so on a phone it
+  shows its calling code and the start of its name. Wider rows are unchanged.
+- d0c1320: `PromptInput` takes `suggestedPrompts`, a list of prompts the reader can start from. They are
+  drawn as one row of `outline/neutral/sm` Buttons above the composer while its field is empty, a
+  group named `messages.suggestedPrompts` ("Suggested prompts") at every width, which scrolls
+  sideways inside itself when it does not fit. A press writes the prompt into the field, as one
+  `onChange` with the whole prompt, and moves focus there with the caret at the end; it sends
+  nothing, so the reader edits and sends it as their own words. The row is not offered while the
+  field holds words, so a press never writes over what the reader typed, and it leaves once a prompt
+  is in the field. The Buttons are disabled while a reply streams. On iOS and Android it is the same
+  row, in a horizontal scroll view; on iOS the press also moves VoiceOver to the field. A row of
+  Buttons in an `Inline` inside a horizontal `ScrollArea` can move to it.
+- c87f593: RadarChart draws its axis names inside its own box. The outer radius is now the largest that
+  leaves each name room past its spoke on both axes, where it was half the plot's shorter side, so
+  the top name no longer draws over whatever sits above a chart that is not in a padded panel. The
+  polygon is smaller by the room its names take: by a line and the 8px offset in a plot whose
+  height binds. The plot's svg no longer lets its overflow show. The SwiftUI and Compose
+  RadarCharts take the same radius from the same estimates.
+- 09e2b59: A Dialog's, a Drawer's or a Popover sheet's body that scrolls is a tab stop while it overflows,
+  a `group` named by the title (by `label` for the Popover), and draws the focus mark inside its
+  edge. A reader who cannot point now reaches and scrolls a long body that holds no control, which
+  axe reported as `scrollable-region-focusable`. A body that fits is unchanged.
+- 3d97085: A `SearchInput` with a `shortcut` is as wide focused as at rest. While the field has focus the
+  shortcut hint is hidden and keeps its room in the field, where it used to leave the layout: in a
+  `FilterBar`, the field went from 194.6px to 173px on focus and every filter after it moved 21.6px.
+  The hint is still removed while the field holds a value, so the clear button takes its place, and
+  while it is disabled. `data-shortcut` is still present only while the hint shows.
+- 3caa094: SearchPage takes `stickySearch`. With it, the search landmark, the field with its filters, stays
+  at the top of the box that scrolls while the results scroll under it, on the page's background,
+  and a result that takes focus is scrolled into view below it. The root carries
+  `data-sticky-search` and the measured `--pm-page-search-block`. Without the prop the page is
+  unchanged. The SwiftUI and Compose SearchPage take the prop and draw nothing for it: the field
+  scrolls with the page there.
+- 4db4e84: A `SegmentedControl` offered less than its natural width no longer cuts a label. First its
+  segments' side padding gives way, equally on both sides, down to `--pm-space-3`. Then a column is
+  never narrower than its own label at that padding, so where equal shares would cut a long label,
+  its column keeps that width and the short labels share what is left. Where the labels do not fit
+  the track even then, the track pans sideways inside the width it is offered: every label stays
+  whole with `--pm-space-3` on each side and its icon at full size, no scroll bar is drawn, the arrow
+  keys bring the focused segment into view, and a touch or a trackpad pans. No label ends in an
+  ellipsis. Six short labels such as aspect ratios fit whole in a phone's settings row, and a
+  `ModeSwitch` in a `SettingsRow` on a phone draws "System" whole. A control whose segments fit at
+  the designed padding draws exactly as before, its segments equal.
+
+  A segment's corner is the track's, `--pm-radius-control`, so the focus mark on a segment follows
+  the track's corner, and the chip's corner is the track's less the chip's 2px inset, so the two
+  corners share a centre. Both were `--pm-radius-sm`: in the reference system the segment's corner
+  moves from 4px to 8px and the chip's from 4px to 6px, and a system with a larger control radius no
+  longer draws a square chip in a round track.
+
+  The control takes no new prop. The SwiftUI and Compose members are unchanged: they share the width
+  equally and cut a label at the designed padding.
+
+- c8ed0d9: Selected rows, days, commands and navigation items are one step deeper in every light theme that
+  has a hue. `selection.bg`, `selection.surface` and their hover steps are now the accent wash
+  placed past `bg.subtle` as well as past the surfaces. A navigation rail is `bg.subtle`, and in
+  light mode its current item had the rail's own lightness, so an accent with little chroma marked
+  nothing: in pebble/umber the selected fill moves from `#f8f4f0` to `#f0eae3`.
+
+  Dark themes do not change, and a system with no hue still selects with its ink. The wash law
+  holds `selection.bg` and `selection.bgHover` at least ΔL 0.025 past `bg.subtle`. Text on a
+  selected fill keeps its colour and still clears the contrast floors. The Swift, Kotlin and Dart
+  token sources carry the new values.
+
+  A guest pairing that pins a colour drawn on a selected fill is judged against the deeper fill and
+  may need its pin moved.
+
+- 7d142f9: A SettingsRow whose control does not fit beside its label stacks on every platform. On the web the
+  row already wrapped, but a SegmentedControl (and so a ModeSwitch at `md`) kept its widest label
+  times its count as its least width and ran past the card at a phone's width. Its track is now
+  never wider than its container: offered less than its natural width, its padding gives way, and
+  where its labels still do not fit the track pans sideways with every label whole (SegmentedControl's
+  note in this release). The SwiftUI and Compose members already shared the width, cutting a label
+  that does not fit.
+
+  SwiftUI and Compose: `PMSettingsRow` moves its control under the label, at the row's start and at
+  most the row's width, when the room beside the control is less than the text column's basis
+  (twice `space.9`, the web's). At the largest text size on iOS and at a large font scale on Android
+  the label no longer wraps a letter to a line, and the control no longer runs past the screen.
+
+- d6d223e: The rows of a `Menu`, `ContextMenu`, `SplitButton`, `Select`, `Combobox` and `MultiSelect` drawn
+  as a bottom sheet, in a window narrower than `30rem`, are pressed with a thumb, so they are taller
+  and stand further in. At standard density:
+
+  |                                                                            | Before                          | After                                                                                                                          |
+  | -------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+  | a row's height (a Select's, Combobox's or MultiSelect's: its least height) | 32px (`--pm-control-height-sm`) | 40px (`--pm-control-height-lg`)                                                                                                |
+  | a row's side padding                                                       | 8px (`--pm-space-3`)            | 12px (`--pm-space-4`), so with the list's 4px a row's words start 16px from the sheet's edge, where a phone page's words start |
+  | a group label's padding, Menu's, ContextMenu's, SplitButton's and Select's | 4px 8px                         | 8px 12px 4px                                                                                                                   |
+  | the list's top padding, Menu's, ContextMenu's, SplitButton's and Select's  | 4px                             | 8px (`--pm-space-3`), so the first row clears the sheet's rounded corners                                                      |
+
+  A Menu's, ContextMenu's or SplitButton's row keeps its height in a list longer than the sheet's
+  cap, and the list scrolls. Before, the rows of a long list shrank to their line of text, 21px,
+  before anything scrolled. The popover above `30rem`, and `presentation="popover"`, draw as before.
+  TreeSelect's and the date pickers' sheets are unchanged, and so are the SwiftUI and Compose
+  members.
+
+- 58936b0: Skeleton takes the shape of what it stands for. A `rect` takes `aspectRatio` in place of `size`:
+  width over height, the ratio Image takes, so a picture's placeholder is the picture's box and
+  nothing moves when the picture arrives. It is as wide as `width` gives (the full width by
+  default) and carries `data-ratio`. `width` also takes a share of the width that holds the
+  skeleton: `'quarter'`, `'third'`, `'half'`, `'twoThirds'` or `'threeQuarters'`, so a paragraph's
+  placeholder can end on a shorter line. The SwiftUI and Compose Skeleton take the same values
+  (`PMSkeletonWidth.twoThirds`, `aspectRatio`). Existing calls draw as before.
+- eb439e6: `Slider`'s track asks for `--pm-space-10` × 2, so a `FormField` holding a Slider in a row that sizes
+  its items to their content, such as a wrapping filter row, is that wide instead of its label's
+  width (33px in an 800px row). In a narrower box the slider still shrinks to the box. SwiftUI's
+  Slider takes the same width as its ideal, and Compose's as its least width when a parent measures
+  its intrinsic width. The states fixtures gain an entry with the Slider in a `FormField`.
+- d6d223e: A `SplitButton` draws as one control on every page. Its halves' inner corners and the border on
+  their seam are now set under the group, so they win over Button's rules wherever a copy of
+  Button's recipe loads. Every recipe that composes Button carries one, and on a page that loaded
+  `Link`, `Pagination` or `CursorPagination` after `SplitButton`, both halves had four round
+  corners and a border on the seam, so the control read as two buttons.
+
+  In `solid` `accent`, the chevron half no longer draws the theme's gradient. It fills with the
+  colour the gradient ends on, `--pm-accent-gradient-to`, so the fill does not start again at the
+  seam. In a theme with no gradient that colour is the accent fill, and nothing changes. The
+  SwiftUI and Compose members are unchanged.
+
+- 48acb60: SplitPane's `end` is optional. A split with no `end` draws its start pane alone, as one whose
+  `end` holds nothing does, and a renderer whose slots cannot hold nothing (Svelte's snippets,
+  Solid's children) leaves it out. A stacked split with no end gives its one pane the whole box,
+  with no room kept for a seam. SwiftUI and Compose draw the start pane alone, with no divider and
+  no dots, when `end` is `nil` or `null`.
+
+  In SwiftUI, `end` now comes after `label` in the arguments of `PMSplitPane` and
+  `PMSplitPaneProps`, because the generated initialisers take the required arguments first: a call
+  that wrote `end` before `label` writes it after.
+
+- cf20468: A Stat's spark gives way to its value in a narrow card. Where the value does not fit beside the
+  spark even at its smallest step, `text.lg`, the spark is not drawn and the value is fitted to the
+  whole row, where it was scaled down beside the spark until it could not be read (a four-stat
+  Dashboard at 375 pixels drew its values at about 2 pixels). The spark's wrapper carries
+  `data-yielded` while it gives way, and it comes back when the card widens. The row keeps its
+  height, so a row of stats keeps one height. The SwiftUI and Compose Stats are unchanged.
+- aaaee98: `Stepper`'s labels no longer break letter by letter inside `AppShell`. The shell's content region
+  breaks a word anywhere, and every member in it inherited that, so a horizontal Stepper's steps
+  shrank to one letter of their labels on a phone. A step's copy now breaks a word only where it
+  would run out of the step, so the row wraps steps onto the next line as its spec says. On iOS a
+  phone-width row insets each label by half the step gap, so two labels never meet.
+- 4d1b622: A Switch that is off draws its thumb in `--pm-text-muted`, where it was the surface colour with a
+  hairline. The thumb's position is the state's first signal, and on a dark card the old thumb, its
+  border and the track's border each measured under 1.6:1 against the card (plain with neutral),
+  so an off Switch read as a row with no control. `--pm-text-muted` measures at least 3.1:1 against the
+  track and 3.4:1 against every surface in every shipped pairing and mode, over WCAG 1.4.11's 3:1
+  for the part that shows a component's state. The same on iOS and Android. The on thumb and the disabled thumb are
+  unchanged.
+- d6d223e: A `Table`'s first and last cells in each row stand the pane inset in from the table's edges, and a
+  body row of text is as tall as a List's row. `DataTable` draws its table with this recipe, so it
+  changes the same way. At standard density:
+
+  |                                                           | Before                                                            | After                                                                       |
+  | --------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------- |
+  | first and last cells' outer side, header, body and foot   | 12px                                                              | 16px (`--pm-inset-pane`), or the card's inset inside a Card                 |
+  | a body cell's block size                                  | its content and 8px of padding above and below, 37px for one line | at least 40px (`--pm-control-height-lg`)                                    |
+  | a body cell's block padding                               | 8px                                                               | 3.5px: what a small control leaves of the 40px row, less the row's 1px rule |
+  | a row that holds a small Button, Checkbox or Menu trigger | 49px                                                              | 40px, as tall as a row of text                                              |
+  | a foot cell's block padding                               | 8px, as a header cell's                                           | 3.5px, and at least 40px tall, as a body cell                               |
+
+  Inside a `Card`, a Table that is the card's child reaches the card's edges: its rules cross the
+  whole card, and its first and last cells take the card's inset, so the first column's text starts
+  where the card's title does. A Card publishes its inset as `--pm-surface-bleed`; a padding patch on
+  the Card, a padded layout, an `Inline` or a `Grid` between them sets it to nothing. A Table or a
+  List inside a cell stays inside the cell. The columns between the first and the last keep 12px.
+  The SwiftUI and Compose tables are unchanged.
+
+- ba75907: A Table is never narrower than its columns' own widths, at every width. Before, above a `36rem`
+  container the browser's table layout shrank the columns that can wrap until the table fit: an id
+  such as `WEB-165` broke inside itself, a column of text ran one word a line beside badge columns
+  at their full width, and the table often scrolled sideways all the same. Now a column of short
+  values keeps its values on one line, a column of long text wraps at a body cell's measure (three
+  of `--pm-space-10`, down from five), and when the columns do not fit at that, the table pans in
+  its wrapper as it already did in a narrow container. A string longer than the measure, such as an
+  address or a hash, still breaks inside its column, so the page never scrolls sideways. A table
+  whose columns fit looks as before. DataTable draws its table with this recipe, so it changes the
+  same way.
+- da3ba20: A Timeline event can open its detail or be picked, as a List item can. Each `TimelineEvent` takes
+  three optional fields with List.Item's meaning: `href` makes the title a link, `onSelect` makes it a
+  button (or runs beside the link's click), and `current` marks the event whose detail is open, with
+  `aria-current` (`page` on a link, `true` on a button) and `data-current`. The link's or the
+  button's target covers the event's row, so each event is one tab stop named by its title, and the
+  row carries `data-interactive`. The Timeline takes `onNavigate`, the routing seam for every event
+  with an `href`; without it the application's navigation given to `PageTransitions` routes the
+  click, in React and in Vue, Svelte, Solid, Angular and the elements alike, and with neither the
+  browser follows the link.
+
+  A Timeline with an interactive event draws every event on the same box: `--pm-space-2` inside on
+  every side, `--pm-space-1` between events, the rule carried through to every mark. An interactive
+  event washes in `--pm-bg-subtle` under the pointer or a press, the current one is filled with the
+  selected surface, and the focus mark is drawn on the event's edge. A Timeline whose events take
+  none of the new fields is drawn, announced and server-rendered exactly as before: no control, no
+  tab stop, no client component in React, and no entry for an agent.
+
+  An agent on the page reads the events a person can open or pick, and the current one, and chooses
+  one, as it picks a List's item (`state items`, `state current`, `action choose`). The engine's
+  `listItems`, `currentListItem` and `chooseListItem` read an `<ol>` as they read a `<ul>`.
+
+  The SwiftUI and Compose Timelines take the same fields (`PMTimelineEvent.href`, `onSelect`,
+  `current`, `PMTimelineProps.onNavigate`): an event is a `Link` or a Button on iOS and one clickable
+  node on Android, selected while current, at least the hit target tall.
+
+- d0def88: A toast raised while a Dialog, a Drawer or another modal surface is open is read, reached and
+  pressed. The toast viewport is drawn in a layer of its own, which sits at the end of the topmost
+  open modal surface (an element marked `aria-modal="true"`, or a native `<dialog>` opened with
+  `showModal()`) while one is open, and at the end of the page while none is. The layer is in the
+  top layer, so the toasts show above the surface. Before, the surface hid the viewport from assistive
+  technology with the page behind it, and its focus trap kept F8 and Tab out of it; in Vue, Svelte,
+  Solid, Angular and the elements its live regions were hidden too. The page behind the surface stays
+  hidden. Inside a surface, Escape on a toast or one of its own controls dismisses the toast and
+  leaves the surface open. The viewport is now drawn after it mounts, so a server renders none. The
+  engine exports `openToastLayer` and `toastEscape`, which every viewport uses.
+- f8c3b64: `ToolCall` and `Plan` take a `stopped` status, so a reply the reader stopped leaves no call or
+  step running. A stopped call or step draws the muted `stop` glyph, is not busy and says "Stopped";
+  a Plan's status line names a stopped step as it names a failed one. When a run is stopped, set
+  its running calls and steps to `stopped` and the steps that never started to `skipped`.
+  `messages.status.stopped` is optional, so a catalog written before it still type-checks and says
+  the English word for it. On iOS and Android the status enums gain `.stopped` / `Stopped`; a Swift
+  `switch` over `PMToolCallStatus` or `PMPlanStatus` needs the new case.
+- fd0f0b6: Every dark theme looks different: its washes are now lighter than the surfaces they sit on. A
+  wash is the tinted fill of a soft badge, an avatar's initials, an alert, a banner, a soft button,
+  a selected row and a selected list item (`accent.subtle`, `{tone}.subtle`, their hover and
+  pressed steps, and `selection.bg` and `selection.surface` with their hover steps). In dark mode
+  they were drawn at the ladder's steps 3 to 5, so the resting wash had the lightness of a card and
+  was darker than a raised surface or a popover: a soft badge or an avatar on a card looked like a
+  hole in it.
+
+  A wash's lightness is now derived from the surfaces it is drawn on (`bg.app`, `bg.surface`,
+  `bg.raised` and `bg.overlay`). In dark mode the resting wash is 0.03 lighter in OKLCH than the
+  lightest of them, and the hover and pressed steps are 0.015 and 0.03 lighter again. In light mode
+  the wash is the same distance darker than the deepest of them. Its hue and chroma are the ramp's
+  at that lightness. A law holds every pairing to it: each wash stands at least 0.025 past each of
+  those surfaces, darker in light mode and lighter in dark.
+
+  |                                                                                                      | Before                                                | After                                                                                                  |
+  | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+  | Dark washes, rest / hover / pressed                                                                  | L 0.205 / 0.245 / 0.285                               | L 0.315 / 0.33 / 0.345 in a quiet system, 0.36 / 0.375 / 0.39 in a stark one (harbor, press, terminal) |
+  | Light washes in a tinted or stark system (flint, glassmorphic, pastel, pop, harbor, press, terminal) | L 0.97 / 0.955 / 0.94                                 | one ladder step deeper, so they stand clear of the tinted page                                         |
+  | Light washes in any other system                                                                     | unchanged                                             | unchanged                                                                                              |
+  | `border.field` in dark mode                                                                          | white at 42%                                          | white at 43.5%, so a field still clears 3:1 on the lighter pressed wash                                |
+  | `border.focusSolid` in dark mode with petrol or verdigris                                            | the palette's step that cleared 3:1 on the old washes | a lighter step, the first that clears 3:1 on the new ones                                              |
+
+  Text on a wash keeps its colour and still clears the contrast floors.
+
+  **A new colour role, `neutral.subtle` (`--pm-neutral-subtle`), is the neutral wash**, derived by
+  the same rule and held by the same law. The members that draw a neutral mark on a surface read it
+  instead of `bg.subtle`: a neutral soft `Badge`, an `Avatar` with no tone and an avatar group's
+  surplus chip, `Kbd`, inline `Code` (and inline code in `Markdown` and `RichTextContent`), the chips
+  of `TagInput` and `MultiSelect`, `EmptyState`'s icon well and a neutral icon mark in `Timeline`, on
+  the web, in SwiftUI and in Compose. In light mode `neutral.subtle` is `bg.subtle`'s colour in every
+  pairing, so these members look the same. In dark mode they stand lighter than the card under them.
+  `bg.subtle` itself does not move: it stays the rail, the wells, a track and the hover fill of a row
+  or a ghost button. `PMColors` has a `neutralSubtle` field in Swift, Kotlin and Dart: code that
+  builds a `PMColors` by hand passes it. `PMTheme(tokenDocument:)` reads a document from a server
+  that has not upgraded, which has no `neutral.subtle`, with its `bg.subtle` as the neutral wash.
+
+  **A guest pairing derived from the engine moves with it** when it upgrades, with no change to its
+  file. **A palette that pins `border.focusSolid` may now be refused** by admission (`admitTheme`,
+  the Vite plugin, `polymorph theme validate`): a mid-grey ring that cleared 3:1 on the old dark
+  washes can miss it on the lighter ones. The report names the wash and the ratio. Pin a lighter
+  ring for dark mode and a deeper one for light, or remove the pin.
+
+  The native token sources (Swift, Kotlin, Dart) carry the new values. An app takes the release and
+  regenerates nothing.
+
 ## 1.0.19
 
 ### Patch Changes

@@ -1,5 +1,135 @@
 # @polymorph/registry
 
+## 1.0.20
+
+### Patch Changes
+
+- a9904b4: SwiftUI: `ProviderButton` takes `provider: .apple`, which AuthenticationServices' own
+  `SignInWithAppleButton` draws, because no Polymorph package may contain Apple's mark. The app puts
+  `pmAppleSignIn(title:onRequest:onCompletion:)` around the screen to choose Apple's title, fill
+  Apple's request and take its answer, and adds the Sign in with Apple capability to its target. No
+  other platform takes the value: the platform map's new `adds` and `lacks` say which platform draws
+  a value of a prop and why the others do not, and a screen spec, `pnpm emit` and the run-time check
+  refuse `provider: "apple"` on the web and on Android with that reason. On the web, Apple's own Sign
+  in with Apple JS button goes in a `Bespoke` zone.
+- a1135e7: `Citation` takes an optional `onNavigate(href)`, the routing seam Link has, for a source inside the
+  application. Given it, the mark opens in this tab, with no `target`, and a click with the primary
+  button and no modifier key goes to `onNavigate` with the source's `href` in place of the browser's
+  navigation; a click that opens a tab or a window stays the browser's. Without it the mark opens
+  its source in a new tab, as before. Vue listens with `@navigate`, Angular binds `(navigate)`, an
+  element dispatches `poly-navigate`. On iOS and Android `PMCitationProps` takes `onNavigate`, which
+  receives the tap in place of opening the address. A React Citation without `onNavigate` stays a
+  server component.
+- e3b1237: A ContextMenu's surface lays out as the parent's own child. The member wraps its child in a span
+  with no box, and a parent's rules for its children matched the span: in a Grid, a wrapped Card took
+  one column of twelve. The child now takes from the span what places and sizes it as an item (its
+  grid area, flex sizing, order, alignment and inline size), unless its own recipe sets those. The
+  spec says the member draws that span, where it said it draws no wrapper.
+- 73c129a: The theme plugin's `defaultSystem` option, `docs/consuming.md`, `docs/theming.md` and the system
+  card say where a first visit's mode comes from: the worn system's `defaultMode`. The plugin takes
+  no mode of its own. An application that wants a house system to open in another mode lists a
+  system document of its own, the house document under its own `name` with that `defaultMode`, and
+  names it in `defaultSystem`. Calling `setMode` on a first visit instead stores the mode as the
+  reader's choice and runs after the first paint. Nothing about the behaviour changes.
+- 97dd176: ImageEditor's spec lists `flip` and `reset` among the keys its `messages` takes, so a host that
+  translates the member's words from the spec replaces the flip and reset Buttons' names too.
+- 9fb9eb1: The SwiftUI and Compose members take their props in a meaningful order. This changes the native
+  API: every Swift call that passes more than one prop to a member writes its labels in the new
+  order, and the compiler names each argument that must move ("argument 'gap' must precede
+  argument 'children'").
+
+  **Props in the spec's order.** A generated initialiser, constructor or composable takes a
+  member's props in the contract order: a page archetype's `loadStatus` and `onRetry`, then the
+  props the web's type requires, then the optional ones, each in the order the member's spec names
+  them, and `children` last. It was the props' names in alphabetical order.
+
+  ```swift
+  // Before
+  PMButton(props: .init(label: "Save", onClick: save, size: .sm, appearance: .outlineNeutral))
+  PMStack(props: .init(children: AnyView(rows), gap: .s4))
+  // After
+  PMButton(props: .init(label: "Save", appearance: .outlineNeutral, size: .sm, onClick: save))
+  PMStack(props: .init(gap: .s4, children: AnyView(rows)))
+  ```
+
+  Kotlin calls name their arguments and need no change; a call that passed props by position binds
+  them in the new order. The registry publishes each member's `specOrder`, the props its spec names
+  in the order it names them, and `@polymorph/rules/spec-api` exports `specPropOrder`, which reads
+  it from a spec's text.
+
+  **A controlled value is the app's own state.** No native type has two levels of optionality any
+  more, and no value is wrapped: Swift's `T??` and Kotlin's `PMSome` are gone. A member whose
+  `value` may be empty (Select, Combobox, Tree, TreeSelect, Calendar, DatePicker, DateRangePicker,
+  TimeInput, MonthInput, NumberInput, DurationInput, Rating) has two initialisers, or two
+  composables: without `value` the member holds its own from `defaultValue`, and with `value: T?`
+  the app holds it and `nil` or `null` is no value. `defaultValue`, and Diff's `before` and `after`,
+  are one optional `T?`. Slider, Accordion and ChoiceCard take their value as their mode's own type,
+  and the call no longer writes the mode: `range`, `type` and `mode` are set by the initialiser
+  the value's type picks.
+
+  ```swift
+  // Before
+  PMSelect(props: .init(onChange: { store.currency = $0 }, options: currencies, value: .some(store.currency)))
+  PMSlider(props: .init(onChange: { if case .single(let v) = $0 { store.price = v } }, value: .single(store.price)))
+  PMChoiceCard(props: .init(label: "Add-ons", mode: .multiple, options: addOns, value: .multiple(store.addOns)))
+  // After
+  PMSelect(props: .init(options: currencies, value: store.currency, onChange: { store.currency = $0 }))
+  PMSlider(props: .init(value: store.price, onChange: { store.price = $0 }))
+  PMChoiceCard(props: .init(options: addOns, label: "Add-ons", value: store.addOns))
+  ```
+
+  ```kotlin
+  // Before
+  PMSelect(options = currencies, value = PMSome(state.currency), onChange = { store.setCurrency(it) })
+  PMSlider(value = PMSliderValue.Single(state.price), onChange = { (it as? PMSliderValue.Single)?.let { v -> store.setPrice(v.value) } })
+  // After
+  PMSelect(options = currencies, value = state.currency, onChange = { store.setCurrency(it) })
+  PMSlider(value = state.price, onChange = { store.setPrice(it) })
+  ```
+
+  A ChoiceCard in `multiple` mode, or an Accordion of `type` `multiple`, that starts with nothing
+  chosen passes `defaultValue: []`; a range Slider passes its pair as `value` or `defaultValue`. A
+  member's own rendering reads a held value with `props.value.or(own)` (`PMHeld`). A screen spec
+  that typed an input `ChoiceValue` types it `string` or `string[]`, as its mode takes.
+
+  **SwiftUI reads like SwiftUI.** Every member and part with a view has initialisers generated from
+  its contract (`Generated/Members.swift`) that take its props as arguments: words first and
+  unlabelled, each content slot a view builder, and `children` the trailing one. Text, Alert,
+  Banner and Collapsible also take their words as a string. The `props:` initialiser stays, and the
+  screen emitter writes it. In Compose, a member's words now lead its composable, and the same
+  members have a composable that takes their words as `text`. This is additive in use, though the
+  Compose parameter order changes with the rest.
+
+  ```swift
+  // Before
+  PMStack(props: .init(children: AnyView(Group {
+    PMHeading(props: .init(children: "Inbox", level: .level2))
+    PMText(props: .init(children: AnyView(Text(verbatim: summary)), tone: .secondary))
+  }), gap: .s4))
+  // After
+  PMStack(gap: .s4) {
+    PMHeading("Inbox", level: .level2)
+    PMText(summary, tone: .secondary)
+  }
+  ```
+
+  ```kotlin
+  // Before
+  PMText(tone = PMTextTone.Secondary) { Text(summary) }
+  // After
+  PMText(summary, tone = PMTextTone.Secondary)
+  ```
+
+- Updated dependencies [914864d]
+- Updated dependencies [3abe699]
+- Updated dependencies [9fb9eb1]
+- Updated dependencies [a050ef7]
+- Updated dependencies [c8ed0d9]
+- Updated dependencies [fd0f0b6]
+- Updated dependencies [d784a78]
+  - @polymorph/theme@1.0.20
+  - @polymorph/rules@1.0.20
+
 ## 1.0.19
 
 ### Patch Changes
