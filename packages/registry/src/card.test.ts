@@ -190,6 +190,10 @@ const card = renderSystemCard(registry)
  * not told of `stickySearch` lets a long result list scroll the search away. No
  * member's purpose on the card grew.
  *
+ * It also includes the code colours' props: `language` on CodeBlock and Diff
+ * and `inputLanguage` on ToolCall, 35 characters of prop names. A model not
+ * told of them draws a reply's code in one colour.
+ *
  * `packages/mcp/src/tools.test.ts` and `packages/mcp/transcript.test.ts` check
  * the same number from the tool that serves the card, so the three move
  * together.
@@ -202,7 +206,7 @@ const card = renderSystemCard(registry)
  * them puts a Back Button and a Refresh Button in `actions`, and on a phone
  * wraps the page in a pull to refresh of its own. No member's purpose grew.
  */
-const BUDGET_CHARS = 41_251
+const BUDGET_CHARS = 41_286
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the

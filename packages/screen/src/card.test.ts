@@ -101,8 +101,11 @@ import { VOCABULARY } from './vocabulary'
  * hold, printed as Button's are: both on SplitButton, CopyButton and
  * AvatarButton (53 characters each) and `aria-labelledby` on ProviderButton,
  * which had the other (26).
+ *
+ * It also includes the code colours' props with their types: `language` on
+ * CodeBlock and Diff and `inputLanguage` on ToolCall (62 characters).
  */
-const BUDGET_CHARS = 62_981
+const BUDGET_CHARS = 63_043
 const SUBSET_BUDGET_CHARS = 13_676
 
 /** What a host that draws forms, lists and simple pages might allow. */
