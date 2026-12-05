@@ -1,5 +1,6 @@
 import {
   Badge,
+  BarChart,
   Button,
   Card,
   ChatMessage,
@@ -32,6 +33,7 @@ import { ChatBox } from '../harness/ChatBox'
 
 const MEMBERS = {
   Badge,
+  BarChart,
   Button,
   Card,
   Checkbox,
@@ -178,6 +180,33 @@ const CHOICES = screen(
     component: 'Stack',
     props: { gap: 4 },
     children: [
+      {
+        component: 'Card',
+        props: { title: 'Cost per person' },
+        children: [
+          {
+            component: 'BarChart',
+            props: {
+              label: 'Cost per person at each venue, with flights',
+              orientation: 'horizontal',
+              mode: 'stacked',
+              size: 'sm',
+              data: VENUES.map(({ label, price }) =>
+                object({ venue: label, stay: price, flights: 180 }),
+              ),
+              series: [
+                object({ key: 'stay', label: 'Venue' }),
+                object({ key: 'flights', label: 'Flights' }),
+              ],
+              x: object({ key: 'venue' }),
+              y: object({
+                label: 'Euros',
+                format: object({ style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }),
+              }),
+            },
+          },
+        ],
+      },
       {
         component: 'ChoiceCard',
         props: {
@@ -376,7 +405,7 @@ export function GenerativeUI() {
         brief.current = { people, dates: week.dates, flights }
         say(
           `${people} people, ${week.label.toLowerCase()}, ${budget.label.toLowerCase()} budget${flights ? ', with flights' : ''}.`,
-          'Three venues fit. Pick one and I’ll hold it while you decide.',
+          'Three venues fit. Here’s what each costs a person, flights included. Pick one and I’ll hold it while you decide.',
           CHOICES,
         )
       } else if (action.name === 'onPick') {
@@ -429,6 +458,7 @@ export function GenerativeUI() {
           composer={
             <PromptInput
               label="Message"
+              placeholder="Ask the planner"
               value={draft}
               onChange={setDraft}
               onSubmit={send}

@@ -164,7 +164,7 @@ export function AgentAccessible() {
         <Card title="Ticket 1182" headingLevel={3}>
           <Stack key={round} gap={4}>
             <FormField label="Subject">
-              <Input />
+              <Input placeholder="What is the ticket about?" />
             </FormField>
             <FormField label="Priority">
               <Select options={PRIORITIES} defaultValue="normal" />
