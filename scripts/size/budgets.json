@@ -9,7 +9,7 @@
   },
   "list-page": {
     "js": 79,
-    "css": 8
+    "css": 9
   },
   "dialog": {
     "js": 89,
@@ -41,18 +41,18 @@
   },
   "elements-button": {
     "js": 46,
-    "css": 52
+    "css": 53
   },
   "elements-all": {
-    "js": 628,
-    "css": 52
+    "js": 633,
+    "css": 53
   },
   "elements-agent": {
     "js": 48,
-    "css": 52
+    "css": 53
   },
   "elements-screen": {
-    "js": 91,
-    "css": 52
+    "js": 92,
+    "css": 53
   }
 }

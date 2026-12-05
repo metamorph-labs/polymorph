@@ -203,3 +203,16 @@ and eight page archetypes their props and events (`backLabel`, `onBack`, `onRefr
 `refreshing`, `refreshLabel`), and `polymorph.js` carries every element's definition, about
 0.06 kB more gzipped. That took the page from just under its 47 kB ceiling to 47.0 kB.
 `elements-button`, the same page without the setting, measures 44.8 kB against its 45 kB.
+
+`list-page`'s CSS ceiling is 9 kB. The fixture measures 8.0 kB, just over its 8 kB: the page header,
+the table, the heading and the empty state gained rules for the record header, a heading's drawn
+size, a seated header control and the narrow paddings, which the page's stylesheets carry whether
+or not the page uses them.
+
+The four elements pages share one stylesheet, `polymorph.css`, and its ceiling is 53 kB on each:
+it measures 52.6 kB. Beside the rules above, it carries AppShell's resizable rail (the handle, its
+line and hit area, and the column's bounds) and the code colours' token rules. `elements-all`'s
+JavaScript ceiling is 633 kB: it measures 632.5 kB against 628 kB, which held the tokenizer and every
+grammar. The rest is the rail's handle (`rail-resize.ts` in the engine, about 1.5 kB gzipped,
+with each element's definition of the new prop) and the members' new props. `elements-screen`'s is
+92 kB: it measures 91.1 kB, as the run-time screen's vocabulary table names the new props.
