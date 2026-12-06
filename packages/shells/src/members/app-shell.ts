@@ -238,9 +238,23 @@ const content = (words: string): FixtureChild =>
 
 /** A nav item's row content: its glyph, its label, and what sits at its end. */
 const navBody: Node[] = [
-  cond('icon !== undefined', [
-    el('span', { part: 'glyph', class: ['navGlyph'] }, [member('Icon', { name: 'icon' })]),
-  ]),
+  cond(
+    'icon !== undefined',
+    [el('span', { part: 'glyph', class: ['navGlyph'] }, [member('Icon', { name: 'icon' })])],
+    // A row with no icon draws its initials, which only a folded rail shows, so the row is not an
+    // empty tile there. The label names the row, so they are hidden from assistive technology.
+    [
+      el(
+        'span',
+        {
+          part: 'initials',
+          class: ['navGlyph', 'navInitials'],
+          attrs: { 'aria-hidden': lit('true') },
+        },
+        [text('initials')],
+      ),
+    ],
+  ),
   el('span', { part: 'label', class: ['navLabel'] }, [text('label')]),
   cond('slots.end', [el('span', { part: 'end', class: ['navEnd'] }, [slot('end')])]),
 ]
@@ -668,6 +682,7 @@ export default describeMember({
       // The props are the registry's, which lists them under AppShell for the native contracts.
       defaults: { current: 'false' },
       derived: {
+        initials: 'initialsOf(label)',
         navigatesHere: NAVIGATES_HERE,
         // The caller's `navigate` routes the click; without one, the application's navigation
         // does (`routeTo`); with neither, the browser follows the link.
@@ -768,6 +783,30 @@ export default describeMember({
             'The rail narrows to its glyphs. Every nav item keeps its name — the labels are clipped, not unmounted, so a screen reader still hears the whole rail.',
           ),
         ],
+      },
+      expect: { 'data-collapsed': '' },
+    },
+    {
+      // A row with no icon draws its label's initials in a collapsed rail, by Avatar's rule, so
+      // it is not an empty tile. The open rail does not draw them.
+      name: 'collapsed — a row with no icon shows its initials',
+      props: { defaultCollapsed: true },
+      slots: {
+        brand: [MARK],
+        sidebar: [
+          fx('AppShellNavItem', { icon: 'inbox', label: 'Inbox' }),
+          fx(
+            'AppShellNavGroup',
+            { label: 'Projects' },
+            {
+              default: [
+                fx('AppShellNavItem', { label: 'Web dashboard', current: true }),
+                fx('AppShellNavItem', { label: 'Platform API' }),
+              ],
+            },
+          ),
+        ],
+        default: [content('The two projects have no icon, so the rail shows WD and PA.')],
       },
       expect: { 'data-collapsed': '' },
     },

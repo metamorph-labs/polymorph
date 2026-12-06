@@ -181,6 +181,21 @@
   color: var(--pm-text-muted);
 }
 
+/* A row with no icon draws its initials in the glyph's place. Only a folded rail shows them,
+   where the label is hidden (`app-shell.md`, Collapsed). They take the glyph's colours, and they
+   centre on the glyph's width, so they sit where an icon would. */
+.navInitials {
+  display: none;
+  justify-content: center;
+  inline-size: var(--pm-icon-size-md);
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  white-space: nowrap;
+}
+
 /* When the rail is narrow, the text truncates, never the glyph or the count. */
 .navLabel {
   flex: 1;
@@ -934,6 +949,10 @@
   .shell[data-collapsed] > .sidebar .navItem {
     gap: 0;
     padding-inline: var(--pm-shell-glyph-inset) 0;
+  }
+
+  .shell[data-collapsed] > .sidebar .navInitials {
+    display: inline-flex;
   }
 
   /* Visually hidden but still read aloud. The label is the accessible name in

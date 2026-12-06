@@ -1,8 +1,6 @@
-import { execFile } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { promisify } from 'node:util'
 
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
@@ -83,51 +81,6 @@ function llmsFiles(): Plugin {
       for (const [path, file] of Object.entries(readLlmsFiles(root, origin))) {
         this.emitFile({ type: 'asset', fileName: path.slice(1), source: file.body })
       }
-    },
-  }
-}
-
-const EMITTED_SCREEN = 'virtual:polymorph-docs/emitted-screen'
-const EMITTED_FRAMEWORKS = ['react', 'vue', 'svelte', 'solid', 'angular'] as const
-
-/**
- * Serves the landing page's screen spec and the source the emitter writes from
- * it, one per web framework, as a virtual module.
- *
- * The page shows one spec beside its React, Vue, Svelte, Solid and Angular
- * output. The output comes from `scripts/emit-screens.mjs`, which calls the functions
- * behind `pnpm emit` with the same checks. So the page cannot show code the
- * emitter does not write, and an unlawful spec fails the build with the
- * validator's own message. A child process is used, not an import, because the
- * emitter reads the registry from the checkout through its own loader.
- */
-function emittedScreen(): Plugin {
-  const spec = src('./src/home/inbox.screen.json')
-  const bin = src('../../scripts/emit-screens.mjs')
-  const run = promisify(execFile)
-  const resolved = `\0${EMITTED_SCREEN}`
-  return {
-    name: 'pm-emitted-screen',
-    resolveId(id) {
-      return id === EMITTED_SCREEN ? resolved : undefined
-    },
-    async load(id) {
-      if (id !== resolved) return undefined
-      this.addWatchFile(spec)
-      const { stdout } = await run(process.execPath, [bin, spec, ...EMITTED_FRAMEWORKS])
-      const emitted = Object.fromEntries(
-        Object.entries(JSON.parse(stdout) as Record<string, string>).map(([framework, code]) => [
-          framework,
-          // The emitter opens every file with a comment that repeats the spec's
-          // purpose and says the file was emitted. The page says both beside
-          // the code, so the comment is left out to keep the sample short.
-          code.replace(/\/\*\*[\s\S]*?\*\/\n+/, '').trimEnd(),
-        ]),
-      )
-      return [
-        `export const SCREEN_SPEC = ${JSON.stringify(readFileSync(spec, 'utf8').trimEnd())}`,
-        `export const EMITTED = ${JSON.stringify(emitted)}`,
-      ].join('\n')
     },
   }
 }
@@ -230,7 +183,7 @@ function devDemos(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), prepaintTheme(), llmsFiles(), emittedScreen(), registryCounts(), devDemos()],
+  plugins: [react(), prepaintTheme(), llmsFiles(), registryCounts(), devDemos()],
   /**
    * Pre-scans the lazy pages and the frame document. The workbench config explains why in
    * full. With a cold cache, the optimizer finds a lazy graph's dependencies after the page

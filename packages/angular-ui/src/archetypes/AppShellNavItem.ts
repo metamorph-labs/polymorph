@@ -13,7 +13,9 @@ import {
   SlotOutlet,
   SlotTemplate,
   appNavigation,
+  classes,
   derived,
+  initialsOf,
   ownerOf,
   useMember,
   type IconProps,
@@ -70,74 +72,90 @@ type="button"
 [attr.class]="e8()"
 ><pm-icon
 [name]="e9()"
-></pm-icon></span>}
-<!-- label -->
+></pm-icon></span>} @else {<!-- initials -->
 <span
 [attr.class]="e10()"
->{{ e11() }}</span>
-@if (e12()) {<!-- end -->
+aria-hidden="true"
+>{{ e11() }}</span>}
+<!-- label -->
 <span
-[attr.class]="e13()"
+[attr.class]="e12()"
+>{{ e13() }}</span>
+@if (e14()) {<!-- end -->
+<span
+[attr.class]="e15()"
 ><ng-container [pmSlotOutlet]="'end'" [pmSlotOf]="$" pmSlotInto="default" /></span>}</button>} @else {<!-- row -->
 <a
-[attr.class]="e14()"
-[attr.href]="e15()"
-[attr.aria-current]="e16()"
-[attr.data-current]="e17()"
+[attr.class]="e16()"
+[attr.href]="e17()"
+[attr.aria-current]="e18()"
+[attr.data-current]="e19()"
 (click)="h2($event)"
->@if (e18()) {<!-- glyph -->
-<span
-[attr.class]="e19()"
-><pm-icon
-[name]="e20()"
-></pm-icon></span>}
-<!-- label -->
+>@if (e20()) {<!-- glyph -->
 <span
 [attr.class]="e21()"
->{{ e22() }}</span>
-@if (e23()) {<!-- end -->
-<span
-[attr.class]="e24()"
-><ng-container [pmSlotOutlet]="'end'" [pmSlotOf]="$" pmSlotInto="default" /></span>}</a>}</pm-tooltip>} @else {@if (e25()) {<!-- row -->
-<button
-[attr.class]="e26()"
-type="button"
-[attr.aria-current]="e27()"
-[attr.data-current]="e28()"
-(click)="h3()"
->@if (e29()) {<!-- glyph -->
-<span
-[attr.class]="e30()"
 ><pm-icon
-[name]="e31()"
-></pm-icon></span>}
+[name]="e22()"
+></pm-icon></span>} @else {<!-- initials -->
+<span
+[attr.class]="e23()"
+aria-hidden="true"
+>{{ e24() }}</span>}
 <!-- label -->
 <span
-[attr.class]="e32()"
->{{ e33() }}</span>
-@if (e34()) {<!-- end -->
+[attr.class]="e25()"
+>{{ e26() }}</span>
+@if (e27()) {<!-- end -->
 <span
-[attr.class]="e35()"
-><ng-container [pmSlotOutlet]="'end'" [pmSlotOf]="$" /></span>}</button>} @else {<!-- row -->
-<a
+[attr.class]="e28()"
+><ng-container [pmSlotOutlet]="'end'" [pmSlotOf]="$" pmSlotInto="default" /></span>}</a>}</pm-tooltip>} @else {@if (e29()) {<!-- row -->
+<button
+[attr.class]="e30()"
+type="button"
+[attr.aria-current]="e31()"
+[attr.data-current]="e32()"
+(click)="h3()"
+>@if (e33()) {<!-- glyph -->
+<span
+[attr.class]="e34()"
+><pm-icon
+[name]="e35()"
+></pm-icon></span>} @else {<!-- initials -->
+<span
 [attr.class]="e36()"
-[attr.href]="e37()"
-[attr.aria-current]="e38()"
-[attr.data-current]="e39()"
-(click)="h4($event)"
->@if (e40()) {<!-- glyph -->
+aria-hidden="true"
+>{{ e37() }}</span>}
+<!-- label -->
+<span
+[attr.class]="e38()"
+>{{ e39() }}</span>
+@if (e40()) {<!-- end -->
 <span
 [attr.class]="e41()"
+><ng-container [pmSlotOutlet]="'end'" [pmSlotOf]="$" /></span>}</button>} @else {<!-- row -->
+<a
+[attr.class]="e42()"
+[attr.href]="e43()"
+[attr.aria-current]="e44()"
+[attr.data-current]="e45()"
+(click)="h4($event)"
+>@if (e46()) {<!-- glyph -->
+<span
+[attr.class]="e47()"
 ><pm-icon
-[name]="e42()"
-></pm-icon></span>}
+[name]="e48()"
+></pm-icon></span>} @else {<!-- initials -->
+<span
+[attr.class]="e49()"
+aria-hidden="true"
+>{{ e50() }}</span>}
 <!-- label -->
 <span
-[attr.class]="e43()"
->{{ e44() }}</span>
-@if (e45()) {<!-- end -->
+[attr.class]="e51()"
+>{{ e52() }}</span>
+@if (e53()) {<!-- end -->
 <span
-[attr.class]="e46()"
+[attr.class]="e54()"
 ><ng-container [pmSlotOutlet]="'end'" [pmSlotOf]="$" /></span>}</a>}}`,
 })
 export class AppShellNavItem {
@@ -188,6 +206,7 @@ export class AppShellNavItem {
   })
   protected readonly $p = this.$.props
   protected readonly owner = ownerOf<AppShellOwner>('AppShell')
+  protected readonly initials = derived(() => initialsOf(this.$p.label))
   protected readonly navigatesHere = derived(
     () =>
       (event: MouseEvent): boolean =>
@@ -271,47 +290,61 @@ export class AppShellNavItem {
   protected e10() {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (!(this.$p.href === undefined)) return undefined as never
-    return styles.navLabel
+    if (this.$p.icon !== undefined) return undefined as never
+    return classes(styles.navGlyph, styles.navInitials)
   }
 
   protected e11() {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (!(this.$p.href === undefined)) return undefined as never
-    return this.$p.label
+    if (this.$p.icon !== undefined) return undefined as never
+    return this.initials.value
   }
 
   protected e12() {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (!(this.$p.href === undefined)) return undefined as never
-    return this.$.filled('end')
+    return styles.navLabel
   }
 
   protected e13() {
+    if (!(this.owner.collapsed === true)) return undefined as never
+    if (!(this.$p.href === undefined)) return undefined as never
+    return this.$p.label
+  }
+
+  protected e14() {
+    if (!(this.owner.collapsed === true)) return undefined as never
+    if (!(this.$p.href === undefined)) return undefined as never
+    return this.$.filled('end')
+  }
+
+  protected e15() {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (!(this.$p.href === undefined)) return undefined as never
     if (!this.$.filled('end')) return undefined as never
     return styles.navEnd
   }
 
-  protected e14() {
+  protected e16() {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return styles.navItem
   }
 
-  protected e15() {
+  protected e17() {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return this.$p.href
   }
 
-  protected e16() {
+  protected e18() {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return this.$p.current ? 'page' : undefined
   }
 
-  protected e17() {
+  protected e19() {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return this.$p.current ? '' : undefined
@@ -323,69 +356,83 @@ export class AppShellNavItem {
     void (this.$.emit(this.onSelect, 'onSelect'), this.route.value($event))
   }
 
-  protected e18() {
+  protected e20() {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return this.$p.icon !== undefined
   }
 
-  protected e19() {
+  protected e21() {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     if (!(this.$p.icon !== undefined)) return undefined as never
     return styles.navGlyph
   }
 
-  protected e20(): IconProps['name'] {
+  protected e22(): IconProps['name'] {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     if (!(this.$p.icon !== undefined)) return undefined as never
     return this.$p.icon
   }
 
-  protected e21() {
+  protected e23() {
+    if (!(this.owner.collapsed === true)) return undefined as never
+    if (this.$p.href === undefined) return undefined as never
+    if (this.$p.icon !== undefined) return undefined as never
+    return classes(styles.navGlyph, styles.navInitials)
+  }
+
+  protected e24() {
+    if (!(this.owner.collapsed === true)) return undefined as never
+    if (this.$p.href === undefined) return undefined as never
+    if (this.$p.icon !== undefined) return undefined as never
+    return this.initials.value
+  }
+
+  protected e25() {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return styles.navLabel
   }
 
-  protected e22() {
+  protected e26() {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return this.$p.label
   }
 
-  protected e23() {
+  protected e27() {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return this.$.filled('end')
   }
 
-  protected e24() {
+  protected e28() {
     if (!(this.owner.collapsed === true)) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     if (!this.$.filled('end')) return undefined as never
     return styles.navEnd
   }
 
-  protected e25() {
+  protected e29() {
     if (this.owner.collapsed === true) return undefined as never
     return this.$p.href === undefined
   }
 
-  protected e26() {
+  protected e30() {
     if (this.owner.collapsed === true) return undefined as never
     if (!(this.$p.href === undefined)) return undefined as never
     return styles.navItem
   }
 
-  protected e27() {
+  protected e31() {
     if (this.owner.collapsed === true) return undefined as never
     if (!(this.$p.href === undefined)) return undefined as never
     return this.$p.current ? 'page' : undefined
   }
 
-  protected e28() {
+  protected e32() {
     if (this.owner.collapsed === true) return undefined as never
     if (!(this.$p.href === undefined)) return undefined as never
     return this.$p.current ? '' : undefined
@@ -397,70 +444,84 @@ export class AppShellNavItem {
     this.$.emit(this.onSelect, 'onSelect')
   }
 
-  protected e29() {
+  protected e33() {
     if (this.owner.collapsed === true) return undefined as never
     if (!(this.$p.href === undefined)) return undefined as never
     return this.$p.icon !== undefined
   }
 
-  protected e30() {
+  protected e34() {
     if (this.owner.collapsed === true) return undefined as never
     if (!(this.$p.href === undefined)) return undefined as never
     if (!(this.$p.icon !== undefined)) return undefined as never
     return styles.navGlyph
   }
 
-  protected e31(): IconProps['name'] {
+  protected e35(): IconProps['name'] {
     if (this.owner.collapsed === true) return undefined as never
     if (!(this.$p.href === undefined)) return undefined as never
     if (!(this.$p.icon !== undefined)) return undefined as never
     return this.$p.icon
   }
 
-  protected e32() {
+  protected e36() {
+    if (this.owner.collapsed === true) return undefined as never
+    if (!(this.$p.href === undefined)) return undefined as never
+    if (this.$p.icon !== undefined) return undefined as never
+    return classes(styles.navGlyph, styles.navInitials)
+  }
+
+  protected e37() {
+    if (this.owner.collapsed === true) return undefined as never
+    if (!(this.$p.href === undefined)) return undefined as never
+    if (this.$p.icon !== undefined) return undefined as never
+    return this.initials.value
+  }
+
+  protected e38() {
     if (this.owner.collapsed === true) return undefined as never
     if (!(this.$p.href === undefined)) return undefined as never
     return styles.navLabel
   }
 
-  protected e33() {
+  protected e39() {
     if (this.owner.collapsed === true) return undefined as never
     if (!(this.$p.href === undefined)) return undefined as never
     return this.$p.label
   }
 
-  protected e34() {
+  protected e40() {
     if (this.owner.collapsed === true) return undefined as never
     if (!(this.$p.href === undefined)) return undefined as never
     return this.$.filled('end')
   }
 
-  protected e35() {
+  protected e41() {
     if (this.owner.collapsed === true) return undefined as never
     if (!(this.$p.href === undefined)) return undefined as never
     if (!this.$.filled('end')) return undefined as never
     return styles.navEnd
   }
 
-  protected e36() {
+  protected e42() {
     if (this.owner.collapsed === true) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return styles.navItem
   }
 
-  protected e37() {
+  protected e43() {
     if (this.owner.collapsed === true) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return this.$p.href
   }
 
-  protected e38() {
+  protected e44() {
     if (this.owner.collapsed === true) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return this.$p.current ? 'page' : undefined
   }
 
-  protected e39() {
+  protected e45() {
     if (this.owner.collapsed === true) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return this.$p.current ? '' : undefined
@@ -472,45 +533,59 @@ export class AppShellNavItem {
     void (this.$.emit(this.onSelect, 'onSelect'), this.route.value($event))
   }
 
-  protected e40() {
+  protected e46() {
     if (this.owner.collapsed === true) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return this.$p.icon !== undefined
   }
 
-  protected e41() {
+  protected e47() {
     if (this.owner.collapsed === true) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     if (!(this.$p.icon !== undefined)) return undefined as never
     return styles.navGlyph
   }
 
-  protected e42(): IconProps['name'] {
+  protected e48(): IconProps['name'] {
     if (this.owner.collapsed === true) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     if (!(this.$p.icon !== undefined)) return undefined as never
     return this.$p.icon
   }
 
-  protected e43() {
+  protected e49() {
+    if (this.owner.collapsed === true) return undefined as never
+    if (this.$p.href === undefined) return undefined as never
+    if (this.$p.icon !== undefined) return undefined as never
+    return classes(styles.navGlyph, styles.navInitials)
+  }
+
+  protected e50() {
+    if (this.owner.collapsed === true) return undefined as never
+    if (this.$p.href === undefined) return undefined as never
+    if (this.$p.icon !== undefined) return undefined as never
+    return this.initials.value
+  }
+
+  protected e51() {
     if (this.owner.collapsed === true) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return styles.navLabel
   }
 
-  protected e44() {
+  protected e52() {
     if (this.owner.collapsed === true) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return this.$p.label
   }
 
-  protected e45() {
+  protected e53() {
     if (this.owner.collapsed === true) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     return this.$.filled('end')
   }
 
-  protected e46() {
+  protected e54() {
     if (this.owner.collapsed === true) return undefined as never
     if (this.$p.href === undefined) return undefined as never
     if (!this.$.filled('end')) return undefined as never

@@ -80,8 +80,8 @@ it, lands only after the tests and lint rules for what it touches pass.
 | a React app | `npx -y @metamorph-labs/polymorph@latest init my-app`, then `cd my-app && npm run dev` |
 | a Vue, Svelte, Solid or Angular app | the same command with `--framework vue`, `svelte`, `solid` or `angular` |
 | a page in HTML: static, server-rendered, htmx or Turbo | the same command with `--framework elements`, which copies the files the page loads into its static directory ([docs/consuming.md](docs/consuming.md#a-page-with-no-build)) |
-| an iOS app | the Swift package, added by this repository's URL: products `PolymorphTokens` and `PolymorphUI` |
-| an Android app | the Gradle build in `platforms/android`, included with `includeBuild`: `dev.polymorph:tokens` and `dev.polymorph:ui` |
+| an iOS app | the same command with `--platform ios`, which writes a SwiftUI app; or the Swift package, added by this repository's URL: products `PolymorphTokens` and `PolymorphUI` |
+| an Android app | the same command with `--platform android`, which writes a Compose app; or the library JitPack builds from a release tag, `com.github.metamorph-labs.polymorph:ui` |
 | a Flutter or Dart app | the tokens only, in `platforms/dart` (`polymorph_tokens`); there is no Flutter renderer |
 | an existing web app | [docs/consuming.md](docs/consuming.md): the packages by hand, or members vendored with `polymorph add` |
 | a coding agent's setup, in any of those | `npx -y @metamorph-labs/polymorph@latest agents`, or the plugin for Claude Code and Codex in `plugins/polymorph` ([docs/harnesses.md](docs/harnesses.md)) |
@@ -111,7 +111,7 @@ There is no hosted CI that checks a change, so the gates run where a change is m
 the web has a second for Firefox and WebKit:
 
 ```sh
-pnpm gate             # the web gate: typecheck, lint, inventory, test, coverage, builds, the site, size, the Next.js gate
+pnpm gate             # the web gate: typecheck, lint, inventory, test, coverage, builds, the site, size, the static-page check, the Next.js gate
 pnpm gate:ios         # the SwiftUI members: contracts, laws, swift build and test, the audit (needs Xcode)
 pnpm gate:android     # the Compose members: contracts, laws, the Gradle build and harness (needs a JDK; the wrapper fetches Gradle)
 pnpm gate:engines     # the web gate's browser tests again, on Firefox and WebKit (needs pnpm exec playwright install firefox webkit)
@@ -149,6 +149,7 @@ The commands, by what they do:
 | [`platforms/dart`](platforms/dart/README.md) | The tokens as a Dart package |
 | [`apps/workbench`](apps/workbench/README.md) | The designer's app, and Relay, the demo product |
 | [`apps/docs`](apps/docs/README.md) | The docs site |
+| `apps/analytics`, `landing`, `mail`, `ops`, `research`, `sales`, `scheduler`, `studio`, `tracker`, `trips`, `wiki` | The demo apps the site shows: each a product built only from the members, with no styling of its own |
 | [`eval/`](eval/README.md) | The agent eval: briefs, harness and recorded runs |
 | `proof/` | `pnpm proof` and the screenshots it produces |
 | `scripts/` | The repository's runners: typecheck, lint, size, publish, the native emitters and audits |
@@ -171,6 +172,7 @@ The commands, by what they do:
 | [docs/conversation.md](docs/conversation.md) | The AI conversation tier |
 | [docs/run-time-screens.md](docs/run-time-screens.md) | Screens a model writes and a product draws while it runs: the run-time card, the renderers, what a document cannot do |
 | [docs/rich-text.md](docs/rich-text.md) | Formatted text a person writes: the field, the reader, the JSON document, comments on text |
+| [docs/localisation.md](docs/localisation.md) | Every word a component shows replaceable, dates and numbers in the reader's conventions, right-to-left layouts |
 | [docs/rules.md](docs/rules.md) | The red rules and the exception ladder |
 | [docs/verification.md](docs/verification.md) | Every gate, test project and law, `pnpm proof`, and the agent eval |
 | [docs/tooling.md](docs/tooling.md) | Registry, CLI, MCP server, spec DSL, workbench |
@@ -196,12 +198,11 @@ the owner's step before a release, through either runner, which measure the same
 
 ## Status
 
-The engine, the rules, the recipes, the run-time screen core, and a foundation and a vocabulary
-for each web framework publish privately to GitHub Packages under the `metamorph-labs` org, and are installed under
-their `@polymorph/*` names
-([docs/consuming.md](docs/consuming.md#1-registry-access) has the table). The iOS, Android and
-Dart packages are not published to a registry. An iOS app adds the Swift package by this
-repository's URL, an Android app depends on the library JitPack builds from this repository
-(`com.github.metamorph-labs.polymorph:ui`) or includes the Gradle build from a checkout, and a Dart
-app adds its package by path or by git; each takes a release tag. Polymorph is licensed under the MIT License
-([LICENSE](LICENSE), [NOTICE](NOTICE)).
+Every web package is published to npmjs.com, as a public package, and to GitHub Packages, under
+the `metamorph-labs` org, and is installed under its `@polymorph/*` name with an npm alias
+([docs/consuming.md](docs/consuming.md#1-registry-access) has the table). The command line and the
+MCP server are one package, `@metamorph-labs/polymorph`. An iOS app adds the Swift package by this
+repository's URL. An Android app depends on the library JitPack builds from this repository
+(`com.github.metamorph-labs.polymorph:ui`), or includes the Gradle build from a checkout. The Dart
+tokens are not published to a registry: a Dart app adds the package by path or by git. Each takes
+a release tag. Polymorph is licensed under the MIT License ([LICENSE](LICENSE), [NOTICE](NOTICE)).

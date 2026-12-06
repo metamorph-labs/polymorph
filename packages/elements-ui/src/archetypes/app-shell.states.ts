@@ -101,6 +101,22 @@ export const states: ComponentStates = {
       expect: { 'data-collapsed': '' },
     },
     {
+      name: 'collapsed — a row with no icon shows its initials',
+      html: `<poly-app-shell default-collapsed>
+  <poly-badge slot="brand" variant="solid" tone="accent">R</poly-badge>
+  <poly-app-shell-nav-item slot="sidebar" icon="inbox" label="Inbox"></poly-app-shell-nav-item>
+  <poly-app-shell-nav-group slot="sidebar" label="Projects">
+    <poly-app-shell-nav-item label="Web dashboard" current></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item label="Platform API"></poly-app-shell-nav-item>
+  </poly-app-shell-nav-group>
+  <poly-stack gap="4" p="6">
+    <p>The two projects have no icon, so the rail shows WD and PA.</p>
+  </poly-stack>
+</poly-app-shell>`,
+      subject: 'poly-app-shell',
+      expect: { 'data-collapsed': '' },
+    },
+    {
       name: 'grouped rail, collapsed — titles gone, names kept',
       html: `<poly-app-shell default-collapsed>
   <poly-badge slot="brand" variant="solid" tone="accent">R</poly-badge>

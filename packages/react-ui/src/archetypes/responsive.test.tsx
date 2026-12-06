@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -33,7 +33,9 @@ it('keeps every navigation label and the full content width after a collapsed de
   await userEvent.click(screen.getByRole('button', { name: 'Open navigation' }))
   const link = screen.getByRole('link', { name: 'Personal details' })
   await vi.waitFor(() => expect(link.getBoundingClientRect().left).toBeGreaterThanOrEqual(0))
-  expect(link.firstElementChild!.getBoundingClientRect().width).toBeGreaterThan(1)
+  expect(within(link).getByText('Personal details').getBoundingClientRect().width).toBeGreaterThan(
+    1,
+  )
   expect(main.scrollWidth).toBe(main.clientWidth)
 })
 

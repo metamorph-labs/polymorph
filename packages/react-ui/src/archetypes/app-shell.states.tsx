@@ -248,6 +248,31 @@ export const states: ComponentStates = {
       expect: { 'data-collapsed': '' },
     },
     {
+      // A row with no icon draws its label's initials in a collapsed rail, by Avatar's rule, so
+      // it is not an empty tile. The open rail does not draw them.
+      name: 'collapsed — a row with no icon shows its initials',
+      render: () => (
+        <AppShell
+          defaultCollapsed
+          brand={MARK}
+          sidebar={
+            <>
+              <AppShell.NavItem icon="inbox" label="Inbox" />
+              <AppShell.NavGroup label="Projects">
+                <AppShell.NavItem label="Web dashboard" current />
+                <AppShell.NavItem label="Platform API" />
+              </AppShell.NavGroup>
+            </>
+          }
+        >
+          <Stack gap={4} p={6}>
+            <p>The two projects have no icon, so the rail shows WD and PA.</p>
+          </Stack>
+        </AppShell>
+      ),
+      expect: { 'data-collapsed': '' },
+    },
+    {
       // The spec's second NavGroup entry: the same rail, collapsed. The group
       // titles are removed (a rail of glyphs needs no invisible headings), the
       // user's two lines are clipped, not unmounted, and the account menu leaves

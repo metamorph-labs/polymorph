@@ -11,7 +11,9 @@ import {
   Icon,
   appNavigation,
   claimSlot,
+  classes,
   createDerived,
+  initialsOf,
   ownerContext,
   resolveSlot,
   scope,
@@ -69,6 +71,7 @@ export default function AppShellNavItem(given: AppShellNavItemProps): JSX.Elemen
   const owner = useContext(ownerContext<AppShellOwner>('AppShell')) ?? ({} as AppShellOwner)
   return scope(() => {
     const endSlot = resolveSlot(() => props.end)
+    const initials = createDerived(() => initialsOf(props.label))
     const navigatesHere = createDerived(
       () =>
         (event: MouseEvent): boolean =>
@@ -106,7 +109,11 @@ export default function AppShellNavItem(given: AppShellNavItemProps): JSX.Elemen
                   <span class={styles.navGlyph}>
                     <Icon name={props.icon} />
                   </span>
-                ) : null}
+                ) : (
+                  <span class={classes(styles.navGlyph, styles.navInitials)} aria-hidden="true">
+                    {initials.value}
+                  </span>
+                )}
                 {/* label */}
                 <span class={styles.navLabel}>{props.label}</span>
                 {endSlot.filled() ? <span class={styles.navEnd}>{endSlot()}</span> : null}
@@ -123,7 +130,11 @@ export default function AppShellNavItem(given: AppShellNavItemProps): JSX.Elemen
                   <span class={styles.navGlyph}>
                     <Icon name={props.icon} />
                   </span>
-                ) : null}
+                ) : (
+                  <span class={classes(styles.navGlyph, styles.navInitials)} aria-hidden="true">
+                    {initials.value}
+                  </span>
+                )}
                 {/* label */}
                 <span class={styles.navLabel}>{props.label}</span>
                 {endSlot.filled() ? <span class={styles.navEnd}>{endSlot()}</span> : null}
@@ -142,7 +153,11 @@ export default function AppShellNavItem(given: AppShellNavItemProps): JSX.Elemen
               <span class={styles.navGlyph}>
                 <Icon name={props.icon} />
               </span>
-            ) : null}
+            ) : (
+              <span class={classes(styles.navGlyph, styles.navInitials)} aria-hidden="true">
+                {initials.value}
+              </span>
+            )}
             {/* label */}
             <span class={styles.navLabel}>{props.label}</span>
             {endSlot.filled() ? <span class={styles.navEnd}>{endSlot()}</span> : null}
@@ -159,7 +174,11 @@ export default function AppShellNavItem(given: AppShellNavItemProps): JSX.Elemen
               <span class={styles.navGlyph}>
                 <Icon name={props.icon} />
               </span>
-            ) : null}
+            ) : (
+              <span class={classes(styles.navGlyph, styles.navInitials)} aria-hidden="true">
+                {initials.value}
+              </span>
+            )}
             {/* label */}
             <span class={styles.navLabel}>{props.label}</span>
             {endSlot.filled() ? <span class={styles.navEnd}>{endSlot()}</span> : null}

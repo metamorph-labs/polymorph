@@ -150,6 +150,34 @@ export const states: ComponentStates = {
       expect: { 'data-collapsed': '' },
     },
     {
+      name: 'collapsed — a row with no icon shows its initials',
+      render: (overrides = {}) => (
+        <AppShell
+          defaultCollapsed={true}
+          brand={
+            <Badge variant="solid" tone="accent">
+              R
+            </Badge>
+          }
+          sidebar={
+            <>
+              <AppShellNavItem icon="inbox" label="Inbox" />
+              <AppShellNavGroup label="Projects">
+                <AppShellNavItem label="Web dashboard" current={true} />
+                <AppShellNavItem label="Platform API" />
+              </AppShellNavGroup>
+            </>
+          }
+          {...overrides}
+        >
+          <Stack gap={4} p={6}>
+            <p>The two projects have no icon, so the rail shows WD and PA.</p>
+          </Stack>
+        </AppShell>
+      ),
+      expect: { 'data-collapsed': '' },
+    },
+    {
       name: 'grouped rail, collapsed — titles gone, names kept',
       render: (overrides = {}) => (
         <AppShell

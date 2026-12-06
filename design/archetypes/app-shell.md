@@ -397,7 +397,7 @@ on a recurring need ⇒ canonize), the shell owns its item, as ListPage owns its
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `icon` | `IconRole` | — | strongly conventional, because collapsed rails are unusable without one |
+| `icon` | `IconRole` | — | strongly conventional, because a glyph is what a collapsed rail shows; a row without one shows its label's initials there |
 | `label` | `string` | required | the accessible name in every mode |
 | `current` | `boolean` | `false` | exactly one current item per rail |
 | `href` | `string` | — | the root swap (`link.md`): with an `href` the row *is* an `<a>`, so middle-click, copy-link and the browser's status bar work. A rail of buttons cannot be opened in a new tab |
@@ -427,7 +427,10 @@ in the rail, the label and `end` become visually hidden (not unmounted, so the a
 name persists), and the hit target stays full-width. A collapsed item shows its label in a
 Tooltip to the right. Screen readers already have the accessible name. The tooltip gives
 sighted pointer users the word the glyph lacks. It appears only while collapsed, because a
-tooltip that repeats a visible label is the standard tooltip misuse.
+tooltip that repeats a visible label is the standard tooltip misuse. A row with no `icon`
+shows its label's initials in the glyph's place, by Avatar's rule (`initialsOf`: "Web
+dashboard" is WD), in the glyph's colours, so it is not an empty tile. They are hidden from
+assistive technology, because the label names the row, and the open rail does not draw them.
 
 ### AppShell.NavGroup
 

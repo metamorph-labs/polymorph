@@ -216,6 +216,42 @@ export const states: ComponentStates = {
       expect: { 'data-collapsed': '' },
     },
     {
+      name: 'collapsed — a row with no icon shows its initials',
+      render: (overrides = {}) =>
+        h(
+          AppShell,
+          { defaultCollapsed: true, ...overrides },
+          {
+            brand: () => [h(Badge, { variant: 'solid', tone: 'accent' }, { default: () => ['R'] })],
+            sidebar: () => [
+              h(AppShellNavItem, { icon: 'inbox', label: 'Inbox' }),
+              h(
+                AppShellNavGroup,
+                { label: 'Projects' },
+                {
+                  default: () => [
+                    h(AppShellNavItem, { label: 'Web dashboard', current: true }),
+                    h(AppShellNavItem, { label: 'Platform API' }),
+                  ],
+                },
+              ),
+            ],
+            default: () => [
+              h(
+                Stack,
+                { gap: 4, p: 6 },
+                {
+                  default: () => [
+                    h('p', {}, ['The two projects have no icon, so the rail shows WD and PA.']),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+      expect: { 'data-collapsed': '' },
+    },
+    {
       name: 'grouped rail, collapsed — titles gone, names kept',
       render: (overrides = {}) =>
         h(

@@ -8,7 +8,7 @@
  */
 import { computed, inject } from 'vue'
 
-import { Icon, appNavigation, useListening, type IconRole } from '@polymorph/vue'
+import { Icon, appNavigation, initialsOf, useListening, type IconRole } from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/app-shell.module.css'
 import Tooltip from '../overlays/Tooltip.vue'
 
@@ -41,6 +41,7 @@ const emit = defineEmits<{ navigate: [href: string]; select: [] }>()
 defineSlots<{ end?: (props: Record<string, never>) => unknown }>()
 const listening = useListening()
 const owner = inject<Record<string, any>>('polymorph:AppShell', {})
+const initials = computed(() => initialsOf(props.label))
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
@@ -79,6 +80,10 @@ const route = computed(() => (event: MouseEvent): void => {
       <span v-if="icon !== undefined" :class="styles.navGlyph">
         <Icon :name="icon" />
       </span>
+      <!-- initials -->
+      <span v-else :class="[styles.navGlyph, styles.navInitials]" aria-hidden="true">
+        {{ initials }}
+      </span>
       <!-- label -->
       <span :class="styles.navLabel">
         {{ label }}
@@ -100,6 +105,10 @@ const route = computed(() => (event: MouseEvent): void => {
       <!-- glyph -->
       <span v-if="icon !== undefined" :class="styles.navGlyph">
         <Icon :name="icon" />
+      </span>
+      <!-- initials -->
+      <span v-else :class="[styles.navGlyph, styles.navInitials]" aria-hidden="true">
+        {{ initials }}
       </span>
       <!-- label -->
       <span :class="styles.navLabel">
@@ -125,6 +134,10 @@ const route = computed(() => (event: MouseEvent): void => {
       <span v-if="icon !== undefined" :class="styles.navGlyph">
         <Icon :name="icon" />
       </span>
+      <!-- initials -->
+      <span v-else :class="[styles.navGlyph, styles.navInitials]" aria-hidden="true">
+        {{ initials }}
+      </span>
       <!-- label -->
       <span :class="styles.navLabel">
         {{ label }}
@@ -146,6 +159,10 @@ const route = computed(() => (event: MouseEvent): void => {
       <!-- glyph -->
       <span v-if="icon !== undefined" :class="styles.navGlyph">
         <Icon :name="icon" />
+      </span>
+      <!-- initials -->
+      <span v-else :class="[styles.navGlyph, styles.navInitials]" aria-hidden="true">
+        {{ initials }}
       </span>
       <!-- label -->
       <span :class="styles.navLabel">

@@ -118,6 +118,13 @@ export const GUIDES: readonly Guide[] = [
       'Let people write formatted text, mention things and comment on words, and store it all as plain JSON you own.',
   },
   {
+    slug: 'localisation',
+    title: 'Localisation',
+    group: 'design',
+    description:
+      'Put your product in any language: every word a component shows is yours to replace, dates and numbers follow the reader, and layouts flip for right-to-left.',
+  },
+  {
     slug: 'harnesses',
     title: 'Coding agents and their harnesses',
     group: 'agents',

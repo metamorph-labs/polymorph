@@ -26,6 +26,7 @@ import {
   focusFromScript,
   goToRailDestination,
   Icon,
+  initialsOf,
   markRailHandle,
   memberAttr,
   railDestinations,
@@ -757,7 +758,14 @@ export function NavItem({
 
   const body = (
     <>
-      {icon === undefined ? null : (
+      {icon === undefined ? (
+        // A row with no icon draws its initials, which only a folded rail shows, so the row is
+        // not an empty tile there. The label names the row, so they are hidden from assistive
+        // technology.
+        <span className={`${styles.navGlyph} ${styles.navInitials}`} aria-hidden="true">
+          {initialsOf(label)}
+        </span>
+      ) : (
         <span className={styles.navGlyph}>
           <Icon name={icon} />
         </span>

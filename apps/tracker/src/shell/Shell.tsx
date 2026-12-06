@@ -426,9 +426,12 @@ export function Shell({ route, children }: ShellProps) {
                 icon={destination.icon}
                 label={destination.label}
                 href={destination.href}
+                // One item is current: a saved view or a project has its own item below, so
+                // Issues and Projects give way to it.
                 current={
                   destination.holds.includes(route.name) &&
-                  !(destination.href === paths.issues && onIssuesList && state.viewId !== null)
+                  !(destination.href === paths.issues && onIssuesList && state.viewId !== null) &&
+                  !(destination.href === paths.projects && route.name === 'project')
                 }
                 end={
                   destination.href === paths.inbox && unread > 0 ? (

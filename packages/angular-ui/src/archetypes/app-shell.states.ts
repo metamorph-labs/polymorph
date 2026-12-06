@@ -182,14 +182,38 @@ label="Settings"
 [gap]="e21()"
 [p]="e22()"
 ><p>The rail narrows to its glyphs. Every nav item keeps its name — the labels are clipped, not unmounted, so a screen reader still hears the whole rail.</p></pm-stack></pm-app-shell>}
-@case (3) {<ng-template #t6><pm-button
+@case (3) {<pm-app-shell
+[defaultCollapsed]="e23()"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=brand]"><pm-badge
+variant="solid"
+tone="accent"
+>R</pm-badge></ng-container>
+<ng-container ngProjectAs="[slot=sidebar]"><pm-app-shell-nav-item
+icon="inbox"
+label="Inbox"
+></pm-app-shell-nav-item>
+<pm-app-shell-nav-group
+label="Projects"
+><pm-app-shell-nav-item
+label="Web dashboard"
+[current]="e24()"
+></pm-app-shell-nav-item>
+<pm-app-shell-nav-item
+label="Platform API"
+></pm-app-shell-nav-item></pm-app-shell-nav-group></ng-container>
+<pm-stack
+[gap]="e25()"
+[p]="e26()"
+><p>The two projects have no icon, so the rail shows WD and PA.</p></pm-stack></pm-app-shell>}
+@case (4) {<ng-template #t6><pm-button
 size="sm"
 icon="add"
 label="New ticket"
 ></pm-button></ng-template>
 <pm-app-shell
-[defaultCollapsed]="e23()"
-[topbar]="e24(t6)"
+[defaultCollapsed]="e27()"
+[topbar]="e28(t6)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=brand]"><pm-badge
 variant="solid"
@@ -200,7 +224,7 @@ label="Platform"
 ><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e25()"
+[current]="e29()"
 ><ng-container ngProjectAs="[slot=end]"><pm-badge>12</pm-badge></ng-container></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="add"
@@ -222,30 +246,30 @@ label="Settings"
 ></pm-app-shell-nav-item></pm-app-shell-nav-group></ng-container>
 <ng-container ngProjectAs="[slot=sidebarFooter]"><pm-app-shell-user-card
 name="Rowan Ellis"
-[detail]="e26()"
+[detail]="e30()"
 ><ng-container ngProjectAs="[slot=end]"><pm-menu
 align="end"
-[items]="e27()"
+[items]="e31()"
 ><ng-container ngProjectAs="[slot=trigger]"><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e28()"
+[iconOnly]="e32()"
 icon="overflow"
 label="Account"
 ></pm-button></ng-container></pm-menu></ng-container></pm-app-shell-user-card></ng-container>
 <pm-stack
-[gap]="e29()"
-[p]="e30()"
-><p>{{ e31() }}</p></pm-stack></pm-app-shell>}
-@case (4) {<ng-template #t7><pm-button
+[gap]="e33()"
+[p]="e34()"
+><p>{{ e35() }}</p></pm-stack></pm-app-shell>}
+@case (5) {<ng-template #t7><pm-button
 size="sm"
 icon="add"
 label="New ticket"
 ></pm-button></ng-template>
 <pm-app-shell
-[resizable]="e32()"
-[topbar]="e33(t7)"
+[resizable]="e36()"
+[topbar]="e37(t7)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=brand]"><pm-badge
 variant="solid"
@@ -256,7 +280,7 @@ label="Platform"
 ><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e34()"
+[current]="e38()"
 ><ng-container ngProjectAs="[slot=end]"><pm-badge>12</pm-badge></ng-container></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="add"
@@ -278,100 +302,100 @@ label="Settings"
 ></pm-app-shell-nav-item></pm-app-shell-nav-group></ng-container>
 <ng-container ngProjectAs="[slot=sidebarFooter]"><pm-app-shell-user-card
 name="Rowan Ellis"
-[detail]="e35()"
+[detail]="e39()"
 ><ng-container ngProjectAs="[slot=end]"><pm-menu
 align="end"
-[items]="e36()"
+[items]="e40()"
 ><ng-container ngProjectAs="[slot=trigger]"><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e37()"
+[iconOnly]="e41()"
 icon="overflow"
 label="Account"
 ></pm-button></ng-container></pm-menu></ng-container></pm-app-shell-user-card></ng-container>
 <pm-stack
-[gap]="e38()"
-[p]="e39()"
+[gap]="e42()"
+[p]="e43()"
 ><p>Drag the rail’s edge to widen or narrow it, or press it to fold the rail to its glyphs.</p></pm-stack></pm-app-shell>}
-@case (5) {<pm-app-shell
+@case (6) {<pm-app-shell
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=brand]"><pm-badge
 variant="solid"
 tone="accent"
 >Relay</pm-badge></ng-container>
 <ng-container ngProjectAs="[slot=sidebar]"><pm-stack
-[gap]="e40()"
+[gap]="e44()"
 ><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e41()"
+[current]="e45()"
 ><ng-container ngProjectAs="[slot=end]"><pm-badge>12</pm-badge></ng-container></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="archive"
 label="Archive"
-[current]="e42()"
+[current]="e46()"
 ></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="settings"
 label="Settings"
-[current]="e43()"
+[current]="e47()"
 ></pm-app-shell-nav-item></pm-stack></ng-container>
 <pm-stack
-[gap]="e44()"
-[p]="e45()"
+[gap]="e48()"
+[p]="e49()"
 ><p>A topbar with nothing in it is not drawn at frame widths, so the page starts at the frame’s top. Below the breakpoint it holds the drawer’s menu button.</p></pm-stack></pm-app-shell>}
-@case (6) {<pm-app-shell
+@case (7) {<pm-app-shell
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=sidebar]"><pm-stack
-[gap]="e46()"
+[gap]="e50()"
 ><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e47()"
+[current]="e51()"
 ><ng-container ngProjectAs="[slot=end]"><pm-badge>12</pm-badge></ng-container></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="archive"
 label="Archive"
-[current]="e48()"
+[current]="e52()"
 ></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="settings"
 label="Settings"
-[current]="e49()"
+[current]="e53()"
 ></pm-app-shell-nav-item></pm-stack></ng-container>
 <pm-stack
-[gap]="e50()"
-[p]="e51()"
+[gap]="e54()"
+[p]="e55()"
 ><p>The least a shell can be.</p></pm-stack></pm-app-shell>}
-@case (7) {<ng-template #t8><pm-button
+@case (8) {<ng-template #t8><pm-button
 size="sm"
 icon="add"
 label="New ticket"
 ></pm-button></ng-template>
 <pm-app-shell
-[topbar]="e52(t8)"
+[topbar]="e56(t8)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=brand]"><pm-badge
 variant="solid"
 tone="accent"
 >Relay</pm-badge></ng-container>
 <ng-container ngProjectAs="[slot=sidebar]"><pm-stack
-[gap]="e53()"
+[gap]="e57()"
 ><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e54()"
+[current]="e58()"
 ><ng-container ngProjectAs="[slot=end]"><pm-badge>12</pm-badge></ng-container></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="archive"
 label="Archive"
-[current]="e55()"
+[current]="e59()"
 ></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="settings"
 label="Settings"
-[current]="e56()"
+[current]="e60()"
 ></pm-app-shell-nav-item></pm-stack></ng-container>
 <ng-container ngProjectAs="[slot=banner]"><pm-banner
 tone="warning"
@@ -382,64 +406,64 @@ size="sm"
 label="Upgrade plan"
 ></pm-button></ng-container></pm-banner></ng-container>
 <pm-stack
-[gap]="e57()"
-[p]="e58()"
+[gap]="e61()"
+[p]="e62()"
 ><p>The rail and the content region start under the banner. Nothing scrolls under it.</p></pm-stack></pm-app-shell>}
-@case (8) {<ng-template #t9><pm-inline
-[gap]="e59()"
+@case (9) {<ng-template #t9><pm-inline
+[gap]="e63()"
 align="center"
 ><pm-button
 variant="ghost"
 tone="neutral"
-[iconOnly]="e60()"
+[iconOnly]="e64()"
 icon="notification"
 label="Notifications"
-[count]="e61()"
+[count]="e65()"
 ></pm-button>
 <pm-button
 variant="ghost"
 tone="neutral"
-[iconOnly]="e62()"
+[iconOnly]="e66()"
 icon="inbox"
 label="Inbox"
-[count]="e63()"
+[count]="e67()"
 ></pm-button></pm-inline></ng-template>
 <pm-app-shell
-[topbar]="e64(t9)"
+[topbar]="e68(t9)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=brand]"><pm-badge
 variant="solid"
 tone="accent"
 >Relay</pm-badge></ng-container>
 <ng-container ngProjectAs="[slot=sidebar]"><pm-stack
-[gap]="e65()"
+[gap]="e69()"
 ><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e66()"
+[current]="e70()"
 ><ng-container ngProjectAs="[slot=end]"><pm-badge>12</pm-badge></ng-container></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="archive"
 label="Archive"
-[current]="e67()"
+[current]="e71()"
 ></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="settings"
 label="Settings"
-[current]="e68()"
+[current]="e72()"
 ></pm-app-shell-nav-item></pm-stack></ng-container>
 <pm-stack
-[gap]="e69()"
-[p]="e70()"
+[gap]="e73()"
+[p]="e74()"
 ><p>Each count starts at its button’s centre and grows toward the end edge.</p></pm-stack></pm-app-shell>}
-@case (9) {<ng-template #t10><pm-inline
-[gap]="e71()"
+@case (10) {<ng-template #t10><pm-inline
+[gap]="e75()"
 align="center"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e72()"
+[iconOnly]="e76()"
 icon="search"
 label="Search"
 ></pm-button>
@@ -461,37 +485,37 @@ size="sm"
 icon="add"
 label="New ticket"
 menuLabel="More ways to add a ticket"
-[entries]="e73()"
+[entries]="e77()"
 ></pm-split-button></pm-inline></ng-template>
 <pm-app-shell
-[topbar]="e74(t10)"
+[topbar]="e78(t10)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=brand]"><pm-badge
 variant="solid"
 tone="accent"
 >Relay</pm-badge></ng-container>
 <ng-container ngProjectAs="[slot=sidebar]"><pm-stack
-[gap]="e75()"
+[gap]="e79()"
 ><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e76()"
+[current]="e80()"
 ><ng-container ngProjectAs="[slot=end]"><pm-badge>12</pm-badge></ng-container></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="archive"
 label="Archive"
-[current]="e77()"
+[current]="e81()"
 ></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="settings"
 label="Settings"
-[current]="e78()"
+[current]="e82()"
 ></pm-app-shell-nav-item></pm-stack></ng-container>
 <pm-stack
-[gap]="e79()"
-[p]="e80()"
+[gap]="e83()"
+[p]="e84()"
 ><p>On a phone the labelled actions with an icon draw the icon alone and keep their names.</p></pm-stack></pm-app-shell>}
-@case (10) {<ng-template #t11><pm-input
+@case (11) {<ng-template #t11><pm-input
 size="sm"
 icon="search"
 placeholder="Search…"
@@ -504,7 +528,7 @@ label="New ticket"
 ></pm-button></ng-template>
 <pm-app-shell
 navigation="top"
-[topbar]="e81(t11, t12)"
+[topbar]="e85(t11, t12)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=brand]"><pm-badge
 variant="solid"
@@ -513,25 +537,25 @@ tone="accent"
 <ng-container ngProjectAs="[slot=sidebar]"><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e82()"
+[current]="e86()"
 ><ng-container ngProjectAs="[slot=end]"><pm-badge>12</pm-badge></ng-container></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="archive"
 label="Archive"
-[current]="e83()"
+[current]="e87()"
 ></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="settings"
 label="Settings"
-[current]="e84()"
+[current]="e88()"
 ></pm-app-shell-nav-item></ng-container>
 <pm-stack
-[gap]="e85()"
-[p]="e86()"
+[gap]="e89()"
+[p]="e90()"
 ><p>One navigation landmark, laid along the top. The content region takes the width.</p></pm-stack></pm-app-shell>}
-@case (11) {<ng-template #t13><pm-menu
+@case (12) {<ng-template #t13><pm-menu
 align="end"
-[items]="e87()"
+[items]="e91()"
 ><ng-container ngProjectAs="[slot=trigger]"><pm-avatar-button
 name="Rowan Ellis"
 label="Account"
@@ -539,7 +563,7 @@ size="sm"
 ></pm-avatar-button></ng-container></pm-menu></ng-template>
 <pm-app-shell
 navigation="top"
-[topbar]="e88(t13)"
+[topbar]="e92(t13)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=brand]"><pm-badge
 variant="solid"
@@ -550,7 +574,7 @@ label="Platform"
 ><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e89()"
+[current]="e93()"
 ><ng-container ngProjectAs="[slot=end]"><pm-badge>12</pm-badge></ng-container></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="add"
@@ -571,49 +595,49 @@ icon="settings"
 label="Settings"
 ></pm-app-shell-nav-item></pm-app-shell-nav-group></ng-container>
 <pm-stack
-[gap]="e90()"
-[p]="e91()"
-><p>{{ e92() }}</p></pm-stack></pm-app-shell>}
-@case (12) {<ng-template #t14><pm-button
+[gap]="e94()"
+[p]="e95()"
+><p>{{ e96() }}</p></pm-stack></pm-app-shell>}
+@case (13) {<ng-template #t14><pm-button
 size="sm"
 icon="add"
 label="New ticket"
 ></pm-button></ng-template>
 <pm-app-shell
-[topbar]="e93(t14)"
+[topbar]="e97(t14)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=brand]"><pm-badge
 variant="solid"
 tone="accent"
 >Relay</pm-badge></ng-container>
 <ng-container ngProjectAs="[slot=sidebar]"><pm-stack
-[gap]="e94()"
+[gap]="e98()"
 ><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e95()"
+[current]="e99()"
 ><ng-container ngProjectAs="[slot=end]"><pm-badge>12</pm-badge></ng-container></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="archive"
 label="Archive"
-[current]="e96()"
+[current]="e100()"
 ></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="settings"
 label="Settings"
-[current]="e97()"
+[current]="e101()"
 ></pm-app-shell-nav-item></pm-stack></ng-container>
 <pm-stack
-[gap]="e98()"
-[p]="e99()"
+[gap]="e102()"
+[p]="e103()"
 ><p>The rail waits off screen until the menu button opens it over the page.</p></pm-stack></pm-app-shell>}
-@case (13) {<ng-template #t15><pm-button
+@case (14) {<ng-template #t15><pm-button
 size="sm"
 icon="add"
 label="New ticket"
 ></pm-button></ng-template>
 <pm-app-shell
-[topbar]="e100(t15)"
+[topbar]="e104(t15)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=brand]"><pm-badge
 variant="solid"
@@ -624,7 +648,7 @@ label="Platform"
 ><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e101()"
+[current]="e105()"
 ><ng-container ngProjectAs="[slot=end]"><pm-badge>12</pm-badge></ng-container></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="add"
@@ -646,15 +670,15 @@ label="Settings"
 ></pm-app-shell-nav-item></pm-app-shell-nav-group></ng-container>
 <ng-container ngProjectAs="[slot=sidebarFooter]"><pm-app-shell-user-card
 name="Rowan Ellis"
-[detail]="e102()"
+[detail]="e106()"
 ><ng-container ngProjectAs="[slot=end]"><pm-menu
 align="end"
-[items]="e103()"
+[items]="e107()"
 ><ng-container ngProjectAs="[slot=trigger]"><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e104()"
+[iconOnly]="e108()"
 icon="overflow"
 label="Account"
 ></pm-button></ng-container></pm-menu></ng-container></pm-app-shell-user-card></ng-container>
@@ -662,17 +686,17 @@ label="Account"
 tone="info"
 >Scheduled maintenance tonight from 22:00.</pm-banner></ng-container>
 <pm-stack
-[gap]="e105()"
-[p]="e106()"
+[gap]="e109()"
+[p]="e110()"
 ><p>The drawer opens over the banner and the topbar, with the group labels.</p></pm-stack></pm-app-shell>}
-@case (14) {<ng-template #t16><pm-button
+@case (15) {<ng-template #t16><pm-button
 size="sm"
 icon="add"
 label="New ticket"
 ></pm-button></ng-template>
 <pm-app-shell
 compactNavigation="bar"
-[topbar]="e107(t16)"
+[topbar]="e111(t16)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=brand]"><pm-badge
 variant="solid"
@@ -681,25 +705,25 @@ tone="accent"
 <ng-container ngProjectAs="[slot=sidebar]"><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e108()"
+[current]="e112()"
 ><ng-container ngProjectAs="[slot=end]"><pm-badge>12</pm-badge></ng-container></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="archive"
 label="Archive"
-[current]="e109()"
+[current]="e113()"
 ></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="settings"
 label="Settings"
-[current]="e110()"
+[current]="e114()"
 ></pm-app-shell-nav-item></ng-container>
 <pm-stack
-[gap]="e111()"
-[p]="e112()"
+[gap]="e115()"
+[p]="e116()"
 ><p>Below the breakpoint the destinations are a bar under the page.</p></pm-stack></pm-app-shell>}
-@case (15) {<ng-template #t17><pm-menu
+@case (16) {<ng-template #t17><pm-menu
 align="end"
-[items]="e113()"
+[items]="e117()"
 ><ng-container ngProjectAs="[slot=trigger]"><pm-avatar-button
 name="Rowan Ellis"
 label="Account"
@@ -707,7 +731,7 @@ size="sm"
 ></pm-avatar-button></ng-container></pm-menu></ng-template>
 <pm-app-shell
 compactNavigation="bar"
-[topbar]="e114(t17)"
+[topbar]="e118(t17)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=brand]"><pm-badge
 variant="solid"
@@ -718,7 +742,7 @@ label="Platform"
 ><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e115()"
+[current]="e119()"
 ><ng-container ngProjectAs="[slot=end]"><pm-badge>12</pm-badge></ng-container></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="archive"
@@ -739,17 +763,17 @@ icon="settings"
 label="Settings"
 ></pm-app-shell-nav-item></pm-app-shell-nav-group></ng-container>
 <pm-stack
-[gap]="e116()"
-[p]="e117()"
+[gap]="e120()"
+[p]="e121()"
 ><p>Each group keeps its name for a reader; the account sits at the end of the topbar.</p></pm-stack></pm-app-shell>}
-@case (16) {<ng-template #t18><pm-button
+@case (17) {<ng-template #t18><pm-button
 size="sm"
 icon="add"
 label="New ticket"
 ></pm-button></ng-template>
 <pm-app-shell
 compactNavigation="bar"
-[topbar]="e118(t18)"
+[topbar]="e122(t18)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=brand]"><pm-badge
 variant="solid"
@@ -758,7 +782,7 @@ tone="accent"
 <ng-container ngProjectAs="[slot=sidebar]"><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e119()"
+[current]="e123()"
 ></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="archive"
@@ -781,67 +805,67 @@ icon="settings"
 label="Settings"
 ></pm-app-shell-nav-item></ng-container>
 <pm-stack
-[gap]="e120()"
-[p]="e121()"
+[gap]="e124()"
+[p]="e125()"
 ><p>Six cells do not fit a phone, so the phone keeps the drawer.</p></pm-stack></pm-app-shell>}
-@case (17) {<pm-app-shell-nav-item
-icon="inbox"
-label="Inbox"
-[pmOverrides]="overrides()"
-></pm-app-shell-nav-item>}
 @case (18) {<pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e122()"
 [pmOverrides]="overrides()"
 ></pm-app-shell-nav-item>}
 @case (19) {<pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
+[current]="e126()"
+[pmOverrides]="overrides()"
+></pm-app-shell-nav-item>}
+@case (20) {<pm-app-shell-nav-item
+icon="inbox"
+label="Inbox"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=end]"><pm-badge>12</pm-badge></ng-container></pm-app-shell-nav-item>}
-@case (20) {<pm-app-shell-nav-item
+@case (21) {<pm-app-shell-nav-item
 label="All tickets"
 [pmOverrides]="overrides()"
 ></pm-app-shell-nav-item>}
-@case (21) {<pm-app-shell-nav-item
+@case (22) {<pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
 href="#inbox"
 [pmOverrides]="overrides()"
 ></pm-app-shell-nav-item>}
-@case (22) {<pm-app-shell-nav-item
+@case (23) {<pm-app-shell-nav-item
 icon="archive"
 label="Escalations awaiting a second reviewer"
 [pmOverrides]="overrides()"
 ></pm-app-shell-nav-item>}
-@case (23) {<pm-app-shell-nav-group
+@case (24) {<pm-app-shell-nav-group
 label="Platform"
 [pmOverrides]="overrides()"
 ><pm-app-shell-nav-item
 icon="inbox"
 label="Inbox"
-[current]="e123()"
+[current]="e127()"
 ></pm-app-shell-nav-item>
 <pm-app-shell-nav-item
 icon="add"
 label="New ticket"
 ></pm-app-shell-nav-item></pm-app-shell-nav-group>}
-@case (24) {<pm-app-shell-user-card
+@case (25) {<pm-app-shell-user-card
 name="Rowan Ellis"
-[detail]="e124()"
+[detail]="e128()"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=end]"><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e125()"
+[iconOnly]="e129()"
 icon="overflow"
 label="Account"
 ></pm-button></ng-container></pm-app-shell-user-card>}
-@case (25) {<pm-app-shell-user-card
+@case (26) {<pm-app-shell-user-card
 name="Aleksandra Wiśniewska-Kowalczyk"
-[detail]="e126()"
+[detail]="e130()"
 [pmOverrides]="overrides()"
 ></pm-app-shell-user-card>}
 }`,
@@ -852,7 +876,7 @@ export class AppShellStates {
 
   constructor() {
     pressOnce(() =>
-      this.entry() === 13
+      this.entry() === 14
         ? '[data-member="app-shell"]:has([data-member="banner"][data-tone="info"]) header button'
         : undefined,
     )
@@ -954,19 +978,35 @@ export class AppShellStates {
     return true
   }
 
-  protected e24(t6: TemplateRef<unknown>): AppShellProps['topbar'] {
+  protected e24(): AppShellNavItemProps['current'] {
+    return true
+  }
+
+  protected e25(): StackProps['gap'] {
+    return 4
+  }
+
+  protected e26(): StackProps['p'] {
+    return 6
+  }
+
+  protected e27(): AppShellProps['defaultCollapsed'] {
+    return true
+  }
+
+  protected e28(t6: TemplateRef<unknown>): AppShellProps['topbar'] {
     return { trailing: t6 as TemplateRef<never> }
   }
 
-  protected e25(): AppShellNavItemProps['current'] {
+  protected e29(): AppShellNavItemProps['current'] {
     return true
   }
 
-  protected e26(): AppShellUserCardProps['detail'] {
+  protected e30(): AppShellUserCardProps['detail'] {
     return 'rowan@relay.example'
   }
 
-  protected e27(): MenuProps['items'] {
+  protected e31(): MenuProps['items'] {
     return [
       { label: 'Account settings', icon: 'settings', onSelect: () => {} },
       { kind: 'separator' },
@@ -974,39 +1014,39 @@ export class AppShellStates {
     ]
   }
 
-  protected e28(): ButtonProps['iconOnly'] {
+  protected e32(): ButtonProps['iconOnly'] {
     return true
   }
 
-  protected e29(): StackProps['gap'] {
+  protected e33(): StackProps['gap'] {
     return 4
   }
 
-  protected e30(): StackProps['p'] {
+  protected e34(): StackProps['p'] {
     return 6
   }
 
-  protected e31() {
+  protected e35() {
     return 'A group’s title is a heading for a boundary the eye can no longer see, so it is hidden rather than clipped — the group keeps its name for a reader through `role="group"`.'
   }
 
-  protected e32(): AppShellProps['resizable'] {
+  protected e36(): AppShellProps['resizable'] {
     return true
   }
 
-  protected e33(t7: TemplateRef<unknown>): AppShellProps['topbar'] {
+  protected e37(t7: TemplateRef<unknown>): AppShellProps['topbar'] {
     return { trailing: t7 as TemplateRef<never> }
   }
 
-  protected e34(): AppShellNavItemProps['current'] {
+  protected e38(): AppShellNavItemProps['current'] {
     return true
   }
 
-  protected e35(): AppShellUserCardProps['detail'] {
+  protected e39(): AppShellUserCardProps['detail'] {
     return 'rowan@relay.example'
   }
 
-  protected e36(): MenuProps['items'] {
+  protected e40(): MenuProps['items'] {
     return [
       { label: 'Account settings', icon: 'settings', onSelect: () => {} },
       { kind: 'separator' },
@@ -1014,210 +1054,210 @@ export class AppShellStates {
     ]
   }
 
-  protected e37(): ButtonProps['iconOnly'] {
+  protected e41(): ButtonProps['iconOnly'] {
     return true
   }
 
-  protected e38(): StackProps['gap'] {
+  protected e42(): StackProps['gap'] {
     return 4
   }
 
-  protected e39(): StackProps['p'] {
+  protected e43(): StackProps['p'] {
     return 6
-  }
-
-  protected e40(): StackProps['gap'] {
-    return 1
-  }
-
-  protected e41(): AppShellNavItemProps['current'] {
-    return true
-  }
-
-  protected e42(): AppShellNavItemProps['current'] {
-    return false
-  }
-
-  protected e43(): AppShellNavItemProps['current'] {
-    return false
   }
 
   protected e44(): StackProps['gap'] {
-    return 4
-  }
-
-  protected e45(): StackProps['p'] {
-    return 6
-  }
-
-  protected e46(): StackProps['gap'] {
     return 1
+  }
+
+  protected e45(): AppShellNavItemProps['current'] {
+    return true
+  }
+
+  protected e46(): AppShellNavItemProps['current'] {
+    return false
   }
 
   protected e47(): AppShellNavItemProps['current'] {
-    return true
-  }
-
-  protected e48(): AppShellNavItemProps['current'] {
     return false
   }
 
-  protected e49(): AppShellNavItemProps['current'] {
-    return false
+  protected e48(): StackProps['gap'] {
+    return 4
+  }
+
+  protected e49(): StackProps['p'] {
+    return 6
   }
 
   protected e50(): StackProps['gap'] {
+    return 1
+  }
+
+  protected e51(): AppShellNavItemProps['current'] {
+    return true
+  }
+
+  protected e52(): AppShellNavItemProps['current'] {
+    return false
+  }
+
+  protected e53(): AppShellNavItemProps['current'] {
+    return false
+  }
+
+  protected e54(): StackProps['gap'] {
     return 4
   }
 
-  protected e51(): StackProps['p'] {
+  protected e55(): StackProps['p'] {
     return 6
   }
 
-  protected e52(t8: TemplateRef<unknown>): AppShellProps['topbar'] {
+  protected e56(t8: TemplateRef<unknown>): AppShellProps['topbar'] {
     return { trailing: t8 as TemplateRef<never> }
   }
 
-  protected e53(): StackProps['gap'] {
+  protected e57(): StackProps['gap'] {
     return 1
   }
 
-  protected e54(): AppShellNavItemProps['current'] {
+  protected e58(): AppShellNavItemProps['current'] {
     return true
   }
 
-  protected e55(): AppShellNavItemProps['current'] {
+  protected e59(): AppShellNavItemProps['current'] {
     return false
   }
 
-  protected e56(): AppShellNavItemProps['current'] {
+  protected e60(): AppShellNavItemProps['current'] {
     return false
   }
 
-  protected e57(): StackProps['gap'] {
+  protected e61(): StackProps['gap'] {
     return 4
   }
 
-  protected e58(): StackProps['p'] {
+  protected e62(): StackProps['p'] {
     return 6
   }
 
-  protected e59(): InlineProps['gap'] {
+  protected e63(): InlineProps['gap'] {
     return 3
   }
 
-  protected e60(): ButtonProps['iconOnly'] {
+  protected e64(): ButtonProps['iconOnly'] {
     return true
   }
 
-  protected e61(): ButtonProps['count'] {
+  protected e65(): ButtonProps['count'] {
     return { value: 128, label: 'Notifications, 128 unread' }
   }
 
-  protected e62(): ButtonProps['iconOnly'] {
+  protected e66(): ButtonProps['iconOnly'] {
     return true
   }
 
-  protected e63(): ButtonProps['count'] {
+  protected e67(): ButtonProps['count'] {
     return { value: 100, label: 'Inbox, 100 unread' }
   }
 
-  protected e64(t9: TemplateRef<unknown>): AppShellProps['topbar'] {
+  protected e68(t9: TemplateRef<unknown>): AppShellProps['topbar'] {
     return { trailing: t9 as TemplateRef<never> }
   }
 
-  protected e65(): StackProps['gap'] {
+  protected e69(): StackProps['gap'] {
     return 1
   }
 
-  protected e66(): AppShellNavItemProps['current'] {
+  protected e70(): AppShellNavItemProps['current'] {
     return true
   }
 
-  protected e67(): AppShellNavItemProps['current'] {
+  protected e71(): AppShellNavItemProps['current'] {
     return false
   }
 
-  protected e68(): AppShellNavItemProps['current'] {
+  protected e72(): AppShellNavItemProps['current'] {
     return false
   }
 
-  protected e69(): StackProps['gap'] {
+  protected e73(): StackProps['gap'] {
     return 4
   }
 
-  protected e70(): StackProps['p'] {
+  protected e74(): StackProps['p'] {
     return 6
   }
 
-  protected e71(): InlineProps['gap'] {
+  protected e75(): InlineProps['gap'] {
     return 2
   }
 
-  protected e72(): ButtonProps['iconOnly'] {
+  protected e76(): ButtonProps['iconOnly'] {
     return true
   }
 
-  protected e73(): SplitButtonProps['entries'] {
+  protected e77(): SplitButtonProps['entries'] {
     return [
       { label: 'Bug report', onSelect: () => {} },
       { label: 'Feature request', onSelect: () => {} },
     ]
   }
 
-  protected e74(t10: TemplateRef<unknown>): AppShellProps['topbar'] {
+  protected e78(t10: TemplateRef<unknown>): AppShellProps['topbar'] {
     return { trailing: t10 as TemplateRef<never> }
   }
 
-  protected e75(): StackProps['gap'] {
+  protected e79(): StackProps['gap'] {
     return 1
   }
 
-  protected e76(): AppShellNavItemProps['current'] {
+  protected e80(): AppShellNavItemProps['current'] {
     return true
   }
 
-  protected e77(): AppShellNavItemProps['current'] {
+  protected e81(): AppShellNavItemProps['current'] {
     return false
-  }
-
-  protected e78(): AppShellNavItemProps['current'] {
-    return false
-  }
-
-  protected e79(): StackProps['gap'] {
-    return 4
-  }
-
-  protected e80(): StackProps['p'] {
-    return 6
-  }
-
-  protected e81(t11: TemplateRef<unknown>, t12: TemplateRef<unknown>): AppShellProps['topbar'] {
-    return { leading: t11 as TemplateRef<never>, trailing: t12 as TemplateRef<never> }
   }
 
   protected e82(): AppShellNavItemProps['current'] {
-    return true
-  }
-
-  protected e83(): AppShellNavItemProps['current'] {
     return false
   }
 
-  protected e84(): AppShellNavItemProps['current'] {
-    return false
-  }
-
-  protected e85(): StackProps['gap'] {
+  protected e83(): StackProps['gap'] {
     return 4
   }
 
-  protected e86(): StackProps['p'] {
+  protected e84(): StackProps['p'] {
     return 6
   }
 
-  protected e87(): MenuProps['items'] {
+  protected e85(t11: TemplateRef<unknown>, t12: TemplateRef<unknown>): AppShellProps['topbar'] {
+    return { leading: t11 as TemplateRef<never>, trailing: t12 as TemplateRef<never> }
+  }
+
+  protected e86(): AppShellNavItemProps['current'] {
+    return true
+  }
+
+  protected e87(): AppShellNavItemProps['current'] {
+    return false
+  }
+
+  protected e88(): AppShellNavItemProps['current'] {
+    return false
+  }
+
+  protected e89(): StackProps['gap'] {
+    return 4
+  }
+
+  protected e90(): StackProps['p'] {
+    return 6
+  }
+
+  protected e91(): MenuProps['items'] {
     return [
       { label: 'Account settings', icon: 'settings', onSelect: () => {} },
       { kind: 'separator' },
@@ -1225,67 +1265,67 @@ export class AppShellStates {
     ]
   }
 
-  protected e88(t13: TemplateRef<unknown>): AppShellProps['topbar'] {
+  protected e92(t13: TemplateRef<unknown>): AppShellProps['topbar'] {
     return { trailing: t13 as TemplateRef<never> }
   }
 
-  protected e89(): AppShellNavItemProps['current'] {
+  protected e93(): AppShellNavItemProps['current'] {
     return true
-  }
-
-  protected e90(): StackProps['gap'] {
-    return 4
-  }
-
-  protected e91(): StackProps['p'] {
-    return 6
-  }
-
-  protected e92() {
-    return 'Each group keeps its name for a reader through `role="group"`, and the account sits at the end of the topbar.'
-  }
-
-  protected e93(t14: TemplateRef<unknown>): AppShellProps['topbar'] {
-    return { trailing: t14 as TemplateRef<never> }
   }
 
   protected e94(): StackProps['gap'] {
-    return 1
+    return 4
   }
 
-  protected e95(): AppShellNavItemProps['current'] {
-    return true
+  protected e95(): StackProps['p'] {
+    return 6
   }
 
-  protected e96(): AppShellNavItemProps['current'] {
-    return false
+  protected e96() {
+    return 'Each group keeps its name for a reader through `role="group"`, and the account sits at the end of the topbar.'
   }
 
-  protected e97(): AppShellNavItemProps['current'] {
-    return false
+  protected e97(t14: TemplateRef<unknown>): AppShellProps['topbar'] {
+    return { trailing: t14 as TemplateRef<never> }
   }
 
   protected e98(): StackProps['gap'] {
-    return 4
+    return 1
   }
 
-  protected e99(): StackProps['p'] {
-    return 6
+  protected e99(): AppShellNavItemProps['current'] {
+    return true
   }
 
-  protected e100(t15: TemplateRef<unknown>): AppShellProps['topbar'] {
-    return { trailing: t15 as TemplateRef<never> }
+  protected e100(): AppShellNavItemProps['current'] {
+    return false
   }
 
   protected e101(): AppShellNavItemProps['current'] {
+    return false
+  }
+
+  protected e102(): StackProps['gap'] {
+    return 4
+  }
+
+  protected e103(): StackProps['p'] {
+    return 6
+  }
+
+  protected e104(t15: TemplateRef<unknown>): AppShellProps['topbar'] {
+    return { trailing: t15 as TemplateRef<never> }
+  }
+
+  protected e105(): AppShellNavItemProps['current'] {
     return true
   }
 
-  protected e102(): AppShellUserCardProps['detail'] {
+  protected e106(): AppShellUserCardProps['detail'] {
     return 'rowan@relay.example'
   }
 
-  protected e103(): MenuProps['items'] {
+  protected e107(): MenuProps['items'] {
     return [
       { label: 'Account settings', icon: 'settings', onSelect: () => {} },
       { kind: 'separator' },
@@ -1293,43 +1333,43 @@ export class AppShellStates {
     ]
   }
 
-  protected e104(): ButtonProps['iconOnly'] {
+  protected e108(): ButtonProps['iconOnly'] {
     return true
   }
 
-  protected e105(): StackProps['gap'] {
+  protected e109(): StackProps['gap'] {
     return 4
   }
 
-  protected e106(): StackProps['p'] {
+  protected e110(): StackProps['p'] {
     return 6
   }
 
-  protected e107(t16: TemplateRef<unknown>): AppShellProps['topbar'] {
+  protected e111(t16: TemplateRef<unknown>): AppShellProps['topbar'] {
     return { trailing: t16 as TemplateRef<never> }
   }
 
-  protected e108(): AppShellNavItemProps['current'] {
+  protected e112(): AppShellNavItemProps['current'] {
     return true
   }
 
-  protected e109(): AppShellNavItemProps['current'] {
+  protected e113(): AppShellNavItemProps['current'] {
     return false
   }
 
-  protected e110(): AppShellNavItemProps['current'] {
+  protected e114(): AppShellNavItemProps['current'] {
     return false
   }
 
-  protected e111(): StackProps['gap'] {
+  protected e115(): StackProps['gap'] {
     return 4
   }
 
-  protected e112(): StackProps['p'] {
+  protected e116(): StackProps['p'] {
     return 6
   }
 
-  protected e113(): MenuProps['items'] {
+  protected e117(): MenuProps['items'] {
     return [
       { label: 'Account settings', icon: 'settings', onSelect: () => {} },
       { kind: 'separator' },
@@ -1337,24 +1377,8 @@ export class AppShellStates {
     ]
   }
 
-  protected e114(t17: TemplateRef<unknown>): AppShellProps['topbar'] {
+  protected e118(t17: TemplateRef<unknown>): AppShellProps['topbar'] {
     return { trailing: t17 as TemplateRef<never> }
-  }
-
-  protected e115(): AppShellNavItemProps['current'] {
-    return true
-  }
-
-  protected e116(): StackProps['gap'] {
-    return 4
-  }
-
-  protected e117(): StackProps['p'] {
-    return 6
-  }
-
-  protected e118(t18: TemplateRef<unknown>): AppShellProps['topbar'] {
-    return { trailing: t18 as TemplateRef<never> }
   }
 
   protected e119(): AppShellNavItemProps['current'] {
@@ -1369,23 +1393,39 @@ export class AppShellStates {
     return 6
   }
 
-  protected e122(): AppShellNavItemProps['current'] {
-    return true
+  protected e122(t18: TemplateRef<unknown>): AppShellProps['topbar'] {
+    return { trailing: t18 as TemplateRef<never> }
   }
 
   protected e123(): AppShellNavItemProps['current'] {
     return true
   }
 
-  protected e124(): AppShellUserCardProps['detail'] {
-    return 'rowan@relay.example'
+  protected e124(): StackProps['gap'] {
+    return 4
   }
 
-  protected e125(): ButtonProps['iconOnly'] {
+  protected e125(): StackProps['p'] {
+    return 6
+  }
+
+  protected e126(): AppShellNavItemProps['current'] {
     return true
   }
 
-  protected e126(): AppShellUserCardProps['detail'] {
+  protected e127(): AppShellNavItemProps['current'] {
+    return true
+  }
+
+  protected e128(): AppShellUserCardProps['detail'] {
+    return 'rowan@relay.example'
+  }
+
+  protected e129(): ButtonProps['iconOnly'] {
+    return true
+  }
+
+  protected e130(): AppShellUserCardProps['detail'] {
     return 'aleksandra.wisniewska@northwind-logistics.example'
   }
 }
@@ -1397,6 +1437,7 @@ export const states: ComponentStates = {
     { name: 'default — every slot filled' },
     { name: 'grouped rail, with the user at its foot' },
     { name: 'collapsed', expect: { 'data-collapsed': '' } },
+    { name: 'collapsed — a row with no icon shows its initials', expect: { 'data-collapsed': '' } },
     { name: 'grouped rail, collapsed — titles gone, names kept', expect: { 'data-collapsed': '' } },
     { name: 'resizable — a handle on the rail’s edge, which a drag widens and a press folds' },
     { name: 'no topbar slots — no empty band across the frame' },

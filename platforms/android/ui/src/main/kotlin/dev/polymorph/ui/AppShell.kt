@@ -33,7 +33,8 @@
 //
 // In a collapsed rail, which keeps `space.2` at its sides as the web's does, a
 // NavItem draws its glyph alone, centred, in a fill `space.2` in from the
-// rail's edges, and takes touches over the rail's whole width. Its label is
+// rail's edges, and takes touches over the rail's whole width. A row with no
+// icon draws its label's initials there, by Avatar's rule. Its label is
 // its content description, so TalkBack names it as it does in the open rail,
 // and its `end` stays in the tree, read after the name and not drawn: the
 // web's visually hidden label and `end`. The web's tooltip on a collapsed item
@@ -161,6 +162,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.selected
@@ -513,7 +515,21 @@ object PMAppShell : PMAppShellRendering {
             horizontalArrangement = if (collapsed) Arrangement.Center else Arrangement.spacedBy(space.s3),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            props.icon?.let { PMIconView(it, tint = glyph) }
+            val icon = props.icon
+            if (icon != null) {
+                PMIconView(icon, tint = glyph)
+            } else if (collapsed) {
+                // A row with no icon draws its label's initials in a collapsed rail, by Avatar's
+                // rule, so it is not an empty tile. The label already names the row, so the
+                // initials are left out of its semantics.
+                Text(
+                    PMAvatar.initials(props.label),
+                    style = theme.text.xs.textStyle,
+                    color = glyph,
+                    maxLines = 1,
+                    modifier = Modifier.clearAndSetSemantics {},
+                )
+            }
             if (collapsed) {
                 props.end?.let { end -> Unseen(end) }
             } else {

@@ -65,10 +65,6 @@ plain register its file is written in. The page copy around it speaks to the vis
 The search (`src/SiteSearch.tsx`, `src/search.ts`) opens from the top bar, with `/`, and with
 Cmd+K or Ctrl+K. It finds pages, members, guides and the `##` sections of each guide.
 
-The landing page's code sample is real output. A plugin in `vite.config.ts` runs
-`scripts/emit-screens.mjs` over `src/home/inbox.screen.json` and serves the spec and what the
-emitter writes for each web framework as the module `virtual:polymorph-docs/emitted-screen`.
-
 A component page renders the member's states fixture (`*.states.tsx`) live. An entry may reach
 outside the page: a modal overlay makes the page inert, an open panel renders outside the page's
 root, and a fixed-position element sits over the page. When any entry does one of these, the page

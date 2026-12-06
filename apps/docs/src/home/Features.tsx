@@ -24,7 +24,7 @@ const FEATURES: readonly Feature[] = [
     name: 'Internationalisation',
     icon: 'comment',
     hint: 'Every word a component shows can be replaced with yours, and layouts flip for right-to-left languages.',
-    href: '/guides/consuming',
+    href: '/guides/localisation',
   },
   {
     name: 'SEO and GEO friendly',

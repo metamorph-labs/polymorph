@@ -8,7 +8,7 @@
  */
 import { getContext, type Snippet } from 'svelte'
 
-import { Icon, appNavigation, joinSlot, type IconRole } from '@polymorph/svelte'
+import { Icon, appNavigation, initialsOf, joinSlot, type IconRole } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/archetypes/app-shell.module.css'
 import Tooltip from '../overlays/Tooltip.svelte'
 
@@ -79,6 +79,7 @@ const slots = {
     return end
   },
 }
+const initials = $derived(initialsOf(label))
 const navigatesHere = $derived(
   (event: MouseEvent): boolean =>
     !event.defaultPrevented &&
@@ -112,7 +113,11 @@ const route = $derived((event: MouseEvent): void => {
           aria-current={(current) ? 'page' : undefined}
           data-current={(current) ? '' : undefined}
           onclick={() => { onSelect?.() }}
-          >{#if icon !== undefined}<span class={styles.navGlyph}><Icon name={icon} /></span>{/if
+          >{#if icon !== undefined
+            }<span class={styles.navGlyph}><Icon name={icon} /></span
+          >{:else
+            }<span class={[styles.navGlyph, styles.navInitials]} aria-hidden="true">{initials}</span
+          >{/if
           }<span class={styles.navLabel}>{label}</span
           >{#if slots.end}<span class={styles.navEnd}>{@render end?.()}</span>{/if
         }</button
@@ -123,7 +128,11 @@ const route = $derived((event: MouseEvent): void => {
           aria-current={(current) ? 'page' : undefined}
           data-current={(current) ? '' : undefined}
           onclick={(event) => { (onSelect?.(), route(event)) }}
-          >{#if icon !== undefined}<span class={styles.navGlyph}><Icon name={icon} /></span>{/if
+          >{#if icon !== undefined
+            }<span class={styles.navGlyph}><Icon name={icon} /></span
+          >{:else
+            }<span class={[styles.navGlyph, styles.navInitials]} aria-hidden="true">{initials}</span
+          >{/if
           }<span class={styles.navLabel}>{label}</span
           >{#if slots.end}<span class={styles.navEnd}>{@render end?.()}</span>{/if
         }</a
@@ -137,7 +146,11 @@ const route = $derived((event: MouseEvent): void => {
         aria-current={(current) ? 'page' : undefined}
         data-current={(current) ? '' : undefined}
         onclick={() => { onSelect?.() }}
-        >{#if icon !== undefined}<span class={styles.navGlyph}><Icon name={icon} /></span>{/if
+        >{#if icon !== undefined
+          }<span class={styles.navGlyph}><Icon name={icon} /></span
+        >{:else
+          }<span class={[styles.navGlyph, styles.navInitials]} aria-hidden="true">{initials}</span
+        >{/if
         }<span class={styles.navLabel}>{label}</span
         >{#if slots.end}<span class={styles.navEnd}>{@render end?.()}</span>{/if
       }</button
@@ -148,7 +161,11 @@ const route = $derived((event: MouseEvent): void => {
         aria-current={(current) ? 'page' : undefined}
         data-current={(current) ? '' : undefined}
         onclick={(event) => { (onSelect?.(), route(event)) }}
-        >{#if icon !== undefined}<span class={styles.navGlyph}><Icon name={icon} /></span>{/if
+        >{#if icon !== undefined
+          }<span class={styles.navGlyph}><Icon name={icon} /></span
+        >{:else
+          }<span class={[styles.navGlyph, styles.navInitials]} aria-hidden="true">{initials}</span
+        >{/if
         }<span class={styles.navLabel}>{label}</span
         >{#if slots.end}<span class={styles.navEnd}>{@render end?.()}</span>{/if
       }</a
