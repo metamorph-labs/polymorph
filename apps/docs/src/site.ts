@@ -9,7 +9,7 @@
  */
 export const SITE = {
   name: 'Polymorph',
-  tagline: 'you direct, your agent builds',
+  tagline: 'build exceptional UI, effortlessly',
   description:
     'One UI system that you and your coding agent share. Components for React, Vue, Svelte, Solid, Angular and plain HTML, with native SwiftUI and Jetpack Compose versions of most of them, and the checks that keep every screen consistent and accessible.',
   url: (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, '') ?? null,

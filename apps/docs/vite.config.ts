@@ -249,6 +249,14 @@ export default defineConfig({
     },
   },
   build: {
+    /**
+     * Vite's notice for a file over 500 kB, raised to 1,700 kB for two files that are each one
+     * piece. The registry data is one JSON module of 1,605 kB (208 kB gzipped), which the site's
+     * pages read. The galleries file holds every member's states for the component pages
+     * (1,205 kB, 348 kB gzipped). Splitting either into more files would not reduce what a page
+     * loads.
+     */
+    chunkSizeWarningLimit: 1_700,
     rolldownOptions: {
       /**
        * Two HTML entries. `index.html` is the docs application. `frame.html` is the fixture

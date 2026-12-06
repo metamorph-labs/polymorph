@@ -123,7 +123,7 @@ export function HomePage() {
       </Section>
 
       <Section
-        title="Agent accessible"
+        title="Agents can use your UI"
         lede="Every component tells an agent what it is, what state it’s in and what it can do. Agents use your app through tools instead of guessing from screenshots, and the browser can reach the same tools through WebMCP."
       >
         <AgentAccessible />
