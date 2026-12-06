@@ -2,8 +2,11 @@
    fills, which an application gets from ConversationPage and a section of a page does not. The
    thread scrolls inside the box and the composer stays under it. */
 
+/* The column is `minmax(0, 1fr)` because an implicit column grows to its widest content, and on a
+   phone the planner's form would then run past the box's edge. */
 .box {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   gap: var(--pm-space-4);
   block-size: 40rem;

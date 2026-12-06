@@ -1,4 +1,4 @@
-import { Heading, Hero, Link, Stack, Text } from '@polymorph/react-ui'
+import { Heading, Hero, Link, Stack, Tabs, Text } from '@polymorph/react-ui'
 import type { ReactNode } from 'react'
 
 import { AgentAccessible } from '../home/AgentAccessible'
@@ -14,9 +14,9 @@ import { useMeta } from '../meta'
 
 /**
  * The landing page. It makes one promise, that agents build good UI on Polymorph and Polymorph
- * keeps it right, and then shows it: the demo apps, how it works, what is built in and how far it
- * can be changed, how to start, the screens a model writes, how an agent uses a running app, and
- * what else comes with it.
+ * keeps it right, and then shows it: the demo apps, the screens a model writes and how an agent
+ * uses a running app, how it works, what is built in and how far it can be changed, what else comes
+ * with it, and how to start.
  *
  * Its words are hand-written. Every number comes from the registry or from a list a test holds
  * to the tree, and every command comes from `src/reference/install.ts`.
@@ -99,6 +99,51 @@ export function HomePage() {
         <DemoSwitcher />
       </Section>
 
+      {/* The two things only an agent does with Polymorph, under one heading and in tabs, so the
+          page reaches How it works without two full-height demos in the way. */}
+      <Section
+        id="agents"
+        title="Built for AI agents"
+        lede="Your agents can answer with screens made of your components, and use your app the way a person does."
+      >
+        <Tabs
+          tabs={[
+            { value: 'generate', label: 'Generative UI' },
+            { value: 'operate', label: 'Agents can use your UI' },
+          ]}
+        >
+          <Tabs.Content value="generate">
+            <Stack gap={6}>
+              <Text tone="secondary">
+                Let your agents generate interactive UI on the fly. A model answers with a screen
+                made of your components, in your look.
+              </Text>
+              <GenerativeUI />
+              <Stack align="center">
+                <Link variant="standalone" href="/guides/run-time-screens">
+                  How generative UI works
+                </Link>
+              </Stack>
+            </Stack>
+          </Tabs.Content>
+          <Tabs.Content value="operate">
+            <Stack gap={6}>
+              <Text tone="secondary">
+                Every component tells an agent what it is, what state it’s in and what it can do.
+                Agents use your app through tools instead of guessing from screenshots, and the
+                browser can reach the same tools through WebMCP.
+              </Text>
+              <AgentAccessible />
+              <Stack align="center">
+                <Link variant="standalone" href="/guides/agents">
+                  How agents use your UI
+                </Link>
+              </Stack>
+            </Stack>
+          </Tabs.Content>
+        </Tabs>
+      </Section>
+
       <Section title="How it works">
         <HowItWorks />
       </Section>
@@ -108,30 +153,6 @@ export function HomePage() {
         lede="Start from parts that are already built and tested, then shape them as far as you need. Components carry no style of their own and adapt to your design system. You can build unique, distinctive UI quickly."
       >
         <BuiltIn />
-      </Section>
-
-      <Section
-        title="Generative UI"
-        lede="Let your agents generate interactive UI on the fly. A model answers with a screen made of your components, in your look."
-      >
-        <GenerativeUI />
-        <Stack align="center">
-          <Link variant="standalone" href="/guides/run-time-screens">
-            How generative UI works
-          </Link>
-        </Stack>
-      </Section>
-
-      <Section
-        title="Agents can use your UI"
-        lede="Every component tells an agent what it is, what state it’s in and what it can do. Agents use your app through tools instead of guessing from screenshots, and the browser can reach the same tools through WebMCP."
-      >
-        <AgentAccessible />
-        <Stack align="center">
-          <Link variant="standalone" href="/guides/agents">
-            How agents use your UI
-          </Link>
-        </Stack>
       </Section>
 
       <Section title="Also in the box">
