@@ -951,8 +951,13 @@
     padding-inline: var(--pm-shell-glyph-inset) 0;
   }
 
+  /* Two letters are wider than a glyph, so the initials' box reaches the glyph's inset past the
+     glyph on each side and starts that far before it. Its centre stays the glyph's, and the
+     letters stay inside the row. */
   .shell[data-collapsed] > .sidebar .navInitials {
     display: inline-flex;
+    inline-size: calc(var(--pm-icon-size-md) + var(--pm-shell-glyph-inset) * 2);
+    margin-inline-start: calc(var(--pm-shell-glyph-inset) * -1);
   }
 
   /* Visually hidden but still read aloud. The label is the accessible name in
