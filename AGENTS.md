@@ -97,6 +97,13 @@ uploads a tagged release to npmjs.com. Browser tests need
 
 ## Rules that will stop you
 
+- **Work on a branch, never on `main`.** Every change, a one-line fix included, is made on a
+  branch of its own in a worktree beside the checkout
+  (`git worktree add ../polymorph-<topic> -b <topic> main`), and reaches `main` by a merge once
+  the gate for what it touches passes. Nothing is committed on `main` directly, and no file in the
+  main checkout is edited. Several sessions share that checkout, so an edit there can land in
+  another session's commit, and a release publishes from it at its tag, which a modified file
+  blocks.
 - **Application code** (`apps/**`, except `apps/*/src/harness/**`) composes members and binds
   content. No CSS files, no `style`/`className` on members, no raw `<button>`/`<input>`, no
   colours or lengths, no motion libraries, no icon imports. The same rules read Vue
