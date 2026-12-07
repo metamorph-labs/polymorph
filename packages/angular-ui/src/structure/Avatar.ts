@@ -21,6 +21,19 @@ import styles from '@polymorph/recipes/structure/avatar.module.css'
 
 export type AvatarSize = NonNullable<AvatarProps['size']>
 
+export type AvatarStatus = NonNullable<AvatarProps['status']>
+
+export interface AvatarMessages {
+  /** "Online". */
+  online: string
+  /** "Away". */
+  away: string
+  /** "Busy". */
+  busy: string
+  /** "Offline". */
+  offline: string
+}
+
 /** A round mark identifying a person or workspace: the inputs it takes, by the React member's prop names. */
 export interface AvatarProps {
   /**
@@ -29,11 +42,20 @@ export interface AvatarProps {
    */
   label?: string
   /**
+   * The status's words, the localization seam. English by default.
+   */
+  messages?: AvatarMessages
+  /**
    * Initials come from this. "Ada Lovelace" → AL; one word → its first two.
    */
   name: string
   size?: 'sm' | 'md' | 'lg'
   src?: string
+  /**
+   * The person's presence: a mark on the avatar's edge whose shape and colour both say it.
+   * Absent draws no mark.
+   */
+  status?: 'online' | 'away' | 'busy' | 'offline'
 }
 
 /** A round mark identifying a person or workspace. */
@@ -49,25 +71,35 @@ export interface AvatarProps {
 [attr.data-size]="e2()"
 [attr.data-fallback]="e3()"
 [attr.data-tone]="e4()"
-[attr.role]="e5()"
-[attr.aria-label]="e6()"
-[attr.aria-hidden]="e7()"
+[attr.data-status]="e5()"
+[attr.role]="e6()"
+[attr.aria-label]="e7()"
+[attr.aria-hidden]="e8()"
 data-member="avatar"
->@if (e8()) {<!-- image -->
+>@if (e9()) {<!-- image -->
 <img
-[attr.class]="e9()"
-[attr.src]="e10()"
-[attr.alt]="e11()"
+[attr.class]="e10()"
+[attr.src]="e11()"
+[attr.alt]="e12()"
 draggable="false"
 (error)="h1()"
 />}
-@if (e12()) {<pm-icon
+@if (e13()) {<pm-icon
 name="user"
-[size]="e13()"
+[size]="e14()"
 ></pm-icon>} @else {<!-- initials -->
 <span
-[attr.class]="e14()"
->{{ e15() }}</span>}</span>`,
+[attr.class]="e15()"
+[attr.aria-hidden]="e16()"
+>{{ e17() }}</span>}
+@if (e18()) {<!-- status -->
+<span
+[attr.class]="e19()"
+aria-hidden="true"
+></span>}
+@if (e20()) {<span
+[attr.class]="e21()"
+>{{ e22() }}</span>}</span>`,
 })
 export class Avatar {
   /**
@@ -76,6 +108,18 @@ export class Avatar {
    */
   readonly label = input<AvatarProps['label']>(undefined)
   /**
+   * The status's words, the localization seam. English by default.
+   */
+  readonly messages = input<Exclude<AvatarProps['messages'], undefined>, AvatarProps['messages']>(
+    (() => ({ online: 'Online', away: 'Away', busy: 'Busy', offline: 'Offline' }))(),
+    {
+      transform: (value: AvatarProps['messages']) =>
+        value === undefined
+          ? (() => ({ online: 'Online', away: 'Away', busy: 'Busy', offline: 'Offline' }))()
+          : value,
+    },
+  )
+  /**
    * Initials come from this. "Ada Lovelace" → AL; one word → its first two.
    */
   readonly name = input.required<AvatarProps['name']>()
@@ -83,13 +127,20 @@ export class Avatar {
     transform: (value: AvatarProps['size']) => (value === undefined ? 'md' : value),
   })
   readonly src = input<AvatarProps['src']>(undefined)
+  /**
+   * The person's presence: a mark on the avatar's edge whose shape and colour both say it.
+   * Absent draws no mark.
+   */
+  readonly status = input<AvatarProps['status']>(undefined)
   protected readonly $ = useMember({
     events: [],
     props: {
       label: () => this.label(),
+      messages: () => this.messages(),
       name: () => this.name(),
       size: () => this.size(),
       src: () => this.src(),
+      status: () => this.status(),
     },
   })
   protected readonly $p = this.$.props
@@ -100,6 +151,10 @@ export class Avatar {
   )
   protected readonly fallback = derived(() => (this.initials.value === '' ? 'icon' : 'initials'))
   protected readonly named = derived(() => this.$p.label !== undefined)
+  protected readonly words = derived(() =>
+    this.$p.status === undefined ? undefined : this.$p.messages[this.$p.status],
+  )
+  protected readonly spoken = derived(() => !this.named.value && this.words.value !== undefined)
 
   protected e1() {
     return styles.avatar
@@ -120,32 +175,40 @@ export class Avatar {
   }
 
   protected e5() {
-    return this.named.value ? 'img' : undefined
+    return this.$p.status
   }
 
   protected e6() {
-    return this.$p.label
+    return this.named.value ? 'img' : undefined
   }
 
   protected e7() {
-    return !this.named.value ? true : undefined
+    return this.named.value
+      ? this.words.value === undefined
+        ? this.$p.label
+        : [this.$p.label, this.words.value].join(' ')
+      : undefined
   }
 
   protected e8() {
-    return this.showImage.value
+    return !this.named.value && !this.spoken.value ? true : undefined
   }
 
   protected e9() {
-    if (!this.showImage.value) return undefined as never
-    return styles.image
+    return this.showImage.value
   }
 
   protected e10() {
     if (!this.showImage.value) return undefined as never
-    return this.$p.src
+    return styles.image
   }
 
   protected e11() {
+    if (!this.showImage.value) return undefined as never
+    return this.$p.src
+  }
+
+  protected e12() {
     if (!this.showImage.value) return undefined as never
     return ''
   }
@@ -155,22 +218,50 @@ export class Avatar {
     this.failed.value = this.$p.src ?? ''
   }
 
-  protected e12() {
+  protected e13() {
     return this.fallback.value === 'icon'
   }
 
-  protected e13(): IconProps['size'] {
+  protected e14(): IconProps['size'] {
     if (!(this.fallback.value === 'icon')) return undefined as never
     return this.$p.size
   }
 
-  protected e14() {
+  protected e15() {
     if (this.fallback.value === 'icon') return undefined as never
     return styles.initials
   }
 
-  protected e15() {
+  protected e16() {
+    if (this.fallback.value === 'icon') return undefined as never
+    return this.spoken.value ? true : undefined
+  }
+
+  protected e17() {
     if (this.fallback.value === 'icon') return undefined as never
     return this.initials.value
+  }
+
+  protected e18() {
+    return this.$p.status !== undefined
+  }
+
+  protected e19() {
+    if (!(this.$p.status !== undefined)) return undefined as never
+    return styles.status
+  }
+
+  protected e20() {
+    return this.spoken.value
+  }
+
+  protected e21() {
+    if (!this.spoken.value) return undefined as never
+    return styles.statusWords
+  }
+
+  protected e22() {
+    if (!this.spoken.value) return undefined as never
+    return this.words.value
   }
 }

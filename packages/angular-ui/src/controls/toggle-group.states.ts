@@ -8,7 +8,7 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { ToggleGroup } from './ToggleGroup'
+import { ToggleGroup, type ToggleGroupProps } from './ToggleGroup'
 
 /** ToggleGroup's entries, the one `entry` names. */
 @Component({
@@ -18,7 +18,59 @@ import { ToggleGroup } from './ToggleGroup'
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-toggle-group
-label="ToggleGroup"
+[options]="e1()"
+label="Filter tickets"
+[pmOverrides]="overrides()"
+></pm-toggle-group>}
+@case (1) {<pm-toggle-group
+[options]="e2()"
+[defaultValue]="e3()"
+label="Filter tickets"
+[pmOverrides]="overrides()"
+></pm-toggle-group>}
+@case (2) {<pm-toggle-group
+[options]="e4()"
+[defaultValue]="e5()"
+label="Notify me by"
+[pmOverrides]="overrides()"
+></pm-toggle-group>}
+@case (3) {<pm-toggle-group
+[options]="e6()"
+[defaultValue]="e7()"
+label="Repeat on"
+[pmOverrides]="overrides()"
+></pm-toggle-group>}
+@case (4) {<pm-toggle-group
+[options]="e8()"
+[defaultValue]="e9()"
+label="Filter tickets"
+[pmOverrides]="overrides()"
+></pm-toggle-group>}
+@case (5) {<pm-toggle-group
+[options]="e10()"
+[defaultValue]="e11()"
+label="Filter tickets"
+[pmOverrides]="overrides()"
+></pm-toggle-group>}
+@case (6) {<pm-toggle-group
+[options]="e12()"
+[defaultValue]="e13()"
+[disabled]="e14()"
+label="Filter tickets"
+[pmOverrides]="overrides()"
+></pm-toggle-group>}
+@case (7) {<pm-toggle-group
+[options]="e15()"
+[defaultValue]="e16()"
+size="sm"
+label="Filter tickets"
+[pmOverrides]="overrides()"
+></pm-toggle-group>}
+@case (8) {<pm-toggle-group
+[options]="e17()"
+[value]="e18()"
+(change)="e19()($event)"
+label="Filter tickets"
 [pmOverrides]="overrides()"
 ></pm-toggle-group>}
 }`,
@@ -26,10 +78,138 @@ label="ToggleGroup"
 export class ToggleGroupStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1(): ToggleGroupProps['options'] {
+    return [
+      { value: 'open', label: 'Open' },
+      { value: 'mine', label: 'Mine' },
+      { value: 'overdue', label: 'Overdue' },
+    ]
+  }
+
+  protected e2(): ToggleGroupProps['options'] {
+    return [
+      { value: 'open', label: 'Open' },
+      { value: 'mine', label: 'Mine' },
+      { value: 'overdue', label: 'Overdue' },
+    ]
+  }
+
+  protected e3(): ToggleGroupProps['defaultValue'] {
+    return ['open', 'overdue']
+  }
+
+  protected e4(): ToggleGroupProps['options'] {
+    return [
+      { value: 'email', label: 'Email', icon: 'mail' },
+      { value: 'comments', label: 'Comments', icon: 'comment' },
+      { value: 'push', label: 'Push', icon: 'notification' },
+    ]
+  }
+
+  protected e5(): ToggleGroupProps['defaultValue'] {
+    return ['comments']
+  }
+
+  protected e6(): ToggleGroupProps['options'] {
+    return [
+      { value: 'mon', label: 'Mon' },
+      { value: 'tue', label: 'Tue' },
+      { value: 'wed', label: 'Wed' },
+      { value: 'thu', label: 'Thu' },
+      { value: 'fri', label: 'Fri' },
+      { value: 'sat', label: 'Sat' },
+      { value: 'sun', label: 'Sun' },
+    ]
+  }
+
+  protected e7(): ToggleGroupProps['defaultValue'] {
+    return ['mon', 'tue', 'wed', 'thu', 'fri']
+  }
+
+  protected e8(): ToggleGroupProps['options'] {
+    return [
+      { value: 'open', label: 'Open' },
+      {
+        value: 'waiting',
+        label: 'Waiting on a reply from the customer for more than three working days',
+      },
+    ]
+  }
+
+  protected e9(): ToggleGroupProps['defaultValue'] {
+    return ['waiting']
+  }
+
+  protected e10(): ToggleGroupProps['options'] {
+    return [
+      { value: 'open', label: 'Open' },
+      { value: 'mine', label: 'Mine' },
+      { value: 'overdue', label: 'Overdue', disabled: true },
+    ]
+  }
+
+  protected e11(): ToggleGroupProps['defaultValue'] {
+    return ['open']
+  }
+
+  protected e12(): ToggleGroupProps['options'] {
+    return [
+      { value: 'open', label: 'Open' },
+      { value: 'mine', label: 'Mine' },
+      { value: 'overdue', label: 'Overdue' },
+    ]
+  }
+
+  protected e13(): ToggleGroupProps['defaultValue'] {
+    return ['open']
+  }
+
+  protected e14(): ToggleGroupProps['disabled'] {
+    return true
+  }
+
+  protected e15(): ToggleGroupProps['options'] {
+    return [
+      { value: 'open', label: 'Open' },
+      { value: 'mine', label: 'Mine' },
+      { value: 'overdue', label: 'Overdue' },
+    ]
+  }
+
+  protected e16(): ToggleGroupProps['defaultValue'] {
+    return ['mine']
+  }
+
+  protected e17(): ToggleGroupProps['options'] {
+    return [
+      { value: 'open', label: 'Open' },
+      { value: 'mine', label: 'Mine' },
+      { value: 'overdue', label: 'Overdue' },
+    ]
+  }
+
+  protected e18(): ToggleGroupProps['value'] {
+    return ['mine']
+  }
+
+  protected e19() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
 }
 
 export const states: ComponentStates = {
   component: 'ToggleGroup',
   fixture: ToggleGroupStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    { name: 'none pressed — no filter is an answer', expect: { role: 'group', 'data-size': 'md' } },
+    { name: 'two pressed' },
+    { name: 'with icons — the check takes the icon’s place' },
+    { name: 'days of the week — the chips wrap' },
+    { name: 'a long label ends in an ellipsis' },
+    { name: 'one option disabled' },
+    { name: 'disabled', expect: { 'data-disabled': '' } },
+    { name: 'sm', expect: { 'data-size': 'sm' } },
+    { name: 'controlled' },
+  ],
 }

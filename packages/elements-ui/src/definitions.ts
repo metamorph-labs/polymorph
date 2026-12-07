@@ -886,9 +886,17 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-toggle-group': {
     tag: 'poly-toggle-group',
     member: 'ToggleGroup',
-    props: { label: 'string' },
-    events: {},
+    props: {
+      defaultValue: 'json',
+      disabled: 'boolean',
+      label: 'string',
+      options: 'json',
+      size: 'string',
+      value: 'json',
+    },
+    events: { onChange: { type: 'poly-change' } },
     slots: [],
+    controlled: { value: 'onChange' },
   },
   'poly-choice-card': {
     tag: 'poly-choice-card',
@@ -1686,7 +1694,14 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-avatar': {
     tag: 'poly-avatar',
     member: 'Avatar',
-    props: { label: 'string', name: 'string', size: 'string', src: 'string' },
+    props: {
+      label: 'string',
+      messages: 'json',
+      name: 'string',
+      size: 'string',
+      src: 'string',
+      status: 'string',
+    },
     events: {},
     slots: [],
   },

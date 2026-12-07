@@ -11,13 +11,23 @@ import Avatar, { type AvatarProps } from '@polymorph/solid-ui/structure/Avatar'
 export const definition: ElementDefinition = {
   tag: 'poly-avatar',
   member: 'Avatar',
-  props: { label: 'string', name: 'string', size: 'string', src: 'string' },
+  props: {
+    label: 'string',
+    messages: 'json',
+    name: 'string',
+    size: 'string',
+    src: 'string',
+    status: 'string',
+  },
   events: {},
   slots: [],
 }
 
 /** The `<poly-avatar>` element. */
-export type PolyAvatarElement = MemberElement<AvatarProps, 'label' | 'name' | 'size' | 'src'>
+export type PolyAvatarElement = MemberElement<
+  AvatarProps,
+  'label' | 'messages' | 'name' | 'size' | 'src' | 'status'
+>
 
 export const PolyAvatar = define(definition, Avatar)
 

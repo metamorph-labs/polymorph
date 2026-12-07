@@ -27,6 +27,36 @@ import styles from '@polymorph/recipes/structure/avatar.module.css'
 
 export type AvatarSize = IconSize
 
+/** A person's presence, drawn as a mark on the avatar's edge. */
+export type AvatarStatus = 'online' | 'away' | 'busy' | 'offline'
+
+/** The status's words, which a screen reader hears in place of the mark. All four or none. */
+export interface AvatarMessages {
+  /** "Online". */
+  online: string
+  /** "Away". */
+  away: string
+  /** "Busy". */
+  busy: string
+  /** "Offline". */
+  offline: string
+}
+
+const DEFAULT_MESSAGES: AvatarMessages = {
+  online: 'Online',
+  away: 'Away',
+  busy: 'Busy',
+  offline: 'Offline',
+}
+
+/**
+ * The name of an avatar that stands alone: its label, and its status's words after a space, the
+ * join a browser makes between the parts of a name.
+ */
+function presenceName(label: string, words: string | undefined): string {
+  return words === undefined ? label : [label, words].join(' ')
+}
+
 export interface AvatarProps {
   /** Initials come from this. "Ada Lovelace" → AL; one word → its first two. */
   name: string
@@ -37,9 +67,23 @@ export interface AvatarProps {
    * the name, so it is `aria-hidden` instead.
    */
   label?: string
+  /**
+   * The person's presence: a mark on the avatar's edge whose shape and colour both say it. Absent
+   * draws no mark.
+   */
+  status?: AvatarStatus
+  /** The status's words, the localization seam. English by default. */
+  messages?: AvatarMessages
 }
 
-export function AvatarRoot({ name, src, size = 'md', label }: AvatarProps) {
+export function AvatarRoot({
+  name,
+  src,
+  size = 'md',
+  label,
+  status,
+  messages = DEFAULT_MESSAGES,
+}: AvatarProps) {
   // Resets when `src` changes, so a new URL gets its own load attempt instead of
   // inheriting the previous failure.
   const [failed, setFailed] = useState<string>()
@@ -49,6 +93,11 @@ export function AvatarRoot({ name, src, size = 'md', label }: AvatarProps) {
   const showImage = src !== undefined && !broken
   const fallback = initials === '' ? 'icon' : 'initials'
   const named = label !== undefined
+  const words = status === undefined ? undefined : messages[status]
+  // Beside a visible name the mark would repeat the name, so it is hidden, unless it has a status:
+  // the status is information the name does not carry, so its words are drawn for a reader, and
+  // only the picture of the name inside is hidden.
+  const spoken = !named && words !== undefined
 
   return (
     <span
@@ -58,9 +107,10 @@ export function AvatarRoot({ name, src, size = 'md', label }: AvatarProps) {
       // Set only when the initials show. An image covers them, and the icon
       // fallback means there is no name to hash.
       data-tone={fallback === 'initials' && !showImage ? avatarTone(name) : undefined}
+      data-status={status}
       role={named ? 'img' : undefined}
-      aria-label={label}
-      aria-hidden={named ? undefined : true}
+      aria-label={named ? presenceName(label, words) : undefined}
+      aria-hidden={named || spoken ? undefined : true}
       {...memberAttr('Avatar')}
     >
       {showImage ? (
@@ -78,8 +128,18 @@ export function AvatarRoot({ name, src, size = 'md', label }: AvatarProps) {
       {fallback === 'icon' ? (
         <Icon name="user" size={size} />
       ) : (
-        <span className={styles.initials}>{initials}</span>
+        // A picture of the name, never the name. Hidden on its own where the root is not.
+        <span className={styles.initials} aria-hidden={spoken ? true : undefined}>
+          {initials}
+        </span>
       )}
+
+      {status === undefined ? null : (
+        // The mark is a picture of the status, and its words carry it: in the name of an avatar
+        // that stands alone, and visually hidden beside a visible name.
+        <span className={styles.status} aria-hidden="true" />
+      )}
+      {spoken ? <span className={styles.statusWords}>{words}</span> : null}
     </span>
   )
 }

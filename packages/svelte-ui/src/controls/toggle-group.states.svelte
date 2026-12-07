@@ -11,8 +11,30 @@ import ToggleGroup from './ToggleGroup.svelte'
 
 export const states: ComponentStates = {
   component: 'ToggleGroup',
-  entries: [{ name: 'default', render: entry1 }],
+  entries: [
+    {
+      name: 'none pressed — no filter is an answer',
+      render: entry1,
+      expect: { role: 'group', 'data-size': 'md' },
+    },
+    { name: 'two pressed', render: entry2 },
+    { name: 'with icons — the check takes the icon’s place', render: entry3 },
+    { name: 'days of the week — the chips wrap', render: entry4 },
+    { name: 'a long label ends in an ellipsis', render: entry5 },
+    { name: 'one option disabled', render: entry6 },
+    { name: 'disabled', render: entry7, expect: { 'data-disabled': '' } },
+    { name: 'sm', render: entry8, expect: { 'data-size': 'sm' } },
+    { name: 'controlled', render: entry9 },
+  ],
 }
 </script>
 
-{#snippet entry1(overrides: Overrides)}<ToggleGroup label="ToggleGroup" {...overrides} />{/snippet}
+{#snippet entry1(overrides: Overrides)}<ToggleGroup options={[{ value: 'open', label: 'Open' }, { value: 'mine', label: 'Mine' }, { value: 'overdue', label: 'Overdue' }]} label="Filter tickets" {...overrides} />{/snippet}
+{#snippet entry2(overrides: Overrides)}<ToggleGroup options={[{ value: 'open', label: 'Open' }, { value: 'mine', label: 'Mine' }, { value: 'overdue', label: 'Overdue' }]} defaultValue={['open', 'overdue']} label="Filter tickets" {...overrides} />{/snippet}
+{#snippet entry3(overrides: Overrides)}<ToggleGroup options={[{ value: 'email', label: 'Email', icon: 'mail' }, { value: 'comments', label: 'Comments', icon: 'comment' }, { value: 'push', label: 'Push', icon: 'notification' }]} defaultValue={['comments']} label="Notify me by" {...overrides} />{/snippet}
+{#snippet entry4(overrides: Overrides)}<ToggleGroup options={[{ value: 'mon', label: 'Mon' }, { value: 'tue', label: 'Tue' }, { value: 'wed', label: 'Wed' }, { value: 'thu', label: 'Thu' }, { value: 'fri', label: 'Fri' }, { value: 'sat', label: 'Sat' }, { value: 'sun', label: 'Sun' }]} defaultValue={['mon', 'tue', 'wed', 'thu', 'fri']} label="Repeat on" {...overrides} />{/snippet}
+{#snippet entry5(overrides: Overrides)}<ToggleGroup options={[{ value: 'open', label: 'Open' }, { value: 'waiting', label: 'Waiting on a reply from the customer for more than three working days' }]} defaultValue={['waiting']} label="Filter tickets" {...overrides} />{/snippet}
+{#snippet entry6(overrides: Overrides)}<ToggleGroup options={[{ value: 'open', label: 'Open' }, { value: 'mine', label: 'Mine' }, { value: 'overdue', label: 'Overdue', disabled: true }]} defaultValue={['open']} label="Filter tickets" {...overrides} />{/snippet}
+{#snippet entry7(overrides: Overrides)}<ToggleGroup options={[{ value: 'open', label: 'Open' }, { value: 'mine', label: 'Mine' }, { value: 'overdue', label: 'Overdue' }]} defaultValue={['open']} disabled={true} label="Filter tickets" {...overrides} />{/snippet}
+{#snippet entry8(overrides: Overrides)}<ToggleGroup options={[{ value: 'open', label: 'Open' }, { value: 'mine', label: 'Mine' }, { value: 'overdue', label: 'Overdue' }]} defaultValue={['mine']} size="sm" label="Filter tickets" {...overrides} />{/snippet}
+{#snippet entry9(overrides: Overrides)}<ToggleGroup options={[{ value: 'open', label: 'Open' }, { value: 'mine', label: 'Mine' }, { value: 'overdue', label: 'Overdue' }]} value={['mine']} onChange={() => {}} label="Filter tickets" {...overrides} />{/snippet}

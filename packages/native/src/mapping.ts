@@ -277,6 +277,22 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       },
     ],
   },
+  AvatarMessages: {
+    fields: [
+      {
+        name: 'online',
+        type: 'string',
+        doc: 'The status mark’s words while the person is online.',
+      },
+      { name: 'away', type: 'string', doc: 'The status mark’s words while the person is away.' },
+      { name: 'busy', type: 'string', doc: 'The status mark’s words while the person is busy.' },
+      {
+        name: 'offline',
+        type: 'string',
+        doc: 'The status mark’s words while the person is offline.',
+      },
+    ],
+  },
   BreadcrumbItem: {
     fields: [
       { name: 'label', type: 'string' },
@@ -1887,6 +1903,14 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
     fields: [
       { name: 'label', type: 'string' },
       { name: 'onClick', type: '() => void' },
+    ],
+  },
+  ToggleGroupOption: {
+    fields: [
+      { name: 'value', type: 'string' },
+      { name: 'label', type: 'string' },
+      { name: 'icon', type: 'IconRole', optional: true },
+      { name: 'disabled', type: 'boolean', optional: true },
     ],
   },
   ToolCallMessages: {

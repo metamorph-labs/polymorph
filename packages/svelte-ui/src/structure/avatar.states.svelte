@@ -43,6 +43,15 @@ export const states: ComponentStates = {
       render: entry9,
     },
     { name: 'a group under max — every mark drawn, no chip', render: entry10 },
+    {
+      name: 'a status standing alone — its words join the name',
+      render: entry11,
+      expect: { 'data-status': 'away', role: 'img' },
+    },
+    { name: 'the four statuses — a shape for each', render: entry12 },
+    { name: 'a status over a picture, at each size', render: entry13 },
+    { name: 'a status beside a visible name — its words are read', render: entry14 },
+    { name: 'a group whose members carry statuses', render: entry15 },
   ],
 }
 </script>
@@ -57,3 +66,8 @@ export const states: ComponentStates = {
 {#snippet entry8(overrides: Overrides)}<Inline gap={2} align="center"><Avatar name="Ada Lovelace" size="sm" {...overrides} /><span>Ada Lovelace</span></Inline>{/snippet}
 {#snippet entry9(overrides: Overrides)}<AvatarGroup label="Assignees" max={3}><Avatar name="Ada Lovelace" {...overrides} /><Avatar name="Grace Hopper" /><Avatar name="Alan Turing" /><Avatar name="Katherine Johnson" /><Avatar name="Barbara Liskov" /></AvatarGroup>{/snippet}
 {#snippet entry10(overrides: Overrides)}<AvatarGroup label="Reviewers" max={4}><Avatar name="Ada Lovelace" {...overrides} /><Avatar name="Grace Hopper" /></AvatarGroup>{/snippet}
+{#snippet entry11(overrides: Overrides)}<Avatar name="Ada Lovelace" label="Ada Lovelace" status="away" {...overrides} />{/snippet}
+{#snippet entry12(overrides: Overrides)}<Inline gap={3} align="center"><Avatar name="Ada Lovelace" label="Ada Lovelace" status="online" {...overrides} /><Avatar name="Grace Hopper" label="Grace Hopper" status="away" /><Avatar name="Alan Turing" label="Alan Turing" status="busy" /><Avatar name="Katherine Johnson" label="Katherine Johnson" status="offline" /></Inline>{/snippet}
+{#snippet entry13(overrides: Overrides)}<Inline gap={3} align="center"><Avatar name="Ada Lovelace" label="Ada Lovelace" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23557%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2212%22%20fill%3D%22%23bbd%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2262%22%20r%3D%2222%22%20fill%3D%22%23bbd%22%2F%3E%3C%2Fsvg%3E" size="sm" status="online" {...overrides} /><Avatar name="Ada Lovelace" label="Ada Lovelace" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23557%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2212%22%20fill%3D%22%23bbd%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2262%22%20r%3D%2222%22%20fill%3D%22%23bbd%22%2F%3E%3C%2Fsvg%3E" size="md" status="online" /><Avatar name="Ada Lovelace" label="Ada Lovelace" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23557%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2212%22%20fill%3D%22%23bbd%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2262%22%20r%3D%2222%22%20fill%3D%22%23bbd%22%2F%3E%3C%2Fsvg%3E" size="lg" status="online" /></Inline>{/snippet}
+{#snippet entry14(overrides: Overrides)}<Inline gap={2} align="center"><Avatar name="Grace Hopper" size="sm" status="busy" {...overrides} /><span>Grace Hopper</span></Inline>{/snippet}
+{#snippet entry15(overrides: Overrides)}<AvatarGroup label="On call"><Avatar name="Ada Lovelace" status="online" {...overrides} /><Avatar name="Grace Hopper" status="away" /><Avatar name="Alan Turing" status="busy" /><Avatar name="Katherine Johnson" status="offline" /></AvatarGroup>{/snippet}

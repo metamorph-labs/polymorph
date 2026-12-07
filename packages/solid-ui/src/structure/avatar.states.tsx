@@ -98,5 +98,72 @@ export const states: ComponentStates = {
         </AvatarGroup>
       ),
     },
+    {
+      name: 'a status standing alone — its words join the name',
+      render: (overrides = {}) => (
+        <Avatar name="Ada Lovelace" label="Ada Lovelace" status="away" {...overrides} />
+      ),
+      expect: { 'data-status': 'away', role: 'img' },
+    },
+    {
+      name: 'the four statuses — a shape for each',
+      render: (overrides = {}) => (
+        <Inline gap={3} align="center">
+          <Avatar name="Ada Lovelace" label="Ada Lovelace" status="online" {...overrides} />
+          <Avatar name="Grace Hopper" label="Grace Hopper" status="away" />
+          <Avatar name="Alan Turing" label="Alan Turing" status="busy" />
+          <Avatar name="Katherine Johnson" label="Katherine Johnson" status="offline" />
+        </Inline>
+      ),
+    },
+    {
+      name: 'a status over a picture, at each size',
+      render: (overrides = {}) => (
+        <Inline gap={3} align="center">
+          <Avatar
+            name="Ada Lovelace"
+            label="Ada Lovelace"
+            src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23557%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2212%22%20fill%3D%22%23bbd%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2262%22%20r%3D%2222%22%20fill%3D%22%23bbd%22%2F%3E%3C%2Fsvg%3E"
+            size="sm"
+            status="online"
+            {...overrides}
+          />
+          <Avatar
+            name="Ada Lovelace"
+            label="Ada Lovelace"
+            src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23557%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2212%22%20fill%3D%22%23bbd%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2262%22%20r%3D%2222%22%20fill%3D%22%23bbd%22%2F%3E%3C%2Fsvg%3E"
+            size="md"
+            status="online"
+          />
+          <Avatar
+            name="Ada Lovelace"
+            label="Ada Lovelace"
+            src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23557%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2212%22%20fill%3D%22%23bbd%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2262%22%20r%3D%2222%22%20fill%3D%22%23bbd%22%2F%3E%3C%2Fsvg%3E"
+            size="lg"
+            status="online"
+          />
+        </Inline>
+      ),
+    },
+    {
+      name: 'a status beside a visible name — its words are read',
+      render: (overrides = {}) => (
+        <Inline gap={2} align="center">
+          <Avatar name="Grace Hopper" size="sm" status="busy" {...overrides} />
+          <span>Grace Hopper</span>
+        </Inline>
+      ),
+    },
+    {
+      name: 'a group whose members carry statuses',
+      render: (overrides = {}) => (
+        <AvatarGroup label="On call">
+          <Avatar name="Ada Lovelace" status="online" {...overrides} />
+          <Avatar name="Grace Hopper" status="away" />
+          <Avatar name="Alan Turing" status="busy" />
+          <Avatar name="Katherine Johnson" status="offline" />
+        </AvatarGroup>
+      ),
+    },
   ],
 }

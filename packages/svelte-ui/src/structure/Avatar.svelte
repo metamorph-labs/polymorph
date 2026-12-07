@@ -12,6 +12,19 @@ import styles from '@polymorph/recipes/structure/avatar.module.css'
 
 export type AvatarSize = NonNullable<AvatarProps['size']>
 
+export type AvatarStatus = NonNullable<AvatarProps['status']>
+
+export interface AvatarMessages {
+  /** "Online". */
+  online: string
+  /** "Away". */
+  away: string
+  /** "Busy". */
+  busy: string
+  /** "Offline". */
+  offline: string
+}
+
 export interface AvatarProps {
   /**
    * Set only when the avatar stands alone; beside a visible name it would repeat the name, so it
@@ -19,16 +32,32 @@ export interface AvatarProps {
    */
   label?: string
   /**
+   * The status's words, the localization seam. English by default.
+   */
+  messages?: AvatarMessages
+  /**
    * Initials come from this. "Ada Lovelace" → AL; one word → its first two.
    */
   name: string
   size?: 'sm' | 'md' | 'lg'
   src?: string
+  /**
+   * The person's presence: a mark on the avatar's edge whose shape and colour both say it.
+   * Absent draws no mark.
+   */
+  status?: 'online' | 'away' | 'busy' | 'offline'
 }
 </script>
 
 <script lang="ts">
-let { label: labelOwn, name, size = 'md', src }: AvatarProps = $props()
+let {
+  label: labelOwn,
+  messages = (() => ({ online: 'Online', away: 'Away', busy: 'Busy', offline: 'Offline' }))(),
+  name,
+  size = 'md',
+  src,
+  status,
+}: AvatarProps = $props()
 const joined = joinSlot(undefined, () => ({ label: labelOwn, name: name, size: size }))
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
@@ -38,6 +67,8 @@ const initials = $derived(initialsOf(name))
 const showImage = $derived(src !== undefined && failed !== src)
 const fallback = $derived(initials === '' ? 'icon' : 'initials')
 const named = $derived(label !== undefined)
+const words = $derived(status === undefined ? undefined : messages[status])
+const spoken = $derived(!named && words !== undefined)
 </script>
 
 {@render joined.start?.()
@@ -47,9 +78,10 @@ const named = $derived(label !== undefined)
     data-size={size}
     data-fallback={showImage ? undefined : fallback}
     data-tone={fallback === 'initials' && !showImage ? avatarTone(name) : undefined}
+    data-status={status}
     role={(named) ? 'img' : undefined}
-    aria-label={label}
-    aria-hidden={(!named) ? true : undefined}
+    aria-label={named ? (words === undefined ? label : [label, words].join(' ')) : undefined}
+    aria-hidden={(!named && !spoken) ? true : undefined}
     data-member="avatar"
     >{#if showImage
       }<img
@@ -62,8 +94,10 @@ const named = $derived(label !== undefined)
     }{#if fallback === 'icon'
       }<Icon name="user" {size}
     />{:else
-      }<span class={styles.initials}>{initials}</span
+      }<span class={styles.initials} aria-hidden={(spoken) ? true : undefined}>{initials}</span
     >{/if
+    }{#if status !== undefined}<span class={styles.status} aria-hidden="true"></span>{/if
+    }{#if spoken}<span class={styles.statusWords}>{words}</span>{/if
   }</span
 >{/if
 }{@render joined.end?.()}

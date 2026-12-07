@@ -16,7 +16,13 @@ import type { AvatarProps } from './avatar-parts'
  * screen and reload, and the colours follow the tenant's theme and preset.
  */
 
-export type { AvatarGroupProps, AvatarProps, AvatarSize } from './avatar-parts'
+export type {
+  AvatarGroupProps,
+  AvatarMessages,
+  AvatarProps,
+  AvatarSize,
+  AvatarStatus,
+} from './avatar-parts'
 
 /**
  * The initials and the identity tone are framework-free decisions about a

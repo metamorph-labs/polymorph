@@ -21,6 +21,19 @@ import styles from '@polymorph/recipes/structure/avatar.module.css'
 
 export type AvatarSize = NonNullable<AvatarProps['size']>
 
+export type AvatarStatus = NonNullable<AvatarProps['status']>
+
+export interface AvatarMessages {
+  /** "Online". */
+  online: string
+  /** "Away". */
+  away: string
+  /** "Busy". */
+  busy: string
+  /** "Offline". */
+  offline: string
+}
+
 export interface AvatarProps {
   /**
    * Set only when the avatar stands alone; beside a visible name it would repeat the name, so it
@@ -28,22 +41,41 @@ export interface AvatarProps {
    */
   label?: string
   /**
+   * The status's words, the localization seam. English by default.
+   */
+  messages?: AvatarMessages
+  /**
    * Initials come from this. "Ada Lovelace" → AL; one word → its first two.
    */
   name: string
   size?: 'sm' | 'md' | 'lg'
   src?: string
+  /**
+   * The person's presence: a mark on the avatar's edge whose shape and colour both say it.
+   * Absent draws no mark.
+   */
+  status?: 'online' | 'away' | 'busy' | 'offline'
 }
 
 /** A round mark identifying a person or workspace. */
 export default function Avatar(given: AvatarProps): JSX.Element {
-  const props = mergeProps({ size: 'md' } as Defaults<AvatarProps, 'size'>, claimSlot(given))
+  const props = mergeProps(
+    {
+      size: 'md',
+      messages: (() => ({ online: 'Online', away: 'Away', busy: 'Busy', offline: 'Offline' }))(),
+    } as Defaults<AvatarProps, 'size' | 'messages'>,
+    claimSlot(given),
+  )
   return scope(() => {
     const failed = createCell('')
     const initials = createDerived(() => initialsOf(props.name))
     const showImage = createDerived(() => props.src !== undefined && failed.value !== props.src)
     const fallback = createDerived(() => (initials.value === '' ? 'icon' : 'initials'))
     const named = createDerived(() => props.label !== undefined)
+    const words = createDerived(() =>
+      props.status === undefined ? undefined : props.messages[props.status],
+    )
+    const spoken = createDerived(() => !named.value && words.value !== undefined)
     return (
       <span
         class={styles.avatar}
@@ -52,9 +84,16 @@ export default function Avatar(given: AvatarProps): JSX.Element {
         data-tone={
           fallback.value === 'initials' && !showImage.value ? avatarTone(props.name) : undefined
         }
+        data-status={props.status}
         role={named.value ? 'img' : undefined}
-        aria-label={props.label}
-        aria-hidden={!named.value ? true : undefined}
+        aria-label={
+          named.value
+            ? words.value === undefined
+              ? props.label
+              : [props.label, words.value].join(' ')
+            : undefined
+        }
+        aria-hidden={!named.value && !spoken.value ? true : undefined}
         data-member="avatar"
       >
         {showImage.value ? (
@@ -69,8 +108,12 @@ export default function Avatar(given: AvatarProps): JSX.Element {
         {fallback.value === 'icon' ? (
           <Icon name="user" size={props.size} />
         ) : (
-          <span class={styles.initials}>{initials.value}</span>
+          <span class={styles.initials} aria-hidden={spoken.value ? true : undefined}>
+            {initials.value}
+          </span>
         )}
+        {props.status !== undefined ? <span class={styles.status} aria-hidden="true" /> : null}
+        {spoken.value ? <span class={styles.statusWords}>{words.value}</span> : null}
       </span>
     )
   })

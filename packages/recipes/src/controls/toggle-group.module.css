@@ -1,16 +1,137 @@
 /* ToggleGroup — `design/components/toggle-group.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
- *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * A row of chips that wraps. Each chip is a choice control, so it takes the conventions'
+ * selection treatment (§11): the accent wash and the accent border at the same width while on,
+ * and the `confirm` glyph as the second channel, so "on" is never colour alone. Hover on a chip
+ * that is off is the ghost wash, which Button's outline hover draws too, and hover on a chip
+ * that is on changes nothing. */
 
+/* The gap is Inline's `gap={3}` and FilterBar's row, the same down and across. The row may be
+   narrower than its longest label: in a flex or grid parent (an Inline, a FilterBar) its least
+   width would otherwise be that label's, and the row would run past a phone's edge instead of
+   wrapping its chips and ending the label. */
 .root {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: var(--pm-space-3);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* A chip is at most the row's width, so a label longer than the row ends in an ellipsis
+   instead of running past it. The glyph and the label take their own widths, and the label
+   gives way first. */
+.toggle {
+  composes: focusRing from '../conventions/focus.module.css';
+  composes: pressable from '../conventions/motion.module.css';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: var(--pm-text-primary);
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--pm-border-field);
+  border-radius: var(--pm-radius-control);
+}
+
+.glyph {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+/* The icon–label gap (§2) at each size. */
+.root[data-size='sm'] .glyph {
+  margin-inline-end: var(--pm-space-2);
+}
+
+.root[data-size='md'] .glyph {
+  margin-inline-end: var(--pm-space-3);
+}
+
+/* The on state's glyph, in the accent's text colour. It fades in each time it is drawn, on the
+   convention's one-shot fade, and goes at once when the chip turns off. */
+.check {
+  composes: fadeIn from '../conventions/motion.module.css';
+  color: var(--pm-accent-text);
+}
+
+.label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* states -------------------------------------------------------------------- */
+
+/* Hover on a chip that is off: the ghost wash and Button outline's stronger border. It never
+   previews the on state. */
+.toggle:hover:not([data-state='on'], [data-disabled]) {
+  background: var(--pm-bg-subtle);
+  border-color: var(--pm-border-strong);
+}
+
+/* On: the selection treatment. Hover changes nothing, because the chip is already chosen. */
+.toggle[data-state='on'] {
+  background: var(--pm-accent-subtle);
+  border-color: var(--pm-accent-bg);
+}
+
+.toggle[data-disabled] {
+  color: var(--pm-text-disabled);
+  cursor: not-allowed;
+  background: transparent;
+  border-color: var(--pm-border-subtle);
+}
+
+/* A disabled chip takes no press, so it does not answer one. */
+.toggle[data-disabled]:active {
+  transform: none;
+}
+
+/* On and disabled: the fill collapses to the subtle step and the check stays in the disabled
+   colour, so the state is still legible while the emphasis drops (ChoiceCard's rule). */
+.toggle[data-state='on'][data-disabled] {
+  background: var(--pm-bg-subtle);
+}
+
+.toggle[data-disabled] .check {
+  color: var(--pm-text-disabled);
+}
+
+/* sizes --------------------------------------------------------------------- */
+
+/* The glyph lane. A chip with a glyph (an icon, or the check while on) draws §2's padding on
+   both sides with the glyph and its gap inside it. A chip with no glyph draws half the lane
+   (the icon and its gap) on each side as well, so a chip without an icon is the same width on
+   and off, and the row never reflows when a chip is pressed. */
+.root[data-size='sm'] .toggle {
+  block-size: var(--pm-control-height-sm);
+  padding-inline: calc(var(--pm-space-4) + (var(--pm-icon-size-sm) + var(--pm-space-2)) / 2);
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+}
+
+.root[data-size='md'] .toggle {
+  block-size: var(--pm-control-height-md);
+  padding-inline: calc(var(--pm-space-5) + (var(--pm-icon-size-md) + var(--pm-space-3)) / 2);
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+}
+
+.root[data-size='sm'] .toggle:has(> .glyph) {
+  padding-inline: var(--pm-space-4);
+}
+
+.root[data-size='md'] .toggle:has(> .glyph) {
+  padding-inline: var(--pm-space-5);
 }

@@ -38,6 +38,8 @@ export const BLURBS: Readonly<Record<string, string>> = {
   CheckboxGroup: 'Several tick boxes under one question, where people may tick any, all or none.',
   SegmentedControl:
     'A row of joined buttons for switching between a few settings, like day, week or month.',
+  ToggleGroup:
+    'A row of chips people switch on and off, any number at once, like filters over a list.',
   ModeSwitch: 'Lets people choose light mode, dark mode or whatever their device is set to.',
   ChoiceCard: 'Options shown as cards, with room to describe each one, such as pricing plans.',
   Switch: 'A switch for settings that take effect straight away.',
@@ -102,7 +104,8 @@ export const BLURBS: Readonly<Record<string, string>> = {
   Accordion: 'Sections with headings that people open and close, one or several at a time.',
   Collapsible: 'Show or hide a single section, like advanced options under a form.',
   Badge: 'A small label for a status or category, a count, or a dot that means something new.',
-  Avatar: 'A round picture or initials that show who a person or workspace is.',
+  Avatar:
+    'A round picture or initials that show who a person or workspace is, and whether they are online.',
   Image: 'A picture that keeps its space while it loads and shows a fallback if it fails.',
   AudioPlayer: 'Plays one recording, such as a voice message, with a bar to move through it.',
   Separator: 'A thin line between pieces of content, for when spacing alone is not enough.',
