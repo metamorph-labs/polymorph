@@ -20,7 +20,7 @@ import { Button } from './Button'
 import { EmojiPicker, type EmojiPickerMessages } from './EmojiPicker'
 
 /**
- * The row of reactions under a message or a comment (`design/components/reactions.md`): one
+ * The reactions under a message or a comment (`design/components/reactions.md`). It is one
  * pill per emoji with how many reacted, pressed where the person has, and a button at the end
  * that opens an EmojiPicker to add one.
  *

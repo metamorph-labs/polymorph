@@ -175,6 +175,8 @@ export const MIRRORED_SYMBOLS = new Set([
   'sort',
   'undo',
   'view_sidebar',
+  'volume_off',
+  'volume_up',
 ])
 
 /**

@@ -18,8 +18,8 @@ import styles from '@polymorph/recipes/controls/sortable-list.module.css'
 import { Button } from './Button'
 
 /**
- * A list a person puts in order (`design/components/sortable-list.md`): priorities, the
- * columns of a table, the steps of a checklist, a playlist.
+ * A list a person puts in order (`design/components/sortable-list.md`). Priorities, the
+ * columns of a table, the steps of a checklist and a playlist are such lists.
  *
  * It is not List. A List is read, followed or picked, and its order is the application's. A
  * SortableList's order is the person's, and each row has a handle that moves it. Its rows read

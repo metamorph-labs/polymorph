@@ -38,8 +38,8 @@ import { SegmentedControl } from '../controls/SegmentedControl'
 import { Spinner } from './Spinner'
 
 /**
- * Events laid out on the days and hours they fall on: a team's schedule, bookings, a content
- * calendar, shifts (`design/components/event-calendar.md`).
+ * Events laid out on the days and hours they fall on (`design/components/event-calendar.md`).
+ * A team's schedule, bookings, a content calendar and shifts are such events.
  *
  * It is not Calendar, which is a month grid a person picks one date from and which shows no
  * events, and it is not Timeline, which lists dated events in a column with no grid. A person

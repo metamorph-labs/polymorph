@@ -6,9 +6,9 @@ import { Icon, type IconRole, memberAttr, useAgentMember } from '@polymorph/reac
 import styles from '@polymorph/recipes/controls/toggle-group.module.css'
 
 /**
- * A row of pressable chips, any number of which may be on at once, applied immediately
- * (`design/components/toggle-group.md`): filter chips over a list, the days a schedule repeats
- * on.
+ * A row of chips, any number of which may be on at once, applied immediately
+ * (`design/components/toggle-group.md`). Filter chips over a list and the days a schedule
+ * repeats on are such rows.
  *
  * It is not SegmentedControl, which always holds exactly one value: here each chip is its own
  * decision and none on is an answer. It is not CheckboxGroup, which is a form field named by

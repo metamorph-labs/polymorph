@@ -22,6 +22,8 @@ import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.automirrored.outlined.Sort
 import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.automirrored.outlined.ViewSidebar
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AdsClick
@@ -111,8 +113,6 @@ import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material.icons.outlined.VolumeOff
-import androidx.compose.material.icons.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.WbTwilight
@@ -196,7 +196,7 @@ internal val PMIconRole.vector: ImageVector
         PMIconRole.ModeLight -> Icons.Outlined.LightMode
         PMIconRole.ModeSystem -> Icons.Outlined.Contrast
         PMIconRole.Model -> Icons.Outlined.AutoAwesome
-        PMIconRole.Muted -> Icons.Outlined.VolumeOff
+        PMIconRole.Muted -> Icons.AutoMirrored.Outlined.VolumeOff
         PMIconRole.Network -> Icons.Outlined.Language
         PMIconRole.Next -> Icons.AutoMirrored.Outlined.NavigateNext
         PMIconRole.Notification -> Icons.Outlined.Notifications
@@ -239,7 +239,7 @@ internal val PMIconRole.vector: ImageVector
         PMIconRole.Upload -> Icons.Outlined.Upload
         PMIconRole.User -> Icons.Outlined.Person
         PMIconRole.Visible -> Icons.Outlined.Visibility
-        PMIconRole.Volume -> Icons.Outlined.VolumeUp
+        PMIconRole.Volume -> Icons.AutoMirrored.Outlined.VolumeUp
         PMIconRole.Warning -> Icons.Outlined.Warning
         PMIconRole.Watch -> Icons.Outlined.TrackChanges
     }

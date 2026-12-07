@@ -10,9 +10,10 @@ import { Badge } from './Badge'
 import { observeFigure } from './figure'
 
 /**
- * A product's plans side by side, under a public page's Hero
- * (`design/components/pricing-table.md`): each plan's name, its price, who it is
- * for, what it includes and lacks, and the one action that starts it.
+ * A product's plans side by side on a public page
+ * (`design/components/pricing-table.md`). It sits under the page's Hero. Each plan has its
+ * name, its price, who it is for, what it includes and lacks, and the one action that starts
+ * it.
  *
  * It is not a comparison table. A matrix of every feature against every plan
  * is a Table, whose rows a reader compares across. A PricingTable is a list of

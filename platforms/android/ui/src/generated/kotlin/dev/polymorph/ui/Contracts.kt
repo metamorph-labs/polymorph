@@ -2991,9 +2991,8 @@ fun interface PMErrorSummaryRendering {
 
 /**
  * EventCalendar's props (`design/components/event-calendar.md`): Events laid out on the days and
- * hours they fall on: a team's schedule, bookings, a content calendar, shifts. On Android it is
- * adapted: on phones, a month that marks each day with events and a week of days one under another;
- * the full layout on tablets.
+ * hours they fall on. On Android it is adapted: on phones, a month that marks each day with events
+ * and a week of days one under another; the full layout on tablets.
  */
 data class PMEventCalendarProps(
     /** The events to draw. The calendar draws those that fall in the period it shows. */
@@ -3048,8 +3047,7 @@ enum class PMFeatureGridHeadingLevel(val value: Int) {
 
 /**
  * FeatureGrid's props (`design/components/feature-grid.md`): What a product offers, as a grid of
- * short points under a public page's Hero: each an icon, a title and a sentence or two, and a title
- * that opens a page about the point when it has `href`.
+ * short points on a public page.
  */
 data class PMFeatureGridProps(
     /** The features, in reading order. Empty renders nothing. */
@@ -4316,7 +4314,7 @@ fun interface PMListPageRendering {
 
 /**
  * Listbox's props (`design/components/listbox.md`): A list of options that stays open on the page,
- * from which a person chooses one or several.
+ * to choose one or several.
  */
 data class PMListboxProps(
     /** Flat, grouped, or mixed: Select's `options`. */
@@ -4795,9 +4793,8 @@ fun interface PMMultiSelectRendering {
 
 /**
  * NotificationCenter's props (`design/components/notification-center.md`): The bell in a product's
- * top bar: an icon-only Button that says how many notifications are unread and opens a panel
- * listing the notifications the product keeps. On Android it is adapted: an icon button in a
- * BadgedBox that opens the list in a modal bottom sheet.
+ * top bar, which lists its notifications. On Android it is adapted: an icon button in a BadgedBox
+ * that opens the list in a modal bottom sheet.
  */
 data class PMNotificationCenterProps(
     /** Names the trigger, the panel, its heading and its list: "Notifications". */
@@ -5206,9 +5203,8 @@ enum class PMPricingTableHeadingLevel(val value: Int) {
 }
 
 /**
- * PricingTable's props (`design/components/pricing-table.md`): A product's plans side by side,
- * under a public page's Hero: each plan's name, its price, who it is for, what it includes and
- * lacks, and the one action that starts it.
+ * PricingTable's props (`design/components/pricing-table.md`): A product's plans side by side on a
+ * public page.
  */
 data class PMPricingTableProps(
     /** The plans, in reading order; the featured one keeps its place. Empty renders nothing. */
@@ -5616,9 +5612,7 @@ fun interface PMRatingRendering {
 // Reactions
 
 /**
- * Reactions's props (`design/components/reactions.md`): The row of reactions under a message or a
- * comment: one pill per emoji with how many reacted, pressed where the person has, and a button at
- * the end that opens an EmojiPicker to add one.
+ * Reactions's props (`design/components/reactions.md`): The reactions under a message or a comment.
  */
 data class PMReactionsProps(
     /** The row's name, as a group: "Reactions". */
@@ -6457,10 +6451,7 @@ fun interface PMSliderRendering {
 
 // SortableList
 
-/**
- * SortableList's props (`design/components/sortable-list.md`): A list a person puts in order:
- * priorities, the columns of a table, the steps of a checklist, a playlist.
- */
+/** SortableList's props (`design/components/sortable-list.md`): A list a person puts in order. */
 data class PMSortableListProps(
     /** Names the list for a reader: "Column order", not "List". */
     val label: String,
@@ -7206,8 +7197,7 @@ fun interface PMTagInputRendering {
 
 /**
  * Testimonial's props (`design/components/testimonial.md`): One customer's words and who said them,
- * on a public page: the quote, the person's name, their role, and, when the product has them, their
- * picture, their rating and a link to where they said it.
+ * on a public page.
  */
 data class PMTestimonialProps(
     /** The customer's words, without quotation marks: the member draws it as a quotation. */
@@ -7518,9 +7508,8 @@ enum class PMToggleGroupSize(val value: String) {
 }
 
 /**
- * ToggleGroup's props (`design/components/toggle-group.md`): A row of pressable chips, any number
- * of which may be on at once, applied immediately: filter chips over a list, the days a schedule
- * repeats on.
+ * ToggleGroup's props (`design/components/toggle-group.md`): A row of chips, any number of which
+ * may be on at once, applied immediately.
  */
 data class PMToggleGroupProps(
     /** Items render from data, because free-form children invite ad hoc layouts (Radio's law). */
@@ -7906,8 +7895,7 @@ fun interface PMVideoPlayerRendering {
 
 /**
  * VirtualList's props (`design/components/virtual-list.md`): A long list of items of one kind that
- * draws only the rows in view: an inbox, an activity feed, a log of records, search results that
- * keep loading.
+ * draws only the rows in view.
  */
 data class PMVirtualListProps(
     /** Names the list for a reader: "Inbox", not "List". */

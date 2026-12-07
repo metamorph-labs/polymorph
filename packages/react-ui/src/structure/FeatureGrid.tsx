@@ -3,9 +3,10 @@ import styles from '@polymorph/recipes/structure/feature-grid.module.css'
 import { FeatureGridLink, FeatureGridRoot } from './feature-grid-parts'
 
 /**
- * What a product offers, as a grid of short points under a public page's Hero
- * (`design/components/feature-grid.md`): each an icon, a title and a sentence or
- * two, and a title that opens a page about the point when it has `href`.
+ * What a product offers, as a grid of short points on a public page
+ * (`design/components/feature-grid.md`). It sits under the page's Hero. Each point is an
+ * icon, a title and a sentence or two, and a title opens a page about the point when it has
+ * `href`.
  *
  * It is not a grid of Cards. A Card is a surface a person opens or works in;
  * a feature is text on the page, with no surface of its own. It is not a List

@@ -24,8 +24,8 @@ import { Skeleton } from './Skeleton'
 
 /**
  * A long list of items of one kind that draws only the rows in view
- * (`design/components/virtual-list.md`): an inbox, an activity feed, a log of
- * records, search results that keep loading.
+ * (`design/components/virtual-list.md`). An inbox, an activity feed, a log of
+ * records and search results that keep loading are such lists.
  *
  * It is not List, which draws every item it is given and takes its items as
  * children. A VirtualList takes its items as data, owns its scroll region, and

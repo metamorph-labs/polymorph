@@ -17,9 +17,8 @@ import { Listbox, type ListboxOption, type ListboxOptionGroup } from './Listbox'
 import { reveal } from './listbox-keyboard'
 
 /**
- * Two lists side by side, the options a person has not chosen and the ones
- * they have, with commands that move options from one to the other
- * (`design/components/transfer-list.md`).
+ * Two lists side by side, the options not chosen and the chosen, with commands
+ * that move options across (`design/components/transfer-list.md`).
  *
  * It is not MultiSelect, which holds a choice in a field and shows the options
  * only while its list is open: a TransferList shows both sides all the time,

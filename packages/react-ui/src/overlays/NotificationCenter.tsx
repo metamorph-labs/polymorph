@@ -22,9 +22,9 @@ import { Skeleton } from '../structure/Skeleton'
 import { Popover, PopoverPanelMember } from './Popover'
 
 /**
- * The bell in a product's top bar (`design/components/notification-center.md`): an icon-only
- * Button that says how many notifications are unread and opens a panel listing the
- * notifications the product keeps.
+ * The bell in a product's top bar, which lists its notifications
+ * (`design/components/notification-center.md`). It is an icon-only Button that says how many
+ * notifications are unread and opens a panel listing the notifications the product keeps.
  *
  * It is not Toast. A toast reports the outcome of the person's own action and leaves by itself;
  * a notification reports something that happened elsewhere and stays until it is read. The

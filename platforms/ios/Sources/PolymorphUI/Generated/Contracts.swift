@@ -4325,9 +4325,8 @@ public protocol PMErrorSummaryRendering: View {
 // MARK: - EventCalendar
 
 /// EventCalendar's props (`design/components/event-calendar.md`): Events laid out on the days and
-/// hours they fall on: a team's schedule, bookings, a content calendar, shifts. On iOS it is
-/// adapted: on iPhone, a month that marks each day with events and a week of days one under
-/// another; the full layout on iPad.
+/// hours they fall on. On iOS it is adapted: on iPhone, a month that marks each day with events and
+/// a week of days one under another; the full layout on iPad.
 public struct PMEventCalendarProps {
   /// The events to draw. The calendar draws those that fall in the period it shows.
   public var events: [PMEventCalendarEvent]
@@ -4409,8 +4408,7 @@ public enum PMFeatureGridHeadingLevel: Int, CaseIterable, Sendable {
 }
 
 /// FeatureGrid's props (`design/components/feature-grid.md`): What a product offers, as a grid of
-/// short points under a public page's Hero: each an icon, a title and a sentence or two, and a
-/// title that opens a page about the point when it has `href`.
+/// short points on a public page.
 public struct PMFeatureGridProps {
   /// The features, in reading order. Empty renders nothing.
   public var features: [PMFeatureGridItem]
@@ -6079,7 +6077,7 @@ public protocol PMListPageRendering: View {
 // MARK: - Listbox
 
 /// Listbox's props (`design/components/listbox.md`): A list of options that stays open on the page,
-/// from which a person chooses one or several.
+/// to choose one or several.
 public struct PMListboxProps {
   /// Flat, grouped, or mixed: Select's `options`.
   public var options: [PMListboxOptionEntry]
@@ -6733,9 +6731,8 @@ public protocol PMMultiSelectRendering: View {
 // MARK: - NotificationCenter
 
 /// NotificationCenter's props (`design/components/notification-center.md`): The bell in a product's
-/// top bar: an icon-only Button that says how many notifications are unread and opens a panel
-/// listing the notifications the product keeps. On iOS it is adapted: a toolbar button with the
-/// count that opens the list in a popover, which iOS presents as a sheet on iPhone.
+/// top bar, which lists its notifications. On iOS it is adapted: a toolbar button with the count
+/// that opens the list in a popover, which iOS presents as a sheet on iPhone.
 public struct PMNotificationCenterProps {
   /// Names the trigger, the panel, its heading and its list: "Notifications".
   public var label: String
@@ -7387,9 +7384,8 @@ public enum PMPricingTableHeadingLevel: Int, CaseIterable, Sendable {
   case headingLevel4 = 4
 }
 
-/// PricingTable's props (`design/components/pricing-table.md`): A product's plans side by side,
-/// under a public page's Hero: each plan's name, its price, who it is for, what it includes and
-/// lacks, and the one action that starts it.
+/// PricingTable's props (`design/components/pricing-table.md`): A product's plans side by side on a
+/// public page.
 public struct PMPricingTableProps {
   /// The plans, in reading order; the featured one keeps its place. Empty renders nothing.
   public var plans: [PMPricingPlan]
@@ -7963,9 +7959,8 @@ public protocol PMRatingRendering: View {
 
 // MARK: - Reactions
 
-/// Reactions's props (`design/components/reactions.md`): The row of reactions under a message or a
-/// comment: one pill per emoji with how many reacted, pressed where the person has, and a button at
-/// the end that opens an EmojiPicker to add one.
+/// Reactions's props (`design/components/reactions.md`): The reactions under a message or a
+/// comment.
 public struct PMReactionsProps {
   /// The row's name, as a group: "Reactions".
   public var label: String
@@ -9195,8 +9190,7 @@ public protocol PMSliderRendering: View {
 
 // MARK: - SortableList
 
-/// SortableList's props (`design/components/sortable-list.md`): A list a person puts in order:
-/// priorities, the columns of a table, the steps of a checklist, a playlist.
+/// SortableList's props (`design/components/sortable-list.md`): A list a person puts in order.
 public struct PMSortableListProps {
   /// Names the list for a reader: "Column order", not "List".
   public var label: String
@@ -10143,8 +10137,7 @@ public protocol PMTagInputRendering: View {
 // MARK: - Testimonial
 
 /// Testimonial's props (`design/components/testimonial.md`): One customer's words and who said
-/// them, on a public page: the quote, the person's name, their role, and, when the product has
-/// them, their picture, their rating and a link to where they said it.
+/// them, on a public page.
 public struct PMTestimonialProps {
   /// The customer's words, without quotation marks: the member draws it as a quotation.
   public var quote: String
@@ -10594,9 +10587,8 @@ public enum PMToggleGroupSize: String, CaseIterable, Sendable {
   case md
 }
 
-/// ToggleGroup's props (`design/components/toggle-group.md`): A row of pressable chips, any number
-/// of which may be on at once, applied immediately: filter chips over a list, the days a schedule
-/// repeats on.
+/// ToggleGroup's props (`design/components/toggle-group.md`): A row of chips, any number of which
+/// may be on at once, applied immediately.
 public struct PMToggleGroupProps {
   /// Items render from data, because free-form children invite ad hoc layouts (Radio's law).
   public var options: [PMToggleGroupOption]
@@ -11225,8 +11217,7 @@ public protocol PMVideoPlayerRendering: View {
 // MARK: - VirtualList
 
 /// VirtualList's props (`design/components/virtual-list.md`): A long list of items of one kind that
-/// draws only the rows in view: an inbox, an activity feed, a log of records, search results that
-/// keep loading.
+/// draws only the rows in view.
 public struct PMVirtualListProps {
   /// Names the list for a reader: "Inbox", not "List".
   public var label: String

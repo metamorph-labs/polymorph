@@ -8,9 +8,9 @@ import { Avatar } from './Avatar'
 
 /**
  * One customer's words and who said them, on a public page
- * (`design/components/testimonial.md`): the quote, the person's name, their role,
- * and, when the product has them, their picture, their rating and a link to
- * where they said it.
+ * (`design/components/testimonial.md`). It holds the quote, the person's name, their role,
+ * and, when the product has them, their picture, their rating and a link to where they said
+ * it.
  *
  * It is not a ChatMessage or a CommentThread entry: those are messages in a
  * conversation the reader takes part in, and a testimonial is a quotation a

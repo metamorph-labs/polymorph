@@ -13,8 +13,8 @@ import styles from '@polymorph/recipes/controls/listbox.module.css'
 import { useListboxKeyboard } from './listbox-keyboard'
 
 /**
- * A list of options that stays open on the page, from which a person chooses
- * one or several (`design/components/listbox.md`).
+ * A list of options that stays open on the page, to choose one or several
+ * (`design/components/listbox.md`).
  *
  * It is not Select, whose list opens from a trigger and hides the options
  * while closed: a Listbox shows them all the time, for a choice a person reads
