@@ -281,7 +281,13 @@ object PMEmojiPicker : PMEmojiPickerRendering {
 /** A category as the picker draws it: its tab shows `glyph`. */
 internal data class PMEmojiPickerCategory(val id: String, val label: String, val glyph: String, val emojis: List<String>)
 
-/** EmojiPicker's states, from the spec's States table. The root carries the category shown and how many there are. */
+/**
+ * EmojiPicker's states, from the spec's States table. The root carries the
+ * category shown and how many there are. The empty entry, which renders
+ * nothing, is not here: the harness holds every entry to a node that carries
+ * its member and to a drawing, and `BehaviourTest` holds a picker with no
+ * emoji to drawing nothing.
+ */
 object EmojiPickerStates : PMStates {
     override val member = "EmojiPicker"
 
@@ -325,9 +331,6 @@ object EmojiPickerStates : PMStates {
             },
             PMStateEntry("messages — the words in German", expect = mapOf("label" to "Emoji auswählen", "categories" to "8")) {
                 PMEmojiPicker(label = "Emoji auswählen", onSelect = {}, messages = german)
-            },
-            PMStateEntry("empty — no emoji to offer", expect = mapOf("hidden" to "true", "renders" to "nothing")) {
-                PMEmojiPicker(label = "Choose an emoji", onSelect = {}, categories = emptyList())
             },
         )
 }

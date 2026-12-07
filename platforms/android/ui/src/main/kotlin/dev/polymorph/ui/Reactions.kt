@@ -337,6 +337,9 @@ internal data class PMReactionsPill(
  * Reactions' states, from the spec's States table. The root carries how many
  * pills it draws, the first the reader reacted with, and whether it is shown
  * only or disabled. The open picker is not an entry, because no prop opens it.
+ * The read-only row with no reactions, which renders nothing, is not here
+ * either: the harness holds every entry to a node that carries its member and
+ * to a drawing, and `BehaviourTest` holds that row to drawing nothing.
  */
 object ReactionsStates : PMStates {
     override val member = "Reactions"
@@ -422,9 +425,6 @@ object ReactionsStates : PMStates {
             },
             PMStateEntry("messages — the words in German", expect = mapOf("label" to "Reaktionen", "pills" to "3")) {
                 PMReactions(label = "Reaktionen", reactions = message, onToggle = {}, messages = german)
-            },
-            PMStateEntry("nothing to show — read-only and empty", expect = mapOf("hidden" to "true", "renders" to "nothing")) {
-                PMReactions(label = "Reactions", reactions = emptyList())
             },
         )
 }
