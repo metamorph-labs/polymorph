@@ -47,6 +47,7 @@
     "./rich-text-input": "./src/rich-text-input.ts",
     "./plan": "./src/plan.ts",
     "./log-view": "./src/log-view.ts",
+    "./virtual-list": "./src/virtual-list.ts",
     "./app-shell-top": "./src/app-shell-top.ts",
     "./app-shell-bar": "./src/app-shell-bar.ts",
     "./app-shell-fold": "./src/app-shell-fold.ts",

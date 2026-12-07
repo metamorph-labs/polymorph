@@ -395,6 +395,17 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     title:
       ':scope [data-member="list"] li a:not([data-member]), :scope [data-member="list"] li button:not([data-member])',
   },
+  VirtualList: {
+    list: ':scope [data-member="virtual-list"] ul',
+    // The scroll region is the list's parent. Its role and tab stop are claimed, so it is
+    // found by what it holds.
+    viewport: ':scope [data-member="virtual-list"] > :has(> ul)',
+    row: ':scope [data-member="virtual-list"] ul > li',
+    link: ':scope [data-member="virtual-list"] ul > li a',
+    // The link or the button that takes a row's press.
+    title:
+      ':scope [data-member="virtual-list"] ul > li a, :scope [data-member="virtual-list"] ul > li button',
+  },
   Timeline: {
     link: ':scope [data-member="timeline"] > li a',
     button: ':scope [data-member="timeline"] > li button',

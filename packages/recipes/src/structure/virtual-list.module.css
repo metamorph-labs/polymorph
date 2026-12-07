@@ -1,16 +1,146 @@
 /* VirtualList — `design/components/virtual-list.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
+ * A List's rows in a scroll region of their own, drawn only where the reader
+ * is. A row is List's row: its parts compose List's recipe, so a row, its
+ * hover, its current fill and its focus mark read the same in both members.
+ * What is VirtualList's own is the region, the windowed placement and the
+ * placeholder rows.
  *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * The engine's window (`virtualWindow`) marks the list `data-windowed` once it
+ * has measured the first rows, and from then on writes each row's
+ * `inset-block-start` and the list's `block-size`. Before that, on a server and
+ * in the first frame, the rows are laid out in the list's flow, where the
+ * window then places them. */
 
 .root {
   display: flex;
   flex-direction: column;
-  gap: var(--pm-space-3);
+  min-block-size: 0;
+  inline-size: 100%;
+
+  /* It fills the box it is given and scrolls inside it, as LogView does. */
+  block-size: 100%;
+}
+
+/* The scroll region. A tab stop while it scrolls (ScrollArea's rule), with
+   the shared focus mark on its own edge. The window keeps the first row in
+   view still when rows above it change height, so the browser's own anchoring
+   is off, and the two never correct the same change. The scroll bar's gutter
+   is always kept, so a bar that appears does not narrow the rows and wrap them
+   anew.
+
+   A list in a box with no height of its own would grow to hold every row and
+   draw them all, so the region is never taller than the window. */
+.viewport {
+  composes: focusRing from '../conventions/focus.module.css';
+  flex: 1;
+  min-block-size: 0;
+  max-block-size: 100vh;
+  overflow: hidden auto;
+  overflow-anchor: none;
+  scrollbar-gutter: stable;
+}
+
+@supports (height: 1dvh) {
+  .viewport {
+    max-block-size: 100dvh;
+  }
+}
+
+/* The rows. List's column: a row's side padding is the list's edge. A
+   VirtualList owns its region, so it never reaches a Card's edges as a List
+   does, and the edge is the row's own space. */
+.rows {
+  --pm-list-edge: var(--pm-space-4);
+
+  position: relative;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* A row is List's item. Windowed, it is placed by the window at its offset,
+   across the list's whole width. */
+.item {
+  composes: item from './list.module.css';
+}
+
+/* Every row after the first draws the rule above it, whichever rows are drawn
+   around it. List draws it between neighbours in the document, and a windowed
+   row's neighbour may be a row out of view or no row at all. */
+.item:not([aria-posinset='1']) {
+  border-block-start: 1px solid var(--pm-border-subtle);
+}
+
+.rows[data-windowed] > .item {
+  position: absolute;
+  inset-inline: 0;
+}
+
+.leading {
+  composes: leading from './list.module.css';
+}
+
+.text {
+  composes: text from './list.module.css';
+}
+
+.title {
+  composes: title from './list.module.css';
+}
+
+.primary {
+  composes: primary from './list.module.css';
+}
+
+.description {
+  composes: description from './list.module.css';
+}
+
+.end {
+  composes: end from './list.module.css';
+}
+
+.meta {
+  composes: meta from './list.module.css';
+}
+
+/* Placeholder rows while rows load: a title's line and a description's, at a
+   row's padding and least height, so the rows that arrive take their place. */
+.placeholders {
+  display: flex;
+  flex-direction: column;
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-space-2);
+  justify-content: center;
+  min-block-size: var(--pm-control-height-lg);
+  padding: var(--pm-space-3) var(--pm-space-4);
+}
+
+.rows:not(:empty) + .placeholders > .placeholder {
+  border-block-start: 1px solid var(--pm-border-subtle);
+}
+
+/* The status region says what loads. The placeholders say it to the eye. */
+.status {
+  composes: visuallyHidden from '../conventions/a11y.module.css';
+}
+
+/* Fixture harness from the spec: a fixed-height box for the list to fill
+   (ScrollArea's and LogView's pattern), built from tokens because the CSS law
+   covers every file in this package. */
+.harness {
+  inline-size: 100%;
+  block-size: calc(var(--pm-space-10) * 4);
+}
+
+/* The spec's narrow entry: the narrowest phone's column. */
+.harnessNarrow {
+  inline-size: calc(var(--pm-space-10) * 3);
+  block-size: calc(var(--pm-space-10) * 4);
 }
