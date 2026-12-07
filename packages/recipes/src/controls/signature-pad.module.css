@@ -1,16 +1,118 @@
 /* SignaturePad — `design/components/signature-pad.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
- *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * The surface is a field: Textarea's border, seat shadow, radius and states, because a person
+ * reads it as a place to put something. The ink is SVG filled in the text colour, so it follows
+ * the theme on screen; a picture exported from the value is black on a transparent ground (the
+ * engine's `signaturePng`), which no rule here reaches. The surface's aspect ratio is set inline
+ * from the engine's table of sizes, because the ink's coordinates are drawn in the same shape. */
 
 .root {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--pm-space-3);
+  gap: var(--pm-space-2);
+  inline-size: 100%;
+
+  /* A pad as wide as a wide form would be taller than a signature needs, so it stops at a width
+     a hand signs across. */
+  max-inline-size: calc(var(--pm-space-10) * 6);
+}
+
+.surface {
+  composes: focusRing from '../conventions/focus.module.css';
+  composes: stateFeedback from '../conventions/motion.module.css';
+  position: relative;
+
+  /* The inline aspect ratio sizes the box inside the border, where the ink is drawn, so the ink's
+     box has exactly the shape its coordinates are drawn in. */
+  box-sizing: content-box;
+  overflow: hidden;
+  color: var(--pm-text-primary);
+  cursor: crosshair;
+
+  /* A finger on the pad draws, and does not scroll or zoom the page. Only the pad takes this, so
+     the page still scrolls around it. */
+  touch-action: none;
+  user-select: none;
+  background: var(--pm-bg-surface);
+  border: 1px solid var(--pm-border-field);
+  border-radius: var(--pm-radius-control);
+  box-shadow: var(--pm-shadow-seat);
+}
+
+/* The line where the signature goes, with the mark at its start. Logical insets put the mark at
+   the start of the line in either direction; the ink above it is never mirrored. */
+.baseline {
+  position: absolute;
+  inset-block-end: var(--pm-space-5);
+  inset-inline: var(--pm-space-5);
+  display: flex;
+  gap: var(--pm-space-2);
+  align-items: center;
+  padding-block-end: var(--pm-space-1);
+  color: var(--pm-text-muted);
+  border-block-end: 1px solid var(--pm-border-default);
+}
+
+/* The hint, where the signature will go, as a placeholder stands where a field's text will. */
+.hint {
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  white-space: nowrap;
+}
+
+/* The ink, over the line. Its box is the pad's shape, so the viewBox fills it at every width. */
+.ink {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  fill: currentcolor;
+}
+
+/* The state words, for assistive technology only: the surface's description and the live region
+   that says a change. */
+.status {
+  composes: visuallyHidden from '../conventions/a11y.module.css';
+}
+
+.tools {
+  display: flex;
+  gap: var(--pm-space-1);
+  justify-content: flex-end;
+}
+
+/* states ------------------------------------------------------------------- */
+
+.root[data-invalid] .surface {
+  border-color: var(--pm-danger-border);
+}
+
+.root[data-readonly] .surface {
+  color: var(--pm-text-secondary);
+  cursor: default;
+}
+
+.root[data-disabled] .surface {
+  color: var(--pm-text-disabled);
+  cursor: not-allowed;
+  background: var(--pm-bg-subtle);
+  border-color: var(--pm-border-subtle);
+
+  /* The seat shadow signals a ready control, so disabled removes it (as in Input). */
+  box-shadow: none;
+}
+
+.root[data-disabled] .baseline {
+  color: var(--pm-text-disabled);
+  border-block-end-color: var(--pm-border-subtle);
+}
+
+/* Invalid is excluded rather than overridden, so the error border stays on hover. */
+.root:not([data-disabled], [data-readonly], [data-invalid]) .surface:hover {
+  border-color: var(--pm-border-strong);
 }
