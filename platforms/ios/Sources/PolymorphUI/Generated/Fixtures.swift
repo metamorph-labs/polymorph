@@ -90,6 +90,7 @@ extension PMFixtures {
       MeterStates(),
       MonthInputStates(),
       MultiSelectStates(),
+      NotificationCenterStates(),
       NumberInputStates(),
       OTPInputStates(),
       PageHeaderStates(),

@@ -3190,6 +3190,43 @@ extension PMMultiSelect {
   }
 }
 
+extension PMNotificationCenter {
+  /// NotificationCenter from its props, as arguments: the fields of `PMNotificationCenterProps`.
+  public init(
+    label: String,
+    items: [PMNotificationItem],
+    unreadCount: Double? = nil,
+    onRead: (@MainActor (String) -> Void)? = nil,
+    onReadAll: (@MainActor () -> Void)? = nil,
+    onSelect: (@MainActor (String) -> Void)? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil,
+    open: Bool? = nil,
+    defaultOpen: Bool? = nil,
+    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
+    loading: Bool? = nil,
+    hasMore: Bool? = nil,
+    onLoadMore: (@MainActor () -> Void)? = nil,
+    messages: PMNotificationCenterMessages? = nil
+  ) {
+    self.init(props: PMNotificationCenterProps(
+      label: label,
+      items: items,
+      unreadCount: unreadCount,
+      onRead: onRead,
+      onReadAll: onReadAll,
+      onSelect: onSelect,
+      onNavigate: onNavigate,
+      open: open,
+      defaultOpen: defaultOpen,
+      onOpenChange: onOpenChange,
+      loading: loading,
+      hasMore: hasMore,
+      onLoadMore: onLoadMore,
+      messages: messages
+    ))
+  }
+}
+
 extension PMNumberInput {
   /// NumberInput from its props, as arguments: the fields of `PMNumberInputProps`. Without `value`:
   /// the member holds its own value, from `defaultValue`, and reports each change.

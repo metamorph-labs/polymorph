@@ -157,4 +157,33 @@ export const PLATFORM_GAPS: readonly PlatformGap[] = [
       'selectable text, and keyboard focus leaves it. When the save fails, focus goes back into ' +
       'the field if it was there when the save started.',
   },
+  {
+    member: 'VirtualList',
+    behaviour:
+      'the rows are a list whose rows each say their place among all of them, and the list is ' +
+      'busy while rows load (`role list list`, `attr row aria-posinset=1`, `attr row ' +
+      'aria-setsize=10000`, `announces busy when loading more`)',
+    reason:
+      'iOS has no list role, no place in a set and no busy state for a view outside a scrolling ' +
+      '`List`, and the member is a lazy stack in a scroll view. The list is a container named by ' +
+      '`label`, `messages.loading` is announced when loading starts and names the placeholder ' +
+      'rows, and the identifier carries `loading=true`.',
+  },
+  {
+    member: 'VirtualList',
+    behaviour:
+      'the scroll region is a stop in the keyboard order while it scrolls (`attr viewport tabindex=0`)',
+    reason:
+      'A SwiftUI scroll view takes no keyboard focus of its own. VoiceOver scrolls it with its own ' +
+      'gestures, and with the system’s keyboard navigation on, each row’s link or button is a ' +
+      'stop and the system scrolls the row with focus into view.',
+  },
+  {
+    member: 'NotificationCenter',
+    behaviour: 'the panel’s body is busy while a window loads (`announces busy when loading`)',
+    reason:
+      'iOS has no busy state for a view. With nothing loaded the placeholder rows are one element ' +
+      'named by `messages.loading` that updates frequently, and while the next window loads the ' +
+      'more command is a loading Button, which reports its state.',
+  },
 ]
