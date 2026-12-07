@@ -8,7 +8,8 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { Toolbar } from './Toolbar'
+import { Toolbar, type ToolbarProps } from './Toolbar'
+import styles from '@polymorph/recipes/controls/toolbar.module.css'
 
 /** Toolbar's entries, the one `entry` names. */
 @Component({
@@ -18,18 +19,175 @@ import { Toolbar } from './Toolbar'
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-toolbar
-label="Toolbar"
+label="Ticket"
+[items]="e1()"
 [pmOverrides]="overrides()"
 ></pm-toolbar>}
+@case (1) {<pm-toolbar
+label="Formatting"
+[items]="e2()"
+[pmOverrides]="overrides()"
+></pm-toolbar>}
+@case (2) {<pm-toolbar
+label="Formatting"
+[items]="e3()"
+[pmOverrides]="overrides()"
+></pm-toolbar>}
+@case (3) {<pm-toolbar
+label="Formatting"
+[items]="e4()"
+size="sm"
+[pmOverrides]="overrides()"
+></pm-toolbar>}
+@case (4) {<div
+[attr.class]="e6()"
+><pm-toolbar
+label="Formatting"
+[items]="e5()"
+[pmOverrides]="overrides()"
+></pm-toolbar></div>}
 }`,
 })
 export class ToolbarStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1(): ToolbarProps['items'] {
+    return [
+      { id: 'reply', label: 'Reply', onSelect: () => {} },
+      { id: 'assign', label: 'Assign', onSelect: () => {} },
+      { kind: 'separator' },
+      { id: 'archive', label: 'Archive', icon: 'archive', onSelect: () => {} },
+      { id: 'pin', label: 'Pin', icon: 'pinned', onSelect: () => {} },
+      { id: 'delete', label: 'Delete', icon: 'delete', tone: 'danger', onSelect: () => {} },
+    ]
+  }
+
+  protected e2(): ToolbarProps['items'] {
+    return [
+      { id: 'bold', label: 'Bold', icon: 'bold', pressed: true, onSelect: () => {} },
+      { id: 'italic', label: 'Italic', icon: 'italic', pressed: false, onSelect: () => {} },
+      {
+        id: 'strike',
+        label: 'Strikethrough',
+        icon: 'strikethrough',
+        pressed: false,
+        onSelect: () => {},
+      },
+      { kind: 'separator' },
+      {
+        id: 'bullets',
+        label: 'Bulleted list',
+        icon: 'list-bulleted',
+        pressed: false,
+        onSelect: () => {},
+      },
+      {
+        id: 'numbers',
+        label: 'Numbered list',
+        icon: 'list-numbered',
+        pressed: false,
+        onSelect: () => {},
+      },
+      { id: 'quote', label: 'Quote', icon: 'quote', pressed: false, onSelect: () => {} },
+      { kind: 'separator' },
+      { id: 'link', label: 'Link', icon: 'link', onSelect: () => {} },
+      { id: 'comment', label: 'Comment', icon: 'comment', onSelect: () => {} },
+    ]
+  }
+
+  protected e3(): ToolbarProps['items'] {
+    return [
+      { id: 'undo', label: 'Undo', icon: 'undo', disabled: true, onSelect: () => {} },
+      { id: 'redo', label: 'Redo', icon: 'redo', onSelect: () => {} },
+      { kind: 'separator' },
+      { id: 'bold', label: 'Bold', icon: 'bold', pressed: false, onSelect: () => {} },
+      { id: 'italic', label: 'Italic', icon: 'italic', pressed: false, onSelect: () => {} },
+    ]
+  }
+
+  protected e4(): ToolbarProps['items'] {
+    return [
+      { id: 'bold', label: 'Bold', icon: 'bold', pressed: true, onSelect: () => {} },
+      { id: 'italic', label: 'Italic', icon: 'italic', pressed: false, onSelect: () => {} },
+      {
+        id: 'strike',
+        label: 'Strikethrough',
+        icon: 'strikethrough',
+        pressed: false,
+        onSelect: () => {},
+      },
+      { kind: 'separator' },
+      {
+        id: 'bullets',
+        label: 'Bulleted list',
+        icon: 'list-bulleted',
+        pressed: false,
+        onSelect: () => {},
+      },
+      {
+        id: 'numbers',
+        label: 'Numbered list',
+        icon: 'list-numbered',
+        pressed: false,
+        onSelect: () => {},
+      },
+      { id: 'quote', label: 'Quote', icon: 'quote', pressed: false, onSelect: () => {} },
+      { kind: 'separator' },
+      { id: 'link', label: 'Link', icon: 'link', onSelect: () => {} },
+      { id: 'comment', label: 'Comment', icon: 'comment', onSelect: () => {} },
+    ]
+  }
+
+  protected e5(): ToolbarProps['items'] {
+    return [
+      { id: 'bold', label: 'Bold', icon: 'bold', pressed: true, onSelect: () => {} },
+      { id: 'italic', label: 'Italic', icon: 'italic', pressed: false, onSelect: () => {} },
+      {
+        id: 'strike',
+        label: 'Strikethrough',
+        icon: 'strikethrough',
+        pressed: false,
+        onSelect: () => {},
+      },
+      { kind: 'separator' },
+      {
+        id: 'bullets',
+        label: 'Bulleted list',
+        icon: 'list-bulleted',
+        pressed: false,
+        onSelect: () => {},
+      },
+      {
+        id: 'numbers',
+        label: 'Numbered list',
+        icon: 'list-numbered',
+        pressed: false,
+        onSelect: () => {},
+      },
+      { id: 'quote', label: 'Quote', icon: 'quote', pressed: false, onSelect: () => {} },
+      { kind: 'separator' },
+      { id: 'link', label: 'Link', icon: 'link', onSelect: () => {} },
+      { id: 'comment', label: 'Comment', icon: 'comment', onSelect: () => {} },
+    ]
+  }
+
+  protected e6() {
+    return styles.harness
+  }
 }
 
 export const states: ComponentStates = {
   component: 'Toolbar',
   fixture: ToolbarStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    {
+      name: 'commands — words and icons, a separator between two groups',
+      expect: { role: 'toolbar', 'data-size': 'md' },
+    },
+    { name: 'toggles — pressed and not pressed' },
+    { name: 'a disabled command — passed over by the keys' },
+    { name: 'sm', expect: { 'data-size': 'sm' } },
+    { name: 'overflowing — the commands that do not fit are in the more menu' },
+  ],
 }

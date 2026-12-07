@@ -154,6 +154,10 @@ of two of `--pm-space-10`; every other column keeps its own width. A column that
 when the region has room for it. At `scroll` every column keeps its own width and the table
 pans, as Table does (`design/components/data-table.md`).
 
+`Toolbar` has no line either. Its row never wraps: it measures its commands in its own box, the
+commands that do not fit move into a Menu at the row's end, and each comes back when the box has
+room for it (`design/components/toolbar.md`).
+
 Charts adapt by measurement rather than by breakpoint: the chart frame measures its plot
 width with `ResizeObserver`, lays marks out in real pixels, and thins band labels to fit
 ([charts.md](charts.md#the-frame)). `Inline` wraps when asked (`wrap`). `SplitPane` keeps
@@ -255,6 +259,7 @@ So an application chooses the member, or the member's prop, that adapts:
 | a form-like popover as a bottom sheet on a phone | `Popover` with `presentation="sheet"` |
 | a row of controls that wraps | `Inline` with `wrap` |
 | filter chips that wrap onto more lines when narrow | `ToggleGroup` |
+| a row of commands on one line, the rest behind one control | `Toolbar` |
 
 When no member adapts the way the screen needs, the gap is the vocabulary's: a member gains the
 arrangement, or a new prop chooses it, and the screen uses that. A screen that needs a different

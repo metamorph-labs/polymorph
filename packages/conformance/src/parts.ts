@@ -226,6 +226,13 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
   ModeSwitch: {
     segment: ':scope [data-member="mode-switch"] > button',
   },
+  Toolbar: {
+    // A command's Button in its seat, and the more control's; an Angular Button is a `<button>`
+    // inside its `pm-button` host, so the Button is any `<button>` in the seat.
+    command: ':scope [data-member="toolbar"] [data-toolbar-part="item"] button',
+    trigger: ':scope [data-member="toolbar"] [data-toolbar-part="more"] button',
+    panel: '[data-member="menu"]',
+  },
   Rating: {
     mark: ':scope [data-member="rating"] > button',
   },
@@ -604,6 +611,25 @@ export const CHOICE_PROBES: Readonly<
       { label: 'Second probe', onSelect: spy('onSelect') },
       { label: 'Unavailable probe', disabled: true, onSelect: spy('onSelect') },
       { label: 'Destructive probe', tone: 'danger', onSelect: spy('onSelect') },
+    ],
+  }),
+  // A command is pressed by its id.
+  Toolbar: (spy) => ({
+    items: [
+      { id: 'first-probe', label: 'First probe', onSelect: spy('onSelect') },
+      { id: 'second-probe', label: 'Second probe', onSelect: spy('onSelect') },
+      {
+        id: 'unavailable-probe',
+        label: 'Unavailable probe',
+        disabled: true,
+        onSelect: spy('onSelect'),
+      },
+      {
+        id: 'destructive-probe',
+        label: 'Destructive probe',
+        tone: 'danger',
+        onSelect: spy('onSelect'),
+      },
     ],
   }),
 }

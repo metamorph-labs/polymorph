@@ -575,7 +575,13 @@ export type {
 export { default as ToneScope } from './exceptions/ToneScope.vue'
 export type { ScopeElement, Tone, ToneScopeProps } from './exceptions/ToneScope.vue'
 export { default as Toolbar } from './controls/Toolbar.vue'
-export type { ToolbarProps } from './controls/Toolbar.vue'
+export type {
+  ToolbarCommand,
+  ToolbarItem,
+  ToolbarProps,
+  ToolbarSeparator,
+  ToolbarSize,
+} from './controls/Toolbar.vue'
 export { default as ToolCall } from './ai/ToolCall.vue'
 export type { ToolCallMessages, ToolCallProps, ToolCallStatus } from './ai/ToolCall.vue'
 export { default as Tooltip } from './overlays/Tooltip.vue'

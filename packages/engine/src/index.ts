@@ -260,6 +260,8 @@ export {
   watchToolbarStop,
 } from './conventions/toolbar'
 export type { ToolbarStop } from './conventions/toolbar'
+/* How many of a Toolbar's items fit in its row, which every framework's Toolbar draws by. */
+export { toolbarFit, watchToolbarFit } from './conventions/toolbar-fit'
 export {
   followSelectionBar,
   placeSelectionBar,

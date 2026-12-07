@@ -1944,6 +1944,28 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'disabled', type: 'boolean', optional: true },
     ],
   },
+  ToolbarCommand: {
+    discriminant: 'kind',
+    fields: [
+      {
+        name: 'id',
+        type: 'string',
+        doc: 'Stable across renders; an agent presses a command by it.',
+      },
+      { name: 'label', type: 'string' },
+      { name: 'icon', type: 'IconRole', optional: true },
+      {
+        name: 'pressed',
+        type: 'boolean',
+        optional: true,
+        doc: 'Makes the command a toggle; the application flips it in `onSelect`.',
+      },
+      { name: 'tone', type: "'neutral' | 'danger'", optional: true },
+      { name: 'disabled', type: 'boolean', optional: true },
+      { name: 'onSelect', type: '() => void' },
+    ],
+  },
+  ToolbarSeparator: { discriminant: 'kind', fields: [] },
   ToolCallMessages: {
     fields: [
       { name: 'input', type: 'string', doc: 'The heading over the call’s arguments.' },
@@ -2290,6 +2312,16 @@ export const UNIONS: Readonly<Record<string, Union>> = {
       { name: 'range', type: '[number, number]' },
     ],
     mode: { props: ['range'], cases: { single: false, range: true } },
+  },
+  ToolbarItem: {
+    cases: [
+      { name: 'item', type: 'ToolbarCommand' },
+      {
+        name: 'separator',
+        type: 'ToolbarSeparator',
+        doc: 'A rule between two groups of commands.',
+      },
+    ],
   },
 }
 

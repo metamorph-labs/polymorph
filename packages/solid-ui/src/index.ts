@@ -542,7 +542,13 @@ export type { ToggleGroupOption, ToggleGroupProps, ToggleGroupSize } from './con
 export { default as ToneScope } from './exceptions/ToneScope'
 export type { ScopeElement, Tone, ToneScopeProps } from './exceptions/ToneScope'
 export { default as Toolbar } from './controls/Toolbar'
-export type { ToolbarProps } from './controls/Toolbar'
+export type {
+  ToolbarCommand,
+  ToolbarItem,
+  ToolbarProps,
+  ToolbarSeparator,
+  ToolbarSize,
+} from './controls/Toolbar'
 export { default as ToolCall } from './ai/ToolCall'
 export type { ToolCallMessages, ToolCallProps, ToolCallStatus } from './ai/ToolCall'
 export { default as Tooltip } from './overlays/Tooltip'
