@@ -2111,6 +2111,23 @@ extension PMDurationInput {
   }
 }
 
+extension PMEmojiPicker {
+  /// EmojiPicker from its props, as arguments: the fields of `PMEmojiPickerProps`.
+  public init(
+    label: String,
+    onSelect: (@MainActor (String) -> Void)? = nil,
+    categories: [PMEmojiCategory]? = nil,
+    messages: PMEmojiPickerMessages? = nil
+  ) {
+    self.init(props: PMEmojiPickerProps(
+      label: label,
+      onSelect: onSelect,
+      categories: categories,
+      messages: messages
+    ))
+  }
+}
+
 extension PMEmptyState {
   /// EmptyState from its props, as arguments: the fields of `PMEmptyStateProps`.
   public init<ActionContent: View, SecondaryActionContent: View>(
@@ -3769,6 +3786,25 @@ extension PMRating {
       ariaDescribedby: ariaDescribedby,
       ariaLabelledby: ariaLabelledby,
       ariaRequired: ariaRequired
+    ))
+  }
+}
+
+extension PMReactions {
+  /// Reactions from its props, as arguments: the fields of `PMReactionsProps`.
+  public init(
+    label: String,
+    reactions: [PMReaction],
+    onToggle: (@MainActor (String) -> Void)? = nil,
+    disabled: Bool? = nil,
+    messages: PMReactionsMessages? = nil
+  ) {
+    self.init(props: PMReactionsProps(
+      label: label,
+      reactions: reactions,
+      onToggle: onToggle,
+      disabled: disabled,
+      messages: messages
     ))
   }
 }

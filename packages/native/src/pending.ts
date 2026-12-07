@@ -11,13 +11,11 @@
  * change.
  */
 export const PENDING: readonly string[] = [
-  'EmojiPicker',
   'EventCalendar',
   'FeatureGrid',
   'Listbox',
   'NotificationCenter',
   'PricingTable',
-  'Reactions',
   'SignaturePad',
   'SortableList',
   'Testimonial',

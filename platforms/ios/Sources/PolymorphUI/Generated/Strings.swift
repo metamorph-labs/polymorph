@@ -1095,6 +1095,83 @@ enum PMStrings {
       comment: "A score shown as stars: what is rated, the score, and the most it can be.")
   }
 
+  /// EmojiPicker's `messages`: the row of categories' name and each built-in category's
+  /// (`design/components/emoji-picker.md`).
+  static var emojiPickerMessages: PMEmojiPickerMessages {
+    PMEmojiPickerMessages(
+      categories: String(
+        localized: "Emoji categories",
+        comment: "The accessible name of the row of tabs that shows one category of emoji at a time."),
+      smileys: String(
+        localized: "Smileys and emotion",
+        comment: "A category of emoji: faces, hearts and other feelings."),
+      people: String(
+        localized: "People and body",
+        comment: "A category of emoji: hands, gestures, people and parts of the body."),
+      animals: String(
+        localized: "Animals and nature",
+        comment: "A category of emoji: animals, plants and weather."),
+      food: String(
+        localized: "Food and drink",
+        comment: "A category of emoji: food, drink and dishes."),
+      travel: String(
+        localized: "Travel and places",
+        comment: "A category of emoji: places, buildings, vehicles and the sky."),
+      activities: String(
+        localized: "Activities",
+        comment: "A category of emoji: sports, games, arts and celebrations."),
+      objects: String(
+        localized: "Objects",
+        comment: "A category of emoji: clothing, tools, devices and other things."),
+      symbols: String(
+        localized: "Symbols and flags",
+        comment: "A category of emoji: signs, shapes, arrows and flags."))
+  }
+
+  /// Reactions' `messages.add`: the add button's name, and the picker's
+  /// (`design/components/reactions.md`).
+  static var reactionsAdd: String {
+    String(
+      localized: "Add reaction",
+      comment: "The button under a message that opens a grid of emoji to react with.")
+  }
+
+  /// Reactions' `messages.reaction` when the person reading is the only one who reacted
+  /// (`design/components/reactions.md`).
+  static func reactionsYou(emoji: String) -> String {
+    String(
+      localized: "You reacted with \(emoji)",
+      comment: "The name of a reaction under a message that only the reader gave: the emoji.")
+  }
+
+  /// Reactions' `messages.reaction` when the person reading did not react with the emoji
+  /// (`design/components/reactions.md`).
+  static func reactionsPeople(count: Double, emoji: String) -> String {
+    String(
+      localized: "%lld people reacted with %@",
+      defaultValue: count == 1
+        ? "\(Int(count)) person reacted with \(emoji)"
+        : "\(Int(count)) people reacted with \(emoji)",
+      comment: "The name of a reaction under a message: how many people gave it, and the emoji.")
+  }
+
+  /// Reactions' `messages.reaction` when the person reading reacted, with others
+  /// (`design/components/reactions.md`).
+  static func reactionsIncludingYou(count: Double, emoji: String) -> String {
+    String(
+      localized: "\(Int(count)) people reacted with \(emoji), including you",
+      comment: "The name of a reaction under a message that the reader gave too: how many people gave it, and the emoji.")
+  }
+
+  /// Reactions' `messages.names`: the last item of who reacted, the people the app did not name
+  /// (`design/components/reactions.md`).
+  static func reactionsOthers(count: Double) -> String {
+    String(
+      localized: "%lld others",
+      defaultValue: count == 1 ? "\(Int(count)) other" : "\(Int(count)) others",
+      comment: "Ends the list of who reacted to a message: how many more people reacted.")
+  }
+
   /// Countdown's `messages.mark`: the line said at one minute and at ten seconds left
   /// (`design/components/countdown.md`).
   static func countdownMark(label: String, time: String) -> String {
