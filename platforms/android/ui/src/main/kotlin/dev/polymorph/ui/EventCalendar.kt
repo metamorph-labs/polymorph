@@ -613,7 +613,7 @@ object PMEventCalendar : PMEventCalendarRendering {
             }
             PMRule(colors.borderSubtle)
             key(layout.view, layout.start, layout.firstHour) {
-                val start = with(LocalDensity.current) { min(opening, whole - shown).roundToPx() }
+                val start = with(LocalDensity.current) { minOf(opening, whole - shown).roundToPx() }
                 Box(Modifier.fillMaxWidth().height(shown).verticalScroll(rememberScrollState(start))) {
                     Row(Modifier.fillMaxWidth().height(whole)) {
                         Gutter(layout.hours, hour)
@@ -1190,7 +1190,7 @@ internal class EventCalendarLayout(
             height: Float = 0f,
             column: Int = 0,
             columns: Int = 1,
-        ) = EventCalendarItem(span.event, "${span.event.id}@$day", lane, span.first < day, span.last > day, time, top, height, column, columns)
+        ) = EventCalendarItem(span.event, "${span.event.id}@$day", lane, (span.first < day), (span.last > day), time, top, height, column, columns)
 
         /**
          * Lays a row of days out in lanes: each event takes the lowest lane free

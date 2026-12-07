@@ -1381,7 +1381,8 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
         spec: 'design/components/event-calendar.md',
         doc: "The view switch's name.",
         english: 'View',
-        comment: 'The name of the control that switches a calendar between a month, a week and a day.',
+        comment:
+          'The name of the control that switches a calendar between a month, a week and a day.',
       },
       {
         name: 'month',

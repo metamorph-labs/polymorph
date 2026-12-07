@@ -153,8 +153,8 @@ words' `absolute()`, which an app writes with the platform's date formatter in t
 without it the member writes the date and an instant's 24-hour time in UTC, said as UTC
 (`PMStrings.relativeUtc`), because the member module reaches no time zone.
 
-Today is the app's to say. Calendar's today ring, the date pickers' first month and RelativeTime's
-phrases measure from `LocalPMToday`, which, unprovided, is the date in UTC, a day off for part of
+Today is the app's to say. Calendar's today ring, EventCalendar's today and first period, the date
+pickers' first month and RelativeTime's phrases measure from `LocalPMToday`, which, unprovided, is the date in UTC, a day off for part of
 every day outside UTC. An app provides the person's date, read through `java.util.Calendar`
 because `java.time` needs API 26:
 
