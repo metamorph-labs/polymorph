@@ -139,6 +139,20 @@ export type { FileGate, FileRejection, FileRejectionReason } from './conventions
 export { promptPick, promptToken } from './conventions/prompt-token'
 export type { PromptToken, PromptTokenTrigger } from './conventions/prompt-token'
 export { clockTime, pauseOtherPlayers, spokenDuration } from './conventions/audio'
+export {
+  bufferedEnd,
+  canFillScreen,
+  captionTrackIndex,
+  fillsScreen,
+  followCaptions,
+  toggleFillScreen,
+  VIDEO_CONTROLS_REST_MS,
+  VIDEO_SEEK_STEP,
+  VIDEO_VOLUME_STEP,
+  videoKey,
+  volumeText,
+} from './conventions/video'
+export type { VideoKeyAction } from './conventions/video'
 
 export { avatarTone, initialsOf } from './conventions/avatar'
 export type { AvatarTone } from './conventions/avatar'
