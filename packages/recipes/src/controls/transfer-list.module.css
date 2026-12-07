@@ -56,7 +56,8 @@
 }
 
 /* The list's seat. Each list is eight options tall whatever it holds, so a
-   move changes neither list's size. */
+   move changes neither list's size: Listbox's own most, eight rows and the
+   gaps between them. */
 .slot {
   display: grid;
   flex: 1;
@@ -64,7 +65,9 @@
 }
 
 .slot > * {
-  min-block-size: calc(var(--pm-control-height-sm) * 8 + var(--pm-inset-list) * 2);
+  min-block-size: calc(
+    var(--pm-control-height-sm) * 8 + var(--pm-space-1) * 7 + var(--pm-inset-list) * 2
+  );
 }
 
 /* The commands: one column, centred between the lists, each as wide as the widest. */
@@ -91,15 +94,26 @@
   composes: visuallyHidden from '../conventions/a11y.module.css';
 }
 
-/* Narrow: the chosen list moves under the available one, the commands sit in
-   a row between them, and the arrows point down and up. */
+/* Narrow: the chosen list moves under the available one, the commands sit
+   two by two between them, and the arrows point down and up. */
 @container (width < 36rem) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Two by two: Add and Add all over Remove and Remove all. */
   .commands {
-    flex-flow: row wrap;
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+  }
+
+  /* Stacked, the lists are six options tall at least, so the two fit a phone's
+     screen with the commands between them. */
+  .slot > * {
+    min-block-size: calc(
+      var(--pm-control-height-sm) * 6 + var(--pm-space-1) * 5 + var(--pm-inset-list) * 2
+    );
   }
 
   .commands svg,

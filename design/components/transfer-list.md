@@ -102,7 +102,7 @@ empty lists' words and the announcements. The labels and the group headings are 
 application's.
 
 **Narrow.** Below a container width of `36rem` the chosen list moves under the available one, the
-commands sit in a row between them, and their arrows turn to point down and up (`docs/layout.md`).
+commands sit two by two between them, and their arrows turn to point down and up (`docs/layout.md`).
 
 ## Recipes (exact tokens)
 
@@ -114,11 +114,11 @@ commands sit in a row between them, and their arrows turn to point down and up (
 | header | a baseline row, gap `--pm-space-2` · the `text.sm` quartet |
 | title | `--pm-text-secondary` · a long title breaks |
 | count | `--pm-text-muted` · tabular figures (`--pm-font-numeric`), so the title does not shift as the count changes |
-| list | Listbox's recipe, unchanged · at least eight `--pm-control-height-sm` rows and Listbox's inset tall, so a move changes neither list's size |
+| list | Listbox's recipe, unchanged · at least eight `--pm-control-height-sm` rows, their gaps and Listbox's inset tall, Listbox's most, so a move changes neither list's size |
 | commands | a column, gap `--pm-space-2`, centred between the lists · each command as wide as the widest |
 | command | Button `outline` `neutral` `sm` with its label: Add with `next` after it, Add all with `forward` after it, Remove with `previous` before it, Remove all with `back` before it |
 | right to left | the available list is on the right, and the arrows are mirrored |
-| narrow | one column, the commands a centred row that wraps · the arrows turned a quarter, to point down and up |
+| narrow | one column · the commands two by two, centred: Add and Add all over Remove and Remove all · each list at least six rows tall · the arrows turned a quarter, to point down and up |
 | status | the shared visually hidden recipe |
 
 **On a phone.** iOS and Android have no TransferList; a phone screen offers the choice with

@@ -28,7 +28,7 @@
 /* The list scrolls inside the box, and is what a key scrolls: the member keeps
    the option focus is on in view by moving the list's scroll position alone.
    It is the options' offset parent, so the member measures an option against
-   it. Eight rows show before it scrolls. */
+   it. Eight rows and the gaps between them show before it scrolls. */
 .list {
   position: relative;
   display: flex;
@@ -36,7 +36,9 @@
   grid-area: 1 / 1;
   gap: var(--pm-space-1);
   min-block-size: calc(var(--pm-control-height-sm) + var(--pm-inset-list) * 2);
-  max-block-size: calc(var(--pm-control-height-sm) * 8 + var(--pm-inset-list) * 2);
+  max-block-size: calc(
+    var(--pm-control-height-sm) * 8 + var(--pm-space-1) * 7 + var(--pm-inset-list) * 2
+  );
   padding: var(--pm-inset-list);
   margin: 0;
   overflow-y: auto;

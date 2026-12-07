@@ -116,7 +116,7 @@ descriptions and the group headings are the application's.
 | root, hover | border `--pm-border-strong` |
 | root, invalid | border `--pm-danger-border` |
 | root, disabled | bg `--pm-bg-subtle` · border `--pm-border-subtle` · text `--pm-text-disabled` · no seat |
-| list | a column, gap `--pm-space-1` · padding `--pm-inset-list` · min block-size one `--pm-control-height-sm` row and the inset · max block-size eight such rows and the inset, then it scrolls inside the box (`overflow-y: auto`, `overscroll-behavior: contain`) |
+| list | a column, gap `--pm-space-1` · padding `--pm-inset-list` · min block-size one `--pm-control-height-sm` row and the inset · max block-size eight such rows, the seven gaps between them and the inset, then it scrolls inside the box (`overflow-y: auto`, `overscroll-behavior: contain`) |
 | option | Select's item: row, gap `--pm-space-2` · min block-size `--pm-control-height-sm` (`--pm-control-height-md` at `lg`) · padding-inline `--pm-space-3` · radius `--pm-radius-sm` · `cursor: pointer` |
 | check | a column `--pm-icon-size-sm` wide on every option, so labels do not move as the choice changes · Icon `confirm` `sm` in `--pm-accent-text` while chosen |
 | text | the free width · padding-block `--pm-space-1` · a long word breaks, so a label never widens the list |

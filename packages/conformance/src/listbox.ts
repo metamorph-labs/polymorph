@@ -269,9 +269,14 @@ export function listboxLaw({ shell, mount }: ListboxLaw): void {
       await userEvent.click(option('id'))
       await vi.waitFor(() => expect(chosen()).toEqual(['id', 'status']))
       expect(onChange).toHaveBeenLastCalledWith(['id', 'status'])
-      await userEvent.click(option('status'))
+      // Space lets go of a chosen option and keeps the others, as a press does.
+      await focus(option('status'))
+      await key(' ')
       await vi.waitFor(() => expect(chosen()).toEqual(['id']))
       expect(onChange).toHaveBeenLastCalledWith(['id'])
+      await userEvent.click(option('id'))
+      await vi.waitFor(() => expect(chosen()).toEqual([]))
+      expect(onChange).toHaveBeenLastCalledWith([])
     })
 
     it('leaves Enter to the page around a list of several choices', async () => {
