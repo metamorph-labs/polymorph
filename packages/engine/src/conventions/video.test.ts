@@ -38,9 +38,10 @@ function player(dir: 'ltr' | 'rtl' = 'ltr') {
 
 /** The action a key pressed on `target` asks for. */
 function press(target: Element, root: Element, key: string, init: KeyboardEventInit = {}) {
+  const event = new KeyboardEvent('keydown', { key, bubbles: true, ...init })
   let action: string | null = null
-  target.addEventListener('keydown', (event) => (action = videoKey(event, root)), { once: true })
-  target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, ...init }))
+  target.addEventListener('keydown', () => (action = videoKey(event, root)), { once: true })
+  target.dispatchEvent(event)
   return action
 }
 

@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * A video's keys, captions, buffered range, volume words and full screen
  * (`design/components/video-player.md`). VideoPlayer decides each of these with
@@ -83,7 +85,7 @@ export function captionTrackIndex(tracks: readonly { srcLang: string }[], locale
 /** The words of a track's cues that are showing now, one cue to a line, with their markup read as text. */
 function cueText(track: TextTrack): string {
   const lines: string[] = []
-  for (const cue of track.activeCues ?? []) {
+  for (const cue of Array.from(track.activeCues ?? [])) {
     const vtt = cue as VTTCue
     const text =
       typeof vtt.getCueAsHTML === 'function'
