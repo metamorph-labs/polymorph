@@ -122,7 +122,7 @@ object PMReactions : PMReactionsRendering {
                 if (interactive) {
                     Pressable(pill, disabled) {
                         PMEditing.commit()
-                        props.onToggle?.invoke(pill.emoji)
+                        props.onToggle(pill.emoji)
                     }
                 } else {
                     Pill(
@@ -175,7 +175,7 @@ object PMReactions : PMReactionsRendering {
                         onSelect = { emoji ->
                             open = false
                             val reacted = props.reactions.any { it.emoji == emoji && it.reacted == true && it.count > 0 }
-                            if (!reacted) props.onToggle?.invoke(emoji)
+                            if (!reacted) props.onToggle(emoji)
                         },
                     )
                 }
