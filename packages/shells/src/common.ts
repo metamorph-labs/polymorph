@@ -851,6 +851,8 @@ export const FOUNDATION_TYPE_EXPORTS: readonly string[] = [
   'RadarAxis',
   'ScatterBubble',
   'SeriesTone',
+  'SignaturePoint',
+  'SignatureStroke',
   'SpacingProps',
   'StateAttributeInput',
   'StateAttributes',

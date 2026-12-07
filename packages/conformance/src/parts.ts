@@ -285,6 +285,14 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     stage: ':scope [data-member="image-editor"] [data-image-editor-part="stage"]',
     zoom: ':scope [data-member="image-editor"] [data-member="slider"] [tabindex="0"]',
   },
+  SignaturePad: {
+    surface: ':scope [data-member="signature-pad"] [data-signature-pad-part="surface"]',
+    // The tools row's first and last Button. An Angular Button is a `<button>` inside its
+    // `pm-button` host, so the host's place in the row is read there.
+    undo: ':scope [data-signature-pad-part="tools"] > button:first-child, :scope [data-signature-pad-part="tools"] > pm-button:first-child > button',
+    clear:
+      ':scope [data-signature-pad-part="tools"] > button:last-child, :scope [data-signature-pad-part="tools"] > pm-button:last-child > button',
+  },
   Link: {},
 
   /* structure, ai, layout ------------------------------------------------------ */
@@ -713,6 +721,8 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   AudioPlayer: ['onPlay'],
   // A press calls one of the two, by whether the application is recording.
   RecordButton: ['onStart', 'onStop'],
+  // A press on Undo or Clear reports the strokes left; Enter on the surface reports nothing.
+  SignaturePad: ['onChange'],
   // Enter on a mark guards the change a press would report.
   Rating: ['onChange'],
   // Enter and Escape while a save is in flight neither save again nor close the field.

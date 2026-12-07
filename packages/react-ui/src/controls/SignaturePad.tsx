@@ -16,7 +16,6 @@ import {
   signatureView,
   useAgentMember,
   type SignatureDraft,
-  type SignaturePictureOptions,
   type SignaturePoint,
   type SignatureStroke,
 } from '@polymorph/react'
@@ -38,7 +37,7 @@ import { Button } from './Button'
  * resize redraws it at the new size from the same value, at the screen's own resolution.
  */
 
-export type { SignaturePictureOptions, SignaturePoint, SignatureStroke }
+export type { SignaturePoint, SignatureStroke }
 export { signaturePng, signatureSvg }
 
 /** Every word the pad writes itself. */

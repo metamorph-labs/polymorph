@@ -11,13 +11,39 @@ import SignaturePad, { type SignaturePadProps } from '@polymorph/solid-ui/contro
 export const definition: ElementDefinition = {
   tag: 'poly-signature-pad',
   member: 'SignaturePad',
-  props: { label: 'string' },
-  events: {},
+  props: {
+    'aria-describedby': 'string',
+    'aria-labelledby': 'string',
+    defaultValue: 'json',
+    disabled: 'boolean',
+    id: 'string',
+    invalid: 'boolean',
+    label: 'string',
+    messages: 'json',
+    readOnly: 'boolean',
+    size: 'string',
+    value: 'json',
+  },
+  events: { onChange: { type: 'poly-change' } },
   slots: [],
+  controlled: { value: 'onChange' },
 }
 
 /** The `<poly-signature-pad>` element. */
-export type PolySignaturePadElement = MemberElement<SignaturePadProps, 'label'>
+export type PolySignaturePadElement = MemberElement<
+  SignaturePadProps,
+  | 'aria-describedby'
+  | 'aria-labelledby'
+  | 'defaultValue'
+  | 'disabled'
+  | 'id'
+  | 'invalid'
+  | 'label'
+  | 'messages'
+  | 'readOnly'
+  | 'size'
+  | 'value'
+>
 
 export const PolySignaturePad = define(definition, SignaturePad)
 

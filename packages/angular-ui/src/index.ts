@@ -56,6 +56,8 @@ export type {
   RadarAxis,
   ScatterBubble,
   SeriesTone,
+  SignaturePoint,
+  SignatureStroke,
   SpacingProps,
   StateAttributeInput,
   StateAttributes,
@@ -419,7 +421,7 @@ export type { SettingsGroupProps, SettingsRowProps } from './structure/SettingsR
 export { SettingsRowGroup } from './structure/SettingsRowGroup'
 export type { SettingsRowGroupProps } from './structure/SettingsRowGroup'
 export { SignaturePad } from './controls/SignaturePad'
-export type { SignaturePadProps } from './controls/SignaturePad'
+export type { SignaturePadMessages, SignaturePadProps } from './controls/SignaturePad'
 export { SiteFooter } from './structure/SiteFooter'
 export type { SiteFooterProps } from './structure/SiteFooter'
 export { SiteHeader } from './structure/SiteHeader'

@@ -145,8 +145,13 @@ export type {
 } from './controls/SegmentedControl'
 export { Select } from './controls/Select'
 export type { SelectOption, SelectOptionGroup, SelectProps } from './controls/Select'
-export { SignaturePad } from './controls/SignaturePad'
-export type { SignaturePadProps } from './controls/SignaturePad'
+export { SignaturePad, signaturePng, signatureSvg } from './controls/SignaturePad'
+export type {
+  SignaturePadMessages,
+  SignaturePadProps,
+  SignaturePoint,
+  SignatureStroke,
+} from './controls/SignaturePad'
 export { Slider } from './controls/Slider'
 export type { RangeSliderProps, SingleSliderProps, SliderProps } from './controls/Slider'
 export { SortableList } from './controls/SortableList'
