@@ -484,7 +484,11 @@ export { Tree } from './structure/Tree'
 export { VideoPlayer } from './structure/VideoPlayer'
 export type { VideoPlayerProps } from './structure/VideoPlayer'
 export { VirtualList } from './structure/VirtualList'
-export type { VirtualListProps } from './structure/VirtualList'
+export type {
+  VirtualListItem,
+  VirtualListMessages,
+  VirtualListProps,
+} from './structure/VirtualList'
 export type { TreeItem, TreeMessages, TreeProps } from './structure/Tree'
 
 /**

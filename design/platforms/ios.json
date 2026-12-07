@@ -566,7 +566,8 @@
       "status": "native"
     },
     "VirtualList": {
-      "status": "native"
+      "status": "native",
+      "reason": "Its rows are drawn by a SwiftUI lazy stack, which builds only the rows on screen; the platform asks for more when the last row appears."
     }
   }
 }

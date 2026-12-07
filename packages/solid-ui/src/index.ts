@@ -590,4 +590,8 @@ export type { TreeSelectProps } from './controls/TreeSelect'
 export { default as VideoPlayer } from './structure/VideoPlayer'
 export type { VideoPlayerProps } from './structure/VideoPlayer'
 export { default as VirtualList } from './structure/VirtualList'
-export type { VirtualListProps } from './structure/VirtualList'
+export type {
+  VirtualListItem,
+  VirtualListMessages,
+  VirtualListProps,
+} from './structure/VirtualList'

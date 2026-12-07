@@ -328,6 +328,30 @@ export {
   sortableOrder,
 } from './conventions/sortable'
 export type { SortablePhase, SortableStep } from './conventions/sortable'
+/* The rows of a long list that are in view, which every framework's VirtualList
+   draws, and what an agent reads and picks in one. */
+export {
+  chooseVirtualRow,
+  firstVirtualRange,
+  readVirtualList,
+  scrollToVirtualRow,
+  updateVirtualWindow,
+  VIRTUAL_FIRST_ROWS,
+  VIRTUAL_OVERSCAN,
+  VIRTUAL_ROW_CAP,
+  virtualListChoices,
+  virtualListRecords,
+  virtualRows,
+  virtualWindow,
+} from './conventions/virtual-window'
+export type {
+  VirtualItem,
+  VirtualListChoice,
+  VirtualListRecord,
+  VirtualRange,
+  VirtualRow,
+  VirtualWindowOptions,
+} from './conventions/virtual-window'
 /* DurationInput's arithmetic: what every framework's DurationInput draws and what its keys do. */
 export {
   agentDuration,

@@ -627,4 +627,8 @@ export type { TreeSelectProps } from './controls/TreeSelect.vue'
 export { default as VideoPlayer } from './structure/VideoPlayer.vue'
 export type { VideoPlayerProps } from './structure/VideoPlayer.vue'
 export { default as VirtualList } from './structure/VirtualList.vue'
-export type { VirtualListProps } from './structure/VirtualList.vue'
+export type {
+  VirtualListItem,
+  VirtualListMessages,
+  VirtualListProps,
+} from './structure/VirtualList.vue'

@@ -2326,6 +2326,24 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'absent', type: 'number' },
     ],
   },
+  VirtualListItem: {
+    fields: [
+      { name: 'id', type: 'string', doc: 'Unique in the list and the same on every render.' },
+      { name: 'title', type: 'string', doc: 'The row’s name.' },
+      { name: 'description', type: 'string', optional: true },
+      {
+        name: 'meta',
+        type: 'string',
+        optional: true,
+        doc: 'A short trailing fact the application has already formatted.',
+      },
+      { name: 'href', type: 'string', optional: true, doc: 'The row navigates.' },
+      { name: 'current', type: 'boolean', optional: true, doc: 'The row whose page is open.' },
+    ],
+  },
+  VirtualListMessages: {
+    fields: [{ name: 'loading', type: 'string', doc: 'What the list says while rows load.' }],
+  },
   ValueFormat: {
     fields: [
       {

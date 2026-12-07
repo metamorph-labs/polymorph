@@ -118,6 +118,7 @@ export const GROUPS: Record<Tier, readonly MemberGroup[]> = {
         'Table',
         'DataTable',
         'List',
+        'VirtualList',
         'Tree',
         'DescriptionList',
         'Stat',
