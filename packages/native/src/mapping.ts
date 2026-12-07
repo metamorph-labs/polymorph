@@ -1678,6 +1678,53 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'options', type: 'SelectOption[]' },
     ],
   },
+  SiteFooterColumn: {
+    fields: [
+      { name: 'id', type: 'string' },
+      { name: 'title', type: 'string' },
+      { name: 'links', type: 'SiteFooterLink[]' },
+    ],
+  },
+  SiteFooterLink: {
+    fields: [
+      { name: 'id', type: 'string' },
+      { name: 'label', type: 'string' },
+      { name: 'href', type: 'string' },
+    ],
+  },
+  SiteHeaderLink: {
+    fields: [
+      { name: 'id', type: 'string' },
+      { name: 'label', type: 'string' },
+      {
+        name: 'href',
+        type: 'string',
+        optional: true,
+        doc: 'The page’s address; a group has none.',
+      },
+      {
+        name: 'items',
+        type: 'SiteHeaderLinkItem[]',
+        optional: true,
+        doc: 'Given, the link is a group: a disclosure of these pages.',
+      },
+    ],
+  },
+  SiteHeaderLinkItem: {
+    fields: [
+      { name: 'id', type: 'string' },
+      { name: 'label', type: 'string' },
+      { name: 'href', type: 'string' },
+      { name: 'description', type: 'string', optional: true },
+    ],
+  },
+  SiteHeaderMessages: {
+    fields: [
+      { name: 'primaryNavigation', type: 'string', doc: 'The navigation landmark’s name.' },
+      { name: 'openNavigation', type: 'string', doc: 'The menu button’s name.' },
+      { name: 'closeNavigation', type: 'string', doc: 'The drawer’s close button’s name.' },
+    ],
+  },
   StatDelta: {
     fields: [
       { name: 'value', type: 'string' },

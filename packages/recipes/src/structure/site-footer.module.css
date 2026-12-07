@@ -1,16 +1,243 @@
 /* SiteFooter — `design/components/site-footer.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
- *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * The brand and the columns, then a closing row under a rule. The root is the
+ * container its parts query, so the columns reflow by the footer's own width:
+ * all in one row, then two, then one. The brand is SiteHeader's, so a site's
+ * top and foot name it alike. */
 
 .root {
-  display: flex;
-  flex-direction: column;
+  container-type: inline-size;
+  border-block-start: 1px solid var(--pm-border-subtle);
+}
+
+/* The measure SiteHeader's bar and AppShell's reading surface stop at, centred. */
+.inner {
+  display: grid;
+  gap: var(--pm-space-7);
+  max-inline-size: calc(var(--pm-space-10) * 16);
+  padding: var(--pm-space-8) var(--pm-space-6) var(--pm-space-6);
+  margin-inline: auto;
+}
+
+.top {
+  display: grid;
+  gap: var(--pm-space-7);
+}
+
+/* the brand ---------------------------------------------------------------- */
+
+.brand {
+  display: grid;
   gap: var(--pm-space-3);
+  align-content: start;
+  justify-items: start;
+  min-inline-size: 0;
+}
+
+/* SiteHeader's brand: a link home, the mark and the name, one target at the
+   control height. The negative margin gives back the padding that holds the
+   focus mark, so the words start where the tagline does. */
+.home {
+  composes: focusRing from '../conventions/focus.module.css';
+  display: inline-flex;
+  gap: var(--pm-space-2);
+  align-items: center;
+  max-inline-size: 100%;
+  min-block-size: var(--pm-control-height-sm);
+  padding-inline: var(--pm-space-2);
+  margin-inline-start: calc(var(--pm-space-2) * -1);
+  color: var(--pm-text-primary);
+  text-decoration: none;
+  border-radius: var(--pm-radius-md);
+}
+
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  block-size: var(--pm-space-6);
+}
+
+.mark :where(img, svg) {
+  inline-size: auto;
+  block-size: 100%;
+}
+
+.name {
+  overflow: hidden;
+  font-family: var(--pm-text-lg-family);
+  font-size: var(--pm-text-lg-size);
+  font-weight: var(--pm-text-lg-weight);
+  line-height: var(--pm-text-lg-line-height);
+  letter-spacing: var(--pm-text-lg-tracking);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tagline {
+  max-inline-size: calc(var(--pm-space-10) * 3);
+  margin: 0;
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-secondary);
+}
+
+/* the columns -------------------------------------------------------------- */
+
+/* One column in the narrowest footer; the queries below widen it. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pm-space-6);
+}
+
+.column {
+  display: grid;
+  gap: var(--pm-space-2);
+  align-content: start;
+  min-inline-size: 0;
+}
+
+/* The house's section heading: SettingsRow.Group's overline, which AppShell's
+   group label and Dashboard.Panel also draw. Every level draws it alike. */
+.title {
+  margin: 0;
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-secondary);
+  text-transform: uppercase;
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  display: flex;
+  min-inline-size: 0;
+}
+
+/* A link's box is its words at the small control height, the touch-target floor,
+   so the focus mark is drawn around it with a gap (`focusAround`) and a column's
+   links are one target apart. A long label wraps. */
+.link {
+  composes: focusAround from '../conventions/focus.module.css';
+  composes: stateFeedback from '../conventions/motion.module.css';
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: var(--pm-control-height-sm);
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-secondary);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+/* Navigation, not prose: the underline comes with the pointer, as a standalone
+   Link's does. */
+.link:hover {
+  color: var(--pm-text-primary);
+  text-decoration: underline;
+}
+
+/* the closing row ---------------------------------------------------------- */
+
+/* The line at the start, the links after it and the control at the end; the row
+   wraps onto further lines when it is wider than the footer. */
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pm-space-3) var(--pm-space-6);
+  align-items: center;
+}
+
+/* Under the brand and the columns a rule sets the row apart. */
+.top + .bottom {
+  padding-block-start: var(--pm-space-5);
+  border-block-start: 1px solid var(--pm-border-subtle);
+}
+
+.note {
+  flex: 1 1 auto;
+  margin: 0;
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-secondary);
+}
+
+.legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--pm-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+/* widths ------------------------------------------------------------------- */
+
+/* Below `30rem`, the phone register's line, the padding is one step smaller. */
+@container (width < 30rem) {
+  .inner {
+    gap: var(--pm-space-6);
+    padding: var(--pm-space-7) var(--pm-space-5) var(--pm-space-5);
+  }
+}
+
+@container (width >= 30rem) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* From `48rem` every column is in one row. */
+@container (width >= 48rem) {
+  .columns {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+}
+
+/* From `64rem` the brand stands at the start, beside the columns. */
+@container (width >= 64rem) {
+  .top:has(> .brand + .columns) {
+    grid-template-columns: minmax(0, calc(var(--pm-space-10) * 3)) minmax(0, 1fr);
+    gap: var(--pm-space-8);
+  }
+}
+
+/* Fixture harness from the spec: a phone's column and a tablet's, built from
+   tokens because the CSS law covers every file in this package. */
+.harnessPhone {
+  inline-size: calc(var(--pm-space-10) * 4);
+  max-inline-size: 100%;
+}
+
+.harnessTablet {
+  inline-size: calc(var(--pm-space-10) * 7);
+  max-inline-size: 100%;
 }
