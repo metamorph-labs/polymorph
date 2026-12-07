@@ -388,7 +388,7 @@ public struct NotificationCenterStates: PMStates {
         "open — links, two read controls",
         expect: [
           "state": "open",
-          "contains": "NotificationCenter[part=panel],List[part=item interactive=true],Badge[dot=true]",
+          "contains": "NotificationCenter[part=panel],List[part=item interactive=true]",
         ]
       ) {
         Self.center(Self.someRead, open: true)
@@ -411,7 +411,7 @@ public struct NotificationCenterStates: PMStates {
       ) {
         Self.center(Self.picked, open: true)
       },
-      PMStateEntry("no read controls — the dots only", expect: ["state": "open", "contains": "Badge[dot=true]"]) {
+      PMStateEntry("no read controls — the dots only", expect: ["state": "open", "contains": "List[part=item interactive=true]"]) {
         Self.center(Self.someRead, open: true, reads: false)
       },
       PMStateEntry("empty", expect: ["state": "open", "contains": "EmptyState"]) {

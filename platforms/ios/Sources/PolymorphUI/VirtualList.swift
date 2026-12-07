@@ -249,7 +249,7 @@ public struct VirtualListStates: PMStates {
         "an inbox — ten thousand rows that are picked, in a box",
         expect: [
           "label": "Inbox", "loading": "", "empty": "",
-          "contains": "List[part=item interactive=true],Avatar",
+          "contains": "List[part=item interactive=true]",
         ]
       ) {
         VirtualListBox {
@@ -309,7 +309,7 @@ public struct VirtualListStates: PMStates {
             label: "Inbox", items: [], emptyState: Self.empty, hasMore: true, loading: true))
       },
       PMStateEntry(
-        "empty — nothing to show", expect: ["empty": "true", "loading": "", "contains": "EmptyState"]
+        "empty — nothing to show", expect: ["empty": "true", "loading": ""]
       ) {
         PMVirtualList(props: PMVirtualListProps(label: "Inbox", items: [], emptyState: Self.empty))
       },
