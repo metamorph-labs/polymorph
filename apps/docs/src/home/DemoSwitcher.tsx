@@ -16,7 +16,7 @@ import { useEffect, useReducer, useState } from 'react'
 import { DESIGNED_SYSTEMS } from 'virtual:polymorph-docs/counts'
 
 import { DemoFrame } from '../harness/DemoFrame'
-import { findSystem, PALETTES } from '../themes'
+import { ensurePairing, findSystem, PALETTES } from '../themes'
 import { DEMOS, type Demo } from './demos'
 
 /**
@@ -78,6 +78,17 @@ function homeMode(system: string): Mode {
   if (mode === 'system') return systemPrefersDark() ? 'dark' : 'light'
   return mode
 }
+
+/**
+ * The mode an app's picture shows: its system's own mode, or light for a system that follows the
+ * device, because the pictures were taken on a light device.
+ */
+const pictureMode = (demo: Demo): Mode =>
+  findSystem(demo.system).defaultMode === 'dark' ? 'dark' : 'light'
+
+/** Whether an app's picture shows the look it will open in. */
+const pictures = (demo: Demo, look: Look): boolean =>
+  look.system === demo.system && look.palette === demo.palette && look.mode === pictureMode(demo)
 
 /** The keys an app's theme runtime keeps its choice under, by the app's storage name. */
 const keyOf = (app: string, part: keyof Look) => `${app}:pm-${part}`
@@ -152,6 +163,8 @@ export function DemoSwitcher() {
   if (!demo) return null
   const address = BUILT ? `/demos/${demo.app}/` : null
   const look = BUILT ? lookOf(demo) : null
+  // The frame is a scope of the app's look, so that pairing's tokens must be on the page.
+  if (look !== null) ensurePairing(look.system, look.palette)
   const wear = (next: Look) => {
     keep(demo.app, next)
     setAsked((all) => ({ ...all, [demo.app]: (all[demo.app] ?? 0) + 1 }))
@@ -236,6 +249,8 @@ export function DemoSwitcher() {
             image={demo.image}
             alt={demo.alt}
             asked={asked[demo.app] ?? 0}
+            look={look}
+            pictured={look === null || pictures(demo, look)}
           />
         }
       >

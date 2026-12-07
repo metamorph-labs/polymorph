@@ -11,6 +11,11 @@ import styles from './demo-frame.module.css'
  * reader who never reaches the demos loads none, and a phone shows the picture and the link to
  * the app at full size.
  *
+ * A picture shows one look, the one the app opens in. When the app will wear another, a dark mode
+ * or another system or palette, the frame draws no picture and fills with the app's own page
+ * colour until the app has drawn, so the frame never shows one look and then another. The frame
+ * is a theme scope of the app's look for that reason.
+ *
  * The app is shown and does not take a press, a key or the tab order until the reader asks for
  * it. A frame that took them at once would hold the wheel and the Tab key of a reader who is
  * passing by on the way down the page. The whole frame is the button that hands the app over.
@@ -29,12 +34,24 @@ interface DemoFrameProps {
    * A look the app chose itself is not counted, because the app already wears it.
    */
   asked?: number
+  /** The look the app will wear, which the frame takes as its own theme scope. */
+  look?: { system: string; palette: string; mode: 'light' | 'dark' } | null
+  /** Whether the picture shows that look. False draws the app's page colour in its place. */
+  pictured?: boolean
 }
 
 /** The narrowest frame an app is shown in, in pixels: under it an app draws its phone layout. */
 const LEAST_WIDTH = 640
 
-export function DemoFrame({ name, src, image, alt, asked = 0 }: DemoFrameProps) {
+export function DemoFrame({
+  name,
+  src,
+  image,
+  alt,
+  asked = 0,
+  look = null,
+  pictured = true,
+}: DemoFrameProps) {
   const box = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
   const [shown, setShown] = useState(false)
@@ -69,8 +86,18 @@ export function DemoFrame({ name, src, image, alt, asked = 0 }: DemoFrameProps) 
   }, [handed])
 
   return (
-    <div ref={box} className={styles.frame}>
-      <img className={styles.picture} src={image} alt={alt} loading="lazy" />
+    <div
+      ref={box}
+      className={styles.frame}
+      data-system={look?.system}
+      data-palette={look?.palette}
+      data-mode={look?.mode}
+    >
+      {pictured ? (
+        <img className={styles.picture} src={image} alt={alt} loading="lazy" />
+      ) : (
+        <span className={styles.blank} role="img" aria-label={`${name}, loading`} />
+      )}
       {shown && src !== null ? (
         <iframe
           ref={frame}

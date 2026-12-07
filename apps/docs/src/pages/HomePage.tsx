@@ -5,6 +5,7 @@ import { AgentAccessible } from '../home/AgentAccessible'
 import { StartPrompt } from '../home/StartPrompt'
 import { BuiltIn } from '../home/BuiltIn'
 import { DemoSwitcher } from '../home/DemoSwitcher'
+import { DEMOS } from '../home/demos'
 import { Features } from '../home/Features'
 import { GenerativeUI } from '../home/GenerativeUI'
 import { HowItWorks } from '../home/HowItWorks'
@@ -39,6 +40,16 @@ const PLATFORM_NAMES = [
   'Angular',
   'Web Components',
 ] as const
+
+/**
+ * A demo's kind in a sentence, with its article: "a sales dashboard". A kind that starts with an
+ * acronym keeps its capitals.
+ */
+function kindPhrase(kind: string | undefined): string {
+  if (kind === undefined) return ''
+  const words = /^[A-Z]{2}/.test(kind) ? kind : kind.charAt(0).toLowerCase() + kind.slice(1)
+  return `${/^[aeiou]/i.test(words) ? 'an' : 'a'} ${words}`
+}
 
 const PLATFORMS = PLATFORM_NAMES.map((name) => {
   const d = (LOGO_MARKS as Record<string, string | undefined>)[name]
@@ -102,8 +113,8 @@ export function HomePage() {
         title="See what agents can build on Polymorph"
         lede={
           <>
-            These are demo apps built entirely by agents using Polymorph. You can try them out and
-            use <Icon name="droplet" label="the droplet button" /> to change the design system.
+            {`These are ${DEMOS.length} demo apps built entirely by agents using Polymorph, from ${kindPhrase(DEMOS[0]?.kind)} to ${kindPhrase(DEMOS.at(-1)?.kind)}. Pick one from the list, try it out, and use `}
+            <Icon name="droplet" label="the droplet button" /> to change its design system.
           </>
         }
       >

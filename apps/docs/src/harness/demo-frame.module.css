@@ -8,10 +8,13 @@
   aspect-ratio: 16 / 10;
   overflow: hidden;
   container-type: inline-size;
-  background: var(--pm-bg-subtle);
+
+  /* The frame is a theme scope of the app's look, so this is the app's own page colour. */
+  background: var(--pm-bg-app);
 }
 
 .picture,
+.blank,
 .app,
 .cover {
   position: absolute;
