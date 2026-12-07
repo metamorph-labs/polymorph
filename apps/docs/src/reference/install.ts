@@ -571,7 +571,7 @@ export const AGENT_SETUP: readonly Snippet[] = [
   },
   {
     title: 'Or add the plugin',
-    help: 'In Claude Code, this sets everything up in one go. Codex works the same way: codex plugin marketplace add metamorph-labs/polymorph, then codex plugin add polymorph@metamorph-labs.',
+    help: 'In Claude Code, this sets everything up in one go. Codex works the same way once its command-line tool is installed (npm install -g @openai/codex): codex plugin marketplace add metamorph-labs/polymorph, then codex plugin add polymorph@metamorph-labs.',
     language: 'bash',
     code: 'claude plugin marketplace add metamorph-labs/polymorph\nclaude plugin install polymorph@metamorph-labs',
   },

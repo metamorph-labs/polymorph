@@ -5,7 +5,14 @@ import { pathToFileURL } from 'node:url'
 import { buildRegistry, type Registry } from '@polymorph/registry'
 import { describe, expect, it } from 'vitest'
 
-import { MCP_NAME, PLUGIN_DIR, PLUGIN_ICONS, PLUGIN_NAME, pinnedTools } from './plugin'
+import {
+  CLAUDE_MANIFEST_KEYS,
+  MCP_NAME,
+  PLUGIN_DIR,
+  PLUGIN_ICONS,
+  PLUGIN_NAME,
+  pinnedTools,
+} from './plugin'
 import { SKILL_NAMES } from './skills'
 
 /**
@@ -102,18 +109,12 @@ describe('the Claude Code plugin and marketplace', () => {
     expect(manifest['license']).toBe('MIT')
   })
 
-  it('fills the fields the directory lists it with: an icon in the plugin and https links', () => {
-    expect(existsSync(resolve(ROOT, PLUGIN_DIR, manifest['icon'] as string))).toBe(true)
-    expect(manifest['icon']).toMatch(/^\.\//)
-    for (const key of [
-      'homepage',
-      'documentationUrl',
-      'supportUrl',
-      'privacyPolicyUrl',
-      'termsOfServiceUrl',
-    ]) {
-      expect(https(manifest[key]), key).toBe(true)
-    }
+  it('holds only the keys every Claude Code release reads, so an older release installs it', () => {
+    // A release refuses a manifest with a key it does not know, and the plugin does not install.
+    expect(
+      Object.keys(manifest).filter((key) => !CLAUDE_MANIFEST_KEYS.includes(key as never)),
+    ).toEqual([])
+    expect(https(manifest['homepage'])).toBe(true)
   })
 
   it('has a README of at least 40 words outside code, and no hooks, symbolic links or system files', () => {

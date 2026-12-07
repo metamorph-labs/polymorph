@@ -32,11 +32,10 @@ limits:
 
 ### The hosts the plugin reaches
 
-The Claude Code manifest declares `network.hosts`: `registry.npmjs.org`. Claude Code's plugins
-reference says the field lists the hosts a plugin reaches, that `claude plugin validate` reports
-them, and that it allows or blocks no host. It lists what the plugin's own parts reach: its MCP
-server is started with `npx`, which downloads the package from npm's registry the first time. The
-server itself makes no request, and the page `render` draws in is refused every address.
+The plugin's own parts reach one host, `registry.npmjs.org`: its MCP server is started with `npx`,
+which downloads the package from npm's registry the first time. The server itself makes no
+request, and the page `render` draws in is refused every address. The portable manifest names
+the host. The Claude Code manifest does not, for the reason under Anthropic's directory.
 
 The commands the skills tell an agent to run reach more, because a person runs them in the project:
 
@@ -60,9 +59,15 @@ The directory lists plugins on claude.ai, in Cowork and in Claude Code, which lo
 through the user's account. It reads one plugin folder of a GitHub repository: here
 `plugins/polymorph`, on `main`.
 
-What it reads is in the plugin's `plugin.json` (name, display name, version, description, author,
-homepage, repository, licence, keywords, the icon and the documentation, support, privacy and terms
-URLs) and its README. Each is filled.
+What it reads is in the plugin's `.claude-plugin/plugin.json` (name, version, description,
+author, homepage, repository, licence and keywords) and its README. Each is filled.
+
+The manifest holds no other key. A Claude Code release refuses a manifest with a key it does not
+know, and then the plugin does not install: 2.1.92 refuses `displayName`, `icon`, the
+documentation, support, privacy and terms URLs and `network`, which 2.1.337 reads. A person who
+installs Claude Code with Homebrew can be on an older release. The display name, the icon and those
+URLs stay in the portable manifest, and the README links the privacy and terms documents. `CLAUDE_MANIFEST_KEYS` in `packages/cli/src/plugin.ts` lists the keys, and
+`plugin.test.ts` holds the manifest to it.
 
 What its review is expected to hold for a reviewer, rather than refuse:
 

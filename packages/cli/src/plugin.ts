@@ -82,6 +82,23 @@ export const MARKETPLACE = 'metamorph-labs'
 /** The name the plugin, its server and the MCP Registry entry share. */
 export const PLUGIN_NAME = 'polymorph'
 
+/**
+ * The keys the Claude Code manifest may hold: the ones every Claude Code release reads. A release
+ * that does not know a key refuses the whole manifest, and the plugin does not install. Claude
+ * Code 2.1.92 refuses `displayName`, `icon`, the listing's URLs and `network`, which 2.1.337
+ * reads, so the manifest leaves them out. The portable manifest, which Codex reads, keeps them.
+ */
+export const CLAUDE_MANIFEST_KEYS = [
+  'name',
+  'version',
+  'description',
+  'author',
+  'homepage',
+  'repository',
+  'license',
+  'keywords',
+] as const
+
 /** The MCP Registry's name for the server, which the published package declares as `mcpName`. */
 export const MCP_NAME = 'io.github.metamorph-labs/polymorph'
 
@@ -271,9 +288,9 @@ export function pluginFiles(registry: Registry): PluginFile[] {
     },
     {
       path: at('.claude-plugin/plugin.json'),
+      // Only the keys every Claude Code release reads (`CLAUDE_MANIFEST_KEYS`).
       contents: json({
         name: PLUGIN_NAME,
-        displayName: TEXT.displayName,
         version,
         description: TEXT.description,
         author: PUBLISHER,
@@ -281,14 +298,6 @@ export function pluginFiles(registry: Registry): PluginFile[] {
         repository: REPOSITORY,
         license: 'MIT',
         keywords: TEXT.keywords,
-        icon: icon(PLUGIN_ICONS.logo),
-        documentationUrl: LISTING_URLS.documentation,
-        supportUrl: LISTING_URLS.support,
-        privacyPolicyUrl: LISTING_URLS.privacy,
-        termsOfServiceUrl: LISTING_URLS.terms,
-        // What the plugin's parts reach: `npx` downloads the tools from npm's
-        // registry the first time the server or a skill's command runs.
-        network: { hosts: ['registry.npmjs.org'] },
       }),
     },
     {
@@ -426,14 +435,14 @@ Nothing is sent to Metamorph, and the tools collect nothing. See
 
 ## Install
 
-Claude Code:
+Claude Code, in a terminal:
 
 \`\`\`sh
 claude plugin marketplace add metamorph-labs/polymorph
 claude plugin install ${PLUGIN_NAME}@${MARKETPLACE}
 \`\`\`
 
-Codex:
+Codex, in a terminal. The commands need the Codex CLI: \`npm install -g @openai/codex\` installs it.
 
 \`\`\`sh
 codex plugin marketplace add metamorph-labs/polymorph

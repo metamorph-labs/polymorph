@@ -46,14 +46,14 @@ Nothing is sent to Metamorph, and the tools collect nothing. See
 
 ## Install
 
-Claude Code:
+Claude Code, in a terminal:
 
 ```sh
 claude plugin marketplace add metamorph-labs/polymorph
 claude plugin install polymorph@metamorph-labs
 ```
 
-Codex:
+Codex, in a terminal. The commands need the Codex CLI: `npm install -g @openai/codex` installs it.
 
 ```sh
 codex plugin marketplace add metamorph-labs/polymorph

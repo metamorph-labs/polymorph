@@ -150,7 +150,8 @@ Codex reads `AGENTS.md` from the project root down to the working directory, ski
 codex mcp add polymorph -- npx -y @metamorph-labs/polymorph@^<version> mcp
 ```
 
-**As a plugin**: `codex plugin marketplace add metamorph-labs/polymorph` adds the marketplace in
+**As a plugin**: the commands need the Codex CLI, which `npm install -g @openai/codex` installs.
+`codex plugin marketplace add metamorph-labs/polymorph` adds the marketplace in
 `.agents/plugins/marketplace.json`, and `codex plugin add polymorph@metamorph-labs` installs
 Polymorph from it, as `/plugins` does inside Codex. Codex then offers the four skills under the
 plugin's name (`polymorph:polymorph-screen`) and lists the server. The plugin is
