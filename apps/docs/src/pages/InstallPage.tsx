@@ -32,8 +32,9 @@ import { useMeta } from '../meta'
 import { GuideNav, INSTALL_PAGE } from '../shell/GuideNav'
 
 /**
- * The get-started page, for a reader outside this repository: the quickest way to a running app,
- * then each framework and platform, then a theme of their own, then the tools for a coding agent.
+ * The install reference, for a developer outside this repository: the quickest way to a running
+ * app, then each framework and platform, then a theme of their own, then the tools for a coding
+ * agent. A reader who is not a developer starts on the Get started page (`StartPage.tsx`).
  * The prose is for a person setting up an app. The agent's tools sit in a Collapsible, because a
  * person needs them only to look one up.
  *
@@ -112,7 +113,7 @@ function ToolList({ label, tools }: { label: string; tools: readonly (ReadTool |
 
 export function InstallPage() {
   useMeta({
-    title: 'Get started',
+    title: 'Install reference',
     description:
       'Start a new app with one command, or add Polymorph to the app you already have, in React, Vue, Svelte, Solid, Angular, plain HTML, iOS or Android.',
   })
@@ -120,8 +121,8 @@ export function InstallPage() {
     <DocsLayout navLabel="Guides" nav={<GuideNav current={INSTALL_PAGE.path} />}>
       <Stack gap={8}>
         <PageHeader
-          title="Get started"
-          description={`Set up a new app with one command, or add Polymorph to one you already have. Everything here installs release ${RELEASE}.`}
+          title="Install reference"
+          description={`Every way to set up a new app or add Polymorph to one you already have. Everything here installs release ${RELEASE}. New to Polymorph? The Get started page has a prompt your agent can follow.`}
           actions={
             <Link variant="button" buttonVariant="outline" tone="neutral" href={GUIDE}>
               Full setup guide

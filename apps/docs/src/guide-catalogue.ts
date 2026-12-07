@@ -57,6 +57,13 @@ export const GUIDE_GROUPS: readonly GuideGroup[] = [
 /** Every guide, in reading order: by group, then by the order within it. */
 export const GUIDES: readonly Guide[] = [
   {
+    slug: 'designing-with-an-agent',
+    title: 'Designing with an agent',
+    group: 'start',
+    description:
+      'For designers: describe screens in your own words, change the look in one place, and rebuild a mock you already have.',
+  },
+  {
     slug: 'concepts',
     title: 'Concepts',
     group: 'start',

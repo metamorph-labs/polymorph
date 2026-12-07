@@ -20,7 +20,7 @@ export function SiteFooter({ inset = false }: { inset?: boolean }) {
             {`${SITE.name} is free and open source, under the ${SITE.license} licence.`}
           </Text>
           <Inline gap={5} wrap>
-            <Link variant="standalone" href="/install">
+            <Link variant="standalone" href="/start">
               Get started
             </Link>
             <Link variant="standalone" href="/llms.txt">

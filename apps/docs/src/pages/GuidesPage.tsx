@@ -3,7 +3,7 @@ import { Card, Grid, Heading, PageHeader, Stack, Text } from '@polymorph/react-u
 import { GUIDE_GROUPS, guidePath, guidesInGroup } from '../guides'
 import { DocsLayout } from '../harness/DocsLayout'
 import { useMeta } from '../meta'
-import { GuideNav, INSTALL_PAGE, LIVE_PAGES } from '../shell/GuideNav'
+import { ENTRY_PAGES, GuideNav, LIVE_PAGES } from '../shell/GuideNav'
 
 /**
  * The guides index: every guide in `docs/`, in the groups `guides.ts` puts
@@ -33,16 +33,18 @@ export function GuidesPage() {
               <Text tone="secondary">{group.description}</Text>
             </Stack>
             <Grid columns={3} gap={4}>
-              {group.id === GUIDE_GROUPS[0]?.id ? (
-                <Card href={INSTALL_PAGE.path} label={INSTALL_PAGE.title}>
-                  <Stack gap={2}>
-                    <Heading level={3}>{INSTALL_PAGE.title}</Heading>
-                    <Text size="sm" tone="secondary">
-                      {INSTALL_PAGE.description}
-                    </Text>
-                  </Stack>
-                </Card>
-              ) : null}
+              {group.id === GUIDE_GROUPS[0]?.id
+                ? ENTRY_PAGES.map((page) => (
+                    <Card key={page.path} href={page.path} label={page.title}>
+                      <Stack gap={2}>
+                        <Heading level={3}>{page.title}</Heading>
+                        <Text size="sm" tone="secondary">
+                          {page.description}
+                        </Text>
+                      </Stack>
+                    </Card>
+                  ))
+                : null}
               {guidesInGroup(group.id).map((guide) => (
                 // Card's `title` draws the overline recipe, which reads as a
                 // label. A guide's title is what the reader scans for, so it is

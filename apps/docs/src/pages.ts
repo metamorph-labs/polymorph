@@ -63,6 +63,7 @@ export const TestingPage = page(() =>
 export const InstallPage = page(() =>
   import('./pages/InstallPage').then((module) => module.InstallPage),
 )
+export const StartPage = page(() => import('./pages/StartPage').then((module) => module.StartPage))
 export const NotFoundPage = page(() =>
   import('./pages/NotFoundPage').then((module) => module.NotFoundPage),
 )
@@ -86,6 +87,7 @@ export function pageFor(path: string): { preload: () => Promise<void> } {
   if (path === '/systems') return SystemsPage
   if (path === '/motion') return MotionPage
   if (path === '/principles') return PrinciplesPage
+  if (path === '/start') return StartPage
   if (path === '/install') return InstallPage
   if (path === '/testing') return TestingPage
   return NotFoundPage

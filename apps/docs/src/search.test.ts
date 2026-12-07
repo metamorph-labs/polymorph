@@ -20,6 +20,7 @@ describe('the search index', () => {
   it('lists the site’s top-level pages', () => {
     expect(SITE_PAGES.map((page) => page.path)).toEqual([
       '/',
+      '/start',
       '/install',
       '/guides',
       '/components',

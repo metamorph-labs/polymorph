@@ -2,7 +2,7 @@ import { Heading, Hero, Icon, Link, Stack, Tabs, Text } from '@polymorph/react-u
 import type { ReactNode } from 'react'
 
 import { AgentAccessible } from '../home/AgentAccessible'
-import { AgentSetup } from '../home/AgentSetup'
+import { RoleStart } from '../home/RoleStart'
 import { BuiltIn } from '../home/BuiltIn'
 import { DemoSwitcher } from '../home/DemoSwitcher'
 import { Features } from '../home/Features'
@@ -19,7 +19,8 @@ import { useMeta } from '../meta'
  * with it, and how to start.
  *
  * Its words are hand-written. Every number comes from the registry or from a list a test holds
- * to the tree, and every command comes from `src/reference/install.ts`.
+ * to the tree, every command comes from `src/reference/install.ts`, and every prompt from
+ * `src/start/prompts.ts`.
  */
 
 /** What the same vocabulary is drawn by: the web renderers, then the two native ones. */
@@ -76,7 +77,7 @@ export function HomePage() {
           title="Build exceptional UI, effortlessly"
           lede="Polymorph gives your agents the UI infrastructure to build web and mobile apps with speed, consistency, and design-system compliance. It encodes your design system, interaction patterns, and accessibility standards—and enforces them on every screen."
           actions={
-            <Link variant="button" buttonVariant="solid" size="lg" href="/install">
+            <Link variant="button" buttonVariant="solid" size="lg" href="/start">
               Get started
             </Link>
           }
@@ -165,13 +166,14 @@ export function HomePage() {
       </Section>
 
       {/* Last, so a reader who has seen what the system does ends on how to
-          start. The hero's button takes a reader who is ready sooner to the
-          install page. */}
+          start. It is by role, and gives most readers a prompt rather than a
+          command, because most of them are not developers. The hero's button
+          takes a reader who is ready sooner to the Get started page. */}
       <Section
         title="Get started"
-        lede="Add Polymorph to your agent, or start a new app for the web, iOS or Android."
+        lede="Pick what describes you. Copy the prompt into your AI agent, and it sets everything up for you."
       >
-        <AgentSetup />
+        <RoleStart />
       </Section>
     </Stack>
   )

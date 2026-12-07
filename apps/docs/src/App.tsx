@@ -16,24 +16,25 @@ import {
   MotionPage,
   NotFoundPage,
   PrinciplesPage,
+  StartPage,
   SystemsPage,
   TestingPage,
   TokensPage,
 } from './pages'
 import { useRoute } from './router'
 import { SiteFooter } from './shell/SiteFooter'
-import { INSTALL_PAGE } from './shell/GuideNav'
+import { ENTRY_PAGES } from './shell/GuideNav'
 import { ThemeControl } from './shell/ThemeControl'
 import { SITE } from './site'
 import { SiteSearch } from './SiteSearch'
 import { DEFAULT_SYSTEM, findSystem, selectPalette, selectSystem } from './themes'
 
 /**
- * The first-level sections, in the order the top bar draws them. The install page is the first
- * of the guides, so the Guides section is current on it.
+ * The first-level sections, in the order the top bar draws them. The Get started page and the
+ * install reference are the first of the guides, so the Guides section is current on them.
  */
 const SECTIONS = [
-  { path: '/guides', label: 'Guides', pages: [INSTALL_PAGE.path] },
+  { path: '/guides', label: 'Guides', pages: ENTRY_PAGES.map((page) => page.path) },
   { path: '/components', label: 'Components', pages: [] },
 ] as const
 
@@ -141,6 +142,7 @@ export function App() {
     }
     if (path === '/motion') return { layout: 'page', page: <MotionPage system={system} /> }
     if (path === '/principles') return { layout: 'page', page: <PrinciplesPage /> }
+    if (path === '/start') return { layout: 'full', page: <StartPage /> }
     if (path === '/install') return { layout: 'full', page: <InstallPage /> }
     if (path === '/testing') return { layout: 'page', page: <TestingPage /> }
     return { layout: 'page', page: <NotFoundPage /> }

@@ -433,8 +433,10 @@ function Usage({ component }: { component: RegistryComponent }) {
       )}
       <Text tone="secondary">
         {'New to Polymorph? '}
-        <Link href="/install">Get started</Link>
-        {' walks you through the setup.'}
+        <Link href="/start">Get started</Link>
+        {' walks you through your first app, and the '}
+        <Link href="/install">install reference</Link>
+        {' has every way to install it.'}
       </Text>
     </Section>
   )
