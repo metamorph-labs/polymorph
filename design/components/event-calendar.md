@@ -83,16 +83,16 @@ interface EventCalendarEvent {
 
 interface EventCalendarMessages {
   today: string // "Today"
-  previousMonth: string // the previous Button's name, per view
-  nextMonth: string
-  previousWeek: string
-  nextWeek: string
-  previousDay: string
-  nextDay: string
+  previousMonth: string // the previous Button's name, per view: "Previous month"
+  nextMonth: string // "Next month"
+  previousWeek: string // "Previous week"
+  nextWeek: string // "Next week"
+  previousDay: string // "Previous day"
+  nextDay: string // "Next day"
   view: string // the view switch's name, "View"
-  month: string // the view switch's three options
-  week: string
-  day: string
+  month: string // the view switch's three options: "Month"
+  week: string // "Week"
+  day: string // "Day"
   allDay: string // the name of a day's list of whole-day events, "All day"
   events: (count: number) => string // a day's count, after its date: "no events", "1 event", "3 events"
   more: (count: number) => string // the events a day of the month does not draw: "2 more"
