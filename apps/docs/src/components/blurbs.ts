@@ -134,6 +134,9 @@ export const BLURBS: Readonly<Record<string, string>> = {
   TableOfContents: 'The list of a long page’s sections, marking the one people are reading now.',
   PageHeader: 'The top of a working page: its title, a short description and its main actions.',
   Hero: 'Opens a landing page with a large title, a short introduction and its main actions.',
+  SiteHeader:
+    'The bar across the top of your website: your name, your main links and a sign-in button.',
+  SiteFooter: 'The foot of your website: columns of links, a copyright line and your small print.',
   Carousel:
     'Slides people move through one at a time by swiping or pressing next, never on a timer.',
   EmptyState:

@@ -635,8 +635,9 @@ direction.
 
 ## Routing
 
-The vocabulary has no router. Link, `AppShell.NavItem`, Breadcrumbs, SectionNav and `List.Item`
-draw real `<a href>` elements, so in an app without a router each click loads a new page. An app with a client-side
+The vocabulary has no router. Link, `AppShell.NavItem`, Breadcrumbs, SectionNav, `List.Item`,
+SiteHeader and SiteFooter draw real `<a href>` elements, so in an app without a router each click
+loads a new page. An app with a client-side
 router passes the same function as `onNavigate` to each of them. A click that would navigate the
 current tab then calls `onNavigate(href)` instead, with the browser's navigation already stopped.
 A click with a modifier key or another button, and a click on an `external` Link, stay the

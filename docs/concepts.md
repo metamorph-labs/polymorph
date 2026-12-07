@@ -294,8 +294,8 @@ Agents use the system through the same surfaces as people:
 ## Non-goals
 
 - **Not an application framework.** No routing, data fetching or state management. The app's
-  router owns navigation: `Link`, AppShell's nav items, `Breadcrumbs`, `SectionNav` and
-  `List.Item` take `onNavigate`, which hands the router the clicks it should route
+  router owns navigation: `Link`, AppShell's nav items, `Breadcrumbs`, `SectionNav`,
+  `List.Item`, `SiteHeader` and `SiteFooter` take `onNavigate`, which hands the router the clicks it should route
   ([consuming.md](consuming.md#routing)).
 - **Not a canvas or site builder.** There is no free-form drawing surface.
 - **Not open-ended styling.** Members take no `className`/`style` passthrough in application code.
