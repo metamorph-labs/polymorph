@@ -310,6 +310,13 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     comment: 'Shows the pages a shortened trail of links leaves out.',
   },
   {
+    name: 'toolbarMore',
+    spec: 'design/components/toolbar.md',
+    doc: "Toolbar's `overflowLabel`: the name of the control that opens the commands that do not fit.",
+    english: 'More',
+    comment: 'Opens a menu of the commands a toolbar has no room to show.',
+  },
+  {
     name: 'pagination',
     spec: 'design/components/pagination.md',
     doc: "Pagination's and CursorPagination's `label`: the pager's name.",

@@ -145,8 +145,10 @@ val PMRenderings.names: List<String>
         "TimeInput",
         "Timeline",
         "Toast",
+        "ToggleGroup",
         "ToneScope",
         "ToolCall",
+        "Toolbar",
         "Tour",
         "Tree",
         "TreeSelect",
@@ -3561,6 +3563,23 @@ fun PMToast(
 }
 
 /**
+ * ToggleGroup, drawn by `PMToggleGroup` from its props given as arguments: the properties of
+ * `PMToggleGroupProps`.
+ */
+@Composable
+fun PMToggleGroup(
+    options: List<PMToggleGroupOption>,
+    label: String,
+    value: List<String>? = null,
+    defaultValue: List<String>? = null,
+    onChange: ((List<String>) -> Unit)? = null,
+    size: PMToggleGroupSize? = null,
+    disabled: Boolean? = null,
+) {
+    PMToggleGroup.Render(PMToggleGroupProps(options = options, label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled))
+}
+
+/**
  * ToneScope, drawn by `PMToneScope` from its props given as arguments: the properties of
  * `PMToneScopeProps`, with `children` last.
  */
@@ -3594,6 +3613,20 @@ fun PMToolCall(
     messages: PMToolCallMessages? = null,
 ) {
     PMToolCall.Render(PMToolCallProps(name = name, status = status, summary = summary, input = input, inputLanguage = inputLanguage, output = output, message = message, icon = icon, duration = duration, defaultOpen = defaultOpen, open = open, onOpenChange = onOpenChange, messages = messages))
+}
+
+/**
+ * Toolbar, drawn by `PMToolbar` from its props given as arguments: the properties of
+ * `PMToolbarProps`.
+ */
+@Composable
+fun PMToolbar(
+    label: String,
+    items: List<PMToolbarItem>,
+    size: PMToolbarSize? = null,
+    overflowLabel: String? = null,
+) {
+    PMToolbar.Render(PMToolbarProps(label = label, items = items, size = size, overflowLabel = overflowLabel))
 }
 
 /** Tour, drawn by `PMTour` from its props given as arguments: the properties of `PMTourProps`. */

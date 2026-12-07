@@ -917,7 +917,8 @@ window and centred above, or a bottom sheet below 30rem when its `presentation` 
 DataTable a list below Material's medium window width and a table above; Stat without its
 spark. Toast spans the window below 30rem and is the recipe's corner card above. Menu,
 ContextMenu and SplitButton's menu are a bottom sheet of actions below 30rem and a dropdown above
-(a context menu's at the press point); Popover and MultiSelect's checklist are a modal bottom sheet
+(a context menu's at the press point), and Toolbar's overflow menu is the dropdown at every width, as
+an app bar's overflow is; Popover and MultiSelect's checklist are a modal bottom sheet
 below 30rem and anchored above, and ColorInput's picker is that Popover; ConfirmDialog is a modal
 bottom sheet at every width, and so is each step of a Tour, which points at no part of the screen
 because `Tour.Target` has no native contract. The bottom sheet is Material 3's, on the pairing's
