@@ -4190,6 +4190,27 @@ public protocol PMDurationInputRendering: View {
   init(props: PMDurationInputProps)
 }
 
+// MARK: - EmojiPicker
+
+/// EmojiPicker's props (`design/components/emoji-picker.md`): DECIDE: one sentence saying what a
+/// EmojiPicker is, in the product's words.
+public struct PMEmojiPickerProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders EmojiPicker from its props. The member's file declares `PMEmojiPicker`,
+/// which conforms to it.
+public protocol PMEmojiPickerRendering: View {
+  init(props: PMEmojiPickerProps)
+}
+
 // MARK: - EmptyState
 
 /// `EmptyState.headingLevel`: one of 2, 3, 4.
@@ -4260,6 +4281,49 @@ public struct PMErrorSummaryProps {
 /// which conforms to it.
 public protocol PMErrorSummaryRendering: View {
   init(props: PMErrorSummaryProps)
+}
+
+// MARK: - EventCalendar
+
+/// EventCalendar's props (`design/components/event-calendar.md`): DECIDE: one sentence saying what
+/// a EventCalendar is, in the product's words. On iOS it is adapted: an agenda on iPhone: a strip
+/// of days over the chosen day’s events.
+public struct PMEventCalendarProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders EventCalendar from its props. The member's file declares `PMEventCalendar`,
+/// which conforms to it.
+public protocol PMEventCalendarRendering: View {
+  init(props: PMEventCalendarProps)
+}
+
+// MARK: - FeatureGrid
+
+/// FeatureGrid's props (`design/components/feature-grid.md`): DECIDE: one sentence saying what a
+/// FeatureGrid is, in the product's words.
+public struct PMFeatureGridProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders FeatureGrid from its props. The member's file declares `PMFeatureGrid`,
+/// which conforms to it.
+public protocol PMFeatureGridRendering: View {
+  init(props: PMFeatureGridProps)
 }
 
 // MARK: - FileUpload
@@ -5897,6 +5961,27 @@ public protocol PMListPageRendering: View {
   init(props: PMListPageProps)
 }
 
+// MARK: - Listbox
+
+/// Listbox's props (`design/components/listbox.md`): DECIDE: one sentence saying what a Listbox is,
+/// in the product's words.
+public struct PMListboxProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders Listbox from its props. The member's file declares `PMListbox`, which
+/// conforms to it.
+public protocol PMListboxRendering: View {
+  init(props: PMListboxProps)
+}
+
 // MARK: - LogView
 
 /// LogView's props (`design/components/log-view.md`): Lines of output that follow the newest line.
@@ -6440,6 +6525,28 @@ public struct PMMultiSelectProps {
 /// which conforms to it.
 public protocol PMMultiSelectRendering: View {
   init(props: PMMultiSelectProps)
+}
+
+// MARK: - NotificationCenter
+
+/// NotificationCenter's props (`design/components/notification-center.md`): DECIDE: one sentence
+/// saying what a NotificationCenter is, in the product's words. On iOS it is adapted: the list
+/// opens in a sheet.
+public struct PMNotificationCenterProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders NotificationCenter from its props. The member's file declares
+/// `PMNotificationCenter`, which conforms to it.
+public protocol PMNotificationCenterRendering: View {
+  init(props: PMNotificationCenterProps)
 }
 
 // MARK: - NumberInput
@@ -7017,6 +7124,27 @@ public protocol PMPopoverRendering: View {
   init(props: PMPopoverProps)
 }
 
+// MARK: - PricingTable
+
+/// PricingTable's props (`design/components/pricing-table.md`): DECIDE: one sentence saying what a
+/// PricingTable is, in the product's words.
+public struct PMPricingTableProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders PricingTable from its props. The member's file declares `PMPricingTable`,
+/// which conforms to it.
+public protocol PMPricingTableRendering: View {
+  init(props: PMPricingTableProps)
+}
+
 // MARK: - Progress
 
 /// `Progress.shape`.
@@ -7552,6 +7680,27 @@ public struct PMRatingProps {
 /// to it.
 public protocol PMRatingRendering: View {
   init(props: PMRatingProps)
+}
+
+// MARK: - Reactions
+
+/// Reactions's props (`design/components/reactions.md`): DECIDE: one sentence saying what a
+/// Reactions is, in the product's words.
+public struct PMReactionsProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders Reactions from its props. The member's file declares `PMReactions`, which
+/// conforms to it.
+public protocol PMReactionsRendering: View {
+  init(props: PMReactionsProps)
 }
 
 // MARK: - ReasoningDisclosure
@@ -8411,6 +8560,27 @@ public protocol PMSettingsRowRendering: View {
   init(props: PMSettingsRowProps)
 }
 
+// MARK: - SignaturePad
+
+/// SignaturePad's props (`design/components/signature-pad.md`): DECIDE: one sentence saying what a
+/// SignaturePad is, in the product's words.
+public struct PMSignaturePadProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders SignaturePad from its props. The member's file declares `PMSignaturePad`,
+/// which conforms to it.
+public protocol PMSignaturePadRendering: View {
+  init(props: PMSignaturePadProps)
+}
+
 // MARK: - Skeleton
 
 /// `Skeleton.shape`.
@@ -8685,6 +8855,27 @@ public struct PMSliderProps {
 /// to it.
 public protocol PMSliderRendering: View {
   init(props: PMSliderProps)
+}
+
+// MARK: - SortableList
+
+/// SortableList's props (`design/components/sortable-list.md`): DECIDE: one sentence saying what a
+/// SortableList is, in the product's words.
+public struct PMSortableListProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders SortableList from its props. The member's file declares `PMSortableList`,
+/// which conforms to it.
+public protocol PMSortableListRendering: View {
+  init(props: PMSortableListProps)
 }
 
 // MARK: - SourceList
@@ -9591,6 +9782,27 @@ public protocol PMTagInputRendering: View {
   init(props: PMTagInputProps)
 }
 
+// MARK: - Testimonial
+
+/// Testimonial's props (`design/components/testimonial.md`): DECIDE: one sentence saying what a
+/// Testimonial is, in the product's words.
+public struct PMTestimonialProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders Testimonial from its props. The member's file declares `PMTestimonial`,
+/// which conforms to it.
+public protocol PMTestimonialRendering: View {
+  init(props: PMTestimonialProps)
+}
+
 // MARK: - Text
 
 /// `Text.size`.
@@ -9985,6 +10197,27 @@ public protocol PMToastRendering: View {
   init(props: PMToastProps)
 }
 
+// MARK: - ToggleGroup
+
+/// ToggleGroup's props (`design/components/toggle-group.md`): DECIDE: one sentence saying what a
+/// ToggleGroup is, in the product's words.
+public struct PMToggleGroupProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders ToggleGroup from its props. The member's file declares `PMToggleGroup`,
+/// which conforms to it.
+public protocol PMToggleGroupRendering: View {
+  init(props: PMToggleGroupProps)
+}
+
 // MARK: - ToneScope
 
 /// `ToneScope.as`.
@@ -10089,6 +10322,27 @@ public protocol PMToolCallRendering: View {
   init(props: PMToolCallProps)
 }
 
+// MARK: - Toolbar
+
+/// Toolbar's props (`design/components/toolbar.md`): DECIDE: one sentence saying what a Toolbar is,
+/// in the product's words.
+public struct PMToolbarProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders Toolbar from its props. The member's file declares `PMToolbar`, which
+/// conforms to it.
+public protocol PMToolbarRendering: View {
+  init(props: PMToolbarProps)
+}
+
 // MARK: - Tour
 
 /// Tour's props (`design/components/tour.md`): Steps pointing at the parts of a page. On iOS it is
@@ -10132,6 +10386,27 @@ public struct PMTourProps {
 /// it.
 public protocol PMTourRendering: View {
   init(props: PMTourProps)
+}
+
+// MARK: - TransferList
+
+/// TransferList's props (`design/components/transfer-list.md`): DECIDE: one sentence saying what a
+/// TransferList is, in the product's words.
+public struct PMTransferListProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders TransferList from its props. The member's file declares `PMTransferList`,
+/// which conforms to it.
+public protocol PMTransferListRendering: View {
+  init(props: PMTransferListProps)
 }
 
 // MARK: - Tree
@@ -10463,6 +10738,48 @@ public struct PMTreemapProps {
 /// conforms to it.
 public protocol PMTreemapRendering: View {
   init(props: PMTreemapProps)
+}
+
+// MARK: - VideoPlayer
+
+/// VideoPlayer's props (`design/components/video-player.md`): DECIDE: one sentence saying what a
+/// VideoPlayer is, in the product's words.
+public struct PMVideoPlayerProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders VideoPlayer from its props. The member's file declares `PMVideoPlayer`,
+/// which conforms to it.
+public protocol PMVideoPlayerRendering: View {
+  init(props: PMVideoPlayerProps)
+}
+
+// MARK: - VirtualList
+
+/// VirtualList's props (`design/components/virtual-list.md`): DECIDE: one sentence saying what a
+/// VirtualList is, in the product's words.
+public struct PMVirtualListProps {
+  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  public var label: String
+
+  public init(
+    label: String
+  ) {
+    self.label = label
+  }
+}
+
+/// A view that renders VirtualList from its props. The member's file declares `PMVirtualList`,
+/// which conforms to it.
+public protocol PMVirtualListRendering: View {
+  init(props: PMVirtualListProps)
 }
 
 // MARK: - Shapes

@@ -21,12 +21,14 @@ import { states as copyButton } from './controls/copy-button.states'
 import { states as datePicker } from './controls/date-picker.states'
 import { states as dateRangePicker } from './controls/date-range-picker.states'
 import { states as durationInput } from './controls/duration-input.states'
+import { states as emojiPicker } from './controls/emoji-picker.states'
 import { states as fileUpload } from './controls/file-upload.states'
 import { states as formField } from './controls/form-field.states'
 import { states as imageEditor } from './controls/image-editor.states'
 import { states as inlineEdit } from './controls/inline-edit.states'
 import { states as input } from './controls/input.states'
 import { states as link } from './controls/link.states'
+import { states as listbox } from './controls/listbox.states'
 import { states as modeSwitch } from './controls/mode-switch.states'
 import { states as monthInput } from './controls/month-input.states'
 import { states as multiSelect } from './controls/multi-select.states'
@@ -36,13 +38,16 @@ import { states as passwordInput } from './controls/password-input.states'
 import { states as phoneInput } from './controls/phone-input.states'
 import { states as providerButton } from './controls/provider-button.states'
 import { states as radio } from './controls/radio.states'
+import { states as reactions } from './controls/reactions.states'
 import { states as recordButton } from './controls/record-button.states'
 import { states as rating } from './controls/rating.states'
 import { states as richTextInput } from './controls/rich-text-input.states'
 import { states as searchInput } from './controls/search-input.states'
 import { states as segmentedControl } from './controls/segmented-control.states'
 import { states as select } from './controls/select.states'
+import { states as signaturePad } from './controls/signature-pad.states'
 import { states as slider } from './controls/slider.states'
+import { states as sortableList } from './controls/sortable-list.states'
 import { states as splitButton } from './controls/split-button.states'
 import { states as approvalCard } from './ai/approval-card.states'
 import { states as artifactPane } from './ai/artifact-pane.states'
@@ -61,6 +66,9 @@ import { states as switchStates } from './controls/switch.states'
 import { states as tagInput } from './controls/tag-input.states'
 import { states as textarea } from './controls/textarea.states'
 import { states as timeInput } from './controls/time-input.states'
+import { states as toggleGroup } from './controls/toggle-group.states'
+import { states as toolbar } from './controls/toolbar.states'
+import { states as transferList } from './controls/transfer-list.states'
 import { states as treeSelect } from './controls/tree-select.states'
 import { type ComponentStates } from '@polymorph/react'
 import { states as icon } from './conventions/icon.states'
@@ -87,6 +95,7 @@ import { states as hoverCard } from './overlays/hover-card.states'
 import { states as lightbox } from './overlays/lightbox.states'
 import { states as menu } from './overlays/menu.states'
 import { states as menubar } from './overlays/menubar.states'
+import { states as notificationCenter } from './overlays/notification-center.states'
 import { states as popover } from './overlays/popover.states'
 import { states as tabs } from './overlays/tabs.states'
 import { states as toastStates } from './overlays/toast.states'
@@ -112,6 +121,8 @@ import { states as descriptionList } from './structure/description-list.states'
 import { states as diff } from './structure/diff.states'
 import { states as emptyState } from './structure/empty-state.states'
 import { states as errorSummary } from './structure/error-summary.states'
+import { states as eventCalendar } from './structure/event-calendar.states'
+import { states as featureGrid } from './structure/feature-grid.states'
 import { states as filterBar } from './structure/filter-bar.states'
 import { states as heading } from './structure/heading.states'
 import { states as hero } from './structure/hero.states'
@@ -124,6 +135,7 @@ import { states as logView } from './structure/log-view.states'
 import { states as meter } from './structure/meter.states'
 import { states as pageHeader } from './structure/page-header.states'
 import { states as pagination } from './structure/pagination.states'
+import { states as pricingTable } from './structure/pricing-table.states'
 import { states as progress } from './structure/progress.states'
 import { states as qRCode } from './structure/qr-code.states'
 import { states as relativeTime } from './structure/relative-time.states'
@@ -132,15 +144,20 @@ import { states as scrollArea } from './structure/scroll-area.states'
 import { states as sectionNav } from './structure/section-nav.states'
 import { states as separator } from './structure/separator.states'
 import { states as settingsRow } from './structure/settings-row.states'
+import { states as siteFooter } from './structure/site-footer.states'
+import { states as siteHeader } from './structure/site-header.states'
 import { states as stat } from './structure/stat.states'
 import { states as stepper } from './structure/stepper.states'
 import { states as tableOfContents } from './structure/table-of-contents.states'
+import { states as testimonial } from './structure/testimonial.states'
 import { states as timeline } from './structure/timeline.states'
 import { states as skeleton } from './structure/skeleton.states'
 import { states as spinner } from './structure/spinner.states'
 import { states as table } from './structure/table.states'
 import { states as text } from './structure/text.states'
 import { states as tree } from './structure/tree.states'
+import { states as videoPlayer } from './structure/video-player.states'
+import { states as virtualList } from './structure/virtual-list.states'
 
 /**
  * Every states fixture in the package, in gallery order.
@@ -191,6 +208,8 @@ export const GALLERIES: readonly ComponentStates[] = [
   avatarButton,
   // one command with variants: Button's two halves, with Menu behind the chevron
   splitButton,
+  // a row of commands under one label, after the buttons it groups
+  toolbar,
   input,
   // the parsed-number field, beside the string field it differs from
   numberInput,
@@ -214,11 +233,17 @@ export const GALLERIES: readonly ComponentStates[] = [
   radio,
   // RadioGroup's counterpart for multiple choices
   checkboxGroup,
+  // a choice from a list that stays open, beside the groups of marks
+  listbox,
+  // two lists and the items moved between them
+  transferList,
   // single selection in toolbar form: Radio's behaviour as a toolbar control
   // that always holds a value
   segmentedControl,
   // its preset for the page's colour mode
   modeSwitch,
+  // several choices on at once, beside the control that always holds one
+  toggleGroup,
   // radio/checkbox semantics on a card, for choices that need more explanation
   choiceCard,
   switchStates,
@@ -236,12 +261,16 @@ export const GALLERIES: readonly ComponentStates[] = [
   durationInput,
   // the colour field, beside the other value fields with a popup assist
   colorInput,
+  // an emoji chosen from a grid, beside the other value fields with a popup assist
+  emojiPicker,
   // a country and a national number reported as one value, beside the other compound fields
   phoneInput,
   formField,
   // a value shown as text that opens a field in place, beside the wrapper whose error it shares
   inlineEdit,
   imageEditor,
+  // a signature drawn by hand, beside the editor of a picture
+  signaturePad,
   link,
   dialog,
   confirmDialog,
@@ -261,6 +290,8 @@ export const GALLERIES: readonly ComponentStates[] = [
   // the preview between Tooltip and Popover, beside the hint it differs from
   hoverCard,
   toastStates,
+  // the notices a product keeps, after the ones that leave by themselves
+  notificationCenter,
   alert,
   // Alert's danger tone with links to the fields in error
   errorSummary,
@@ -276,6 +307,8 @@ export const GALLERIES: readonly ComponentStates[] = [
   image,
   // a recording played in place, beside the picture shown in place
   audioPlayer,
+  // a recording with a picture, beside the one without
+  videoPlayer,
   separator,
   kbd,
   spinner,
@@ -285,15 +318,23 @@ export const GALLERIES: readonly ComponentStates[] = [
   stepper,
   // a sequence of past events, next to Stepper's sequence in progress
   timeline,
+  // events laid out on the days and hours they fall on, after the list of dated events
+  eventCalendar,
   // Timeline's counterpart for facts instead of events
   descriptionList,
   skeleton,
   // one item read as a whole, where a table compares fields down its columns
   list,
+  // a list a person puts in order
+  sortableList,
+  // a long list that draws only the rows in view
+  virtualList,
   // List's counterpart for items that hold items
   tree,
   // comments on a record and their replies: a body each, where a list item has a title
   commentThread,
+  // the emoji people answer a message or a comment with
+  reactions,
   table,
   dataTable,
   filterBar,
@@ -305,9 +346,19 @@ export const GALLERIES: readonly ComponentStates[] = [
   breadcrumbs,
   sectionNav,
   tableOfContents,
+  // the bar that opens every page of a site
+  siteHeader,
+  // the block of links that closes every page of a site
+  siteFooter,
   pageHeader,
   // the display tier: PageHeader's alternative; a page uses one of the two
   hero,
+  // what a product offers, as a grid of short points under the hero
+  featureGrid,
+  // plans side by side with their prices
+  pricingTable,
+  // what a customer said, with who said it
+  testimonial,
   // the display tier's sequence: slides the reader moves through, never auto-rotated
   carousel,
   emptyState,

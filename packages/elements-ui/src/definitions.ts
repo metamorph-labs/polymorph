@@ -360,6 +360,13 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       ],
     },
   },
+  'poly-toolbar': {
+    tag: 'poly-toolbar',
+    member: 'Toolbar',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
+  },
   'poly-input': {
     tag: 'poly-input',
     member: 'Input',
@@ -832,6 +839,20 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     slots: [],
     controlled: { value: 'onChange' },
   },
+  'poly-listbox': {
+    tag: 'poly-listbox',
+    member: 'Listbox',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
+  },
+  'poly-transfer-list': {
+    tag: 'poly-transfer-list',
+    member: 'TransferList',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
+  },
   'poly-segmented-control': {
     tag: 'poly-segmented-control',
     member: 'SegmentedControl',
@@ -861,6 +882,13 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     events: { onChange: { type: 'poly-change' } },
     slots: [],
     controlled: { value: 'onChange' },
+  },
+  'poly-toggle-group': {
+    tag: 'poly-toggle-group',
+    member: 'ToggleGroup',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
   },
   'poly-choice-card': {
     tag: 'poly-choice-card',
@@ -1131,6 +1159,13 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     slots: [],
     controlled: { value: 'onChange' },
   },
+  'poly-emoji-picker': {
+    tag: 'poly-emoji-picker',
+    member: 'EmojiPicker',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
+  },
   'poly-phone-input': {
     tag: 'poly-phone-input',
     member: 'PhoneInput',
@@ -1193,6 +1228,13 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     events: { onCommit: { type: 'poly-commit' }, onEditingChange: { type: 'poly-editing-change' } },
     slots: [],
     controlled: { editing: 'onEditingChange' },
+  },
+  'poly-signature-pad': {
+    tag: 'poly-signature-pad',
+    member: 'SignaturePad',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
   },
   'poly-link': {
     tag: 'poly-link',
@@ -1542,6 +1584,13 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     slots: [],
     within: 'poly-toast',
   },
+  'poly-notification-center': {
+    tag: 'poly-notification-center',
+    member: 'NotificationCenter',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
+  },
   'poly-alert': {
     tag: 'poly-alert',
     member: 'Alert',
@@ -1668,6 +1717,13 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     },
     slots: [],
   },
+  'poly-video-player': {
+    tag: 'poly-video-player',
+    member: 'VideoPlayer',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
+  },
   'poly-separator': {
     tag: 'poly-separator',
     member: 'Separator',
@@ -1718,6 +1774,13 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     member: 'Timeline',
     props: { events: 'json', label: 'string' },
     events: { onNavigate: { type: 'poly-navigate', listened: true } },
+    slots: [],
+  },
+  'poly-event-calendar': {
+    tag: 'poly-event-calendar',
+    member: 'EventCalendar',
+    props: { label: 'string' },
+    events: {},
     slots: [],
   },
   'poly-description-list': {
@@ -1786,6 +1849,20 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     structural: true,
     within: 'poly-list',
   },
+  'poly-sortable-list': {
+    tag: 'poly-sortable-list',
+    member: 'SortableList',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
+  },
+  'poly-virtual-list': {
+    tag: 'poly-virtual-list',
+    member: 'VirtualList',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
+  },
   'poly-tree': {
     tag: 'poly-tree',
     member: 'Tree',
@@ -1823,6 +1900,13 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     slots: ['actions', 'avatar', 'children', 'meta', 'replies', 'time'],
     structural: true,
     within: 'poly-comment-thread',
+  },
+  'poly-reactions': {
+    tag: 'poly-reactions',
+    member: 'Reactions',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
   },
   'poly-table': {
     tag: 'poly-table',
@@ -2038,6 +2122,20 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     events: { onCurrentChange: { type: 'poly-current-change' } },
     slots: [],
   },
+  'poly-site-header': {
+    tag: 'poly-site-header',
+    member: 'SiteHeader',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
+  },
+  'poly-site-footer': {
+    tag: 'poly-site-footer',
+    member: 'SiteFooter',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
+  },
   'poly-page-header': {
     tag: 'poly-page-header',
     member: 'PageHeader',
@@ -2051,6 +2149,27 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     props: { align: 'string', lede: 'string', title: 'string' },
     events: {},
     slots: ['actions'],
+  },
+  'poly-feature-grid': {
+    tag: 'poly-feature-grid',
+    member: 'FeatureGrid',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
+  },
+  'poly-pricing-table': {
+    tag: 'poly-pricing-table',
+    member: 'PricingTable',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
+  },
+  'poly-testimonial': {
+    tag: 'poly-testimonial',
+    member: 'Testimonial',
+    props: { label: 'string' },
+    events: {},
+    slots: [],
   },
   'poly-carousel': {
     tag: 'poly-carousel',

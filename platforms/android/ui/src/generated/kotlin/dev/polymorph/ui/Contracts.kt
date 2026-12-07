@@ -2879,6 +2879,26 @@ fun interface PMDurationInputRendering {
     fun Render(props: PMDurationInputProps)
 }
 
+// EmojiPicker
+
+/**
+ * EmojiPicker's props (`design/components/emoji-picker.md`): DECIDE: one sentence saying what a
+ * EmojiPicker is, in the product's words.
+ */
+data class PMEmojiPickerProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws EmojiPicker from its props. The member's file declares `PMEmojiPicker`, an object that
+ * implements it.
+ */
+fun interface PMEmojiPickerRendering {
+    @Composable
+    fun Render(props: PMEmojiPickerProps)
+}
+
 // EmptyState
 
 /** `EmptyState.headingLevel`: one of 2, 3, 4. */
@@ -2937,6 +2957,47 @@ data class PMErrorSummaryProps(
 fun interface PMErrorSummaryRendering {
     @Composable
     fun Render(props: PMErrorSummaryProps)
+}
+
+// EventCalendar
+
+/**
+ * EventCalendar's props (`design/components/event-calendar.md`): DECIDE: one sentence saying what a
+ * EventCalendar is, in the product's words. On Android it is adapted: an agenda on phones: a strip
+ * of days over the chosen day’s events.
+ */
+data class PMEventCalendarProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws EventCalendar from its props. The member's file declares `PMEventCalendar`, an object that
+ * implements it.
+ */
+fun interface PMEventCalendarRendering {
+    @Composable
+    fun Render(props: PMEventCalendarProps)
+}
+
+// FeatureGrid
+
+/**
+ * FeatureGrid's props (`design/components/feature-grid.md`): DECIDE: one sentence saying what a
+ * FeatureGrid is, in the product's words.
+ */
+data class PMFeatureGridProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws FeatureGrid from its props. The member's file declares `PMFeatureGrid`, an object that
+ * implements it.
+ */
+fun interface PMFeatureGridRendering {
+    @Composable
+    fun Render(props: PMFeatureGridProps)
 }
 
 // FileUpload
@@ -4177,6 +4238,26 @@ fun interface PMListPageRendering {
     fun Render(props: PMListPageProps)
 }
 
+// Listbox
+
+/**
+ * Listbox's props (`design/components/listbox.md`): DECIDE: one sentence saying what a Listbox is,
+ * in the product's words.
+ */
+data class PMListboxProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws Listbox from its props. The member's file declares `PMListbox`, an object that implements
+ * it.
+ */
+fun interface PMListboxRendering {
+    @Composable
+    fun Render(props: PMListboxProps)
+}
+
 // LogView
 
 /**
@@ -4608,6 +4689,27 @@ fun interface PMMultiSelectRendering {
     fun Render(props: PMMultiSelectProps)
 }
 
+// NotificationCenter
+
+/**
+ * NotificationCenter's props (`design/components/notification-center.md`): DECIDE: one sentence
+ * saying what a NotificationCenter is, in the product's words. On Android it is adapted: the list
+ * opens in a modal bottom sheet.
+ */
+data class PMNotificationCenterProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws NotificationCenter from its props. The member's file declares `PMNotificationCenter`, an
+ * object that implements it.
+ */
+fun interface PMNotificationCenterRendering {
+    @Composable
+    fun Render(props: PMNotificationCenterProps)
+}
+
 // NumberInput
 
 /**
@@ -4963,6 +5065,26 @@ data class PMPopoverProps(
 fun interface PMPopoverRendering {
     @Composable
     fun Render(props: PMPopoverProps)
+}
+
+// PricingTable
+
+/**
+ * PricingTable's props (`design/components/pricing-table.md`): DECIDE: one sentence saying what a
+ * PricingTable is, in the product's words.
+ */
+data class PMPricingTableProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws PricingTable from its props. The member's file declares `PMPricingTable`, an object that
+ * implements it.
+ */
+fun interface PMPricingTableRendering {
+    @Composable
+    fun Render(props: PMPricingTableProps)
 }
 
 // Progress
@@ -5339,6 +5461,26 @@ data class PMRatingProps(
 fun interface PMRatingRendering {
     @Composable
     fun Render(props: PMRatingProps)
+}
+
+// Reactions
+
+/**
+ * Reactions's props (`design/components/reactions.md`): DECIDE: one sentence saying what a
+ * Reactions is, in the product's words.
+ */
+data class PMReactionsProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws Reactions from its props. The member's file declares `PMReactions`, an object that
+ * implements it.
+ */
+fun interface PMReactionsRendering {
+    @Composable
+    fun Render(props: PMReactionsProps)
 }
 
 // ReasoningDisclosure
@@ -6000,6 +6142,26 @@ interface PMSettingsRowRendering {
     fun RenderGroup(props: PMSettingsRowGroupProps)
 }
 
+// SignaturePad
+
+/**
+ * SignaturePad's props (`design/components/signature-pad.md`): DECIDE: one sentence saying what a
+ * SignaturePad is, in the product's words.
+ */
+data class PMSignaturePadProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws SignaturePad from its props. The member's file declares `PMSignaturePad`, an object that
+ * implements it.
+ */
+fun interface PMSignaturePadRendering {
+    @Composable
+    fun Render(props: PMSignaturePadProps)
+}
+
 // Skeleton
 
 /** `Skeleton.shape`. */
@@ -6110,6 +6272,26 @@ data class PMSliderProps(
 fun interface PMSliderRendering {
     @Composable
     fun Render(props: PMSliderProps)
+}
+
+// SortableList
+
+/**
+ * SortableList's props (`design/components/sortable-list.md`): DECIDE: one sentence saying what a
+ * SortableList is, in the product's words.
+ */
+data class PMSortableListProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws SortableList from its props. The member's file declares `PMSortableList`, an object that
+ * implements it.
+ */
+fun interface PMSortableListRendering {
+    @Composable
+    fun Render(props: PMSortableListProps)
 }
 
 // SourceList
@@ -6825,6 +7007,26 @@ fun interface PMTagInputRendering {
     fun Render(props: PMTagInputProps)
 }
 
+// Testimonial
+
+/**
+ * Testimonial's props (`design/components/testimonial.md`): DECIDE: one sentence saying what a
+ * Testimonial is, in the product's words.
+ */
+data class PMTestimonialProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws Testimonial from its props. The member's file declares `PMTestimonial`, an object that
+ * implements it.
+ */
+fun interface PMTestimonialRendering {
+    @Composable
+    fun Render(props: PMTestimonialProps)
+}
+
 // Text
 
 /** `Text.size`. */
@@ -7091,6 +7293,26 @@ fun interface PMToastRendering {
     fun Render(props: PMToastProps)
 }
 
+// ToggleGroup
+
+/**
+ * ToggleGroup's props (`design/components/toggle-group.md`): DECIDE: one sentence saying what a
+ * ToggleGroup is, in the product's words.
+ */
+data class PMToggleGroupProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws ToggleGroup from its props. The member's file declares `PMToggleGroup`, an object that
+ * implements it.
+ */
+fun interface PMToggleGroupRendering {
+    @Composable
+    fun Render(props: PMToggleGroupProps)
+}
+
 // ToneScope
 
 /** `ToneScope.as`. */
@@ -7167,6 +7389,26 @@ fun interface PMToolCallRendering {
     fun Render(props: PMToolCallProps)
 }
 
+// Toolbar
+
+/**
+ * Toolbar's props (`design/components/toolbar.md`): DECIDE: one sentence saying what a Toolbar is,
+ * in the product's words.
+ */
+data class PMToolbarProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws Toolbar from its props. The member's file declares `PMToolbar`, an object that implements
+ * it.
+ */
+fun interface PMToolbarRendering {
+    @Composable
+    fun Render(props: PMToolbarProps)
+}
+
 // Tour
 
 /**
@@ -7194,6 +7436,26 @@ data class PMTourProps(
 fun interface PMTourRendering {
     @Composable
     fun Render(props: PMTourProps)
+}
+
+// TransferList
+
+/**
+ * TransferList's props (`design/components/transfer-list.md`): DECIDE: one sentence saying what a
+ * TransferList is, in the product's words.
+ */
+data class PMTransferListProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws TransferList from its props. The member's file declares `PMTransferList`, an object that
+ * implements it.
+ */
+fun interface PMTransferListRendering {
+    @Composable
+    fun Render(props: PMTransferListProps)
 }
 
 // Tree
@@ -7358,6 +7620,46 @@ data class PMTreemapProps(
 fun interface PMTreemapRendering {
     @Composable
     fun Render(props: PMTreemapProps)
+}
+
+// VideoPlayer
+
+/**
+ * VideoPlayer's props (`design/components/video-player.md`): DECIDE: one sentence saying what a
+ * VideoPlayer is, in the product's words.
+ */
+data class PMVideoPlayerProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws VideoPlayer from its props. The member's file declares `PMVideoPlayer`, an object that
+ * implements it.
+ */
+fun interface PMVideoPlayerRendering {
+    @Composable
+    fun Render(props: PMVideoPlayerProps)
+}
+
+// VirtualList
+
+/**
+ * VirtualList's props (`design/components/virtual-list.md`): DECIDE: one sentence saying what a
+ * VirtualList is, in the product's words.
+ */
+data class PMVirtualListProps(
+    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    val label: String,
+)
+
+/**
+ * Draws VirtualList from its props. The member's file declares `PMVirtualList`, an object that
+ * implements it.
+ */
+fun interface PMVirtualListRendering {
+    @Composable
+    fun Render(props: PMVirtualListProps)
 }
 
 // Shapes

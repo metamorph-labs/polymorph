@@ -183,10 +183,16 @@ export { PolyDrawer } from './overlays/Drawer'
 export type { PolyDrawerElement } from './overlays/Drawer'
 export { PolyDurationInput } from './controls/DurationInput'
 export type { PolyDurationInputElement } from './controls/DurationInput'
+export { PolyEmojiPicker } from './controls/EmojiPicker'
+export type { PolyEmojiPickerElement } from './controls/EmojiPicker'
 export { PolyEmptyState } from './structure/EmptyState'
 export type { PolyEmptyStateElement } from './structure/EmptyState'
 export { PolyErrorSummary } from './structure/ErrorSummary'
 export type { PolyErrorSummaryElement } from './structure/ErrorSummary'
+export { PolyEventCalendar } from './structure/EventCalendar'
+export type { PolyEventCalendarElement } from './structure/EventCalendar'
+export { PolyFeatureGrid } from './structure/FeatureGrid'
+export type { PolyFeatureGridElement } from './structure/FeatureGrid'
 export { PolyFileUpload } from './controls/FileUpload'
 export type { PolyFileUploadElement } from './controls/FileUpload'
 export { PolyFilterBar } from './structure/FilterBar'
@@ -235,6 +241,8 @@ export { PolyList } from './structure/List'
 export type { PolyListElement } from './structure/List'
 export { PolyListItem } from './structure/ListItem'
 export type { PolyListItemElement } from './structure/ListItem'
+export { PolyListbox } from './controls/Listbox'
+export type { PolyListboxElement } from './controls/Listbox'
 export { PolyListPage } from './archetypes/ListPage'
 export type { PolyListPageElement } from './archetypes/ListPage'
 export { PolyLogView } from './structure/LogView'
@@ -255,6 +263,8 @@ export { PolyMonthInput } from './controls/MonthInput'
 export type { PolyMonthInputElement } from './controls/MonthInput'
 export { PolyMultiSelect } from './controls/MultiSelect'
 export type { PolyMultiSelectElement } from './controls/MultiSelect'
+export { PolyNotificationCenter } from './overlays/NotificationCenter'
+export type { PolyNotificationCenterElement } from './overlays/NotificationCenter'
 export { PolyNumberInput } from './controls/NumberInput'
 export type { PolyNumberInputElement } from './controls/NumberInput'
 export { PolyOTPInput } from './controls/OTPInput'
@@ -271,6 +281,8 @@ export { PolyPlan } from './ai/Plan'
 export type { PolyPlanElement } from './ai/Plan'
 export { PolyPopover } from './overlays/Popover'
 export type { PolyPopoverElement } from './overlays/Popover'
+export { PolyPricingTable } from './structure/PricingTable'
+export type { PolyPricingTableElement } from './structure/PricingTable'
 export { PolyProgress } from './structure/Progress'
 export type { PolyProgressElement } from './structure/Progress'
 export { PolyPromptInput } from './ai/PromptInput'
@@ -285,6 +297,8 @@ export { PolyRadioGroup } from './controls/RadioGroup'
 export type { PolyRadioGroupElement } from './controls/RadioGroup'
 export { PolyRating } from './controls/Rating'
 export type { PolyRatingElement } from './controls/Rating'
+export { PolyReactions } from './controls/Reactions'
+export type { PolyReactionsElement } from './controls/Reactions'
 export { PolyReasoningDisclosure } from './ai/ReasoningDisclosure'
 export type { PolyReasoningDisclosureElement } from './ai/ReasoningDisclosure'
 export { PolyRecordButton } from './controls/RecordButton'
@@ -317,10 +331,18 @@ export { PolySettingsRow } from './structure/SettingsRow'
 export type { PolySettingsRowElement } from './structure/SettingsRow'
 export { PolySettingsRowGroup } from './structure/SettingsRowGroup'
 export type { PolySettingsRowGroupElement } from './structure/SettingsRowGroup'
+export { PolySignaturePad } from './controls/SignaturePad'
+export type { PolySignaturePadElement } from './controls/SignaturePad'
+export { PolySiteFooter } from './structure/SiteFooter'
+export type { PolySiteFooterElement } from './structure/SiteFooter'
+export { PolySiteHeader } from './structure/SiteHeader'
+export type { PolySiteHeaderElement } from './structure/SiteHeader'
 export { PolySkeleton } from './structure/Skeleton'
 export type { PolySkeletonElement } from './structure/Skeleton'
 export { PolySlider } from './controls/Slider'
 export type { PolySliderElement } from './controls/Slider'
+export { PolySortableList } from './controls/SortableList'
+export type { PolySortableListElement } from './controls/SortableList'
 export { PolySourceList } from './ai/SourceList'
 export type { PolySourceListElement } from './ai/SourceList'
 export { PolySparkline } from './charts/Sparkline'
@@ -363,6 +385,8 @@ export { PolyTabsContent } from './overlays/TabsContent'
 export type { PolyTabsContentElement } from './overlays/TabsContent'
 export { PolyTagInput } from './controls/TagInput'
 export type { PolyTagInputElement } from './controls/TagInput'
+export { PolyTestimonial } from './structure/Testimonial'
+export type { PolyTestimonialElement } from './structure/Testimonial'
 export { PolyText } from './structure/Text'
 export type { PolyTextElement } from './structure/Text'
 export { PolyTextarea } from './controls/Textarea'
@@ -377,8 +401,12 @@ export { PolyToast } from './overlays/Toast'
 export type { PolyToastElement } from './overlays/Toast'
 export { PolyToastViewport } from './overlays/ToastViewport'
 export type { PolyToastViewportElement } from './overlays/ToastViewport'
+export { PolyToggleGroup } from './controls/ToggleGroup'
+export type { PolyToggleGroupElement } from './controls/ToggleGroup'
 export { PolyToneScope } from './exceptions/ToneScope'
 export type { PolyToneScopeElement } from './exceptions/ToneScope'
+export { PolyToolbar } from './controls/Toolbar'
+export type { PolyToolbarElement } from './controls/Toolbar'
 export { PolyToolCall } from './ai/ToolCall'
 export type { PolyToolCallElement } from './ai/ToolCall'
 export { PolyTooltip } from './overlays/Tooltip'
@@ -387,12 +415,18 @@ export { PolyTour } from './overlays/Tour'
 export type { PolyTourElement } from './overlays/Tour'
 export { PolyTourTarget } from './overlays/TourTarget'
 export type { PolyTourTargetElement } from './overlays/TourTarget'
+export { PolyTransferList } from './controls/TransferList'
+export type { PolyTransferListElement } from './controls/TransferList'
 export { PolyTree } from './structure/Tree'
 export type { PolyTreeElement } from './structure/Tree'
 export { PolyTreemap } from './charts/Treemap'
 export type { PolyTreemapElement } from './charts/Treemap'
 export { PolyTreeSelect } from './controls/TreeSelect'
 export type { PolyTreeSelectElement } from './controls/TreeSelect'
+export { PolyVideoPlayer } from './structure/VideoPlayer'
+export type { PolyVideoPlayerElement } from './structure/VideoPlayer'
+export { PolyVirtualList } from './structure/VirtualList'
+export type { PolyVirtualListElement } from './structure/VirtualList'
 
 export type { IconProps } from '@polymorph/elements'
 export type {
@@ -512,10 +546,13 @@ export type {
   DrawerSide,
   DurationInputMessages,
   DurationInputProps,
+  EmojiPickerProps,
   EmptyStateHeadingLevel,
   EmptyStateProps,
   ErrorSummaryError,
   ErrorSummaryProps,
+  EventCalendarProps,
+  FeatureGridProps,
   FileUploadItem,
   FileUploadProps,
   FileUploadStatus,
@@ -565,6 +602,7 @@ export type {
   ListPageBody,
   ListPageProps,
   ListProps,
+  ListboxProps,
   LogLine,
   LogViewMessages,
   LogViewProps,
@@ -594,6 +632,7 @@ export type {
   MultiSelectProps,
   NavGroupProps,
   NavItemProps,
+  NotificationCenterProps,
   NumberFormat,
   NumberInputMessages,
   NumberInputProps,
@@ -612,6 +651,7 @@ export type {
   PopoverAlign,
   PopoverProps,
   PopoverSide,
+  PricingTableProps,
   ProgressProps,
   ProgressShape,
   ProgressTone,
@@ -633,6 +673,7 @@ export type {
   RatingMessages,
   RatingProps,
   RatingSize,
+  ReactionsProps,
   ReasoningDisclosureProps,
   RecordButtonProps,
   RelativeTimeMessages,
@@ -673,12 +714,16 @@ export type {
   SettingsRowGroupProps,
   SettingsRowProps,
   SiblingCount,
+  SignaturePadProps,
+  SiteFooterProps,
+  SiteHeaderProps,
   SkeletonFraction,
   SkeletonProps,
   SkeletonShape,
   SkeletonWidth,
   SliderProps,
   SortDirection,
+  SortableListProps,
   SourceListProps,
   SparklineProps,
   SpinnerProps,
@@ -720,6 +765,7 @@ export type {
   TagInputCountLabel,
   TagInputProps,
   TagInputRemovedLabel,
+  TestimonialProps,
   TextProps,
   TextSize,
   TextTone,
@@ -734,11 +780,13 @@ export type {
   ToastProps,
   ToastViewportProps,
   ToasterMessages,
+  ToggleGroupProps,
   Tone,
   ToneScopeProps,
   ToolCallMessages,
   ToolCallProps,
   ToolCallStatus,
+  ToolbarProps,
   TooltipAlign,
   TooltipProps,
   TooltipSide,
@@ -747,10 +795,13 @@ export type {
   TourProps,
   TourStep,
   TourTargetProps,
+  TransferListProps,
   TreeItem,
   TreeMessages,
   TreeProps,
   TreeSelectProps,
   TreemapProps,
   UserCardProps,
+  VideoPlayerProps,
+  VirtualListProps,
 } from '@polymorph/solid-ui'

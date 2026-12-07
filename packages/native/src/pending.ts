@@ -10,7 +10,23 @@
  * marking it absent on iOS, removes it here and lowers the count in the same
  * change.
  */
-export const PENDING: readonly string[] = []
+export const PENDING: readonly string[] = [
+  'EmojiPicker',
+  'EventCalendar',
+  'FeatureGrid',
+  'Listbox',
+  'NotificationCenter',
+  'PricingTable',
+  'Reactions',
+  'SignaturePad',
+  'SortableList',
+  'Testimonial',
+  'ToggleGroup',
+  'Toolbar',
+  'TransferList',
+  'VideoPlayer',
+  'VirtualList',
+]
 
 /** Something a spec's contract asks of a member that its SwiftUI rendering cannot do. */
 export interface PlatformGap {

@@ -47,6 +47,14 @@ import treeSelectCss from '@polymorph/recipes/controls/tree-select.module.css?ra
 import ratingCss from '@polymorph/recipes/controls/rating.module.css?raw'
 import inlineEditCss from '@polymorph/recipes/controls/inline-edit.module.css?raw'
 import richTextInputCss from '@polymorph/recipes/controls/rich-text-input.module.css?raw'
+import toolbarCss from '@polymorph/recipes/controls/toolbar.module.css?raw'
+import toggleGroupCss from '@polymorph/recipes/controls/toggle-group.module.css?raw'
+import sortableListCss from '@polymorph/recipes/controls/sortable-list.module.css?raw'
+import emojiPickerCss from '@polymorph/recipes/controls/emoji-picker.module.css?raw'
+import reactionsCss from '@polymorph/recipes/controls/reactions.module.css?raw'
+import listboxCss from '@polymorph/recipes/controls/listbox.module.css?raw'
+import transferListCss from '@polymorph/recipes/controls/transfer-list.module.css?raw'
+import signaturePadCss from '@polymorph/recipes/controls/signature-pad.module.css?raw'
 import commandCss from '@polymorph/recipes/overlays/command.module.css?raw'
 import dialogCss from '@polymorph/recipes/overlays/dialog.module.css?raw'
 import sheetCss from '@polymorph/recipes/overlays/sheet.module.css?raw'
@@ -61,6 +69,7 @@ import hoverCardCss from '@polymorph/recipes/overlays/hover-card.module.css?raw'
 import lightboxCss from '@polymorph/recipes/overlays/lightbox.module.css?raw'
 import tourCss from '@polymorph/recipes/overlays/tour.module.css?raw'
 import menubarCss from '@polymorph/recipes/overlays/menubar.module.css?raw'
+import notificationCenterCss from '@polymorph/recipes/overlays/notification-center.module.css?raw'
 import appShellCss from '@polymorph/recipes/archetypes/app-shell.module.css?raw'
 import authPageCss from '@polymorph/recipes/archetypes/auth-page.module.css?raw'
 import dashboardCss from '@polymorph/recipes/archetypes/dashboard.module.css?raw'
@@ -133,6 +142,14 @@ import meterCss from '@polymorph/recipes/structure/meter.module.css?raw'
 import countdownCss from '@polymorph/recipes/structure/countdown.module.css?raw'
 import tableOfContentsCss from '@polymorph/recipes/structure/table-of-contents.module.css?raw'
 import richTextContentCss from '@polymorph/recipes/structure/rich-text-content.module.css?raw'
+import virtualListCss from '@polymorph/recipes/structure/virtual-list.module.css?raw'
+import eventCalendarCss from '@polymorph/recipes/structure/event-calendar.module.css?raw'
+import videoPlayerCss from '@polymorph/recipes/structure/video-player.module.css?raw'
+import siteHeaderCss from '@polymorph/recipes/structure/site-header.module.css?raw'
+import siteFooterCss from '@polymorph/recipes/structure/site-footer.module.css?raw'
+import pricingTableCss from '@polymorph/recipes/structure/pricing-table.module.css?raw'
+import featureGridCss from '@polymorph/recipes/structure/feature-grid.module.css?raw'
+import testimonialCss from '@polymorph/recipes/structure/testimonial.module.css?raw'
 import streamingTextCss from '@polymorph/recipes/ai/streaming-text.module.css?raw'
 import markdownCss from '@polymorph/recipes/ai/markdown.module.css?raw'
 import attachmentChipCss from '@polymorph/recipes/ai/attachment-chip.module.css?raw'
@@ -314,6 +331,23 @@ const SOURCES: Record<string, string> = {
   'search-page.module.css': searchPageCss,
   'rich-text-content.module.css': richTextContentCss,
   'rich-text-input.module.css': richTextInputCss,
+  'toolbar.module.css': toolbarCss,
+  'toggle-group.module.css': toggleGroupCss,
+  'sortable-list.module.css': sortableListCss,
+  'virtual-list.module.css': virtualListCss,
+  'event-calendar.module.css': eventCalendarCss,
+  'notification-center.module.css': notificationCenterCss,
+  'video-player.module.css': videoPlayerCss,
+  'site-header.module.css': siteHeaderCss,
+  'site-footer.module.css': siteFooterCss,
+  'pricing-table.module.css': pricingTableCss,
+  'feature-grid.module.css': featureGridCss,
+  'testimonial.module.css': testimonialCss,
+  'emoji-picker.module.css': emojiPickerCss,
+  'reactions.module.css': reactionsCss,
+  'listbox.module.css': listboxCss,
+  'transfer-list.module.css': transferListCss,
+  'signature-pad.module.css': signaturePadCss,
 }
 
 /**
@@ -466,6 +500,23 @@ const STYLESHEET: Record<string, string> = {
   SearchPage: 'search-page.module.css',
   RichTextContent: 'rich-text-content.module.css',
   RichTextInput: 'rich-text-input.module.css',
+  Toolbar: 'toolbar.module.css',
+  ToggleGroup: 'toggle-group.module.css',
+  SortableList: 'sortable-list.module.css',
+  VirtualList: 'virtual-list.module.css',
+  EventCalendar: 'event-calendar.module.css',
+  NotificationCenter: 'notification-center.module.css',
+  VideoPlayer: 'video-player.module.css',
+  SiteHeader: 'site-header.module.css',
+  SiteFooter: 'site-footer.module.css',
+  PricingTable: 'pricing-table.module.css',
+  FeatureGrid: 'feature-grid.module.css',
+  Testimonial: 'testimonial.module.css',
+  EmojiPicker: 'emoji-picker.module.css',
+  Reactions: 'reactions.module.css',
+  Listbox: 'listbox.module.css',
+  TransferList: 'transfer-list.module.css',
+  SignaturePad: 'signature-pad.module.css',
 }
 
 const COMPOSES = /composes:\s*[\w\s]+?\s+from\s+['"]([^'"]+)['"]/g

@@ -154,10 +154,19 @@
     "DurationInput": {
       "status": "native"
     },
+    "EmojiPicker": {
+      "status": "native"
+    },
     "EmptyState": {
       "status": "native"
     },
     "ErrorSummary": {
+      "status": "native"
+    },
+    "EventCalendar": {
+      "status": "native"
+    },
+    "FeatureGrid": {
       "status": "native"
     },
     "FileUpload": {
@@ -232,6 +241,9 @@
     "List": {
       "status": "native"
     },
+    "Listbox": {
+      "status": "native"
+    },
     "ListPage": {
       "status": "native"
     },
@@ -262,6 +274,9 @@
     "MultiSelect": {
       "status": "native"
     },
+    "NotificationCenter": {
+      "status": "native"
+    },
     "NumberInput": {
       "status": "native"
     },
@@ -284,6 +299,9 @@
       "status": "native"
     },
     "Popover": {
+      "status": "native"
+    },
+    "PricingTable": {
       "status": "native"
     },
     "Progress": {
@@ -310,6 +328,9 @@
       "status": "native"
     },
     "Rating": {
+      "status": "native"
+    },
+    "Reactions": {
       "status": "native"
     },
     "ReasoningDisclosure": {
@@ -357,10 +378,22 @@
     "SettingsRow": {
       "status": "native"
     },
+    "SignaturePad": {
+      "status": "native"
+    },
+    "SiteFooter": {
+      "status": "native"
+    },
+    "SiteHeader": {
+      "status": "native"
+    },
     "Skeleton": {
       "status": "native"
     },
     "Slider": {
+      "status": "native"
+    },
+    "SortableList": {
       "status": "native"
     },
     "SourceList": {
@@ -405,6 +438,9 @@
     "TagInput": {
       "status": "native"
     },
+    "Testimonial": {
+      "status": "native"
+    },
     "Text": {
       "status": "native"
     },
@@ -423,7 +459,13 @@
     "Toast": {
       "status": "native"
     },
+    "ToggleGroup": {
+      "status": "native"
+    },
     "ToneScope": {
+      "status": "native"
+    },
+    "Toolbar": {
       "status": "native"
     },
     "ToolCall": {
@@ -435,6 +477,9 @@
     "Tour": {
       "status": "native"
     },
+    "TransferList": {
+      "status": "native"
+    },
     "Tree": {
       "status": "native"
     },
@@ -442,6 +487,12 @@
       "status": "native"
     },
     "TreeSelect": {
+      "status": "native"
+    },
+    "VideoPlayer": {
+      "status": "native"
+    },
+    "VirtualList": {
       "status": "native"
     }
   }

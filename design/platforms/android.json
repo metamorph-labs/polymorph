@@ -172,10 +172,20 @@
     "DurationInput": {
       "status": "native"
     },
+    "EmojiPicker": {
+      "status": "native"
+    },
     "EmptyState": {
       "status": "native"
     },
     "ErrorSummary": {
+      "status": "native"
+    },
+    "EventCalendar": {
+      "status": "adapted",
+      "as": "an agenda on phones: a strip of days over the chosen day’s events"
+    },
+    "FeatureGrid": {
       "status": "native"
     },
     "FileUpload": {
@@ -252,6 +262,9 @@
     "List": {
       "status": "native"
     },
+    "Listbox": {
+      "status": "native"
+    },
     "ListPage": {
       "status": "native"
     },
@@ -289,6 +302,10 @@
       "status": "adapted",
       "as": "a field of the chosen chips whose options are a checklist in a modal bottom sheet on phones and anchored on tablets, because Material has no multi-select field"
     },
+    "NotificationCenter": {
+      "status": "adapted",
+      "as": "the list opens in a modal bottom sheet"
+    },
     "NumberInput": {
       "status": "native"
     },
@@ -313,6 +330,9 @@
     "Popover": {
       "status": "adapted",
       "as": "a modal bottom sheet on phones, anchored on tablets"
+    },
+    "PricingTable": {
+      "status": "native"
     },
     "Progress": {
       "status": "native"
@@ -340,6 +360,9 @@
     "Rating": {
       "status": "native",
       "reason": "Compose has no rating control, so a set rating is a row of selectable icons in a selectableGroup, and a shown rating is one image with a content description."
+    },
+    "Reactions": {
+      "status": "native"
     },
     "ReasoningDisclosure": {
       "status": "native"
@@ -391,10 +414,26 @@
     "SettingsRow": {
       "status": "native"
     },
+    "SignaturePad": {
+      "status": "native"
+    },
+    "SiteFooter": {
+      "status": "absent",
+      "reason": "A phone app has no page footer. Its legal and help links are rows on a settings screen.",
+      "substitute": "SettingsRow"
+    },
+    "SiteHeader": {
+      "status": "absent",
+      "reason": "A phone app has no site header. The top app bar holds the title, and AppShell holds the app’s destinations.",
+      "substitute": "AppShell"
+    },
     "Skeleton": {
       "status": "native"
     },
     "Slider": {
+      "status": "native"
+    },
+    "SortableList": {
       "status": "native"
     },
     "SourceList": {
@@ -442,6 +481,9 @@
     "TagInput": {
       "status": "native"
     },
+    "Testimonial": {
+      "status": "native"
+    },
     "Text": {
       "status": "native"
     },
@@ -463,7 +505,13 @@
       "status": "native",
       "reason": "Its timer pauses for the pointer and for input focus, not for TalkBack, whose focus is neither and which Compose does not report to a member. A TalkBack user’s time is the platform’s recommended timeout for a card with controls, which follows the “Time to take action” accessibility setting."
     },
+    "ToggleGroup": {
+      "status": "native"
+    },
     "ToneScope": {
+      "status": "native"
+    },
+    "Toolbar": {
       "status": "native"
     },
     "ToolCall": {
@@ -478,6 +526,9 @@
       "status": "adapted",
       "as": "a modal bottom sheet per step, pointing at no part of the screen"
     },
+    "TransferList": {
+      "status": "native"
+    },
     "Tree": {
       "status": "native",
       "reason": "Compose has no tree of its own, so it is a column whose rows are indented by level."
@@ -488,6 +539,12 @@
     "TreeSelect": {
       "status": "native",
       "reason": "An exposed dropdown holds one level, so the field opens Tree's column in a bottom sheet on a phone and in a panel anchored to the field on a wider window."
+    },
+    "VideoPlayer": {
+      "status": "native"
+    },
+    "VirtualList": {
+      "status": "native"
     }
   }
 }
