@@ -13,9 +13,23 @@
 // glyph means there is no name (unassigned), a different fact from a missing
 // picture.
 //
+// A `status` draws the person's presence as a mark in the bottom corner of the
+// avatar's box at the trailing edge, on the circle's edge: a third of the
+// diameter, ringed in `bg.surface` so it keeps its contrast on any picture.
+// The four states differ by shape as well as colour: online a filled disc in
+// `success.solid`, away a disc in `warning.solid` whose leading half is filled
+// and trailing half open inside its ring, busy a `danger.solid` disc crossed by
+// a bar of the surface, a no-entry sign, and offline an open ring in
+// `text.muted`. The mark sits over the circle unclipped; the picture and the
+// fallback keep their round edge.
+//
 // Beside a visible name the avatar is hidden from assistive technology, which
 // would hear the name twice; standing alone it is an image named by `label`.
-// Initials are never read: they are a picture of a name, not the name.
+// Initials are never read: they are a picture of a name, not the name. The
+// status mark is a picture too, and its words (`messages`) carry it: standing
+// alone they follow the name after a space ("Ada Lovelace Away"), and beside
+// a visible name the avatar is no longer hidden but read as the words alone,
+// because the status is something the name does not say.
 //
 // The web's `Avatar.Group` has no contract on iOS (the registry publishes no
 // part for it), so it is not drawn here.
@@ -56,7 +70,8 @@ public struct PMAvatar: PMAvatarRendering {
     let attributes = [
       "size": size.rawValue, "fallback": initials.isEmpty ? "icon" : "initials",
       "tone": tone?.rawValue ?? "none",
-    ]
+    ].merging(props.status.map { ["status": $0.rawValue] } ?? [:]) { $1 }
+    let words = props.status.map { Self.words($0, props.messages ?? PMStrings.avatarMessages) }
 
     let mark = ZStack {
       Circle().fill(recipe.fill.color)
@@ -88,17 +103,39 @@ public struct PMAvatar: PMAvatarRendering {
     .foregroundStyle(recipe.text.color)
     .frame(width: diameter, height: diameter)
     .clipShape(.circle)
+    // Outside the clip, so the mark's ring reaches past the circle.
+    .overlay(alignment: .bottomTrailing) {
+      if let status = props.status {
+        PMAvatarStatusMark(status: status, diameter: diameter)
+      }
+    }
 
     if let label = props.label {
       mark
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(label))
+        .accessibilityLabel(Text(words.map { "\(label) \($0)" } ?? label))
         .accessibilityAddTraits(.isImage)
+        .pmMember("Avatar", attributes)
+    } else if let words {
+      // Beside a visible name: the status's words, which the name does not carry.
+      mark
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(words))
         .pmMember("Avatar", attributes)
     } else {
       mark
         .accessibilityHidden(true)
         .pmMember("Avatar", attributes)
+    }
+  }
+
+  /// The status's words, from `messages` or the English defaults.
+  static func words(_ status: PMAvatarStatus, _ messages: PMAvatarMessages) -> String {
+    switch status {
+    case .online: messages.online
+    case .away: messages.away
+    case .busy: messages.busy
+    case .offline: messages.offline
     }
   }
 
@@ -128,6 +165,52 @@ public struct PMAvatar: PMAvatarRendering {
   }
 }
 
+/// The status mark: a third of the avatar's diameter, ringed in the surface
+/// past its edge, drawn in the shape and the colour of its state. A picture of
+/// the status, so it is never read itself.
+private struct PMAvatarStatusMark: View {
+  @Environment(\.pmTheme) private var theme
+  let status: PMAvatarStatus
+  let diameter: CGFloat
+
+  var body: some View {
+    let colors = theme.colors
+    let side = diameter / PMRecipe.avatarStatusPart
+    let ring = diameter / PMRecipe.avatarStatusRingPart
+    let surface = colors.bgSurface.color
+
+    ZStack {
+      switch status {
+      case .online:
+        Circle().fill(colors.successSolid.color)
+      case .away:
+        // The leading half filled and the trailing half open, inside the ring.
+        HStack(spacing: 0) {
+          Rectangle().fill(colors.warningSolid.color)
+          Rectangle().fill(surface)
+        }
+        .clipShape(.circle)
+        .overlay { Circle().strokeBorder(colors.warningSolid.color, lineWidth: ring) }
+      case .busy:
+        Circle().fill(colors.dangerSolid.color)
+        Rectangle()
+          .fill(surface)
+          .frame(
+            width: side / PMRecipe.avatarBusyBarWidthPart,
+            height: side / PMRecipe.avatarBusyBarHeightPart)
+      case .offline:
+        Circle().fill(surface)
+          .overlay { Circle().strokeBorder(colors.textMuted.color, lineWidth: ring) }
+      }
+    }
+    .frame(width: side, height: side)
+    .background {
+      Circle().fill(surface).padding(-PMRecipe.avatarStatusGap)
+    }
+    .accessibilityHidden(true)
+  }
+}
+
 /// The fill and the text colour: a family's `subtle` and `text`, or the glyph
 /// fallback's neutral wash and muted glyph.
 private struct AvatarRecipe {
@@ -148,8 +231,11 @@ private struct AvatarRecipe {
 
 /// Avatar's states, from the spec: initials, a single word, the glyph, the
 /// three sizes, an image (its initials show while it loads, or when it cannot),
-/// and the standalone mark with `label`. The avatars beside a name are hidden
-/// from accessibility, which `hidden` tells the harness.
+/// the standalone mark with `label`, the four statuses standing alone, a status
+/// at each size over a picture, and a status beside a visible name. The
+/// avatars beside a name without a status are hidden from accessibility, which
+/// `hidden` tells the harness; one with a status is read as its words. The
+/// web's Avatar.Group, and its group of statuses, has no contract here.
 public struct AvatarStates: PMStates {
   public let member = "Avatar"
 
@@ -185,6 +271,58 @@ public struct AvatarStates: PMStates {
       ) {
         PMAvatar(props: PMAvatarProps(name: Self.ada, size: .lg, label: Self.standalone))
       }
+    ] + statuses + pictures + [
+      PMStateEntry(
+        "a status beside a visible name — its words read, the mark not",
+        expect: ["status": "away", "label": "Away"]
+      ) {
+        PMAvatarBesideName(name: Self.ada, status: .away)
+      }
     ]
+  }
+
+  /// The four statuses, standing alone at `md`: the words follow the name.
+  private var statuses: [PMStateEntry] {
+    PMAvatarStatus.allCases.map { status in
+      PMStateEntry(
+        "status \(status.rawValue)",
+        expect: [
+          "status": status.rawValue, "size": "md",
+          "label": "\(Self.ada) \(PMAvatar.words(status, PMStrings.avatarMessages))",
+        ]
+      ) {
+        PMAvatar(props: PMAvatarProps(name: Self.ada, label: Self.ada, status: status))
+      }
+    }
+  }
+
+  /// A status at each size over a picture, beside a name: its words alone.
+  private var pictures: [PMStateEntry] {
+    zip(PMControlSize.allCases, [PMAvatarStatus.online, .busy, .offline]).map { size, status in
+      PMStateEntry(
+        "status \(status.rawValue) at \(size.rawValue), over a picture",
+        expect: [
+          "status": status.rawValue, "size": size.rawValue,
+          "label": PMAvatar.words(status, PMStrings.avatarMessages),
+        ]
+      ) {
+        PMAvatar(props: PMAvatarProps(name: Self.ada, src: Self.photo, size: size, status: status))
+      }
+    }
+  }
+}
+
+/// An avatar with a status beside the visible name it belongs to, as an
+/// assignee cell draws it.
+private struct PMAvatarBesideName: View {
+  @Environment(\.pmTheme) private var theme
+  let name: String
+  let status: PMAvatarStatus
+
+  var body: some View {
+    HStack(spacing: theme.defaultDensity.space.s3) {
+      PMAvatar(props: PMAvatarProps(name: name, status: status))
+      Text(name).pmTextStyle(theme.text.sm)
+    }
   }
 }

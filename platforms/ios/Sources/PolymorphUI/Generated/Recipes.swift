@@ -269,6 +269,26 @@ enum PMRecipe {
   /// `controls/avatar-button.module.css`.
   static let avatarButtonFaceDisabledOpacity: CGFloat = 0.5
 
+  /// An Avatar's status mark's diameter, a part of the avatar's, at every size. In parts of `the
+  /// avatar's diameter`: 3, from `structure/avatar.module.css`.
+  static let avatarStatusPart: CGFloat = 3
+
+  /// The ring of an Avatar's away and offline marks, a part of the avatar's diameter: a quarter of
+  /// the mark's. In parts of `the avatar's diameter`: 12, from `structure/avatar.module.css`.
+  static let avatarStatusRingPart: CGFloat = 12
+
+  /// The surface ring around an Avatar's status mark, Avatar.Group's ring, which keeps the mark
+  /// legible on any picture. 2px, a point each, from `structure/avatar.module.css`.
+  static let avatarStatusGap: CGFloat = 2
+
+  /// The width of the bar across an Avatar's busy mark, a part of the mark's diameter. In parts of
+  /// `the status mark's diameter`: 2, from `structure/avatar.module.css`.
+  static let avatarBusyBarWidthPart: CGFloat = 2
+
+  /// The height of the bar across an Avatar's busy mark, a part of the mark's diameter. In parts of
+  /// `the status mark's diameter`: 4, from `structure/avatar.module.css`.
+  static let avatarBusyBarHeightPart: CGFloat = 4
+
   /// Where an icon-only Button's count starts, from the button's leading edge: its inline centre, a
   /// part of the square's side, which is the control height. The count grows toward the trailing
   /// edge. In parts of `controlHeight`: 2, from `controls/button.module.css`.
