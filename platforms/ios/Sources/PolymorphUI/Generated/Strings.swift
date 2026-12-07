@@ -1095,6 +1095,14 @@ enum PMStrings {
       comment: "A score shown as stars: what is rated, the score, and the most it can be.")
   }
 
+  /// Testimonial's `ratingLabel`: its rating's spoken sentence
+  /// (`design/components/testimonial.md`).
+  static func testimonialRatingLabel(value: String, max: String) -> String {
+    String(
+      localized: "Rating: \(value) out of \(max)",
+      comment: "A customer’s score shown as stars beside their quote: the score, and the most it can be.")
+  }
+
   /// Countdown's `messages.mark`: the line said at one minute and at ten seconds left
   /// (`design/components/countdown.md`).
   static func countdownMark(label: String, time: String) -> String {
@@ -1115,5 +1123,26 @@ enum PMStrings {
       cancel: String(
         localized: "Cancel",
         comment: "The button that closes a value edited in place without saving it."))
+  }
+
+  /// SignaturePad's `messages`: its two controls, its hint and its two states
+  /// (`design/components/signature-pad.md`).
+  static var signaturePadMessages: PMSignaturePadMessages {
+    PMSignaturePadMessages(
+      clear: String(
+        localized: "Clear",
+        comment: "The button that removes the whole signature from a signature pad."),
+      undo: String(
+        localized: "Undo",
+        comment: "The button that removes the last stroke drawn on a signature pad."),
+      hint: String(
+        localized: "Sign here",
+        comment: "Shown on the line of an empty signature pad, where the signature goes."),
+      empty: String(
+        localized: "Not signed",
+        comment: "The state of a signature pad that holds no signature."),
+      signed: String(
+        localized: "Signed",
+        comment: "The state of a signature pad that holds a signature."))
   }
 }

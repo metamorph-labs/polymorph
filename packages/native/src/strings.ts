@@ -1768,6 +1768,18 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     comment: 'A score shown as stars: what is rated, the score, and the most it can be.',
   },
   {
+    name: 'testimonialRatingLabel',
+    spec: 'design/components/testimonial.md',
+    doc: "Testimonial's `ratingLabel`: its rating's spoken sentence.",
+    english: 'Rating: {value} out of {max}',
+    parameters: [
+      { name: 'value', type: 'string' },
+      { name: 'max', type: 'string' },
+    ],
+    comment:
+      'A customer’s score shown as stars beside their quote: the score, and the most it can be.',
+  },
+  {
     name: 'countdownMark',
     spec: 'design/components/countdown.md',
     doc: "Countdown's `messages.mark`: the line said at one minute and at ten seconds left.",
@@ -1823,6 +1835,49 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
         doc: 'The cancel control’s name.',
         english: 'Cancel',
         comment: 'The button that closes a value edited in place without saving it.',
+      },
+    ],
+  },
+  {
+    name: 'signaturePadMessages',
+    type: 'SignaturePadMessages',
+    spec: 'design/components/signature-pad.md',
+    doc: "SignaturePad's `messages`: its two controls, its hint and its two states.",
+    fields: [
+      {
+        name: 'clear',
+        spec: 'design/components/signature-pad.md',
+        doc: 'The control that removes every stroke.',
+        english: 'Clear',
+        comment: 'The button that removes the whole signature from a signature pad.',
+      },
+      {
+        name: 'undo',
+        spec: 'design/components/signature-pad.md',
+        doc: 'The control that removes the last stroke.',
+        english: 'Undo',
+        comment: 'The button that removes the last stroke drawn on a signature pad.',
+      },
+      {
+        name: 'hint',
+        spec: 'design/components/signature-pad.md',
+        doc: 'Shown on the line while the pad is empty.',
+        english: 'Sign here',
+        comment: 'Shown on the line of an empty signature pad, where the signature goes.',
+      },
+      {
+        name: 'empty',
+        spec: 'design/components/signature-pad.md',
+        doc: 'Said while the pad holds no stroke.',
+        english: 'Not signed',
+        comment: 'The state of a signature pad that holds no signature.',
+      },
+      {
+        name: 'signed',
+        spec: 'design/components/signature-pad.md',
+        doc: 'Said while it holds one.',
+        english: 'Signed',
+        comment: 'The state of a signature pad that holds a signature.',
       },
     ],
   },

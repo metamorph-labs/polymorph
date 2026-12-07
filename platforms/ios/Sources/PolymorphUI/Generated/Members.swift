@@ -4191,6 +4191,39 @@ extension PMSettingsRow.Group {
   }
 }
 
+extension PMSignaturePad {
+  /// SignaturePad from its props, as arguments: the fields of `PMSignaturePadProps`.
+  public init(
+    label: String,
+    value: [PMSignatureStroke]? = nil,
+    defaultValue: [PMSignatureStroke]? = nil,
+    onChange: (@MainActor ([PMSignatureStroke]) -> Void)? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    readOnly: Bool? = nil,
+    invalid: Bool? = nil,
+    messages: PMSignaturePadMessages? = nil,
+    id: String? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil
+  ) {
+    self.init(props: PMSignaturePadProps(
+      label: label,
+      value: value,
+      defaultValue: defaultValue,
+      onChange: onChange,
+      size: size,
+      disabled: disabled,
+      readOnly: readOnly,
+      invalid: invalid,
+      messages: messages,
+      id: id,
+      ariaDescribedby: ariaDescribedby,
+      ariaLabelledby: ariaLabelledby
+    ))
+  }
+}
+
 extension PMSkeleton {
   /// Skeleton from its props, as arguments: the fields of `PMSkeletonProps`.
   public init(
@@ -4855,6 +4888,31 @@ extension PMTagInput {
       ariaLabel: ariaLabel,
       ariaLabelledby: ariaLabelledby,
       ariaRequired: ariaRequired
+    ))
+  }
+}
+
+extension PMTestimonial {
+  /// Testimonial from its props, as arguments: the fields of `PMTestimonialProps`.
+  public init(
+    quote: String,
+    name: String,
+    role: String? = nil,
+    src: String? = nil,
+    rating: Double? = nil,
+    href: String? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil,
+    ratingLabel: (@MainActor (String, String) -> String)? = nil
+  ) {
+    self.init(props: PMTestimonialProps(
+      quote: quote,
+      name: name,
+      role: role,
+      src: src,
+      rating: rating,
+      href: href,
+      onNavigate: onNavigate,
+      ratingLabel: ratingLabel
     ))
   }
 }

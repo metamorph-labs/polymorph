@@ -124,6 +124,7 @@ val PMRenderings.names: List<String>
         "Separator",
         "SettingsPage",
         "SettingsRow",
+        "SignaturePad",
         "Skeleton",
         "Slider",
         "SourceList",
@@ -140,6 +141,7 @@ val PMRenderings.names: List<String>
         "TableOfContents",
         "Tabs",
         "TagInput",
+        "Testimonial",
         "Text",
         "Textarea",
         "TimeInput",
@@ -2965,6 +2967,28 @@ fun PMSettingsRowGroup(
 }
 
 /**
+ * SignaturePad, drawn by `PMSignaturePad` from its props given as arguments: the properties of
+ * `PMSignaturePadProps`.
+ */
+@Composable
+fun PMSignaturePad(
+    label: String,
+    value: List<PMSignatureStroke>? = null,
+    defaultValue: List<PMSignatureStroke>? = null,
+    onChange: ((List<PMSignatureStroke>) -> Unit)? = null,
+    size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    readOnly: Boolean? = null,
+    invalid: Boolean? = null,
+    messages: PMSignaturePadMessages? = null,
+    id: String? = null,
+    ariaDescribedby: String? = null,
+    ariaLabelledby: String? = null,
+) {
+    PMSignaturePad.Render(PMSignaturePadProps(label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled, readOnly = readOnly, invalid = invalid, messages = messages, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby))
+}
+
+/**
  * Skeleton, drawn by `PMSkeleton` from its props given as arguments: the properties of
  * `PMSkeletonProps`.
  */
@@ -3409,6 +3433,24 @@ fun PMTagInput(
     ariaRequired: Boolean? = null,
 ) {
     PMTagInput.Render(PMTagInputProps(value = value, defaultValue = defaultValue, onChange = onChange, placeholder = placeholder, validate = validate, max = max, size = size, onBlur = onBlur, disabled = disabled, invalid = invalid, name = name, id = id, removeLabel = removeLabel, countLabel = countLabel, removedLabel = removedLabel, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * Testimonial, drawn by `PMTestimonial` from its props given as arguments: the properties of
+ * `PMTestimonialProps`.
+ */
+@Composable
+fun PMTestimonial(
+    quote: String,
+    name: String,
+    role: String? = null,
+    src: String? = null,
+    rating: Double? = null,
+    href: String? = null,
+    onNavigate: ((String) -> Unit)? = null,
+    ratingLabel: ((String, String) -> String)? = null,
+) {
+    PMTestimonial.Render(PMTestimonialProps(quote = quote, name = name, role = role, src = src, rating = rating, href = href, onNavigate = onNavigate, ratingLabel = ratingLabel))
 }
 
 /**
