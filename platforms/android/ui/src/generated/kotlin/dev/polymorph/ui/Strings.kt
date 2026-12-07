@@ -811,6 +811,60 @@ data class PMStrings(
     val testimonialRatingLabel: (value: String, max: String) -> String =
         { value, max -> "Rating: ${value} out of ${max}" },
     /**
+     * EmojiPicker's `messages`: the row of categories' name and each built-in category's
+     * (`design/components/emoji-picker.md`).
+     */
+    val emojiPickerMessages: PMEmojiPickerMessages = PMEmojiPickerMessages(
+        categories = "Emoji categories",
+        smileys = "Smileys and emotion",
+        people = "People and body",
+        animals = "Animals and nature",
+        food = "Food and drink",
+        travel = "Travel and places",
+        activities = "Activities",
+        objects = "Objects",
+        symbols = "Symbols and flags",
+    ),
+    /**
+     * Reactions' `messages.add`: the add button's name, and the picker's
+     * (`design/components/reactions.md`).
+     */
+    val reactionsAdd: String = "Add reaction",
+    /**
+     * Reactions' `messages.reaction` when the person reading is the only one who reacted
+     * (`design/components/reactions.md`).
+     */
+    val reactionsYou: (emoji: String) -> String = { emoji -> "You reacted with ${emoji}" },
+    /**
+     * Reactions' `messages.reaction` when the person reading did not react with the emoji
+     * (`design/components/reactions.md`).
+     */
+    val reactionsPeople: (count: Double, emoji: String) -> String =
+        { count, emoji -> if (count == 1.0) "${count.toInt()} person reacted with ${emoji}" else "${count.toInt()} people reacted with ${emoji}" },
+    /**
+     * Reactions' `messages.reaction` when the person reading reacted, with others
+     * (`design/components/reactions.md`).
+     */
+    val reactionsIncludingYou: (count: Double, emoji: String) -> String =
+        { count, emoji -> "${count.toInt()} people reacted with ${emoji}, including you" },
+    /**
+     * Reactions' `messages.names`: the last item of who reacted, the people the app did not name
+     * (`design/components/reactions.md`).
+     */
+    val reactionsOthers: (count: Double) -> String =
+        { count -> if (count == 1.0) "${count.toInt()} other" else "${count.toInt()} others" },
+    /**
+     * Reactions' `messages.names` of two: who reacted, joined (`design/components/reactions.md`).
+     */
+    val reactionsNamesPair: (first: String, second: String) -> String =
+        { first, second -> "${first} and ${second}" },
+    /**
+     * Reactions' `messages.names` of three or more: who reacted, the last joined to the rest
+     * (`design/components/reactions.md`).
+     */
+    val reactionsNamesList: (names: String, last: String) -> String =
+        { names, last -> "${names}, and ${last}" },
+    /**
      * Countdown's `messages.mark`: the line said at one minute and at ten seconds left
      * (`design/components/countdown.md`).
      */

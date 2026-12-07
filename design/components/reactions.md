@@ -78,7 +78,8 @@ the trigger alone, and renders nothing when it takes no press.
 reader reads with the pressed state. When a reaction has `names`, a pill that takes a press shows
 `messages.names(names, count)` in a Tooltip on hover and focus, which describes the pill. A shown
 pill and a disabled one take no focus, so they show no tip. The counts are drawn as the app gives
-them, uncapped.
+them, uncapped. The default name says "You reacted with 👍" when the person reading is the only one, and
+"1 person reacted with 👍" for one other person.
 
 **Wrapping.** The row wraps at its container's width, the trigger after the last pill. A count
 that changes keeps its pill's width until it gains a digit, because the figures are tabular.

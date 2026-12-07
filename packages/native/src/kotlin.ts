@@ -27,6 +27,7 @@ import {
   type UnsupportedModel,
 } from './mapping'
 import { BRAND_DRAWINGS, type BrandDrawing } from '../../engine/src/icon/brands'
+import { emojiTable, type EmojiTableCategory } from './emoji'
 import { phoneCodes, phoneTrunkZero, wrapList, type PhoneCode } from './phones'
 import { viewBoxSize, WORDS } from './contracts'
 import { readRecipeNumbers, recipeSources, RECIPES, type RecipeNumber } from './recipes'
@@ -107,13 +108,15 @@ import {
  * `PMUnsupported<Member><Prop>` class, listed with its TypeScript type and the
  * reason, exactly as on iOS.
  *
- * Four files carry decisions made elsewhere rather than the props: `Strings.kt`
+ * Five files carry decisions made elsewhere rather than the props: `Strings.kt`
  * declares `PMStrings`, the English defaults the specs name (`strings.ts`);
  * `Recipes.kt` declares `PMRecipe`, the numbers the recipes write that the
  * members read (`recipes.ts`); `Brands.kt` holds each provider's mark, the
  * engine's `BRAND_DRAWINGS`, path for path, which the foundation's
- * `PMBrandMark` draws; and `Phones.kt` holds PhoneInput's calling codes, the
- * engine's table read through its own lookups (`phones.ts`).
+ * `PMBrandMark` draws; `Phones.kt` holds PhoneInput's calling codes, the
+ * engine's table read through its own lookups (`phones.ts`); and `Emoji.kt`
+ * holds EmojiPicker's built-in table, the engine's read through its own model
+ * (`emoji.ts`).
  */
 
 /** The command a generated file names as its writer. */
@@ -1024,6 +1027,32 @@ export function kotlinPhonesSource(
   ].join('\n')
 }
 
+/**
+ * `Emoji.kt`: EmojiPicker's built-in table, the engine's read through its own model
+ * (`emoji.ts`): each category's key, the glyph its tab shows and its emoji, in the engine's
+ * order. `PMEmojiPicker` reads it when the app passes no categories.
+ */
+export function kotlinEmojiSource(
+  categories: readonly EmojiTableCategory[] = emojiTable(),
+): string {
+  return [
+    header('from `packages/engine/src/conventions/emoji.ts`: the built-in emoji'),
+    ...doc(
+      'EmojiPicker’s built-in categories, in the engine’s order: the key of each one’s name in ' +
+        '`PMEmojiPickerMessages`, the emoji its tab shows, and its emoji in the order they are drawn.',
+      '',
+    ),
+    'internal val PMEmojiTable: List<Triple<String, String, List<String>>> = listOf(',
+    ...categories.flatMap(({ id, glyph, emojis }) => [
+      `${INDENT}Triple(${kotlinString(id)}, ${kotlinString(glyph)}, listOf(`,
+      ...wrapList(emojis.map(kotlinString), INDENT.repeat(2)),
+      `${INDENT})),`,
+    ]),
+    ')',
+    '',
+  ].join('\n')
+}
+
 export interface KotlinUnsupportedProp {
   member: string
   prop: string
@@ -1205,6 +1234,7 @@ export function generateKotlinContracts(
       'Catalogue.kt': catalogueFile,
       'Contracts.kt': contractsFile,
       'Fixtures.kt': fixturesFile,
+      'Emoji.kt': kotlinEmojiSource(),
       'Phones.kt': kotlinPhonesSource(),
       'Icons.kt': icons,
       'Members.kt': membersFile,

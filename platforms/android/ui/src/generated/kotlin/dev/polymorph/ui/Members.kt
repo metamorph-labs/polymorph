@@ -61,6 +61,7 @@ val PMRenderings.names: List<String>
         "DonutChart",
         "Drawer",
         "DurationInput",
+        "EmojiPicker",
         "EmptyState",
         "ErrorSummary",
         "EventCalendar",
@@ -115,6 +116,7 @@ val PMRenderings.names: List<String>
         "RadarChart",
         "RadioGroup",
         "Rating",
+        "Reactions",
         "ReasoningDisclosure",
         "RecordButton",
         "RelativeTime",
@@ -1577,6 +1579,20 @@ fun PMDurationInput(
 }
 
 /**
+ * EmojiPicker, drawn by `PMEmojiPicker` from its props given as arguments: the properties of
+ * `PMEmojiPickerProps`.
+ */
+@Composable
+fun PMEmojiPicker(
+    label: String,
+    onSelect: ((String) -> Unit)? = null,
+    categories: List<PMEmojiCategory>? = null,
+    messages: PMEmojiPickerMessages? = null,
+) {
+    PMEmojiPicker.Render(PMEmojiPickerProps(label = label, onSelect = onSelect, categories = categories, messages = messages))
+}
+
+/**
  * EmptyState, drawn by `PMEmptyState` from its props given as arguments: the properties of
  * `PMEmptyStateProps`.
  */
@@ -2804,6 +2820,21 @@ fun PMRating(
     ariaRequired: Boolean? = null,
 ) {
     PMRating.Render(PMRatingProps(label = label, value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, max = max, readOnly = readOnly, disabled = disabled, invalid = invalid, size = size, name = name, locale = locale, messages = messages, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * Reactions, drawn by `PMReactions` from its props given as arguments: the properties of
+ * `PMReactionsProps`.
+ */
+@Composable
+fun PMReactions(
+    label: String,
+    reactions: List<PMReaction>,
+    onToggle: ((String) -> Unit)? = null,
+    disabled: Boolean? = null,
+    messages: PMReactionsMessages? = null,
+) {
+    PMReactions.Render(PMReactionsProps(label = label, reactions = reactions, onToggle = onToggle, disabled = disabled, messages = messages))
 }
 
 /**

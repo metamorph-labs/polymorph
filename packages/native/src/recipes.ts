@@ -728,6 +728,28 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     doc: "A disabled Button's count's opacity, beside its grey label.",
   },
   {
+    name: 'emojiPickerRows',
+    recipes: ['controls/emoji-picker.module.css'],
+    pattern: /\.grid \{[^}]*?max-block-size: calc\(var\(--pm-control-height-sm\) \* (\d*\.?\d+)\)/,
+    unit: 'fraction',
+    doc: "The rows an EmojiPicker's grid shows before it scrolls, as a multiple of its cell's height; the half row says it scrolls.",
+  },
+  {
+    name: 'emojiPickerColumns',
+    root: 'packages/engine/src',
+    recipes: ['conventions/emoji.ts'],
+    pattern: /export const EMOJI_COLUMNS = (\d+)/,
+    unit: 'count',
+    doc: "The emoji in a row of an EmojiPicker's grid where its width holds them, the engine's `EMOJI_COLUMNS`.",
+  },
+  {
+    name: 'reactionsEmojiDisabledOpacity',
+    recipes: ['controls/reactions.module.css'],
+    pattern: /\.pill:disabled \.emoji \{[^}]*?opacity: (\d*\.?\d+);/,
+    unit: 'fraction',
+    doc: "A disabled Reactions pill's emoji's opacity, desaturated beside its grey count.",
+  },
+  {
     name: 'conversationOneColumnBelow',
     ...conversationPage,
     pattern: /const ONE_COLUMN_BELOW_REM = (\d+)/,

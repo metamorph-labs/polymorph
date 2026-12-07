@@ -1943,6 +1943,9 @@ gate"): what each prop becomes is resolved once for both platforms, in
 - `Phones.swift`: PhoneInput's calling codes, the engine's table (`phone.ts`) read through its own
   lookups by `packages/native/src/phones.ts`: each code and the regions that dial it, its main
   region first, and the regions that dial a trunk zero, which the foundation's `PMPhones` reads.
+- `Emoji.swift`: EmojiPicker's default categories, the engine's table (`emojiPickerModel` in
+  `conventions/emoji.ts`) read by `packages/native/src/emoji.ts`: each category's id, its tab's
+  glyph and its emoji in order, which the member names through `PMStrings`.
 
 The mapping, from the type the registry prints:
 
@@ -2347,6 +2350,8 @@ hand, for every member the Android platform map marks `native` or `adapted`:
   `BRAND_DRAWINGS`.
 - `Phones.kt`: PhoneInput's calling codes and the regions that dial a trunk zero, from the
   engine's table, as `Phones.swift` holds them.
+- `Emoji.kt`: EmojiPicker's default categories, from the engine's table, as `Emoji.swift` holds
+  them.
 
 The mapping is the Swift one's, from the same resolution, written in Kotlin:
 

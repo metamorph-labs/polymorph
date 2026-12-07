@@ -639,6 +639,62 @@ class BehaviourTest {
     }
 
     /**
+     * EmojiPicker draws nothing with no emoji to offer, and Reactions draws
+     * nothing when it is shown only and holds no reaction. A row that takes a
+     * press draws its add button alone.
+     */
+    @Test
+    fun anEmojiPickerWithNoEmojiAndAShownRowWithNoReactionDrawNothing() = runComposeUiTest {
+        setContent {
+            Scene {
+                Column {
+                    PMEmojiPicker(label = "Choose an emoji", onSelect = {}, categories = emptyList())
+                    PMReactions(label = "Reactions", reactions = emptyList())
+                }
+            }
+        }
+        onAllNodes(member("EmojiPicker")).assertCountEquals(0)
+        onAllNodes(member("Reactions")).assertCountEquals(0)
+    }
+
+    /**
+     * A press on a pill reports its emoji. A choice in the picker the add
+     * button opens closes it and reports the emoji, and a choice the reader
+     * has already reacted with closes it and reports nothing, so the picker
+     * never takes a reaction away.
+     */
+    @Test
+    fun aReactionPillAndThePickerReportTheEmoji() = runComposeUiTest {
+        val toggled = mutableListOf<String>()
+        setContent {
+            Scene {
+                PMReactions(
+                    label = "Reactions",
+                    reactions = listOf(PMReaction(emoji = "😀", count = 1.0, reacted = true), PMReaction(emoji = "🎉", count = 2.0)),
+                    onToggle = { toggled += it },
+                )
+            }
+        }
+        onNode(hasContentDescription("2 people reacted with 🎉")).performClick()
+        assertEquals(listOf("🎉"), toggled)
+
+        onNode(button("Add reaction")).performClick()
+        waitForIdle()
+        onAllNodes(member("EmojiPicker")).assertCountEquals(1)
+        onAllNodes(hasText("😀", substring = false) and hasClickAction() and hasAnyAncestor(member("EmojiPicker"))).onFirst().performClick()
+        waitForIdle()
+        onAllNodes(member("EmojiPicker")).assertCountEquals(0)
+        assertEquals(listOf("🎉"), toggled)
+
+        onNode(button("Add reaction")).performClick()
+        waitForIdle()
+        onAllNodes(hasText("😂", substring = false) and hasClickAction() and hasAnyAncestor(member("EmojiPicker"))).onFirst().performClick()
+        waitForIdle()
+        onAllNodes(member("EmojiPicker")).assertCountEquals(0)
+        assertEquals(listOf("🎉", "😂"), toggled)
+    }
+
+    /**
      * CursorPagination's `disabled` is the app's hold: both directions are
      * disabled, and they come back when the hold ends. A direction the list
      * has no cursor for stays disabled either way.

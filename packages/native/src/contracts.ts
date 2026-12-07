@@ -32,6 +32,7 @@ import {
 } from './strings'
 import { lex } from './swift-source'
 import { BRAND_DRAWINGS, type BrandDrawing } from '../../engine/src/icon/brands'
+import { emojiTable, type EmojiTableCategory } from './emoji'
 import { phoneCodes, phoneTrunkZero, wrapList, type PhoneCode } from './phones'
 
 export {
@@ -132,7 +133,7 @@ export {
  * read, so `contracts.test.ts` counts the opaque types and holds every member
  * with a rendering to using none.
  *
- * Four files carry decisions made elsewhere rather than the props.
+ * Five files carry decisions made elsewhere rather than the props.
  * `Strings.swift` declares `PMStrings`, the English defaults the specs name
  * (`SPEC_DEFAULTS` in `strings.ts`), each looked up through
  * `String(localized:comment:)` in the app's main bundle, so an app translates
@@ -142,6 +143,8 @@ export {
  * `BRAND_DRAWINGS`, path for path, which the foundation's `PMBrandMark` draws.
  * `Phones.swift` holds PhoneInput's calling codes, the engine's table read
  * through its own lookups (`phones.ts`), which the foundation's `PMPhones` reads.
+ * `Emoji.swift` holds EmojiPicker's built-in table, the engine's read through
+ * its own model (`emoji.ts`), which `PMEmojiPicker` reads.
  *
  * A union of unlike types has no Swift type, unless `UNIONS` names it: then it
  * is an enum of one case per branch, a payload-free case for a literal and a
@@ -975,6 +978,32 @@ export function swiftPhonesSource(
   ].join('\n')
 }
 
+/**
+ * `Emoji.swift`: EmojiPicker's built-in table, the engine's read through its own model
+ * (`emoji.ts`): each category's key, the glyph its tab shows and its emoji, in the engine's
+ * order. `PMEmojiPicker` reads it when the app passes no categories.
+ */
+export function swiftEmojiSource(categories: readonly EmojiTableCategory[] = emojiTable()): string {
+  return [
+    header('from `packages/engine/src/conventions/emoji.ts`: the built-in emoji'),
+    ...doc(
+      'EmojiPicker’s built-in categories, in the engine’s order: the key of each one’s name in ' +
+        '`PMEmojiPickerMessages`, the emoji its tab shows, and its emoji in the order they are drawn.',
+      '',
+    ),
+    'enum PMEmojiTable {',
+    '  static let categories: [(id: String, glyph: String, emojis: [String])] = [',
+    ...categories.flatMap(({ id, glyph, emojis }) => [
+      `    (${swiftString(id)}, ${swiftString(glyph)}, [`,
+      ...wrapList(emojis.map(swiftString), '      '),
+      '    ]),',
+    ]),
+    '  ]',
+    '}',
+    '',
+  ].join('\n')
+}
+
 /* -------------------------------------------------------------------------- */
 /* The view initialisers                                                      */
 /* -------------------------------------------------------------------------- */
@@ -1333,6 +1362,7 @@ export function generateContracts(
       'Catalogue.swift': catalogueFile,
       'Contracts.swift': contractsFile,
       'Fixtures.swift': fixturesFile,
+      'Emoji.swift': swiftEmojiSource(),
       'Phones.swift': swiftPhonesSource(),
       ...(views === undefined ? {} : { 'Members.swift': swiftViewsSource(models, views) }),
       ...(recipes === undefined ? {} : { 'Recipes.swift': swiftRecipesSource(recipes) }),

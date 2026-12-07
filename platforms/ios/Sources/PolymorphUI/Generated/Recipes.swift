@@ -350,6 +350,18 @@ enum PMRecipe {
   /// `controls/button.module.css`.
   static let buttonCountDisabledOpacity: CGFloat = 0.5
 
+  /// The rows an EmojiPicker's grid shows before it scrolls, as a multiple of its cell's height;
+  /// the half row says it scrolls. 5.5, from `controls/emoji-picker.module.css`.
+  static let emojiPickerRows: CGFloat = 5.5
+
+  /// The emoji in a row of an EmojiPicker's grid where its width holds them, the engine's
+  /// `EMOJI_COLUMNS`. 8, from `packages/engine/src/conventions/emoji.ts`.
+  static let emojiPickerColumns: Int = 8
+
+  /// A disabled Reactions pill's emoji's opacity, desaturated beside its grey count. 0.5, from
+  /// `controls/reactions.module.css`.
+  static let reactionsEmojiDisabledOpacity: CGFloat = 0.5
+
   /// The page width below which ConversationPage is one column and its aside opens from the header,
   /// the web's `ONE_COLUMN_BELOW_REM`. 48rem, from
   /// `packages/react-ui/src/archetypes/ConversationPage.tsx`.
