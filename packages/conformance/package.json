@@ -52,6 +52,7 @@
     "./app-shell-fold": "./src/app-shell-fold.ts",
     "./app-shell-resize": "./src/app-shell-resize.ts",
     "./audio-player": "./src/audio-player.ts",
+    "./video-player": "./src/video-player.ts",
     "./record-button": "./src/record-button.ts",
     "./phone-input": "./src/phone-input.ts",
     "./donut-centre": "./src/donut-centre.ts",

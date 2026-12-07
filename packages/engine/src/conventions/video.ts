@@ -18,14 +18,7 @@ export const VIDEO_VOLUME_STEP = 10
 
 /** What a key pressed inside a VideoPlayer asks the player to do. */
 export type VideoKeyAction =
-  | 'toggle'
-  | 'back'
-  | 'forward'
-  | 'louder'
-  | 'quieter'
-  | 'mute'
-  | 'fullscreen'
-  | 'captions'
+  'toggle' | 'back' | 'forward' | 'louder' | 'quieter' | 'mute' | 'fullscreen' | 'captions'
 
 /** The keys a player handles by their letter, in either case. */
 const LETTERS: Readonly<Record<string, VideoKeyAction>> = {

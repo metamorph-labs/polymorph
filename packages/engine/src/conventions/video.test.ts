@@ -155,8 +155,28 @@ describe('bufferedEnd', () => {
     }) as unknown as HTMLMediaElement
 
   it('is the end of the range the position is in', () => {
-    expect(bufferedEnd(video([[0, 4], [10, 20]], 2))).toBe(4)
-    expect(bufferedEnd(video([[0, 4], [10, 20]], 12))).toBe(20)
+    expect(
+      bufferedEnd(
+        video(
+          [
+            [0, 4],
+            [10, 20],
+          ],
+          2,
+        ),
+      ),
+    ).toBe(4)
+    expect(
+      bufferedEnd(
+        video(
+          [
+            [0, 4],
+            [10, 20],
+          ],
+          12,
+        ),
+      ),
+    ).toBe(20)
   })
 
   it('is the position where nothing is held there', () => {

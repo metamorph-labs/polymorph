@@ -454,6 +454,19 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     toggle: ':scope [data-member="audio-player"] button',
     scrubber: ':scope [data-member="audio-player"] [data-member="slider"] [tabindex="0"]',
   },
+  // The toggle is the bar's first Button. Mute comes just before the volume slider, the captions
+  // toggle just after it, and the full-screen toggle last, found by place and not by
+  // `aria-pressed`, which the agent's evidence reads.
+  VideoPlayer: {
+    toggle: ':scope [data-member="video-player"] [data-video-player-part="controls"] button',
+    scrubber:
+      ':scope [data-member="video-player"] [data-video-player-part="scrubber"] [tabindex="0"]',
+    volume: ':scope [data-member="video-player"] [data-video-player-part="volume"] [tabindex="0"]',
+    mute: ':scope [data-member="video-player"] button:has(+ [data-video-player-part="volume"])',
+    captions: ':scope [data-member="video-player"] [data-video-player-part="volume"] + button',
+    fullscreen:
+      ':scope [data-member="video-player"] [data-video-player-part="volume"] ~ button:last-child',
+  },
 
   /* charts --------------------------------------------------------------------- */
   // A legend key: a button of the list that is the figure's own child. The twin's toggle is a
@@ -711,6 +724,8 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   SplitPane: ['onRatioChange', 'onCommit'],
   // A press on the Button starts the recording, which the media element reports as `play`.
   AudioPlayer: ['onPlay'],
+  // A press or a key on the toggle starts the video, which the media element reports as `play`.
+  VideoPlayer: ['onPlay'],
   // A press calls one of the two, by whether the application is recording.
   RecordButton: ['onStart', 'onStop'],
   // Enter on a mark guards the change a press would report.

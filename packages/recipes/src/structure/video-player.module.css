@@ -1,16 +1,261 @@
 /* VideoPlayer — `design/components/video-player.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
- *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * The picture in a box that keeps its ratio, and the controls on a bar over
+ * the bottom of it. The Buttons, the Sliders and the Spinner bring their own
+ * recipes, so this file lays out the box and the bar, draws the time, the
+ * captions, the failure words and the stretch the browser holds, and fades
+ * the bar. Every part drawn over the picture sits on the overlay surface,
+ * because the picture under it can be any colour, and the surface is what its
+ * contrast is measured on, as Lightbox's controls are. */
 
 .root {
+  /* What the scrubber's thumb has played and what the browser holds, in
+     percent of the length, as data the member writes inline. */
+  --pm-video-player-played: 0;
+  --pm-video-player-held: 0;
+
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+
+  /* The control row drops the volume slider in a narrow player, so the
+     player is the container its width is read from. */
+  container-type: inline-size;
+}
+
+/* The pointer goes with the controls while the video plays. */
+.root[data-controls='hidden'] {
+  cursor: none;
+}
+
+/* The box the picture plays in. Its ratio is set inline from the props, so it
+   holds its height before the video loads. Its fill shows where the video
+   does not reach, as Image's placeholder fills a frame. */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  overflow: hidden;
+  background: var(--pm-bg-subtle);
+}
+
+/* The whole picture inside the box, never cropped or stretched. */
+.video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+/* Full screen: the player fills the screen and the picture fills the player.
+   The box draws no fill, so the browser's dark backdrop is the letterbox. */
+.root:fullscreen {
   display: flex;
   flex-direction: column;
-  gap: var(--pm-space-3);
+  justify-content: center;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.root:fullscreen .stage {
+  block-size: 100%;
+  background: none;
+}
+
+/* The spinner while the video waits for data, and the failure words, centred
+   over the picture, each on the overlay surface. Positioned, so each paints
+   over the video, which is positioned too and comes first. */
+.busy,
+.failure {
+  position: relative;
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  background: var(--pm-bg-overlay);
+  border: 1px solid var(--pm-border-subtle);
+  box-shadow: var(--pm-shadow-transient);
+}
+
+.busy {
+  padding: var(--pm-space-2);
+  color: var(--pm-text-secondary);
+  border-radius: var(--pm-radius-pill);
+}
+
+/* The glyph takes the danger text colour, which the pairing checks hold on
+   every `bg.*` surface, and the words stay secondary, as in AudioPlayer. */
+.failure {
+  gap: var(--pm-space-2);
+  max-inline-size: calc(100% - var(--pm-space-4) * 2);
+  padding: var(--pm-space-2) var(--pm-space-3);
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-secondary);
+  border-radius: var(--pm-radius-md);
+}
+
+.failureGlyph {
+  display: inline-flex;
+  flex: none;
+  color: var(--pm-danger-text);
+}
+
+/* The captions and the controls, stacked against the bottom of the picture.
+   The stack takes no presses itself, so a press beside the captions reaches
+   the picture. */
+.overlay {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-space-2);
+  align-items: center;
+  pointer-events: none;
+}
+
+/* The words of what is said, above the controls, so the bar never covers
+   them. A cue's own line breaks are kept. */
+.captions {
+  max-inline-size: calc(100% - var(--pm-space-4) * 2);
+  margin: 0;
+  padding: var(--pm-space-1) var(--pm-space-3);
+  font-family: var(--pm-text-md-family);
+  font-size: var(--pm-text-md-size);
+  font-weight: var(--pm-text-md-weight);
+  line-height: var(--pm-text-md-line-height);
+  letter-spacing: var(--pm-text-md-tracking);
+  color: var(--pm-text-primary);
+  text-align: center;
+  white-space: pre-line;
+  background: var(--pm-bg-overlay);
+  border-radius: var(--pm-radius-sm);
+}
+
+/* The bar: the scrubber over the row of Buttons, on the overlay surface
+   across the bottom of the picture. It fades while the video plays and
+   nobody points at it or works it from the keyboard. */
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  padding: 0 var(--pm-space-3) var(--pm-space-2);
+  pointer-events: auto;
+  background: var(--pm-bg-overlay);
+  border-block-start: 1px solid var(--pm-border-subtle);
+  transition: opacity var(--pm-motion-duration-surface) var(--pm-motion-easing-standard);
+}
+
+/* Faded, and out of the pointer's way, but still in the document: a Tab into
+   the player reaches the toggle, and keyboard focus inside brings the bar
+   back. The fade moves nothing, so reduced motion leaves it as it is, and at
+   motion `none` the duration is zero. */
+.root[data-controls='hidden'] .controls {
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* The scrubber across the whole bar, and the stretch the browser holds drawn
+   over its track. */
+.scrubber {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+}
+
+/* What the browser holds, from just past the thumb to the end of the held
+   stretch. It is drawn over the Slider's track, so it starts past the thumb
+   and past the room the thumb's focus mark takes, and never covers either.
+   Slider places its thumb inside the track's ends: the thumb's centre is at
+   the played percentage plus half the thumb's width at the start, falling to
+   minus half at the end, so its trailing edge is at the played percentage
+   plus the thumb's width times what is left to play. The thumb is
+   `--pm-space-5` wide, in Slider's recipe. The fill is the grey Slider gives
+   a disabled range: there, and not yet played. */
+.held {
+  --pm-video-player-start: calc(
+    var(--pm-video-player-played) * 100% / 100 + var(--pm-space-5) *
+      (1 - var(--pm-video-player-played) / 100) + var(--pm-space-1) + var(--pm-focus-width)
+  );
+
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--pm-video-player-start);
+  inline-size: max(
+    0px,
+    calc(var(--pm-video-player-held) * 100% / 100 - var(--pm-video-player-start))
+  );
+  block-size: var(--pm-space-2);
+  margin-block: auto;
+  pointer-events: none;
+  background: var(--pm-border-default);
+  border-radius: var(--pm-radius-pill);
+}
+
+/* The toggle and the time at the start, the rest at the end. */
+.row {
+  display: flex;
+  gap: var(--pm-space-2);
+  align-items: center;
+  min-inline-size: 0;
+}
+
+/* The elapsed and the total time, as AudioPlayer draws them: the theme's
+   tabular figures keep the digits' width while the clock moves. */
+.time {
+  display: inline-flex;
+  flex: none;
+  gap: var(--pm-space-1);
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  font-variant-numeric: var(--pm-font-numeric);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-secondary);
+  white-space: nowrap;
+}
+
+.divider {
+  color: var(--pm-text-muted);
+}
+
+.end {
+  display: flex;
+  gap: var(--pm-space-1);
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+/* The volume slider beside the mute toggle, as wide as a short track. */
+.volume {
+  display: flex;
+  inline-size: var(--pm-space-10);
+}
+
+/* In a narrow player the volume slider leaves the row first: the mute toggle
+   and the device's own volume remain, and the arrow keys still change it. */
+@container (width < 24rem) {
+  .volume {
+    display: none;
+  }
+}
+
+/* Glass (`depth: glass`): each surface over the picture is Dialog's glass
+   pane, as Lightbox's controls are. */
+@container style(--pm-axis-depth: glass) {
+  .busy,
+  .failure,
+  .captions,
+  .controls {
+    background: var(--pm-material-surface);
+    backdrop-filter: blur(var(--pm-material-blur)) saturate(var(--pm-material-saturate));
+  }
 }
