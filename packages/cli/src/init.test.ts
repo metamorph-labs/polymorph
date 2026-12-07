@@ -379,6 +379,11 @@ describe('the plan from the published tools', () => {
         `npx -y ${TOOLS_NAME}@^${registry.version} validate <file>`,
       )
       expect(agents, framework).toContain('`npm run lint` runs the same red rules')
+      // Every app init writes has a typecheck and a build, so the text names all three checks.
+      expect(agents, framework).toContain(
+        'A change is done when `npm run typecheck`, `npm run lint` and `npm run build` pass.',
+      )
+      expect(agents, framework).toContain('Only the typecheck catches a prop')
     }
   })
 

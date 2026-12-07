@@ -119,6 +119,23 @@ export interface AgentOptions {
   mcp: Program
   /** The project's lint, or `null` when its `package.json` has no `lint` script. */
   lint: ProjectLint | null
+  /**
+   * The project's typecheck and build, as commands in its package manager. Absent, or with
+   * neither, the texts name no check beyond the lint and the red rules.
+   */
+  checks?: ProjectChecks
+}
+
+/**
+ * The project's typecheck and build, each `null` when its `package.json` has no script of that
+ * name. The red rules do not read types, so a prop a member does not take passes `validate` and
+ * `check` and fails only the typecheck.
+ */
+export interface ProjectChecks {
+  /** `npm run typecheck`, in the project's package manager. */
+  typecheck: string | null
+  /** `npm run build`, in the project's package manager. */
+  build: string | null
 }
 
 /** A project's lint command, and whether there is evidence that it runs the red rules. */
@@ -484,7 +501,21 @@ function agentsText(
     options.framework === 'elements'
       ? ''
       : ' `check` runs the red rules over a directory whatever the lint config holds.'
-  lines.push(bullet(`The tools run from a shell, and answer for this release.${check}${lint}`), '')
+  const typecheck = options.checks?.typecheck ?? null
+  const done = [typecheck, options.lint?.command ?? null, options.checks?.build ?? null].filter(
+    (command): command is string => command !== null,
+  )
+  const passes =
+    done.length === 0
+      ? ''
+      : ` A change is done when ${listed(done.map((command) => `\`${command}\``))} pass.` +
+        (typecheck === null || options.framework === 'elements'
+          ? ''
+          : ' Only the typecheck catches a prop a member does not take.')
+  lines.push(
+    bullet(`The tools run from a shell, and answer for this release.${check}${lint}${passes}`),
+    '',
+  )
   const commands = [
     [`card${framework}`, 'the card'],
     [`search <words>${framework}`, 'find a member; `component <Name>` reads one'],
@@ -1109,14 +1140,41 @@ function eslintLoadsRedRules(root: string): boolean {
  * evidence, because a project's own lint may load none of them.
  */
 export function projectLint(root: string, fallback: PackageManagerName): ProjectLint | null {
-  const manifest = packageManifest(root)
-  const scripts = manifest?.['scripts'] as Record<string, unknown> | undefined
-  if (typeof scripts?.['lint'] !== 'string') return null
+  const scripts = projectScripts(root)
+  if (typeof scripts['lint'] !== 'string') return null
+  return {
+    command: runScript(projectManager(root, fallback), 'lint'),
+    redRules: eslintLoadsRedRules(root),
+  }
+}
+
+/**
+ * The project's typecheck and build, for the `typecheck` and `build` scripts its `package.json`
+ * has, in the package manager `projectLint` reads.
+ */
+export function projectChecks(root: string, fallback: PackageManagerName): ProjectChecks {
+  const scripts = projectScripts(root)
+  const manager = projectManager(root, fallback)
+  const run = (script: string) =>
+    typeof scripts[script] === 'string' ? runScript(manager, script) : null
+  return { typecheck: run('typecheck'), build: run('build') }
+}
+
+/** The `scripts` of the project's `package.json`, empty when it has none. */
+function projectScripts(root: string): Record<string, unknown> {
+  const scripts = packageManifest(root)?.['scripts']
+  return typeof scripts === 'object' && scripts !== null ? (scripts as Record<string, unknown>) : {}
+}
+
+/**
+ * The package manager its lockfile or its `packageManager` field names, else `fallback`.
+ */
+function projectManager(root: string, fallback: PackageManagerName): PackageManagerName {
   const locked = LOCKFILES.find(([file]) => existsSync(resolve(root, file)))?.[1]
-  const declared = String(manifest?.['packageManager'] ?? '').split('@')[0] as PackageManagerName
-  const manager =
-    locked ?? (['npm', 'pnpm', 'yarn', 'bun'].includes(declared) ? declared : fallback)
-  return { command: runScript(manager, 'lint'), redRules: eslintLoadsRedRules(root) }
+  const declared = String(packageManifest(root)?.['packageManager'] ?? '').split(
+    '@',
+  )[0] as PackageManagerName
+  return locked ?? (['npm', 'pnpm', 'yarn', 'bun'].includes(declared) ? declared : fallback)
 }
 
 /* -------------------------------------------------------------------------- */

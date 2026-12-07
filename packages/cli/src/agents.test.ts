@@ -22,6 +22,7 @@ import {
   DEFAULT_HARNESSES,
   HARNESSES,
   planAgents,
+  projectChecks,
   projectLint,
   readAgentRecord,
   type AgentOptions,
@@ -764,6 +765,34 @@ describe('the always-loaded text', () => {
     expect(none).toContain(check)
   })
 
+  it('names the project’s typecheck, lint and build as the checks a change passes', () => {
+    const text = (checks?: AgentOptions['checks'], lint: ProjectLint | null = RULES_LINT) =>
+      (
+        planAgents(registry, { ...options('react', 'published', lint), checks }).steps[0]?.piece ??
+        ''
+      ).replace(/\s+/g, ' ')
+    const all = text({ typecheck: 'npm run typecheck', build: 'npm run build' })
+    expect(all).toContain(
+      'A change is done when `npm run typecheck`, `npm run lint` and `npm run build` pass.',
+    )
+    expect(all).toContain('Only the typecheck catches a prop a member does not take.')
+    const noTypes = text({ typecheck: null, build: 'pnpm build' })
+    expect(noTypes).toContain('A change is done when `npm run lint` and `pnpm build` pass.')
+    expect(noTypes).not.toContain('typecheck')
+    expect(text(undefined, null)).not.toContain('A change is done')
+  })
+
+  it('reads the typecheck and build scripts a project has, in its package manager', () => {
+    const both = project({
+      'package.json': '{ "scripts": { "typecheck": "tsc --noEmit", "build": "vite build" } }\n',
+      'pnpm-lock.yaml': '',
+    })
+    expect(projectChecks(both, 'npm')).toEqual({ typecheck: 'pnpm typecheck', build: 'pnpm build' })
+    const build = project({ 'package.json': '{ "scripts": { "build": "vite build" } }\n' })
+    expect(projectChecks(build, 'npm')).toEqual({ typecheck: null, build: 'npm run build' })
+    expect(projectChecks(project(), 'npm')).toEqual({ typecheck: null, build: null })
+  })
+
   it('finds the evidence that a project’s lint loads the red rules in its ESLint config', () => {
     const script = { 'package.json': '{ "scripts": { "lint": "eslint src" } }\n' }
     expect(projectLint(project(script), 'npm')).toEqual({
@@ -1164,9 +1193,11 @@ describe('init and agents', () => {
     const written = plan.steps.filter((step) => agentPaths.has(step.path))
     expect(written.map((step) => step.path).sort()).toEqual([...agentPaths].sort())
 
-    // The project `init` writes, with the files that decide the lint line and the framework.
+    // The project `init` writes, with the files that decide the checks and the framework.
     const decide = {
-      'package.json': '{ "name": "app", "scripts": { "lint": "eslint src" } }\n',
+      'package.json':
+        '{ "name": "app", "scripts": ' +
+        '{ "lint": "eslint src", "typecheck": "tsc --noEmit", "build": "vite build" } }\n',
       'package-lock.json': '{}\n',
       'eslint.config.js': freshEslintConfig(),
     }

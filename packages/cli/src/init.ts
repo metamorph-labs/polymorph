@@ -775,6 +775,11 @@ export default defineConfig({
           command: runScript(options.manager ?? DEFAULT_MANAGER[origin], 'lint'),
           redRules: true,
         },
+        // Every app `init` writes has a typecheck and a build script.
+        checks: {
+          typecheck: runScript(options.manager ?? DEFAULT_MANAGER[origin], 'typecheck'),
+          build: runScript(options.manager ?? DEFAULT_MANAGER[origin], 'build'),
+        },
       }),
     ),
     ...(template === undefined

@@ -11,6 +11,7 @@ import {
   orderHarnesses,
   planAgents,
   projectFramework,
+  projectChecks,
   projectLint,
   readAgentRecord,
   readHarnesses,
@@ -615,6 +616,7 @@ function agents(cli: Cli, items: string[], flags: Flags): Outcome {
     tools: toolsOf(cli.programs, cli.registry),
     mcp: cli.programs.mcp,
     lint: projectLint(cli.root, packageManagerOf(process.env, origin)),
+    checks: projectChecks(cli.root, packageManagerOf(process.env, origin)),
   })
   const result = applyAgents(cli.root, cli.registry, plan, previous, {
     force: flags.force,
