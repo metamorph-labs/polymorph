@@ -30,11 +30,15 @@ paste the start prompt. The agent asks a few questions about what you want to ma
 1. runs `polymorph init`, which writes a new app with Polymorph's components, a theme, the lint
    rules and the instructions an agent reads (`AGENTS.md`);
 2. installs what the app needs, which takes about a minute;
-3. builds the screens you asked for, and checks each one;
-4. starts the app and opens it.
+3. builds the screens you asked for;
+4. runs the app's own checks, its typecheck, its lint rules and its build, and fixes what they
+   report;
+5. starts the app and opens it. Where the agent app has a browser of its own, such as Claude's
+   desktop app, the prompt asks the agent to look at each screen at a phone's width and a
+   desktop's first.
 
 The app starts with navigation, a list page and a settings page with a light and dark switch. The
-agent changes them into your screens.
+agent changes them into your screens and keeps the switch.
 
 Most agent apps ask before the agent runs a command. Allow the ones that set up and start the
 app, such as `npx` and `npm`.

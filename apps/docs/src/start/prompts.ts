@@ -8,7 +8,12 @@
  * which needs no token and asks no questions, read the AGENTS.md it writes, build from the
  * members, check the work and open the app. `--template app` starts from a frame with navigation
  * and a light and dark switch, so the first thing the reader sees already has a look they can
- * change.
+ * change, and the prompt asks the agent to keep that switch.
+ *
+ * The checks are the app's own scripts. `validate` runs only the red rules, so a prop a member
+ * does not take passes it and fails the typecheck, and `render` draws a spec, not a screen
+ * written in code. So the prompt names the typecheck, the lint and the build, and asks the agent
+ * to look at each screen where it can open a browser.
  */
 
 import { TOOLS } from '../reference/install'
@@ -20,8 +25,9 @@ First, ask me a few short questions about what to make: who it's for, and what t
 Then:
 1. Make sure Node.js 24 or later is installed. If it isn't, install it for me or tell me how.
 2. In this folder, run: ${TOOLS} init my-app --template app
-3. Read my-app/AGENTS.md and follow it. Build every screen from Polymorph's components, and check each one with its validate and render tools.
-4. Start the app and open it so I can see it.
+3. Read my-app/AGENTS.md and follow it. Build every screen from Polymorph's components, and keep the light and dark switch the app starts with.
+4. Before you show me anything, run npm run typecheck, npm run lint and npm run build in my-app, and fix everything they report.
+5. Start the app and open it so I can see it. If you can open it in a browser yourself, first look at each screen at a phone's width and a desktop's, and fix anything that is empty, cut off or crowded.
 
 I'm not a developer, so explain what you do in plain words, and suggest what I could ask for next.`
 
