@@ -177,7 +177,8 @@
       "status": "native"
     },
     "EmojiPicker": {
-      "status": "native"
+      "status": "native",
+      "reason": "iOS has no emoji picker control. Messages answers with the emoji keyboard, which an app can open on its emoji plane only when the person has added that keyboard, so the picker is a grid of the same table drawn with LazyVGrid, under a row of category buttons, in the sheet its caller presents."
     },
     "EmptyState": {
       "status": "native"
@@ -374,7 +375,8 @@
       "reason": "SwiftUI has no rating control, so a set rating is a row of buttons drawing the star and star.fill symbols, and a shown rating is one image with an accessibility label."
     },
     "Reactions": {
-      "status": "native"
+      "status": "native",
+      "reason": "A wrapping row of toggle buttons. Touch has no hover, so who reacted is listed in a context menu a long press on a pill opens, in place of the web's tip."
     },
     "ReasoningDisclosure": {
       "status": "native"

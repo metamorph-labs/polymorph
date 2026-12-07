@@ -173,7 +173,8 @@
       "status": "native"
     },
     "EmojiPicker": {
-      "status": "native"
+      "status": "native",
+      "reason": "Android's framework has no emoji picker control, and AndroidX's EmojiPickerView cannot show a caller's own categories, so the picker is a grid of the same table drawn with LazyVerticalGrid, under a row of category tabs, in the sheet its caller presents."
     },
     "EmptyState": {
       "status": "native"
@@ -362,7 +363,8 @@
       "reason": "Compose has no rating control, so a set rating is a row of selectable icons in a selectableGroup, and a shown rating is one image with a content description."
     },
     "Reactions": {
-      "status": "native"
+      "status": "native",
+      "reason": "A wrapping row of toggle chips. Touch has no hover, so who reacted shows in Material's plain tooltip, which a long press on a pill opens, in place of the web's tip."
     },
     "ReasoningDisclosure": {
       "status": "native"
