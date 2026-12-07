@@ -22,13 +22,14 @@
 }
 
 /* The row keeps the height of the command it holds when the command leaves, so the list does not
-   move up as the last notification is read. */
+   move up as the last notification is read. The height counts the padding, because the box is
+   sized at its border. */
 .header {
   display: flex;
   gap: var(--pm-space-3);
   align-items: center;
   justify-content: space-between;
-  min-block-size: var(--pm-control-height-sm);
+  min-block-size: calc(var(--pm-control-height-sm) + var(--pm-space-3));
   padding-block-end: var(--pm-space-3);
 }
 
@@ -92,7 +93,8 @@
 }
 
 /* The rows that hold the list's place while its first window loads, with a List row's padding
-   and gap, so the list replaces them without a jump. */
+   and gap, so the list replaces them without a jump. A row starts past the unread dot's slot, so
+   its circle stands where the avatars do. */
 .placeholder {
   display: flex;
   flex-direction: column;
@@ -104,6 +106,9 @@
   gap: var(--pm-space-3);
   align-items: center;
   padding: var(--pm-space-3) max(var(--pm-space-4), var(--pm-surface-bleed));
+  padding-inline-start: calc(
+    max(var(--pm-space-4), var(--pm-surface-bleed)) + var(--pm-space-3) + var(--pm-space-2)
+  );
 }
 
 .placeholderText {

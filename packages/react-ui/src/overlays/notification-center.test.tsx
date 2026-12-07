@@ -158,11 +158,16 @@ describe('the rows', () => {
 describe('the header and the foot', () => {
   it('offers read-all while something is unread and onReadAll is given', async () => {
     render(<Inbox />)
+    const list = () =>
+      panel().querySelector('ul')!.getBoundingClientRect().top - panel().getBoundingClientRect().top
+    const before = list()
     await userEvent.click(within(panel()).getByRole('button', { name: 'Mark all as read' }))
     await vi.waitFor(() =>
       expect(within(panel()).queryByRole('button', { name: 'Mark all as read' })).toBeNull(),
     )
     expect(readControls()).toHaveLength(0)
+    // The header keeps the command's height, so the list does not move when it leaves.
+    expect(list()).toBe(before)
   })
 
   it('draws the empty state with nothing to show, and placeholder rows while the first window loads', () => {
