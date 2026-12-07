@@ -12,7 +12,7 @@ import {
   Stack,
   Text,
 } from '@polymorph/react-ui'
-import { useState } from 'react'
+import { useEffect, useReducer, useState } from 'react'
 import { DESIGNED_SYSTEMS } from 'virtual:polymorph-docs/counts'
 
 import { DemoFrame } from '../harness/DemoFrame'
@@ -34,7 +34,9 @@ import { DEMOS, type Demo } from './demos'
  * A look is chosen from outside the app, and the app is another document. Each app keeps its
  * theme choice in the browser's store under its own name (`storage` in its `theme.config.ts`),
  * and reads it before it paints. So a choice here writes those keys and loads the app again,
- * and the link to the app opens it in the look that was chosen.
+ * and the link to the app opens it in the look that was chosen. The panel shows what those keys
+ * hold, read again when the app writes them from its own Appearance panel, so the panel and the
+ * app never show two looks.
  *
  * The choices say the kind of product, because a reader looks for the one closest to their own,
  * and a demo's made-up name tells them nothing. One app shows at a time, so the page keeps its
@@ -55,6 +57,15 @@ interface Look {
 }
 
 const SYSTEM_OPTIONS = DESIGNED_SYSTEMS.map((name) => ({ value: name, label: name }))
+
+/**
+ * The systems an app's panel offers: the designed ones, and the app's own first where it opens in
+ * a house system that is not one of them, as Plumbline opens in `harbor`.
+ */
+const systemOptions = (demo: Demo) =>
+  DESIGNED_SYSTEMS.includes(demo.system)
+    ? SYSTEM_OPTIONS
+    : [{ value: demo.system, label: demo.system }, ...SYSTEM_OPTIONS]
 const PALETTE_OPTIONS = PALETTES.map((palette) => ({ value: palette.name, label: palette.name }))
 const MODES = [
   { value: 'light', label: 'Light', icon: 'mode-light' },
@@ -84,7 +95,10 @@ function lookOf(demo: Demo): Look {
   const system = stored(keyOf(demo.app, 'system'))
   const palette = stored(keyOf(demo.app, 'palette'))
   const mode = stored(keyOf(demo.app, 'mode'))
-  const worn = system !== null && DESIGNED_SYSTEMS.includes(system) ? system : demo.system
+  const worn =
+    system !== null && systemOptions(demo).some((each) => each.value === system)
+      ? system
+      : demo.system
   return {
     system: worn,
     palette:
@@ -93,7 +107,16 @@ function lookOf(demo: Demo): Look {
         : worn === demo.system
           ? demo.palette
           : findSystem(worn).defaultPalette,
-    mode: mode === 'light' || mode === 'dark' ? mode : homeMode(worn),
+    // The app's own panel can store `system`, the device's mode, which the panel here shows as
+    // the mode it is now.
+    mode:
+      mode === 'light' || mode === 'dark'
+        ? mode
+        : mode === 'system'
+          ? systemPrefersDark()
+            ? 'dark'
+            : 'light'
+          : homeMode(worn),
   }
 }
 
@@ -104,21 +127,34 @@ function keep(app: string, look: Look): void {
       window.localStorage.setItem(keyOf(app, part), look[part])
     }
   } catch {
-    // The choice still shows in the controls, and the app keeps the look it has.
+    // The panel reads the store, so it goes on showing the look the app keeps.
   }
+}
+
+/**
+ * Draws again when another document of the site, such as the app in the frame, writes the store.
+ * A document's own writes send it no `storage` event, so a choice made here draws through `asked`.
+ */
+function useStoreChanges(): void {
+  const [, redraw] = useReducer((count: number) => count + 1, 0)
+  useEffect(() => {
+    window.addEventListener('storage', redraw)
+    return () => window.removeEventListener('storage', redraw)
+  }, [])
 }
 
 export function DemoSwitcher() {
   const [app, setApp] = useState(DEMOS[0]?.app)
-  // The looks chosen in this visit, by app. An app with none here reads its own.
-  const [looks, setLooks] = useState<Record<string, Look>>({})
+  // How many looks a reader has asked for here, by app. Each one loads that app again.
+  const [asked, setAsked] = useState<Record<string, number>>({})
+  useStoreChanges()
   const demo = DEMOS.find((entry) => entry.app === app)
   if (!demo) return null
   const address = BUILT ? `/demos/${demo.app}/` : null
-  const look = looks[demo.app] ?? (BUILT ? lookOf(demo) : null)
+  const look = BUILT ? lookOf(demo) : null
   const wear = (next: Look) => {
     keep(demo.app, next)
-    setLooks((all) => ({ ...all, [demo.app]: next }))
+    setAsked((all) => ({ ...all, [demo.app]: (all[demo.app] ?? 0) + 1 }))
   }
   return (
     <Stack gap={4}>
@@ -151,7 +187,7 @@ export function DemoSwitcher() {
                 <>
                   <FormField label="System">
                     <Select
-                      options={SYSTEM_OPTIONS}
+                      options={systemOptions(demo)}
                       value={look.system}
                       onChange={(next) => {
                         // A system brings its own palette and mode, as it does for a whole
@@ -199,7 +235,7 @@ export function DemoSwitcher() {
             src={address}
             image={demo.image}
             alt={demo.alt}
-            look={look === null ? '' : `${look.system} ${look.palette} ${look.mode}`}
+            asked={asked[demo.app] ?? 0}
           />
         }
       >
