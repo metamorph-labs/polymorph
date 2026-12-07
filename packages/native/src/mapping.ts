@@ -927,6 +927,29 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'fieldId', type: 'string', doc: 'The id of the control the error belongs to.' },
     ],
   },
+  FeatureGridItem: {
+    fields: [
+      {
+        name: 'id',
+        type: 'string',
+        doc: 'Stable and unique in the grid: the id an agent chooses a linked feature by.',
+      },
+      { name: 'title', type: 'string', doc: 'A heading, and the link’s name with `href`.' },
+      { name: 'description', type: 'string' },
+      {
+        name: 'icon',
+        type: 'IconRole',
+        optional: true,
+        doc: 'Drawn above the title, decorative; absent draws no mark.',
+      },
+      {
+        name: 'href',
+        type: 'string',
+        optional: true,
+        doc: 'A page about the feature: the title opens it, and a router takes it through `onNavigate`.',
+      },
+    ],
+  },
   FileRejection: {
     fields: [
       { name: 'file', type: 'File' },
@@ -1401,6 +1424,60 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
         optional: true,
         doc: 'The list’s one row when nothing matches the typed text. Default: `No matching country`.',
       },
+    ],
+  },
+  PricingAction: {
+    fields: [
+      { name: 'label', type: 'string' },
+      {
+        name: 'href',
+        type: 'string',
+        optional: true,
+        doc: 'The action opens a page, and a router takes it through `onNavigate`.',
+      },
+      {
+        name: 'onSelect',
+        type: '() => void',
+        optional: true,
+        doc: 'The action is a command. Ignored with `href`.',
+      },
+    ],
+  },
+  PricingFeature: {
+    fields: [
+      { name: 'label', type: 'string' },
+      {
+        name: 'included',
+        type: 'boolean',
+        optional: true,
+        doc: '`false` for a line the plan lacks, read with `excludedLabel`.',
+      },
+    ],
+  },
+  PricingPlan: {
+    fields: [
+      {
+        name: 'id',
+        type: 'string',
+        doc: 'Stable and unique in the table: the id an agent chooses a plan by.',
+      },
+      { name: 'name', type: 'string' },
+      {
+        name: 'price',
+        type: 'string',
+        doc: 'Already formatted by the product; a figure that never breaks inside itself.',
+      },
+      { name: 'period', type: 'string', optional: true, doc: 'Already formatted by the product.' },
+      { name: 'description', type: 'string', optional: true },
+      { name: 'features', type: 'PricingFeature[]', optional: true },
+      { name: 'action', type: 'PricingAction', optional: true },
+      {
+        name: 'featured',
+        type: 'boolean',
+        optional: true,
+        doc: 'The plan the product recommends, at most one.',
+      },
+      { name: 'badge', type: 'string', optional: true },
     ],
   },
   PromptAttachment: {

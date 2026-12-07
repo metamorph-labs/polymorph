@@ -401,6 +401,20 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     // The link or the button that takes an event's press.
     title: ':scope [data-member="timeline"] > li a, :scope [data-member="timeline"] > li button',
   },
+  FeatureGrid: {
+    title: ':scope [data-member="feature-grid"] > li :is(h2, h3, h4)',
+    // A linked feature's title.
+    link: ':scope [data-member="feature-grid"] > li a',
+  },
+  PricingTable: {
+    name: ':scope [data-member="pricing-table"] > li :is(h2, h3, h4)',
+    // A plan's action: the Button, or the Link drawn as one with `href`.
+    action:
+      ':scope [data-member="pricing-table"] > li [data-member="button"], :scope [data-member="pricing-table"] > li [data-member="link"]',
+  },
+  Testimonial: {
+    quote: ':scope [data-member="testimonial"] blockquote',
+  },
   CommentThread: {
     replies: ':scope [data-member="comment-thread"] li ol',
   },

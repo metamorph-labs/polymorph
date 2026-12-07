@@ -348,7 +348,12 @@ export type { ErrorSummaryError, ErrorSummaryProps } from './structure/ErrorSumm
 export { EventCalendar } from './structure/EventCalendar'
 export type { EventCalendarProps } from './structure/EventCalendar'
 export { FeatureGrid } from './structure/FeatureGrid'
-export type { FeatureGridProps } from './structure/FeatureGrid'
+export type {
+  FeatureGridColumns,
+  FeatureGridHeadingLevel,
+  FeatureGridItem,
+  FeatureGridProps,
+} from './structure/FeatureGrid'
 export { FilterBar } from './structure/FilterBar'
 export type { FilterBarMessages, FilterBarProps, FilterResultCount } from './structure/FilterBar'
 export { Heading } from './structure/Heading'
@@ -374,7 +379,13 @@ export type { PageHeaderProps } from './structure/PageHeader'
 export { Pagination, paginationWindow } from './structure/Pagination'
 export type { PaginationMessages, PaginationProps, SiblingCount } from './structure/Pagination'
 export { PricingTable } from './structure/PricingTable'
-export type { PricingTableProps } from './structure/PricingTable'
+export type {
+  PricingAction,
+  PricingFeature,
+  PricingPlan,
+  PricingTableHeadingLevel,
+  PricingTableProps,
+} from './structure/PricingTable'
 export { Progress } from './structure/Progress'
 export type { ProgressProps, ProgressShape, ProgressTone } from './structure/Progress'
 export { QRCode } from './structure/QRCode'
