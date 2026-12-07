@@ -87,6 +87,7 @@ val PMRenderings.names: List<String>
         "Link",
         "List",
         "ListPage",
+        "Listbox",
         "LogView",
         "Markdown",
         "MasterDetailPage",
@@ -126,6 +127,7 @@ val PMRenderings.names: List<String>
         "SettingsRow",
         "Skeleton",
         "Slider",
+        "SortableList",
         "SourceList",
         "Sparkline",
         "Spinner",
@@ -2084,6 +2086,57 @@ fun PMListPage(
 }
 
 /**
+ * Listbox, drawn by `PMListbox` from its props given as arguments: the properties of
+ * `PMListboxProps`. Without `value`: the member holds its own value, from `defaultValue`, and
+ * reports each change.
+ */
+@Composable
+fun PMListbox(
+    options: List<PMListboxOptionEntry>,
+    multiple: Boolean? = null,
+    defaultValue: PMChoiceValue? = null,
+    onChange: ((PMChoiceValue) -> Unit)? = null,
+    size: PMControlSize? = null,
+    invalid: Boolean? = null,
+    disabled: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    messages: PMListboxMessages? = null,
+    ariaDescribedby: String? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+) {
+    PMListbox.Render(PMListboxProps(options = options, multiple = multiple, value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, size = size, invalid = invalid, disabled = disabled, name = name, id = id, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * Listbox, drawn by `PMListbox` from its props given as arguments: the properties of
+ * `PMListboxProps`. With `value`: the app holds the value and passes it on every draw, `nil` for no
+ * value; the member reports each change and draws what it is given.
+ */
+@Composable
+fun PMListbox(
+    options: List<PMListboxOptionEntry>,
+    multiple: Boolean? = null,
+    value: PMChoiceValue?,
+    defaultValue: PMChoiceValue? = null,
+    onChange: ((PMChoiceValue) -> Unit)? = null,
+    size: PMControlSize? = null,
+    invalid: Boolean? = null,
+    disabled: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    messages: PMListboxMessages? = null,
+    ariaDescribedby: String? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+) {
+    PMListbox.Render(PMListboxProps(options = options, multiple = multiple, value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, size = size, invalid = invalid, disabled = disabled, name = name, id = id, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
  * LogView, drawn by `PMLogView` from its props given as arguments: the properties of
  * `PMLogViewProps`.
  */
@@ -3078,6 +3131,22 @@ fun PMSlider(
     ariaRequired: Boolean? = null,
 ) {
     PMSlider.Render(PMSliderProps(value = PMSliderValue.Range(value), defaultValue = defaultValue?.let { PMSliderValue.Range(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, range = true, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * SortableList, drawn by `PMSortableList` from its props given as arguments: the properties of
+ * `PMSortableListProps`.
+ */
+@Composable
+fun PMSortableList(
+    label: String,
+    items: List<PMSortableListItem>,
+    value: List<String>? = null,
+    onChange: ((List<String>) -> Unit)? = null,
+    disabled: Boolean? = null,
+    messages: PMSortableListMessages? = null,
+) {
+    PMSortableList.Render(PMSortableListProps(label = label, items = items, value = value, onChange = onChange, disabled = disabled, messages = messages))
 }
 
 /**

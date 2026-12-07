@@ -491,6 +491,32 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     ],
   },
   {
+    name: 'sortableListMoveUp',
+    spec: 'design/components/sortable-list.md',
+    doc: "SortableList's `messages.moveUp`: the action that moves a row one place up.",
+    english: 'Move up',
+    comment: 'Moves a row of a list a person orders one place up.',
+  },
+  {
+    name: 'sortableListMoveDown',
+    spec: 'design/components/sortable-list.md',
+    doc: "SortableList's `messages.moveDown`: the action that moves a row one place down.",
+    english: 'Move down',
+    comment: 'Moves a row of a list a person orders one place down.',
+  },
+  {
+    name: 'sortableListMoved',
+    spec: 'design/components/sortable-list.md',
+    doc: "SortableList's `messages.moved`: said each time a row moves one place.",
+    english: '{title} moved to position {position} of {count}.',
+    parameters: [
+      { name: 'title', type: 'string' },
+      { name: 'position', type: 'number' },
+      { name: 'count', type: 'number' },
+    ],
+    comment: 'Said when a row of a list moves: its title, its new place and how many rows there are.',
+  },
+  {
     name: 'clearFilters',
     spec: 'design/components/filter-bar.md',
     doc: "FilterBar's `messages.clear`: the clear button's label.",
@@ -1680,6 +1706,21 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     one: '{count} option',
     parameters: [{ name: 'count', type: 'number' }],
     comment: 'How many options a list shows.',
+  },
+  {
+    name: 'listboxMessages',
+    type: 'ListboxMessages',
+    spec: 'design/components/listbox.md',
+    doc: "Listbox's `messages`.",
+    fields: [
+      {
+        name: 'empty',
+        spec: 'design/components/listbox.md',
+        doc: 'What an empty list says where its options would be.',
+        english: 'No options',
+        comment: 'Said by an open list of choices that has no option to choose.',
+      },
+    ],
   },
   {
     name: 'meterMessages',

@@ -40,6 +40,7 @@ const NAMED_CONTROLS = [
   'DateRangePicker',
   'DurationInput',
   'Input',
+  'Listbox',
   'MonthInput',
   'MultiSelect',
   'NumberInput',
@@ -76,6 +77,7 @@ const RELATED_BY_ID = [
   'InlineEdit',
   'Input',
   'Link',
+  'Listbox',
   'MonthInput',
   'MultiSelect',
   'NumberInput',
@@ -107,6 +109,7 @@ const REQUIRED_BY_FIELD = [
   'DurationInput',
   'FileUpload',
   'Input',
+  'Listbox',
   'MonthInput',
   'MultiSelect',
   'NumberInput',
@@ -496,6 +499,24 @@ export const UNDRAWN: readonly UndrawnProps[] = [
       'It names the chevron’s button. In Compose the chevron is drawn only: a press anywhere ' +
       'on the field opens the list, so no control takes the name.',
     android: ['MultiSelect'],
+  },
+  {
+    props: [
+      'SortableListMessages.handle',
+      'SortableListMessages.instructions',
+      'SortableListMessages.lifted',
+      'SortableListMessages.dropped',
+      'SortableListMessages.cancelled',
+    ],
+    reason:
+      'The web’s handle is a button that a key or a press lifts and drops, and these name it, ' +
+      'say how its keys work and say each lift, drop and put-back. On iOS a row moves by the ' +
+      'system’s reorder control, which UIKit names and whose drag tells VoiceOver where the row ' +
+      'lands. On Android a pointer drags the handle, which TalkBack does not reach, since the ' +
+      'row’s actions do what it does. On both, a screen reader moves a row with the row’s Move up and Move ' +
+      'down actions, each of which says `moved`, so no row is lifted, dropped or put back.',
+    ios: ['SortableList'],
+    android: ['SortableList'],
   },
   {
     props: [
