@@ -313,7 +313,8 @@ export function signatureSvg(
  * The signature as a PNG, cropped to the ink with a margin, black on a
  * transparent ground. It draws the same outlines the pad draws, so the picture
  * is the signature the person saw. `null` with no strokes, or where the
- * browser makes no picture.
+ * browser makes no picture. It draws on an `OffscreenCanvas`, which needs no
+ * page, so it runs in a worker too.
  */
 export async function signaturePng(
   strokes: readonly SignatureStroke[],
@@ -321,9 +322,7 @@ export async function signaturePng(
 ): Promise<Blob | null> {
   const frame = pictureFrame(strokes, options)
   if (frame === null) return null
-  const canvas = document.createElement('canvas')
-  canvas.width = frame.width
-  canvas.height = frame.height
+  const canvas = new OffscreenCanvas(frame.width, frame.height)
   const context = canvas.getContext('2d')
   if (context === null) return null
   context.setTransform(
@@ -336,5 +335,5 @@ export async function signaturePng(
   )
   context.fillStyle = PICTURE_INK
   for (const stroke of strokes) context.fill(new Path2D(signatureStrokePath(stroke)))
-  return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
+  return canvas.convertToBlob({ type: 'image/png' })
 }
