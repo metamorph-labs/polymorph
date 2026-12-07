@@ -59,6 +59,7 @@ export const BLURBS: Readonly<Record<string, string>> = {
   InlineEdit:
     'Turns a name into a field where it stands, so people can rename it without leaving the page.',
   ImageEditor: 'Pan, zoom and rotate a picture to fit a fixed frame, such as a profile photo.',
+  SignaturePad: 'A box people sign with a finger, a pen or a mouse, like accepting a delivery.',
   Link: 'Text that takes people to another page, or a link styled to sit among buttons.',
 
   // Overlays

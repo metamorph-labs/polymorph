@@ -136,6 +136,22 @@ export type { PressedRemoval } from './conventions/removal-focus'
 export { formatBytes, gateFiles } from './conventions/files'
 export type { FileGate, FileRejection, FileRejectionReason } from './conventions/files'
 
+export {
+  drawSignatureStroke,
+  signatureAspect,
+  signaturePng,
+  signatureStrokePath,
+  signatureSvg,
+  signatureView,
+} from './conventions/signature'
+export type {
+  SignatureDraft,
+  SignaturePictureOptions,
+  SignaturePoint,
+  SignatureStroke,
+  SignatureView,
+} from './conventions/signature'
+
 export { promptPick, promptToken } from './conventions/prompt-token'
 export type { PromptToken, PromptTokenTrigger } from './conventions/prompt-token'
 export { clockTime, pauseOtherPlayers, spokenDuration } from './conventions/audio'

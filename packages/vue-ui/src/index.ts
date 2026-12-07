@@ -52,6 +52,8 @@ export type {
   RadarAxis,
   ScatterBubble,
   SeriesTone,
+  SignaturePoint,
+  SignatureStroke,
   SpacingProps,
   StateAttributeInput,
   StateAttributes,
@@ -453,7 +455,7 @@ export const SettingsRow = /* @__PURE__ */ Object.assign(SettingsRowRoot, {
 export type { SettingsRowGroupProps } from './structure/SettingsRowGroup.vue'
 export type { SettingsGroupProps, SettingsRowProps } from './structure/SettingsRow.vue'
 export { default as SignaturePad } from './controls/SignaturePad.vue'
-export type { SignaturePadProps } from './controls/SignaturePad.vue'
+export type { SignaturePadMessages, SignaturePadProps } from './controls/SignaturePad.vue'
 export { default as SiteFooter } from './structure/SiteFooter.vue'
 export type { SiteFooterProps } from './structure/SiteFooter.vue'
 export { default as SiteHeader } from './structure/SiteHeader.vue'

@@ -80,7 +80,7 @@ export const GROUPS: Record<Tier, readonly MemberGroup[]> = {
     },
     {
       title: 'Forms and files',
-      members: ['FormField', 'InlineEdit', 'FileUpload', 'ImageEditor'],
+      members: ['FormField', 'InlineEdit', 'FileUpload', 'ImageEditor', 'SignaturePad'],
     },
   ],
   overlays: [

@@ -1750,6 +1750,37 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'options', type: 'SelectOption[]' },
     ],
   },
+  SignaturePadMessages: {
+    fields: [
+      { name: 'clear', type: 'string', doc: 'The control that removes every stroke.' },
+      { name: 'undo', type: 'string', doc: 'The control that removes the last stroke.' },
+      { name: 'hint', type: 'string', doc: 'Shown on the line while the pad is empty.' },
+      { name: 'empty', type: 'string', doc: 'Said while the pad holds no stroke.' },
+      { name: 'signed', type: 'string', doc: 'Said while it holds one.' },
+    ],
+  },
+  SignaturePoint: {
+    fields: [
+      {
+        name: 'x',
+        type: 'number',
+        doc: 'From the pad’s left edge, in units of its height: 0 to the pad’s aspect ratio.',
+      },
+      {
+        name: 'y',
+        type: 'number',
+        doc: 'From the pad’s top edge, in units of its height: 0 to 1.',
+      },
+      {
+        name: 'weight',
+        type: 'number',
+        doc: 'How heavy the line is here, 0 to 1: the pen’s pressure, or slower is heavier.',
+      },
+    ],
+  },
+  SignatureStroke: {
+    fields: [{ name: 'points', type: 'SignaturePoint[]' }],
+  },
   StatDelta: {
     fields: [
       { name: 'value', type: 'string' },

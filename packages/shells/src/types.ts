@@ -124,6 +124,10 @@ export const FOUNDATION_TYPES = new Set([
   // What RichTextContent draws for a document (`richTextDrawing`).
   'RichTextDrawnBlock',
   'RichTextDrawnInline',
+  // SignaturePad's value, and the stroke being drawn.
+  'SignatureDraft',
+  'SignaturePoint',
+  'SignatureStroke',
 ])
 
 /**
@@ -377,6 +381,12 @@ export const ENGINE_HELPERS: readonly string[] = [
   'richTextPressedAnnotation',
   'richTextKeyedAnnotation',
   'RICH_TEXT_STOP',
+  // SignaturePad's: a pointer's samples recorded into a stroke, a stroke's ink, and the box the
+  // ink is drawn in at each size.
+  'drawSignatureStroke',
+  'signatureAspect',
+  'signatureStrokePath',
+  'signatureView',
   // The chart engine's, which the chart frame's builders name (`chart-frame.ts`).
   ...CHART_HELPERS,
   // The segmented field's, which the date field's builders name (`date-field.ts`).

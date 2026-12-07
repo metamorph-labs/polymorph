@@ -51,6 +51,8 @@ export type {
   RadarAxis,
   ScatterBubble,
   SeriesTone,
+  SignaturePoint,
+  SignatureStroke,
   SpacingProps,
   StateAttributeInput,
   StateAttributes,
@@ -470,7 +472,7 @@ export const SettingsRow = /* @__PURE__ */ Object.assign(SettingsRowRoot, {
 export type { SettingsRowGroupProps } from './structure/SettingsRowGroup.svelte'
 export type { SettingsGroupProps, SettingsRowProps } from './structure/SettingsRow.svelte'
 export { default as SignaturePad } from './controls/SignaturePad.svelte'
-export type { SignaturePadProps } from './controls/SignaturePad.svelte'
+export type { SignaturePadMessages, SignaturePadProps } from './controls/SignaturePad.svelte'
 export { default as SiteFooter } from './structure/SiteFooter.svelte'
 export type { SiteFooterProps } from './structure/SiteFooter.svelte'
 export { default as SiteHeader } from './structure/SiteHeader.svelte'

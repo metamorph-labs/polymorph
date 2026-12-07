@@ -65,6 +65,8 @@ export const CHART_TIER = ['packages/react-ui/src/charts/**']
  *    not a named glyph. This is the chart tier's reason.
  *  - `Progress.tsx` draws its ring: an arc whose length is the value, not a
  *    named glyph. This is the chart tier's reason too.
+ *  - `SignaturePad.tsx` draws the ink: outlines computed from the strokes a
+ *    person drew, not a named glyph. This is the chart tier's reason too.
  *
  * As with the chart tier, this is `drawIn`, not `allowIn`. Only the
  * inline-`<svg>` clause is lifted. No file here may import a glyph set.
@@ -73,4 +75,5 @@ export const SYMBOL_DRAWERS = [
   'packages/react/src/icon/BrandMark.tsx',
   'packages/react-ui/src/structure/QRCode.tsx',
   'packages/react-ui/src/structure/Progress.tsx',
+  'packages/react-ui/src/controls/SignaturePad.tsx',
 ]
