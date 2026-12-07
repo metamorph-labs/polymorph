@@ -96,10 +96,11 @@ stays on the button, the panel follows it in the document, and Tab goes from the
 panel's links and on to the next link of the bar.
 
 - **One open at a time.** Opening a group closes the one that was open.
-- **What closes it.** A second press on its button, Escape while focus is on the button or in the
-  panel, a press anywhere outside the group, focus moving to an element outside the group, and a
-  press on one of its links. Escape from a link in the panel puts focus back on the button, so it
-  does not stay on a link that is no longer drawn.
+- **What closes it.** A second press on its button, Escape, a press anywhere outside the group,
+  focus moving to an element outside the group, and a press on one of its links. Escape closes it
+  wherever focus is, unless a layer above it took the key first, because a press with a mouse does
+  not focus a button in every browser. Escape from a link in the panel puts focus back on the
+  button, so it does not stay on a link that is no longer drawn.
 - **The panel's links are in the document while it is closed**, `hidden`, so a server's markup
   carries every page of the site and a search engine reads them.
 - **No arrow keys.** The pattern makes them optional. The bar is a row of links and buttons that
