@@ -127,7 +127,9 @@ private struct FeatureGridCopy: View {
 }
 
 /// A linked title: Link's `standalone` colour, the accent's text, underlined
-/// under the pointer and while pressed, its hit area the hit target.
+/// under the pointer and while pressed. Its hit area is the hit target around
+/// the words and takes no room, so a linked title sits as close to its
+/// description as a read one.
 private struct FeatureGridLinkStyle: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View {
     FeatureGridLinkFace(pressed: configuration.isPressed) { configuration.label }
@@ -146,7 +148,7 @@ private struct FeatureGridLinkFace<Label: View>: View {
       .foregroundStyle(accent)
       .underline(hovering || pressed, color: accent)
       .onHover { hovering = $0 }
-      .pmHitTarget(alignment: .leading)
+      .pmHitRegion()
   }
 }
 
