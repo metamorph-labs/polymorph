@@ -6,11 +6,161 @@
  */
 import type { ComponentStates } from '@polymorph/solid'
 
+import CommentThread from '../structure/CommentThread'
+import CommentThreadComment from '../structure/CommentThreadComment'
 import Reactions from './Reactions'
+import Text from '../structure/Text'
 
 export const states: ComponentStates = {
   component: 'Reactions',
   entries: [
-    { name: 'default', render: (overrides = {}) => <Reactions label="Reactions" {...overrides} /> },
+    {
+      name: "a message's reactions — the first the reader's own",
+      render: (overrides = {}) => (
+        <Reactions
+          label="Reactions"
+          reactions={[
+            { emoji: '👍', count: 3, reacted: true },
+            { emoji: '🎉', count: 1 },
+            { emoji: '👀', count: 2 },
+          ]}
+          onToggle={() => undefined}
+          {...overrides}
+        />
+      ),
+      expect: { role: 'group' },
+    },
+    {
+      name: 'who reacted — names in a tip',
+      render: (overrides = {}) => (
+        <Reactions
+          label="Reactions"
+          reactions={[
+            { emoji: '👍', count: 3, reacted: true, names: ['You', 'Ana Ruiz', 'Ben Okafor'] },
+            { emoji: '🎉', count: 7, names: ['Ana Ruiz', 'Chen Wei'] },
+          ]}
+          onToggle={() => undefined}
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'many — the row wraps',
+      render: (overrides = {}) => (
+        <Reactions
+          label="Reactions"
+          reactions={[
+            { emoji: '👍', count: 1204, reacted: true },
+            { emoji: '❤️', count: 128 },
+            { emoji: '😂', count: 42 },
+            { emoji: '🎉', count: 12, reacted: true },
+            { emoji: '😮', count: 9 },
+            { emoji: '😢', count: 3 },
+            { emoji: '🙏', count: 2 },
+            { emoji: '👀', count: 1 },
+            { emoji: '🚀', count: 1 },
+            { emoji: '💯', count: 1 },
+          ]}
+          onToggle={() => undefined}
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'none yet — the add button alone',
+      render: (overrides = {}) => (
+        <Reactions label="Reactions" reactions={[]} onToggle={() => undefined} {...overrides} />
+      ),
+    },
+    {
+      name: 'read-only — shown, with no way to react',
+      render: (overrides = {}) => (
+        <Reactions
+          label="Reactions"
+          reactions={[
+            { emoji: '👍', count: 3, reacted: true },
+            { emoji: '🎉', count: 1 },
+            { emoji: '👀', count: 2 },
+          ]}
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'disabled',
+      render: (overrides = {}) => (
+        <Reactions
+          label="Reactions"
+          reactions={[
+            { emoji: '👍', count: 3, reacted: true },
+            { emoji: '🎉', count: 1 },
+            { emoji: '👀', count: 2 },
+          ]}
+          onToggle={() => undefined}
+          disabled={true}
+          {...overrides}
+        />
+      ),
+      expect: { 'data-disabled': '' },
+    },
+    {
+      name: 'under a comment',
+      render: () => (
+        <CommentThread label="Comments">
+          <CommentThreadComment author="Ana Ruiz" time={<>2 hours ago</>}>
+            <Text>The release notes are ready for a last read.</Text>
+            <Reactions
+              label="Reactions"
+              reactions={[
+                { emoji: '👍', count: 3, reacted: true },
+                { emoji: '🎉', count: 1 },
+                { emoji: '👀', count: 2 },
+              ]}
+              onToggle={() => undefined}
+            />
+          </CommentThreadComment>
+        </CommentThread>
+      ),
+    },
+    {
+      name: 'messages — the words in German',
+      render: (overrides = {}) => (
+        <Reactions
+          label="Reaktionen"
+          reactions={[
+            { emoji: '👍', count: 3, reacted: true },
+            { emoji: '🎉', count: 1 },
+            { emoji: '👀', count: 2 },
+          ]}
+          onToggle={() => undefined}
+          messages={{
+            categories: 'Emoji-Kategorien',
+            smileys: 'Smileys und Emotionen',
+            people: 'Menschen und Körper',
+            animals: 'Tiere und Natur',
+            food: 'Essen und Trinken',
+            travel: 'Reisen und Orte',
+            activities: 'Aktivitäten',
+            objects: 'Objekte',
+            symbols: 'Symbole und Flaggen',
+            reaction: (emoji: string, count: number, reacted: boolean) =>
+              reacted
+                ? `${count} ${count === 1 ? 'Person hat' : 'Personen haben'} mit ${emoji} reagiert, auch du`
+                : `${count} ${count === 1 ? 'Person hat' : 'Personen haben'} mit ${emoji} reagiert`,
+            names: (names: readonly string[], count: number) =>
+              count > names.length
+                ? `${names.join(', ')} und ${count - names.length} weitere`
+                : names.join(', '),
+            add: 'Reaktion hinzufügen',
+          }}
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'nothing to show — read-only and empty',
+      render: (overrides = {}) => <Reactions label="Reactions" reactions={[]} {...overrides} />,
+      rendersNothing: true,
+    },
   ],
 }

@@ -11,8 +11,22 @@ import EmojiPicker from './EmojiPicker.svelte'
 
 export const states: ComponentStates = {
   component: 'EmojiPicker',
-  entries: [{ name: 'default', render: entry1 }],
+  entries: [
+    {
+      name: 'every emoji — the built-in table in eight categories',
+      render: entry1,
+      expect: { role: 'group' },
+    },
+    { name: "a product's short list — one group, no categories", render: entry2 },
+    { name: "a product's own groups", render: entry3 },
+    { name: 'messages — the words in German', render: entry4 },
+    { name: 'empty — no emoji to offer', render: entry5, rendersNothing: true },
+  ],
 }
 </script>
 
-{#snippet entry1(overrides: Overrides)}<EmojiPicker label="EmojiPicker" {...overrides} />{/snippet}
+{#snippet entry1(overrides: Overrides)}<EmojiPicker label="Choose an emoji" onSelect={() => undefined} {...overrides} />{/snippet}
+{#snippet entry2(overrides: Overrides)}<EmojiPicker label="Choose a reaction" categories={[{ id: 'quick', label: 'Quick reactions', emojis: ['👍', '❤️', '😂', '🎉', '😮', '😢', '🙏', '👀'] }]} onSelect={() => undefined} {...overrides} />{/snippet}
+{#snippet entry3(overrides: Overrides)}<EmojiPicker label="Choose a status" categories={[{ id: 'status', label: 'Status', emojis: ['✅', '🚧', '⏳', '❌', '🔥', '🚀'] }, { id: 'feelings', label: 'Feelings', emojis: ['👍', '👎', '❤️', '😂', '😮', '😢', '🙏', '👀', '💯'] }]} onSelect={() => undefined} {...overrides} />{/snippet}
+{#snippet entry4(overrides: Overrides)}<EmojiPicker label="Emoji auswählen" messages={{ categories: 'Emoji-Kategorien', smileys: 'Smileys und Emotionen', people: 'Menschen und Körper', animals: 'Tiere und Natur', food: 'Essen und Trinken', travel: 'Reisen und Orte', activities: 'Aktivitäten', objects: 'Objekte', symbols: 'Symbole und Flaggen' }} onSelect={() => undefined} {...overrides} />{/snippet}
+{#snippet entry5(overrides: Overrides)}<EmojiPicker label="Choose an emoji" categories={[]} onSelect={() => undefined} {...overrides} />{/snippet}

@@ -280,6 +280,18 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     panel: '[data-member="popover"]',
     plane: '[data-member="popover"] input[type="range"]',
   },
+  EmojiPicker: {
+    tabs: ':scope [data-member="emoji-picker"] [data-emoji-picker-part="tabs"]',
+    tab: ':scope [data-member="emoji-picker"] [data-emoji-picker-part="tab"]',
+    title: ':scope [data-member="emoji-picker"] [data-emoji-picker-part="title"]',
+    grid: ':scope [data-member="emoji-picker"] [data-emoji-picker-part="grid"]',
+    emoji: ':scope [data-member="emoji-picker"] [data-emoji-picker-part="emoji"]',
+  },
+  Reactions: {
+    pill: ':scope [data-member="reactions"] [data-reactions-part="pill"]',
+    trigger: ':scope [data-member="reactions"] [aria-haspopup]',
+    panel: '[data-member="popover"]',
+  },
   PhoneInput: {
     // The country is the list's trigger, so the runner reads it under both names.
     country:
@@ -673,6 +685,9 @@ export const VALUE_PROBES: Readonly<Record<string, (current: unknown) => string 
       : current === '#0089ea'
         ? '#8864f0'
         : '#0089ea',
+  // An emoji the built-in table holds, which a picker and a row's picker offer.
+  EmojiPicker: () => '🎉',
+  Reactions: () => '🎉',
 }
 
 /**
@@ -766,6 +781,10 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   SignaturePad: ['onChange'],
   // Enter on a mark guards the change a press would report.
   Rating: ['onChange'],
+  // A press, Enter or Space on an emoji reports it, and changes nothing on screen.
+  EmojiPicker: ['onSelect'],
+  // A press on a pill reports its emoji, and the row changes when the application answers.
+  Reactions: ['onToggle'],
   // Enter and Escape while a save is in flight neither save again nor close the field.
   InlineEdit: ['onCommit', 'onEditingChange'],
   // A press on the way back hands the page back to the application, which clears its selection.

@@ -412,6 +412,33 @@ export type {
   RatingWords,
 } from './conventions/rating'
 
+export {
+  EMOJI_COLUMNS,
+  emojiGridStep,
+  emojiPickerModel,
+  emojiPickerWords,
+  emojiRows,
+  emojiTabStep,
+  offersEmoji,
+  roveEmojiGrid,
+  roveEmojiTabs,
+} from './conventions/emoji'
+export type {
+  EmojiCategory,
+  EmojiCategoryId,
+  EmojiKeyEvent,
+  EmojiPickerCategory,
+  EmojiPickerWords,
+} from './conventions/emoji'
+
+export {
+  checkAgentReaction,
+  reactionAdds,
+  reactionPills,
+  reactionsWords,
+} from './conventions/reactions'
+export type { Reaction, ReactionPill, ReactionsWords } from './conventions/reactions'
+
 export { relativeTimePhrase } from './conventions/relative-time'
 export type { RelativeTimeOptions } from './conventions/relative-time'
 

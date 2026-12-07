@@ -254,7 +254,11 @@ export type { DrawerProps, DrawerSide } from './overlays/Drawer.svelte'
 export { default as DurationInput } from './controls/DurationInput.svelte'
 export type { DurationInputMessages, DurationInputProps } from './controls/DurationInput.svelte'
 export { default as EmojiPicker } from './controls/EmojiPicker.svelte'
-export type { EmojiPickerProps } from './controls/EmojiPicker.svelte'
+export type {
+  EmojiCategory,
+  EmojiPickerMessages,
+  EmojiPickerProps,
+} from './controls/EmojiPicker.svelte'
 export { default as EmptyState } from './structure/EmptyState.svelte'
 export type { EmptyStateHeadingLevel, EmptyStateProps } from './structure/EmptyState.svelte'
 export { default as ErrorSummary } from './structure/ErrorSummary.svelte'
@@ -412,7 +416,7 @@ export type { RadioGroupProps, RadioOption, RadioOrientation } from './controls/
 export { default as Rating } from './controls/Rating.svelte'
 export type { RatingMessages, RatingProps, RatingSize } from './controls/Rating.svelte'
 export { default as Reactions } from './controls/Reactions.svelte'
-export type { ReactionsProps } from './controls/Reactions.svelte'
+export type { Reaction, ReactionsMessages, ReactionsProps } from './controls/Reactions.svelte'
 export { default as ReasoningDisclosure } from './ai/ReasoningDisclosure.svelte'
 export type { ReasoningDisclosureProps } from './ai/ReasoningDisclosure.svelte'
 export { default as RecordButton } from './controls/RecordButton.svelte'

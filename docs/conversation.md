@@ -190,6 +190,12 @@ neither author is a model. The composer under a `CommentThread` is a
 `Textarea` in a `FormField` with a `Button`, or a `PromptInput`, placed after the thread. A
 comment that arrives while the reader is on the page is the app's to announce, with a `Toast`.
 
+People answer a comment with an emoji through `Reactions`, placed in the comment's body after its
+text (`design/components/reactions.md`). The row keeps no counts: a press on a pill, or a choice
+in the `EmojiPicker` its add button opens, reports the emoji through `onToggle`, and the app
+updates the counts it passes back. Thumbs up and down that rate a model's reply are two `Button`s
+with `pressed` in `ChatMessage`'s `actions`, because nobody else's opinion is counted there.
+
 ## What the tier does not do
 
 - **No model, no transport.** There is no `useChat`, no SSE client and no message store. Those are

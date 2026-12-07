@@ -933,6 +933,30 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
   DurationInputMessages: {
     fields: [{ name: 'empty', type: 'string', doc: 'What an empty count says as its value.' }],
   },
+  EmojiCategory: {
+    fields: [
+      { name: 'id', type: 'string' },
+      { name: 'label', type: 'string' },
+      {
+        name: 'emojis',
+        type: 'readonly string[]',
+        doc: 'The characters, in the order they are drawn; one listed twice is drawn once.',
+      },
+    ],
+  },
+  EmojiPickerMessages: {
+    fields: [
+      { name: 'categories', type: 'string' },
+      { name: 'smileys', type: 'string' },
+      { name: 'people', type: 'string' },
+      { name: 'animals', type: 'string' },
+      { name: 'food', type: 'string' },
+      { name: 'travel', type: 'string' },
+      { name: 'activities', type: 'string' },
+      { name: 'objects', type: 'string' },
+      { name: 'symbols', type: 'string' },
+    ],
+  },
   ErrorSummaryError: {
     fields: [
       {
@@ -1628,6 +1652,52 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
         type: '(label: string, value: string, max: string) => string',
         doc: 'A shown rating’s name, one sentence, with its numbers already written.',
       },
+    ],
+  },
+  Reaction: {
+    fields: [
+      { name: 'emoji', type: 'string' },
+      {
+        name: 'count',
+        type: 'number',
+        doc: 'A reaction whose count is not above zero is not drawn.',
+      },
+      {
+        name: 'reacted',
+        type: 'boolean',
+        optional: true,
+        doc: 'The person reading the row reacted with this emoji: its pill is pressed.',
+      },
+      {
+        name: 'names',
+        type: 'readonly string[]',
+        optional: true,
+        doc: 'Who reacted, for the pill’s tip; the app writes “You” for the person.',
+      },
+    ],
+  },
+  ReactionsMessages: {
+    fields: [
+      { name: 'categories', type: 'string' },
+      { name: 'smileys', type: 'string' },
+      { name: 'people', type: 'string' },
+      { name: 'animals', type: 'string' },
+      { name: 'food', type: 'string' },
+      { name: 'travel', type: 'string' },
+      { name: 'activities', type: 'string' },
+      { name: 'objects', type: 'string' },
+      { name: 'symbols', type: 'string' },
+      {
+        name: 'reaction',
+        type: '(emoji: string, count: number, reacted: boolean) => string',
+        doc: 'A pill’s name, one sentence that says the count and whether the person reacted.',
+      },
+      {
+        name: 'names',
+        type: '(names: readonly string[], count: number) => string',
+        doc: 'A pill’s list of who reacted, from the names the app gives and the whole count.',
+      },
+      { name: 'add', type: 'string', doc: 'The add button’s name, and the picker’s.' },
     ],
   },
   RelativeTimeMessages: {

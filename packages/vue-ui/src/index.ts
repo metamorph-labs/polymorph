@@ -245,7 +245,11 @@ export type { DrawerProps, DrawerSide } from './overlays/Drawer.vue'
 export { default as DurationInput } from './controls/DurationInput.vue'
 export type { DurationInputMessages, DurationInputProps } from './controls/DurationInput.vue'
 export { default as EmojiPicker } from './controls/EmojiPicker.vue'
-export type { EmojiPickerProps } from './controls/EmojiPicker.vue'
+export type {
+  EmojiCategory,
+  EmojiPickerMessages,
+  EmojiPickerProps,
+} from './controls/EmojiPicker.vue'
 export { default as EmptyState } from './structure/EmptyState.vue'
 export type { EmptyStateHeadingLevel, EmptyStateProps } from './structure/EmptyState.vue'
 export { default as ErrorSummary } from './structure/ErrorSummary.vue'
@@ -395,7 +399,7 @@ export type { RadioGroupProps, RadioOption, RadioOrientation } from './controls/
 export { default as Rating } from './controls/Rating.vue'
 export type { RatingMessages, RatingProps, RatingSize } from './controls/Rating.vue'
 export { default as Reactions } from './controls/Reactions.vue'
-export type { ReactionsProps } from './controls/Reactions.vue'
+export type { Reaction, ReactionsMessages, ReactionsProps } from './controls/Reactions.vue'
 export { default as ReasoningDisclosure } from './ai/ReasoningDisclosure.vue'
 export type { ReasoningDisclosureProps } from './ai/ReasoningDisclosure.vue'
 export { default as RecordButton } from './controls/RecordButton.vue'
