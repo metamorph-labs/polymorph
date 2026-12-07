@@ -1,30 +1,75 @@
 import { type ComponentStates } from '@polymorph/react'
-import { EmojiPicker } from './EmojiPicker'
+import { EmojiPicker, type EmojiCategory, type EmojiPickerMessages } from './EmojiPicker'
 
-/** States fixture, from `design/components/emoji-picker.md`'s States table. */
+/**
+ * States fixture, from `design/components/emoji-picker.md`'s States table.
+ *
+ * A right-to-left page is not an entry, because the direction is the document's and no prop
+ * sets it. The direction law renders every entry in a right-to-left document, and the
+ * picker's test checks the rows and the arrows there.
+ */
+
+/** A product's short list: one group, so no row of categories. */
+const QUICK: EmojiCategory[] = [
+  {
+    id: 'quick',
+    label: 'Quick reactions',
+    emojis: ['👍', '❤️', '😂', '🎉', '😮', '😢', '🙏', '👀'],
+  },
+]
+
+/** A product's own groups. */
+const GROUPS: EmojiCategory[] = [
+  { id: 'status', label: 'Status', emojis: ['✅', '🚧', '⏳', '❌', '🔥', '🚀'] },
+  {
+    id: 'feelings',
+    label: 'Feelings',
+    emojis: ['👍', '👎', '❤️', '😂', '😮', '😢', '🙏', '👀', '💯'],
+  },
+]
+
+/** German words. */
+const GERMAN: EmojiPickerMessages = {
+  categories: 'Emoji-Kategorien',
+  smileys: 'Smileys und Emotionen',
+  people: 'Menschen und Körper',
+  animals: 'Tiere und Natur',
+  food: 'Essen und Trinken',
+  travel: 'Reisen und Orte',
+  activities: 'Aktivitäten',
+  objects: 'Objekte',
+  symbols: 'Symbole und Flaggen',
+}
+
+const noop = () => {}
 
 export const states: ComponentStates = {
   component: 'EmojiPicker',
 
-  /*
-   * DECIDE: one entry per row of the spec's States table. Every entry is
-   * rendered by `laws.test.tsx` — which asserts each `expect` attribute it
-   * promises and runs axe over the result — and drawn by the workbench gallery.
-   * An entry that renders nothing says so with `rendersNothing: true`, and is
-   * held to that in both directions.
-   */
-  entries: [{ name: 'default', render: () => <EmojiPicker label="EmojiPicker" /> }],
+  entries: [
+    {
+      name: 'every emoji — the built-in table in eight categories',
+      render: () => <EmojiPicker label="Choose an emoji" onSelect={noop} />,
+      expect: { role: 'group' },
+    },
+    {
+      name: "a product's short list — one group, no categories",
+      render: () => <EmojiPicker label="Choose a reaction" categories={QUICK} onSelect={noop} />,
+    },
+    {
+      name: "a product's own groups",
+      render: () => <EmojiPicker label="Choose a status" categories={GROUPS} onSelect={noop} />,
+    },
+    {
+      name: 'messages — the words in German',
+      render: () => <EmojiPicker label="Emoji auswählen" messages={GERMAN} onSelect={noop} />,
+    },
+    {
+      name: 'empty — no emoji to offer',
+      render: () => <EmojiPicker label="Choose an emoji" categories={[]} onSelect={noop} />,
+      rendersNothing: true,
+    },
+  ],
 
-  /*
-   * DECIDE: the states a **prop cannot reach** — hover, focus-visible, active,
-   * and the attribute states a substrate sets on its own. A fixture can never
-   * render those, so `selectors.test.ts` greps the shipped stylesheet (through
-   * `composes`) for each selector listed here instead.
-   *
-   * That is the whole of what this field means: it is not the component's
-   * published attribute contract, which the registry reads from the stylesheet
-   * that keys on it. A component whose every state is prop-reachable leaves this
-   * empty and is complete — an empty list is a claim, not an omission.
-   */
-  requiredSelectors: [],
+  requiredSelectors: [':hover', ':focus-visible', ':active', "[aria-selected='true']"],
 }

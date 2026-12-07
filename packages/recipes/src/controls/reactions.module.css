@@ -1,16 +1,93 @@
 /* Reactions — `design/components/reactions.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
+ * A wrapping row of pills, then the add Button. A pill is an emoji and its count on a
+ * subtle fill, `--pm-control-height-sm` tall, the height of the `sm` Button beside it, so
+ * the row keeps one line height when it wraps. A pressed pill, the person's own reaction,
+ * takes the accent wash, accent figures and an edge the other pills do not have, so it is
+ * told apart by more than colour. The count's figures are the system's numeric ones,
+ * tabular in every system, so a count that changes keeps its width until it gains a digit.
  *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * An emoji is a character, drawn by the system's colour emoji font. The table writes each
+ * one with its emoji presentation selector where the character's own default is text, and
+ * `font-variant-emoji: emoji` asks for the colour form where the engine reads it. The row
+ * is written in logical properties, so in a right-to-left document it starts at the right. */
 
 .root {
   display: flex;
-  flex-direction: column;
-  gap: var(--pm-space-3);
+  flex-wrap: wrap;
+  gap: var(--pm-space-2);
+  align-items: center;
+}
+
+.pill {
+  composes: focusRing from '../conventions/focus.module.css';
+  composes: stateFeedback from '../conventions/motion.module.css';
+  display: inline-flex;
+  flex: none;
+  gap: var(--pm-space-2);
+  align-items: center;
+  block-size: var(--pm-control-height-sm);
+  padding-block: 0;
+  padding-inline: var(--pm-space-3);
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  color: var(--pm-text-secondary);
+  letter-spacing: var(--pm-text-sm-tracking);
+  white-space: nowrap;
+  background: var(--pm-bg-subtle);
+  border: 1px solid transparent;
+  border-radius: var(--pm-radius-pill);
+}
+
+.emoji {
+  font-size: var(--pm-text-md-size);
+  font-variant-emoji: emoji;
+  line-height: 1;
+}
+
+.count {
+  font-variant-numeric: var(--pm-font-numeric);
+}
+
+/* The person's own reaction. */
+.pill[data-reacted] {
+  color: var(--pm-accent-text);
+  background: var(--pm-accent-subtle);
+  border-color: var(--pm-accent-bg);
+}
+
+/* A pill that takes a press: hover draws an edge on a pill without one, and deepens the wash
+   of a pressed one. A touch leaves `:hover` set after the finger lifts, so only a pointer
+   that can hover shows it. */
+.pill[aria-pressed] {
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .pill[aria-pressed]:not(:disabled, [data-reacted]):hover {
+    border-color: var(--pm-border-strong);
+  }
+
+  .pill[aria-pressed][data-reacted]:not(:disabled):hover {
+    background: var(--pm-accent-subtle-hover);
+  }
+}
+
+.pill[aria-pressed]:not(:disabled):active {
+  background: var(--pm-accent-subtle-active);
+}
+
+/* Disabled: the words fade, and the emoji is desaturated and faded as a whole, as a
+   disabled Button's count is, because its colour would otherwise be the one part at full
+   strength. A pressed pill keeps its edge, so the person's reaction still shows. */
+.pill:disabled {
+  color: var(--pm-text-disabled);
+  cursor: not-allowed;
+}
+
+.pill:disabled .emoji {
+  filter: grayscale(1);
+  opacity: 0.5;
 }
