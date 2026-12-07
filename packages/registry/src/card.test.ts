@@ -239,8 +239,17 @@ const card = renderSystemCard(registry)
  * table does with columns that do not fit, and let a person's widths be kept.
  * Each is the shortest name that says what it holds, and none of these members'
  * purposes had a word left to shorten in its place.
+ *
+ * It also includes seventeen members a product otherwise builds by hand from
+ * layout members and raw elements: Toolbar, ToggleGroup, SortableList, Listbox,
+ * TransferList, EmojiPicker, Reactions, SignaturePad, VirtualList,
+ * EventCalendar, VideoPlayer, NotificationCenter, SiteHeader, SiteFooter,
+ * PricingTable, FeatureGrid and Testimonial. With Avatar's `status` and
+ * `messages` and the five icon roles a video's controls draw, they are 3,724
+ * characters, about 210 a member. Each purpose is one clause, and each member
+ * lists the props its spec could not do without.
  */
-const BUDGET_CHARS = 41_512
+const BUDGET_CHARS = 45_236
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the

@@ -130,9 +130,14 @@ import { VOCABULARY } from './vocabulary'
  *
  * It also includes AppShell's `resizable` and its handle's `resizeSidebar`
  * message, each with its type (45 characters).
+ *
+ * It also includes the seventeen members the system card's budget names, each
+ * prop with its type and each data type they take, and Avatar's `status` and
+ * `messages` (9,324 characters), and the five icon roles a video's controls
+ * draw (64), which every card that lists the roles carries, the subset's too.
  */
-const BUDGET_CHARS = 63_735
-const SUBSET_BUDGET_CHARS = 13_784
+const BUDGET_CHARS = 73_123
+const SUBSET_BUDGET_CHARS = 13_848
 
 /** What a host that draws forms, lists and simple pages might allow. */
 const SUBSET = [
@@ -344,7 +349,7 @@ describe('the card for a host that refuses addresses', () => {
   it('tells the model to write no address, in place of the schemes', () => {
     expect(outputContract({ addresses: 'refused' })).toContain(
       '- This host shows no link and loads nothing from an address: write no `avatar`, `href`, ' +
-        '`nextHref`, `previousHref`, `src` or `srcSet`, in a prop or a field.',
+        '`nextHref`, `poster`, `previousHref`, `src` or `srcSet`, in a prop or a field.',
     )
     expect(outputContract({ addresses: 'refused' })).not.toContain('`https:`')
     expect(outputContract()).toContain('`https:`')

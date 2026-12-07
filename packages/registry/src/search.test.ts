@@ -42,6 +42,8 @@ describe('searchRegistry', () => {
     const hits = searchRegistry(registry, { query: 'table sortable rows' })
     expect(hits[0]?.name).toBe('Table')
     expect(hits[0]?.matched).toContain('name')
+    // `table` inside `SortableList` is not the word, so that member is found below Table.
+    expect(hits.findIndex((hit) => hit.name === 'SortableList')).toBeGreaterThan(0)
 
     // A member that answers some of the words is found below one that answers them all.
     const some = searchRegistry(registry, { query: 'button zzzz' })

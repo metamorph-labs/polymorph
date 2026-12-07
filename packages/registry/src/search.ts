@@ -44,16 +44,28 @@ export interface SearchHit {
   matched: string
 }
 
+/** Whether the term is in the name from the start of one of its words: `picker` in `DatePicker`. */
+function startsAWord(name: string, term: string): boolean {
+  const lower = name.toLowerCase()
+  for (let at = lower.indexOf(term); at !== -1; at = lower.indexOf(term, at + 1)) {
+    if (at === 0 || /[A-Z]/.test(name.charAt(at))) return true
+  }
+  return false
+}
+
 /**
  * How one word or phrase matches a member: its name first, then its purpose,
- * a prop, and last the grid.
+ * a prop, and last the grid. A term found only inside a word of the name
+ * (`table` in `SortableList`) is not that word, so it ranks below a purpose
+ * that says the term.
  */
 function scoreTerm(component: RegistryComponent, term: string): { rank: number; matched: string } {
   const name = component.name.toLowerCase()
   if (name === term) return { rank: 100, matched: 'name' }
-  if (name.includes(term)) return { rank: 80, matched: 'name' }
+  if (startsAWord(component.name, term)) return { rank: 80, matched: 'name' }
 
   if (component.purpose.toLowerCase().includes(term)) return { rank: 40, matched: 'purpose' }
+  if (name.includes(term)) return { rank: 30, matched: 'name' }
 
   const prop = component.props.find(
     (entry) =>
