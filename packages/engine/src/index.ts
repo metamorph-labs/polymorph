@@ -272,6 +272,30 @@ export type { RichTextSelectionFound } from './conventions/rich-text-selection'
    framework's ChatThread and LogView follow by. */
 export { FOLLOW_SLACK_PX, followEnd, jumpToEnd } from './conventions/follow'
 export type { FollowState } from './conventions/follow'
+/* The rows of a long list that are in view, which every framework's VirtualList
+   draws, and what an agent reads and picks in one. */
+export {
+  chooseVirtualRow,
+  firstVirtualRange,
+  readVirtualList,
+  scrollToVirtualRow,
+  updateVirtualWindow,
+  VIRTUAL_FIRST_ROWS,
+  VIRTUAL_OVERSCAN,
+  VIRTUAL_ROW_CAP,
+  virtualListChoices,
+  virtualListRecords,
+  virtualRows,
+  virtualWindow,
+} from './conventions/virtual-window'
+export type {
+  VirtualItem,
+  VirtualListChoice,
+  VirtualListRecord,
+  VirtualRange,
+  VirtualRow,
+  VirtualWindowOptions,
+} from './conventions/virtual-window'
 /* DurationInput's arithmetic: what every framework's DurationInput draws and what its keys do. */
 export {
   agentDuration,

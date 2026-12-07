@@ -148,6 +148,15 @@ export const ENGINE_HELPERS: readonly string[] = [
   // A scroll region held at its end while content arrives (ChatThread, LogView).
   'followEnd',
   'jumpToEnd',
+  // The rows of a long list that are in view (VirtualList), and what an agent reads and picks in one.
+  'virtualWindow',
+  'updateVirtualWindow',
+  'firstVirtualRange',
+  'virtualRows',
+  'virtualListRecords',
+  'virtualListChoices',
+  'readVirtualList',
+  'chooseVirtualRow',
   // The section of a page the reader is in (TableOfContents).
   'watchSections',
   'jumpToSection',
