@@ -717,6 +717,12 @@ data class PMStrings(
     val ratingShown: (label: String, value: String, max: String) -> String =
         { label, value, max -> "${label}: ${value} out of ${max}" },
     /**
+     * Testimonial's `ratingLabel`: its rating's spoken sentence
+     * (`design/components/testimonial.md`).
+     */
+    val testimonialRatingLabel: (value: String, max: String) -> String =
+        { value, max -> "Rating: ${value} out of ${max}" },
+    /**
      * Countdown's `messages.mark`: the line said at one minute and at ten seconds left
      * (`design/components/countdown.md`).
      */
@@ -736,6 +742,17 @@ data class PMStrings(
         edit = { label -> "Edit ${label}" },
         save = "Save",
         cancel = "Cancel",
+    ),
+    /**
+     * SignaturePad's `messages`: its two controls, its hint and its two states
+     * (`design/components/signature-pad.md`).
+     */
+    val signaturePadMessages: PMSignaturePadMessages = PMSignaturePadMessages(
+        clear = "Clear",
+        undo = "Undo",
+        hint = "Sign here",
+        empty = "Not signed",
+        signed = "Signed",
     ),
     /**
      * ModeSwitch's `messages.light`: the segment that pins the light mode

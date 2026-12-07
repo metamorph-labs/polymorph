@@ -540,4 +540,48 @@ enum PMRecipe {
   /// The opacity of ImageEditor's rule-of-thirds lines, drawn while the picture is panned. 0.6,
   /// from `controls/image-editor.module.css`.
   static let imageEditorGridOpacity: CGFloat = 0.6
+
+  /// SignaturePad's widest width: a pad wider than a hand signs across is taller than a signature
+  /// needs. In multiples of `space.10`: 6, from `controls/signature-pad.module.css`.
+  static let signaturePadWidth: CGFloat = 6
+
+  /// A small SignaturePad's width over its height, the engine's `ASPECTS.sm`. 4, from
+  /// `packages/engine/src/conventions/signature.ts`.
+  static let signatureAspectSm: CGFloat = 4
+
+  /// SignaturePad's width over its height at its default size, the engine's `ASPECTS.md`. 2.5, from
+  /// `packages/engine/src/conventions/signature.ts`.
+  static let signatureAspectMd: CGFloat = 2.5
+
+  /// A large SignaturePad's width over its height, the engine's `ASPECTS.lg`. 2, from
+  /// `packages/engine/src/conventions/signature.ts`.
+  static let signatureAspectLg: CGFloat = 2
+
+  /// A signature's mean line width, as a share of the pad's height, the engine's `INK`. 0.02, from
+  /// `packages/engine/src/conventions/signature.ts`.
+  static let signatureInk: CGFloat = 0.02
+
+  /// A signature's narrowest line, as a multiple of its mean width, the engine's `THIN`. 0.6, from
+  /// `packages/engine/src/conventions/signature.ts`.
+  static let signatureThin: CGFloat = 0.6
+
+  /// How much wider a signature's heaviest line is than its narrowest, as a multiple of its mean
+  /// width, the engine's `SPREAD`. 0.8, from `packages/engine/src/conventions/signature.ts`.
+  static let signatureSpread: CGFloat = 0.8
+
+  /// The least distance, in pad heights, a sample must move from the last point to add one, the
+  /// engine's `MIN_STEP`. 0.004, from `packages/engine/src/conventions/signature.ts`.
+  static let signatureMinStep: CGFloat = 0.004
+
+  /// The speed, in pad heights per millisecond, at which a signature's line is at its lightest, the
+  /// engine's `FAST`. 0.008, from `packages/engine/src/conventions/signature.ts`.
+  static let signatureFast: CGFloat = 0.008
+
+  /// How much of the last point's weight a new point keeps, the engine's `KEEP`. 0.7, from
+  /// `packages/engine/src/conventions/signature.ts`.
+  static let signatureKeep: CGFloat = 0.7
+
+  /// A stroke's first weight where no pen reports a pressure, the engine's `REST_WEIGHT`. 0.5, from
+  /// `packages/engine/src/conventions/signature.ts`.
+  static let signatureRestWeight: CGFloat = 0.5
 }

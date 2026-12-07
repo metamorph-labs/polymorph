@@ -77,6 +77,12 @@ const railConventions = {
   recipes: ['conventions/rail-destinations.ts'],
 }
 
+/** The engine's signature conventions, where the web writes how a stroke is recorded and drawn. */
+const signatureConventions = {
+  root: 'packages/engine/src',
+  recipes: ['conventions/signature.ts'],
+}
+
 /** MasterDetailPage's source, where the web writes its split and breakpoint. */
 const masterDetailPage = {
   root: 'packages/react-ui/src',
@@ -1090,6 +1096,83 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     pattern: /\.grid \{[^}]*?opacity: (\d*\.?\d+);/,
     unit: 'fraction',
     doc: "The opacity of ImageEditor's rule-of-thirds lines, drawn while the picture is panned.",
+  },
+  {
+    name: 'signaturePadWidth',
+    recipes: ['controls/signature-pad.module.css'],
+    pattern: new RegExp(String.raw`\.root \{[^}]*?max-inline-size: ${spaceTen}`),
+    unit: 'space10',
+    doc: "SignaturePad's widest width: a pad wider than a hand signs across is taller than a signature needs.",
+  },
+  {
+    name: 'signatureAspectSm',
+    ...signatureConventions,
+    pattern: /const ASPECTS[^=]*= \{[^}]*?\bsm: (\d+(?:\.\d+)?)/,
+    unit: 'fraction',
+    doc: "A small SignaturePad's width over its height, the engine's `ASPECTS.sm`.",
+  },
+  {
+    name: 'signatureAspectMd',
+    ...signatureConventions,
+    pattern: /const ASPECTS[^=]*= \{[^}]*?\bmd: (\d+(?:\.\d+)?)/,
+    unit: 'fraction',
+    doc: "SignaturePad's width over its height at its default size, the engine's `ASPECTS.md`.",
+  },
+  {
+    name: 'signatureAspectLg',
+    ...signatureConventions,
+    pattern: /const ASPECTS[^=]*= \{[^}]*?\blg: (\d+(?:\.\d+)?)/,
+    unit: 'fraction',
+    doc: "A large SignaturePad's width over its height, the engine's `ASPECTS.lg`.",
+  },
+  {
+    name: 'signatureInk',
+    ...signatureConventions,
+    pattern: /const INK = (\d*\.?\d+)/,
+    unit: 'fraction',
+    doc: "A signature's mean line width, as a share of the pad's height, the engine's `INK`.",
+  },
+  {
+    name: 'signatureThin',
+    ...signatureConventions,
+    pattern: /const THIN = (\d*\.?\d+)/,
+    unit: 'fraction',
+    doc: "A signature's narrowest line, as a multiple of its mean width, the engine's `THIN`.",
+  },
+  {
+    name: 'signatureSpread',
+    ...signatureConventions,
+    pattern: /const SPREAD = (\d*\.?\d+)/,
+    unit: 'fraction',
+    doc: "How much wider a signature's heaviest line is than its narrowest, as a multiple of its mean width, the engine's `SPREAD`.",
+  },
+  {
+    name: 'signatureMinStep',
+    ...signatureConventions,
+    pattern: /const MIN_STEP = (\d*\.?\d+)/,
+    unit: 'fraction',
+    doc: "The least distance, in pad heights, a sample must move from the last point to add one, the engine's `MIN_STEP`.",
+  },
+  {
+    name: 'signatureFast',
+    ...signatureConventions,
+    pattern: /const FAST = (\d*\.?\d+)/,
+    unit: 'fraction',
+    doc: "The speed, in pad heights per millisecond, at which a signature's line is at its lightest, the engine's `FAST`.",
+  },
+  {
+    name: 'signatureKeep',
+    ...signatureConventions,
+    pattern: /const KEEP = (\d*\.?\d+)/,
+    unit: 'fraction',
+    doc: "How much of the last point's weight a new point keeps, the engine's `KEEP`.",
+  },
+  {
+    name: 'signatureRestWeight',
+    ...signatureConventions,
+    pattern: /const REST_WEIGHT = (\d*\.?\d+)/,
+    unit: 'fraction',
+    doc: "A stroke's first weight where no pen reports a pressure, the engine's `REST_WEIGHT`.",
   },
 ]
 

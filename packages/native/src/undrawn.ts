@@ -87,6 +87,7 @@ const RELATED_BY_ID = [
   'Rating',
   'SearchInput',
   'Select',
+  'SignaturePad',
   'Slider',
   'SplitButton',
   'Switch',
@@ -134,8 +135,8 @@ export const UNDRAWN: readonly UndrawnProps[] = [
       'describes its control through the field context (`\\.pmField`, `LocalPMField`). ' +
       'SwiftUI’s FormField reads its own `id` into that context and its identifier, and ' +
       'Compose’s does not.',
-    ios: [...NAMED_CONTROLS, 'ChoiceCard', 'ImageEditor'],
-    android: [...NAMED_CONTROLS, 'ChoiceCard', 'FormField', 'ImageEditor'],
+    ios: [...NAMED_CONTROLS, 'ChoiceCard', 'ImageEditor', 'SignaturePad'],
+    android: [...NAMED_CONTROLS, 'ChoiceCard', 'FormField', 'ImageEditor', 'SignaturePad'],
   },
   {
     props: ['id'],

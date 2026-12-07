@@ -795,4 +795,70 @@ object PMRecipe {
      * from `controls/image-editor.module.css`.
      */
     const val imageEditorGridOpacity: Float = 0.6f
+
+    /**
+     * SignaturePad's widest width: a pad wider than a hand signs across is taller than a signature
+     * needs. In multiples of `space.10`: 6, from `controls/signature-pad.module.css`.
+     */
+    const val signaturePadWidth: Int = 6
+
+    /**
+     * A small SignaturePad's width over its height, the engine's `ASPECTS.sm`. 4, from
+     * `packages/engine/src/conventions/signature.ts`.
+     */
+    const val signatureAspectSm: Float = 4f
+
+    /**
+     * SignaturePad's width over its height at its default size, the engine's `ASPECTS.md`. 2.5,
+     * from `packages/engine/src/conventions/signature.ts`.
+     */
+    const val signatureAspectMd: Float = 2.5f
+
+    /**
+     * A large SignaturePad's width over its height, the engine's `ASPECTS.lg`. 2, from
+     * `packages/engine/src/conventions/signature.ts`.
+     */
+    const val signatureAspectLg: Float = 2f
+
+    /**
+     * A signature's mean line width, as a share of the pad's height, the engine's `INK`. 0.02, from
+     * `packages/engine/src/conventions/signature.ts`.
+     */
+    const val signatureInk: Float = 0.02f
+
+    /**
+     * A signature's narrowest line, as a multiple of its mean width, the engine's `THIN`. 0.6, from
+     * `packages/engine/src/conventions/signature.ts`.
+     */
+    const val signatureThin: Float = 0.6f
+
+    /**
+     * How much wider a signature's heaviest line is than its narrowest, as a multiple of its mean
+     * width, the engine's `SPREAD`. 0.8, from `packages/engine/src/conventions/signature.ts`.
+     */
+    const val signatureSpread: Float = 0.8f
+
+    /**
+     * The least distance, in pad heights, a sample must move from the last point to add one, the
+     * engine's `MIN_STEP`. 0.004, from `packages/engine/src/conventions/signature.ts`.
+     */
+    const val signatureMinStep: Float = 0.004f
+
+    /**
+     * The speed, in pad heights per millisecond, at which a signature's line is at its lightest,
+     * the engine's `FAST`. 0.008, from `packages/engine/src/conventions/signature.ts`.
+     */
+    const val signatureFast: Float = 0.008f
+
+    /**
+     * How much of the last point's weight a new point keeps, the engine's `KEEP`. 0.7, from
+     * `packages/engine/src/conventions/signature.ts`.
+     */
+    const val signatureKeep: Float = 0.7f
+
+    /**
+     * A stroke's first weight where no pen reports a pressure, the engine's `REST_WEIGHT`. 0.5,
+     * from `packages/engine/src/conventions/signature.ts`.
+     */
+    const val signatureRestWeight: Float = 0.5f
 }
