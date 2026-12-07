@@ -10,8 +10,11 @@ import { VirtualList, type VirtualListItem } from './VirtualList'
 /**
  * States fixture, from `design/components/virtual-list.md`'s States table.
  *
- * The list fills its box, so every entry renders inside a fixed-height harness
- * (LogView's pattern). The rows are made by a rule from their place, so ten
+ * The list fills its box, so an entry with more rows than a screen renders
+ * inside a fixed-height harness (LogView's pattern). An entry whose root
+ * attributes the laws read renders the list alone, because the laws read the
+ * first element drawn, and a short list is no taller than its rows unboxed.
+ * The rows are made by a rule from their place, so ten
  * thousand of them cost one function and no literal.
  */
 
@@ -115,29 +118,27 @@ export const states: ComponentStates = {
     },
     {
       name: 'loading more — placeholder rows after the last row',
-      render: () =>
-        box(
-          <VirtualList
-            label="Inbox"
-            items={inbox(6)}
-            onSelect={noop}
-            hasMore
-            loading
-            onLoadMore={noop}
-            emptyState={EMPTY}
-          />,
-        ),
+      render: () => (
+        <VirtualList
+          label="Inbox"
+          items={inbox(6)}
+          onSelect={noop}
+          hasMore
+          loading
+          onLoadMore={noop}
+          emptyState={EMPTY}
+        />
+      ),
       expect: { 'data-loading': '', 'data-empty': null },
     },
     {
       name: 'loading — no rows yet',
-      render: () =>
-        box(<VirtualList label="Inbox" items={[]} hasMore loading emptyState={EMPTY} />),
+      render: () => <VirtualList label="Inbox" items={[]} hasMore loading emptyState={EMPTY} />,
       expect: { 'data-loading': '', 'data-empty': null },
     },
     {
       name: 'empty — nothing to show',
-      render: () => box(<VirtualList label="Inbox" items={[]} emptyState={EMPTY} />),
+      render: () => <VirtualList label="Inbox" items={[]} emptyState={EMPTY} />,
       expect: { 'data-empty': '', 'data-loading': null },
     },
     {

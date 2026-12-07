@@ -363,42 +363,25 @@ export default describeMember({
     },
     {
       name: 'loading more — placeholder rows after the last row',
-      many: {
-        within: { element: 'div', class: ['harness'] },
-        each: [
-          {
-            props: {
-              label: 'Inbox',
-              items: inbox(6),
-              onSelect: noop,
-              hasMore: true,
-              loading: true,
-              onLoadMore: noop,
-              emptyState: EMPTY,
-            },
-          },
-        ],
+      props: {
+        label: 'Inbox',
+        items: inbox(6),
+        onSelect: noop,
+        hasMore: true,
+        loading: true,
+        onLoadMore: noop,
+        emptyState: EMPTY,
       },
       expect: { 'data-loading': '', 'data-empty': null },
     },
     {
       name: 'loading — no rows yet',
-      many: {
-        within: { element: 'div', class: ['harness'] },
-        each: [
-          {
-            props: { label: 'Inbox', items: [], hasMore: true, loading: true, emptyState: EMPTY },
-          },
-        ],
-      },
+      props: { label: 'Inbox', items: [], hasMore: true, loading: true, emptyState: EMPTY },
       expect: { 'data-loading': '', 'data-empty': null },
     },
     {
       name: 'empty — nothing to show',
-      many: {
-        within: { element: 'div', class: ['harness'] },
-        each: [{ props: { label: 'Inbox', items: [], emptyState: EMPTY } }],
-      },
+      props: { label: 'Inbox', items: [], emptyState: EMPTY },
       expect: { 'data-empty': '', 'data-loading': null },
     },
     {

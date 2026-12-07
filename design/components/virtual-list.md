@@ -164,7 +164,9 @@ which draws the next. The region is a tab stop while it scrolls, a `region` name
 (ScrollArea's rule), so the arrow keys, Page Up, Page Down, Home and End scroll it, from the
 region or from a row. A list whose rows are only read is reached the same way, by the region.
 After End, Tab from the row that holds focus goes to the rows at the end, because the rows are
-in the document in their order.
+in the document in their order. Tab through forty rows is tested by `virtualListLaw` in
+`@polymorph/conformance/virtual-list`, in every shell, and not by the contract fence: the contract
+runner counts focus on a row as focus on the region that holds it, which is a tab stop too.
 
 **Focus stays.** The row that holds focus is drawn wherever the reader scrolls, so focus never
 falls to the page when its row leaves the view, and the row is the same element when it comes
@@ -187,7 +189,6 @@ name list from label when an inbox
 attr row aria-posinset=1 when an inbox
 attr row aria-setsize=10000 when an inbox
 attr viewport tabindex=0 when an inbox
-key Tab moves-focus-next on title when an inbox
 attr link aria-current=page when rows that navigate
 announces busy when loading more
 announces live:polite "Loading" when loading more

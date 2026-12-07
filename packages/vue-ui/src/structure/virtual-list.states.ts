@@ -150,77 +150,66 @@ export const states: ComponentStates = {
     {
       name: 'loading more — placeholder rows after the last row',
       render: (overrides = {}) =>
-        h('div', { class: styles.harness }, [
-          h(VirtualList, {
-            label: 'Inbox',
-            items: Array.from({ length: 6 }, (_, at) => ({
-              id: `m${at}`,
-              title:
-                [
-                  'Ada Okafor',
-                  'Bao Tran',
-                  'Carmen Ruiz',
-                  'Dev Patel',
-                  'Elif Sahin',
-                  'Femi Adeyemi',
-                ][at % 6] ?? '',
-              description:
-                [
-                  'Invoice 4821 is overdue',
-                  'Your export is ready to download',
-                  'Re: the quarterly review, with the numbers from finance and two questions about the forecast',
-                  'Shift swap for Saturday',
-                  'Welcome to the team',
-                  'Build 812 failed on main',
-                  'Contract renewal: three changes to the terms we agreed in March',
-                ][at % 7] ?? '',
-              meta: `${(at % 59) + 1}m`,
-            })),
-            onSelect: () => {},
-            hasMore: true,
-            loading: true,
-            onLoadMore: () => {},
-            emptyState: {
-              title: 'No messages',
-              description: 'Messages you receive will appear here.',
-            },
-            ...overrides,
-          }),
-        ]),
+        h(VirtualList, {
+          label: 'Inbox',
+          items: Array.from({ length: 6 }, (_, at) => ({
+            id: `m${at}`,
+            title:
+              ['Ada Okafor', 'Bao Tran', 'Carmen Ruiz', 'Dev Patel', 'Elif Sahin', 'Femi Adeyemi'][
+                at % 6
+              ] ?? '',
+            description:
+              [
+                'Invoice 4821 is overdue',
+                'Your export is ready to download',
+                'Re: the quarterly review, with the numbers from finance and two questions about the forecast',
+                'Shift swap for Saturday',
+                'Welcome to the team',
+                'Build 812 failed on main',
+                'Contract renewal: three changes to the terms we agreed in March',
+              ][at % 7] ?? '',
+            meta: `${(at % 59) + 1}m`,
+          })),
+          onSelect: () => {},
+          hasMore: true,
+          loading: true,
+          onLoadMore: () => {},
+          emptyState: {
+            title: 'No messages',
+            description: 'Messages you receive will appear here.',
+          },
+          ...overrides,
+        }),
       expect: { 'data-loading': '', 'data-empty': null },
     },
     {
       name: 'loading — no rows yet',
       render: (overrides = {}) =>
-        h('div', { class: styles.harness }, [
-          h(VirtualList, {
-            label: 'Inbox',
-            items: [],
-            hasMore: true,
-            loading: true,
-            emptyState: {
-              title: 'No messages',
-              description: 'Messages you receive will appear here.',
-            },
-            ...overrides,
-          }),
-        ]),
+        h(VirtualList, {
+          label: 'Inbox',
+          items: [],
+          hasMore: true,
+          loading: true,
+          emptyState: {
+            title: 'No messages',
+            description: 'Messages you receive will appear here.',
+          },
+          ...overrides,
+        }),
       expect: { 'data-loading': '', 'data-empty': null },
     },
     {
       name: 'empty — nothing to show',
       render: (overrides = {}) =>
-        h('div', { class: styles.harness }, [
-          h(VirtualList, {
-            label: 'Inbox',
-            items: [],
-            emptyState: {
-              title: 'No messages',
-              description: 'Messages you receive will appear here.',
-            },
-            ...overrides,
-          }),
-        ]),
+        h(VirtualList, {
+          label: 'Inbox',
+          items: [],
+          emptyState: {
+            title: 'No messages',
+            description: 'Messages you receive will appear here.',
+          },
+          ...overrides,
+        }),
       expect: { 'data-empty': '', 'data-loading': null },
     },
     {

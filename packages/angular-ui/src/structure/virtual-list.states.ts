@@ -57,9 +57,7 @@ label="Search results"
 [emptyState]="e14()"
 [pmOverrides]="overrides()"
 ></pm-virtual-list></div>}
-@case (4) {<div
-[attr.class]="e22()"
-><pm-virtual-list
+@case (4) {<pm-virtual-list
 label="Inbox"
 [items]="e16()"
 (select)="e17()($event)"
@@ -68,36 +66,32 @@ label="Inbox"
 (loadMore)="e20()($event)"
 [emptyState]="e21()"
 [pmOverrides]="overrides()"
-></pm-virtual-list></div>}
-@case (5) {<div
-[attr.class]="e27()"
-><pm-virtual-list
+></pm-virtual-list>}
+@case (5) {<pm-virtual-list
 label="Inbox"
-[items]="e23()"
-[hasMore]="e24()"
-[loading]="e25()"
-[emptyState]="e26()"
+[items]="e22()"
+[hasMore]="e23()"
+[loading]="e24()"
+[emptyState]="e25()"
 [pmOverrides]="overrides()"
-></pm-virtual-list></div>}
-@case (6) {<div
-[attr.class]="e30()"
+></pm-virtual-list>}
+@case (6) {<pm-virtual-list
+label="Inbox"
+[items]="e26()"
+[emptyState]="e27()"
+[pmOverrides]="overrides()"
+></pm-virtual-list>}
+@case (7) {<ng-template #t2 let-item><pm-avatar
+[name]="e30(item)"
+></pm-avatar></ng-template>
+<div
+[attr.class]="e32()"
 ><pm-virtual-list
 label="Inbox"
 [items]="e28()"
-[emptyState]="e29()"
-[pmOverrides]="overrides()"
-></pm-virtual-list></div>}
-@case (7) {<ng-template #t2 let-item><pm-avatar
-[name]="e33(item)"
-></pm-avatar></ng-template>
-<div
-[attr.class]="e35()"
-><pm-virtual-list
-label="Inbox"
-[items]="e31()"
-(select)="e32()($event)"
+(select)="e29()($event)"
 [leading]="t2"
-[emptyState]="e34()"
+[emptyState]="e31()"
 [pmOverrides]="overrides()"
 ></pm-virtual-list></div>}
 }`,
@@ -268,43 +262,31 @@ export class VirtualListStates {
     return { title: 'No messages', description: 'Messages you receive will appear here.' }
   }
 
-  protected e22() {
-    return styles.harness
-  }
-
-  protected e23(): VirtualListProps['items'] {
+  protected e22(): VirtualListProps['items'] {
     return []
   }
 
-  protected e24(): VirtualListProps['hasMore'] {
+  protected e23(): VirtualListProps['hasMore'] {
     return true
   }
 
-  protected e25(): VirtualListProps['loading'] {
+  protected e24(): VirtualListProps['loading'] {
     return true
   }
 
-  protected e26(): VirtualListProps['emptyState'] {
+  protected e25(): VirtualListProps['emptyState'] {
     return { title: 'No messages', description: 'Messages you receive will appear here.' }
   }
 
-  protected e27() {
-    return styles.harness
+  protected e26(): VirtualListProps['items'] {
+    return []
+  }
+
+  protected e27(): VirtualListProps['emptyState'] {
+    return { title: 'No messages', description: 'Messages you receive will appear here.' }
   }
 
   protected e28(): VirtualListProps['items'] {
-    return []
-  }
-
-  protected e29(): VirtualListProps['emptyState'] {
-    return { title: 'No messages', description: 'Messages you receive will appear here.' }
-  }
-
-  protected e30() {
-    return styles.harness
-  }
-
-  protected e31(): VirtualListProps['items'] {
     return Array.from({ length: 10000 }, (_, at) => ({
       id: `m${at}`,
       title:
@@ -325,19 +307,19 @@ export class VirtualListStates {
     }))
   }
 
-  protected e32() {
+  protected e29() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
 
-  protected e33(item: { title: string }): AvatarProps['name'] {
+  protected e30(item: { title: string }): AvatarProps['name'] {
     return item.title
   }
 
-  protected e34(): VirtualListProps['emptyState'] {
+  protected e31(): VirtualListProps['emptyState'] {
     return { title: 'No messages', description: 'Messages you receive will appear here.' }
   }
 
-  protected e35() {
+  protected e32() {
     return styles.harnessNarrow
   }
 }

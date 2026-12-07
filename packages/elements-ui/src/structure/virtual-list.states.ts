@@ -119,7 +119,7 @@ export const states: ComponentStates = {
     },
     {
       name: 'loading more — placeholder rows after the last row',
-      html: `<div class="${styles.harness}"><poly-virtual-list label="Inbox" has-more loading empty-state='{"title":"No messages","description":"Messages you receive will appear here."}'></poly-virtual-list></div>`,
+      html: `<poly-virtual-list label="Inbox" has-more loading empty-state='{"title":"No messages","description":"Messages you receive will appear here."}'></poly-virtual-list>`,
       subject: 'poly-virtual-list',
       setup: (find) => {
         const e0 = find('poly-virtual-list', 0)
@@ -148,13 +148,13 @@ export const states: ComponentStates = {
     },
     {
       name: 'loading — no rows yet',
-      html: `<div class="${styles.harness}"><poly-virtual-list label="Inbox" items='[]' has-more loading empty-state='{"title":"No messages","description":"Messages you receive will appear here."}'></poly-virtual-list></div>`,
+      html: `<poly-virtual-list label="Inbox" items='[]' has-more loading empty-state='{"title":"No messages","description":"Messages you receive will appear here."}'></poly-virtual-list>`,
       subject: 'poly-virtual-list',
       expect: { 'data-loading': '', 'data-empty': null },
     },
     {
       name: 'empty — nothing to show',
-      html: `<div class="${styles.harness}"><poly-virtual-list label="Inbox" items='[]' empty-state='{"title":"No messages","description":"Messages you receive will appear here."}'></poly-virtual-list></div>`,
+      html: `<poly-virtual-list label="Inbox" items='[]' empty-state='{"title":"No messages","description":"Messages you receive will appear here."}'></poly-virtual-list>`,
       subject: 'poly-virtual-list',
       expect: { 'data-empty': '', 'data-loading': null },
     },
