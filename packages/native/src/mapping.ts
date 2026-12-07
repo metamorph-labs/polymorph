@@ -1833,6 +1833,14 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'onClick', type: '() => void' },
     ],
   },
+  ToggleGroupOption: {
+    fields: [
+      { name: 'value', type: 'string' },
+      { name: 'label', type: 'string' },
+      { name: 'icon', type: 'IconRole', optional: true },
+      { name: 'disabled', type: 'boolean', optional: true },
+    ],
+  },
   ToolCallMessages: {
     fields: [
       { name: 'input', type: 'string', doc: 'The heading over the call’s arguments.' },

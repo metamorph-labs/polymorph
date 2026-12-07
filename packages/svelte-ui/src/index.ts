@@ -111,7 +111,12 @@ import AvatarRoot from './structure/Avatar.svelte'
 import AvatarGroup from './structure/AvatarGroup.svelte'
 export const Avatar = /* @__PURE__ */ Object.assign(AvatarRoot, { Group: AvatarGroup })
 export type { AvatarGroupProps } from './structure/AvatarGroup.svelte'
-export type { AvatarProps, AvatarSize } from './structure/Avatar.svelte'
+export type {
+  AvatarMessages,
+  AvatarProps,
+  AvatarSize,
+  AvatarStatus,
+} from './structure/Avatar.svelte'
 export { default as AvatarButton } from './controls/AvatarButton.svelte'
 export type { AvatarButtonProps } from './controls/AvatarButton.svelte'
 export { default as Badge } from './structure/Badge.svelte'
@@ -572,7 +577,11 @@ export const Toast = /* @__PURE__ */ Object.assign(ToastRoot, { Viewport: ToastV
 export type { ToastViewportProps } from './overlays/ToastViewport.svelte'
 export type { ToastProps, ToasterMessages } from './overlays/Toast.svelte'
 export { default as ToggleGroup } from './controls/ToggleGroup.svelte'
-export type { ToggleGroupProps } from './controls/ToggleGroup.svelte'
+export type {
+  ToggleGroupOption,
+  ToggleGroupProps,
+  ToggleGroupSize,
+} from './controls/ToggleGroup.svelte'
 export { default as ToneScope } from './exceptions/ToneScope.svelte'
 export type { ScopeElement, Tone, ToneScopeProps } from './exceptions/ToneScope.svelte'
 export { default as Toolbar } from './controls/Toolbar.svelte'

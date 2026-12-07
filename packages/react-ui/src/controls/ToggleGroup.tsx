@@ -1,44 +1,153 @@
-import { memberAttr } from '@polymorph/react'
+'use client'
 
+import { useRef, useState } from 'react'
+
+import { Icon, type IconRole, memberAttr, useAgentMember } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/toggle-group.module.css'
 
 /**
- * DECIDE: one sentence saying what a ToggleGroup is, in the product's words
- * (`design/components/toggle-group.md`).
+ * A row of pressable chips, any number of which may be on at once, applied immediately
+ * (`design/components/toggle-group.md`): filter chips over a list, the days a schedule repeats
+ * on.
  *
- * DECIDE: and one saying what it is *not* — the neighbour a reader will confuse
- * it with, and the rule that separates them. The specs that read best in this
- * repository all do this (`timeline.md` against Stepper, `alert.md` against
- * Toast); a component whose boundary is written down is one nobody has to
- * re-argue.
+ * It is not SegmentedControl, which always holds exactly one value: here each chip is its own
+ * decision and none on is an answer. It is not CheckboxGroup, which is a form field named by
+ * FormField and submitted under `name`: this control acts at once, submits nothing and names
+ * itself with `label`. It is not TagInput, whose values a person types in: these choices are fixed
+ * and only turn on and off.
+ *
+ * Each chip is a native `<button>` with `aria-pressed` under one named `role="group"`, and each
+ * is its own tab stop, as CheckboxGroup's boxes are. There is no substrate.
  */
 
-/*
- * DECIDE: `'use client'`, or nothing. This stub carries no directive, which is
- * a claim — that nothing here calls a hook, attaches a handler, reads the DOM,
- * or imports a client-only substrate (Radix, motion, react-aria). Put the
- * directive on the very first line, with a blank line under it, the moment that
- * stops being true.
- *
- * The law runs in **both directions** (`packages/rules/src/client-directive.test.ts`):
- * a module that needs the directive and has none breaks an RSC consumer's build,
- * and a module that carries one it does not need drags itself and everything
- * under it into the client bundle. Nothing else in the repository notices
- * either.
- */
-
-export interface ToggleGroupProps {
-  /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+export interface ToggleGroupOption {
+  value: string
   label: string
+  icon?: IconRole
+  disabled?: boolean
 }
 
-export function ToggleGroup({ label }: ToggleGroupProps) {
-  // The identity attribute: the exception seam's address. The root — and
-  // any portaled surface this member grows — wears it; the identity law in
-  // `laws.test.tsx` reds a member whose fixtures never show it.
+export type ToggleGroupSize = 'sm' | 'md'
+
+export interface ToggleGroupProps {
+  /** Items render from data, because free-form children invite ad hoc layouts (Radio's law). */
+  options: ToggleGroupOption[]
+  value?: string[]
+  defaultValue?: string[]
+  /**
+   * Reports the values that are on in **options order**, not press order, so the answer is
+   * stable and comparable. The empty array is an answer ("no filter"), not an error.
+   */
+  onChange?: (values: string[]) => void
+  /** The group's accessible name, because outside a form there is no FormField to name it. */
+  label: string
+  /** There is no `lg`: the chips sit in toolbars and filter rows beside `sm`/`md` controls. */
+  size?: ToggleGroupSize
+  /** Disables the whole group. Use `disabled` in `options` for single options. */
+  disabled?: boolean
+}
+
+export function ToggleGroup({
+  options,
+  value,
+  defaultValue,
+  onChange,
+  label,
+  size = 'md',
+  disabled = false,
+}: ToggleGroupProps) {
+  // The member holds the value while the caller does not, and every chip reads it, so a person's
+  // press and an agent's choice change it through the same setter.
+  const [own, setOwn] = useState<string[]>(defaultValue ?? [])
+  const current = value ?? own
+
+  function commit(next: string[]) {
+    if (value === undefined) setOwn(next)
+    onChange?.(next)
+  }
+
+  // Built fresh from `options`, in options order, so press order never affects the answer.
+  function toggle(pressed: string) {
+    commit(
+      options
+        .filter((option) =>
+          option.value === pressed
+            ? !current.includes(option.value)
+            : current.includes(option.value),
+        )
+        .map((option) => option.value),
+    )
+  }
+
+  // An agent's choice sets the whole set of enabled options that are on, in options order. A
+  // disabled option keeps what it holds, because a person cannot change it either.
+  function choose(chosen: readonly string[]) {
+    const next = options
+      .filter((option) =>
+        disabled || option.disabled === true
+          ? current.includes(option.value)
+          : chosen.includes(option.value),
+      )
+      .map((option) => option.value)
+    if (next.length === current.length && next.every((each) => current.includes(each))) return
+    commit(next)
+  }
+
+  const rootRef = useRef<HTMLDivElement>(null)
+  useAgentMember({
+    member: 'ToggleGroup',
+    element: () => rootRef.current,
+    state: () => ({
+      value: current,
+      options: options.map((option) => ({
+        id: option.value,
+        label: option.label,
+        ...(option.disabled === true ? { disabled: true } : {}),
+      })),
+      disabled,
+    }),
+    actions: { choose: { argument: 'ids', run: (chosen) => choose(chosen) } },
+  })
+
   return (
-    <div className={styles.root} {...memberAttr('ToggleGroup')}>
-      {label}
+    <div
+      ref={rootRef}
+      role="group"
+      aria-label={label}
+      className={styles.root}
+      data-size={size}
+      data-disabled={disabled ? '' : undefined}
+      {...memberAttr('ToggleGroup')}
+    >
+      {options.map((option) => {
+        const on = current.includes(option.value)
+        const off = disabled || option.disabled === true
+        return (
+          <button
+            key={option.value}
+            type="button"
+            className={styles.toggle}
+            aria-pressed={on}
+            disabled={off}
+            data-state={on ? 'on' : 'off'}
+            data-disabled={off ? '' : undefined}
+            onClick={() => toggle(option.value)}
+          >
+            {/* The check takes the icon's place while the chip is on, so "on" is a shape as well
+                as a colour, and the chip keeps its width. It fades in each time it is drawn. */}
+            {on ? (
+              <span key="check" className={`${styles.glyph} ${styles.check}`}>
+                <Icon name="confirm" size={size} />
+              </span>
+            ) : option.icon === undefined ? null : (
+              <span key="icon" className={styles.glyph}>
+                <Icon name={option.icon} size={size} />
+              </span>
+            )}
+            <span className={styles.label}>{option.label}</span>
+          </button>
+        )
+      })}
     </div>
   )
 }

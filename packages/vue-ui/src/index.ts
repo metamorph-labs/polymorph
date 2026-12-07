@@ -112,7 +112,7 @@ import AvatarRoot from './structure/Avatar.vue'
 import AvatarGroup from './structure/AvatarGroup.vue'
 export const Avatar = /* @__PURE__ */ Object.assign(AvatarRoot, { Group: AvatarGroup })
 export type { AvatarGroupProps } from './structure/AvatarGroup.vue'
-export type { AvatarProps, AvatarSize } from './structure/Avatar.vue'
+export type { AvatarMessages, AvatarProps, AvatarSize, AvatarStatus } from './structure/Avatar.vue'
 export { default as AvatarButton } from './controls/AvatarButton.vue'
 export type { AvatarButtonProps } from './controls/AvatarButton.vue'
 export { default as Badge } from './structure/Badge.vue'
@@ -560,7 +560,11 @@ export const Toast = /* @__PURE__ */ Object.assign(ToastRoot, { Viewport: ToastV
 export type { ToastViewportProps } from './overlays/ToastViewport.vue'
 export type { ToastProps, ToasterMessages } from './overlays/Toast.vue'
 export { default as ToggleGroup } from './controls/ToggleGroup.vue'
-export type { ToggleGroupProps } from './controls/ToggleGroup.vue'
+export type {
+  ToggleGroupOption,
+  ToggleGroupProps,
+  ToggleGroupSize,
+} from './controls/ToggleGroup.vue'
 export { default as ToneScope } from './exceptions/ToneScope.vue'
 export type { ScopeElement, Tone, ToneScopeProps } from './exceptions/ToneScope.vue'
 export { default as Toolbar } from './controls/Toolbar.vue'

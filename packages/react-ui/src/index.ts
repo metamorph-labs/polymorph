@@ -254,7 +254,11 @@ export { Tour } from './overlays/Tour'
 export type { TourEnd, TourMessages, TourProps, TourStep, TourTargetProps } from './overlays/Tour'
 export { ToastFormField } from './controls/FormField'
 export { ToggleGroup } from './controls/ToggleGroup'
-export type { ToggleGroupProps } from './controls/ToggleGroup'
+export type {
+  ToggleGroupOption,
+  ToggleGroupProps,
+  ToggleGroupSize,
+} from './controls/ToggleGroup'
 export { Toolbar } from './controls/Toolbar'
 export type { ToolbarProps } from './controls/Toolbar'
 export { TransferList } from './controls/TransferList'
@@ -290,7 +294,14 @@ export type { AlertProps, AlertTone } from './structure/Alert'
 export { AudioPlayer } from './structure/AudioPlayer'
 export type { AudioPlayerMessages, AudioPlayerProps } from './structure/AudioPlayer'
 export { Avatar, avatarTone, initialsOf } from './structure/Avatar'
-export type { AvatarGroupProps, AvatarProps, AvatarSize, AvatarTone } from './structure/Avatar'
+export type {
+  AvatarGroupProps,
+  AvatarMessages,
+  AvatarProps,
+  AvatarSize,
+  AvatarStatus,
+  AvatarTone,
+} from './structure/Avatar'
 export { Badge, BADGE_TONES, BADGE_VARIANTS } from './structure/Badge'
 export type { BadgeProps, BadgeTone, BadgeVariant } from './structure/Badge'
 export { Banner } from './structure/Banner'

@@ -12,8 +12,150 @@ export const states: ComponentStates = {
   component: 'ToggleGroup',
   entries: [
     {
-      name: 'default',
-      render: (overrides = {}) => <ToggleGroup label="ToggleGroup" {...overrides} />,
+      name: 'none pressed — no filter is an answer',
+      render: (overrides = {}) => (
+        <ToggleGroup
+          options={[
+            { value: 'open', label: 'Open' },
+            { value: 'mine', label: 'Mine' },
+            { value: 'overdue', label: 'Overdue' },
+          ]}
+          label="Filter tickets"
+          {...overrides}
+        />
+      ),
+      expect: { role: 'group', 'data-size': 'md' },
+    },
+    {
+      name: 'two pressed',
+      render: (overrides = {}) => (
+        <ToggleGroup
+          options={[
+            { value: 'open', label: 'Open' },
+            { value: 'mine', label: 'Mine' },
+            { value: 'overdue', label: 'Overdue' },
+          ]}
+          defaultValue={['open', 'overdue']}
+          label="Filter tickets"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'with icons — the check takes the icon’s place',
+      render: (overrides = {}) => (
+        <ToggleGroup
+          options={[
+            { value: 'email', label: 'Email', icon: 'mail' },
+            { value: 'comments', label: 'Comments', icon: 'comment' },
+            { value: 'push', label: 'Push', icon: 'notification' },
+          ]}
+          defaultValue={['comments']}
+          label="Notify me by"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'days of the week — the chips wrap',
+      render: (overrides = {}) => (
+        <ToggleGroup
+          options={[
+            { value: 'mon', label: 'Mon' },
+            { value: 'tue', label: 'Tue' },
+            { value: 'wed', label: 'Wed' },
+            { value: 'thu', label: 'Thu' },
+            { value: 'fri', label: 'Fri' },
+            { value: 'sat', label: 'Sat' },
+            { value: 'sun', label: 'Sun' },
+          ]}
+          defaultValue={['mon', 'tue', 'wed', 'thu', 'fri']}
+          label="Repeat on"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'a long label ends in an ellipsis',
+      render: (overrides = {}) => (
+        <ToggleGroup
+          options={[
+            { value: 'open', label: 'Open' },
+            {
+              value: 'waiting',
+              label: 'Waiting on a reply from the customer for more than three working days',
+            },
+          ]}
+          defaultValue={['waiting']}
+          label="Filter tickets"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'one option disabled',
+      render: (overrides = {}) => (
+        <ToggleGroup
+          options={[
+            { value: 'open', label: 'Open' },
+            { value: 'mine', label: 'Mine' },
+            { value: 'overdue', label: 'Overdue', disabled: true },
+          ]}
+          defaultValue={['open']}
+          label="Filter tickets"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'disabled',
+      render: (overrides = {}) => (
+        <ToggleGroup
+          options={[
+            { value: 'open', label: 'Open' },
+            { value: 'mine', label: 'Mine' },
+            { value: 'overdue', label: 'Overdue' },
+          ]}
+          defaultValue={['open']}
+          disabled={true}
+          label="Filter tickets"
+          {...overrides}
+        />
+      ),
+      expect: { 'data-disabled': '' },
+    },
+    {
+      name: 'sm',
+      render: (overrides = {}) => (
+        <ToggleGroup
+          options={[
+            { value: 'open', label: 'Open' },
+            { value: 'mine', label: 'Mine' },
+            { value: 'overdue', label: 'Overdue' },
+          ]}
+          defaultValue={['mine']}
+          size="sm"
+          label="Filter tickets"
+          {...overrides}
+        />
+      ),
+      expect: { 'data-size': 'sm' },
+    },
+    {
+      name: 'controlled',
+      render: (overrides = {}) => (
+        <ToggleGroup
+          options={[
+            { value: 'open', label: 'Open' },
+            { value: 'mine', label: 'Mine' },
+            { value: 'overdue', label: 'Overdue' },
+          ]}
+          value={['mine']}
+          onChange={() => {}}
+          label="Filter tickets"
+          {...overrides}
+        />
+      ),
     },
   ],
 }

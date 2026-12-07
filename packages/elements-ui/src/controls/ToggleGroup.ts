@@ -11,13 +11,24 @@ import ToggleGroup, { type ToggleGroupProps } from '@polymorph/solid-ui/controls
 export const definition: ElementDefinition = {
   tag: 'poly-toggle-group',
   member: 'ToggleGroup',
-  props: { label: 'string' },
-  events: {},
+  props: {
+    defaultValue: 'json',
+    disabled: 'boolean',
+    label: 'string',
+    options: 'json',
+    size: 'string',
+    value: 'json',
+  },
+  events: { onChange: { type: 'poly-change' } },
   slots: [],
+  controlled: { value: 'onChange' },
 }
 
 /** The `<poly-toggle-group>` element. */
-export type PolyToggleGroupElement = MemberElement<ToggleGroupProps, 'label'>
+export type PolyToggleGroupElement = MemberElement<
+  ToggleGroupProps,
+  'defaultValue' | 'disabled' | 'label' | 'options' | 'size' | 'value'
+>
 
 export const PolyToggleGroup = define(definition, ToggleGroup)
 

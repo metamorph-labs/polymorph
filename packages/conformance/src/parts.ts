@@ -211,6 +211,9 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
   SegmentedControl: {
     segment: ':scope [data-member="segmented-control"] > button',
   },
+  ToggleGroup: {
+    toggle: ':scope [data-member="toggle-group"] > button',
+  },
   ModeSwitch: {
     segment: ':scope [data-member="mode-switch"] > button',
   },
@@ -672,6 +675,7 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   Input: ['onChange'],
   OTPInput: ['onChange', 'onComplete'],
   CheckboxGroup: ['onChange'],
+  ToggleGroup: ['onChange'],
   ChoiceCard: ['onChange'],
   Alert: ['onDismiss'],
   Banner: ['onDismiss'],
