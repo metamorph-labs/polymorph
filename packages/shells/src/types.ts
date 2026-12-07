@@ -360,6 +360,8 @@ export const ENGINE_HELPERS: readonly string[] = [
   'enterToolbar',
   'holdToolbarEscape',
   'toolbarLosesFocus',
+  // Toolbar's: how many of its items fit in its row.
+  'watchToolbarFit',
   'placeSelectionBar',
   'followSelectionBar',
   'placeTokenList',

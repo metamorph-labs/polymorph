@@ -7,10 +7,165 @@
 import type { ComponentStates } from '@polymorph/solid'
 
 import Toolbar from './Toolbar'
+import styles from '@polymorph/recipes/controls/toolbar.module.css'
 
 export const states: ComponentStates = {
   component: 'Toolbar',
   entries: [
-    { name: 'default', render: (overrides = {}) => <Toolbar label="Toolbar" {...overrides} /> },
+    {
+      name: 'commands — words and icons, a separator between two groups',
+      render: (overrides = {}) => (
+        <Toolbar
+          label="Ticket"
+          items={[
+            { id: 'reply', label: 'Reply', onSelect: () => {} },
+            { id: 'assign', label: 'Assign', onSelect: () => {} },
+            { kind: 'separator' },
+            { id: 'archive', label: 'Archive', icon: 'archive', onSelect: () => {} },
+            { id: 'pin', label: 'Pin', icon: 'pinned', onSelect: () => {} },
+            { id: 'delete', label: 'Delete', icon: 'delete', tone: 'danger', onSelect: () => {} },
+          ]}
+          {...overrides}
+        />
+      ),
+      expect: { role: 'toolbar', 'data-size': 'md' },
+    },
+    {
+      name: 'toggles — pressed and not pressed',
+      render: (overrides = {}) => (
+        <Toolbar
+          label="Formatting"
+          items={[
+            { id: 'bold', label: 'Bold', icon: 'bold', pressed: true, onSelect: () => {} },
+            { id: 'italic', label: 'Italic', icon: 'italic', pressed: false, onSelect: () => {} },
+            {
+              id: 'strike',
+              label: 'Strikethrough',
+              icon: 'strikethrough',
+              pressed: false,
+              onSelect: () => {},
+            },
+            { kind: 'separator' },
+            {
+              id: 'bullets',
+              label: 'Bulleted list',
+              icon: 'list-bulleted',
+              pressed: false,
+              onSelect: () => {},
+            },
+            {
+              id: 'numbers',
+              label: 'Numbered list',
+              icon: 'list-numbered',
+              pressed: false,
+              onSelect: () => {},
+            },
+            { id: 'quote', label: 'Quote', icon: 'quote', pressed: false, onSelect: () => {} },
+            { kind: 'separator' },
+            { id: 'link', label: 'Link', icon: 'link', onSelect: () => {} },
+            { id: 'comment', label: 'Comment', icon: 'comment', onSelect: () => {} },
+          ]}
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'a disabled command — passed over by the keys',
+      render: (overrides = {}) => (
+        <Toolbar
+          label="Formatting"
+          items={[
+            { id: 'undo', label: 'Undo', icon: 'undo', disabled: true, onSelect: () => {} },
+            { id: 'redo', label: 'Redo', icon: 'redo', onSelect: () => {} },
+            { kind: 'separator' },
+            { id: 'bold', label: 'Bold', icon: 'bold', pressed: false, onSelect: () => {} },
+            { id: 'italic', label: 'Italic', icon: 'italic', pressed: false, onSelect: () => {} },
+          ]}
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'sm',
+      render: (overrides = {}) => (
+        <Toolbar
+          label="Formatting"
+          items={[
+            { id: 'bold', label: 'Bold', icon: 'bold', pressed: true, onSelect: () => {} },
+            { id: 'italic', label: 'Italic', icon: 'italic', pressed: false, onSelect: () => {} },
+            {
+              id: 'strike',
+              label: 'Strikethrough',
+              icon: 'strikethrough',
+              pressed: false,
+              onSelect: () => {},
+            },
+            { kind: 'separator' },
+            {
+              id: 'bullets',
+              label: 'Bulleted list',
+              icon: 'list-bulleted',
+              pressed: false,
+              onSelect: () => {},
+            },
+            {
+              id: 'numbers',
+              label: 'Numbered list',
+              icon: 'list-numbered',
+              pressed: false,
+              onSelect: () => {},
+            },
+            { id: 'quote', label: 'Quote', icon: 'quote', pressed: false, onSelect: () => {} },
+            { kind: 'separator' },
+            { id: 'link', label: 'Link', icon: 'link', onSelect: () => {} },
+            { id: 'comment', label: 'Comment', icon: 'comment', onSelect: () => {} },
+          ]}
+          size="sm"
+          {...overrides}
+        />
+      ),
+      expect: { 'data-size': 'sm' },
+    },
+    {
+      name: 'overflowing — the commands that do not fit are in the more menu',
+      render: (overrides = {}) => (
+        <div class={styles.harness}>
+          <Toolbar
+            label="Formatting"
+            items={[
+              { id: 'bold', label: 'Bold', icon: 'bold', pressed: true, onSelect: () => {} },
+              { id: 'italic', label: 'Italic', icon: 'italic', pressed: false, onSelect: () => {} },
+              {
+                id: 'strike',
+                label: 'Strikethrough',
+                icon: 'strikethrough',
+                pressed: false,
+                onSelect: () => {},
+              },
+              { kind: 'separator' },
+              {
+                id: 'bullets',
+                label: 'Bulleted list',
+                icon: 'list-bulleted',
+                pressed: false,
+                onSelect: () => {},
+              },
+              {
+                id: 'numbers',
+                label: 'Numbered list',
+                icon: 'list-numbered',
+                pressed: false,
+                onSelect: () => {},
+              },
+              { id: 'quote', label: 'Quote', icon: 'quote', pressed: false, onSelect: () => {} },
+              { kind: 'separator' },
+              { id: 'link', label: 'Link', icon: 'link', onSelect: () => {} },
+              { id: 'comment', label: 'Comment', icon: 'comment', onSelect: () => {} },
+            ]}
+            {...overrides}
+          />
+        </div>
+      ),
+    },
   ],
 }

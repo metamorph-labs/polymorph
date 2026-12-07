@@ -69,6 +69,6 @@ export function watchToolbarFit(
   if (typeof view.ResizeObserver !== 'function') return () => {}
   const sizes = new view.ResizeObserver(fit)
   sizes.observe(root)
-  for (const item of root.querySelectorAll<HTMLElement>(ITEMS)) sizes.observe(item)
+  for (const item of Array.from(root.querySelectorAll<HTMLElement>(ITEMS))) sizes.observe(item)
   return () => sizes.disconnect()
 }

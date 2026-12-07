@@ -11,13 +11,29 @@ import Toolbar, { type ToolbarProps } from '@polymorph/solid-ui/controls/Toolbar
 export const definition: ElementDefinition = {
   tag: 'poly-toolbar',
   member: 'Toolbar',
-  props: { label: 'string' },
+  props: { items: 'json', label: 'string', overflowLabel: 'string', size: 'string' },
   events: {},
   slots: [],
+  callbacks: {
+    items: [
+      {
+        at: '',
+        name: 'onSelect',
+        where: [
+          { field: 'kind', is: ['item', null] },
+          { field: 'tone', is: ['neutral', 'danger', null] },
+        ],
+        type: 'poly-select',
+      },
+    ],
+  },
 }
 
 /** The `<poly-toolbar>` element. */
-export type PolyToolbarElement = MemberElement<ToolbarProps, 'label'>
+export type PolyToolbarElement = MemberElement<
+  ToolbarProps,
+  'items' | 'label' | 'overflowLabel' | 'size'
+>
 
 export const PolyToolbar = define(definition, Toolbar)
 

@@ -576,7 +576,13 @@ export type { ToggleGroupProps } from './controls/ToggleGroup.svelte'
 export { default as ToneScope } from './exceptions/ToneScope.svelte'
 export type { ScopeElement, Tone, ToneScopeProps } from './exceptions/ToneScope.svelte'
 export { default as Toolbar } from './controls/Toolbar.svelte'
-export type { ToolbarProps } from './controls/Toolbar.svelte'
+export type {
+  ToolbarCommand,
+  ToolbarItem,
+  ToolbarProps,
+  ToolbarSeparator,
+  ToolbarSize,
+} from './controls/Toolbar.svelte'
 export { default as ToolCall } from './ai/ToolCall.svelte'
 export type { ToolCallMessages, ToolCallProps, ToolCallStatus } from './ai/ToolCall.svelte'
 export { default as Tooltip } from './overlays/Tooltip.svelte'

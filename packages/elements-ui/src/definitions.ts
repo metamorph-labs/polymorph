@@ -363,9 +363,22 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-toolbar': {
     tag: 'poly-toolbar',
     member: 'Toolbar',
-    props: { label: 'string' },
+    props: { items: 'json', label: 'string', overflowLabel: 'string', size: 'string' },
     events: {},
     slots: [],
+    callbacks: {
+      items: [
+        {
+          at: '',
+          name: 'onSelect',
+          where: [
+            { field: 'kind', is: ['item', null] },
+            { field: 'tone', is: ['neutral', 'danger', null] },
+          ],
+          type: 'poly-select',
+        },
+      ],
+    },
   },
   'poly-input': {
     tag: 'poly-input',

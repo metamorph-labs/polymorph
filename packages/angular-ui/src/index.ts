@@ -515,7 +515,13 @@ export type { ToggleGroupProps } from './controls/ToggleGroup'
 export { ToneScope } from './exceptions/ToneScope'
 export type { ScopeElement, Tone, ToneScopeProps } from './exceptions/ToneScope'
 export { Toolbar } from './controls/Toolbar'
-export type { ToolbarProps } from './controls/Toolbar'
+export type {
+  ToolbarCommand,
+  ToolbarItem,
+  ToolbarProps,
+  ToolbarSeparator,
+  ToolbarSize,
+} from './controls/Toolbar'
 export { ToolCall } from './ai/ToolCall'
 export type { ToolCallMessages, ToolCallProps, ToolCallStatus } from './ai/ToolCall'
 export { Tooltip } from './overlays/Tooltip'

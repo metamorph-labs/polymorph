@@ -35,15 +35,15 @@ const NOT_REPORTED = new Set([
 ])
 
 /** The members that draw a `role="toolbar"` whose tab stop is one of its controls. */
-const TOOLBAR_MEMBERS = /(?:^|[\\/])(?:RichTextInput|RichTextContent)\.svelte$/
+const TOOLBAR_MEMBERS = /(?:^|[\\/])(?:RichTextInput|RichTextContent|Toolbar)\.svelte$/
 
 /**
  * A toolbar's keys are on the toolbar, and its tab stop is one of its controls
  * and not the toolbar, as WAI-ARIA's toolbar pattern has it: RichTextInput's
- * fixed toolbar and selection bar, and RichTextContent's selection bar. The
- * hint that an element with an interactive role needs a tab stop
- * (`a11y_interactive_supports_focus`) is not reported for a `toolbar` in those
- * two files only, so any other element with an interactive role and no tab
+ * fixed toolbar and selection bar, RichTextContent's selection bar and the
+ * Toolbar itself. The hint that an element with an interactive role needs a
+ * tab stop (`a11y_interactive_supports_focus`) is not reported for a `toolbar`
+ * in those three files only, so any other element with an interactive role and no tab
  * stop is still reported.
  */
 const toolbarStopOnControl = (warning) =>
