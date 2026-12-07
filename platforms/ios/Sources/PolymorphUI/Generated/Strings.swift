@@ -336,6 +336,26 @@ enum PMStrings {
         comment: "Said by a long list while more of its rows load."))
   }
 
+  /// SortableList's `messages.moveUp`: the action that moves a row one place up
+  /// (`design/components/sortable-list.md`).
+  static var sortableListMoveUp: String {
+    String(localized: "Move up", comment: "Moves a row of a list a person orders one place up.")
+  }
+
+  /// SortableList's `messages.moveDown`: the action that moves a row one place down
+  /// (`design/components/sortable-list.md`).
+  static var sortableListMoveDown: String {
+    String(localized: "Move down", comment: "Moves a row of a list a person orders one place down.")
+  }
+
+  /// SortableList's `messages.moved`: said each time a row moves one place
+  /// (`design/components/sortable-list.md`).
+  static func sortableListMoved(title: String, position: Double, count: Double) -> String {
+    String(
+      localized: "\(title) moved to position \(Int(position)) of \(Int(count)).",
+      comment: "Said when a row of a list moves: its title, its new place and how many rows there are.")
+  }
+
   /// FilterBar's `messages.clear`: the clear button's label (`design/components/filter-bar.md`).
   static var clearFilters: String {
     String(localized: "Clear filters", comment: "Removes every filter from a list.")
@@ -1193,6 +1213,14 @@ enum PMStrings {
       localized: "%lld options",
       defaultValue: count == 1 ? "\(Int(count)) option" : "\(Int(count)) options",
       comment: "How many options a list shows.")
+  }
+
+  /// Listbox's `messages` (`design/components/listbox.md`).
+  static var listboxMessages: PMListboxMessages {
+    PMListboxMessages(
+      empty: String(
+        localized: "No options",
+        comment: "Said by an open list of choices that has no option to choose."))
   }
 
   /// Meter's `messages`: the status glyph's names (`design/components/meter.md`).

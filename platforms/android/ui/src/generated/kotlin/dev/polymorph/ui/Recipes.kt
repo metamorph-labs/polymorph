@@ -389,6 +389,18 @@ object PMRecipe {
     const val treeSelectPanelWidth: Int = 4
 
     /**
+     * How many rows of the least height a Listbox shows before its list scrolls. 8, from
+     * `controls/listbox.module.css`.
+     */
+    const val listboxRows: Int = 8
+
+    /**
+     * The most lines a SortableList row's description takes before an ellipsis. 2, from
+     * `controls/sortable-list.module.css`.
+     */
+    const val sortableListDescriptionLines: Int = 2
+
+    /**
      * The widest a value chip's label is drawn before it ends in an ellipsis, TagInput's and
      * MultiSelect's. In multiples of `space.10`: 2, from `controls/tag-input.module.css`,
      * `controls/multi-select.module.css`.

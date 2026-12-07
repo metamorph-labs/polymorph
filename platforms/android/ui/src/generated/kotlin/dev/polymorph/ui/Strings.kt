@@ -215,6 +215,22 @@ data class PMStrings(
         loading = "Loading",
     ),
     /**
+     * SortableList's `messages.moveUp`: the action that moves a row one place up
+     * (`design/components/sortable-list.md`).
+     */
+    val sortableListMoveUp: String = "Move up",
+    /**
+     * SortableList's `messages.moveDown`: the action that moves a row one place down
+     * (`design/components/sortable-list.md`).
+     */
+    val sortableListMoveDown: String = "Move down",
+    /**
+     * SortableList's `messages.moved`: said each time a row moves one place
+     * (`design/components/sortable-list.md`).
+     */
+    val sortableListMoved: (title: String, position: Double, count: Double) -> String =
+        { title, position, count -> "${title} moved to position ${position.toInt()} of ${count.toInt()}." },
+    /**
      * FilterBar's `messages.clear`: the clear button's label (`design/components/filter-bar.md`).
      */
     val clearFilters: String = "Clear filters",
@@ -752,6 +768,10 @@ data class PMStrings(
      */
     val multiSelectOptions: (count: Double) -> String =
         { count -> if (count == 1.0) "${count.toInt()} option" else "${count.toInt()} options" },
+    /** Listbox's `messages` (`design/components/listbox.md`). */
+    val listboxMessages: PMListboxMessages = PMListboxMessages(
+        empty = "No options",
+    ),
     /** Meter's `messages`: the status glyph's names (`design/components/meter.md`). */
     val meterMessages: PMMeterMessages = PMMeterMessages(
         warning = "High",

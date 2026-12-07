@@ -568,6 +568,20 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     doc: "The widest TreeSelect's anchored panel is drawn while its trigger is narrower.",
   },
   {
+    name: 'listboxRows',
+    recipes: ['controls/listbox.module.css'],
+    pattern: /--pm-control-height-sm\) \* (\d+) \+/,
+    unit: 'count',
+    doc: 'How many rows of the least height a Listbox shows before its list scrolls.',
+  },
+  {
+    name: 'sortableListDescriptionLines',
+    recipes: ['controls/sortable-list.module.css'],
+    pattern: /\.description \{[^}]*?-webkit-line-clamp: (\d+)/,
+    unit: 'count',
+    doc: "The most lines a SortableList row's description takes before an ellipsis.",
+  },
+  {
     name: 'chipLabelMeasure',
     recipes: ['controls/tag-input.module.css', 'controls/multi-select.module.css'],
     pattern: new RegExp(String.raw`\.label \{[^}]*?max-inline-size: ${spaceTen}`),

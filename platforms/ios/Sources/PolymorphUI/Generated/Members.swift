@@ -2965,6 +2965,83 @@ extension PMListPage {
   }
 }
 
+extension PMListbox {
+  /// Listbox from its props, as arguments: the fields of `PMListboxProps`. Without `value`: the
+  /// member holds its own value, from `defaultValue`, and reports each change.
+  public init(
+    options: [PMListboxOptionEntry],
+    multiple: Bool? = nil,
+    defaultValue: PMChoiceValue? = nil,
+    onChange: (@MainActor (PMChoiceValue) -> Void)? = nil,
+    size: PMControlSize? = nil,
+    invalid: Bool? = nil,
+    disabled: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    messages: PMListboxMessages? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.init(props: PMListboxProps(
+      options: options,
+      multiple: multiple,
+      defaultValue: defaultValue,
+      onChange: onChange,
+      size: size,
+      invalid: invalid,
+      disabled: disabled,
+      name: name,
+      id: id,
+      messages: messages,
+      ariaDescribedby: ariaDescribedby,
+      ariaLabel: ariaLabel,
+      ariaLabelledby: ariaLabelledby,
+      ariaRequired: ariaRequired
+    ))
+  }
+
+  /// Listbox from its props, as arguments: the fields of `PMListboxProps`. With `value`: the app
+  /// holds the value and passes it on every draw, `nil` for no value; the member reports each
+  /// change and draws what it is given.
+  public init(
+    options: [PMListboxOptionEntry],
+    multiple: Bool? = nil,
+    value: PMChoiceValue?,
+    defaultValue: PMChoiceValue? = nil,
+    onChange: (@MainActor (PMChoiceValue) -> Void)? = nil,
+    size: PMControlSize? = nil,
+    invalid: Bool? = nil,
+    disabled: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    messages: PMListboxMessages? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.init(props: PMListboxProps(
+      options: options,
+      multiple: multiple,
+      value: value,
+      defaultValue: defaultValue,
+      onChange: onChange,
+      size: size,
+      invalid: invalid,
+      disabled: disabled,
+      name: name,
+      id: id,
+      messages: messages,
+      ariaDescribedby: ariaDescribedby,
+      ariaLabel: ariaLabel,
+      ariaLabelledby: ariaLabelledby,
+      ariaRequired: ariaRequired
+    ))
+  }
+}
+
 extension PMLogView {
   /// LogView from its props, as arguments: the fields of `PMLogViewProps`.
   public init(
@@ -4501,6 +4578,27 @@ extension PMSlider {
       ariaLabel: ariaLabel,
       ariaLabelledby: ariaLabelledby,
       ariaRequired: ariaRequired
+    ))
+  }
+}
+
+extension PMSortableList {
+  /// SortableList from its props, as arguments: the fields of `PMSortableListProps`.
+  public init(
+    label: String,
+    items: [PMSortableListItem],
+    value: [String]? = nil,
+    onChange: (@MainActor ([String]) -> Void)? = nil,
+    disabled: Bool? = nil,
+    messages: PMSortableListMessages? = nil
+  ) {
+    self.init(props: PMSortableListProps(
+      label: label,
+      items: items,
+      value: value,
+      onChange: onChange,
+      disabled: disabled,
+      messages: messages
     ))
   }
 }

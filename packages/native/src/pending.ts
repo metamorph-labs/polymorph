@@ -12,9 +12,7 @@
  */
 export const PENDING: readonly string[] = [
   'EmojiPicker',
-  'Listbox',
   'Reactions',
-  'SortableList',
 ]
 
 /** Something a spec's contract asks of a member that its SwiftUI rendering cannot do. */

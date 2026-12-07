@@ -396,8 +396,8 @@ type has two levels of optionality. The rule has three parts, the same on both p
   `Picker(selection:)` and Material's controls take the app's state the same way: the value given
   is the one drawn.
 - **A value whose type another prop decides takes its case's own type.** Slider's value is a
-  number, or a `(low, high)` pair with `range`; Accordion's and ChoiceCard's is one string, or a
-  list in `multiple`. Each case has its own two initialisers or composables, with and without
+  number, or a `(low, high)` pair with `range`; Accordion's, ChoiceCard's and Listbox's is one
+  string, or a list in `multiple`. Each case has its own two initialisers or composables, with and without
   `value`, whose value, default and callbacks take the case's type and which set the deciding
   prop themselves: `PMSlider(props: .init(value: store.price, onChange: { store.price = $0 }))`,
   and `.init(value: store.span)` for a `(Double, Double)` is the range. The first case is the
