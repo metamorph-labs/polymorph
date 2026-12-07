@@ -83,9 +83,9 @@ rest state is a row whose items all fit, with no more control.
 
 | Part | Tokens |
 | --- | --- |
-| root | flex row · gap `--pm-space-1` · items centred · `min-inline-size: 0` · `max-inline-size: 100%` · `overflow: clip` *(before the first measure, on a page a server wrote, the items past the end are cut and never widen the page)* · `min-block-size` `--pm-control-height-sm\|md` by `data-size`, so the row keeps its height whatever leaves it |
+| root | flex row that wraps · gap `--pm-space-1` · items centred · `min-inline-size: 0` · `max-inline-size: 100%` · `block-size` `--pm-control-height-sm\|md` by `data-size` · `overflow: clip` *(one line shows: a command that would wrap is on a line the row cuts, before the first measure on a page a server wrote and after it. The row wraps so that its least width is its widest command, and a grid track or a box sized by its content is never widened by the whole row. The block size keeps the row's height whatever leaves it)* |
 | item | a seat, `flex: none` · Button `variant="ghost"`, `tone` the command's (`neutral` by default), `size` the Toolbar's · `iconOnly` when the command has an icon |
-| separator | a seat, `flex: none` · block size `--pm-icon-size-md` (`--pm-icon-size-sm` at `sm`) · padding-inline `--pm-space-1` · a vertical Separator in it (`--pm-border-subtle`, 1px) |
+| separator | a seat, `flex: none` · block size `--pm-icon-size-md` (`--pm-icon-size-sm` at `sm`) · padding-inline `--pm-space-2`, more room than the gap inside a group · a vertical Separator in it (`--pm-border-subtle`, 1px) |
 | more | a seat, `flex: none` · Button `ghost/neutral` `iconOnly icon="overflow"` at the Toolbar's size, named by `overflowLabel` · Menu `align="end"` |
 | item or separator, overflowed | `position: absolute` at the row's start · `inline-size: max-content` · `visibility: hidden` · no pointer events |
 
@@ -105,7 +105,9 @@ pressed, a separator as Menu's separator.
 
 **When it is measured.** The first measure runs after the row is drawn and before the browser
 paints it, so a person never sees the row with items it cannot hold, and nothing below the row
-moves when an item leaves it: the row's block size is the control height in every case. The row
+moves when an item leaves it: the row's block size is the control height in every case. The
+measure counts exact lengths and never rounds in the row's favour, because the row wraps a
+command over by any amount onto the line it cuts. The row
 and each item are watched with a `ResizeObserver`: a narrower window, a font that loads or a
 label that changes measures again, and the change is drawn before the next paint. New items are
 measured as they are drawn. A page a server wrote shows every item until the member runs, with
