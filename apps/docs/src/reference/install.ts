@@ -183,13 +183,26 @@ const createStep = (framework: string | null, dir = 'my-app'): Snippet => ({
   code: `${TOOLS} init ${dir}${framework === null ? '' : ` --framework ${framework}`}`,
 })
 
-/** Members each generated vocabulary ships, against the whole vocabulary. */
+/**
+ * What a generated vocabulary ships, against the whole vocabulary: every component, or every one
+ * but the few it lacks, by name, so a reader sees how small the gap is and what is in it.
+ */
 function shipped(framework: string): string {
-  const native = REGISTRY.components.filter(
-    (component) =>
-      component.frameworks[framework as keyof typeof component.frameworks]?.status === 'native',
-  ).length
-  return `${native} of the ${REGISTRY.components.length} components`
+  const missing = REGISTRY.components
+    .filter(
+      (component) =>
+        component.frameworks[framework as keyof typeof component.frameworks]?.status !== 'native',
+    )
+    .map((component) => component.name)
+  if (missing.length === 0) return `All ${REGISTRY.components.length} components`
+  if (missing.length > 3) {
+    return `${REGISTRY.components.length - missing.length} of the ${REGISTRY.components.length} components`
+  }
+  const names =
+    missing.length === 1
+      ? missing[0]
+      : `${missing.slice(0, -1).join(', ')} and ${missing.at(-1) as string}`
+  return `Every component but ${names}`
 }
 
 const nativeClone = `git clone --branch v${RELEASE} ${SITE.repository}`
@@ -198,7 +211,7 @@ export const TARGETS: readonly Target[] = [
   {
     value: 'react',
     label: 'React',
-    intro: `All ${REGISTRY.components.length} components, built for React on React Aria and Radix.`,
+    intro: `All ${REGISTRY.components.length} components, on React Aria and Radix.`,
     create: createStep(null),
     add: [
       {

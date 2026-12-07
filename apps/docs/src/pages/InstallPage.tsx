@@ -42,6 +42,12 @@ import { GuideNav, INSTALL_PAGE } from '../shell/GuideNav'
  * `src/reference/facts.ts`, which read the registry and are held to their sources by tests.
  */
 
+/** Where a reader gets Node.js, which the tools need at 24 or later (`packages/tools/package.json`). */
+const NODE_DOWNLOAD = 'https://nodejs.org/en/download'
+
+/** A command-line flag in prose, with a word joiner after its dashes so a line never breaks there. */
+const FLAG = (name: string): string => `--\u2060${name}`
+
 type ReadTool = (typeof MCP_READ_TOOLS)[number]
 type WriteTool = (typeof MCP_WRITE_TOOLS)[number]
 
@@ -122,7 +128,7 @@ export function InstallPage() {
       <Stack gap={8}>
         <PageHeader
           title="Install reference"
-          description={`Every way to set up a new app or add Polymorph to one you already have. Everything here installs release ${RELEASE}. New to Polymorph? The Get started page has a prompt your agent can follow.`}
+          description={`Every way to set up a new app or add Polymorph to one you already have. Everything here installs the latest release, ${RELEASE}. New to Polymorph? The Get started page has a prompt your agent can follow.`}
           actions={
             <Link variant="button" buttonVariant="outline" tone="neutral" href={GUIDE}>
               Full setup guide
@@ -133,7 +139,7 @@ export function InstallPage() {
         <Section
           id="quick-start"
           title="The quickest way in"
-          lede="Run this to get a new React app with the components, a theme and a first page, all set up. There’s nothing to download first."
+          lede={`Run this to get a new app with the components, a theme and a first page, all set up. It’s a React app unless you add ${FLAG('framework')} vue, svelte, solid or angular. There’s nothing to download first.`}
         >
           <Grid columns={2} gap={6}>
             <Stack gap={3}>
@@ -141,13 +147,16 @@ export function InstallPage() {
                 {QUICK_START}
               </CodeBlock>
               <Text size="sm" tone="secondary">
-                {`You’ll need Node 24 or later. Installing from ${REGISTRY_ACCESS.host} instead of npm? Add --registry github, and have a token ready.`}
+                You’ll need{' '}
+                <Link href={NODE_DOWNLOAD} external>
+                  Node.js
+                </Link>{' '}
+                24 or later.{' '}
+                {`Installing from ${REGISTRY_ACCESS.host} instead of npm? Add --registry github, and have a token ready.`}
               </Text>
               <Heading level={3}>Or start with an app layout</Heading>
               <Text>
-                Add --template app to get navigation, a list page and a settings page with a light
-                and dark switch, all wired up and tested at phone and desktop sizes. Using Vue,
-                Svelte, Solid or Angular? Add --framework and its name.
+                {`Add ${FLAG('template')} app to get navigation, a list page and a settings page with a light and dark switch, all wired up and tested at phone and desktop sizes. It takes ${FLAG('framework')} too.`}
               </Text>
               <CodeBlock copyable label="Start from a frame" language="bash">
                 {STARTER}
