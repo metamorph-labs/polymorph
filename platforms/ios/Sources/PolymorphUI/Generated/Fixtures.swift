@@ -90,6 +90,7 @@ extension PMFixtures {
       MeterStates(),
       MonthInputStates(),
       MultiSelectStates(),
+      NotificationCenterStates(),
       NumberInputStates(),
       OTPInputStates(),
       PageHeaderStates(),
@@ -149,7 +150,8 @@ extension PMFixtures {
       TreeSelectStates(),
       TreeStates(),
       TreemapStates(),
-      VideoPlayerStates()
+      VideoPlayerStates(),
+      VirtualListStates()
     ]
   }
 }

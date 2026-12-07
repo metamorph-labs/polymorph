@@ -92,6 +92,7 @@ val PMFixtures.all: List<PMStates>
         ModeSwitchStates,
         MonthInputStates,
         MultiSelectStates,
+        NotificationCenterStates,
         NumberInputStates,
         OTPInputStates,
         PageHeaderStates,
@@ -152,4 +153,5 @@ val PMFixtures.all: List<PMStates>
         TreeStates,
         TreemapStates,
         VideoPlayerStates,
+        VirtualListStates,
     )

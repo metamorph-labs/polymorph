@@ -215,6 +215,34 @@ enum PMStrings {
         comment: "Says that a list has shown everything it holds."))
   }
 
+  /// NotificationCenter's `messages` (`design/components/notification-center.md`).
+  static var notificationCenterMessages: PMNotificationCenterMessages {
+    PMNotificationCenterMessages(
+      unread: { label, count in
+        String(
+          localized: "\(label), \(Int(count)) unread",
+          comment: "The notifications button's name: what it is called, then how many are unread.")
+      },
+      unreadMark: String(
+        localized: "Unread",
+        comment: "Said in a notification that the person has not read yet."),
+      markRead: String(
+        localized: "Mark as read",
+        comment: "The accessible name of the button that marks one notification read."),
+      markAllRead: String(
+        localized: "Mark all as read",
+        comment: "Marks every notification in the list read."),
+      empty: String(
+        localized: "No notifications",
+        comment: "The title shown when a person has no notifications."),
+      loading: String(
+        localized: "Loading notifications",
+        comment: "Said while the first notifications load."),
+      more: String(
+        localized: "Load more",
+        comment: "Adds older notifications below the ones shown."))
+  }
+
   /// Stepper's `spoken`: the clause read after each step's label, "step 2 of 4, current"
   /// (`design/components/stepper.md`).
   static func stepperSpoken(position: Double, count: Double, state: String) -> String {
@@ -290,6 +318,14 @@ enum PMStrings {
       loadMore: String(
         localized: "Load more",
         comment: "Asks for the next items of a level of a tree."))
+  }
+
+  /// VirtualList's `messages` (`design/components/virtual-list.md`).
+  static var virtualListMessages: PMVirtualListMessages {
+    PMVirtualListMessages(
+      loading: String(
+        localized: "Loading",
+        comment: "Said by a long list while more of its rows load."))
   }
 
   /// FilterBar's `messages.clear`: the clear button's label (`design/components/filter-bar.md`).

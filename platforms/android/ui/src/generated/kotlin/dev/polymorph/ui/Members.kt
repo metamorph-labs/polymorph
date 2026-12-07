@@ -95,6 +95,7 @@ val PMRenderings.names: List<String>
         "ModeSwitch",
         "MonthInput",
         "MultiSelect",
+        "NotificationCenter",
         "NumberInput",
         "OTPInput",
         "PageHeader",
@@ -155,6 +156,7 @@ val PMRenderings.names: List<String>
         "TreeSelect",
         "Treemap",
         "VideoPlayer",
+        "VirtualList",
     )
 
 /**
@@ -2286,6 +2288,30 @@ fun PMMultiSelect(
 }
 
 /**
+ * NotificationCenter, drawn by `PMNotificationCenter` from its props given as arguments: the
+ * properties of `PMNotificationCenterProps`.
+ */
+@Composable
+fun PMNotificationCenter(
+    label: String,
+    items: List<PMNotificationItem>,
+    unreadCount: Double? = null,
+    onRead: ((String) -> Unit)? = null,
+    onReadAll: (() -> Unit)? = null,
+    onSelect: ((String) -> Unit)? = null,
+    onNavigate: ((String) -> Unit)? = null,
+    open: Boolean? = null,
+    defaultOpen: Boolean? = null,
+    onOpenChange: ((Boolean) -> Unit)? = null,
+    loading: Boolean? = null,
+    hasMore: Boolean? = null,
+    onLoadMore: (() -> Unit)? = null,
+    messages: PMNotificationCenterMessages? = null,
+) {
+    PMNotificationCenter.Render(PMNotificationCenterProps(label = label, items = items, unreadCount = unreadCount, onRead = onRead, onReadAll = onReadAll, onSelect = onSelect, onNavigate = onNavigate, open = open, defaultOpen = defaultOpen, onOpenChange = onOpenChange, loading = loading, hasMore = hasMore, onLoadMore = onLoadMore, messages = messages))
+}
+
+/**
  * NumberInput, drawn by `PMNumberInput` from its props given as arguments: the properties of
  * `PMNumberInputProps`. Without `value`: the member holds its own value, from `defaultValue`, and
  * reports each change.
@@ -3825,4 +3851,24 @@ fun PMVideoPlayer(
     onPositionChange: ((Double) -> Unit)? = null,
 ) {
     PMVideoPlayer.Render(PMVideoPlayerProps(src = src, label = label, poster = poster, aspectRatio = aspectRatio, tracks = tracks, duration = duration, locale = locale, messages = messages, onPlay = onPlay, onEnded = onEnded, onPositionChange = onPositionChange))
+}
+
+/**
+ * VirtualList, drawn by `PMVirtualList` from its props given as arguments: the properties of
+ * `PMVirtualListProps`.
+ */
+@Composable
+fun PMVirtualList(
+    label: String,
+    items: List<PMVirtualListItem>,
+    emptyState: PMEmptyStateProps?,
+    onSelect: ((String) -> Unit)? = null,
+    onNavigate: ((String) -> Unit)? = null,
+    leading: (@Composable (PMVirtualListItem) -> Unit)? = null,
+    hasMore: Boolean? = null,
+    loading: Boolean? = null,
+    onLoadMore: (() -> Unit)? = null,
+    messages: PMVirtualListMessages? = null,
+) {
+    PMVirtualList.Render(PMVirtualListProps(label = label, items = items, emptyState = emptyState, onSelect = onSelect, onNavigate = onNavigate, leading = leading, hasMore = hasMore, loading = loading, onLoadMore = onLoadMore, messages = messages))
 }
