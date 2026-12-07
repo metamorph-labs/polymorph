@@ -77,6 +77,8 @@
     "./tree-select": "./src/tree-select.ts",
     "./select-value": "./src/select-value.ts",
     "./rating": "./src/rating.ts",
+    "./emoji-picker": "./src/emoji-picker.ts",
+    "./reactions": "./src/reactions.ts",
     "./inline-edit": "./src/inline-edit.ts",
     "./table-of-contents": "./src/table-of-contents.ts",
     "./timeline": "./src/timeline.ts",
