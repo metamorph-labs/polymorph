@@ -17,8 +17,12 @@
 
 const ITEMS = ':scope > [data-toolbar-part="item"], :scope > [data-toolbar-part="separator"]'
 
-/** Half a pixel: a box that fits by layout's rounding fits. */
-const SLACK = 0.5
+/**
+ * The error of adding lengths in floating point. Layout's own lengths are
+ * exact, and the row wraps a box that is over by any amount onto a line it
+ * cuts, so a fit is never rounded in the row's favour.
+ */
+const SLACK = 0.01
 
 const px = (value: string | undefined): number => Number.parseFloat(value ?? '') || 0
 
@@ -31,7 +35,11 @@ export function toolbarFit(root: HTMLElement): number {
   const items = Array.from(root.querySelectorAll<HTMLElement>(ITEMS))
   const style = root.ownerDocument.defaultView?.getComputedStyle(root)
   const box = root.getBoundingClientRect()
-  const scale = root.offsetWidth > 0 ? box.width / root.offsetWidth : 1
+  // `offsetWidth` is rounded to a whole pixel, so it tells a transform from rounding only past one.
+  const scale =
+    root.offsetWidth > 0 && Math.abs(box.width - root.offsetWidth) >= 1
+      ? box.width / root.offsetWidth
+      : 1
   const gap = px(style?.columnGap) * scale
   const room = box.width - (px(style?.paddingInlineStart) + px(style?.paddingInlineEnd)) * scale
   const widths = items.map((item) => item.getBoundingClientRect().width)

@@ -512,7 +512,8 @@
       "status": "native"
     },
     "Toolbar": {
-      "status": "native"
+      "status": "native",
+      "reason": "A row of icon buttons in the content, as an app bar’s actions draw; the commands that do not fit go into the overflow dropdown menu behind the three dots, as an app bar’s actions do."
     },
     "ToolCall": {
       "status": "native"

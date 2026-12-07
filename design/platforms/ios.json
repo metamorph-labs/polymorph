@@ -526,7 +526,8 @@
       "status": "native"
     },
     "Toolbar": {
-      "status": "native"
+      "status": "native",
+      "reason": "A row of borderless buttons in the content, as a toolbar’s items draw; the commands that do not fit go into a Menu behind the ellipsis, an action sheet on iPhone, as a toolbar’s overflow does."
     },
     "ToolCall": {
       "status": "native"

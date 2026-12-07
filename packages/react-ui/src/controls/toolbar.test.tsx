@@ -168,6 +168,9 @@ describe('the keys', () => {
       </div>,
       { container: fixedWidthHost() },
     )
+    // A key that moves no focus first, so focus given by a script opens no name tip, which would
+    // take the Escape for itself (Button's name tip).
+    await userEvent.keyboard('{Shift}')
     command('Italic').focus()
     await userEvent.keyboard('{Escape}')
     expect(heard).toHaveBeenCalledExactlyOnceWith(false)
@@ -271,6 +274,21 @@ describe('the width', () => {
     await expect.poll(() => more()?.tabIndex).toBe(0)
     const stops = [...toolbar().querySelectorAll('button')].filter((b) => b.tabIndex === 0)
     expect(stops).toHaveLength(1)
+    host.remove()
+  })
+
+  it('never widens a grid track sized by its content', () => {
+    const host = fixedWidthHost(200)
+    host.style.display = 'grid'
+    render(
+      <div>
+        <Toolbar label="Formatting" items={formatting()} />
+      </div>,
+      { container: host },
+    )
+    expect(toolbar().getBoundingClientRect().width).toBeLessThanOrEqual(200)
+    expect(more()).not.toBeNull()
+    expect(inRow().length).toBeLessThan(6)
     host.remove()
   })
 

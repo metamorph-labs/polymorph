@@ -10,6 +10,7 @@
 .root {
   position: relative;
   display: flex;
+  flex-wrap: wrap;
   gap: var(--pm-space-1);
   align-items: center;
 
@@ -17,19 +18,22 @@
   min-inline-size: 0;
   max-inline-size: 100%;
 
-  /* Before the first measure (a server's page), items past the end are cut, not spilled onto
-     the page; the ring of a Button is drawn inside its own edge, so nothing it draws is cut. */
+  /* One line, cut at the row's edge. The row wraps, so its least width is its widest command
+     and a grid track or a box sized by its content is never widened by the whole row; an item
+     that would wrap is on a line the row cuts, before the first measure (a server's page) and
+     after, where the measure has moved it out of the flow. The ring of a Button is drawn inside
+     its own edge, so nothing it draws is cut. */
   overflow: clip;
 }
 
 /* The row is as tall as its controls before and after any item leaves it, so moving a command
    into the menu never moves the content under the Toolbar. */
 .root[data-size='sm'] {
-  min-block-size: var(--pm-control-height-sm);
+  block-size: var(--pm-control-height-sm);
 }
 
 .root[data-size='md'] {
-  min-block-size: var(--pm-control-height-md);
+  block-size: var(--pm-control-height-md);
 }
 
 .item,
@@ -38,13 +42,13 @@
   flex: none;
 }
 
-/* A separator between groups: a vertical rule shorter than the controls, centred, with a little
-   more room on each side than the gap between two commands of one group. */
+/* A separator between groups: a vertical rule shorter than the controls, centred, with more room
+   on each side than the gap between two commands of one group. */
 .separator {
   display: flex;
   flex: none;
   block-size: var(--pm-icon-size-md);
-  padding-inline: var(--pm-space-1);
+  padding-inline: var(--pm-space-2);
 }
 
 .root[data-size='sm'] > .separator {
