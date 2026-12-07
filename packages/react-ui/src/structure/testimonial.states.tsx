@@ -3,28 +3,72 @@ import { Testimonial } from './Testimonial'
 
 /** States fixture, from `design/components/testimonial.md`'s States table. */
 
+const QUOTE =
+  'We moved our whole product onto it in a week, and nobody has argued about a margin since.'
+
+/** A picture that is part of the page, so the fixture never waits on the network. */
+const PICTURE =
+  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"%3E%3Crect width="8" height="8" fill="%23b4c6d8"/%3E%3Ccircle cx="4" cy="3" r="1.6" fill="%23f4f6f8"/%3E%3Cpath d="M1 8a3 3 0 0 1 6 0z" fill="%23f4f6f8"/%3E%3C/svg%3E'
+
+const LONG_QUOTE =
+  'Before, every team had its own idea of what a button was, and every review turned into an argument about spacing. Now the argument is over before it starts, our designers spend their time on the problems our customers actually have, and the product finally looks like one product from the sign-in page to the last settings screen.'
+
 export const states: ComponentStates = {
   component: 'Testimonial',
 
-  /*
-   * DECIDE: one entry per row of the spec's States table. Every entry is
-   * rendered by `laws.test.tsx` — which asserts each `expect` attribute it
-   * promises and runs axe over the result — and drawn by the workbench gallery.
-   * An entry that renders nothing says so with `rendersNothing: true`, and is
-   * held to that in both directions.
-   */
-  entries: [{ name: 'default', render: () => <Testimonial label="Testimonial" /> }],
+  entries: [
+    {
+      name: 'a quote with its author',
+      render: () => (
+        <Testimonial
+          quote={QUOTE}
+          name="Ada Okonkwo"
+          role="Head of design, Relay"
+          src={PICTURE}
+        />
+      ),
+    },
+    {
+      name: 'with a rating',
+      render: () => (
+        <Testimonial
+          quote={QUOTE}
+          name="Ada Okonkwo"
+          role="Head of design, Relay"
+          src={PICTURE}
+          rating={5}
+        />
+      ),
+    },
+    {
+      name: 'linked to its source',
+      render: () => (
+        <Testimonial
+          quote={QUOTE}
+          name="Ada Okonkwo"
+          role="Head of design, Relay"
+          href="#case-study"
+        />
+      ),
+    },
+    {
+      name: 'the name alone — no picture, role, rating or link',
+      render: () => <Testimonial quote={QUOTE} name="Ada Okonkwo" />,
+    },
+    {
+      name: 'long copy',
+      render: () => (
+        <Testimonial
+          quote={LONG_QUOTE}
+          name="Maximiliana Oyelaran-Featherstonehaugh"
+          role="Vice president of product design and research, Northwind Logistics International"
+          src={PICTURE}
+          rating={4.5}
+        />
+      ),
+    },
+  ],
 
-  /*
-   * DECIDE: the states a **prop cannot reach** — hover, focus-visible, active,
-   * and the attribute states a substrate sets on its own. A fixture can never
-   * render those, so `selectors.test.ts` greps the shipped stylesheet (through
-   * `composes`) for each selector listed here instead.
-   *
-   * That is the whole of what this field means: it is not the component's
-   * published attribute contract, which the registry reads from the stylesheet
-   * that keys on it. A component whose every state is prop-reachable leaves this
-   * empty and is complete — an empty list is a claim, not an omission.
-   */
+  // Every state is a prop's. The linked name's hover and focus are Link's own.
   requiredSelectors: [],
 }
