@@ -902,6 +902,12 @@ The foundation (`PolymorphUI.kt`) is the Compose counterpart of the SwiftUI one:
   (`LocalPMAudioEngine`, `PolymorphUIAudio.kt`), over `MediaPlayer` or Media3, as it provides its
   image loader, because neither exists on the JVM target. The SwiftUI member plays with
   AVFoundation's `AVPlayer` itself.
+- **Videos.** VideoPlayer draws the player view the app provides (`LocalPMVideoEngine`,
+  `PolymorphUIVideo.kt`), usually Media3's `PlayerView` with its own controls, captions and full
+  screen, because the published module depends on no media library. The member draws the poster
+  beneath it and the failure card in its place, and with no engine provided it draws the failure
+  card. The SwiftUI member is AVKit's player view, with the platform's controls, full screen and
+  picture in picture.
 - **Framed images.** ImageEditor frames the picture the app's image loader gives, and writes its
   export through the encoder the app provides (`LocalPMImageEncoder`, `PolymorphUIImages.kt`),
   over `Bitmap.compress` or Skia's encoder, because no encoder runs on both targets. The export is
