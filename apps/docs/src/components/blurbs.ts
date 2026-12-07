@@ -124,6 +124,8 @@ export const BLURBS: Readonly<Record<string, string>> = {
     'Shows how much of a limit is used, like storage, and changes colour past a level you set.',
   Stepper: 'Marks where people are in a sequence of steps, such as checkout or onboarding.',
   Timeline: 'Past events in order, like a ticket’s history or an audit trail.',
+  EventCalendar:
+    'A team’s schedule by month, week or day, with each event on the days and hours it takes.',
   DescriptionList: 'Pairs of labels and values that describe one thing, like a ticket’s details.',
   Skeleton: 'Placeholder shapes that hold the layout steady while the real content loads.',
   List: 'A column of similar items, like notifications or accounts, to read, open or pick.',

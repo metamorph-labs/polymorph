@@ -195,6 +195,35 @@ export type {
 } from './dates/segment-text'
 // The values an agent sets on a date member, read from their ISO 8601 text.
 export { agentDate, agentDateRange, agentDateTime, agentMonth, agentTime } from './dates/agent'
+// EventCalendar's period, its name and where its events fall, which every renderer draws.
+export {
+  EVENT_CALENDAR_MONTH_LANES,
+  agentCalendarView,
+  eventCalendarChoices,
+  eventCalendarDate,
+  eventCalendarEvents,
+  eventCalendarHours,
+  eventCalendarKeyDate,
+  eventCalendarLayout,
+  eventCalendarNow,
+  eventCalendarRange,
+  eventCalendarStep,
+  eventCalendarTimeOfDay,
+  eventCalendarTitle,
+  eventCalendarToday,
+  pressEventCalendarEvent,
+  revealEventCalendarHour,
+} from './dates/event-calendar'
+export type {
+  CalendarLayoutEntry,
+  CalendarLayoutHoursDay,
+  CalendarLayoutItem,
+  CalendarLayout,
+  CalendarLayoutMonthDay,
+  CalendarLayoutOptions,
+  CalendarLayoutView,
+  CalendarLayoutWeekStart,
+} from './dates/event-calendar'
 export type {
   DateBounds,
   DateFieldDraft,

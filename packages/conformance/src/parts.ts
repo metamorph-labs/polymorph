@@ -256,6 +256,12 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     grid: ':scope [data-member="calendar"] table',
     day: ':scope [data-member="calendar"] [data-calendar-part="day"]',
   },
+  EventCalendar: {
+    grid: ':scope [data-member="event-calendar"] table',
+    day: ':scope [data-member="event-calendar"] [data-event-calendar-part="day"]',
+    // The link, the button or the text that draws one event.
+    event: ':scope [data-member="event-calendar"] [data-event-calendar-part="event"]',
+  },
   DateRangePicker: {
     field: ':scope [data-member="date-range-picker"]',
     segment: ':scope [data-member="date-range-picker"] [data-segment]',
@@ -665,6 +671,8 @@ export const CHOICE_PROBES: Readonly<
 export const VALUE_PROBES: Readonly<Record<string, (current: unknown) => string | number>> = {
   // A weekday in July 2026, inside the days every bounded entry allows.
   Calendar: (current) => (current === '2026-07-16' ? '2026-07-17' : '2026-07-16'),
+  // Another of the three views.
+  EventCalendar: (current) => (current === 'week' ? 'day' : 'week'),
   // The same days, with the current value's time of day at a time granularity.
   DatePicker: (current) => {
     const [day, time] = String(current).split('T')
@@ -760,6 +768,8 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
     'onExpandedChange',
     'onColumnWidthsChange',
   ],
+  // A day opens in the day view, which `onViewChange` reports; an event is picked with `onSelect`.
+  EventCalendar: ['onSelect', 'onViewChange', 'onDateChange'],
   Pagination: ['onPageChange'],
   // A press on a direction, or on a link to its window, asks for that window.
   CursorPagination: ['onPrevious', 'onNext'],

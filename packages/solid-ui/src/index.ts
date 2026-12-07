@@ -244,7 +244,13 @@ export type { EmptyStateHeadingLevel, EmptyStateProps } from './structure/EmptyS
 export { default as ErrorSummary } from './structure/ErrorSummary'
 export type { ErrorSummaryError, ErrorSummaryProps } from './structure/ErrorSummary'
 export { default as EventCalendar } from './structure/EventCalendar'
-export type { EventCalendarProps } from './structure/EventCalendar'
+export type {
+  EventCalendarEvent,
+  EventCalendarMessages,
+  EventCalendarProps,
+  EventCalendarTone,
+  EventCalendarView,
+} from './structure/EventCalendar'
 export { default as FeatureGrid } from './structure/FeatureGrid'
 export type { FeatureGridProps } from './structure/FeatureGrid'
 export { default as FileUpload } from './controls/FileUpload'

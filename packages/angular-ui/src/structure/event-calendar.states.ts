@@ -6,9 +6,9 @@
  */
 import { Component, input, ViewEncapsulation } from '@angular/core'
 
-import { Overrides, type ComponentStates } from '@polymorph/angular'
+import { CalendarDate, CalendarDateTime, Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { EventCalendar } from './EventCalendar'
+import { EventCalendar, type EventCalendarProps } from './EventCalendar'
 
 /** EventCalendar's entries, the one `entry` names. */
 @Component({
@@ -18,7 +18,75 @@ import { EventCalendar } from './EventCalendar'
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-event-calendar
-label="EventCalendar"
+label="Team schedule"
+[events]="e1()"
+[defaultDate]="e2()"
+(select)="e3()($event)"
+[pmOverrides]="overrides()"
+></pm-event-calendar>}
+@case (1) {<pm-event-calendar
+label="Team schedule"
+[events]="e4()"
+[defaultDate]="e5()"
+(select)="e6()($event)"
+[pmOverrides]="overrides()"
+></pm-event-calendar>}
+@case (2) {<pm-event-calendar
+label="Team schedule"
+[events]="e7()"
+defaultView="week"
+[defaultDate]="e8()"
+(select)="e9()($event)"
+[pmOverrides]="overrides()"
+></pm-event-calendar>}
+@case (3) {<pm-event-calendar
+label="Team schedule"
+[events]="e10()"
+defaultView="day"
+[defaultDate]="e11()"
+(select)="e12()($event)"
+[pmOverrides]="overrides()"
+></pm-event-calendar>}
+@case (4) {<pm-event-calendar
+label="Team schedule"
+[events]="e13()"
+defaultView="week"
+[defaultDate]="e14()"
+[pmOverrides]="overrides()"
+></pm-event-calendar>}
+@case (5) {<pm-event-calendar
+label="Team schedule"
+[events]="e15()"
+[defaultDate]="e16()"
+[pmOverrides]="overrides()"
+></pm-event-calendar>}
+@case (6) {<pm-event-calendar
+label="Team schedule"
+[events]="e17()"
+[pmOverrides]="overrides()"
+></pm-event-calendar>}
+@case (7) {<pm-event-calendar
+label="Team schedule"
+[events]="e18()"
+[defaultDate]="e19()"
+[loading]="e20()"
+[pmOverrides]="overrides()"
+></pm-event-calendar>}
+@case (8) {<pm-event-calendar
+label="Team schedule"
+[events]="e21()"
+defaultView="week"
+[defaultDate]="e22()"
+[pmOverrides]="overrides()"
+></pm-event-calendar>}
+@case (9) {<pm-event-calendar
+label="Teamkalender"
+[events]="e23()"
+defaultView="week"
+[defaultDate]="e24()"
+locale="de-DE"
+[messages]="e25()"
+(select)="e26()($event)"
 [pmOverrides]="overrides()"
 ></pm-event-calendar>}
 }`,
@@ -26,10 +94,614 @@ label="EventCalendar"
 export class EventCalendarStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1(): EventCalendarProps['events'] {
+    return [
+      {
+        id: 'planning',
+        title: 'Sprint planning',
+        start: new CalendarDateTime(2026, 7, 6, 10, 0),
+        end: new CalendarDateTime(2026, 7, 6, 11, 30),
+      },
+      {
+        id: 'offsite',
+        title: 'Team offsite',
+        start: new CalendarDateTime(2026, 7, 13, 0, 0),
+        end: new CalendarDateTime(2026, 7, 15, 0, 0),
+        allDay: true,
+        tone: 'accent',
+      },
+      {
+        id: 'standup',
+        title: 'Standup',
+        start: new CalendarDateTime(2026, 7, 14, 9, 30),
+        end: new CalendarDateTime(2026, 7, 14, 9, 45),
+      },
+      {
+        id: 'review',
+        title: 'Design review',
+        start: new CalendarDateTime(2026, 7, 15, 10, 0),
+        end: new CalendarDateTime(2026, 7, 15, 11, 30),
+        tone: 'info',
+      },
+      {
+        id: 'interview',
+        title: 'Interview: Ada Okonkwo',
+        start: new CalendarDateTime(2026, 7, 15, 11, 0),
+        end: new CalendarDateTime(2026, 7, 15, 12, 0),
+      },
+      {
+        id: 'launch',
+        title: 'Launch',
+        start: new CalendarDateTime(2026, 7, 16, 14, 0),
+        end: new CalendarDateTime(2026, 7, 16, 15, 0),
+        tone: 'success',
+      },
+      {
+        id: 'report',
+        title: 'Quarter report due',
+        start: new CalendarDateTime(2026, 7, 17, 0, 0),
+        end: new CalendarDateTime(2026, 7, 17, 0, 0),
+        allDay: true,
+        tone: 'warning',
+      },
+      {
+        id: 'incident',
+        title: 'Incident review',
+        start: new CalendarDateTime(2026, 7, 17, 15, 0),
+        end: new CalendarDateTime(2026, 7, 17, 16, 0),
+        tone: 'danger',
+      },
+      {
+        id: 'retro',
+        title: 'Retrospective',
+        start: new CalendarDateTime(2026, 7, 24, 16, 0),
+        end: new CalendarDateTime(2026, 7, 24, 17, 0),
+      },
+    ]
+  }
+
+  protected e2(): EventCalendarProps['defaultDate'] {
+    return new CalendarDate(2026, 7, 15)
+  }
+
+  protected e3() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e4(): EventCalendarProps['events'] {
+    return [
+      {
+        id: 'planning',
+        title: 'Sprint planning',
+        start: new CalendarDateTime(2026, 7, 6, 10, 0),
+        end: new CalendarDateTime(2026, 7, 6, 11, 30),
+      },
+      {
+        id: 'offsite',
+        title: 'Team offsite',
+        start: new CalendarDateTime(2026, 7, 13, 0, 0),
+        end: new CalendarDateTime(2026, 7, 15, 0, 0),
+        allDay: true,
+        tone: 'accent',
+      },
+      {
+        id: 'standup',
+        title: 'Standup',
+        start: new CalendarDateTime(2026, 7, 14, 9, 30),
+        end: new CalendarDateTime(2026, 7, 14, 9, 45),
+      },
+      {
+        id: 'review',
+        title: 'Design review',
+        start: new CalendarDateTime(2026, 7, 15, 10, 0),
+        end: new CalendarDateTime(2026, 7, 15, 11, 30),
+        tone: 'info',
+      },
+      {
+        id: 'interview',
+        title: 'Interview: Ada Okonkwo',
+        start: new CalendarDateTime(2026, 7, 15, 11, 0),
+        end: new CalendarDateTime(2026, 7, 15, 12, 0),
+      },
+      {
+        id: 'launch',
+        title: 'Launch',
+        start: new CalendarDateTime(2026, 7, 16, 14, 0),
+        end: new CalendarDateTime(2026, 7, 16, 15, 0),
+        tone: 'success',
+      },
+      {
+        id: 'report',
+        title: 'Quarter report due',
+        start: new CalendarDateTime(2026, 7, 17, 0, 0),
+        end: new CalendarDateTime(2026, 7, 17, 0, 0),
+        allDay: true,
+        tone: 'warning',
+      },
+      {
+        id: 'incident',
+        title: 'Incident review',
+        start: new CalendarDateTime(2026, 7, 17, 15, 0),
+        end: new CalendarDateTime(2026, 7, 17, 16, 0),
+        tone: 'danger',
+      },
+      {
+        id: 'retro',
+        title: 'Retrospective',
+        start: new CalendarDateTime(2026, 7, 24, 16, 0),
+        end: new CalendarDateTime(2026, 7, 24, 17, 0),
+      },
+      {
+        id: 'busy-0',
+        title: 'Standup',
+        start: new CalendarDateTime(2026, 7, 22, 9, 0),
+        end: new CalendarDateTime(2026, 7, 22, 10, 0),
+      },
+      {
+        id: 'busy-1',
+        title: 'Pairing',
+        start: new CalendarDateTime(2026, 7, 22, 11, 0),
+        end: new CalendarDateTime(2026, 7, 22, 12, 0),
+      },
+      {
+        id: 'busy-2',
+        title: 'Customer call',
+        start: new CalendarDateTime(2026, 7, 22, 13, 0),
+        end: new CalendarDateTime(2026, 7, 22, 14, 0),
+      },
+      {
+        id: 'busy-3',
+        title: 'Lunch with Sam',
+        start: new CalendarDateTime(2026, 7, 22, 15, 0),
+        end: new CalendarDateTime(2026, 7, 22, 16, 0),
+      },
+      {
+        id: 'busy-4',
+        title: 'Release check',
+        start: new CalendarDateTime(2026, 7, 22, 17, 0),
+        end: new CalendarDateTime(2026, 7, 22, 18, 0),
+      },
+    ]
+  }
+
+  protected e5(): EventCalendarProps['defaultDate'] {
+    return new CalendarDate(2026, 7, 22)
+  }
+
+  protected e6() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e7(): EventCalendarProps['events'] {
+    return [
+      {
+        id: 'planning',
+        title: 'Sprint planning',
+        start: new CalendarDateTime(2026, 7, 6, 10, 0),
+        end: new CalendarDateTime(2026, 7, 6, 11, 30),
+      },
+      {
+        id: 'offsite',
+        title: 'Team offsite',
+        start: new CalendarDateTime(2026, 7, 13, 0, 0),
+        end: new CalendarDateTime(2026, 7, 15, 0, 0),
+        allDay: true,
+        tone: 'accent',
+      },
+      {
+        id: 'standup',
+        title: 'Standup',
+        start: new CalendarDateTime(2026, 7, 14, 9, 30),
+        end: new CalendarDateTime(2026, 7, 14, 9, 45),
+      },
+      {
+        id: 'review',
+        title: 'Design review',
+        start: new CalendarDateTime(2026, 7, 15, 10, 0),
+        end: new CalendarDateTime(2026, 7, 15, 11, 30),
+        tone: 'info',
+      },
+      {
+        id: 'interview',
+        title: 'Interview: Ada Okonkwo',
+        start: new CalendarDateTime(2026, 7, 15, 11, 0),
+        end: new CalendarDateTime(2026, 7, 15, 12, 0),
+      },
+      {
+        id: 'launch',
+        title: 'Launch',
+        start: new CalendarDateTime(2026, 7, 16, 14, 0),
+        end: new CalendarDateTime(2026, 7, 16, 15, 0),
+        tone: 'success',
+      },
+      {
+        id: 'report',
+        title: 'Quarter report due',
+        start: new CalendarDateTime(2026, 7, 17, 0, 0),
+        end: new CalendarDateTime(2026, 7, 17, 0, 0),
+        allDay: true,
+        tone: 'warning',
+      },
+      {
+        id: 'incident',
+        title: 'Incident review',
+        start: new CalendarDateTime(2026, 7, 17, 15, 0),
+        end: new CalendarDateTime(2026, 7, 17, 16, 0),
+        tone: 'danger',
+      },
+      {
+        id: 'retro',
+        title: 'Retrospective',
+        start: new CalendarDateTime(2026, 7, 24, 16, 0),
+        end: new CalendarDateTime(2026, 7, 24, 17, 0),
+      },
+    ]
+  }
+
+  protected e8(): EventCalendarProps['defaultDate'] {
+    return new CalendarDate(2026, 7, 15)
+  }
+
+  protected e9() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e10(): EventCalendarProps['events'] {
+    return [
+      {
+        id: 'planning',
+        title: 'Sprint planning',
+        start: new CalendarDateTime(2026, 7, 6, 10, 0),
+        end: new CalendarDateTime(2026, 7, 6, 11, 30),
+      },
+      {
+        id: 'offsite',
+        title: 'Team offsite',
+        start: new CalendarDateTime(2026, 7, 13, 0, 0),
+        end: new CalendarDateTime(2026, 7, 15, 0, 0),
+        allDay: true,
+        tone: 'accent',
+      },
+      {
+        id: 'standup',
+        title: 'Standup',
+        start: new CalendarDateTime(2026, 7, 14, 9, 30),
+        end: new CalendarDateTime(2026, 7, 14, 9, 45),
+      },
+      {
+        id: 'review',
+        title: 'Design review',
+        start: new CalendarDateTime(2026, 7, 15, 10, 0),
+        end: new CalendarDateTime(2026, 7, 15, 11, 30),
+        tone: 'info',
+      },
+      {
+        id: 'interview',
+        title: 'Interview: Ada Okonkwo',
+        start: new CalendarDateTime(2026, 7, 15, 11, 0),
+        end: new CalendarDateTime(2026, 7, 15, 12, 0),
+      },
+      {
+        id: 'launch',
+        title: 'Launch',
+        start: new CalendarDateTime(2026, 7, 16, 14, 0),
+        end: new CalendarDateTime(2026, 7, 16, 15, 0),
+        tone: 'success',
+      },
+      {
+        id: 'report',
+        title: 'Quarter report due',
+        start: new CalendarDateTime(2026, 7, 17, 0, 0),
+        end: new CalendarDateTime(2026, 7, 17, 0, 0),
+        allDay: true,
+        tone: 'warning',
+      },
+      {
+        id: 'incident',
+        title: 'Incident review',
+        start: new CalendarDateTime(2026, 7, 17, 15, 0),
+        end: new CalendarDateTime(2026, 7, 17, 16, 0),
+        tone: 'danger',
+      },
+      {
+        id: 'retro',
+        title: 'Retrospective',
+        start: new CalendarDateTime(2026, 7, 24, 16, 0),
+        end: new CalendarDateTime(2026, 7, 24, 17, 0),
+      },
+    ]
+  }
+
+  protected e11(): EventCalendarProps['defaultDate'] {
+    return new CalendarDate(2026, 7, 15)
+  }
+
+  protected e12() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e13(): EventCalendarProps['events'] {
+    return [
+      {
+        id: 'planning',
+        title: 'Sprint planning',
+        start: new CalendarDateTime(2026, 7, 6, 10, 0),
+        end: new CalendarDateTime(2026, 7, 6, 11, 30),
+        href: '#events/planning',
+      },
+      {
+        id: 'offsite',
+        title: 'Team offsite',
+        start: new CalendarDateTime(2026, 7, 13, 0, 0),
+        end: new CalendarDateTime(2026, 7, 15, 0, 0),
+        allDay: true,
+        tone: 'accent',
+        href: '#events/offsite',
+      },
+      {
+        id: 'standup',
+        title: 'Standup',
+        start: new CalendarDateTime(2026, 7, 14, 9, 30),
+        end: new CalendarDateTime(2026, 7, 14, 9, 45),
+        href: '#events/standup',
+      },
+      {
+        id: 'review',
+        title: 'Design review',
+        start: new CalendarDateTime(2026, 7, 15, 10, 0),
+        end: new CalendarDateTime(2026, 7, 15, 11, 30),
+        tone: 'info',
+        href: '#events/review',
+      },
+      {
+        id: 'interview',
+        title: 'Interview: Ada Okonkwo',
+        start: new CalendarDateTime(2026, 7, 15, 11, 0),
+        end: new CalendarDateTime(2026, 7, 15, 12, 0),
+        href: '#events/interview',
+      },
+      {
+        id: 'launch',
+        title: 'Launch',
+        start: new CalendarDateTime(2026, 7, 16, 14, 0),
+        end: new CalendarDateTime(2026, 7, 16, 15, 0),
+        tone: 'success',
+        href: '#events/launch',
+      },
+      {
+        id: 'report',
+        title: 'Quarter report due',
+        start: new CalendarDateTime(2026, 7, 17, 0, 0),
+        end: new CalendarDateTime(2026, 7, 17, 0, 0),
+        allDay: true,
+        tone: 'warning',
+        href: '#events/report',
+      },
+      {
+        id: 'incident',
+        title: 'Incident review',
+        start: new CalendarDateTime(2026, 7, 17, 15, 0),
+        end: new CalendarDateTime(2026, 7, 17, 16, 0),
+        tone: 'danger',
+        href: '#events/incident',
+      },
+      {
+        id: 'retro',
+        title: 'Retrospective',
+        start: new CalendarDateTime(2026, 7, 24, 16, 0),
+        end: new CalendarDateTime(2026, 7, 24, 17, 0),
+        href: '#events/retro',
+      },
+    ]
+  }
+
+  protected e14(): EventCalendarProps['defaultDate'] {
+    return new CalendarDate(2026, 7, 15)
+  }
+
+  protected e15(): EventCalendarProps['events'] {
+    return [
+      {
+        id: 'planning',
+        title: 'Sprint planning',
+        start: new CalendarDateTime(2026, 7, 6, 10, 0),
+        end: new CalendarDateTime(2026, 7, 6, 11, 30),
+      },
+      {
+        id: 'offsite',
+        title: 'Team offsite',
+        start: new CalendarDateTime(2026, 7, 13, 0, 0),
+        end: new CalendarDateTime(2026, 7, 15, 0, 0),
+        allDay: true,
+        tone: 'accent',
+      },
+      {
+        id: 'standup',
+        title: 'Standup',
+        start: new CalendarDateTime(2026, 7, 14, 9, 30),
+        end: new CalendarDateTime(2026, 7, 14, 9, 45),
+      },
+      {
+        id: 'review',
+        title: 'Design review',
+        start: new CalendarDateTime(2026, 7, 15, 10, 0),
+        end: new CalendarDateTime(2026, 7, 15, 11, 30),
+        tone: 'info',
+      },
+      {
+        id: 'interview',
+        title: 'Interview: Ada Okonkwo',
+        start: new CalendarDateTime(2026, 7, 15, 11, 0),
+        end: new CalendarDateTime(2026, 7, 15, 12, 0),
+      },
+      {
+        id: 'launch',
+        title: 'Launch',
+        start: new CalendarDateTime(2026, 7, 16, 14, 0),
+        end: new CalendarDateTime(2026, 7, 16, 15, 0),
+        tone: 'success',
+      },
+      {
+        id: 'report',
+        title: 'Quarter report due',
+        start: new CalendarDateTime(2026, 7, 17, 0, 0),
+        end: new CalendarDateTime(2026, 7, 17, 0, 0),
+        allDay: true,
+        tone: 'warning',
+      },
+      {
+        id: 'incident',
+        title: 'Incident review',
+        start: new CalendarDateTime(2026, 7, 17, 15, 0),
+        end: new CalendarDateTime(2026, 7, 17, 16, 0),
+        tone: 'danger',
+      },
+      {
+        id: 'retro',
+        title: 'Retrospective',
+        start: new CalendarDateTime(2026, 7, 24, 16, 0),
+        end: new CalendarDateTime(2026, 7, 24, 17, 0),
+      },
+    ]
+  }
+
+  protected e16(): EventCalendarProps['defaultDate'] {
+    return new CalendarDate(2026, 7, 15)
+  }
+
+  protected e17(): EventCalendarProps['events'] {
+    return []
+  }
+
+  protected e18(): EventCalendarProps['events'] {
+    return []
+  }
+
+  protected e19(): EventCalendarProps['defaultDate'] {
+    return new CalendarDate(2026, 7, 15)
+  }
+
+  protected e20(): EventCalendarProps['loading'] {
+    return true
+  }
+
+  protected e21(): EventCalendarProps['events'] {
+    return []
+  }
+
+  protected e22(): EventCalendarProps['defaultDate'] {
+    return new CalendarDate(2026, 7, 15)
+  }
+
+  protected e23(): EventCalendarProps['events'] {
+    return [
+      {
+        id: 'planning',
+        title: 'Sprint planning',
+        start: new CalendarDateTime(2026, 7, 6, 10, 0),
+        end: new CalendarDateTime(2026, 7, 6, 11, 30),
+      },
+      {
+        id: 'offsite',
+        title: 'Team offsite',
+        start: new CalendarDateTime(2026, 7, 13, 0, 0),
+        end: new CalendarDateTime(2026, 7, 15, 0, 0),
+        allDay: true,
+        tone: 'accent',
+      },
+      {
+        id: 'standup',
+        title: 'Standup',
+        start: new CalendarDateTime(2026, 7, 14, 9, 30),
+        end: new CalendarDateTime(2026, 7, 14, 9, 45),
+      },
+      {
+        id: 'review',
+        title: 'Design review',
+        start: new CalendarDateTime(2026, 7, 15, 10, 0),
+        end: new CalendarDateTime(2026, 7, 15, 11, 30),
+        tone: 'info',
+      },
+      {
+        id: 'interview',
+        title: 'Interview: Ada Okonkwo',
+        start: new CalendarDateTime(2026, 7, 15, 11, 0),
+        end: new CalendarDateTime(2026, 7, 15, 12, 0),
+      },
+      {
+        id: 'launch',
+        title: 'Launch',
+        start: new CalendarDateTime(2026, 7, 16, 14, 0),
+        end: new CalendarDateTime(2026, 7, 16, 15, 0),
+        tone: 'success',
+      },
+      {
+        id: 'report',
+        title: 'Quarter report due',
+        start: new CalendarDateTime(2026, 7, 17, 0, 0),
+        end: new CalendarDateTime(2026, 7, 17, 0, 0),
+        allDay: true,
+        tone: 'warning',
+      },
+      {
+        id: 'incident',
+        title: 'Incident review',
+        start: new CalendarDateTime(2026, 7, 17, 15, 0),
+        end: new CalendarDateTime(2026, 7, 17, 16, 0),
+        tone: 'danger',
+      },
+      {
+        id: 'retro',
+        title: 'Retrospective',
+        start: new CalendarDateTime(2026, 7, 24, 16, 0),
+        end: new CalendarDateTime(2026, 7, 24, 17, 0),
+      },
+    ]
+  }
+
+  protected e24(): EventCalendarProps['defaultDate'] {
+    return new CalendarDate(2026, 7, 15)
+  }
+
+  protected e25(): EventCalendarProps['messages'] {
+    return {
+      today: 'Heute',
+      previousMonth: 'Vorheriger Monat',
+      nextMonth: 'Nächster Monat',
+      previousWeek: 'Vorherige Woche',
+      nextWeek: 'Nächste Woche',
+      previousDay: 'Vorheriger Tag',
+      nextDay: 'Nächster Tag',
+      view: 'Ansicht',
+      month: 'Monat',
+      week: 'Woche',
+      day: 'Tag',
+      allDay: 'Ganztägig',
+      events: (count: number) => (count === 1 ? '1 Termin' : `${count} Termine`),
+      more: (count: number) => `${count} weitere`,
+      loading: 'Termine werden geladen',
+    }
+  }
+
+  protected e26() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
 }
 
 export const states: ComponentStates = {
   component: 'EventCalendar',
   fixture: EventCalendarStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    { name: 'a month of events', expect: { 'aria-label': 'Team schedule', 'data-view': 'month' } },
+    { name: 'a day with more events than fit', expect: { 'data-view': 'month' } },
+    { name: 'a week of events', expect: { 'data-view': 'week' } },
+    { name: 'a day of events', expect: { 'data-view': 'day' } },
+    { name: 'events that open their detail', expect: { 'data-view': 'week' } },
+    { name: 'events that are only read' },
+    { name: 'today — the reader’s own month' },
+    { name: 'loading' },
+    { name: 'empty — a week with no events' },
+    { name: 'another locale' },
+  ],
 }

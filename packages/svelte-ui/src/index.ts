@@ -264,7 +264,13 @@ export type { EmptyStateHeadingLevel, EmptyStateProps } from './structure/EmptyS
 export { default as ErrorSummary } from './structure/ErrorSummary.svelte'
 export type { ErrorSummaryError, ErrorSummaryProps } from './structure/ErrorSummary.svelte'
 export { default as EventCalendar } from './structure/EventCalendar.svelte'
-export type { EventCalendarProps } from './structure/EventCalendar.svelte'
+export type {
+  EventCalendarEvent,
+  EventCalendarMessages,
+  EventCalendarProps,
+  EventCalendarTone,
+  EventCalendarView,
+} from './structure/EventCalendar.svelte'
 export { default as FeatureGrid } from './structure/FeatureGrid.svelte'
 export type { FeatureGridProps } from './structure/FeatureGrid.svelte'
 export { default as FileUpload } from './controls/FileUpload.svelte'
