@@ -86,7 +86,8 @@ public struct PMListbox: PMListboxRendering {
     }
     .clipShape(RoundedRectangle(cornerRadius: theme.radius.control))
     .modifier(PMFieldBox(invalid: invalid, disabled: disabled, readOnly: false, focused: false))
-    .accessibilityElement(children: empty ? .ignore : .contain)
+    // An empty list is one element of its words, which macOS reads as text with a value.
+    .accessibilityElement(children: empty ? .combine : .contain)
     .modifier(PMOptionalLabel(label: props.ariaLabel ?? field?.label))
     .accessibilityValue(Text(empty ? words : ""))
     .pmFieldHint(invalid: invalid, field?.hint)

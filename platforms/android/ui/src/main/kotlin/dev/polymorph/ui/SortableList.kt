@@ -284,11 +284,15 @@ object PMSortableList : PMSortableListRendering {
             if (!movable) put("disabled", "true")
             if (lifted) put("lifted", "true")
         }
-        Column(modifier.fillMaxWidth()) {
+        Column(
+            modifier
+                .pmMember("SortableList", attributes)
+                .semantics { isTraversalGroup = true }
+                .fillMaxWidth(),
+        ) {
             if (ruled) PMRule(colors.borderSubtle, Modifier.alpha(if (raised) 0f else 1f))
             Row(
                 Modifier
-                    .pmMember("SortableList", attributes)
                     .semantics(mergeDescendants = true) { customActions = actions }
                     .fillMaxWidth()
                     .then(if (lifted) Modifier.pmShadow(theme.shadows.overlay, shape) else Modifier)

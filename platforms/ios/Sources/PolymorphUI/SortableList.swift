@@ -123,7 +123,9 @@ public struct PMSortableList: PMSortableListRendering {
     let messages = props.messages
     let up = messages?.moveUp ?? PMStrings.sortableListMoveUp
     let down = messages?.moveDown ?? PMStrings.sortableListMoveDown
-    return PMSortableRow(item: item) {
+    let attributes = ["part": "item", "id": item.id].merging(
+      movable ? [:] : ["disabled": "true"], uniquingKeysWith: { a, _ in a })
+    return PMSortableRow(item: item, attributes: attributes) {
       if movable && index > 0 {
         Button(up) { move(item, by: -1, in: rows) }
       }
@@ -131,8 +133,6 @@ public struct PMSortableList: PMSortableListRendering {
         Button(down) { move(item, by: 1, in: rows) }
       }
     }
-    .pmMember("SortableList", ["part": "item", "id": item.id].merging(
-      movable ? [:] : ["disabled": "true"], uniquingKeysWith: { a, _ in a }))
   }
 
   /// A VoiceOver action's move: one place up or down, on the reflow spring,
@@ -184,6 +184,9 @@ public struct PMSortableList: PMSortableListRendering {
 private struct PMSortableRow<Actions: View>: View {
   @Environment(\.pmTheme) private var theme
   let item: PMSortableListItem
+  /// The row's identity, on its element alone: on the whole row it would
+  /// name the trailing control's element too.
+  let attributes: [String: String]
   @ViewBuilder let actions: () -> Actions
 
   var body: some View {
@@ -220,6 +223,7 @@ private struct PMSortableRow<Actions: View>: View {
       }
       .accessibilityElement(children: .combine)
       .accessibilityActions { actions() }
+      .pmMember("SortableList", attributes)
       if let trailing = item.trailing {
         trailing.fixedSize()
       }
@@ -297,7 +301,8 @@ public struct SortableListStates: PMStates {
       },
       PMStateEntry(
         "a rota — a leading Avatar and a trailing Switch on each row",
-        expect: ["label": "On-call order", "contains": "Avatar,Switch"]
+        // The leading Avatar is part of its row's element; the Switch keeps its own.
+        expect: ["label": "On-call order", "contains": "Switch"]
       ) {
         PMSortableList(props: PMSortableListProps(label: "On-call order", items: rota))
       },
