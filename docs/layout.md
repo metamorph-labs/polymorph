@@ -254,6 +254,7 @@ So an application chooses the member, or the member's prop, that adapts:
 | a menu or a picker as a bottom sheet on a phone | the overlay's own `presentation` (default `'auto'`) |
 | a form-like popover as a bottom sheet on a phone | `Popover` with `presentation="sheet"` |
 | a row of controls that wraps | `Inline` with `wrap` |
+| filter chips that wrap onto more lines when narrow | `ToggleGroup` |
 
 When no member adapts the way the screen needs, the gap is the vocabulary's: a member gains the
 arrangement, or a new prop chooses it, and the screen uses that. A screen that needs a different
