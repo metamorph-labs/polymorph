@@ -304,7 +304,8 @@
     },
     "NotificationCenter": {
       "status": "adapted",
-      "as": "the list opens in a modal bottom sheet"
+      "as": "an icon button in a BadgedBox that opens the list in a modal bottom sheet",
+      "reason": "Android has no notification list control; Material places a list a top bar action opens in a modal bottom sheet."
     },
     "NumberInput": {
       "status": "native"

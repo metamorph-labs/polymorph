@@ -314,7 +314,8 @@
     },
     "NotificationCenter": {
       "status": "adapted",
-      "as": "the list opens in a sheet"
+      "as": "a toolbar button with the count that opens the list in a popover, which iOS presents as a sheet on iPhone",
+      "reason": "iOS has no notification list control; SwiftUI's popover is the panel, and it becomes a sheet at compact width."
     },
     "NumberInput": {
       "status": "native"

@@ -361,7 +361,8 @@ labels as well. So below 30rem AppShell's topbar folds its actions' labels: a `B
 alone, square at its control height, with the hit area an icon-only Button has. The label stays in
 the button, hidden from the eye, so the button's name and the name an agent reads do not change,
 and it shows as the button's name tip on hover and keyboard focus. A Button with no icon keeps its
-label. No member takes a prop for this.
+label. No member takes a prop for this. A `NotificationCenter` in the topbar is an icon-only Button
+with its count at every width, and its panel narrows to the window below 384px.
 
 The topbar decides when, because a frame may read the window, and the Button decides how. The
 topbar sets `--pm-action-label: folded` inside `@media (width < 30rem)`; Button's recipe answers

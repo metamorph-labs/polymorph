@@ -77,6 +77,8 @@ export const BLURBS: Readonly<Record<string, string>> = {
   Tooltip: 'A short hint that appears when people hover over or focus on something.',
   HoverCard: 'Previews what is behind a link on hover, like a person’s details behind their name.',
   Toast: 'A brief message in the corner that says how an action went, then goes away.',
+  NotificationCenter:
+    'The bell in your top bar, showing how many updates are waiting and listing them until they are read.',
 
   // Structure
   Heading: 'Titles for the sections of a page, at three levels below the page title.',

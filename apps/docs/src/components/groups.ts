@@ -86,7 +86,7 @@ export const GROUPS: Record<Tier, readonly MemberGroup[]> = {
     { title: 'Dialogs and sheets', members: ['Dialog', 'ConfirmDialog', 'Drawer', 'Lightbox'] },
     { title: 'Menus', members: ['Menu', 'ContextMenu', 'Menubar', 'Command'] },
     { title: 'Popovers and hints', members: ['Popover', 'Tooltip', 'HoverCard', 'Tour'] },
-    { title: 'Tabs and notifications', members: ['Tabs', 'Toast'] },
+    { title: 'Tabs and notifications', members: ['Tabs', 'Toast', 'NotificationCenter'] },
   ],
   structure: [
     {
