@@ -541,7 +541,8 @@
       "reason": "An exposed dropdown holds one level, so the field opens Tree's column in a bottom sheet on a phone and in a panel anchored to the field on a wider window."
     },
     "VideoPlayer": {
-      "status": "native"
+      "status": "adapted",
+      "as": "a Media3 player view, with the platform’s controls, captions and full screen"
     },
     "VirtualList": {
       "status": "native"
