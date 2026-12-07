@@ -371,8 +371,16 @@ export function virtualWindow(
   // A row the member adds, or moves to another place in the list, is placed
   // and measured at once, after the member's update and before the browser
   // paints it, so it is first drawn where it belongs.
+  // The element in a row that holds focus. A member's update may take its row
+  // out of the list and put it back in another place (Solid replaces a row
+  // that moves past new ones), which drops focus to the page; the window gives
+  // it back before the browser paints.
+  let focused: HTMLElement | null = null
+  let unpin: ReturnType<typeof setTimeout> | null = null
+
   const mutations = new MutationObserver((records) => {
     let moved = false
+    let lost = false
     const added: Element[] = []
     for (const record of records) {
       if (record.type === 'attributes') {
@@ -389,7 +397,12 @@ export function virtualWindow(
       })
       record.removedNodes.forEach((node) => {
         if (node instanceof Element) observer.unobserve(node)
+        if (focused !== null && node.contains(focused)) lost = true
       })
+    }
+    const active = document.activeElement
+    if (lost && focused?.isConnected === true && (active === null || active === document.body)) {
+      focused.focus({ preventScroll: true })
     }
     if (!moved) return
     place(held)
@@ -417,14 +430,23 @@ export function virtualWindow(
   }
   const onFocusIn = (event: FocusEvent) => {
     const index = rowOf(event.target)
+    focused = index === null ? null : (event.target as HTMLElement)
     if (index === held.pinned) return
     held.pinned = index
     decide(held)
   }
+  // Whether focus left the rows is decided after the member's update: a row
+  // that is taken out and put back loses focus for that moment only.
   const onFocusOut = (event: FocusEvent) => {
     if (rowOf(event.relatedTarget) !== null) return
-    held.pinned = null
-    decide(held)
+    if (unpin !== null) clearTimeout(unpin)
+    unpin = setTimeout(() => {
+      unpin = null
+      if (rowOf(document.activeElement) !== null) return
+      focused = null
+      held.pinned = null
+      decide(held)
+    }, 0)
   }
 
   port.addEventListener('scroll', onScroll, { passive: true })
@@ -438,6 +460,7 @@ export function virtualWindow(
     list.removeEventListener('focusin', onFocusIn)
     list.removeEventListener('focusout', onFocusOut)
     if (pending !== null) cancelAnimationFrame(pending)
+    if (unpin !== null) clearTimeout(unpin)
     observer.disconnect()
     mutations.disconnect()
     windows.delete(list)

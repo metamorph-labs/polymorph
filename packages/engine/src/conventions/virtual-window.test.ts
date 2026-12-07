@@ -178,6 +178,25 @@ describe('virtualWindow', () => {
     view.cleanup()
   })
 
+  it('gives focus back to a row the member takes out and puts back in one update', async () => {
+    const view = region(itemsOf(10_000))
+    await vi.waitFor(() => expect(view.drawn()).toContain('r2'))
+    const focused = view.row('r2')
+    focused.focus()
+    // Solid's keyed loop moves a row past new ones by replacing it, then inserts it again.
+    const stand = document.createElement('li')
+    view.list.replaceChild(stand, focused)
+    view.list.insertBefore(focused, stand.nextSibling)
+    stand.remove()
+    await vi.waitFor(() => expect(document.activeElement).toBe(focused))
+    // Still the row that holds focus: drawn after it scrolls out of view.
+    view.port.scrollTop = 40_000
+    await vi.waitFor(() => expect(view.last().position).toBe(1000))
+    expect(view.drawn()[0]).toBe('r2')
+    expect(document.activeElement).toBe(focused)
+    view.cleanup()
+  })
+
   it('asks for more once for each length, when its last row is drawn', async () => {
     const view = region(itemsOf(50))
     await vi.waitFor(() => expect(view.drawn()).toContain('r0'))
