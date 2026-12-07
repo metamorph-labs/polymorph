@@ -11,13 +11,29 @@ import VirtualList, { type VirtualListProps } from '@polymorph/solid-ui/structur
 export const definition: ElementDefinition = {
   tag: 'poly-virtual-list',
   member: 'VirtualList',
-  props: { label: 'string' },
-  events: {},
+  props: {
+    emptyState: 'json',
+    hasMore: 'boolean',
+    items: 'json',
+    label: 'string',
+    leading: 'property',
+    loading: 'boolean',
+    messages: 'json',
+  },
+  events: {
+    onLoadMore: { type: 'poly-load-more', listened: true },
+    onNavigate: { type: 'poly-navigate', listened: true },
+    onSelect: { type: 'poly-select', listened: true },
+  },
   slots: [],
+  fields: { emptyState: ['action', 'secondaryAction'] },
 }
 
 /** The `<poly-virtual-list>` element. */
-export type PolyVirtualListElement = MemberElement<VirtualListProps, 'label'>
+export type PolyVirtualListElement = MemberElement<
+  VirtualListProps,
+  'emptyState' | 'hasMore' | 'items' | 'label' | 'leading' | 'loading' | 'messages'
+>
 
 export const PolyVirtualList = define(definition, VirtualList)
 

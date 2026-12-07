@@ -8,28 +8,354 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { VirtualList } from './VirtualList'
+import { Avatar, type AvatarProps } from './Avatar'
+import { VirtualList, type VirtualListProps } from './VirtualList'
+import styles from '@polymorph/recipes/structure/virtual-list.module.css'
 
 /** VirtualList's entries, the one `entry` names. */
 @Component({
   selector: 'pm-virtual-list-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [VirtualList, Overrides],
+  imports: [Avatar, VirtualList, Overrides],
   // prettier-ignore
   template: `@switch (entry()) {
-@case (0) {<pm-virtual-list
-label="VirtualList"
+@case (0) {<ng-template #t1 let-item><pm-avatar
+[name]="e3(item)"
+></pm-avatar></ng-template>
+<div
+[attr.class]="e5()"
+><pm-virtual-list
+label="Inbox"
+[items]="e1()"
+(select)="e2()($event)"
+[leading]="t1"
+[emptyState]="e4()"
 [pmOverrides]="overrides()"
-></pm-virtual-list>}
+></pm-virtual-list></div>}
+@case (1) {<div
+[attr.class]="e8()"
+><pm-virtual-list
+label="Messages"
+[items]="e6()"
+[emptyState]="e7()"
+[pmOverrides]="overrides()"
+></pm-virtual-list></div>}
+@case (2) {<div
+[attr.class]="e11()"
+><pm-virtual-list
+label="Audit log"
+[items]="e9()"
+[emptyState]="e10()"
+[pmOverrides]="overrides()"
+></pm-virtual-list></div>}
+@case (3) {<div
+[attr.class]="e15()"
+><pm-virtual-list
+label="Search results"
+[items]="e12()"
+(select)="e13()($event)"
+[emptyState]="e14()"
+[pmOverrides]="overrides()"
+></pm-virtual-list></div>}
+@case (4) {<div
+[attr.class]="e22()"
+><pm-virtual-list
+label="Inbox"
+[items]="e16()"
+(select)="e17()($event)"
+[hasMore]="e18()"
+[loading]="e19()"
+(loadMore)="e20()($event)"
+[emptyState]="e21()"
+[pmOverrides]="overrides()"
+></pm-virtual-list></div>}
+@case (5) {<div
+[attr.class]="e27()"
+><pm-virtual-list
+label="Inbox"
+[items]="e23()"
+[hasMore]="e24()"
+[loading]="e25()"
+[emptyState]="e26()"
+[pmOverrides]="overrides()"
+></pm-virtual-list></div>}
+@case (6) {<div
+[attr.class]="e30()"
+><pm-virtual-list
+label="Inbox"
+[items]="e28()"
+[emptyState]="e29()"
+[pmOverrides]="overrides()"
+></pm-virtual-list></div>}
+@case (7) {<ng-template #t2 let-item><pm-avatar
+[name]="e33(item)"
+></pm-avatar></ng-template>
+<div
+[attr.class]="e35()"
+><pm-virtual-list
+label="Inbox"
+[items]="e31()"
+(select)="e32()($event)"
+[leading]="t2"
+[emptyState]="e34()"
+[pmOverrides]="overrides()"
+></pm-virtual-list></div>}
 }`,
 })
 export class VirtualListStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1(): VirtualListProps['items'] {
+    return Array.from({ length: 10000 }, (_, at) => ({
+      id: `m${at}`,
+      title:
+        ['Ada Okafor', 'Bao Tran', 'Carmen Ruiz', 'Dev Patel', 'Elif Sahin', 'Femi Adeyemi'][
+          at % 6
+        ] ?? '',
+      description:
+        [
+          'Invoice 4821 is overdue',
+          'Your export is ready to download',
+          'Re: the quarterly review, with the numbers from finance and two questions about the forecast',
+          'Shift swap for Saturday',
+          'Welcome to the team',
+          'Build 812 failed on main',
+          'Contract renewal: three changes to the terms we agreed in March',
+        ][at % 7] ?? '',
+      meta: `${(at % 59) + 1}m`,
+    }))
+  }
+
+  protected e2() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e3(item: { title: string }): AvatarProps['name'] {
+    return item.title
+  }
+
+  protected e4(): VirtualListProps['emptyState'] {
+    return { title: 'No messages', description: 'Messages you receive will appear here.' }
+  }
+
+  protected e5() {
+    return styles.harness
+  }
+
+  protected e6(): VirtualListProps['items'] {
+    return Array.from({ length: 200 }, (_, at) => ({
+      id: `m${at}`,
+      title:
+        ['Ada Okafor', 'Bao Tran', 'Carmen Ruiz', 'Dev Patel', 'Elif Sahin', 'Femi Adeyemi'][
+          at % 6
+        ] ?? '',
+      description:
+        [
+          'Invoice 4821 is overdue',
+          'Your export is ready to download',
+          'Re: the quarterly review, with the numbers from finance and two questions about the forecast',
+          'Shift swap for Saturday',
+          'Welcome to the team',
+          'Build 812 failed on main',
+          'Contract renewal: three changes to the terms we agreed in March',
+        ][at % 7] ?? '',
+      meta: `${(at % 59) + 1}m`,
+      href: `#m${at}`,
+      current: at === 0,
+    }))
+  }
+
+  protected e7(): VirtualListProps['emptyState'] {
+    return { title: 'No messages', description: 'Messages you receive will appear here.' }
+  }
+
+  protected e8() {
+    return styles.harness
+  }
+
+  protected e9(): VirtualListProps['items'] {
+    return Array.from({ length: 500 }, (_, at) => ({
+      id: `a${at}`,
+      title: `Role changed for ${['Ada Okafor', 'Bao Tran', 'Carmen Ruiz', 'Dev Patel', 'Elif Sahin', 'Femi Adeyemi'][at % 6]}`,
+      description: at % 2 === 0 ? 'Member to owner, by an administrator' : 'Owner to member',
+      meta: `14:${String(at % 60).padStart(2, '0')}`,
+    }))
+  }
+
+  protected e10(): VirtualListProps['emptyState'] {
+    return null
+  }
+
+  protected e11() {
+    return styles.harness
+  }
+
+  protected e12(): VirtualListProps['items'] {
+    return Array.from({ length: 1000 }, (_, at) => ({
+      id: `u${at}`,
+      title:
+        at % 5 === 0
+          ? `export-2026-eu-west-1-production-customer-support-archive-part-${at}-of-1000`
+          : `Result ${at + 1}`,
+      ...(at % 3 === 0
+        ? {}
+        : {
+            description:
+              [
+                'Invoice 4821 is overdue',
+                'Your export is ready to download',
+                'Re: the quarterly review, with the numbers from finance and two questions about the forecast',
+                'Shift swap for Saturday',
+                'Welcome to the team',
+                'Build 812 failed on main',
+                'Contract renewal: three changes to the terms we agreed in March',
+              ][at % 7] ?? '',
+          }),
+    }))
+  }
+
+  protected e13() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e14(): VirtualListProps['emptyState'] {
+    return null
+  }
+
+  protected e15() {
+    return styles.harness
+  }
+
+  protected e16(): VirtualListProps['items'] {
+    return Array.from({ length: 6 }, (_, at) => ({
+      id: `m${at}`,
+      title:
+        ['Ada Okafor', 'Bao Tran', 'Carmen Ruiz', 'Dev Patel', 'Elif Sahin', 'Femi Adeyemi'][
+          at % 6
+        ] ?? '',
+      description:
+        [
+          'Invoice 4821 is overdue',
+          'Your export is ready to download',
+          'Re: the quarterly review, with the numbers from finance and two questions about the forecast',
+          'Shift swap for Saturday',
+          'Welcome to the team',
+          'Build 812 failed on main',
+          'Contract renewal: three changes to the terms we agreed in March',
+        ][at % 7] ?? '',
+      meta: `${(at % 59) + 1}m`,
+    }))
+  }
+
+  protected e17() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e18(): VirtualListProps['hasMore'] {
+    return true
+  }
+
+  protected e19(): VirtualListProps['loading'] {
+    return true
+  }
+
+  protected e20() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e21(): VirtualListProps['emptyState'] {
+    return { title: 'No messages', description: 'Messages you receive will appear here.' }
+  }
+
+  protected e22() {
+    return styles.harness
+  }
+
+  protected e23(): VirtualListProps['items'] {
+    return []
+  }
+
+  protected e24(): VirtualListProps['hasMore'] {
+    return true
+  }
+
+  protected e25(): VirtualListProps['loading'] {
+    return true
+  }
+
+  protected e26(): VirtualListProps['emptyState'] {
+    return { title: 'No messages', description: 'Messages you receive will appear here.' }
+  }
+
+  protected e27() {
+    return styles.harness
+  }
+
+  protected e28(): VirtualListProps['items'] {
+    return []
+  }
+
+  protected e29(): VirtualListProps['emptyState'] {
+    return { title: 'No messages', description: 'Messages you receive will appear here.' }
+  }
+
+  protected e30() {
+    return styles.harness
+  }
+
+  protected e31(): VirtualListProps['items'] {
+    return Array.from({ length: 10000 }, (_, at) => ({
+      id: `m${at}`,
+      title:
+        ['Ada Okafor', 'Bao Tran', 'Carmen Ruiz', 'Dev Patel', 'Elif Sahin', 'Femi Adeyemi'][
+          at % 6
+        ] ?? '',
+      description:
+        [
+          'Invoice 4821 is overdue',
+          'Your export is ready to download',
+          'Re: the quarterly review, with the numbers from finance and two questions about the forecast',
+          'Shift swap for Saturday',
+          'Welcome to the team',
+          'Build 812 failed on main',
+          'Contract renewal: three changes to the terms we agreed in March',
+        ][at % 7] ?? '',
+      meta: `${(at % 59) + 1}m`,
+    }))
+  }
+
+  protected e32() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e33(item: { title: string }): AvatarProps['name'] {
+    return item.title
+  }
+
+  protected e34(): VirtualListProps['emptyState'] {
+    return { title: 'No messages', description: 'Messages you receive will appear here.' }
+  }
+
+  protected e35() {
+    return styles.harnessNarrow
+  }
 }
 
 export const states: ComponentStates = {
   component: 'VirtualList',
   fixture: VirtualListStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    { name: 'an inbox — ten thousand rows that are picked, in a box' },
+    { name: 'rows that navigate — the current one is marked' },
+    { name: 'rows that are read — a log of records' },
+    { name: 'rows of unequal height — measured as they are drawn' },
+    {
+      name: 'loading more — placeholder rows after the last row',
+      expect: { 'data-loading': '', 'data-empty': null },
+    },
+    { name: 'loading — no rows yet', expect: { 'data-loading': '', 'data-empty': null } },
+    { name: 'empty — nothing to show', expect: { 'data-empty': '', 'data-loading': null } },
+    { name: 'narrow — a phone’s column' },
+  ],
 }

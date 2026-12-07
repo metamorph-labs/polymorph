@@ -8,14 +8,262 @@ import { h } from 'vue'
 
 import type { ComponentStates } from '@polymorph/vue'
 
+import Avatar from './Avatar.vue'
 import VirtualList from './VirtualList.vue'
+import styles from '@polymorph/recipes/structure/virtual-list.module.css'
 
 export const states: ComponentStates = {
   component: 'VirtualList',
   entries: [
     {
-      name: 'default',
-      render: (overrides = {}) => h(VirtualList, { label: 'VirtualList', ...overrides }),
+      name: 'an inbox — ten thousand rows that are picked, in a box',
+      render: (overrides = {}) =>
+        h('div', { class: styles.harness }, [
+          h(
+            VirtualList,
+            {
+              label: 'Inbox',
+              items: Array.from({ length: 10000 }, (_, at) => ({
+                id: `m${at}`,
+                title:
+                  [
+                    'Ada Okafor',
+                    'Bao Tran',
+                    'Carmen Ruiz',
+                    'Dev Patel',
+                    'Elif Sahin',
+                    'Femi Adeyemi',
+                  ][at % 6] ?? '',
+                description:
+                  [
+                    'Invoice 4821 is overdue',
+                    'Your export is ready to download',
+                    'Re: the quarterly review, with the numbers from finance and two questions about the forecast',
+                    'Shift swap for Saturday',
+                    'Welcome to the team',
+                    'Build 812 failed on main',
+                    'Contract renewal: three changes to the terms we agreed in March',
+                  ][at % 7] ?? '',
+                meta: `${(at % 59) + 1}m`,
+              })),
+              onSelect: () => {},
+              emptyState: {
+                title: 'No messages',
+                description: 'Messages you receive will appear here.',
+              },
+              ...overrides,
+            },
+            { leading: (item: { title: string }) => [h(Avatar, { name: item.title })] },
+          ),
+        ]),
+    },
+    {
+      name: 'rows that navigate — the current one is marked',
+      render: (overrides = {}) =>
+        h('div', { class: styles.harness }, [
+          h(VirtualList, {
+            label: 'Messages',
+            items: Array.from({ length: 200 }, (_, at) => ({
+              id: `m${at}`,
+              title:
+                [
+                  'Ada Okafor',
+                  'Bao Tran',
+                  'Carmen Ruiz',
+                  'Dev Patel',
+                  'Elif Sahin',
+                  'Femi Adeyemi',
+                ][at % 6] ?? '',
+              description:
+                [
+                  'Invoice 4821 is overdue',
+                  'Your export is ready to download',
+                  'Re: the quarterly review, with the numbers from finance and two questions about the forecast',
+                  'Shift swap for Saturday',
+                  'Welcome to the team',
+                  'Build 812 failed on main',
+                  'Contract renewal: three changes to the terms we agreed in March',
+                ][at % 7] ?? '',
+              meta: `${(at % 59) + 1}m`,
+              href: `#m${at}`,
+              current: at === 0,
+            })),
+            emptyState: {
+              title: 'No messages',
+              description: 'Messages you receive will appear here.',
+            },
+            ...overrides,
+          }),
+        ]),
+    },
+    {
+      name: 'rows that are read — a log of records',
+      render: (overrides = {}) =>
+        h('div', { class: styles.harness }, [
+          h(VirtualList, {
+            label: 'Audit log',
+            items: Array.from({ length: 500 }, (_, at) => ({
+              id: `a${at}`,
+              title: `Role changed for ${['Ada Okafor', 'Bao Tran', 'Carmen Ruiz', 'Dev Patel', 'Elif Sahin', 'Femi Adeyemi'][at % 6]}`,
+              description:
+                at % 2 === 0 ? 'Member to owner, by an administrator' : 'Owner to member',
+              meta: `14:${String(at % 60).padStart(2, '0')}`,
+            })),
+            emptyState: null,
+            ...overrides,
+          }),
+        ]),
+    },
+    {
+      name: 'rows of unequal height — measured as they are drawn',
+      render: (overrides = {}) =>
+        h('div', { class: styles.harness }, [
+          h(VirtualList, {
+            label: 'Search results',
+            items: Array.from({ length: 1000 }, (_, at) => ({
+              id: `u${at}`,
+              title:
+                at % 5 === 0
+                  ? `export-2026-eu-west-1-production-customer-support-archive-part-${at}-of-1000`
+                  : `Result ${at + 1}`,
+              ...(at % 3 === 0
+                ? {}
+                : {
+                    description:
+                      [
+                        'Invoice 4821 is overdue',
+                        'Your export is ready to download',
+                        'Re: the quarterly review, with the numbers from finance and two questions about the forecast',
+                        'Shift swap for Saturday',
+                        'Welcome to the team',
+                        'Build 812 failed on main',
+                        'Contract renewal: three changes to the terms we agreed in March',
+                      ][at % 7] ?? '',
+                  }),
+            })),
+            onSelect: () => {},
+            emptyState: null,
+            ...overrides,
+          }),
+        ]),
+    },
+    {
+      name: 'loading more — placeholder rows after the last row',
+      render: (overrides = {}) =>
+        h('div', { class: styles.harness }, [
+          h(VirtualList, {
+            label: 'Inbox',
+            items: Array.from({ length: 6 }, (_, at) => ({
+              id: `m${at}`,
+              title:
+                [
+                  'Ada Okafor',
+                  'Bao Tran',
+                  'Carmen Ruiz',
+                  'Dev Patel',
+                  'Elif Sahin',
+                  'Femi Adeyemi',
+                ][at % 6] ?? '',
+              description:
+                [
+                  'Invoice 4821 is overdue',
+                  'Your export is ready to download',
+                  'Re: the quarterly review, with the numbers from finance and two questions about the forecast',
+                  'Shift swap for Saturday',
+                  'Welcome to the team',
+                  'Build 812 failed on main',
+                  'Contract renewal: three changes to the terms we agreed in March',
+                ][at % 7] ?? '',
+              meta: `${(at % 59) + 1}m`,
+            })),
+            onSelect: () => {},
+            hasMore: true,
+            loading: true,
+            onLoadMore: () => {},
+            emptyState: {
+              title: 'No messages',
+              description: 'Messages you receive will appear here.',
+            },
+            ...overrides,
+          }),
+        ]),
+      expect: { 'data-loading': '', 'data-empty': null },
+    },
+    {
+      name: 'loading — no rows yet',
+      render: (overrides = {}) =>
+        h('div', { class: styles.harness }, [
+          h(VirtualList, {
+            label: 'Inbox',
+            items: [],
+            hasMore: true,
+            loading: true,
+            emptyState: {
+              title: 'No messages',
+              description: 'Messages you receive will appear here.',
+            },
+            ...overrides,
+          }),
+        ]),
+      expect: { 'data-loading': '', 'data-empty': null },
+    },
+    {
+      name: 'empty — nothing to show',
+      render: (overrides = {}) =>
+        h('div', { class: styles.harness }, [
+          h(VirtualList, {
+            label: 'Inbox',
+            items: [],
+            emptyState: {
+              title: 'No messages',
+              description: 'Messages you receive will appear here.',
+            },
+            ...overrides,
+          }),
+        ]),
+      expect: { 'data-empty': '', 'data-loading': null },
+    },
+    {
+      name: 'narrow — a phone’s column',
+      render: (overrides = {}) =>
+        h('div', { class: styles.harnessNarrow }, [
+          h(
+            VirtualList,
+            {
+              label: 'Inbox',
+              items: Array.from({ length: 10000 }, (_, at) => ({
+                id: `m${at}`,
+                title:
+                  [
+                    'Ada Okafor',
+                    'Bao Tran',
+                    'Carmen Ruiz',
+                    'Dev Patel',
+                    'Elif Sahin',
+                    'Femi Adeyemi',
+                  ][at % 6] ?? '',
+                description:
+                  [
+                    'Invoice 4821 is overdue',
+                    'Your export is ready to download',
+                    'Re: the quarterly review, with the numbers from finance and two questions about the forecast',
+                    'Shift swap for Saturday',
+                    'Welcome to the team',
+                    'Build 812 failed on main',
+                    'Contract renewal: three changes to the terms we agreed in March',
+                  ][at % 7] ?? '',
+                meta: `${(at % 59) + 1}m`,
+              })),
+              onSelect: () => {},
+              emptyState: {
+                title: 'No messages',
+                description: 'Messages you receive will appear here.',
+              },
+              ...overrides,
+            },
+            { leading: (item: { title: string }) => [h(Avatar, { name: item.title })] },
+          ),
+        ]),
     },
   ],
 }

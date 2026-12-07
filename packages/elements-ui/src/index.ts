@@ -803,5 +803,7 @@ export type {
   TreemapProps,
   UserCardProps,
   VideoPlayerProps,
+  VirtualListItem,
+  VirtualListMessages,
   VirtualListProps,
 } from '@polymorph/solid-ui'

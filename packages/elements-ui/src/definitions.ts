@@ -1859,9 +1859,22 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-virtual-list': {
     tag: 'poly-virtual-list',
     member: 'VirtualList',
-    props: { label: 'string' },
-    events: {},
+    props: {
+      emptyState: 'json',
+      hasMore: 'boolean',
+      items: 'json',
+      label: 'string',
+      leading: 'property',
+      loading: 'boolean',
+      messages: 'json',
+    },
+    events: {
+      onLoadMore: { type: 'poly-load-more', listened: true },
+      onNavigate: { type: 'poly-navigate', listened: true },
+      onSelect: { type: 'poly-select', listened: true },
+    },
     slots: [],
+    fields: { emptyState: ['action', 'secondaryAction'] },
   },
   'poly-tree': {
     tag: 'poly-tree',
