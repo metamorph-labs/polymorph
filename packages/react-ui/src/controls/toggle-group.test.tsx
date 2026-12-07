@@ -215,11 +215,18 @@ describe('at a phone’s width', () => {
     }
   })
 
-  it('ends a label longer than the row in an ellipsis, inside the row', async () => {
+  it('ends a label longer than the row in an ellipsis, inside the row and the page', async () => {
     await page.viewport(320, 640)
     const long = 'Waiting on a reply from the customer for more than three working days'
-    mount({ options: [{ value: 'waiting', label: long }] })
+    // A grid cell, whose item would otherwise be at least as wide as its longest label.
+    const cell = document.createElement('div')
+    cell.style.display = 'grid'
+    document.body.append(cell)
+    render(<ToggleGroup options={[{ value: 'waiting', label: long }]} label="Filter tickets" />, {
+      container: cell,
+    })
     const row = group().getBoundingClientRect()
+    expect(row.right).toBeLessThanOrEqual(document.documentElement.clientWidth + 0.5)
     const chip = toggle(long)
     expect(chip.getBoundingClientRect().right).toBeLessThanOrEqual(row.right + 0.5)
     const label = chip.lastElementChild as HTMLElement

@@ -6,11 +6,15 @@
  * that is off is the ghost wash, which Button's outline hover draws too, and hover on a chip
  * that is on changes nothing. */
 
-/* The gap is Inline's `gap={3}` and FilterBar's row, the same down and across. */
+/* The gap is Inline's `gap={3}` and FilterBar's row, the same down and across. The row may be
+   narrower than its longest label: in a flex or grid parent (an Inline, a FilterBar) its least
+   width would otherwise be that label's, and the row would run past a phone's edge instead of
+   wrapping its chips and ending the label. */
 .root {
   display: flex;
   flex-wrap: wrap;
   gap: var(--pm-space-3);
+  min-inline-size: 0;
   max-inline-size: 100%;
 }
 

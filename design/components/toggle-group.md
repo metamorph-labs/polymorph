@@ -56,7 +56,7 @@ Attributes: root `data-size`, `data-disabled?`; each toggle `data-state="on|off"
 
 | Part | Tokens |
 | --- | --- |
-| root | `display: flex` · `flex-wrap: wrap` · gap `--pm-space-3` in both directions (Inline's `gap={3}`, FilterBar's row) · at most its container's width |
+| root | `display: flex` · `flex-wrap: wrap` · gap `--pm-space-3` in both directions (Inline's `gap={3}`, FilterBar's row) · at most its container's width, and at least nothing: in a flex or grid parent it may be narrower than its longest label, so its chips wrap and that label ends, rather than the row running past a phone's edge |
 | toggle | height `--pm-control-height-sm\|md` (§2) · radius `--pm-radius-control` (control class, §3) · border `1px solid --pm-border-field` · bg transparent · text `--pm-text-primary` · `text.xs\|sm` quartet per §2 · `cursor: pointer` · at most the root's width · composes the focus ring (inside the edge), state feedback and press feedback |
 | toggle padding | §2's padding-x on both sides, plus half the glyph lane (the size's icon plus its gap, §2) on each side while the chip draws no glyph. A chip with a glyph draws the glyph in that lane, so a chip is the same width on and off and the row never reflows when a chip is pressed |
 | glyph | §2's icon size and icon–label gap · `currentColor`, decorative |
