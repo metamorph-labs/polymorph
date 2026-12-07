@@ -145,7 +145,8 @@ extension PMFixtures {
       TourStates(),
       TreeSelectStates(),
       TreeStates(),
-      TreemapStates()
+      TreemapStates(),
+      VirtualListStates()
     ]
   }
 }

@@ -15,7 +15,6 @@ export const PENDING: readonly string[] = [
   'EventCalendar',
   'FeatureGrid',
   'Listbox',
-  'NotificationCenter',
   'PricingTable',
   'Reactions',
   'SignaturePad',
@@ -24,7 +23,6 @@ export const PENDING: readonly string[] = [
   'ToggleGroup',
   'Toolbar',
   'VideoPlayer',
-  'VirtualList',
 ]
 
 /** Something a spec's contract asks of a member that its SwiftUI rendering cannot do. */

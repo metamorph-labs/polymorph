@@ -53,6 +53,10 @@ enum PMFixtureWindow {
   static let landscapeIPad: CGFloat = 1024
   /// A landscape 11-inch iPad Pro.
   static let landscapeIPadPro: CGFloat = 1194
+  /// A phone's screen height, the harness's tallest entry
+  /// (`Tests/PolymorphUITests/Harness.swift`): the most of a long list that
+  /// VirtualList draws at rest, where the harness draws no scroll view.
+  static let phoneHeight: CGFloat = 844
 }
 
 /// The boxes a fixture gives a member that fills the region it is put in, or

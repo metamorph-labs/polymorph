@@ -147,6 +147,16 @@ data class PMStrings(
         more = "Load more",
         end = "No more to load",
     ),
+    /** NotificationCenter's `messages` (`design/components/notification-center.md`). */
+    val notificationCenterMessages: PMNotificationCenterMessages = PMNotificationCenterMessages(
+        unread = { label, count -> "${label}, ${count.toInt()} unread" },
+        unreadMark = "Unread",
+        markRead = "Mark as read",
+        markAllRead = "Mark all as read",
+        empty = "No notifications",
+        loading = "Loading notifications",
+        more = "Load more",
+    ),
     /**
      * Stepper's `spoken`: the clause read after each step's label, "step 2 of 4, current"
      * (`design/components/stepper.md`).
@@ -189,6 +199,10 @@ data class PMStrings(
     val treeMessages: PMTreeMessages = PMTreeMessages(
         loading = "Loading",
         loadMore = "Load more",
+    ),
+    /** VirtualList's `messages` (`design/components/virtual-list.md`). */
+    val virtualListMessages: PMVirtualListMessages = PMVirtualListMessages(
+        loading = "Loading",
     ),
     /**
      * FilterBar's `messages.clear`: the clear button's label (`design/components/filter-bar.md`).

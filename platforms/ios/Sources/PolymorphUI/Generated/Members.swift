@@ -5365,3 +5365,32 @@ extension PMTreemap {
     ))
   }
 }
+
+extension PMVirtualList {
+  /// VirtualList from its props, as arguments: the fields of `PMVirtualListProps`.
+  public init(
+    label: String,
+    items: [PMVirtualListItem],
+    emptyState: PMEmptyStateProps?,
+    onSelect: (@MainActor (String) -> Void)? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil,
+    leading: (@MainActor (PMVirtualListItem) -> PMContent)? = nil,
+    hasMore: Bool? = nil,
+    loading: Bool? = nil,
+    onLoadMore: (@MainActor () -> Void)? = nil,
+    messages: PMVirtualListMessages? = nil
+  ) {
+    self.init(props: PMVirtualListProps(
+      label: label,
+      items: items,
+      emptyState: emptyState,
+      onSelect: onSelect,
+      onNavigate: onNavigate,
+      leading: leading,
+      hasMore: hasMore,
+      loading: loading,
+      onLoadMore: onLoadMore,
+      messages: messages
+    ))
+  }
+}

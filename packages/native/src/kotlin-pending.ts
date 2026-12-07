@@ -15,7 +15,6 @@ export const KOTLIN_PENDING: readonly string[] = [
   'EventCalendar',
   'FeatureGrid',
   'Listbox',
-  'NotificationCenter',
   'PricingTable',
   'Reactions',
   'SignaturePad',
@@ -24,5 +23,4 @@ export const KOTLIN_PENDING: readonly string[] = [
   'ToggleGroup',
   'Toolbar',
   'VideoPlayer',
-  'VirtualList',
 ]
