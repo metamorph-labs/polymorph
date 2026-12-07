@@ -63,6 +63,8 @@ val PMRenderings.names: List<String>
         "DurationInput",
         "EmptyState",
         "ErrorSummary",
+        "EventCalendar",
+        "FeatureGrid",
         "FileUpload",
         "FilterBar",
         "FormField",
@@ -1598,6 +1600,44 @@ fun PMErrorSummary(
     errors: List<PMErrorSummaryError>,
 ) {
     PMErrorSummary.Render(PMErrorSummaryProps(title = title, errors = errors))
+}
+
+/**
+ * EventCalendar, drawn by `PMEventCalendar` from its props given as arguments: the properties of
+ * `PMEventCalendarProps`.
+ */
+@Composable
+fun PMEventCalendar(
+    events: List<PMEventCalendarEvent>,
+    label: String,
+    view: PMEventCalendarView? = null,
+    defaultView: PMEventCalendarView? = null,
+    onViewChange: ((PMEventCalendarView) -> Unit)? = null,
+    date: PMCalendarDate? = null,
+    defaultDate: PMCalendarDate? = null,
+    onDateChange: ((PMCalendarDate) -> Unit)? = null,
+    onSelect: ((String) -> Unit)? = null,
+    onNavigate: ((String) -> Unit)? = null,
+    loading: Boolean? = null,
+    locale: String? = null,
+    firstDayOfWeek: PMFirstDayOfWeek? = null,
+    messages: PMEventCalendarMessages? = null,
+) {
+    PMEventCalendar.Render(PMEventCalendarProps(events = events, label = label, view = view, defaultView = defaultView, onViewChange = onViewChange, date = date, defaultDate = defaultDate, onDateChange = onDateChange, onSelect = onSelect, onNavigate = onNavigate, loading = loading, locale = locale, firstDayOfWeek = firstDayOfWeek, messages = messages))
+}
+
+/**
+ * FeatureGrid, drawn by `PMFeatureGrid` from its props given as arguments: the properties of
+ * `PMFeatureGridProps`.
+ */
+@Composable
+fun PMFeatureGrid(
+    features: List<PMFeatureGridItem>,
+    columns: PMFeatureGridColumns? = null,
+    headingLevel: PMFeatureGridHeadingLevel? = null,
+    onNavigate: ((String) -> Unit)? = null,
+) {
+    PMFeatureGrid.Render(PMFeatureGridProps(features = features, columns = columns, headingLevel = headingLevel, onNavigate = onNavigate))
 }
 
 /**

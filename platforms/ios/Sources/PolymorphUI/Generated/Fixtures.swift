@@ -59,6 +59,8 @@ extension PMFixtures {
       DurationInputStates(),
       EmptyStateStates(),
       ErrorSummaryStates(),
+      EventCalendarStates(),
+      FeatureGridStates(),
       FileUploadStates(),
       FilterBarStates(),
       FormFieldStates(),

@@ -194,6 +194,38 @@ enum PMRecipe {
   /// from `structure/pricing-table.module.css`.
   static let pricingTableFourFrom: CGFloat = 60 * PMGeometry.rem
 
+  /// The width below which a FeatureGrid's gaps take the narrow spacing, one step down. 30rem, from
+  /// `structure/feature-grid.module.css`.
+  static let featureGridNarrowBelow: CGFloat = 30 * PMGeometry.rem
+
+  /// The width below which an EventCalendar marks the month's days and lists the week's. 34rem,
+  /// from `structure/event-calendar.module.css`.
+  static let eventCalendarPhoneBelow: CGFloat = 34 * PMGeometry.rem
+
+  /// How many of an EventCalendar's hours show before the hours scroll: an hour is `space.8`. In
+  /// multiples of `space.8`: 10, from `structure/event-calendar.module.css`.
+  static let eventCalendarHoursShown: CGFloat = 10
+
+  /// The rule on an EventCalendar event's start edge, in its tone's solid colour. 2px, a point
+  /// each, from `structure/event-calendar.module.css`.
+  static let eventCalendarRule: CGFloat = 2
+
+  /// The line across today's hours at the current minute. 2px, a point each, from
+  /// `structure/event-calendar.module.css`.
+  static let eventCalendarNowLine: CGFloat = 2
+
+  /// How many lanes a day of the month draws; a day with more draws one fewer and says how many
+  /// more. 3, from `packages/engine/src/dates/event-calendar.ts`.
+  static let eventCalendarMonthLanes: Int = 3
+
+  /// The hour an EventCalendar's hours open at, unless an event of the period starts earlier. 8,
+  /// from `packages/engine/src/dates/event-calendar.ts`.
+  static let eventCalendarWorkingHour: Int = 8
+
+  /// The least length, in minutes, an event on the hours is laid out with. 30, from
+  /// `packages/engine/src/dates/event-calendar.ts`.
+  static let eventCalendarLeastMinutes: Int = 30
+
   /// A small start or end Drawer's width. In multiples of `space.10`: 4, from
   /// `overlays/drawer.module.css`.
   static let drawerWidthSm: CGFloat = 4

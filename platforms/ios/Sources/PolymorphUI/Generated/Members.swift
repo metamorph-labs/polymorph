@@ -2142,6 +2142,60 @@ extension PMErrorSummary {
   }
 }
 
+extension PMEventCalendar {
+  /// EventCalendar from its props, as arguments: the fields of `PMEventCalendarProps`.
+  public init(
+    events: [PMEventCalendarEvent],
+    label: String,
+    view: PMEventCalendarView? = nil,
+    defaultView: PMEventCalendarView? = nil,
+    onViewChange: (@MainActor (PMEventCalendarView) -> Void)? = nil,
+    date: PMCalendarDate? = nil,
+    defaultDate: PMCalendarDate? = nil,
+    onDateChange: (@MainActor (PMCalendarDate) -> Void)? = nil,
+    onSelect: (@MainActor (String) -> Void)? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil,
+    loading: Bool? = nil,
+    locale: String? = nil,
+    firstDayOfWeek: PMFirstDayOfWeek? = nil,
+    messages: PMEventCalendarMessages? = nil
+  ) {
+    self.init(props: PMEventCalendarProps(
+      events: events,
+      label: label,
+      view: view,
+      defaultView: defaultView,
+      onViewChange: onViewChange,
+      date: date,
+      defaultDate: defaultDate,
+      onDateChange: onDateChange,
+      onSelect: onSelect,
+      onNavigate: onNavigate,
+      loading: loading,
+      locale: locale,
+      firstDayOfWeek: firstDayOfWeek,
+      messages: messages
+    ))
+  }
+}
+
+extension PMFeatureGrid {
+  /// FeatureGrid from its props, as arguments: the fields of `PMFeatureGridProps`.
+  public init(
+    features: [PMFeatureGridItem],
+    columns: PMFeatureGridColumns? = nil,
+    headingLevel: PMFeatureGridHeadingLevel? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil
+  ) {
+    self.init(props: PMFeatureGridProps(
+      features: features,
+      columns: columns,
+      headingLevel: headingLevel,
+      onNavigate: onNavigate
+    ))
+  }
+}
+
 extension PMFileUpload {
   /// FileUpload from its props, as arguments: the fields of `PMFileUploadProps`.
   public init(
