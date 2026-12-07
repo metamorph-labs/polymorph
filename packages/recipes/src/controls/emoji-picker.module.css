@@ -3,7 +3,7 @@
  * A column: the row of category tabs, the shown category's name, and its grid. The grid is
  * eight cells wide at every width, each cell a `--pm-control-height-sm` square, so the
  * picker is as wide as eight cells and fits a 320px window inside a Popover. The grid
- * scrolls past six rows.
+ * scrolls past five and a half rows.
  *
  * An emoji is a character, drawn by the system's colour emoji font at a text size. The
  * table writes each emoji with its emoji presentation selector where the character's own
