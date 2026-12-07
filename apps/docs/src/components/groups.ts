@@ -141,6 +141,9 @@ export const GROUPS: Record<Tier, readonly MemberGroup[]> = {
       title: 'Page parts and navigation',
       members: [
         'Hero',
+        'FeatureGrid',
+        'PricingTable',
+        'Testimonial',
         'PageHeader',
         'Breadcrumbs',
         'SectionNav',

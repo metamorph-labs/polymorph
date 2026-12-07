@@ -134,6 +134,11 @@ export const BLURBS: Readonly<Record<string, string>> = {
   TableOfContents: 'The list of a long page’s sections, marking the one people are reading now.',
   PageHeader: 'The top of a working page: its title, a short description and its main actions.',
   Hero: 'Opens a landing page with a large title, a short introduction and its main actions.',
+  FeatureGrid:
+    'Shows what your product does as a grid of short points, each with a title and a sentence.',
+  PricingTable:
+    'Puts your plans side by side, with prices, what each includes and a button to choose one.',
+  Testimonial: 'A customer’s words in their own voice, with their name, role and picture.',
   Carousel:
     'Slides people move through one at a time by swiping or pressing next, never on a timer.',
   EmptyState:

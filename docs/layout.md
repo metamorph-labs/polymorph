@@ -114,11 +114,13 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 
 | Line | Kind | Member | What changes below the line |
 | --- | --- | --- | --- |
+| `60rem` / `45rem` / `30rem` | container | `PricingTable` | the plans' shared rows stay lined up at every width; four plans are four across at ≥ 60rem and two by two from 30 to 60rem, three plans are three across at ≥ 45rem, two plans are side by side at ≥ 30rem, and below a plan's line the plans stack one under another in their order; below 30rem a plan's padding is the surface inset's narrow companion |
 | `52rem` | container | `Dashboard` stat row | N columns at ≥ 52rem and two below it, because a stat's figure steps down to fit a half-width card, and four across below `52rem` leaves a card narrower than a label of three words and its icon; written in the archetype because the row's gap is the page-scoped `--pm-content-gutter` |
 | `48rem` | viewport | `AppShell` | the rail leaves the grid and becomes an off-canvas drawer (hidden from tab order when closed); the topbar gains a menu button; the collapsed rail only exists at or above the line; with `navigation="top"` the row of destinations along the top becomes the same drawer; with `compactNavigation="bar"` and a rail of one to five NavItems and no foot, the rail is instead a bar of the destinations along the frame's foot, padded for the bottom safe area |
 | `48rem` | container (measured) | `ConversationPage` | the aside leaves the split and opens in a `Drawer` from a header control |
 | `48rem` | container (measured) | `MasterDetailPage` | the split becomes one pane: the list, or the selected item's detail under a way back |
 | `44rem` / `28rem` | container | `Grid` | `columns` is a ceiling: N columns at ≥ 44rem, ⌈N/2⌉ from 28 to 44rem, 1 below 28rem |
+| `44rem` / `28rem` | container | `FeatureGrid` | `columns` is a ceiling, as on `Grid`: N across at ≥ 44rem, ⌈N/2⌉ from 28 to 44rem, 1 below 28rem; a lone last feature keeps its column's width |
 | `44rem` | container | `Dashboard` body, `DetailPage` body | two columns stack; the secondary region or aside moves under the main one, and a `DetailPage` aside with `stickyAside` stops staying in view |
 | `40rem` | container | `AppShell` page layout, `ListPage`, `FormPage`, `DetailPage`, `SettingsPage`, `Dashboard`, `MasterDetailPage`, `SearchPage`, `ConversationPage` | page padding steps down one space step on each axis, and the content gutter with it |
 | `36rem` | container | `FilterBar`, `DataTable` bulk bar | control clusters stop sharing a line and each take a full row |

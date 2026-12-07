@@ -342,7 +342,8 @@
       "as": "a sheet on iPhone, anchored on iPad"
     },
     "PricingTable": {
-      "status": "native"
+      "status": "native",
+      "reason": "An app that sells an in-app subscription presents it through StoreKit\u2019s own subscription view, which the App Store requires. PricingTable lists plans a person buys elsewhere, so its actions open a page or call the app, as on the web."
     },
     "Progress": {
       "status": "native"
