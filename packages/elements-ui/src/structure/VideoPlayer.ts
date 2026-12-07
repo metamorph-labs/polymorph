@@ -11,13 +11,29 @@ import VideoPlayer, { type VideoPlayerProps } from '@polymorph/solid-ui/structur
 export const definition: ElementDefinition = {
   tag: 'poly-video-player',
   member: 'VideoPlayer',
-  props: { label: 'string' },
-  events: {},
+  props: {
+    aspectRatio: 'number',
+    duration: 'number',
+    label: 'string',
+    locale: 'string',
+    messages: 'property',
+    poster: 'string',
+    src: 'string',
+    tracks: 'json',
+  },
+  events: {
+    onEnded: { type: 'poly-ended' },
+    onPlay: { type: 'poly-play' },
+    onPositionChange: { type: 'poly-position-change' },
+  },
   slots: [],
 }
 
 /** The `<poly-video-player>` element. */
-export type PolyVideoPlayerElement = MemberElement<VideoPlayerProps, 'label'>
+export type PolyVideoPlayerElement = MemberElement<
+  VideoPlayerProps,
+  'aspectRatio' | 'duration' | 'label' | 'locale' | 'messages' | 'poster' | 'src' | 'tracks'
+>
 
 export const PolyVideoPlayer = define(definition, VideoPlayer)
 

@@ -234,6 +234,11 @@
   margin-inline-start: auto;
 }
 
+/* A span that names one of the bar's toggles for a test or an agent, and adds no box. */
+.slot {
+  display: contents;
+}
+
 /* The volume slider beside the mute toggle, as wide as a short track. */
 .volume {
   display: flex;

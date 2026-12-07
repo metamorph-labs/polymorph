@@ -454,18 +454,18 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     toggle: ':scope [data-member="audio-player"] button',
     scrubber: ':scope [data-member="audio-player"] [data-member="slider"] [tabindex="0"]',
   },
-  // The toggle is the bar's first Button. Mute comes just before the volume slider, the captions
-  // toggle just after it, and the full-screen toggle last, found by place and not by
-  // `aria-pressed`, which the agent's evidence reads.
+  // The toggle is the bar's first Button. Mute, the captions toggle and the full-screen toggle
+  // are each a Button in a span that names it, found by place and not by `aria-pressed`, which
+  // the agent's evidence reads.
   VideoPlayer: {
     toggle: ':scope [data-member="video-player"] [data-video-player-part="controls"] button',
     scrubber:
       ':scope [data-member="video-player"] [data-video-player-part="scrubber"] [tabindex="0"]',
     volume: ':scope [data-member="video-player"] [data-video-player-part="volume"] [tabindex="0"]',
-    mute: ':scope [data-member="video-player"] button:has(+ [data-video-player-part="volume"])',
-    captions: ':scope [data-member="video-player"] [data-video-player-part="volume"] + button',
-    fullscreen:
-      ':scope [data-member="video-player"] [data-video-player-part="volume"] ~ button:last-child',
+    mute: ':scope [data-member="video-player"] [data-video-player-part="mute"] button',
+    captions:
+      ':scope [data-member="video-player"] [data-video-player-part="captions-toggle"] button',
+    fullscreen: ':scope [data-member="video-player"] [data-video-player-part="fullscreen"] button',
   },
 
   /* charts --------------------------------------------------------------------- */

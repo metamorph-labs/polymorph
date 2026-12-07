@@ -561,16 +561,18 @@ export function VideoPlayer({
                 {/* Mute, captions and full screen are states the player stays in, so each
                     is a toggle with one name and its pressed state. */}
                 <span className={styles.end}>
-                  <Button
-                    variant="ghost"
-                    tone="neutral"
-                    size="sm"
-                    iconOnly
-                    icon={muted || volume === 0 ? 'muted' : 'volume'}
-                    label={messages.mute}
-                    pressed={muted}
-                    onClick={mute}
-                  />
+                  <span className={styles.slot} data-video-player-part="mute">
+                    <Button
+                      variant="ghost"
+                      tone="neutral"
+                      size="sm"
+                      iconOnly
+                      icon={muted || volume === 0 ? 'muted' : 'volume'}
+                      label={messages.mute}
+                      pressed={muted}
+                      onClick={mute}
+                    />
+                  </span>
                   <span className={styles.volume} data-video-player-part="volume">
                     <Slider
                       aria-label={messages.volume}
@@ -583,28 +585,32 @@ export function VideoPlayer({
                     />
                   </span>
                   {tracks.length > 0 ? (
-                    <Button
-                      variant="ghost"
-                      tone="neutral"
-                      size="sm"
-                      iconOnly
-                      icon="captions"
-                      label={messages.captions}
-                      pressed={captionsOn}
-                      onClick={() => setCaptionsOn((on) => !on)}
-                    />
+                    <span className={styles.slot} data-video-player-part="captions-toggle">
+                      <Button
+                        variant="ghost"
+                        tone="neutral"
+                        size="sm"
+                        iconOnly
+                        icon="captions"
+                        label={messages.captions}
+                        pressed={captionsOn}
+                        onClick={() => setCaptionsOn((on) => !on)}
+                      />
+                    </span>
                   ) : null}
                   {canFill ? (
-                    <Button
-                      variant="ghost"
-                      tone="neutral"
-                      size="sm"
-                      iconOnly
-                      icon={fullscreen ? 'fullscreen-exit' : 'fullscreen'}
-                      label={messages.fullscreen}
-                      pressed={fullscreen}
-                      onClick={() => toggleFillScreen(root.current as HTMLElement, video.current)}
-                    />
+                    <span className={styles.slot} data-video-player-part="fullscreen">
+                      <Button
+                        variant="ghost"
+                        tone="neutral"
+                        size="sm"
+                        iconOnly
+                        icon={fullscreen ? 'fullscreen-exit' : 'fullscreen'}
+                        label={messages.fullscreen}
+                        pressed={fullscreen}
+                        onClick={() => toggleFillScreen(root.current as HTMLElement, video.current)}
+                      />
+                    </span>
                   ) : null}
                 </span>
               </>

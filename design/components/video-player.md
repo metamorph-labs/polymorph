@@ -199,13 +199,13 @@ and the arrows move a focused Slider. A key held with Control, Alt or Meta is th
 | Space | plays and pauses; on a Button, presses that Button |
 | K | plays and pauses |
 | Left and Right arrows | move the video back and forward five seconds (`VIDEO_SEEK_STEP`); on a Slider, move that Slider. In a right-to-left player the left arrow moves forward, as it moves the scrubber's thumb |
-| Up and Down arrows | raise and lower the volume ten percent (`VIDEO_VOLUME_STEP`); on a Slider, move that Slider |
+| Up and Down arrows | raise and lower the volume ten percent (`VIDEO_VOLUME_STEP`); on a Slider, they are that Slider's, which a renderer's Slider may leave unused |
 | M | mutes and turns the sound back on |
 | C | turns the captions on and off, when the video has tracks |
 | F | fills the screen and leaves it, where the page can |
 
 The scrubber's own keys are AudioPlayer's and Slider's: an arrow moves one second, Page Up and
-Page Down ten, Home and End to the ends. The volume slider's arrow moves its step. The letters
+Page Down ten, Home and End to the ends. The volume slider's left and right arrows move its step. The letters
 are YouTube's and the browsers' own media players', which readers of video already know, and
 the player takes no letter it does not list.
 
@@ -322,7 +322,7 @@ key ArrowRight increments on scrubber when rest
 key PageUp increments on scrubber when rest
 key End increments on scrubber when rest
 role volume slider when rest
-key ArrowDown decrements on volume when rest
+key ArrowLeft decrements on volume when rest
 role mute button when rest
 key m selects on mute when rest
 key c selects on captions when captions

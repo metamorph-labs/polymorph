@@ -595,6 +595,10 @@ export type { TreemapProps } from './charts/Treemap.svelte'
 export { default as TreeSelect } from './controls/TreeSelect.svelte'
 export type { TreeSelectProps } from './controls/TreeSelect.svelte'
 export { default as VideoPlayer } from './structure/VideoPlayer.svelte'
-export type { VideoPlayerProps } from './structure/VideoPlayer.svelte'
+export type {
+  CaptionTrack,
+  VideoPlayerMessages,
+  VideoPlayerProps,
+} from './structure/VideoPlayer.svelte'
 export { default as VirtualList } from './structure/VirtualList.svelte'
 export type { VirtualListProps } from './structure/VirtualList.svelte'

@@ -472,6 +472,7 @@ export type {
   CalendarDate,
   CalendarMessages,
   CalendarProps,
+  CaptionTrack,
   CardElement,
   CardHeadingLevel,
   CardPatch,
@@ -802,6 +803,7 @@ export type {
   TreeSelectProps,
   TreemapProps,
   UserCardProps,
+  VideoPlayerMessages,
   VideoPlayerProps,
   VirtualListProps,
 } from '@polymorph/solid-ui'

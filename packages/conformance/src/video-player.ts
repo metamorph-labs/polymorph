@@ -308,7 +308,8 @@ export function videoPlayerLaw({ shell, mount }: VideoPlayerLaw): void {
       toggleOf(player).focus()
       await userEvent.keyboard('{ArrowDown}')
       await vi.waitFor(() => expect(videoOf(player).volume).toBeCloseTo(0.9, 2))
-      expect(volumeOf(player).getAttribute('aria-valuenow')).toBe('90')
+      // The slider follows the video's `volumechange` event, which the browser queues.
+      await vi.waitFor(() => expect(volumeOf(player).getAttribute('aria-valuenow')).toBe('90'))
       expect(volumeOf(player).getAttribute('aria-valuetext')).toBe('90%')
     })
 
