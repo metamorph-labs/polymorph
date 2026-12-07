@@ -1906,6 +1906,7 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
   },
   SignatureStroke: {
     fields: [{ name: 'points', type: 'SignaturePoint[]' }],
+  },
   SortableListItem: {
     fields: [
       { name: 'id', type: 'string', doc: 'The row’s stable id, which the order is written in.' },
