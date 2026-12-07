@@ -1,3 +1,5 @@
+'use client'
+
 import { CalendarDate, CalendarDateTime } from '@internationalized/date'
 
 import { type ComponentStates } from '@polymorph/react'
