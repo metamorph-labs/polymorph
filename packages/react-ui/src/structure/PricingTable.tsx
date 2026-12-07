@@ -103,9 +103,9 @@ export function PricingTable({
   onNavigate,
 }: PricingTableProps) {
   // The spec's `agent` fence. A choice is a plan with an action, by the plan's own id, labelled
-  // by its name, because the actions' words repeat from plan to plan. `choose` presses the
-  // plan's Button or Link, which the table withholds, so the routing seam, `onSelect` or the
-  // browser takes it as a person's press.
+  // by its action's words, which are the name a person reads on the control it presses.
+  // `choose` presses the plan's Button or Link, which the table withholds, so the routing seam,
+  // `onSelect` or the browser takes it as a person's press.
   const list = useRef<HTMLUListElement>(null)
   useAgentMember({
     member: 'PricingTable',
@@ -113,7 +113,7 @@ export function PricingTable({
     state: () => ({
       plans: plans
         .filter((plan) => plan.action !== undefined)
-        .map((plan) => ({ id: plan.id, label: plan.name })),
+        .map((plan) => ({ id: plan.id, label: plan.action?.label ?? '' })),
       featured: plans.find((plan) => plan.featured === true)?.id ?? null,
     }),
     actions: {

@@ -179,7 +179,7 @@ const effect2 = () => {
     state: () => ({
       plans: props.plans
         .filter((planEntry) => planEntry.action !== undefined)
-        .map((planEntry) => ({ id: planEntry.id, label: planEntry.name })),
+        .map((planEntry) => ({ id: planEntry.id, label: planEntry.action?.label ?? '' })),
       featured: props.plans.find((planEntry) => planEntry.featured === true)?.id ?? null,
     }),
     actions: {

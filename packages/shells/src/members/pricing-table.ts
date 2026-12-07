@@ -207,14 +207,14 @@ export default describeMember({
   },
   effects: [{ watch: '[list, plans]', run: 'observePrices(list)', release: 'ran()' }],
   // The spec's `agent` fence. A choice is a plan with an action, by the plan's own id, labelled
-  // by its name. `choose` presses the plan's Button or Link, which the table withholds. Its
+  // by its action's words, the name a person reads on the control it presses. `choose` presses the plan's Button or Link, which the table withholds. Its
   // element is the list only while a plan has an action.
   agent: {
     on: 'list',
     element: 'plans.some((planEntry) => planEntry.action !== undefined) ? list : null',
     state: {
       plans:
-        'plans.filter((planEntry) => planEntry.action !== undefined).map((planEntry) => ({ id: planEntry.id, label: planEntry.name }))',
+        "plans.filter((planEntry) => planEntry.action !== undefined).map((planEntry) => ({ id: planEntry.id, label: planEntry.action?.label ?? '' }))",
       featured: 'plans.find((planEntry) => planEntry.featured === true)?.id ?? null',
     },
     actions: {

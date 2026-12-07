@@ -50,7 +50,7 @@ interface PricingTableProps {
 }
 
 interface PricingPlan {
-  id: string // stable and unique in the table: the key, and the id an agent chooses a plan by
+  id: string // stable and unique in the table, and saying which plan it is: the id an agent chooses a plan by
   name: string // a heading at `headingLevel`
   price: string // already formatted by the product: "$29", "Free", "Custom"
   period?: string // what the price is for, already formatted: "per seat per month, billed yearly"
@@ -215,16 +215,18 @@ role name heading
 
 An agent reads the plans it can start and the one the product recommends, and starts one, as a
 person presses its action. Each plan with an action is a choice whose id is the plan's `id` and
-whose label is its name, because the actions' words often repeat from plan to plan and a name
-does not. `featured` is the id of the featured plan, or `null` when none is. A plan without an
+whose label is its action's words, the name a person reads on the control `choose` presses.
+Those words often repeat from plan to plan ("Start a trial"), so a choice is told apart by its
+id, and a product gives its plans ids that say which plan each is (`team`, not a payment
+provider's price id). `featured` is the id of the featured plan, or `null` when none is. A plan without an
 action is not a choice: a person cannot start it, and its words are the page's text, which an
 agent reads there, as it reads every price and line.
 
 `choose` presses the plan's Button or Link with its own click, so `onSelect`, `onNavigate`, the
 application's navigation or the browser takes it as a person's press; a link the browser follows
 leaves the page the agent acts on. The Buttons and Links are the table's own parts, so the table
-withholds them and is listed in their place: an agent sees one table of plans, where a list of
-Buttons each named "Start a trial" would not say which plan each starts. A table with no action
+withholds them and is listed in their place: an agent sees one table of plans, by their ids,
+where a list of Buttons each named "Start a trial" would not say which plan each starts. A table with no action
 is not listed: its element is the list only while a plan has an action.
 
 ```agent

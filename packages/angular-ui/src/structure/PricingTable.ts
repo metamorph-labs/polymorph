@@ -761,7 +761,7 @@ export class PricingTable {
       state: () => ({
         plans: this.$p.plans
           .filter((planEntry) => planEntry.action !== undefined)
-          .map((planEntry) => ({ id: planEntry.id, label: planEntry.name })),
+          .map((planEntry) => ({ id: planEntry.id, label: planEntry.action?.label ?? '' })),
         featured: this.$p.plans.find((planEntry) => planEntry.featured === true)?.id ?? null,
       }),
       actions: {
