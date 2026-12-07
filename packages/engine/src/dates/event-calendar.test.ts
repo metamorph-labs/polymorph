@@ -4,7 +4,9 @@ import { CalendarDate, CalendarDateTime } from '@internationalized/date'
 
 import {
   EVENT_CALENDAR_MONTH_LANES,
+  agentCalendarView,
   eventCalendarChoices,
+  eventCalendarDate,
   eventCalendarEvents,
   eventCalendarHours,
   eventCalendarKeyDate,
@@ -13,6 +15,7 @@ import {
   eventCalendarStep,
   eventCalendarTimeOfDay,
   eventCalendarTitle,
+  type CalendarLayoutOptions,
 } from './event-calendar'
 
 /**
@@ -40,7 +43,7 @@ const event = (
 
 describe('the period', () => {
   it('is the month, the locale’s week or the day around the date', () => {
-    const range = (view: 'month' | 'week' | 'day', options = US) =>
+    const range = (view: 'month' | 'week' | 'day', options: CalendarLayoutOptions = US) =>
       Object.values(eventCalendarRange(view, TODAY, options)).map(String)
     expect(range('month')).toEqual(['2026-07-01', '2026-07-31'])
     // A week in the United States starts on Sunday, and in Germany on Monday.
@@ -69,6 +72,10 @@ describe('the hours and the keys', () => {
     expect(eventCalendarHours('en-US').slice(8, 10)).toEqual(['8 AM', '9 AM'])
     expect(eventCalendarHours('de-DE').slice(8, 10)).toEqual(['08:00', '09:00'])
     expect(eventCalendarHours('en-US')).toHaveLength(24)
+  })
+
+  it('reads a date back from its ISO text', () => {
+    expect(eventCalendarDate(TODAY.toString())).toEqual(TODAY)
   })
 
   it('places a time as a fraction of its day', () => {
@@ -272,5 +279,12 @@ describe('what an agent reads', () => {
       'review',
       'lunch',
     ])
+  })
+
+  it('takes a view by its name and refuses any other text', () => {
+    for (const view of ['month', 'week', 'day'] as const) expect(agentCalendarView(view)).toBe(view)
+    for (const text of ['Month', 'year', 'agenda', '']) {
+      expect(() => agentCalendarView(text), text).toThrow('is not a view the calendar shows')
+    }
   })
 })

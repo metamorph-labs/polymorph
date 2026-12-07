@@ -21,6 +21,7 @@ import {
   endOfMonth,
   getLocalTimeZone,
   now as nowIn,
+  parseDate,
   startOfMonth,
   startOfWeek,
   toCalendarDate,
@@ -180,6 +181,14 @@ const TIME: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit' }
 /** The reader's today, in the reader's time zone. */
 export function eventCalendarToday(): CalendarDate {
   return todayIn(getLocalTimeZone())
+}
+
+/**
+ * The date a calendar holds as its ISO 8601 text (`2026-07-15`). A renderer whose state turns a
+ * date's class into a plain object holds the text and reads the date back through this.
+ */
+export function eventCalendarDate(key: string): CalendarDate {
+  return parseDate(key)
 }
 
 /** The reader's wall-clock time now, in the reader's time zone. */
@@ -586,6 +595,12 @@ export function eventCalendarEvents<Event extends CalendarLayoutEntry>(
     }))
 }
 
+/** The view an agent names; throws on any other text, because a person can choose no other. */
+export function agentCalendarView(text: string): CalendarLayoutView {
+  if (text === 'month' || text === 'week' || text === 'day') return text
+  throw new Error(`"${text}" is not a view the calendar shows: month, week or day.`)
+}
+
 /**
  * The events a person can choose in a layout: each event drawn that `chooses` says opens or is
  * picked, once, in the order it is first drawn. An event the month does not draw, behind a
@@ -627,8 +642,8 @@ export function pressEventCalendarEvent(root: Element | null | undefined, id: st
 }
 
 /**
- * Scrolls the hours so the given hour is at the top of what the scroller shows, just below its
- * sticky head: the working day on open. The hours are the first element in the scroller marked
+ * Scrolls the hours so the given hour is near the top of what the scroller shows, just below
+ * its sticky head: the working day on open. The hours are the first element in the scroller marked
  * `data-event-calendar-part="hours"`, whose height is the whole day's. The head sits directly
  * above the hours and sticks over them, so the scroll offset is the hour's place in the hours.
  */
@@ -638,5 +653,6 @@ export function revealEventCalendarHour(
 ): void {
   const hours = scroller?.querySelector<HTMLElement>('[data-event-calendar-part="hours"]')
   if (!scroller || !hours) return
-  scroller.scrollTop = (hours.offsetHeight * hour) / 24
+  // A quarter of an hour above it, so the hour's label, centred on its line, shows whole.
+  scroller.scrollTop = Math.max(0, (hours.offsetHeight * (hour - 0.25)) / 24)
 }

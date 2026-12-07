@@ -182,7 +182,9 @@ export { agentDate, agentDateRange, agentDateTime, agentMonth, agentTime } from 
 // EventCalendar's period, its name and where its events fall, which every renderer draws.
 export {
   EVENT_CALENDAR_MONTH_LANES,
+  agentCalendarView,
   eventCalendarChoices,
+  eventCalendarDate,
   eventCalendarEvents,
   eventCalendarHours,
   eventCalendarKeyDate,
