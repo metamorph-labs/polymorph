@@ -100,7 +100,7 @@ const ENGLISH = `{ today: 'Today', previousMonth: 'Previous month', nextMonth: '
  * title leads and the time follows it; a month's line is the start time, then the title. `stop`
  * is whether the event is a tab stop.
  */
-const drawEvent = (item: string, hours: boolean, stop: Expr): Node => {
+const drawEvent = (item: string, hours: boolean, stop: Expr | null): Node => {
   const shared = {
     'data-event-calendar-part': lit('event'),
     'data-event-id': `${item}.event.id`,
@@ -125,7 +125,7 @@ const drawEvent = (item: string, hours: boolean, stop: Expr): Node => {
           attrs: {
             ...shared,
             href: `${item}.event.href`,
-            tabindex: `(${stop}) ? undefined : -1`,
+            ...(stop === null ? {} : { tabindex: `(${stop}) ? undefined : -1` }),
           },
           on: { click: run(`route($event, ${item}.event.href)`) },
         },
@@ -139,7 +139,11 @@ const drawEvent = (item: string, hours: boolean, stop: Expr): Node => {
         {
           part: 'event',
           class: ['event'],
-          attrs: { ...shared, type: lit('button'), tabindex: `(${stop}) ? undefined : -1` },
+          attrs: {
+            ...shared,
+            type: lit('button'),
+            ...(stop === null ? {} : { tabindex: `(${stop}) ? undefined : -1` }),
+          },
           on: { click: { emit: 'select', args: [`${item}.event.id`] } },
         },
         words,
@@ -567,7 +571,7 @@ export default describeMember({
                                   class: ['lane'],
                                   geometry: { '--pm-event-calendar-lane': 'String(item.lane + 1)' },
                                 },
-                                [drawEvent('item', false, 'true')],
+                                [drawEvent('item', false, null)],
                               ),
                             ]),
                           ],
@@ -590,7 +594,7 @@ export default describeMember({
                                   '--pm-event-calendar-columns': 'String(item.columns)',
                                 },
                               },
-                              [drawEvent('item', true, 'true')],
+                              [drawEvent('item', true, null)],
                             ),
                           ]),
                         ]),

@@ -349,118 +349,114 @@ data-event-calendar-part="event"
 [attr.data-before]="e127(day, item)"
 [attr.data-after]="e128(day, item)"
 [attr.href]="e129(day, item)"
-[attr.tabindex]="e130(day, item)"
 (click)="h11($event, day, item)"
->@if (e131(day, item)) {<!-- time -->
+>@if (e130(day, item)) {<!-- time -->
 <span
-[attr.class]="e132(day, item)"
->{{ e133(day, item) }}</span>}
+[attr.class]="e131(day, item)"
+>{{ e132(day, item) }}</span>}
 <!-- title -->
 <span
-[attr.class]="e134(day, item)"
->{{ e135(day, item) }}</span></a>} @else if (e136(day, item)) {<!-- event -->
+[attr.class]="e133(day, item)"
+>{{ e134(day, item) }}</span></a>} @else if (e135(day, item)) {<!-- event -->
 <button
-[attr.class]="e137(day, item)"
+[attr.class]="e136(day, item)"
 data-event-calendar-part="event"
-[attr.data-event-id]="e138(day, item)"
-[attr.data-tone]="e139(day, item)"
-[attr.data-before]="e140(day, item)"
-[attr.data-after]="e141(day, item)"
+[attr.data-event-id]="e137(day, item)"
+[attr.data-tone]="e138(day, item)"
+[attr.data-before]="e139(day, item)"
+[attr.data-after]="e140(day, item)"
 type="button"
-[attr.tabindex]="e142(day, item)"
 (click)="h12(day, item)"
->@if (e143(day, item)) {<!-- time -->
+>@if (e141(day, item)) {<!-- time -->
+<span
+[attr.class]="e142(day, item)"
+>{{ e143(day, item) }}</span>}
+<!-- title -->
 <span
 [attr.class]="e144(day, item)"
->{{ e145(day, item) }}</span>}
-<!-- title -->
+>{{ e145(day, item) }}</span></button>} @else {<!-- event -->
 <span
 [attr.class]="e146(day, item)"
->{{ e147(day, item) }}</span></button>} @else {<!-- event -->
-<span
-[attr.class]="e148(day, item)"
 data-event-calendar-part="event"
-[attr.data-event-id]="e149(day, item)"
-[attr.data-tone]="e150(day, item)"
-[attr.data-before]="e151(day, item)"
-[attr.data-after]="e152(day, item)"
->@if (e153(day, item)) {<!-- time -->
+[attr.data-event-id]="e147(day, item)"
+[attr.data-tone]="e148(day, item)"
+[attr.data-before]="e149(day, item)"
+[attr.data-after]="e150(day, item)"
+>@if (e151(day, item)) {<!-- time -->
 <span
-[attr.class]="e154(day, item)"
->{{ e155(day, item) }}</span>}
+[attr.class]="e152(day, item)"
+>{{ e153(day, item) }}</span>}
 <!-- title -->
 <span
-[attr.class]="e156(day, item)"
->{{ e157(day, item) }}</span></span>}</li>}</ol>}</div>
+[attr.class]="e154(day, item)"
+>{{ e155(day, item) }}</span></span>}</li>}</ol>}</div>
 <!-- body -->
 <div
-[attr.class]="e158()"
->@if (e159(day)) {<!-- timed -->
+[attr.class]="e156()"
+>@if (e157(day)) {<!-- timed -->
 <ol
-[attr.class]="e160(day)"
->@for (item of e161(day); track e162(item)) {<!-- slot -->
+[attr.class]="e158(day)"
+>@for (item of e159(day); track e160(item)) {<!-- slot -->
 <li
-[attr.class]="e163(day)"
-[style.--pm-event-calendar-top]="e164(day, item)"
-[style.--pm-event-calendar-length]="e165(day, item)"
-[style.--pm-event-calendar-column]="e166(day, item)"
-[style.--pm-event-calendar-columns]="e167(day, item)"
->@if (e168(day, item)) {<!-- event -->
+[attr.class]="e161(day)"
+[style.--pm-event-calendar-top]="e162(day, item)"
+[style.--pm-event-calendar-length]="e163(day, item)"
+[style.--pm-event-calendar-column]="e164(day, item)"
+[style.--pm-event-calendar-columns]="e165(day, item)"
+>@if (e166(day, item)) {<!-- event -->
 <a
-[attr.class]="e169(day, item)"
+[attr.class]="e167(day, item)"
 data-event-calendar-part="event"
-[attr.data-event-id]="e170(day, item)"
-[attr.data-tone]="e171(day, item)"
-[attr.data-before]="e172(day, item)"
-[attr.data-after]="e173(day, item)"
-[attr.href]="e174(day, item)"
-[attr.tabindex]="e175(day, item)"
+[attr.data-event-id]="e168(day, item)"
+[attr.data-tone]="e169(day, item)"
+[attr.data-before]="e170(day, item)"
+[attr.data-after]="e171(day, item)"
+[attr.href]="e172(day, item)"
 (click)="h13($event, day, item)"
 ><!-- title -->
 <span
-[attr.class]="e176(day, item)"
->{{ e177(day, item) }}</span>
-@if (e178(day, item)) {<!-- time -->
+[attr.class]="e173(day, item)"
+>{{ e174(day, item) }}</span>
+@if (e175(day, item)) {<!-- time -->
 <span
-[attr.class]="e179(day, item)"
->{{ e180(day, item) }}</span>}</a>} @else if (e181(day, item)) {<!-- event -->
+[attr.class]="e176(day, item)"
+>{{ e177(day, item) }}</span>}</a>} @else if (e178(day, item)) {<!-- event -->
 <button
-[attr.class]="e182(day, item)"
+[attr.class]="e179(day, item)"
 data-event-calendar-part="event"
-[attr.data-event-id]="e183(day, item)"
-[attr.data-tone]="e184(day, item)"
-[attr.data-before]="e185(day, item)"
-[attr.data-after]="e186(day, item)"
+[attr.data-event-id]="e180(day, item)"
+[attr.data-tone]="e181(day, item)"
+[attr.data-before]="e182(day, item)"
+[attr.data-after]="e183(day, item)"
 type="button"
-[attr.tabindex]="e187(day, item)"
 (click)="h14(day, item)"
 ><!-- title -->
 <span
-[attr.class]="e188(day, item)"
->{{ e189(day, item) }}</span>
-@if (e190(day, item)) {<!-- time -->
+[attr.class]="e184(day, item)"
+>{{ e185(day, item) }}</span>
+@if (e186(day, item)) {<!-- time -->
 <span
-[attr.class]="e191(day, item)"
->{{ e192(day, item) }}</span>}</button>} @else {<!-- event -->
+[attr.class]="e187(day, item)"
+>{{ e188(day, item) }}</span>}</button>} @else {<!-- event -->
 <span
-[attr.class]="e193(day, item)"
+[attr.class]="e189(day, item)"
 data-event-calendar-part="event"
-[attr.data-event-id]="e194(day, item)"
-[attr.data-tone]="e195(day, item)"
-[attr.data-before]="e196(day, item)"
-[attr.data-after]="e197(day, item)"
+[attr.data-event-id]="e190(day, item)"
+[attr.data-tone]="e191(day, item)"
+[attr.data-before]="e192(day, item)"
+[attr.data-after]="e193(day, item)"
 ><!-- title -->
 <span
-[attr.class]="e198(day, item)"
->{{ e199(day, item) }}</span>
-@if (e200(day, item)) {<!-- time -->
+[attr.class]="e194(day, item)"
+>{{ e195(day, item) }}</span>
+@if (e196(day, item)) {<!-- time -->
 <span
-[attr.class]="e201(day, item)"
->{{ e202(day, item) }}</span>}</span>}</li>}</ol>}
-@if (e203(day)) {<!-- now -->
+[attr.class]="e197(day, item)"
+>{{ e198(day, item) }}</span>}</span>}</li>}</ol>}
+@if (e199(day)) {<!-- now -->
 <span
-[attr.class]="e204(day)"
-[style.--pm-event-calendar-top]="e205(day)"
+[attr.class]="e200(day)"
+[style.--pm-event-calendar-top]="e201(day)"
 aria-hidden="true"
 ></span>}</div></div>}</div>}</section>`,
 })
@@ -1704,16 +1700,6 @@ export class EventCalendar {
     return item.event.href
   }
 
-  protected e130(
-    day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e119']>>,
-  ) {
-    if (this.shownView.value === 'month') return undefined as never
-    if (!(day.allDay.length > 0)) return undefined as never
-    if (!(item.event.href !== undefined)) return undefined as never
-    return true ? undefined : -1
-  }
-
   protected h11(
     $event: MouseEvent,
     day: Each<ReturnType<EventCalendar['e96']>>,
@@ -1725,7 +1711,7 @@ export class EventCalendar {
     this.route.value($event, item.event.href)
   }
 
-  protected e131(
+  protected e130(
     day: Each<ReturnType<EventCalendar['e96']>>,
     item: Each<ReturnType<EventCalendar['e119']>>,
   ) {
@@ -1735,7 +1721,7 @@ export class EventCalendar {
     return item.time !== ''
   }
 
-  protected e132(
+  protected e131(
     day: Each<ReturnType<EventCalendar['e96']>>,
     item: Each<ReturnType<EventCalendar['e119']>>,
   ) {
@@ -1746,7 +1732,7 @@ export class EventCalendar {
     return styles.time
   }
 
-  protected e133(
+  protected e132(
     day: Each<ReturnType<EventCalendar['e96']>>,
     item: Each<ReturnType<EventCalendar['e119']>>,
   ) {
@@ -1757,7 +1743,7 @@ export class EventCalendar {
     return item.time
   }
 
-  protected e134(
+  protected e133(
     day: Each<ReturnType<EventCalendar['e96']>>,
     item: Each<ReturnType<EventCalendar['e119']>>,
   ) {
@@ -1767,7 +1753,7 @@ export class EventCalendar {
     return styles.title
   }
 
-  protected e135(
+  protected e134(
     day: Each<ReturnType<EventCalendar['e96']>>,
     item: Each<ReturnType<EventCalendar['e119']>>,
   ) {
@@ -1777,7 +1763,7 @@ export class EventCalendar {
     return item.event.title
   }
 
-  protected e136(
+  protected e135(
     day: Each<ReturnType<EventCalendar['e96']>>,
     item: Each<ReturnType<EventCalendar['e119']>>,
   ) {
@@ -1787,7 +1773,7 @@ export class EventCalendar {
     return this.$.listening(this.onSelect, 'onSelect')
   }
 
-  protected e137(
+  protected e136(
     day: Each<ReturnType<EventCalendar['e96']>>,
     item: Each<ReturnType<EventCalendar['e119']>>,
   ) {
@@ -1798,7 +1784,7 @@ export class EventCalendar {
     return styles.event
   }
 
-  protected e138(
+  protected e137(
     day: Each<ReturnType<EventCalendar['e96']>>,
     item: Each<ReturnType<EventCalendar['e119']>>,
   ) {
@@ -1809,7 +1795,7 @@ export class EventCalendar {
     return item.event.id
   }
 
-  protected e139(
+  protected e138(
     day: Each<ReturnType<EventCalendar['e96']>>,
     item: Each<ReturnType<EventCalendar['e119']>>,
   ) {
@@ -1822,7 +1808,7 @@ export class EventCalendar {
       : item.event.tone
   }
 
-  protected e140(
+  protected e139(
     day: Each<ReturnType<EventCalendar['e96']>>,
     item: Each<ReturnType<EventCalendar['e119']>>,
   ) {
@@ -1833,7 +1819,7 @@ export class EventCalendar {
     return item.before ? '' : undefined
   }
 
-  protected e141(
+  protected e140(
     day: Each<ReturnType<EventCalendar['e96']>>,
     item: Each<ReturnType<EventCalendar['e119']>>,
   ) {
@@ -1842,17 +1828,6 @@ export class EventCalendar {
     if (item.event.href !== undefined) return undefined as never
     if (!this.$.listening(this.onSelect, 'onSelect')) return undefined as never
     return item.after ? '' : undefined
-  }
-
-  protected e142(
-    day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e119']>>,
-  ) {
-    if (this.shownView.value === 'month') return undefined as never
-    if (!(day.allDay.length > 0)) return undefined as never
-    if (item.event.href !== undefined) return undefined as never
-    if (!this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    return true ? undefined : -1
   }
 
   protected h12(
@@ -1866,7 +1841,7 @@ export class EventCalendar {
     this.$.emit(this.onSelect, 'onSelect', item.event.id)
   }
 
-  protected e143(
+  protected e141(
     day: Each<ReturnType<EventCalendar['e96']>>,
     item: Each<ReturnType<EventCalendar['e119']>>,
   ) {
@@ -1875,6 +1850,30 @@ export class EventCalendar {
     if (item.event.href !== undefined) return undefined as never
     if (!this.$.listening(this.onSelect, 'onSelect')) return undefined as never
     return item.time !== ''
+  }
+
+  protected e142(
+    day: Each<ReturnType<EventCalendar['e96']>>,
+    item: Each<ReturnType<EventCalendar['e119']>>,
+  ) {
+    if (this.shownView.value === 'month') return undefined as never
+    if (!(day.allDay.length > 0)) return undefined as never
+    if (item.event.href !== undefined) return undefined as never
+    if (!this.$.listening(this.onSelect, 'onSelect')) return undefined as never
+    if (!(item.time !== '')) return undefined as never
+    return styles.time
+  }
+
+  protected e143(
+    day: Each<ReturnType<EventCalendar['e96']>>,
+    item: Each<ReturnType<EventCalendar['e119']>>,
+  ) {
+    if (this.shownView.value === 'month') return undefined as never
+    if (!(day.allDay.length > 0)) return undefined as never
+    if (item.event.href !== undefined) return undefined as never
+    if (!this.$.listening(this.onSelect, 'onSelect')) return undefined as never
+    if (!(item.time !== '')) return undefined as never
+    return item.time
   }
 
   protected e144(
@@ -1885,8 +1884,7 @@ export class EventCalendar {
     if (!(day.allDay.length > 0)) return undefined as never
     if (item.event.href !== undefined) return undefined as never
     if (!this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    if (!(item.time !== '')) return undefined as never
-    return styles.time
+    return styles.title
   }
 
   protected e145(
@@ -1897,8 +1895,7 @@ export class EventCalendar {
     if (!(day.allDay.length > 0)) return undefined as never
     if (item.event.href !== undefined) return undefined as never
     if (!this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    if (!(item.time !== '')) return undefined as never
-    return item.time
+    return item.event.title
   }
 
   protected e146(
@@ -1908,8 +1905,8 @@ export class EventCalendar {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.allDay.length > 0)) return undefined as never
     if (item.event.href !== undefined) return undefined as never
-    if (!this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    return styles.title
+    if (this.$.listening(this.onSelect, 'onSelect')) return undefined as never
+    return styles.event
   }
 
   protected e147(
@@ -1919,8 +1916,8 @@ export class EventCalendar {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.allDay.length > 0)) return undefined as never
     if (item.event.href !== undefined) return undefined as never
-    if (!this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    return item.event.title
+    if (this.$.listening(this.onSelect, 'onSelect')) return undefined as never
+    return item.event.id
   }
 
   protected e148(
@@ -1931,7 +1928,9 @@ export class EventCalendar {
     if (!(day.allDay.length > 0)) return undefined as never
     if (item.event.href !== undefined) return undefined as never
     if (this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    return styles.event
+    return item.event.tone === undefined || item.event.tone === 'neutral'
+      ? undefined
+      : item.event.tone
   }
 
   protected e149(
@@ -1942,7 +1941,7 @@ export class EventCalendar {
     if (!(day.allDay.length > 0)) return undefined as never
     if (item.event.href !== undefined) return undefined as never
     if (this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    return item.event.id
+    return item.before ? '' : undefined
   }
 
   protected e150(
@@ -1953,9 +1952,7 @@ export class EventCalendar {
     if (!(day.allDay.length > 0)) return undefined as never
     if (item.event.href !== undefined) return undefined as never
     if (this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    return item.event.tone === undefined || item.event.tone === 'neutral'
-      ? undefined
-      : item.event.tone
+    return item.after ? '' : undefined
   }
 
   protected e151(
@@ -1966,7 +1963,7 @@ export class EventCalendar {
     if (!(day.allDay.length > 0)) return undefined as never
     if (item.event.href !== undefined) return undefined as never
     if (this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    return item.before ? '' : undefined
+    return item.time !== ''
   }
 
   protected e152(
@@ -1977,7 +1974,8 @@ export class EventCalendar {
     if (!(day.allDay.length > 0)) return undefined as never
     if (item.event.href !== undefined) return undefined as never
     if (this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    return item.after ? '' : undefined
+    if (!(item.time !== '')) return undefined as never
+    return styles.time
   }
 
   protected e153(
@@ -1988,7 +1986,8 @@ export class EventCalendar {
     if (!(day.allDay.length > 0)) return undefined as never
     if (item.event.href !== undefined) return undefined as never
     if (this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    return item.time !== ''
+    if (!(item.time !== '')) return undefined as never
+    return item.time
   }
 
   protected e154(
@@ -1999,8 +1998,7 @@ export class EventCalendar {
     if (!(day.allDay.length > 0)) return undefined as never
     if (item.event.href !== undefined) return undefined as never
     if (this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    if (!(item.time !== '')) return undefined as never
-    return styles.time
+    return styles.title
   }
 
   protected e155(
@@ -2011,112 +2009,89 @@ export class EventCalendar {
     if (!(day.allDay.length > 0)) return undefined as never
     if (item.event.href !== undefined) return undefined as never
     if (this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    if (!(item.time !== '')) return undefined as never
-    return item.time
-  }
-
-  protected e156(
-    day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e119']>>,
-  ) {
-    if (this.shownView.value === 'month') return undefined as never
-    if (!(day.allDay.length > 0)) return undefined as never
-    if (item.event.href !== undefined) return undefined as never
-    if (this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    return styles.title
-  }
-
-  protected e157(
-    day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e119']>>,
-  ) {
-    if (this.shownView.value === 'month') return undefined as never
-    if (!(day.allDay.length > 0)) return undefined as never
-    if (item.event.href !== undefined) return undefined as never
-    if (this.$.listening(this.onSelect, 'onSelect')) return undefined as never
     return item.event.title
   }
 
-  protected e158() {
+  protected e156() {
     if (this.shownView.value === 'month') return undefined as never
     return styles.body
   }
 
-  protected e159(day: Each<ReturnType<EventCalendar['e96']>>) {
+  protected e157(day: Each<ReturnType<EventCalendar['e96']>>) {
     if (this.shownView.value === 'month') return undefined as never
     return day.timed.length > 0
   }
 
-  protected e160(day: Each<ReturnType<EventCalendar['e96']>>) {
+  protected e158(day: Each<ReturnType<EventCalendar['e96']>>) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
     return styles.timed
   }
 
-  e161(day: Each<ReturnType<EventCalendar['e96']>>) {
+  e159(day: Each<ReturnType<EventCalendar['e96']>>) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
     return day.timed
   }
 
-  protected e162(item: Each<ReturnType<EventCalendar['e161']>>) {
+  protected e160(item: Each<ReturnType<EventCalendar['e159']>>) {
     return item.key
   }
 
-  protected e163(day: Each<ReturnType<EventCalendar['e96']>>) {
+  protected e161(day: Each<ReturnType<EventCalendar['e96']>>) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
     return styles.slot
   }
 
-  protected e164(
+  protected e162(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
     return String(item.top)
   }
 
-  protected e165(
+  protected e163(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
     return String(item.height)
   }
 
-  protected e166(
+  protected e164(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
     return String(item.column)
   }
 
-  protected e167(
+  protected e165(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
     return String(item.columns)
   }
 
-  protected e168(
+  protected e166(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
     return item.event.href !== undefined
   }
 
-  protected e169(
+  protected e167(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2124,9 +2099,9 @@ export class EventCalendar {
     return styles.event
   }
 
-  protected e170(
+  protected e168(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2134,9 +2109,9 @@ export class EventCalendar {
     return item.event.id
   }
 
-  protected e171(
+  protected e169(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2146,9 +2121,9 @@ export class EventCalendar {
       : item.event.tone
   }
 
-  protected e172(
+  protected e170(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2156,9 +2131,9 @@ export class EventCalendar {
     return item.before ? '' : undefined
   }
 
-  protected e173(
+  protected e171(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2166,9 +2141,9 @@ export class EventCalendar {
     return item.after ? '' : undefined
   }
 
-  protected e174(
+  protected e172(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2176,20 +2151,10 @@ export class EventCalendar {
     return item.event.href
   }
 
-  protected e175(
-    day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
-  ) {
-    if (this.shownView.value === 'month') return undefined as never
-    if (!(day.timed.length > 0)) return undefined as never
-    if (!(item.event.href !== undefined)) return undefined as never
-    return true ? undefined : -1
-  }
-
   protected h13(
     $event: MouseEvent,
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ): void {
     if (this.shownView.value === 'month') return
     if (!(day.timed.length > 0)) return
@@ -2197,9 +2162,9 @@ export class EventCalendar {
     this.route.value($event, item.event.href)
   }
 
-  protected e176(
+  protected e173(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2207,9 +2172,9 @@ export class EventCalendar {
     return styles.title
   }
 
-  protected e177(
+  protected e174(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2217,9 +2182,9 @@ export class EventCalendar {
     return item.event.title
   }
 
-  protected e178(
+  protected e175(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2227,9 +2192,9 @@ export class EventCalendar {
     return item.time !== ''
   }
 
-  protected e179(
+  protected e176(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2238,9 +2203,9 @@ export class EventCalendar {
     return styles.time
   }
 
-  protected e180(
+  protected e177(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2249,9 +2214,9 @@ export class EventCalendar {
     return item.time
   }
 
-  protected e181(
+  protected e178(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2259,9 +2224,9 @@ export class EventCalendar {
     return this.$.listening(this.onSelect, 'onSelect')
   }
 
-  protected e182(
+  protected e179(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2270,9 +2235,9 @@ export class EventCalendar {
     return styles.event
   }
 
-  protected e183(
+  protected e180(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2281,9 +2246,9 @@ export class EventCalendar {
     return item.event.id
   }
 
-  protected e184(
+  protected e181(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2294,9 +2259,9 @@ export class EventCalendar {
       : item.event.tone
   }
 
-  protected e185(
+  protected e182(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2305,9 +2270,9 @@ export class EventCalendar {
     return item.before ? '' : undefined
   }
 
-  protected e186(
+  protected e183(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2316,20 +2281,9 @@ export class EventCalendar {
     return item.after ? '' : undefined
   }
 
-  protected e187(
-    day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
-  ) {
-    if (this.shownView.value === 'month') return undefined as never
-    if (!(day.timed.length > 0)) return undefined as never
-    if (item.event.href !== undefined) return undefined as never
-    if (!this.$.listening(this.onSelect, 'onSelect')) return undefined as never
-    return true ? undefined : -1
-  }
-
   protected h14(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ): void {
     if (this.shownView.value === 'month') return
     if (!(day.timed.length > 0)) return
@@ -2338,9 +2292,9 @@ export class EventCalendar {
     this.$.emit(this.onSelect, 'onSelect', item.event.id)
   }
 
-  protected e188(
+  protected e184(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2349,9 +2303,9 @@ export class EventCalendar {
     return styles.title
   }
 
-  protected e189(
+  protected e185(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2360,9 +2314,9 @@ export class EventCalendar {
     return item.event.title
   }
 
-  protected e190(
+  protected e186(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2371,9 +2325,9 @@ export class EventCalendar {
     return item.time !== ''
   }
 
-  protected e191(
+  protected e187(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2383,9 +2337,9 @@ export class EventCalendar {
     return styles.time
   }
 
-  protected e192(
+  protected e188(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2395,9 +2349,9 @@ export class EventCalendar {
     return item.time
   }
 
-  protected e193(
+  protected e189(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2406,9 +2360,9 @@ export class EventCalendar {
     return styles.event
   }
 
-  protected e194(
+  protected e190(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2417,9 +2371,9 @@ export class EventCalendar {
     return item.event.id
   }
 
-  protected e195(
+  protected e191(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2430,9 +2384,9 @@ export class EventCalendar {
       : item.event.tone
   }
 
-  protected e196(
+  protected e192(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2441,9 +2395,9 @@ export class EventCalendar {
     return item.before ? '' : undefined
   }
 
-  protected e197(
+  protected e193(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2452,9 +2406,9 @@ export class EventCalendar {
     return item.after ? '' : undefined
   }
 
-  protected e198(
+  protected e194(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2463,9 +2417,9 @@ export class EventCalendar {
     return styles.title
   }
 
-  protected e199(
+  protected e195(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2474,9 +2428,9 @@ export class EventCalendar {
     return item.event.title
   }
 
-  protected e200(
+  protected e196(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2485,9 +2439,9 @@ export class EventCalendar {
     return item.time !== ''
   }
 
-  protected e201(
+  protected e197(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2497,9 +2451,9 @@ export class EventCalendar {
     return styles.time
   }
 
-  protected e202(
+  protected e198(
     day: Each<ReturnType<EventCalendar['e96']>>,
-    item: Each<ReturnType<EventCalendar['e161']>>,
+    item: Each<ReturnType<EventCalendar['e159']>>,
   ) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.timed.length > 0)) return undefined as never
@@ -2509,18 +2463,18 @@ export class EventCalendar {
     return item.time
   }
 
-  protected e203(day: Each<ReturnType<EventCalendar['e96']>>) {
+  protected e199(day: Each<ReturnType<EventCalendar['e96']>>) {
     if (this.shownView.value === 'month') return undefined as never
     return day.today && this.nowAt.value !== null
   }
 
-  protected e204(day: Each<ReturnType<EventCalendar['e96']>>) {
+  protected e200(day: Each<ReturnType<EventCalendar['e96']>>) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.today && this.nowAt.value !== null)) return undefined as never
     return styles.now
   }
 
-  protected e205(day: Each<ReturnType<EventCalendar['e96']>>) {
+  protected e201(day: Each<ReturnType<EventCalendar['e96']>>) {
     if (this.shownView.value === 'month') return undefined as never
     if (!(day.today && this.nowAt.value !== null)) return undefined as never
     return String(this.nowAt.value)

@@ -122,7 +122,12 @@ describe('the source', () => {
   it('hands a click that would navigate this tab to `onNavigate`', () => {
     const navigate = vi.fn()
     render(
-      <Testimonial quote={QUOTE} name="Ada Okonkwo" href="/customers/relay" onNavigate={navigate} />,
+      <Testimonial
+        quote={QUOTE}
+        name="Ada Okonkwo"
+        href="/customers/relay"
+        onNavigate={navigate}
+      />,
     )
     expect(fireEvent.click(screen.getByRole('link'))).toBe(false)
     expect(navigate).toHaveBeenCalledWith('/customers/relay')

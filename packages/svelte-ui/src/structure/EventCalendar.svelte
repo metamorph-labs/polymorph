@@ -516,7 +516,6 @@ onDestroy(() => release6?.())
                           data-before={(item.before) ? '' : undefined}
                           data-after={(item.after) ? '' : undefined}
                           href={item.event.href}
-                          tabindex={((true) ? undefined : -1) as never}
                           onclick={(event) => { route(event, item.event.href) }}
                           >{#if item.time !== ''}<span class={styles.time}>{item.time}</span>{/if
                           }<span class={styles.title}>{item.event.title}</span
@@ -530,7 +529,6 @@ onDestroy(() => release6?.())
                           data-before={(item.before) ? '' : undefined}
                           data-after={(item.after) ? '' : undefined}
                           type="button"
-                          tabindex={((true) ? undefined : -1) as never}
                           onclick={() => { onSelect?.(item.event.id) }}
                           >{#if item.time !== ''}<span class={styles.time}>{item.time}</span>{/if
                           }<span class={styles.title}>{item.event.title}</span
@@ -571,7 +569,6 @@ onDestroy(() => release6?.())
                           data-before={(item.before) ? '' : undefined}
                           data-after={(item.after) ? '' : undefined}
                           href={item.event.href}
-                          tabindex={((true) ? undefined : -1) as never}
                           onclick={(event) => { route(event, item.event.href) }}
                           ><span class={styles.title}>{item.event.title}</span
                           >{#if item.time !== ''}<span class={styles.time}>{item.time}</span>{/if
@@ -585,7 +582,6 @@ onDestroy(() => release6?.())
                           data-before={(item.before) ? '' : undefined}
                           data-after={(item.after) ? '' : undefined}
                           type="button"
-                          tabindex={((true) ? undefined : -1) as never}
                           onclick={() => { onSelect?.(item.event.id) }}
                           ><span class={styles.title}>{item.event.title}</span
                           >{#if item.time !== ''}<span class={styles.time}>{item.time}</span>{/if

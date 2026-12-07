@@ -618,7 +618,6 @@ export default function EventCalendar(given: EventCalendarProps): JSX.Element {
                                   data-before={item.before ? '' : undefined}
                                   data-after={item.after ? '' : undefined}
                                   href={item.event.href}
-                                  tabindex={true ? undefined : -1}
                                   onclick={($event: MouseEvent) =>
                                     route.value($event, item.event.href)
                                   }
@@ -642,7 +641,6 @@ export default function EventCalendar(given: EventCalendarProps): JSX.Element {
                                   data-before={item.before ? '' : undefined}
                                   data-after={item.after ? '' : undefined}
                                   type="button"
-                                  tabindex={true ? undefined : -1}
                                   onclick={() => props.onSelect?.(item.event.id)}
                                 >
                                   {item.time !== '' ? (
@@ -705,7 +703,6 @@ export default function EventCalendar(given: EventCalendarProps): JSX.Element {
                                   data-before={item.before ? '' : undefined}
                                   data-after={item.after ? '' : undefined}
                                   href={item.event.href}
-                                  tabindex={true ? undefined : -1}
                                   onclick={($event: MouseEvent) =>
                                     route.value($event, item.event.href)
                                   }
@@ -729,7 +726,6 @@ export default function EventCalendar(given: EventCalendarProps): JSX.Element {
                                   data-before={item.before ? '' : undefined}
                                   data-after={item.after ? '' : undefined}
                                   type="button"
-                                  tabindex={true ? undefined : -1}
                                   onclick={() => props.onSelect?.(item.event.id)}
                                 >
                                   {/* title */}

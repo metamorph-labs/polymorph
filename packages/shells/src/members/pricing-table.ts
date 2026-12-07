@@ -244,118 +244,109 @@ export default describeMember({
         },
       },
       [
-        each(
-          'plans',
-          'plan',
-          'plan.id',
-          [
-            el(
-              'li',
-              {
-                part: 'plan',
-                class: ['plan'],
-                attrs: { 'data-featured': flag('plan.featured === true') },
-              },
-              [
-                el('div', { part: 'head', class: ['head'] }, [
-                  el(
-                    // The element and the level are the same number, as on Heading.
-                    { expr: "headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'" },
-                    { part: 'name', class: ['name'] },
-                    [text('plan.name')],
-                  ),
-                  cond('plan.badge !== undefined', [
-                    cond(
-                      'plan.featured === true',
-                      [
-                        member(
-                          'Badge',
-                          { variant: lit('solid'), tone: lit('accent') },
-                          { slots: { default: [text('plan.badge')] } },
-                        ),
-                      ],
-                      [
-                        member(
-                          'Badge',
-                          { variant: lit('soft'), tone: lit('neutral') },
-                          { slots: { default: [text('plan.badge')] } },
-                        ),
-                      ],
-                    ),
-                  ]),
-                ]),
-                cond('plan.description !== undefined', [
-                  el('p', { part: 'description', class: ['description'] }, [
-                    text('plan.description'),
-                  ]),
-                ]),
-                // Two blocks, so a screen reader reads the price and its period as two phrases.
-                el('p', { part: 'price', class: ['price'] }, [
-                  el('span', { part: 'amount', class: ['amount'] }, [text('plan.price')]),
-                  cond('plan.period !== undefined', [
-                    el('span', { part: 'period', class: ['period'] }, [text('plan.period')]),
-                  ]),
-                ]),
-                cond('(plan.features ?? []).length > 0', [
-                  el(
-                    'ul',
-                    { part: 'features', class: ['features'], attrs: { role: lit('list') } },
+        each('plans', 'plan', 'plan.id', [
+          el(
+            'li',
+            {
+              part: 'plan',
+              class: ['plan'],
+              attrs: { 'data-featured': flag('plan.featured === true') },
+            },
+            [
+              el('div', { part: 'head', class: ['head'] }, [
+                el(
+                  // The element and the level are the same number, as on Heading.
+                  { expr: "headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'" },
+                  { part: 'name', class: ['name'] },
+                  [text('plan.name')],
+                ),
+                cond('plan.badge !== undefined', [
+                  cond(
+                    'plan.featured === true',
                     [
-                      // Keyed by position: lines hold no state and a plan's list is not reordered.
-                      each(
-                        'plan.features ?? []',
-                        'line',
-                        'lineAt',
-                        [
-                          el(
-                            'li',
-                            {
-                              part: 'feature',
-                              class: ['feature'],
-                              attrs: { 'data-excluded': flag('line.included === false') },
-                            },
-                            [
-                              // An included line's mark is decorative; a lacking line's is read.
-                              el('span', { part: 'check', class: ['check'] }, [
-                                cond(
-                                  'line.included === false',
-                                  [
-                                    member('Icon', {
-                                      name: lit('remove'),
-                                      size: lit('sm'),
-                                      label: 'excludedLabel',
-                                    }),
-                                  ],
-                                  [member('Icon', { name: lit('confirm'), size: lit('sm') })],
-                                ),
-                              ]),
-                              el('span', { part: 'line', class: ['line'] }, [text('line.label')]),
-                            ],
-                          ),
-                        ],
-                        'lineAt',
+                      member(
+                        'Badge',
+                        { variant: lit('solid'), tone: lit('accent') },
+                        { slots: { default: [text('plan.badge')] } },
+                      ),
+                    ],
+                    [
+                      member(
+                        'Badge',
+                        { variant: lit('soft'), tone: lit('neutral') },
+                        { slots: { default: [text('plan.badge')] } },
                       ),
                     ],
                   ),
                 ]),
-                cond('plan.action !== undefined', [
-                  el('div', { part: 'action', class: ['action'] }, [
-                    // The featured plan's action is solid; every other plan's is outlined.
-                    cond(
-                      'plan.action?.href === undefined && plan.featured === true',
-                      [buttonAction({ variant: 'solid', tone: 'accent' })],
-                      'plan.action?.href === undefined',
-                      [buttonAction({ variant: 'outline', tone: 'neutral' })],
-                      'plan.featured === true',
-                      [linkAction({ buttonVariant: 'solid', tone: 'accent' })],
-                      [linkAction({ buttonVariant: 'outline', tone: 'neutral' })],
-                    ),
-                  ]),
+              ]),
+              cond('plan.description !== undefined', [
+                el('p', { part: 'description', class: ['description'] }, [
+                  text('plan.description'),
                 ]),
-              ],
-            ),
-          ],
-        ),
+              ]),
+              // Two blocks, so a screen reader reads the price and its period as two phrases.
+              el('p', { part: 'price', class: ['price'] }, [
+                el('span', { part: 'amount', class: ['amount'] }, [text('plan.price')]),
+                cond('plan.period !== undefined', [
+                  el('span', { part: 'period', class: ['period'] }, [text('plan.period')]),
+                ]),
+              ]),
+              cond('(plan.features ?? []).length > 0', [
+                el('ul', { part: 'features', class: ['features'], attrs: { role: lit('list') } }, [
+                  // Keyed by position: lines hold no state and a plan's list is not reordered.
+                  each(
+                    'plan.features ?? []',
+                    'line',
+                    'lineAt',
+                    [
+                      el(
+                        'li',
+                        {
+                          part: 'feature',
+                          class: ['feature'],
+                          attrs: { 'data-excluded': flag('line.included === false') },
+                        },
+                        [
+                          // An included line's mark is decorative; a lacking line's is read.
+                          el('span', { part: 'check', class: ['check'] }, [
+                            cond(
+                              'line.included === false',
+                              [
+                                member('Icon', {
+                                  name: lit('remove'),
+                                  size: lit('sm'),
+                                  label: 'excludedLabel',
+                                }),
+                              ],
+                              [member('Icon', { name: lit('confirm'), size: lit('sm') })],
+                            ),
+                          ]),
+                          el('span', { part: 'line', class: ['line'] }, [text('line.label')]),
+                        ],
+                      ),
+                    ],
+                    'lineAt',
+                  ),
+                ]),
+              ]),
+              cond('plan.action !== undefined', [
+                el('div', { part: 'action', class: ['action'] }, [
+                  // The featured plan's action is solid; every other plan's is outlined.
+                  cond(
+                    'plan.action?.href === undefined && plan.featured === true',
+                    [buttonAction({ variant: 'solid', tone: 'accent' })],
+                    'plan.action?.href === undefined',
+                    [buttonAction({ variant: 'outline', tone: 'neutral' })],
+                    'plan.featured === true',
+                    [linkAction({ buttonVariant: 'solid', tone: 'accent' })],
+                    [linkAction({ buttonVariant: 'outline', tone: 'neutral' })],
+                  ),
+                ]),
+              ]),
+            ],
+          ),
+        ]),
       ],
     ),
   ]),

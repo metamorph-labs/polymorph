@@ -593,7 +593,6 @@ onBeforeUnmount(() => release6?.())
                     :data-before="item.before ? '' : undefined"
                     :data-after="item.after ? '' : undefined"
                     :href="item.event.href"
-                    :tabindex="true ? undefined : -1"
                     @click="route($event, item.event.href)"
                   >
                     <!-- time -->
@@ -619,7 +618,6 @@ onBeforeUnmount(() => release6?.())
                     :data-before="item.before ? '' : undefined"
                     :data-after="item.after ? '' : undefined"
                     type="button"
-                    :tabindex="true ? undefined : -1"
                     @click="emit('select', item.event.id)"
                   >
                     <!-- time -->
@@ -687,7 +685,6 @@ onBeforeUnmount(() => release6?.())
                     :data-before="item.before ? '' : undefined"
                     :data-after="item.after ? '' : undefined"
                     :href="item.event.href"
-                    :tabindex="true ? undefined : -1"
                     @click="route($event, item.event.href)"
                   >
                     <!-- title -->
@@ -713,7 +710,6 @@ onBeforeUnmount(() => release6?.())
                     :data-before="item.before ? '' : undefined"
                     :data-after="item.after ? '' : undefined"
                     type="button"
-                    :tabindex="true ? undefined : -1"
                     @click="emit('select', item.event.id)"
                   >
                     <!-- title -->

@@ -129,9 +129,7 @@ describe('Listbox', () => {
   })
 
   it('says it is empty in the words it is given, and is still a tab stop', () => {
-    render(
-      <Listbox options={[]} messages={{ empty: 'No columns left' }} aria-label="Columns" />,
-    )
+    render(<Listbox options={[]} messages={{ empty: 'No columns left' }} aria-label="Columns" />)
     const list = screen.getByRole('listbox', { name: 'Columns' })
     expect(list).toHaveAccessibleDescription('No columns left')
     expect(list).toHaveAttribute('tabindex', '0')

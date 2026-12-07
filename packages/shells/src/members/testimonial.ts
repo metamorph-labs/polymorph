@@ -45,45 +45,37 @@ export default describeMember({
     ratingMessages:
       '({ mark: (_markValue: number, markNumeral: string) => markNumeral, shown: (_shownName: string, shownValue: string, shownMax: string) => ratingLabel(shownValue, shownMax) })',
   },
-  template: el(
-    'figure',
-    { part: 'root', class: ['root'], attrs: { ...identity('Testimonial') } },
-    [
-      cond('rating !== undefined', [
-        member('Rating', {
-          readOnly: 'true',
-          size: lit('sm'),
-          value: 'rating',
-          label: 'name',
-          messages: 'ratingMessages',
-        }),
-      ]),
-      el('blockquote', { part: 'quote', class: ['quote'] }, [
-        el('p', { part: 'words', class: ['words'] }, [text('quote')]),
-      ]),
-      el('figcaption', { part: 'caption', class: ['caption'] }, [
-        // Beside the name, so the name names it and the picture is hidden from a screen reader.
-        // Without a picture there is no mark: initials would repeat the name.
-        cond('src !== undefined', [
-          member('Avatar', { name: 'name', src: 'src', size: lit('md') }),
+  template: el('figure', { part: 'root', class: ['root'], attrs: { ...identity('Testimonial') } }, [
+    cond('rating !== undefined', [
+      member('Rating', {
+        readOnly: 'true',
+        size: lit('sm'),
+        value: 'rating',
+        label: 'name',
+        messages: 'ratingMessages',
+      }),
+    ]),
+    el('blockquote', { part: 'quote', class: ['quote'] }, [
+      el('p', { part: 'words', class: ['words'] }, [text('quote')]),
+    ]),
+    el('figcaption', { part: 'caption', class: ['caption'] }, [
+      // Beside the name, so the name names it and the picture is hidden from a screen reader.
+      // Without a picture there is no mark: initials would repeat the name.
+      cond('src !== undefined', [member('Avatar', { name: 'name', src: 'src', size: lit('md') })]),
+      el('span', { part: 'who', class: ['who'] }, [
+        el('span', { part: 'name', class: ['name'] }, [
+          cond(
+            'href === undefined',
+            [text('name')],
+            'listening.navigate',
+            [nameLink(true)],
+            [nameLink(false)],
+          ),
         ]),
-        el('span', { part: 'who', class: ['who'] }, [
-          el('span', { part: 'name', class: ['name'] }, [
-            cond(
-              'href === undefined',
-              [text('name')],
-              'listening.navigate',
-              [nameLink(true)],
-              [nameLink(false)],
-            ),
-          ]),
-          cond('role !== undefined', [
-            el('span', { part: 'role', class: ['role'] }, [text('role')]),
-          ]),
-        ]),
+        cond('role !== undefined', [el('span', { part: 'role', class: ['role'] }, [text('role')])]),
       ]),
-    ],
-  ),
+    ]),
+  ]),
   states: [
     {
       name: 'a quote with its author',

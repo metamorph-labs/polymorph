@@ -20,12 +20,7 @@ export const states: ComponentStates = {
     {
       name: 'a quote with its author',
       render: () => (
-        <Testimonial
-          quote={QUOTE}
-          name="Ada Okonkwo"
-          role="Head of design, Relay"
-          src={PICTURE}
-        />
+        <Testimonial quote={QUOTE} name="Ada Okonkwo" role="Head of design, Relay" src={PICTURE} />
       ),
     },
     {

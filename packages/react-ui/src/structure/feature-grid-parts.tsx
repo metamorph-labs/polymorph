@@ -39,7 +39,9 @@ export function FeatureGridRoot({
       choose: {
         argument: 'id',
         run: (id) => {
-          const at = features.findIndex((feature) => feature.id === id && feature.href !== undefined)
+          const at = features.findIndex(
+            (feature) => feature.id === id && feature.href !== undefined,
+          )
           if (at < 0) throw new Error(`No feature with a link has the id "${id}".`)
           agentPress(list.current?.children[at]?.querySelector<HTMLElement>('a') ?? null)
         },

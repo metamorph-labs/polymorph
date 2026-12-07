@@ -69,7 +69,10 @@ const REGIONS: ListboxOption[] = [
 ].map((label) => ({ value: label.toLowerCase().replace(/\W+/g, '-'), label }))
 
 const LONG: ListboxOption[] = [
-  { value: 'programme', label: 'Customer support operations for Europe, the Middle East and Africa' },
+  {
+    value: 'programme',
+    label: 'Customer support operations for Europe, the Middle East and Africa',
+  },
   {
     value: 'archive',
     label: 'ticket-export-eu-west-1-production-customer-support-archive',

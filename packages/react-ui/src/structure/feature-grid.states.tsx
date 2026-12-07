@@ -68,7 +68,12 @@ const LONG: FeatureGridItem[] = [
     title: 'Supercalifragilisticexpialidociously',
     description: 'A word longer than its column breaks rather than widening it.',
   },
-  { id: 'short', title: 'Typed', description: 'A wrong value shows as you write it.', icon: 'code-block' },
+  {
+    id: 'short',
+    title: 'Typed',
+    description: 'A wrong value shows as you write it.',
+    icon: 'code-block',
+  },
 ]
 
 export const states: ComponentStates = {

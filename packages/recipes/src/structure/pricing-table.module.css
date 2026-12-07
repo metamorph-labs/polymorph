@@ -21,8 +21,7 @@
 
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--pm-space-5);
-  row-gap: 0;
+  gap: 0 var(--pm-space-5);
   margin: 0;
   padding: 0;
   list-style: none;

@@ -62,7 +62,12 @@ const LONG = [
     title: 'Supercalifragilisticexpialidociously',
     description: 'A word longer than its column breaks rather than widening it.',
   },
-  { id: 'short', title: 'Typed', description: 'A wrong value shows as you write it.', icon: 'code-block' },
+  {
+    id: 'short',
+    title: 'Typed',
+    description: 'A wrong value shows as you write it.',
+    icon: 'code-block',
+  },
 ]
 
 /**
@@ -128,51 +133,44 @@ export default describeMember({
         },
       },
       [
-        each(
-          'features',
-          'feature',
-          'feature.id',
-          [
-            el('li', { part: 'feature', class: ['feature'] }, [
-              // Decorative: the title says what the point is.
-              cond('feature.icon !== undefined', [
-                el(
-                  'span',
-                  { part: 'mark', class: ['mark'], attrs: { 'aria-hidden': lit('true') } },
-                  [member('Icon', { name: 'feature.icon', size: lit('lg') })],
-                ),
-              ]),
-              el('div', { part: 'copy', class: ['copy'] }, [
-                el(
-                  // The element and the level are the same number, as on Heading.
-                  { expr: "headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'" },
-                  { part: 'title', class: ['title'] },
-                  [
-                    cond(
-                      'feature.href === undefined',
-                      [text('feature.title')],
-                      [
-                        el(
-                          'a',
-                          {
-                            part: 'link',
-                            class: ['link'],
-                            attrs: { href: 'feature.href' },
-                            on: { click: run('route($event, feature.href)') },
-                          },
-                          [text('feature.title')],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                el('p', { part: 'description', class: ['description'] }, [
-                  text('feature.description'),
-                ]),
+        each('features', 'feature', 'feature.id', [
+          el('li', { part: 'feature', class: ['feature'] }, [
+            // Decorative: the title says what the point is.
+            cond('feature.icon !== undefined', [
+              el('span', { part: 'mark', class: ['mark'], attrs: { 'aria-hidden': lit('true') } }, [
+                member('Icon', { name: 'feature.icon', size: lit('lg') }),
               ]),
             ]),
-          ],
-        ),
+            el('div', { part: 'copy', class: ['copy'] }, [
+              el(
+                // The element and the level are the same number, as on Heading.
+                { expr: "headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'" },
+                { part: 'title', class: ['title'] },
+                [
+                  cond(
+                    'feature.href === undefined',
+                    [text('feature.title')],
+                    [
+                      el(
+                        'a',
+                        {
+                          part: 'link',
+                          class: ['link'],
+                          attrs: { href: 'feature.href' },
+                          on: { click: run('route($event, feature.href)') },
+                        },
+                        [text('feature.title')],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              el('p', { part: 'description', class: ['description'] }, [
+                text('feature.description'),
+              ]),
+            ]),
+          ]),
+        ]),
       ],
     ),
   ]),

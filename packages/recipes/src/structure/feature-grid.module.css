@@ -23,8 +23,7 @@
 
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--pm-space-6);
-  row-gap: 0;
+  gap: 0 var(--pm-space-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -71,22 +70,16 @@
     grid-column: span 6;
   }
 
-  .root[data-columns='2'] > .feature:nth-child(-n + 2) {
-    margin-block-start: 0;
-  }
-
   .root[data-columns='3'] > .feature {
     grid-column: span 4;
-  }
-
-  .root[data-columns='3'] > .feature:nth-child(-n + 3) {
-    margin-block-start: 0;
   }
 
   .root[data-columns='4'] > .feature {
     grid-column: span 3;
   }
 
+  .root[data-columns='2'] > .feature:nth-child(-n + 2),
+  .root[data-columns='3'] > .feature:nth-child(-n + 3),
   .root[data-columns='4'] > .feature:nth-child(-n + 4) {
     margin-block-start: 0;
   }
