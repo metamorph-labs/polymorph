@@ -33,7 +33,8 @@
 // `messages.empty` at heading level 3.
 //
 // The header and the rows start at the List's edge, `space-4` in, so the
-// heading stands over the marks. Each row and the hairline cross the panel.
+// heading stands over the marks, and the header is `space-4` from the top.
+// Each row and the hairline cross the panel.
 //
 // A rise in the count after the member appears is announced politely with
 // `messages.unread`, unless it arrives as a load ends. iOS moves VoiceOver's
@@ -139,7 +140,7 @@ private struct PMNotificationPanel: View {
     VStack(alignment: .leading, spacing: 0) {
       header
         .padding(.horizontal, space.s4)
-        .padding(.top, space.s5)
+        .padding(.top, space.s4)
         .padding(.bottom, space.s3)
       PMRule(theme.colors.borderSubtle)
       if framed {
@@ -277,12 +278,14 @@ private struct PMNotificationMark: View {
   var body: some View {
     let space = theme.defaultDensity.space
     HStack(spacing: space.s2) {
-      Group {
-        if !item.read {
-          PMBadge(props: PMBadgeProps(tone: .accent, dot: true, children: words))
+      // The slot is drawn on a read row too, so every mark stands in one column.
+      Color.clear
+        .frame(width: space.s3, height: space.s3)
+        .overlay {
+          if !item.read {
+            PMBadge(props: PMBadgeProps(tone: .accent, dot: true, children: words))
+          }
         }
-      }
-      .frame(width: space.s3)
       if let author = item.author {
         PMAvatar(props: PMAvatarProps(name: author, src: item.avatar, size: .md))
       } else if let icon = item.icon {
