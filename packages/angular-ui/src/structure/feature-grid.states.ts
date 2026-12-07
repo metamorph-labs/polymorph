@@ -8,7 +8,7 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { FeatureGrid } from './FeatureGrid'
+import { FeatureGrid, type FeatureGridProps } from './FeatureGrid'
 
 /** FeatureGrid's entries, the one `entry` names. */
 @Component({
@@ -18,7 +18,38 @@ import { FeatureGrid } from './FeatureGrid'
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-feature-grid
-label="FeatureGrid"
+[features]="e1()"
+[pmOverrides]="overrides()"
+></pm-feature-grid>}
+@case (1) {<pm-feature-grid
+[features]="e2()"
+[columns]="e3()"
+[pmOverrides]="overrides()"
+></pm-feature-grid>}
+@case (2) {<pm-feature-grid
+[features]="e4()"
+[columns]="e5()"
+[pmOverrides]="overrides()"
+></pm-feature-grid>}
+@case (3) {<pm-feature-grid
+[features]="e6()"
+[pmOverrides]="overrides()"
+></pm-feature-grid>}
+@case (4) {<pm-feature-grid
+[features]="e7()"
+[pmOverrides]="overrides()"
+></pm-feature-grid>}
+@case (5) {<pm-feature-grid
+[features]="e8()"
+[pmOverrides]="overrides()"
+></pm-feature-grid>}
+@case (6) {<pm-feature-grid
+[features]="e9()"
+[headingLevel]="e10()"
+[pmOverrides]="overrides()"
+></pm-feature-grid>}
+@case (7) {<pm-feature-grid
+[features]="e11()"
 [pmOverrides]="overrides()"
 ></pm-feature-grid>}
 }`,
@@ -26,10 +57,252 @@ label="FeatureGrid"
 export class FeatureGridStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1(): FeatureGridProps['features'] {
+    return [
+      {
+        id: 'accessible',
+        title: 'Accessible',
+        description: 'Every component works from the keyboard and a screen reader.',
+        icon: 'visible',
+      },
+      {
+        id: 'languages',
+        title: 'Any language',
+        description: 'Every word can be replaced, and layouts flip for right-to-left languages.',
+        icon: 'comment',
+      },
+      {
+        id: 'responsive',
+        title: 'Responsive',
+        description: 'Components fit the space they are given, from a phone to a wide screen.',
+        icon: 'device',
+      },
+      {
+        id: 'themes',
+        title: 'Light and dark',
+        description: 'Every look comes in light and dark, and can follow the device.',
+        icon: 'mode-dark',
+      },
+      {
+        id: 'no-build',
+        title: 'No build needed',
+        description: 'A plain HTML page can use the components from a script tag.',
+        icon: 'code',
+      },
+      {
+        id: 'bundles',
+        title: 'Small bundles',
+        description: 'What a product ships is measured against budgets.',
+        icon: 'download',
+      },
+    ]
+  }
+
+  protected e2(): FeatureGridProps['features'] {
+    return [
+      {
+        id: 'accessible',
+        title: 'Accessible',
+        description: 'Every component works from the keyboard and a screen reader.',
+        icon: 'visible',
+      },
+      {
+        id: 'languages',
+        title: 'Any language',
+        description: 'Every word can be replaced, and layouts flip for right-to-left languages.',
+        icon: 'comment',
+      },
+      {
+        id: 'responsive',
+        title: 'Responsive',
+        description: 'Components fit the space they are given, from a phone to a wide screen.',
+        icon: 'device',
+      },
+      {
+        id: 'themes',
+        title: 'Light and dark',
+        description: 'Every look comes in light and dark, and can follow the device.',
+        icon: 'mode-dark',
+      },
+    ]
+  }
+
+  protected e3(): FeatureGridProps['columns'] {
+    return 2
+  }
+
+  protected e4(): FeatureGridProps['features'] {
+    return [
+      {
+        id: 'accessible',
+        title: 'Accessible',
+        description: 'Every component works from the keyboard and a screen reader.',
+        icon: 'visible',
+      },
+      {
+        id: 'languages',
+        title: 'Any language',
+        description: 'Every word can be replaced, and layouts flip for right-to-left languages.',
+        icon: 'comment',
+      },
+      {
+        id: 'responsive',
+        title: 'Responsive',
+        description: 'Components fit the space they are given, from a phone to a wide screen.',
+        icon: 'device',
+      },
+      {
+        id: 'themes',
+        title: 'Light and dark',
+        description: 'Every look comes in light and dark, and can follow the device.',
+        icon: 'mode-dark',
+      },
+      {
+        id: 'no-build',
+        title: 'No build needed',
+        description: 'A plain HTML page can use the components from a script tag.',
+        icon: 'code',
+      },
+      {
+        id: 'bundles',
+        title: 'Small bundles',
+        description: 'What a product ships is measured against budgets.',
+        icon: 'download',
+      },
+    ]
+  }
+
+  protected e5(): FeatureGridProps['columns'] {
+    return 4
+  }
+
+  protected e6(): FeatureGridProps['features'] {
+    return [
+      {
+        id: 'accessible',
+        title: 'Accessible',
+        description: 'Every component works from the keyboard and a screen reader.',
+      },
+      {
+        id: 'languages',
+        title: 'Any language',
+        description: 'Every word can be replaced, and layouts flip for right-to-left languages.',
+      },
+      {
+        id: 'responsive',
+        title: 'Responsive',
+        description: 'Components fit the space they are given, from a phone to a wide screen.',
+      },
+      {
+        id: 'themes',
+        title: 'Light and dark',
+        description: 'Every look comes in light and dark, and can follow the device.',
+      },
+      {
+        id: 'no-build',
+        title: 'No build needed',
+        description: 'A plain HTML page can use the components from a script tag.',
+      },
+      {
+        id: 'bundles',
+        title: 'Small bundles',
+        description: 'What a product ships is measured against budgets.',
+      },
+    ]
+  }
+
+  protected e7(): FeatureGridProps['features'] {
+    return [
+      {
+        id: 'accessible',
+        title: 'Accessible',
+        description: 'Every component works from the keyboard and a screen reader.',
+        icon: 'visible',
+        href: '#accessible',
+      },
+      {
+        id: 'languages',
+        title: 'Any language',
+        description: 'Every word can be replaced, and layouts flip for right-to-left languages.',
+        icon: 'comment',
+      },
+      {
+        id: 'responsive',
+        title: 'Responsive',
+        description: 'Components fit the space they are given, from a phone to a wide screen.',
+        icon: 'device',
+        href: '#responsive',
+      },
+    ]
+  }
+
+  protected e8(): FeatureGridProps['features'] {
+    return [
+      {
+        id: 'long',
+        title: 'Internationalisation, localisation and right-to-left layouts in every component',
+        description:
+          'Every word a component shows can be replaced with yours, every number and date is written in the reader’s own convention, and every layout flips for Arabic, Hebrew and Persian without a line of code from you.',
+        icon: 'comment',
+      },
+      {
+        id: 'unbroken',
+        title: 'Supercalifragilisticexpialidociously',
+        description: 'A word longer than its column breaks rather than widening it.',
+      },
+      {
+        id: 'short',
+        title: 'Typed',
+        description: 'A wrong value shows as you write it.',
+        icon: 'code-block',
+      },
+    ]
+  }
+
+  protected e9(): FeatureGridProps['features'] {
+    return [
+      {
+        id: 'accessible',
+        title: 'Accessible',
+        description: 'Every component works from the keyboard and a screen reader.',
+        icon: 'visible',
+      },
+      {
+        id: 'languages',
+        title: 'Any language',
+        description: 'Every word can be replaced, and layouts flip for right-to-left languages.',
+        icon: 'comment',
+      },
+      {
+        id: 'responsive',
+        title: 'Responsive',
+        description: 'Components fit the space they are given, from a phone to a wide screen.',
+        icon: 'device',
+      },
+    ]
+  }
+
+  protected e10(): FeatureGridProps['headingLevel'] {
+    return 3
+  }
+
+  protected e11(): FeatureGridProps['features'] {
+    return []
+  }
 }
 
 export const states: ComponentStates = {
   component: 'FeatureGrid',
   fixture: FeatureGridStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    { name: 'three across — six features with marks', expect: { 'data-columns': '3' } },
+    { name: 'two across', expect: { 'data-columns': '2' } },
+    { name: 'four across', expect: { 'data-columns': '4' } },
+    { name: 'no marks — no row is drawn for them', expect: { 'data-columns': '3' } },
+    { name: 'features that link — a read one between them', expect: { 'data-columns': '3' } },
+    { name: 'long copy and a missing mark', expect: { 'data-columns': '3' } },
+    { name: 'titles at level 3', expect: { 'data-columns': '3' } },
+    { name: 'empty — the page leaves the section out', rendersNothing: true },
+  ],
 }

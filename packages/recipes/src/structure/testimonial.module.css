@@ -1,16 +1,83 @@
 /* Testimonial — `design/components/testimonial.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
- *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * Content, not a surface: a column of the rating, the quote and who said it,
+ * which sits on the page or in a Card. Each part is present only when given, so
+ * the column's gap is the only space between parts and a missing one leaves
+ * none. */
 
 .root {
   display: flex;
   flex-direction: column;
+
+  /* Start-aligned, so the rating's image is as wide as its marks and not the column. */
+  align-items: flex-start;
+  gap: var(--pm-space-4);
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.quote {
+  margin: 0;
+  max-inline-size: 100%;
+}
+
+/* The quotation: the lede's step (`text.lg` in the body slot's family, as Hero's lede), in the
+   primary colour, because the words are the point. The quotation marks are the page language's
+   own (`quotes: auto` reads the `lang` the text is in), so the member writes no punctuation a
+   language would change. */
+.words {
+  margin: 0;
+  font-family: var(--pm-text-md-family);
+  font-size: var(--pm-text-lg-size);
+  font-weight: var(--pm-text-md-weight);
+  line-height: var(--pm-text-lg-line-height);
+  letter-spacing: var(--pm-text-lg-tracking);
+  color: var(--pm-text-primary);
+  overflow-wrap: break-word;
+  quotes: auto;
+}
+
+.words::before {
+  content: open-quote;
+}
+
+.words::after {
+  content: close-quote;
+}
+
+/* Who said it: the picture beside the name over the role, centred on the two lines. */
+.caption {
+  display: flex;
+  align-items: center;
   gap: var(--pm-space-3);
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+/* The name at the `text.sm` step a linked name draws at (Link's `standalone`), so a name looks
+   the same size with a link and without one. */
+.name {
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-primary);
+  overflow-wrap: break-word;
+}
+
+.role {
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-secondary);
+  overflow-wrap: break-word;
 }

@@ -8,7 +8,7 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { Testimonial } from './Testimonial'
+import { Testimonial, type TestimonialProps } from './Testimonial'
 
 /** Testimonial's entries, the one `entry` names. */
 @Component({
@@ -18,7 +18,38 @@ import { Testimonial } from './Testimonial'
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-testimonial
-label="Testimonial"
+quote="We moved our whole product onto it in a week, and nobody has argued about a margin since."
+name="Ada Okonkwo"
+role="Head of design, Relay"
+[src]="e1()"
+[pmOverrides]="overrides()"
+></pm-testimonial>}
+@case (1) {<pm-testimonial
+quote="We moved our whole product onto it in a week, and nobody has argued about a margin since."
+name="Ada Okonkwo"
+role="Head of design, Relay"
+[src]="e2()"
+[rating]="e3()"
+[pmOverrides]="overrides()"
+></pm-testimonial>}
+@case (2) {<pm-testimonial
+quote="We moved our whole product onto it in a week, and nobody has argued about a margin since."
+name="Ada Okonkwo"
+role="Head of design, Relay"
+href="#case-study"
+[pmOverrides]="overrides()"
+></pm-testimonial>}
+@case (3) {<pm-testimonial
+quote="We moved our whole product onto it in a week, and nobody has argued about a margin since."
+name="Ada Okonkwo"
+[pmOverrides]="overrides()"
+></pm-testimonial>}
+@case (4) {<pm-testimonial
+quote="Before, every team had its own idea of what a button was, and every review turned into an argument about spacing. Now the argument is over before it starts, our designers spend their time on the problems our customers actually have, and the product finally looks like one product from the sign-in page to the last settings screen."
+name="Maximiliana Oyelaran-Featherstonehaugh"
+role="Vice president of product design and research, Northwind Logistics International"
+[src]="e4()"
+[rating]="e5()"
 [pmOverrides]="overrides()"
 ></pm-testimonial>}
 }`,
@@ -26,10 +57,36 @@ label="Testimonial"
 export class TestimonialStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1(): TestimonialProps['src'] {
+    return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"%3E%3Crect width="8" height="8" fill="%23b4c6d8"/%3E%3Ccircle cx="4" cy="3" r="1.6" fill="%23f4f6f8"/%3E%3Cpath d="M1 8a3 3 0 0 1 6 0z" fill="%23f4f6f8"/%3E%3C/svg%3E'
+  }
+
+  protected e2(): TestimonialProps['src'] {
+    return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"%3E%3Crect width="8" height="8" fill="%23b4c6d8"/%3E%3Ccircle cx="4" cy="3" r="1.6" fill="%23f4f6f8"/%3E%3Cpath d="M1 8a3 3 0 0 1 6 0z" fill="%23f4f6f8"/%3E%3C/svg%3E'
+  }
+
+  protected e3(): TestimonialProps['rating'] {
+    return 5
+  }
+
+  protected e4(): TestimonialProps['src'] {
+    return 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"%3E%3Crect width="8" height="8" fill="%23b4c6d8"/%3E%3Ccircle cx="4" cy="3" r="1.6" fill="%23f4f6f8"/%3E%3Cpath d="M1 8a3 3 0 0 1 6 0z" fill="%23f4f6f8"/%3E%3C/svg%3E'
+  }
+
+  protected e5(): TestimonialProps['rating'] {
+    return 4.5
+  }
 }
 
 export const states: ComponentStates = {
   component: 'Testimonial',
   fixture: TestimonialStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    { name: 'a quote with its author' },
+    { name: 'with a rating' },
+    { name: 'linked to its source' },
+    { name: 'the name alone — no picture, role, rating or link' },
+    { name: 'long copy' },
+  ],
 }

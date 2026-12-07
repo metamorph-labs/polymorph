@@ -11,13 +11,16 @@ import FeatureGrid, { type FeatureGridProps } from '@polymorph/solid-ui/structur
 export const definition: ElementDefinition = {
   tag: 'poly-feature-grid',
   member: 'FeatureGrid',
-  props: { label: 'string' },
-  events: {},
+  props: { columns: 'number', features: 'json', headingLevel: 'number' },
+  events: { onNavigate: { type: 'poly-navigate', listened: true } },
   slots: [],
 }
 
 /** The `<poly-feature-grid>` element. */
-export type PolyFeatureGridElement = MemberElement<FeatureGridProps, 'label'>
+export type PolyFeatureGridElement = MemberElement<
+  FeatureGridProps,
+  'columns' | 'features' | 'headingLevel'
+>
 
 export const PolyFeatureGrid = define(definition, FeatureGrid)
 

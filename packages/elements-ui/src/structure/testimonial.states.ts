@@ -14,8 +14,28 @@ export const states: ComponentStates = {
   component: 'Testimonial',
   entries: [
     {
-      name: 'default',
-      html: `<poly-testimonial label="Testimonial"></poly-testimonial>`,
+      name: 'a quote with its author',
+      html: `<poly-testimonial quote="We moved our whole product onto it in a week, and nobody has argued about a margin since." name="Ada Okonkwo" role="Head of design, Relay" src="data:image/svg+xml,%3Csvg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 8 8&quot;%3E%3Crect width=&quot;8&quot; height=&quot;8&quot; fill=&quot;%23b4c6d8&quot;/%3E%3Ccircle cx=&quot;4&quot; cy=&quot;3&quot; r=&quot;1.6&quot; fill=&quot;%23f4f6f8&quot;/%3E%3Cpath d=&quot;M1 8a3 3 0 0 1 6 0z&quot; fill=&quot;%23f4f6f8&quot;/%3E%3C/svg%3E"></poly-testimonial>`,
+      subject: 'poly-testimonial',
+    },
+    {
+      name: 'with a rating',
+      html: `<poly-testimonial quote="We moved our whole product onto it in a week, and nobody has argued about a margin since." name="Ada Okonkwo" role="Head of design, Relay" src="data:image/svg+xml,%3Csvg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 8 8&quot;%3E%3Crect width=&quot;8&quot; height=&quot;8&quot; fill=&quot;%23b4c6d8&quot;/%3E%3Ccircle cx=&quot;4&quot; cy=&quot;3&quot; r=&quot;1.6&quot; fill=&quot;%23f4f6f8&quot;/%3E%3Cpath d=&quot;M1 8a3 3 0 0 1 6 0z&quot; fill=&quot;%23f4f6f8&quot;/%3E%3C/svg%3E" rating="5"></poly-testimonial>`,
+      subject: 'poly-testimonial',
+    },
+    {
+      name: 'linked to its source',
+      html: `<poly-testimonial quote="We moved our whole product onto it in a week, and nobody has argued about a margin since." name="Ada Okonkwo" role="Head of design, Relay" href="#case-study"></poly-testimonial>`,
+      subject: 'poly-testimonial',
+    },
+    {
+      name: 'the name alone — no picture, role, rating or link',
+      html: `<poly-testimonial quote="We moved our whole product onto it in a week, and nobody has argued about a margin since." name="Ada Okonkwo"></poly-testimonial>`,
+      subject: 'poly-testimonial',
+    },
+    {
+      name: 'long copy',
+      html: `<poly-testimonial quote="Before, every team had its own idea of what a button was, and every review turned into an argument about spacing. Now the argument is over before it starts, our designers spend their time on the problems our customers actually have, and the product finally looks like one product from the sign-in page to the last settings screen." name="Maximiliana Oyelaran-Featherstonehaugh" role="Vice president of product design and research, Northwind Logistics International" src="data:image/svg+xml,%3Csvg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 8 8&quot;%3E%3Crect width=&quot;8&quot; height=&quot;8&quot; fill=&quot;%23b4c6d8&quot;/%3E%3Ccircle cx=&quot;4&quot; cy=&quot;3&quot; r=&quot;1.6&quot; fill=&quot;%23f4f6f8&quot;/%3E%3Cpath d=&quot;M1 8a3 3 0 0 1 6 0z&quot; fill=&quot;%23f4f6f8&quot;/%3E%3C/svg%3E" rating="4.5"></poly-testimonial>`,
       subject: 'poly-testimonial',
     },
   ],

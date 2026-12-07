@@ -1,16 +1,172 @@
 /* FeatureGrid — `design/components/feature-grid.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
- *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * A list drawn as Grid's twelve tracks, each feature spanning `12 / N`, so the
+ * features measure the list's width as Grid's children measure the Grid. Each
+ * feature is a subgrid of two rows (the mark, then the title over its
+ * description), so the titles of one row start on one line when a feature has
+ * no mark. Its description follows its own title, so a short title is not set
+ * apart from its words by a long one beside it. A feature without a mark leaves
+ * its row empty; when no feature has one the row has no height, because the
+ * mark's room is its own margin and the list has no row gap. */
 
 .root {
+  /* The features' query container (container-first, `docs/layout.md`). The list
+     cannot answer its own query, so its tracks never change; each feature's
+     span does. */
+  container-type: inline-size;
+
+  /* The room between two rows of features. The list's own row gap is none: a
+     subgrid takes its parent's gap between its own rows too, and a row no
+     feature fills would keep half of it. A feature on a row after the first
+     takes this room as its margin instead (below). */
+  --pm-feature-grid-row-gap: var(--pm-space-7);
+
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--pm-space-6);
+  row-gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Region spacing in a narrow container (`docs/layout.md`, "Narrow spacing"): steps 6 and 7 go
+   one step down. The container around the list answers, never the list. */
+@container (width < 30rem) {
+  .root {
+    --pm-feature-grid-row-gap: var(--pm-space-6);
+
+    column-gap: var(--pm-space-5);
+  }
+}
+
+/* One feature across by default: the narrowest container's answer, so a feature is never
+   squeezed where no query has matched. The two rows are the list's own, shared with the
+   features beside it; the subgrid's own gap is none, so the parts set their own spacing. */
+.feature {
+  display: grid;
+  grid-template-rows: subgrid;
+
+  /* One column as wide as the item, so a part's text measures the item and never widens it. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-row: span 2;
+  grid-column: span 12;
+  row-gap: 0;
+  align-content: start;
+  min-inline-size: 0;
+  margin-block-start: var(--pm-feature-grid-row-gap);
+}
+
+/* The features of the first row take no room above them. Each band below says how many that is. */
+.feature:first-child {
+  margin-block-start: 0;
+}
+
+/* The ladder is Grid's (`grid.md`, "Responsive law"): `columns` across from `44rem`, half of
+   them, rounded up, from `28rem`, and one below. A feature alone on the last row keeps its
+   track: a feature is text, and a line of it across the whole list reads as another kind of
+   item. */
+@container (width >= 44rem) {
+  .root[data-columns='2'] > .feature {
+    grid-column: span 6;
+  }
+
+  .root[data-columns='2'] > .feature:nth-child(-n + 2) {
+    margin-block-start: 0;
+  }
+
+  .root[data-columns='3'] > .feature {
+    grid-column: span 4;
+  }
+
+  .root[data-columns='3'] > .feature:nth-child(-n + 3) {
+    margin-block-start: 0;
+  }
+
+  .root[data-columns='4'] > .feature {
+    grid-column: span 3;
+  }
+
+  .root[data-columns='4'] > .feature:nth-child(-n + 4) {
+    margin-block-start: 0;
+  }
+}
+
+@container (28rem <= width < 44rem) {
+  .root[data-columns='3'] > .feature,
+  .root[data-columns='4'] > .feature {
+    grid-column: span 6;
+  }
+
+  .root[data-columns='3'] > .feature:nth-child(-n + 2),
+  .root[data-columns='4'] > .feature:nth-child(-n + 2) {
+    margin-block-start: 0;
+  }
+}
+
+/* The mark: the glyph on the accent's subtle fill, as a tile the size of a large Avatar.
+   Decorative; the room under it is its own margin, so a grid with no marks has no room. */
+.mark {
+  grid-row: 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--pm-space-8);
+  block-size: var(--pm-space-8);
+  margin-block-end: var(--pm-space-4);
+  border-radius: var(--pm-radius-md);
+  background: var(--pm-accent-subtle);
+  color: var(--pm-accent-text);
+}
+
+/* The title over its description, in the second row. */
+.copy {
+  grid-row: 2;
   display: flex;
   flex-direction: column;
-  gap: var(--pm-space-3);
+  gap: var(--pm-space-2);
+  min-inline-size: 0;
+}
+
+/* The title: Heading's `lg` step at every level, because the level follows the page's outline
+   and not the look. A long word breaks rather than widening its track. */
+.title {
+  margin: 0;
+  font-family: var(--pm-text-lg-family);
+  font-size: var(--pm-text-lg-size);
+  font-weight: var(--pm-text-lg-weight);
+  line-height: var(--pm-text-lg-line-height);
+  letter-spacing: var(--pm-text-lg-tracking);
+  color: var(--pm-text-primary);
+  overflow-wrap: break-word;
+}
+
+/* A linked title is drawn as Link's `standalone` variant at the title's step: the accent's text
+   colour at rest, and Link's underline on hover, so the link is not marked by colour alone. The
+   focus mark goes around the text with a gap, as Link's does. */
+.link {
+  composes: focusAround from '../conventions/focus.module.css';
+  color: var(--pm-accent-text);
+  text-decoration-line: none;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--pm-accent-text);
+  border-radius: var(--pm-radius-sm);
+}
+
+.link:hover {
+  text-decoration-line: underline;
+}
+
+/* The sentence or two: the body step, one step quieter in colour than the title. */
+.description {
+  margin: 0;
+  font-family: var(--pm-text-md-family);
+  font-size: var(--pm-text-md-size);
+  font-weight: var(--pm-text-md-weight);
+  line-height: var(--pm-text-md-line-height);
+  letter-spacing: var(--pm-text-md-tracking);
+  color: var(--pm-text-secondary);
+  overflow-wrap: break-word;
 }

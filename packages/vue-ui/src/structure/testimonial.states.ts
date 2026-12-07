@@ -14,8 +14,64 @@ export const states: ComponentStates = {
   component: 'Testimonial',
   entries: [
     {
-      name: 'default',
-      render: (overrides = {}) => h(Testimonial, { label: 'Testimonial', ...overrides }),
+      name: 'a quote with its author',
+      render: (overrides = {}) =>
+        h(Testimonial, {
+          quote:
+            'We moved our whole product onto it in a week, and nobody has argued about a margin since.',
+          name: 'Ada Okonkwo',
+          role: 'Head of design, Relay',
+          src: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"%3E%3Crect width="8" height="8" fill="%23b4c6d8"/%3E%3Ccircle cx="4" cy="3" r="1.6" fill="%23f4f6f8"/%3E%3Cpath d="M1 8a3 3 0 0 1 6 0z" fill="%23f4f6f8"/%3E%3C/svg%3E',
+          ...overrides,
+        }),
+    },
+    {
+      name: 'with a rating',
+      render: (overrides = {}) =>
+        h(Testimonial, {
+          quote:
+            'We moved our whole product onto it in a week, and nobody has argued about a margin since.',
+          name: 'Ada Okonkwo',
+          role: 'Head of design, Relay',
+          src: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"%3E%3Crect width="8" height="8" fill="%23b4c6d8"/%3E%3Ccircle cx="4" cy="3" r="1.6" fill="%23f4f6f8"/%3E%3Cpath d="M1 8a3 3 0 0 1 6 0z" fill="%23f4f6f8"/%3E%3C/svg%3E',
+          rating: 5,
+          ...overrides,
+        }),
+    },
+    {
+      name: 'linked to its source',
+      render: (overrides = {}) =>
+        h(Testimonial, {
+          quote:
+            'We moved our whole product onto it in a week, and nobody has argued about a margin since.',
+          name: 'Ada Okonkwo',
+          role: 'Head of design, Relay',
+          href: '#case-study',
+          ...overrides,
+        }),
+    },
+    {
+      name: 'the name alone — no picture, role, rating or link',
+      render: (overrides = {}) =>
+        h(Testimonial, {
+          quote:
+            'We moved our whole product onto it in a week, and nobody has argued about a margin since.',
+          name: 'Ada Okonkwo',
+          ...overrides,
+        }),
+    },
+    {
+      name: 'long copy',
+      render: (overrides = {}) =>
+        h(Testimonial, {
+          quote:
+            'Before, every team had its own idea of what a button was, and every review turned into an argument about spacing. Now the argument is over before it starts, our designers spend their time on the problems our customers actually have, and the product finally looks like one product from the sign-in page to the last settings screen.',
+          name: 'Maximiliana Oyelaran-Featherstonehaugh',
+          role: 'Vice president of product design and research, Northwind Logistics International',
+          src: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"%3E%3Crect width="8" height="8" fill="%23b4c6d8"/%3E%3Ccircle cx="4" cy="3" r="1.6" fill="%23f4f6f8"/%3E%3Cpath d="M1 8a3 3 0 0 1 6 0z" fill="%23f4f6f8"/%3E%3C/svg%3E',
+          rating: 4.5,
+          ...overrides,
+        }),
     },
   ],
 }

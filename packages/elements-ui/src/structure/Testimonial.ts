@@ -11,13 +11,24 @@ import Testimonial, { type TestimonialProps } from '@polymorph/solid-ui/structur
 export const definition: ElementDefinition = {
   tag: 'poly-testimonial',
   member: 'Testimonial',
-  props: { label: 'string' },
-  events: {},
+  props: {
+    href: 'string',
+    name: 'string',
+    quote: 'string',
+    rating: 'number',
+    ratingLabel: 'property',
+    role: 'string',
+    src: 'string',
+  },
+  events: { onNavigate: { type: 'poly-navigate', listened: true } },
   slots: [],
 }
 
 /** The `<poly-testimonial>` element. */
-export type PolyTestimonialElement = MemberElement<TestimonialProps, 'label'>
+export type PolyTestimonialElement = MemberElement<
+  TestimonialProps,
+  'href' | 'name' | 'quote' | 'rating' | 'ratingLabel' | 'role' | 'src'
+>
 
 export const PolyTestimonial = define(definition, Testimonial)
 

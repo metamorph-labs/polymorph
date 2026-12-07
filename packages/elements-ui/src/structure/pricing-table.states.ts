@@ -14,9 +14,278 @@ export const states: ComponentStates = {
   component: 'PricingTable',
   entries: [
     {
-      name: 'default',
-      html: `<poly-pricing-table label="PricingTable"></poly-pricing-table>`,
+      name: 'three plans — the middle one featured',
+      html: `<poly-pricing-table label="Plans"></poly-pricing-table>`,
       subject: 'poly-pricing-table',
+      setup: (find) => {
+        const e0 = find('poly-pricing-table', 0)
+        e0.plans = [
+          {
+            id: 'free',
+            name: 'Free',
+            price: '$0',
+            period: 'for ever',
+            description: 'For one person trying it out.',
+            features: [
+              { label: 'Three projects' },
+              { label: 'Community support' },
+              { label: 'Single sign-on', included: false },
+            ],
+            action: { label: 'Start for free', onSelect: () => {} },
+          },
+          {
+            id: 'team',
+            name: 'Team',
+            price: '$12',
+            period: 'per seat per month',
+            description: 'For a team that ships together.',
+            features: [
+              { label: 'Unlimited projects' },
+              { label: 'Priority support' },
+              { label: 'Version history for a year' },
+              { label: 'Single sign-on', included: false },
+            ],
+            action: { label: 'Start a trial', onSelect: () => {} },
+            featured: true,
+            badge: 'Most popular',
+          },
+          {
+            id: 'enterprise',
+            name: 'Enterprise',
+            price: 'Custom',
+            description: 'For an organisation with its own rules.',
+            features: [
+              { label: 'Everything in Team' },
+              { label: 'Single sign-on' },
+              { label: 'A named account manager' },
+            ],
+            action: { label: 'Contact sales', onSelect: () => {} },
+          },
+        ]
+      },
+      expect: { 'aria-label': 'Plans', 'data-columns': '3' },
+    },
+    {
+      name: 'actions that open pages',
+      html: `<poly-pricing-table plans='[{"id":"free","name":"Free","price":"$0","period":"for ever","description":"For one person trying it out.","features":[{"label":"Three projects"},{"label":"Community support"},{"label":"Single sign-on","included":false}],"action":{"label":"Start for free","href":"#free"}},{"id":"team","name":"Team","price":"$12","period":"per seat per month","description":"For a team that ships together.","features":[{"label":"Unlimited projects"},{"label":"Priority support"},{"label":"Version history for a year"},{"label":"Single sign-on","included":false}],"action":{"label":"Start a trial","href":"#team"},"featured":true,"badge":"Most popular"},{"id":"enterprise","name":"Enterprise","price":"Custom","description":"For an organisation with its own rules.","features":[{"label":"Everything in Team"},{"label":"Single sign-on"},{"label":"A named account manager"}],"action":{"label":"Contact sales","href":"#enterprise"}}]' label="Plans"></poly-pricing-table>`,
+      subject: 'poly-pricing-table',
+      expect: { 'data-columns': '3' },
+    },
+    {
+      name: 'two plans',
+      html: `<poly-pricing-table label="Plans"></poly-pricing-table>`,
+      subject: 'poly-pricing-table',
+      setup: (find) => {
+        const e0 = find('poly-pricing-table', 0)
+        e0.plans = [
+          {
+            id: 'free',
+            name: 'Free',
+            price: '$0',
+            period: 'for ever',
+            description: 'For one person trying it out.',
+            features: [
+              { label: 'Three projects' },
+              { label: 'Community support' },
+              { label: 'Single sign-on', included: false },
+            ],
+            action: { label: 'Start for free', onSelect: () => {} },
+          },
+          {
+            id: 'team',
+            name: 'Team',
+            price: '$12',
+            period: 'per seat per month',
+            description: 'For a team that ships together.',
+            features: [
+              { label: 'Unlimited projects' },
+              { label: 'Priority support' },
+              { label: 'Version history for a year' },
+              { label: 'Single sign-on', included: false },
+            ],
+            action: { label: 'Start a trial', onSelect: () => {} },
+            featured: true,
+            badge: 'Most popular',
+          },
+        ]
+      },
+      expect: { 'data-columns': '2' },
+    },
+    {
+      name: 'four plans',
+      html: `<poly-pricing-table label="Plans"></poly-pricing-table>`,
+      subject: 'poly-pricing-table',
+      setup: (find) => {
+        const e0 = find('poly-pricing-table', 0)
+        e0.plans = [
+          {
+            id: 'free',
+            name: 'Free',
+            price: '$0',
+            period: 'for ever',
+            description: 'For one person trying it out.',
+            features: [
+              { label: 'Three projects' },
+              { label: 'Community support' },
+              { label: 'Single sign-on', included: false },
+            ],
+            action: { label: 'Start for free', onSelect: () => {} },
+          },
+          {
+            id: 'team',
+            name: 'Team',
+            price: '$12',
+            period: 'per seat per month',
+            description: 'For a team that ships together.',
+            features: [
+              { label: 'Unlimited projects' },
+              { label: 'Priority support' },
+              { label: 'Version history for a year' },
+              { label: 'Single sign-on', included: false },
+            ],
+            action: { label: 'Start a trial', onSelect: () => {} },
+            featured: true,
+            badge: 'Most popular',
+          },
+          {
+            id: 'business',
+            name: 'Business',
+            price: '$24',
+            period: 'per seat per month',
+            description: 'For several teams.',
+            features: [{ label: 'Everything in Team' }, { label: 'Audit log' }],
+            action: { label: 'Start a trial', onSelect: () => {} },
+          },
+          {
+            id: 'enterprise',
+            name: 'Enterprise',
+            price: 'Custom',
+            description: 'For an organisation with its own rules.',
+            features: [
+              { label: 'Everything in Team' },
+              { label: 'Single sign-on' },
+              { label: 'A named account manager' },
+            ],
+            action: { label: 'Contact sales', onSelect: () => {} },
+          },
+        ]
+      },
+      expect: { 'data-columns': '4' },
+    },
+    {
+      name: 'optional parts left out — no badge, description, period, features or action',
+      html: `<poly-pricing-table label="Plans"></poly-pricing-table>`,
+      subject: 'poly-pricing-table',
+      setup: (find) => {
+        const e0 = find('poly-pricing-table', 0)
+        e0.plans = [
+          { id: 'basic', name: 'Basic', price: '$5' },
+          {
+            id: 'plus',
+            name: 'Plus',
+            price: '$9',
+            period: 'per month',
+            features: [{ label: 'Everything in Basic' }, { label: 'Exports' }],
+            action: { label: 'Choose Plus', onSelect: () => {} },
+          },
+        ]
+      },
+      expect: { 'data-columns': '2' },
+    },
+    {
+      name: 'long copy',
+      html: `<poly-pricing-table label="Plans"></poly-pricing-table>`,
+      subject: 'poly-pricing-table',
+      setup: (find) => {
+        const e0 = find('poly-pricing-table', 0)
+        e0.plans = [
+          {
+            id: 'starter',
+            name: 'Starter',
+            price: '$9',
+            period: 'per month',
+            features: [{ label: 'Five projects' }],
+            action: { label: 'Start', onSelect: () => {} },
+          },
+          {
+            id: 'professional',
+            name: 'Professional services and consulting partnership',
+            price: '¥1,234,567,890',
+            period: 'per seat per month, billed yearly, before the tax your country charges',
+            description:
+              'For an agency that builds for several clients at once and needs every one of them kept apart.',
+            features: [
+              {
+                label:
+                  'Unlimited client workspaces, each with its own members, its own billing and its own audit log',
+              },
+              { label: 'Supercalifragilisticexpialidociously-long-feature-name' },
+            ],
+            action: { label: 'Talk to the partnerships team', onSelect: () => {} },
+            featured: true,
+            badge: 'Recommended for agencies',
+          },
+        ]
+      },
+      expect: { 'data-columns': '2' },
+    },
+    {
+      name: 'names at level 3',
+      html: `<poly-pricing-table label="Plans" heading-level="3"></poly-pricing-table>`,
+      subject: 'poly-pricing-table',
+      setup: (find) => {
+        const e0 = find('poly-pricing-table', 0)
+        e0.plans = [
+          {
+            id: 'free',
+            name: 'Free',
+            price: '$0',
+            period: 'for ever',
+            description: 'For one person trying it out.',
+            features: [
+              { label: 'Three projects' },
+              { label: 'Community support' },
+              { label: 'Single sign-on', included: false },
+            ],
+            action: { label: 'Start for free', onSelect: () => {} },
+          },
+          {
+            id: 'team',
+            name: 'Team',
+            price: '$12',
+            period: 'per seat per month',
+            description: 'For a team that ships together.',
+            features: [
+              { label: 'Unlimited projects' },
+              { label: 'Priority support' },
+              { label: 'Version history for a year' },
+              { label: 'Single sign-on', included: false },
+            ],
+            action: { label: 'Start a trial', onSelect: () => {} },
+            featured: true,
+            badge: 'Most popular',
+          },
+          {
+            id: 'enterprise',
+            name: 'Enterprise',
+            price: 'Custom',
+            description: 'For an organisation with its own rules.',
+            features: [
+              { label: 'Everything in Team' },
+              { label: 'Single sign-on' },
+              { label: 'A named account manager' },
+            ],
+            action: { label: 'Contact sales', onSelect: () => {} },
+          },
+        ]
+      },
+      expect: { 'data-columns': '3' },
+    },
+    {
+      name: 'empty — the page leaves the section out',
+      html: `<poly-pricing-table plans='[]' label="Plans"></poly-pricing-table>`,
+      subject: 'poly-pricing-table',
+      rendersNothing: true,
     },
   ],
 }
