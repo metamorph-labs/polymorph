@@ -149,6 +149,7 @@ and the week draws its days one under another as lists (Phone width, below).
 | today | the day's border `1px solid --pm-accent-bg` · text `--pm-accent-text`: a border and a colour, never a fill, as Calendar's today |
 | lane | one row of `text.xs` line height plus `--pm-space-2` · rows `--pm-space-1` apart · an empty lane keeps its height, so a spanning event stays level across its days |
 | event | `text.xs` quartet · one line, the title ending in an ellipsis · padding-inline `--pm-space-2` · margin-inline `--pm-space-1` · radius `--pm-radius-sm` · start rule `2px` |
+| event on a later day of a span | in the month and the week from `34rem`: the band only, with no margin or rule at its start, so the event reads as one bar · its words are drawn on its first day of each week and stay in every day's element for its name · at phone width every day says them |
 | event neutral | bg `--pm-neutral-subtle` · text `--pm-text-primary` · time `--pm-text-secondary` · rule `--pm-border-strong` |
 | event toned | bg `<tone>.subtle` · title and time `<tone>.text` · rule `<tone>.solid` (`--pm-accent-bg` for accent) |
 | event hovered | bg `<tone>.subtleHover`; neutral, which has no hover step, takes the accent wash: bg `--pm-accent-subtle`, text `--pm-accent-text` |

@@ -551,6 +551,23 @@ button.heading:active {
   background: var(--pm-accent-bg);
 }
 
+/* An event that crosses days says its words once in a week: on its first day there. The days
+   after it draw its band only, so the event reads as one bar and not as an event on each day.
+   The words stay in each day's element, under the clip `conventions/a11y.module.css` uses, so
+   its name is whole wherever a reader lands. At phone width a day is a row of its own and
+   says them. */
+@container (width >= 34rem) {
+  .cell + .cell .event[data-before] > *,
+  .column + .column > .head .event[data-before] > * {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+}
+
 /* phone width ------------------------------------------------------------------ */
 
 @container (width < 34rem) {
