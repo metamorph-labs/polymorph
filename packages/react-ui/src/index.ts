@@ -346,7 +346,13 @@ export type { EmptyStateHeadingLevel, EmptyStateProps } from './structure/EmptyS
 export { ErrorSummary } from './structure/ErrorSummary'
 export type { ErrorSummaryError, ErrorSummaryProps } from './structure/ErrorSummary'
 export { EventCalendar } from './structure/EventCalendar'
-export type { EventCalendarProps } from './structure/EventCalendar'
+export type {
+  EventCalendarEvent,
+  EventCalendarMessages,
+  EventCalendarProps,
+  EventCalendarTone,
+  EventCalendarView,
+} from './structure/EventCalendar'
 export { FeatureGrid } from './structure/FeatureGrid'
 export type { FeatureGridProps } from './structure/FeatureGrid'
 export { FilterBar } from './structure/FilterBar'

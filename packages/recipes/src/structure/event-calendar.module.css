@@ -1,16 +1,670 @@
 /* EventCalendar — `design/components/event-calendar.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
- *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * Two layouts share one stylesheet: the month, a table of days whose events sit in lanes, and
+ * the hours of a week or a day, a grid of day columns whose events sit at their times. The
+ * member writes each event's place as custom properties (its lane, or its start, length and
+ * column as fractions); this file turns them into lengths. The root is a size container, and
+ * below `34rem` the month draws a mark on each day that has events in place of the events, and
+ * the week draws its days one under another as lists, because seven columns of hours do not fit
+ * a phone. Figures are tabular throughout, so dates and times do not shift between digits. */
 
 .root {
+  /* One line of `text.xs` with a step of padding: an event's height in a lane. */
+  --pm-event-calendar-lane-size: calc(
+    var(--pm-text-xs-size) * var(--pm-text-xs-line-height) + var(--pm-space-2)
+  );
+
+  /* An hour's height on the hours. */
+  --pm-event-calendar-hour: var(--pm-space-8);
+
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
+  gap: var(--pm-space-4);
+  min-inline-size: 0;
+}
+
+/* header -------------------------------------------------------------------- */
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--pm-space-3);
+  align-items: center;
+}
+
+/* The period's name, then the spinner while the events load, beside it. */
+.period {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  font-family: var(--pm-text-lg-family);
+  font-size: var(--pm-text-lg-size);
+  font-weight: var(--pm-text-lg-weight);
+  line-height: var(--pm-text-lg-line-height);
+  letter-spacing: var(--pm-text-lg-tracking);
+  color: var(--pm-text-primary);
+  font-variant-numeric: var(--pm-font-numeric);
+}
+
+/* At the header's end, or on a line of their own at the start when they wrap. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pm-space-3);
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.nav {
+  display: flex;
+  gap: var(--pm-space-1);
+  align-items: center;
+}
+
+/* RTL mirrors navigation, as Calendar's header does: the roles still mean previous and next,
+   and their glyphs point the way the period moves. */
+[dir='rtl'] .nav svg {
+  transform: scaleX(-1);
+}
+
+/* events, in every layout ---------------------------------------------------- */
+
+/* One event: a link, a button, or text. A box of the tone's subtle fill with a rule of its
+   solid colour on the start edge, the edge an event continues from not drawn. Tone adds
+   emphasis only; the title says what the event is. */
+.event {
+  composes: focusRing from '../conventions/focus.module.css';
+  composes: stateFeedback from '../conventions/motion.module.css';
+
+  /* Above the day's own target, which covers its cell. */
+  position: relative;
+  z-index: var(--pm-z-raise);
+  display: flex;
+  flex: 1;
+  gap: var(--pm-space-2);
+  align-items: center;
+  min-inline-size: 0;
+  margin: 0 var(--pm-space-1);
+  padding: 0 var(--pm-space-2);
+  overflow: hidden;
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-primary);
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--pm-neutral-subtle);
+  border: 0;
+  border-inline-start: 2px solid var(--pm-border-strong);
+  border-radius: var(--pm-radius-sm);
+}
+
+a.event,
+button.event {
+  cursor: pointer;
+}
+
+/* The neutral wash has no hover step, so a neutral event under the pointer takes the accent
+   wash, which shows where the pointer is, as a Calendar day does. A toned event keeps its
+   tone's colours and takes its tone's hover step, below. */
+a.event:not([data-tone]):hover,
+button.event:not([data-tone]):hover {
+  color: var(--pm-accent-text);
+  background: var(--pm-accent-subtle);
+}
+
+a.event:not([data-tone]):active,
+button.event:not([data-tone]):active {
+  color: var(--pm-accent-text);
+  background: var(--pm-accent-subtle-active);
+}
+
+.event[data-before] {
+  margin-inline-start: 0;
+  border-inline-start-width: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.event[data-after] {
+  margin-inline-end: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.title {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.time {
+  flex: none;
+  color: var(--pm-text-secondary);
+  font-variant-numeric: var(--pm-font-numeric);
+}
+
+/* Tones: the subtle fill, its text colour and its solid rule. */
+
+.event[data-tone='accent'] {
+  color: var(--pm-accent-text);
+  background: var(--pm-accent-subtle);
+  border-inline-start-color: var(--pm-accent-bg);
+}
+
+.event[data-tone='info'] {
+  color: var(--pm-info-text);
+  background: var(--pm-info-subtle);
+  border-inline-start-color: var(--pm-info-solid);
+}
+
+.event[data-tone='success'] {
+  color: var(--pm-success-text);
+  background: var(--pm-success-subtle);
+  border-inline-start-color: var(--pm-success-solid);
+}
+
+.event[data-tone='warning'] {
+  color: var(--pm-warning-text);
+  background: var(--pm-warning-subtle);
+  border-inline-start-color: var(--pm-warning-solid);
+}
+
+.event[data-tone='danger'] {
+  color: var(--pm-danger-text);
+  background: var(--pm-danger-subtle);
+  border-inline-start-color: var(--pm-danger-solid);
+}
+
+.event[data-tone] .time {
+  color: inherit;
+}
+
+a.event[data-tone='accent']:hover,
+button.event[data-tone='accent']:hover,
+a.event[data-tone='accent']:active,
+button.event[data-tone='accent']:active {
+  background: var(--pm-accent-subtle-hover);
+}
+
+a.event[data-tone='info']:hover,
+button.event[data-tone='info']:hover,
+a.event[data-tone='info']:active,
+button.event[data-tone='info']:active {
+  background: var(--pm-info-subtle-hover);
+}
+
+a.event[data-tone='success']:hover,
+button.event[data-tone='success']:hover,
+a.event[data-tone='success']:active,
+button.event[data-tone='success']:active {
+  background: var(--pm-success-subtle-hover);
+}
+
+a.event[data-tone='warning']:hover,
+button.event[data-tone='warning']:hover,
+a.event[data-tone='warning']:active,
+button.event[data-tone='warning']:active {
+  background: var(--pm-warning-subtle-hover);
+}
+
+a.event[data-tone='danger']:hover,
+button.event[data-tone='danger']:hover,
+a.event[data-tone='danger']:active,
+button.event[data-tone='danger']:active {
+  background: var(--pm-danger-subtle-hover);
+}
+
+/* Lanes: a day's events of the month, and the week's events of a whole day, one per row. An
+   event keeps its lane on every day it spans, so a lane a day leaves empty keeps its height. */
+.lanes {
+  --pm-event-calendar-lanes: 1;
+
+  display: grid;
+  grid-auto-rows: var(--pm-event-calendar-lane-size);
+  row-gap: var(--pm-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lane {
+  --pm-event-calendar-lane: 1;
+
+  display: flex;
+  grid-row: var(--pm-event-calendar-lane);
+  min-inline-size: 0;
+}
+
+/* the month ------------------------------------------------------------------ */
+
+.month {
+  inline-size: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: var(--pm-bg-surface);
+}
+
+.month th {
+  padding: var(--pm-space-2) var(--pm-space-1);
+  overflow: hidden;
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-muted);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A day: its number at the top, then its lanes, then how many more. Its height holds the
+   number and three lanes, so a week's rows are as tall as each other. */
+.cell,
+.outside {
+  block-size: calc(
+    var(--pm-space-6) + var(--pm-space-3) + var(--pm-event-calendar-lane-size) * 4 +
+      var(--pm-space-1) * 3
+  );
+  padding: 0 0 var(--pm-space-1);
+  vertical-align: top;
+  border: 1px solid var(--pm-border-subtle);
+}
+
+/* A day of a neighbouring month only holds its column. */
+.outside {
+  background: var(--pm-bg-subtle);
+}
+
+.cell {
+  composes: stateFeedback from '../conventions/motion.module.css';
+  position: relative;
+}
+
+/* The day's control. Its target covers the cell, so the cell is hovered, pressed and focused
+   with it; the events above the target take their own presses. */
+.day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--pm-space-6);
+  block-size: var(--pm-space-6);
+  margin: var(--pm-space-1) var(--pm-space-1) var(--pm-space-1);
+  padding: 0;
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-secondary);
+  cursor: pointer;
+  outline: none;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--pm-radius-pill);
+  font-variant-numeric: var(--pm-font-numeric);
+}
+
+.day::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.cell:has(> .day:hover),
+.cell:has(> .day:active) {
+  background: var(--pm-bg-subtle);
+}
+
+/* The shared mark's tokens on the cell's edge, drawn inside it, because the cells touch. */
+.cell:has(> .day:focus-visible) {
+  outline: var(--pm-focus-width) solid var(--pm-border-focus-solid);
+  outline-offset: calc(var(--pm-focus-width) * -1);
+}
+
+/* Today is a fact, not a choice: a border and a colour on its number, never a fill, as in
+   Calendar. */
+.cell[data-today] > .day {
+  color: var(--pm-accent-text);
+  border-color: var(--pm-accent-bg);
+}
+
+.more {
+  display: block;
+  padding: var(--pm-space-1) var(--pm-space-3) 0;
+  overflow: hidden;
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The mark a day with events draws at a phone's width, in place of its events. */
+.mark {
+  display: none;
+}
+
+/* the hours ------------------------------------------------------------------ */
+
+/* The hours' labels, then one column per day. Each column takes two rows of the grid, its
+   head and its hours, so every head is as tall as the tallest and the hours start level. The
+   grid scrolls, and the heads stick above the hours. */
+.hours {
+  display: grid;
+  grid-template-rows: auto auto;
+  grid-template-columns: var(--pm-space-8);
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  max-block-size: calc(var(--pm-event-calendar-hour) * 10);
+  overflow-y: auto;
+  background: var(--pm-bg-surface);
+  border: 1px solid var(--pm-border-subtle);
+  border-radius: var(--pm-radius-md);
+}
+
+.gutter,
+.column {
+  display: grid;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+  min-inline-size: 0;
+}
+
+.column {
+  border-inline-start: 1px solid var(--pm-border-subtle);
+}
+
+.corner,
+.head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--pm-z-shell);
+  background: var(--pm-bg-surface);
+  border-block-end: 1px solid var(--pm-border-subtle);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-space-2);
+  padding: var(--pm-space-2) 0;
+}
+
+.head .lanes {
+  grid-template-rows: repeat(var(--pm-event-calendar-lanes), var(--pm-event-calendar-lane-size));
+}
+
+/* A day's weekday over its number. In the week it is the button that opens the day. */
+.heading {
+  composes: focusRing from '../conventions/focus.module.css';
+  composes: stateFeedback from '../conventions/motion.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-space-1);
+  align-items: center;
+  align-self: center;
+  padding: var(--pm-space-1) var(--pm-space-3);
+  color: var(--pm-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--pm-radius-md);
+}
+
+button.heading {
+  cursor: pointer;
+}
+
+button.heading:hover,
+button.heading:active {
+  background: var(--pm-bg-subtle);
+}
+
+.weekday {
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-muted);
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--pm-control-height-sm);
+  block-size: var(--pm-control-height-sm);
+  font-family: var(--pm-text-lg-family);
+  font-size: var(--pm-text-lg-size);
+  font-weight: var(--pm-text-lg-weight);
+  line-height: var(--pm-text-lg-line-height);
+  letter-spacing: var(--pm-text-lg-tracking);
+  color: var(--pm-text-primary);
+  border: 1px solid transparent;
+  border-radius: var(--pm-radius-pill);
+  font-variant-numeric: var(--pm-font-numeric);
+}
+
+/* Today, as in the month: a border and a colour, never a fill. */
+.column[data-today] .number {
+  color: var(--pm-accent-text);
+  border-color: var(--pm-accent-bg);
+}
+
+/* The hour labels, each centred on the line of its hour. */
+.clock {
+  display: flex;
+  flex-direction: column;
+}
+
+.hour {
+  position: relative;
+  inset-block-start: calc(var(--pm-text-xs-size) * var(--pm-text-xs-line-height) / -2);
+  flex: none;
+  block-size: var(--pm-event-calendar-hour);
+  padding-inline-end: var(--pm-space-2);
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-muted);
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: var(--pm-font-numeric);
+}
+
+/* A day's hours: one line at each hour, and its events at their times. */
+.body {
+  position: relative;
+  block-size: calc(var(--pm-event-calendar-hour) * 24);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--pm-border-subtle) 0 1px,
+    transparent 1px var(--pm-event-calendar-hour)
+  );
+}
+
+.timed {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* An event's place: its start and length as fractions of the day, and its share of the width
+   among the events it overlaps. It is at least one lane tall, so a short event keeps its
+   title. */
+.slot {
+  --pm-event-calendar-top: 0;
+  --pm-event-calendar-length: 0;
+  --pm-event-calendar-column: 0;
+  --pm-event-calendar-columns: 1;
+
+  position: absolute;
+  inset-block-start: calc(var(--pm-event-calendar-top) * 100%);
+  inset-inline-start: calc(
+    var(--pm-event-calendar-column) / var(--pm-event-calendar-columns) * 100%
+  );
+  display: flex;
+  inline-size: calc(100% / var(--pm-event-calendar-columns));
+  block-size: max(calc(var(--pm-event-calendar-length) * 100%), var(--pm-event-calendar-lane-size));
+  padding: 1px var(--pm-space-1) 1px 0;
+}
+
+.slot > .event {
+  flex-direction: column;
+  gap: 0;
+  align-items: stretch;
+  margin-block: 0;
+  margin-inline: var(--pm-space-1) 0;
+  padding: var(--pm-space-1) var(--pm-space-2);
+  white-space: normal;
+}
+
+/* The title stays whole when a short event cuts its time off. */
+.slot > .event .title,
+.slot > .event .time {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* The current time, across today's hours. */
+.now {
+  --pm-event-calendar-top: 0;
+
+  position: absolute;
+  inset-block-start: calc(var(--pm-event-calendar-top) * 100%);
+  inset-inline: 0;
+  z-index: var(--pm-z-raise);
+  block-size: 2px;
+  pointer-events: none;
+  background: var(--pm-accent-bg);
+}
+
+/* phone width ------------------------------------------------------------------ */
+
+@container (width < 34rem) {
+  .controls {
+    margin-inline-start: 0;
+  }
+
+  /* The month: each day's number, and a mark under it when it holds events. */
+  .cell,
+  .outside {
+    block-size: var(--pm-hit-target);
+    padding: 0;
+  }
+
+  .day {
+    margin: var(--pm-space-1) auto 0;
+  }
+
+  .cell .lanes,
+  .more {
+    display: none;
+  }
+
+  .mark {
+    display: block;
+    inline-size: var(--pm-space-2);
+    block-size: var(--pm-space-2);
+    margin: var(--pm-space-1) auto 0;
+    background: var(--pm-text-muted);
+    border-radius: var(--pm-radius-pill);
+  }
+
+  .cell[data-today] > .mark {
+    background: var(--pm-accent-bg);
+  }
+
+  /* The week: its days one under another, each a list of its events with their times. */
+  .root[data-view='week'] .hours {
+    display: block;
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  .root[data-view='week'] .gutter,
+  .root[data-view='week'] .now {
+    display: none;
+  }
+
+  /* A day is its heading beside its events: the whole-day ones, then the timed ones. */
+  .root[data-view='week'] .column {
+    display: grid;
+    grid-template-columns: var(--pm-space-9) minmax(0, 1fr);
+    gap: var(--pm-space-1) var(--pm-space-3);
+    align-items: start;
+    padding: var(--pm-space-2);
+    border-inline-start: 0;
+  }
+
+  .root[data-view='week'] .column + .column {
+    border-block-start: 1px solid var(--pm-border-subtle);
+  }
+
+  .root[data-view='week'] .head {
+    display: contents;
+  }
+
+  .root[data-view='week'] .heading {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+  }
+
+  .root[data-view='week'] .head .lanes {
+    grid-row: 1;
+    grid-column: 2;
+    grid-template-rows: none;
+  }
+
+  .root[data-view='week'] .lane {
+    grid-row: auto;
+  }
+
+  /* Each day is its own list here, so an event that continues across days is drawn whole on
+     each, with its rule and its corners. */
+  .root[data-view='week'] .lane > .event {
+    margin: 0;
+    border-inline-start-width: 2px;
+    border-radius: var(--pm-radius-sm);
+  }
+
+  .root[data-view='week'] .body {
+    grid-row: 2;
+    grid-column: 2;
+    block-size: auto;
+    background: none;
+  }
+
+  .root[data-view='week'] .timed {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: var(--pm-space-1);
+  }
+
+  .root[data-view='week'] .slot {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    padding: 0;
+  }
+
+  .root[data-view='week'] .slot > .event {
+    flex-direction: row;
+    gap: var(--pm-space-2);
+    justify-content: space-between;
+    margin: 0;
+  }
 }
