@@ -431,7 +431,7 @@ export const UNDRAWN: readonly UndrawnProps[] = [
       'Android’s headings have no level. An Accordion’s triggers, a Card’s title and an ' +
       'EmptyState’s title are headings, and TalkBack moves between them. Card and EmptyState ' +
       'record the level in their identifiers.',
-    android: ['Accordion', 'Card', 'EmptyState'],
+    android: ['Accordion', 'Card', 'EmptyState', 'FeatureGrid'],
   },
   {
     props: ['streaming'],

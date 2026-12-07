@@ -455,6 +455,32 @@ data class PMStrings(
         nextMonth = "Next month",
     ),
     /**
+     * EventCalendar's `messages`: every word the calendar writes itself
+     * (`design/components/event-calendar.md`).
+     */
+    val eventCalendarMessages: PMEventCalendarMessages = PMEventCalendarMessages(
+        today = "Today",
+        previousMonth = "Previous month",
+        nextMonth = "Next month",
+        previousWeek = "Previous week",
+        nextWeek = "Next week",
+        previousDay = "Previous day",
+        nextDay = "Next day",
+        view = "View",
+        month = "Month",
+        week = "Week",
+        day = "Day",
+        allDay = "All day",
+        events = { count -> if (count == 1.0) "${count.toInt()} event" else "${count.toInt()} events" },
+        more = { count -> "${count.toInt()} more" },
+        loading = "Loading events",
+    ),
+    /**
+     * EventCalendar's `messages.events` for a day with none, said after its date
+     * (`design/components/event-calendar.md`).
+     */
+    val eventCalendarNoEvents: String = "no events",
+    /**
      * DatePicker's and DateRangePicker's `messages.showCalendar`: the calendar button's name
      * (`design/components/date-picker.md`).
      */

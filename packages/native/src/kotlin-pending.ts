@@ -12,8 +12,6 @@
  */
 export const KOTLIN_PENDING: readonly string[] = [
   'EmojiPicker',
-  'EventCalendar',
-  'FeatureGrid',
   'Listbox',
   'NotificationCenter',
   'PricingTable',

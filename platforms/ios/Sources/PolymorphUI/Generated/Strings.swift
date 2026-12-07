@@ -775,6 +775,66 @@ enum PMStrings {
       nextMonth: String(localized: "Next month", comment: "The button that shows the month after."))
   }
 
+  /// EventCalendar's `messages`: every word the calendar writes itself
+  /// (`design/components/event-calendar.md`).
+  static var eventCalendarMessages: PMEventCalendarMessages {
+    PMEventCalendarMessages(
+      today: String(
+        localized: "Today",
+        comment: "The button that shows the calendar's period that holds today."),
+      previousMonth: String(
+        localized: "Previous month",
+        comment: "The button that shows the month before, in a calendar of events."),
+      nextMonth: String(
+        localized: "Next month",
+        comment: "The button that shows the month after, in a calendar of events."),
+      previousWeek: String(
+        localized: "Previous week",
+        comment: "The button that shows the week before, in a calendar of events."),
+      nextWeek: String(
+        localized: "Next week",
+        comment: "The button that shows the week after, in a calendar of events."),
+      previousDay: String(
+        localized: "Previous day",
+        comment: "The button that shows the day before, in a calendar of events."),
+      nextDay: String(
+        localized: "Next day",
+        comment: "The button that shows the day after, in a calendar of events."),
+      view: String(
+        localized: "View",
+        comment: "The name of the control that switches a calendar between a month, a week and a day."),
+      month: String(
+        localized: "Month",
+        comment: "The option that shows a calendar a month at a time."),
+      week: String(localized: "Week", comment: "The option that shows a calendar a week at a time."),
+      day: String(localized: "Day", comment: "The option that shows a calendar a day at a time."),
+      allDay: String(
+        localized: "All day",
+        comment: "The name of a day's list of events that last the whole day."),
+      events: { count in
+        String(
+          localized: "%lld events",
+          defaultValue: count == 1 ? "\(Int(count)) event" : "\(Int(count)) events",
+          comment: "How many events a day of a calendar holds, said after its date.")
+      },
+      more: { count in
+        String(
+          localized: "\(Int(count)) more",
+          comment: "How many more events a day of a month holds than it shows.")
+      },
+      loading: String(
+        localized: "Loading events",
+        comment: "The name of a calendar's spinner while its events load."))
+  }
+
+  /// EventCalendar's `messages.events` for a day with none, said after its date
+  /// (`design/components/event-calendar.md`).
+  static var eventCalendarNoEvents: String {
+    String(
+      localized: "no events",
+      comment: "A day of a calendar holds no events, said after its date.")
+  }
+
   /// DatePicker's and DateRangePicker's `messages.showCalendar`: the calendar button's name
   /// (`design/components/date-picker.md`).
   static var datePickerShowCalendar: String {

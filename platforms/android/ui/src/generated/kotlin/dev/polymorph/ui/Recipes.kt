@@ -269,6 +269,54 @@ object PMRecipe {
     val gridWideFrom: Dp get() = PMGeometry.rem * 44
 
     /**
+     * The width below which a FeatureGrid's gaps take the narrow spacing, one step down. 30rem,
+     * from `structure/feature-grid.module.css`.
+     */
+    val featureGridNarrowBelow: Dp get() = PMGeometry.rem * 30
+
+    /**
+     * The width below which an EventCalendar marks the month's days and lists the week's. 34rem,
+     * from `structure/event-calendar.module.css`.
+     */
+    val eventCalendarPhoneBelow: Dp get() = PMGeometry.rem * 34
+
+    /**
+     * How many of an EventCalendar's hours show before the hours scroll: an hour is `space.8`. In
+     * multiples of `space.8`: 10, from `structure/event-calendar.module.css`.
+     */
+    const val eventCalendarHoursShown: Int = 10
+
+    /**
+     * The rule on an EventCalendar event's start edge, in its tone's solid colour. 2px, a dp each,
+     * from `structure/event-calendar.module.css`.
+     */
+    val eventCalendarRule: Dp get() = 2.dp
+
+    /**
+     * The line across today's hours at the current minute. 2px, a dp each, from
+     * `structure/event-calendar.module.css`.
+     */
+    val eventCalendarNowLine: Dp get() = 2.dp
+
+    /**
+     * How many lanes a day of the month draws; a day with more draws one fewer and says how many
+     * more. 3, from `packages/engine/src/dates/event-calendar.ts`.
+     */
+    const val eventCalendarMonthLanes: Int = 3
+
+    /**
+     * The hour an EventCalendar's hours open at, unless an event of the period starts earlier. 8,
+     * from `packages/engine/src/dates/event-calendar.ts`.
+     */
+    const val eventCalendarWorkingHour: Int = 8
+
+    /**
+     * The least length, in minutes, an event on the hours is laid out with. 30, from
+     * `packages/engine/src/dates/event-calendar.ts`.
+     */
+    const val eventCalendarLeastMinutes: Int = 30
+
+    /**
      * A small start or end Drawer's width. In multiples of `space.10`: 4, from
      * `overlays/drawer.module.css`.
      */

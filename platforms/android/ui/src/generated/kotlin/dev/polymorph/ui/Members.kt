@@ -63,6 +63,7 @@ val PMRenderings.names: List<String>
         "DurationInput",
         "EmptyState",
         "ErrorSummary",
+        "FeatureGrid",
         "FileUpload",
         "FilterBar",
         "FormField",
@@ -1590,6 +1591,20 @@ fun PMErrorSummary(
     errors: List<PMErrorSummaryError>,
 ) {
     PMErrorSummary.Render(PMErrorSummaryProps(title = title, errors = errors))
+}
+
+/**
+ * FeatureGrid, drawn by `PMFeatureGrid` from its props given as arguments: the properties of
+ * `PMFeatureGridProps`.
+ */
+@Composable
+fun PMFeatureGrid(
+    features: List<PMFeatureGridItem>,
+    columns: PMFeatureGridColumns? = null,
+    headingLevel: PMFeatureGridHeadingLevel? = null,
+    onNavigate: ((String) -> Unit)? = null,
+) {
+    PMFeatureGrid.Render(PMFeatureGridProps(features = features, columns = columns, headingLevel = headingLevel, onNavigate = onNavigate))
 }
 
 /**
