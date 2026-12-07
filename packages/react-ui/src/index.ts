@@ -254,11 +254,7 @@ export { Tour } from './overlays/Tour'
 export type { TourEnd, TourMessages, TourProps, TourStep, TourTargetProps } from './overlays/Tour'
 export { ToastFormField } from './controls/FormField'
 export { ToggleGroup } from './controls/ToggleGroup'
-export type {
-  ToggleGroupOption,
-  ToggleGroupProps,
-  ToggleGroupSize,
-} from './controls/ToggleGroup'
+export type { ToggleGroupOption, ToggleGroupProps, ToggleGroupSize } from './controls/ToggleGroup'
 export { Toolbar } from './controls/Toolbar'
 export type { ToolbarProps } from './controls/Toolbar'
 export { TransferList } from './controls/TransferList'
