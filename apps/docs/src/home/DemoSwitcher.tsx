@@ -242,7 +242,7 @@ export function DemoSwitcher() {
         <Inline gap={4} justify="between" align="center" wrap>
           <Stack gap={1}>
             <Text>
-              <strong>{demo.kind}</strong>
+              <strong id={`demo-kind-${demo.app}`}>{demo.kind}</strong>
             </Text>
             <Text tone="secondary">{demo.purpose}</Text>
           </Stack>
@@ -252,8 +252,16 @@ export function DemoSwitcher() {
               <Badge variant="outline">{demo.palette}</Badge>
             </Inline>
           ) : (
-            <Link href={address} external variant="button" buttonVariant="outline">
-              {`Open ${demo.name}`}
+            // The words are short because the card names the app beside them, and the name is
+            // the link's description, so a screen reader hears which app opens.
+            <Link
+              href={address}
+              external
+              variant="button"
+              buttonVariant="outline"
+              aria-describedby={`demo-kind-${demo.app}`}
+            >
+              Open
             </Link>
           )}
         </Inline>

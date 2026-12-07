@@ -75,14 +75,9 @@ export function HomePage() {
           title="Build exceptional UI, effortlessly"
           lede="Polymorph gives your agents the UI infrastructure to build web and mobile apps with speed, consistency, and design-system compliance. It encodes your design system, interaction patterns, and accessibility standards—and enforces them on every screen."
           actions={
-            <>
-              <Link variant="button" buttonVariant="solid" size="lg" href="/install">
-                Get started
-              </Link>
-              <Link variant="button" buttonVariant="outline" tone="neutral" size="lg" href="#demos">
-                See the demo apps
-              </Link>
-            </>
+            <Link variant="button" buttonVariant="solid" size="lg" href="/install">
+              Get started
+            </Link>
           }
         />
         <Stack gap={3}>
@@ -95,7 +90,11 @@ export function HomePage() {
         </Stack>
       </Stack>
 
-      <Section id="demos" title="See what agents can build on Polymorph">
+      <Section
+        id="demos"
+        title="See what agents can build on Polymorph"
+        lede="These are demo apps, each one built by an agent from Polymorph’s components and wearing its own look. Try them to get a feel for what you can make."
+      >
         <DemoSwitcher />
       </Section>
 

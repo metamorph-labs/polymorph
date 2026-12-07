@@ -16,7 +16,7 @@ import styles from './demo-frame.module.css'
  * passing by on the way down the page. The whole frame is the button that hands the app over.
  */
 interface DemoFrameProps {
-  /** The product's name, which the frame and its button are named by. */
+  /** The product's name, which the frame is named by. */
   name: string
   /** The app's address under the site, or `null` where the demos were not built. */
   src: string | null
@@ -85,7 +85,7 @@ export function DemoFrame({ name, src, image, alt, asked = 0 }: DemoFrameProps) 
       ) : null}
       {loaded && !handed ? (
         <button type="button" data-demo="" className={styles.cover} onClick={() => setHanded(true)}>
-          <span className={styles.hint}>Use {name} here</span>
+          <span className={styles.hint}>Use the app here</span>
         </button>
       ) : null}
     </div>
