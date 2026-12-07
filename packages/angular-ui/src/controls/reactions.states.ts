@@ -8,17 +8,76 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { Reactions } from './Reactions'
+import { CommentThread } from '../structure/CommentThread'
+import { CommentThreadComment } from '../structure/CommentThreadComment'
+import { Reactions, type ReactionsProps } from './Reactions'
+import { Text } from '../structure/Text'
 
 /** Reactions's entries, the one `entry` names. */
 @Component({
   selector: 'pm-reactions-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [Reactions, Overrides],
+  imports: [CommentThread, CommentThreadComment, Reactions, Text, Overrides],
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-reactions
 label="Reactions"
+[reactions]="e1()"
+(toggle)="e2()($event)"
+[pmOverrides]="overrides()"
+></pm-reactions>}
+@case (1) {<pm-reactions
+label="Reactions"
+[reactions]="e3()"
+(toggle)="e4()($event)"
+[pmOverrides]="overrides()"
+></pm-reactions>}
+@case (2) {<pm-reactions
+label="Reactions"
+[reactions]="e5()"
+(toggle)="e6()($event)"
+[pmOverrides]="overrides()"
+></pm-reactions>}
+@case (3) {<pm-reactions
+label="Reactions"
+[reactions]="e7()"
+(toggle)="e8()($event)"
+[pmOverrides]="overrides()"
+></pm-reactions>}
+@case (4) {<pm-reactions
+label="Reactions"
+[reactions]="e9()"
+[pmOverrides]="overrides()"
+></pm-reactions>}
+@case (5) {<pm-reactions
+label="Reactions"
+[reactions]="e10()"
+(toggle)="e11()($event)"
+[disabled]="e12()"
+[pmOverrides]="overrides()"
+></pm-reactions>}
+@case (6) {<pm-comment-thread
+label="Comments"
+><li
+pmCommentThreadComment
+[author]="'Ana Ruiz'"
+><ng-container ngProjectAs="[slot=time]">2 hours ago</ng-container>
+<pm-text>The release notes are ready for a last read.</pm-text>
+<pm-reactions
+label="Reactions"
+[reactions]="e13()"
+(toggle)="e14()($event)"
+></pm-reactions></li></pm-comment-thread>}
+@case (7) {<pm-reactions
+label="Reaktionen"
+[reactions]="e15()"
+(toggle)="e16()($event)"
+[messages]="e17()"
+[pmOverrides]="overrides()"
+></pm-reactions>}
+@case (8) {<pm-reactions
+label="Reactions"
+[reactions]="e18()"
 [pmOverrides]="overrides()"
 ></pm-reactions>}
 }`,
@@ -26,10 +85,145 @@ label="Reactions"
 export class ReactionsStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1(): ReactionsProps['reactions'] {
+    return [
+      { emoji: '👍', count: 3, reacted: true },
+      { emoji: '🎉', count: 1 },
+      { emoji: '👀', count: 2 },
+    ]
+  }
+
+  protected e2() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e3(): ReactionsProps['reactions'] {
+    return [
+      { emoji: '👍', count: 3, reacted: true, names: ['You', 'Ana Ruiz', 'Ben Okafor'] },
+      { emoji: '🎉', count: 7, names: ['Ana Ruiz', 'Chen Wei'] },
+    ]
+  }
+
+  protected e4() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e5(): ReactionsProps['reactions'] {
+    return [
+      { emoji: '👍', count: 1204, reacted: true },
+      { emoji: '❤️', count: 128 },
+      { emoji: '😂', count: 42 },
+      { emoji: '🎉', count: 12, reacted: true },
+      { emoji: '😮', count: 9 },
+      { emoji: '😢', count: 3 },
+      { emoji: '🙏', count: 2 },
+      { emoji: '👀', count: 1 },
+      { emoji: '🚀', count: 1 },
+      { emoji: '💯', count: 1 },
+    ]
+  }
+
+  protected e6() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e7(): ReactionsProps['reactions'] {
+    return []
+  }
+
+  protected e8() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e9(): ReactionsProps['reactions'] {
+    return [
+      { emoji: '👍', count: 3, reacted: true },
+      { emoji: '🎉', count: 1 },
+      { emoji: '👀', count: 2 },
+    ]
+  }
+
+  protected e10(): ReactionsProps['reactions'] {
+    return [
+      { emoji: '👍', count: 3, reacted: true },
+      { emoji: '🎉', count: 1 },
+      { emoji: '👀', count: 2 },
+    ]
+  }
+
+  protected e11() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e12(): ReactionsProps['disabled'] {
+    return true
+  }
+
+  protected e13(): ReactionsProps['reactions'] {
+    return [
+      { emoji: '👍', count: 3, reacted: true },
+      { emoji: '🎉', count: 1 },
+      { emoji: '👀', count: 2 },
+    ]
+  }
+
+  protected e14() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e15(): ReactionsProps['reactions'] {
+    return [
+      { emoji: '👍', count: 3, reacted: true },
+      { emoji: '🎉', count: 1 },
+      { emoji: '👀', count: 2 },
+    ]
+  }
+
+  protected e16() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e17(): ReactionsProps['messages'] {
+    return {
+      categories: 'Emoji-Kategorien',
+      smileys: 'Smileys und Emotionen',
+      people: 'Menschen und Körper',
+      animals: 'Tiere und Natur',
+      food: 'Essen und Trinken',
+      travel: 'Reisen und Orte',
+      activities: 'Aktivitäten',
+      objects: 'Objekte',
+      symbols: 'Symbole und Flaggen',
+      reaction: (emoji: string, count: number, reacted: boolean) =>
+        reacted
+          ? `${count} ${count === 1 ? 'Person hat' : 'Personen haben'} mit ${emoji} reagiert, auch du`
+          : `${count} ${count === 1 ? 'Person hat' : 'Personen haben'} mit ${emoji} reagiert`,
+      names: (names: readonly string[], count: number) =>
+        count > names.length
+          ? `${names.join(', ')} und ${count - names.length} weitere`
+          : names.join(', '),
+      add: 'Reaktion hinzufügen',
+    }
+  }
+
+  protected e18(): ReactionsProps['reactions'] {
+    return []
+  }
 }
 
 export const states: ComponentStates = {
   component: 'Reactions',
   fixture: ReactionsStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    { name: "a message's reactions — the first the reader's own", expect: { role: 'group' } },
+    { name: 'who reacted — names in a tip' },
+    { name: 'many — the row wraps' },
+    { name: 'none yet — the add button alone' },
+    { name: 'read-only — shown, with no way to react' },
+    { name: 'disabled', expect: { 'data-disabled': '' } },
+    { name: 'under a comment' },
+    { name: 'messages — the words in German' },
+    { name: 'nothing to show — read-only and empty', rendersNothing: true },
+  ],
 }

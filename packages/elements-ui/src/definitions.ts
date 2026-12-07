@@ -1162,8 +1162,8 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-emoji-picker': {
     tag: 'poly-emoji-picker',
     member: 'EmojiPicker',
-    props: { label: 'string' },
-    events: {},
+    props: { categories: 'json', label: 'string', messages: 'json' },
+    events: { onSelect: { type: 'poly-select' } },
     slots: [],
   },
   'poly-phone-input': {
@@ -1904,8 +1904,8 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-reactions': {
     tag: 'poly-reactions',
     member: 'Reactions',
-    props: { label: 'string' },
-    events: {},
+    props: { disabled: 'boolean', label: 'string', messages: 'property', reactions: 'json' },
+    events: { onToggle: { type: 'poly-toggle', listened: true } },
     slots: [],
   },
   'poly-table': {

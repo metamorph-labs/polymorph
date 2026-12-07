@@ -11,13 +11,16 @@ import Reactions, { type ReactionsProps } from '@polymorph/solid-ui/controls/Rea
 export const definition: ElementDefinition = {
   tag: 'poly-reactions',
   member: 'Reactions',
-  props: { label: 'string' },
-  events: {},
+  props: { disabled: 'boolean', label: 'string', messages: 'property', reactions: 'json' },
+  events: { onToggle: { type: 'poly-toggle', listened: true } },
   slots: [],
 }
 
 /** The `<poly-reactions>` element. */
-export type PolyReactionsElement = MemberElement<ReactionsProps, 'label'>
+export type PolyReactionsElement = MemberElement<
+  ReactionsProps,
+  'disabled' | 'label' | 'messages' | 'reactions'
+>
 
 export const PolyReactions = define(definition, Reactions)
 

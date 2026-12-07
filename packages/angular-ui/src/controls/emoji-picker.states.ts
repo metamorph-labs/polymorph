@@ -8,7 +8,7 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { EmojiPicker } from './EmojiPicker'
+import { EmojiPicker, type EmojiPickerProps } from './EmojiPicker'
 
 /** EmojiPicker's entries, the one `entry` names. */
 @Component({
@@ -18,7 +18,32 @@ import { EmojiPicker } from './EmojiPicker'
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-emoji-picker
-label="EmojiPicker"
+label="Choose an emoji"
+(select)="e1()($event)"
+[pmOverrides]="overrides()"
+></pm-emoji-picker>}
+@case (1) {<pm-emoji-picker
+label="Choose a reaction"
+[categories]="e2()"
+(select)="e3()($event)"
+[pmOverrides]="overrides()"
+></pm-emoji-picker>}
+@case (2) {<pm-emoji-picker
+label="Choose a status"
+[categories]="e4()"
+(select)="e5()($event)"
+[pmOverrides]="overrides()"
+></pm-emoji-picker>}
+@case (3) {<pm-emoji-picker
+label="Emoji auswählen"
+[messages]="e6()"
+(select)="e7()($event)"
+[pmOverrides]="overrides()"
+></pm-emoji-picker>}
+@case (4) {<pm-emoji-picker
+label="Choose an emoji"
+[categories]="e8()"
+(select)="e9()($event)"
 [pmOverrides]="overrides()"
 ></pm-emoji-picker>}
 }`,
@@ -26,10 +51,75 @@ label="EmojiPicker"
 export class EmojiPickerStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e2(): EmojiPickerProps['categories'] {
+    return [
+      {
+        id: 'quick',
+        label: 'Quick reactions',
+        emojis: ['👍', '❤️', '😂', '🎉', '😮', '😢', '🙏', '👀'],
+      },
+    ]
+  }
+
+  protected e3() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e4(): EmojiPickerProps['categories'] {
+    return [
+      { id: 'status', label: 'Status', emojis: ['✅', '🚧', '⏳', '❌', '🔥', '🚀'] },
+      {
+        id: 'feelings',
+        label: 'Feelings',
+        emojis: ['👍', '👎', '❤️', '😂', '😮', '😢', '🙏', '👀', '💯'],
+      },
+    ]
+  }
+
+  protected e5() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e6(): EmojiPickerProps['messages'] {
+    return {
+      categories: 'Emoji-Kategorien',
+      smileys: 'Smileys und Emotionen',
+      people: 'Menschen und Körper',
+      animals: 'Tiere und Natur',
+      food: 'Essen und Trinken',
+      travel: 'Reisen und Orte',
+      activities: 'Aktivitäten',
+      objects: 'Objekte',
+      symbols: 'Symbole und Flaggen',
+    }
+  }
+
+  protected e7() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e8(): EmojiPickerProps['categories'] {
+    return []
+  }
+
+  protected e9() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
 }
 
 export const states: ComponentStates = {
   component: 'EmojiPicker',
   fixture: EmojiPickerStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    { name: 'every emoji — the built-in table in eight categories', expect: { role: 'group' } },
+    { name: "a product's short list — one group, no categories" },
+    { name: "a product's own groups" },
+    { name: 'messages — the words in German' },
+    { name: 'empty — no emoji to offer', rendersNothing: true },
+  ],
 }

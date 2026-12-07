@@ -14,8 +14,74 @@ export const states: ComponentStates = {
   component: 'EmojiPicker',
   entries: [
     {
-      name: 'default',
-      render: (overrides = {}) => h(EmojiPicker, { label: 'EmojiPicker', ...overrides }),
+      name: 'every emoji — the built-in table in eight categories',
+      render: (overrides = {}) =>
+        h(EmojiPicker, { label: 'Choose an emoji', onSelect: () => undefined, ...overrides }),
+      expect: { role: 'group' },
+    },
+    {
+      name: "a product's short list — one group, no categories",
+      render: (overrides = {}) =>
+        h(EmojiPicker, {
+          label: 'Choose a reaction',
+          categories: [
+            {
+              id: 'quick',
+              label: 'Quick reactions',
+              emojis: ['👍', '❤️', '😂', '🎉', '😮', '😢', '🙏', '👀'],
+            },
+          ],
+          onSelect: () => undefined,
+          ...overrides,
+        }),
+    },
+    {
+      name: "a product's own groups",
+      render: (overrides = {}) =>
+        h(EmojiPicker, {
+          label: 'Choose a status',
+          categories: [
+            { id: 'status', label: 'Status', emojis: ['✅', '🚧', '⏳', '❌', '🔥', '🚀'] },
+            {
+              id: 'feelings',
+              label: 'Feelings',
+              emojis: ['👍', '👎', '❤️', '😂', '😮', '😢', '🙏', '👀', '💯'],
+            },
+          ],
+          onSelect: () => undefined,
+          ...overrides,
+        }),
+    },
+    {
+      name: 'messages — the words in German',
+      render: (overrides = {}) =>
+        h(EmojiPicker, {
+          label: 'Emoji auswählen',
+          messages: {
+            categories: 'Emoji-Kategorien',
+            smileys: 'Smileys und Emotionen',
+            people: 'Menschen und Körper',
+            animals: 'Tiere und Natur',
+            food: 'Essen und Trinken',
+            travel: 'Reisen und Orte',
+            activities: 'Aktivitäten',
+            objects: 'Objekte',
+            symbols: 'Symbole und Flaggen',
+          },
+          onSelect: () => undefined,
+          ...overrides,
+        }),
+    },
+    {
+      name: 'empty — no emoji to offer',
+      render: (overrides = {}) =>
+        h(EmojiPicker, {
+          label: 'Choose an emoji',
+          categories: [],
+          onSelect: () => undefined,
+          ...overrides,
+        }),
+      rendersNothing: true,
     },
   ],
 }

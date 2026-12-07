@@ -11,13 +11,16 @@ import EmojiPicker, { type EmojiPickerProps } from '@polymorph/solid-ui/controls
 export const definition: ElementDefinition = {
   tag: 'poly-emoji-picker',
   member: 'EmojiPicker',
-  props: { label: 'string' },
-  events: {},
+  props: { categories: 'json', label: 'string', messages: 'json' },
+  events: { onSelect: { type: 'poly-select' } },
   slots: [],
 }
 
 /** The `<poly-emoji-picker>` element. */
-export type PolyEmojiPickerElement = MemberElement<EmojiPickerProps, 'label'>
+export type PolyEmojiPickerElement = MemberElement<
+  EmojiPickerProps,
+  'categories' | 'label' | 'messages'
+>
 
 export const PolyEmojiPicker = define(definition, EmojiPicker)
 
