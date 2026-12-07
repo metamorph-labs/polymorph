@@ -530,7 +530,7 @@ export type { TourEnd, TourMessages, TourProps, TourStep } from './overlays/Tour
 export { TourTarget } from './overlays/TourTarget'
 export type { TourTargetProps } from './overlays/TourTarget'
 export { TransferList } from './controls/TransferList'
-export type { TransferListProps } from './controls/TransferList'
+export type { TransferListMessages, TransferListProps } from './controls/TransferList'
 export { Tree } from './structure/Tree'
 export type { TreeItem, TreeMessages, TreeProps } from './structure/Tree'
 export { Treemap } from './charts/Treemap'

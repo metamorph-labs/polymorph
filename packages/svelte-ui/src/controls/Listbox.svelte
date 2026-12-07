@@ -51,7 +51,8 @@ export interface ListboxProps {
    */
   name?: string
   /**
-   * Called with the value a person chooses. Choosing the chosen option again calls nothing.
+   * Called with the value a person chooses, or with `multiple` the chosen values in options
+   * order. Choosing the chosen option again calls nothing.
    */
   onChange?: ((value: string) => void) | ((values: string[]) => void)
   /**
@@ -63,7 +64,8 @@ export interface ListboxProps {
    */
   size?: 'sm' | 'md' | 'lg'
   /**
-   * The chosen option's value. Controlled when given, and `null` chooses nothing.
+   * The chosen option's value, or with `multiple` the chosen values. Controlled when given, and
+   * `null` chooses nothing.
    */
   value?: string | null | string[]
 }
@@ -295,6 +297,11 @@ const focusIn = $derived((event: FocusEvent) => {
   at = Math.max(0, optionsOf(box).indexOf(option))
   rove(box, option)
 })
+const focusOut = $derived((event: FocusEvent) => {
+  const box = list as HTMLElement | null
+  const to = event.relatedTarget
+  if (box !== null && to instanceof Node && !box.contains(to)) held = false
+})
 const keyDown = $derived((event: KeyboardEvent) => {
   const box = list as HTMLElement | null
   const here =
@@ -465,6 +472,7 @@ onDestroy(() => release2?.())
       tabindex={((empty && !disabled) ? '0' : undefined) as never}
       data-listbox-part="list"
       onfocusin={(event) => { focusIn(event) }}
+      onfocusout={(event) => { focusOut(event) }}
       onkeydown={(event) => { keyDown(event) }}
       onclick={(event) => { press(event) }}
       >{#each rows as row (row.key)

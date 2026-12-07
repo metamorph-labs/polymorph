@@ -137,28 +137,6 @@
   color: var(--pm-text-secondary);
 }
 
-/* sizes: the option's type step follows the field's size, as Select's items
-   follow its trigger. */
-.root[data-size='sm'] {
-  font-family: var(--pm-text-xs-family);
-  font-size: var(--pm-text-xs-size);
-  font-weight: var(--pm-text-xs-weight);
-  line-height: var(--pm-text-xs-line-height);
-  letter-spacing: var(--pm-text-xs-tracking);
-}
-
-.root[data-size='lg'] {
-  font-family: var(--pm-text-md-family);
-  font-size: var(--pm-text-md-size);
-  font-weight: var(--pm-text-md-weight);
-  line-height: var(--pm-text-md-line-height);
-  letter-spacing: var(--pm-text-md-tracking);
-}
-
-.root[data-size='lg'] .option {
-  min-block-size: var(--pm-control-height-md);
-}
-
 /* option states ------------------------------------------------------------- */
 
 /* The focus mark on the option's own edge, drawn inside it: options sit close
@@ -193,6 +171,28 @@
 .option[data-disabled] .description,
 .option[data-disabled] .check {
   color: var(--pm-text-disabled);
+}
+
+/* sizes: the option's type step follows the field's size, as Select's items
+   follow its trigger. */
+.root[data-size='sm'] {
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+}
+
+.root[data-size='lg'] {
+  font-family: var(--pm-text-md-family);
+  font-size: var(--pm-text-md-size);
+  font-weight: var(--pm-text-md-weight);
+  line-height: var(--pm-text-md-line-height);
+  letter-spacing: var(--pm-text-md-tracking);
+}
+
+.root[data-size='lg'] .option {
+  min-block-size: var(--pm-control-height-md);
 }
 
 /* field states -------------------------------------------------------------- */

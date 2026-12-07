@@ -160,7 +160,10 @@ const REGIONS: Option[] = [
 ].map((label) => ({ value: label.toLowerCase().replace(/\W+/g, '-'), label }))
 
 const LONG: Option[] = [
-  { value: 'programme', label: 'Customer support operations for Europe, the Middle East and Africa' },
+  {
+    value: 'programme',
+    label: 'Customer support operations for Europe, the Middle East and Africa',
+  },
   {
     value: 'archive',
     label: 'ticket-export-eu-west-1-production-customer-support-archive',
@@ -279,6 +282,10 @@ export default describeMember({
     find: "(found: HTMLElement[], here: HTMLElement, key: string): HTMLElement | null => { const time = Date.now(); typed = time - typedAt > 500 ? key : typed + key; typedAt = time; const repeated = [...typed].every((letter) => letter === typed[0]); const letters = repeated ? (typed[0] ?? '') : typed; const from = found.indexOf(here); const start = repeated || from < 0 ? from + 1 : from; return [...found.slice(start), ...found.slice(0, start)].find((option) => labelOf(option).startsWith(letters)) ?? null }",
     // Focus says where the stop is, so a press and a key end in the same state.
     focusIn: `(event: FocusEvent) => { ${LIST}; const option = event.target instanceof Element ? event.target.closest<HTMLElement>('${ENABLED}') : null; if (box === null || option === null) return; held = true; placed = true; at = Math.max(0, optionsOf(box).indexOf(option)); rove(box, option) }`,
+    // Focus that a person or the page moves to another element is no longer the list's to keep,
+    // so a later change that removes the option it was on does not pull it back. Focus that goes
+    // nowhere is kept: a browser blurs an option the change removes, with no element to go to.
+    focusOut: `(event: FocusEvent) => { ${LIST}; const to = event.relatedTarget; if (box !== null && to instanceof Node && !box.contains(to)) held = false }`,
     keyDown: `(event: KeyboardEvent) => {
       ${LIST}
       const here = event.target instanceof Element ? event.target.closest<HTMLElement>('${ENABLED}') : null
@@ -425,54 +432,50 @@ export default describeMember({
           },
           on: {
             focusin: run('focusIn($event)'),
+            focusout: run('focusOut($event)'),
             keydown: run('keyDown($event)'),
             click: run('press($event)'),
           },
         },
         [
-          each(
-            'rows',
-            'row',
-            'row.key',
-            [
-              cond(
-                'row.heading !== null',
-                [
-                  // The heading names the group, so its options are announced under it.
-                  el(
-                    'li',
-                    {
-                      part: 'group',
-                      class: ['group'],
-                      attrs: { role: lit('presentation'), 'data-listbox-part': lit('group') },
-                    },
-                    [
-                      el(
-                        'span',
-                        {
-                          class: ['groupLabel'],
-                          attrs: { id: '`${uid}-group-${row.at}`', role: lit('presentation') },
+          each('rows', 'row', 'row.key', [
+            cond(
+              'row.heading !== null',
+              [
+                // The heading names the group, so its options are announced under it.
+                el(
+                  'li',
+                  {
+                    part: 'group',
+                    class: ['group'],
+                    attrs: { role: lit('presentation'), 'data-listbox-part': lit('group') },
+                  },
+                  [
+                    el(
+                      'span',
+                      {
+                        class: ['groupLabel'],
+                        attrs: { id: '`${uid}-group-${row.at}`', role: lit('presentation') },
+                      },
+                      [text('row.heading')],
+                    ),
+                    el(
+                      'ul',
+                      {
+                        class: ['groupList'],
+                        attrs: {
+                          role: lit('group'),
+                          'aria-labelledby': '`${uid}-group-${row.at}`',
                         },
-                        [text('row.heading')],
-                      ),
-                      el(
-                        'ul',
-                        {
-                          class: ['groupList'],
-                          attrs: {
-                            role: lit('group'),
-                            'aria-labelledby': '`${uid}-group-${row.at}`',
-                          },
-                        },
-                        [each('row.options', 'option', 'option.value', [optionNode('option')])],
-                      ),
-                    ],
-                  ),
-                ],
-                [each('row.options', 'option', 'option.value', [optionNode('option')])],
-              ),
-            ],
-          ),
+                      },
+                      [each('row.options', 'option', 'option.value', [optionNode('option')])],
+                    ),
+                  ],
+                ),
+              ],
+              [each('row.options', 'option', 'option.value', [optionNode('option')])],
+            ),
+          ]),
         ],
       ),
       cond('empty', [

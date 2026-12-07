@@ -73,7 +73,8 @@ export interface ListboxProps {
    */
   size?: 'sm' | 'md' | 'lg'
   /**
-   * The chosen option's value. Controlled when given, and `null` chooses nothing.
+   * The chosen option's value, or with `multiple` the chosen values. Controlled when given, and
+   * `null` chooses nothing.
    */
   value?: string | null | string[]
 }
@@ -108,8 +109,9 @@ role="listbox"
 [attr.tabindex]="e14()"
 data-listbox-part="list"
 (focusin)="h1($event)"
-(keydown)="h2($event)"
-(click)="h3($event)"
+(focusout)="h2($event)"
+(keydown)="h3($event)"
+(click)="h4($event)"
 [pmRef]="list"
 >@for (row of e15(); track e16(row)) {@if (e17(row)) {<!-- group -->
 <li
@@ -242,11 +244,13 @@ export class Listbox {
     transform: (value: ListboxProps['size']) => (value === undefined ? 'md' : value),
   })
   /**
-   * The chosen option's value. Controlled when given, and `null` chooses nothing.
+   * The chosen option's value, or with `multiple` the chosen values. Controlled when given, and
+   * `null` chooses nothing.
    */
   readonly value = input<ListboxProps['value']>(undefined)
   /**
-   * Called with the value a person chooses. Choosing the chosen option again calls nothing.
+   * Called with the value a person chooses, or with `multiple` the chosen values in options
+   * order. Choosing the chosen option again calls nothing.
    */
   readonly onChange = output<string | string[]>({ alias: 'change' })
   protected readonly $ = useMember({
@@ -496,6 +500,11 @@ export class Listbox {
     this.at.value = Math.max(0, this.optionsOf.value(box).indexOf(option))
     this.rove.value(box, option)
   })
+  protected readonly focusOut = derived(() => (event: FocusEvent) => {
+    const box = this.list.value as HTMLElement | null
+    const to = event.relatedTarget
+    if (box !== null && to instanceof Node && !box.contains(to)) this.held.value = false
+  })
   protected readonly keyDown = derived(() => (event: KeyboardEvent) => {
     const box = this.list.value as HTMLElement | null
     const here =
@@ -646,11 +655,15 @@ export class Listbox {
     this.focusIn.value($event)
   }
 
-  protected h2($event: KeyboardEvent): void {
+  protected h2($event: FocusEvent): void {
+    this.focusOut.value($event)
+  }
+
+  protected h3($event: KeyboardEvent): void {
     this.keyDown.value($event)
   }
 
-  protected h3($event: MouseEvent): void {
+  protected h4($event: MouseEvent): void {
     this.press.value($event)
   }
 

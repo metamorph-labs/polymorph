@@ -59,7 +59,8 @@ export interface ListboxProps {
    */
   size?: 'sm' | 'md' | 'lg'
   /**
-   * The chosen option's value. Controlled when given, and `null` chooses nothing.
+   * The chosen option's value, or with `multiple` the chosen values. Controlled when given, and
+   * `null` chooses nothing.
    */
   value?: string | null | string[]
 }
@@ -282,6 +283,11 @@ const focusIn = computed(() => (event: FocusEvent) => {
   at.value = Math.max(0, optionsOf.value(box).indexOf(option))
   rove.value(box, option)
 })
+const focusOut = computed(() => (event: FocusEvent) => {
+  const box = list.value as HTMLElement | null
+  const to = event.relatedTarget
+  if (box !== null && to instanceof Node && !box.contains(to)) held.value = false
+})
 const keyDown = computed(() => (event: KeyboardEvent) => {
   const box = list.value as HTMLElement | null
   const here =
@@ -456,6 +462,7 @@ onBeforeUnmount(() => release2?.())
       :tabindex="empty && !disabled ? '0' : undefined"
       data-listbox-part="list"
       @focusin="focusIn($event)"
+      @focusout="focusOut($event)"
       @keydown="keyDown($event)"
       @click="press($event)"
     >

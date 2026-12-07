@@ -11,13 +11,41 @@ import TransferList, { type TransferListProps } from '@polymorph/solid-ui/contro
 export const definition: ElementDefinition = {
   tag: 'poly-transfer-list',
   member: 'TransferList',
-  props: { label: 'string' },
-  events: {},
+  props: {
+    'aria-describedby': 'string',
+    'aria-label': 'string',
+    'aria-labelledby': 'string',
+    'aria-required': 'boolean',
+    defaultValue: 'json',
+    disabled: 'boolean',
+    id: 'string',
+    invalid: 'boolean',
+    messages: 'json',
+    name: 'string',
+    options: 'json',
+    value: 'json',
+  },
+  events: { onChange: { type: 'poly-change' } },
   slots: [],
+  controlled: { value: 'onChange' },
 }
 
 /** The `<poly-transfer-list>` element. */
-export type PolyTransferListElement = MemberElement<TransferListProps, 'label'>
+export type PolyTransferListElement = MemberElement<
+  TransferListProps,
+  | 'aria-describedby'
+  | 'aria-label'
+  | 'aria-labelledby'
+  | 'aria-required'
+  | 'defaultValue'
+  | 'disabled'
+  | 'id'
+  | 'invalid'
+  | 'messages'
+  | 'name'
+  | 'options'
+  | 'value'
+>
 
 export const PolyTransferList = define(definition, TransferList)
 

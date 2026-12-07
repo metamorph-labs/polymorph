@@ -271,7 +271,9 @@
       "status": "native"
     },
     "Listbox": {
-      "status": "native"
+      "status": "native",
+      "as": "a List of rows, each with a checkmark while chosen",
+      "reason": "A SwiftUI List with selection is the platform’s own open list of choices, as in Settings, so the web’s field box and keys do not apply."
     },
     "ListPage": {
       "status": "native"
@@ -541,7 +543,9 @@
       "as": "a sheet per step, pointing at no part of the screen"
     },
     "TransferList": {
-      "status": "native"
+      "status": "absent",
+      "reason": "Two lists side by side do not fit an iPhone, and stacked they put the list a person chooses from a scroll away from the commands and the result. iOS offers a choice of several as a checklist, which MultiSelect draws.",
+      "substitute": "MultiSelect"
     },
     "Tree": {
       "status": "native",

@@ -2,7 +2,13 @@
 
 import { useId, useRef, useState } from 'react'
 
-import { type ControlKind, type ControlSize, Icon, memberAttr, useAgentMember } from '@polymorph/react'
+import {
+  type ControlKind,
+  type ControlSize,
+  Icon,
+  memberAttr,
+  useAgentMember,
+} from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/listbox.module.css'
 import { useListboxKeyboard } from './listbox-keyboard'
 
@@ -66,10 +72,16 @@ interface ListboxBaseProps {
 
 export interface SingleListboxProps extends ListboxBaseProps {
   multiple?: false
-  /** The chosen option's value. Controlled when given, and `null` chooses nothing. */
+  /**
+   * The chosen option's value, or with `multiple` the chosen values. Controlled when given, and
+   * `null` chooses nothing.
+   */
   value?: string | null
   defaultValue?: string | null
-  /** Called with the value a person chooses. Choosing the chosen option again calls nothing. */
+  /**
+   * Called with the value a person chooses, or with `multiple` the chosen values in options order.
+   * Choosing the chosen option again calls nothing.
+   */
   onChange?: (value: string) => void
 }
 
@@ -284,11 +296,7 @@ export function Listbox(props: ListboxProps) {
               <span className={styles.groupLabel} id={`${uid}-group-${at}`} role="presentation">
                 {entry.label}
               </span>
-              <ul
-                className={styles.groupList}
-                role="group"
-                aria-labelledby={`${uid}-group-${at}`}
-              >
+              <ul className={styles.groupList} role="group" aria-labelledby={`${uid}-group-${at}`}>
                 {entry.options.map(renderOption)}
               </ul>
             </li>

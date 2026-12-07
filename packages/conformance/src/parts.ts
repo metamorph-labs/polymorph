@@ -215,6 +215,15 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     option: ':scope [data-member="listbox"] [data-listbox-option]',
     selected: ':scope [data-member="listbox"] [data-listbox-option][data-selected]',
   },
+  TransferList: {
+    available: ':scope [data-transfer-list-part="available"] [data-listbox-part="list"]',
+    chosen: ':scope [data-transfer-list-part="chosen"] [data-listbox-part="list"]',
+    option: ':scope [data-transfer-list-part="available"] [data-listbox-option]',
+    add: ':scope [data-transfer-list-part="add"] button',
+    'add-all': ':scope [data-transfer-list-part="add-all"] button',
+    remove: ':scope [data-transfer-list-part="remove"] button',
+    'remove-all': ':scope [data-transfer-list-part="remove-all"] button',
+  },
   SegmentedControl: {
     segment: ':scope [data-member="segmented-control"] > button',
   },
@@ -681,6 +690,7 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   CheckboxGroup: ['onChange'],
   // Enter in a list of several choices is the page's, and changes no choice.
   Listbox: ['onChange'],
+  TransferList: ['onChange'],
   ChoiceCard: ['onChange'],
   Alert: ['onDismiss'],
   Banner: ['onDismiss'],

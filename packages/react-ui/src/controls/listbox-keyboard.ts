@@ -218,6 +218,16 @@ export function useListboxKeyboard(ref: RefObject<HTMLElement | null>, actions: 
       rove(list, option)
     },
 
+    // Focus that a person or the page moves to another element is no longer the list's to keep,
+    // so a later render that removes the option it was on does not pull it back. Focus that
+    // goes nowhere is kept: a browser blurs an option the render removes, with no element to go
+    // to.
+    onBlur(event: FocusEvent<HTMLElement>) {
+      const list = ref.current
+      const to = event.relatedTarget
+      if (list !== null && to instanceof Node && !list.contains(to)) model.current.held = false
+    },
+
     onKeyDown(event: KeyboardEvent<HTMLElement>) {
       const list = ref.current
       const here = (event.target as Element).closest<HTMLElement>(ENABLED)

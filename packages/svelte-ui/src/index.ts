@@ -592,7 +592,7 @@ export const Tour = /* @__PURE__ */ Object.assign(TourRoot, { Target: TourTarget
 export type { TourTargetProps } from './overlays/TourTarget.svelte'
 export type { TourEnd, TourMessages, TourProps, TourStep } from './overlays/Tour.svelte'
 export { default as TransferList } from './controls/TransferList.svelte'
-export type { TransferListProps } from './controls/TransferList.svelte'
+export type { TransferListMessages, TransferListProps } from './controls/TransferList.svelte'
 export { default as Tree } from './structure/Tree.svelte'
 export type { TreeItem, TreeMessages, TreeProps } from './structure/Tree.svelte'
 export { default as Treemap } from './charts/Treemap.svelte'

@@ -580,7 +580,7 @@ export const Tour = /* @__PURE__ */ Object.assign(TourRoot, { Target: TourTarget
 export type { TourTargetProps } from './overlays/TourTarget.vue'
 export type { TourEnd, TourMessages, TourProps, TourStep } from './overlays/Tour.vue'
 export { default as TransferList } from './controls/TransferList.vue'
-export type { TransferListProps } from './controls/TransferList.vue'
+export type { TransferListMessages, TransferListProps } from './controls/TransferList.vue'
 export { default as Tree } from './structure/Tree.vue'
 export type { TreeItem, TreeMessages, TreeProps } from './structure/Tree.vue'
 export { default as Treemap } from './charts/Treemap.vue'

@@ -1107,6 +1107,35 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
     ],
   },
   LayoutPatch: { fields: [spaceStep('gap'), spaceStep('p'), spaceStep('px'), spaceStep('py')] },
+  ListboxMessages: {
+    fields: [
+      {
+        name: 'empty',
+        type: 'string',
+        optional: true,
+        doc: 'What the list says while it has no option. Default: `No options`.',
+      },
+    ],
+  },
+  ListboxOption: {
+    fields: [
+      { name: 'value', type: 'string' },
+      { name: 'label', type: 'string' },
+      {
+        name: 'description',
+        type: 'string',
+        optional: true,
+        doc: 'A second line under the label, as in Select and Combobox.',
+      },
+      { name: 'disabled', type: 'boolean', optional: true },
+    ],
+  },
+  ListboxOptionGroup: {
+    fields: [
+      { name: 'label', type: 'string' },
+      { name: 'options', type: 'ListboxOption[]' },
+    ],
+  },
   LogLine: {
     fields: [
       { name: 'id', type: 'string', doc: 'Unique in the log and the same on every render.' },
@@ -2133,6 +2162,15 @@ export const UNIONS: Readonly<Record<string, Union>> = {
         type: 'false',
         doc: 'The app filters, as an async list does, and the field shows the options as given.',
       },
+    ],
+  },
+  ListboxOptionEntry: {
+    native:
+      'The web types Listbox’s `options` as `(ListboxOption | ListboxOptionGroup)[]` and tells an ' +
+      'option from a group by its fields; a native contract names the choice to switch on it.',
+    cases: [
+      { name: 'option', type: 'ListboxOption' },
+      { name: 'group', type: 'ListboxOptionGroup', doc: 'Options under a heading.' },
     ],
   },
   MenuEntry: {

@@ -61,7 +61,8 @@ export interface ListboxProps {
    */
   name?: string
   /**
-   * Called with the value a person chooses. Choosing the chosen option again calls nothing.
+   * Called with the value a person chooses, or with `multiple` the chosen values in options
+   * order. Choosing the chosen option again calls nothing.
    */
   onChange?: ((value: string) => void) | ((values: string[]) => void)
   /**
@@ -73,7 +74,8 @@ export interface ListboxProps {
    */
   size?: 'sm' | 'md' | 'lg'
   /**
-   * The chosen option's value. Controlled when given, and `null` chooses nothing.
+   * The chosen option's value, or with `multiple` the chosen values. Controlled when given, and
+   * `null` chooses nothing.
    */
   value?: string | null | string[]
 }
@@ -308,6 +310,11 @@ export default function Listbox(given: ListboxProps): JSX.Element {
       at.value = Math.max(0, optionsOf.value(box).indexOf(option))
       rove.value(box, option)
     })
+    const focusOut = createDerived(() => (event: FocusEvent) => {
+      const box = list.value as HTMLElement | null
+      const to = event.relatedTarget
+      if (box !== null && to instanceof Node && !box.contains(to)) held.value = false
+    })
     const keyDown = createDerived(() => (event: KeyboardEvent) => {
       const box = list.value as HTMLElement | null
       const here =
@@ -481,6 +488,7 @@ export default function Listbox(given: ListboxProps): JSX.Element {
           tabindex={empty.value && !props.disabled ? '0' : undefined}
           data-listbox-part="list"
           onfocusin={($event: FocusEvent) => focusIn.value($event)}
+          onfocusout={($event: FocusEvent) => focusOut.value($event)}
           onkeydown={($event: KeyboardEvent) => keyDown.value($event)}
           onclick={($event: MouseEvent) => press.value($event)}
           ref={list.attach}

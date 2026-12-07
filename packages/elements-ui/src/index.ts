@@ -798,6 +798,7 @@ export type {
   TourProps,
   TourStep,
   TourTargetProps,
+  TransferListMessages,
   TransferListProps,
   TreeItem,
   TreeMessages,

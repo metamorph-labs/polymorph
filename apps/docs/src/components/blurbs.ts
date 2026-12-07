@@ -23,6 +23,10 @@ export const BLURBS: Readonly<Record<string, string>> = {
   Combobox: 'Type to narrow a long list, then pick the one you want, such as a country.',
   MultiSelect:
     'Pick several options from a fixed list, typing to filter it, each choice shown as a chip.',
+  Listbox:
+    'A list that stays open on the page, so people see every option while they pick one or several.',
+  TransferList:
+    'Two lists side by side: move options across to build a choice, such as the columns a report shows.',
   TreeSelect: 'Choose one item from a nested list, like the folder a file goes into.',
   SearchInput: 'The search box, with a search icon, a clear button and room for a shortcut hint.',
   PasswordInput: 'Hides a password as people type it, with a button to reveal it and check.',

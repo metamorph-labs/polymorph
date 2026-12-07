@@ -265,7 +265,7 @@ export type { ToggleGroupProps } from './controls/ToggleGroup'
 export { Toolbar } from './controls/Toolbar'
 export type { ToolbarProps } from './controls/Toolbar'
 export { TransferList } from './controls/TransferList'
-export type { TransferListProps } from './controls/TransferList'
+export type { TransferListMessages, TransferListProps } from './controls/TransferList'
 export { TreeSelect } from './controls/TreeSelect'
 export type { TreeSelectProps } from './controls/TreeSelect'
 export {

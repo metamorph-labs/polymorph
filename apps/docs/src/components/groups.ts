@@ -58,6 +58,8 @@ export const GROUPS: Record<Tier, readonly MemberGroup[]> = {
         'Select',
         'Combobox',
         'MultiSelect',
+        'Listbox',
+        'TransferList',
         'TreeSelect',
         'SegmentedControl',
         'ChoiceCard',
