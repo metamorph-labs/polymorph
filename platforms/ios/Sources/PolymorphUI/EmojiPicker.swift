@@ -99,6 +99,8 @@ public struct PMEmojiPicker: PMEmojiPickerRendering {
         PMScrollAtRest { row }.clipped()
       }
     }
+    // The rule spans the picker, however few tabs there are.
+    .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.bottom, theme.defaultDensity.space.s2)
     .background(alignment: .bottom) { PMRule(theme.colors.borderSubtle) }
     .accessibilityElement(children: .contain)

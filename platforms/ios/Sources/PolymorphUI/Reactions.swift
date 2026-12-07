@@ -323,8 +323,10 @@ public struct ReactionsStates: PMStates {
       PMStateEntry("many — the row wraps", expect: ["pills": "10"]) {
         PMReactions(props: PMReactionsProps(label: "Reactions", reactions: Self.many, onToggle: { _ in }))
       },
+      // The closed Popover's trigger is not an accessibility element of its
+      // own inside the row: its one child, the Button, carries the identity.
       PMStateEntry(
-        "none yet — the add button alone", expect: ["pills": "0", "contains": "Popover,Button"]
+        "none yet — the add button alone", expect: ["pills": "0", "contains": "Button"]
       ) {
         PMReactions(props: PMReactionsProps(label: "Reactions", reactions: [], onToggle: { _ in }))
       },
