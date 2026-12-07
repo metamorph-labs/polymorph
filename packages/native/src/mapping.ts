@@ -1296,6 +1296,54 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'disabled', type: 'boolean', optional: true },
     ],
   },
+  NotificationAvatar: {
+    fields: [
+      { name: 'name', type: 'string', doc: 'The person or workspace the notification is from.' },
+      { name: 'src', type: 'string', optional: true, doc: 'Their picture.' },
+    ],
+  },
+  NotificationCenterMessages: {
+    fields: [
+      {
+        name: 'unread',
+        type: '(label: string, count: number) => string',
+        doc: 'The trigger’s name while something is unread: “Notifications, 3 unread”.',
+      },
+      { name: 'unreadMark', type: 'string', doc: 'The unread mark’s words, read in each unread row.' },
+      { name: 'markRead', type: 'string', doc: 'A row’s control that marks it read.' },
+      { name: 'markAllRead', type: 'string', doc: 'The command that marks every notification read.' },
+      { name: 'empty', type: 'string', doc: 'The empty list’s title.' },
+      { name: 'loading', type: 'string', doc: 'What the list says while its first window loads.' },
+      { name: 'more', type: 'string', doc: 'The command that asks for the next window.' },
+    ],
+  },
+  NotificationItem: {
+    fields: [
+      { name: 'id', type: 'string', doc: 'Unique in the list; `onRead` and `onSelect` report it.' },
+      { name: 'title', type: 'string' },
+      { name: 'description', type: 'string', optional: true },
+      {
+        name: 'time',
+        type: 'string',
+        optional: true,
+        doc: 'Already formatted by the application, as a List item’s meta is.',
+      },
+      { name: 'read', type: 'boolean' },
+      {
+        name: 'avatar',
+        type: 'NotificationAvatar',
+        optional: true,
+        doc: 'Who it is from; drawn in place of `icon` when both are given.',
+      },
+      { name: 'icon', type: 'IconRole', optional: true },
+      {
+        name: 'href',
+        type: 'string',
+        optional: true,
+        doc: 'Where it opens; a router takes it through `onNavigate`.',
+      },
+    ],
+  },
   NumberFormat: {
     fields: [
       {
