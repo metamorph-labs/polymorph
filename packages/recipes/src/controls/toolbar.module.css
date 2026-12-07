@@ -1,16 +1,70 @@
 /* Toolbar — `design/components/toolbar.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
- *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * One row of commands, as wide as its container gives it and never wider. Each
+ * command is a ghost Button, so its colours, hover, pressed and focus marks
+ * are Button's; this recipe places the seats around them. Each item sits in a
+ * seat the member measures (`toolbarFit`). A seat whose item does not fit
+ * leaves the flow and is unseen, at its own width, so it can be measured again
+ * when the row widens; the member puts its command in the more Menu. */
 
 .root {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var(--pm-space-3);
+  gap: var(--pm-space-1);
+  align-items: center;
+
+  /* In a flex row the Toolbar is offered what the row has left, not its own width. */
+  min-inline-size: 0;
+  max-inline-size: 100%;
+
+  /* Before the first measure (a server's page), items past the end are cut, not spilled onto
+     the page; the ring of a Button is drawn inside its own edge, so nothing it draws is cut. */
+  overflow: clip;
+}
+
+/* The row is as tall as its controls before and after any item leaves it, so moving a command
+   into the menu never moves the content under the Toolbar. */
+.root[data-size='sm'] {
+  min-block-size: var(--pm-control-height-sm);
+}
+
+.root[data-size='md'] {
+  min-block-size: var(--pm-control-height-md);
+}
+
+.item,
+.more {
+  display: flex;
+  flex: none;
+}
+
+/* A separator between groups: a vertical rule shorter than the controls, centred, with a little
+   more room on each side than the gap between two commands of one group. */
+.separator {
+  display: flex;
+  flex: none;
+  block-size: var(--pm-icon-size-md);
+  padding-inline: var(--pm-space-1);
+}
+
+.root[data-size='sm'] > .separator {
+  block-size: var(--pm-icon-size-sm);
+}
+
+/* An item that does not fit: out of the flow, unseen and inert, at its own width. */
+.item[data-overflowed],
+.separator[data-overflowed] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The box the overflowing fixture puts a long row in, as Menubar's fixture does: narrower than
+   the row, so some commands move into the more Menu. */
+.harness {
+  inline-size: calc(var(--pm-space-10) * 3);
+  max-inline-size: 100%;
 }
