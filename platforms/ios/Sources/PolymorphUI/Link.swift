@@ -13,7 +13,8 @@
 // underline thickness, so the web's thicker hover line is its colour alone.
 // `button` wears Button's recipe by reference (`PMButtonStyle`): the
 // `buttonVariant` × `tone` cell, the size, and press feedback, and a press
-// first commits the field being edited, as Button's does. Its tones are
+// first commits the field being edited, as Button's does. It fills the column
+// of a layout that stretches its children, as Button does. Its tones are
 // Button's lawful grid: a filled variant with `neutral`, which the grid
 // excludes, wears `accent`. `external` adds the `open-external` glyph after
 // the text; every link leaves the app for the browser unless the app routes
@@ -29,6 +30,7 @@ import SwiftUI
 public struct PMLink: PMLinkRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.openURL) private var openURL
+  @Environment(\.pmStretched) private var stretched
   private let props: PMLinkProps
 
   public init(props: PMLinkProps) {
@@ -46,6 +48,9 @@ public struct PMLink: PMLinkRendering {
             PMButtonLabel(
               label: props.children, icon: nil, trailingIcon: external ? .openExternal : nil,
               controlSize: props.size ?? .md, iconOnly: false, loading: false)
+              // A layout that stretches its children widens the costume to its
+              // column, as it widens a Button (`pmStretched`).
+              .frame(maxWidth: stretched ? .infinity : nil)
           }
           .buttonStyle(
             PMButtonStyle(

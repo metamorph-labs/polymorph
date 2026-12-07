@@ -16,13 +16,11 @@ export const KOTLIN_PENDING: readonly string[] = [
   'FeatureGrid',
   'Listbox',
   'NotificationCenter',
-  'PricingTable',
   'Reactions',
   'SignaturePad',
   'SortableList',
   'Testimonial',
   'ToggleGroup',
   'Toolbar',
-  'VideoPlayer',
   'VirtualList',
 ]

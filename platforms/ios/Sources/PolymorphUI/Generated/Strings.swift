@@ -146,6 +146,14 @@ enum PMStrings {
       comment: "A stat's change: its direction, its value and whether it is good news.")
   }
 
+  /// PricingTable's `excludedLabel`: what is said before a line a plan lacks
+  /// (`design/components/pricing-table.md`).
+  static var notIncluded: String {
+    String(
+      localized: "Not included",
+      comment: "Said before a line of a pricing plan that the plan does not include.")
+  }
+
   /// CodeBlock's `label`: the name of a block whose code scrolls sideways
   /// (`design/components/code-block.md`).
   static var codeBlock: String {
@@ -374,6 +382,46 @@ enum PMStrings {
       failed: String(
         localized: "The recording could not be loaded",
         comment: "Says that a recording cannot be played because its file did not load."))
+  }
+
+  /// VideoPlayer's `messages` (`design/components/video-player.md`).
+  static var videoPlayerMessages: PMVideoPlayerMessages {
+    PMVideoPlayerMessages(
+      play: String(
+        localized: "Play",
+        comment: "The accessible name of the button that starts playing a video."),
+      pause: String(
+        localized: "Pause",
+        comment: "The accessible name of the button that pauses a video that plays."),
+      replay: String(
+        localized: "Play again",
+        comment: "The accessible name of the button that plays a video again from its start."),
+      scrubber: String(
+        localized: "Playback position",
+        comment: "The accessible name of the slider that moves through a video."),
+      position: { elapsed, total in
+        String(
+          localized: "\(elapsed) of \(total)",
+          comment: "Where playback is in a video: the time played, then the whole length, in words.")
+      },
+      volume: String(
+        localized: "Volume",
+        comment: "The accessible name of the slider that sets how loud a video plays."),
+      mute: String(
+        localized: "Mute",
+        comment: "The accessible name of the button that turns a video's sound off and on."),
+      captions: String(
+        localized: "Captions",
+        comment: "The accessible name of the button that shows and hides a video's captions."),
+      fullscreen: String(
+        localized: "Full screen",
+        comment: "The accessible name of the button that fills the screen with a video."),
+      loading: String(
+        localized: "Loading",
+        comment: "Said while a video waits for more of its file before it can play on."),
+      failed: String(
+        localized: "The video could not be loaded",
+        comment: "Says that a video cannot be played because its file did not load."))
   }
 
   /// AttachmentChip's `removeLabel`: the remove control's name

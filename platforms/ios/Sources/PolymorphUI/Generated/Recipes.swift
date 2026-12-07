@@ -182,6 +182,18 @@ enum PMRecipe {
   /// The width from which a Grid lays out all its columns. 44rem, from `layout/layout.module.css`.
   static let gridWideFrom: CGFloat = 44 * PMGeometry.rem
 
+  /// The width from which a PricingTable of two or four plans lays them out two across. 30rem, from
+  /// `structure/pricing-table.module.css`.
+  static let pricingTablePairFrom: CGFloat = 30 * PMGeometry.rem
+
+  /// The width from which a PricingTable of three plans lays them out three across. 45rem, from
+  /// `structure/pricing-table.module.css`.
+  static let pricingTableThreeFrom: CGFloat = 45 * PMGeometry.rem
+
+  /// The width from which a PricingTable of four or more plans lays them out four across. 60rem,
+  /// from `structure/pricing-table.module.css`.
+  static let pricingTableFourFrom: CGFloat = 60 * PMGeometry.rem
+
   /// A small start or end Drawer's width. In multiples of `space.10`: 4, from
   /// `overlays/drawer.module.css`.
   static let drawerWidthSm: CGFloat = 4

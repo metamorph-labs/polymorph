@@ -148,4 +148,5 @@ val PMFixtures.all: List<PMStates>
         TreeSelectStates,
         TreeStates,
         TreemapStates,
+        VideoPlayerStates,
     )

@@ -269,6 +269,24 @@ object PMRecipe {
     val gridWideFrom: Dp get() = PMGeometry.rem * 44
 
     /**
+     * The width from which a PricingTable of two or four plans lays them out two across. 30rem,
+     * from `structure/pricing-table.module.css`.
+     */
+    val pricingTablePairFrom: Dp get() = PMGeometry.rem * 30
+
+    /**
+     * The width from which a PricingTable of three plans lays them out three across. 45rem, from
+     * `structure/pricing-table.module.css`.
+     */
+    val pricingTableThreeFrom: Dp get() = PMGeometry.rem * 45
+
+    /**
+     * The width from which a PricingTable of four or more plans lays them out four across. 60rem,
+     * from `structure/pricing-table.module.css`.
+     */
+    val pricingTableFourFrom: Dp get() = PMGeometry.rem * 60
+
+    /**
      * A small start or end Drawer's width. In multiples of `space.10`: 4, from
      * `overlays/drawer.module.css`.
      */

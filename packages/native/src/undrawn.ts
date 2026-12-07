@@ -402,6 +402,52 @@ export const UNDRAWN: readonly UndrawnProps[] = [
     android: ['Image'],
   },
   {
+    props: ['duration'],
+    reason:
+      'It is the length the web’s clock shows before the file gives its own. The platform’s ' +
+      'player draws the clock and the scrubber with its own controls, from the file’s length, ' +
+      'and takes no length from the app, so the member writes no length.',
+    ios: ['VideoPlayer'],
+    android: ['VideoPlayer'],
+  },
+  {
+    props: [
+      'VideoPlayerMessages.play',
+      'VideoPlayerMessages.pause',
+      'VideoPlayerMessages.replay',
+      'VideoPlayerMessages.scrubber',
+      'VideoPlayerMessages.position',
+      'VideoPlayerMessages.volume',
+      'VideoPlayerMessages.mute',
+      'VideoPlayerMessages.captions',
+      'VideoPlayerMessages.fullscreen',
+      'VideoPlayerMessages.loading',
+    ],
+    reason:
+      'They name the web’s bar: its toggle, scrubber, volume, mute, captions and full-screen ' +
+      'controls and its spinner. The platform’s player draws its own controls and its own ' +
+      'buffering indicator, named in the system’s language, so the member names none of them. ' +
+      'It writes the failure’s words, `failed`.',
+    ios: ['VideoPlayer'],
+    android: ['VideoPlayer'],
+  },
+  {
+    props: [
+      'tracks',
+      'CaptionTrack.src',
+      'CaptionTrack.srcLang',
+      'CaptionTrack.label',
+      'CaptionTrack.kind',
+    ],
+    reason:
+      'AVKit’s player offers the captions the video carries, an HLS rendition or a text track ' +
+      'of the file, in its own menu. AVFoundation reads a WebVTT file as a text track but puts ' +
+      'it in no media selection group, so a caption file beside a progressive video is not one ' +
+      'the player offers. An app serves its captions inside the video, as an HLS stream’s ' +
+      'subtitle renditions; `locale` still prefers that language’s captions.',
+    ios: ['VideoPlayer'],
+  },
+  {
     props: ['min', 'max', 'step'],
     reason:
       'They set the range and the step of the web’s number field. A native text field does ' +
@@ -428,10 +474,10 @@ export const UNDRAWN: readonly UndrawnProps[] = [
   {
     props: ['headingLevel'],
     reason:
-      'Android’s headings have no level. An Accordion’s triggers, a Card’s title and an ' +
-      'EmptyState’s title are headings, and TalkBack moves between them. Card and EmptyState ' +
-      'record the level in their identifiers.',
-    android: ['Accordion', 'Card', 'EmptyState'],
+      'Android’s headings have no level. An Accordion’s triggers, a Card’s title, an ' +
+      'EmptyState’s title and a PricingTable’s plan names are headings, and TalkBack moves ' +
+      'between them. Card and EmptyState record the level in their identifiers.',
+    android: ['Accordion', 'Card', 'EmptyState', 'PricingTable'],
   },
   {
     props: ['streaming'],
