@@ -9238,16 +9238,6 @@ data class PMMultiSelectOption(
 )
 
 /**
- * The web's `NotificationAvatar`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
- */
-data class PMNotificationAvatar(
-    /** The person or workspace the notification is from. */
-    val name: String,
-    /** Their picture. */
-    val src: String? = null,
-)
-
-/**
  * The web's `NotificationCenterMessages`, field for field (`SHAPES` in
  * `packages/native/src/mapping.ts`).
  */
@@ -9277,8 +9267,13 @@ data class PMNotificationItem(
     /** Already formatted by the application, as a List item’s meta is. */
     val time: String? = null,
     val read: Boolean,
-    /** Who it is from; drawn in place of `icon` when both are given. */
-    val avatar: PMNotificationAvatar? = null,
+    /**
+     * The person or workspace it is from; drawn as an avatar in place of `icon` when both are
+     * given.
+     */
+    val author: String? = null,
+    /** The author’s picture; drawn only with `author`. */
+    val avatar: String? = null,
     val icon: PMIconRole? = null,
     /** Where it opens; a router takes it through `onNavigate`. */
     val href: String? = null,

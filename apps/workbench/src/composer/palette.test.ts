@@ -96,9 +96,18 @@ describe('the census', () => {
      *    payload a document cannot express.
      *  - RichTextInput is insertable. Every prop is optional: a field starts with no document, and
      *    its handlers and slots are optional.
+     *  - EmojiPicker (`label`), SignaturePad (`label`), VideoPlayer (`src`, `label`) and
+     *    Testimonial (`quote`, `name`) are insertable. Their required props are strings, and
+     *    their handlers are optional.
+     *  - SiteFooter is insertable. Every prop is optional.
+     *  - Toolbar (`items`), ToggleGroup (`options`), Listbox (`options`), TransferList
+     *    (`options`), SortableList (`items`), Reactions (`reactions`), VirtualList (`items`),
+     *    EventCalendar (`events`), NotificationCenter (`items`), SiteHeader (`links`),
+     *    PricingTable (`plans`) and FeatureGrid (`features`) are code-wired. The required prop of
+     *    each is a payload a document cannot express.
      */
-    expect(INSERTABLE.length).toBe(87)
-    expect(CODE_WIRED.length).toBe(55)
+    expect(INSERTABLE.length).toBe(92)
+    expect(CODE_WIRED.length).toBe(67)
     expect(new Set(INSERTABLE.map((entry) => entry.component.name)).size).toBe(INSERTABLE.length)
   })
 

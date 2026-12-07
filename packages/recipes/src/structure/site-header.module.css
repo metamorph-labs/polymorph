@@ -67,7 +67,8 @@
   block-size: var(--pm-space-6);
 }
 
-.mark :where(img, svg) {
+.mark img,
+.mark svg {
   inline-size: auto;
   block-size: 100%;
 }
@@ -264,13 +265,13 @@
 
 /* On the selection fill only `selection.text` is held, so the description takes
    it too. */
-.entry[aria-current],
-.entry[aria-current] .description {
+.entry[aria-current] {
   color: var(--pm-selection-text);
+  background: var(--pm-selection-bg);
 }
 
-.entry[aria-current] {
-  background: var(--pm-selection-bg);
+.entry[aria-current] .description {
+  color: var(--pm-selection-text);
 }
 
 .entry[aria-current]:focus-visible {

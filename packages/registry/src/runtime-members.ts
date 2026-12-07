@@ -38,8 +38,8 @@ export const ADDRESSES_FROM_TEXT: readonly string[] = ['Markdown']
 
 /**
  * The props and object keys that take an address: a link's target, a pager's
- * previous and next windows, a picture or a recording, and a picture's set of
- * files. A law in `packages/screen/src/parity.test.ts` holds every prop and
+ * previous and next windows, a picture or a recording, a video's poster, and a
+ * picture's set of files. A law in `packages/screen/src/parity.test.ts` holds every prop and
  * data type field the vocabulary types as text and names or documents as an
  * address to one of them.
  */
@@ -47,6 +47,7 @@ export const ADDRESS_KEYS: ReadonlySet<string> = new Set([
   'avatar',
   'href',
   'nextHref',
+  'poster',
   'previousHref',
   'src',
   'srcSet',

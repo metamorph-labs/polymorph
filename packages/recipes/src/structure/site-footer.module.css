@@ -58,7 +58,8 @@
   block-size: var(--pm-space-6);
 }
 
-.mark :where(img, svg) {
+.mark img,
+.mark svg {
   inline-size: auto;
   block-size: 100%;
 }

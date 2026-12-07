@@ -25,7 +25,7 @@ const ITEMS = [
     description: '“Can you check the March invoice before Friday?”',
     time: '2m',
     read: false,
-    avatar: { name: 'Ada Okafor' },
+    author: 'Ada Okafor',
     href: '/notifications/mention',
   },
   {
@@ -34,7 +34,7 @@ const ITEMS = [
     description: 'Invoice shows the wrong currency',
     time: '1h',
     read: false,
-    avatar: { name: 'Bao Tran' },
+    author: 'Bao Tran',
     href: '/notifications/assigned',
   },
   {
@@ -51,7 +51,7 @@ const ITEMS = [
     title: 'Carmen Ruiz replied to your comment',
     time: '1d',
     read: true,
-    avatar: { name: 'Carmen Ruiz' },
+    author: 'Carmen Ruiz',
     href: '/notifications/comment',
   },
 ]
@@ -85,8 +85,8 @@ const MARK: Node = el('span', { class: ['mark'] }, [
     ]),
   ]),
   cond(
-    'item.avatar !== undefined',
-    [member('Avatar', { name: "item.avatar?.name ?? ''", src: 'item.avatar?.src' })],
+    'item.author !== undefined',
+    [member('Avatar', { name: "item.author ?? ''", src: 'item.avatar' })],
     'item.icon !== undefined',
     [el('span', { class: ['well'] }, [member('Icon', { name: 'item.icon', size: lit('md') })])],
   ),
@@ -209,9 +209,8 @@ export default describeMember({
   recipe: 'overlays/notification-center',
   recipes: { list: 'structure/list' },
   types: {
-    NotificationAvatar: '{ name: string; src?: string }',
     NotificationItem:
-      '{ id: string; title: string; description?: string; time?: string; read: boolean; avatar?: NotificationAvatar; icon?: IconRole; href?: string }',
+      '{ id: string; title: string; description?: string; time?: string; read: boolean; author?: string; avatar?: string; icon?: IconRole; href?: string }',
     NotificationCenterMessages:
       '{ unread: (label: string, count: number) => string; unreadMark: string; markRead: string; markAllRead: string; empty: string; loading: string; more: string }',
   },

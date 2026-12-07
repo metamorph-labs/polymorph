@@ -1457,12 +1457,6 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'disabled', type: 'boolean', optional: true },
     ],
   },
-  NotificationAvatar: {
-    fields: [
-      { name: 'name', type: 'string', doc: 'The person or workspace the notification is from.' },
-      { name: 'src', type: 'string', optional: true, doc: 'Their picture.' },
-    ],
-  },
   NotificationCenterMessages: {
     fields: [
       {
@@ -1499,10 +1493,16 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       },
       { name: 'read', type: 'boolean' },
       {
-        name: 'avatar',
-        type: 'NotificationAvatar',
+        name: 'author',
+        type: 'string',
         optional: true,
-        doc: 'Who it is from; drawn in place of `icon` when both are given.',
+        doc: 'The person or workspace it is from; drawn as an avatar in place of `icon` when both are given.',
+      },
+      {
+        name: 'avatar',
+        type: 'string',
+        optional: true,
+        doc: 'The author’s picture; drawn only with `author`.',
       },
       { name: 'icon', type: 'IconRole', optional: true },
       {

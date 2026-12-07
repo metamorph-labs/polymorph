@@ -53,6 +53,7 @@
 /* The category shown: the selection fill, and an edge the other tabs do not have, so the
    choice is shown by more than colour. */
 .tab[aria-selected='true'] {
+  color: var(--pm-selection-text);
   background: var(--pm-selection-bg);
   border-color: var(--pm-selection-border);
 }

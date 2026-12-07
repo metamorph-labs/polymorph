@@ -41,18 +41,14 @@ import { List, type ListProps } from '../structure/List'
 import { Popover, type PopoverProps } from './Popover'
 import { Skeleton, type SkeletonProps } from '../structure/Skeleton'
 
-export interface NotificationAvatar {
-  name: string
-  src?: string
-}
-
 export interface NotificationItem {
   id: string
   title: string
   description?: string
   time?: string
   read: boolean
-  avatar?: NotificationAvatar
+  author?: string
+  avatar?: string
   icon?: IconRole
   href?: string
 }
@@ -601,37 +597,37 @@ export class NotificationCenter {
 
   protected e27(item: Each<ReturnType<NotificationCenter['e17']>>) {
     if (!(this.$p.items.length > 0)) return undefined as never
-    return item.avatar !== undefined
+    return item.author !== undefined
   }
 
   protected e28(item: Each<ReturnType<NotificationCenter['e17']>>): AvatarProps['name'] {
     if (!(this.$p.items.length > 0)) return undefined as never
-    if (!(item.avatar !== undefined)) return undefined as never
-    return item.avatar?.name ?? ''
+    if (!(item.author !== undefined)) return undefined as never
+    return item.author ?? ''
   }
 
   protected e29(item: Each<ReturnType<NotificationCenter['e17']>>): AvatarProps['src'] {
     if (!(this.$p.items.length > 0)) return undefined as never
-    if (!(item.avatar !== undefined)) return undefined as never
-    return item.avatar?.src
+    if (!(item.author !== undefined)) return undefined as never
+    return item.avatar
   }
 
   protected e30(item: Each<ReturnType<NotificationCenter['e17']>>) {
     if (!(this.$p.items.length > 0)) return undefined as never
-    if (item.avatar !== undefined) return undefined as never
+    if (item.author !== undefined) return undefined as never
     return item.icon !== undefined
   }
 
   protected e31(item: Each<ReturnType<NotificationCenter['e17']>>) {
     if (!(this.$p.items.length > 0)) return undefined as never
-    if (item.avatar !== undefined) return undefined as never
+    if (item.author !== undefined) return undefined as never
     if (!(item.icon !== undefined)) return undefined as never
     return styles.well
   }
 
   protected e32(item: Each<ReturnType<NotificationCenter['e17']>>): IconProps['name'] {
     if (!(this.$p.items.length > 0)) return undefined as never
-    if (item.avatar !== undefined) return undefined as never
+    if (item.author !== undefined) return undefined as never
     if (!(item.icon !== undefined)) return undefined as never
     return item.icon
   }

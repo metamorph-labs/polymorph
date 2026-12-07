@@ -379,7 +379,6 @@ export type {
 } from './controls/MultiSelect.svelte'
 export { default as NotificationCenter } from './overlays/NotificationCenter.svelte'
 export type {
-  NotificationAvatar,
   NotificationCenterMessages,
   NotificationCenterProps,
   NotificationItem,

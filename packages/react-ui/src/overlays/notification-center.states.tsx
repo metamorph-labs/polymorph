@@ -15,7 +15,7 @@ const ITEMS: NotificationItem[] = [
     description: '“Can you check the March invoice before Friday?”',
     time: '2m',
     read: false,
-    avatar: { name: 'Ada Okafor' },
+    author: 'Ada Okafor',
     href: '/notifications/mention',
   },
   {
@@ -24,7 +24,7 @@ const ITEMS: NotificationItem[] = [
     description: 'Invoice shows the wrong currency',
     time: '1h',
     read: false,
-    avatar: { name: 'Bao Tran' },
+    author: 'Bao Tran',
     href: '/notifications/assigned',
   },
   {
@@ -41,7 +41,7 @@ const ITEMS: NotificationItem[] = [
     title: 'Carmen Ruiz replied to your comment',
     time: '1d',
     read: true,
-    avatar: { name: 'Carmen Ruiz' },
+    author: 'Carmen Ruiz',
     href: '/notifications/comment',
   },
 ]

@@ -13478,22 +13478,6 @@ public struct PMMultiSelectOption {
   }
 }
 
-/// The web's `NotificationAvatar`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
-public struct PMNotificationAvatar {
-  /// The person or workspace the notification is from.
-  public var name: String
-  /// Their picture.
-  public var src: String?
-
-  public init(
-    name: String,
-    src: String? = nil
-  ) {
-    self.name = name
-    self.src = src
-  }
-}
-
 /// The web's `NotificationCenterMessages`, field for field (`SHAPES` in
 /// `packages/native/src/mapping.ts`).
 public struct PMNotificationCenterMessages {
@@ -13540,8 +13524,10 @@ public struct PMNotificationItem {
   /// Already formatted by the application, as a List item’s meta is.
   public var time: String?
   public var read: Bool
-  /// Who it is from; drawn in place of `icon` when both are given.
-  public var avatar: PMNotificationAvatar?
+  /// The person or workspace it is from; drawn as an avatar in place of `icon` when both are given.
+  public var author: String?
+  /// The author’s picture; drawn only with `author`.
+  public var avatar: String?
   public var icon: PMIconRole?
   /// Where it opens; a router takes it through `onNavigate`.
   public var href: String?
@@ -13552,7 +13538,8 @@ public struct PMNotificationItem {
     description: String? = nil,
     time: String? = nil,
     read: Bool,
-    avatar: PMNotificationAvatar? = nil,
+    author: String? = nil,
+    avatar: String? = nil,
     icon: PMIconRole? = nil,
     href: String? = nil
   ) {
@@ -13561,6 +13548,7 @@ public struct PMNotificationItem {
     self.description = description
     self.time = time
     self.read = read
+    self.author = author
     self.avatar = avatar
     self.icon = icon
     self.href = href

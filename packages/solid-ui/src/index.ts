@@ -351,7 +351,6 @@ export type {
 } from './controls/MultiSelect'
 export { default as NotificationCenter } from './overlays/NotificationCenter'
 export type {
-  NotificationAvatar,
   NotificationCenterMessages,
   NotificationCenterProps,
   NotificationItem,

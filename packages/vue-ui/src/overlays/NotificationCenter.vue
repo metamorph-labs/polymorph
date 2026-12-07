@@ -28,18 +28,14 @@ import List from '../structure/List.vue'
 import Popover from './Popover.vue'
 import Skeleton from '../structure/Skeleton.vue'
 
-export interface NotificationAvatar {
-  name: string
-  src?: string
-}
-
 export interface NotificationItem {
   id: string
   title: string
   description?: string
   time?: string
   read: boolean
-  avatar?: NotificationAvatar
+  author?: string
+  avatar?: string
   icon?: IconRole
   href?: string
 }
@@ -325,9 +321,9 @@ onBeforeUnmount(() => release6?.())
                         </Badge>
                       </span>
                       <Avatar
-                        v-if="item.avatar !== undefined"
-                        :name="item.avatar?.name ?? ''"
-                        :src="item.avatar?.src"
+                        v-if="item.author !== undefined"
+                        :name="item.author ?? ''"
+                        :src="item.avatar"
                       />
                       <span v-else-if="item.icon !== undefined" :class="styles.well">
                         <Icon :name="item.icon" size="md" />

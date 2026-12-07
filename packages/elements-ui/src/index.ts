@@ -649,7 +649,6 @@ export type {
   MultiSelectProps,
   NavGroupProps,
   NavItemProps,
-  NotificationAvatar,
   NotificationCenterMessages,
   NotificationCenterProps,
   NotificationItem,

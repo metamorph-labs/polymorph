@@ -366,7 +366,6 @@ export type {
 } from './controls/MultiSelect.vue'
 export { default as NotificationCenter } from './overlays/NotificationCenter.vue'
 export type {
-  NotificationAvatar,
   NotificationCenterMessages,
   NotificationCenterProps,
   NotificationItem,

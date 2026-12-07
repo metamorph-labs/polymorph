@@ -37,18 +37,14 @@ composes `Popover` and `List` itself.
 ## API
 
 ```ts
-interface NotificationAvatar {
-  name: string     // the person or workspace the notification is from; Avatar's initials and name
-  src?: string     // their picture
-}
-
 interface NotificationItem {
   id: string                     // unique in the list; onRead and onSelect report it
   title: string                  // what happened: "Ada mentioned you in Billing"
   description?: string           // one supporting line, two at most on the web
   time?: string                  // already formatted by the app, as List's meta is: relativeTimePhrase
   read: boolean                  // the person has read it
-  avatar?: NotificationAvatar    // who it is from; drawn in place of icon when both are given
+  author?: string                // the person or workspace it is from; drawn as an Avatar in place of icon when both are given
+  avatar?: string                // the author's picture, as ChatMessage's avatar is; drawn only with author
   icon?: IconRole                // what it is about, for a notification from the product itself
   href?: string                  // where it opens; the row is a link
 }

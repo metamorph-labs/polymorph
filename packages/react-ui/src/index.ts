@@ -259,7 +259,6 @@ export { Menubar } from './overlays/Menubar'
 export type { MenubarMenu, MenubarProps } from './overlays/Menubar'
 export { NotificationCenter } from './overlays/NotificationCenter'
 export type {
-  NotificationAvatar,
   NotificationCenterMessages,
   NotificationCenterProps,
   NotificationItem,

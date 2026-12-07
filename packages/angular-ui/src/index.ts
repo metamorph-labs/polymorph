@@ -344,7 +344,6 @@ export type {
 } from './controls/MultiSelect'
 export { NotificationCenter } from './overlays/NotificationCenter'
 export type {
-  NotificationAvatar,
   NotificationCenterMessages,
   NotificationCenterProps,
   NotificationItem,

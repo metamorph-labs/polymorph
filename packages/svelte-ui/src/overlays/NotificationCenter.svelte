@@ -29,18 +29,14 @@ import List from '../structure/List.svelte'
 import Popover from './Popover.svelte'
 import Skeleton from '../structure/Skeleton.svelte'
 
-export interface NotificationAvatar {
-  name: string
-  src?: string
-}
-
 export interface NotificationItem {
   id: string
   title: string
   description?: string
   time?: string
   read: boolean
-  avatar?: NotificationAvatar
+  author?: string
+  avatar?: string
   icon?: IconRole
   href?: string
 }
@@ -367,8 +363,8 @@ onDestroy(() => release6?.())
                           }<Badge dot={true} tone="accent">{messages.unreadMark}</Badge
                         >{/if
                       }</span
-                      >{#if item.avatar !== undefined
-                        }<Avatar name={item.avatar?.name ?? ''} src={item.avatar?.src}
+                      >{#if item.author !== undefined
+                        }<Avatar name={item.author ?? ''} src={item.avatar}
                       />{:else if item.icon !== undefined
                         }<span class={styles.well}><Icon name={item.icon} size="md" /></span
                       >{/if

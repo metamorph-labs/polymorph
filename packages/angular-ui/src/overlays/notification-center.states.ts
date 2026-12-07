@@ -136,7 +136,7 @@ export class NotificationCenterStates {
         description: '“Can you check the March invoice before Friday?”',
         time: '2m',
         read: false,
-        avatar: { name: 'Ada Okafor' },
+        author: 'Ada Okafor',
         href: '/notifications/mention',
       },
       {
@@ -145,7 +145,7 @@ export class NotificationCenterStates {
         description: 'Invoice shows the wrong currency',
         time: '1h',
         read: false,
-        avatar: { name: 'Bao Tran' },
+        author: 'Bao Tran',
         href: '/notifications/assigned',
       },
       {
@@ -162,7 +162,7 @@ export class NotificationCenterStates {
         title: 'Carmen Ruiz replied to your comment',
         time: '1d',
         read: true,
-        avatar: { name: 'Carmen Ruiz' },
+        author: 'Carmen Ruiz',
         href: '/notifications/comment',
       },
     ]
@@ -196,7 +196,7 @@ export class NotificationCenterStates {
         description: '“Can you check the March invoice before Friday?”',
         time: '2m',
         read: false,
-        avatar: { name: 'Ada Okafor' },
+        author: 'Ada Okafor',
         href: '/notifications/mention',
       },
       {
@@ -205,7 +205,7 @@ export class NotificationCenterStates {
         description: 'Invoice shows the wrong currency',
         time: '1h',
         read: true,
-        avatar: { name: 'Bao Tran' },
+        author: 'Bao Tran',
         href: '/notifications/assigned',
       },
       {
@@ -222,7 +222,7 @@ export class NotificationCenterStates {
         title: 'Carmen Ruiz replied to your comment',
         time: '1d',
         read: true,
-        avatar: { name: 'Carmen Ruiz' },
+        author: 'Carmen Ruiz',
         href: '/notifications/comment',
       },
     ]
@@ -256,7 +256,7 @@ export class NotificationCenterStates {
         description: '“Can you check the March invoice before Friday?”',
         time: '2m',
         read: true,
-        avatar: { name: 'Ada Okafor' },
+        author: 'Ada Okafor',
         href: '/notifications/mention',
       },
       {
@@ -265,7 +265,7 @@ export class NotificationCenterStates {
         description: 'Invoice shows the wrong currency',
         time: '1h',
         read: true,
-        avatar: { name: 'Bao Tran' },
+        author: 'Bao Tran',
         href: '/notifications/assigned',
       },
       {
@@ -282,7 +282,7 @@ export class NotificationCenterStates {
         title: 'Carmen Ruiz replied to your comment',
         time: '1d',
         read: true,
-        avatar: { name: 'Carmen Ruiz' },
+        author: 'Carmen Ruiz',
         href: '/notifications/comment',
       },
     ]
@@ -312,7 +312,7 @@ export class NotificationCenterStates {
         description: '“Can you check the March invoice before Friday?”',
         time: '2m',
         read: false,
-        avatar: { name: 'Ada Okafor' },
+        author: 'Ada Okafor',
         href: '/notifications/mention',
       },
       {
@@ -321,7 +321,7 @@ export class NotificationCenterStates {
         description: 'Invoice shows the wrong currency',
         time: '1h',
         read: false,
-        avatar: { name: 'Bao Tran' },
+        author: 'Bao Tran',
         href: '/notifications/assigned',
       },
       {
@@ -338,7 +338,7 @@ export class NotificationCenterStates {
         title: 'Carmen Ruiz replied to your comment',
         time: '1d',
         read: true,
-        avatar: { name: 'Carmen Ruiz' },
+        author: 'Carmen Ruiz',
         href: '/notifications/comment',
       },
     ]
@@ -376,7 +376,7 @@ export class NotificationCenterStates {
         description: '“Can you check the March invoice before Friday?”',
         time: '2m',
         read: false,
-        avatar: { name: 'Ada Okafor' },
+        author: 'Ada Okafor',
       },
       {
         id: 'assigned',
@@ -384,7 +384,7 @@ export class NotificationCenterStates {
         description: 'Invoice shows the wrong currency',
         time: '1h',
         read: true,
-        avatar: { name: 'Bao Tran' },
+        author: 'Bao Tran',
       },
       {
         id: 'export',
@@ -399,7 +399,7 @@ export class NotificationCenterStates {
         title: 'Carmen Ruiz replied to your comment',
         time: '1d',
         read: true,
-        avatar: { name: 'Carmen Ruiz' },
+        author: 'Carmen Ruiz',
       },
     ]
   }
@@ -432,7 +432,7 @@ export class NotificationCenterStates {
         description: '“Can you check the March invoice before Friday?”',
         time: '2m',
         read: false,
-        avatar: { name: 'Ada Okafor' },
+        author: 'Ada Okafor',
         href: '/notifications/mention',
       },
       {
@@ -441,7 +441,7 @@ export class NotificationCenterStates {
         description: 'Invoice shows the wrong currency',
         time: '1h',
         read: true,
-        avatar: { name: 'Bao Tran' },
+        author: 'Bao Tran',
         href: '/notifications/assigned',
       },
       {
@@ -458,7 +458,7 @@ export class NotificationCenterStates {
         title: 'Carmen Ruiz replied to your comment',
         time: '1d',
         read: true,
-        avatar: { name: 'Carmen Ruiz' },
+        author: 'Carmen Ruiz',
         href: '/notifications/comment',
       },
     ]
@@ -512,7 +512,7 @@ export class NotificationCenterStates {
         description: '“Can you check the March invoice before Friday?”',
         time: '2m',
         read: false,
-        avatar: { name: 'Ada Okafor' },
+        author: 'Ada Okafor',
         href: '/notifications/mention',
       },
       {
@@ -521,7 +521,7 @@ export class NotificationCenterStates {
         description: 'Invoice shows the wrong currency',
         time: '1h',
         read: true,
-        avatar: { name: 'Bao Tran' },
+        author: 'Bao Tran',
         href: '/notifications/assigned',
       },
       {
@@ -538,7 +538,7 @@ export class NotificationCenterStates {
         title: 'Carmen Ruiz replied to your comment',
         time: '1d',
         read: true,
-        avatar: { name: 'Carmen Ruiz' },
+        author: 'Carmen Ruiz',
         href: '/notifications/comment',
       },
     ]
@@ -584,7 +584,7 @@ export class NotificationCenterStates {
         description: '“Can you check the March invoice before Friday?”',
         time: '2m',
         read: false,
-        avatar: { name: 'Ada Okafor' },
+        author: 'Ada Okafor',
         href: '/notifications/mention',
       },
       {
@@ -593,7 +593,7 @@ export class NotificationCenterStates {
         description: 'Invoice shows the wrong currency',
         time: '1h',
         read: true,
-        avatar: { name: 'Bao Tran' },
+        author: 'Bao Tran',
         href: '/notifications/assigned',
       },
       {
@@ -610,7 +610,7 @@ export class NotificationCenterStates {
         title: 'Carmen Ruiz replied to your comment',
         time: '1d',
         read: true,
-        avatar: { name: 'Carmen Ruiz' },
+        author: 'Carmen Ruiz',
         href: '/notifications/comment',
       },
     ]
@@ -654,7 +654,7 @@ export class NotificationCenterStates {
         description: '“Can you check the March invoice before Friday?”',
         time: '2m',
         read: false,
-        avatar: { name: 'Ada Okafor' },
+        author: 'Ada Okafor',
         href: '/notifications/mention',
       },
       {
@@ -663,7 +663,7 @@ export class NotificationCenterStates {
         description: 'Invoice shows the wrong currency',
         time: '1h',
         read: true,
-        avatar: { name: 'Bao Tran' },
+        author: 'Bao Tran',
         href: '/notifications/assigned',
       },
       {
@@ -680,7 +680,7 @@ export class NotificationCenterStates {
         title: 'Carmen Ruiz replied to your comment',
         time: '1d',
         read: true,
-        avatar: { name: 'Carmen Ruiz' },
+        author: 'Carmen Ruiz',
         href: '/notifications/comment',
       },
     ]

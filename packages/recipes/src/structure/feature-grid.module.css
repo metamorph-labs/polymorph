@@ -35,7 +35,7 @@
   .root {
     --pm-feature-grid-row-gap: var(--pm-space-6);
 
-    column-gap: var(--pm-space-5);
+    gap: 0 var(--pm-space-5);
   }
 }
 

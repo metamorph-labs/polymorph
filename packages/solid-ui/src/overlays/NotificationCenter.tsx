@@ -40,18 +40,14 @@ import List from '../structure/List'
 import Popover from './Popover'
 import Skeleton from '../structure/Skeleton'
 
-export interface NotificationAvatar {
-  name: string
-  src?: string
-}
-
 export interface NotificationItem {
   id: string
   title: string
   description?: string
   time?: string
   read: boolean
-  avatar?: NotificationAvatar
+  author?: string
+  avatar?: string
   icon?: IconRole
   href?: string
 }
@@ -385,8 +381,8 @@ export default function NotificationCenter(given: NotificationCenterProps): JSX.
                                 </Badge>
                               ) : null}
                             </span>
-                            {item.avatar !== undefined ? (
-                              <Avatar name={item.avatar?.name ?? ''} src={item.avatar?.src} />
+                            {item.author !== undefined ? (
+                              <Avatar name={item.author ?? ''} src={item.avatar} />
                             ) : item.icon !== undefined ? (
                               <span class={styles.well}>
                                 <Icon name={item.icon} size="md" />

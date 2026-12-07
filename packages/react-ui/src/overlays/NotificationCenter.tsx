@@ -32,14 +32,6 @@ import { Popover, PopoverPanelMember } from './Popover'
  * single press come from those members.
  */
 
-/** Who a notification is from: Avatar's name and picture. */
-export interface NotificationAvatar {
-  /** The person or workspace; Avatar's initials and accessible name. */
-  name: string
-  /** Their picture. */
-  src?: string
-}
-
 /** One notification, as plain data with a stable id. */
 export interface NotificationItem {
   /** Unique in the list; `onRead` and `onSelect` report it. */
@@ -52,8 +44,10 @@ export interface NotificationItem {
   time?: string
   /** The person has read it. */
   read: boolean
-  /** Who it is from; drawn in place of `icon` when both are given. */
-  avatar?: NotificationAvatar
+  /** The person or workspace it is from; drawn as an Avatar in place of `icon` when both are given. */
+  author?: string
+  /** The author's picture, as ChatMessage's `avatar` is; drawn only with `author`. */
+  avatar?: string
   /** What it is about, for a notification from the product itself. */
   icon?: IconRole
   /** Where it opens: the row is a link. */
@@ -407,8 +401,8 @@ function Mark({ item, words }: { item: NotificationItem; words: string }) {
           </Badge>
         )}
       </span>
-      {item.avatar !== undefined ? (
-        <Avatar name={item.avatar.name} src={item.avatar.src} />
+      {item.author !== undefined ? (
+        <Avatar name={item.author} src={item.avatar} />
       ) : item.icon !== undefined ? (
         <span className={styles.well}>
           <Icon name={item.icon} size="md" />

@@ -58,6 +58,10 @@
   .plan {
     padding: var(--pm-inset-surface-narrow);
   }
+
+  .action {
+    padding-block-start: var(--pm-space-5);
+  }
 }
 
 /* Plans side by side where `15rem` a plan fits: two from `30rem`, three from `45rem`, four from

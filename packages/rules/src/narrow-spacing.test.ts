@@ -47,6 +47,8 @@ const FROM_A_SIZE =
 const MARKERS = 'The column a list’s markers are drawn in, which a list needs at every width.'
 const FIXTURE =
   'A states fixture’s box, built from tokens because the CSS laws read every file in the package.'
+const HOUR =
+  'The height of an hour on the day and week grids: a size an event’s place and length are measured in, the same at every width.'
 const BALANCED_TITLE =
   'Narrows the illustrated layout’s balanced title to a measure; it is the title’s line, not room between regions.'
 
@@ -122,6 +124,10 @@ const LEFT: readonly {
       ['structure/table-of-contents.module.css', '.harness', 'gap'],
       ['structure/table-of-contents.module.css', '.harnessNarrow', 'gap'],
     ],
+  },
+  {
+    reason: HOUR,
+    rules: [['structure/event-calendar.module.css', '.root', '--pm-event-calendar-hour']],
   },
   {
     reason: BALANCED_TITLE,
