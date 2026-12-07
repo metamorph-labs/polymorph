@@ -691,7 +691,8 @@ to do what a person at the page can do with the member, through the same path, a
 - **Never give an agent a confirmation that belongs to a person.** An action that confirms what a
   person asked to confirm (ConfirmDialog's confirm, ApprovalCard's approve) is not declared.
   Revealing a secret is not declared either (PasswordInput's toggle), because it puts the secret
-  on the screen.
+  on the screen. Signing is not declared (SignaturePad declares `clear` and no way to draw),
+  because a signature records that the person agreed.
 - **A danger tone is either destructive or not.** A member whose `tone` admits `danger` writes
   `destructive when tone=danger` when that tone marks a command a person must mean (Button), or
   `destructive never` with the reason in the prose when the tone colours only what the member
