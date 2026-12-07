@@ -181,6 +181,16 @@
   border-color: var(--pm-text-muted);
 }
 
+/* Away in right to left. A gradient has no logical direction, so right to left names its own: the filled half stays
+   at the start. */
+[dir='rtl'] .avatar[data-status='away'] .status {
+  background: linear-gradient(
+    to left,
+    var(--pm-warning-solid) calc(100% / 2),
+    var(--pm-bg-surface) calc(100% / 2)
+  );
+}
+
 /* The status's words beside a visible name: read, not drawn. */
 .statusWords {
   composes: visuallyHidden from '../conventions/a11y.module.css';

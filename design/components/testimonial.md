@@ -61,7 +61,7 @@ Attributes: none. Every part is present only when its prop is given.
 | root | column · items start-aligned, so the rating is as wide as its marks · gap `--pm-space-4` · margin 0 |
 | rating | `Rating` `readOnly`, `size="sm"`, unchanged |
 | quote | margin 0 |
-| words | `text.lg` size, line height and tracking in the body slot's family and weight (Hero's lede) · `--pm-text-primary` · margin 0 · a long word breaks · `quotes: auto` with an `open-quote` before and a `close-quote` after, so the marks are the language's own and the member writes no punctuation |
+| words | `text.lg` size, line height and tracking in the body slot's family and weight (Hero's lede) · `--pm-text-primary` · margin 0 · a long word breaks · `quotes: auto` with an `open-quote` before and a `close-quote` after, so the marks are the language's own and the member writes no punctuation · on Android, which names no marks for a language, they are two of the app's strings, `“` and `”` by default |
 | caption | row · centred · gap `--pm-space-3` |
 | Avatar | `Avatar` `md`, no `label`, so it is hidden beside the name |
 | who | column |

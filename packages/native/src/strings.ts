@@ -275,6 +275,24 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     comment: "A stat's change: its direction, its value and whether it is good news.",
   },
   {
+    name: 'quotationOpen',
+    spec: 'design/components/testimonial.md',
+    doc: "Testimonial's opening quotation mark.",
+    english: '“',
+    comment: 'The mark that opens a quotation in this language.',
+    // SwiftUI reads the locale's own marks (`Locale.quotationBeginDelimiter`).
+    platforms: ['android'],
+  },
+  {
+    name: 'quotationClose',
+    spec: 'design/components/testimonial.md',
+    doc: "Testimonial's closing quotation mark.",
+    english: '”',
+    comment: 'The mark that closes a quotation in this language.',
+    // SwiftUI reads the locale's own marks (`Locale.quotationEndDelimiter`).
+    platforms: ['android'],
+  },
+  {
     name: 'notIncluded',
     spec: 'design/components/pricing-table.md',
     doc: "PricingTable's `excludedLabel`: what is said before a line a plan lacks.",

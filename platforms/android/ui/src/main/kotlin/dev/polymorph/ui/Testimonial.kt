@@ -6,9 +6,10 @@
 // The rating is Rating's shown form at `sm`: one image named by `ratingLabel`
 // ("Rating: 5 out of 5"), its numerals Rating's. The quote is the lede's step
 // (`text.lg` in the body face, as Hero's lede) in `text.primary`, between
-// typographic quotation marks. Compose's common text library has no locale's
-// quotation marks, so they are the English ones in every locale, where the web
-// and SwiftUI draw the language's own. The caption is a row `space-3` apart,
+// quotation marks. Compose's common text library has no locale's quotation
+// marks, so they are two of the app's strings (`quotationOpen`,
+// `quotationClose`), which an app translates with its other words, where the
+// web and SwiftUI read the language's own. The caption is a row `space-3` apart,
 // centred on its lines: Avatar at `md` without a label, hidden beside the
 // name, and only with `src`, because initials would repeat the name; then the
 // name in `text.sm` `text.primary` over the role in `text.sm`
@@ -60,7 +61,7 @@ object PMTestimonial : PMTestimonialRendering {
                 )
             }
             Text(
-                text = "“${props.quote}”",
+                text = PMSpecDefault.strings.quotationOpen + props.quote + PMSpecDefault.strings.quotationClose,
                 style = theme.text.lg.inBodyFace(theme).textStyle,
                 color = colors.textPrimary.color,
                 modifier = Modifier.fillMaxWidth(),

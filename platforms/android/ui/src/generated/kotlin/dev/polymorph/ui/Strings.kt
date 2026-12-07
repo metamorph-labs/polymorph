@@ -110,6 +110,10 @@ data class PMStrings(
      */
     val delta: (direction: String, value: String, sentiment: String) -> String =
         { direction, value, sentiment -> "${direction} ${value} — ${sentiment}" },
+    /** Testimonial's opening quotation mark (`design/components/testimonial.md`). */
+    val quotationOpen: String = "“",
+    /** Testimonial's closing quotation mark (`design/components/testimonial.md`). */
+    val quotationClose: String = "”",
     /**
      * PricingTable's `excludedLabel`: what is said before a line a plan lacks
      * (`design/components/pricing-table.md`).
