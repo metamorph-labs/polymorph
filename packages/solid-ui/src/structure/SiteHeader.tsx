@@ -342,7 +342,7 @@ export default function SiteHeader(given: SiteHeaderProps): JSX.Element {
                             <span class={styles.label}>{link.label}</span>
                             {/* chevron */}
                             <span class={styles.chevron}>
-                              <Icon name="down" size="sm" />
+                              <Icon name="expand" size="sm" />
                             </span>
                           </button>
                           {/* panel */}

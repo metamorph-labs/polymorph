@@ -19,7 +19,10 @@ export const states: ComponentStates = {
     { name: 'a group open — its panel of links under its button', render: entry2 },
     { name: 'a page in a group is current — the group is marked too', render: entry3 },
     { name: 'no current page — the reader is outside every link', render: entry4 },
-    { name: 'many links — the row wraps onto a further line', render: entry5 },
+    {
+      name: 'many links — the row wraps onto a further line where the bar runs out of room',
+      render: entry5,
+    },
     { name: 'no links — the brand and the actions, and no menu button', render: entry6 },
     { name: 'the name alone — no mark, no links, no actions', render: entry7 },
     {

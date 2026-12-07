@@ -148,7 +148,7 @@ export const states: ComponentStates = {
       render: () => <SiteHeader name="Lumen" mark={MARK} links={LINKS} actions={ACTIONS} />,
     },
     {
-      name: 'many links — the row wraps onto a further line',
+      name: 'many links — the row wraps onto a further line where the bar runs out of room',
       render: () => <SiteHeader name="Lumen" links={MANY} current="pricing" />,
     },
     {

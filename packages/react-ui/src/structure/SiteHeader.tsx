@@ -283,7 +283,7 @@ export function SiteHeader({
                       <span className={styles.label}>{link.label}</span>
                       {/* The disclosure's chevron, decorative: `aria-expanded` says the state. */}
                       <span className={styles.chevron}>
-                        <Icon name="down" size="sm" />
+                        <Icon name="expand" size="sm" />
                       </span>
                     </button>
                     <ul

@@ -147,12 +147,12 @@ Drawer from the start edge, as AppShell's navigation on top becomes a drawer fro
 | link, trigger, hover | `--pm-text-primary` on `--pm-bg-subtle`, because the bar is on `bg.surface`; not on a current one |
 | trigger, open | the hover's colours while its panel shows · its chevron turned over |
 | link, trigger, current | `--pm-selection-text` on `--pm-selection-bg`, the selection treatment the AppShell rail and SectionNav give their current item · focused, the ring lies inside the fill with a gap, in `--pm-selection-text` (§4, inside a fill) |
-| chevron | `down` `sm` · `--pm-text-muted`, `currentcolor` on a current trigger · turns over on `--pm-motion-duration-control` × `--pm-motion-easing-standard` |
+| chevron | `expand` `sm` · `--pm-text-muted`, `currentcolor` on a current trigger · turns over on `--pm-motion-duration-control` × `--pm-motion-easing-standard` |
 | panel | Menu's panel: bg `--pm-bg-overlay` · border `1px solid --pm-border-subtle` · radius `--pm-radius-lg` · shadow `--pm-shadow-overlay` · padding `--pm-space-2` · gap `--pm-space-1` · `--pm-space-1` under its item, hung from the item's start edge; the last group of a row hangs from its end edge · as wide as its links, from `calc(--pm-space-10 * 2)` to `calc(--pm-space-10 * 4)`, and never wider than the header less its padding · `z-index --pm-z-overlay` |
 | item | grid of the label over the description · gap `--pm-space-1` · min-block-size `--pm-control-height-sm` · padding `--pm-space-2` `--pm-space-3` · label `text.sm` `--pm-text-primary` · description `text.xs` `--pm-text-secondary` · radius `--pm-radius-md` · hover `--pm-bg-subtle` · current: `--pm-selection-text` on `--pm-selection-bg`, the description too |
-| actions | flex row · gap `--pm-space-2` · at the bar's end (`margin-inline-start: auto`) · their own widths |
+| actions | flex row · gap `--pm-space-3` · at the bar's end (`margin-inline-start: auto`) · their own widths |
 | menu | not drawn from `48rem` · Button `ghost/neutral` `md` `iconOnly` `icon="menu"` |
-| drawer link | the bar's link at the drawer's width |
+| drawer link | the bar's link at the drawer's width · the list pulled out by `--pm-space-3`, so the words line up with the drawer's title |
 | group label | `text.xs` quartet + uppercase · `--pm-text-secondary` · padding `--pm-space-4` `--pm-space-3` `--pm-space-1`, none above the first: the house's section heading, as AppShell's group label |
 | below `48rem` | the navigation not drawn · the menu button drawn first in the bar |
 | below `30rem` | the bar's gap `--pm-space-2`, its inline padding `--pm-space-5` · the actions set `--pm-action-label: folded` · a brand with a mark draws the name visually hidden |
@@ -168,7 +168,7 @@ writes the top bar's height and the reading surface's measure as the same arithm
 | a group open | the default, with the group's button pressed | `aria-expanded="true"`; the panel under the button |
 | a page in a group is current | `current` an item of the group | the item `aria-current="page"`; the group's button `aria-current="true"` and filled |
 | no current page | no `current` | no `aria-current` |
-| many links | ten links | the row wraps onto a further line |
+| many links | ten links | the row wraps onto a further line where the bar runs out of room |
 | no links | `links` empty, a mark and the actions | no navigation and no menu button |
 | the name alone | `links` empty, no mark, no actions | the brand alone |
 | sticky | `sticky` | `data-sticky` |
@@ -191,8 +191,9 @@ At `none`: nothing moves.
 
 ## Icons
 
-`menu` on the menu button, named by `messages.openNavigation`. `down` on a group's button,
-decorative, because `aria-expanded` says whether the panel is open. The drawer's `close` is
+`menu` on the menu button, named by `messages.openNavigation`. `expand` on a group's button,
+as on Select's and SplitButton's buttons that open a list, decorative, because `aria-expanded`
+says whether the panel is open. The drawer's `close` is
 Drawer's.
 
 ## A11y

@@ -464,7 +464,7 @@ export const states: ComponentStates = {
     { name: 'a group open — its panel of links under its button' },
     { name: 'a page in a group is current — the group is marked too' },
     { name: 'no current page — the reader is outside every link' },
-    { name: 'many links — the row wraps onto a further line' },
+    { name: 'many links — the row wraps onto a further line where the bar runs out of room' },
     { name: 'no links — the brand and the actions, and no menu button' },
     { name: 'the name alone — no mark, no links, no actions' },
     {

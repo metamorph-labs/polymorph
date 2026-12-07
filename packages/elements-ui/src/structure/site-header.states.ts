@@ -55,7 +55,7 @@ export const states: ComponentStates = {
       subject: 'poly-site-header',
     },
     {
-      name: 'many links — the row wraps onto a further line',
+      name: 'many links — the row wraps onto a further line where the bar runs out of room',
       html: `<poly-site-header name="Lumen" links='[{"id":"product","label":"Product","items":[{"id":"analytics","label":"Analytics","href":"#analytics","description":"See where every visit comes from."},{"id":"automation","label":"Automation","href":"#automation","description":"Run the same steps on a schedule."},{"id":"security","label":"Security","href":"#security"}]},{"id":"docs","label":"Docs","href":"#docs"},{"id":"pricing","label":"Pricing","href":"#pricing"},{"id":"blog","label":"Blog","href":"#blog"},{"id":"customers","label":"Customers","href":"#customers"},{"id":"changelog","label":"Changelog","href":"#changelog"},{"id":"community","label":"Community","href":"#community"},{"id":"careers","label":"Careers","href":"#careers"},{"id":"status","label":"Status","href":"#status"},{"id":"contact","label":"Contact sales","href":"#contact"}]' current="pricing"></poly-site-header>`,
       subject: 'poly-site-header',
     },

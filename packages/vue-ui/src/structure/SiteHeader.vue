@@ -310,7 +310,7 @@ onBeforeUnmount(() => release4?.())
                 </span>
                 <!-- chevron -->
                 <span :class="styles.chevron">
-                  <Icon name="down" size="sm" />
+                  <Icon name="expand" size="sm" />
                 </span>
               </button>
               <!-- panel -->

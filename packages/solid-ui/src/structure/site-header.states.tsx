@@ -207,7 +207,7 @@ export const states: ComponentStates = {
       ),
     },
     {
-      name: 'many links — the row wraps onto a further line',
+      name: 'many links — the row wraps onto a further line where the bar runs out of room',
       render: (overrides = {}) => (
         <SiteHeader
           name="Lumen"

@@ -152,7 +152,7 @@ data-site-header-part="trigger"
 <span
 [attr.class]="e28(link)"
 ><pm-icon
-name="down"
+name="expand"
 size="sm"
 ></pm-icon></span></button>
 <!-- panel -->

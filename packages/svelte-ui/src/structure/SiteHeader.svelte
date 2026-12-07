@@ -305,7 +305,7 @@ onDestroy(() => release4?.())
                     data-site-header-part="trigger"
                     onclick={() => { shown = shown === link.id ? null : link.id }}
                     ><span class={styles.label}>{link.label}</span
-                    ><span class={styles.chevron}><Icon name="down" size="sm" /></span
+                    ><span class={styles.chevron}><Icon name="expand" size="sm" /></span
                   ></button
                   ><ul
                     class={styles.panel}

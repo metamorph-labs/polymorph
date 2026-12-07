@@ -289,7 +289,7 @@ export default describeMember({
                                 ]),
                                 // Decorative: `aria-expanded` says the state.
                                 el('span', { part: 'chevron', class: ['chevron'] }, [
-                                  member('Icon', { name: lit('down'), size: lit('sm') }),
+                                  member('Icon', { name: lit('expand'), size: lit('sm') }),
                                 ]),
                               ],
                             ),
@@ -506,7 +506,7 @@ export default describeMember({
       slots: { mark: [MARK], actions: ACTIONS },
     },
     {
-      name: 'many links — the row wraps onto a further line',
+      name: 'many links — the row wraps onto a further line where the bar runs out of room',
       props: { name: 'Lumen', links: MANY, current: 'pricing' },
     },
     {
