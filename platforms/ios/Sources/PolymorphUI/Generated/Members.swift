@@ -5187,6 +5187,29 @@ extension PMToast {
   }
 }
 
+extension PMToggleGroup {
+  /// ToggleGroup from its props, as arguments: the fields of `PMToggleGroupProps`.
+  public init(
+    options: [PMToggleGroupOption],
+    label: String,
+    value: [String]? = nil,
+    defaultValue: [String]? = nil,
+    onChange: (@MainActor ([String]) -> Void)? = nil,
+    size: PMToggleGroupSize? = nil,
+    disabled: Bool? = nil
+  ) {
+    self.init(props: PMToggleGroupProps(
+      options: options,
+      label: label,
+      value: value,
+      defaultValue: defaultValue,
+      onChange: onChange,
+      size: size,
+      disabled: disabled
+    ))
+  }
+}
+
 extension PMToneScope {
   /// ToneScope from its props, its content as a view builder, last: the fields of
   /// `PMToneScopeProps`.
@@ -5238,6 +5261,23 @@ extension PMToolCall {
       open: open,
       onOpenChange: onOpenChange,
       messages: messages
+    ))
+  }
+}
+
+extension PMToolbar {
+  /// Toolbar from its props, as arguments: the fields of `PMToolbarProps`.
+  public init(
+    label: String,
+    items: [PMToolbarItem],
+    size: PMToolbarSize? = nil,
+    overflowLabel: String? = nil
+  ) {
+    self.init(props: PMToolbarProps(
+      label: label,
+      items: items,
+      size: size,
+      overflowLabel: overflowLabel
     ))
   }
 }

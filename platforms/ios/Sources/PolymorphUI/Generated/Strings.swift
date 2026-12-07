@@ -186,6 +186,14 @@ enum PMStrings {
       comment: "Shows the pages a shortened trail of links leaves out.")
   }
 
+  /// Toolbar's `overflowLabel`: the name of the control that opens the commands that do not fit
+  /// (`design/components/toolbar.md`).
+  static var toolbarMore: String {
+    String(
+      localized: "More",
+      comment: "Opens a menu of the commands a toolbar has no room to show.")
+  }
+
   /// Pagination's and CursorPagination's `label`: the pager's name
   /// (`design/components/pagination.md`).
   static var pagination: String {

@@ -597,6 +597,47 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     doc: "A disabled AvatarButton's face's opacity, inside its disabled cell.",
   },
   {
+    name: 'avatarStatusPart',
+    recipes: ['structure/avatar.module.css'],
+    pattern: /\.status \{[^}]*?inline-size: calc\(var\(--pm-space-\d\) \/ (\d+)\)/,
+    unit: 'divisor',
+    of: "the avatar's diameter",
+    doc: "An Avatar's status mark's diameter, a part of the avatar's, at every size.",
+  },
+  {
+    name: 'avatarStatusRingPart',
+    recipes: ['structure/avatar.module.css'],
+    pattern: /\.status \{[^}]*?border-width: calc\(var\(--pm-space-\d\) \/ (\d+)\)/,
+    unit: 'divisor',
+    of: "the avatar's diameter",
+    doc: "The ring of an Avatar's away and offline marks, a part of the avatar's diameter: a quarter of the mark's.",
+  },
+  {
+    name: 'avatarStatusGap',
+    recipes: ['structure/avatar.module.css'],
+    pattern: /\.status \{[^}]*?box-shadow: 0 0 0 (\d+)px var\(--pm-bg-surface\)/,
+    unit: 'px',
+    doc: "The surface ring around an Avatar's status mark, Avatar.Group's ring, which keeps the mark legible on any picture.",
+  },
+  {
+    name: 'avatarBusyBarWidthPart',
+    recipes: ['structure/avatar.module.css'],
+    pattern:
+      /\.avatar\[data-status='busy'\] \.status \{[^}]*?center \/ calc\(100% \/ (\d+)\)\s+calc\(100% \/ \d+\)/,
+    unit: 'divisor',
+    of: "the status mark's diameter",
+    doc: "The width of the bar across an Avatar's busy mark, a part of the mark's diameter.",
+  },
+  {
+    name: 'avatarBusyBarHeightPart',
+    recipes: ['structure/avatar.module.css'],
+    pattern:
+      /\.avatar\[data-status='busy'\] \.status \{[^}]*?center \/ calc\(100% \/ \d+\)\s+calc\(100% \/ (\d+)\)/,
+    unit: 'divisor',
+    of: "the status mark's diameter",
+    doc: "The height of the bar across an Avatar's busy mark, a part of the mark's diameter.",
+  },
+  {
     name: 'buttonCountStart',
     recipes: ['controls/button.module.css'],
     pattern:

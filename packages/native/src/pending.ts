@@ -17,8 +17,6 @@ export const PENDING: readonly string[] = [
   'Listbox',
   'Reactions',
   'SortableList',
-  'ToggleGroup',
-  'Toolbar',
 ]
 
 /** Something a spec's contract asks of a member that its SwiftUI rendering cannot do. */

@@ -16,9 +16,24 @@
 // hue outside the role table the contrast law checks. The glyph means there is
 // no name (unassigned), a different fact from a missing picture.
 //
+// A `status` draws the person's presence as a mark in the bottom corner of the
+// avatar's box at the end edge, on the circle's edge: a third of the diameter,
+// ringed in `bg.surface` so it keeps its contrast on any picture. The four
+// states differ by shape as well as colour: online a filled disc in
+// `success.solid`, away a disc in `warning.solid` whose start half is filled
+// and end half open inside its ring, busy a `danger.solid` disc crossed by a
+// bar of the surface, a no-entry sign, and offline an open ring in
+// `text.muted`. The mark is drawn over the circle unclipped; the picture and
+// the fallback keep their round edge. In a right-to-left layout the mark is at
+// the bottom left and the away mark's filled half at the right.
+//
 // Beside a visible name the avatar is hidden from accessibility, which would
 // hear the name twice; standing alone it is an image named by `label`.
-// Initials are never read: they are a picture of a name, not the name.
+// Initials are never read: they are a picture of a name, not the name. The
+// status mark is a picture too, and its words (`messages`) carry it: standing
+// alone they follow the name after a space ("Ada Lovelace Away"), and beside a
+// visible name the avatar is no longer hidden but read as the words alone,
+// because the status is something the name does not say.
 //
 // The web's `Avatar.Group` has no contract on Android (the registry publishes
 // no part for it), so it is not drawn here.
@@ -35,6 +50,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -42,6 +61,8 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.toUpperCase
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import dev.polymorph.tokens.PMColors
 import dev.polymorph.tokens.PMDynamicColor
 
@@ -70,42 +91,109 @@ object PMAvatar : PMAvatarRendering {
             put("size", size.value)
             put("fallback", if (initials.isEmpty()) "icon" else "initials")
             tone?.let { put("tone", it.value) }
+            props.status?.let { put("status", it.value) }
         }
         val label = props.label
+        val words = props.status?.let { words(it, props.messages ?: PMSpecDefault.strings.avatarMessages) }
 
         Box(
             Modifier
                 .pmMember("Avatar", attributes)
                 .then(
-                    if (label != null) {
-                        Modifier.clearAndSetSemantics {
-                            contentDescription = label
+                    when {
+                        label != null -> Modifier.clearAndSetSemantics {
+                            contentDescription = words?.let { "$label $it" } ?: label
                             role = Role.Image
                         }
-                    } else {
+                        // Beside a visible name: the status's words, which the name does not carry.
+                        words != null -> Modifier.clearAndSetSemantics { contentDescription = words }
                         // Nothing under it is read either: the initials are a picture of the name.
-                        Modifier.clearAndSetSemantics { hideFromAccessibility() }
+                        else -> Modifier.clearAndSetSemantics { hideFromAccessibility() }
                     },
                 )
-                .size(diameter)
-                .clip(shape)
-                .background(fill.color),
-            contentAlignment = Alignment.Center,
+                .size(diameter),
         ) {
-            if (initials.isEmpty()) {
-                PMIconView(PMIconRole.User, size, tint = text.color)
-            } else {
-                Text(
-                    text = initials,
-                    style = step.textStyle,
-                    color = text.color,
-                    maxLines = 1,
-                    softWrap = false,
-                )
+            Box(
+                Modifier.matchParentSize().clip(shape).background(fill.color),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (initials.isEmpty()) {
+                    PMIconView(PMIconRole.User, size, tint = text.color)
+                } else {
+                    Text(
+                        text = initials,
+                        style = step.textStyle,
+                        color = text.color,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
+                props.src?.let { PMRemoteImage(it, Modifier.matchParentSize(), frame = shape) }
             }
-            props.src?.let { PMRemoteImage(it, Modifier.matchParentSize(), frame = shape) }
+            // Outside the circle's clip, so the mark's ring reaches past it.
+            props.status?.let { StatusMark(it, diameter, Modifier.align(Alignment.BottomEnd)) }
         }
     }
+
+    /** The status's words, from `messages` or the English defaults. */
+    fun words(status: PMAvatarStatus, messages: PMAvatarMessages): String = when (status) {
+        PMAvatarStatus.Online -> messages.online
+        PMAvatarStatus.Away -> messages.away
+        PMAvatarStatus.Busy -> messages.busy
+        PMAvatarStatus.Offline -> messages.offline
+    }
+
+    /**
+     * The status mark: a third of the avatar's diameter, ringed in the surface
+     * past its edge, drawn in the shape and the colour of its state.
+     */
+    @Composable
+    private fun StatusMark(status: PMAvatarStatus, diameter: Dp, modifier: Modifier) {
+        val colors = PM.theme.colors
+        val surface = colors.bgSurface.color
+        val success = colors.successSolid.color
+        val warning = colors.warningSolid.color
+        val danger = colors.dangerSolid.color
+        val muted = colors.textMuted.color
+        val ring = diameter / PMRecipe.avatarStatusRingPart
+        val gap = PMRecipe.avatarStatusGap
+        Box(
+            modifier
+                .size(diameter / PMRecipe.avatarStatusPart)
+                .drawBehind {
+                    val radius = size.minDimension / 2
+                    val stroke = ring.toPx()
+                    drawCircle(surface, radius + gap.toPx())
+                    when (status) {
+                        PMAvatarStatus.Online -> drawCircle(success, radius)
+                        PMAvatarStatus.Away -> {
+                            drawCircle(surface, radius)
+                            // The start half: the left in a left-to-right layout, the right in a
+                            // right-to-left one. Angles run clockwise from the right.
+                            val start = if (layoutDirection == LayoutDirection.Ltr) QUARTER else -QUARTER
+                            drawArc(warning, start, HALF, useCenter = true)
+                            drawCircle(warning, radius - stroke / 2, style = Stroke(stroke))
+                        }
+                        PMAvatarStatus.Busy -> {
+                            drawCircle(danger, radius)
+                            val bar = Size(
+                                size.width / PMRecipe.avatarBusyBarWidthPart,
+                                size.height / PMRecipe.avatarBusyBarHeightPart,
+                            )
+                            drawRect(surface, Offset((size.width - bar.width) / 2, (size.height - bar.height) / 2), bar)
+                        }
+                        PMAvatarStatus.Offline -> {
+                            drawCircle(surface, radius)
+                            drawCircle(muted, radius - stroke / 2, style = Stroke(stroke))
+                        }
+                    }
+                },
+        )
+    }
+
+    /** A quarter and a half turn, in degrees: where the away mark's filled half starts, and its sweep. */
+    private const val QUARTER = 90f
+    private const val HALF = 180f
 
     /**
      * Two letters, upper-cased: the first and last words' initials, or a
@@ -151,9 +239,12 @@ object PMAvatar : PMAvatarRendering {
 /**
  * Avatar's states, from the spec: initials, a single word, the glyph, a
  * picture (its initials show until the app's loader draws it, and the harness
- * has none), the three sizes, and the standalone mark with `label`. The
- * avatars beside a name are hidden from accessibility, which `hidden` tells
- * the harness.
+ * has none), the three sizes, the standalone mark with `label`, the four
+ * statuses standing alone, a status at each size over a picture, and a status
+ * beside a visible name. The avatars beside a name without a status are hidden
+ * from accessibility, which `hidden` tells the harness; one with a status is
+ * read as its words. The web's Avatar.Group, and its group of statuses, has no
+ * contract here.
  */
 object AvatarStates : PMStates {
     override val member = "Avatar"
@@ -189,5 +280,36 @@ object AvatarStates : PMStates {
                 "standalone",
                 expect = mapOf("fallback" to "initials", "size" to "lg", "label" to standalone),
             ) { PMAvatar(label = standalone, name = ada, size = PMControlSize.Lg) },
+        ) + PMAvatarStatus.entries.map { status ->
+            PMStateEntry(
+                "status ${status.value}",
+                expect = mapOf(
+                    "status" to status.value,
+                    "size" to "md",
+                    "label" to "$ada ${PMAvatar.words(status, PMStrings().avatarMessages)}",
+                ),
+            ) { PMAvatar(label = ada, name = ada, status = status) }
+        } + PMControlSize.entries.zip(listOf(PMAvatarStatus.Online, PMAvatarStatus.Busy, PMAvatarStatus.Offline)).map { (size, status) ->
+            PMStateEntry(
+                "status ${status.value} at ${size.value}, over a picture",
+                expect = mapOf(
+                    "status" to status.value,
+                    "size" to size.value,
+                    "label" to PMAvatar.words(status, PMStrings().avatarMessages),
+                ),
+            ) { PMAvatar(name = ada, size = size, src = photo, status = status) }
+        } + listOf(
+            PMStateEntry(
+                "a status beside a visible name — its words read, the mark not",
+                expect = mapOf("status" to "away", "label" to "Away"),
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(PM.theme.defaultDensity.spacing.s3),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PMAvatar(name = ada, status = PMAvatarStatus.Away)
+                    Text(ada, style = PM.theme.text.sm.textStyle)
+                }
+            },
         )
 }

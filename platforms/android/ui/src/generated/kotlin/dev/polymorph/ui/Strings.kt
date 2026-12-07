@@ -135,6 +135,11 @@ data class PMStrings(
      */
     val showPath: String = "Show path",
     /**
+     * Toolbar's `overflowLabel`: the name of the control that opens the commands that do not fit
+     * (`design/components/toolbar.md`).
+     */
+    val toolbarMore: String = "More",
+    /**
      * Pagination's and CursorPagination's `label`: the pager's name
      * (`design/components/pagination.md`).
      */
