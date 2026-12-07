@@ -1,6 +1,6 @@
 import { type ComponentStates } from '@polymorph/react'
 import { Inline } from '../layout/Inline'
-import { Avatar } from './Avatar'
+import { Avatar, type AvatarStatus } from './Avatar'
 
 /**
  * States fixture, from `design/components/avatar.md`'s States table.
@@ -18,6 +18,14 @@ const PORTRAIT =
       '<circle cx="32" cy="62" r="22" fill="#bbd"/>' +
       '</svg>',
   )
+
+/** One person per status, for the entries that show the four marks. */
+const STATUSES = [
+  ['Ada Lovelace', 'online'],
+  ['Grace Hopper', 'away'],
+  ['Alan Turing', 'busy'],
+  ['Katherine Johnson', 'offline'],
+] as const satisfies readonly (readonly [string, AvatarStatus])[]
 
 export const states: ComponentStates = {
   component: 'Avatar',
@@ -104,7 +112,69 @@ export const states: ComponentStates = {
         </Avatar.Group>
       ),
     },
+    {
+      name: 'a status standing alone — its words join the name',
+      render: () => <Avatar name="Ada Lovelace" label="Ada Lovelace" status="away" />,
+      expect: { 'data-status': 'away', role: 'img' },
+    },
+    {
+      // A shape for each, so the status never rests on its colour alone.
+      name: 'the four statuses — a shape for each',
+      render: () => (
+        <Inline gap={3} align="center">
+          {STATUSES.map(([name, status]) => (
+            <Avatar key={status} name={name} label={name} status={status} />
+          ))}
+        </Inline>
+      ),
+    },
+    {
+      // The surface ring keeps the mark legible on a picture, and the mark scales with the size.
+      name: 'a status over a picture, at each size',
+      render: () => (
+        <Inline gap={3} align="center">
+          {(['sm', 'md', 'lg'] as const).map((size) => (
+            <Avatar
+              key={size}
+              name="Ada Lovelace"
+              label="Ada Lovelace"
+              src={PORTRAIT}
+              size={size}
+              status="online"
+            />
+          ))}
+        </Inline>
+      ),
+    },
+    {
+      // The name beside it does not say the status, so the avatar is not hidden whole: the
+      // status's words are read, and only the initials are hidden.
+      name: 'a status beside a visible name — its words are read',
+      render: () => (
+        <Inline gap={2} align="center">
+          <Avatar name="Grace Hopper" size="sm" status="busy" />
+          <span>Grace Hopper</span>
+        </Inline>
+      ),
+    },
+    {
+      name: 'a group whose members carry statuses',
+      render: () => (
+        <Avatar.Group label="On call">
+          {STATUSES.map(([name, status]) => (
+            <Avatar key={status} name={name} status={status} />
+          ))}
+        </Avatar.Group>
+      ),
+    },
   ],
 
-  requiredSelectors: ['[data-fallback="initials"]', '[data-tone="info"]', '[data-tone="danger"]'],
+  requiredSelectors: [
+    '[data-fallback="initials"]',
+    '[data-tone="info"]',
+    '[data-tone="danger"]',
+    '[data-status="away"]',
+    '[data-status="busy"]',
+    '[data-status="offline"]',
+  ],
 }

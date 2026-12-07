@@ -23,6 +23,14 @@ const NAMES = [
   'Barbara Liskov',
 ] as const
 
+/** One person per status, for the entries that show the four marks. */
+const STATUSES = [
+  ['Ada Lovelace', 'online'],
+  ['Grace Hopper', 'away'],
+  ['Alan Turing', 'busy'],
+  ['Katherine Johnson', 'offline'],
+] as const
+
 /** How many avatars the caller put in the group. */
 const COUNT = 'slotted(slots.default).count'
 
@@ -81,8 +89,23 @@ export default describeMember({
   recipe: 'structure/avatar',
   types: {
     AvatarSize: "NonNullable<AvatarProps['size']>",
+    AvatarStatus: "NonNullable<AvatarProps['status']>",
+    // The status's words, localized by passing all four keys or none.
+    AvatarMessages: `{
+      /** "Online". */
+      online: string
+      /** "Away". */
+      away: string
+      /** "Busy". */
+      busy: string
+      /** "Offline". */
+      offline: string
+    }`,
   },
-  defaults: { size: lit('md') },
+  defaults: {
+    size: lit('md'),
+    messages: "() => ({ online: 'Online', away: 'Away', busy: 'Busy', offline: 'Offline' })",
+  },
   // The `src` whose image failed to load ('' before any has), so a new `src` gets its own attempt.
   state: { failed: "''" },
   derived: {
@@ -90,6 +113,10 @@ export default describeMember({
     showImage: 'src !== undefined && failed !== src',
     fallback: "initials === '' ? 'icon' : 'initials'",
     named: 'label !== undefined',
+    words: 'status === undefined ? undefined : messages[status]',
+    // Beside a visible name, an avatar with a status is not hidden whole: the status is
+    // information the name does not carry, so its words are drawn for a reader.
+    spoken: '!named && words !== undefined',
   },
   template: el(
     'span',
@@ -100,10 +127,13 @@ export default describeMember({
         'data-fallback': 'showImage ? undefined : fallback',
         // Only while the initials show: an image covers them, and the glyph has no name to hash.
         'data-tone': "fallback === 'initials' && !showImage ? avatarTone(name) : undefined",
-        // Beside a visible name the mark would repeat it, so only a standalone mark is named.
+        'data-status': 'status',
+        // Beside a visible name the mark would repeat it, so only a standalone mark is named. Its
+        // status's words follow the label after a space, the join a browser makes in a name.
         role: when('named', lit('img')),
-        'aria-label': 'label',
-        'aria-hidden': when('!named', 'true'),
+        'aria-label':
+          "named ? (words === undefined ? label : [label, words].join(' ')) : undefined",
+        'aria-hidden': when('!named && !spoken', 'true'),
         ...identity('Avatar'),
       },
     },
@@ -120,8 +150,24 @@ export default describeMember({
       cond(
         "fallback === 'icon'",
         [member('Icon', { name: lit('user'), size: 'size' })],
-        [el('span', { part: 'initials', class: ['initials'] }, [text('initials')])],
+        [
+          el(
+            'span',
+            {
+              part: 'initials',
+              class: ['initials'],
+              // A picture of the name, hidden on its own where the root is not.
+              attrs: { 'aria-hidden': when('spoken', 'true') },
+            },
+            [text('initials')],
+          ),
+        ],
       ),
+      // The mark is a picture of the status, and its words carry it.
+      cond('status !== undefined', [
+        el('span', { part: 'status', class: ['status'], attrs: { 'aria-hidden': lit('true') } }),
+      ]),
+      cond('spoken', [el('span', { class: ['statusWords'] }, [text('words')])]),
     ],
   ),
   parts: [group],
@@ -192,6 +238,48 @@ export default describeMember({
       many: {
         within: { member: 'AvatarGroup', props: { label: 'Reviewers', max: 4 } },
         each: [{ props: { name: 'Ada Lovelace' } }, { props: { name: 'Grace Hopper' } }],
+      },
+    },
+    {
+      name: 'a status standing alone — its words join the name',
+      props: { name: 'Ada Lovelace', label: 'Ada Lovelace', status: 'away' },
+      expect: { 'data-status': 'away', role: 'img' },
+    },
+    {
+      name: 'the four statuses — a shape for each',
+      many: {
+        within: { member: 'Inline', props: { gap: 3, align: 'center' } },
+        each: STATUSES.map(([name, status]) => ({ props: { name, label: name, status } })),
+      },
+    },
+    {
+      name: 'a status over a picture, at each size',
+      many: {
+        within: { member: 'Inline', props: { gap: 3, align: 'center' } },
+        each: (['sm', 'md', 'lg'] as const).map((size) => ({
+          props: {
+            name: 'Ada Lovelace',
+            label: 'Ada Lovelace',
+            src: PORTRAIT,
+            size,
+            status: 'online',
+          },
+        })),
+      },
+    },
+    {
+      name: 'a status beside a visible name — its words are read',
+      many: {
+        within: { member: 'Inline', props: { gap: 2, align: 'center' } },
+        each: [{ props: { name: 'Grace Hopper', size: 'sm', status: 'busy' } }],
+        also: [{ element: 'span', children: ['Grace Hopper'] }],
+      },
+    },
+    {
+      name: 'a group whose members carry statuses',
+      many: {
+        within: { member: 'AvatarGroup', props: { label: 'On call' } },
+        each: STATUSES.map(([name, status]) => ({ props: { name, status } })),
       },
     },
   ],

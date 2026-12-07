@@ -117,6 +117,90 @@ name="Ada Lovelace"
 <pm-avatar
 name="Grace Hopper"
 ></pm-avatar></pm-avatar-group>}
+@case (10) {<pm-avatar
+name="Ada Lovelace"
+label="Ada Lovelace"
+status="away"
+[pmOverrides]="overrides()"
+></pm-avatar>}
+@case (11) {<pm-inline
+[gap]="e7()"
+align="center"
+><pm-avatar
+name="Ada Lovelace"
+label="Ada Lovelace"
+status="online"
+[pmOverrides]="overrides()"
+></pm-avatar>
+<pm-avatar
+name="Grace Hopper"
+label="Grace Hopper"
+status="away"
+></pm-avatar>
+<pm-avatar
+name="Alan Turing"
+label="Alan Turing"
+status="busy"
+></pm-avatar>
+<pm-avatar
+name="Katherine Johnson"
+label="Katherine Johnson"
+status="offline"
+></pm-avatar></pm-inline>}
+@case (12) {<pm-inline
+[gap]="e8()"
+align="center"
+><pm-avatar
+name="Ada Lovelace"
+label="Ada Lovelace"
+src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23557%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2212%22%20fill%3D%22%23bbd%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2262%22%20r%3D%2222%22%20fill%3D%22%23bbd%22%2F%3E%3C%2Fsvg%3E"
+size="sm"
+status="online"
+[pmOverrides]="overrides()"
+></pm-avatar>
+<pm-avatar
+name="Ada Lovelace"
+label="Ada Lovelace"
+src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23557%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2212%22%20fill%3D%22%23bbd%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2262%22%20r%3D%2222%22%20fill%3D%22%23bbd%22%2F%3E%3C%2Fsvg%3E"
+size="md"
+status="online"
+></pm-avatar>
+<pm-avatar
+name="Ada Lovelace"
+label="Ada Lovelace"
+src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23557%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2212%22%20fill%3D%22%23bbd%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2262%22%20r%3D%2222%22%20fill%3D%22%23bbd%22%2F%3E%3C%2Fsvg%3E"
+size="lg"
+status="online"
+></pm-avatar></pm-inline>}
+@case (13) {<pm-inline
+[gap]="e9()"
+align="center"
+><pm-avatar
+name="Grace Hopper"
+size="sm"
+status="busy"
+[pmOverrides]="overrides()"
+></pm-avatar>
+<span>Grace Hopper</span></pm-inline>}
+@case (14) {<pm-avatar-group
+label="On call"
+><pm-avatar
+name="Ada Lovelace"
+status="online"
+[pmOverrides]="overrides()"
+></pm-avatar>
+<pm-avatar
+name="Grace Hopper"
+status="away"
+></pm-avatar>
+<pm-avatar
+name="Alan Turing"
+status="busy"
+></pm-avatar>
+<pm-avatar
+name="Katherine Johnson"
+status="offline"
+></pm-avatar></pm-avatar-group>}
 }`,
 })
 export class AvatarStates {
@@ -146,6 +230,18 @@ export class AvatarStates {
   protected e6(): AvatarGroupProps['max'] {
     return 4
   }
+
+  protected e7(): InlineProps['gap'] {
+    return 3
+  }
+
+  protected e8(): InlineProps['gap'] {
+    return 3
+  }
+
+  protected e9(): InlineProps['gap'] {
+    return 2
+  }
 }
 
 export const states: ComponentStates = {
@@ -165,5 +261,13 @@ export const states: ComponentStates = {
     { name: 'beside a visible name, so it does not' },
     { name: 'a group of five with max 3 — three marks and a "+2" that is real text' },
     { name: 'a group under max — every mark drawn, no chip' },
+    {
+      name: 'a status standing alone — its words join the name',
+      expect: { 'data-status': 'away', role: 'img' },
+    },
+    { name: 'the four statuses — a shape for each' },
+    { name: 'a status over a picture, at each size' },
+    { name: 'a status beside a visible name — its words are read' },
+    { name: 'a group whose members carry statuses' },
   ],
 }

@@ -13,6 +13,19 @@ import styles from '@polymorph/recipes/structure/avatar.module.css'
 
 export type AvatarSize = NonNullable<AvatarProps['size']>
 
+export type AvatarStatus = NonNullable<AvatarProps['status']>
+
+export interface AvatarMessages {
+  /** "Online". */
+  online: string
+  /** "Away". */
+  away: string
+  /** "Busy". */
+  busy: string
+  /** "Offline". */
+  offline: string
+}
+
 export interface AvatarProps {
   /**
    * Set only when the avatar stands alone; beside a visible name it would repeat the name, so it
@@ -20,21 +33,37 @@ export interface AvatarProps {
    */
   label?: string
   /**
+   * The status's words, the localization seam. English by default.
+   */
+  messages?: AvatarMessages
+  /**
    * Initials come from this. "Ada Lovelace" → AL; one word → its first two.
    */
   name: string
   size?: 'sm' | 'md' | 'lg'
   src?: string
+  /**
+   * The person's presence: a mark on the avatar's edge whose shape and colour both say it.
+   * Absent draws no mark.
+   */
+  status?: 'online' | 'away' | 'busy' | 'offline'
 }
 
 defineOptions({ name: 'Avatar', inheritAttrs: false })
 
-const props = withDefaults(defineProps<AvatarProps>(), { size: 'md' })
+const props = withDefaults(defineProps<AvatarProps>(), {
+  messages: () => ({ online: 'Online', away: 'Away', busy: 'Busy', offline: 'Offline' }),
+  size: 'md',
+})
 const failed = ref('')
 const initials = computed(() => initialsOf(props.name))
 const showImage = computed(() => props.src !== undefined && failed.value !== props.src)
 const fallback = computed(() => (initials.value === '' ? 'icon' : 'initials'))
 const named = computed(() => props.label !== undefined)
+const words = computed(() =>
+  props.status === undefined ? undefined : props.messages[props.status],
+)
+const spoken = computed(() => !named.value && words.value !== undefined)
 </script>
 
 <template>
@@ -43,9 +72,10 @@ const named = computed(() => props.label !== undefined)
     :data-size="size"
     :data-fallback="showImage ? undefined : fallback"
     :data-tone="fallback === 'initials' && !showImage ? avatarTone(name) : undefined"
+    :data-status="status"
     :role="named ? 'img' : undefined"
-    :aria-label="label"
-    :aria-hidden="!named ? true : undefined"
+    :aria-label="named ? (words === undefined ? label : [label, words].join(' ')) : undefined"
+    :aria-hidden="!named && !spoken ? true : undefined"
     data-member="avatar"
   >
     <!-- image -->
@@ -59,8 +89,13 @@ const named = computed(() => props.label !== undefined)
     />
     <Icon v-if="fallback === 'icon'" name="user" :size="size" />
     <!-- initials -->
-    <span v-else :class="styles.initials">
+    <span v-else :class="styles.initials" :aria-hidden="spoken ? true : undefined">
       {{ initials }}
+    </span>
+    <!-- status -->
+    <span v-if="status !== undefined" :class="styles.status" aria-hidden="true" />
+    <span v-if="spoken" :class="styles.statusWords">
+      {{ words }}
     </span>
   </span>
 </template>

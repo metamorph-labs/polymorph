@@ -92,5 +92,48 @@ export const states: ComponentStates = {
 </poly-avatar-group>`,
       subject: 'poly-avatar',
     },
+    {
+      name: 'a status standing alone — its words join the name',
+      html: `<poly-avatar name="Ada Lovelace" label="Ada Lovelace" status="away"></poly-avatar>`,
+      subject: 'poly-avatar',
+      expect: { 'data-status': 'away', role: 'img' },
+    },
+    {
+      name: 'the four statuses — a shape for each',
+      html: `<poly-inline gap="3" align="center">
+  <poly-avatar name="Ada Lovelace" label="Ada Lovelace" status="online"></poly-avatar>
+  <poly-avatar name="Grace Hopper" label="Grace Hopper" status="away"></poly-avatar>
+  <poly-avatar name="Alan Turing" label="Alan Turing" status="busy"></poly-avatar>
+  <poly-avatar name="Katherine Johnson" label="Katherine Johnson" status="offline"></poly-avatar>
+</poly-inline>`,
+      subject: 'poly-avatar',
+    },
+    {
+      name: 'a status over a picture, at each size',
+      html: `<poly-inline gap="3" align="center">
+  <poly-avatar name="Ada Lovelace" label="Ada Lovelace" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23557%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2212%22%20fill%3D%22%23bbd%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2262%22%20r%3D%2222%22%20fill%3D%22%23bbd%22%2F%3E%3C%2Fsvg%3E" size="sm" status="online"></poly-avatar>
+  <poly-avatar name="Ada Lovelace" label="Ada Lovelace" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23557%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2212%22%20fill%3D%22%23bbd%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2262%22%20r%3D%2222%22%20fill%3D%22%23bbd%22%2F%3E%3C%2Fsvg%3E" size="md" status="online"></poly-avatar>
+  <poly-avatar name="Ada Lovelace" label="Ada Lovelace" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23557%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2224%22%20r%3D%2212%22%20fill%3D%22%23bbd%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2262%22%20r%3D%2222%22%20fill%3D%22%23bbd%22%2F%3E%3C%2Fsvg%3E" size="lg" status="online"></poly-avatar>
+</poly-inline>`,
+      subject: 'poly-avatar',
+    },
+    {
+      name: 'a status beside a visible name — its words are read',
+      html: `<poly-inline gap="2" align="center">
+  <poly-avatar name="Grace Hopper" size="sm" status="busy"></poly-avatar>
+  <span>Grace Hopper</span>
+</poly-inline>`,
+      subject: 'poly-avatar',
+    },
+    {
+      name: 'a group whose members carry statuses',
+      html: `<poly-avatar-group label="On call">
+  <poly-avatar name="Ada Lovelace" status="online"></poly-avatar>
+  <poly-avatar name="Grace Hopper" status="away"></poly-avatar>
+  <poly-avatar name="Alan Turing" status="busy"></poly-avatar>
+  <poly-avatar name="Katherine Johnson" status="offline"></poly-avatar>
+</poly-avatar-group>`,
+      subject: 'poly-avatar',
+    },
   ],
 }

@@ -8,6 +8,8 @@ unassigned item.
 
 ```
 [root circle] — [image] | [initials] | [Icon "user"]
+  [status mark?]   — on the circle's edge, at the bottom of the inline end
+  [status words?]  — visually hidden, only on a mark beside a visible name
 ```
 
 ## API
@@ -18,8 +20,19 @@ unassigned item.
 | `src` | `string` | — | image URL; on load error, falls back to initials |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | |
 | `label` | `string` | — | when the avatar stands alone (no adjacent name text): `role="img"` + `aria-label`; otherwise `aria-hidden`, because the visible name carries the meaning |
+| `status` | `'online' \| 'away' \| 'busy' \| 'offline'` | — | the person's presence, drawn as a mark on the circle's edge whose shape and colour both say it (below). Absent draws no mark, and the avatar is exactly what it is without the prop |
+| `messages` | `AvatarMessages` | English | the status's words (the localization seam), all four keys or none |
 
-Attributes: `data-size`, `data-fallback="initials|icon"?`.
+```ts
+interface AvatarMessages {
+  online: string // "Online"
+  away: string // "Away"
+  busy: string // "Busy"
+  offline: string // "Offline"
+}
+```
+
+Attributes: `data-size`, `data-fallback="initials|icon"?`, `data-status="online|away|busy|offline"?`.
 
 ## Dimensions & recipe (exact tokens)
 
@@ -42,6 +55,27 @@ the circle at every size.
 | image | cover-fit · border `1px solid --pm-border-subtle` (photos need containment on every surface) |
 | initials fallback | bg `--pm-accent-subtle` · text `--pm-accent-text` · uppercase · step per size table, in the body slot's family at every size (`text.md`'s family at `lg`, because `text.lg` draws in the heading slot and initials are a mark, not a heading) |
 | icon fallback (only when `name` is empty — the unassigned/unknown edge) | bg `--pm-neutral-subtle` · `Icon "user"` at the size-matched icon token (sm→sm, md→md, lg→lg) in `--pm-text-muted` |
+
+### The status mark
+
+Presence is a mark on the circle's edge: its box sits in the bottom corner of the avatar's box at
+the inline end (bottom right, bottom left right to left), so it sits on the circle's edge. Its
+diameter is a third of the avatar's (8, 10.7 and 16 at the three sizes), so it scales with
+`size`. A `2px` ring of `--pm-bg-surface` surrounds it, Avatar.Group's ring, so the mark keeps its
+contrast against any picture, initials or glyph beneath it. **The four states differ by shape as
+well as colour**, because a status is never colour alone:
+
+| Status | Shape | Tokens |
+| --- | --- | --- |
+| `online` | a filled disc | `--pm-success-solid` |
+| `away` | a half-filled disc: the start half filled, the end half open inside a ring | `--pm-warning-solid` · open half `--pm-bg-surface` · ring a quarter of the mark's diameter |
+| `busy` | a filled disc crossed by a bar, a no-entry sign | `--pm-danger-solid` · bar `--pm-bg-surface`, half the mark's diameter wide and a quarter high |
+| `offline` | an open ring | `--pm-text-muted` · centre `--pm-bg-surface` · ring a quarter of the mark's diameter |
+
+The solid fills are the ones Badge's dot uses, which the contrast law holds as marks. The root
+draws its content unclipped while it has a status, because the mark's ring reaches past the
+circle; the image and the fallback keep their own round edge. In Avatar.Group the next avatar
+starts past the mark's box at the mark's height, so a mark is never covered.
 
 There are no per-user hues, on purpose. A hash-to-hue scheme is a new colour decision
 outside the role system. If one is wanted, it enters through the theme engine, not
@@ -88,19 +122,35 @@ overflow needs.
 
 Entries: image, initials ("Ada Lovelace" → AL), single-word name, icon edge, three
 sizes, standalone with `label`; a group of five with `max={3}` (three marks +
-"+2"), a group under `max` (no chip). `requiredSelectors`:
-`[data-fallback="initials"]`.
+"+2"), a group under `max` (no chip); the four statuses, standalone, at `md`
+(`data-status` on each); a status at each size over a picture; a status beside a visible
+name, whose words are visually hidden; a group whose members carry statuses.
+`requiredSelectors`: `[data-fallback="initials"]`, `[data-status="away"]`,
+`[data-status="busy"]`, `[data-status="offline"]`.
 
 ## Motion
 
 The image fades in on load (`fade`, `control` class) over the initials already
-rendered, so nothing pops in. At `none`: instant swap.
+rendered, so nothing pops in. At `none`: instant swap. The status mark does not move: a change
+of status redraws it in its new shape at once.
 
 ## Icons
 
-`user` (fallback only).
+`user` (fallback only). The status mark is drawn by the recipe, not an icon role: at a third of
+the smallest avatar a glyph has no room for its strokes, and four plain shapes read at that size.
 
 ## A11y
 
 Per the `label` rule above. Initials are always `aria-hidden`, because they are a
 picture of the name, not the name.
+
+The status mark is a picture too, so it is hidden, and its words carry it. They come from
+`messages` ("Online", "Away", "Busy", "Offline").
+
+- **Standing alone** (`label`): the words join the avatar's name after a space, the join a
+  browser makes between the parts of a name: `aria-label="Ada Lovelace Away"`.
+- **Beside a visible name** (no `label`): an avatar with a status is no longer hidden whole,
+  because the status is information the visible name does not carry. The words are drawn
+  visually hidden in the root, and the initials, the glyph and the picture stay hidden, so a
+  reader hears "Away" beside the name, as a Badge dot's words join a row's name.
+- **In Avatar.Group** every member stands alone, so each member's name carries its words.
