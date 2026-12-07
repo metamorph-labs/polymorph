@@ -393,7 +393,7 @@ onBeforeUnmount(() => release4?.())
                   <li>
                     <!-- drawerLink -->
                     <a
-                      :class="styles.drawerLink"
+                      :class="[styles.link, styles.drawerLink]"
                       :href="item.href"
                       :aria-current="item.id === current ? 'page' : undefined"
                       @click="leaveMenu($event, item.href)"
@@ -410,7 +410,7 @@ onBeforeUnmount(() => release4?.())
             <li v-else>
               <!-- drawerLink -->
               <a
-                :class="styles.drawerLink"
+                :class="[styles.link, styles.drawerLink]"
                 :href="link.href"
                 :aria-current="link.id === current ? 'page' : undefined"
                 @click="leaveMenu($event, link.href)"

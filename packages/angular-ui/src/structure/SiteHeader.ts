@@ -17,6 +17,7 @@ import {
   agentPress,
   appNavigation,
   cell,
+  classes,
   derived,
   elementRef,
   mountEffect,
@@ -762,7 +763,7 @@ export class SiteHeader {
   protected e58(link: Each<ReturnType<SiteHeader['e18']>>) {
     if (!(this.$p.links.length > 0)) return undefined as never
     if (!(link.items !== undefined)) return undefined as never
-    return styles.drawerLink
+    return classes(styles.link, styles.drawerLink)
   }
 
   protected h8(
@@ -778,7 +779,7 @@ export class SiteHeader {
   protected e59(link: Each<ReturnType<SiteHeader['e18']>>) {
     if (!(this.$p.links.length > 0)) return undefined as never
     if (link.items !== undefined) return undefined as never
-    return styles.drawerLink
+    return classes(styles.link, styles.drawerLink)
   }
 
   protected h9($event: MouseEvent, link: Each<ReturnType<SiteHeader['e18']>>): void {

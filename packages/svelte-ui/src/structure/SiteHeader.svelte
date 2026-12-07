@@ -365,7 +365,7 @@ onDestroy(() => release4?.())
                     >{#each link.items ?? [] as item (item.id)
                       }<li
                         ><a
-                          class={styles.drawerLink}
+                          class={[styles.link, styles.drawerLink]}
                           href={item.href}
                           aria-current={(item.id === current) ? 'page' : undefined}
                           onclick={(event) => { leaveMenu(event, item.href) }}
@@ -378,7 +378,7 @@ onDestroy(() => release4?.())
               >{:else
                 }<li
                   ><a
-                    class={styles.drawerLink}
+                    class={[styles.link, styles.drawerLink]}
                     href={link.href}
                     aria-current={(link.id === current) ? 'page' : undefined}
                     onclick={(event) => { leaveMenu(event, link.href) }}

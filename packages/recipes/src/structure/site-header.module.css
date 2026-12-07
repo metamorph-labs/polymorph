@@ -312,9 +312,8 @@
   list-style: none;
 }
 
-/* A row of the drawer: the bar's link at the drawer's width. */
+/* A row of the drawer: the bar's link, which the element also carries, at the drawer's width. */
 .drawerLink {
-  composes: link;
   display: flex;
   inline-size: 100%;
 }

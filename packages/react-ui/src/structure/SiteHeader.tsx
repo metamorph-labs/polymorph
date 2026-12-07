@@ -360,7 +360,7 @@ export function SiteHeader({
                       {link.items.map((item) => (
                         <li key={item.id}>
                           <a
-                            className={styles.drawerLink}
+                            className={`${styles.link} ${styles.drawerLink}`}
                             href={item.href}
                             aria-current={item.id === current ? 'page' : undefined}
                             onClick={(event) => {
@@ -377,7 +377,7 @@ export function SiteHeader({
                 ) : (
                   <li key={link.id}>
                     <a
-                      className={styles.drawerLink}
+                      className={`${styles.link} ${styles.drawerLink}`}
                       href={link.href}
                       aria-current={link.id === current ? 'page' : undefined}
                       onClick={(event) => {

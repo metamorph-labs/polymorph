@@ -14,6 +14,7 @@ import {
   agentPress,
   appNavigation,
   claimSlot,
+  classes,
   createCell,
   createDerived,
   elementRef,
@@ -428,7 +429,7 @@ export default function SiteHeader(given: SiteHeaderProps): JSX.Element {
                                 <li>
                                   {/* drawerLink */}
                                   <a
-                                    class={styles.drawerLink}
+                                    class={classes(styles.link, styles.drawerLink)}
                                     href={item.href}
                                     aria-current={item.id === props.current ? 'page' : undefined}
                                     onclick={($event: MouseEvent) =>
@@ -447,7 +448,7 @@ export default function SiteHeader(given: SiteHeaderProps): JSX.Element {
                         <li>
                           {/* drawerLink */}
                           <a
-                            class={styles.drawerLink}
+                            class={classes(styles.link, styles.drawerLink)}
                             href={link.href}
                             aria-current={link.id === props.current ? 'page' : undefined}
                             onclick={($event: MouseEvent) => leaveMenu.value($event, link.href)}

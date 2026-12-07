@@ -426,7 +426,7 @@ export default describeMember({
                                           'a',
                                           {
                                             part: 'drawerLink',
-                                            class: ['drawerLink'],
+                                            class: ['link', 'drawerLink'],
                                             attrs: {
                                               href: 'item.href',
                                               'aria-current': when(
@@ -454,7 +454,7 @@ export default describeMember({
                                   'a',
                                   {
                                     part: 'drawerLink',
-                                    class: ['drawerLink'],
+                                    class: ['link', 'drawerLink'],
                                     attrs: {
                                       href: 'link.href',
                                       'aria-current': when('link.id === current', lit('page')),
