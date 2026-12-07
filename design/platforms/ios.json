@@ -449,7 +449,8 @@
       "status": "native"
     },
     "SortableList": {
-      "status": "native"
+      "status": "native",
+      "as": "a List whose ForEach takes onMove, with the system's reorder control at each row's end, and Move up and Move down as VoiceOver actions"
     },
     "SourceList": {
       "status": "native"

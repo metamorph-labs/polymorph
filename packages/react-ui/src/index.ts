@@ -155,7 +155,11 @@ export type {
 export { Slider } from './controls/Slider'
 export type { RangeSliderProps, SingleSliderProps, SliderProps } from './controls/Slider'
 export { SortableList } from './controls/SortableList'
-export type { SortableListProps } from './controls/SortableList'
+export type {
+  SortableListItem,
+  SortableListMessages,
+  SortableListProps,
+} from './controls/SortableList'
 export { SplitButton } from './controls/SplitButton'
 export type {
   SplitButtonAppearance,

@@ -11,13 +11,23 @@ import SortableList, { type SortableListProps } from '@polymorph/solid-ui/contro
 export const definition: ElementDefinition = {
   tag: 'poly-sortable-list',
   member: 'SortableList',
-  props: { label: 'string' },
-  events: {},
+  props: {
+    disabled: 'boolean',
+    items: 'json',
+    label: 'string',
+    messages: 'property',
+    value: 'json',
+  },
+  events: { onChange: { type: 'poly-change' } },
   slots: [],
+  controlled: { value: 'onChange' },
 }
 
 /** The `<poly-sortable-list>` element. */
-export type PolySortableListElement = MemberElement<SortableListProps, 'label'>
+export type PolySortableListElement = MemberElement<
+  SortableListProps,
+  'disabled' | 'items' | 'label' | 'messages' | 'value'
+>
 
 export const PolySortableList = define(definition, SortableList)
 

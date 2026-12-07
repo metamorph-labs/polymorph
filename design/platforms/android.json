@@ -437,7 +437,8 @@
       "status": "native"
     },
     "SortableList": {
-      "status": "native"
+      "status": "native",
+      "reason": "Compose has no reorderable list of its own, so the handle drags its row with the pointer input every element takes, and Move up and Move down are TalkBack's custom actions on the row."
     },
     "SourceList": {
       "status": "native"

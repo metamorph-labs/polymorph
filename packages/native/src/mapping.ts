@@ -1850,6 +1850,33 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
   },
   SignatureStroke: {
     fields: [{ name: 'points', type: 'SignaturePoint[]' }],
+  SortableListItem: {
+    fields: [
+      { name: 'id', type: 'string', doc: 'The row’s stable id, which the order is written in.' },
+      { name: 'title', type: 'string' },
+      { name: 'description', type: 'string', optional: true },
+      { name: 'meta', type: 'string', optional: true, doc: 'Formatted by the app.' },
+      { name: 'leading', type: 'ReactNode', optional: true },
+      { name: 'trailing', type: 'ReactNode', optional: true },
+      {
+        name: 'disabled',
+        type: 'boolean',
+        optional: true,
+        doc: 'The row cannot be moved; it moves only as the rows around it do.',
+      },
+    ],
+  },
+  SortableListMessages: {
+    fields: [
+      { name: 'handle', type: '(title: string) => string', doc: 'A row’s handle, from its title.' },
+      { name: 'instructions', type: 'string' },
+      { name: 'moveUp', type: 'string' },
+      { name: 'moveDown', type: 'string' },
+      { name: 'lifted', type: '(title: string, position: number, count: number) => string' },
+      { name: 'moved', type: '(title: string, position: number, count: number) => string' },
+      { name: 'dropped', type: '(title: string, position: number, count: number) => string' },
+      { name: 'cancelled', type: '(title: string, position: number, count: number) => string' },
+    ],
   },
   StatDelta: {
     fields: [

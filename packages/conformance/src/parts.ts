@@ -469,6 +469,13 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
   SplitPane: {
     divider: ':scope [data-member="split-pane"] [data-split-pane-part="divider"]',
   },
+  SortableList: {
+    list: ':scope [data-member="sortable-list"] ul',
+    handle: ':scope [data-member="sortable-list"] [data-sortable-list-part="handle"]',
+    // The handle of the held row, located by the row's flag and not by the `aria-pressed` the
+    // contract checks on it.
+    held: ':scope [data-member="sortable-list"] [data-lifted] [data-sortable-list-part="handle"]',
+  },
   AppShell: {
     // A NavItem: a link or a button in the shell's navigation that is no member's. The shell's
     // own toggle and the controls an app puts in the rail are members, which carry `data-member`.
@@ -773,6 +780,8 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   // A press on a node's row chooses it and closes the popup, which takes the row away.
   TreeSelect: ['onChange'],
   SplitPane: ['onRatioChange', 'onCommit'],
+  // An arrow key on a handle at rest moves nothing, and a lift reports nothing until the drop.
+  SortableList: ['onChange'],
   // A press on the Button starts the recording, which the media element reports as `play`.
   AudioPlayer: ['onPlay'],
   // A press calls one of the two, by whether the application is recording.

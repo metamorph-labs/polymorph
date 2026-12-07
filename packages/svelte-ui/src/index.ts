@@ -491,7 +491,11 @@ export type {
 export { default as Slider } from './controls/Slider.svelte'
 export type { SliderProps } from './controls/Slider.svelte'
 export { default as SortableList } from './controls/SortableList.svelte'
-export type { SortableListProps } from './controls/SortableList.svelte'
+export type {
+  SortableListItem,
+  SortableListMessages,
+  SortableListProps,
+} from './controls/SortableList.svelte'
 export { default as SourceList } from './ai/SourceList.svelte'
 export type { CitationSource, SourceListProps } from './ai/SourceList.svelte'
 export { default as Sparkline } from './charts/Sparkline.svelte'

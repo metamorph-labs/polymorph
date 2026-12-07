@@ -169,6 +169,9 @@ spec's motion section.
   connector fill over `surface` × `standard` · `taginput.chip` = enter `scale-fade`
   `control`, exit `fade` + layout-spring reflow (toast-stack precedent) ·
   `fileupload.row` = enter `slide-fade` `sm` top, exit `fade` + reflow ·
+  `sortablelist.reflow` = the `default` spring on a row's `translate`, as the rows a held row
+  passes move aside and as every row lands after a drop, from where it is on screen; a row
+  under a pointer follows it with no spring ·
   `alert.dismiss` = `collapse` exit, `surface`, which Banner's dismissal uses by reference ·
   ErrorSummary enters on `formfield.error` by reference, with the field errors it lists ·
   `scrollarea.rail` = `fade`, `control`.

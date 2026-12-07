@@ -451,7 +451,11 @@ export type {
 export { default as Slider } from './controls/Slider'
 export type { SliderProps } from './controls/Slider'
 export { default as SortableList } from './controls/SortableList'
-export type { SortableListProps } from './controls/SortableList'
+export type {
+  SortableListItem,
+  SortableListMessages,
+  SortableListProps,
+} from './controls/SortableList'
 export { default as SourceList } from './ai/SourceList'
 export type { CitationSource, SourceListProps } from './ai/SourceList'
 export { default as Sparkline } from './charts/Sparkline'

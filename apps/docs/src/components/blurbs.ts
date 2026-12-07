@@ -50,6 +50,8 @@ export const BLURBS: Readonly<Record<string, string>> = {
   EmojiPicker: 'A grid of emoji in tabs by category, for adding one to a message or a comment.',
   Reactions:
     'The emoji people answered a message with and how many chose each, with a button to add one.',
+  SortableList:
+    'A list people put in their own order, by dragging a row, with the keyboard or with a tap.',
   DatePicker: 'Lets people pick a date by typing it or from a calendar.',
   Calendar: 'A month laid out as a grid, where people pick a single day.',
   DateRangePicker: 'Choose a start and an end date, by typing them or picking from one calendar.',

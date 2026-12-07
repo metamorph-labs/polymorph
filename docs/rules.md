@@ -797,7 +797,9 @@ What a zone does not turn off:
 Some components are not worth drawing twice: a map, a rich-text editor, a data grid, a
 drag-and-drop board. `ThirdParty` (`packages/react-ui/src/exceptions/ThirdParty.tsx`) declares the
 boundary around one. `library` names the package as it is imported, and `reason` says why the
-vocabulary was not enough. Both are required, because the inventory prints both.
+vocabulary was not enough. Both are required, because the inventory prints both. A list a
+person puts in order needs no library, because `SortableList` moves its rows; a board that moves
+cards between columns does.
 
 ```tsx
 import { latLng } from 'leaflet'
