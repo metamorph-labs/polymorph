@@ -140,9 +140,11 @@ export const states: ComponentStates = {
     {
       name: 'lifted — a row held, with its Move up and Move down',
       render: () => (
+        // Keyed, because the conformance adapter passes these on as an array when it sets the
+        // member's props.
         <>
-          <SortableList label="Checklist steps" items={STEPS} />
-          <LiftOnce />
+          <SortableList key="list" label="Checklist steps" items={STEPS} />
+          <LiftOnce key="press" />
         </>
       ),
     },
