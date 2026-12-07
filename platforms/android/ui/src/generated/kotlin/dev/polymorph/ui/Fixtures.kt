@@ -100,6 +100,7 @@ val PMFixtures.all: List<PMStates>
         PhoneInputStates,
         PlanStates,
         PopoverStates,
+        PricingTableStates,
         ProgressStates,
         PromptInputStates,
         ProviderButtonStates,

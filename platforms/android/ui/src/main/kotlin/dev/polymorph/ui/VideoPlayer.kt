@@ -112,13 +112,14 @@ object PMVideoPlayer : PMVideoPlayerRendering {
             if (poster != null && !failing && !playback.started) {
                 PMRemoteImage(LocalPMImageLoader.current.painter(poster), Modifier.fillMaxSize(), scale = ContentScale.Fit)
             }
-            if (failing || engine == null) {
+            val player = engine?.takeUnless { failing }
+            if (player == null) {
                 Failure((props.messages ?: PMSpecDefault.strings.videoPlayerMessages).failed)
             } else {
                 val video = remember(props.src, props.tracks, props.locale) {
                     PMVideo(url = props.src, captions = captions(props.tracks ?: emptyList(), props.locale))
                 }
-                engine.Player(video, playback, Modifier.fillMaxSize())
+                player.Player(video, playback, Modifier.fillMaxSize())
             }
         }
     }
@@ -227,7 +228,9 @@ private class PMVideoPlayback(
  * player, so the entries provide one that draws nothing and reports nothing,
  * and the renders show each player before its video plays: the box, its fill
  * and the poster. The poster is a title card the entries' image loader holds,
- * drawn in the pairing's colours. No entry is pressed. The failed entries have
+ * drawn in the pairing's colours. The two players stand side by side in a row,
+ * as the web's Grid of two draws them, without a Grid, whose root the harness
+ * would read. No entry is pressed. The failed entries have
  * an empty `src`, or no player.
  */
 object VideoPlayerStates : PMStates {
@@ -322,9 +325,13 @@ object VideoPlayerStates : PMStates {
             },
             PMStateEntry("two players — a 4:3 box beside a 16:9 one, one playing at a time") {
                 Still {
-                    PMGrid(columns = PMGridColumns.Columns2, gap = PMSpaceStep.S4) {
-                        PMVideoPlayer(aspectRatio = 4.0 / 3.0, duration = 6.0, label = "Screen recording, ticket 4182", src = clip)
-                        PMVideoPlayer(duration = 6.0, label = "Walkthrough: invoices", poster = poster, src = clip)
+                    Row(horizontalArrangement = Arrangement.spacedBy(PM.theme.defaultDensity.spacing.s4)) {
+                        Box(Modifier.weight(1f)) {
+                            PMVideoPlayer(aspectRatio = 4.0 / 3.0, duration = 6.0, label = "Screen recording, ticket 4182", src = clip)
+                        }
+                        Box(Modifier.weight(1f)) {
+                            PMVideoPlayer(duration = 6.0, label = "Walkthrough: invoices", poster = poster, src = clip)
+                        }
                     }
                 }
             },

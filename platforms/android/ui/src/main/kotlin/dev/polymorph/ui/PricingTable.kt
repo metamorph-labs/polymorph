@@ -213,7 +213,7 @@ object PMPricingTable : PMPricingTableRendering {
                 .border(hairline, edge, shape)
                 .then(
                     if (featured) {
-                        Modifier.padding(hairline).border(hairline, edge, theme.rounded(radius - hairline.value))
+                        Modifier.padding(hairline).border(hairline, edge, theme.rounded((radius - hairline.value).coerceAtLeast(0f)))
                     } else {
                         Modifier
                     },

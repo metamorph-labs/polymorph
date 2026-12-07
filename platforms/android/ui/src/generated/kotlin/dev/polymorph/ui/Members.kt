@@ -103,6 +103,7 @@ val PMRenderings.names: List<String>
         "PhoneInput",
         "Plan",
         "Popover",
+        "PricingTable",
         "Progress",
         "PromptInput",
         "ProviderButton",
@@ -2486,6 +2487,21 @@ fun PMPopover(
     children: PMContent,
 ) {
     PMPopover.Render(PMPopoverProps(trigger = trigger, label = label, side = side, align = align, open = open, defaultOpen = defaultOpen, onOpenChange = onOpenChange, presentation = presentation, children = children))
+}
+
+/**
+ * PricingTable, drawn by `PMPricingTable` from its props given as arguments: the properties of
+ * `PMPricingTableProps`.
+ */
+@Composable
+fun PMPricingTable(
+    plans: List<PMPricingPlan>,
+    label: String,
+    headingLevel: PMPricingTableHeadingLevel? = null,
+    excludedLabel: String? = null,
+    onNavigate: ((String) -> Unit)? = null,
+) {
+    PMPricingTable.Render(PMPricingTableProps(plans = plans, label = label, headingLevel = headingLevel, excludedLabel = excludedLabel, onNavigate = onNavigate))
 }
 
 /**

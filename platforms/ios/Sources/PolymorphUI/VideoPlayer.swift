@@ -489,18 +489,7 @@ public struct VideoPlayerStates: PMStates {
       },
       PMStateEntry("two players — a 4:3 box beside a 16:9 one, one playing at a time") {
         VideoPlayerPoster(name: Self.poster, size: Self.posterSize) {
-          PMGrid(
-            props: PMGridProps(
-              columns: .columns2, gap: .s4,
-              children: AnyView(Group {
-                PMVideoPlayer(
-                  props: PMVideoPlayerProps(
-                    src: clip, label: "Screen recording, ticket 4182", aspectRatio: 4.0 / 3.0,
-                    duration: 6))
-                PMVideoPlayer(
-                  props: PMVideoPlayerProps(
-                    src: clip, label: "Walkthrough: invoices", poster: Self.poster, duration: 6))
-              })))
+          VideoPlayerPair(clip: clip, poster: Self.poster)
         }
       },
       PMStateEntry(
@@ -519,6 +508,25 @@ public struct VideoPlayerStates: PMStates {
             src: "", label: "Lektion 1: Abrechnung", locale: "de-DE", messages: Self.german))
       },
     ]
+  }
+}
+
+/// Two players side by side, `space.4` apart, as the web's Grid of two draws
+/// them, without a Grid, whose root the harness would read.
+private struct VideoPlayerPair: View {
+  @Environment(\.pmTheme) private var theme
+  let clip: String
+  let poster: String
+
+  var body: some View {
+    HStack(alignment: .top, spacing: theme.defaultDensity.space.s4) {
+      PMVideoPlayer(
+        props: PMVideoPlayerProps(
+          src: clip, label: "Screen recording, ticket 4182", aspectRatio: 4.0 / 3.0, duration: 6))
+      PMVideoPlayer(
+        props: PMVideoPlayerProps(
+          src: clip, label: "Walkthrough: invoices", poster: poster, duration: 6))
+    }
   }
 }
 
