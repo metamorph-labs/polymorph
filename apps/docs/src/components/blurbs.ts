@@ -88,6 +88,8 @@ export const BLURBS: Readonly<Record<string, string>> = {
   Highlight: 'Marks the words that match a search inside a result, such as its title.',
   LogView:
     'Live output, like a build log, that stays on the newest line unless people scroll back.',
+  VirtualList:
+    'A long list, like an inbox of thousands, that stays quick because it draws only what you see.',
   QRCode: 'Turns a link or a code into a QR code that a phone camera can scan.',
   ScrollArea: 'A slim scrollbar in your theme’s style, for a box that already scrolls.',
   RelativeTime:
