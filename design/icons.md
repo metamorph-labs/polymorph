@@ -20,7 +20,8 @@ follow a Button's label (rule 7 below).
 
 - **action:** add · remove · delete · edit · duplicate · copy · search · filter ·
   sort · sort-asc · sort-desc · refresh · rotate · flip · download · upload · share ·
-  open-external · settings · overflow · link · signout · run · pause · undo · connect · click ·
+  open-external · settings · overflow · link · signout · run · pause · volume · muted · captions ·
+  fullscreen · fullscreen-exit · undo · connect · click ·
   send · stop · attach · record · helpful · unhelpful · redo · bold · italic ·
   strikethrough · code · heading · list-bulleted · list-numbered · quote · code-block
 - **navigation:** back · forward · up · down · previous · next · expand ·
@@ -56,6 +57,11 @@ thinking; `cite`: the source a sentence relies on; `artifact`: the pane beside t
 `stop` is a plain square, not a circled one, because it sits inside a Button that already
 draws the frame. `record` starts a recording of the reader's voice, and its glyph is a
 microphone, because a composer's voice input is drawn as one in every platform's own apps.
+
+**The video roles**: five for VideoPlayer's controls. `volume` and `muted` are the sound on and
+off, `captions` shows the words of what is said, and `fullscreen` and `fullscreen-exit` fill the
+screen and leave it. A video played again after its end draws `refresh`, which already means
+doing a thing again.
 
 **The rich-text roles**: ten for RichTextInput's toolbar. `redo` pairs with `undo`, and
 the other nine are the formats a document holds (`bold`, `italic`, `strikethrough`, `code`,
@@ -184,6 +190,7 @@ beside the segments would look like a control with nothing behind it.)*
 | FilterBar | `clear` |
 | Avatar | `user` (fallback) |
 | AudioPlayer | `run`/`pause` (the Button's two faces), `error` (a file that cannot be loaded); all decorative |
+| VideoPlayer | `run`/`pause`/`refresh` (the toggle's three faces), `volume`/`muted` (the mute toggle), `captions`, `fullscreen`/`fullscreen-exit`, `error` (a video that cannot be loaded); all decorative |
 | Link | `open-external` |
 | Spinner | `loading` |
 | Stat | `up`, `down` (delta and trend), any role via `icon` |

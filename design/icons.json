@@ -403,6 +403,36 @@
       "ios": "pause",
       "android": "pause"
     },
+    "volume": {
+      "glyph": "volume-2",
+      "group": "action",
+      "ios": "speaker.wave.2",
+      "android": "volume_up"
+    },
+    "muted": {
+      "glyph": "volume-x",
+      "group": "action",
+      "ios": "speaker.slash",
+      "android": "volume_off"
+    },
+    "captions": {
+      "glyph": "captions",
+      "group": "action",
+      "ios": "captions.bubble",
+      "android": "closed_caption"
+    },
+    "fullscreen": {
+      "glyph": "maximize",
+      "group": "action",
+      "ios": "arrow.up.left.and.arrow.down.right",
+      "android": "fullscreen"
+    },
+    "fullscreen-exit": {
+      "glyph": "minimize",
+      "group": "action",
+      "ios": "arrow.down.right.and.arrow.up.left",
+      "android": "fullscreen_exit"
+    },
     "undo": {
       "glyph": "undo-2",
       "group": "action",
