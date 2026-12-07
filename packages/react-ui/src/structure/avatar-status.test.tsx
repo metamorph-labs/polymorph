@@ -134,7 +134,12 @@ describe('the mark', () => {
     )
     const first = container.querySelector('[data-member="avatar"]') as HTMLElement
     const dot = mark(first).getBoundingClientRect()
-    const hit = document.elementFromPoint(dot.left + dot.width / 2, dot.top + dot.height / 2)
-    expect(hit).toBe(mark(first))
+    expect(document.elementFromPoint(dot.left + dot.width / 2, dot.top + dot.height / 2)).toBe(
+      mark(first),
+    )
+    // The next avatar's surface ring, which a hit test does not see, would paint over the mark's
+    // inline end. The marks paint above the avatars, in the group's own stacking context.
+    expect(getComputedStyle(mark(first)).zIndex).not.toBe('auto')
+    expect(getComputedStyle(first.parentElement as HTMLElement).isolation).toBe('isolate')
   })
 })

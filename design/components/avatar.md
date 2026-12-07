@@ -74,8 +74,9 @@ well as colour**, because a status is never colour alone:
 
 The solid fills are the ones Badge's dot uses, which the contrast law holds as marks. The root
 draws its content unclipped while it has a status, because the mark's ring reaches past the
-circle; the image and the fallback keep their own round edge. In Avatar.Group the next avatar
-starts past the mark's box at the mark's height, so a mark is never covered.
+circle; the image and the fallback keep their own round edge. In Avatar.Group each avatar overlaps
+the one before it, so the marks paint above the avatars (`z-index: 1` inside the group, which
+isolates its own stacking), and a mark is never covered by its neighbour.
 
 There are no per-user hues, on purpose. A hash-to-hue scheme is a new colour decision
 outside the role system. If one is wanted, it enters through the theme engine, not
