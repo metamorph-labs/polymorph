@@ -24,6 +24,7 @@ enum class PMIconRole(val value: String, val symbolName: String) {
     Briefing("briefing", "wb_twilight"),
     Browser("browser", "web_asset"),
     Calendar("calendar", "calendar_today"),
+    Captions("captions", "closed_caption"),
     Cite("cite", "format_quote"),
     Clear("clear", "clear"),
     Click("click", "ads_click"),
@@ -56,6 +57,8 @@ enum class PMIconRole(val value: String, val symbolName: String) {
     Flip("flip", "flip"),
     Folder("folder", "folder"),
     Forward("forward", "arrow_forward"),
+    Fullscreen("fullscreen", "fullscreen"),
+    FullscreenExit("fullscreen-exit", "fullscreen_exit"),
     Heading("heading", "title"),
     Help("help", "help"),
     Helpful("helpful", "thumb_up"),
@@ -81,6 +84,7 @@ enum class PMIconRole(val value: String, val symbolName: String) {
     ModeLight("mode-light", "light_mode"),
     ModeSystem("mode-system", "contrast"),
     Model("model", "auto_awesome"),
+    Muted("muted", "volume_off"),
     Network("network", "language"),
     Next("next", "navigate_next"),
     Notification("notification", "notifications"),
@@ -123,6 +127,7 @@ enum class PMIconRole(val value: String, val symbolName: String) {
     Upload("upload", "upload"),
     User("user", "person"),
     Visible("visible", "visibility"),
+    Volume("volume", "volume_up"),
     Warning("warning", "warning"),
     Watch("watch", "track_changes"),
 }
@@ -698,6 +703,14 @@ fun interface PMAuthPageRendering {
 
 // Avatar
 
+/** `Avatar.status`. */
+enum class PMAvatarStatus(val value: String) {
+    Online("online"),
+    Away("away"),
+    Busy("busy"),
+    Offline("offline"),
+}
+
 /**
  * Avatar's props (`design/components/avatar.md`): A round mark identifying a person or workspace.
  */
@@ -711,6 +724,13 @@ data class PMAvatarProps(
      * is `aria-hidden` instead.
      */
     val label: String? = null,
+    /**
+     * The person's presence: a mark on the avatar's edge whose shape and colour both say it. Absent
+     * draws no mark.
+     */
+    val status: PMAvatarStatus? = null,
+    /** The status's words, the localization seam. English by default. */
+    val messages: PMAvatarMessages? = null,
 )
 
 /**
@@ -2882,12 +2902,20 @@ fun interface PMDurationInputRendering {
 // EmojiPicker
 
 /**
- * EmojiPicker's props (`design/components/emoji-picker.md`): DECIDE: one sentence saying what a
- * EmojiPicker is, in the product's words.
+ * EmojiPicker's props (`design/components/emoji-picker.md`): A grid of emoji in categories, for
+ * answering with one.
  */
 data class PMEmojiPickerProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    /** The picker's name, as a group: "Choose an emoji", "Add reaction". */
     val label: String,
+    /** The emoji a press, Enter or Space chose. */
+    val onSelect: ((String) -> Unit)? = null,
+    /**
+     * The emoji offered, in groups: a product's short list, or groups of its own. The built-in
+     * table when omitted. A group with no emoji is left out, and one group shows no category row.
+     */
+    val categories: List<PMEmojiCategory>? = null,
+    val messages: PMEmojiPickerMessages? = null,
 )
 
 /**
@@ -2962,13 +2990,35 @@ fun interface PMErrorSummaryRendering {
 // EventCalendar
 
 /**
- * EventCalendar's props (`design/components/event-calendar.md`): DECIDE: one sentence saying what a
- * EventCalendar is, in the product's words. On Android it is adapted: an agenda on phones: a strip
- * of days over the chosen day’s events.
+ * EventCalendar's props (`design/components/event-calendar.md`): Events laid out on the days and
+ * hours they fall on: a team's schedule, bookings, a content calendar, shifts. On Android it is
+ * adapted: on phones, a month that marks each day with events and a week of days one under another;
+ * the full layout on tablets.
  */
 data class PMEventCalendarProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    /** The events to draw. The calendar draws those that fall in the period it shows. */
+    val events: List<PMEventCalendarEvent>,
+    /** The calendar's accessible name, such as "Team schedule". */
     val label: String,
+    /** The month grid, a week of hours, or one day's. */
+    val view: PMEventCalendarView? = null,
+    val defaultView: PMEventCalendarView? = null,
+    val onViewChange: ((PMEventCalendarView) -> Unit)? = null,
+    /** The day the period is shown around, and the month's focused day. Defaults to today. */
+    val date: PMCalendarDate? = null,
+    val defaultDate: PMCalendarDate? = null,
+    val onDateChange: ((PMCalendarDate) -> Unit)? = null,
+    /** An event without an `href` is picked: it is a button, and this receives its id. */
+    val onSelect: ((String) -> Unit)? = null,
+    /** The app's router, for every event with an `href`, as on Link. */
+    val onNavigate: ((String) -> Unit)? = null,
+    /** The events of the period are on their way: the calendar is busy and says so. */
+    val loading: Boolean? = null,
+    /** Names the period, the days and the hours, and decides the week's first day and the clock. */
+    val locale: String? = null,
+    /** Overrides the locale's first day of the week. */
+    val firstDayOfWeek: PMFirstDayOfWeek? = null,
+    val messages: PMEventCalendarMessages? = null,
 )
 
 /**
@@ -2982,13 +3032,37 @@ fun interface PMEventCalendarRendering {
 
 // FeatureGrid
 
+/** `FeatureGrid.columns`: one of 2, 3, 4. */
+enum class PMFeatureGridColumns(val value: Int) {
+    Columns2(2),
+    Columns3(3),
+    Columns4(4),
+}
+
+/** `FeatureGrid.headingLevel`: one of 2, 3, 4. */
+enum class PMFeatureGridHeadingLevel(val value: Int) {
+    HeadingLevel2(2),
+    HeadingLevel3(3),
+    HeadingLevel4(4),
+}
+
 /**
- * FeatureGrid's props (`design/components/feature-grid.md`): DECIDE: one sentence saying what a
- * FeatureGrid is, in the product's words.
+ * FeatureGrid's props (`design/components/feature-grid.md`): What a product offers, as a grid of
+ * short points under a public page's Hero: each an icon, a title and a sentence or two, and a title
+ * that opens a page about the point when it has `href`.
  */
 data class PMFeatureGridProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
-    val label: String,
+    /** The features, in reading order. Empty renders nothing. */
+    val features: List<PMFeatureGridItem>,
+    /** The most features drawn across; the container decides how many fit. */
+    val columns: PMFeatureGridColumns? = null,
+    /** The titles' element: 2 renders `<h2>`, 3 `<h3>`, 4 `<h4>`. Every level draws the same. */
+    val headingLevel: PMFeatureGridHeadingLevel? = null,
+    /**
+     * The app's router, for every feature with an `href`, as on Link (`link.md` §Routing): a click
+     * that would navigate this tab calls it in place of the browser.
+     */
+    val onNavigate: ((String) -> Unit)? = null,
 )
 
 /**
@@ -4241,12 +4315,40 @@ fun interface PMListPageRendering {
 // Listbox
 
 /**
- * Listbox's props (`design/components/listbox.md`): DECIDE: one sentence saying what a Listbox is,
- * in the product's words.
+ * Listbox's props (`design/components/listbox.md`): A list of options that stays open on the page,
+ * from which a person chooses one or several.
  */
 data class PMListboxProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
-    val label: String,
+    /** Flat, grouped, or mixed: Select's `options`. */
+    val options: List<PMListboxOptionEntry>,
+    /** Several options may be chosen: Space toggles one, Shift chooses a run. */
+    val multiple: Boolean? = null,
+    /**
+     * The chosen option's value, or with `multiple` the chosen values. Controlled when given, and
+     * `null` chooses nothing. Who holds the value: the app, with the value a call passes, empty
+     * included, or the member, from `defaultValue`. A call sets it by passing `value` or leaving it
+     * out.
+     */
+    val value: PMHeld<PMChoiceValue?> = PMHeld.Member,
+    val defaultValue: PMChoiceValue? = null,
+    /**
+     * Called with the value a person chooses, or with `multiple` the chosen values in options
+     * order. Choosing the chosen option again calls nothing.
+     */
+    val onChange: ((PMChoiceValue) -> Unit)? = null,
+    /** The type step of the options, as the fields take it. */
+    val size: PMControlSize? = null,
+    val invalid: Boolean? = null,
+    val disabled: Boolean? = null,
+    /** Posts each chosen value under this name, as a native select does. */
+    val name: String? = null,
+    val id: String? = null,
+    val messages: PMListboxMessages? = null,
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField; set directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
 )
 
 /**
@@ -4692,13 +4794,40 @@ fun interface PMMultiSelectRendering {
 // NotificationCenter
 
 /**
- * NotificationCenter's props (`design/components/notification-center.md`): DECIDE: one sentence
- * saying what a NotificationCenter is, in the product's words. On Android it is adapted: the list
- * opens in a modal bottom sheet.
+ * NotificationCenter's props (`design/components/notification-center.md`): The bell in a product's
+ * top bar: an icon-only Button that says how many notifications are unread and opens a panel
+ * listing the notifications the product keeps. On Android it is adapted: an icon button in a
+ * BadgedBox that opens the list in a modal bottom sheet.
  */
 data class PMNotificationCenterProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    /** Names the trigger, the panel, its heading and its list: "Notifications". */
     val label: String,
+    /** The notifications, newest first, as the product loaded them. */
+    val items: List<PMNotificationItem>,
+    /**
+     * The unread count the product knows, when it is more than it has loaded. Without it the count
+     * is the number of items that are not `read`.
+     */
+    val unreadCount: Double? = null,
+    /** A person marks one read: each unread row offers the control. */
+    val onRead: ((String) -> Unit)? = null,
+    /** A person marks every one read: the header offers the command while something is unread. */
+    val onReadAll: (() -> Unit)? = null,
+    /** A person opens one. A row without `href` is a button when this is given. */
+    val onSelect: ((String) -> Unit)? = null,
+    /** The app's router, for a row with `href` (`link.md` §Routing). */
+    val onNavigate: ((String) -> Unit)? = null,
+    val open: Boolean? = null,
+    val defaultOpen: Boolean? = null,
+    val onOpenChange: ((Boolean) -> Unit)? = null,
+    /** A window is loading: the first one, or the next one under the list. */
+    val loading: Boolean? = null,
+    /** The product has more notifications than `items` holds. */
+    val hasMore: Boolean? = null,
+    /** A person asks for the next window, which the app appends to `items`. */
+    val onLoadMore: (() -> Unit)? = null,
+    /** Every word the member writes, all keys or none. */
+    val messages: PMNotificationCenterMessages? = null,
 )
 
 /**
@@ -5069,13 +5198,34 @@ fun interface PMPopoverRendering {
 
 // PricingTable
 
+/** `PricingTable.headingLevel`: one of 2, 3, 4. */
+enum class PMPricingTableHeadingLevel(val value: Int) {
+    HeadingLevel2(2),
+    HeadingLevel3(3),
+    HeadingLevel4(4),
+}
+
 /**
- * PricingTable's props (`design/components/pricing-table.md`): DECIDE: one sentence saying what a
- * PricingTable is, in the product's words.
+ * PricingTable's props (`design/components/pricing-table.md`): A product's plans side by side,
+ * under a public page's Hero: each plan's name, its price, who it is for, what it includes and
+ * lacks, and the one action that starts it.
  */
 data class PMPricingTableProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    /** The plans, in reading order; the featured one keeps its place. Empty renders nothing. */
+    val plans: List<PMPricingPlan>,
+    /** The list's accessible name, such as "Plans". */
     val label: String,
+    /**
+     * The plans' names' element: 2 renders `<h2>`, 3 `<h3>`, 4 `<h4>`. Every level draws the same.
+     */
+    val headingLevel: PMPricingTableHeadingLevel? = null,
+    /** What a screen reader hears before a line a plan lacks; default "Not included". */
+    val excludedLabel: String? = null,
+    /**
+     * The app's router, for every action with an `href`, as on Link (`link.md` §Routing): a click
+     * that would navigate this tab calls it in place of the browser.
+     */
+    val onNavigate: ((String) -> Unit)? = null,
 )
 
 /**
@@ -5466,12 +5616,25 @@ fun interface PMRatingRendering {
 // Reactions
 
 /**
- * Reactions's props (`design/components/reactions.md`): DECIDE: one sentence saying what a
- * Reactions is, in the product's words.
+ * Reactions's props (`design/components/reactions.md`): The row of reactions under a message or a
+ * comment: one pill per emoji with how many reacted, pressed where the person has, and a button at
+ * the end that opens an EmojiPicker to add one.
  */
 data class PMReactionsProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    /** The row's name, as a group: "Reactions". */
     val label: String,
+    /**
+     * The reactions, in the order they are drawn. One whose count is not above zero is not drawn.
+     */
+    val reactions: List<PMReaction>,
+    /**
+     * The emoji a pill's press, or a choice in the picker, toggles. Without it the row is shown and
+     * takes no press, and has no add button.
+     */
+    val onToggle: ((String) -> Unit)? = null,
+    /** Every pill and the add button are disabled, as while the message is being sent. */
+    val disabled: Boolean? = null,
+    val messages: PMReactionsMessages? = null,
 )
 
 /**
@@ -6145,12 +6308,30 @@ interface PMSettingsRowRendering {
 // SignaturePad
 
 /**
- * SignaturePad's props (`design/components/signature-pad.md`): DECIDE: one sentence saying what a
- * SignaturePad is, in the product's words.
+ * SignaturePad's props (`design/components/signature-pad.md`): A field a person signs with a
+ * finger, a pen or a mouse.
  */
 data class PMSignaturePadProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    /** The surface's accessible name: "Signature". FormField's label replaces it inside a field. */
     val label: String,
+    /** The strokes, controlled. Each change is a new array; a stroke is never changed in place. */
+    val value: List<PMSignatureStroke>? = null,
+    val defaultValue: List<PMSignatureStroke>? = null,
+    /** Called when a stroke ends, and on Undo and Clear, with every stroke the pad then holds. */
+    val onChange: ((List<PMSignatureStroke>) -> Unit)? = null,
+    /** The pad's shape: `sm` 4:1, `md` 5:2, `lg` 2:1, each filling the width it is given. */
+    val size: PMControlSize? = null,
+    val disabled: Boolean? = null,
+    /** Shows the signature it holds, which cannot be changed. Undo and Clear are not drawn. */
+    val readOnly: Boolean? = null,
+    val invalid: Boolean? = null,
+    /** Omit for the English defaults; a localized product passes its own. */
+    val messages: PMSignaturePadMessages? = null,
+    /** The surface's id: FormField's, so an error summary can move focus to it. */
+    val id: String? = null,
+    val ariaDescribedby: String? = null,
+    /** Set by FormField. Names the surface from a label elsewhere, in place of `label`. */
+    val ariaLabelledby: String? = null,
 )
 
 /**
@@ -6277,12 +6458,26 @@ fun interface PMSliderRendering {
 // SortableList
 
 /**
- * SortableList's props (`design/components/sortable-list.md`): DECIDE: one sentence saying what a
- * SortableList is, in the product's words.
+ * SortableList's props (`design/components/sortable-list.md`): A list a person puts in order:
+ * priorities, the columns of a table, the steps of a checklist, a playlist.
  */
 data class PMSortableListProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    /** Names the list for a reader: "Column order", not "List". */
     val label: String,
+    /** The rows, as data with stable ids, in the order they start in. */
+    val items: List<PMSortableListItem>,
+    /**
+     * The order, as ids; controlled when given. Without it the list holds the order, starting from
+     * the order of `items`. An id no item has is passed over, and an item the order leaves out
+     * follows the rest.
+     */
+    val value: List<String>? = null,
+    /** Called with the new order of every row's id when a move changes it. */
+    val onChange: ((List<String>) -> Unit)? = null,
+    /** No row moves: every handle is disabled. */
+    val disabled: Boolean? = null,
+    /** The words the list says itself, for a host in another language. */
+    val messages: PMSortableListMessages? = null,
 )
 
 /**
@@ -7010,12 +7205,33 @@ fun interface PMTagInputRendering {
 // Testimonial
 
 /**
- * Testimonial's props (`design/components/testimonial.md`): DECIDE: one sentence saying what a
- * Testimonial is, in the product's words.
+ * Testimonial's props (`design/components/testimonial.md`): One customer's words and who said them,
+ * on a public page: the quote, the person's name, their role, and, when the product has them, their
+ * picture, their rating and a link to where they said it.
  */
 data class PMTestimonialProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
-    val label: String,
+    /** The customer's words, without quotation marks: the member draws it as a quotation. */
+    val quote: String,
+    /** Who said it. */
+    val name: String,
+    /** Their title and company, as one line: "Head of design, Relay". */
+    val role: String? = null,
+    /** Their picture, drawn through Avatar beside the name. Absent, no mark is drawn. */
+    val src: String? = null,
+    /** Their score, from 0 to 5, drawn through Rating's shown form above the quote. */
+    val rating: Double? = null,
+    /** Where they said it: the name becomes a link to it. */
+    val href: String? = null,
+    /**
+     * The app's router, for `href`, as on Link (`link.md` §Routing): a click that would navigate
+     * this tab calls it in place of the browser.
+     */
+    val onNavigate: ((String) -> Unit)? = null,
+    /**
+     * The rating's spoken sentence, from its value and its most, both written as numerals in the
+     * page's language; default "Rating: 5 out of 5". The localization seam.
+     */
+    val ratingLabel: ((String, String) -> String)? = null,
 )
 
 /**
@@ -7295,13 +7511,33 @@ fun interface PMToastRendering {
 
 // ToggleGroup
 
+/** `ToggleGroup.size`. */
+enum class PMToggleGroupSize(val value: String) {
+    Sm("sm"),
+    Md("md"),
+}
+
 /**
- * ToggleGroup's props (`design/components/toggle-group.md`): DECIDE: one sentence saying what a
- * ToggleGroup is, in the product's words.
+ * ToggleGroup's props (`design/components/toggle-group.md`): A row of pressable chips, any number
+ * of which may be on at once, applied immediately: filter chips over a list, the days a schedule
+ * repeats on.
  */
 data class PMToggleGroupProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    /** Items render from data, because free-form children invite ad hoc layouts (Radio's law). */
+    val options: List<PMToggleGroupOption>,
+    /** The group's accessible name, because outside a form there is no FormField to name it. */
     val label: String,
+    val value: List<String>? = null,
+    val defaultValue: List<String>? = null,
+    /**
+     * Reports the values that are on in **options order**, not press order, so the answer is stable
+     * and comparable. The empty array is an answer ("no filter"), not an error.
+     */
+    val onChange: ((List<String>) -> Unit)? = null,
+    /** There is no `lg`: the chips sit in toolbars and filter rows beside `sm`/`md` controls. */
+    val size: PMToggleGroupSize? = null,
+    /** Disables the whole group. Use `disabled` in `options` for single options. */
+    val disabled: Boolean? = null,
 )
 
 /**
@@ -7391,13 +7627,25 @@ fun interface PMToolCallRendering {
 
 // Toolbar
 
+/** `Toolbar.size`. */
+enum class PMToolbarSize(val value: String) {
+    Sm("sm"),
+    Md("md"),
+}
+
 /**
- * Toolbar's props (`design/components/toolbar.md`): DECIDE: one sentence saying what a Toolbar is,
- * in the product's words.
+ * Toolbar's props (`design/components/toolbar.md`): A labelled row of commands that is one tab
+ * stop.
  */
 data class PMToolbarProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    /** The toolbar's accessible name: "Formatting", not "Toolbar". */
     val label: String,
+    /** The commands and separators, in reading order. */
+    val items: List<PMToolbarItem>,
+    /** The commands' control height. No `lg`: a toolbar sits beside the content it acts on. */
+    val size: PMToolbarSize? = null,
+    /** Names the control that opens the commands that do not fit. */
+    val overflowLabel: String? = null,
 )
 
 /**
@@ -7436,26 +7684,6 @@ data class PMTourProps(
 fun interface PMTourRendering {
     @Composable
     fun Render(props: PMTourProps)
-}
-
-// TransferList
-
-/**
- * TransferList's props (`design/components/transfer-list.md`): DECIDE: one sentence saying what a
- * TransferList is, in the product's words.
- */
-data class PMTransferListProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
-    val label: String,
-)
-
-/**
- * Draws TransferList from its props. The member's file declares `PMTransferList`, an object that
- * implements it.
- */
-fun interface PMTransferListRendering {
-    @Composable
-    fun Render(props: PMTransferListProps)
 }
 
 // Tree
@@ -7625,12 +7853,44 @@ fun interface PMTreemapRendering {
 // VideoPlayer
 
 /**
- * VideoPlayer's props (`design/components/video-player.md`): DECIDE: one sentence saying what a
- * VideoPlayer is, in the product's words.
+ * VideoPlayer's props (`design/components/video-player.md`): Plays one video. On Android it is
+ * adapted: a Media3 player view, with the platform’s controls, captions and full screen.
  */
 data class PMVideoPlayerProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    /** The video's URL. An empty string is the failed state: there is nothing to load. */
+    val src: String,
+    /** Names the player, as a group: "Walkthrough: setting up billing". */
     val label: String,
+    /** A picture shown before the video plays: a frame of it, or a title card. */
+    val poster: String? = null,
+    /**
+     * Width over height of the box the video plays in, held before the video loads, so nothing
+     * below it moves. The video sits inside it whole. 16:9 when absent.
+     */
+    val aspectRatio: Double? = null,
+    /** Caption files; the captions toggle shows the one in `locale`'s language, else the first. */
+    val tracks: List<PMCaptionTrack>? = null,
+    /**
+     * The video's length in seconds, shown before the file gives its own. A file's finite length
+     * replaces it.
+     */
+    val duration: Double? = null,
+    /**
+     * The locale the clock, the spoken lengths and the volume are written in, and the captions
+     * chosen by.
+     */
+    val locale: String? = null,
+    /** Omit for the generic English defaults; localized hosts pass their own. */
+    val messages: PMVideoPlayerMessages? = null,
+    /** The video started playing, from a press on its toggle, its picture or a key. */
+    val onPlay: (() -> Unit)? = null,
+    /** The video played to its end. */
+    val onEnded: (() -> Unit)? = null,
+    /**
+     * The position the player shows changed, in whole seconds: as the video plays, as a person
+     * moves the scrubber or presses an arrow, and at its end, where it is the length.
+     */
+    val onPositionChange: ((Double) -> Unit)? = null,
 )
 
 /**
@@ -7645,12 +7905,39 @@ fun interface PMVideoPlayerRendering {
 // VirtualList
 
 /**
- * VirtualList's props (`design/components/virtual-list.md`): DECIDE: one sentence saying what a
- * VirtualList is, in the product's words.
+ * VirtualList's props (`design/components/virtual-list.md`): A long list of items of one kind that
+ * draws only the rows in view: an inbox, an activity feed, a log of records, search results that
+ * keep loading.
  */
 data class PMVirtualListProps(
-    /** DECIDE: the real surface. One documented prop per decision the caller makes. */
+    /** Names the list for a reader: "Inbox", not "List". */
     val label: String,
+    /** The rows, in order. The list draws the ones in view. */
+    val items: List<PMVirtualListItem>,
+    /**
+     * What the list shows with no rows and nothing loading; `null` where the page owns the empty
+     * case.
+     */
+    val emptyState: PMEmptyStateProps?,
+    /**
+     * A row is picked: called with its id. Every row without an `href` is then a button, and a row
+     * with one also calls it on every click of its link.
+     */
+    val onSelect: ((String) -> Unit)? = null,
+    /** The app's router, for the rows with an `href` (`link.md` §Routing). */
+    val onNavigate: ((String) -> Unit)? = null,
+    /** One mark before a row's text, such as an Avatar or an Icon. Not a control. */
+    val leading: (@Composable (PMVirtualListItem) -> Unit)? = null,
+    /** There are more rows than `items` holds. */
+    val hasMore: Boolean? = null,
+    /**
+     * More rows are loading: placeholder rows follow the last row. With no rows, they are the list.
+     */
+    val loading: Boolean? = null,
+    /** Asks for more rows, once the last row is drawn, while `hasMore` and not `loading`. */
+    val onLoadMore: (() -> Unit)? = null,
+    /** Omit for the generic English default; localized hosts pass their own. */
+    val messages: PMVirtualListMessages? = null,
 )
 
 /**
@@ -7718,6 +8005,18 @@ data class PMAudioPlayerMessages(
     val failed: String,
 )
 
+/** The web's `AvatarMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMAvatarMessages(
+    /** The status mark’s words while the person is online. */
+    val online: String,
+    /** The status mark’s words while the person is away. */
+    val away: String,
+    /** The status mark’s words while the person is busy. */
+    val busy: String,
+    /** The status mark’s words while the person is offline. */
+    val offline: String,
+)
+
 /** The web's `BreadcrumbItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
 data class PMBreadcrumbItem(
     val label: String,
@@ -7760,6 +8059,24 @@ data class PMCalendarDate(
 data class PMCalendarMessages(
     val previousMonth: String,
     val nextMonth: String,
+)
+
+/** `CaptionTrack.kind`. */
+enum class PMCaptionTrackKind(val value: String) {
+    Captions("captions"),
+    Subtitles("subtitles"),
+}
+
+/** The web's `CaptionTrack`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMCaptionTrack(
+    /** The WebVTT file’s URL. */
+    val src: String,
+    /** The language the words are in, as a BCP 47 tag. */
+    val srcLang: String,
+    /** The track’s name in its own language: "Deutsch". */
+    val label: String,
+    /** `captions` by default, which also write the sounds; `subtitles` write the speech alone. */
+    val kind: PMCaptionTrackKind? = null,
 )
 
 /** The web's `CardPatch`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
@@ -8367,6 +8684,29 @@ enum class PMDurationUnit(val value: String) {
     Seconds("seconds"),
 }
 
+/** The web's `EmojiCategory`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMEmojiCategory(
+    val id: String,
+    val label: String,
+    /** The characters, in the order they are drawn; one listed twice is drawn once. */
+    val emojis: List<String>,
+)
+
+/**
+ * The web's `EmojiPickerMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+ */
+data class PMEmojiPickerMessages(
+    val categories: String,
+    val smileys: String,
+    val people: String,
+    val animals: String,
+    val food: String,
+    val travel: String,
+    val activities: String,
+    val objects: String,
+    val symbols: String,
+)
+
 /**
  * The web's `ErrorSummaryError`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
  */
@@ -8375,6 +8715,84 @@ data class PMErrorSummaryError(
     val label: String,
     /** The id of the control the error belongs to. */
     val fieldId: String,
+)
+
+/**
+ * The web's `EventCalendarEvent`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+ */
+data class PMEventCalendarEvent(
+    /** Stable: the event’s identity for `onSelect`. */
+    val id: String,
+    /** What the event is; its name for every reader. */
+    val title: String,
+    /** When it starts, on the reader’s wall clock. */
+    val start: PMCalendarDate,
+    /**
+     * When it ends; an end at midnight ends the day before. With `allDay`, the last day it covers.
+     */
+    val end: PMCalendarDate,
+    /** Covers whole days, from `start`’s date to `end`’s, both included. */
+    val allDay: Boolean? = null,
+    val tone: PMEventCalendarTone? = null,
+    /** The event opens its detail: it is a link, and a router takes it through `onNavigate`. */
+    val href: String? = null,
+)
+
+/**
+ * The web's `EventCalendarMessages`, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`).
+ */
+data class PMEventCalendarMessages(
+    val today: String,
+    val previousMonth: String,
+    val nextMonth: String,
+    val previousWeek: String,
+    val nextWeek: String,
+    val previousDay: String,
+    val nextDay: String,
+    /** The view switch’s name. */
+    val view: String,
+    val month: String,
+    val week: String,
+    val day: String,
+    /** The name of a day’s list of whole-day events. */
+    val allDay: String,
+    /** How many events a day holds, said after its date. */
+    val events: (Double) -> String,
+    /** The events a day of the month holds and does not draw. */
+    val more: (Double) -> String,
+    /** The spinner’s name while the events load. */
+    val loading: String,
+)
+
+/** The web's `EventCalendarTone`: "neutral", "accent", "info", "success", "warning", "danger". */
+enum class PMEventCalendarTone(val value: String) {
+    Neutral("neutral"),
+    Accent("accent"),
+    Info("info"),
+    Success("success"),
+    Warning("warning"),
+    Danger("danger"),
+}
+
+/** The web's `EventCalendarView`: "month", "week", "day". */
+enum class PMEventCalendarView(val value: String) {
+    Month("month"),
+    Week("week"),
+    Day("day"),
+}
+
+/** The web's `FeatureGridItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMFeatureGridItem(
+    /** Stable and unique in the grid: the id an agent chooses a linked feature by. */
+    val id: String,
+    /** A heading, and the link’s name with `href`. */
+    val title: String,
+    val description: String,
+    /** Drawn above the title, decorative; absent draws no mark. */
+    val icon: PMIconRole? = null,
+    /** A page about the feature: the title opens it, and a router takes it through `onNavigate`. */
+    val href: String? = null,
 )
 
 /** The web's `FileRejection`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
@@ -8622,6 +9040,41 @@ data class PMLightboxMessages(
     val position: (Double, Double) -> String,
 )
 
+/** The web's `ListboxMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMListboxMessages(
+    /** What the list says while it has no option. Default: `No options`. */
+    val empty: String? = null,
+)
+
+/** The web's `ListboxOption`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMListboxOption(
+    val value: String,
+    val label: String,
+    /** A second line under the label, as in Select and Combobox. */
+    val description: String? = null,
+    val disabled: Boolean? = null,
+)
+
+/**
+ * `ListboxOption`, `ListboxOptionGroup`, one case each (`UNIONS` in
+ * `packages/native/src/mapping.ts`). The web types Listbox’s `options` as `(ListboxOption |
+ * ListboxOptionGroup)[]` and tells an option from a group by its fields; a native contract names
+ * the choice to switch on it.
+ */
+sealed interface PMListboxOptionEntry {
+    data class Option(val value: PMListboxOption) : PMListboxOptionEntry
+    /** Options under a heading. */
+    data class Group(val value: PMListboxOptionGroup) : PMListboxOptionEntry
+}
+
+/**
+ * The web's `ListboxOptionGroup`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+ */
+data class PMListboxOptionGroup(
+    val label: String,
+    val options: List<PMListboxOption>,
+)
+
 /** `LogLine.level`. */
 enum class PMLogLineLevel(val value: String) {
     Info("info"),
@@ -8796,6 +9249,53 @@ data class PMMultiSelectOption(
     val disabled: Boolean? = null,
 )
 
+/**
+ * The web's `NotificationAvatar`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+ */
+data class PMNotificationAvatar(
+    /** The person or workspace the notification is from. */
+    val name: String,
+    /** Their picture. */
+    val src: String? = null,
+)
+
+/**
+ * The web's `NotificationCenterMessages`, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`).
+ */
+data class PMNotificationCenterMessages(
+    /** The trigger’s name while something is unread: “Notifications, 3 unread”. */
+    val unread: (String, Double) -> String,
+    /** The unread mark’s words, read in each unread row. */
+    val unreadMark: String,
+    /** A row’s control that marks it read. */
+    val markRead: String,
+    /** The command that marks every notification read. */
+    val markAllRead: String,
+    /** The empty list’s title. */
+    val empty: String,
+    /** What the list says while its first window loads. */
+    val loading: String,
+    /** The command that asks for the next window. */
+    val more: String,
+)
+
+/** The web's `NotificationItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMNotificationItem(
+    /** Unique in the list; `onRead` and `onSelect` report it. */
+    val id: String,
+    val title: String,
+    val description: String? = null,
+    /** Already formatted by the application, as a List item’s meta is. */
+    val time: String? = null,
+    val read: Boolean,
+    /** Who it is from; drawn in place of `icon` when both are given. */
+    val avatar: PMNotificationAvatar? = null,
+    val icon: PMIconRole? = null,
+    /** Where it opens; a router takes it through `onNavigate`. */
+    val href: String? = null,
+)
+
 /** `NumberFormat.currencyDisplay`. */
 enum class PMNumberFormatCurrencyDisplay(val value: String) {
     Symbol("symbol"),
@@ -8884,6 +9384,39 @@ data class PMPlanStep(
     /** One line under the title: what the step found, or why it failed. */
     val description: String? = null,
     val status: PMPlanStatus,
+)
+
+/** The web's `PricingAction`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMPricingAction(
+    val label: String,
+    /** The action opens a page, and a router takes it through `onNavigate`. */
+    val href: String? = null,
+    /** The action is a command. Ignored with `href`. */
+    val onSelect: (() -> Unit)? = null,
+)
+
+/** The web's `PricingFeature`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMPricingFeature(
+    val label: String,
+    /** `false` for a line the plan lacks, read with `excludedLabel`. */
+    val included: Boolean? = null,
+)
+
+/** The web's `PricingPlan`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMPricingPlan(
+    /** Stable and unique in the table: the id an agent chooses a plan by. */
+    val id: String,
+    val name: String,
+    /** Already formatted by the product; a figure that never breaks inside itself. */
+    val price: String,
+    /** Already formatted by the product. */
+    val period: String? = null,
+    val description: String? = null,
+    val features: List<PMPricingFeature>? = null,
+    val action: PMPricingAction? = null,
+    /** The plan the product recommends, at most one. */
+    val featured: Boolean? = null,
+    val badge: String? = null,
 )
 
 /** The web's `PromptAttachment`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
@@ -9019,6 +9552,38 @@ data class PMRatingMessages(
     val shown: (String, String, String) -> String,
 )
 
+/** The web's `Reaction`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMReaction(
+    val emoji: String,
+    /** A reaction whose count is not above zero is not drawn. */
+    val count: Double,
+    /** The person reading the row reacted with this emoji: its pill is pressed. */
+    val reacted: Boolean? = null,
+    /** Who reacted, for the pill’s tip; the app writes “You” for the person. */
+    val names: List<String>? = null,
+)
+
+/**
+ * The web's `ReactionsMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+ */
+data class PMReactionsMessages(
+    val categories: String,
+    val smileys: String,
+    val people: String,
+    val animals: String,
+    val food: String,
+    val travel: String,
+    val activities: String,
+    val objects: String,
+    val symbols: String,
+    /** A pill’s name, one sentence that says the count and whether the person reacted. */
+    val reaction: (String, Double, Boolean) -> String,
+    /** A pill’s list of who reacted, from the names the app gives and the whole count. */
+    val names: (List<String>, Double) -> String,
+    /** The add button’s name, and the picker’s. */
+    val add: String,
+)
+
 /**
  * The web's `RelativeTimeMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
  */
@@ -9137,6 +9702,37 @@ enum class PMSeriesTone(val value: String) {
 }
 
 /**
+ * The web's `SignaturePadMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+ */
+data class PMSignaturePadMessages(
+    /** The control that removes every stroke. */
+    val clear: String,
+    /** The control that removes the last stroke. */
+    val undo: String,
+    /** Shown on the line while the pad is empty. */
+    val hint: String,
+    /** Said while the pad holds no stroke. */
+    val empty: String,
+    /** Said while it holds one. */
+    val signed: String,
+)
+
+/** The web's `SignaturePoint`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMSignaturePoint(
+    /** From the pad’s left edge, in units of its height: 0 to the pad’s aspect ratio. */
+    val x: Double,
+    /** From the pad’s top edge, in units of its height: 0 to 1. */
+    val y: Double,
+    /** How heavy the line is here, 0 to 1: the pen’s pressure, or slower is heavier. */
+    val weight: Double,
+)
+
+/** The web's `SignatureStroke`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMSignatureStroke(
+    val points: List<PMSignaturePoint>,
+)
+
+/**
  * `number`, `[number, number]`, one case each (`UNIONS` in `packages/native/src/mapping.ts`).
  * Slider’s value is one number, or a `[low, high]` pair with `range`; the web types it `number |
  * [number, number]` and tells the two apart by `range`. A native contract names the choice to
@@ -9152,6 +9748,35 @@ enum class PMSortDirection(val value: String) {
     Asc("asc"),
     Desc("desc"),
 }
+
+/** The web's `SortableListItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMSortableListItem(
+    /** The row’s stable id, which the order is written in. */
+    val id: String,
+    val title: String,
+    val description: String? = null,
+    /** Formatted by the app. */
+    val meta: String? = null,
+    val leading: PMContent? = null,
+    val trailing: PMContent? = null,
+    /** The row cannot be moved; it moves only as the rows around it do. */
+    val disabled: Boolean? = null,
+)
+
+/**
+ * The web's `SortableListMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+ */
+data class PMSortableListMessages(
+    /** A row’s handle, from its title. */
+    val handle: (String) -> String,
+    val instructions: String,
+    val moveUp: String,
+    val moveDown: String,
+    val lifted: (String, Double, Double) -> String,
+    val moved: (String, Double, Double) -> String,
+    val dropped: (String, Double, Double) -> String,
+    val cancelled: (String, Double, Double) -> String,
+)
 
 /** The web's `SpaceStep`: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. */
 enum class PMSpaceStep(val value: Int) {
@@ -9328,6 +9953,16 @@ data class PMToastAction(
     val onClick: () -> Unit,
 )
 
+/**
+ * The web's `ToggleGroupOption`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+ */
+data class PMToggleGroupOption(
+    val value: String,
+    val label: String,
+    val icon: PMIconRole? = null,
+    val disabled: Boolean? = null,
+)
+
 /** The web's `ToolCallMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
 data class PMToolCallMessages(
     /** The heading over the call’s arguments. */
@@ -9350,6 +9985,35 @@ enum class PMToolCallStatus(val value: String) {
     Denied("denied"),
     Approval("approval"),
     Stopped("stopped"),
+}
+
+/** `ToolbarCommand.tone`. */
+enum class PMToolbarCommandTone(val value: String) {
+    Neutral("neutral"),
+    Danger("danger"),
+}
+
+/** The web's `ToolbarCommand`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMToolbarCommand(
+    /** Stable across renders; an agent presses a command by it. */
+    val id: String,
+    val label: String,
+    val icon: PMIconRole? = null,
+    /** Makes the command a toggle; the application flips it in `onSelect`. */
+    val pressed: Boolean? = null,
+    val tone: PMToolbarCommandTone? = null,
+    val disabled: Boolean? = null,
+    val onSelect: () -> Unit,
+)
+
+/**
+ * The web's `ToolbarItem`: `ToolbarCommand`, `ToolbarSeparator`, one case each (`UNIONS` in
+ * `packages/native/src/mapping.ts`).
+ */
+sealed interface PMToolbarItem {
+    data class Item(val value: PMToolbarCommand) : PMToolbarItem
+    /** A rule between two groups of commands. */
+    data object Separator : PMToolbarItem
 }
 
 /** The web's `TooltipIndicator`: "dot", "line". */
@@ -9477,6 +10141,57 @@ data class PMValueFormat(
     val maximumFractionDigits: Double? = null,
     /** The date granularity, for `date` only. */
     val granularity: PMDateGranularity? = null,
+)
+
+/**
+ * The web's `VideoPlayerMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+ */
+data class PMVideoPlayerMessages(
+    /** The toggle’s name while the video is not playing. */
+    val play: String,
+    /** The toggle’s name while the video plays. */
+    val pause: String,
+    /** The toggle’s name once the video has ended. */
+    val replay: String,
+    /** The scrubber’s name. */
+    val scrubber: String,
+    /** The scrubber’s spoken value, from the elapsed and the total length in words. */
+    val position: (String, String) -> String,
+    /** The volume slider’s name. */
+    val volume: String,
+    /** The mute toggle’s name. */
+    val mute: String,
+    /** The captions toggle’s name. */
+    val captions: String,
+    /** The full-screen toggle’s name. */
+    val fullscreen: String,
+    /** The spinner’s name while the video waits for data. */
+    val loading: String,
+    /** Said over the picture when the video cannot load. */
+    val failed: String,
+)
+
+/** The web's `VirtualListItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMVirtualListItem(
+    /** Unique in the list and the same on every render. */
+    val id: String,
+    /** The row’s name. */
+    val title: String,
+    val description: String? = null,
+    /** A short trailing fact the application has already formatted. */
+    val meta: String? = null,
+    /** The row navigates. */
+    val href: String? = null,
+    /** The row whose page is open. */
+    val current: Boolean? = null,
+)
+
+/**
+ * The web's `VirtualListMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+ */
+data class PMVirtualListMessages(
+    /** What the list says while rows load. */
+    val loading: String,
 )
 
 // Opaque types

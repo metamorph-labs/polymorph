@@ -77,7 +77,7 @@ the check, as `addresses` on `ScreenView`, and as the `addresses` attribute of
 `<poly-screen>`. The card then lists no prop that takes an address, the check reports each one a
 document writes, and the renderer passes none: `Card` and `List.Item` are
 drawn without their `href`. A member that cannot be drawn without an address is left out of the
-card and refused: `Link`, `Lightbox`, `Image`, `AudioPlayer`, `SectionNav` and `Markdown`. The host's own data, bound whole, is passed as the host gave it.
+card and refused: `Link`, `Lightbox`, `Image`, `AudioPlayer`, `VideoPlayer`, `SectionNav` and `Markdown`. The host's own data, bound whole, is passed as the host gave it.
 
 ## 4. Build the system prompt: the card, then the host's rules
 

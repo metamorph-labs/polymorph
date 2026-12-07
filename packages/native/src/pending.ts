@@ -23,7 +23,6 @@ export const PENDING: readonly string[] = [
   'Testimonial',
   'ToggleGroup',
   'Toolbar',
-  'TransferList',
   'VideoPlayer',
   'VirtualList',
 ]

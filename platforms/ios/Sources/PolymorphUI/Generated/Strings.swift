@@ -1054,6 +1054,23 @@ enum PMStrings {
         comment: "Names the mark beside a meter whose value is past its danger threshold."))
   }
 
+  /// Avatar's `messages`: the status mark's words (`design/components/avatar.md`).
+  static var avatarMessages: PMAvatarMessages {
+    PMAvatarMessages(
+      online: String(
+        localized: "Online",
+        comment: "Said with a person’s name while their status says they are online."),
+      away: String(
+        localized: "Away",
+        comment: "Said with a person’s name while their status says they are away."),
+      busy: String(
+        localized: "Busy",
+        comment: "Said with a person’s name while their status says they are busy."),
+      offline: String(
+        localized: "Offline",
+        comment: "Said with a person’s name while their status says they are offline."))
+  }
+
   /// Rating's `messages.mark` for the first mark: its name, from its numeral
   /// (`design/components/rating.md`).
   static func ratingStar(numeral: String) -> String {

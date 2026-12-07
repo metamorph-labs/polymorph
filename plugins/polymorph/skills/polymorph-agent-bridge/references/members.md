@@ -74,7 +74,7 @@ Types.
   `fill` types the query, which the application hears as typing.
 - `MultiSelect`: `choose` sets the whole selection, and
   `[]` clears it.
-- `SplitButton`, `Menu`, `ContextMenu` and `Menubar`: `choose` runs an entry by its id, without opening the menu. The id is the entry's
+- `SplitButton`, `Toolbar`, `Menu`, `ContextMenu` and `Menubar`: `choose` runs an entry by its id, without opening the menu. The id is the entry's
   label, after each enclosing submenu's label and, on a `Menubar`, its menu's title, joined
   by ` / ` (`Move to / Billing`, `File / Save`). A `danger` entry waits for a person.
 
@@ -111,7 +111,7 @@ Types.
 ## Charts
 
 A chart is listed while a person has something to operate in it: `onSelect`
-on `BarChart`, `LineChart`, `AreaChart`, `Heatmap`, `DonutChart`, `ScatterChart`, `Histogram`, `RadarChart`, `FunnelChart` and `Treemap`, a legend that hides and shows a series on `BarChart`, `LineChart`, `AreaChart`, `ScatterChart` and `RadarChart`, or a brush on
+on `VirtualList`, `BarChart`, `LineChart`, `AreaChart`, `Heatmap`, `DonutChart`, `ScatterChart`, `Histogram`, `RadarChart`, `FunnelChart` and `Treemap`, a legend that hides and shows a series on `Listbox`, `Reactions`, `BarChart`, `LineChart`, `AreaChart`, `ScatterChart` and `RadarChart`, or a brush on
 `LineChart` and `AreaChart`. Without `onSelect`, `items` is empty.
 
 - `items` lists at most `CHART_MARK_CAP` marks: the whole positions

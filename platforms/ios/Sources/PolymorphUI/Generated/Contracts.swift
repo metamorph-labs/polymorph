@@ -19,6 +19,7 @@ public enum PMIconRole: String, CaseIterable, Sendable {
   case briefing
   case browser
   case calendar
+  case captions
   case cite
   case clear
   case click
@@ -51,6 +52,8 @@ public enum PMIconRole: String, CaseIterable, Sendable {
   case flip
   case folder
   case forward
+  case fullscreen
+  case fullscreenExit = "fullscreen-exit"
   case heading
   case help
   case helpful
@@ -76,6 +79,7 @@ public enum PMIconRole: String, CaseIterable, Sendable {
   case modeLight = "mode-light"
   case modeSystem = "mode-system"
   case model
+  case muted
   case network
   case next
   case notification
@@ -118,6 +122,7 @@ public enum PMIconRole: String, CaseIterable, Sendable {
   case upload
   case user
   case visible
+  case volume
   case warning
   case watch
 
@@ -135,6 +140,7 @@ public enum PMIconRole: String, CaseIterable, Sendable {
     case .briefing: "sunrise"
     case .browser: "macwindow"
     case .calendar: "calendar"
+    case .captions: "captions.bubble"
     case .cite: "quote.opening"
     case .clear: "xmark"
     case .click: "cursorarrow.click"
@@ -167,6 +173,8 @@ public enum PMIconRole: String, CaseIterable, Sendable {
     case .flip: "arrow.left.and.right.righttriangle.left.righttriangle.right"
     case .folder: "folder"
     case .forward: "arrow.right"
+    case .fullscreen: "arrow.up.left.and.arrow.down.right"
+    case .fullscreenExit: "arrow.down.right.and.arrow.up.left"
     case .heading: "textformat.size"
     case .help: "questionmark.circle"
     case .helpful: "hand.thumbsup"
@@ -192,6 +200,7 @@ public enum PMIconRole: String, CaseIterable, Sendable {
     case .modeLight: "sun.max"
     case .modeSystem: "display"
     case .model: "sparkles"
+    case .muted: "speaker.slash"
     case .network: "globe"
     case .next: "chevron.right"
     case .notification: "bell"
@@ -234,6 +243,7 @@ public enum PMIconRole: String, CaseIterable, Sendable {
     case .upload: "arrow.up.to.line"
     case .user: "person"
     case .visible: "eye"
+    case .volume: "speaker.wave.2"
     case .warning: "exclamationmark.triangle"
     case .watch: "binoculars"
     }
@@ -1026,6 +1036,14 @@ public protocol PMAuthPageRendering: View {
 
 // MARK: - Avatar
 
+/// `Avatar.status`.
+public enum PMAvatarStatus: String, CaseIterable, Sendable {
+  case online
+  case away
+  case busy
+  case offline
+}
+
 /// Avatar's props (`design/components/avatar.md`): A round mark identifying a person or workspace.
 public struct PMAvatarProps {
   /// Initials come from this. "Ada Lovelace" → AL; one word → its first two.
@@ -1035,17 +1053,26 @@ public struct PMAvatarProps {
   /// Set only when the avatar stands alone; beside a visible name it would repeat the name, so it
   /// is `aria-hidden` instead.
   public var label: String?
+  /// The person's presence: a mark on the avatar's edge whose shape and colour both say it. Absent
+  /// draws no mark.
+  public var status: PMAvatarStatus?
+  /// The status's words, the localization seam. English by default.
+  public var messages: PMAvatarMessages?
 
   public init(
     name: String,
     src: String? = nil,
     size: PMControlSize? = nil,
-    label: String? = nil
+    label: String? = nil,
+    status: PMAvatarStatus? = nil,
+    messages: PMAvatarMessages? = nil
   ) {
     self.name = name
     self.src = src
     self.size = size
     self.label = label
+    self.status = status
+    self.messages = messages
   }
 }
 
@@ -4192,16 +4219,28 @@ public protocol PMDurationInputRendering: View {
 
 // MARK: - EmojiPicker
 
-/// EmojiPicker's props (`design/components/emoji-picker.md`): DECIDE: one sentence saying what a
-/// EmojiPicker is, in the product's words.
+/// EmojiPicker's props (`design/components/emoji-picker.md`): A grid of emoji in categories, for
+/// answering with one.
 public struct PMEmojiPickerProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  /// The picker's name, as a group: "Choose an emoji", "Add reaction".
   public var label: String
+  /// The emoji a press, Enter or Space chose.
+  public var onSelect: (@MainActor (String) -> Void)?
+  /// The emoji offered, in groups: a product's short list, or groups of its own. The built-in table
+  /// when omitted. A group with no emoji is left out, and one group shows no category row.
+  public var categories: [PMEmojiCategory]?
+  public var messages: PMEmojiPickerMessages?
 
   public init(
-    label: String
+    label: String,
+    onSelect: (@MainActor (String) -> Void)? = nil,
+    categories: [PMEmojiCategory]? = nil,
+    messages: PMEmojiPickerMessages? = nil
   ) {
     self.label = label
+    self.onSelect = onSelect
+    self.categories = categories
+    self.messages = messages
   }
 }
 
@@ -4285,17 +4324,65 @@ public protocol PMErrorSummaryRendering: View {
 
 // MARK: - EventCalendar
 
-/// EventCalendar's props (`design/components/event-calendar.md`): DECIDE: one sentence saying what
-/// a EventCalendar is, in the product's words. On iOS it is adapted: an agenda on iPhone: a strip
-/// of days over the chosen day’s events.
+/// EventCalendar's props (`design/components/event-calendar.md`): Events laid out on the days and
+/// hours they fall on: a team's schedule, bookings, a content calendar, shifts. On iOS it is
+/// adapted: on iPhone, a month that marks each day with events and a week of days one under
+/// another; the full layout on iPad.
 public struct PMEventCalendarProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  /// The events to draw. The calendar draws those that fall in the period it shows.
+  public var events: [PMEventCalendarEvent]
+  /// The calendar's accessible name, such as "Team schedule".
   public var label: String
+  /// The month grid, a week of hours, or one day's.
+  public var view: PMEventCalendarView?
+  public var defaultView: PMEventCalendarView?
+  public var onViewChange: (@MainActor (PMEventCalendarView) -> Void)?
+  /// The day the period is shown around, and the month's focused day. Defaults to today.
+  public var date: PMCalendarDate?
+  public var defaultDate: PMCalendarDate?
+  public var onDateChange: (@MainActor (PMCalendarDate) -> Void)?
+  /// An event without an `href` is picked: it is a button, and this receives its id.
+  public var onSelect: (@MainActor (String) -> Void)?
+  /// The app's router, for every event with an `href`, as on Link.
+  public var onNavigate: (@MainActor (String) -> Void)?
+  /// The events of the period are on their way: the calendar is busy and says so.
+  public var loading: Bool?
+  /// Names the period, the days and the hours, and decides the week's first day and the clock.
+  public var locale: String?
+  /// Overrides the locale's first day of the week.
+  public var firstDayOfWeek: PMFirstDayOfWeek?
+  public var messages: PMEventCalendarMessages?
 
   public init(
-    label: String
+    events: [PMEventCalendarEvent],
+    label: String,
+    view: PMEventCalendarView? = nil,
+    defaultView: PMEventCalendarView? = nil,
+    onViewChange: (@MainActor (PMEventCalendarView) -> Void)? = nil,
+    date: PMCalendarDate? = nil,
+    defaultDate: PMCalendarDate? = nil,
+    onDateChange: (@MainActor (PMCalendarDate) -> Void)? = nil,
+    onSelect: (@MainActor (String) -> Void)? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil,
+    loading: Bool? = nil,
+    locale: String? = nil,
+    firstDayOfWeek: PMFirstDayOfWeek? = nil,
+    messages: PMEventCalendarMessages? = nil
   ) {
+    self.events = events
     self.label = label
+    self.view = view
+    self.defaultView = defaultView
+    self.onViewChange = onViewChange
+    self.date = date
+    self.defaultDate = defaultDate
+    self.onDateChange = onDateChange
+    self.onSelect = onSelect
+    self.onNavigate = onNavigate
+    self.loading = loading
+    self.locale = locale
+    self.firstDayOfWeek = firstDayOfWeek
+    self.messages = messages
   }
 }
 
@@ -4307,16 +4394,44 @@ public protocol PMEventCalendarRendering: View {
 
 // MARK: - FeatureGrid
 
-/// FeatureGrid's props (`design/components/feature-grid.md`): DECIDE: one sentence saying what a
-/// FeatureGrid is, in the product's words.
+/// `FeatureGrid.columns`: one of 2, 3, 4.
+public enum PMFeatureGridColumns: Int, CaseIterable, Sendable {
+  case columns2 = 2
+  case columns3 = 3
+  case columns4 = 4
+}
+
+/// `FeatureGrid.headingLevel`: one of 2, 3, 4.
+public enum PMFeatureGridHeadingLevel: Int, CaseIterable, Sendable {
+  case headingLevel2 = 2
+  case headingLevel3 = 3
+  case headingLevel4 = 4
+}
+
+/// FeatureGrid's props (`design/components/feature-grid.md`): What a product offers, as a grid of
+/// short points under a public page's Hero: each an icon, a title and a sentence or two, and a
+/// title that opens a page about the point when it has `href`.
 public struct PMFeatureGridProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
-  public var label: String
+  /// The features, in reading order. Empty renders nothing.
+  public var features: [PMFeatureGridItem]
+  /// The most features drawn across; the container decides how many fit.
+  public var columns: PMFeatureGridColumns?
+  /// The titles' element: 2 renders `<h2>`, 3 `<h3>`, 4 `<h4>`. Every level draws the same.
+  public var headingLevel: PMFeatureGridHeadingLevel?
+  /// The app's router, for every feature with an `href`, as on Link (`link.md` §Routing): a click
+  /// that would navigate this tab calls it in place of the browser.
+  public var onNavigate: (@MainActor (String) -> Void)?
 
   public init(
-    label: String
+    features: [PMFeatureGridItem],
+    columns: PMFeatureGridColumns? = nil,
+    headingLevel: PMFeatureGridHeadingLevel? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil
   ) {
-    self.label = label
+    self.features = features
+    self.columns = columns
+    self.headingLevel = headingLevel
+    self.onNavigate = onNavigate
   }
 }
 
@@ -5963,16 +6078,104 @@ public protocol PMListPageRendering: View {
 
 // MARK: - Listbox
 
-/// Listbox's props (`design/components/listbox.md`): DECIDE: one sentence saying what a Listbox is,
-/// in the product's words.
+/// Listbox's props (`design/components/listbox.md`): A list of options that stays open on the page,
+/// from which a person chooses one or several.
 public struct PMListboxProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
-  public var label: String
+  /// Flat, grouped, or mixed: Select's `options`.
+  public var options: [PMListboxOptionEntry]
+  /// Several options may be chosen: Space toggles one, Shift chooses a run.
+  public var multiple: Bool?
+  /// The chosen option's value, or with `multiple` the chosen values. Controlled when given, and
+  /// `null` chooses nothing. Who holds the value: the app, with the value a call passes, empty
+  /// included, or the member, from `defaultValue`. A call sets it by passing `value` or leaving it
+  /// out.
+  public var value: PMHeld<PMChoiceValue?>
+  public var defaultValue: PMChoiceValue?
+  /// Called with the value a person chooses, or with `multiple` the chosen values in options order.
+  /// Choosing the chosen option again calls nothing.
+  public var onChange: (@MainActor (PMChoiceValue) -> Void)?
+  /// The type step of the options, as the fields take it.
+  public var size: PMControlSize?
+  public var invalid: Bool?
+  public var disabled: Bool?
+  /// Posts each chosen value under this name, as a native select does.
+  public var name: String?
+  public var id: String?
+  public var messages: PMListboxMessages?
+  public var ariaDescribedby: String?
+  /// Wired by FormField; set directly only when there is no visible label.
+  public var ariaLabel: String?
+  public var ariaLabelledby: String?
+  public var ariaRequired: Bool?
 
+  /// Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
   public init(
-    label: String
+    options: [PMListboxOptionEntry],
+    multiple: Bool? = nil,
+    defaultValue: PMChoiceValue? = nil,
+    onChange: (@MainActor (PMChoiceValue) -> Void)? = nil,
+    size: PMControlSize? = nil,
+    invalid: Bool? = nil,
+    disabled: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    messages: PMListboxMessages? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
   ) {
-    self.label = label
+    self.options = options
+    self.multiple = multiple
+    self.value = .member
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.size = size
+    self.invalid = invalid
+    self.disabled = disabled
+    self.name = name
+    self.id = id
+    self.messages = messages
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+  }
+
+  /// With `value`: the app holds the value and passes it on every draw, `nil` for no value; the
+  /// member reports each change and draws what it is given.
+  public init(
+    options: [PMListboxOptionEntry],
+    multiple: Bool? = nil,
+    value: PMChoiceValue?,
+    defaultValue: PMChoiceValue? = nil,
+    onChange: (@MainActor (PMChoiceValue) -> Void)? = nil,
+    size: PMControlSize? = nil,
+    invalid: Bool? = nil,
+    disabled: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    messages: PMListboxMessages? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.options = options
+    self.multiple = multiple
+    self.value = .app(value)
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.size = size
+    self.invalid = invalid
+    self.disabled = disabled
+    self.name = name
+    self.id = id
+    self.messages = messages
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
   }
 }
 
@@ -6529,17 +6732,68 @@ public protocol PMMultiSelectRendering: View {
 
 // MARK: - NotificationCenter
 
-/// NotificationCenter's props (`design/components/notification-center.md`): DECIDE: one sentence
-/// saying what a NotificationCenter is, in the product's words. On iOS it is adapted: the list
-/// opens in a sheet.
+/// NotificationCenter's props (`design/components/notification-center.md`): The bell in a product's
+/// top bar: an icon-only Button that says how many notifications are unread and opens a panel
+/// listing the notifications the product keeps. On iOS it is adapted: a toolbar button with the
+/// count that opens the list in a popover, which iOS presents as a sheet on iPhone.
 public struct PMNotificationCenterProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  /// Names the trigger, the panel, its heading and its list: "Notifications".
   public var label: String
+  /// The notifications, newest first, as the product loaded them.
+  public var items: [PMNotificationItem]
+  /// The unread count the product knows, when it is more than it has loaded. Without it the count
+  /// is the number of items that are not `read`.
+  public var unreadCount: Double?
+  /// A person marks one read: each unread row offers the control.
+  public var onRead: (@MainActor (String) -> Void)?
+  /// A person marks every one read: the header offers the command while something is unread.
+  public var onReadAll: (@MainActor () -> Void)?
+  /// A person opens one. A row without `href` is a button when this is given.
+  public var onSelect: (@MainActor (String) -> Void)?
+  /// The app's router, for a row with `href` (`link.md` §Routing).
+  public var onNavigate: (@MainActor (String) -> Void)?
+  public var open: Bool?
+  public var defaultOpen: Bool?
+  public var onOpenChange: (@MainActor (Bool) -> Void)?
+  /// A window is loading: the first one, or the next one under the list.
+  public var loading: Bool?
+  /// The product has more notifications than `items` holds.
+  public var hasMore: Bool?
+  /// A person asks for the next window, which the app appends to `items`.
+  public var onLoadMore: (@MainActor () -> Void)?
+  /// Every word the member writes, all keys or none.
+  public var messages: PMNotificationCenterMessages?
 
   public init(
-    label: String
+    label: String,
+    items: [PMNotificationItem],
+    unreadCount: Double? = nil,
+    onRead: (@MainActor (String) -> Void)? = nil,
+    onReadAll: (@MainActor () -> Void)? = nil,
+    onSelect: (@MainActor (String) -> Void)? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil,
+    open: Bool? = nil,
+    defaultOpen: Bool? = nil,
+    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
+    loading: Bool? = nil,
+    hasMore: Bool? = nil,
+    onLoadMore: (@MainActor () -> Void)? = nil,
+    messages: PMNotificationCenterMessages? = nil
   ) {
     self.label = label
+    self.items = items
+    self.unreadCount = unreadCount
+    self.onRead = onRead
+    self.onReadAll = onReadAll
+    self.onSelect = onSelect
+    self.onNavigate = onNavigate
+    self.open = open
+    self.defaultOpen = defaultOpen
+    self.onOpenChange = onOpenChange
+    self.loading = loading
+    self.hasMore = hasMore
+    self.onLoadMore = onLoadMore
+    self.messages = messages
   }
 }
 
@@ -7126,16 +7380,41 @@ public protocol PMPopoverRendering: View {
 
 // MARK: - PricingTable
 
-/// PricingTable's props (`design/components/pricing-table.md`): DECIDE: one sentence saying what a
-/// PricingTable is, in the product's words.
+/// `PricingTable.headingLevel`: one of 2, 3, 4.
+public enum PMPricingTableHeadingLevel: Int, CaseIterable, Sendable {
+  case headingLevel2 = 2
+  case headingLevel3 = 3
+  case headingLevel4 = 4
+}
+
+/// PricingTable's props (`design/components/pricing-table.md`): A product's plans side by side,
+/// under a public page's Hero: each plan's name, its price, who it is for, what it includes and
+/// lacks, and the one action that starts it.
 public struct PMPricingTableProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  /// The plans, in reading order; the featured one keeps its place. Empty renders nothing.
+  public var plans: [PMPricingPlan]
+  /// The list's accessible name, such as "Plans".
   public var label: String
+  /// The plans' names' element: 2 renders `<h2>`, 3 `<h3>`, 4 `<h4>`. Every level draws the same.
+  public var headingLevel: PMPricingTableHeadingLevel?
+  /// What a screen reader hears before a line a plan lacks; default "Not included".
+  public var excludedLabel: String?
+  /// The app's router, for every action with an `href`, as on Link (`link.md` §Routing): a click
+  /// that would navigate this tab calls it in place of the browser.
+  public var onNavigate: (@MainActor (String) -> Void)?
 
   public init(
-    label: String
+    plans: [PMPricingPlan],
+    label: String,
+    headingLevel: PMPricingTableHeadingLevel? = nil,
+    excludedLabel: String? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil
   ) {
+    self.plans = plans
     self.label = label
+    self.headingLevel = headingLevel
+    self.excludedLabel = excludedLabel
+    self.onNavigate = onNavigate
   }
 }
 
@@ -7684,16 +7963,33 @@ public protocol PMRatingRendering: View {
 
 // MARK: - Reactions
 
-/// Reactions's props (`design/components/reactions.md`): DECIDE: one sentence saying what a
-/// Reactions is, in the product's words.
+/// Reactions's props (`design/components/reactions.md`): The row of reactions under a message or a
+/// comment: one pill per emoji with how many reacted, pressed where the person has, and a button at
+/// the end that opens an EmojiPicker to add one.
 public struct PMReactionsProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  /// The row's name, as a group: "Reactions".
   public var label: String
+  /// The reactions, in the order they are drawn. One whose count is not above zero is not drawn.
+  public var reactions: [PMReaction]
+  /// The emoji a pill's press, or a choice in the picker, toggles. Without it the row is shown and
+  /// takes no press, and has no add button.
+  public var onToggle: (@MainActor (String) -> Void)?
+  /// Every pill and the add button are disabled, as while the message is being sent.
+  public var disabled: Bool?
+  public var messages: PMReactionsMessages?
 
   public init(
-    label: String
+    label: String,
+    reactions: [PMReaction],
+    onToggle: (@MainActor (String) -> Void)? = nil,
+    disabled: Bool? = nil,
+    messages: PMReactionsMessages? = nil
   ) {
     self.label = label
+    self.reactions = reactions
+    self.onToggle = onToggle
+    self.disabled = disabled
+    self.messages = messages
   }
 }
 
@@ -8562,16 +8858,56 @@ public protocol PMSettingsRowRendering: View {
 
 // MARK: - SignaturePad
 
-/// SignaturePad's props (`design/components/signature-pad.md`): DECIDE: one sentence saying what a
-/// SignaturePad is, in the product's words.
+/// SignaturePad's props (`design/components/signature-pad.md`): A field a person signs with a
+/// finger, a pen or a mouse.
 public struct PMSignaturePadProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  /// The surface's accessible name: "Signature". FormField's label replaces it inside a field.
   public var label: String
+  /// The strokes, controlled. Each change is a new array; a stroke is never changed in place.
+  public var value: [PMSignatureStroke]?
+  public var defaultValue: [PMSignatureStroke]?
+  /// Called when a stroke ends, and on Undo and Clear, with every stroke the pad then holds.
+  public var onChange: (@MainActor ([PMSignatureStroke]) -> Void)?
+  /// The pad's shape: `sm` 4:1, `md` 5:2, `lg` 2:1, each filling the width it is given.
+  public var size: PMControlSize?
+  public var disabled: Bool?
+  /// Shows the signature it holds, which cannot be changed. Undo and Clear are not drawn.
+  public var readOnly: Bool?
+  public var invalid: Bool?
+  /// Omit for the English defaults; a localized product passes its own.
+  public var messages: PMSignaturePadMessages?
+  /// The surface's id: FormField's, so an error summary can move focus to it.
+  public var id: String?
+  public var ariaDescribedby: String?
+  /// Set by FormField. Names the surface from a label elsewhere, in place of `label`.
+  public var ariaLabelledby: String?
 
   public init(
-    label: String
+    label: String,
+    value: [PMSignatureStroke]? = nil,
+    defaultValue: [PMSignatureStroke]? = nil,
+    onChange: (@MainActor ([PMSignatureStroke]) -> Void)? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    readOnly: Bool? = nil,
+    invalid: Bool? = nil,
+    messages: PMSignaturePadMessages? = nil,
+    id: String? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil
   ) {
     self.label = label
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.size = size
+    self.disabled = disabled
+    self.readOnly = readOnly
+    self.invalid = invalid
+    self.messages = messages
+    self.id = id
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabelledby = ariaLabelledby
   }
 }
 
@@ -8859,16 +9195,38 @@ public protocol PMSliderRendering: View {
 
 // MARK: - SortableList
 
-/// SortableList's props (`design/components/sortable-list.md`): DECIDE: one sentence saying what a
-/// SortableList is, in the product's words.
+/// SortableList's props (`design/components/sortable-list.md`): A list a person puts in order:
+/// priorities, the columns of a table, the steps of a checklist, a playlist.
 public struct PMSortableListProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  /// Names the list for a reader: "Column order", not "List".
   public var label: String
+  /// The rows, as data with stable ids, in the order they start in.
+  public var items: [PMSortableListItem]
+  /// The order, as ids; controlled when given. Without it the list holds the order, starting from
+  /// the order of `items`. An id no item has is passed over, and an item the order leaves out
+  /// follows the rest.
+  public var value: [String]?
+  /// Called with the new order of every row's id when a move changes it.
+  public var onChange: (@MainActor ([String]) -> Void)?
+  /// No row moves: every handle is disabled.
+  public var disabled: Bool?
+  /// The words the list says itself, for a host in another language.
+  public var messages: PMSortableListMessages?
 
   public init(
-    label: String
+    label: String,
+    items: [PMSortableListItem],
+    value: [String]? = nil,
+    onChange: (@MainActor ([String]) -> Void)? = nil,
+    disabled: Bool? = nil,
+    messages: PMSortableListMessages? = nil
   ) {
     self.label = label
+    self.items = items
+    self.value = value
+    self.onChange = onChange
+    self.disabled = disabled
+    self.messages = messages
   }
 }
 
@@ -9784,16 +10142,47 @@ public protocol PMTagInputRendering: View {
 
 // MARK: - Testimonial
 
-/// Testimonial's props (`design/components/testimonial.md`): DECIDE: one sentence saying what a
-/// Testimonial is, in the product's words.
+/// Testimonial's props (`design/components/testimonial.md`): One customer's words and who said
+/// them, on a public page: the quote, the person's name, their role, and, when the product has
+/// them, their picture, their rating and a link to where they said it.
 public struct PMTestimonialProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
-  public var label: String
+  /// The customer's words, without quotation marks: the member draws it as a quotation.
+  public var quote: String
+  /// Who said it.
+  public var name: String
+  /// Their title and company, as one line: "Head of design, Relay".
+  public var role: String?
+  /// Their picture, drawn through Avatar beside the name. Absent, no mark is drawn.
+  public var src: String?
+  /// Their score, from 0 to 5, drawn through Rating's shown form above the quote.
+  public var rating: Double?
+  /// Where they said it: the name becomes a link to it.
+  public var href: String?
+  /// The app's router, for `href`, as on Link (`link.md` §Routing): a click that would navigate
+  /// this tab calls it in place of the browser.
+  public var onNavigate: (@MainActor (String) -> Void)?
+  /// The rating's spoken sentence, from its value and its most, both written as numerals in the
+  /// page's language; default "Rating: 5 out of 5". The localization seam.
+  public var ratingLabel: (@MainActor (String, String) -> String)?
 
   public init(
-    label: String
+    quote: String,
+    name: String,
+    role: String? = nil,
+    src: String? = nil,
+    rating: Double? = nil,
+    href: String? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil,
+    ratingLabel: (@MainActor (String, String) -> String)? = nil
   ) {
-    self.label = label
+    self.quote = quote
+    self.name = name
+    self.role = role
+    self.src = src
+    self.rating = rating
+    self.href = href
+    self.onNavigate = onNavigate
+    self.ratingLabel = ratingLabel
   }
 }
 
@@ -10199,16 +10588,46 @@ public protocol PMToastRendering: View {
 
 // MARK: - ToggleGroup
 
-/// ToggleGroup's props (`design/components/toggle-group.md`): DECIDE: one sentence saying what a
-/// ToggleGroup is, in the product's words.
+/// `ToggleGroup.size`.
+public enum PMToggleGroupSize: String, CaseIterable, Sendable {
+  case sm
+  case md
+}
+
+/// ToggleGroup's props (`design/components/toggle-group.md`): A row of pressable chips, any number
+/// of which may be on at once, applied immediately: filter chips over a list, the days a schedule
+/// repeats on.
 public struct PMToggleGroupProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  /// Items render from data, because free-form children invite ad hoc layouts (Radio's law).
+  public var options: [PMToggleGroupOption]
+  /// The group's accessible name, because outside a form there is no FormField to name it.
   public var label: String
+  public var value: [String]?
+  public var defaultValue: [String]?
+  /// Reports the values that are on in **options order**, not press order, so the answer is stable
+  /// and comparable. The empty array is an answer ("no filter"), not an error.
+  public var onChange: (@MainActor ([String]) -> Void)?
+  /// There is no `lg`: the chips sit in toolbars and filter rows beside `sm`/`md` controls.
+  public var size: PMToggleGroupSize?
+  /// Disables the whole group. Use `disabled` in `options` for single options.
+  public var disabled: Bool?
 
   public init(
-    label: String
+    options: [PMToggleGroupOption],
+    label: String,
+    value: [String]? = nil,
+    defaultValue: [String]? = nil,
+    onChange: (@MainActor ([String]) -> Void)? = nil,
+    size: PMToggleGroupSize? = nil,
+    disabled: Bool? = nil
   ) {
+    self.options = options
     self.label = label
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.size = size
+    self.disabled = disabled
   }
 }
 
@@ -10324,16 +10743,34 @@ public protocol PMToolCallRendering: View {
 
 // MARK: - Toolbar
 
-/// Toolbar's props (`design/components/toolbar.md`): DECIDE: one sentence saying what a Toolbar is,
-/// in the product's words.
+/// `Toolbar.size`.
+public enum PMToolbarSize: String, CaseIterable, Sendable {
+  case sm
+  case md
+}
+
+/// Toolbar's props (`design/components/toolbar.md`): A labelled row of commands that is one tab
+/// stop.
 public struct PMToolbarProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  /// The toolbar's accessible name: "Formatting", not "Toolbar".
   public var label: String
+  /// The commands and separators, in reading order.
+  public var items: [PMToolbarItem]
+  /// The commands' control height. No `lg`: a toolbar sits beside the content it acts on.
+  public var size: PMToolbarSize?
+  /// Names the control that opens the commands that do not fit.
+  public var overflowLabel: String?
 
   public init(
-    label: String
+    label: String,
+    items: [PMToolbarItem],
+    size: PMToolbarSize? = nil,
+    overflowLabel: String? = nil
   ) {
     self.label = label
+    self.items = items
+    self.size = size
+    self.overflowLabel = overflowLabel
   }
 }
 
@@ -10386,27 +10823,6 @@ public struct PMTourProps {
 /// it.
 public protocol PMTourRendering: View {
   init(props: PMTourProps)
-}
-
-// MARK: - TransferList
-
-/// TransferList's props (`design/components/transfer-list.md`): DECIDE: one sentence saying what a
-/// TransferList is, in the product's words.
-public struct PMTransferListProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
-  public var label: String
-
-  public init(
-    label: String
-  ) {
-    self.label = label
-  }
-}
-
-/// A view that renders TransferList from its props. The member's file declares `PMTransferList`,
-/// which conforms to it.
-public protocol PMTransferListRendering: View {
-  init(props: PMTransferListProps)
 }
 
 // MARK: - Tree
@@ -10742,16 +11158,61 @@ public protocol PMTreemapRendering: View {
 
 // MARK: - VideoPlayer
 
-/// VideoPlayer's props (`design/components/video-player.md`): DECIDE: one sentence saying what a
-/// VideoPlayer is, in the product's words.
+/// VideoPlayer's props (`design/components/video-player.md`): Plays one video. On iOS it is
+/// adapted: AVKit’s own player view, with the platform’s controls, captions, full screen and
+/// picture-in-picture.
 public struct PMVideoPlayerProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  /// The video's URL. An empty string is the failed state: there is nothing to load.
+  public var src: String
+  /// Names the player, as a group: "Walkthrough: setting up billing".
   public var label: String
+  /// A picture shown before the video plays: a frame of it, or a title card.
+  public var poster: String?
+  /// Width over height of the box the video plays in, held before the video loads, so nothing below
+  /// it moves. The video sits inside it whole. 16:9 when absent.
+  public var aspectRatio: Double?
+  /// Caption files; the captions toggle shows the one in `locale`'s language, else the first.
+  public var tracks: [PMCaptionTrack]?
+  /// The video's length in seconds, shown before the file gives its own. A file's finite length
+  /// replaces it.
+  public var duration: Double?
+  /// The locale the clock, the spoken lengths and the volume are written in, and the captions
+  /// chosen by.
+  public var locale: String?
+  /// Omit for the generic English defaults; localized hosts pass their own.
+  public var messages: PMVideoPlayerMessages?
+  /// The video started playing, from a press on its toggle, its picture or a key.
+  public var onPlay: (@MainActor () -> Void)?
+  /// The video played to its end.
+  public var onEnded: (@MainActor () -> Void)?
+  /// The position the player shows changed, in whole seconds: as the video plays, as a person moves
+  /// the scrubber or presses an arrow, and at its end, where it is the length.
+  public var onPositionChange: (@MainActor (Double) -> Void)?
 
   public init(
-    label: String
+    src: String,
+    label: String,
+    poster: String? = nil,
+    aspectRatio: Double? = nil,
+    tracks: [PMCaptionTrack]? = nil,
+    duration: Double? = nil,
+    locale: String? = nil,
+    messages: PMVideoPlayerMessages? = nil,
+    onPlay: (@MainActor () -> Void)? = nil,
+    onEnded: (@MainActor () -> Void)? = nil,
+    onPositionChange: (@MainActor (Double) -> Void)? = nil
   ) {
+    self.src = src
     self.label = label
+    self.poster = poster
+    self.aspectRatio = aspectRatio
+    self.tracks = tracks
+    self.duration = duration
+    self.locale = locale
+    self.messages = messages
+    self.onPlay = onPlay
+    self.onEnded = onEnded
+    self.onPositionChange = onPositionChange
   }
 }
 
@@ -10763,16 +11224,55 @@ public protocol PMVideoPlayerRendering: View {
 
 // MARK: - VirtualList
 
-/// VirtualList's props (`design/components/virtual-list.md`): DECIDE: one sentence saying what a
-/// VirtualList is, in the product's words.
+/// VirtualList's props (`design/components/virtual-list.md`): A long list of items of one kind that
+/// draws only the rows in view: an inbox, an activity feed, a log of records, search results that
+/// keep loading.
 public struct PMVirtualListProps {
-  /// DECIDE: the real surface. One documented prop per decision the caller makes.
+  /// Names the list for a reader: "Inbox", not "List".
   public var label: String
+  /// The rows, in order. The list draws the ones in view.
+  public var items: [PMVirtualListItem]
+  /// What the list shows with no rows and nothing loading; `null` where the page owns the empty
+  /// case.
+  public var emptyState: PMEmptyStateProps?
+  /// A row is picked: called with its id. Every row without an `href` is then a button, and a row
+  /// with one also calls it on every click of its link.
+  public var onSelect: (@MainActor (String) -> Void)?
+  /// The app's router, for the rows with an `href` (`link.md` §Routing).
+  public var onNavigate: (@MainActor (String) -> Void)?
+  /// One mark before a row's text, such as an Avatar or an Icon. Not a control.
+  public var leading: (@MainActor (PMVirtualListItem) -> PMContent)?
+  /// There are more rows than `items` holds.
+  public var hasMore: Bool?
+  /// More rows are loading: placeholder rows follow the last row. With no rows, they are the list.
+  public var loading: Bool?
+  /// Asks for more rows, once the last row is drawn, while `hasMore` and not `loading`.
+  public var onLoadMore: (@MainActor () -> Void)?
+  /// Omit for the generic English default; localized hosts pass their own.
+  public var messages: PMVirtualListMessages?
 
   public init(
-    label: String
+    label: String,
+    items: [PMVirtualListItem],
+    emptyState: PMEmptyStateProps?,
+    onSelect: (@MainActor (String) -> Void)? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil,
+    leading: (@MainActor (PMVirtualListItem) -> PMContent)? = nil,
+    hasMore: Bool? = nil,
+    loading: Bool? = nil,
+    onLoadMore: (@MainActor () -> Void)? = nil,
+    messages: PMVirtualListMessages? = nil
   ) {
     self.label = label
+    self.items = items
+    self.emptyState = emptyState
+    self.onSelect = onSelect
+    self.onNavigate = onNavigate
+    self.leading = leading
+    self.hasMore = hasMore
+    self.loading = loading
+    self.onLoadMore = onLoadMore
+    self.messages = messages
   }
 }
 
@@ -10886,6 +11386,30 @@ public struct PMAudioPlayerMessages {
   }
 }
 
+/// The web's `AvatarMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMAvatarMessages {
+  /// The status mark’s words while the person is online.
+  public var online: String
+  /// The status mark’s words while the person is away.
+  public var away: String
+  /// The status mark’s words while the person is busy.
+  public var busy: String
+  /// The status mark’s words while the person is offline.
+  public var offline: String
+
+  public init(
+    online: String,
+    away: String,
+    busy: String,
+    offline: String
+  ) {
+    self.online = online
+    self.away = away
+    self.busy = busy
+    self.offline = offline
+  }
+}
+
 /// The web's `BreadcrumbItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
 public struct PMBreadcrumbItem {
   public var label: String
@@ -10961,6 +11485,36 @@ public struct PMCalendarMessages {
   ) {
     self.previousMonth = previousMonth
     self.nextMonth = nextMonth
+  }
+}
+
+/// `CaptionTrack.kind`.
+public enum PMCaptionTrackKind: String, CaseIterable, Sendable {
+  case captions
+  case subtitles
+}
+
+/// The web's `CaptionTrack`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMCaptionTrack {
+  /// The WebVTT file’s URL.
+  public var src: String
+  /// The language the words are in, as a BCP 47 tag.
+  public var srcLang: String
+  /// The track’s name in its own language: "Deutsch".
+  public var label: String
+  /// `captions` by default, which also write the sounds; `subtitles` write the speech alone.
+  public var kind: PMCaptionTrackKind?
+
+  public init(
+    src: String,
+    srcLang: String,
+    label: String,
+    kind: PMCaptionTrackKind? = nil
+  ) {
+    self.src = src
+    self.srcLang = srcLang
+    self.label = label
+    self.kind = kind
   }
 }
 
@@ -11965,6 +12519,59 @@ public enum PMDurationUnit: String, CaseIterable, Sendable {
   case seconds
 }
 
+/// The web's `EmojiCategory`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMEmojiCategory {
+  public var id: String
+  public var label: String
+  /// The characters, in the order they are drawn; one listed twice is drawn once.
+  public var emojis: [String]
+
+  public init(
+    id: String,
+    label: String,
+    emojis: [String]
+  ) {
+    self.id = id
+    self.label = label
+    self.emojis = emojis
+  }
+}
+
+/// The web's `EmojiPickerMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMEmojiPickerMessages {
+  public var categories: String
+  public var smileys: String
+  public var people: String
+  public var animals: String
+  public var food: String
+  public var travel: String
+  public var activities: String
+  public var objects: String
+  public var symbols: String
+
+  public init(
+    categories: String,
+    smileys: String,
+    people: String,
+    animals: String,
+    food: String,
+    travel: String,
+    activities: String,
+    objects: String,
+    symbols: String
+  ) {
+    self.categories = categories
+    self.smileys = smileys
+    self.people = people
+    self.animals = animals
+    self.food = food
+    self.travel = travel
+    self.activities = activities
+    self.objects = objects
+    self.symbols = symbols
+  }
+}
+
 /// The web's `ErrorSummaryError`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
 public struct PMErrorSummaryError {
   /// The message, worded exactly as the field’s own error.
@@ -11978,6 +12585,144 @@ public struct PMErrorSummaryError {
   ) {
     self.label = label
     self.fieldId = fieldId
+  }
+}
+
+/// The web's `EventCalendarEvent`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMEventCalendarEvent {
+  /// Stable: the event’s identity for `onSelect`.
+  public var id: String
+  /// What the event is; its name for every reader.
+  public var title: String
+  /// When it starts, on the reader’s wall clock.
+  public var start: PMCalendarDate
+  /// When it ends; an end at midnight ends the day before. With `allDay`, the last day it covers.
+  public var end: PMCalendarDate
+  /// Covers whole days, from `start`’s date to `end`’s, both included.
+  public var allDay: Bool?
+  public var tone: PMEventCalendarTone?
+  /// The event opens its detail: it is a link, and a router takes it through `onNavigate`.
+  public var href: String?
+
+  public init(
+    id: String,
+    title: String,
+    start: PMCalendarDate,
+    end: PMCalendarDate,
+    allDay: Bool? = nil,
+    tone: PMEventCalendarTone? = nil,
+    href: String? = nil
+  ) {
+    self.id = id
+    self.title = title
+    self.start = start
+    self.end = end
+    self.allDay = allDay
+    self.tone = tone
+    self.href = href
+  }
+}
+
+/// The web's `EventCalendarMessages`, field for field (`SHAPES` in
+/// `packages/native/src/mapping.ts`).
+public struct PMEventCalendarMessages {
+  public var today: String
+  public var previousMonth: String
+  public var nextMonth: String
+  public var previousWeek: String
+  public var nextWeek: String
+  public var previousDay: String
+  public var nextDay: String
+  /// The view switch’s name.
+  public var view: String
+  public var month: String
+  public var week: String
+  public var day: String
+  /// The name of a day’s list of whole-day events.
+  public var allDay: String
+  /// How many events a day holds, said after its date.
+  public var events: @MainActor (Double) -> String
+  /// The events a day of the month holds and does not draw.
+  public var more: @MainActor (Double) -> String
+  /// The spinner’s name while the events load.
+  public var loading: String
+
+  public init(
+    today: String,
+    previousMonth: String,
+    nextMonth: String,
+    previousWeek: String,
+    nextWeek: String,
+    previousDay: String,
+    nextDay: String,
+    view: String,
+    month: String,
+    week: String,
+    day: String,
+    allDay: String,
+    events: @escaping @MainActor (Double) -> String,
+    more: @escaping @MainActor (Double) -> String,
+    loading: String
+  ) {
+    self.today = today
+    self.previousMonth = previousMonth
+    self.nextMonth = nextMonth
+    self.previousWeek = previousWeek
+    self.nextWeek = nextWeek
+    self.previousDay = previousDay
+    self.nextDay = nextDay
+    self.view = view
+    self.month = month
+    self.week = week
+    self.day = day
+    self.allDay = allDay
+    self.events = events
+    self.more = more
+    self.loading = loading
+  }
+}
+
+/// The web's `EventCalendarTone`: "neutral", "accent", "info", "success", "warning", "danger".
+public enum PMEventCalendarTone: String, CaseIterable, Sendable {
+  case neutral
+  case accent
+  case info
+  case success
+  case warning
+  case danger
+}
+
+/// The web's `EventCalendarView`: "month", "week", "day".
+public enum PMEventCalendarView: String, CaseIterable, Sendable {
+  case month
+  case week
+  case day
+}
+
+/// The web's `FeatureGridItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMFeatureGridItem {
+  /// Stable and unique in the grid: the id an agent chooses a linked feature by.
+  public var id: String
+  /// A heading, and the link’s name with `href`.
+  public var title: String
+  public var description: String
+  /// Drawn above the title, decorative; absent draws no mark.
+  public var icon: PMIconRole?
+  /// A page about the feature: the title opens it, and a router takes it through `onNavigate`.
+  public var href: String?
+
+  public init(
+    id: String,
+    title: String,
+    description: String,
+    icon: PMIconRole? = nil,
+    href: String? = nil
+  ) {
+    self.id = id
+    self.title = title
+    self.description = description
+    self.icon = icon
+    self.href = href
   }
 }
 
@@ -12424,6 +13169,63 @@ public struct PMLightboxMessages {
   }
 }
 
+/// The web's `ListboxMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMListboxMessages {
+  /// What the list says while it has no option. Default: `No options`.
+  public var empty: String?
+
+  public init(
+    empty: String? = nil
+  ) {
+    self.empty = empty
+  }
+}
+
+/// The web's `ListboxOption`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMListboxOption {
+  public var value: String
+  public var label: String
+  /// A second line under the label, as in Select and Combobox.
+  public var description: String?
+  public var disabled: Bool?
+
+  public init(
+    value: String,
+    label: String,
+    description: String? = nil,
+    disabled: Bool? = nil
+  ) {
+    self.value = value
+    self.label = label
+    self.description = description
+    self.disabled = disabled
+  }
+}
+
+/// `ListboxOption`, `ListboxOptionGroup`, one case each (`UNIONS` in
+/// `packages/native/src/mapping.ts`). The web types Listbox’s `options` as `(ListboxOption |
+/// ListboxOptionGroup)[]` and tells an option from a group by its fields; a native contract names
+/// the choice to switch on it.
+public enum PMListboxOptionEntry {
+  case option(PMListboxOption)
+  /// Options under a heading.
+  case group(PMListboxOptionGroup)
+}
+
+/// The web's `ListboxOptionGroup`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMListboxOptionGroup {
+  public var label: String
+  public var options: [PMListboxOption]
+
+  public init(
+    label: String,
+    options: [PMListboxOption]
+  ) {
+    self.label = label
+    self.options = options
+  }
+}
+
 /// `LogLine.level`.
 public enum PMLogLineLevel: String, CaseIterable, Sendable {
   case info
@@ -12685,6 +13487,95 @@ public struct PMMultiSelectOption {
   }
 }
 
+/// The web's `NotificationAvatar`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMNotificationAvatar {
+  /// The person or workspace the notification is from.
+  public var name: String
+  /// Their picture.
+  public var src: String?
+
+  public init(
+    name: String,
+    src: String? = nil
+  ) {
+    self.name = name
+    self.src = src
+  }
+}
+
+/// The web's `NotificationCenterMessages`, field for field (`SHAPES` in
+/// `packages/native/src/mapping.ts`).
+public struct PMNotificationCenterMessages {
+  /// The trigger’s name while something is unread: “Notifications, 3 unread”.
+  public var unread: @MainActor (String, Double) -> String
+  /// The unread mark’s words, read in each unread row.
+  public var unreadMark: String
+  /// A row’s control that marks it read.
+  public var markRead: String
+  /// The command that marks every notification read.
+  public var markAllRead: String
+  /// The empty list’s title.
+  public var empty: String
+  /// What the list says while its first window loads.
+  public var loading: String
+  /// The command that asks for the next window.
+  public var more: String
+
+  public init(
+    unread: @escaping @MainActor (String, Double) -> String,
+    unreadMark: String,
+    markRead: String,
+    markAllRead: String,
+    empty: String,
+    loading: String,
+    more: String
+  ) {
+    self.unread = unread
+    self.unreadMark = unreadMark
+    self.markRead = markRead
+    self.markAllRead = markAllRead
+    self.empty = empty
+    self.loading = loading
+    self.more = more
+  }
+}
+
+/// The web's `NotificationItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMNotificationItem {
+  /// Unique in the list; `onRead` and `onSelect` report it.
+  public var id: String
+  public var title: String
+  public var description: String?
+  /// Already formatted by the application, as a List item’s meta is.
+  public var time: String?
+  public var read: Bool
+  /// Who it is from; drawn in place of `icon` when both are given.
+  public var avatar: PMNotificationAvatar?
+  public var icon: PMIconRole?
+  /// Where it opens; a router takes it through `onNavigate`.
+  public var href: String?
+
+  public init(
+    id: String,
+    title: String,
+    description: String? = nil,
+    time: String? = nil,
+    read: Bool,
+    avatar: PMNotificationAvatar? = nil,
+    icon: PMIconRole? = nil,
+    href: String? = nil
+  ) {
+    self.id = id
+    self.title = title
+    self.description = description
+    self.time = time
+    self.read = read
+    self.avatar = avatar
+    self.icon = icon
+    self.href = href
+  }
+}
+
 /// `NumberFormat.currencyDisplay`.
 public enum PMNumberFormatCurrencyDisplay: String, CaseIterable, Sendable {
   case symbol
@@ -12824,6 +13715,79 @@ public struct PMPlanStep {
     self.title = title
     self.description = description
     self.status = status
+  }
+}
+
+/// The web's `PricingAction`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMPricingAction {
+  public var label: String
+  /// The action opens a page, and a router takes it through `onNavigate`.
+  public var href: String?
+  /// The action is a command. Ignored with `href`.
+  public var onSelect: (@MainActor () -> Void)?
+
+  public init(
+    label: String,
+    href: String? = nil,
+    onSelect: (@MainActor () -> Void)? = nil
+  ) {
+    self.label = label
+    self.href = href
+    self.onSelect = onSelect
+  }
+}
+
+/// The web's `PricingFeature`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMPricingFeature {
+  public var label: String
+  /// `false` for a line the plan lacks, read with `excludedLabel`.
+  public var included: Bool?
+
+  public init(
+    label: String,
+    included: Bool? = nil
+  ) {
+    self.label = label
+    self.included = included
+  }
+}
+
+/// The web's `PricingPlan`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMPricingPlan {
+  /// Stable and unique in the table: the id an agent chooses a plan by.
+  public var id: String
+  public var name: String
+  /// Already formatted by the product; a figure that never breaks inside itself.
+  public var price: String
+  /// Already formatted by the product.
+  public var period: String?
+  public var description: String?
+  public var features: [PMPricingFeature]?
+  public var action: PMPricingAction?
+  /// The plan the product recommends, at most one.
+  public var featured: Bool?
+  public var badge: String?
+
+  public init(
+    id: String,
+    name: String,
+    price: String,
+    period: String? = nil,
+    description: String? = nil,
+    features: [PMPricingFeature]? = nil,
+    action: PMPricingAction? = nil,
+    featured: Bool? = nil,
+    badge: String? = nil
+  ) {
+    self.id = id
+    self.name = name
+    self.price = price
+    self.period = period
+    self.description = description
+    self.features = features
+    self.action = action
+    self.featured = featured
+    self.badge = badge
   }
 }
 
@@ -13064,6 +14028,76 @@ public struct PMRatingMessages {
   }
 }
 
+/// The web's `Reaction`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMReaction {
+  public var emoji: String
+  /// A reaction whose count is not above zero is not drawn.
+  public var count: Double
+  /// The person reading the row reacted with this emoji: its pill is pressed.
+  public var reacted: Bool?
+  /// Who reacted, for the pill’s tip; the app writes “You” for the person.
+  public var names: [String]?
+
+  public init(
+    emoji: String,
+    count: Double,
+    reacted: Bool? = nil,
+    names: [String]? = nil
+  ) {
+    self.emoji = emoji
+    self.count = count
+    self.reacted = reacted
+    self.names = names
+  }
+}
+
+/// The web's `ReactionsMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMReactionsMessages {
+  public var categories: String
+  public var smileys: String
+  public var people: String
+  public var animals: String
+  public var food: String
+  public var travel: String
+  public var activities: String
+  public var objects: String
+  public var symbols: String
+  /// A pill’s name, one sentence that says the count and whether the person reacted.
+  public var reaction: @MainActor (String, Double, Bool) -> String
+  /// A pill’s list of who reacted, from the names the app gives and the whole count.
+  public var names: @MainActor ([String], Double) -> String
+  /// The add button’s name, and the picker’s.
+  public var add: String
+
+  public init(
+    categories: String,
+    smileys: String,
+    people: String,
+    animals: String,
+    food: String,
+    travel: String,
+    activities: String,
+    objects: String,
+    symbols: String,
+    reaction: @escaping @MainActor (String, Double, Bool) -> String,
+    names: @escaping @MainActor ([String], Double) -> String,
+    add: String
+  ) {
+    self.categories = categories
+    self.smileys = smileys
+    self.people = people
+    self.animals = animals
+    self.food = food
+    self.travel = travel
+    self.activities = activities
+    self.objects = objects
+    self.symbols = symbols
+    self.reaction = reaction
+    self.names = names
+    self.add = add
+  }
+}
+
 /// The web's `RelativeTimeMessages`, field for field (`SHAPES` in
 /// `packages/native/src/mapping.ts`).
 public struct PMRelativeTimeMessages {
@@ -13258,6 +14292,66 @@ public enum PMSeriesTone: String, CaseIterable, Sendable {
   case info
 }
 
+/// The web's `SignaturePadMessages`, field for field (`SHAPES` in
+/// `packages/native/src/mapping.ts`).
+public struct PMSignaturePadMessages {
+  /// The control that removes every stroke.
+  public var clear: String
+  /// The control that removes the last stroke.
+  public var undo: String
+  /// Shown on the line while the pad is empty.
+  public var hint: String
+  /// Said while the pad holds no stroke.
+  public var empty: String
+  /// Said while it holds one.
+  public var signed: String
+
+  public init(
+    clear: String,
+    undo: String,
+    hint: String,
+    empty: String,
+    signed: String
+  ) {
+    self.clear = clear
+    self.undo = undo
+    self.hint = hint
+    self.empty = empty
+    self.signed = signed
+  }
+}
+
+/// The web's `SignaturePoint`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMSignaturePoint {
+  /// From the pad’s left edge, in units of its height: 0 to the pad’s aspect ratio.
+  public var x: Double
+  /// From the pad’s top edge, in units of its height: 0 to 1.
+  public var y: Double
+  /// How heavy the line is here, 0 to 1: the pen’s pressure, or slower is heavier.
+  public var weight: Double
+
+  public init(
+    x: Double,
+    y: Double,
+    weight: Double
+  ) {
+    self.x = x
+    self.y = y
+    self.weight = weight
+  }
+}
+
+/// The web's `SignatureStroke`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMSignatureStroke {
+  public var points: [PMSignaturePoint]
+
+  public init(
+    points: [PMSignaturePoint]
+  ) {
+    self.points = points
+  }
+}
+
 /// `number`, `[number, number]`, one case each (`UNIONS` in `packages/native/src/mapping.ts`).
 /// Slider’s value is one number, or a `[low, high]` pair with `range`; the web types it `number |
 /// [number, number]` and tells the two apart by `range`. A native contract names the choice to
@@ -13271,6 +14365,72 @@ public enum PMSliderValue {
 public enum PMSortDirection: String, CaseIterable, Sendable {
   case asc
   case desc
+}
+
+/// The web's `SortableListItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMSortableListItem {
+  /// The row’s stable id, which the order is written in.
+  public var id: String
+  public var title: String
+  public var description: String?
+  /// Formatted by the app.
+  public var meta: String?
+  public var leading: PMContent?
+  public var trailing: PMContent?
+  /// The row cannot be moved; it moves only as the rows around it do.
+  public var disabled: Bool?
+
+  public init(
+    id: String,
+    title: String,
+    description: String? = nil,
+    meta: String? = nil,
+    leading: PMContent? = nil,
+    trailing: PMContent? = nil,
+    disabled: Bool? = nil
+  ) {
+    self.id = id
+    self.title = title
+    self.description = description
+    self.meta = meta
+    self.leading = leading
+    self.trailing = trailing
+    self.disabled = disabled
+  }
+}
+
+/// The web's `SortableListMessages`, field for field (`SHAPES` in
+/// `packages/native/src/mapping.ts`).
+public struct PMSortableListMessages {
+  /// A row’s handle, from its title.
+  public var handle: @MainActor (String) -> String
+  public var instructions: String
+  public var moveUp: String
+  public var moveDown: String
+  public var lifted: @MainActor (String, Double, Double) -> String
+  public var moved: @MainActor (String, Double, Double) -> String
+  public var dropped: @MainActor (String, Double, Double) -> String
+  public var cancelled: @MainActor (String, Double, Double) -> String
+
+  public init(
+    handle: @escaping @MainActor (String) -> String,
+    instructions: String,
+    moveUp: String,
+    moveDown: String,
+    lifted: @escaping @MainActor (String, Double, Double) -> String,
+    moved: @escaping @MainActor (String, Double, Double) -> String,
+    dropped: @escaping @MainActor (String, Double, Double) -> String,
+    cancelled: @escaping @MainActor (String, Double, Double) -> String
+  ) {
+    self.handle = handle
+    self.instructions = instructions
+    self.moveUp = moveUp
+    self.moveDown = moveDown
+    self.lifted = lifted
+    self.moved = moved
+    self.dropped = dropped
+    self.cancelled = cancelled
+  }
 }
 
 /// The web's `SpaceStep`: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10.
@@ -13566,6 +14726,26 @@ public struct PMToastAction {
   }
 }
 
+/// The web's `ToggleGroupOption`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMToggleGroupOption {
+  public var value: String
+  public var label: String
+  public var icon: PMIconRole?
+  public var disabled: Bool?
+
+  public init(
+    value: String,
+    label: String,
+    icon: PMIconRole? = nil,
+    disabled: Bool? = nil
+  ) {
+    self.value = value
+    self.label = label
+    self.icon = icon
+    self.disabled = disabled
+  }
+}
+
 /// The web's `ToolCallMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
 public struct PMToolCallMessages {
   /// The heading over the call’s arguments.
@@ -13596,6 +14776,51 @@ public enum PMToolCallStatus: String, CaseIterable, Sendable {
   case denied
   case approval
   case stopped
+}
+
+/// `ToolbarCommand.tone`.
+public enum PMToolbarCommandTone: String, CaseIterable, Sendable {
+  case neutral
+  case danger
+}
+
+/// The web's `ToolbarCommand`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMToolbarCommand {
+  /// Stable across renders; an agent presses a command by it.
+  public var id: String
+  public var label: String
+  public var icon: PMIconRole?
+  /// Makes the command a toggle; the application flips it in `onSelect`.
+  public var pressed: Bool?
+  public var tone: PMToolbarCommandTone?
+  public var disabled: Bool?
+  public var onSelect: @MainActor () -> Void
+
+  public init(
+    id: String,
+    label: String,
+    icon: PMIconRole? = nil,
+    pressed: Bool? = nil,
+    tone: PMToolbarCommandTone? = nil,
+    disabled: Bool? = nil,
+    onSelect: @escaping @MainActor () -> Void
+  ) {
+    self.id = id
+    self.label = label
+    self.icon = icon
+    self.pressed = pressed
+    self.tone = tone
+    self.disabled = disabled
+    self.onSelect = onSelect
+  }
+}
+
+/// The web's `ToolbarItem`: `ToolbarCommand`, `ToolbarSeparator`, one case each (`UNIONS` in
+/// `packages/native/src/mapping.ts`).
+public enum PMToolbarItem {
+  case item(PMToolbarCommand)
+  /// A rule between two groups of commands.
+  case separator
 }
 
 /// The web's `TooltipIndicator`: "dot", "line".
@@ -13812,6 +15037,101 @@ public struct PMValueFormat {
     self.currencyDisplay = currencyDisplay
     self.maximumFractionDigits = maximumFractionDigits
     self.granularity = granularity
+  }
+}
+
+/// The web's `VideoPlayerMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMVideoPlayerMessages {
+  /// The toggle’s name while the video is not playing.
+  public var play: String
+  /// The toggle’s name while the video plays.
+  public var pause: String
+  /// The toggle’s name once the video has ended.
+  public var replay: String
+  /// The scrubber’s name.
+  public var scrubber: String
+  /// The scrubber’s spoken value, from the elapsed and the total length in words.
+  public var position: @MainActor (String, String) -> String
+  /// The volume slider’s name.
+  public var volume: String
+  /// The mute toggle’s name.
+  public var mute: String
+  /// The captions toggle’s name.
+  public var captions: String
+  /// The full-screen toggle’s name.
+  public var fullscreen: String
+  /// The spinner’s name while the video waits for data.
+  public var loading: String
+  /// Said over the picture when the video cannot load.
+  public var failed: String
+
+  public init(
+    play: String,
+    pause: String,
+    replay: String,
+    scrubber: String,
+    position: @escaping @MainActor (String, String) -> String,
+    volume: String,
+    mute: String,
+    captions: String,
+    fullscreen: String,
+    loading: String,
+    failed: String
+  ) {
+    self.play = play
+    self.pause = pause
+    self.replay = replay
+    self.scrubber = scrubber
+    self.position = position
+    self.volume = volume
+    self.mute = mute
+    self.captions = captions
+    self.fullscreen = fullscreen
+    self.loading = loading
+    self.failed = failed
+  }
+}
+
+/// The web's `VirtualListItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMVirtualListItem {
+  /// Unique in the list and the same on every render.
+  public var id: String
+  /// The row’s name.
+  public var title: String
+  public var description: String?
+  /// A short trailing fact the application has already formatted.
+  public var meta: String?
+  /// The row navigates.
+  public var href: String?
+  /// The row whose page is open.
+  public var current: Bool?
+
+  public init(
+    id: String,
+    title: String,
+    description: String? = nil,
+    meta: String? = nil,
+    href: String? = nil,
+    current: Bool? = nil
+  ) {
+    self.id = id
+    self.title = title
+    self.description = description
+    self.meta = meta
+    self.href = href
+    self.current = current
+  }
+}
+
+/// The web's `VirtualListMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+public struct PMVirtualListMessages {
+  /// What the list says while rows load.
+  public var loading: String
+
+  public init(
+    loading: String
+  ) {
+    self.loading = loading
   }
 }
 

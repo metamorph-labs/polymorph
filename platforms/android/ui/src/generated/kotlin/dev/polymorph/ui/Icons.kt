@@ -37,6 +37,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ClosedCaption
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -60,6 +61,8 @@ import androidx.compose.material.icons.outlined.FormatItalic
 import androidx.compose.material.icons.outlined.FormatListNumbered
 import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.FormatStrikethrough
+import androidx.compose.material.icons.outlined.Fullscreen
+import androidx.compose.material.icons.outlined.FullscreenExit
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Inbox
@@ -108,6 +111,8 @@ import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.VolumeOff
+import androidx.compose.material.icons.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material.icons.outlined.WaterDrop
 import androidx.compose.material.icons.outlined.WbTwilight
@@ -131,6 +136,7 @@ internal val PMIconRole.vector: ImageVector
         PMIconRole.Briefing -> Icons.Outlined.WbTwilight
         PMIconRole.Browser -> Icons.Outlined.WebAsset
         PMIconRole.Calendar -> Icons.Outlined.CalendarToday
+        PMIconRole.Captions -> Icons.Outlined.ClosedCaption
         PMIconRole.Cite -> Icons.Outlined.FormatQuote
         PMIconRole.Clear -> Icons.Outlined.Clear
         PMIconRole.Click -> Icons.Outlined.AdsClick
@@ -163,6 +169,8 @@ internal val PMIconRole.vector: ImageVector
         PMIconRole.Flip -> Icons.Outlined.Flip
         PMIconRole.Folder -> Icons.Outlined.Folder
         PMIconRole.Forward -> Icons.AutoMirrored.Outlined.ArrowForward
+        PMIconRole.Fullscreen -> Icons.Outlined.Fullscreen
+        PMIconRole.FullscreenExit -> Icons.Outlined.FullscreenExit
         PMIconRole.Heading -> Icons.Outlined.Title
         PMIconRole.Help -> Icons.AutoMirrored.Outlined.Help
         PMIconRole.Helpful -> Icons.Outlined.ThumbUp
@@ -188,6 +196,7 @@ internal val PMIconRole.vector: ImageVector
         PMIconRole.ModeLight -> Icons.Outlined.LightMode
         PMIconRole.ModeSystem -> Icons.Outlined.Contrast
         PMIconRole.Model -> Icons.Outlined.AutoAwesome
+        PMIconRole.Muted -> Icons.Outlined.VolumeOff
         PMIconRole.Network -> Icons.Outlined.Language
         PMIconRole.Next -> Icons.AutoMirrored.Outlined.NavigateNext
         PMIconRole.Notification -> Icons.Outlined.Notifications
@@ -230,6 +239,7 @@ internal val PMIconRole.vector: ImageVector
         PMIconRole.Upload -> Icons.Outlined.Upload
         PMIconRole.User -> Icons.Outlined.Person
         PMIconRole.Visible -> Icons.Outlined.Visibility
+        PMIconRole.Volume -> Icons.Outlined.VolumeUp
         PMIconRole.Warning -> Icons.Outlined.Warning
         PMIconRole.Watch -> Icons.Outlined.TrackChanges
     }

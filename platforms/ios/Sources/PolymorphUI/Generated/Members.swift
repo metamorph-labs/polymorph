@@ -439,9 +439,18 @@ extension PMAvatar {
     name: String,
     src: String? = nil,
     size: PMControlSize? = nil,
-    label: String? = nil
+    label: String? = nil,
+    status: PMAvatarStatus? = nil,
+    messages: PMAvatarMessages? = nil
   ) {
-    self.init(props: PMAvatarProps(name: name, src: src, size: size, label: label))
+    self.init(props: PMAvatarProps(
+      name: name,
+      src: src,
+      size: size,
+      label: label,
+      status: status,
+      messages: messages
+    ))
   }
 }
 

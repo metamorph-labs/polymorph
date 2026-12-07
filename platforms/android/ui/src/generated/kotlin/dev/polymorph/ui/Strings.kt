@@ -693,6 +693,13 @@ data class PMStrings(
         warning = "High",
         danger = "Critical",
     ),
+    /** Avatar's `messages`: the status mark's words (`design/components/avatar.md`). */
+    val avatarMessages: PMAvatarMessages = PMAvatarMessages(
+        online = "Online",
+        away = "Away",
+        busy = "Busy",
+        offline = "Offline",
+    ),
     /**
      * Rating's `messages.mark` for the first mark: its name, from its numeral
      * (`design/components/rating.md`).

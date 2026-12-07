@@ -444,8 +444,10 @@ fun PMAvatar(
     src: String? = null,
     size: PMControlSize? = null,
     label: String? = null,
+    status: PMAvatarStatus? = null,
+    messages: PMAvatarMessages? = null,
 ) {
-    PMAvatar.Render(PMAvatarProps(name = name, src = src, size = size, label = label))
+    PMAvatar.Render(PMAvatarProps(name = name, src = src, size = size, label = label, status = status, messages = messages))
 }
 
 /**
