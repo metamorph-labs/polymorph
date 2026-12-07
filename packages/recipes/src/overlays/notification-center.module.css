@@ -1,16 +1,119 @@
 /* NotificationCenter — `design/components/notification-center.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
- *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * The trigger is a Button, the panel is Popover's and the rows are List's, so this recipe draws
+ * only what lies between them: the panel's width, its header, the body that scrolls, a row's
+ * leading mark, the room a read row keeps for the read control, the placeholder rows and the
+ * status. */
 
 .root {
+  display: inline-flex;
+}
+
+/* The panel is as wide as its content. 384 at most, and two steps inside the window's edges on
+   a phone, less the panel's own inset, so the Popover's panel holds a 320 window. */
+.content {
   display: flex;
   flex-direction: column;
+  inline-size: calc(
+    min(calc(var(--pm-space-10) * 4), calc(100vw - var(--pm-space-3) * 2)) - var(--pm-inset-pane) *
+      2
+  );
+  max-inline-size: 100%;
+}
+
+/* The row keeps the height of the command it holds when the command leaves, so the list does not
+   move up as the last notification is read. */
+.header {
+  display: flex;
   gap: var(--pm-space-3);
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: var(--pm-control-height-sm);
+  padding-block-end: var(--pm-space-3);
+}
+
+/* The body reaches the panel's sides and its foot, so the rows' rules and fills cross the panel
+   and the list scrolls to its edge. The inset it gives back is the bleed a List takes, as inside
+   a Card (`card.module.css`), so a row's text starts where the heading does. Its lower corners
+   are the panel's, so a filled last row does not cross the panel's curve. */
+.body {
+  --pm-surface-bleed: var(--pm-inset-pane);
+
+  overscroll-behavior: contain;
+  overflow-y: auto;
+  max-block-size: min(calc(var(--pm-space-10) * 5), calc(100dvh - var(--pm-space-10) * 3));
+  margin-block-end: calc(var(--pm-inset-pane) * -1);
+  margin-inline: calc(var(--pm-inset-pane) * -1);
+  padding-inline: var(--pm-inset-pane);
+  border-block-start: 1px solid var(--pm-border-subtle);
+  border-end-start-radius: var(--pm-radius-surface);
+  border-end-end-radius: var(--pm-radius-surface);
+}
+
+/* A row's leading mark: the unread dot's slot, then the avatar or the icon well. */
+.mark {
+  display: flex;
+  gap: var(--pm-space-2);
+  align-items: center;
+}
+
+/* The slot is the dot's width on a read row too, so every row's avatar stands in one column. */
+.dot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--pm-space-3);
+}
+
+/* The mark of a notification from the product itself, the size of an Avatar `md`. */
+.well {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--pm-space-7);
+  block-size: var(--pm-space-7);
+  color: var(--pm-text-secondary);
+  background: var(--pm-neutral-subtle);
+  border-radius: var(--pm-radius-pill);
+}
+
+/* A read row keeps the read control's room, so every row's time stands in one column. */
+.readSpace {
+  display: block;
+  inline-size: var(--pm-control-height-sm);
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--pm-space-2);
+}
+
+/* The rows that hold the list's place while its first window loads, with a List row's padding
+   and gap, so the list replaces them without a jump. */
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  margin-inline: calc(var(--pm-surface-bleed) * -1);
+}
+
+.placeholderRow {
+  display: flex;
+  gap: var(--pm-space-3);
+  align-items: center;
+  padding: var(--pm-space-3) max(var(--pm-space-4), var(--pm-surface-bleed));
+}
+
+.placeholderText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--pm-space-1);
+  min-inline-size: 0;
+}
+
+.status {
+  composes: visuallyHidden from '../conventions/a11y.module.css';
 }

@@ -70,6 +70,15 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     trigger: ':scope button',
     panel: '[data-member="popover"]',
   },
+  NotificationCenter: {
+    trigger: ':scope [data-member="notification-center"] button',
+    panel: '[data-member="popover"]',
+    // A row's title: the link or the button in the row's text column. A row's read control is a
+    // Button, which carries `data-member`.
+    title:
+      '[data-member="popover"] [data-member="list"] li > span > a, [data-member="popover"] [data-member="list"] li > span > button:not([data-member])',
+    read: '[data-member="popover"] [data-member="list"] li button[data-member="button"]',
+  },
   Tour: {
     panel: '[data-member="tour"]',
     // The actions row's first and last Button; an Angular Button is a `<button>` inside its
@@ -682,6 +691,8 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   Lightbox: ['onIndexChange'],
   // Previous and Next report the step, and Close and Done the end.
   Tour: ['onStepChange', 'onEnd'],
+  // A row's read control marks the row read, which the app shows by redrawing it.
+  NotificationCenter: ['onRead'],
   DataTable: [
     'onSortChange',
     'onSelectionChange',

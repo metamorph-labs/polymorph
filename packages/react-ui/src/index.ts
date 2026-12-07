@@ -242,7 +242,12 @@ export type {
 export { Menubar } from './overlays/Menubar'
 export type { MenubarMenu, MenubarProps } from './overlays/Menubar'
 export { NotificationCenter } from './overlays/NotificationCenter'
-export type { NotificationCenterProps } from './overlays/NotificationCenter'
+export type {
+  NotificationAvatar,
+  NotificationCenterMessages,
+  NotificationCenterProps,
+  NotificationItem,
+} from './overlays/NotificationCenter'
 export { Popover } from './overlays/Popover'
 export type { PopoverAlign, PopoverProps, PopoverSide } from './overlays/Popover'
 export { Tabs } from './overlays/Tabs'
