@@ -514,7 +514,8 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
       { name: 'position', type: 'number' },
       { name: 'count', type: 'number' },
     ],
-    comment: 'Said when a row of a list moves: its title, its new place and how many rows there are.',
+    comment:
+      'Said when a row of a list moves: its title, its new place and how many rows there are.',
   },
   {
     name: 'clearFilters',
