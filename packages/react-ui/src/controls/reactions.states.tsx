@@ -1,3 +1,5 @@
+'use client'
+
 import { type ComponentStates } from '@polymorph/react'
 import { Text } from '../structure/Text'
 import { CommentThread } from '../structure/CommentThread'

@@ -1,3 +1,5 @@
+'use client'
+
 import { type ComponentStates } from '@polymorph/react'
 import { EmojiPicker, type EmojiCategory, type EmojiPickerMessages } from './EmojiPicker'
 
