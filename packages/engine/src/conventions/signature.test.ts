@@ -59,11 +59,20 @@ describe('signatureView', () => {
     expect(signatureView([], 'md')).toEqual({ width: 2.5, height: 1 })
   })
 
-  it('widens, keeping the shape, for ink past the right or the bottom edge', () => {
+  it('widens, keeping the shape and a line width to spare, for ink past the right or the bottom edge', () => {
     const wide: SignatureStroke = { points: [{ x: 3.6, y: 0.5, weight: 0.5 }] }
-    expect(signatureView([wide], 'lg')).toEqual({ width: 3.6, height: 1.8 })
+    const across = signatureView([wide], 'lg')
+    expect(across.width).toBeCloseTo(3.62)
+    expect(across.height).toBeCloseTo(1.81)
     const low: SignatureStroke = { points: [{ x: 1, y: 1.5, weight: 0.5 }] }
-    expect(signatureView([low], 'sm')).toEqual({ width: 6, height: 1.5 })
+    const down = signatureView([low], 'sm')
+    expect(down.width).toBeCloseTo(6.08)
+    expect(down.height).toBeCloseTo(1.52)
+  })
+
+  it('keeps the pad’s shape for ink held to its edge', () => {
+    const edge: SignatureStroke = { points: [{ x: 2.5, y: 1, weight: 0.5 }] }
+    expect(signatureView([edge], 'md')).toEqual({ width: 2.5, height: 1 })
   })
 })
 

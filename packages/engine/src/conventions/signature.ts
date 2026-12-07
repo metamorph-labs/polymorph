@@ -78,7 +78,9 @@ export function signatureAspect(size: SignaturePadSize): number {
 /**
  * The box the ink is drawn in: the pad's own shape, widened only when the
  * value holds ink past its right or bottom edge. A value drawn on a wider pad
- * is then shown whole and smaller, never cut off and never stretched.
+ * is then shown whole and smaller, never cut off and never stretched, with
+ * one line width to spare so the line's round end is not cut either. Ink held
+ * to the pad's own edge, as a stroke that leaves the pad is, does not widen it.
  */
 export function signatureView(
   strokes: readonly SignatureStroke[],
@@ -93,7 +95,8 @@ export function signatureView(
       bottom = Math.max(bottom, point.y)
     }
   }
-  const width = Math.max(aspect, right, bottom * aspect)
+  const spare = right > aspect || bottom > 1 ? INK : 0
+  const width = Math.max(aspect, right + spare, (bottom + spare) * aspect)
   return { width, height: width / aspect }
 }
 
