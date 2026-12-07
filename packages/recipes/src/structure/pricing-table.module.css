@@ -1,16 +1,258 @@
 /* PricingTable — `design/components/pricing-table.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
- *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * A list drawn as Grid's twelve tracks, each plan spanning `12 / N`, so the
+ * plans measure the list's width as Grid's children measure the Grid. Each
+ * plan is a subgrid of five rows (the head, the description, the price, the
+ * features and the action), so the prices, the lists and the actions of plans
+ * side by side start on one line whatever the copy above them holds. A part a
+ * plan lacks leaves its row empty in that plan; a part no plan has leaves a
+ * row of no height, because the spacing between the parts is the parts' own
+ * and the list has no row gap. */
 
 .root {
+  /* The plans' query container (container-first, `docs/layout.md`). The list cannot answer its
+     own query, so its tracks never change; each plan's span does. */
+  container-type: inline-size;
+
+  /* The room between two rows of plans. The list's own row gap is none: a subgrid takes its
+     parent's gap between its own rows too, and a row no plan fills would keep half of it. A
+     plan on a row after the first takes this room as its margin instead (below). */
+  --pm-pricing-table-row-gap: var(--pm-space-5);
+
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--pm-space-5);
+  row-gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One plan across by default: the narrowest container's answer. The plan is Card's surface,
+   drawn on the subgrid itself, because a subgrid's rows are the list's only when the plan is the
+   list's own item. Its inset is the surface inset, and the narrow companion below `30rem`, as a
+   Card's. */
+.plan {
+  display: grid;
+  grid-template-rows: subgrid;
+
+  /* One column as wide as the item, so a part's text measures the item and never widens it. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-row: span 5;
+  grid-column: span 12;
+  row-gap: 0;
+  min-inline-size: 0;
+  margin-block-start: var(--pm-pricing-table-row-gap);
+  padding: var(--pm-inset-surface);
+  background: var(--pm-bg-surface);
+  border: 1px solid var(--pm-border-subtle);
+  border-radius: var(--pm-radius-surface);
+  box-shadow: var(--pm-shadow-resting), var(--pm-shadow-inset-top);
+}
+
+/* The plans of the first row take no room above them. Each band below says how many that is. */
+.plan:first-child {
+  margin-block-start: 0;
+}
+
+@container (width < 30rem) {
+  .plan {
+    padding: var(--pm-inset-surface-narrow);
+  }
+}
+
+/* Plans side by side where `15rem` a plan fits: two from `30rem`, three from `45rem`, four from
+   `60rem`. Below its line a table of three is one column, and not two and one, because a plan
+   alone on a row has no neighbour to line up with. Four plans are two by two from `30rem`. A
+   fifth plan starts a second row of four. Rem literals, as every container threshold is: a
+   breakpoint is geometry, not theme. */
+@container (width >= 30rem) {
+  .root[data-columns='2'] > .plan,
+  .root[data-columns='4'] > .plan {
+    grid-column: span 6;
+  }
+
+  .root[data-columns='2'] > .plan:nth-child(-n + 2),
+  .root[data-columns='4'] > .plan:nth-child(-n + 2) {
+    margin-block-start: 0;
+  }
+}
+
+@container (width >= 45rem) {
+  .root[data-columns='3'] > .plan {
+    grid-column: span 4;
+  }
+
+  .root[data-columns='3'] > .plan:nth-child(-n + 3) {
+    margin-block-start: 0;
+  }
+}
+
+@container (width >= 60rem) {
+  .root[data-columns='4'] > .plan {
+    grid-column: span 3;
+  }
+
+  .root[data-columns='4'] > .plan:nth-child(-n + 4) {
+    margin-block-start: 0;
+  }
+}
+
+/* The featured plan: an accent edge two hairlines thick, the border and a ring inside it, so its
+   box and its rows are the other plans' to the pixel. The edge is not its only mark: its action
+   is solid where the others' are outlined, and its badge says why in words. */
+.plan[data-featured] {
+  border-color: var(--pm-accent-bg);
+  box-shadow:
+    inset 0 0 0 1px var(--pm-accent-bg),
+    var(--pm-shadow-resting),
+    var(--pm-shadow-inset-top);
+}
+
+/* The name and the badge share a row; the badge goes under the name when the two do not fit. */
+.head {
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pm-space-2) var(--pm-space-3);
+  min-inline-size: 0;
+}
+
+/* Heading's `lg` step at every level, because the level follows the page's outline and not the
+   look. */
+.name {
+  margin: 0;
+  min-inline-size: 0;
+  font-family: var(--pm-text-lg-family);
+  font-size: var(--pm-text-lg-size);
+  font-weight: var(--pm-text-lg-weight);
+  line-height: var(--pm-text-lg-line-height);
+  letter-spacing: var(--pm-text-lg-tracking);
+  color: var(--pm-text-primary);
+  overflow-wrap: break-word;
+}
+
+.description {
+  grid-row: 2;
+  margin: 0;
+  padding-block-start: var(--pm-space-2);
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-secondary);
+  overflow-wrap: break-word;
+}
+
+/* The price over its period. Two blocks, so the period wraps on its own line and a long one
+   never pushes the price out of its plan. */
+.price {
+  grid-row: 3;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-space-1);
+  margin: 0;
+  padding-block-start: var(--pm-space-5);
+}
+
+/* A price is a figure (`design/components/README.md`, Figures), drawn as Stat's value: one line
+   that never breaks inside itself, at `text.3xl` with tabular figures from the numeric token. Its
+   box is the plan's width and not its text's, so the member's fit can compare the two and write
+   the step that fits as `data-fit`. Every step keeps `text.3xl`'s line box, family and weight,
+   so a stepped price keeps its row's height. */
+.amount {
+  display: block;
+  min-inline-size: 0;
+  white-space: nowrap;
+  font-family: var(--pm-text-3xl-family);
+  font-size: var(--pm-text-3xl-size);
+  font-weight: var(--pm-text-3xl-weight);
+  line-height: calc(var(--pm-text-3xl-size) * var(--pm-text-3xl-line-height));
+  letter-spacing: var(--pm-text-3xl-tracking);
+  font-variant-numeric: var(--pm-font-numeric);
+  color: var(--pm-text-primary);
+}
+
+.amount[data-fit='2xl'] {
+  font-size: var(--pm-text-2xl-size);
+  letter-spacing: var(--pm-text-2xl-tracking);
+}
+
+.amount[data-fit='xl'] {
+  font-size: var(--pm-text-xl-size);
+  letter-spacing: var(--pm-text-xl-tracking);
+}
+
+.amount[data-fit='lg'] {
+  font-size: var(--pm-text-lg-size);
+  letter-spacing: var(--pm-text-lg-tracking);
+}
+
+.period {
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-secondary);
+  overflow-wrap: break-word;
+}
+
+.features {
+  grid-row: 4;
   display: flex;
   flex-direction: column;
   gap: var(--pm-space-3);
+  margin: 0;
+  padding: var(--pm-space-5) 0 0;
+  list-style: none;
+}
+
+/* A line: its mark on the first line of its words, and the words wrapping beside it. */
+.feature {
+  display: flex;
+  gap: var(--pm-space-2);
+  align-items: flex-start;
+  min-inline-size: 0;
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-primary);
+}
+
+/* The mark's box is one line of the words tall, so the glyph is centred on the first line. */
+.check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  block-size: calc(var(--pm-text-sm-size) * var(--pm-text-sm-line-height));
+  color: var(--pm-accent-text);
+}
+
+.line {
+  min-inline-size: 0;
+  overflow-wrap: break-word;
+}
+
+/* A line the plan lacks: muted, with the `remove` mark in place of `confirm`. The words are not
+   struck through, because a struck line is harder to read and the mark already says it. */
+.feature[data-excluded] {
+  color: var(--pm-text-muted);
+}
+
+.feature[data-excluded] .check {
+  color: var(--pm-text-muted);
+}
+
+/* The action fills the plan's width: a grid cell stretches the Button or the Link in it. */
+.action {
+  grid-row: 5;
+  display: grid;
+  align-self: end;
+  padding-block-start: var(--pm-space-6);
 }
