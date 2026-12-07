@@ -75,12 +75,12 @@
   letter-spacing: var(--pm-text-xs-tracking);
 }
 
-/* Six rows show; the rest scroll inside the grid, and the page around it does not scroll
-   when the grid reaches its end. */
+/* Five and a half rows show, so the cut row says the grid scrolls; the rest scroll inside the
+   grid, and the page around it does not scroll when the grid reaches its end. */
 .grid {
   display: flex;
   flex-direction: column;
-  max-block-size: calc(var(--pm-control-height-sm) * 6);
+  max-block-size: calc(var(--pm-control-height-sm) * 5.5);
   overflow-y: auto;
   overscroll-behavior: contain;
 }

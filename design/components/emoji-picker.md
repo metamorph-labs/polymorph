@@ -46,7 +46,7 @@ product owns, and the other a second table and a choice the picker would have to
     [tab]* — <button role="tab">, named by the category; shows the category's glyph
   [panel — role="tabpanel" named by the shown tab, or a plain box with one category]
     [title — the shown category's name]
-    [grid — role="grid", named by the title; scrolls past six rows]
+    [grid — role="grid", named by the title; scrolls past five and a half rows]
       [row — role="row"]* — eight cells, the last row may be short
         [cell — role="gridcell"]
           [emoji — <button>, named by its character]
@@ -97,7 +97,7 @@ not close anything: the caller's Popover closes in `onSelect` when a choice shou
 
 **Width.** The grid is eight cells wide at every width, so the picker is as wide as eight cells
 (256px at standard density) and fits a 320px window inside a Popover's padding. Its height is the
-row of tabs, the title and six rows; the grid scrolls past six rows.
+row of tabs, the title and five and a half rows: the row cut in half says the grid scrolls.
 
 ## Recipes (exact tokens)
 
@@ -110,7 +110,7 @@ row of tabs, the title and six rows; the grid scrolls past six rows.
 | tab hover | under `(hover: hover)`: bg `--pm-accent-subtle`; selected `--pm-selection-bg-hover` |
 | panel | column · gap `--pm-space-1` |
 | title | `text.xs` quartet · `--pm-text-muted` · padding-inline `--pm-space-2` |
-| grid | column of rows · max-block-size `--pm-control-height-sm` × 6 · overflow-y auto · overscroll contained |
+| grid | column of rows · max-block-size `--pm-control-height-sm` × 5.5 · overflow-y auto · overscroll contained |
 | emoji | `--pm-control-height-sm` square · character at `--pm-text-lg-size`, line-height 1 · transparent · border `1px solid transparent` · radius `--pm-radius-sm` · cursor pointer |
 | emoji hover | under `(hover: hover)`: bg `--pm-accent-subtle` (Calendar's day) |
 | emoji pressed | bg `--pm-accent-subtle-active` |
