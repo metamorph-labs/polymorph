@@ -11,13 +11,24 @@ import SiteFooter, { type SiteFooterProps } from '@polymorph/solid-ui/structure/
 export const definition: ElementDefinition = {
   tag: 'poly-site-footer',
   member: 'SiteFooter',
-  props: { label: 'string' },
-  events: {},
-  slots: [],
+  props: {
+    columns: 'json',
+    headingLevel: 'number',
+    home: 'string',
+    legal: 'json',
+    name: 'string',
+    note: 'string',
+    tagline: 'string',
+  },
+  events: { onNavigate: { type: 'poly-navigate', listened: true } },
+  slots: ['end', 'mark'],
 }
 
 /** The `<poly-site-footer>` element. */
-export type PolySiteFooterElement = MemberElement<SiteFooterProps, 'label'>
+export type PolySiteFooterElement = MemberElement<
+  SiteFooterProps,
+  'columns' | 'headingLevel' | 'home' | 'legal' | 'name' | 'note' | 'tagline'
+>
 
 export const PolySiteFooter = define(definition, SiteFooter)
 

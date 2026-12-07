@@ -160,6 +160,9 @@ export const BLURBS: Readonly<Record<string, string>> = {
   PricingTable:
     'Puts your plans side by side, with prices, what each includes and a button to choose one.',
   Testimonial: 'A customer’s words in their own voice, with their name, role and picture.',
+  SiteHeader:
+    'The bar across the top of your website: your name, your main links and a sign-in button.',
+  SiteFooter: 'The foot of your website: columns of links, a copyright line and your small print.',
   Carousel:
     'Slides people move through one at a time by swiping or pressing next, never on a timer.',
   EmptyState:

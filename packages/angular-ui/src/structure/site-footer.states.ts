@@ -6,30 +6,445 @@
  */
 import { Component, input, ViewEncapsulation } from '@angular/core'
 
-import { Overrides, type ComponentStates } from '@polymorph/angular'
+import { Icon, Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { SiteFooter } from './SiteFooter'
+import { ModeSwitch } from '../controls/ModeSwitch'
+import { SiteFooter, type SiteFooterProps } from './SiteFooter'
+import styles from '@polymorph/recipes/structure/site-footer.module.css'
 
 /** SiteFooter's entries, the one `entry` names. */
 @Component({
   selector: 'pm-site-footer-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [SiteFooter, Overrides],
+  imports: [Icon, ModeSwitch, SiteFooter, Overrides],
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-site-footer
-label="SiteFooter"
+name="Lumen"
+tagline="Analytics that tell a team what changed and why."
+[columns]="e1()"
+note="© 2026 Lumen Labs. All rights reserved."
+[legal]="e2()"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=mark]"><pm-icon
+name="droplet"
+size="lg"
+></pm-icon></ng-container></pm-site-footer>}
+@case (1) {<pm-site-footer
+name="Lumen"
+tagline="Analytics that tell a team what changed and why."
+[columns]="e3()"
+note="© 2026 Lumen Labs. All rights reserved."
+[legal]="e4()"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=mark]"><pm-icon
+name="droplet"
+size="lg"
+></pm-icon></ng-container>
+<ng-container ngProjectAs="[slot=end]"><pm-mode-switch
+label="Colour mode"
+size="sm"
+></pm-mode-switch></ng-container></pm-site-footer>}
+@case (2) {<pm-site-footer
+[columns]="e5()"
+[headingLevel]="e6()"
+note="© 2026 Lumen Labs. All rights reserved."
 [pmOverrides]="overrides()"
 ></pm-site-footer>}
+@case (3) {<pm-site-footer
+[columns]="e7()"
+note="© 2026 Lumen Labs. All rights reserved."
+[legal]="e8()"
+[pmOverrides]="overrides()"
+></pm-site-footer>}
+@case (4) {<pm-site-footer
+note="Lumen is free and open source, under the MIT licence."
+[legal]="e9()"
+[pmOverrides]="overrides()"
+></pm-site-footer>}
+@case (5) {<pm-site-footer
+name="Lumen"
+[columns]="e10()"
+note="© 2026 Lumen Labs. All rights reserved."
+[pmOverrides]="overrides()"
+></pm-site-footer>}
+@case (6) {<div
+[attr.class]="e13()"
+><pm-site-footer
+name="Lumen"
+tagline="Analytics that tell a team what changed and why."
+[columns]="e11()"
+note="© 2026 Lumen Labs. All rights reserved."
+[legal]="e12()"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=mark]"><pm-icon
+name="droplet"
+size="lg"
+></pm-icon></ng-container></pm-site-footer></div>}
+@case (7) {<div
+[attr.class]="e16()"
+><pm-site-footer
+name="Lumen"
+tagline="Analytics that tell a team what changed and why."
+[columns]="e14()"
+note="© 2026 Lumen Labs. All rights reserved."
+[legal]="e15()"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=mark]"><pm-icon
+name="droplet"
+size="lg"
+></pm-icon></ng-container>
+<ng-container ngProjectAs="[slot=end]"><pm-mode-switch
+label="Colour mode"
+size="sm"
+></pm-mode-switch></ng-container></pm-site-footer></div>}
 }`,
 })
 export class SiteFooterStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1(): SiteFooterProps['columns'] {
+    return [
+      {
+        id: 'product',
+        title: 'Product',
+        links: [
+          { id: 'analytics', label: 'Analytics', href: '#analytics' },
+          { id: 'automation', label: 'Automation', href: '#automation' },
+          { id: 'pricing', label: 'Pricing', href: '#pricing' },
+        ],
+      },
+      {
+        id: 'resources',
+        title: 'Resources',
+        links: [
+          { id: 'docs', label: 'Docs', href: '#docs' },
+          { id: 'guides', label: 'Guides', href: '#guides' },
+          { id: 'changelog', label: 'Changelog', href: '#changelog' },
+        ],
+      },
+      {
+        id: 'company',
+        title: 'Company',
+        links: [
+          { id: 'about', label: 'About', href: '#about' },
+          { id: 'careers', label: 'Careers', href: '#careers' },
+          { id: 'blog', label: 'Blog', href: '#blog' },
+        ],
+      },
+      {
+        id: 'help',
+        title: 'Help',
+        links: [
+          { id: 'support', label: 'Support', href: '#support' },
+          { id: 'status', label: 'Status', href: '#status' },
+        ],
+      },
+    ]
+  }
+
+  protected e2(): SiteFooterProps['legal'] {
+    return [
+      { id: 'privacy', label: 'Privacy', href: '#privacy' },
+      { id: 'terms', label: 'Terms', href: '#terms' },
+    ]
+  }
+
+  protected e3(): SiteFooterProps['columns'] {
+    return [
+      {
+        id: 'product',
+        title: 'Product',
+        links: [
+          { id: 'analytics', label: 'Analytics', href: '#analytics' },
+          { id: 'automation', label: 'Automation', href: '#automation' },
+          { id: 'pricing', label: 'Pricing', href: '#pricing' },
+        ],
+      },
+      {
+        id: 'resources',
+        title: 'Resources',
+        links: [
+          { id: 'docs', label: 'Docs', href: '#docs' },
+          { id: 'guides', label: 'Guides', href: '#guides' },
+          { id: 'changelog', label: 'Changelog', href: '#changelog' },
+        ],
+      },
+      {
+        id: 'company',
+        title: 'Company',
+        links: [
+          { id: 'about', label: 'About', href: '#about' },
+          { id: 'careers', label: 'Careers', href: '#careers' },
+          { id: 'blog', label: 'Blog', href: '#blog' },
+        ],
+      },
+      {
+        id: 'help',
+        title: 'Help',
+        links: [
+          { id: 'support', label: 'Support', href: '#support' },
+          { id: 'status', label: 'Status', href: '#status' },
+        ],
+      },
+    ]
+  }
+
+  protected e4(): SiteFooterProps['legal'] {
+    return [
+      { id: 'privacy', label: 'Privacy', href: '#privacy' },
+      { id: 'terms', label: 'Terms', href: '#terms' },
+    ]
+  }
+
+  protected e5(): SiteFooterProps['columns'] {
+    return [
+      {
+        id: 'product',
+        title: 'Product',
+        links: [
+          { id: 'analytics', label: 'Analytics', href: '#analytics' },
+          { id: 'automation', label: 'Automation', href: '#automation' },
+          { id: 'pricing', label: 'Pricing', href: '#pricing' },
+        ],
+      },
+      {
+        id: 'resources',
+        title: 'Resources',
+        links: [
+          { id: 'docs', label: 'Docs', href: '#docs' },
+          { id: 'guides', label: 'Guides', href: '#guides' },
+          { id: 'changelog', label: 'Changelog', href: '#changelog' },
+        ],
+      },
+      {
+        id: 'company',
+        title: 'Company',
+        links: [
+          { id: 'about', label: 'About', href: '#about' },
+          { id: 'careers', label: 'Careers', href: '#careers' },
+          { id: 'blog', label: 'Blog', href: '#blog' },
+        ],
+      },
+      {
+        id: 'help',
+        title: 'Help',
+        links: [
+          { id: 'support', label: 'Support', href: '#support' },
+          { id: 'status', label: 'Status', href: '#status' },
+        ],
+      },
+    ]
+  }
+
+  protected e6(): SiteFooterProps['headingLevel'] {
+    return 3
+  }
+
+  protected e7(): SiteFooterProps['columns'] {
+    return [
+      {
+        id: 'product',
+        title: 'Product',
+        links: [
+          { id: 'analytics', label: 'Analytics', href: '#analytics' },
+          { id: 'automation', label: 'Automation', href: '#automation' },
+          { id: 'pricing', label: 'Pricing', href: '#pricing' },
+        ],
+      },
+      {
+        id: 'resources',
+        title: 'Resources',
+        links: [
+          { id: 'docs', label: 'Docs', href: '#docs' },
+          { id: 'guides', label: 'Guides', href: '#guides' },
+          { id: 'changelog', label: 'Changelog', href: '#changelog' },
+        ],
+      },
+      {
+        id: 'company',
+        title: 'Company',
+        links: [
+          { id: 'about', label: 'About', href: '#about' },
+          { id: 'careers', label: 'Careers', href: '#careers' },
+          { id: 'blog', label: 'Blog', href: '#blog' },
+        ],
+      },
+      {
+        id: 'help',
+        title: 'Help',
+        links: [
+          { id: 'support', label: 'Support', href: '#support' },
+          { id: 'status', label: 'Status', href: '#status' },
+        ],
+      },
+    ]
+  }
+
+  protected e8(): SiteFooterProps['legal'] {
+    return [
+      { id: 'privacy', label: 'Privacy', href: '#privacy' },
+      { id: 'terms', label: 'Terms', href: '#terms' },
+    ]
+  }
+
+  protected e9(): SiteFooterProps['legal'] {
+    return [
+      { id: 'privacy', label: 'Privacy', href: '#privacy' },
+      { id: 'terms', label: 'Terms', href: '#terms' },
+    ]
+  }
+
+  protected e10(): SiteFooterProps['columns'] {
+    return [
+      {
+        id: 'integrations',
+        title: 'Integrations and data sources for every team',
+        links: [
+          {
+            id: 'warehouses',
+            label: 'Warehouses, lakes and the pipelines between them',
+            href: '#w',
+          },
+          { id: 'crm', label: 'Customer relationship tools', href: '#crm' },
+        ],
+      },
+      {
+        id: 'resources',
+        title: 'Resources',
+        links: [
+          { id: 'docs', label: 'Docs', href: '#docs' },
+          { id: 'guides', label: 'Guides', href: '#guides' },
+          { id: 'changelog', label: 'Changelog', href: '#changelog' },
+        ],
+      },
+      {
+        id: 'company',
+        title: 'Company',
+        links: [
+          { id: 'about', label: 'About', href: '#about' },
+          { id: 'careers', label: 'Careers', href: '#careers' },
+          { id: 'blog', label: 'Blog', href: '#blog' },
+        ],
+      },
+    ]
+  }
+
+  protected e11(): SiteFooterProps['columns'] {
+    return [
+      {
+        id: 'product',
+        title: 'Product',
+        links: [
+          { id: 'analytics', label: 'Analytics', href: '#analytics' },
+          { id: 'automation', label: 'Automation', href: '#automation' },
+          { id: 'pricing', label: 'Pricing', href: '#pricing' },
+        ],
+      },
+      {
+        id: 'resources',
+        title: 'Resources',
+        links: [
+          { id: 'docs', label: 'Docs', href: '#docs' },
+          { id: 'guides', label: 'Guides', href: '#guides' },
+          { id: 'changelog', label: 'Changelog', href: '#changelog' },
+        ],
+      },
+      {
+        id: 'company',
+        title: 'Company',
+        links: [
+          { id: 'about', label: 'About', href: '#about' },
+          { id: 'careers', label: 'Careers', href: '#careers' },
+          { id: 'blog', label: 'Blog', href: '#blog' },
+        ],
+      },
+      {
+        id: 'help',
+        title: 'Help',
+        links: [
+          { id: 'support', label: 'Support', href: '#support' },
+          { id: 'status', label: 'Status', href: '#status' },
+        ],
+      },
+    ]
+  }
+
+  protected e12(): SiteFooterProps['legal'] {
+    return [
+      { id: 'privacy', label: 'Privacy', href: '#privacy' },
+      { id: 'terms', label: 'Terms', href: '#terms' },
+    ]
+  }
+
+  protected e13() {
+    return styles.harnessTablet
+  }
+
+  protected e14(): SiteFooterProps['columns'] {
+    return [
+      {
+        id: 'product',
+        title: 'Product',
+        links: [
+          { id: 'analytics', label: 'Analytics', href: '#analytics' },
+          { id: 'automation', label: 'Automation', href: '#automation' },
+          { id: 'pricing', label: 'Pricing', href: '#pricing' },
+        ],
+      },
+      {
+        id: 'resources',
+        title: 'Resources',
+        links: [
+          { id: 'docs', label: 'Docs', href: '#docs' },
+          { id: 'guides', label: 'Guides', href: '#guides' },
+          { id: 'changelog', label: 'Changelog', href: '#changelog' },
+        ],
+      },
+      {
+        id: 'company',
+        title: 'Company',
+        links: [
+          { id: 'about', label: 'About', href: '#about' },
+          { id: 'careers', label: 'Careers', href: '#careers' },
+          { id: 'blog', label: 'Blog', href: '#blog' },
+        ],
+      },
+      {
+        id: 'help',
+        title: 'Help',
+        links: [
+          { id: 'support', label: 'Support', href: '#support' },
+          { id: 'status', label: 'Status', href: '#status' },
+        ],
+      },
+    ]
+  }
+
+  protected e15(): SiteFooterProps['legal'] {
+    return [
+      { id: 'privacy', label: 'Privacy', href: '#privacy' },
+      { id: 'terms', label: 'Terms', href: '#terms' },
+    ]
+  }
+
+  protected e16() {
+    return styles.harnessPhone
+  }
 }
 
 export const states: ComponentStates = {
   component: 'SiteFooter',
   fixture: SiteFooterStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    { name: 'default — the brand and its line, four columns, the closing row' },
+    { name: 'a control at the end — a ModeSwitch in the closing row' },
+    { name: 'heading level 3 — under a page whose outline is deeper' },
+    { name: 'columns only — no brand' },
+    { name: 'the closing row alone — a line and its links' },
+    { name: 'long labels — they wrap inside their column' },
+    { name: 'a tablet’s width — the brand above two columns' },
+    { name: 'a phone’s width — one column, the closing row wrapped' },
+  ],
 }

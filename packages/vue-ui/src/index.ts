@@ -483,9 +483,19 @@ export type { SettingsGroupProps, SettingsRowProps } from './structure/SettingsR
 export { default as SignaturePad } from './controls/SignaturePad.vue'
 export type { SignaturePadMessages, SignaturePadProps } from './controls/SignaturePad.vue'
 export { default as SiteFooter } from './structure/SiteFooter.vue'
-export type { SiteFooterProps } from './structure/SiteFooter.vue'
+export type {
+  SiteFooterColumn,
+  SiteFooterHeadingLevel,
+  SiteFooterLink,
+  SiteFooterProps,
+} from './structure/SiteFooter.vue'
 export { default as SiteHeader } from './structure/SiteHeader.vue'
-export type { SiteHeaderProps } from './structure/SiteHeader.vue'
+export type {
+  SiteHeaderLink,
+  SiteHeaderLinkItem,
+  SiteHeaderMessages,
+  SiteHeaderProps,
+} from './structure/SiteHeader.vue'
 export { default as Skeleton } from './structure/Skeleton.vue'
 export type {
   SkeletonFraction,

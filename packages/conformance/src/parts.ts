@@ -445,6 +445,19 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
   SectionNav: {
     item: ':scope [data-member="section-nav"] a',
   },
+  // The header's own hooks: the bar's navigation, a first-level link, a group's button and its
+  // panel, and a link in a panel.
+  SiteHeader: {
+    navigation: ':scope [data-member="site-header"] [data-site-header-part="navigation"]',
+    link: ':scope [data-member="site-header"] [data-site-header-part="link"]',
+    trigger: ':scope [data-member="site-header"] [data-site-header-part="trigger"]',
+    panel: ':scope [data-member="site-header"] [data-site-header-part="panel"]',
+    item: ':scope [data-member="site-header"] [data-site-header-part="item"]',
+  },
+  SiteFooter: {
+    column: ':scope [data-member="site-footer"] [data-site-footer-part="column"]',
+    link: ':scope [data-member="site-footer"] [data-site-footer-part="link"]',
+  },
   TableOfContents: {
     link: ':scope [data-member="table-of-contents"] a',
   },
@@ -820,6 +833,9 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   Stepper: ['onStepSelect'],
   // An item is a link. With the router's handler mounted, Enter reaches it and the page stays put.
   SectionNav: ['onNavigate'],
+  // A link is a page. With the router's handler mounted, Enter reaches it and the page stays put.
+  SiteHeader: ['onNavigate'],
+  SiteFooter: ['onNavigate'],
   // A link to a section of the page: Enter reaches it, and it marks its section.
   TableOfContents: ['onCurrentChange'],
   PromptInput: ['onSubmit'],

@@ -11,13 +11,23 @@ import SiteHeader, { type SiteHeaderProps } from '@polymorph/solid-ui/structure/
 export const definition: ElementDefinition = {
   tag: 'poly-site-header',
   member: 'SiteHeader',
-  props: { label: 'string' },
-  events: {},
-  slots: [],
+  props: {
+    current: 'string',
+    home: 'string',
+    links: 'json',
+    messages: 'json',
+    name: 'string',
+    sticky: 'boolean',
+  },
+  events: { onNavigate: { type: 'poly-navigate', listened: true } },
+  slots: ['actions', 'mark'],
 }
 
 /** The `<poly-site-header>` element. */
-export type PolySiteHeaderElement = MemberElement<SiteHeaderProps, 'label'>
+export type PolySiteHeaderElement = MemberElement<
+  SiteHeaderProps,
+  'current' | 'home' | 'links' | 'messages' | 'name' | 'sticky'
+>
 
 export const PolySiteHeader = define(definition, SiteHeader)
 

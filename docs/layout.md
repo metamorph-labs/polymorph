@@ -119,6 +119,8 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 | `48rem` | viewport | `AppShell` | the rail leaves the grid and becomes an off-canvas drawer (hidden from tab order when closed); the topbar gains a menu button; the collapsed rail only exists at or above the line; with `navigation="top"` the row of destinations along the top becomes the same drawer; with `compactNavigation="bar"` and a rail of one to five NavItems and no foot, the rail is instead a bar of the destinations along the frame's foot, padded for the bottom safe area |
 | `48rem` | container (measured) | `ConversationPage` | the aside leaves the split and opens in a `Drawer` from a header control |
 | `48rem` | container (measured) | `MasterDetailPage` | the split becomes one pane: the list, or the selected item's detail under a way back |
+| `48rem` | container | `SiteHeader` | the row of links leaves the bar for a menu button at its start, which opens them in a `Drawer` from the start edge, each group's links under its name |
+| `48rem` / `30rem` | container | `SiteFooter` | the columns of links share one row at ≥ 48rem, two columns from 30 to 48rem, one below 30rem; the brand stands beside the columns only at ≥ 64rem |
 | `44rem` / `28rem` | container | `Grid` | `columns` is a ceiling: N columns at ≥ 44rem, ⌈N/2⌉ from 28 to 44rem, 1 below 28rem |
 | `44rem` / `28rem` | container | `FeatureGrid` | `columns` is a ceiling, as on `Grid`: N across at ≥ 44rem, ⌈N/2⌉ from 28 to 44rem, 1 below 28rem; a lone last feature keeps its column's width |
 | `44rem` | container | `Dashboard` body, `DetailPage` body | two columns stack; the secondary region or aside moves under the main one, and a `DetailPage` aside with `stickyAside` stops staying in view |
@@ -128,6 +130,7 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 | `36rem` | container | `TransferList` | the chosen list moves under the available one, the commands sit two by two between them, and their arrows point down and up |
 | text column basis | container | `SettingsRow` | a control that leaves the label less than twice `--pm-space-9` moves under the label, at the start of its own line |
 | `30rem` | container | `PageHeader`, `DetailPage`, `AuthPage` (`layout="card"`) | the page's title steps down one type step, `text.2xl` to `text.xl` |
+| `30rem` | container | `SiteHeader` | a `Button` with an icon among the actions draws the icon alone, and a brand with a mark draws the mark alone; each name stays its control's name |
 | `30rem` | container | every member with region spacing | a gap, padding or margin between regions of step 6, 7 or 8 is one step smaller ([Narrow spacing](#narrow-spacing)) |
 | `30rem` | viewport | overlays | dialogs go full screen, list-shaped overlays become bottom sheets, the toast viewport goes full width ([The phone register](#the-phone-register)); a full-screen dialog and a dialog's sheet take the surface inset's narrow companion, and the toast stack's bottom inset is `space-5` |
 | `30rem` | viewport | text-entry fields | font size steps up to the text-entry floor, the md step or 16px ([The focus-zoom floor](#the-focus-zoom-floor)) |

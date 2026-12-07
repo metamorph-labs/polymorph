@@ -460,9 +460,19 @@ export type { SettingsGroupProps, SettingsRowProps } from './structure/SettingsR
 export { default as SignaturePad } from './controls/SignaturePad'
 export type { SignaturePadMessages, SignaturePadProps } from './controls/SignaturePad'
 export { default as SiteFooter } from './structure/SiteFooter'
-export type { SiteFooterProps } from './structure/SiteFooter'
+export type {
+  SiteFooterColumn,
+  SiteFooterHeadingLevel,
+  SiteFooterLink,
+  SiteFooterProps,
+} from './structure/SiteFooter'
 export { default as SiteHeader } from './structure/SiteHeader'
-export type { SiteHeaderProps } from './structure/SiteHeader'
+export type {
+  SiteHeaderLink,
+  SiteHeaderLinkItem,
+  SiteHeaderMessages,
+  SiteHeaderProps,
+} from './structure/SiteHeader'
 export { default as Skeleton } from './structure/Skeleton'
 export type {
   SkeletonFraction,

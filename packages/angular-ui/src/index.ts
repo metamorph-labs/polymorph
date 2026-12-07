@@ -450,9 +450,19 @@ export type { SettingsRowGroupProps } from './structure/SettingsRowGroup'
 export { SignaturePad } from './controls/SignaturePad'
 export type { SignaturePadMessages, SignaturePadProps } from './controls/SignaturePad'
 export { SiteFooter } from './structure/SiteFooter'
-export type { SiteFooterProps } from './structure/SiteFooter'
+export type {
+  SiteFooterColumn,
+  SiteFooterHeadingLevel,
+  SiteFooterLink,
+  SiteFooterProps,
+} from './structure/SiteFooter'
 export { SiteHeader } from './structure/SiteHeader'
-export type { SiteHeaderProps } from './structure/SiteHeader'
+export type {
+  SiteHeaderLink,
+  SiteHeaderLinkItem,
+  SiteHeaderMessages,
+  SiteHeaderProps,
+} from './structure/SiteHeader'
 export { Skeleton } from './structure/Skeleton'
 export type {
   SkeletonFraction,

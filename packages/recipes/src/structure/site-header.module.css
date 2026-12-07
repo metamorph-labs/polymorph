@@ -1,16 +1,392 @@
 /* SiteHeader — `design/components/site-header.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
+ * One bar: the brand, the links and the actions. The root is the container its
+ * parts query, so the bar answers the width it is given and not the window's.
+ * Below a `48rem` header the links leave the bar for a menu button that opens
+ * them in a Drawer; a container query makes the switch, so a server's first
+ * paint is already right.
  *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * The links take the look of AppShell's navigation along the top and of
+ * SectionNav: a pill at the control height, the selection treatment on the
+ * current one. Nothing slides between them, because they are pages (the AppShell
+ * rail's rule). */
 
 .root {
+  container-type: inline-size;
+  background: var(--pm-bg-surface);
+  border-block-end: 1px solid var(--pm-border-subtle);
+}
+
+/* Over the page it heads, as AppShell's frame is, and under an overlay. */
+.root[data-sticky] {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--pm-z-shell);
+}
+
+/* The bar's height is AppShell's top bar's arithmetic, so a site's header and an
+   application's top bar are one height in one system. Its content stops at the
+   measure AppShell's reading surface stops at, centred. */
+.bar {
   display: flex;
-  flex-direction: column;
+  gap: var(--pm-space-4);
+  align-items: center;
+  max-inline-size: calc(var(--pm-space-10) * 16);
+  min-block-size: calc(var(--pm-space-7) + var(--pm-space-6));
+  padding-block: var(--pm-space-2);
+  padding-inline: var(--pm-space-6);
+  margin-inline: auto;
+}
+
+/* the brand ---------------------------------------------------------------- */
+
+/* A link home: the mark and the name, one target at the control height. The
+   negative margin gives back the padding that holds the focus mark, so the
+   mark's edge starts where the bar's padding ends. */
+.brand {
+  composes: focusRing from '../conventions/focus.module.css';
+  display: inline-flex;
+  flex: 0 1 auto;
+  gap: var(--pm-space-2);
+  align-items: center;
+  min-inline-size: 0;
+  min-block-size: var(--pm-control-height-sm);
+  padding-inline: var(--pm-space-2);
+  margin-inline-start: calc(var(--pm-space-2) * -1);
+  color: var(--pm-text-primary);
+  text-decoration: none;
+  border-radius: var(--pm-radius-md);
+}
+
+/* The app's mark at the height of a large glyph. Its pictures fit that height and
+   keep their proportions. */
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  block-size: var(--pm-space-6);
+}
+
+.mark :where(img, svg) {
+  inline-size: auto;
+  block-size: 100%;
+}
+
+/* `text.lg`, which draws in the heading family: a name, not a label. */
+.name {
+  overflow: hidden;
+  font-family: var(--pm-text-lg-family);
+  font-size: var(--pm-text-lg-size);
+  font-weight: var(--pm-text-lg-weight);
+  line-height: var(--pm-text-lg-line-height);
+  letter-spacing: var(--pm-text-lg-tracking);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the links ---------------------------------------------------------------- */
+
+.navigation {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+/* A row that wraps onto a further line when the links are wider than the bar, as
+   AppShell's row does, so every link stays on screen and nothing scrolls
+   sideways. */
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pm-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A group's panel hangs from its item. */
+.item {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+}
+
+/* A link and a group's button are one shape: AppShell's NavItem along the top. */
+.link,
+.trigger {
+  composes: focusRing from '../conventions/focus.module.css';
+  composes: stateFeedback pressable from '../conventions/motion.module.css';
+  display: inline-flex;
+  gap: var(--pm-space-1);
+  align-items: center;
+  min-inline-size: 0;
+  block-size: var(--pm-control-height-md);
+  padding-inline: var(--pm-space-3);
+  margin: 0;
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-secondary);
+
+  /* Navigation, not prose, so the user agent's underline is removed. */
+  text-decoration: none;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--pm-radius-md);
+}
+
+.label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Collapsible's chevron: muted, and turned over while the panel is open. */
+.chevron {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: var(--pm-text-muted);
+  transition: transform var(--pm-motion-duration-control) var(--pm-motion-easing-standard);
+}
+
+/* states ------------------------------------------------------------------- */
+
+/* Hover steps to `bg.subtle`, because the bar is on `bg.surface` (AppShell's row).
+   An open group's button keeps that fill while its panel shows. */
+.link:hover:not([aria-current]),
+.trigger:hover:not([aria-current]),
+.trigger[aria-expanded='true']:not([aria-current]) {
+  color: var(--pm-text-primary);
+  background: var(--pm-bg-subtle);
+}
+
+.trigger[aria-expanded='true'] .chevron {
+  transform: rotate(180deg);
+}
+
+/* The current link, and the group that holds the current page, take the
+   selection treatment, so a current location looks the same in the bar, the
+   rail and a SectionNav. Selection outranks hover. */
+.link[aria-current],
+.trigger[aria-current] {
+  color: var(--pm-selection-text);
+  background: var(--pm-selection-bg);
+}
+
+.trigger[aria-current] .chevron {
+  color: currentcolor;
+}
+
+/* On the selection fill the focus mark lies inside it with a gap, in its text
+   colour (`conventions/focus.module.css`, the fill hooks). */
+.link[aria-current]:focus-visible,
+.trigger[aria-current]:focus-visible {
+  --pm-focus-mark: currentcolor;
+  --pm-focus-inset: var(--pm-focus-width);
+}
+
+/* the group's panel -------------------------------------------------------- */
+
+/* Menu's panel recipe: the overlay surface, its border, radius and shadow. It is
+   as wide as its links, from Menu's least width to a measure that still fits the
+   header. It hangs from the item's start edge; the last group of a row hangs
+   from its end edge, toward the bar's middle, so it stays inside the header. */
+.panel {
+  composes: fadeIn from '../conventions/motion.module.css';
+  position: absolute;
+  inset-block-start: calc(100% + var(--pm-space-1));
+  inset-inline-start: 0;
+  z-index: var(--pm-z-overlay);
+  display: grid;
+  gap: var(--pm-space-1);
+  inline-size: max-content;
+  min-inline-size: calc(var(--pm-space-10) * 2);
+  max-inline-size: min(
+    calc(var(--pm-space-10) * 4),
+    calc(100cqi - var(--pm-space-6) - var(--pm-space-6))
+  );
+  padding: var(--pm-space-2);
+  margin: 0;
+  list-style: none;
+  background: var(--pm-bg-overlay);
+  border: 1px solid var(--pm-border-subtle);
+  border-radius: var(--pm-radius-lg);
+  box-shadow: var(--pm-shadow-overlay);
+}
+
+/* The `hidden` attribute hides a closed panel; the display above would undo it. */
+.panel[hidden] {
+  display: none;
+}
+
+.item:last-child:not(:first-child) > .panel {
+  inset-inline: auto 0;
+}
+
+/* A row of the panel: its label over its description, a target at the small
+   control height at least. */
+.entry {
+  composes: focusRing from '../conventions/focus.module.css';
+  composes: stateFeedback from '../conventions/motion.module.css';
+  display: grid;
+  gap: var(--pm-space-1);
+  align-content: center;
+  min-block-size: var(--pm-control-height-sm);
+  padding: var(--pm-space-2) var(--pm-space-3);
+  color: var(--pm-text-primary);
+  text-decoration: none;
+  border-radius: var(--pm-radius-md);
+}
+
+.entryLabel {
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+}
+
+.description {
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-secondary);
+}
+
+.entry:hover:not([aria-current]) {
+  background: var(--pm-bg-subtle);
+}
+
+/* On the selection fill only `selection.text` is held, so the description takes
+   it too. */
+.entry[aria-current],
+.entry[aria-current] .description {
+  color: var(--pm-selection-text);
+}
+
+.entry[aria-current] {
+  background: var(--pm-selection-bg);
+}
+
+.entry[aria-current]:focus-visible {
+  --pm-focus-mark: currentcolor;
+  --pm-focus-inset: var(--pm-focus-width);
+}
+
+/* the actions -------------------------------------------------------------- */
+
+/* At the bar's end, at their own widths. A bar with no links still ends with them. */
+.actions {
+  display: flex;
+  flex: none;
   gap: var(--pm-space-3);
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+/* the menu button and the drawer ------------------------------------------- */
+
+/* Drawn below the breakpoint only. */
+.menu {
+  display: none;
+  flex: none;
+}
+
+/* Pulled out by a link's inline padding, so the links' words line up with the
+   drawer's title and its edge. */
+.drawerNavigation {
+  min-inline-size: 0;
+  margin-inline: calc(var(--pm-space-3) * -1);
+}
+
+.drawerList {
+  display: grid;
+  gap: var(--pm-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A row of the drawer: the bar's link at the drawer's width. */
+.drawerLink {
+  composes: link;
+  display: flex;
+  inline-size: 100%;
+}
+
+/* A group's name over its items: the house's section heading, AppShell's group
+   label. The top padding is the space between groups. */
+.groupLabel {
+  display: block;
+  padding: var(--pm-space-4) var(--pm-space-3) var(--pm-space-1);
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-secondary);
+  text-transform: uppercase;
+}
+
+.drawerGroup:first-child > .groupLabel {
+  padding-block-start: 0;
+}
+
+/* widths ------------------------------------------------------------------- */
+
+/* Below `48rem` the links leave the bar for the menu button, first in the row,
+   where AppShell's top bar draws its own. */
+@container (width < 48rem) {
+  .menu {
+    display: inline-flex;
+  }
+
+  .navigation {
+    display: none;
+  }
+}
+
+/* Below `30rem`, the phone register's line, the bar's padding is one step
+   smaller, the actions draw their icons alone as AppShell's top bar folds them
+   (`button.module.css`, folded), and a brand with a mark draws the mark alone:
+   the name stays the link's name, hidden from the eye only. */
+@container (width < 30rem) {
+  .bar {
+    gap: var(--pm-space-2);
+    padding-inline: var(--pm-space-5);
+  }
+
+  .actions {
+    --pm-action-label: folded;
+  }
+
+  .brand:has(> .mark) > .name {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+}
+
+/* Reduced motion: the chevron turns at once. The panel's fade stops with every
+   one-shot fade (`conventions/motion.module.css`). */
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
+
+/* Fixture harness from the spec: a phone's column, narrower than the header's
+   breakpoint, built from tokens because the CSS law covers every file in this
+   package. */
+.harnessPhone {
+  inline-size: calc(var(--pm-space-10) * 4);
+  max-inline-size: 100%;
 }
