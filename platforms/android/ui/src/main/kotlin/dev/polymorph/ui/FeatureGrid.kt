@@ -21,7 +21,9 @@
 // under it. A linked title is Link's text run (`PMTextLink`) in the accent's
 // text colour at the title's step, underlined under the pointer, while pressed
 // and while focused, opened through `LocalUriHandler` or handed to
-// `onNavigate` (`link.md` §Routing). An empty grid draws nothing: a section
+// `onNavigate` (`link.md` §Routing). Its hit area is the hit target tall and
+// reaches past the title's edges without taking room, so a linked title sits
+// as close to its description as a read one. An empty grid draws nothing: a section
 // with no points is the page's to leave out. Nothing moves.
 
 package dev.polymorph.ui
@@ -38,12 +40,14 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import kotlin.math.max
 
 object PMFeatureGrid : PMFeatureGridRendering {
@@ -104,15 +108,17 @@ object PMFeatureGrid : PMFeatureGridRendering {
             if (href != null) {
                 // The title is a heading and the link inside it, one node for TalkBack.
                 val part = Modifier.semantics { heading() }.pmMember("FeatureGrid", mapOf("part" to "link"))
-                PMTextLink(
-                    text = feature.title,
-                    step = theme.text.lg,
-                    color = colors.accentText,
-                    activeColor = colors.accentText,
-                    underlined = false,
-                    onClick = { open(href) },
-                    modifier = part,
-                )
+                Box(Modifier.hitAreaWithoutRoom(theme.text.lg.lineBox.dp)) {
+                    PMTextLink(
+                        text = feature.title,
+                        step = theme.text.lg,
+                        color = colors.accentText,
+                        activeColor = colors.accentText,
+                        underlined = false,
+                        onClick = { open(href) },
+                        modifier = part,
+                    )
+                }
             } else {
                 Text(
                     feature.title,
@@ -128,6 +134,24 @@ object PMFeatureGrid : PMFeatureGridRendering {
                 modifier = Modifier.padding(top = theme.defaultDensity.spacing.s2),
             )
         }
+    }
+}
+
+/**
+ * A linked title's hit area, the hit target tall, without the room it takes:
+ * the link reserves the hit target around a line of the title's step, and the
+ * title is laid out as tall as its words, with the area reaching past its top
+ * and bottom edges, so a linked title sits as close to its mark and its
+ * description as a read one. A title of more lines is taller than the hit
+ * target and keeps its height.
+ */
+@Composable
+private fun Modifier.hitAreaWithoutRoom(line: Dp): Modifier {
+    val target = PM.theme.defaultDensity.hitTarget.dp
+    return layout { measurable, constraints ->
+        val placeable = measurable.measure(constraints.copy(minHeight = 0))
+        val reach = if (placeable.height <= target.roundToPx()) max(0, (placeable.height - line.roundToPx()) / 2) else 0
+        layout(placeable.width, placeable.height - reach - reach) { placeable.placeRelative(0, -reach) }
     }
 }
 
