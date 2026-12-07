@@ -143,7 +143,10 @@ export default describeMember({
   template: cond('!empty', [
     el(
       'div',
-      { class: ['root'], attrs: { 'data-disabled': flag('disabled'), ...identity('SortableList') } },
+      {
+        class: ['root'],
+        attrs: { 'data-disabled': flag('disabled'), ...identity('SortableList') },
+      },
       [
         // The role is written because a browser drops a list's semantics when its markers are
         // removed, and this list draws none.
@@ -268,7 +271,9 @@ export default describeMember({
       name: 'a fixed row — the first column cannot move',
       props: {
         label: 'Columns, the first fixed',
-        items: COLUMNS.map((column, index) => (index === 0 ? { ...column, disabled: true } : column)),
+        items: COLUMNS.map((column, index) =>
+          index === 0 ? { ...column, disabled: true } : column,
+        ),
       },
     },
     {
