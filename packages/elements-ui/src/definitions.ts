@@ -1587,9 +1587,26 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-notification-center': {
     tag: 'poly-notification-center',
     member: 'NotificationCenter',
-    props: { label: 'string' },
-    events: {},
+    props: {
+      defaultOpen: 'boolean',
+      hasMore: 'boolean',
+      items: 'json',
+      label: 'string',
+      loading: 'boolean',
+      messages: 'property',
+      open: 'boolean',
+      unreadCount: 'number',
+    },
+    events: {
+      onLoadMore: { type: 'poly-load-more' },
+      onNavigate: { type: 'poly-navigate', listened: true },
+      onOpenChange: { type: 'poly-open-change' },
+      onRead: { type: 'poly-read', listened: true },
+      onReadAll: { type: 'poly-read-all', listened: true },
+      onSelect: { type: 'poly-select', listened: true },
+    },
     slots: [],
+    controlled: { open: 'onOpenChange' },
   },
   'poly-alert': {
     tag: 'poly-alert',

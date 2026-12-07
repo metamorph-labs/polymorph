@@ -13,13 +13,33 @@ import NotificationCenter, {
 export const definition: ElementDefinition = {
   tag: 'poly-notification-center',
   member: 'NotificationCenter',
-  props: { label: 'string' },
-  events: {},
+  props: {
+    defaultOpen: 'boolean',
+    hasMore: 'boolean',
+    items: 'json',
+    label: 'string',
+    loading: 'boolean',
+    messages: 'property',
+    open: 'boolean',
+    unreadCount: 'number',
+  },
+  events: {
+    onLoadMore: { type: 'poly-load-more' },
+    onNavigate: { type: 'poly-navigate', listened: true },
+    onOpenChange: { type: 'poly-open-change' },
+    onRead: { type: 'poly-read', listened: true },
+    onReadAll: { type: 'poly-read-all', listened: true },
+    onSelect: { type: 'poly-select', listened: true },
+  },
   slots: [],
+  controlled: { open: 'onOpenChange' },
 }
 
 /** The `<poly-notification-center>` element. */
-export type PolyNotificationCenterElement = MemberElement<NotificationCenterProps, 'label'>
+export type PolyNotificationCenterElement = MemberElement<
+  NotificationCenterProps,
+  'defaultOpen' | 'hasMore' | 'items' | 'label' | 'loading' | 'messages' | 'open' | 'unreadCount'
+>
 
 export const PolyNotificationCenter = define(definition, NotificationCenter)
 

@@ -325,7 +325,12 @@ export type {
   MultiSelectProps,
 } from './controls/MultiSelect'
 export { NotificationCenter } from './overlays/NotificationCenter'
-export type { NotificationCenterProps } from './overlays/NotificationCenter'
+export type {
+  NotificationAvatar,
+  NotificationCenterMessages,
+  NotificationCenterProps,
+  NotificationItem,
+} from './overlays/NotificationCenter'
 export { NumberInput } from './controls/NumberInput'
 export type { NumberFormat, NumberInputMessages, NumberInputProps } from './controls/NumberInput'
 export { OTPInput } from './controls/OTPInput'

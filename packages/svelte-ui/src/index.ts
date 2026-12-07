@@ -351,7 +351,12 @@ export type {
   MultiSelectProps,
 } from './controls/MultiSelect.svelte'
 export { default as NotificationCenter } from './overlays/NotificationCenter.svelte'
-export type { NotificationCenterProps } from './overlays/NotificationCenter.svelte'
+export type {
+  NotificationAvatar,
+  NotificationCenterMessages,
+  NotificationCenterProps,
+  NotificationItem,
+} from './overlays/NotificationCenter.svelte'
 export { default as NumberInput } from './controls/NumberInput.svelte'
 export type {
   NumberFormat,

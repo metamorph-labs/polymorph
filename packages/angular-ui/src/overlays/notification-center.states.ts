@@ -8,7 +8,7 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { NotificationCenter } from './NotificationCenter'
+import { NotificationCenter, type NotificationCenterProps } from './NotificationCenter'
 
 /** NotificationCenter's entries, the one `entry` names. */
 @Component({
@@ -18,7 +18,108 @@ import { NotificationCenter } from './NotificationCenter'
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-notification-center
-label="NotificationCenter"
+label="Notifications"
+[items]="e1()"
+(read)="e2()($event)"
+(readAll)="e3()($event)"
+(select)="e4()($event)"
+(navigate)="e5()($event)"
+[pmOverrides]="overrides()"
+></pm-notification-center>}
+@case (1) {<pm-notification-center
+[defaultOpen]="e6()"
+label="Notifications"
+[items]="e7()"
+(read)="e8()($event)"
+(readAll)="e9()($event)"
+(select)="e10()($event)"
+(navigate)="e11()($event)"
+[pmOverrides]="overrides()"
+></pm-notification-center>}
+@case (2) {<pm-notification-center
+[defaultOpen]="e12()"
+label="Notifications"
+[items]="e13()"
+(read)="e14()($event)"
+(readAll)="e15()($event)"
+(select)="e16()($event)"
+(navigate)="e17()($event)"
+[pmOverrides]="overrides()"
+></pm-notification-center>}
+@case (3) {<pm-notification-center
+label="Notifications"
+[items]="e18()"
+[unreadCount]="e19()"
+(read)="e20()($event)"
+(readAll)="e21()($event)"
+(select)="e22()($event)"
+(navigate)="e23()($event)"
+[pmOverrides]="overrides()"
+></pm-notification-center>}
+@case (4) {<pm-notification-center
+[defaultOpen]="e24()"
+label="Notifications"
+[items]="e25()"
+(read)="e26()($event)"
+(readAll)="e27()($event)"
+(select)="e28()($event)"
+(navigate)="e29()($event)"
+[pmOverrides]="overrides()"
+></pm-notification-center>}
+@case (5) {<pm-notification-center
+[defaultOpen]="e30()"
+label="Notifications"
+[items]="e31()"
+(select)="e32()($event)"
+(navigate)="e33()($event)"
+[pmOverrides]="overrides()"
+></pm-notification-center>}
+@case (6) {<pm-notification-center
+[defaultOpen]="e34()"
+label="Notifications"
+[items]="e35()"
+[pmOverrides]="overrides()"
+></pm-notification-center>}
+@case (7) {<pm-notification-center
+[defaultOpen]="e36()"
+[loading]="e37()"
+label="Notifications"
+[items]="e38()"
+[pmOverrides]="overrides()"
+></pm-notification-center>}
+@case (8) {<pm-notification-center
+[defaultOpen]="e39()"
+[hasMore]="e40()"
+(loadMore)="e41()($event)"
+label="Notifications"
+[items]="e42()"
+(read)="e43()($event)"
+(readAll)="e44()($event)"
+(select)="e45()($event)"
+(navigate)="e46()($event)"
+[pmOverrides]="overrides()"
+></pm-notification-center>}
+@case (9) {<pm-notification-center
+[defaultOpen]="e47()"
+[hasMore]="e48()"
+[loading]="e49()"
+(loadMore)="e50()($event)"
+label="Notifications"
+[items]="e51()"
+(read)="e52()($event)"
+(readAll)="e53()($event)"
+(select)="e54()($event)"
+(navigate)="e55()($event)"
+[pmOverrides]="overrides()"
+></pm-notification-center>}
+@case (10) {<pm-notification-center
+[defaultOpen]="e56()"
+label="Notifications"
+[items]="e57()"
+(read)="e58()($event)"
+(readAll)="e59()($event)"
+(select)="e60()($event)"
+(navigate)="e61()($event)"
 [pmOverrides]="overrides()"
 ></pm-notification-center>}
 }`,
@@ -26,10 +127,596 @@ label="NotificationCenter"
 export class NotificationCenterStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1(): NotificationCenterProps['items'] {
+    return [
+      {
+        id: 'mention',
+        title: 'Ada Okafor mentioned you in Billing',
+        description: '“Can you check the March invoice before Friday?”',
+        time: '2m',
+        read: false,
+        avatar: { name: 'Ada Okafor' },
+        href: '/notifications/mention',
+      },
+      {
+        id: 'assigned',
+        title: 'Bao Tran assigned you a ticket',
+        description: 'Invoice shows the wrong currency',
+        time: '1h',
+        read: false,
+        avatar: { name: 'Bao Tran' },
+        href: '/notifications/assigned',
+      },
+      {
+        id: 'export',
+        title: 'Your export is ready',
+        description: 'tickets-march.csv, 2.4 MB',
+        time: '3h',
+        read: false,
+        icon: 'download',
+        href: '/notifications/export',
+      },
+      {
+        id: 'comment',
+        title: 'Carmen Ruiz replied to your comment',
+        time: '1d',
+        read: true,
+        avatar: { name: 'Carmen Ruiz' },
+        href: '/notifications/comment',
+      },
+    ]
+  }
+
+  protected e2() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e3() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e4() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e5() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e6(): NotificationCenterProps['defaultOpen'] {
+    return true
+  }
+
+  protected e7(): NotificationCenterProps['items'] {
+    return [
+      {
+        id: 'mention',
+        title: 'Ada Okafor mentioned you in Billing',
+        description: '“Can you check the March invoice before Friday?”',
+        time: '2m',
+        read: false,
+        avatar: { name: 'Ada Okafor' },
+        href: '/notifications/mention',
+      },
+      {
+        id: 'assigned',
+        title: 'Bao Tran assigned you a ticket',
+        description: 'Invoice shows the wrong currency',
+        time: '1h',
+        read: true,
+        avatar: { name: 'Bao Tran' },
+        href: '/notifications/assigned',
+      },
+      {
+        id: 'export',
+        title: 'Your export is ready',
+        description: 'tickets-march.csv, 2.4 MB',
+        time: '3h',
+        read: false,
+        icon: 'download',
+        href: '/notifications/export',
+      },
+      {
+        id: 'comment',
+        title: 'Carmen Ruiz replied to your comment',
+        time: '1d',
+        read: true,
+        avatar: { name: 'Carmen Ruiz' },
+        href: '/notifications/comment',
+      },
+    ]
+  }
+
+  protected e8() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e9() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e10() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e11() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e12(): NotificationCenterProps['defaultOpen'] {
+    return true
+  }
+
+  protected e13(): NotificationCenterProps['items'] {
+    return [
+      {
+        id: 'mention',
+        title: 'Ada Okafor mentioned you in Billing',
+        description: '“Can you check the March invoice before Friday?”',
+        time: '2m',
+        read: true,
+        avatar: { name: 'Ada Okafor' },
+        href: '/notifications/mention',
+      },
+      {
+        id: 'assigned',
+        title: 'Bao Tran assigned you a ticket',
+        description: 'Invoice shows the wrong currency',
+        time: '1h',
+        read: true,
+        avatar: { name: 'Bao Tran' },
+        href: '/notifications/assigned',
+      },
+      {
+        id: 'export',
+        title: 'Your export is ready',
+        description: 'tickets-march.csv, 2.4 MB',
+        time: '3h',
+        read: true,
+        icon: 'download',
+        href: '/notifications/export',
+      },
+      {
+        id: 'comment',
+        title: 'Carmen Ruiz replied to your comment',
+        time: '1d',
+        read: true,
+        avatar: { name: 'Carmen Ruiz' },
+        href: '/notifications/comment',
+      },
+    ]
+  }
+
+  protected e14() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e15() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e16() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e17() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e18(): NotificationCenterProps['items'] {
+    return [
+      {
+        id: 'mention',
+        title: 'Ada Okafor mentioned you in Billing',
+        description: '“Can you check the March invoice before Friday?”',
+        time: '2m',
+        read: false,
+        avatar: { name: 'Ada Okafor' },
+        href: '/notifications/mention',
+      },
+      {
+        id: 'assigned',
+        title: 'Bao Tran assigned you a ticket',
+        description: 'Invoice shows the wrong currency',
+        time: '1h',
+        read: false,
+        avatar: { name: 'Bao Tran' },
+        href: '/notifications/assigned',
+      },
+      {
+        id: 'export',
+        title: 'Your export is ready',
+        description: 'tickets-march.csv, 2.4 MB',
+        time: '3h',
+        read: false,
+        icon: 'download',
+        href: '/notifications/export',
+      },
+      {
+        id: 'comment',
+        title: 'Carmen Ruiz replied to your comment',
+        time: '1d',
+        read: true,
+        avatar: { name: 'Carmen Ruiz' },
+        href: '/notifications/comment',
+      },
+    ]
+  }
+
+  protected e19(): NotificationCenterProps['unreadCount'] {
+    return 128
+  }
+
+  protected e20() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e21() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e22() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e23() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e24(): NotificationCenterProps['defaultOpen'] {
+    return true
+  }
+
+  protected e25(): NotificationCenterProps['items'] {
+    return [
+      {
+        id: 'mention',
+        title: 'Ada Okafor mentioned you in Billing',
+        description: '“Can you check the March invoice before Friday?”',
+        time: '2m',
+        read: false,
+        avatar: { name: 'Ada Okafor' },
+      },
+      {
+        id: 'assigned',
+        title: 'Bao Tran assigned you a ticket',
+        description: 'Invoice shows the wrong currency',
+        time: '1h',
+        read: true,
+        avatar: { name: 'Bao Tran' },
+      },
+      {
+        id: 'export',
+        title: 'Your export is ready',
+        description: 'tickets-march.csv, 2.4 MB',
+        time: '3h',
+        read: false,
+        icon: 'download',
+      },
+      {
+        id: 'comment',
+        title: 'Carmen Ruiz replied to your comment',
+        time: '1d',
+        read: true,
+        avatar: { name: 'Carmen Ruiz' },
+      },
+    ]
+  }
+
+  protected e26() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e27() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e28() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e29() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e30(): NotificationCenterProps['defaultOpen'] {
+    return true
+  }
+
+  protected e31(): NotificationCenterProps['items'] {
+    return [
+      {
+        id: 'mention',
+        title: 'Ada Okafor mentioned you in Billing',
+        description: '“Can you check the March invoice before Friday?”',
+        time: '2m',
+        read: false,
+        avatar: { name: 'Ada Okafor' },
+        href: '/notifications/mention',
+      },
+      {
+        id: 'assigned',
+        title: 'Bao Tran assigned you a ticket',
+        description: 'Invoice shows the wrong currency',
+        time: '1h',
+        read: true,
+        avatar: { name: 'Bao Tran' },
+        href: '/notifications/assigned',
+      },
+      {
+        id: 'export',
+        title: 'Your export is ready',
+        description: 'tickets-march.csv, 2.4 MB',
+        time: '3h',
+        read: false,
+        icon: 'download',
+        href: '/notifications/export',
+      },
+      {
+        id: 'comment',
+        title: 'Carmen Ruiz replied to your comment',
+        time: '1d',
+        read: true,
+        avatar: { name: 'Carmen Ruiz' },
+        href: '/notifications/comment',
+      },
+    ]
+  }
+
+  protected e32() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e33() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e34(): NotificationCenterProps['defaultOpen'] {
+    return true
+  }
+
+  protected e35(): NotificationCenterProps['items'] {
+    return []
+  }
+
+  protected e36(): NotificationCenterProps['defaultOpen'] {
+    return true
+  }
+
+  protected e37(): NotificationCenterProps['loading'] {
+    return true
+  }
+
+  protected e38(): NotificationCenterProps['items'] {
+    return []
+  }
+
+  protected e39(): NotificationCenterProps['defaultOpen'] {
+    return true
+  }
+
+  protected e40(): NotificationCenterProps['hasMore'] {
+    return true
+  }
+
+  protected e41() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e42(): NotificationCenterProps['items'] {
+    return [
+      {
+        id: 'mention',
+        title: 'Ada Okafor mentioned you in Billing',
+        description: '“Can you check the March invoice before Friday?”',
+        time: '2m',
+        read: false,
+        avatar: { name: 'Ada Okafor' },
+        href: '/notifications/mention',
+      },
+      {
+        id: 'assigned',
+        title: 'Bao Tran assigned you a ticket',
+        description: 'Invoice shows the wrong currency',
+        time: '1h',
+        read: true,
+        avatar: { name: 'Bao Tran' },
+        href: '/notifications/assigned',
+      },
+      {
+        id: 'export',
+        title: 'Your export is ready',
+        description: 'tickets-march.csv, 2.4 MB',
+        time: '3h',
+        read: false,
+        icon: 'download',
+        href: '/notifications/export',
+      },
+      {
+        id: 'comment',
+        title: 'Carmen Ruiz replied to your comment',
+        time: '1d',
+        read: true,
+        avatar: { name: 'Carmen Ruiz' },
+        href: '/notifications/comment',
+      },
+    ]
+  }
+
+  protected e43() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e44() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e45() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e46() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e47(): NotificationCenterProps['defaultOpen'] {
+    return true
+  }
+
+  protected e48(): NotificationCenterProps['hasMore'] {
+    return true
+  }
+
+  protected e49(): NotificationCenterProps['loading'] {
+    return true
+  }
+
+  protected e50() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e51(): NotificationCenterProps['items'] {
+    return [
+      {
+        id: 'mention',
+        title: 'Ada Okafor mentioned you in Billing',
+        description: '“Can you check the March invoice before Friday?”',
+        time: '2m',
+        read: false,
+        avatar: { name: 'Ada Okafor' },
+        href: '/notifications/mention',
+      },
+      {
+        id: 'assigned',
+        title: 'Bao Tran assigned you a ticket',
+        description: 'Invoice shows the wrong currency',
+        time: '1h',
+        read: true,
+        avatar: { name: 'Bao Tran' },
+        href: '/notifications/assigned',
+      },
+      {
+        id: 'export',
+        title: 'Your export is ready',
+        description: 'tickets-march.csv, 2.4 MB',
+        time: '3h',
+        read: false,
+        icon: 'download',
+        href: '/notifications/export',
+      },
+      {
+        id: 'comment',
+        title: 'Carmen Ruiz replied to your comment',
+        time: '1d',
+        read: true,
+        avatar: { name: 'Carmen Ruiz' },
+        href: '/notifications/comment',
+      },
+    ]
+  }
+
+  protected e52() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e53() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e54() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e55() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e56(): NotificationCenterProps['defaultOpen'] {
+    return true
+  }
+
+  protected e57(): NotificationCenterProps['items'] {
+    return [
+      {
+        id: 'long',
+        title: 'ticket-export-2026-eu-west-1-production-customer-support-archive-part-0001-of-0042',
+        description:
+          'The export of every ticket in the production workspace finished, and the archive is split into forty-two parts.',
+        time: '5m',
+        read: false,
+        icon: 'download',
+        href: '/notifications/long',
+      },
+      {
+        id: 'mention',
+        title: 'Ada Okafor mentioned you in Billing',
+        description: '“Can you check the March invoice before Friday?”',
+        time: '2m',
+        read: false,
+        avatar: { name: 'Ada Okafor' },
+        href: '/notifications/mention',
+      },
+      {
+        id: 'assigned',
+        title: 'Bao Tran assigned you a ticket',
+        description: 'Invoice shows the wrong currency',
+        time: '1h',
+        read: true,
+        avatar: { name: 'Bao Tran' },
+        href: '/notifications/assigned',
+      },
+      {
+        id: 'export',
+        title: 'Your export is ready',
+        description: 'tickets-march.csv, 2.4 MB',
+        time: '3h',
+        read: false,
+        icon: 'download',
+        href: '/notifications/export',
+      },
+      {
+        id: 'comment',
+        title: 'Carmen Ruiz replied to your comment',
+        time: '1d',
+        read: true,
+        avatar: { name: 'Carmen Ruiz' },
+        href: '/notifications/comment',
+      },
+    ]
+  }
+
+  protected e58() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e59() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e60() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e61() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
 }
 
 export const states: ComponentStates = {
   component: 'NotificationCenter',
   fixture: NotificationCenterStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    { name: 'closed' },
+    { name: 'open' },
+    { name: 'everything read' },
+    { name: 'more unread than loaded' },
+    { name: 'picked rows' },
+    { name: 'no read controls' },
+    { name: 'empty' },
+    { name: 'loading' },
+    { name: 'a list with more to load' },
+    { name: 'the next window loading' },
+    { name: 'long words' },
+  ],
 }

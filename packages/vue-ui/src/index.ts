@@ -343,7 +343,12 @@ export type {
   MultiSelectProps,
 } from './controls/MultiSelect.vue'
 export { default as NotificationCenter } from './overlays/NotificationCenter.vue'
-export type { NotificationCenterProps } from './overlays/NotificationCenter.vue'
+export type {
+  NotificationAvatar,
+  NotificationCenterMessages,
+  NotificationCenterProps,
+  NotificationItem,
+} from './overlays/NotificationCenter.vue'
 export { default as NumberInput } from './controls/NumberInput.vue'
 export type {
   NumberFormat,
