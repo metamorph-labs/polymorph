@@ -321,7 +321,12 @@ export { FOLLOW_SLACK_PX, followEnd, jumpToEnd } from './conventions/follow'
 export type { FollowState } from './conventions/follow'
 /* How a SortableList's rows are put in order by a drag, the keys or a press, which every
    framework's SortableList takes its moves from. */
-export { attachSortable, moveSortableRow, SORTABLE_REST, sortableOrder } from './conventions/sortable'
+export {
+  attachSortable,
+  moveSortableRow,
+  SORTABLE_REST,
+  sortableOrder,
+} from './conventions/sortable'
 export type { SortablePhase, SortableStep } from './conventions/sortable'
 /* DurationInput's arithmetic: what every framework's DurationInput draws and what its keys do. */
 export {
