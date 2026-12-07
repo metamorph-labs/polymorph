@@ -1,16 +1,223 @@
 /* SortableList — `design/components/sortable-list.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
- *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * A column of ruled rows, as List draws them, each with a handle at its start. A held row is
+ * raised above the others on the raised surface and its shadow, and the engine draws every row
+ * where it will land with `translate`, so the rows are positioned and the held one is drawn
+ * above the rest. While a pointer drags, the slot is drawn where the row will land. */
 
 .root {
+  position: relative;
+  min-inline-size: 0;
+
+  /* Inside a Card the rows reach the card's edges and a row's side padding is the card's inset,
+     as in List (`--pm-surface-bleed`, `card.module.css`). Anywhere else the bleed is nothing. */
+  --pm-list-edge: max(var(--pm-space-4), var(--pm-surface-bleed, var(--pm-space-0)));
+
+  margin-inline: calc(-1 * var(--pm-surface-bleed, var(--pm-space-0)));
+}
+
+/* The rows' offset parent, so the engine measures each row in the list. */
+.list {
+  position: relative;
   display: flex;
   flex-direction: column;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* item ---------------------------------------------------------------------- */
+
+.item {
+  composes: stateFeedback from '../conventions/motion.module.css';
+  position: relative;
+  display: flex;
+
+  /* A row too narrow for its text beside its meta and its trailing part sends those to a line
+     of their own, at the row's end, as List's row does. */
+  flex-wrap: wrap;
   gap: var(--pm-space-3);
+  align-items: center;
+  min-block-size: var(--pm-control-height-lg);
+  padding-block: var(--pm-space-3);
+
+  /* The handle's target reaches the row's start, so its own inset is taken off the edge. */
+  padding-inline: calc(var(--pm-list-edge) - var(--pm-space-2)) var(--pm-list-edge);
+
+  /* What a row holds stays inside the row. */
+  --pm-surface-bleed: var(--pm-space-0);
+}
+
+/* The surface the list sits in is the outer boundary, so the first row draws no rule. The rule
+   is an inset shadow and not a border, so a row is as tall wherever it lands, and a row drawn
+   first while it moves is drawn the height it is laid out. */
+.item + .item {
+  box-shadow: inset 0 1px 0 0 var(--pm-border-subtle);
+}
+
+/* The held row: raised on the raised surface, above the rows it passes, with no rule, because
+   its shadow is its edge. A row a pointer drags is raised further. */
+.item[data-lifted] {
+  z-index: var(--pm-z-raise);
+  background: var(--pm-bg-raised);
+  border-radius: var(--pm-radius-md);
+  box-shadow: var(--pm-shadow-raised);
+}
+
+.item[data-lifted][data-dragging] {
+  box-shadow: var(--pm-shadow-overlay);
+}
+
+/* The dropped row springing to its place stays above the rows it crosses, on its surface, until
+   it lands. */
+.item[data-settling='held'] {
+  z-index: var(--pm-z-raise);
+  background: var(--pm-bg-raised);
+  border-radius: var(--pm-radius-md);
+}
+
+/* handle -------------------------------------------------------------------- */
+
+/* The handle: the drag's target, the keys' tab stop and the press that lifts. It is as wide as
+   the smallest control and as tall as the row allows, so it is a full target. A finger on it
+   moves the row and not the page. */
+.handle {
+  composes: stateFeedback from '../conventions/motion.module.css';
+  composes: focusRing from '../conventions/focus.module.css';
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  inline-size: var(--pm-control-height-sm);
+  min-block-size: var(--pm-control-height-sm);
+  padding: 0;
+  margin-block: calc(-1 * var(--pm-space-2));
+  color: var(--pm-text-muted);
+  touch-action: none;
+  cursor: grab;
+  background: transparent;
+  border: 0;
+  border-radius: var(--pm-radius-sm);
+}
+
+/* A row that cannot move, and every row of a disabled list. */
+.handle:disabled {
+  color: var(--pm-text-disabled);
+  cursor: not-allowed;
+}
+
+.handle:not(:disabled):hover {
+  color: var(--pm-text-primary);
+  background: var(--pm-bg-subtle);
+}
+
+/* The handle of the held row says the row is held, in the accent, which a press on it ends. */
+.handle[aria-pressed='true'] {
+  color: var(--pm-accent-text);
+  background: var(--pm-accent-subtle);
+}
+
+.item[data-dragging] .handle {
+  cursor: grabbing;
+}
+
+/* content ------------------------------------------------------------------- */
+
+.leading,
+.trailing,
+.meta {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* The text column grows from a least measure, as List's does, so in a narrow row the meta and
+   the trailing part wrap to a line of their own and the text keeps its first line. */
+.text {
+  display: flex;
+  flex: 1 1 min(calc(var(--pm-space-10) * 2), 60%);
+  flex-direction: column;
+  gap: var(--pm-space-1);
+  align-items: flex-start;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.title {
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-primary);
+}
+
+.description,
+.meta {
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-secondary);
+}
+
+/* Two lines at most, then an ellipsis, as in List. The whole text stays in the document. */
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.end,
+.moves {
+  display: flex;
+  flex: none;
+  gap: var(--pm-space-3);
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.meta {
+  white-space: nowrap;
+}
+
+/* A held row draws its Move up and Move down Buttons in the place of its meta and its trailing
+   part, which have no use while the row moves. They stay in the document, so a trailing
+   control keeps what it holds. */
+.item[data-lifted] > .end {
+  display: none;
+}
+
+.moves {
+  gap: var(--pm-space-1);
+  margin-block: calc(-1 * var(--pm-space-2));
+}
+
+/* slot ---------------------------------------------------------------------- */
+
+/* Where a dragged row will land: a sunken band of its height under the rows, which the engine
+   places and shows. */
+.slot {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: none;
+  pointer-events: none;
+  background: var(--pm-bg-subtle);
+  border: 1px dashed var(--pm-border-default);
+  border-radius: var(--pm-radius-md);
+}
+
+.slot[data-visible] {
+  display: block;
+}
+
+/* The words a screen reader hears after each move. */
+.status {
+  composes: visuallyHidden from '../conventions/a11y.module.css';
 }

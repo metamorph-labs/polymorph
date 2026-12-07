@@ -411,6 +411,10 @@
       "spring": "default",
       "properties": ["transform (y)"]
     },
+    "sortablelist.reflow": {
+      "spring": "default",
+      "properties": ["transform (y)"]
+    },
     "combobox.popup": {
       "pattern": "scale-fade",
       "class": "surface",
