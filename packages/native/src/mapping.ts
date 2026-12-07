@@ -277,6 +277,22 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       },
     ],
   },
+  AvatarMessages: {
+    fields: [
+      {
+        name: 'online',
+        type: 'string',
+        doc: 'The status mark’s words while the person is online.',
+      },
+      { name: 'away', type: 'string', doc: 'The status mark’s words while the person is away.' },
+      { name: 'busy', type: 'string', doc: 'The status mark’s words while the person is busy.' },
+      {
+        name: 'offline',
+        type: 'string',
+        doc: 'The status mark’s words while the person is offline.',
+      },
+    ],
+  },
   BreadcrumbItem: {
     fields: [
       { name: 'label', type: 'string' },

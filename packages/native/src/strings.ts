@@ -1704,6 +1704,42 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     ],
   },
   {
+    name: 'avatarMessages',
+    type: 'AvatarMessages',
+    spec: 'design/components/avatar.md',
+    doc: "Avatar's `messages`: the status mark's words.",
+    fields: [
+      {
+        name: 'online',
+        spec: 'design/components/avatar.md',
+        doc: 'The status mark’s words while the person is online.',
+        english: 'Online',
+        comment: 'Said with a person’s name while their status says they are online.',
+      },
+      {
+        name: 'away',
+        spec: 'design/components/avatar.md',
+        doc: 'The status mark’s words while the person is away.',
+        english: 'Away',
+        comment: 'Said with a person’s name while their status says they are away.',
+      },
+      {
+        name: 'busy',
+        spec: 'design/components/avatar.md',
+        doc: 'The status mark’s words while the person is busy.',
+        english: 'Busy',
+        comment: 'Said with a person’s name while their status says they are busy.',
+      },
+      {
+        name: 'offline',
+        spec: 'design/components/avatar.md',
+        doc: 'The status mark’s words while the person is offline.',
+        english: 'Offline',
+        comment: 'Said with a person’s name while their status says they are offline.',
+      },
+    ],
+  },
+  {
     name: 'ratingStar',
     spec: 'design/components/rating.md',
     doc: "Rating's `messages.mark` for the first mark: its name, from its numeral.",
