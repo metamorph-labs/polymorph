@@ -69,13 +69,15 @@ export default describeMember({
     seats: `items.map((item, at) => item.kind === 'separator'
       ? { key: 'separator-' + at, separator: true, away: at >= shown, label: '', icon: undefined as IconRole | undefined, pressed: undefined as boolean | undefined, tone: 'neutral' as 'neutral' | 'danger', disabled: false, run: () => {} }
       : { key: item.id, separator: false, away: at >= shown, label: item.label, icon: item.icon, pressed: item.pressed, tone: item.tone ?? ('neutral' as 'neutral' | 'danger'), disabled: item.disabled === true, run: () => item.onSelect() })`,
-    // The items past the cut as the more Menu draws them, never starting with a separator: a
-    // command as a command, a toggle as a checkbox entry.
-    overflow: `((first: number) => first === -1 ? [] : items.slice(first).map((item) => item.kind === 'separator'
+    // The items past the cut, never starting with a separator.
+    rest: `((first: number) => (first === -1 ? [] : items.slice(first)))(items.findIndex((item, at) => at >= shown && item.kind !== 'separator'))`,
+    // The items past the cut as the more Menu draws them: a command as a command, a toggle as a
+    // checkbox entry.
+    overflow: `rest.map((item) => item.kind === 'separator'
       ? { kind: 'separator' as const }
       : item.pressed !== undefined
         ? { kind: 'checkbox' as const, label: item.label, checked: item.pressed, onCheckedChange: () => item.onSelect(), ...(item.disabled === true ? { disabled: true } : {}) }
-        : { label: item.label, onSelect: () => item.onSelect(), ...(item.icon === undefined ? {} : { icon: item.icon }), ...(item.tone === undefined ? {} : { tone: item.tone }), ...(item.disabled === true ? { disabled: true } : {}) }))(items.findIndex((item, at) => at >= shown && item.kind !== 'separator'))`,
+        : { label: item.label, onSelect: () => item.onSelect(), ...(item.icon === undefined ? {} : { icon: item.icon }), ...(item.tone === undefined ? {} : { tone: item.tone }), ...(item.disabled === true ? { disabled: true } : {}) })`,
   },
   effects: [
     // The tab stop, written again when a control is added, removed, disabled or leaves the row.

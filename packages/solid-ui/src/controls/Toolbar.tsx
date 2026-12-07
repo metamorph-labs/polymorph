@@ -109,32 +109,30 @@ export default function Toolbar(given: ToolbarProps): JSX.Element {
             },
       ),
     )
-    const overflow = createDerived(() =>
-      ((first: number) =>
-        first === -1
-          ? []
-          : props.items
-              .slice(first)
-              .map((item) =>
-                item.kind === 'separator'
-                  ? { kind: 'separator' as const }
-                  : item.pressed !== undefined
-                    ? {
-                        kind: 'checkbox' as const,
-                        label: item.label,
-                        checked: item.pressed,
-                        onCheckedChange: () => item.onSelect(),
-                        ...(item.disabled === true ? { disabled: true } : {}),
-                      }
-                    : {
-                        label: item.label,
-                        onSelect: () => item.onSelect(),
-                        ...(item.icon === undefined ? {} : { icon: item.icon }),
-                        ...(item.tone === undefined ? {} : { tone: item.tone }),
-                        ...(item.disabled === true ? { disabled: true } : {}),
-                      },
-              ))(
+    const rest = createDerived(() =>
+      ((first: number) => (first === -1 ? [] : props.items.slice(first)))(
         props.items.findIndex((item, at) => at >= shown.value && item.kind !== 'separator'),
+      ),
+    )
+    const overflow = createDerived(() =>
+      rest.value.map((item) =>
+        item.kind === 'separator'
+          ? { kind: 'separator' as const }
+          : item.pressed !== undefined
+            ? {
+                kind: 'checkbox' as const,
+                label: item.label,
+                checked: item.pressed,
+                onCheckedChange: () => item.onSelect(),
+                ...(item.disabled === true ? { disabled: true } : {}),
+              }
+            : {
+                label: item.label,
+                onSelect: () => item.onSelect(),
+                ...(item.icon === undefined ? {} : { icon: item.icon }),
+                ...(item.tone === undefined ? {} : { tone: item.tone }),
+                ...(item.disabled === true ? { disabled: true } : {}),
+              },
       ),
     )
     let release1: (() => void) | undefined

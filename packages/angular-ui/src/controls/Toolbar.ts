@@ -196,32 +196,30 @@ export class Toolbar {
           },
     ),
   )
-  protected readonly overflow = derived(() =>
-    ((first: number) =>
-      first === -1
-        ? []
-        : this.$p.items
-            .slice(first)
-            .map((item) =>
-              item.kind === 'separator'
-                ? { kind: 'separator' as const }
-                : item.pressed !== undefined
-                  ? {
-                      kind: 'checkbox' as const,
-                      label: item.label,
-                      checked: item.pressed,
-                      onCheckedChange: () => item.onSelect(),
-                      ...(item.disabled === true ? { disabled: true } : {}),
-                    }
-                  : {
-                      label: item.label,
-                      onSelect: () => item.onSelect(),
-                      ...(item.icon === undefined ? {} : { icon: item.icon }),
-                      ...(item.tone === undefined ? {} : { tone: item.tone }),
-                      ...(item.disabled === true ? { disabled: true } : {}),
-                    },
-            ))(
+  protected readonly rest = derived(() =>
+    ((first: number) => (first === -1 ? [] : this.$p.items.slice(first)))(
       this.$p.items.findIndex((item, at) => at >= this.shown.value && item.kind !== 'separator'),
+    ),
+  )
+  protected readonly overflow = derived(() =>
+    this.rest.value.map((item) =>
+      item.kind === 'separator'
+        ? { kind: 'separator' as const }
+        : item.pressed !== undefined
+          ? {
+              kind: 'checkbox' as const,
+              label: item.label,
+              checked: item.pressed,
+              onCheckedChange: () => item.onSelect(),
+              ...(item.disabled === true ? { disabled: true } : {}),
+            }
+          : {
+              label: item.label,
+              onSelect: () => item.onSelect(),
+              ...(item.icon === undefined ? {} : { icon: item.icon }),
+              ...(item.tone === undefined ? {} : { tone: item.tone }),
+              ...(item.disabled === true ? { disabled: true } : {}),
+            },
     ),
   )
   private release1: (() => void) | undefined
