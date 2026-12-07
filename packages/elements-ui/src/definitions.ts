@@ -1779,9 +1779,26 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-event-calendar': {
     tag: 'poly-event-calendar',
     member: 'EventCalendar',
-    props: { label: 'string' },
-    events: {},
+    props: {
+      date: { temporal: 'date' },
+      defaultDate: { temporal: 'date' },
+      defaultView: 'string',
+      events: 'json',
+      firstDayOfWeek: 'number',
+      label: 'string',
+      loading: 'boolean',
+      locale: 'string',
+      messages: 'property',
+      view: 'string',
+    },
+    events: {
+      onDateChange: { type: 'poly-date-change' },
+      onNavigate: { type: 'poly-navigate', listened: true },
+      onSelect: { type: 'poly-select', listened: true },
+      onViewChange: { type: 'poly-view-change' },
+    },
     slots: [],
+    controlled: { date: 'onDateChange', view: 'onViewChange' },
   },
   'poly-description-list': {
     tag: 'poly-description-list',

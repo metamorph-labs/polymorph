@@ -249,7 +249,13 @@ export type { EmptyStateHeadingLevel, EmptyStateProps } from './structure/EmptyS
 export { default as ErrorSummary } from './structure/ErrorSummary.vue'
 export type { ErrorSummaryError, ErrorSummaryProps } from './structure/ErrorSummary.vue'
 export { default as EventCalendar } from './structure/EventCalendar.vue'
-export type { EventCalendarProps } from './structure/EventCalendar.vue'
+export type {
+  EventCalendarEvent,
+  EventCalendarMessages,
+  EventCalendarProps,
+  EventCalendarTone,
+  EventCalendarView,
+} from './structure/EventCalendar.vue'
 export { default as FeatureGrid } from './structure/FeatureGrid.vue'
 export type { FeatureGridProps } from './structure/FeatureGrid.vue'
 export { default as FileUpload } from './controls/FileUpload.vue'

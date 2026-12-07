@@ -381,6 +381,20 @@ export const ENGINE_HELPERS: readonly string[] = [
   ...CHART_HELPERS,
   // The segmented field's, which the date field's builders name (`date-field.ts`).
   ...DATE_FIELD_HELPERS,
+  // EventCalendar's layout and keys, the view an agent sets, and how an agent chooses an event.
+  'agentCalendarView',
+  'eventCalendarChoices',
+  'eventCalendarDate',
+  'eventCalendarEvents',
+  'eventCalendarHours',
+  'eventCalendarKeyDate',
+  'eventCalendarLayout',
+  'eventCalendarNow',
+  'eventCalendarStep',
+  'eventCalendarTimeOfDay',
+  'eventCalendarToday',
+  'pressEventCalendarEvent',
+  'revealEventCalendarHour',
 ]
 
 export interface PrintedType {
