@@ -98,9 +98,9 @@ test finds them in every renderer.
   it, the length at the end if the last second played was not already the length, and zero for
   a new `src`. The recording playing on under a drag does not change it, because the clock
   follows the thumb.
-- **One at a time.** When a player starts, every other AudioPlayer on the page pauses, in
-  whatever framework it is drawn (`pauseOtherPlayers`, which finds them by their
-  `data-member`). Two recordings that play over each other cannot be followed, and a browser
+- **One at a time.** When a player starts, every other AudioPlayer and every VideoPlayer on
+  the page pauses, in whatever framework it is drawn (`pauseOtherPlayers`, which finds them by
+  their `data-member`). Two recordings that play over each other cannot be followed, and a browser
   plays every media element it is asked to. Media the application plays itself is not an
   AudioPlayer's, and is left alone.
 - **A failure.** When the file cannot be loaded, the scrubber and the time are replaced by the
