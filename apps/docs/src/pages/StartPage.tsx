@@ -1,4 +1,4 @@
-import { Card, Grid, Heading, Link, List, PageHeader, Stack, Tabs, Text } from '@polymorph/react-ui'
+import { Card, Grid, Heading, List, PageHeader, Stack, Tabs, Text } from '@polymorph/react-ui'
 
 import { DocsLayout } from '../harness/DocsLayout'
 import { useMeta } from '../meta'
@@ -6,11 +6,12 @@ import { Section } from '../reference/Section'
 import { GuideNav, INSTALL_PAGE, START_PAGE } from '../shell/GuideNav'
 import { AGENT_APPS } from '../start/apps'
 import { PromptCard } from '../start/PromptCard'
-import { NEXT_ASKS, promptFor, ROLES } from '../start/prompts'
+import { NEXT_ASKS, START_PROMPT } from '../start/prompts'
 
 /**
- * The Get started page, for a reader who is not a developer: open an agent app, paste a prompt,
- * allow the agent's commands, then keep going in their own words. Every prompt comes from
+ * The Get started page, for a reader who is not a developer: add Polymorph to an agent app with a
+ * setup prompt, paste the start prompt, allow the agent's commands, then keep going in their own
+ * words. Every prompt comes from
  * `src/start/prompts.ts`, which the home page's Get started section reads too, and every app's
  * steps from `src/start/apps.ts`. A developer's way in is the install reference
  * (`InstallPage.tsx`), which the page links to last.
@@ -63,7 +64,7 @@ export function StartPage() {
   useMeta({
     title: START_PAGE.title,
     description:
-      'Build your first app with your AI agent and Polymorph: open Claude, Cursor, ChatGPT or Copilot, paste a prompt, and watch it build.',
+      'Build your first app with your AI agent and Polymorph: add it to Claude, Cursor, ChatGPT or Copilot, paste a prompt, and watch it build.',
   })
   return (
     <DocsLayout navLabel="Guides" nav={<GuideNav current={START_PAGE.path} />}>
@@ -75,26 +76,19 @@ export function StartPage() {
 
         <Section
           id="open"
-          title="1. Open your agent app"
-          lede="Polymorph works in the agent apps you may already use. Pick yours."
+          title="1. Add Polymorph to your agent app"
+          lede="Polymorph works in the agent apps you may already use. Pick yours, open it in a new folder, and paste the setup prompt."
         >
           <Tabs tabs={AGENT_APPS.map(({ value, label }) => ({ value, label }))}>
             {AGENT_APPS.map((app) => (
               <Tabs.Content key={app.value} value={app.value}>
                 <Stack gap={4}>
-                  <Stack gap={2}>
-                    {app.steps.map((step, index) => (
-                      <Text key={step}>{`${index + 1}. ${step}`}</Text>
-                    ))}
-                  </Stack>
+                  <Text>{app.open}</Text>
+                  <PromptCard prompt={app.setup} label="Setup prompt" />
+                  <Text>{app.after}</Text>
                   <Text size="sm" tone="secondary">
                     {app.note}
                   </Text>
-                  <Stack align="start">
-                    <Link variant="standalone" href={app.download} external>
-                      {app.downloadLabel}
-                    </Link>
-                  </Stack>
                 </Stack>
               </Tabs.Content>
             ))}
@@ -103,19 +97,10 @@ export function StartPage() {
 
         <Section
           id="prompt"
-          title="2. Paste a prompt"
-          lede="Pick what describes you, copy the prompt, and change its first line to your own idea."
+          title="2. Paste the start prompt"
+          lede="Your agent asks you a few questions about what you want to make, then builds it."
         >
-          <Tabs tabs={ROLES.map(({ value, label }) => ({ value, label }))}>
-            {ROLES.map((role) => (
-              <Tabs.Content key={role.value} value={role.value}>
-                <Stack gap={4}>
-                  <Text tone="secondary">{role.pitch}</Text>
-                  <PromptCard prompt={promptFor(role)} label="Prompt for your agent" />
-                </Stack>
-              </Tabs.Content>
-            ))}
-          </Tabs>
+          <PromptCard prompt={START_PROMPT} label="Start prompt" />
         </Section>
 
         <Section

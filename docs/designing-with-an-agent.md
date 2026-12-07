@@ -19,8 +19,8 @@ one design system, and a change to the look changes every screen at once.
 
 ## Start an app
 
-Open an empty folder in your agent app and paste the designer's prompt from the
-[Get started](/start) page. Change its first line to what you want to make. The agent:
+Follow the [Get started](/start) page: add Polymorph to your agent app with its setup prompt, then
+paste the start prompt. The agent asks a few questions about what you want to make. Then it:
 
 1. runs `polymorph init`, which writes a new app with Polymorph's components, a theme, the lint
    rules and the instructions an agent reads (`AGENTS.md`);

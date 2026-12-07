@@ -2,7 +2,7 @@ import { Heading, Hero, Icon, Link, Stack, Tabs, Text } from '@polymorph/react-u
 import type { ReactNode } from 'react'
 
 import { AgentAccessible } from '../home/AgentAccessible'
-import { RoleStart } from '../home/RoleStart'
+import { StartPrompt } from '../home/StartPrompt'
 import { BuiltIn } from '../home/BuiltIn'
 import { DemoSwitcher } from '../home/DemoSwitcher'
 import { Features } from '../home/Features'
@@ -166,14 +166,14 @@ export function HomePage() {
       </Section>
 
       {/* Last, so a reader who has seen what the system does ends on how to
-          start. It is by role, and gives most readers a prompt rather than a
-          command, because most of them are not developers. The hero's button
+          start. It gives a prompt rather than a command, because most readers
+          are not developers. The hero's button
           takes a reader who is ready sooner to the Get started page. */}
       <Section
         title="Get started"
-        lede="Pick what describes you. Copy the prompt into your AI agent, and it sets everything up for you."
+        lede="Paste this into Claude, Cursor, ChatGPT or Copilot. Your agent asks what you want to make, then builds it with Polymorph."
       >
-        <RoleStart />
+        <StartPrompt />
       </Section>
     </Stack>
   )
