@@ -199,11 +199,24 @@
 
 /* widths ------------------------------------------------------------------- */
 
-/* Below `30rem`, the phone register's line, the padding is one step smaller. */
+/* Below `30rem`, the phone register's line, the padding and the gaps between
+   regions are one step smaller. */
 @container (width < 30rem) {
   .inner {
     gap: var(--pm-space-6);
     padding: var(--pm-space-7) var(--pm-space-5) var(--pm-space-5);
+  }
+
+  .top {
+    gap: var(--pm-space-6);
+  }
+
+  .columns {
+    gap: var(--pm-space-5);
+  }
+
+  .bottom {
+    gap: var(--pm-space-3) var(--pm-space-5);
   }
 }
 
@@ -226,7 +239,6 @@
 @container (width >= 64rem) {
   .top:has(> .brand + .columns) {
     grid-template-columns: minmax(0, calc(var(--pm-space-10) * 3)) minmax(0, 1fr);
-    gap: var(--pm-space-8);
   }
 }
 

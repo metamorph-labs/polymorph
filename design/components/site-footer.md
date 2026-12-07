@@ -73,7 +73,7 @@ to add if sites keep asking for it.
 | --- | --- |
 | root | `container-type: inline-size` · border-block-start `1px solid --pm-border-subtle` · no fill, so the footer sits on the page's own surface |
 | inner | grid · gap `--pm-space-7` · padding `--pm-space-8` `--pm-space-6` `--pm-space-6` · max-inline-size `calc(--pm-space-10 * 16)`, centred, SiteHeader's measure |
-| top | grid · gap `--pm-space-7`; from `64rem` with a brand and columns, two columns: the brand at most `calc(--pm-space-10 * 3)`, then the columns, gap `--pm-space-8` |
+| top | grid · gap `--pm-space-7`; from `64rem` with a brand and columns, two columns: the brand at most `calc(--pm-space-10 * 3)`, then the columns |
 | brand | grid · gap `--pm-space-3` |
 | home, mark, name | SiteHeader's brand, mark and name: inline flex, gap `--pm-space-2`, min-block-size `--pm-control-height-sm`, the shared focus ring · the mark `--pm-space-6` high · the name `text.lg` quartet, one line, ellipsis |
 | tagline | `text.sm` quartet · `--pm-text-secondary` · max-inline-size `calc(--pm-space-10 * 3)` |
@@ -86,7 +86,7 @@ to add if sites keep asking for it.
 | note | `flex: 1 1 auto` · `text.sm` quartet · `--pm-text-secondary` |
 | legal | flex row that wraps · column gap `--pm-space-5` |
 | end | at the row's end (`margin-inline-start: auto`) |
-| below `30rem` | inner gap `--pm-space-6`, padding `--pm-space-7` `--pm-space-5` `--pm-space-5` |
+| below `30rem` | each region spacing one step smaller: inner and top gap `--pm-space-6`, padding `--pm-space-7` `--pm-space-5` `--pm-space-5`, columns gap `--pm-space-5`, bottom gap `--pm-space-3` `--pm-space-5` |
 
 ## States
 
