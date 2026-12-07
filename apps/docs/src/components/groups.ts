@@ -64,6 +64,7 @@ export const GROUPS: Record<Tier, readonly MemberGroup[]> = {
         'ModeSwitch',
         'Slider',
         'Rating',
+        'SortableList',
       ],
     },
     {

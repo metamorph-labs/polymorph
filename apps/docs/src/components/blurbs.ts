@@ -43,6 +43,8 @@ export const BLURBS: Readonly<Record<string, string>> = {
   Switch: 'A switch for settings that take effect straight away.',
   Slider: 'Drag a handle along a track to set a number, or two handles to set a range.',
   Rating: 'Stars for giving a score, or for showing an average such as 4.3 out of 5.',
+  SortableList:
+    'A list people put in their own order, by dragging a row, with the keyboard or with a tap.',
   DatePicker: 'Lets people pick a date by typing it or from a calendar.',
   Calendar: 'A month laid out as a grid, where people pick a single day.',
   DateRangePicker: 'Choose a start and an end date, by typing them or picking from one calendar.',
