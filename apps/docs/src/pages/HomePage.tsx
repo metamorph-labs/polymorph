@@ -23,16 +23,21 @@ import { useMeta } from '../meta'
  * `src/start/prompts.ts`.
  */
 
-/** What the same vocabulary is drawn by: the web renderers, then the two native ones. */
+/**
+ * What the same vocabulary is drawn by: React, the two native renderers, then the other web ones.
+ * On a phone the row does not fit and travels, so the names at its start are the ones a reader
+ * sees as the page loads: React is the one most readers look for, and iOS and Android are the
+ * ones a reader would not expect.
+ */
 const PLATFORM_NAMES = [
   'React',
+  'iOS',
+  'Android',
   'Vue',
   'Svelte',
   'Solid',
   'Angular',
   'Web Components',
-  'iOS',
-  'Android',
 ] as const
 
 const PLATFORMS = PLATFORM_NAMES.map((name) => {

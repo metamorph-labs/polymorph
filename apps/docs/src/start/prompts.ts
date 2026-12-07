@@ -13,7 +13,7 @@
 
 import { TOOLS } from '../reference/install'
 
-export const START_PROMPT = `I want to build an app with Polymorph, the design system at github.com/metamorph-labs/polymorph.
+export const START_PROMPT = `I want to build an app with Polymorph, the UI library at github.com/metamorph-labs/polymorph.
 
 First, ask me a few short questions about what to make: who it's for, and what they do in it.
 
@@ -30,7 +30,7 @@ export const NEXT_ASKS: readonly string[] = [
   'Add a page where people can edit their profile.',
   'Make it feel calmer, with more space and softer corners.',
   'Use our brand colour for buttons and links. (Paste its hex code here.)',
-  'Try the Pebble look with the Azure palette.',
+  "Make a design system of our own, with our brand's fonts and colours.",
   'Show me how it looks on a phone, and in dark mode.',
   'Fill it with realistic example data.',
 ]

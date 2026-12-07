@@ -182,7 +182,7 @@ export function SystemsPage({
   useMeta({
     title: 'Systems',
     description:
-      'A system sets the shape of your product: corners, depth, spacing, type and motion. See every ready-made one side by side, and try any of them on this site.',
+      'A system sets the shape of your product: corners, depth, spacing, type and motion. See every ready-made one side by side, try any of them on this site, and start from one to make your own.',
   })
 
   const designed = REGISTRY.theme.systems.filter((entry) => entry.kind === 'designed')

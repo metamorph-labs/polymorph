@@ -20,8 +20,8 @@ export function HowItWorks() {
           <Heading level={3}>Define your design system</Heading>
           <Text tone="secondary">
             Polymorph lifts design into a few higher-level decisions, like geometry, depth, density,
-            type, contrast and motion. Pick a ready-made look or set them yourself. You never touch
-            hundreds of token values.
+            type, contrast and motion. Set them yourself, or start from a ready-made look and change
+            it. You never touch hundreds of token values.
           </Text>
         </Stack>
       </Card>

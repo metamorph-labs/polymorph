@@ -45,12 +45,13 @@ const NEXT = [
     href: '/guides/designing-with-an-agent',
     title: 'Designing with an agent',
     description:
-      'Describe screens in your own words, change the look in one place, and rebuild a mock you already have.',
+      'Describe screens in your own words, make a design system of your own, and rebuild a mock you already have.',
   },
   {
     href: '/systems',
-    title: 'Pick a look',
-    description: 'Every ready-made look on real components. Ask your agent for one by name.',
+    title: 'Ready-made looks',
+    description:
+      'Looks to start from, on real components. Ask your agent for one by name, then make it your own.',
   },
   {
     href: INSTALL_PAGE.path,

@@ -61,7 +61,7 @@ export const GUIDES: readonly Guide[] = [
     title: 'Designing with an agent',
     group: 'start',
     description:
-      'For designers: describe screens in your own words, change the look in one place, and rebuild a mock you already have.',
+      'For designers: describe screens in your own words, make a design system of your own, and rebuild a mock you already have.',
   },
   {
     slug: 'concepts',
