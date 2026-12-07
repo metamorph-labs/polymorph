@@ -40,6 +40,8 @@
     "./search-page": "./src/search-page.ts",
     "./search-page-sticky": "./src/search-page-sticky.ts",
     "./tree": "./src/tree.ts",
+    "./listbox": "./src/listbox.ts",
+    "./transfer-list": "./src/transfer-list.ts",
     "./mode-switch": "./src/mode-switch.ts",
     "./prompt-triggers": "./src/prompt-triggers.ts",
     "./prompt-suggestions": "./src/prompt-suggestions.ts",

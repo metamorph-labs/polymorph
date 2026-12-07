@@ -8,28 +8,299 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { TransferList } from './TransferList'
+import { FormField, type FormFieldProps } from './FormField'
+import { TransferList, type TransferListProps } from './TransferList'
+import styles from '@polymorph/recipes/controls/transfer-list.module.css'
 
 /** TransferList's entries, the one `entry` names. */
 @Component({
   selector: 'pm-transfer-list-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [TransferList, Overrides],
+  imports: [FormField, TransferList, Overrides],
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-transfer-list
-label="TransferList"
+[options]="e1()"
+aria-label="Columns"
 [pmOverrides]="overrides()"
 ></pm-transfer-list>}
+@case (1) {<pm-transfer-list
+[options]="e2()"
+[defaultValue]="e3()"
+aria-label="Columns"
+[pmOverrides]="overrides()"
+></pm-transfer-list>}
+@case (2) {<pm-transfer-list
+[options]="e4()"
+[defaultValue]="e5()"
+aria-label="Columns"
+[pmOverrides]="overrides()"
+></pm-transfer-list>}
+@case (3) {<pm-transfer-list
+[options]="e6()"
+[defaultValue]="e7()"
+aria-label="Columns"
+[pmOverrides]="overrides()"
+></pm-transfer-list>}
+@case (4) {<pm-transfer-list
+[options]="e8()"
+[defaultValue]="e9()"
+aria-label="Columns"
+[pmOverrides]="overrides()"
+></pm-transfer-list>}
+@case (5) {<pm-transfer-list
+[options]="e10()"
+[defaultValue]="e11()"
+aria-label="Columns"
+[messages]="e12()"
+[pmOverrides]="overrides()"
+></pm-transfer-list>}
+@case (6) {<pm-transfer-list
+[options]="e13()"
+[invalid]="e14()"
+aria-label="Columns"
+[pmOverrides]="overrides()"
+></pm-transfer-list>}
+@case (7) {<pm-transfer-list
+[options]="e15()"
+[defaultValue]="e16()"
+[disabled]="e17()"
+aria-label="Columns"
+[pmOverrides]="overrides()"
+></pm-transfer-list>}
+@case (8) {<pm-form-field
+label="Columns to export"
+description="The file has one column for each chosen one."
+[required]="e20()"
+><pm-transfer-list
+[options]="e18()"
+[defaultValue]="e19()"
+[pmOverrides]="overrides()"
+></pm-transfer-list></pm-form-field>}
+@case (9) {<div
+[attr.class]="e23()"
+><pm-transfer-list
+[options]="e21()"
+[defaultValue]="e22()"
+aria-label="Units"
+[pmOverrides]="overrides()"
+></pm-transfer-list></div>}
 }`,
 })
 export class TransferListStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1(): TransferListProps['options'] {
+    return [
+      { value: 'id', label: 'Ticket number' },
+      { value: 'subject', label: 'Subject' },
+      { value: 'status', label: 'Status' },
+      { value: 'priority', label: 'Priority' },
+      { value: 'requester', label: 'Requester' },
+      { value: 'assignee', label: 'Assignee' },
+      { value: 'created', label: 'Created' },
+      { value: 'updated', label: 'Last updated' },
+    ]
+  }
+
+  protected e2(): TransferListProps['options'] {
+    return [
+      { value: 'id', label: 'Ticket number' },
+      { value: 'subject', label: 'Subject' },
+      { value: 'status', label: 'Status' },
+      { value: 'priority', label: 'Priority' },
+      { value: 'requester', label: 'Requester' },
+      { value: 'assignee', label: 'Assignee' },
+      { value: 'created', label: 'Created' },
+      { value: 'updated', label: 'Last updated' },
+    ]
+  }
+
+  protected e3(): TransferListProps['defaultValue'] {
+    return ['id', 'subject', 'status']
+  }
+
+  protected e4(): TransferListProps['options'] {
+    return [
+      { value: 'id', label: 'Ticket number' },
+      { value: 'subject', label: 'Subject' },
+      { value: 'status', label: 'Status' },
+      { value: 'priority', label: 'Priority' },
+      { value: 'requester', label: 'Requester' },
+      { value: 'assignee', label: 'Assignee' },
+      { value: 'created', label: 'Created' },
+      { value: 'updated', label: 'Last updated' },
+    ]
+  }
+
+  protected e5(): TransferListProps['defaultValue'] {
+    return ['id', 'subject', 'status', 'priority', 'requester', 'assignee', 'created', 'updated']
+  }
+
+  protected e6(): TransferListProps['options'] {
+    return [
+      {
+        label: 'Ticket',
+        options: [
+          { value: 'id', label: 'Ticket number' },
+          { value: 'subject', label: 'Subject' },
+          { value: 'status', label: 'Status' },
+          { value: 'priority', label: 'Priority' },
+        ],
+      },
+      {
+        label: 'People',
+        options: [
+          { value: 'requester', label: 'Requester' },
+          { value: 'assignee', label: 'Assignee' },
+        ],
+      },
+    ]
+  }
+
+  protected e7(): TransferListProps['defaultValue'] {
+    return ['subject', 'assignee']
+  }
+
+  protected e8(): TransferListProps['options'] {
+    return [
+      { value: 'id', label: 'Ticket number', disabled: true },
+      { value: 'subject', label: 'Subject' },
+      { value: 'status', label: 'Status' },
+      { value: 'priority', label: 'Priority' },
+      { value: 'requester', label: 'Requester' },
+      { value: 'assignee', label: 'Assignee' },
+      { value: 'created', label: 'Created' },
+      { value: 'updated', label: 'Last updated' },
+    ]
+  }
+
+  protected e9(): TransferListProps['defaultValue'] {
+    return ['id', 'subject']
+  }
+
+  protected e10(): TransferListProps['options'] {
+    return [
+      { value: 'id', label: 'Ticket number' },
+      { value: 'subject', label: 'Subject' },
+      { value: 'status', label: 'Status' },
+      { value: 'priority', label: 'Priority' },
+      { value: 'requester', label: 'Requester' },
+      { value: 'assignee', label: 'Assignee' },
+      { value: 'created', label: 'Created' },
+      { value: 'updated', label: 'Last updated' },
+    ]
+  }
+
+  protected e11(): TransferListProps['defaultValue'] {
+    return ['id', 'subject']
+  }
+
+  protected e12(): TransferListProps['messages'] {
+    return {
+      available: 'Hidden columns',
+      chosen: 'Shown columns',
+      add: 'Show',
+      addAll: 'Show all',
+      remove: 'Hide',
+      removeAll: 'Hide all',
+      chosenEmpty: 'No columns shown',
+    }
+  }
+
+  protected e13(): TransferListProps['options'] {
+    return [
+      { value: 'id', label: 'Ticket number' },
+      { value: 'subject', label: 'Subject' },
+      { value: 'status', label: 'Status' },
+      { value: 'priority', label: 'Priority' },
+      { value: 'requester', label: 'Requester' },
+      { value: 'assignee', label: 'Assignee' },
+      { value: 'created', label: 'Created' },
+      { value: 'updated', label: 'Last updated' },
+    ]
+  }
+
+  protected e14(): TransferListProps['invalid'] {
+    return true
+  }
+
+  protected e15(): TransferListProps['options'] {
+    return [
+      { value: 'id', label: 'Ticket number' },
+      { value: 'subject', label: 'Subject' },
+      { value: 'status', label: 'Status' },
+      { value: 'priority', label: 'Priority' },
+      { value: 'requester', label: 'Requester' },
+      { value: 'assignee', label: 'Assignee' },
+      { value: 'created', label: 'Created' },
+      { value: 'updated', label: 'Last updated' },
+    ]
+  }
+
+  protected e16(): TransferListProps['defaultValue'] {
+    return ['subject']
+  }
+
+  protected e17(): TransferListProps['disabled'] {
+    return true
+  }
+
+  protected e18(): TransferListProps['options'] {
+    return [
+      { value: 'id', label: 'Ticket number' },
+      { value: 'subject', label: 'Subject' },
+      { value: 'status', label: 'Status' },
+      { value: 'priority', label: 'Priority' },
+      { value: 'requester', label: 'Requester' },
+      { value: 'assignee', label: 'Assignee' },
+      { value: 'created', label: 'Created' },
+      { value: 'updated', label: 'Last updated' },
+    ]
+  }
+
+  protected e19(): TransferListProps['defaultValue'] {
+    return ['id']
+  }
+
+  protected e20(): FormFieldProps['required'] {
+    return true
+  }
+
+  protected e21(): TransferListProps['options'] {
+    return [
+      {
+        value: 'programme',
+        label: 'Customer support operations for Europe, the Middle East and Africa',
+      },
+      { value: 'archive', label: 'ticket-export-eu-west-1-production-customer-support-archive' },
+      { value: 'subject', label: 'Subject' },
+    ]
+  }
+
+  protected e22(): TransferListProps['defaultValue'] {
+    return ['archive']
+  }
+
+  protected e23() {
+    return styles.harness
+  }
 }
 
 export const states: ComponentStates = {
   component: 'TransferList',
   fixture: TransferListStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    { name: 'nothing chosen' },
+    { name: 'three chosen' },
+    { name: 'everything chosen' },
+    { name: 'groups' },
+    { name: 'a disabled option stays chosen' },
+    { name: 'own words' },
+    { name: 'invalid', expect: { 'data-invalid': '' } },
+    { name: 'disabled', expect: { 'data-disabled': '' } },
+    { name: 'via FormField — the field label names the group', expect: { 'data-kind': 'group' } },
+    { name: 'long labels at a narrow width' },
+  ],
 }

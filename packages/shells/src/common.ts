@@ -887,6 +887,12 @@ const SLIDER_VARIANT = {
     "React types Slider's props as a union over `range`; a generated Slider declares one props interface, `SliderProps`",
 }
 
+/** Why a generated vocabulary exports neither of Listbox's props variants. */
+const LISTBOX_VARIANT = {
+  reason:
+    "React types Listbox's props as a union over `multiple`; a generated Listbox declares one props interface, `ListboxProps`",
+}
+
 /** Why no generated vocabulary exports ImageEditor's types. */
 const IMAGE_EDITOR = { reason: 'ImageEditor has no description, so no framework ships it' }
 
@@ -907,6 +913,8 @@ export const UNEXPORTED_TYPES: Readonly<
   DateTimePickerProps: DATE_PICKER_VARIANT,
   SingleSliderProps: SLIDER_VARIANT,
   RangeSliderProps: SLIDER_VARIANT,
+  SingleListboxProps: LISTBOX_VARIANT,
+  MultipleListboxProps: LISTBOX_VARIANT,
   ImageEditorMessages: IMAGE_EDITOR,
   ImageEditorProps: IMAGE_EDITOR,
   BrandMarkProps: {

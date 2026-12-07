@@ -94,7 +94,14 @@ export type { InlineEditMessages, InlineEditProps } from './controls/InlineEdit'
 export { Input } from './controls/Input'
 export type { InputProps, InputType } from './controls/Input'
 export { Listbox } from './controls/Listbox'
-export type { ListboxProps } from './controls/Listbox'
+export type {
+  ListboxMessages,
+  ListboxOption,
+  ListboxOptionGroup,
+  ListboxProps,
+  MultipleListboxProps,
+  SingleListboxProps,
+} from './controls/Listbox'
 export { ModeSwitch } from './controls/ModeSwitch'
 export type { ModeSwitchMessages, ModeSwitchProps } from './controls/ModeSwitch'
 export { MonthInput } from './controls/MonthInput'
@@ -278,7 +285,7 @@ export type {
   ToolbarSize,
 } from './controls/Toolbar'
 export { TransferList } from './controls/TransferList'
-export type { TransferListProps } from './controls/TransferList'
+export type { TransferListMessages, TransferListProps } from './controls/TransferList'
 export { TreeSelect } from './controls/TreeSelect'
 export type { TreeSelectProps } from './controls/TreeSelect'
 export {

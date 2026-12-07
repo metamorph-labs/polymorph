@@ -301,7 +301,12 @@ export type { ListProps } from './structure/List'
 export { ListItem } from './structure/ListItem'
 export type { ListItemProps } from './structure/ListItem'
 export { Listbox } from './controls/Listbox'
-export type { ListboxProps } from './controls/Listbox'
+export type {
+  ListboxMessages,
+  ListboxOption,
+  ListboxOptionGroup,
+  ListboxProps,
+} from './controls/Listbox'
 export { ListPage } from './archetypes/ListPage'
 export type { ListPageBody, ListPageProps } from './archetypes/ListPage'
 export { LogView } from './structure/LogView'
@@ -559,7 +564,7 @@ export type { TourEnd, TourMessages, TourProps, TourStep } from './overlays/Tour
 export { TourTarget } from './overlays/TourTarget'
 export type { TourTargetProps } from './overlays/TourTarget'
 export { TransferList } from './controls/TransferList'
-export type { TransferListProps } from './controls/TransferList'
+export type { TransferListMessages, TransferListProps } from './controls/TransferList'
 export { Tree } from './structure/Tree'
 export type { TreeItem, TreeMessages, TreeProps } from './structure/Tree'
 export { Treemap } from './charts/Treemap'

@@ -323,7 +323,12 @@ export const List = /* @__PURE__ */ Object.assign(ListRoot, { Item: ListItem })
 export type { ListItemProps } from './structure/ListItem.vue'
 export type { ListProps } from './structure/List.vue'
 export { default as Listbox } from './controls/Listbox.vue'
-export type { ListboxProps } from './controls/Listbox.vue'
+export type {
+  ListboxMessages,
+  ListboxOption,
+  ListboxOptionGroup,
+  ListboxProps,
+} from './controls/Listbox.vue'
 export { default as ListPage } from './archetypes/ListPage.vue'
 export type { ListPageBody, ListPageProps } from './archetypes/ListPage.vue'
 export { default as LogView } from './structure/LogView.vue'
@@ -617,7 +622,7 @@ export const Tour = /* @__PURE__ */ Object.assign(TourRoot, { Target: TourTarget
 export type { TourTargetProps } from './overlays/TourTarget.vue'
 export type { TourEnd, TourMessages, TourProps, TourStep } from './overlays/Tour.vue'
 export { default as TransferList } from './controls/TransferList.vue'
-export type { TransferListProps } from './controls/TransferList.vue'
+export type { TransferListMessages, TransferListProps } from './controls/TransferList.vue'
 export { default as Tree } from './structure/Tree.vue'
 export type { TreeItem, TreeMessages, TreeProps } from './structure/Tree.vue'
 export { default as Treemap } from './charts/Treemap.vue'

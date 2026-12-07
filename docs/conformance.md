@@ -579,6 +579,13 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   holds a live region of its own are held by `searchPageLaw`
   (`packages/conformance/src/search-page.ts`), which every shell's `search-page.test` calls with
   a mount of its own, and the React member's test too.
+  A Listbox's options can change after the mount too. Where focus goes when the focused option
+  leaves, with typeahead, a run chosen with Shift, Control or Command with A and the order of the
+  value, is held by `listboxLaw` (`packages/conformance/src/listbox.ts`). What a TransferList
+  moves, the order of its value, its commands, the selection and focus after a move and what it
+  announces are held by `transferListLaw` (`packages/conformance/src/transfer-list.ts`). Every
+  shell's `listbox.test` and `transfer-list.test` call them with a mount of their own, and the
+  React members' tests too.
 - **Where a part is drawn.** A statement reads attributes, names and handlers, and not a box.
   Where a toast is drawn while a finger drags it and after the finger lets go is held by
   `toastSwipeLaw` (`packages/conformance/src/toast-swipe.ts`), which each generated shell's

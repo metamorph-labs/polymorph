@@ -6,14 +6,249 @@
  */
 import type { ComponentStates } from '@polymorph/solid'
 
+import FormField from './FormField'
 import TransferList from './TransferList'
+import styles from '@polymorph/recipes/controls/transfer-list.module.css'
 
 export const states: ComponentStates = {
   component: 'TransferList',
   entries: [
     {
-      name: 'default',
-      render: (overrides = {}) => <TransferList label="TransferList" {...overrides} />,
+      name: 'nothing chosen',
+      render: (overrides = {}) => (
+        <TransferList
+          options={[
+            { value: 'id', label: 'Ticket number' },
+            { value: 'subject', label: 'Subject' },
+            { value: 'status', label: 'Status' },
+            { value: 'priority', label: 'Priority' },
+            { value: 'requester', label: 'Requester' },
+            { value: 'assignee', label: 'Assignee' },
+            { value: 'created', label: 'Created' },
+            { value: 'updated', label: 'Last updated' },
+          ]}
+          aria-label="Columns"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'three chosen',
+      render: (overrides = {}) => (
+        <TransferList
+          options={[
+            { value: 'id', label: 'Ticket number' },
+            { value: 'subject', label: 'Subject' },
+            { value: 'status', label: 'Status' },
+            { value: 'priority', label: 'Priority' },
+            { value: 'requester', label: 'Requester' },
+            { value: 'assignee', label: 'Assignee' },
+            { value: 'created', label: 'Created' },
+            { value: 'updated', label: 'Last updated' },
+          ]}
+          defaultValue={['id', 'subject', 'status']}
+          aria-label="Columns"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'everything chosen',
+      render: (overrides = {}) => (
+        <TransferList
+          options={[
+            { value: 'id', label: 'Ticket number' },
+            { value: 'subject', label: 'Subject' },
+            { value: 'status', label: 'Status' },
+            { value: 'priority', label: 'Priority' },
+            { value: 'requester', label: 'Requester' },
+            { value: 'assignee', label: 'Assignee' },
+            { value: 'created', label: 'Created' },
+            { value: 'updated', label: 'Last updated' },
+          ]}
+          defaultValue={[
+            'id',
+            'subject',
+            'status',
+            'priority',
+            'requester',
+            'assignee',
+            'created',
+            'updated',
+          ]}
+          aria-label="Columns"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'groups',
+      render: (overrides = {}) => (
+        <TransferList
+          options={[
+            {
+              label: 'Ticket',
+              options: [
+                { value: 'id', label: 'Ticket number' },
+                { value: 'subject', label: 'Subject' },
+                { value: 'status', label: 'Status' },
+                { value: 'priority', label: 'Priority' },
+              ],
+            },
+            {
+              label: 'People',
+              options: [
+                { value: 'requester', label: 'Requester' },
+                { value: 'assignee', label: 'Assignee' },
+              ],
+            },
+          ]}
+          defaultValue={['subject', 'assignee']}
+          aria-label="Columns"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'a disabled option stays chosen',
+      render: (overrides = {}) => (
+        <TransferList
+          options={[
+            { value: 'id', label: 'Ticket number', disabled: true },
+            { value: 'subject', label: 'Subject' },
+            { value: 'status', label: 'Status' },
+            { value: 'priority', label: 'Priority' },
+            { value: 'requester', label: 'Requester' },
+            { value: 'assignee', label: 'Assignee' },
+            { value: 'created', label: 'Created' },
+            { value: 'updated', label: 'Last updated' },
+          ]}
+          defaultValue={['id', 'subject']}
+          aria-label="Columns"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'own words',
+      render: (overrides = {}) => (
+        <TransferList
+          options={[
+            { value: 'id', label: 'Ticket number' },
+            { value: 'subject', label: 'Subject' },
+            { value: 'status', label: 'Status' },
+            { value: 'priority', label: 'Priority' },
+            { value: 'requester', label: 'Requester' },
+            { value: 'assignee', label: 'Assignee' },
+            { value: 'created', label: 'Created' },
+            { value: 'updated', label: 'Last updated' },
+          ]}
+          defaultValue={['id', 'subject']}
+          aria-label="Columns"
+          messages={{
+            available: 'Hidden columns',
+            chosen: 'Shown columns',
+            add: 'Show',
+            addAll: 'Show all',
+            remove: 'Hide',
+            removeAll: 'Hide all',
+            chosenEmpty: 'No columns shown',
+          }}
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'invalid',
+      render: (overrides = {}) => (
+        <TransferList
+          options={[
+            { value: 'id', label: 'Ticket number' },
+            { value: 'subject', label: 'Subject' },
+            { value: 'status', label: 'Status' },
+            { value: 'priority', label: 'Priority' },
+            { value: 'requester', label: 'Requester' },
+            { value: 'assignee', label: 'Assignee' },
+            { value: 'created', label: 'Created' },
+            { value: 'updated', label: 'Last updated' },
+          ]}
+          invalid={true}
+          aria-label="Columns"
+          {...overrides}
+        />
+      ),
+      expect: { 'data-invalid': '' },
+    },
+    {
+      name: 'disabled',
+      render: (overrides = {}) => (
+        <TransferList
+          options={[
+            { value: 'id', label: 'Ticket number' },
+            { value: 'subject', label: 'Subject' },
+            { value: 'status', label: 'Status' },
+            { value: 'priority', label: 'Priority' },
+            { value: 'requester', label: 'Requester' },
+            { value: 'assignee', label: 'Assignee' },
+            { value: 'created', label: 'Created' },
+            { value: 'updated', label: 'Last updated' },
+          ]}
+          defaultValue={['subject']}
+          disabled={true}
+          aria-label="Columns"
+          {...overrides}
+        />
+      ),
+      expect: { 'data-disabled': '' },
+    },
+    {
+      name: 'via FormField — the field label names the group',
+      render: (overrides = {}) => (
+        <FormField
+          label="Columns to export"
+          description="The file has one column for each chosen one."
+          required={true}
+        >
+          <TransferList
+            options={[
+              { value: 'id', label: 'Ticket number' },
+              { value: 'subject', label: 'Subject' },
+              { value: 'status', label: 'Status' },
+              { value: 'priority', label: 'Priority' },
+              { value: 'requester', label: 'Requester' },
+              { value: 'assignee', label: 'Assignee' },
+              { value: 'created', label: 'Created' },
+              { value: 'updated', label: 'Last updated' },
+            ]}
+            defaultValue={['id']}
+            {...overrides}
+          />
+        </FormField>
+      ),
+      expect: { 'data-kind': 'group' },
+    },
+    {
+      name: 'long labels at a narrow width',
+      render: (overrides = {}) => (
+        <div class={styles.harness}>
+          <TransferList
+            options={[
+              {
+                value: 'programme',
+                label: 'Customer support operations for Europe, the Middle East and Africa',
+              },
+              {
+                value: 'archive',
+                label: 'ticket-export-eu-west-1-production-customer-support-archive',
+              },
+              { value: 'subject', label: 'Subject' },
+            ]}
+            defaultValue={['archive']}
+            aria-label="Units"
+            {...overrides}
+          />
+        </div>
+      ),
     },
   ],
 }

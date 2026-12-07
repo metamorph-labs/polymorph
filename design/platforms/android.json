@@ -264,7 +264,9 @@
       "status": "native"
     },
     "Listbox": {
-      "status": "native"
+      "status": "native",
+      "as": "a column of selectable rows, each with a check while chosen",
+      "reason": "Material’s list takes a selectable row as the platform’s own open list of choices, so the web’s field box and keys do not apply."
     },
     "ListPage": {
       "status": "native"
@@ -532,7 +534,9 @@
       "as": "a modal bottom sheet per step, pointing at no part of the screen"
     },
     "TransferList": {
-      "status": "native"
+      "status": "absent",
+      "reason": "Two lists side by side do not fit a phone, and stacked they put the list a person chooses from a scroll away from the commands and the result. Material offers a choice of several as a checklist, which MultiSelect draws.",
+      "substitute": "MultiSelect"
     },
     "Tree": {
       "status": "native",

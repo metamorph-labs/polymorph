@@ -6,11 +6,293 @@
  */
 import type { ComponentStates } from '@polymorph/solid'
 
+import FormField from './FormField'
 import Listbox from './Listbox'
+import styles from '@polymorph/recipes/controls/listbox.module.css'
 
 export const states: ComponentStates = {
   component: 'Listbox',
   entries: [
-    { name: 'default', render: (overrides = {}) => <Listbox label="Listbox" {...overrides} /> },
+    {
+      name: 'one choice — nothing chosen',
+      render: (overrides = {}) => (
+        <Listbox
+          options={[
+            { value: 'open', label: 'Open tickets' },
+            { value: 'mine', label: 'Assigned to me' },
+            { value: 'waiting', label: 'Waiting on customer' },
+            { value: 'solved', label: 'Solved this week' },
+          ]}
+          aria-label="Saved view"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'one choice — an option chosen',
+      render: (overrides = {}) => (
+        <Listbox
+          options={[
+            { value: 'open', label: 'Open tickets' },
+            { value: 'mine', label: 'Assigned to me' },
+            { value: 'waiting', label: 'Waiting on customer' },
+            { value: 'solved', label: 'Solved this week' },
+          ]}
+          defaultValue="waiting"
+          aria-label="Saved view"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'several choices — nothing chosen',
+      render: (overrides = {}) => (
+        <Listbox
+          multiple={true}
+          options={[
+            { value: 'id', label: 'Ticket number' },
+            { value: 'subject', label: 'Subject' },
+            { value: 'requester', label: 'Requester' },
+            { value: 'assignee', label: 'Assignee' },
+            { value: 'status', label: 'Status' },
+            { value: 'updated', label: 'Last updated' },
+          ]}
+          aria-label="Columns to export"
+          {...overrides}
+        />
+      ),
+      expect: { 'data-size': 'md' },
+    },
+    {
+      name: 'several choices — three chosen',
+      render: (overrides = {}) => (
+        <Listbox
+          multiple={true}
+          options={[
+            { value: 'id', label: 'Ticket number' },
+            { value: 'subject', label: 'Subject' },
+            { value: 'requester', label: 'Requester' },
+            { value: 'assignee', label: 'Assignee' },
+            { value: 'status', label: 'Status' },
+            { value: 'updated', label: 'Last updated' },
+          ]}
+          defaultValue={['id', 'subject', 'status']}
+          aria-label="Columns to export"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'groups',
+      render: (overrides = {}) => (
+        <Listbox
+          multiple={true}
+          options={[
+            {
+              label: 'Ticket',
+              options: [
+                { value: 'id', label: 'Ticket number' },
+                { value: 'subject', label: 'Subject' },
+                { value: 'status', label: 'Status' },
+              ],
+            },
+            {
+              label: 'People',
+              options: [
+                { value: 'requester', label: 'Requester' },
+                { value: 'assignee', label: 'Assignee' },
+              ],
+            },
+          ]}
+          defaultValue={['subject']}
+          aria-label="Columns to export"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'descriptions and a disabled option',
+      render: (overrides = {}) => (
+        <Listbox
+          options={[
+            { value: 'csv', label: 'CSV', description: 'One row per ticket, for a spreadsheet.' },
+            { value: 'json', label: 'JSON', description: 'Every field, for another program.' },
+            { value: 'pdf', label: 'PDF', description: 'A printed report.', disabled: true },
+          ]}
+          aria-label="Format"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'a long list — the chosen option in view',
+      render: (overrides = {}) => (
+        <Listbox
+          options={[
+            { value: 'amsterdam', label: 'Amsterdam' },
+            { value: 'bangalore', label: 'Bangalore' },
+            { value: 'cape-town', label: 'Cape Town' },
+            { value: 'dublin', label: 'Dublin' },
+            { value: 'frankfurt', label: 'Frankfurt' },
+            { value: 'hong-kong', label: 'Hong Kong' },
+            { value: 'jakarta', label: 'Jakarta' },
+            { value: 'london', label: 'London' },
+            { value: 'madrid', label: 'Madrid' },
+            { value: 'montreal', label: 'Montreal' },
+            { value: 'mumbai', label: 'Mumbai' },
+            { value: 'oregon', label: 'Oregon' },
+            { value: 'paris', label: 'Paris' },
+            { value: 's-o-paulo', label: 'São Paulo' },
+            { value: 'seoul', label: 'Seoul' },
+            { value: 'singapore', label: 'Singapore' },
+            { value: 'stockholm', label: 'Stockholm' },
+            { value: 'sydney', label: 'Sydney' },
+            { value: 'tokyo', label: 'Tokyo' },
+            { value: 'zurich', label: 'Zurich' },
+          ]}
+          defaultValue="sydney"
+          aria-label="Region"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'empty',
+      render: (overrides = {}) => (
+        <Listbox
+          multiple={true}
+          options={[]}
+          messages={{ empty: 'No columns to add' }}
+          aria-label="Columns to export"
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'small',
+      render: (overrides = {}) => (
+        <Listbox
+          size="sm"
+          options={[
+            { value: 'open', label: 'Open tickets' },
+            { value: 'mine', label: 'Assigned to me' },
+            { value: 'waiting', label: 'Waiting on customer' },
+            { value: 'solved', label: 'Solved this week' },
+          ]}
+          defaultValue="mine"
+          aria-label="Saved view"
+          {...overrides}
+        />
+      ),
+      expect: { 'data-size': 'sm' },
+    },
+    {
+      name: 'large',
+      render: (overrides = {}) => (
+        <Listbox
+          size="lg"
+          options={[
+            { value: 'open', label: 'Open tickets' },
+            { value: 'mine', label: 'Assigned to me' },
+            { value: 'waiting', label: 'Waiting on customer' },
+            { value: 'solved', label: 'Solved this week' },
+          ]}
+          defaultValue="mine"
+          aria-label="Saved view"
+          {...overrides}
+        />
+      ),
+      expect: { 'data-size': 'lg' },
+    },
+    {
+      name: 'invalid',
+      render: (overrides = {}) => (
+        <Listbox
+          multiple={true}
+          invalid={true}
+          options={[
+            { value: 'id', label: 'Ticket number' },
+            { value: 'subject', label: 'Subject' },
+            { value: 'requester', label: 'Requester' },
+            { value: 'assignee', label: 'Assignee' },
+            { value: 'status', label: 'Status' },
+            { value: 'updated', label: 'Last updated' },
+          ]}
+          aria-label="Columns to export"
+          {...overrides}
+        />
+      ),
+      expect: { 'data-invalid': '' },
+    },
+    {
+      name: 'disabled',
+      render: (overrides = {}) => (
+        <Listbox
+          multiple={true}
+          disabled={true}
+          options={[
+            { value: 'id', label: 'Ticket number' },
+            { value: 'subject', label: 'Subject' },
+            { value: 'requester', label: 'Requester' },
+            { value: 'assignee', label: 'Assignee' },
+            { value: 'status', label: 'Status' },
+            { value: 'updated', label: 'Last updated' },
+          ]}
+          defaultValue={['subject']}
+          aria-label="Columns to export"
+          {...overrides}
+        />
+      ),
+      expect: { 'data-disabled': '' },
+    },
+    {
+      name: 'via FormField — the field label names the list',
+      render: (overrides = {}) => (
+        <FormField
+          label="Columns to export"
+          description="The file has one column for each."
+          required={true}
+        >
+          <Listbox
+            multiple={true}
+            options={[
+              { value: 'id', label: 'Ticket number' },
+              { value: 'subject', label: 'Subject' },
+              { value: 'requester', label: 'Requester' },
+              { value: 'assignee', label: 'Assignee' },
+              { value: 'status', label: 'Status' },
+              { value: 'updated', label: 'Last updated' },
+            ]}
+            defaultValue={['id']}
+            {...overrides}
+          />
+        </FormField>
+      ),
+      expect: { 'data-kind': 'group' },
+    },
+    {
+      name: 'long labels at a narrow width',
+      render: (overrides = {}) => (
+        <div class={styles.harness}>
+          <Listbox
+            options={[
+              {
+                value: 'programme',
+                label: 'Customer support operations for Europe, the Middle East and Africa',
+              },
+              {
+                value: 'archive',
+                label: 'ticket-export-eu-west-1-production-customer-support-archive',
+                description:
+                  'Holds the exports of the last twelve months, one unit for each region',
+              },
+            ]}
+            defaultValue="archive"
+            aria-label="Unit"
+            {...overrides}
+          />
+        </div>
+      ),
+    },
   ],
 }
