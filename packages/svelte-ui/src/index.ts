@@ -462,9 +462,19 @@ export type { SettingsGroupProps, SettingsRowProps } from './structure/SettingsR
 export { default as SignaturePad } from './controls/SignaturePad.svelte'
 export type { SignaturePadProps } from './controls/SignaturePad.svelte'
 export { default as SiteFooter } from './structure/SiteFooter.svelte'
-export type { SiteFooterProps } from './structure/SiteFooter.svelte'
+export type {
+  SiteFooterColumn,
+  SiteFooterHeadingLevel,
+  SiteFooterLink,
+  SiteFooterProps,
+} from './structure/SiteFooter.svelte'
 export { default as SiteHeader } from './structure/SiteHeader.svelte'
-export type { SiteHeaderProps } from './structure/SiteHeader.svelte'
+export type {
+  SiteHeaderLink,
+  SiteHeaderLinkItem,
+  SiteHeaderMessages,
+  SiteHeaderProps,
+} from './structure/SiteHeader.svelte'
 export { default as Skeleton } from './structure/Skeleton.svelte'
 export type {
   SkeletonFraction,

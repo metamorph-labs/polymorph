@@ -6,30 +6,473 @@
  */
 import { Component, input, ViewEncapsulation } from '@angular/core'
 
-import { Overrides, type ComponentStates } from '@polymorph/angular'
+import { Icon, Overrides, pressOnce, type ComponentStates } from '@polymorph/angular'
 
-import { SiteHeader } from './SiteHeader'
+import { Button } from '../controls/Button'
+import { Link } from '../controls/Link'
+import { SiteHeader, type SiteHeaderProps } from './SiteHeader'
+import styles from '@polymorph/recipes/structure/site-header.module.css'
 
 /** SiteHeader's entries, the one `entry` names. */
 @Component({
   selector: 'pm-site-header-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [SiteHeader, Overrides],
+  imports: [Button, Icon, Link, SiteHeader, Overrides],
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-site-header
-label="SiteHeader"
+name="Lumen"
+[links]="e1()"
+current="docs"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=mark]"><pm-icon
+name="droplet"
+size="lg"
+></pm-icon></ng-container>
+<ng-container ngProjectAs="[slot=actions]"><pm-link
+variant="standalone"
+href="#sign-in"
+>Sign in</pm-link>
+<pm-button
+label="Get started"
+></pm-button></ng-container></pm-site-header>}
+@case (1) {<pm-site-header
+name="Lumen"
+home="#lumen"
+[links]="e2()"
+current="docs"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=mark]"><pm-icon
+name="droplet"
+size="lg"
+></pm-icon></ng-container>
+<ng-container ngProjectAs="[slot=actions]"><pm-link
+variant="standalone"
+href="#sign-in"
+>Sign in</pm-link>
+<pm-button
+label="Get started"
+></pm-button></ng-container></pm-site-header>}
+@case (2) {<pm-site-header
+name="Lumen"
+[links]="e3()"
+current="analytics"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=mark]"><pm-icon
+name="droplet"
+size="lg"
+></pm-icon></ng-container>
+<ng-container ngProjectAs="[slot=actions]"><pm-link
+variant="standalone"
+href="#sign-in"
+>Sign in</pm-link>
+<pm-button
+label="Get started"
+></pm-button></ng-container></pm-site-header>}
+@case (3) {<pm-site-header
+name="Lumen"
+[links]="e4()"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=mark]"><pm-icon
+name="droplet"
+size="lg"
+></pm-icon></ng-container>
+<ng-container ngProjectAs="[slot=actions]"><pm-link
+variant="standalone"
+href="#sign-in"
+>Sign in</pm-link>
+<pm-button
+label="Get started"
+></pm-button></ng-container></pm-site-header>}
+@case (4) {<pm-site-header
+name="Lumen"
+[links]="e5()"
+current="pricing"
 [pmOverrides]="overrides()"
 ></pm-site-header>}
+@case (5) {<pm-site-header
+name="Lumen"
+[links]="e6()"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=mark]"><pm-icon
+name="droplet"
+size="lg"
+></pm-icon></ng-container>
+<ng-container ngProjectAs="[slot=actions]"><pm-link
+variant="standalone"
+href="#sign-in"
+>Sign in</pm-link>
+<pm-button
+label="Get started"
+></pm-button></ng-container></pm-site-header>}
+@case (6) {<pm-site-header
+name="Lumen"
+[links]="e7()"
+[pmOverrides]="overrides()"
+></pm-site-header>}
+@case (7) {<pm-site-header
+name="Lumen"
+[links]="e8()"
+[sticky]="e9()"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=mark]"><pm-icon
+name="droplet"
+size="lg"
+></pm-icon></ng-container></pm-site-header>}
+@case (8) {<div
+[attr.class]="e11()"
+><pm-site-header
+name="Lumen"
+[links]="e10()"
+current="docs"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=mark]"><pm-icon
+name="droplet"
+size="lg"
+></pm-icon></ng-container>
+<ng-container ngProjectAs="[slot=actions]"><pm-link
+variant="standalone"
+href="#sign-in"
+>Sign in</pm-link>
+<pm-button
+label="Get started"
+></pm-button></ng-container></pm-site-header></div>}
+@case (9) {<div
+[attr.class]="e13()"
+><pm-site-header
+name="Lumen Analytics for Teams"
+[links]="e12()"
+current="docs"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=actions]"><pm-link
+variant="standalone"
+href="#sign-in"
+>Sign in</pm-link>
+<pm-button
+label="Get started"
+></pm-button></ng-container></pm-site-header></div>}
+@case (10) {<div
+[attr.class]="e15()"
+><pm-site-header
+name="Lumen"
+home="#menu"
+[links]="e14()"
+current="analytics"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=mark]"><pm-icon
+name="droplet"
+size="lg"
+></pm-icon></ng-container></pm-site-header></div>}
 }`,
 })
 export class SiteHeaderStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  constructor() {
+    pressOnce(() =>
+      this.entry() === 1
+        ? '[data-member="site-header"]:has(a[href="#lumen"]) [data-site-header-part="trigger"]'
+        : undefined,
+    )
+    pressOnce(() =>
+      this.entry() === 10
+        ? '[data-member="site-header"]:has(a[href="#menu"]) button[aria-expanded]:not([data-site-header-part])'
+        : undefined,
+    )
+  }
+
+  protected e1(): SiteHeaderProps['links'] {
+    return [
+      {
+        id: 'product',
+        label: 'Product',
+        items: [
+          {
+            id: 'analytics',
+            label: 'Analytics',
+            href: '#analytics',
+            description: 'See where every visit comes from.',
+          },
+          {
+            id: 'automation',
+            label: 'Automation',
+            href: '#automation',
+            description: 'Run the same steps on a schedule.',
+          },
+          { id: 'security', label: 'Security', href: '#security' },
+        ],
+      },
+      { id: 'docs', label: 'Docs', href: '#docs' },
+      { id: 'pricing', label: 'Pricing', href: '#pricing' },
+      { id: 'blog', label: 'Blog', href: '#blog' },
+    ]
+  }
+
+  protected e2(): SiteHeaderProps['links'] {
+    return [
+      {
+        id: 'product',
+        label: 'Product',
+        items: [
+          {
+            id: 'analytics',
+            label: 'Analytics',
+            href: '#analytics',
+            description: 'See where every visit comes from.',
+          },
+          {
+            id: 'automation',
+            label: 'Automation',
+            href: '#automation',
+            description: 'Run the same steps on a schedule.',
+          },
+          { id: 'security', label: 'Security', href: '#security' },
+        ],
+      },
+      { id: 'docs', label: 'Docs', href: '#docs' },
+      { id: 'pricing', label: 'Pricing', href: '#pricing' },
+      { id: 'blog', label: 'Blog', href: '#blog' },
+    ]
+  }
+
+  protected e3(): SiteHeaderProps['links'] {
+    return [
+      {
+        id: 'product',
+        label: 'Product',
+        items: [
+          {
+            id: 'analytics',
+            label: 'Analytics',
+            href: '#analytics',
+            description: 'See where every visit comes from.',
+          },
+          {
+            id: 'automation',
+            label: 'Automation',
+            href: '#automation',
+            description: 'Run the same steps on a schedule.',
+          },
+          { id: 'security', label: 'Security', href: '#security' },
+        ],
+      },
+      { id: 'docs', label: 'Docs', href: '#docs' },
+      { id: 'pricing', label: 'Pricing', href: '#pricing' },
+      { id: 'blog', label: 'Blog', href: '#blog' },
+    ]
+  }
+
+  protected e4(): SiteHeaderProps['links'] {
+    return [
+      {
+        id: 'product',
+        label: 'Product',
+        items: [
+          {
+            id: 'analytics',
+            label: 'Analytics',
+            href: '#analytics',
+            description: 'See where every visit comes from.',
+          },
+          {
+            id: 'automation',
+            label: 'Automation',
+            href: '#automation',
+            description: 'Run the same steps on a schedule.',
+          },
+          { id: 'security', label: 'Security', href: '#security' },
+        ],
+      },
+      { id: 'docs', label: 'Docs', href: '#docs' },
+      { id: 'pricing', label: 'Pricing', href: '#pricing' },
+      { id: 'blog', label: 'Blog', href: '#blog' },
+    ]
+  }
+
+  protected e5(): SiteHeaderProps['links'] {
+    return [
+      {
+        id: 'product',
+        label: 'Product',
+        items: [
+          {
+            id: 'analytics',
+            label: 'Analytics',
+            href: '#analytics',
+            description: 'See where every visit comes from.',
+          },
+          {
+            id: 'automation',
+            label: 'Automation',
+            href: '#automation',
+            description: 'Run the same steps on a schedule.',
+          },
+          { id: 'security', label: 'Security', href: '#security' },
+        ],
+      },
+      { id: 'docs', label: 'Docs', href: '#docs' },
+      { id: 'pricing', label: 'Pricing', href: '#pricing' },
+      { id: 'blog', label: 'Blog', href: '#blog' },
+      { id: 'customers', label: 'Customers', href: '#customers' },
+      { id: 'changelog', label: 'Changelog', href: '#changelog' },
+      { id: 'community', label: 'Community', href: '#community' },
+      { id: 'careers', label: 'Careers', href: '#careers' },
+      { id: 'status', label: 'Status', href: '#status' },
+      { id: 'contact', label: 'Contact sales', href: '#contact' },
+    ]
+  }
+
+  protected e6(): SiteHeaderProps['links'] {
+    return []
+  }
+
+  protected e7(): SiteHeaderProps['links'] {
+    return []
+  }
+
+  protected e8(): SiteHeaderProps['links'] {
+    return [
+      {
+        id: 'product',
+        label: 'Product',
+        items: [
+          {
+            id: 'analytics',
+            label: 'Analytics',
+            href: '#analytics',
+            description: 'See where every visit comes from.',
+          },
+          {
+            id: 'automation',
+            label: 'Automation',
+            href: '#automation',
+            description: 'Run the same steps on a schedule.',
+          },
+          { id: 'security', label: 'Security', href: '#security' },
+        ],
+      },
+      { id: 'docs', label: 'Docs', href: '#docs' },
+      { id: 'pricing', label: 'Pricing', href: '#pricing' },
+      { id: 'blog', label: 'Blog', href: '#blog' },
+    ]
+  }
+
+  protected e9(): SiteHeaderProps['sticky'] {
+    return true
+  }
+
+  protected e10(): SiteHeaderProps['links'] {
+    return [
+      {
+        id: 'product',
+        label: 'Product',
+        items: [
+          {
+            id: 'analytics',
+            label: 'Analytics',
+            href: '#analytics',
+            description: 'See where every visit comes from.',
+          },
+          {
+            id: 'automation',
+            label: 'Automation',
+            href: '#automation',
+            description: 'Run the same steps on a schedule.',
+          },
+          { id: 'security', label: 'Security', href: '#security' },
+        ],
+      },
+      { id: 'docs', label: 'Docs', href: '#docs' },
+      { id: 'pricing', label: 'Pricing', href: '#pricing' },
+      { id: 'blog', label: 'Blog', href: '#blog' },
+    ]
+  }
+
+  protected e11() {
+    return styles.harnessPhone
+  }
+
+  protected e12(): SiteHeaderProps['links'] {
+    return [
+      {
+        id: 'product',
+        label: 'Product',
+        items: [
+          {
+            id: 'analytics',
+            label: 'Analytics',
+            href: '#analytics',
+            description: 'See where every visit comes from.',
+          },
+          {
+            id: 'automation',
+            label: 'Automation',
+            href: '#automation',
+            description: 'Run the same steps on a schedule.',
+          },
+          { id: 'security', label: 'Security', href: '#security' },
+        ],
+      },
+      { id: 'docs', label: 'Docs', href: '#docs' },
+      { id: 'pricing', label: 'Pricing', href: '#pricing' },
+      { id: 'blog', label: 'Blog', href: '#blog' },
+    ]
+  }
+
+  protected e13() {
+    return styles.harnessPhone
+  }
+
+  protected e14(): SiteHeaderProps['links'] {
+    return [
+      {
+        id: 'product',
+        label: 'Product',
+        items: [
+          {
+            id: 'analytics',
+            label: 'Analytics',
+            href: '#analytics',
+            description: 'See where every visit comes from.',
+          },
+          {
+            id: 'automation',
+            label: 'Automation',
+            href: '#automation',
+            description: 'Run the same steps on a schedule.',
+          },
+          { id: 'security', label: 'Security', href: '#security' },
+        ],
+      },
+      { id: 'docs', label: 'Docs', href: '#docs' },
+      { id: 'pricing', label: 'Pricing', href: '#pricing' },
+      { id: 'blog', label: 'Blog', href: '#blog' },
+    ]
+  }
+
+  protected e15() {
+    return styles.harnessPhone
+  }
 }
 
 export const states: ComponentStates = {
   component: 'SiteHeader',
   fixture: SiteHeaderStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    { name: 'default — the brand, the links with one current, and the actions' },
+    { name: 'a group open — its panel of links under its button' },
+    { name: 'a page in a group is current — the group is marked too' },
+    { name: 'no current page — the reader is outside every link' },
+    { name: 'many links — the row wraps onto a further line' },
+    { name: 'no links — the brand and the actions, and no menu button' },
+    { name: 'the name alone — no mark, no links, no actions' },
+    {
+      name: 'sticky — held at the top of the window while the page scrolls',
+      expect: { 'data-sticky': '' },
+    },
+    { name: 'a phone’s width — the links behind the menu button, the mark alone' },
+    { name: 'a phone’s width, no mark — the name ends in an ellipsis before the actions' },
+    { name: 'the drawer open — every link, each group under its name' },
+  ],
 }
