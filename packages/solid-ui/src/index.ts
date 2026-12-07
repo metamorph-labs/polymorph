@@ -244,7 +244,12 @@ export type { ErrorSummaryError, ErrorSummaryProps } from './structure/ErrorSumm
 export { default as EventCalendar } from './structure/EventCalendar'
 export type { EventCalendarProps } from './structure/EventCalendar'
 export { default as FeatureGrid } from './structure/FeatureGrid'
-export type { FeatureGridProps } from './structure/FeatureGrid'
+export type {
+  FeatureGridColumns,
+  FeatureGridHeadingLevel,
+  FeatureGridItem,
+  FeatureGridProps,
+} from './structure/FeatureGrid'
 export { default as FileUpload } from './controls/FileUpload'
 export type { FileUploadItem, FileUploadProps, FileUploadStatus } from './controls/FileUpload'
 export { default as FilterBar } from './structure/FilterBar'
@@ -350,7 +355,13 @@ export type { PlanMessages, PlanProps, PlanStatus, PlanStep } from './ai/Plan'
 export { default as Popover } from './overlays/Popover'
 export type { PopoverAlign, PopoverProps, PopoverSide } from './overlays/Popover'
 export { default as PricingTable } from './structure/PricingTable'
-export type { PricingTableProps } from './structure/PricingTable'
+export type {
+  PricingAction,
+  PricingFeature,
+  PricingPlan,
+  PricingTableHeadingLevel,
+  PricingTableProps,
+} from './structure/PricingTable'
 export { default as Progress } from './structure/Progress'
 export type { ProgressProps, ProgressShape, ProgressTone } from './structure/Progress'
 export { default as PromptInput } from './ai/PromptInput'

@@ -12,8 +12,284 @@ export const states: ComponentStates = {
   component: 'FeatureGrid',
   entries: [
     {
-      name: 'default',
-      render: (overrides = {}) => <FeatureGrid label="FeatureGrid" {...overrides} />,
+      name: 'three across — six features with marks',
+      render: (overrides = {}) => (
+        <FeatureGrid
+          features={[
+            {
+              id: 'accessible',
+              title: 'Accessible',
+              description: 'Every component works from the keyboard and a screen reader.',
+              icon: 'visible',
+            },
+            {
+              id: 'languages',
+              title: 'Any language',
+              description:
+                'Every word can be replaced, and layouts flip for right-to-left languages.',
+              icon: 'comment',
+            },
+            {
+              id: 'responsive',
+              title: 'Responsive',
+              description:
+                'Components fit the space they are given, from a phone to a wide screen.',
+              icon: 'device',
+            },
+            {
+              id: 'themes',
+              title: 'Light and dark',
+              description: 'Every look comes in light and dark, and can follow the device.',
+              icon: 'mode-dark',
+            },
+            {
+              id: 'no-build',
+              title: 'No build needed',
+              description: 'A plain HTML page can use the components from a script tag.',
+              icon: 'code',
+            },
+            {
+              id: 'bundles',
+              title: 'Small bundles',
+              description: 'What a product ships is measured against budgets.',
+              icon: 'download',
+            },
+          ]}
+          {...overrides}
+        />
+      ),
+      expect: { 'data-columns': '3' },
+    },
+    {
+      name: 'two across',
+      render: (overrides = {}) => (
+        <FeatureGrid
+          features={[
+            {
+              id: 'accessible',
+              title: 'Accessible',
+              description: 'Every component works from the keyboard and a screen reader.',
+              icon: 'visible',
+            },
+            {
+              id: 'languages',
+              title: 'Any language',
+              description:
+                'Every word can be replaced, and layouts flip for right-to-left languages.',
+              icon: 'comment',
+            },
+            {
+              id: 'responsive',
+              title: 'Responsive',
+              description:
+                'Components fit the space they are given, from a phone to a wide screen.',
+              icon: 'device',
+            },
+            {
+              id: 'themes',
+              title: 'Light and dark',
+              description: 'Every look comes in light and dark, and can follow the device.',
+              icon: 'mode-dark',
+            },
+          ]}
+          columns={2}
+          {...overrides}
+        />
+      ),
+      expect: { 'data-columns': '2' },
+    },
+    {
+      name: 'four across',
+      render: (overrides = {}) => (
+        <FeatureGrid
+          features={[
+            {
+              id: 'accessible',
+              title: 'Accessible',
+              description: 'Every component works from the keyboard and a screen reader.',
+              icon: 'visible',
+            },
+            {
+              id: 'languages',
+              title: 'Any language',
+              description:
+                'Every word can be replaced, and layouts flip for right-to-left languages.',
+              icon: 'comment',
+            },
+            {
+              id: 'responsive',
+              title: 'Responsive',
+              description:
+                'Components fit the space they are given, from a phone to a wide screen.',
+              icon: 'device',
+            },
+            {
+              id: 'themes',
+              title: 'Light and dark',
+              description: 'Every look comes in light and dark, and can follow the device.',
+              icon: 'mode-dark',
+            },
+            {
+              id: 'no-build',
+              title: 'No build needed',
+              description: 'A plain HTML page can use the components from a script tag.',
+              icon: 'code',
+            },
+            {
+              id: 'bundles',
+              title: 'Small bundles',
+              description: 'What a product ships is measured against budgets.',
+              icon: 'download',
+            },
+          ]}
+          columns={4}
+          {...overrides}
+        />
+      ),
+      expect: { 'data-columns': '4' },
+    },
+    {
+      name: 'no marks — no row is drawn for them',
+      render: (overrides = {}) => (
+        <FeatureGrid
+          features={[
+            {
+              id: 'accessible',
+              title: 'Accessible',
+              description: 'Every component works from the keyboard and a screen reader.',
+            },
+            {
+              id: 'languages',
+              title: 'Any language',
+              description:
+                'Every word can be replaced, and layouts flip for right-to-left languages.',
+            },
+            {
+              id: 'responsive',
+              title: 'Responsive',
+              description:
+                'Components fit the space they are given, from a phone to a wide screen.',
+            },
+            {
+              id: 'themes',
+              title: 'Light and dark',
+              description: 'Every look comes in light and dark, and can follow the device.',
+            },
+            {
+              id: 'no-build',
+              title: 'No build needed',
+              description: 'A plain HTML page can use the components from a script tag.',
+            },
+            {
+              id: 'bundles',
+              title: 'Small bundles',
+              description: 'What a product ships is measured against budgets.',
+            },
+          ]}
+          {...overrides}
+        />
+      ),
+      expect: { 'data-columns': '3' },
+    },
+    {
+      name: 'features that link — a read one between them',
+      render: (overrides = {}) => (
+        <FeatureGrid
+          features={[
+            {
+              id: 'accessible',
+              title: 'Accessible',
+              description: 'Every component works from the keyboard and a screen reader.',
+              icon: 'visible',
+              href: '#accessible',
+            },
+            {
+              id: 'languages',
+              title: 'Any language',
+              description:
+                'Every word can be replaced, and layouts flip for right-to-left languages.',
+              icon: 'comment',
+            },
+            {
+              id: 'responsive',
+              title: 'Responsive',
+              description:
+                'Components fit the space they are given, from a phone to a wide screen.',
+              icon: 'device',
+              href: '#responsive',
+            },
+          ]}
+          {...overrides}
+        />
+      ),
+      expect: { 'data-columns': '3' },
+    },
+    {
+      name: 'long copy and a missing mark',
+      render: (overrides = {}) => (
+        <FeatureGrid
+          features={[
+            {
+              id: 'long',
+              title:
+                'Internationalisation, localisation and right-to-left layouts in every component',
+              description:
+                'Every word a component shows can be replaced with yours, every number and date is written in the reader’s own convention, and every layout flips for Arabic, Hebrew and Persian without a line of code from you.',
+              icon: 'comment',
+            },
+            {
+              id: 'unbroken',
+              title: 'Supercalifragilisticexpialidociously',
+              description: 'A word longer than its column breaks rather than widening it.',
+            },
+            {
+              id: 'short',
+              title: 'Typed',
+              description: 'A wrong value shows as you write it.',
+              icon: 'code-block',
+            },
+          ]}
+          {...overrides}
+        />
+      ),
+      expect: { 'data-columns': '3' },
+    },
+    {
+      name: 'titles at level 3',
+      render: (overrides = {}) => (
+        <FeatureGrid
+          features={[
+            {
+              id: 'accessible',
+              title: 'Accessible',
+              description: 'Every component works from the keyboard and a screen reader.',
+              icon: 'visible',
+            },
+            {
+              id: 'languages',
+              title: 'Any language',
+              description:
+                'Every word can be replaced, and layouts flip for right-to-left languages.',
+              icon: 'comment',
+            },
+            {
+              id: 'responsive',
+              title: 'Responsive',
+              description:
+                'Components fit the space they are given, from a phone to a wide screen.',
+              icon: 'device',
+            },
+          ]}
+          headingLevel={3}
+          {...overrides}
+        />
+      ),
+      expect: { 'data-columns': '3' },
+    },
+    {
+      name: 'empty — the page leaves the section out',
+      render: (overrides = {}) => <FeatureGrid features={[]} {...overrides} />,
+      rendersNothing: true,
     },
   ],
 }

@@ -8,7 +8,7 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { PricingTable } from './PricingTable'
+import { PricingTable, type PricingTableProps } from './PricingTable'
 
 /** PricingTable's entries, the one `entry` names. */
 @Component({
@@ -18,7 +18,44 @@ import { PricingTable } from './PricingTable'
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-pricing-table
-label="PricingTable"
+[plans]="e1()"
+label="Plans"
+[pmOverrides]="overrides()"
+></pm-pricing-table>}
+@case (1) {<pm-pricing-table
+[plans]="e2()"
+label="Plans"
+[pmOverrides]="overrides()"
+></pm-pricing-table>}
+@case (2) {<pm-pricing-table
+[plans]="e3()"
+label="Plans"
+[pmOverrides]="overrides()"
+></pm-pricing-table>}
+@case (3) {<pm-pricing-table
+[plans]="e4()"
+label="Plans"
+[pmOverrides]="overrides()"
+></pm-pricing-table>}
+@case (4) {<pm-pricing-table
+[plans]="e5()"
+label="Plans"
+[pmOverrides]="overrides()"
+></pm-pricing-table>}
+@case (5) {<pm-pricing-table
+[plans]="e6()"
+label="Plans"
+[pmOverrides]="overrides()"
+></pm-pricing-table>}
+@case (6) {<pm-pricing-table
+[plans]="e7()"
+label="Plans"
+[headingLevel]="e8()"
+[pmOverrides]="overrides()"
+></pm-pricing-table>}
+@case (7) {<pm-pricing-table
+[plans]="e9()"
+label="Plans"
 [pmOverrides]="overrides()"
 ></pm-pricing-table>}
 }`,
@@ -26,10 +63,305 @@ label="PricingTable"
 export class PricingTableStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1(): PricingTableProps['plans'] {
+    return [
+      {
+        id: 'free',
+        name: 'Free',
+        price: '$0',
+        period: 'for ever',
+        description: 'For one person trying it out.',
+        features: [
+          { label: 'Three projects' },
+          { label: 'Community support' },
+          { label: 'Single sign-on', included: false },
+        ],
+        action: { label: 'Start for free', onSelect: () => {} },
+      },
+      {
+        id: 'team',
+        name: 'Team',
+        price: '$12',
+        period: 'per seat per month',
+        description: 'For a team that ships together.',
+        features: [
+          { label: 'Unlimited projects' },
+          { label: 'Priority support' },
+          { label: 'Version history for a year' },
+          { label: 'Single sign-on', included: false },
+        ],
+        action: { label: 'Start a trial', onSelect: () => {} },
+        featured: true,
+        badge: 'Most popular',
+      },
+      {
+        id: 'enterprise',
+        name: 'Enterprise',
+        price: 'Custom',
+        description: 'For an organisation with its own rules.',
+        features: [
+          { label: 'Everything in Team' },
+          { label: 'Single sign-on' },
+          { label: 'A named account manager' },
+        ],
+        action: { label: 'Contact sales', onSelect: () => {} },
+      },
+    ]
+  }
+
+  protected e2(): PricingTableProps['plans'] {
+    return [
+      {
+        id: 'free',
+        name: 'Free',
+        price: '$0',
+        period: 'for ever',
+        description: 'For one person trying it out.',
+        features: [
+          { label: 'Three projects' },
+          { label: 'Community support' },
+          { label: 'Single sign-on', included: false },
+        ],
+        action: { label: 'Start for free', href: '#free' },
+      },
+      {
+        id: 'team',
+        name: 'Team',
+        price: '$12',
+        period: 'per seat per month',
+        description: 'For a team that ships together.',
+        features: [
+          { label: 'Unlimited projects' },
+          { label: 'Priority support' },
+          { label: 'Version history for a year' },
+          { label: 'Single sign-on', included: false },
+        ],
+        action: { label: 'Start a trial', href: '#team' },
+        featured: true,
+        badge: 'Most popular',
+      },
+      {
+        id: 'enterprise',
+        name: 'Enterprise',
+        price: 'Custom',
+        description: 'For an organisation with its own rules.',
+        features: [
+          { label: 'Everything in Team' },
+          { label: 'Single sign-on' },
+          { label: 'A named account manager' },
+        ],
+        action: { label: 'Contact sales', href: '#enterprise' },
+      },
+    ]
+  }
+
+  protected e3(): PricingTableProps['plans'] {
+    return [
+      {
+        id: 'free',
+        name: 'Free',
+        price: '$0',
+        period: 'for ever',
+        description: 'For one person trying it out.',
+        features: [
+          { label: 'Three projects' },
+          { label: 'Community support' },
+          { label: 'Single sign-on', included: false },
+        ],
+        action: { label: 'Start for free', onSelect: () => {} },
+      },
+      {
+        id: 'team',
+        name: 'Team',
+        price: '$12',
+        period: 'per seat per month',
+        description: 'For a team that ships together.',
+        features: [
+          { label: 'Unlimited projects' },
+          { label: 'Priority support' },
+          { label: 'Version history for a year' },
+          { label: 'Single sign-on', included: false },
+        ],
+        action: { label: 'Start a trial', onSelect: () => {} },
+        featured: true,
+        badge: 'Most popular',
+      },
+    ]
+  }
+
+  protected e4(): PricingTableProps['plans'] {
+    return [
+      {
+        id: 'free',
+        name: 'Free',
+        price: '$0',
+        period: 'for ever',
+        description: 'For one person trying it out.',
+        features: [
+          { label: 'Three projects' },
+          { label: 'Community support' },
+          { label: 'Single sign-on', included: false },
+        ],
+        action: { label: 'Start for free', onSelect: () => {} },
+      },
+      {
+        id: 'team',
+        name: 'Team',
+        price: '$12',
+        period: 'per seat per month',
+        description: 'For a team that ships together.',
+        features: [
+          { label: 'Unlimited projects' },
+          { label: 'Priority support' },
+          { label: 'Version history for a year' },
+          { label: 'Single sign-on', included: false },
+        ],
+        action: { label: 'Start a trial', onSelect: () => {} },
+        featured: true,
+        badge: 'Most popular',
+      },
+      {
+        id: 'business',
+        name: 'Business',
+        price: '$24',
+        period: 'per seat per month',
+        description: 'For several teams.',
+        features: [{ label: 'Everything in Team' }, { label: 'Audit log' }],
+        action: { label: 'Start a trial', onSelect: () => {} },
+      },
+      {
+        id: 'enterprise',
+        name: 'Enterprise',
+        price: 'Custom',
+        description: 'For an organisation with its own rules.',
+        features: [
+          { label: 'Everything in Team' },
+          { label: 'Single sign-on' },
+          { label: 'A named account manager' },
+        ],
+        action: { label: 'Contact sales', onSelect: () => {} },
+      },
+    ]
+  }
+
+  protected e5(): PricingTableProps['plans'] {
+    return [
+      { id: 'basic', name: 'Basic', price: '$5' },
+      {
+        id: 'plus',
+        name: 'Plus',
+        price: '$9',
+        period: 'per month',
+        features: [{ label: 'Everything in Basic' }, { label: 'Exports' }],
+        action: { label: 'Choose Plus', onSelect: () => {} },
+      },
+    ]
+  }
+
+  protected e6(): PricingTableProps['plans'] {
+    return [
+      {
+        id: 'starter',
+        name: 'Starter',
+        price: '$9',
+        period: 'per month',
+        features: [{ label: 'Five projects' }],
+        action: { label: 'Start', onSelect: () => {} },
+      },
+      {
+        id: 'professional',
+        name: 'Professional services and consulting partnership',
+        price: '¥1,234,567,890',
+        period: 'per seat per month, billed yearly, before the tax your country charges',
+        description:
+          'For an agency that builds for several clients at once and needs every one of them kept apart.',
+        features: [
+          {
+            label:
+              'Unlimited client workspaces, each with its own members, its own billing and its own audit log',
+          },
+          { label: 'Supercalifragilisticexpialidociously-long-feature-name' },
+        ],
+        action: { label: 'Talk to the partnerships team', onSelect: () => {} },
+        featured: true,
+        badge: 'Recommended for agencies',
+      },
+    ]
+  }
+
+  protected e7(): PricingTableProps['plans'] {
+    return [
+      {
+        id: 'free',
+        name: 'Free',
+        price: '$0',
+        period: 'for ever',
+        description: 'For one person trying it out.',
+        features: [
+          { label: 'Three projects' },
+          { label: 'Community support' },
+          { label: 'Single sign-on', included: false },
+        ],
+        action: { label: 'Start for free', onSelect: () => {} },
+      },
+      {
+        id: 'team',
+        name: 'Team',
+        price: '$12',
+        period: 'per seat per month',
+        description: 'For a team that ships together.',
+        features: [
+          { label: 'Unlimited projects' },
+          { label: 'Priority support' },
+          { label: 'Version history for a year' },
+          { label: 'Single sign-on', included: false },
+        ],
+        action: { label: 'Start a trial', onSelect: () => {} },
+        featured: true,
+        badge: 'Most popular',
+      },
+      {
+        id: 'enterprise',
+        name: 'Enterprise',
+        price: 'Custom',
+        description: 'For an organisation with its own rules.',
+        features: [
+          { label: 'Everything in Team' },
+          { label: 'Single sign-on' },
+          { label: 'A named account manager' },
+        ],
+        action: { label: 'Contact sales', onSelect: () => {} },
+      },
+    ]
+  }
+
+  protected e8(): PricingTableProps['headingLevel'] {
+    return 3
+  }
+
+  protected e9(): PricingTableProps['plans'] {
+    return []
+  }
 }
 
 export const states: ComponentStates = {
   component: 'PricingTable',
   fixture: PricingTableStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    {
+      name: 'three plans — the middle one featured',
+      expect: { 'aria-label': 'Plans', 'data-columns': '3' },
+    },
+    { name: 'actions that open pages', expect: { 'data-columns': '3' } },
+    { name: 'two plans', expect: { 'data-columns': '2' } },
+    { name: 'four plans', expect: { 'data-columns': '4' } },
+    {
+      name: 'optional parts left out — no badge, description, period, features or action',
+      expect: { 'data-columns': '2' },
+    },
+    { name: 'long copy', expect: { 'data-columns': '2' } },
+    { name: 'names at level 3', expect: { 'data-columns': '3' } },
+    { name: 'empty — the page leaves the section out', rendersNothing: true },
+  ],
 }

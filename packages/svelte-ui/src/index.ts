@@ -255,7 +255,12 @@ export type { ErrorSummaryError, ErrorSummaryProps } from './structure/ErrorSumm
 export { default as EventCalendar } from './structure/EventCalendar.svelte'
 export type { EventCalendarProps } from './structure/EventCalendar.svelte'
 export { default as FeatureGrid } from './structure/FeatureGrid.svelte'
-export type { FeatureGridProps } from './structure/FeatureGrid.svelte'
+export type {
+  FeatureGridColumns,
+  FeatureGridHeadingLevel,
+  FeatureGridItem,
+  FeatureGridProps,
+} from './structure/FeatureGrid.svelte'
 export { default as FileUpload } from './controls/FileUpload.svelte'
 export type {
   FileUploadItem,
@@ -377,7 +382,13 @@ export type { PlanMessages, PlanProps, PlanStatus, PlanStep } from './ai/Plan.sv
 export { default as Popover } from './overlays/Popover.svelte'
 export type { PopoverAlign, PopoverProps, PopoverSide } from './overlays/Popover.svelte'
 export { default as PricingTable } from './structure/PricingTable.svelte'
-export type { PricingTableProps } from './structure/PricingTable.svelte'
+export type {
+  PricingAction,
+  PricingFeature,
+  PricingPlan,
+  PricingTableHeadingLevel,
+  PricingTableProps,
+} from './structure/PricingTable.svelte'
 export { default as Progress } from './structure/Progress.svelte'
 export type { ProgressProps, ProgressShape, ProgressTone } from './structure/Progress.svelte'
 export { default as PromptInput } from './ai/PromptInput.svelte'

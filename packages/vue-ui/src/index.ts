@@ -251,7 +251,12 @@ export type { ErrorSummaryError, ErrorSummaryProps } from './structure/ErrorSumm
 export { default as EventCalendar } from './structure/EventCalendar.vue'
 export type { EventCalendarProps } from './structure/EventCalendar.vue'
 export { default as FeatureGrid } from './structure/FeatureGrid.vue'
-export type { FeatureGridProps } from './structure/FeatureGrid.vue'
+export type {
+  FeatureGridColumns,
+  FeatureGridHeadingLevel,
+  FeatureGridItem,
+  FeatureGridProps,
+} from './structure/FeatureGrid.vue'
 export { default as FileUpload } from './controls/FileUpload.vue'
 export type { FileUploadItem, FileUploadProps, FileUploadStatus } from './controls/FileUpload.vue'
 export { default as FilterBar } from './structure/FilterBar.vue'
@@ -365,7 +370,13 @@ export type { PlanMessages, PlanProps, PlanStatus, PlanStep } from './ai/Plan.vu
 export { default as Popover } from './overlays/Popover.vue'
 export type { PopoverAlign, PopoverProps, PopoverSide } from './overlays/Popover.vue'
 export { default as PricingTable } from './structure/PricingTable.vue'
-export type { PricingTableProps } from './structure/PricingTable.vue'
+export type {
+  PricingAction,
+  PricingFeature,
+  PricingPlan,
+  PricingTableHeadingLevel,
+  PricingTableProps,
+} from './structure/PricingTable.vue'
 export { default as Progress } from './structure/Progress.vue'
 export type { ProgressProps, ProgressShape, ProgressTone } from './structure/Progress.vue'
 export { default as PromptInput } from './ai/PromptInput.vue'
