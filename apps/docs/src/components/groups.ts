@@ -26,6 +26,7 @@ export const GROUPS: Record<Tier, readonly MemberGroup[]> = {
       members: [
         'Button',
         'SplitButton',
+        'Toolbar',
         'Link',
         'CopyButton',
         'AvatarButton',

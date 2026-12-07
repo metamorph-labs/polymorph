@@ -70,9 +70,10 @@ fold control), clear, count.
 
 All controls `sm` (conventions: filters never compete with the page's primary).
 
-**This is the vocabulary's toolbar.** Container-first responsiveness (`docs/layout.md`) says
-toolbars wrap. There is no "Toolbar" member; this is the row the rule refers to. An `Inline`
-with `wrap` uses one gap for both axes. Below the `36rem` container threshold, wrapping no
+**This is the vocabulary's filter row.** Container-first responsiveness (`docs/layout.md`) says
+a row of controls wraps, and this is the row of fields the rule refers to. A row of commands
+that keeps one line is a `Toolbar` (`toolbar.md`), which moves what does not fit into a Menu.
+An `Inline` with `wrap` uses one gap for both axes. Below the `36rem` container threshold, wrapping no
 longer helps and each cluster takes its own line. `36rem` is a rem literal with a comment,
 because a breakpoint is geometry, not theme. PageHeader's title/actions row and ListPage's
 filter row already wrap and need nothing extra. The narrow rule is written `.bar > * > *` and

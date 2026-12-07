@@ -17,6 +17,8 @@ export const BLURBS: Readonly<Record<string, string>> = {
     'Puts a person’s picture or initials on a button, usually to open their account menu.',
   SplitButton:
     'Runs the usual action in one press, with a small menu beside it for close variations.',
+  Toolbar:
+    'A row of commands, like bold and italic above a document, with the extras tucked into a menu.',
   Input: 'A box for typing a single line of text, such as a name or an email address.',
   NumberInput: 'Holds an exact number, shows it neatly formatted and steps it up or down.',
   Select: 'A drop-down for picking one option from a fixed list.',
