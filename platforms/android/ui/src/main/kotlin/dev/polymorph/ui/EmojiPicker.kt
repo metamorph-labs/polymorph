@@ -50,6 +50,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -99,26 +100,35 @@ object PMEmojiPicker : PMEmojiPickerRendering {
         val categories = categories(props.categories, words)
         var shown by remember { mutableStateOf<String?>(null) }
         val current = categories.firstOrNull { it.id == shown } ?: categories.firstOrNull() ?: return
+        val pitch = maxOf(theme.defaultDensity.controlHeight.sm, theme.defaultDensity.hitTarget).dp
 
-        Column(
-            Modifier
-                .pmMember("EmojiPicker", mapOf("category" to current.id, "categories" to "${categories.size}"))
-                .semantics {
-                    contentDescription = props.label
-                    isTraversalGroup = true
-                },
-            verticalArrangement = Arrangement.spacedBy(space.s2),
-        ) {
-            if (categories.size > 1) Tabs(categories, current, words.categories) { shown = it }
-            Column(verticalArrangement = Arrangement.spacedBy(space.s1)) {
-                Text(
-                    text = current.label,
-                    style = theme.text.xs.textStyle,
-                    color = theme.colors.textMuted.color,
-                    modifier = Modifier.padding(horizontal = space.s2).semantics { heading() },
-                )
-                // A category change shows its grid from the top.
-                key(current.id) { Grid(current.emojis, props.onSelect) }
+        // The picker is as wide as its grid, which holds `PMRecipe.emojiPickerColumns`
+        // hit targets to a row, or as many as the width holds. The tabs and their rule
+        // take that width and scroll sideways within it.
+        BoxWithConstraints {
+            val fits = if (maxWidth == Dp.Infinity) PMRecipe.emojiPickerColumns else (maxWidth / pitch).toInt()
+            val across = fits.coerceIn(1, PMRecipe.emojiPickerColumns)
+            Column(
+                Modifier
+                    .width(pitch * across)
+                    .pmMember("EmojiPicker", mapOf("category" to current.id, "categories" to "${categories.size}"))
+                    .semantics {
+                        contentDescription = props.label
+                        isTraversalGroup = true
+                    },
+                verticalArrangement = Arrangement.spacedBy(space.s2),
+            ) {
+                if (categories.size > 1) Tabs(categories, current, words.categories) { shown = it }
+                Column(verticalArrangement = Arrangement.spacedBy(space.s1)) {
+                    Text(
+                        text = current.label,
+                        style = theme.text.xs.textStyle,
+                        color = theme.colors.textMuted.color,
+                        modifier = Modifier.padding(horizontal = space.s2).semantics { heading() },
+                    )
+                    // A category change shows its grid from the top.
+                    key(current.id) { Grid(current.emojis, across, pitch, props.onSelect) }
+                }
             }
         }
     }
@@ -130,8 +140,9 @@ object PMEmojiPicker : PMEmojiPickerRendering {
         val rule = theme.colors.borderSubtle.color
         Row(
             Modifier
+                .fillMaxWidth()
                 .semantics { contentDescription = name }
-                // The rule under the row, the width of what the row shows.
+                // The rule under the row, the picker's width.
                 .drawBehind {
                     val width = PMGeometry.hairline.toPx()
                     drawLine(rule, Offset(0f, size.height - width / 2), Offset(size.width, size.height - width / 2), strokeWidth = width)
@@ -169,38 +180,32 @@ object PMEmojiPicker : PMEmojiPickerRendering {
     }
 
     /**
-     * The emoji, as many to a row as the width holds up to
-     * `PMRecipe.emojiPickerColumns`, scrolling past `PMRecipe.emojiPickerRows`
-     * rows.
+     * The emoji, `across` to a row, each in a `pitch` square, scrolling past
+     * `PMRecipe.emojiPickerRows` rows.
      */
     @Composable
-    private fun Grid(emojis: List<String>, onSelect: ((String) -> Unit)?) {
+    private fun Grid(emojis: List<String>, across: Int, pitch: Dp, onSelect: ((String) -> Unit)?) {
         val theme = PM.theme
-        val pitch = maxOf(theme.defaultDensity.controlHeight.sm, theme.defaultDensity.hitTarget).dp
-        BoxWithConstraints {
-            val fits = if (maxWidth == Dp.Infinity) PMRecipe.emojiPickerColumns else (maxWidth / pitch).toInt()
-            val across = fits.coerceIn(1, PMRecipe.emojiPickerColumns)
-            val rows = ceil(emojis.size.toFloat() / across)
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(across),
-                state = rememberLazyGridState(),
-                modifier = Modifier.width(pitch * across).height(pitch * min(rows, PMRecipe.emojiPickerRows)),
-            ) {
-                items(emojis, key = { it }) { emoji ->
-                    Cell(
-                        glyph = emoji,
-                        style = theme.text.lg,
-                        selected = null,
-                        modifier = { interaction ->
-                            Modifier.clickable(
-                                interactionSource = interaction,
-                                indication = null,
-                                role = Role.Button,
-                                onClick = { onSelect?.invoke(emoji) },
-                            )
-                        },
-                    )
-                }
+        val rows = ceil(emojis.size.toFloat() / across)
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(across),
+            state = rememberLazyGridState(),
+            modifier = Modifier.width(pitch * across).height(pitch * min(rows, PMRecipe.emojiPickerRows)),
+        ) {
+            items(emojis, key = { it }) { emoji ->
+                Cell(
+                    glyph = emoji,
+                    style = theme.text.lg,
+                    selected = null,
+                    modifier = { interaction ->
+                        Modifier.clickable(
+                            interactionSource = interaction,
+                            indication = null,
+                            role = Role.Button,
+                            onClick = { onSelect?.invoke(emoji) },
+                        )
+                    },
+                )
             }
         }
     }
