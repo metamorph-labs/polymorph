@@ -1,4 +1,4 @@
-import { Heading, Hero, Link, Stack, Tabs, Text } from '@polymorph/react-ui'
+import { Heading, Hero, Icon, Link, Stack, Tabs, Text } from '@polymorph/react-ui'
 import type { ReactNode } from 'react'
 
 import { AgentAccessible } from '../home/AgentAccessible'
@@ -47,7 +47,8 @@ function Section({
 }: {
   id?: string
   title: string
-  lede?: string
+  /** The line under the title. Content rather than a string, so it can show a control's icon. */
+  lede?: ReactNode
   children: ReactNode
 }) {
   return (
@@ -93,7 +94,12 @@ export function HomePage() {
       <Section
         id="demos"
         title="See what agents can build on Polymorph"
-        lede="These are demo apps, each one built by an agent from Polymorph’s components and wearing its own look. Try them to get a feel for what you can make."
+        lede={
+          <>
+            These are demo apps built entirely by agents using Polymorph. You can try them out and
+            use <Icon name="droplet" label="the droplet button" /> to change the design system.
+          </>
+        }
       >
         <DemoSwitcher />
       </Section>
