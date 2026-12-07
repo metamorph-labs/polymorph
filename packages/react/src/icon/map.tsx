@@ -18,6 +18,7 @@ import {
   Bold,
   Brain,
   Calendar,
+  Captions,
   Check,
   ChevronDown,
   ChevronLeft,
@@ -61,9 +62,11 @@ import {
   LogOut,
   Mail,
   MapPin,
+  Maximize,
   Menu,
   MessageSquare,
   Mic,
+  Minimize,
   Minus,
   Monitor,
   Moon,
@@ -106,6 +109,8 @@ import {
   Upload,
   User,
   Users,
+  Volume2,
+  VolumeX,
   X,
   type IconNode,
 } from 'lucide'
@@ -170,6 +175,13 @@ export const ICON_MAP: Record<IconRole, Glyph> = {
   // source.
   run: Play,
   pause: Pause,
+  // A video's controls: its sound on and off, its captions, and filling the screen and leaving it
+  // (VideoPlayer).
+  volume: Volume2,
+  muted: VolumeX,
+  captions: Captions,
+  fullscreen: Maximize,
+  'fullscreen-exit': Minimize,
   undo: Undo2,
   connect: Plug,
   // An action the agent takes in a browser window the person is watching.

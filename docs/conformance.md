@@ -107,7 +107,7 @@ The closed lists are data in `packages/registry/src/behaviour.ts`:
 
 | List | Values |
 | --- | --- |
-| Keys | `Enter`, `Space`, `Escape`, `Tab`, `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`, `Home`, `End`, `PageUp`, `PageDown`, `Backspace`, `Delete`, `F8`, `F10` |
+| Keys | `Enter`, `Space`, `Escape`, `Tab`, `ArrowUp`, `ArrowDown`, `ArrowLeft`, `ArrowRight`, `Home`, `End`, `PageUp`, `PageDown`, `Backspace`, `Delete`, `F8`, `F10`, and a lower-case letter (`k`, VideoPlayer's play and pause) |
 | Modifiers | `Shift`, `Control`, `Alt`, `Meta`, written before the key and joined with `+`: `Shift+Tab`, `Alt+ArrowDown` |
 | Key effects | `opens`, `closes`, `activates`, `moves-focus-next`, `moves-focus-previous`, `moves-focus-first`, `moves-focus-last`, `selects`, `clears`, `commits`, `increments`, `decrements`, `focuses`, `nothing` |
 | Click effects | `activates` |

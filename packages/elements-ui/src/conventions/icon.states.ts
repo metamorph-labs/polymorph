@@ -87,6 +87,11 @@ export const states: ComponentStates = {
   <poly-icon name="link" label="link"></poly-icon>
   <poly-icon name="run" label="run"></poly-icon>
   <poly-icon name="pause" label="pause"></poly-icon>
+  <poly-icon name="volume" label="volume"></poly-icon>
+  <poly-icon name="muted" label="muted"></poly-icon>
+  <poly-icon name="captions" label="captions"></poly-icon>
+  <poly-icon name="fullscreen" label="fullscreen"></poly-icon>
+  <poly-icon name="fullscreen-exit" label="fullscreen-exit"></poly-icon>
   <poly-icon name="undo" label="undo"></poly-icon>
   <poly-icon name="connect" label="connect"></poly-icon>
   <poly-icon name="click" label="click"></poly-icon>

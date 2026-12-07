@@ -122,6 +122,8 @@ export const BLURBS: Readonly<Record<string, string>> = {
     'A round picture or initials that show who a person or workspace is, and whether they are online.',
   Image: 'A picture that keeps its space while it loads and shows a fallback if it fails.',
   AudioPlayer: 'Plays one recording, such as a voice message, with a bar to move through it.',
+  VideoPlayer:
+    'Plays one video, such as a how-to, with captions and a bar that steps aside while you watch.',
   Separator: 'A thin line between pieces of content, for when spacing alone is not enough.',
   Kbd: 'Draws a key as it looks on a keyboard, for showing shortcuts in help and menus.',
   Spinner: 'Tells people something is loading when nobody knows how long it will take.',

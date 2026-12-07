@@ -8,17 +8,68 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { VideoPlayer } from './VideoPlayer'
+import { Grid, type GridProps } from '../layout/Grid'
+import { VideoPlayer, type VideoPlayerProps } from './VideoPlayer'
 
 /** VideoPlayer's entries, the one `entry` names. */
 @Component({
   selector: 'pm-video-player-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [VideoPlayer, Overrides],
+  imports: [Grid, VideoPlayer, Overrides],
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-video-player
-label="VideoPlayer"
+src="data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAANIEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEnTbuMU6uEHFO7a1OsggMy7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuMS4xMDBXQYxMYXZmNjEuMS4xMDBEiYhAt3AAAAAAABZUrmvMrgEAAAAAAABD14EBc8WIE1OsMHFdBVScgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4Q7msoA4JSwgWC6gTaagQJVsIhVt4ECVbiBAhJUw2f6c3OfY8CAZ8iZRaOHRU5DT0RFUkSHjExhdmY2MS4xLjEwMHNz1WPAi2PFiBNTrDBxXQVUZ8igRaOHRU5DT0RFUkSHk0xhdmM2MS4zLjEwMCBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjA2LjAwMDAwMDAwMAAfQ7Z1QYbngQCjQKqBAACAEAkAnQEqYAA2AAEHCIWFiJmEiAYCAuOGu/mf4gbFjwG6Ps/7wH8B/AHUA8//dmf9g/gIgkIDmcgM5XH6Axnth/sKJ3LsC7BecPHpLBwWwJUAAP7+R1D/+5xA8fDbFu7Iz8ORFZvHQwJlLSxrP8m5FzndAAXc/0qZ/ttV7DibLIigEaHqua7M6vS8ZOzP5zWkIfxG/CzZ0scDftslNsTv8p9qVcf58KOmgQPoALECAAcQ7AAYB2/wNQJh5oAB9skp2rST5P7tjbUjqm+EfgCjpYEH0ACRAgAHEOwAGAAZNAf0AAGZMnMPKoJwRP7tjbUjqm+EfgCjpoELuACxAgAHEOwAGAAZNf/0AAJalnb5ms0oRUD+7Y21I6pvhH4Ao7aBD6AAEQMABxDsABgIANKR9BbcAVGSrQQ32i1drMFo/u2NtHg5ig+vHXxAlDFxrfbyAAAAAACjpYETiACxAgAHEOwAGAAZOA/0AAM63pvPp4yqDcz+7Y20eDmKCKAcU7trkbuPs4EAt4r3gQHxggGm8IED"
+poster="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%231e3a60%22%2F%3E%3Crect%20y%3D%22112%22%20width%3D%22320%22%20height%3D%2228%22%20fill%3D%22%23406896%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2240%22%20width%3D%2254%22%20height%3D%2254%22%20fill%3D%22%23ecb040%22%2F%3E%3C%2Fsvg%3E"
+[duration]="e1()"
+label="Walkthrough: setting up billing"
+[pmOverrides]="overrides()"
+></pm-video-player>}
+@case (1) {<pm-video-player
+src="data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAANIEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEnTbuMU6uEHFO7a1OsggMy7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuMS4xMDBXQYxMYXZmNjEuMS4xMDBEiYhAt3AAAAAAABZUrmvMrgEAAAAAAABD14EBc8WIE1OsMHFdBVScgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4Q7msoA4JSwgWC6gTaagQJVsIhVt4ECVbiBAhJUw2f6c3OfY8CAZ8iZRaOHRU5DT0RFUkSHjExhdmY2MS4xLjEwMHNz1WPAi2PFiBNTrDBxXQVUZ8igRaOHRU5DT0RFUkSHk0xhdmM2MS4zLjEwMCBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjA2LjAwMDAwMDAwMAAfQ7Z1QYbngQCjQKqBAACAEAkAnQEqYAA2AAEHCIWFiJmEiAYCAuOGu/mf4gbFjwG6Ps/7wH8B/AHUA8//dmf9g/gIgkIDmcgM5XH6Axnth/sKJ3LsC7BecPHpLBwWwJUAAP7+R1D/+5xA8fDbFu7Iz8ORFZvHQwJlLSxrP8m5FzndAAXc/0qZ/ttV7DibLIigEaHqua7M6vS8ZOzP5zWkIfxG/CzZ0scDftslNsTv8p9qVcf58KOmgQPoALECAAcQ7AAYB2/wNQJh5oAB9skp2rST5P7tjbUjqm+EfgCjpYEH0ACRAgAHEOwAGAAZNAf0AAGZMnMPKoJwRP7tjbUjqm+EfgCjpoELuACxAgAHEOwAGAAZNf/0AAJalnb5ms0oRUD+7Y21I6pvhH4Ao7aBD6AAEQMABxDsABgIANKR9BbcAVGSrQQ32i1drMFo/u2NtHg5ig+vHXxAlDFxrfbyAAAAAACjpYETiACxAgAHEOwAGAAZOA/0AAM63pvPp4yqDcz+7Y20eDmKCKAcU7trkbuPs4EAt4r3gQHxggGm8IED"
+label="Screen recording, ticket 4182"
+[pmOverrides]="overrides()"
+></pm-video-player>}
+@case (2) {<pm-video-player
+src="data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAANIEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEnTbuMU6uEHFO7a1OsggMy7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuMS4xMDBXQYxMYXZmNjEuMS4xMDBEiYhAt3AAAAAAABZUrmvMrgEAAAAAAABD14EBc8WIE1OsMHFdBVScgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4Q7msoA4JSwgWC6gTaagQJVsIhVt4ECVbiBAhJUw2f6c3OfY8CAZ8iZRaOHRU5DT0RFUkSHjExhdmY2MS4xLjEwMHNz1WPAi2PFiBNTrDBxXQVUZ8igRaOHRU5DT0RFUkSHk0xhdmM2MS4zLjEwMCBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjA2LjAwMDAwMDAwMAAfQ7Z1QYbngQCjQKqBAACAEAkAnQEqYAA2AAEHCIWFiJmEiAYCAuOGu/mf4gbFjwG6Ps/7wH8B/AHUA8//dmf9g/gIgkIDmcgM5XH6Axnth/sKJ3LsC7BecPHpLBwWwJUAAP7+R1D/+5xA8fDbFu7Iz8ORFZvHQwJlLSxrP8m5FzndAAXc/0qZ/ttV7DibLIigEaHqua7M6vS8ZOzP5zWkIfxG/CzZ0scDftslNsTv8p9qVcf58KOmgQPoALECAAcQ7AAYB2/wNQJh5oAB9skp2rST5P7tjbUjqm+EfgCjpYEH0ACRAgAHEOwAGAAZNAf0AAGZMnMPKoJwRP7tjbUjqm+EfgCjpoELuACxAgAHEOwAGAAZNf/0AAJalnb5ms0oRUD+7Y21I6pvhH4Ao7aBD6AAEQMABxDsABgIANKR9BbcAVGSrQQ32i1drMFo/u2NtHg5ig+vHXxAlDFxrfbyAAAAAACjpYETiACxAgAHEOwAGAAZOA/0AAM63pvPp4yqDcz+7Y20eDmKCKAcU7trkbuPs4EAt4r3gQHxggGm8IED"
+poster="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%231e3a60%22%2F%3E%3Crect%20y%3D%22112%22%20width%3D%22320%22%20height%3D%2228%22%20fill%3D%22%23406896%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2240%22%20width%3D%2254%22%20height%3D%2254%22%20fill%3D%22%23ecb040%22%2F%3E%3C%2Fsvg%3E"
+[duration]="e2()"
+[tracks]="e3()"
+locale="en-US"
+label="Lesson 1: billing"
+[pmOverrides]="overrides()"
+></pm-video-player>}
+@case (3) {<pm-video-player
+src="data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAANIEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEnTbuMU6uEHFO7a1OsggMy7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuMS4xMDBXQYxMYXZmNjEuMS4xMDBEiYhAt3AAAAAAABZUrmvMrgEAAAAAAABD14EBc8WIE1OsMHFdBVScgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4Q7msoA4JSwgWC6gTaagQJVsIhVt4ECVbiBAhJUw2f6c3OfY8CAZ8iZRaOHRU5DT0RFUkSHjExhdmY2MS4xLjEwMHNz1WPAi2PFiBNTrDBxXQVUZ8igRaOHRU5DT0RFUkSHk0xhdmM2MS4zLjEwMCBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjA2LjAwMDAwMDAwMAAfQ7Z1QYbngQCjQKqBAACAEAkAnQEqYAA2AAEHCIWFiJmEiAYCAuOGu/mf4gbFjwG6Ps/7wH8B/AHUA8//dmf9g/gIgkIDmcgM5XH6Axnth/sKJ3LsC7BecPHpLBwWwJUAAP7+R1D/+5xA8fDbFu7Iz8ORFZvHQwJlLSxrP8m5FzndAAXc/0qZ/ttV7DibLIigEaHqua7M6vS8ZOzP5zWkIfxG/CzZ0scDftslNsTv8p9qVcf58KOmgQPoALECAAcQ7AAYB2/wNQJh5oAB9skp2rST5P7tjbUjqm+EfgCjpYEH0ACRAgAHEOwAGAAZNAf0AAGZMnMPKoJwRP7tjbUjqm+EfgCjpoELuACxAgAHEOwAGAAZNf/0AAJalnb5ms0oRUD+7Y21I6pvhH4Ao7aBD6AAEQMABxDsABgIANKR9BbcAVGSrQQ32i1drMFo/u2NtHg5ig+vHXxAlDFxrfbyAAAAAACjpYETiACxAgAHEOwAGAAZOA/0AAM63pvPp4yqDcz+7Y20eDmKCKAcU7trkbuPs4EAt4r3gQHxggGm8IED"
+poster="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%231e3a60%22%2F%3E%3Crect%20y%3D%22112%22%20width%3D%22320%22%20height%3D%2228%22%20fill%3D%22%23406896%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2240%22%20width%3D%2254%22%20height%3D%2254%22%20fill%3D%22%23ecb040%22%2F%3E%3C%2Fsvg%3E"
+[duration]="e4()"
+[tracks]="e5()"
+label="Lektion 1: Abrechnung"
+locale="de-DE"
+[messages]="e6()"
+[pmOverrides]="overrides()"
+></pm-video-player>}
+@case (4) {<pm-grid
+[columns]="e10()"
+[gap]="e11()"
+><pm-video-player
+src="data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAANIEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEnTbuMU6uEHFO7a1OsggMy7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuMS4xMDBXQYxMYXZmNjEuMS4xMDBEiYhAt3AAAAAAABZUrmvMrgEAAAAAAABD14EBc8WIE1OsMHFdBVScgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4Q7msoA4JSwgWC6gTaagQJVsIhVt4ECVbiBAhJUw2f6c3OfY8CAZ8iZRaOHRU5DT0RFUkSHjExhdmY2MS4xLjEwMHNz1WPAi2PFiBNTrDBxXQVUZ8igRaOHRU5DT0RFUkSHk0xhdmM2MS4zLjEwMCBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjA2LjAwMDAwMDAwMAAfQ7Z1QYbngQCjQKqBAACAEAkAnQEqYAA2AAEHCIWFiJmEiAYCAuOGu/mf4gbFjwG6Ps/7wH8B/AHUA8//dmf9g/gIgkIDmcgM5XH6Axnth/sKJ3LsC7BecPHpLBwWwJUAAP7+R1D/+5xA8fDbFu7Iz8ORFZvHQwJlLSxrP8m5FzndAAXc/0qZ/ttV7DibLIigEaHqua7M6vS8ZOzP5zWkIfxG/CzZ0scDftslNsTv8p9qVcf58KOmgQPoALECAAcQ7AAYB2/wNQJh5oAB9skp2rST5P7tjbUjqm+EfgCjpYEH0ACRAgAHEOwAGAAZNAf0AAGZMnMPKoJwRP7tjbUjqm+EfgCjpoELuACxAgAHEOwAGAAZNf/0AAJalnb5ms0oRUD+7Y21I6pvhH4Ao7aBD6AAEQMABxDsABgIANKR9BbcAVGSrQQ32i1drMFo/u2NtHg5ig+vHXxAlDFxrfbyAAAAAACjpYETiACxAgAHEOwAGAAZOA/0AAM63pvPp4yqDcz+7Y20eDmKCKAcU7trkbuPs4EAt4r3gQHxggGm8IED"
+[aspectRatio]="e7()"
+[duration]="e8()"
+label="Screen recording, ticket 4182"
+[pmOverrides]="overrides()"
+></pm-video-player>
+<pm-video-player
+src="data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAANIEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEnTbuMU6uEHFO7a1OsggMy7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuMS4xMDBXQYxMYXZmNjEuMS4xMDBEiYhAt3AAAAAAABZUrmvMrgEAAAAAAABD14EBc8WIE1OsMHFdBVScgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4Q7msoA4JSwgWC6gTaagQJVsIhVt4ECVbiBAhJUw2f6c3OfY8CAZ8iZRaOHRU5DT0RFUkSHjExhdmY2MS4xLjEwMHNz1WPAi2PFiBNTrDBxXQVUZ8igRaOHRU5DT0RFUkSHk0xhdmM2MS4zLjEwMCBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjA2LjAwMDAwMDAwMAAfQ7Z1QYbngQCjQKqBAACAEAkAnQEqYAA2AAEHCIWFiJmEiAYCAuOGu/mf4gbFjwG6Ps/7wH8B/AHUA8//dmf9g/gIgkIDmcgM5XH6Axnth/sKJ3LsC7BecPHpLBwWwJUAAP7+R1D/+5xA8fDbFu7Iz8ORFZvHQwJlLSxrP8m5FzndAAXc/0qZ/ttV7DibLIigEaHqua7M6vS8ZOzP5zWkIfxG/CzZ0scDftslNsTv8p9qVcf58KOmgQPoALECAAcQ7AAYB2/wNQJh5oAB9skp2rST5P7tjbUjqm+EfgCjpYEH0ACRAgAHEOwAGAAZNAf0AAGZMnMPKoJwRP7tjbUjqm+EfgCjpoELuACxAgAHEOwAGAAZNf/0AAJalnb5ms0oRUD+7Y21I6pvhH4Ao7aBD6AAEQMABxDsABgIANKR9BbcAVGSrQQ32i1drMFo/u2NtHg5ig+vHXxAlDFxrfbyAAAAAACjpYETiACxAgAHEOwAGAAZOA/0AAM63pvPp4yqDcz+7Y20eDmKCKAcU7trkbuPs4EAt4r3gQHxggGm8IED"
+poster="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%231e3a60%22%2F%3E%3Crect%20y%3D%22112%22%20width%3D%22320%22%20height%3D%2228%22%20fill%3D%22%23406896%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2240%22%20width%3D%2254%22%20height%3D%2254%22%20fill%3D%22%23ecb040%22%2F%3E%3C%2Fsvg%3E"
+[duration]="e9()"
+label="Walkthrough: invoices"
+></pm-video-player></pm-grid>}
+@case (5) {<pm-video-player
+[src]="e12()"
+poster="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%231e3a60%22%2F%3E%3Crect%20y%3D%22112%22%20width%3D%22320%22%20height%3D%2228%22%20fill%3D%22%23406896%22%2F%3E%3Crect%20x%3D%2226%22%20y%3D%2240%22%20width%3D%2254%22%20height%3D%2254%22%20fill%3D%22%23ecb040%22%2F%3E%3C%2Fsvg%3E"
+[duration]="e13()"
+label="Walkthrough: setting up billing"
 [pmOverrides]="overrides()"
 ></pm-video-player>}
 }`,
@@ -26,10 +77,106 @@ label="VideoPlayer"
 export class VideoPlayerStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1(): VideoPlayerProps['duration'] {
+    return 6
+  }
+
+  protected e2(): VideoPlayerProps['duration'] {
+    return 6
+  }
+
+  protected e3(): VideoPlayerProps['tracks'] {
+    return [
+      {
+        src: 'data:text/vtt;charset=utf-8,WEBVTT%0A%0A00%3A00.000%20--%3E%2000%3A03.000%0AOpen%20Billing%20from%20the%20sidebar.%0A%0A00%3A03.000%20--%3E%2000%3A06.000%0AThen%20choose%20a%20plan.%0A',
+        srcLang: 'en',
+        label: 'English',
+      },
+      {
+        src: 'data:text/vtt;charset=utf-8,WEBVTT%0A%0A00%3A00.000%20--%3E%2000%3A03.000%0A%C3%96ffnen%20Sie%20%E2%80%9EAbrechnung%E2%80%9C%20in%20der%20Seitenleiste.%0A%0A00%3A03.000%20--%3E%2000%3A06.000%0AW%C3%A4hlen%20Sie%20dann%20einen%20Tarif.%0A',
+        srcLang: 'de',
+        label: 'Deutsch',
+      },
+    ]
+  }
+
+  protected e4(): VideoPlayerProps['duration'] {
+    return 6
+  }
+
+  protected e5(): VideoPlayerProps['tracks'] {
+    return [
+      {
+        src: 'data:text/vtt;charset=utf-8,WEBVTT%0A%0A00%3A00.000%20--%3E%2000%3A03.000%0AOpen%20Billing%20from%20the%20sidebar.%0A%0A00%3A03.000%20--%3E%2000%3A06.000%0AThen%20choose%20a%20plan.%0A',
+        srcLang: 'en',
+        label: 'English',
+      },
+      {
+        src: 'data:text/vtt;charset=utf-8,WEBVTT%0A%0A00%3A00.000%20--%3E%2000%3A03.000%0A%C3%96ffnen%20Sie%20%E2%80%9EAbrechnung%E2%80%9C%20in%20der%20Seitenleiste.%0A%0A00%3A03.000%20--%3E%2000%3A06.000%0AW%C3%A4hlen%20Sie%20dann%20einen%20Tarif.%0A',
+        srcLang: 'de',
+        label: 'Deutsch',
+      },
+    ]
+  }
+
+  protected e6(): VideoPlayerProps['messages'] {
+    return {
+      play: 'Abspielen',
+      pause: 'Pause',
+      replay: 'Erneut abspielen',
+      scrubber: 'Wiedergabeposition',
+      position: (elapsed: string, total: string) => `${elapsed} von ${total}`,
+      volume: 'Lautstärke',
+      mute: 'Stumm',
+      captions: 'Untertitel',
+      fullscreen: 'Vollbild',
+      loading: 'Wird geladen',
+      failed: 'Das Video konnte nicht geladen werden',
+    }
+  }
+
+  protected e7(): VideoPlayerProps['aspectRatio'] {
+    return 4 / 3
+  }
+
+  protected e8(): VideoPlayerProps['duration'] {
+    return 6
+  }
+
+  protected e9(): VideoPlayerProps['duration'] {
+    return 6
+  }
+
+  protected e10(): GridProps['columns'] {
+    return 2
+  }
+
+  protected e11(): GridProps['gap'] {
+    return 4
+  }
+
+  protected e12(): VideoPlayerProps['src'] {
+    return ''
+  }
+
+  protected e13(): VideoPlayerProps['duration'] {
+    return 6
+  }
 }
 
 export const states: ComponentStates = {
   component: 'VideoPlayer',
   fixture: VideoPlayerStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    {
+      name: 'rest — a walkthrough whose length the app knows',
+      expect: { 'data-state': null, 'aria-label': 'Walkthrough: setting up billing' },
+    },
+    { name: 'the file’s own length — no duration passed', expect: { 'data-state': null } },
+    { name: 'captions — a lesson with captions in two languages', expect: { 'data-state': null } },
+    { name: 'localized — the clock, the spoken position and the captions in German' },
+    { name: 'two players — a 4:3 box beside a 16:9 one, one playing at a time' },
+    { name: 'failed — no video to load', expect: { 'data-state': 'failed' } },
+  ],
 }

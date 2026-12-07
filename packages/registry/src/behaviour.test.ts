@@ -177,6 +177,13 @@ describe('the grammar', () => {
     expect(isKey('Return')).toBe(false)
   })
 
+  it('takes one lower-case letter as a key, as a media player’s keys are', () => {
+    expect(isKey('k')).toBe(true)
+    expect(isKey('Shift+k')).toBe(true)
+    expect(isKey('K')).toBe(false)
+    expect(isKey('km')).toBe(false)
+  })
+
   it('rejects each thing it does not define, naming the rule', () => {
     const rejects: [string, RegExp][] = [
       ['press Escape', /a statement must be one of/],

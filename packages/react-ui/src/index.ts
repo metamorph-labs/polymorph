@@ -499,7 +499,7 @@ export { Text } from './structure/Text'
 export type { TextProps, TextSize, TextTone } from './structure/Text'
 export { Tree } from './structure/Tree'
 export { VideoPlayer } from './structure/VideoPlayer'
-export type { VideoPlayerProps } from './structure/VideoPlayer'
+export type { CaptionTrack, VideoPlayerMessages, VideoPlayerProps } from './structure/VideoPlayer'
 export { VirtualList } from './structure/VirtualList'
 export type {
   VirtualListItem,

@@ -85,6 +85,11 @@ export const states: ComponentStates = {
           <Icon name="link" label="link" />
           <Icon name="run" label="run" />
           <Icon name="pause" label="pause" />
+          <Icon name="volume" label="volume" />
+          <Icon name="muted" label="muted" />
+          <Icon name="captions" label="captions" />
+          <Icon name="fullscreen" label="fullscreen" />
+          <Icon name="fullscreen-exit" label="fullscreen-exit" />
           <Icon name="undo" label="undo" />
           <Icon name="connect" label="connect" />
           <Icon name="click" label="click" />

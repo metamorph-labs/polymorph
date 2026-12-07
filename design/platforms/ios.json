@@ -567,7 +567,8 @@
       "as": "a field row that opens Tree in a sheet, and in a popover on iPad"
     },
     "VideoPlayer": {
-      "status": "native"
+      "status": "adapted",
+      "as": "AVKit’s own player view, with the platform’s controls, captions, full screen and picture-in-picture"
     },
     "VirtualList": {
       "status": "native",

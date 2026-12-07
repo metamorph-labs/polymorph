@@ -506,6 +506,8 @@ interface Token {
 /** The characters a token ends with, which move to the start of the next line. */
 function tail(text: string): string {
   if (text.endsWith('/>')) return '/>'
+  // A comment's end moves whole, so the line break falls inside the comment.
+  if (text.endsWith('-->')) return '-->'
   if (text.endsWith('>') || text.endsWith('}')) return text.slice(-1)
   throw new Error(`shells: a markup token must end a tag or a block: ${text}`)
 }
@@ -1531,6 +1533,20 @@ class MarkupWriter {
   }
 
   private element(node: ElementNode, depth: number): Token[] {
+    // The compiler's caption check reads a `<track kind="captions">` written as the video's
+    // direct child. A member's tracks come from a prop through `{#each}`, which the check cannot
+    // see, so the video's markup says so to it, and the member's own test holds its captions. A
+    // keyed video is written inside its `{#key}`, where the comment comes with it.
+    if (node.tag === 'video' && node.attrs?.key === undefined) {
+      return [
+        { text: '<!-- svelte-ignore a11y_media_has_caption -->', depth },
+        ...this.elementMarkup(node, depth),
+      ]
+    }
+    return this.elementMarkup(node, depth)
+  }
+
+  private elementMarkup(node: ElementNode, depth: number): Token[] {
     const sx = this.sx
     const attributes: string[] = []
     let name: string

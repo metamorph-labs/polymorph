@@ -82,7 +82,10 @@ export type KeyEffect = (typeof KEY_EFFECTS)[number]
 export const CLICK_EFFECTS = ['activates'] as const
 export type ClickEffect = (typeof CLICK_EFFECTS)[number]
 
-/** Key names as `KeyboardEvent.key` spells them, except `Space` for `' '`. */
+/**
+ * Key names as `KeyboardEvent.key` spells them, except `Space` for `' '`. A single lower-case
+ * letter is a key too (`LETTER_KEY`): a media player's `k` plays and pauses.
+ */
 export const KEYS = [
   'Enter',
   'Space',
@@ -101,6 +104,9 @@ export const KEYS = [
   'F8',
   'F10',
 ] as const
+
+/** A letter key, as `KeyboardEvent.key` spells it without Shift: `k`, `m`. */
+export const LETTER_KEY = /^[a-z]$/
 
 /** Written before the key and joined with `+`: `Shift+Enter`, `Shift+F10`. */
 export const MODIFIERS = ['Shift', 'Control', 'Alt', 'Meta'] as const
@@ -348,11 +354,13 @@ function part(value: string | undefined): string {
   )
 }
 
-/** `Enter`, `Shift+Tab`, `Shift+F10`: any modifiers, then exactly one key. */
+/** `Enter`, `Shift+Tab`, `Shift+F10`, `k`: any modifiers, then exactly one key. */
 export function isKey(value: string): boolean {
   const pieces = value.split('+')
   const key = pieces.pop() as string
-  return KEY_SET.has(key) && pieces.every((piece) => MODIFIER_SET.has(piece))
+  return (
+    (KEY_SET.has(key) || LETTER_KEY.test(key)) && pieces.every((piece) => MODIFIER_SET.has(piece))
+  )
 }
 
 function arity(tokens: string[], counts: number[], shape: string): void {
@@ -419,7 +427,7 @@ export function parseStatement(line: string): Contract {
       const key = tokens[1] as string
       if (!isKey(key)) {
         throw new ContractSyntaxError(
-          `a key is one of ${KEYS.join(', ')}, after any of ${MODIFIERS.join(', ')} joined by +; ` +
+          `a key is one of ${KEYS.join(', ')} or a lower-case letter, after any of ${MODIFIERS.join(', ')} joined by +; ` +
             `got "${key}"`,
         )
       }

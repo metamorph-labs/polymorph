@@ -34,14 +34,17 @@ export function spokenDuration(seconds: number, locale?: string): string {
   return timeWords(wholeSeconds(seconds), locale)
 }
 
-/** Every AudioPlayer's recording, in any framework, by the identity each one writes. */
-const PLAYERS = '[data-member="audio-player"] audio'
+/**
+ * Every AudioPlayer's recording and every VideoPlayer's video, in any framework,
+ * by the identity each one writes.
+ */
+const PLAYERS = '[data-member="audio-player"] audio, [data-member="video-player"] video'
 
 /**
- * Pauses every other AudioPlayer's recording in the document. Two recordings
- * that play over each other cannot be followed, and the browser plays every
- * media element it is asked to. Media the application plays itself is not an
- * AudioPlayer's, and is left alone.
+ * Pauses every other AudioPlayer's recording and VideoPlayer's video in the
+ * document. Two recordings that play over each other cannot be followed, and
+ * the browser plays every media element it is asked to. Media the application
+ * plays itself is neither player's, and is left alone.
  */
 export function pauseOtherPlayers(audio: HTMLMediaElement): void {
   audio.ownerDocument.querySelectorAll<HTMLMediaElement>(PLAYERS).forEach((other) => {

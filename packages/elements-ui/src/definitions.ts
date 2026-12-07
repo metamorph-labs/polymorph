@@ -1808,8 +1808,21 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-video-player': {
     tag: 'poly-video-player',
     member: 'VideoPlayer',
-    props: { label: 'string' },
-    events: {},
+    props: {
+      aspectRatio: 'number',
+      duration: 'number',
+      label: 'string',
+      locale: 'string',
+      messages: 'property',
+      poster: 'string',
+      src: 'string',
+      tracks: 'json',
+    },
+    events: {
+      onEnded: { type: 'poly-ended' },
+      onPlay: { type: 'poly-play' },
+      onPositionChange: { type: 'poly-position-change' },
+    },
     slots: [],
   },
   'poly-separator': {

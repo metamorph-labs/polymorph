@@ -88,6 +88,22 @@ describe('pauseOtherPlayers', () => {
     expect(paused.pause).not.toHaveBeenCalled()
   })
 
+  it('pauses a VideoPlayer’s video too, because one recording plays at a time', () => {
+    const starting = audioIn('audio-player', true)
+    const host = document.createElement('div')
+    host.dataset['member'] = 'video-player'
+    const video = document.createElement('video')
+    Object.defineProperty(video, 'paused', { value: false })
+    const pause = vi.spyOn(video, 'pause').mockImplementation(() => {})
+    host.append(video)
+    document.body.append(host)
+    hosts.push(host)
+
+    pauseOtherPlayers(starting.audio)
+
+    expect(pause).toHaveBeenCalledTimes(1)
+  })
+
   it('leaves media the application plays itself alone', () => {
     const starting = audioIn('audio-player', true)
     const own = audioIn(null, true)

@@ -299,6 +299,18 @@ export const ENGINE_HELPERS: readonly string[] = [
   'clockTime',
   'spokenDuration',
   'pauseOtherPlayers',
+  // VideoPlayer's keys, captions, buffered range, volume words and full screen.
+  'bufferedEnd',
+  'canFillScreen',
+  'captionTrackIndex',
+  'fillsScreen',
+  'followCaptions',
+  'toggleFillScreen',
+  'VIDEO_CONTROLS_REST_MS',
+  'VIDEO_SEEK_STEP',
+  'VIDEO_VOLUME_STEP',
+  'videoKey',
+  'volumeText',
   // DurationInput's arithmetic, and the seconds an agent sets.
   'agentDuration',
   'commitDuration',

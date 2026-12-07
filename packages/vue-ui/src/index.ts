@@ -640,7 +640,11 @@ export type { TreemapProps } from './charts/Treemap.vue'
 export { default as TreeSelect } from './controls/TreeSelect.vue'
 export type { TreeSelectProps } from './controls/TreeSelect.vue'
 export { default as VideoPlayer } from './structure/VideoPlayer.vue'
-export type { VideoPlayerProps } from './structure/VideoPlayer.vue'
+export type {
+  CaptionTrack,
+  VideoPlayerMessages,
+  VideoPlayerProps,
+} from './structure/VideoPlayer.vue'
 export { default as VirtualList } from './structure/VirtualList.vue'
 export type {
   VirtualListItem,

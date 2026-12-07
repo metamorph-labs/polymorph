@@ -356,6 +356,19 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'nextMonth', type: 'string' },
     ],
   },
+  CaptionTrack: {
+    fields: [
+      { name: 'src', type: 'string', doc: 'The WebVTT file’s URL.' },
+      { name: 'srcLang', type: 'string', doc: 'The language the words are in, as a BCP 47 tag.' },
+      { name: 'label', type: 'string', doc: 'The track’s name in its own language: "Deutsch".' },
+      {
+        name: 'kind',
+        type: "'captions' | 'subtitles'",
+        optional: true,
+        doc: '`captions` by default, which also write the sounds; `subtitles` write the speech alone.',
+      },
+    ],
+  },
   CardPatch: {
     fields: [
       spaceStep('p'),
@@ -2442,6 +2455,29 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
         optional: true,
         doc: 'The date granularity, for `date` only.',
       },
+    ],
+  },
+  VideoPlayerMessages: {
+    fields: [
+      { name: 'play', type: 'string', doc: 'The toggle’s name while the video is not playing.' },
+      { name: 'pause', type: 'string', doc: 'The toggle’s name while the video plays.' },
+      { name: 'replay', type: 'string', doc: 'The toggle’s name once the video has ended.' },
+      { name: 'scrubber', type: 'string', doc: 'The scrubber’s name.' },
+      {
+        name: 'position',
+        type: '(elapsed: string, total: string) => string',
+        doc: 'The scrubber’s spoken value, from the elapsed and the total length in words.',
+      },
+      { name: 'volume', type: 'string', doc: 'The volume slider’s name.' },
+      { name: 'mute', type: 'string', doc: 'The mute toggle’s name.' },
+      { name: 'captions', type: 'string', doc: 'The captions toggle’s name.' },
+      { name: 'fullscreen', type: 'string', doc: 'The full-screen toggle’s name.' },
+      {
+        name: 'loading',
+        type: 'string',
+        doc: 'The spinner’s name while the video waits for data.',
+      },
+      { name: 'failed', type: 'string', doc: 'Said over the picture when the video cannot load.' },
     ],
   },
 }
