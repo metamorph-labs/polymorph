@@ -100,7 +100,7 @@ export const states: ComponentStates = {
     },
     {
       name: 'the drawer open — every link, each group under its name',
-      html: `<div class="${styles.harnessPhone}"><poly-site-header name="Lumen" home="#menu" links='[{"id":"product","label":"Product","items":[{"id":"analytics","label":"Analytics","href":"#analytics","description":"See where every visit comes from."},{"id":"automation","label":"Automation","href":"#automation","description":"Run the same steps on a schedule."},{"id":"security","label":"Security","href":"#security"}]},{"id":"docs","label":"Docs","href":"#docs"},{"id":"pricing","label":"Pricing","href":"#pricing"},{"id":"blog","label":"Blog","href":"#blog"}]' current="analytics">
+      html: `<div class="${styles.harnessPhone}"><poly-site-header name="Lumen" home="#menu" links='[{"id":"product","label":"Product","items":[{"id":"analytics","label":"Analytics","href":"?page=analytics","description":"See where every visit comes from."},{"id":"automation","label":"Automation","href":"?page=automation","description":"Run the same steps on a schedule."},{"id":"security","label":"Security","href":"?page=security"}]},{"id":"docs","label":"Docs","href":"?page=docs"},{"id":"pricing","label":"Pricing","href":"?page=pricing"},{"id":"blog","label":"Blog","href":"?page=blog"}]' current="analytics">
     <poly-icon slot="mark" name="droplet" size="lg"></poly-icon>
   </poly-site-header></div>`,
       subject: 'poly-site-header',

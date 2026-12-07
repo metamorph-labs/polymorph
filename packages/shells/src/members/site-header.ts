@@ -53,6 +53,22 @@ const MANY = [
   { id: 'contact', label: 'Contact sales', href: '#contact' },
 ]
 
+/*
+ * The drawer's entry links to queries, not fragments. While the drawer slides in, its links are
+ * off screen, and axe reads an off-screen link to a fragment as a skip link whose target is
+ * missing.
+ */
+const query = (href: string) => `?page=${href.slice(1)}`
+const QUERIES = LINKS.map((link) =>
+  link.items === undefined
+    ? { id: link.id, label: link.label, href: query(link.href ?? '#') }
+    : {
+        id: link.id,
+        label: link.label,
+        items: link.items.map((item) => ({ ...item, href: query(item.href) })),
+      },
+)
+
 const MARK: FixtureChild = fx('Icon', { name: 'droplet', size: 'lg' })
 
 const ACTIONS: FixtureChild[] = [
@@ -525,7 +541,7 @@ export default describeMember({
     {
       name: 'the drawer open — every link, each group under its name',
       many: phone(
-        { name: 'Lumen', home: '#menu', links: LINKS, current: 'analytics' },
+        { name: 'Lumen', home: '#menu', links: QUERIES, current: 'analytics' },
         { mark: [MARK] },
       ),
       presses: OPEN_DRAWER,

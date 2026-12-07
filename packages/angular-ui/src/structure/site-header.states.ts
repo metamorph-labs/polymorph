@@ -433,21 +433,21 @@ export class SiteHeaderStates {
           {
             id: 'analytics',
             label: 'Analytics',
-            href: '#analytics',
+            href: '?page=analytics',
             description: 'See where every visit comes from.',
           },
           {
             id: 'automation',
             label: 'Automation',
-            href: '#automation',
+            href: '?page=automation',
             description: 'Run the same steps on a schedule.',
           },
-          { id: 'security', label: 'Security', href: '#security' },
+          { id: 'security', label: 'Security', href: '?page=security' },
         ],
       },
-      { id: 'docs', label: 'Docs', href: '#docs' },
-      { id: 'pricing', label: 'Pricing', href: '#pricing' },
-      { id: 'blog', label: 'Blog', href: '#blog' },
+      { id: 'docs', label: 'Docs', href: '?page=docs' },
+      { id: 'pricing', label: 'Pricing', href: '?page=pricing' },
+      { id: 'blog', label: 'Blog', href: '?page=blog' },
     ]
   }
 

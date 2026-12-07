@@ -45,6 +45,22 @@ const MANY: SiteHeaderLink[] = [
   { id: 'contact', label: 'Contact sales', href: '#contact' },
 ]
 
+/*
+ * The drawer's entry links to queries, not fragments. While the drawer slides in, its links are
+ * off screen, and axe reads an off-screen link to a fragment as a skip link whose target is
+ * missing.
+ */
+const query = (href: string) => `?page=${href.slice(1)}`
+const QUERIES: SiteHeaderLink[] = LINKS.map((link) =>
+  link.items === undefined
+    ? { id: link.id, label: link.label, href: query(link.href ?? '#') }
+    : {
+        id: link.id,
+        label: link.label,
+        items: link.items.map((item) => ({ ...item, href: query(item.href) })),
+      },
+)
+
 const MARK = <Icon name="droplet" size="lg" />
 
 const ACTIONS = (
@@ -175,7 +191,7 @@ export const states: ComponentStates = {
         <>
           <Press selector={OPEN_DRAWER} />
           <Phone>
-            <SiteHeader name="Lumen" home="#menu" mark={MARK} links={LINKS} current="analytics" />
+            <SiteHeader name="Lumen" home="#menu" mark={MARK} links={QUERIES} current="analytics" />
           </Phone>
         </>
       ),
