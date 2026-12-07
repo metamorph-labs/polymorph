@@ -51,7 +51,9 @@ a `locale` prop. Without one, it uses the browser's language. The locale decides
 - the order of a date field's parts (day, month, year) and the separator between them;
 - whether a time field uses a 12-hour or a 24-hour clock, which TimeInput's `hourCycle` can
   override;
-- how a number is grouped and where its decimal point goes.
+- how a number is grouped and where its decimal point goes;
+- in an EventCalendar, the name of the period, the first day of the week and whether the hours
+  are labelled on a 12-hour or a 24-hour clock.
 
 A word `Intl` has no entry for, such as the name of an empty date segment, is in the
 component's `messages`.

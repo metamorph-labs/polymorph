@@ -183,7 +183,7 @@
     },
     "EventCalendar": {
       "status": "adapted",
-      "as": "an agenda on phones: a strip of days over the chosen day’s events"
+      "as": "on phones, a month that marks each day with events and a week of days one under another; the full layout on tablets"
     },
     "FeatureGrid": {
       "status": "native"
