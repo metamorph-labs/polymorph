@@ -3502,6 +3502,25 @@ extension PMPopover {
   }
 }
 
+extension PMPricingTable {
+  /// PricingTable from its props, as arguments: the fields of `PMPricingTableProps`.
+  public init(
+    plans: [PMPricingPlan],
+    label: String,
+    headingLevel: PMPricingTableHeadingLevel? = nil,
+    excludedLabel: String? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil
+  ) {
+    self.init(props: PMPricingTableProps(
+      plans: plans,
+      label: label,
+      headingLevel: headingLevel,
+      excludedLabel: excludedLabel,
+      onNavigate: onNavigate
+    ))
+  }
+}
+
 extension PMProgress {
   /// Progress from its props, as arguments: the fields of `PMProgressProps`.
   public init(
@@ -5420,6 +5439,37 @@ extension PMTreemap {
       onSelect: onSelect,
       loading: loading,
       messages: messages
+    ))
+  }
+}
+
+extension PMVideoPlayer {
+  /// VideoPlayer from its props, as arguments: the fields of `PMVideoPlayerProps`.
+  public init(
+    src: String,
+    label: String,
+    poster: String? = nil,
+    aspectRatio: Double? = nil,
+    tracks: [PMCaptionTrack]? = nil,
+    duration: Double? = nil,
+    locale: String? = nil,
+    messages: PMVideoPlayerMessages? = nil,
+    onPlay: (@MainActor () -> Void)? = nil,
+    onEnded: (@MainActor () -> Void)? = nil,
+    onPositionChange: (@MainActor (Double) -> Void)? = nil
+  ) {
+    self.init(props: PMVideoPlayerProps(
+      src: src,
+      label: label,
+      poster: poster,
+      aspectRatio: aspectRatio,
+      tracks: tracks,
+      duration: duration,
+      locale: locale,
+      messages: messages,
+      onPlay: onPlay,
+      onEnded: onEnded,
+      onPositionChange: onPositionChange
     ))
   }
 }

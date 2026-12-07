@@ -98,6 +98,7 @@ extension PMFixtures {
       PhoneInputStates(),
       PlanStates(),
       PopoverStates(),
+      PricingTableStates(),
       ProgressStates(),
       PromptInputStates(),
       ProviderButtonStates(),
@@ -147,7 +148,8 @@ extension PMFixtures {
       TourStates(),
       TreeSelectStates(),
       TreeStates(),
-      TreemapStates()
+      TreemapStates(),
+      VideoPlayerStates()
     ]
   }
 }

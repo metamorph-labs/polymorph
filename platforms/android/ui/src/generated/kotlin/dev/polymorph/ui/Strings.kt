@@ -111,6 +111,11 @@ data class PMStrings(
     val delta: (direction: String, value: String, sentiment: String) -> String =
         { direction, value, sentiment -> "${direction} ${value} — ${sentiment}" },
     /**
+     * PricingTable's `excludedLabel`: what is said before a line a plan lacks
+     * (`design/components/pricing-table.md`).
+     */
+    val notIncluded: String = "Not included",
+    /**
      * CodeBlock's `label`: the name of a block whose code scrolls sideways
      * (`design/components/code-block.md`).
      */
@@ -236,6 +241,20 @@ data class PMStrings(
         scrubber = "Playback position",
         position = { elapsed, total -> "${elapsed} of ${total}" },
         failed = "The recording could not be loaded",
+    ),
+    /** VideoPlayer's `messages` (`design/components/video-player.md`). */
+    val videoPlayerMessages: PMVideoPlayerMessages = PMVideoPlayerMessages(
+        play = "Play",
+        pause = "Pause",
+        replay = "Play again",
+        scrubber = "Playback position",
+        position = { elapsed, total -> "${elapsed} of ${total}" },
+        volume = "Volume",
+        mute = "Mute",
+        captions = "Captions",
+        fullscreen = "Full screen",
+        loading = "Loading",
+        failed = "The video could not be loaded",
     ),
     /**
      * AttachmentChip's `removeLabel`: the remove control's name

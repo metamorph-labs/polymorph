@@ -108,7 +108,9 @@ object PMLink : PMLinkRendering {
             put("size", size.value)
             if (external) put("external", "true")
         }
-        Box(Modifier.pmMember("Link", attributes)) {
+        // A layout that stretches its children sets the least width, and the costume fills it, as
+        // a Button does.
+        Box(Modifier.pmMember("Link", attributes), propagateMinConstraints = true) {
             PMButton(
                 label = props.children,
                 onClick = { uri.pmOpen(props.href) },

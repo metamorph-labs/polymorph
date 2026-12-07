@@ -103,6 +103,7 @@ val PMRenderings.names: List<String>
         "PhoneInput",
         "Plan",
         "Popover",
+        "PricingTable",
         "Progress",
         "PromptInput",
         "ProviderButton",
@@ -153,6 +154,7 @@ val PMRenderings.names: List<String>
         "Tree",
         "TreeSelect",
         "Treemap",
+        "VideoPlayer",
     )
 
 /**
@@ -2490,6 +2492,21 @@ fun PMPopover(
 }
 
 /**
+ * PricingTable, drawn by `PMPricingTable` from its props given as arguments: the properties of
+ * `PMPricingTableProps`.
+ */
+@Composable
+fun PMPricingTable(
+    plans: List<PMPricingPlan>,
+    label: String,
+    headingLevel: PMPricingTableHeadingLevel? = null,
+    excludedLabel: String? = null,
+    onNavigate: ((String) -> Unit)? = null,
+) {
+    PMPricingTable.Render(PMPricingTableProps(plans = plans, label = label, headingLevel = headingLevel, excludedLabel = excludedLabel, onNavigate = onNavigate))
+}
+
+/**
  * Progress, drawn by `PMProgress` from its props given as arguments: the properties of
  * `PMProgressProps`.
  */
@@ -3787,4 +3804,25 @@ fun PMTreemap(
     messages: PMChartMessages? = null,
 ) {
     PMTreemap.Render(PMTreemapProps(items = items, label = label, format = format, size = size, locale = locale, tooltip = tooltip, onSelect = onSelect, loading = loading, messages = messages))
+}
+
+/**
+ * VideoPlayer, drawn by `PMVideoPlayer` from its props given as arguments: the properties of
+ * `PMVideoPlayerProps`.
+ */
+@Composable
+fun PMVideoPlayer(
+    src: String,
+    label: String,
+    poster: String? = null,
+    aspectRatio: Double? = null,
+    tracks: List<PMCaptionTrack>? = null,
+    duration: Double? = null,
+    locale: String? = null,
+    messages: PMVideoPlayerMessages? = null,
+    onPlay: (() -> Unit)? = null,
+    onEnded: (() -> Unit)? = null,
+    onPositionChange: ((Double) -> Unit)? = null,
+) {
+    PMVideoPlayer.Render(PMVideoPlayerProps(src = src, label = label, poster = poster, aspectRatio = aspectRatio, tracks = tracks, duration = duration, locale = locale, messages = messages, onPlay = onPlay, onEnded = onEnded, onPositionChange = onPositionChange))
 }

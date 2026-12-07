@@ -46,7 +46,7 @@ import { UNDRAWN, type UndrawnProps } from './undrawn'
  * removing it from `kotlin-pending.ts` and lowering this number in the same
  * change.
  */
-const KOTLIN_PENDING_COUNT = 12
+const KOTLIN_PENDING_COUNT = 10
 
 const ROOT = resolve(import.meta.dirname, '../../..')
 const registry = buildRegistry(ROOT)

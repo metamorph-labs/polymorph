@@ -416,6 +416,27 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     doc: 'The width from which a Grid lays out all its columns.',
   },
   {
+    name: 'pricingTablePairFrom',
+    recipes: ['structure/pricing-table.module.css'],
+    pattern: /@container \(width >= (\d+)rem\) \{\s*\.root\[data-columns='2'\]/,
+    unit: 'rem',
+    doc: 'The width from which a PricingTable of two or four plans lays them out two across.',
+  },
+  {
+    name: 'pricingTableThreeFrom',
+    recipes: ['structure/pricing-table.module.css'],
+    pattern: /@container \(width >= (\d+)rem\) \{\s*\.root\[data-columns='3'\]/,
+    unit: 'rem',
+    doc: 'The width from which a PricingTable of three plans lays them out three across.',
+  },
+  {
+    name: 'pricingTableFourFrom',
+    recipes: ['structure/pricing-table.module.css'],
+    pattern: /@container \(width >= (\d+)rem\) \{\s*\.root\[data-columns='4'\]/,
+    unit: 'rem',
+    doc: 'The width from which a PricingTable of four or more plans lays them out four across.',
+  },
+  {
     name: 'drawerWidthSm',
     recipes: ['overlays/drawer.module.css'],
     pattern: new RegExp(

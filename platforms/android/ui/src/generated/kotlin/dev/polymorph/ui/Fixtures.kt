@@ -100,6 +100,7 @@ val PMFixtures.all: List<PMStates>
         PhoneInputStates,
         PlanStates,
         PopoverStates,
+        PricingTableStates,
         ProgressStates,
         PromptInputStates,
         ProviderButtonStates,
@@ -150,4 +151,5 @@ val PMFixtures.all: List<PMStates>
         TreeSelectStates,
         TreeStates,
         TreemapStates,
+        VideoPlayerStates,
     )
