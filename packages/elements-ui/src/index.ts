@@ -723,6 +723,8 @@ export type {
   SkeletonWidth,
   SliderProps,
   SortDirection,
+  SortableListItem,
+  SortableListMessages,
   SortableListProps,
   SourceListProps,
   SparklineProps,

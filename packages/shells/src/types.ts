@@ -121,6 +121,8 @@ export const FOUNDATION_TYPES = new Set([
   'RichTextEditorEvent',
   'RichTextEditorState',
   'RichTextSuggestionKey',
+  // What SortableList's engine reports after each step (`attachSortable`).
+  'SortableStep',
   // What RichTextContent draws for a document (`richTextDrawing`).
   'RichTextDrawnBlock',
   'RichTextDrawnInline',
@@ -195,6 +197,12 @@ export const ENGINE_HELPERS: readonly string[] = [
   'listItems',
   'currentListItem',
   'chooseListItem',
+  // SortableList's moves by a drag, the keys or a press, its order read through its rows, and the
+  // move an agent asks for.
+  'attachSortable',
+  'moveSortableRow',
+  'sortableOrder',
+  'SORTABLE_REST',
   // What an agent opens and closes in a JsonTree, read from its toggles in the document, and how.
   'jsonTreeBranches',
   'jsonTreeExpanded',

@@ -1852,9 +1852,16 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-sortable-list': {
     tag: 'poly-sortable-list',
     member: 'SortableList',
-    props: { label: 'string' },
-    events: {},
+    props: {
+      disabled: 'boolean',
+      items: 'json',
+      label: 'string',
+      messages: 'property',
+      value: 'json',
+    },
+    events: { onChange: { type: 'poly-change' } },
     slots: [],
+    controlled: { value: 'onChange' },
   },
   'poly-virtual-list': {
     tag: 'poly-virtual-list',

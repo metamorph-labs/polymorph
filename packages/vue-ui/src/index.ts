@@ -463,7 +463,11 @@ export type {
 export { default as Slider } from './controls/Slider.vue'
 export type { SliderProps } from './controls/Slider.vue'
 export { default as SortableList } from './controls/SortableList.vue'
-export type { SortableListProps } from './controls/SortableList.vue'
+export type {
+  SortableListItem,
+  SortableListMessages,
+  SortableListProps,
+} from './controls/SortableList.vue'
 export { default as SourceList } from './ai/SourceList.vue'
 export type { CitationSource, SourceListProps } from './ai/SourceList.vue'
 export { default as Sparkline } from './charts/Sparkline.vue'
