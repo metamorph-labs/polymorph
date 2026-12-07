@@ -306,7 +306,12 @@ export const List = /* @__PURE__ */ Object.assign(ListRoot, { Item: ListItem })
 export type { ListItemProps } from './structure/ListItem.vue'
 export type { ListProps } from './structure/List.vue'
 export { default as Listbox } from './controls/Listbox.vue'
-export type { ListboxProps } from './controls/Listbox.vue'
+export type {
+  ListboxMessages,
+  ListboxOption,
+  ListboxOptionGroup,
+  ListboxProps,
+} from './controls/Listbox.vue'
 export { default as ListPage } from './archetypes/ListPage.vue'
 export type { ListPageBody, ListPageProps } from './archetypes/ListPage.vue'
 export { default as LogView } from './structure/LogView.vue'

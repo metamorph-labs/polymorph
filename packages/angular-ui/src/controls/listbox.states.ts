@@ -8,28 +8,363 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { Listbox } from './Listbox'
+import { FormField, type FormFieldProps } from './FormField'
+import { Listbox, type ListboxProps } from './Listbox'
+import styles from '@polymorph/recipes/controls/listbox.module.css'
 
 /** Listbox's entries, the one `entry` names. */
 @Component({
   selector: 'pm-listbox-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [Listbox, Overrides],
+  imports: [FormField, Listbox, Overrides],
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-listbox
-label="Listbox"
+[options]="e1()"
+aria-label="Saved view"
 [pmOverrides]="overrides()"
 ></pm-listbox>}
+@case (1) {<pm-listbox
+[options]="e2()"
+defaultValue="waiting"
+aria-label="Saved view"
+[pmOverrides]="overrides()"
+></pm-listbox>}
+@case (2) {<pm-listbox
+[multiple]="e3()"
+[options]="e4()"
+aria-label="Columns to export"
+[pmOverrides]="overrides()"
+></pm-listbox>}
+@case (3) {<pm-listbox
+[multiple]="e5()"
+[options]="e6()"
+[defaultValue]="e7()"
+aria-label="Columns to export"
+[pmOverrides]="overrides()"
+></pm-listbox>}
+@case (4) {<pm-listbox
+[multiple]="e8()"
+[options]="e9()"
+[defaultValue]="e10()"
+aria-label="Columns to export"
+[pmOverrides]="overrides()"
+></pm-listbox>}
+@case (5) {<pm-listbox
+[options]="e11()"
+aria-label="Format"
+[pmOverrides]="overrides()"
+></pm-listbox>}
+@case (6) {<pm-listbox
+[options]="e12()"
+defaultValue="sydney"
+aria-label="Region"
+[pmOverrides]="overrides()"
+></pm-listbox>}
+@case (7) {<pm-listbox
+[multiple]="e13()"
+[options]="e14()"
+[messages]="e15()"
+aria-label="Columns to export"
+[pmOverrides]="overrides()"
+></pm-listbox>}
+@case (8) {<pm-listbox
+size="sm"
+[options]="e16()"
+defaultValue="mine"
+aria-label="Saved view"
+[pmOverrides]="overrides()"
+></pm-listbox>}
+@case (9) {<pm-listbox
+size="lg"
+[options]="e17()"
+defaultValue="mine"
+aria-label="Saved view"
+[pmOverrides]="overrides()"
+></pm-listbox>}
+@case (10) {<pm-listbox
+[multiple]="e18()"
+[invalid]="e19()"
+[options]="e20()"
+aria-label="Columns to export"
+[pmOverrides]="overrides()"
+></pm-listbox>}
+@case (11) {<pm-listbox
+[multiple]="e21()"
+[disabled]="e22()"
+[options]="e23()"
+[defaultValue]="e24()"
+aria-label="Columns to export"
+[pmOverrides]="overrides()"
+></pm-listbox>}
+@case (12) {<pm-form-field
+label="Columns to export"
+description="The file has one column for each."
+[required]="e28()"
+><pm-listbox
+[multiple]="e25()"
+[options]="e26()"
+[defaultValue]="e27()"
+[pmOverrides]="overrides()"
+></pm-listbox></pm-form-field>}
+@case (13) {<div
+[attr.class]="e30()"
+><pm-listbox
+[options]="e29()"
+defaultValue="archive"
+aria-label="Unit"
+[pmOverrides]="overrides()"
+></pm-listbox></div>}
 }`,
 })
 export class ListboxStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1(): ListboxProps['options'] {
+    return [
+      { value: 'open', label: 'Open tickets' },
+      { value: 'mine', label: 'Assigned to me' },
+      { value: 'waiting', label: 'Waiting on customer' },
+      { value: 'solved', label: 'Solved this week' },
+    ]
+  }
+
+  protected e2(): ListboxProps['options'] {
+    return [
+      { value: 'open', label: 'Open tickets' },
+      { value: 'mine', label: 'Assigned to me' },
+      { value: 'waiting', label: 'Waiting on customer' },
+      { value: 'solved', label: 'Solved this week' },
+    ]
+  }
+
+  protected e3(): ListboxProps['multiple'] {
+    return true
+  }
+
+  protected e4(): ListboxProps['options'] {
+    return [
+      { value: 'id', label: 'Ticket number' },
+      { value: 'subject', label: 'Subject' },
+      { value: 'requester', label: 'Requester' },
+      { value: 'assignee', label: 'Assignee' },
+      { value: 'status', label: 'Status' },
+      { value: 'updated', label: 'Last updated' },
+    ]
+  }
+
+  protected e5(): ListboxProps['multiple'] {
+    return true
+  }
+
+  protected e6(): ListboxProps['options'] {
+    return [
+      { value: 'id', label: 'Ticket number' },
+      { value: 'subject', label: 'Subject' },
+      { value: 'requester', label: 'Requester' },
+      { value: 'assignee', label: 'Assignee' },
+      { value: 'status', label: 'Status' },
+      { value: 'updated', label: 'Last updated' },
+    ]
+  }
+
+  protected e7(): ListboxProps['defaultValue'] {
+    return ['id', 'subject', 'status']
+  }
+
+  protected e8(): ListboxProps['multiple'] {
+    return true
+  }
+
+  protected e9(): ListboxProps['options'] {
+    return [
+      {
+        label: 'Ticket',
+        options: [
+          { value: 'id', label: 'Ticket number' },
+          { value: 'subject', label: 'Subject' },
+          { value: 'status', label: 'Status' },
+        ],
+      },
+      {
+        label: 'People',
+        options: [
+          { value: 'requester', label: 'Requester' },
+          { value: 'assignee', label: 'Assignee' },
+        ],
+      },
+    ]
+  }
+
+  protected e10(): ListboxProps['defaultValue'] {
+    return ['subject']
+  }
+
+  protected e11(): ListboxProps['options'] {
+    return [
+      { value: 'csv', label: 'CSV', description: 'One row per ticket, for a spreadsheet.' },
+      { value: 'json', label: 'JSON', description: 'Every field, for another program.' },
+      { value: 'pdf', label: 'PDF', description: 'A printed report.', disabled: true },
+    ]
+  }
+
+  protected e12(): ListboxProps['options'] {
+    return [
+      { value: 'amsterdam', label: 'Amsterdam' },
+      { value: 'bangalore', label: 'Bangalore' },
+      { value: 'cape-town', label: 'Cape Town' },
+      { value: 'dublin', label: 'Dublin' },
+      { value: 'frankfurt', label: 'Frankfurt' },
+      { value: 'hong-kong', label: 'Hong Kong' },
+      { value: 'jakarta', label: 'Jakarta' },
+      { value: 'london', label: 'London' },
+      { value: 'madrid', label: 'Madrid' },
+      { value: 'montreal', label: 'Montreal' },
+      { value: 'mumbai', label: 'Mumbai' },
+      { value: 'oregon', label: 'Oregon' },
+      { value: 'paris', label: 'Paris' },
+      { value: 's-o-paulo', label: 'São Paulo' },
+      { value: 'seoul', label: 'Seoul' },
+      { value: 'singapore', label: 'Singapore' },
+      { value: 'stockholm', label: 'Stockholm' },
+      { value: 'sydney', label: 'Sydney' },
+      { value: 'tokyo', label: 'Tokyo' },
+      { value: 'zurich', label: 'Zurich' },
+    ]
+  }
+
+  protected e13(): ListboxProps['multiple'] {
+    return true
+  }
+
+  protected e14(): ListboxProps['options'] {
+    return []
+  }
+
+  protected e15(): ListboxProps['messages'] {
+    return { empty: 'No columns to add' }
+  }
+
+  protected e16(): ListboxProps['options'] {
+    return [
+      { value: 'open', label: 'Open tickets' },
+      { value: 'mine', label: 'Assigned to me' },
+      { value: 'waiting', label: 'Waiting on customer' },
+      { value: 'solved', label: 'Solved this week' },
+    ]
+  }
+
+  protected e17(): ListboxProps['options'] {
+    return [
+      { value: 'open', label: 'Open tickets' },
+      { value: 'mine', label: 'Assigned to me' },
+      { value: 'waiting', label: 'Waiting on customer' },
+      { value: 'solved', label: 'Solved this week' },
+    ]
+  }
+
+  protected e18(): ListboxProps['multiple'] {
+    return true
+  }
+
+  protected e19(): ListboxProps['invalid'] {
+    return true
+  }
+
+  protected e20(): ListboxProps['options'] {
+    return [
+      { value: 'id', label: 'Ticket number' },
+      { value: 'subject', label: 'Subject' },
+      { value: 'requester', label: 'Requester' },
+      { value: 'assignee', label: 'Assignee' },
+      { value: 'status', label: 'Status' },
+      { value: 'updated', label: 'Last updated' },
+    ]
+  }
+
+  protected e21(): ListboxProps['multiple'] {
+    return true
+  }
+
+  protected e22(): ListboxProps['disabled'] {
+    return true
+  }
+
+  protected e23(): ListboxProps['options'] {
+    return [
+      { value: 'id', label: 'Ticket number' },
+      { value: 'subject', label: 'Subject' },
+      { value: 'requester', label: 'Requester' },
+      { value: 'assignee', label: 'Assignee' },
+      { value: 'status', label: 'Status' },
+      { value: 'updated', label: 'Last updated' },
+    ]
+  }
+
+  protected e24(): ListboxProps['defaultValue'] {
+    return ['subject']
+  }
+
+  protected e25(): ListboxProps['multiple'] {
+    return true
+  }
+
+  protected e26(): ListboxProps['options'] {
+    return [
+      { value: 'id', label: 'Ticket number' },
+      { value: 'subject', label: 'Subject' },
+      { value: 'requester', label: 'Requester' },
+      { value: 'assignee', label: 'Assignee' },
+      { value: 'status', label: 'Status' },
+      { value: 'updated', label: 'Last updated' },
+    ]
+  }
+
+  protected e27(): ListboxProps['defaultValue'] {
+    return ['id']
+  }
+
+  protected e28(): FormFieldProps['required'] {
+    return true
+  }
+
+  protected e29(): ListboxProps['options'] {
+    return [
+      {
+        value: 'programme',
+        label: 'Customer support operations for Europe, the Middle East and Africa',
+      },
+      {
+        value: 'archive',
+        label: 'ticket-export-eu-west-1-production-customer-support-archive',
+        description: 'Holds the exports of the last twelve months, one unit for each region',
+      },
+    ]
+  }
+
+  protected e30() {
+    return styles.harness
+  }
 }
 
 export const states: ComponentStates = {
   component: 'Listbox',
   fixture: ListboxStates,
-  entries: [{ name: 'default' }],
+  entries: [
+    { name: 'one choice — nothing chosen' },
+    { name: 'one choice — an option chosen' },
+    { name: 'several choices — nothing chosen', expect: { 'data-size': 'md' } },
+    { name: 'several choices — three chosen' },
+    { name: 'groups' },
+    { name: 'descriptions and a disabled option' },
+    { name: 'a long list — the chosen option in view' },
+    { name: 'empty' },
+    { name: 'small', expect: { 'data-size': 'sm' } },
+    { name: 'large', expect: { 'data-size': 'lg' } },
+    { name: 'invalid', expect: { 'data-invalid': '' } },
+    { name: 'disabled', expect: { 'data-disabled': '' } },
+    { name: 'via FormField — the field label names the list', expect: { 'data-kind': 'group' } },
+    { name: 'long labels at a narrow width' },
+  ],
 }

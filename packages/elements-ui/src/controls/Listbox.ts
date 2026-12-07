@@ -11,13 +11,45 @@ import Listbox, { type ListboxProps } from '@polymorph/solid-ui/controls/Listbox
 export const definition: ElementDefinition = {
   tag: 'poly-listbox',
   member: 'Listbox',
-  props: { label: 'string' },
-  events: {},
+  props: {
+    'aria-describedby': 'string',
+    'aria-label': 'string',
+    'aria-labelledby': 'string',
+    'aria-required': 'boolean',
+    defaultValue: { union: [], string: true, json: true },
+    disabled: 'boolean',
+    id: 'string',
+    invalid: 'boolean',
+    messages: 'json',
+    multiple: 'boolean',
+    name: 'string',
+    options: 'json',
+    size: 'string',
+    value: { union: [], string: true, json: true },
+  },
+  events: { onChange: { type: 'poly-change' } },
   slots: [],
+  controlled: { value: 'onChange' },
 }
 
 /** The `<poly-listbox>` element. */
-export type PolyListboxElement = MemberElement<ListboxProps, 'label'>
+export type PolyListboxElement = MemberElement<
+  ListboxProps,
+  | 'aria-describedby'
+  | 'aria-label'
+  | 'aria-labelledby'
+  | 'aria-required'
+  | 'defaultValue'
+  | 'disabled'
+  | 'id'
+  | 'invalid'
+  | 'messages'
+  | 'multiple'
+  | 'name'
+  | 'options'
+  | 'size'
+  | 'value'
+>
 
 export const PolyListbox = define(definition, Listbox)
 

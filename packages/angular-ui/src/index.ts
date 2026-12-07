@@ -288,7 +288,12 @@ export type { ListProps } from './structure/List'
 export { ListItem } from './structure/ListItem'
 export type { ListItemProps } from './structure/ListItem'
 export { Listbox } from './controls/Listbox'
-export type { ListboxProps } from './controls/Listbox'
+export type {
+  ListboxMessages,
+  ListboxOption,
+  ListboxOptionGroup,
+  ListboxProps,
+} from './controls/Listbox'
 export { ListPage } from './archetypes/ListPage'
 export type { ListPageBody, ListPageProps } from './archetypes/ListPage'
 export { LogView } from './structure/LogView'

@@ -314,7 +314,12 @@ export const List = /* @__PURE__ */ Object.assign(ListRoot, { Item: ListItem })
 export type { ListItemProps } from './structure/ListItem.svelte'
 export type { ListProps } from './structure/List.svelte'
 export { default as Listbox } from './controls/Listbox.svelte'
-export type { ListboxProps } from './controls/Listbox.svelte'
+export type {
+  ListboxMessages,
+  ListboxOption,
+  ListboxOptionGroup,
+  ListboxProps,
+} from './controls/Listbox.svelte'
 export { default as ListPage } from './archetypes/ListPage.svelte'
 export type { ListPageBody, ListPageProps } from './archetypes/ListPage.svelte'
 export { default as LogView } from './structure/LogView.svelte'

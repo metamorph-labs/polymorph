@@ -208,6 +208,13 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
   CheckboxGroup: {
     box: ':scope [data-member="checkbox-group"] button',
   },
+  // Found by the hooks the member renders for its parts, not by the roles and states the
+  // contract states.
+  Listbox: {
+    list: ':scope [data-member="listbox"] [data-listbox-part="list"]',
+    option: ':scope [data-member="listbox"] [data-listbox-option]',
+    selected: ':scope [data-member="listbox"] [data-listbox-option][data-selected]',
+  },
   SegmentedControl: {
     segment: ':scope [data-member="segmented-control"] > button',
   },
@@ -672,6 +679,8 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   Input: ['onChange'],
   OTPInput: ['onChange', 'onComplete'],
   CheckboxGroup: ['onChange'],
+  // Enter in a list of several choices is the page's, and changes no choice.
+  Listbox: ['onChange'],
   ChoiceCard: ['onChange'],
   Alert: ['onDismiss'],
   Banner: ['onDismiss'],

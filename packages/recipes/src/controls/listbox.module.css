@@ -1,16 +1,227 @@
 /* Listbox — `design/components/listbox.md`.
  *
- * DECIDE: the recipe. Every length, colour, radius, shadow and duration below
- * comes from a `--pm-*` token: Stylelint's `polymorph/token-values-only` refuses
- * a raw value, and `packages/rules/src/token-references.test.ts` refuses a token
- * that does not exist — a misspelled name throws its whole declaration away
- * without a word, which is the failure that law was written for.
+ * A field's box (Input's border, surface and seat) holding a list that scrolls
+ * inside it. The rows are Select's items, laid out the same way, with Tree's
+ * selected surface and focus mark: an open list on the page is read as a field
+ * and chosen from as a list.
  *
- * `design/components/README.md` assigns radius and size by component class;
- * `pnpm registry` prints the token set with its values. */
+ * The box is a one-cell grid, so the words an empty list says sit where its
+ * options would, inside the list's own focus mark. */
 
 .root {
+  display: grid;
+  min-inline-size: 0;
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-primary);
+  background: var(--pm-bg-surface);
+  border: 1px solid var(--pm-border-field);
+  border-radius: var(--pm-radius-control);
+
+  /* The control seat shadow, from Input, used by every field in the family. */
+  box-shadow: var(--pm-shadow-seat);
+}
+
+/* The list scrolls inside the box, and is what a key scrolls: the member keeps
+   the option focus is on in view by moving the list's scroll position alone.
+   It is the options' offset parent, so the member measures an option against
+   it. Eight rows show before it scrolls. */
+.list {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--pm-space-3);
+  grid-area: 1 / 1;
+  gap: var(--pm-space-1);
+  min-block-size: calc(var(--pm-control-height-sm) + var(--pm-inset-list) * 2);
+  max-block-size: calc(var(--pm-control-height-sm) * 8 + var(--pm-inset-list) * 2);
+  padding: var(--pm-inset-list);
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border-radius: inherit;
+  outline: none;
+}
+
+/* An empty list is the tab stop itself. Its mark is the shared one, on the
+   box's own edge, as a field's is. */
+.root:has(> .list:focus-visible) {
+  outline: var(--pm-focus-width) solid var(--pm-border-focus-solid);
+  outline-offset: var(--pm-focus-offset);
+}
+
+.empty {
+  display: flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  justify-content: center;
+  padding: var(--pm-inset-list) var(--pm-space-3);
+  margin: 0;
+  color: var(--pm-text-muted);
+  text-align: center;
+  pointer-events: none;
+}
+
+/* groups -------------------------------------------------------------------- */
+
+.group,
+.groupList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-space-1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Menu's label-entry recipe, as Select's groups use it. */
+.groupLabel {
+  padding: var(--pm-space-2) var(--pm-space-3);
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-muted);
+  text-transform: uppercase;
+}
+
+/* options ------------------------------------------------------------------- */
+
+/* Select's item: a check column, then the text. A minimum height, so a
+   two-line option grows to fit its description and the check stays put. */
+.option {
+  composes: stateFeedback from '../conventions/motion.module.css';
+  display: flex;
+  flex: none;
+  gap: var(--pm-space-2);
+  align-items: center;
+  min-block-size: var(--pm-control-height-sm);
+  padding-inline: var(--pm-space-3);
+  cursor: pointer;
+  user-select: none;
+  border-radius: var(--pm-radius-sm);
+  outline: none;
+}
+
+/* The check column is reserved on every option, so labels do not shift as the
+   choice changes. */
+.check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--pm-icon-size-sm);
+  color: var(--pm-accent-text);
+}
+
+/* A long word breaks, so a label never widens the list. */
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding-block: var(--pm-space-1);
+  overflow-wrap: anywhere;
+}
+
+.description {
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-secondary);
+}
+
+/* sizes: the option's type step follows the field's size, as Select's items
+   follow its trigger. */
+.root[data-size='sm'] {
+  font-family: var(--pm-text-xs-family);
+  font-size: var(--pm-text-xs-size);
+  font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+}
+
+.root[data-size='lg'] {
+  font-family: var(--pm-text-md-family);
+  font-size: var(--pm-text-md-size);
+  font-weight: var(--pm-text-md-weight);
+  line-height: var(--pm-text-md-line-height);
+  letter-spacing: var(--pm-text-md-tracking);
+}
+
+.root[data-size='lg'] .option {
+  min-block-size: var(--pm-control-height-md);
+}
+
+/* option states ------------------------------------------------------------- */
+
+/* The focus mark on the option's own edge, drawn inside it: options sit close
+   together, and a mark outside would touch the next one and be cut by the
+   box. */
+.option:focus-visible {
+  outline: var(--pm-focus-width) solid var(--pm-border-focus-solid);
+  outline-offset: calc(var(--pm-focus-width) * -1);
+}
+
+.option:hover:not([data-selected], [data-disabled]) {
+  background: var(--pm-bg-subtle);
+}
+
+/* The chosen option uses the selected surface, which holds every text role,
+   and the check says it too, so the choice is never colour alone. Selection
+   wins over the pointer. */
+.option[data-selected] {
+  background: var(--pm-selection-surface);
+}
+
+.option[data-selected]:hover,
+.option:active:not([data-disabled]) {
+  background: var(--pm-selection-surface-hover);
+}
+
+.option[data-disabled] {
+  color: var(--pm-text-disabled);
+  cursor: not-allowed;
+}
+
+.option[data-disabled] .description,
+.option[data-disabled] .check {
+  color: var(--pm-text-disabled);
+}
+
+/* field states -------------------------------------------------------------- */
+
+.root:hover:not([data-disabled], [data-invalid]) {
+  border-color: var(--pm-border-strong);
+}
+
+.root[data-invalid] {
+  border-color: var(--pm-danger-border);
+}
+
+.root[data-disabled] {
+  color: var(--pm-text-disabled);
+  background: var(--pm-bg-subtle);
+  border-color: var(--pm-border-subtle);
+
+  /* The seat shadow signals a ready control, so disabled removes it, as in Input. */
+  box-shadow: none;
+}
+
+.root[data-disabled] .empty {
+  color: var(--pm-text-disabled);
+}
+
+/* Fixture box for the spec's long labels at a narrow width: narrower than a
+   phone, built from tokens (96 × 2 = 192px at standard density) because the CSS
+   law covers every file in this package, fixtures included. */
+.harness {
+  inline-size: calc(var(--pm-space-10) * 2);
+  max-inline-size: 100%;
 }
