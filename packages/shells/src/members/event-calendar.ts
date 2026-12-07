@@ -362,10 +362,9 @@ export default describeMember({
               el('thead', {}, [
                 el('tr', {}, [
                   each('layout.weekdays', 'weekday', 'weekday.long', [
+                    // The short name on screen, the long one as the column's name.
                     el('th', { attrs: { scope: lit('col'), 'aria-label': 'weekday.long' } }, [
-                      el('span', { attrs: { 'aria-hidden': lit('true') } }, [
-                        text('weekday.short'),
-                      ]),
+                      text('weekday.short'),
                     ]),
                   ]),
                 ]),

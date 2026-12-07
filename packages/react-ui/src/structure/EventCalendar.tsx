@@ -415,8 +415,9 @@ export function EventCalendar({
           <thead>
             <tr>
               {layout.weekdays.map((weekday) => (
+                // The short name on screen, the long one as the column's name.
                 <th key={weekday.long} scope="col" aria-label={weekday.long}>
-                  <span aria-hidden="true">{weekday.short}</span>
+                  {weekday.short}
                 </th>
               ))}
             </tr>

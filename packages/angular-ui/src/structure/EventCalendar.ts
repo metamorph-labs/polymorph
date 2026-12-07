@@ -185,9 +185,7 @@ role="grid"
 ><thead><tr>@for (weekday of e22(); track e23(weekday)) {<th
 scope="col"
 [attr.aria-label]="e24(weekday)"
-><span
-aria-hidden="true"
->{{ e25(weekday) }}</span></th>}</tr></thead>
+>{{ e25(weekday) }}</th>}</tr></thead>
 <tbody>@for (week of e26(); track e27(week)) {<tr>@for (day of e28(week); track $index; let column = $index) {@if (e29(day)) {<td
 [attr.class]="e30(day)"
 ></td>} @else {<!-- cell -->

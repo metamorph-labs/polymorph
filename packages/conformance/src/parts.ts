@@ -697,6 +697,8 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
     'onExpandedChange',
     'onColumnWidthsChange',
   ],
+  // A day opens in the day view, which `onViewChange` reports; an event is picked with `onSelect`.
+  EventCalendar: ['onSelect', 'onViewChange', 'onDateChange'],
   Pagination: ['onPageChange'],
   // A press on a direction, or on a link to its window, asks for that window.
   CursorPagination: ['onPrevious', 'onNext'],

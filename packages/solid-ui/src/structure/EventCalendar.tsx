@@ -402,7 +402,7 @@ export default function EventCalendar(given: EventCalendarProps): JSX.Element {
                 <Each of={layout.value.weekdays} by={(weekday) => weekday.long} renew>
                   {(weekday) => (
                     <th scope="col" aria-label={weekday.long}>
-                      <span aria-hidden="true">{weekday.short}</span>
+                      {weekday.short}
                     </th>
                   )}
                 </Each>

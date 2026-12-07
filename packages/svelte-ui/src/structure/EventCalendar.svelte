@@ -371,9 +371,7 @@ onDestroy(() => release6?.())
         ><thead
           ><tr
             >{#each layout.weekdays as weekday (weekday.long)
-              }<th scope="col" aria-label={weekday.long}
-                ><span aria-hidden="true">{weekday.short}</span
-              ></th
+              }<th scope="col" aria-label={weekday.long}>{weekday.short}</th
             >{/each
           }</tr
         ></thead

@@ -372,9 +372,7 @@ onBeforeUnmount(() => release6?.())
         <tr>
           <template v-for="weekday in layout.weekdays" :key="weekday.long">
             <th scope="col" :aria-label="weekday.long">
-              <span aria-hidden="true">
-                {{ weekday.short }}
-              </span>
+              {{ weekday.short }}
             </th>
           </template>
         </tr>
