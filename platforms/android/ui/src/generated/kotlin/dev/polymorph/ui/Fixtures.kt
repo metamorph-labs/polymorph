@@ -60,6 +60,7 @@ val PMFixtures.all: List<PMStates>
         DurationInputStates,
         EmptyStateStates,
         ErrorSummaryStates,
+        EventCalendarStates,
         FeatureGridStates,
         FileUploadStates,
         FilterBarStates,
