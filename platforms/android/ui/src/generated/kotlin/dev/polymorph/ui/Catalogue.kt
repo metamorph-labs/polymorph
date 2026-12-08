@@ -63,7 +63,7 @@ private val catalogueMembers: List<PMCatalogueEntry> = listOf(
     PMCatalogueEntry(name = "EmojiPicker", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "EmptyState", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "ErrorSummary", status = PMPlatformStatus.Native),
-    PMCatalogueEntry(name = "EventCalendar", status = PMPlatformStatus.Adapted, rendersAs = "on phones, a month that marks each day with events and a week of days one under another; the full layout on tablets"),
+    PMCatalogueEntry(name = "EventCalendar", status = PMPlatformStatus.Adapted, rendersAs = "on phones, a month that marks each day with events and a week of days one under another; the full layout on tablets, where an event of the month or the week is read and its day opens the day view, in which every event takes its press"),
     PMCatalogueEntry(name = "FeatureGrid", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "FileUpload", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "FilterBar", status = PMPlatformStatus.Native),

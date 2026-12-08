@@ -74,8 +74,12 @@ public struct PMBadge: PMBadgeRendering {
           .textCase(.uppercase)
       }
       .pmTextStyle(theme.text.xs)
+      // One line, as wide as its words where they fit and before any sibling
+      // that can give way; in a container narrower than the words it ends in
+      // an ellipsis and stays inside it.
       .lineLimit(1)
-      .fixedSize()
+      .fixedSize(horizontal: false, vertical: true)
+      .layoutPriority(1)
       .foregroundStyle(recipe.text.color)
       .padding(.vertical, space.s1)
       .padding(.horizontal, space.s3)

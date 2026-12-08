@@ -59,7 +59,7 @@ extension PMCatalogue {
     PMCatalogueEntry(name: "EmojiPicker", status: .native),
     PMCatalogueEntry(name: "EmptyState", status: .native),
     PMCatalogueEntry(name: "ErrorSummary", status: .native),
-    PMCatalogueEntry(name: "EventCalendar", status: .adapted, rendersAs: "on iPhone, a month that marks each day with events and a week of days one under another; the full layout on iPad"),
+    PMCatalogueEntry(name: "EventCalendar", status: .adapted, rendersAs: "on iPhone, a month that marks each day with events and a week of days one under another; the full layout on iPad, where an event of the month or the week is read and its day opens the day view, in which every event takes its press"),
     PMCatalogueEntry(name: "FeatureGrid", status: .native),
     PMCatalogueEntry(name: "FileUpload", status: .native),
     PMCatalogueEntry(name: "FilterBar", status: .native),

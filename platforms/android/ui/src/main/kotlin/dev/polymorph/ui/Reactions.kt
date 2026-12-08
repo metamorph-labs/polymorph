@@ -197,43 +197,54 @@ object PMReactions : PMReactionsRendering {
         val hovered by interaction.collectIsHoveredAsState()
         val focused by interaction.collectIsFocusedAsState()
         val tip = pill.tip?.takeUnless { disabled }
-        val tooltip = rememberTooltipState()
-        val scope = rememberCoroutineScope()
-        if (tip != null) {
-            LaunchedEffect(hovered) { if (hovered) tooltip.show() else tooltip.dismiss() }
-        }
-        val pressable = Modifier
-            // Before the clearing semantics: the click gives the pill its
-            // actions and its disabled state.
-            .combinedClickable(
-                interactionSource = interaction,
-                indication = null,
-                enabled = !disabled,
-                onLongClick = if (tip == null) null else ({ scope.launch { tooltip.show() } }),
-                onClick = press,
-            )
-            .hoverable(interaction, enabled = !disabled)
-            .clearAndSetSemantics {
-                contentDescription = pill.name
-                role = Role.Button
-                toggleableState = ToggleableState(pill.reacted)
-            }
-            .pmHitTarget()
         if (tip == null) {
-            Pill(pill, disabled, hovered && !disabled, pressable, interaction, focused)
+            Pill(pill, disabled, hovered && !disabled, pressTarget(pill, interaction, disabled, press, null), interaction, focused)
         } else {
             PMMaterialTheme {
+                val tooltip = rememberTooltipState()
+                val scope = rememberCoroutineScope()
+                LaunchedEffect(hovered) { if (hovered) tooltip.show() else tooltip.dismiss() }
                 TooltipBox(
                     positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
                     tooltip = { PlainTooltip { Text(tip) } },
                     state = tooltip,
                     enableUserInput = false,
                 ) {
-                    Pill(pill, disabled, hovered, pressable, interaction, focused)
+                    val target = pressTarget(pill, interaction, disabled, press) { scope.launch { tooltip.show() } }
+                    Pill(pill, disabled, hovered, target, interaction, focused)
                 }
             }
         }
     }
+
+    /**
+     * A pressable pill's node: its press and its long press, its name, its
+     * role and its state, over the hit target.
+     */
+    @Composable
+    private fun pressTarget(
+        pill: PMReactionsPill,
+        interaction: MutableInteractionSource,
+        disabled: Boolean,
+        press: () -> Unit,
+        long: (() -> Unit)?,
+    ): Modifier = Modifier
+        // Before the clearing semantics: the click gives the pill its
+        // actions and its disabled state.
+        .combinedClickable(
+            interactionSource = interaction,
+            indication = null,
+            enabled = !disabled,
+            onLongClick = long,
+            onClick = press,
+        )
+        .hoverable(interaction, enabled = !disabled)
+        .clearAndSetSemantics {
+            contentDescription = pill.name
+            role = Role.Button
+            toggleableState = ToggleableState(pill.reacted)
+        }
+        .pmHitTarget()
 
     /** A pill's drawing: the emoji and its count on the fill of its state. */
     @Composable

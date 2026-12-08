@@ -34,8 +34,13 @@
 //
 // Each event with an `href` is a SwiftUI `Link`, routed through `onNavigate`
 // when the app gives it (`link.md` §Routing); without one, a Button that
-// calls `onSelect` with its id when the calendar has it; otherwise text. Each
-// is named by its title and its time. A day of the month is a button named by
+// calls `onSelect` with its id when the calendar has it; otherwise text. An
+// event takes its press where it is drawn at least the hit target tall: in a
+// row of the phone's week and in the day view, whose whole-day events are rows
+// too. A lane of the iPad's month or week is one line of `text.xs`, and a
+// week's column shares its width between the events that overlap, so there an
+// event is drawn for reading and its day's button opens the day. Each is named
+// by its title and its time. A day of the month is a button named by
 // its date and its count of events, its value the calendar's word for today
 // on today. In the week and the day each day is a group named the same way,
 // with its whole-day events in a group named "All day". The hour labels and
@@ -805,8 +810,9 @@ private struct EventCalendarMarkedDay: View {
 
 /// A day of the month at full width: its number at the cell's start, its
 /// lanes and how many more. The cell is the button that opens the day, under
-/// the events, which take their own presses. The cell holds the number and
-/// four lanes, so a week's rows are as tall as each other.
+/// the events, which are drawn for reading and leave a press to the cell. The
+/// cell holds the number and four lanes, so a week's rows are as tall as each
+/// other.
 private struct EventCalendarFullDay: View {
   @Environment(\.pmTheme) private var theme
   let model: EventCalendarModel
@@ -830,7 +836,8 @@ private struct EventCalendarFullDay: View {
       VStack(alignment: .leading, spacing: space.s1) {
         ForEach(0..<shown, id: \.self) { lane in
           if let item = day.items.first(where: { $0.lane == lane }) {
-            EventCalendarEvent(model: model, item: item, form: .lane)
+            EventCalendarEvent(model: model, item: item, form: .lane, reads: true)
+              .allowsHitTesting(false)
           } else {
             EventCalendarLanePlaceholder()
           }
@@ -1127,7 +1134,9 @@ private struct EventCalendarHours: View {
 }
 
 /// A day's head: its heading, the button that opens the day in the week, and
-/// its whole-day events in the lanes the view's whole-day events take.
+/// its whole-day events. The week draws them for reading in the lanes the
+/// view's whole-day events take. The day view draws each as a row the hit
+/// target tall, which takes its press.
 private struct EventCalendarHead: View {
   @Environment(\.pmTheme) private var theme
   let model: EventCalendarModel
@@ -1137,16 +1146,25 @@ private struct EventCalendarHead: View {
     let space = theme.defaultDensity.space
     VStack(spacing: space.s2) {
       EventCalendarHeading(model: model, day: day, opens: model.layout.view == .week)
-      if day.lanes > 0 {
+      if day.lanes > 0, model.layout.view == .week {
         VStack(spacing: space.s1) {
           ForEach(0..<day.lanes, id: \.self) { lane in
             if let item = day.items.first(where: { $0.lane == lane }) {
-              EventCalendarEvent(model: model, item: item, form: .lane)
+              EventCalendarEvent(model: model, item: item, form: .lane, reads: true)
             } else {
               EventCalendarLanePlaceholder()
             }
           }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(model.words.messages.allDay))
+      } else if !day.items.isEmpty {
+        VStack(spacing: space.s1) {
+          ForEach(day.items) { item in
+            EventCalendarEvent(model: model, item: item, form: .row)
+          }
+        }
+        .padding(.horizontal, space.s1)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(model.words.messages.allDay))
       }
@@ -1204,7 +1222,8 @@ private struct EventCalendarBody: View {
         .accessibilityHidden(true)
       EventCalendarSlots(least: lane, gap: space.s1, line: PMGeometry.hairline) {
         ForEach(day.timed) { item in
-          EventCalendarEvent(model: model, item: item, form: .hours)
+          // A week's column shares its width between the events that overlap, so its events are read.
+          EventCalendarEvent(model: model, item: item, form: .hours, reads: model.layout.view == .week)
             .layoutValue(key: EventCalendarPlace.self, value: item)
         }
       }
@@ -1296,16 +1315,23 @@ private enum EventCalendarEventForm {
   case hours
 }
 
-/// One event: a link with an `href`, a button with `onSelect`, or text.
+/// One event: a link with an `href`, a button with `onSelect`, or text. An
+/// event that `reads` is text whatever the calendar was given, because its
+/// form is smaller than the hit target.
 private struct EventCalendarEvent: View {
   let model: EventCalendarModel
   let item: EventCalendarItem
   let form: EventCalendarEventForm
+  var reads = false
 
   var body: some View {
     let event = item.event
     let name = item.time.isEmpty ? event.title : "\(event.title), \(item.time)"
-    if let href = event.href, let url = URL(string: href) {
+    if reads {
+      EventCalendarChip(item: item, form: form, interactive: false, pressed: false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(name))
+    } else if let href = event.href, let url = URL(string: href) {
       Link(destination: url) {
         EventCalendarChip(item: item, form: form, interactive: true, pressed: false)
       }
@@ -1332,16 +1358,17 @@ private struct EventCalendarEvent: View {
   }
 }
 
-/// The hit area of an event a person presses: a row of the phone's week is
-/// the hit target tall in its layout, as a list's row is; a lane or a slot
-/// keeps its drawn box and takes its touches over the hit target around it.
+/// The hit area of an event a person presses: a row is the hit target tall
+/// in its layout, as a list's row is; a slot on the day's hours keeps its
+/// drawn box and takes its touches over the hit target around it. A lane
+/// takes no press.
 private struct EventCalendarEventTarget: ViewModifier {
   let form: EventCalendarEventForm
 
   func body(content: Content) -> some View {
     switch form {
-    case .row: content
-    case .lane, .hours: content.pmHitRegion()
+    case .row, .lane: content
+    case .hours: content.pmHitRegion()
     }
   }
 }
@@ -1416,17 +1443,34 @@ private struct EventCalendarChip: View {
     case .lane:
       HStack(spacing: theme.defaultDensity.space.s2) {
         if !item.time.isEmpty {
-          Text(item.time).foregroundStyle(time.color).pmTabularFigures(true).fixedSize()
+          // Whole while the lane holds it, and cut in a lane narrower than it, so
+          // a day with a timed event is as wide as its neighbours.
+          Text(item.time).foregroundStyle(time.color).pmTabularFigures(true)
+            .lineLimit(1).layoutPriority(1)
         }
         Text(event.title).foregroundStyle(title.color).lineLimit(1)
       }
     case .row:
-      HStack(spacing: theme.defaultDensity.space.s2) {
-        Text(event.title).foregroundStyle(title.color).lineLimit(1)
-        Spacer(minLength: 0)
-        if !item.time.isEmpty {
-          Text(item.time).foregroundStyle(time.color).pmTabularFigures(true).fixedSize()
+      // The time at the line's end while the row holds it beside a title of
+      // any length, which is cut. At a text size where it does not, the time
+      // goes under the title and both wrap, so the row stays inside its list.
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: theme.defaultDensity.space.s2) {
+          Text(event.title).foregroundStyle(title.color).lineLimit(1)
+            .frame(idealWidth: theme.defaultDensity.space.s9, alignment: .leading)
+          Spacer(minLength: 0)
+          if !item.time.isEmpty {
+            Text(item.time).foregroundStyle(time.color).pmTabularFigures(true).fixedSize()
+          }
         }
+        VStack(alignment: .leading, spacing: 0) {
+          Text(event.title).foregroundStyle(title.color).fixedSize(horizontal: false, vertical: true)
+          if !item.time.isEmpty {
+            Text(item.time).foregroundStyle(time.color).pmTabularFigures(true)
+              .fixedSize(horizontal: false, vertical: true)
+          }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
     case .hours:
       // The title stays whole and the time is cut first.
@@ -1549,7 +1593,7 @@ public struct EventCalendarStates: PMStates {
       },
       PMStateEntry(
         "a day with more events than fit",
-        expect: ["view": "month", "contains": "EventCalendar[part=event kind=button]"]
+        expect: ["view": "month", "contains": "EventCalendar[part=day]"]
       ) {
         PMEventCalendar(
           props: PMEventCalendarProps(
@@ -1618,7 +1662,7 @@ public struct EventCalendarStates: PMStates {
       },
       PMStateEntry(
         "the full layout — a month at a tablet’s width",
-        expect: ["view": "month", "contains": "EventCalendar[part=event kind=button]"]
+        expect: ["view": "month", "contains": "EventCalendar[part=day]"]
       ) {
         PMEventCalendar(
           props: PMEventCalendarProps(

@@ -36,8 +36,12 @@
 // shadow), `space.2` by `space.3` inside. A player that appears again asks
 // for its file again.
 //
-// The root is a group named by `label`, and carries `state` playing, ended or
-// failed, failed first.
+// The root is named by `label`, and carries `state` playing, ended or failed,
+// failed first. Until the video first plays it is one element for VoiceOver, a
+// button that starts a media session and plays the video when activated: the
+// platform's controls are hidden at rest, so the box would otherwise hold
+// nothing to land on. From the first play, and when it fails, it is a group,
+// and the platform's player publishes its own controls in it.
 
 import AVFoundation
 import AVKit
@@ -75,8 +79,7 @@ public struct PMVideoPlayer: PMVideoPlayerRendering {
     }
     .aspectRatio(ratio, contentMode: .fit)
     .frame(maxWidth: .infinity)
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(Text(props.label))
+    .modifier(PMVideoName(label: props.label, resting: !failing && !playback.started, play: playback.play))
     .pmMember("VideoPlayer", attributes(failing: failing))
     .task(id: props.src) {
       playback.load(props.src, language: language)
@@ -129,6 +132,24 @@ public struct PMVideoPlayer: PMVideoPlayerRendering {
     if playback.playing { return ["state": "playing"] }
     if playback.ended { return ["state": "ended"] }
     return [:]
+  }
+}
+
+/// The box's name for VoiceOver. At rest it is one element, a button named by
+/// `label` that plays the video; otherwise a group named by `label` around
+/// what the box holds.
+private struct PMVideoName: ViewModifier {
+  let label: String
+  let resting: Bool
+  let play: @MainActor () -> Void
+
+  func body(content: Content) -> some View {
+    // One view in both states, so the first play does not make the player's view again.
+    content
+      .accessibilityElement(children: resting ? .ignore : .contain)
+      .accessibilityLabel(Text(label))
+      .accessibilityAddTraits(resting ? [.isButton, .startsMediaSession] : [])
+      .accessibilityAction { play() }
   }
 }
 
@@ -309,6 +330,10 @@ final class PMVideoPlayback {
 
   func pause() {
     player?.pause()
+  }
+
+  func play() {
+    player?.play()
   }
 
   /// Reports the whole second shown when it changes, never the first.

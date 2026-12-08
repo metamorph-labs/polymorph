@@ -4326,7 +4326,8 @@ public protocol PMErrorSummaryRendering: View {
 
 /// EventCalendar's props (`design/components/event-calendar.md`): Events laid out on the days and
 /// hours they fall on. On iOS it is adapted: on iPhone, a month that marks each day with events and
-/// a week of days one under another; the full layout on iPad.
+/// a week of days one under another; the full layout on iPad, where an event of the month or the
+/// week is read and its day opens the day view, in which every event takes its press.
 public struct PMEventCalendarProps {
   /// The events to draw. The calendar draws those that fall in the period it shows.
   public var events: [PMEventCalendarEvent]
