@@ -26,6 +26,10 @@ import { mount } from '../mount'
  * A probe member stands in for each pair: it reports a new value on a press,
  * keeps its own state while it is handed none, and shows the value it draws.
  * Two real members check the same rule end to end.
+ *
+ * The probe's values are words. A date or a time prop reads a string set
+ * through its property as ISO text, which a word is not, so the probe for
+ * such a pair takes its prop from script as it is.
  */
 
 beforeAll(installTestTheme)
@@ -70,7 +74,7 @@ KINDS.forEach(({ prop, event, codec }, index) => {
   const definition: ElementDefinition = {
     tag: tagOf(index),
     member: 'Probe',
-    props: { [prop]: codec },
+    props: { [prop]: typeof codec === 'object' && 'temporal' in codec ? 'property' : codec },
     events: { [event]: { type: eventOf(event) } },
     slots: [],
     controlled: { [prop]: event },
