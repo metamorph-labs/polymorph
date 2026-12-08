@@ -177,6 +177,19 @@ describe('the rows', () => {
     const title = within(item).getByRole('heading')
     expect(title.getBoundingClientRect().top).toBe(item.getBoundingClientRect().top)
   })
+
+  it('holds the words of a later row inside the list when no feature has a mark', () => {
+    const plain = FEATURES.map(({ id, title, description }) => ({ id, title, description }))
+    render(<FeatureGrid features={plain} columns={2} />, { container: host(60) })
+    const list = screen.getByRole('list')
+    const [first, , third] = screen.getAllByRole('listitem') as HTMLElement[]
+    const words = within(third as HTMLElement).getByText('Fits the space it is given.')
+    // The room above the second row is added to the list's height, and taken from no feature.
+    expect(third?.getBoundingClientRect().height).toBe(first?.getBoundingClientRect().height)
+    expect(words.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      list.getBoundingClientRect().bottom,
+    )
+  })
 })
 
 describe('a feature that links', () => {

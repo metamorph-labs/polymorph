@@ -61,6 +61,15 @@
   margin-block-start: 0;
 }
 
+/* An empty box in the feature's first row. A subgrid's margin reaches the list's rows through
+   the part at the subgrid's edge, and WebKit drops it when the first row holds no part: a
+   feature with no mark was then shorter than its words by the room above it. */
+.feature::before {
+  content: '';
+  grid-row: 1;
+  grid-column: 1;
+}
+
 /* The ladder is Grid's (`grid.md`, "Responsive law"): `columns` across from `44rem`, half of
    them, rounded up, from `28rem`, and one below. A feature alone on the last row keeps its
    track: a feature is text, and a line of it across the whole list reads as another kind of
@@ -101,6 +110,7 @@
    Decorative; the room under it is its own margin, so a grid with no marks has no room. */
 .mark {
   grid-row: 1;
+  grid-column: 1;
   justify-self: start;
   display: inline-flex;
   align-items: center;
