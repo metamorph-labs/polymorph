@@ -4,6 +4,8 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { installTestTheme } from '@polymorph/engine/testing'
 
+import { TAB_PASSES_BUTTONS } from './engines'
+
 /**
  * The law for how a VirtualList draws the rows of a long list
  * (`design/components/virtual-list.md`), which every web shell's VirtualList
@@ -232,6 +234,9 @@ export function virtualListLaw({ shell, mount }: VirtualListLaw): void {
       const title = control(row(2))
       title.focus()
       expect(document.activeElement).toBe(title)
+      // WebKit scrolls a newly focused element into view a moment after the call, so the scroll
+      // below waits for that, as a reader's scroll comes after their focus.
+      await frame()
 
       const height = (row(1) as HTMLElement).getBoundingClientRect().height
       expect(await scrollTo(height * 3_000)).toBeGreaterThan(2_900)
@@ -245,17 +250,20 @@ export function virtualListLaw({ shell, mount }: VirtualListLaw): void {
       expect(document.activeElement).toBe(title)
     })
 
-    it('reaches every row with Tab, past the rows first drawn', async () => {
-      await boxed({ props: { items: messages(200) }, onSelect: () => {} })
-      control(row(0)).focus()
-      for (let at = 1; at <= 40; at += 1) {
-        await userEvent.keyboard('{Tab}')
-        await vi.waitFor(() => expect(document.activeElement).toBe(control(row(at))))
-      }
-      await vi.waitFor(() =>
-        expect(Number(root().getAttribute('data-position'))).toBeGreaterThan(20),
-      )
-    })
+    it.skipIf(TAB_PASSES_BUTTONS)(
+      'reaches every row with Tab, past the rows first drawn',
+      async () => {
+        await boxed({ props: { items: messages(200) }, onSelect: () => {} })
+        control(row(0)).focus()
+        for (let at = 1; at <= 40; at += 1) {
+          await userEvent.keyboard('{Tab}')
+          await vi.waitFor(() => expect(document.activeElement).toBe(control(row(at))))
+        }
+        await vi.waitFor(() =>
+          expect(Number(root().getAttribute('data-position'))).toBeGreaterThan(20),
+        )
+      },
+    )
 
     it('reports the row a press picks', async () => {
       const picked = vi.fn()

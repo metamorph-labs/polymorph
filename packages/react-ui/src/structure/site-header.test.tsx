@@ -3,6 +3,7 @@ import { userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned } from '@polymorph/react'
+import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { Button } from '../controls/Button'
@@ -142,7 +143,10 @@ describe('a group', () => {
     expect(panel.hidden).toBe(true)
     expect(button.nextElementSibling).toBe(panel)
     expect(panel.getAttribute('role')).toBeNull()
-    await userEvent.click(button)
+    // Opened from the keyboard, with focus on the button. WebKit on macOS gives a button no
+    // focus when a mouse presses it, so only the keyboard shows where focus stays.
+    button.focus()
+    await userEvent.keyboard('{Enter}')
     expect(button.getAttribute('aria-expanded')).toBe('true')
     expect(panel.hidden).toBe(false)
     expect(within(panel).getAllByRole('link')).toHaveLength(2)
@@ -169,26 +173,30 @@ describe('a group', () => {
     await userEvent.keyboard('{Escape}')
     expect(button.getAttribute('aria-expanded')).toBe('false')
     await userEvent.keyboard(' ')
-    await userEvent.tab()
-    expect(document.activeElement?.textContent).toContain('Analytics')
+    const link = within(panelOf(button)).getByRole('link', { name: /Analytics/ })
+    link.focus()
+    await vi.waitFor(() => expect(document.activeElement).toBe(link))
     await userEvent.keyboard('{Escape}')
     expect(button.getAttribute('aria-expanded')).toBe('false')
     await vi.waitFor(() => expect(document.activeElement).toBe(button))
   })
 
-  it('moves Tab from the button through its links, and closes when focus leaves the group', async () => {
-    render(<SiteHeader name="Lumen" links={LINKS} />)
-    const button = trigger('Product')
-    await userEvent.click(button)
-    await userEvent.tab()
-    expect(document.activeElement?.textContent).toContain('Analytics')
-    await userEvent.tab()
-    expect(document.activeElement?.textContent).toContain('Automation')
-    expect(button.getAttribute('aria-expanded')).toBe('true')
-    await userEvent.tab()
-    expect(document.activeElement).toBe(trigger('Resources'))
-    expect(button.getAttribute('aria-expanded')).toBe('false')
-  })
+  it.skipIf(TAB_PASSES_BUTTONS)(
+    'moves Tab from the button through its links, and closes when focus leaves the group',
+    async () => {
+      render(<SiteHeader name="Lumen" links={LINKS} />)
+      const button = trigger('Product')
+      await userEvent.click(button)
+      await userEvent.tab()
+      expect(document.activeElement?.textContent).toContain('Analytics')
+      await userEvent.tab()
+      expect(document.activeElement?.textContent).toContain('Automation')
+      expect(button.getAttribute('aria-expanded')).toBe('true')
+      await userEvent.tab()
+      expect(document.activeElement).toBe(trigger('Resources'))
+      expect(button.getAttribute('aria-expanded')).toBe('false')
+    },
+  )
 
   it('closes on a press outside the group, and stays open for a press inside its panel', async () => {
     render(

@@ -341,6 +341,8 @@ const started = $derived((): void => {
   onPlay?.()
 })
 const stopped = $derived((): void => {
+  const element = video as HTMLVideoElement | null | undefined
+  if (element != null && !element.ended) return
   playing = false
   buffering = false
   finished = true

@@ -3,6 +3,7 @@ import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned } from '@polymorph/react'
+import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { reactionsLaw } from '@polymorph/conformance/reactions'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { agentRegistrations, installTestTheme } from '@polymorph/engine/testing'
@@ -31,7 +32,7 @@ describe('the closed surface', () => {
 })
 
 describe('who reacted', () => {
-  it('lists the names in a tip on a pill that has focus', async () => {
+  it.skipIf(TAB_PASSES_BUTTONS)('lists the names in a tip on a pill that has focus', async () => {
     render(
       <Reactions
         label="Reactions"

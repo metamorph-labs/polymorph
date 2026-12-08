@@ -167,6 +167,9 @@ describe('virtualWindow', () => {
     await vi.waitFor(() => expect(view.drawn()).toContain('r2'))
     const focused = view.row('r2')
     focused.focus()
+    // WebKit scrolls a newly focused element into view a moment after the call, so the scroll
+    // waits a frame, as a reader's scroll comes after their focus.
+    await new Promise((settle) => requestAnimationFrame(() => requestAnimationFrame(settle)))
     view.port.scrollTop = 40_000
     await vi.waitFor(() => expect(view.last().position).toBe(1000))
     expect(view.drawn()[0]).toBe('r2')

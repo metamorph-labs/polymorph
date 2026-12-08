@@ -340,6 +340,8 @@ const started = computed(() => (): void => {
   emit('play')
 })
 const stopped = computed(() => (): void => {
+  const element = video.value as HTMLVideoElement | null | undefined
+  if (element != null && !element.ended) return
   playing.value = false
   buffering.value = false
   finished.value = true

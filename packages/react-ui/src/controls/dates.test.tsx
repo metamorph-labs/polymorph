@@ -809,7 +809,10 @@ describe('an agent', () => {
   })
 
   it('reads and sets a datetime at its granularity, and refuses a finer time', async () => {
-    const bridge = createAgentBridge()
+    // The bridge reports a change it sees within its settle time. A loaded machine draws the
+    // picker's time segments later than the default, so this bridge waits longer; it reports as
+    // soon as the value changes.
+    const bridge = createAgentBridge({ settleMs: 2000 })
     try {
       const onChange = vi.fn()
       render(

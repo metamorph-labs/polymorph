@@ -450,7 +450,9 @@ export function VideoPlayer({
             onWaiting={() => setBuffering(true)}
             onPlaying={() => setBuffering(false)}
             onCanPlay={() => setBuffering(false)}
-            onEnded={() => {
+            onEnded={(event) => {
+              // A seek away from the end can be asked for before this event arrives.
+              if (!event.currentTarget.ended) return
               setPlaying(false)
               setBuffering(false)
               setEnded(true)

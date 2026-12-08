@@ -206,7 +206,8 @@ export default describeMember({
     entered:
       "(event: PointerEvent): void => { if (event.pointerType !== 'touch') hovering = true }",
     started: `(): void => { playing = true; finished = false; const element = ${VIDEO}; if (element != null) pauseOtherPlayers(element); emit('play') }`,
-    stopped: "(): void => { playing = false; buffering = false; finished = true; emit('ended') }",
+    // A seek away from the end can be asked for before the event arrives.
+    stopped: `(): void => { const element = ${VIDEO}; if (element != null && !element.ended) return; playing = false; buffering = false; finished = true; emit('ended') }`,
     ticked: `(): void => { const element = ${VIDEO}; if (element != null) elapsed = Math.floor(element.currentTime); hold() }`,
     sounded: `(): void => { const element = ${VIDEO}; if (element == null) return; muted = element.muted; volume = element.volume }`,
   },

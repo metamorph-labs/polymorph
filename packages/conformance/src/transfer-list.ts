@@ -139,7 +139,10 @@ export function transferListLaw({ shell, mount }: TransferListLaw): void {
       await userEvent.click(option('available', 'updated'))
       await userEvent.click(option('available', 'id'))
       await vi.waitFor(() => expect(selected('available')).toEqual(['id', 'updated']))
-      await userEvent.click(command('add'))
+      // Add is pressed from the keyboard, with focus on it. WebKit on macOS gives a button no
+      // focus when a mouse presses it, so a mouse press there leaves nothing to move focus from.
+      await focus(command('add'))
+      await userEvent.keyboard('{Enter}')
       await vi.waitFor(() => expect(holds('chosen')).toEqual(['id', 'subject', 'updated']))
       expect(onChange).toHaveBeenCalledTimes(1)
       expect(onChange).toHaveBeenLastCalledWith(['id', 'subject', 'updated'])

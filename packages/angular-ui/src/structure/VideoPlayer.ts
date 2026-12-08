@@ -658,6 +658,8 @@ export class VideoPlayer {
     this.$.emit(this.onPlay, 'onPlay')
   })
   protected readonly stopped = derived(() => (): void => {
+    const element = this.video.value as HTMLVideoElement | null | undefined
+    if (element != null && !element.ended) return
     this.playing.value = false
     this.buffering.value = false
     this.finished.value = true

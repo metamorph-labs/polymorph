@@ -231,6 +231,8 @@ export function videoPlayerLaw({ shell, mount }: VideoPlayerLaw): void {
 
       await userEvent.click(part(player, 'stage') as HTMLElement)
       await vi.waitFor(() => expect(player.getAttribute('data-state')).toBe('playing'), PLAYS)
+      // The press finds the picture by what it holds, which the spinner changes while it is drawn.
+      await vi.waitFor(() => expect(part(player, 'busy')).toBeNull(), PLAYS)
       await userEvent.click(part(player, 'stage') as HTMLElement)
       await vi.waitFor(() => expect(videoOf(player).paused).toBe(true), PLAYS)
     })

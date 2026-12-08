@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned } from '@polymorph/react'
+import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { EventCalendar, type EventCalendarEvent, type EventCalendarProps } from './EventCalendar'
 
@@ -136,16 +137,19 @@ describe('the month', () => {
     expect(screen.getByText('Thursday, July 16, 2026')).toBeTruthy()
   })
 
-  it('makes only the focused day’s events tab stops, after the day', async () => {
-    calendar({ onSelect: () => {} })
-    ;(day('2026-07-15') as HTMLElement).focus()
-    await userEvent.keyboard('{Tab}')
-    expect(document.activeElement?.getAttribute('data-event-id')).toBe('offsite')
-    await userEvent.keyboard('{Tab}')
-    expect(document.activeElement?.getAttribute('data-event-id')).toBe('review')
-    const other = events().find((event) => event.getAttribute('data-event-id') === 'launch')
-    expect(other?.tabIndex).toBe(-1)
-  })
+  it.skipIf(TAB_PASSES_BUTTONS)(
+    'makes only the focused day’s events tab stops, after the day',
+    async () => {
+      calendar({ onSelect: () => {} })
+      ;(day('2026-07-15') as HTMLElement).focus()
+      await userEvent.keyboard('{Tab}')
+      expect(document.activeElement?.getAttribute('data-event-id')).toBe('offsite')
+      await userEvent.keyboard('{Tab}')
+      expect(document.activeElement?.getAttribute('data-event-id')).toBe('review')
+      const other = events().find((event) => event.getAttribute('data-event-id') === 'launch')
+      expect(other?.tabIndex).toBe(-1)
+    },
+  )
 })
 
 describe('the header', () => {
