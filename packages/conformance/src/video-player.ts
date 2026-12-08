@@ -102,6 +102,17 @@ const press = (player: HTMLElement) => userEvent.click(toggleOf(player))
 const loaded = (player: HTMLElement) =>
   vi.waitFor(() => expect(videoOf(player).readyState).toBeGreaterThanOrEqual(1), PLAYS)
 
+/**
+ * The video stands at a second, with no seek under way. A test waits for it
+ * before the next arrow, because a seek asked for while another is under way
+ * is one WebKit under load does not always make.
+ */
+const stands = (player: HTMLElement, second: number) =>
+  vi.waitFor(() => {
+    expect(videoOf(player).seeking).toBe(false)
+    expect(videoOf(player).currentTime).toBeCloseTo(second, 1)
+  }, PLAYS)
+
 /** A pointer of this kind moved over the picture, as a mouse that is not pressed does. */
 function point(player: HTMLElement, pointerType: string) {
   part(player, 'stage')?.dispatchEvent(
@@ -280,14 +291,15 @@ export function videoPlayerLaw({ shell, mount }: VideoPlayerLaw): void {
 
       toggleOf(player).focus()
       await userEvent.keyboard('{ArrowRight}')
-      await vi.waitFor(() => expect(videoOf(player).currentTime).toBeCloseTo(5, 1), PLAYS)
+      await stands(player, 5)
       expect(scrubberOf(player).getAttribute('aria-valuenow')).toBe('5')
       expect(clockOf(player)).toBe('0:05/0:06')
 
       await userEvent.keyboard('{ArrowRight}')
+      await stands(player, 6)
       await vi.waitFor(() => expect(scrubberOf(player).getAttribute('aria-valuenow')).toBe('6'))
       await userEvent.keyboard('{ArrowLeft}')
-      await vi.waitFor(() => expect(videoOf(player).currentTime).toBeCloseTo(1, 1), PLAYS)
+      await stands(player, 1)
       expect(moved.mock.calls).toEqual([[5], [6], [1]])
     })
 
