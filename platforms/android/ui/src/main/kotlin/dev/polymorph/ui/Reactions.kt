@@ -27,17 +27,20 @@
 // reacted with 👍, including you"); a press first commits the field being
 // edited (`PMEditing`), as Button's does. Touch has no hover, so who reacted
 // (`messages.names`, "Ana, Ben, and 3 others") shows in Material's plain
-// tooltip, which a long press on the pill opens. Without `onToggle` the row is
-// shown: each pill is an image named by its sentence, there is no add Button,
-// and a row with nothing to show draws nothing. `disabled` disables every pill
-// and the add Button, and a disabled pill opens no tooltip.
+// tooltip, which a long press on the pill opens, as a pointer over it does.
+// The pill takes the long press itself: the tooltip's own anchor would publish
+// a second node over the pill with an action and no name. Without `onToggle`
+// the row is shown: each pill is an image named by its sentence, there is no
+// add Button, and a row with nothing to show draws nothing. `disabled`
+// disables every pill and the add Button, and a disabled pill opens no
+// tooltip.
 
 package dev.polymorph.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -56,9 +59,11 @@ import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,6 +81,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 
 object PMReactions : PMReactionsRendering {
     @Composable
@@ -190,10 +196,22 @@ object PMReactions : PMReactionsRendering {
         val interaction = remember { MutableInteractionSource() }
         val hovered by interaction.collectIsHoveredAsState()
         val focused by interaction.collectIsFocusedAsState()
+        val tip = pill.tip?.takeUnless { disabled }
+        val tooltip = rememberTooltipState()
+        val scope = rememberCoroutineScope()
+        if (tip != null) {
+            LaunchedEffect(hovered) { if (hovered) tooltip.show() else tooltip.dismiss() }
+        }
         val pressable = Modifier
             // Before the clearing semantics: the click gives the pill its
-            // action and its disabled state.
-            .clickable(interactionSource = interaction, indication = null, enabled = !disabled, onClick = press)
+            // actions and its disabled state.
+            .combinedClickable(
+                interactionSource = interaction,
+                indication = null,
+                enabled = !disabled,
+                onLongClick = if (tip == null) null else ({ scope.launch { tooltip.show() } }),
+                onClick = press,
+            )
             .hoverable(interaction, enabled = !disabled)
             .clearAndSetSemantics {
                 contentDescription = pill.name
@@ -201,15 +219,15 @@ object PMReactions : PMReactionsRendering {
                 toggleableState = ToggleableState(pill.reacted)
             }
             .pmHitTarget()
-        val tip = pill.tip
-        if (tip == null || disabled) {
+        if (tip == null) {
             Pill(pill, disabled, hovered && !disabled, pressable, interaction, focused)
         } else {
             PMMaterialTheme {
                 TooltipBox(
                     positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
                     tooltip = { PlainTooltip { Text(tip) } },
-                    state = rememberTooltipState(),
+                    state = tooltip,
+                    enableUserInput = false,
                 ) {
                     Pill(pill, disabled, hovered, pressable, interaction, focused)
                 }

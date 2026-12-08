@@ -39,7 +39,12 @@
 // An event with an `href` opens it, through `onNavigate` when the app gives it
 // (`link.md` §Routing), else through `LocalUriHandler`; without one, it is a
 // Button that calls `onSelect` with its id when the calendar has it; otherwise
-// text. Android has no link role for a control, so an event that opens its
+// text. An event takes its press where it is drawn at least the hit target
+// tall: in a row of the phone's week and in the day view, whose whole-day
+// events are rows too. A lane of the tablet's month or week is one line of
+// `text.xs`, and a week's column shares its width between the events that
+// overlap, so there an event is drawn for reading and its day's button opens
+// the day. Android has no link role for a control, so an event that opens its
 // detail is announced as the action it is, as Timeline's are. Each is named by
 // its title and its time. A day of the month is a button named by its date and
 // its count of events, its state description the calendar's word for today on
@@ -397,8 +402,9 @@ object PMEventCalendar : PMEventCalendarRendering {
     /**
      * A day of the month at full width: its number at the cell's start, its
      * lanes and how many more. The cell is the button that opens the day, under
-     * the events, which take their own presses. The cell holds the number and
-     * four lanes, so a week's rows are as tall as each other.
+     * the events, which are drawn for reading and leave a press to the cell. The
+     * cell holds the number and four lanes, so a week's rows are as tall as each
+     * other.
      */
     @Composable
     private fun FullDay(model: EventCalendarModel, day: EventCalendarDay, modifier: Modifier) {
@@ -422,7 +428,7 @@ object PMEventCalendar : PMEventCalendarRendering {
             ) {
                 for (index in 0 until shown) {
                     val item = day.items.firstOrNull { it.lane == index }
-                    if (item != null) Event(model, item, EventForm.Lane) else Spacer(Modifier.height(lane))
+                    if (item != null) Event(model, item, EventForm.Lane, reads = true) else Spacer(Modifier.height(lane))
                 }
                 if (day.more > 0) {
                     // The day's name says how many events it holds, so this is for the eye.
@@ -640,7 +646,9 @@ object PMEventCalendar : PMEventCalendarRendering {
 
     /**
      * A day's head: its heading, the button that opens the day in the week, and
-     * its whole-day events in the lanes the view's whole-day events take.
+     * its whole-day events. The week draws them for reading in the lanes the
+     * view's whole-day events take. The day view draws each as a row the hit
+     * target tall, which takes its press.
      */
     @Composable
     private fun Head(model: EventCalendarModel, day: EventCalendarDay) {
@@ -651,13 +659,20 @@ object PMEventCalendar : PMEventCalendarRendering {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Heading(model, day, opens = model.layout.view == PMEventCalendarView.Week)
-            if (day.lanes > 0) {
+            if (day.lanes > 0 && model.layout.view == PMEventCalendarView.Week) {
                 val lane = laneHeight()
                 Column(Modifier.fillMaxWidth().allDay(model), verticalArrangement = Arrangement.spacedBy(space.s1)) {
                     for (index in 0 until day.lanes) {
                         val item = day.items.firstOrNull { it.lane == index }
-                        if (item != null) Event(model, item, EventForm.Lane) else Spacer(Modifier.height(lane))
+                        if (item != null) Event(model, item, EventForm.Lane, reads = true) else Spacer(Modifier.height(lane))
                     }
+                }
+            } else if (day.items.isNotEmpty()) {
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = space.s1).allDay(model),
+                    verticalArrangement = Arrangement.spacedBy(space.s1),
+                ) {
+                    for (item in day.items) key(item.id) { Event(model, item, EventForm.Row) }
                 }
             }
         }
@@ -707,8 +722,10 @@ object PMEventCalendar : PMEventCalendarRendering {
         val least = theme.text.xs.lineBox.dp + space.s2
         val gap = space.s1
         val items = day.timed
+        // A week's column shares its width between the events that overlap, so its events are read.
+        val week = model.layout.view == PMEventCalendarView.Week
         Layout(
-            content = { for (item in items) key(item.id) { Event(model, item, EventForm.Hours) } },
+            content = { for (item in items) key(item.id) { Event(model, item, EventForm.Hours, reads = week) } },
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight()
@@ -740,15 +757,20 @@ object PMEventCalendar : PMEventCalendarRendering {
 
     /* Events --------------------------------------------------------------- */
 
-    /** One event: it opens its `href`, calls `onSelect`, or is text. */
+    /**
+     * One event: it opens its `href`, calls `onSelect`, or is text. An event
+     * that `reads` is text whatever the calendar was given, because its form is
+     * smaller than the hit target.
+     */
     @Composable
-    private fun Event(model: EventCalendarModel, item: EventCalendarItem, form: EventForm) {
+    private fun Event(model: EventCalendarModel, item: EventCalendarItem, form: EventForm, reads: Boolean = false) {
         val theme = PM.theme
         val event = item.event
         val name = if (item.time.isEmpty()) event.title else "${event.title}, ${item.time}"
         val href = event.href
         val select = model.select
         val press: (() -> Unit)? = when {
+            reads -> null
             href != null -> {
                 { model.open(href) }
             }
@@ -1328,7 +1350,7 @@ object EventCalendarStates : PMStates {
             PMStateEntry("a month of events", expect = mapOf("view" to "month", "label" to label, "contains" to "EventCalendar[part=day]")) {
                 PMEventCalendar(events = schedule, label = label, defaultDate = july, onSelect = {}, locale = english)
             },
-            PMStateEntry("a day with more events than fit", expect = mapOf("view" to "month", "contains" to "EventCalendar[part=event kind=button]")) {
+            PMStateEntry("a day with more events than fit", expect = mapOf("view" to "month", "contains" to "EventCalendar[part=day]")) {
                 PMFixtureWidth(PMGeometry.compactWidth) {
                     PMEventCalendar(
                         events = busy,
@@ -1375,7 +1397,7 @@ object EventCalendarStates : PMStates {
             },
             PMStateEntry(
                 "the full layout — a month at a tablet’s width",
-                expect = mapOf("view" to "month", "contains" to "EventCalendar[part=event kind=button]"),
+                expect = mapOf("view" to "month", "contains" to "EventCalendar[part=day]"),
             ) {
                 PMFixtureWidth(PMGeometry.compactWidth) {
                     PMEventCalendar(events = schedule, label = label, defaultDate = july, onSelect = {}, locale = english)

@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import kotlin.math.max
 
 object PMFeatureGrid : PMFeatureGridRendering {
@@ -108,7 +109,9 @@ object PMFeatureGrid : PMFeatureGridRendering {
             if (href != null) {
                 // The title is a heading and the link inside it, one node for TalkBack.
                 val part = Modifier.semantics { heading() }.pmMember("FeatureGrid", mapOf("part" to "link"))
-                Box(Modifier.hitAreaWithoutRoom(theme.text.lg.lineBox.dp)) {
+                // The hit area reaches over the description's first pixels. Drawn above it, the
+                // link takes a touch there and publishes its whole area to accessibility.
+                Box(Modifier.zIndex(1f).hitAreaWithoutRoom(theme.text.lg.lineBox.dp)) {
                     PMTextLink(
                         text = feature.title,
                         step = theme.text.lg,
