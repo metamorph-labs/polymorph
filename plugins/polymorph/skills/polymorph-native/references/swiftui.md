@@ -15,7 +15,7 @@ let package = Package(
   platforms: [.iOS(.v17), .macOS(.v14)],
   products: [.library(name: "AppScreens", targets: ["AppScreens"])],
   dependencies: [
-    .package(url: "https://github.com/metamorph-labs/polymorph", from: "1.0.20"),
+    .package(url: "https://github.com/metamorph-labs/polymorph", from: "1.0.21"),
   ],
   targets: [
     .target(
@@ -34,7 +34,7 @@ target that supports less. `swift build` compiles the package for the Mac. An ex
 adds the `.package` line and the two products to its own manifest.
 
 An Xcode project with no `Package.swift` adds the package in Xcode: File › Add Package
-Dependencies…, the URL above, Up to Next Major Version from 1.0.20, and both libraries on the
+Dependencies…, the URL above, Up to Next Major Version from 1.0.21, and both libraries on the
 app's target. A package of screens is added with Add Local… in the same dialog. Xcode writes the
 project file, so ask the person to take this step rather than editing `project.pbxproj`.
 
@@ -520,7 +520,7 @@ laws the catalogue meets, and sends the app a token document for iOS. The server
 installs the engine under the name the code imports:
 
 ```sh
-npm install @polymorph/engine@npm:@metamorph-labs/polymorph-engine@^1.0.20
+npm install @polymorph/engine@npm:@metamorph-labs/polymorph-engine@^1.0.21
 ```
 
 ```ts

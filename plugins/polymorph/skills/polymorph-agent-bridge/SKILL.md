@@ -42,7 +42,7 @@ and the actions it allows now. It never gives:
 ## 2. Read what each member lets an agent do
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.20 card --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.21 card --framework <framework>
 ```
 
 A member an agent can see ends its card line with an `agent:` segment: the actions an agent may
@@ -58,7 +58,7 @@ member with no segment is hidden from agents.
 The JSON answer adds the types:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.20 component Select --framework <framework> --json
+npx -y @metamorph-labs/polymorph@1.0.21 component Select --framework <framework> --json
 ```
 
 Under `component.agent`, each action gives its `argument` (`boolean`, `number`, `text`,

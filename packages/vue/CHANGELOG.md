@@ -1,5 +1,31 @@
 # @polymorph/vue
 
+## 1.0.21
+
+### Patch Changes
+
+- 1083124: `VideoPlayer` plays one video with the player's own controls on a bar over the bottom of the
+  picture: play and pause, a scrubber that shows what the browser holds, mute and volume, captions
+  from WebVTT tracks in the locale's language, and full screen where the page can fill it. The bar
+  fades while the video plays and the pointer rests, and stays while the keyboard is in the player.
+  Space and K play and pause, the arrows seek and change the volume, and M, C and F mute, show the
+  captions and fill the screen. Starting one player pauses any other VideoPlayer or AudioPlayer.
+
+  The engine's video conventions (`videoKey`, `captionTrackIndex`, `followCaptions`,
+  `bufferedEnd`, `volumeText`, `canFillScreen`, `fillsScreen`, `toggleFillScreen`) decide these
+  once for every renderer. Five icon roles are new in every foundation: `volume`, `muted`,
+  `captions`, `fullscreen` and `fullscreen-exit`.
+
+- Updated dependencies [45dcd2d]
+- Updated dependencies [95cfc9a]
+- Updated dependencies [45dcd2d]
+- Updated dependencies [c1c0b14]
+- Updated dependencies [5979afe]
+- Updated dependencies [f32f180]
+- Updated dependencies [1083124]
+- Updated dependencies [d0eeeba]
+  - @polymorph/engine@1.0.21
+
 ## 1.0.20
 
 ### Patch Changes

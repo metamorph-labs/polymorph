@@ -1,5 +1,15 @@
 # @polymorph/mcp
 
+## 1.0.21
+
+### Patch Changes
+
+- @polymorph/rules@1.0.21
+- @polymorph/cli@1.0.21
+- @polymorph/registry@1.0.21
+- @polymorph/spec@1.0.21
+- @polymorph/theme@1.0.21
+
 ## 1.0.20
 
 ### Patch Changes

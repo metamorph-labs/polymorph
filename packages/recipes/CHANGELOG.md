@@ -1,5 +1,133 @@
 # @polymorph/recipes
 
+## 1.0.21
+
+### Patch Changes
+
+- 2014e64: An `AppShell.NavItem` with no `icon` shows its label's initials in a collapsed rail, by Avatar's
+  rule ("Web dashboard" is WD), in the glyph's place and colours. It drew an empty tile before. The
+  initials are hidden from assistive technology, because the label already names the row, and the
+  open rail does not draw them. The Compose rail draws them too.
+- 997f59f: `Avatar` takes an optional `status`, `online`, `away`, `busy` or `offline`, and draws it as a mark
+  on the circle's edge: a disc, a half disc, a disc crossed by a bar or an open ring, so the status
+  reads by shape as well as colour. The mark scales with `size` and has a ring in the surface colour,
+  so it stays legible on a picture. Its words ("Online", "Away", "Busy", "Offline") come from the
+  new `messages` prop and join the avatar's name; beside a visible name they are read aloud instead
+  of being hidden with the avatar. An Avatar without `status` renders as before. The SwiftUI and
+  Compose members draw the same mark and say the same words.
+- 45dcd2d: A new member, `EmojiPicker`, in the `controls` tier: a grid of emoji under a row of category
+  tabs, which reports the emoji a person presses through `onSelect`. It offers the emoji of
+  Unicode's Emoji 13.1 and earlier, in their default form, in eight categories, with no names and no
+  search. A product can pass its own short list or groups through `categories`, and its own words
+  for the category names through `messages`. The grid is one tab stop, the arrows move in two
+  dimensions and follow a right-to-left document, and the tabs move between categories. The table
+  is built on first use, so a page that never draws a picker does not carry it.
+- 95cfc9a: `EventCalendar` lays events out on the days and hours they fall on, for a team's schedule,
+  bookings or shifts. It shows a month grid, a week of hours or one day's hours, with a header that
+  moves to the previous or next period, to today and to another view. Pass `events` with a wall-clock
+  `start` and `end` each, and `onSelect` or an `href` per event to let people open one. The engine
+  exports the layout every renderer draws (`eventCalendarLayout`).
+- bb66b73: `FeatureGrid` is new: what a product offers, as a grid of short points under a page's `Hero`.
+  Each feature is a heading at the level `headingLevel` gives and a sentence or two, with an
+  optional icon above them that a screen reader skips. `columns` is a ceiling of two, three or
+  four, as on `Grid`. A feature with `href` makes its title a link, which `onNavigate` routes.
+- 0c96ed7: A new member, `Listbox`: a list of options that stays open on the page, from which a person
+  chooses one or, with `multiple`, several. It takes Select's `options`, groups and disabled options
+  included, holds a value, posts it under `name` and takes a FormField's label. It has one tab stop,
+  the arrows, Home, End and typeahead to move, Space to choose, Shift for a run and Control or
+  Command with A for every option. Eight rows show, and the list scrolls inside its box.
+- 873f8f4: `NotificationCenter` is new: the bell for a product's top bar. Put it in `AppShell`'s `topbar`
+  with `label="Notifications"` and the notifications the product keeps as `items` (each with an
+  `id`, a `title`, an optional `description`, `time`, avatar or icon and `href`, and `read`). The
+  bell names and draws the unread count, or `unreadCount` when the product knows more than it has
+  loaded, and announces a rise politely. Its panel lists the notifications, marks each unread one
+  in words, and offers "Mark as read" on a row (`onRead`) and "Mark all as read" (`onReadAll`); a
+  row opens through its link, `onNavigate` or `onSelect`. `loading`, `hasMore` and `onLoadMore`
+  load further windows, and `messages` carries every word it writes. Use `Toast` for the outcome of
+  an action that leaves by itself, and this for what stays until it is read.
+- bb66b73: `PricingTable` is new: a product's plans side by side, each with its name, an optional badge
+  and description, its price as a figure that steps down to fit, the features it includes and
+  lacks, and an action that is a `Button` or a `Link` drawn as one. Prices, feature lists and
+  actions line up across the plans. The featured plan has an accent edge and a solid action, and
+  the plans stack in their order on a narrow page. A lacking feature is read as "Not included",
+  which `excludedLabel` replaces.
+- 45dcd2d: A new member, `Reactions`, in the `controls` tier: the row of emoji people answered a message or
+  a comment with, each with its count, and a button that opens an `EmojiPicker` to add one. Each
+  pill is a toggle named by a sentence ("3 people reacted with 👍, including you"), drawn with an
+  edge and the accent when the person reacted, and lists who reacted in a tip. A press or a choice
+  reports the emoji through `onToggle`, and the app keeps the counts. Without `onToggle` the row is
+  shown and takes no press, and `disabled` turns every pill and the add button off.
+- c1c0b14: `SignaturePad` is a new control: a field a person signs with a finger, a pen or a mouse. Its
+  value is the strokes, in units of the pad's height, so a signature stores as JSON and draws at
+  any width. Each stroke's width follows the pen's pressure or the speed of the line, and a tap
+  leaves a dot. Undo and Clear are Buttons. `signaturePng` and `signatureSvg` export the strokes
+  in black on a transparent ground. A canvas cannot be signed by keyboard, so a product that needs
+  another way offers a typed name as its own field.
+- f1dc0c2: SiteFooter is new: the foot of a public site's pages, with the brand and a short line, columns of
+  links and a closing row. Each column is a navigation landmark named by its heading, at the level
+  `headingLevel` sets. The closing row holds a note, the `legal` links and a control at its `end`.
+  The columns share one row on a wide footer, two on a tablet's width and one on a phone's, and
+  `onNavigate` routes the brand and every link.
+- f1dc0c2: SiteHeader is new: the bar at the top of a public site's pages, with the brand linking home, the
+  site's first-level links and the actions at its end. A link with `items` is a disclosure button
+  that shows a panel of links under it, and Escape, a press outside or focus leaving the group
+  closes it. Below a `48rem` header the links move behind one menu button, which opens them in a
+  Drawer from the start edge; a container query makes the switch, so the first paint is right.
+  `current` names the page by its id, `sticky` holds the bar at the top of the window, `onNavigate`
+  routes the brand and every link, and `messages` replaces the words the header writes itself.
+- 5979afe: `SortableList` is a list a person puts in order, such as the columns of a table, priorities or a
+  playlist. Each row has a handle. A row moves by a drag of the handle with a mouse, a finger or a
+  pen, by the keys on the handle (Space or Enter lifts, the arrow keys move, Space or Enter drops,
+  Escape puts back), or by a press on the handle and then on the Move up and Move down Buttons the
+  held row draws. All three call `onChange` once with the new order of ids. The order is
+  controlled by `value` or held by the list. A row with `disabled` does not move, and `disabled` on
+  the list stops every row. Every move is announced, in words `messages` replaces. An agent reads
+  the order and moves a row with `move`. The engine exports the moves as `attachSortable`,
+  `moveSortableRow` and `sortableOrder`, which every framework's SortableList uses.
+- bb66b73: `Testimonial` is new: one customer's words, drawn as a quotation with the person's name and
+  role under it. A picture is an `Avatar` beside the name, a rating is `Rating`'s shown form
+  above the quote, and `href` makes the name a link to where they said it. `ratingLabel` writes
+  the rating's spoken sentence in the page's language.
+- 997f59f: `ToggleGroup` is a new member: a row of chips any number of which may be on at once, applied
+  immediately, for filter chips over a list ("Open", "Mine", "Overdue") or the days a schedule
+  repeats on. Give it `options`, a `label` that names the group, and `value` and `onChange` (a list
+  of the values that are on, in options order). A chip that is on shows a check as well as the
+  accent colour, and the chips wrap at a phone's width. Use SegmentedControl when exactly one value
+  is always held, and CheckboxGroup when the choices answer a form's question.
+- f32f180: A new member, `Toolbar`: a labelled row of commands that is one tab stop. Use it where a screen
+  puts a row of Buttons above the thing they act on, such as a document's formatting, a table's
+  selected rows or an open message. Pass `label` and `items`, each a command with an `id`, a
+  `label`, an optional `icon` (the command then draws its icon alone), `pressed` for a toggle,
+  `tone="danger"`, `disabled` and `onSelect`, or `{ kind: 'separator' }` between groups. The arrow
+  keys, Home and End move between the commands in the reading direction, and the commands that do
+  not fit the container move into a "More" Menu at the row's end, named by `overflowLabel`. The
+  engine exports the measure every renderer uses, `toolbarFit` and `watchToolbarFit`.
+- 0c96ed7: A new member, `TransferList`: two lists side by side, the options not chosen and the chosen ones,
+  with Add, Add all, Remove and Remove all between them. Each list is a Listbox of several choices,
+  Enter or a double press moves one option, a move is announced, and the value is reported in
+  options order. Below a container width of `36rem` the lists stack. It does not filter, reorder
+  or take a dragged option.
+- 1083124: `VideoPlayer` plays one video with the player's own controls on a bar over the bottom of the
+  picture: play and pause, a scrubber that shows what the browser holds, mute and volume, captions
+  from WebVTT tracks in the locale's language, and full screen where the page can fill it. The bar
+  fades while the video plays and the pointer rests, and stays while the keyboard is in the player.
+  Space and K play and pause, the arrows seek and change the volume, and M, C and F mute, show the
+  captions and fill the screen. Starting one player pauses any other VideoPlayer or AudioPlayer.
+
+  The engine's video conventions (`videoKey`, `captionTrackIndex`, `followCaptions`,
+  `bufferedEnd`, `volumeText`, `canFillScreen`, `fillsScreen`, `toggleFillScreen`) decide these
+  once for every renderer. Five icon roles are new in every foundation: `volume`, `muted`,
+  `captions`, `fullscreen` and `fullscreen-exit`.
+
+- d0eeeba: A new member, `VirtualList`, draws a long list of rows, such as an inbox of ten thousand messages,
+  and keeps in the page only the rows in view and a few on each side. Rows may differ in height: each
+  is measured when it is drawn, and the rows in view do not move while rows above them are measured.
+  It asks for more rows with `onLoadMore` when its last row is drawn, shows placeholder rows while
+  they load, and shows its `emptyState` when there are none. Each row says its place in the whole
+  list, a focused row stays in the page while it scrolls out of view, and an agent reads rows that
+  are not drawn and chooses one. The engine exports the window it uses, `virtualWindow`, so every
+  framework's member draws the same rows.
+
 ## 1.0.20
 
 ### Patch Changes

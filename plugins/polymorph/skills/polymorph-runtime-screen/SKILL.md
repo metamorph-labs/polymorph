@@ -341,7 +341,7 @@ the members and `--addresses`. This prints the card for the list in step 3, the 
 tokenizer reads about four characters to a token:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.20 card --runtime --framework react --members Stack,Heading,Text,Button,FormField,NumberInput,Textarea
+npx -y @metamorph-labs/polymorph@1.0.21 card --runtime --framework react --members Stack,Heading,Text,Button,FormField,NumberInput,Textarea
 ```
 
 Its standard output is the whole card, so a server that runs no JavaScript writes it to a file

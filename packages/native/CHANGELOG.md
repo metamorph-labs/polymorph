@@ -1,5 +1,31 @@
 # @polymorph/native
 
+## 1.0.21
+
+### Patch Changes
+
+- 997f59f: `Avatar` takes an optional `status`, `online`, `away`, `busy` or `offline`, and draws it as a mark
+  on the circle's edge: a disc, a half disc, a disc crossed by a bar or an open ring, so the status
+  reads by shape as well as colour. The mark scales with `size` and has a ring in the surface colour,
+  so it stays legible on a picture. Its words ("Online", "Away", "Busy", "Offline") come from the
+  new `messages` prop and join the avatar's name; beside a visible name they are read aloud instead
+  of being hidden with the avatar. An Avatar without `status` renders as before. The SwiftUI and
+  Compose members draw the same mark and say the same words.
+- f5cd751: Fourteen of the new members render in SwiftUI and Compose: `Toolbar`, `ToggleGroup`, `Listbox`,
+  `SortableList`, `VirtualList`, `NotificationCenter`, `EmojiPicker`, `Reactions`, `SignaturePad`,
+  `Testimonial`, `EventCalendar`, `FeatureGrid`, `VideoPlayer` and `PricingTable`. Each is the
+  platform's own control where the platform has one: SortableList is a `List` with the system
+  reorder control on iOS, VirtualList is a lazy list, NotificationCenter opens a sheet on a phone,
+  and VideoPlayer is AVKit's player on iOS. On Android VideoPlayer draws the player an app provides
+  through `LocalPMVideoEngine`, as AudioPlayer draws the app's audio engine, so the member module
+  takes no media dependency. EventCalendar on a phone lists a week's days one under another and
+  marks a month's days that hold events. On a tablet its month and week draw each event for reading
+  and a day's button opens the day view, where every event takes its press at the hit target's
+  size. The emoji table reaches both platforms as a generated file, written from the engine's. `SiteHeader`, `SiteFooter` and `TransferList` have no phone
+  rendering, and the platform maps name the member to use in their place.
+  - @polymorph/registry@1.0.21
+  - @polymorph/theme@1.0.21
+
 ## 1.0.20
 
 ### Patch Changes

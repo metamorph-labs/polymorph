@@ -4,7 +4,7 @@ The card names each member's actions and states. This file says what the names m
 caller can go wrong. The JSON answer of `component` gives each one's type:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.20 component LineChart --framework <framework> --json
+npx -y @metamorph-labs/polymorph@1.0.21 component LineChart --framework <framework> --json
 ```
 
 ## What holds for every member
@@ -24,7 +24,7 @@ npx -y @metamorph-labs/polymorph@1.0.20 component LineChart --framework <framewo
 ## What an id names
 
 A member drawn from a list the application passes names each choice by a field of the entry. The
-text answer of `npx -y @metamorph-labs/polymorph@1.0.20 component <Name> --framework <framework>` prints that entry's fields under
+text answer of `npx -y @metamorph-labs/polymorph@1.0.21 component <Name> --framework <framework>` prints that entry's fields under
 Types.
 
 | Member | `choose` takes | Each id is |

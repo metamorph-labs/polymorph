@@ -1,5 +1,32 @@
 # @polymorph/elements
 
+## 1.0.21
+
+### Patch Changes
+
+- Updated dependencies [2014e64]
+- Updated dependencies [997f59f]
+- Updated dependencies [45dcd2d]
+- Updated dependencies [95cfc9a]
+- Updated dependencies [bb66b73]
+- Updated dependencies [0c96ed7]
+- Updated dependencies [873f8f4]
+- Updated dependencies [bb66b73]
+- Updated dependencies [45dcd2d]
+- Updated dependencies [c1c0b14]
+- Updated dependencies [f1dc0c2]
+- Updated dependencies [f1dc0c2]
+- Updated dependencies [5979afe]
+- Updated dependencies [bb66b73]
+- Updated dependencies [997f59f]
+- Updated dependencies [f32f180]
+- Updated dependencies [0c96ed7]
+- Updated dependencies [1083124]
+- Updated dependencies [d0eeeba]
+  - @polymorph/recipes@1.0.21
+  - @polymorph/engine@1.0.21
+  - @polymorph/solid@1.0.21
+
 ## 1.0.20
 
 ### Patch Changes

@@ -1,5 +1,20 @@
 # @polymorph/conformance
 
+## 1.0.21
+
+### Patch Changes
+
+- Updated dependencies [45dcd2d]
+- Updated dependencies [95cfc9a]
+- Updated dependencies [45dcd2d]
+- Updated dependencies [c1c0b14]
+- Updated dependencies [5979afe]
+- Updated dependencies [f32f180]
+- Updated dependencies [1083124]
+- Updated dependencies [d0eeeba]
+  - @polymorph/engine@1.0.21
+  - @polymorph/registry@1.0.21
+
 ## 1.0.20
 
 ### Patch Changes
