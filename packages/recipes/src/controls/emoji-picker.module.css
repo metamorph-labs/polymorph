@@ -58,6 +58,14 @@
   border-color: var(--pm-selection-border);
 }
 
+/* The shown category is a solid fill, so its focus mark lies inside the fill with a gap, in its
+   text colour, the one the contrast law holds on the selection fill
+   (`conventions/focus.module.css`). */
+.tab[aria-selected='true']:focus-visible {
+  --pm-focus-mark: currentcolor;
+  --pm-focus-inset: var(--pm-focus-width);
+}
+
 .panel {
   display: flex;
   flex-direction: column;

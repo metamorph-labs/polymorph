@@ -239,10 +239,13 @@
   display: contents;
 }
 
-/* The volume slider beside the mute toggle, as wide as a short track. */
+/* The volume slider beside the mute toggle, as wide as a short track. Its thumb is centred on
+   the track's end at full and at no volume, so the slider keeps `space-2` clear of the toggles
+   on each side, which leaves the thumb a target of its own. */
 .volume {
   display: flex;
   inline-size: var(--pm-space-10);
+  margin-inline: var(--pm-space-2);
 }
 
 /* In a narrow player the volume slider leaves the row first: the mute toggle

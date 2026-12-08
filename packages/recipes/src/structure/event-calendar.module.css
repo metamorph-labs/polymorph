@@ -531,11 +531,33 @@ button.heading:active {
   white-space: normal;
 }
 
-/* The title stays whole when a short event cuts its time off. */
+/* The title over the time, each on one line that ends in an ellipsis in a narrow column. */
 .slot > .event .title,
 .slot > .event .time {
   flex: none;
   white-space: nowrap;
+}
+
+/* The time is drawn whole or not at all. An event shorter than two lines and its padding keeps
+   its title alone, and its name still says its time. The first term is the event's height less
+   what the two lines need, so the limit is one line when that is positive and nothing when it
+   is not. */
+.slot > .event .time {
+  --pm-event-calendar-line: calc(var(--pm-text-xs-size) * var(--pm-text-xs-line-height));
+
+  max-block-size: clamp(
+    0px,
+    calc(
+      (
+          var(--pm-event-calendar-length) * 24 * var(--pm-event-calendar-hour) - 2 *
+            var(--pm-event-calendar-line) - 2 * var(--pm-space-1) - 2px
+        ) *
+        999
+    ),
+    var(--pm-event-calendar-line)
+  );
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* The current time, across today's hours. */
@@ -683,5 +705,15 @@ button.heading:active {
     gap: var(--pm-space-2);
     justify-content: space-between;
     margin: 0;
+  }
+
+  /* On a line of the list the time is whole at the end, and a long title gives way to it. */
+  .root[data-view='week'] .slot > .event .title {
+    flex: 0 1 auto;
+  }
+
+  .root[data-view='week'] .slot > .event .time {
+    max-block-size: none;
+    overflow: visible;
   }
 }
