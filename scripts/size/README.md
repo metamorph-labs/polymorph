@@ -216,3 +216,29 @@ JavaScript ceiling is 633 kB: it measures 632.5 kB against 628 kB, which held th
 grammar. The rest is the rail's handle (`rail-resize.ts` in the engine, about 1.5 kB gzipped,
 with each element's definition of the new prop) and the members' new props. `elements-screen`'s is
 92 kB: it measures 91.1 kB, as the run-time screen's vocabulary table names the new props.
+
+Six ceilings are set with Toolbar, ToggleGroup, SortableList, VirtualList, EventCalendar,
+NotificationCenter, VideoPlayer, SiteHeader, SiteFooter, PricingTable, FeatureGrid, Testimonial,
+EmojiPicker, Reactions, Listbox, TransferList and SignaturePad in the vocabulary. Each is the
+fixture's measurement rounded up to the next kilobyte, and `pnpm size --why` shows no package a
+page did not already ship.
+
+`button`'s JavaScript ceiling is 68 kB: it measures 67.1 kB. VideoPlayer's controls draw five
+icon roles of their own (`volume`, `muted`, `captions`, `fullscreen` and `fullscreen-exit`), and
+every page that draws an Icon carries every role's glyph.
+
+The four elements pages' stylesheet ceiling is 61 kB: `polymorph.css` with the theme sheet measures
+60.7 kB against 52.6 kB without those members. The sheet holds every recipe, whichever members a
+page uses, so it holds theirs.
+
+`elements-button`'s JavaScript ceiling is 47 kB, `elements-agent`'s 49 kB and `elements-screen`'s
+95 kB: they measure 46.6 kB, 48.8 kB and 94.9 kB. `polymorph.js` names every tag's attributes so
+a page can define every tag at once, and it names those members' elements. Icon's chunk holds
+VideoPlayer's glyphs. `elements-screen` also carries the run-time screen's vocabulary table, which
+names the members' props, parts and lawful cells. A page fetches a member's own chunk only when it
+writes that member's tag.
+
+`elements-all`'s JavaScript ceiling is 678 kB: it measures 677.7 kB against 632.5 kB without those
+members. `polymorph-all.js` holds every element, so it holds each of them whole, with the engine
+modules they use: the sortable list's drag and keyboard moves, the calendar's layout, the virtual
+window, the signature's strokes, the emoji table and the video conventions.

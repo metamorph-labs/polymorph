@@ -4,7 +4,7 @@
     "css": 1
   },
   "button": {
-    "js": 67,
+    "js": 68,
     "css": 6
   },
   "list-page": {
@@ -40,19 +40,19 @@
     "css": 7
   },
   "elements-button": {
-    "js": 46,
-    "css": 53
+    "js": 47,
+    "css": 61
   },
   "elements-all": {
-    "js": 633,
-    "css": 53
+    "js": 678,
+    "css": 61
   },
   "elements-agent": {
-    "js": 48,
-    "css": 53
+    "js": 49,
+    "css": 61
   },
   "elements-screen": {
-    "js": 92,
-    "css": 53
+    "js": 95,
+    "css": 61
   }
 }
