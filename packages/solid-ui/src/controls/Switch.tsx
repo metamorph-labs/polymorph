@@ -13,8 +13,10 @@ import { normalizeProps } from '@zag-js/solid'
 import {
   agentMember,
   claimSlot,
+  createCell,
   createDerived,
   elementRef,
+  followForm,
   followPlace,
   useDirection,
   useMachine,
@@ -56,6 +58,9 @@ export default function Switch(given: SwitchProps): JSX.Element {
   const uid = createUniqueId()
   const thumb = elementRef<HTMLElement>()
   const track = elementRef<HTMLElement>()
+  const first = createCell(props.checked ?? props.defaultChecked ?? false)
+  const fieldsetDisabled = createCell(false)
+  const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const documentDirection = useDirection(() => track.value)
   const service = useMachine(
     zag.machine,
@@ -65,7 +70,7 @@ export default function Switch(given: SwitchProps): JSX.Element {
         dir: documentDirection(),
         checked: props.checked,
         defaultChecked: props.defaultChecked,
-        disabled: props.disabled,
+        disabled: isDisabled.value,
         required: props['aria-required'],
         name: props.name,
         value: props.value,
@@ -96,7 +101,7 @@ export default function Switch(given: SwitchProps): JSX.Element {
     const ran = agentMember({
       member: 'Switch',
       element: () => track.value,
-      state: () => ({ checked: api.value.checked, disabled: props.disabled }),
+      state: () => ({ checked: api.value.checked, disabled: isDisabled.value }),
       actions: {
         check: () => api.value.setChecked(true),
         uncheck: () => api.value.setChecked(false),
@@ -108,6 +113,21 @@ export default function Switch(given: SwitchProps): JSX.Element {
   }
   onMount(effect2)
   onCleanup(() => release2?.())
+  let release3: (() => void) | undefined
+  const effect3 = () => {
+    release3?.()
+    const ran = followForm(() => track.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        api.value.setChecked(first.value)
+      },
+    })
+    release3 = () => {
+      ran()
+    }
+  }
+  onMount(effect3)
+  onCleanup(() => release3?.())
   return (
     <>
       {props.label === undefined ? (
@@ -117,7 +137,7 @@ export default function Switch(given: SwitchProps): JSX.Element {
           role="switch"
           id={props.id}
           aria-checked={api.value.checked}
-          disabled={props.disabled}
+          disabled={isDisabled.value}
           aria-label={props['aria-label']}
           aria-labelledby={props.label === undefined ? props['aria-labelledby'] : undefined}
           aria-describedby={
@@ -130,7 +150,7 @@ export default function Switch(given: SwitchProps): JSX.Element {
           }
           aria-required={props['aria-required']}
           data-state={dataState.value}
-          data-disabled={props.disabled ? '' : undefined}
+          data-disabled={isDisabled.value ? '' : undefined}
           data-required={props['aria-required'] ? '' : undefined}
           data-member="switch"
           onclick={() => api.value.toggleChecked()}
@@ -143,7 +163,7 @@ export default function Switch(given: SwitchProps): JSX.Element {
         <label
           class={styles.row}
           data-state={dataState.value}
-          data-disabled={props.disabled ? '' : undefined}
+          data-disabled={isDisabled.value ? '' : undefined}
           data-required={props['aria-required'] ? '' : undefined}
           data-member="switch"
         >
@@ -154,7 +174,7 @@ export default function Switch(given: SwitchProps): JSX.Element {
             role="switch"
             id={props.id}
             aria-checked={api.value.checked}
-            disabled={props.disabled}
+            disabled={isDisabled.value}
             aria-label={props['aria-label']}
             aria-labelledby={props.label === undefined ? props['aria-labelledby'] : undefined}
             aria-describedby={
@@ -167,7 +187,7 @@ export default function Switch(given: SwitchProps): JSX.Element {
             }
             aria-required={props['aria-required']}
             data-state={dataState.value}
-            data-disabled={props.disabled ? '' : undefined}
+            data-disabled={isDisabled.value ? '' : undefined}
             data-required={props['aria-required'] ? '' : undefined}
             data-member="switch"
             onclick={() => api.value.toggleChecked()}

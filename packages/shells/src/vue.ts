@@ -50,6 +50,7 @@ import {
   TYPING_FRAMES,
   usesNode,
   withAgent,
+  withForm,
   wrapDoc,
   type Location,
   type RegistryMemberLike,
@@ -501,7 +502,7 @@ export function renderVueMember(
   owner?: string,
 ): string {
   // The agent block is one more effect, which registers the instance with the agent registry.
-  const shell = withAgent(described)
+  const shell = withForm(withAgent(described))
   const face = vueInterface(component)
   controlRefNames = new Set(Object.keys(shell.controlRefs ?? {}))
   const home = shell.home ?? 'vocabulary'

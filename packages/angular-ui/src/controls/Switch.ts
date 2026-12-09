@@ -13,9 +13,11 @@ import {
   MEMBER_PROVIDERS,
   Ref,
   agentMember,
+  cell,
   derived,
   elementRef,
   fieldValue,
+  followForm,
   followPlace,
   mountEffect,
   normalizeProps,
@@ -174,8 +176,13 @@ export class Switch {
   })
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
+  protected readonly first = cell(() => this.$p.checked ?? this.$p.defaultChecked ?? false)
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly thumb = elementRef<HTMLElement>()
   protected readonly track = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly documentDirection = useDirection(() => this.track.value)
   protected readonly service: { readonly value: zag.Service } = setup(() =>
     useMachine(
@@ -186,7 +193,7 @@ export class Switch {
           dir: this.documentDirection(),
           checked: this.$p.checked,
           defaultChecked: this.$p.defaultChecked,
-          disabled: this.$p.disabled,
+          disabled: this.isDisabled.value,
           required: this.$p['aria-required'],
           name: this.$p.name,
           value: this.$p.value,
@@ -202,6 +209,7 @@ export class Switch {
   protected readonly dataState = derived(() => (this.api.value.checked ? 'on' : 'off'))
   private release1: (() => void) | undefined
   private release2: (() => void) | undefined
+  private release3: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
@@ -212,6 +220,8 @@ export class Switch {
     )
     inject(DestroyRef).onDestroy(() => this.release2?.())
     mountEffect(() => this.effect2())
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
   }
 
   protected e1() {
@@ -235,7 +245,7 @@ export class Switch {
 
   protected e5() {
     if (!(this.$p.label === undefined)) return undefined as never
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   protected e6() {
@@ -272,7 +282,7 @@ export class Switch {
 
   protected e11() {
     if (!(this.$p.label === undefined)) return undefined as never
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e12() {
@@ -302,7 +312,7 @@ export class Switch {
 
   protected e16() {
     if (this.$p.label === undefined) return undefined as never
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e17() {
@@ -327,7 +337,7 @@ export class Switch {
 
   protected e21() {
     if (this.$p.label === undefined) return undefined as never
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   protected e22() {
@@ -404,13 +414,26 @@ export class Switch {
     const ran = agentMember({
       member: 'Switch',
       element: () => this.track.value,
-      state: () => ({ checked: this.api.value.checked, disabled: this.$p.disabled }),
+      state: () => ({ checked: this.api.value.checked, disabled: this.isDisabled.value }),
       actions: {
         check: () => this.api.value.setChecked(true),
         uncheck: () => this.api.value.setChecked(false),
       },
     })
     this.release2 = () => {
+      ran()
+    }
+  }
+
+  private effect3(): void {
+    this.release3?.()
+    const ran = followForm(() => this.track.value, {
+      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+      reset: () => {
+        this.api.value.setChecked(this.first.value)
+      },
+    })
+    this.release3 = () => {
       ran()
     }
   }

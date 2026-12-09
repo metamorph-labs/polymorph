@@ -47,6 +47,8 @@ export { useDevWarning, useDevWarnings } from './conventions/dev'
 
 export { useDirection } from './conventions/direction'
 
+export { useFormControl } from './conventions/form'
+
 export { useMode } from './conventions/mode'
 
 export { useThemeValues } from './conventions/theme-values'

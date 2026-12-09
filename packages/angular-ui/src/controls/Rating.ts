@@ -16,6 +16,7 @@ import {
   derived,
   elementRef,
   fieldValue,
+  followForm,
   mountEffect,
   presence,
   ratingModel,
@@ -261,7 +262,12 @@ export class Rating {
   })
   protected readonly $p = this.$.props
   protected readonly mirror = cell(() => this.$p.defaultValue ?? null)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly root = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly model = derived(() =>
     ratingModel({
       value: this.$p.value === undefined ? this.mirror.value : this.$p.value,
@@ -279,10 +285,13 @@ export class Rating {
   )
   protected readonly stop = derived(() => this.model.value.value ?? 1)
   private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1() {
@@ -378,7 +387,7 @@ export class Rating {
   protected e19() {
     if (!this.$p.readOnly) return undefined as never
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled && !this.$p.readOnly)
+    return presence(this.isDisabled.value && !this.$p.readOnly)
   }
 
   protected e20() {
@@ -423,7 +432,7 @@ export class Rating {
 
   protected e28() {
     if (this.$p.readOnly) return undefined as never
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e29() {
@@ -457,7 +466,7 @@ export class Rating {
 
   protected e35() {
     if (this.$p.readOnly) return undefined as never
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   protected e36(mark: Each<ReturnType<Rating['e30']>>) {
@@ -522,7 +531,7 @@ export class Rating {
   protected e45() {
     if (this.$p.readOnly) return undefined as never
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled && !this.$p.readOnly)
+    return presence(this.isDisabled.value && !this.$p.readOnly)
   }
 
   private effect1(): void {
@@ -534,7 +543,7 @@ export class Rating {
         value: this.model.value.value,
         max: this.model.value.max,
         readonly: this.$p.readOnly,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
       }),
       actions: {
@@ -559,6 +568,19 @@ export class Rating {
       },
     })
     this.release1 = () => {
+      ran()
+    }
+  }
+
+  private effect2(): void {
+    this.release2?.()
+    const ran = followForm(() => this.root.value, {
+      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+      reset: () => {
+        this.settle.value(this.first.value)
+      },
+    })
+    this.release2 = () => {
       ran()
     }
   }

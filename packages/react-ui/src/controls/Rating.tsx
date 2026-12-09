@@ -12,6 +12,7 @@ import {
   ratingPress,
   roveRating,
   useAgentMember,
+  useFormControl,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/rating.module.css'
 
@@ -104,7 +105,7 @@ export function Rating({
   onChange,
   max,
   readOnly = false,
-  disabled = false,
+  disabled: disabledProp = false,
   invalid = false,
   size = 'md',
   name,
@@ -133,9 +134,14 @@ export function Rating({
     onChange?.(next)
   }
 
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // value the rating was drawn with (`useFormControl`).
+  const rootRef = useRef<HTMLSpanElement>(null)
+  const [first] = useState(value ?? defaultValue ?? null)
+  const disabled = useFormControl(rootRef, () => settle(first)) || disabledProp
+
   // An agent chooses a mark, or clears the rating, as a press does: only a mark a person can
   // press, never on a shown rating, and never empty when the rating is required.
-  const rootRef = useRef<HTMLSpanElement>(null)
   function pressable() {
     if (readOnly) throw new Error('The rating is shown and takes no press.')
   }

@@ -13,6 +13,7 @@ import { useMachine } from '@zag-js/svelte'
 
 import {
   agentMember,
+  followForm,
   followPlace,
   joinSlot,
   normalizeProps,
@@ -86,8 +87,12 @@ const id = $derived(
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
+// svelte-ignore state_referenced_locally
+let first = $state(checked ?? defaultChecked ?? false)
+let fieldsetDisabled = $state(false)
 let thumb = $state<HTMLElement | null>(null)
 let track = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const documentDirection = useDirection(() => track)
 const service = useMachine(
   zag.machine,
@@ -97,7 +102,7 @@ const service = useMachine(
       dir: documentDirection.current,
       checked: checked,
       defaultChecked: defaultChecked,
-      disabled: disabled,
+      disabled: isDisabled,
       required: ariaRequired,
       name: name,
       value: value,
@@ -124,7 +129,7 @@ const effect2 = () => {
   const ran = agentMember({
     member: 'Switch',
     element: () => track,
-    state: () => ({ checked: api.checked, disabled: disabled }),
+    state: () => ({ checked: api.checked, disabled: isDisabled }),
     actions: { check: () => api.setChecked(true), uncheck: () => api.setChecked(false) },
   })
   release2 = () => {
@@ -133,6 +138,21 @@ const effect2 = () => {
 }
 watchEffect(effect2)
 onDestroy(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
+  const ran = followForm(() => track, {
+    disabled: (held: boolean) => (fieldsetDisabled = held),
+    reset: () => {
+      api.setChecked(first)
+    },
+  })
+  release3 = () => {
+    ran()
+  }
+}
+watchEffect(effect3)
+onDestroy(() => release3?.())
 </script>
 
 {@render joined.start?.()
@@ -145,13 +165,13 @@ onDestroy(() => release2?.())
       role="switch"
       {id}
       aria-checked={api.checked}
-      {disabled}
+      disabled={isDisabled}
       aria-label={ariaLabel}
       aria-labelledby={label === undefined ? ariaLabelledby : undefined}
       aria-describedby={[label === undefined ? undefined : ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined}
       aria-required={ariaRequired}
       data-state={dataState}
-      data-disabled={(disabled) ? '' : undefined}
+      data-disabled={(isDisabled) ? '' : undefined}
       data-required={(ariaRequired) ? '' : undefined}
       data-member="switch"
       onclick={() => { api.toggleChecked() }}
@@ -161,7 +181,7 @@ onDestroy(() => release2?.())
     }<label
       class={styles.row}
       data-state={dataState}
-      data-disabled={(disabled) ? '' : undefined}
+      data-disabled={(isDisabled) ? '' : undefined}
       data-required={(ariaRequired) ? '' : undefined}
       data-member="switch"
       ><button
@@ -171,13 +191,13 @@ onDestroy(() => release2?.())
         role="switch"
         {id}
         aria-checked={api.checked}
-        {disabled}
+        disabled={isDisabled}
         aria-label={ariaLabel}
         aria-labelledby={label === undefined ? ariaLabelledby : undefined}
         aria-describedby={[label === undefined ? undefined : ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined}
         aria-required={ariaRequired}
         data-state={dataState}
-        data-disabled={(disabled) ? '' : undefined}
+        data-disabled={(isDisabled) ? '' : undefined}
         data-required={(ariaRequired) ? '' : undefined}
         data-member="switch"
         onclick={() => { api.toggleChecked() }}

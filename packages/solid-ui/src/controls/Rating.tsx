@@ -15,6 +15,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  followForm,
   ratingModel,
   ratingPress,
   roveRating,
@@ -96,6 +97,9 @@ export default function Rating(given: RatingProps): JSX.Element {
   return scope(() => {
     const root = elementRef<HTMLElement>()
     const mirror = createCell(props.defaultValue ?? null)
+    const first = createCell(props.value ?? props.defaultValue ?? null)
+    const fieldsetDisabled = createCell(false)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const model = createDerived(() =>
       ratingModel({
         value: props.value === undefined ? mirror.value : props.value,
@@ -121,7 +125,7 @@ export default function Rating(given: RatingProps): JSX.Element {
           value: model.value.value,
           max: model.value.max,
           readonly: props.readOnly,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
         }),
         actions: {
@@ -151,6 +155,21 @@ export default function Rating(given: RatingProps): JSX.Element {
     }
     onMount(effect1)
     onCleanup(() => release1?.())
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
+      const ran = followForm(() => root.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          settle.value(first.value)
+        },
+      })
+      release2 = () => {
+        ran()
+      }
+    }
+    onMount(effect2)
+    onCleanup(() => release2?.())
     return (
       <>
         {props.readOnly ? (
@@ -182,7 +201,7 @@ export default function Rating(given: RatingProps): JSX.Element {
                 type="hidden"
                 name={props.name}
                 value={model.value.value === null ? '' : String(model.value.value)}
-                disabled={props.disabled && !props.readOnly}
+                disabled={isDisabled.value && !props.readOnly}
               />
             ) : null}
           </span>
@@ -197,7 +216,7 @@ export default function Rating(given: RatingProps): JSX.Element {
             aria-required={props['aria-required'] === true ? true : undefined}
             aria-invalid={props.invalid ? true : undefined}
             data-size={props.size}
-            data-disabled={props.disabled ? '' : undefined}
+            data-disabled={isDisabled.value ? '' : undefined}
             data-invalid={props.invalid ? '' : undefined}
             data-member="rating"
             ref={root.attach}
@@ -210,7 +229,7 @@ export default function Rating(given: RatingProps): JSX.Element {
                   role="radio"
                   aria-checked={mark.value === model.value.value}
                   aria-label={mark.name}
-                  disabled={props.disabled}
+                  disabled={isDisabled.value}
                   tabindex={mark.value === stop.value ? 0 : -1}
                   data-fill={mark.fill}
                   onclick={() =>
@@ -234,7 +253,7 @@ export default function Rating(given: RatingProps): JSX.Element {
                 type="hidden"
                 name={props.name}
                 value={model.value.value === null ? '' : String(model.value.value)}
-                disabled={props.disabled && !props.readOnly}
+                disabled={isDisabled.value && !props.readOnly}
               />
             ) : null}
           </span>

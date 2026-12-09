@@ -57,6 +57,11 @@ function tabStop(element: HTMLElement): boolean {
   return getComputedStyle(element).visibility === 'visible'
 }
 
+/** Every element under `root` that Tab can stop on, each as the law names it. */
+export function tabStops(root: ParentNode = document.body): string[] {
+  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(tabStop).map(named)
+}
+
 /**
  * Every tab stop under `root` that says it is disabled, or that sits inside an element that
  * does, each as one line. An empty list is the law holding.

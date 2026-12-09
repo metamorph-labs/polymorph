@@ -72,6 +72,7 @@ import {
   SELECT_DELAY_MS,
   TYPING_FRAMES,
   withAgent,
+  withForm,
   wrapDoc,
   type Location,
   type RegistryMemberLike,
@@ -582,7 +583,7 @@ export function renderSvelteMember(
   owner?: string,
 ): string {
   // The agent block is one more effect, which registers the instance with the agent registry.
-  const shell = withAgent(described)
+  const shell = withForm(withAgent(described))
   const face = svelteInterface(component)
   const home = shell.home ?? 'vocabulary'
   const template = Array.isArray(shell.template)

@@ -717,6 +717,39 @@ export function withAgent(shell: MemberShell): MemberShell {
   return { ...shell, effects: [...(shell.effects ?? []), effect] }
 }
 
+/**
+ * The description with its form block written out as what every renderer already draws: the
+ * state `fieldsetDisabled`, the derived value `isDisabled` before the description's own, which
+ * may read it, and one effect that calls `followForm` and is released with the member.
+ */
+export function withForm(shell: MemberShell): MemberShell {
+  const form = shell.form
+  if (form === undefined) return shell
+  for (const name of ['fieldsetDisabled', 'isDisabled']) {
+    if (name in (shell.state ?? {}) || name in (shell.derived ?? {})) {
+      throw new Error(`${shell.member}: \`${name}\` is the form block's name, and the description declares it`)
+    }
+  }
+  const ties = [
+    '(held: boolean) => (fieldsetDisabled = held)',
+    ...(form.reset === undefined ? [] : [`() => { ${form.reset} }`]),
+  ]
+  return {
+    ...shell,
+    state: { ...shell.state, fieldsetDisabled: 'false' },
+    derived: { isDisabled: 'Boolean(disabled) || fieldsetDisabled', ...shell.derived },
+    effects: [
+      ...(shell.effects ?? []),
+      {
+        run: `followForm(() => ${form.on}, { disabled: ${ties[0]}${
+          ties[1] === undefined ? '' : `, reset: ${ties[1]}`
+        } })`,
+        release: 'ran()',
+      },
+    ],
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* Slots and presences                                                        */
 /* -------------------------------------------------------------------------- */

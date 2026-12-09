@@ -6,12 +6,12 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 
 import * as zag from '@zag-js/switch'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
-import { agentMember, followPlace, useDirection } from '@polymorph/vue'
+import { agentMember, followForm, followPlace, useDirection } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/switch.module.css'
 
 export interface SwitchProps {
@@ -47,8 +47,11 @@ const props = withDefaults(defineProps<SwitchProps>(), {
 })
 const emit = defineEmits<{ checkedChange: [checked: boolean] }>()
 const uid = useId()
+const first = ref(props.checked ?? props.defaultChecked ?? false)
+const fieldsetDisabled = ref(false)
 const thumb = useTemplateRef<HTMLElement>('thumb')
 const track = useTemplateRef<HTMLElement>('track')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const documentDirection = useDirection(() => track.value)
 const service = useMachine(
   zag.machine,
@@ -57,7 +60,7 @@ const service = useMachine(
     dir: documentDirection.value,
     checked: props.checked,
     defaultChecked: props.defaultChecked,
-    disabled: props.disabled,
+    disabled: isDisabled.value,
     required: props.ariaRequired,
     name: props.name,
     value: props.value,
@@ -85,7 +88,7 @@ const effect2 = () => {
   const ran = agentMember({
     member: 'Switch',
     element: () => track.value,
-    state: () => ({ checked: api.value.checked, disabled: props.disabled }),
+    state: () => ({ checked: api.value.checked, disabled: isDisabled.value }),
     actions: {
       check: () => api.value.setChecked(true),
       uncheck: () => api.value.setChecked(false),
@@ -97,6 +100,21 @@ const effect2 = () => {
 }
 onMounted(effect2)
 onBeforeUnmount(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
+  const ran = followForm(() => track.value, {
+    disabled: (held: boolean) => (fieldsetDisabled.value = held),
+    reset: () => {
+      api.value.setChecked(first.value)
+    },
+  })
+  release3 = () => {
+    ran()
+  }
+}
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
@@ -108,7 +126,7 @@ onBeforeUnmount(() => release2?.())
     role="switch"
     :id="id"
     :aria-checked="api.checked"
-    :disabled="disabled"
+    :disabled="isDisabled"
     :aria-label="ariaLabel"
     :aria-labelledby="label === undefined ? ariaLabelledby : undefined"
     :aria-describedby="
@@ -118,7 +136,7 @@ onBeforeUnmount(() => release2?.())
     "
     :aria-required="ariaRequired"
     :data-state="dataState"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-required="ariaRequired ? '' : undefined"
     data-member="switch"
     @click="api.toggleChecked()"
@@ -130,7 +148,7 @@ onBeforeUnmount(() => release2?.())
     v-else
     :class="styles.row"
     :data-state="dataState"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-required="ariaRequired ? '' : undefined"
     data-member="switch"
   >
@@ -142,7 +160,7 @@ onBeforeUnmount(() => release2?.())
       role="switch"
       :id="id"
       :aria-checked="api.checked"
-      :disabled="disabled"
+      :disabled="isDisabled"
       :aria-label="ariaLabel"
       :aria-labelledby="label === undefined ? ariaLabelledby : undefined"
       :aria-describedby="
@@ -152,7 +170,7 @@ onBeforeUnmount(() => release2?.())
       "
       :aria-required="ariaRequired"
       :data-state="dataState"
-      :data-disabled="disabled ? '' : undefined"
+      :data-disabled="isDisabled ? '' : undefined"
       :data-required="ariaRequired ? '' : undefined"
       data-member="switch"
       @click="api.toggleChecked()"
