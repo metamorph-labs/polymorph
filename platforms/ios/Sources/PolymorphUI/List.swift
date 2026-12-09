@@ -189,7 +189,7 @@ extension PMList {
       let colors = theme.colors
       let least = interactive ? max(density.controlHeight.lg, density.hitTarget) : density.controlHeight.lg
 
-      return PMListItemRow(gap: space.s3, measure: space.s10 * 2) {
+      return PMListItemRow(gap: space.s3, measure: space.s10 * PMRecipe.listItemTextMeasure) {
         if let leading = props.leading {
           leading.fixedSize()
             .environment(\.pmIconBesideText, true)

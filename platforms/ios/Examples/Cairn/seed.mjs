@@ -93,7 +93,4 @@ const out = {
   notifications: data.notifications.map(({ at, ...entry }) => ({ ...entry, at: minutes(at) })),
 }
 
-writeFileSync(
-  join(import.meta.dirname, 'Resources/data.json'),
-  `${JSON.stringify(out, null, 2)}\n`,
-)
+writeFileSync(join(import.meta.dirname, 'Resources/data.json'), `${JSON.stringify(out, null, 2)}\n`)

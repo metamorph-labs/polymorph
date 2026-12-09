@@ -46,7 +46,8 @@ function offsets(value, inFilters = false) {
   )
 }
 
-const { today: _today, ...data } = buildData(TODAY)
+const data = buildData(TODAY)
+delete data.today
 const target = resolve(import.meta.dirname, 'core/src/main/resources/cairn/data.json.txt')
 writeFileSync(target, `${JSON.stringify(offsets(data))}\n`)
 console.error(`seed.mjs: ${data.issues.length} issues -> ${target}`)

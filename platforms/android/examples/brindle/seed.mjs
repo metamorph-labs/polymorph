@@ -32,7 +32,15 @@ try {
   const { ACCOUNT_IDS } = await server.ssrLoadModule(resolve(ROOT, 'apps/wiki/src/data/cast.ts'))
   const seed = buildSeed(NOW)
 
-  const MOMENTS = new Set(['at', 'createdAt', 'updatedAt', 'reviewedAt', 'archivedAt', 'resolvedAt', 'savedAt'])
+  const MOMENTS = new Set([
+    'at',
+    'createdAt',
+    'updatedAt',
+    'reviewedAt',
+    'archivedAt',
+    'resolvedAt',
+    'savedAt',
+  ])
   const ago = (moment) => Math.round((now - Date.parse(moment)) / 60_000)
   const daysAgo = (day) => Math.round((now - Date.parse(`${day}T12:00:00Z`)) / 86_400_000)
 
@@ -50,7 +58,8 @@ try {
     )
   }
 
-  const { now: _now, ...data } = seed
+  const data = { ...seed }
+  delete data.now
   const target = resolve(import.meta.dirname, 'core/src/main/resources/brindle/data.json.txt')
   writeFileSync(target, `${JSON.stringify(offsets({ ...data, accountIds: ACCOUNT_IDS }))}\n`)
   console.error(`seed.mjs: ${seed.pages.length} pages, ${seed.threads.length} threads -> ${target}`)

@@ -70,7 +70,9 @@ try {
   }
   const out = resolve(import.meta.dirname, 'core/src/main/resources/fennel/data.json.txt')
   writeFileSync(out, `${JSON.stringify(data, null, 1)}\n`)
-  console.error(`seed.mjs: ${account.invoices.length} invoices, ${account.clients.length} clients -> ${out}`)
+  console.error(
+    `seed.mjs: ${account.invoices.length} invoices, ${account.clients.length} clients -> ${out}`,
+  )
 } finally {
   await server.close()
 }

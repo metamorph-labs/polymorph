@@ -70,7 +70,8 @@ const server = await createServer({
 try {
   const { buildSeed } = await server.ssrLoadModule(resolve(ROOT, 'apps/wiki/src/data/seed.ts'))
   const { ACCOUNT_IDS } = await server.ssrLoadModule(resolve(ROOT, 'apps/wiki/src/data/cast.ts'))
-  const { now: _now, ...seed } = buildSeed(NOW)
+  const seed = buildSeed(NOW)
+  delete seed.now
   const out = offsets({ ...seed, accountIds: ACCOUNT_IDS })
   writeFileSync(
     join(import.meta.dirname, 'Resources/data.json'),

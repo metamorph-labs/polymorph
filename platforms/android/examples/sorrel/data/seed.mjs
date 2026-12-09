@@ -44,7 +44,11 @@ function message(held) {
     ...(held.quoted === undefined
       ? {}
       : {
-          quoted: { from: party(held.quoted.from), at: minutes(held.quoted.at), body: held.quoted.body },
+          quoted: {
+            from: party(held.quoted.from),
+            at: minutes(held.quoted.at),
+            body: held.quoted.body,
+          },
         }),
     attachments: held.attachments.map(attachment),
     read: held.read,
