@@ -39,8 +39,8 @@ final class FlowTests: XCTestCase {
     search.tap()
     search.typeText("passkey")
     Output.shoot("flow-issues-search")
-    app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'API-223'")).firstMatch.waited().tap()
-    app.staticTexts["Sign in with a passkey"].waited()
+    app.staticTexts["Sign in with a passkey"].waited().tap()
+    app.staticTexts["Description"].waited()
     dump(app, "issue")
   }
 
@@ -70,6 +70,8 @@ final class FlowTests: XCTestCase {
     let title = app.textFields["Title"].waited()
     title.tap()
     title.typeText("Pairing screen forgets the meter serial")
+    app.buttons["Project"].tap()
+    app.buttons["Mobile app"].waited().tap()
     app.buttons["Create issue"].tap()
     app.staticTexts["Pairing screen forgets the meter serial"].waited()
     Output.shoot("flow-issue-created")
@@ -94,7 +96,9 @@ final class FlowTests: XCTestCase {
   @MainActor
   func testACommentWithAMentionSaysWhoIsTold() {
     let app = XCUIApplication.cairn(.issue)
-    let field = app.textViews["Add a comment"].waited()
+    app.staticTexts["Description"].waited()
+    let field = app.textViews["Add a comment"]
+    for _ in 0..<8 where !field.exists || !field.isHittable { app.swipeUp() }
     field.tap()
     field.typeText("Looks right to me, @Tomasz")
     app.buttons["Comment"].tap()
@@ -108,7 +112,7 @@ final class FlowTests: XCTestCase {
   func testAFlakyIssueFailsThenLoadsOnRetry() {
     let app = XCUIApplication.cairn(.issue, extra: ["-cairn.issue", "API-249"])
     app.buttons["Try again"].waited().tap()
-    app.staticTexts["Comments"].waited()
+    app.staticTexts["Description"].waited()
   }
 
   @MainActor
@@ -141,18 +145,19 @@ final class FlowTests: XCTestCase {
     app.buttons["Reset everything"].waited()
     Audit.check(app, "reset-confirm", in: self)
     app.buttons["Reset everything"].tap()
-    app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'reset'")).firstMatch.waited()
+    app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'back to how it started'")).firstMatch.waited()
   }
 
   @MainActor
   func testSignOutReturnsToSignIn() {
     let app = XCUIApplication.cairn(.settings)
-    app.swipeUp()
-    app.swipeUp()
-    app.buttons["Sign out"].firstMatch.waited().tap()
-    app.buttons["Sign out"].firstMatch.waited()
-    let confirm = app.buttons.matching(identifier: "Sign out").element(boundBy: 1)
-    (confirm.exists ? confirm : app.buttons["Sign out"].firstMatch).tap()
+    let signOut = app.buttons["Sign out"].firstMatch.waited()
+    for _ in 0..<3 { app.swipeUp() }
+    Output.shoot("flow-settings-bottom")
+    // The row sits just above the tab bar, where XCUITest reports it not hittable; the press
+    // goes to its middle.
+    signOut.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+    app.alerts.buttons["Sign out"].waited().tap()
     app.staticTexts["Welcome to Cairn"].waited()
   }
 

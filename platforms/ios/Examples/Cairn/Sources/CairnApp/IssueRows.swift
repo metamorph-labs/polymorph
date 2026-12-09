@@ -42,10 +42,10 @@ extension AppModel {
         cell: { row in
           AnyView(
             PMStack(gap: .s1) {
-              PMText(row.title, lines: 2)
+              PMText(row.title)
               PMText(
                 [row.id, row.assignee ?? Words.Person.unassigned].joined(separator: " · "),
-                size: .sm, tone: .secondary, lines: 1)
+                size: .sm, tone: .secondary)
             })
         }, sortable: sortable ? true : nil),
       PMDataTableColumn(

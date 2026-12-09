@@ -48,9 +48,9 @@ struct InboxRoute: View {
             PMStack(gap: .s1) {
               PMInline(gap: .s2, align: .center, wrap: true) {
                 if !row.read { PMBadge(dot: true) }
-                PMText(row.line, lines: 2)
+                PMText(row.line)
               }
-              PMText("\(row.issueId) · \(row.title)", size: .sm, tone: .secondary, lines: 2)
+              PMText("\(row.issueId) · \(row.title)", size: .sm, tone: .secondary)
             })
         }),
       PMDataTableColumn(

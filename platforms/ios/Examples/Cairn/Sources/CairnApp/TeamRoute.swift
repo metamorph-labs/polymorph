@@ -42,7 +42,7 @@ struct TeamRoute: View {
         title: load.person.id == app.meId ? Words.Team.named(load.person.name) : load.person.name,
         profile: Words.Team.profile(load.person.name),
         role: "\(load.person.role) · \(load.person.team)",
-        points: Double(min(load.points, 40)), loadLabel: Words.Team.load(load.person.firstName),
+        points: Double(min(load.points, 60)), loadLabel: Words.Team.load(load.person.firstName),
         loadText: Words.Team.loadText(load.points, load.open),
         counts: [
           "\(Words.Team.review): \(load.inReview)", "\(Words.Team.overdue): \(load.overdue)",
@@ -50,8 +50,8 @@ struct TeamRoute: View {
     }
     return TeamModel(
       loadStatus: app.shown("team", rows.isEmpty ? .empty : .ready), team: team,
-      teamOptions: [PMSegmentedControlOption(value: "all", label: Words.Team.everyone)]
-        + teams.map { PMSegmentedControlOption(value: $0, label: $0) },
+      teamOptions: [.option(PMSelectOption(value: "all", label: Words.Team.everyone))]
+        + teams.map { .option(PMSelectOption(value: $0, label: $0)) },
       people: rows,
       emptyState: PMEmptyStateProps(title: Words.Team.nothing, icon: .team),
       refreshing: refreshing)
@@ -59,7 +59,7 @@ struct TeamRoute: View {
 
   private var actions: TeamActions {
     TeamActions(
-      onTeamChange: { team = $0 },
+      onTeamChange: { team = $0 ?? "all" },
       onOpen: { id, _ in app.router.person = id },
       onRetry: { app.retry() },
       onRefresh: {

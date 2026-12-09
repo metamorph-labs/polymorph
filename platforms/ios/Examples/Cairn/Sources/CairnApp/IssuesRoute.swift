@@ -135,7 +135,9 @@ struct IssuesRoute: View {
       viewLabel: view.map { app.viewChanged ? "\($0.name) *" : $0.name } ?? Words.Views.menu,
       viewEntries: viewEntries, newIssueEntries: app.newIssueEntries,
       query: filters.query, isFiltered: filters.isFiltered,
-      resultCount: PMFilterResultCount(shown: Double(all.count), total: Double(total)),
+      resultCount: PMFilterResultCount(
+        shown: Double(natural == .empty || app.forced == .empty ? 0 : all.count),
+        total: Double(total)),
       filterMessages: PMFilterBarMessages(
         clear: Words.IssueList.clear,
         resultCount: { Words.IssueList.count(shown: Int($0.shown), total: $0.total.map { Int($0) }) }

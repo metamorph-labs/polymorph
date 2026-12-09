@@ -10,8 +10,8 @@ import SwiftUI
 struct TeamModel {
   var loadStatus: PMLoadStatus
   /// The team shown, or `all`.
-  var team: String
-  var teamOptions: [PMSegmentedControlOption]
+  var team: String?
+  var teamOptions: [PMSelectOptionEntry]
   /// The people the team keeps, most loaded first.
   var people: [PersonRow]
   var emptyState: PMEmptyStateProps
@@ -20,7 +20,7 @@ struct TeamModel {
 
 /// The code the app supplies to `TeamView`, one closure per action.
 struct TeamActions {
-  let onTeamChange: @MainActor (String) -> Void
+  let onTeamChange: @MainActor (String?) -> Void
   /// Opens the person's profile.
   let onOpen: @MainActor (String, String) -> Void
   let onRetry: @MainActor () -> Void
@@ -45,12 +45,12 @@ struct TeamView: View {
         onRefresh: actions.onRefresh,
         refreshing: model.refreshing,
         filters: AnyView(
-          PMSegmentedControl(
+          PMSelect(
             props: .init(
               options: model.teamOptions,
-              label: "Team",
               value: model.team,
-              onChange: actions.onTeamChange
+              onChange: actions.onTeamChange,
+              ariaLabel: "Team"
             )
           )
         ),
@@ -109,9 +109,9 @@ struct TeamView: View {
                                   props: .init(
                                     label: person.loadLabel,
                                     value: person.points,
-                                    max: 40,
-                                    warning: 24,
-                                    danger: 32,
+                                    max: 60,
+                                    warning: 32,
+                                    danger: 48,
                                     valueText: person.loadText
                                   )
                                 )

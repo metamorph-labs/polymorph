@@ -114,13 +114,11 @@ struct BoardScreen: View {
       }
   }
 
+  /// A card opens its issue from its title, a link, because a card with `href` is one pressable
+  /// layer and its menu would sit under it.
   private func card(_ issue: Issue) -> some View {
     PMContextMenu(entries: moves(issue)) {
-      PMCard(
-        title: issue.title, href: "issue:\(issue.id)",
-        label: Words.Board.cardLabel(issue.id, issue.title),
-        onNavigate: { _ in app.router.open(.issue(issue.id)) }
-      ) {
+      PMCard {
         PMStack(gap: .s3) {
           PMInline(gap: .s2, align: .center, justify: .between) {
             PMText(issue.id, size: .sm, tone: .secondary)
@@ -131,6 +129,9 @@ struct BoardScreen: View {
                   icon: .overflow, iconOnly: true)
               }, items: moves(issue))
           }
+          PMLink(
+            issue.title, href: "issue:\(issue.id)",
+            onNavigate: { _ in app.router.open(.issue(issue.id)) }, variant: .standalone)
           PMInline(gap: .s2, align: .center, justify: .between, wrap: true) {
             PMInline(gap: .s2, align: .center, wrap: true) {
               PriorityBadge(priority: issue.priority)

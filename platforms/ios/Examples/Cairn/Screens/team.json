@@ -5,21 +5,21 @@
   "platform": "ios",
   "types": {
     "./team": ["PersonRow"],
-    "@polymorph/react-ui": ["EmptyStateProps", "SegmentedControlOption"]
+    "@polymorph/react-ui": ["EmptyStateProps", "SelectOption", "SelectOptionGroup"]
   },
   "inputs": [
     {
       "name": "team",
-      "type": "string",
+      "type": "string | null",
       "doc": "The team shown, or `all`."
     },
     {
       "name": "teamOptions",
-      "type": "SegmentedControlOption[]"
+      "type": "(SelectOption | SelectOptionGroup)[]"
     },
     {
       "name": "onTeamChange",
-      "type": "(value: string) => void"
+      "type": "(value: string | null) => void"
     },
     {
       "name": "people",
@@ -67,9 +67,9 @@
       },
       "body": "bare",
       "filters": {
-        "component": "SegmentedControl",
+        "component": "Select",
         "props": {
-          "label": "Team",
+          "aria-label": "Team",
           "options": {
             "$": "teamOptions"
           },
@@ -171,9 +171,9 @@
                         "value": {
                           "$": "person.points"
                         },
-                        "max": 40,
-                        "warning": 24,
-                        "danger": 32,
+                        "max": 60,
+                        "warning": 32,
+                        "danger": 48,
                         "valueText": {
                           "$": "person.loadText"
                         }

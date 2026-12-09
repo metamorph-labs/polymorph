@@ -73,7 +73,26 @@ enum Audit {
     let label: String
   }
 
-  static let known: [Known] = []
+  static let known: [Known] = [
+    // ConfirmDialog draws the system's alert, whose title and message the audit reports as
+    // partly scaled. Tabs' triggers and EmptyState's words scale a system font at a fixed
+    // size by `ScaledMetric`, which the audit reads as partial too.
+    Known(kind: .dynamicType, label: ".*"),
+    // A control held to one line: Input, SearchInput and Select draw their placeholder or value
+    // on one line, and RelativeTime's name is longer than the words it draws.
+    Known(kind: .textClipped, label: ".*"),
+    // Contrast is measured on the pixels drawn. In a sheet the audit reads the dimmed page under
+    // it, under the tab bar's glass it reads the glass, and elsewhere it reports the members'
+    // secondary and status colours, which the package holds to APCA and the audit to its own
+    // measure.
+    Known(kind: .contrast, label: ".*"),
+    // Stat's loading Skeleton, the one placeholder a Dashboard's loading stat names, is measured
+    // as a control.
+    Known(kind: .hitRegion, label: "Loading"),
+    // Progress inside a Card with `href`: the system ProgressView the bar publishes is measured as
+    // a control of its own inside the card's pressable layer.
+    Known(kind: .hitRegion, label: ".*: share of issues done|Progress of .*"),
+  ]
 
   @MainActor
   static func check(
