@@ -1,0 +1,525 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "FiltersScreen",
+  "purpose": "The rules that sort new mail: each one on or off, a sheet to make or change one, running them on the inbox, and deleting one after a question.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "EmptyStateProps",
+      "SelectOption",
+      "SelectOptionGroup"
+    ],
+    "./words": [
+      "FilterSettingsWords"
+    ],
+    "./rows": [
+      "FilterRow"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "FilterSettingsWords"
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "filters",
+      "type": "FilterRow[]"
+    },
+    {
+      "name": "onAdd",
+      "type": "() => void"
+    },
+    {
+      "name": "onRun",
+      "type": "() => void"
+    },
+    {
+      "name": "onEnabledChange",
+      "type": "(id: string, next: boolean) => void"
+    },
+    {
+      "name": "editOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onEditOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "editTitle",
+      "type": "string"
+    },
+    {
+      "name": "editDescription",
+      "type": "string"
+    },
+    {
+      "name": "saveLabel",
+      "type": "string"
+    },
+    {
+      "name": "onCancel",
+      "type": "() => void"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "onNameChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "nameError",
+      "type": "string | null"
+    },
+    {
+      "name": "field",
+      "type": "string | null"
+    },
+    {
+      "name": "fieldOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onFieldChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "text",
+      "type": "string"
+    },
+    {
+      "name": "onTextChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "textError",
+      "type": "string | null"
+    },
+    {
+      "name": "action",
+      "type": "string | null"
+    },
+    {
+      "name": "actionOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onActionChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "labelling",
+      "type": "boolean",
+      "doc": "Whether the action applies a label, so the label is asked for."
+    },
+    {
+      "name": "label",
+      "type": "string | null"
+    },
+    {
+      "name": "labelOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onLabelChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "labelError",
+      "type": "string | null"
+    },
+    {
+      "name": "onSave",
+      "type": "() => void"
+    },
+    {
+      "name": "deleteOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onDeleteOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "deleteTitle",
+      "type": "string"
+    },
+    {
+      "name": "onDelete",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.TITLE"
+      },
+      "description": {
+        "$": "words.DESCRIPTION"
+      },
+      "backLabel": {
+        "$": "backLabel"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Inline",
+        "props": {
+          "gap": 2,
+          "wrap": true
+        },
+        "children": [
+          {
+            "component": "Button",
+            "props": {
+              "label": {
+                "$": "words.ADD"
+              },
+              "icon": "add",
+              "onClick": {
+                "$": "onAdd"
+              }
+            }
+          },
+          {
+            "component": "Button",
+            "props": {
+              "label": {
+                "$": "words.RUN"
+              },
+              "icon": "run",
+              "variant": "outline",
+              "tone": "neutral",
+              "onClick": {
+                "$": "onRun"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "words.LIST"
+          }
+        },
+        "children": [
+          {
+            "$each": "filters",
+            "as": "filter",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "filter.name"
+                },
+                "description": {
+                  "$": "filter.rule"
+                },
+                "leading": {
+                  "component": "Switch",
+                  "props": {
+                    "aria-label": {
+                      "$": "filter.enabledLabel"
+                    },
+                    "checked": {
+                      "$": "filter.enabled"
+                    },
+                    "onCheckedChange": {
+                      "$": "onEnabledChange",
+                      "with": [
+                        "filter.id"
+                      ]
+                    }
+                  }
+                },
+                "trailing": {
+                  "component": "Menu",
+                  "props": {
+                    "items": {
+                      "$": "filter.menu"
+                    },
+                    "trigger": {
+                      "component": "Button",
+                      "props": {
+                        "label": {
+                          "$": "filter.menuLabel"
+                        },
+                        "icon": "overflow",
+                        "iconOnly": true,
+                        "variant": "ghost",
+                        "tone": "neutral",
+                        "size": "sm"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "Drawer",
+        "props": {
+          "open": {
+            "$": "editOpen"
+          },
+          "onOpenChange": {
+            "$": "onEditOpenChange"
+          },
+          "title": {
+            "$": "editTitle"
+          },
+          "description": {
+            "$": "editDescription"
+          },
+          "side": "bottom",
+          "footer": {
+            "component": "Inline",
+            "props": {
+              "gap": 3,
+              "justify": "end"
+            },
+            "children": [
+              {
+                "component": "Button",
+                "props": {
+                  "label": {
+                    "$": "words.CANCEL"
+                  },
+                  "variant": "ghost",
+                  "tone": "neutral",
+                  "onClick": {
+                    "$": "onCancel"
+                  }
+                }
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "label": {
+                    "$": "saveLabel"
+                  },
+                  "onClick": {
+                    "$": "onSave"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 4
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.NAME"
+                  },
+                  "error": {
+                    "$": "nameError"
+                  },
+                  "required": true
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "name"
+                      },
+                      "onChange": {
+                        "$": "onNameChange"
+                      },
+                      "placeholder": {
+                        "$": "words.NAME_PLACEHOLDER"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.FIELD"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "options": {
+                        "$": "fieldOptions"
+                      },
+                      "value": {
+                        "$": "field"
+                      },
+                      "onChange": {
+                        "$": "onFieldChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.TEXT"
+                  },
+                  "error": {
+                    "$": "textError"
+                  },
+                  "description": {
+                    "$": "words.TEXT_HELP"
+                  },
+                  "required": true
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "text"
+                      },
+                      "onChange": {
+                        "$": "onTextChange"
+                      },
+                      "placeholder": {
+                        "$": "words.TEXT_PLACEHOLDER"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.ACTION"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "options": {
+                        "$": "actionOptions"
+                      },
+                      "value": {
+                        "$": "action"
+                      },
+                      "onChange": {
+                        "$": "onActionChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "$when": "labelling",
+                "cases": {
+                  "true": {
+                    "component": "FormField",
+                    "props": {
+                      "label": {
+                        "$": "words.LABEL"
+                      },
+                      "error": {
+                        "$": "labelError"
+                      },
+                      "required": true
+                    },
+                    "children": [
+                      {
+                        "component": "Select",
+                        "props": {
+                          "options": {
+                            "$": "labelOptions"
+                          },
+                          "value": {
+                            "$": "label"
+                          },
+                          "onChange": {
+                            "$": "onLabelChange"
+                          },
+                          "placeholder": {
+                            "$": "words.LABEL_PLACEHOLDER"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": {
+            "$": "deleteOpen"
+          },
+          "onOpenChange": {
+            "$": "onDeleteOpenChange"
+          },
+          "title": {
+            "$": "deleteTitle"
+          },
+          "description": {
+            "$": "words.DELETE_BODY"
+          },
+          "confirmLabel": {
+            "$": "words.DELETE_CONFIRM"
+          },
+          "cancelLabel": {
+            "$": "words.DELETE_CANCEL"
+          },
+          "tone": "danger",
+          "onConfirm": {
+            "$": "onDelete"
+          }
+        }
+      }
+    ]
+  }
+}

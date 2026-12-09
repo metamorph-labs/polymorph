@@ -1,0 +1,216 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ContactsScreen",
+  "purpose": "Everyone the person writes to: a search, everyone or the favourites, and a row each that opens the contact.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "SegmentedControlOption",
+      "EmptyStateProps"
+    ],
+    "./words": [
+      "PeopleWords"
+    ],
+    "./rows": [
+      "ContactRow"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "PeopleWords"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "onAdd",
+      "type": "() => void"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "show",
+      "type": "string"
+    },
+    {
+      "name": "showOptions",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onShowChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "contacts",
+      "type": "ContactRow[]"
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string) => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.TITLE"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "label": {
+            "$": "words.ADD"
+          },
+          "icon": "add",
+          "onClick": {
+            "$": "onAdd"
+          }
+        }
+      },
+      "filters": {
+        "component": "Stack",
+        "props": {
+          "gap": 3
+        },
+        "children": [
+          {
+            "component": "SearchInput",
+            "props": {
+              "aria-label": {
+                "$": "words.SEARCH"
+              },
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              },
+              "placeholder": {
+                "$": "words.SEARCH_PLACEHOLDER"
+              }
+            }
+          },
+          {
+            "component": "SegmentedControl",
+            "props": {
+              "label": {
+                "$": "words.SHOW"
+              },
+              "options": {
+                "$": "showOptions"
+              },
+              "value": {
+                "$": "show"
+              },
+              "onChange": {
+                "$": "onShowChange"
+              },
+              "size": "sm"
+            }
+          }
+        ]
+      },
+      "summary": {
+        "component": "Text",
+        "props": {
+          "size": "sm",
+          "tone": "secondary"
+        },
+        "children": [
+          {
+            "$": "count"
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "words.LIST"
+          }
+        },
+        "children": [
+          {
+            "$each": "contacts",
+            "as": "contact",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "contact.name"
+                },
+                "description": {
+                  "$": "contact.description"
+                },
+                "meta": {
+                  "$": "contact.kind"
+                },
+                "onSelect": {
+                  "$": "onOpen",
+                  "with": [
+                    "contact.id"
+                  ]
+                },
+                "leading": {
+                  "component": "Avatar",
+                  "props": {
+                    "name": {
+                      "$": "contact.name"
+                    }
+                  }
+                },
+                "trailing": {
+                  "$when": "contact.favourite",
+                  "cases": {
+                    "true": {
+                      "component": "Icon",
+                      "props": {
+                        "name": "favorite",
+                        "label": {
+                          "$": "words.FAVOURITE"
+                        },
+                        "size": "sm"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SearchScreen",
+  "purpose": "Searching the mail: a query, three filters, then the conversations found, or the recent searches before a query.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "SelectOption",
+      "SelectOptionGroup",
+      "EmptyStateProps",
+      "CheckedState"
+    ],
+    "./words": [
+      "FindWords"
+    ],
+    "./rows": [
+      "HitRow",
+      "RecentRow"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "FindWords"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onSearch",
+      "type": "() => void",
+      "doc": "Keeps the query among the recent searches."
+    },
+    {
+      "name": "from",
+      "type": "string | null"
+    },
+    {
+      "name": "fromOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onFromChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "label",
+      "type": "string | null"
+    },
+    {
+      "name": "labelOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onLabelChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "attachment",
+      "type": "CheckedState"
+    },
+    {
+      "name": "onAttachmentChange",
+      "type": "(checked: CheckedState) => void"
+    },
+    {
+      "name": "filtered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "found",
+      "type": "string"
+    },
+    {
+      "name": "searching",
+      "type": "boolean",
+      "doc": "Whether a query or a filter is set; before one, the recent searches show."
+    },
+    {
+      "name": "hits",
+      "type": "HitRow[]"
+    },
+    {
+      "name": "recent",
+      "type": "RecentRow[]"
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "onRecent",
+      "type": "(query: string) => void"
+    }
+  ],
+  "root": {
+    "component": "SearchPage",
+    "props": {
+      "title": {
+        "$": "words.TITLE"
+      },
+      "description": {
+        "$": "words.DESCRIPTION"
+      },
+      "backLabel": {
+        "$": "words.BACK"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "searchLabel": {
+        "$": "words.LABEL"
+      },
+      "onSubmit": {
+        "$": "onSearch"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "stickySearch": true,
+      "search": {
+        "component": "SearchInput",
+        "props": {
+          "aria-label": {
+            "$": "words.LABEL"
+          },
+          "value": {
+            "$": "query"
+          },
+          "onChange": {
+            "$": "onQueryChange"
+          },
+          "placeholder": {
+            "$": "words.PLACEHOLDER"
+          },
+          "clearLabel": {
+            "$": "words.CLEAR"
+          }
+        }
+      },
+      "filters": {
+        "component": "Stack",
+        "props": {
+          "gap": 3
+        },
+        "children": [
+          {
+            "component": "Inline",
+            "props": {
+              "gap": 3,
+              "wrap": true,
+              "align": "end"
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.FROM"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "options": {
+                        "$": "fromOptions"
+                      },
+                      "value": {
+                        "$": "from"
+                      },
+                      "onChange": {
+                        "$": "onFromChange"
+                      },
+                      "emptyOption": {
+                        "$": "words.FROM_PLACEHOLDER"
+                      },
+                      "size": "sm"
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.LABEL_FILTER"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "options": {
+                        "$": "labelOptions"
+                      },
+                      "value": {
+                        "$": "label"
+                      },
+                      "onChange": {
+                        "$": "onLabelChange"
+                      },
+                      "emptyOption": {
+                        "$": "words.ANY_LABEL"
+                      },
+                      "size": "sm"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Inline",
+            "props": {
+              "gap": 3,
+              "wrap": true,
+              "align": "center",
+              "justify": "between"
+            },
+            "children": [
+              {
+                "component": "Checkbox",
+                "props": {
+                  "label": {
+                    "$": "words.ATTACHMENT"
+                  },
+                  "checked": {
+                    "$": "attachment"
+                  },
+                  "onCheckedChange": {
+                    "$": "onAttachmentChange"
+                  }
+                }
+              },
+              {
+                "$when": "filtered",
+                "cases": {
+                  "true": {
+                    "component": "Button",
+                    "props": {
+                      "label": {
+                        "$": "words.RESET"
+                      },
+                      "variant": "ghost",
+                      "tone": "neutral",
+                      "size": "sm",
+                      "onClick": {
+                        "$": "onClear"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "$when": "searching",
+        "cases": {
+          "true": {
+            "component": "Stack",
+            "props": {
+              "gap": 3
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "size": "sm",
+                  "tone": "secondary"
+                },
+                "children": [
+                  {
+                    "$": "found"
+                  }
+                ]
+              },
+              {
+                "component": "List",
+                "props": {
+                  "label": {
+                    "$": "words.RESULTS"
+                  }
+                },
+                "children": [
+                  {
+                    "$each": "hits",
+                    "as": "hit",
+                    "key": "id",
+                    "element": {
+                      "component": "List.Item",
+                      "props": {
+                        "title": {
+                          "$": "hit.people"
+                        },
+                        "description": {
+                          "$": "hit.text"
+                        },
+                        "meta": {
+                          "$": "hit.at"
+                        },
+                        "onSelect": {
+                          "$": "onOpen",
+                          "with": [
+                            "hit.id"
+                          ]
+                        },
+                        "leading": {
+                          "component": "Avatar",
+                          "props": {
+                            "name": {
+                              "$": "hit.face"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "false": {
+            "component": "List",
+            "props": {
+              "label": {
+                "$": "words.RECENT"
+              }
+            },
+            "children": [
+              {
+                "$each": "recent",
+                "as": "search",
+                "key": "query",
+                "element": {
+                  "component": "List.Item",
+                  "props": {
+                    "title": {
+                      "$": "search.query"
+                    },
+                    "description": {
+                      "$": "search.description"
+                    },
+                    "onSelect": {
+                      "$": "onRecent",
+                      "with": [
+                        "search.query"
+                      ]
+                    },
+                    "leading": {
+                      "component": "Icon",
+                      "props": {
+                        "name": "time"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

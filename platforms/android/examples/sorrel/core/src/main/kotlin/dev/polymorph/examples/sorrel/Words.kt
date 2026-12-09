@@ -303,6 +303,7 @@ object Words {
 
     object Find {
         const val TITLE = "Search"
+        const val BACK = "Back"
         const val DESCRIPTION = "Every conversation but the ones in the trash."
         const val LABEL = "Search mail"
         const val PLACEHOLDER = "Search subjects, people and messages"

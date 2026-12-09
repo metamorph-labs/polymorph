@@ -1,0 +1,501 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "RepliesScreen",
+  "purpose": "Signatures for each address, and the out-of-office reply: whether it is on, its dates and what it says.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "DateRange",
+      "CalendarDate"
+    ],
+    "./words": [
+      "RepliesWords"
+    ],
+    "./rows": [
+      "SignatureRow"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "RepliesWords"
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "signatures",
+      "type": "SignatureRow[]"
+    },
+    {
+      "name": "onSignatureEdit",
+      "type": "(account: string) => void"
+    },
+    {
+      "name": "awayOn",
+      "type": "boolean"
+    },
+    {
+      "name": "onAwayChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "awaySummary",
+      "type": "string"
+    },
+    {
+      "name": "dates",
+      "type": "DateRange | null"
+    },
+    {
+      "name": "today",
+      "type": "CalendarDate"
+    },
+    {
+      "name": "onDatesChange",
+      "type": "(value: DateRange | null) => void"
+    },
+    {
+      "name": "replySubject",
+      "type": "string"
+    },
+    {
+      "name": "onReplyEdit",
+      "type": "() => void"
+    },
+    {
+      "name": "signatureOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onSignatureOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "signatureTitle",
+      "type": "string"
+    },
+    {
+      "name": "signatureDescription",
+      "type": "string"
+    },
+    {
+      "name": "signature",
+      "type": "string"
+    },
+    {
+      "name": "onSignatureChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onSignatureSave",
+      "type": "() => void"
+    },
+    {
+      "name": "onSignatureCancel",
+      "type": "() => void"
+    },
+    {
+      "name": "replyOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onReplyOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "subject",
+      "type": "string"
+    },
+    {
+      "name": "onSubjectChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "subjectError",
+      "type": "string | null"
+    },
+    {
+      "name": "message",
+      "type": "string"
+    },
+    {
+      "name": "onMessageChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "messageError",
+      "type": "string | null"
+    },
+    {
+      "name": "onReplySave",
+      "type": "() => void"
+    },
+    {
+      "name": "onReplyCancel",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": {
+        "$": "words.TITLE"
+      },
+      "description": {
+        "$": "words.DESCRIPTION"
+      },
+      "backLabel": {
+        "$": "backLabel"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      }
+    },
+    "children": [
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.SIGNATURES"
+          }
+        },
+        "children": [
+          {
+            "$each": "signatures",
+            "as": "line",
+            "key": "account",
+            "element": {
+              "component": "SettingsRow",
+              "props": {
+                "label": {
+                  "$": "line.label"
+                },
+                "description": {
+                  "$": "line.preview"
+                },
+                "control": {
+                  "component": "Button",
+                  "props": {
+                    "label": {
+                      "$": "line.editLabel"
+                    },
+                    "icon": "edit",
+                    "iconOnly": true,
+                    "variant": "ghost",
+                    "tone": "neutral",
+                    "onClick": {
+                      "$": "onSignatureEdit",
+                      "with": [
+                        "line.account"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.AWAY"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.AWAY_SWITCH"
+              },
+              "description": {
+                "$": "awaySummary"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": {
+                    "$": "words.AWAY_SWITCH"
+                  },
+                  "checked": {
+                    "$": "awayOn"
+                  },
+                  "onCheckedChange": {
+                    "$": "onAwayChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.DATES"
+              },
+              "description": {
+                "$": "words.DATES_HELP"
+              },
+              "control": {
+                "component": "DateRangePicker",
+                "props": {
+                  "aria-label": {
+                    "$": "words.DATES"
+                  },
+                  "value": {
+                    "$": "dates"
+                  },
+                  "minValue": {
+                    "$": "today"
+                  },
+                  "onChange": {
+                    "$": "onDatesChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.REPLY"
+              },
+              "description": {
+                "$": "replySubject"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "label": {
+                    "$": "words.REPLY_EDIT"
+                  },
+                  "icon": "edit",
+                  "iconOnly": true,
+                  "variant": "ghost",
+                  "tone": "neutral",
+                  "onClick": {
+                    "$": "onReplyEdit"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "Drawer",
+        "props": {
+          "open": {
+            "$": "signatureOpen"
+          },
+          "onOpenChange": {
+            "$": "onSignatureOpenChange"
+          },
+          "title": {
+            "$": "signatureTitle"
+          },
+          "description": {
+            "$": "signatureDescription"
+          },
+          "side": "bottom",
+          "footer": {
+            "component": "Inline",
+            "props": {
+              "gap": 3,
+              "justify": "end"
+            },
+            "children": [
+              {
+                "component": "Button",
+                "props": {
+                  "label": {
+                    "$": "words.CANCEL"
+                  },
+                  "variant": "ghost",
+                  "tone": "neutral",
+                  "onClick": {
+                    "$": "onSignatureCancel"
+                  }
+                }
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "label": {
+                    "$": "words.SIGNATURE_SAVE"
+                  },
+                  "onClick": {
+                    "$": "onSignatureSave"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.SIGNATURE_LABEL"
+              }
+            },
+            "children": [
+              {
+                "component": "Textarea",
+                "props": {
+                  "value": {
+                    "$": "signature"
+                  },
+                  "onChange": {
+                    "$": "onSignatureChange"
+                  },
+                  "placeholder": {
+                    "$": "words.SIGNATURE_PLACEHOLDER"
+                  },
+                  "rows": 4,
+                  "autosize": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "Drawer",
+        "props": {
+          "open": {
+            "$": "replyOpen"
+          },
+          "onOpenChange": {
+            "$": "onReplyOpenChange"
+          },
+          "title": {
+            "$": "words.REPLY_TITLE"
+          },
+          "description": {
+            "$": "words.REPLY_DESCRIPTION"
+          },
+          "side": "bottom",
+          "footer": {
+            "component": "Inline",
+            "props": {
+              "gap": 3,
+              "justify": "end"
+            },
+            "children": [
+              {
+                "component": "Button",
+                "props": {
+                  "label": {
+                    "$": "words.CANCEL"
+                  },
+                  "variant": "ghost",
+                  "tone": "neutral",
+                  "onClick": {
+                    "$": "onReplyCancel"
+                  }
+                }
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "label": {
+                    "$": "words.REPLY_SAVE"
+                  },
+                  "onClick": {
+                    "$": "onReplySave"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 4
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.SUBJECT"
+                  },
+                  "error": {
+                    "$": "subjectError"
+                  },
+                  "required": true
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "subject"
+                      },
+                      "onChange": {
+                        "$": "onSubjectChange"
+                      },
+                      "placeholder": {
+                        "$": "words.SUBJECT_PLACEHOLDER"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.MESSAGE"
+                  },
+                  "error": {
+                    "$": "messageError"
+                  },
+                  "required": true
+                },
+                "children": [
+                  {
+                    "component": "Textarea",
+                    "props": {
+                      "value": {
+                        "$": "message"
+                      },
+                      "onChange": {
+                        "$": "onMessageChange"
+                      },
+                      "placeholder": {
+                        "$": "words.MESSAGE_PLACEHOLDER"
+                      },
+                      "rows": 6,
+                      "autosize": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
