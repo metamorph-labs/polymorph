@@ -1943,7 +1943,9 @@
       XCTAssertNotNil(screen.element(named: "Comment added"), "the toast is not drawn")
 
       // A member's sheet is a view in a window of its own, as a sheet is.
-      let sheet = Scene(Color.clear.frame(width: 360, height: 400).pmToastLayer())
+      let presenter = ToastOwner()
+      let sheet = Scene(SheetLayer(owner: presenter))
+      defer { sheet.close() }
       screen.settle()
       XCTAssertNotNil(sheet.element(named: "Comment added"), "the sheet does not draw the toast")
       XCTAssertNil(screen.element(named: "Comment added"), "the toast is drawn under the sheet")
@@ -1951,12 +1953,11 @@
       press(try XCTUnwrap(sheet.element(role: .button, named: PMStrings.dismiss)))
       screen.settle()
       XCTAssertEqual(dismissed, 1, "the dismissal is not reported once")
-      sheet.close()
-      // The window leaves the hierarchy, so the layer is gone.
-      sheet.window.contentView = nil
+      presenter.shown = false
+      sheet.settle()
       screen.settle()
+      XCTAssertTrue(PMToastLayers.shared.sheets.isEmpty, "the closed sheet's layer stays")
       XCTAssertNil(screen.element(named: "Comment added"), "a dismissed toast is drawn again")
-      XCTAssertTrue(PMToastLayers.shared.sheets.isEmpty, "the sheet's layer stays")
     }
 
     func testAToastReportsItsDismissalOnceAndItsRemovalNever() throws {
@@ -3502,6 +3503,17 @@
     @Published var generation = 0
     @Published var shown = true
     var reported: [Int] = []
+  }
+
+  /// A sheet's content while `owner.shown`, as a member presents it.
+  private struct SheetLayer: View {
+    @ObservedObject var owner: ToastOwner
+
+    var body: some View {
+      if owner.shown {
+        Color.clear.frame(width: 360, height: 400).pmToastLayer()
+      }
+    }
   }
 
   /// The owner's toast, with a time shorter than the tests wait.

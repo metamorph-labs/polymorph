@@ -298,8 +298,30 @@ struct PMToastRelay {
 final class PMToastLayers {
   static let shared = PMToastLayers()
 
-  var sheets: [UUID] = []
+  /// The sheets up, held weakly: a sheet whose view is gone without
+  /// disappearing (its window closed under it) no longer counts.
+  private var held: [PMToastLayerHold] = []
   var relay: PMToastRelay?
+
+  var sheets: [ObjectIdentifier] {
+    held.compactMap { $0.layer.map(ObjectIdentifier.init) }
+  }
+
+  func add(_ layer: PMToastLayerToken) {
+    held.removeAll { $0.layer == nil || $0.layer === layer }
+    held.append(PMToastLayerHold(layer: layer))
+  }
+
+  func remove(_ layer: PMToastLayerToken) {
+    held.removeAll { $0.layer == nil || $0.layer === layer }
+  }
+}
+
+/// A sheet's identity as a toast layer, alive as long as the sheet's view.
+final class PMToastLayerToken {}
+
+private struct PMToastLayerHold {
+  weak var layer: PMToastLayerToken?
 }
 
 /// A member's sheet as a layer the toast is drawn in: while it is the
@@ -308,11 +330,11 @@ struct PMToastLayer: ViewModifier {
   @Environment(\.pmTheme) private var theme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var layers = PMToastLayers.shared
-  @State private var id = UUID()
+  @State private var token = PMToastLayerToken()
 
   func body(content: Content) -> some View {
     let density = theme.defaultDensity
-    let relay = layers.sheets.last == id ? layers.relay : nil
+    let relay = layers.sheets.last == ObjectIdentifier(token) ? layers.relay : nil
     content
       .overlay {
         PMToastViewport(
@@ -329,8 +351,8 @@ struct PMToastLayer: ViewModifier {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .animation(theme.defaultMotion.spring.base.animation, value: relay?.dismissed)
       }
-      .onAppear { layers.sheets.append(id) }
-      .onDisappear { layers.sheets.removeAll { $0 == id } }
+      .onAppear { layers.add(token) }
+      .onDisappear { layers.remove(token) }
   }
 }
 
