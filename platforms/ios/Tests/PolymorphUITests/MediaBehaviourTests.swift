@@ -153,6 +153,27 @@
       XCTAssertTrue(asked.contains("ridge"), "a src the loader does not hold is asked of it first")
     }
 
+    /// `image.md`: `width` and `height` are the picture's size. Where nothing
+    /// offers a width, as in a List item's leading mark, the box is that size;
+    /// where less room is offered, it narrows at its ratio.
+    func testAPictureWithAWidthAndHeightTakesThatSizeWhereNothingOffersOne() throws {
+      // A List item's leading mark is drawn at its own size (`fixedSize`).
+      let cover = NSHostingView(
+        rootView: PMImage(props: PMImageProps(src: "", alt: "Cover", width: 24, height: 24))
+          .fixedSize()
+          .pmTheme(PMTheme.default)
+      ).fittingSize
+      XCTAssertEqual(cover.width, 24, accuracy: 0.5, "a picture at its own size is not its width")
+      XCTAssertEqual(cover.height, 24, accuracy: 0.5, "a picture at its own size is not its height")
+      let scene = Scene(
+        PMImage(props: PMImageProps(src: "", alt: "Wide", width: 640, height: 320)),
+        size: CGSize(width: 360, height: 480))
+      defer { scene.close() }
+      let wide = (try XCTUnwrap(scene.element(named: "Wide")) as AnyObject).accessibilityFrame()
+      XCTAssertEqual(wide.width, 360, accuracy: 0.5, "a picture wider than the room overflows it")
+      XCTAssertEqual(wide.height, 180, accuracy: 0.5, "a narrowed picture loses its ratio")
+    }
+
     /// Avatar asks the app's loader first, as Image does: a picture the app
     /// holds is drawn over the initials at once, and with no loader the same
     /// `src` is a URL that has not arrived, so the initials show.
