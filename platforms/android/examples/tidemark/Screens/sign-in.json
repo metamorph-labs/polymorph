@@ -1,0 +1,100 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInScreen",
+  "purpose": "Tidemark's sign-in: the three stand-in accounts on Ferrule's growth team, with the tide picture beside them.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["ChoiceCardOption"],
+    "./words": ["SignInWords", "PhoneWords"]
+  },
+  "inputs": [
+    { "name": "words", "type": "SignInWords", "doc": "The screen's words, from `Words.SignIn`." },
+    {
+      "name": "phone",
+      "type": "PhoneWords",
+      "doc": "The words a phone says in place of the web's, from `AppWords`."
+    },
+    {
+      "name": "brand",
+      "type": "string",
+      "doc": "The product's name, which the badge over the title shows."
+    },
+    {
+      "name": "picture",
+      "type": "string",
+      "doc": "The tide picture's address, which the app's image loader draws in the theme's colours."
+    },
+    {
+      "name": "accounts",
+      "type": "ChoiceCardOption[]",
+      "doc": "One card for each stand-in account: the name, then the title."
+    },
+    {
+      "name": "accountId",
+      "type": "string",
+      "doc": "The account chosen. The first is chosen at the start."
+    },
+    { "name": "onAccountChange", "type": "(value: string) => void" },
+    {
+      "name": "submitLabel",
+      "type": "string",
+      "doc": "Continue as the account chosen, by its first name."
+    },
+    { "name": "onSignIn", "type": "() => void" }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": { "$": "words.TITLE" },
+      "description": {
+        "component": "Text",
+        "props": { "tone": "secondary" },
+        "children": [{ "$": "phone.SIGN_IN_DESCRIPTION" }]
+      },
+      "layout": "illustrated",
+      "brand": {
+        "component": "Badge",
+        "props": { "variant": "solid", "tone": "accent", "icon": "watch" },
+        "children": [{ "$": "brand" }]
+      },
+      "illustration": {
+        "component": "Image",
+        "props": {
+          "src": { "$": "picture" },
+          "alt": { "$": "words.ART" },
+          "aspectRatio": 0.8,
+          "fit": "cover"
+        }
+      },
+      "onSubmit": { "$": "onSignIn" },
+      "footer": {
+        "component": "Text",
+        "props": { "size": "sm", "tone": "secondary" },
+        "children": [{ "$": "words.FOOTER" }]
+      }
+    },
+    "children": [
+      {
+        "component": "ChoiceCard",
+        "props": {
+          "label": { "$": "words.ACCOUNTS" },
+          "options": { "$": "accounts" },
+          "value": { "$": "accountId" },
+          "onChange": { "$": "onAccountChange" },
+          "columns": 1,
+          "mode": "single"
+        }
+      },
+      {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "icon": "signin",
+          "label": { "$": "submitLabel" },
+          "type": "submit"
+        }
+      }
+    ]
+  }
+}
