@@ -262,8 +262,8 @@ export class Rating {
   })
   protected readonly $p = this.$.props
   protected readonly mirror = cell(() => this.$p.defaultValue ?? null)
-  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
   protected readonly root = elementRef<HTMLElement>()
   protected readonly isDisabled = derived(
     () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
@@ -574,12 +574,14 @@ export class Rating {
 
   private effect2(): void {
     this.release2?.()
-    const ran = followForm(() => this.root.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.settle.value(this.first.value)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.root.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.settle.value(this.first.value)
+        },
+      }))
     this.release2 = () => {
       ran()
     }

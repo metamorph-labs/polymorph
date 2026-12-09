@@ -31,7 +31,17 @@ export default describeMember({
   },
   defaults: { length: '6', invalid: 'false', disabled: 'false' },
   statics: { controlKind: lit('field') },
-  state: { uncontrolled: sanitize("defaultValue ?? ''"), focused: 'false' },
+  state: {
+    uncontrolled: sanitize("defaultValue ?? ''"),
+    focused: 'false',
+  },
+  // A reset reports the change and never `complete`: it is not a code a person finished typing,
+  // and an app may verify from there.
+  form: {
+    on: 'field',
+    first: sanitize("value ?? defaultValue ?? ''"),
+    reset: "if (first !== code) { uncontrolled = first; emit('change', first) }",
+  },
   derived: {
     code: sanitize('value ?? uncontrolled'),
     // When full, the caret cell is the last one: a focused control shows focus somewhere.
@@ -54,7 +64,7 @@ export default describeMember({
   // output: it is secret, and no action writes it, because a person types the code they were sent.
   agent: {
     on: 'field',
-    state: { value: 'code', disabled: 'disabled', invalid: 'invalid' },
+    state: { value: 'code', disabled: 'isDisabled', invalid: 'invalid' },
     actions: {},
     secret: ['value'],
   },
@@ -64,7 +74,7 @@ export default describeMember({
       class: ['root'],
       attrs: {
         'data-invalid': flag('invalid'),
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         ...identity('OTPInput'),
       },
     },
@@ -76,7 +86,7 @@ export default describeMember({
         attrs: {
           type: lit('text'),
           value: 'code',
-          disabled: 'disabled',
+          disabled: 'isDisabled',
           name: 'name',
           id: 'id',
           inputmode: lit('numeric'),

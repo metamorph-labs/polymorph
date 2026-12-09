@@ -14,12 +14,13 @@ const frame = () => new Promise<void>((settle) => requestAnimationFrame(() => se
 
 export async function mount(
   view: () => JSX.Element,
+  within: HTMLElement = document.body,
 ): Promise<{ host: HTMLElement; unmount(): void }> {
   const host = document.createElement('div')
   // An id, so a pointer harness that addresses an element by a selector built
   // from its ancestors finds the host however portals come and go beside it.
   host.id = `solid-mount-${++hosts}`
-  document.body.append(host)
+  within.append(host)
   const dispose = render(view, host)
   await Promise.resolve()
   await frame()

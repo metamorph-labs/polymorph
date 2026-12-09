@@ -128,6 +128,46 @@ describe('PhoneInput in a form', () => {
     await userEvent.keyboard('2079460958{Enter}')
     expect(submitted).toHaveBeenCalledExactlyOnceWith('+442079460958')
   })
+
+  it('puts back the number and the country it was drawn with when its form resets, and reports it once', async () => {
+    const bridge = createAgentBridge()
+    try {
+      const changes: string[] = []
+      render(
+        <form>
+          <PhoneInput
+            aria-label="Mobile"
+            defaultValue="+442079460958"
+            locale="en-GB"
+            name="phone"
+            onChange={(value) => changes.push(value)}
+          />
+        </form>,
+      )
+      const form = document.querySelector('form')
+      if (form === null) throw new Error('no form')
+      const number = screen.getByRole('textbox', { name: 'Mobile' })
+      const shown = (number as HTMLInputElement).value
+      const id = bridge.snapshot().members[0]?.id
+      await bridge.act([{ id, action: 'set', value: '+1 (415) 555-0132' }])
+      expect(bridge.snapshot().members[0]?.state).toMatchObject({
+        value: '+14155550132',
+        country: 'US',
+      })
+      form.reset()
+      await vi.waitFor(() =>
+        expect(bridge.snapshot().members[0]?.state).toMatchObject({
+          value: '+442079460958',
+          country: 'GB',
+        }),
+      )
+      expect(number).toHaveValue(shown)
+      expect(new FormData(form).get('phone')).toBe('+442079460958')
+      expect(changes).toEqual(['+14155550132', '+442079460958'])
+    } finally {
+      bridge.dispose()
+    }
+  })
 })
 
 phoneInputFieldLaw({

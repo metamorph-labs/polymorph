@@ -58,8 +58,8 @@ export default function Switch(given: SwitchProps): JSX.Element {
   const uid = createUniqueId()
   const thumb = elementRef<HTMLElement>()
   const track = elementRef<HTMLElement>()
-  const first = createCell(props.checked ?? props.defaultChecked ?? false)
   const fieldsetDisabled = createCell(false)
+  const first = createCell(props.checked ?? props.defaultChecked ?? false)
   const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const documentDirection = useDirection(() => track.value)
   const service = useMachine(
@@ -116,12 +116,14 @@ export default function Switch(given: SwitchProps): JSX.Element {
   let release3: (() => void) | undefined
   const effect3 = () => {
     release3?.()
-    const ran = followForm(() => track.value, {
-      disabled: (held: boolean) => (fieldsetDisabled.value = held),
-      reset: () => {
-        api.value.setChecked(first.value)
-      },
-    })
+    const ran =
+      (first.value,
+      followForm(() => track.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          api.value.setChecked(first.value)
+        },
+      }))
     release3 = () => {
       ran()
     }

@@ -16,6 +16,7 @@ import {
   composingKey,
   fitTextarea,
   focusAfterListRemoval,
+  followForm,
   gateFiles,
   holdFieldEscape,
   joinSlot,
@@ -235,6 +236,9 @@ let highlight = $state({ key: '', index: 0 })
 let side = $state('top' as 'top' | 'bottom')
 let reported = $state(null as string | null)
 let pressed = $state(null as { id: string; at: number } | null)
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? '')
 let chips = $state<HTMLElement | null>(null)
 let end = $state<HTMLElement | null>(null)
 let field = $state<HTMLElement | null>(null)
@@ -242,20 +246,21 @@ let picker = $state<HTMLElement | null>(null)
 let prompts = $state<HTMLElement | null>(null)
 let root = $state<HTMLElement | null>(null)
 let toolbar = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const text = $derived(value ?? uncontrolled)
 const empty = $derived(text.trim() === '' && attachments.length === 0)
-const attachable = $derived(listening.attach && !disabled)
+const attachable = $derived(listening.attach && !isDisabled)
 const setText = $derived((next: string) => ((uncontrolled = next), onChange?.(next)))
 const submit = $derived(
   () =>
-    !disabled &&
+    !isDisabled &&
     !streaming &&
     !empty &&
     (onSubmit?.(text), value === undefined && (uncontrolled = '')),
 )
 const offering = $derived(suggestedPrompts.length > 0 && text.trim() === '')
 const suggest = $derived((prompt: string) => {
-  if (disabled || streaming || text.trim() !== '') return
+  if (isDisabled || streaming || text.trim() !== '') return
   setText(prompt)
   const element = field as HTMLTextAreaElement | null
   element?.focus()
@@ -272,7 +277,7 @@ const add = $derived(
     ))(gateFiles(Array.from(list), { accept, multiple, maxSize })),
 )
 const suggesting = $derived(triggers.length > 0)
-const token = $derived(disabled ? null : promptToken(text, caret, triggers))
+const token = $derived(isDisabled ? null : promptToken(text, caret, triggers))
 const trigger = $derived(token === null ? undefined : triggers[token.trigger])
 const open = $derived(token !== null && trigger !== undefined && token.start !== dismissed)
 const query = $derived(token?.query ?? '')
@@ -329,7 +334,7 @@ const track = $derived((element: HTMLTextAreaElement, nextText: string) => {
     element.selectionStart === element.selectionEnd
       ? element.selectionStart
       : null
-  const found = disabled ? null : promptToken(nextText, next, triggers)
+  const found = isDisabled ? null : promptToken(nextText, next, triggers)
   const closed = found !== null && found.start === dismissed ? dismissed : null
   caret = next
   dismissed = closed
@@ -442,10 +447,10 @@ const effect6 = () => {
       attachments: attachments.map((attachment) => ({
         id: attachment.id,
         label: attachment.name,
-        ...(listening.removeAttachment && !disabled ? {} : { disabled: true }),
+        ...(listening.removeAttachment && !isDisabled ? {} : { disabled: true }),
       })),
       streaming: streaming,
-      disabled: disabled,
+      disabled: isDisabled,
     }),
     actions: {
       fill: { argument: 'text', run: (value) => agentFill(field, value) },
@@ -476,6 +481,23 @@ const effect6 = () => {
 }
 watchEffect(effect6)
 onDestroy(() => release6?.())
+let release7: (() => void) | undefined
+const effect7 = () => {
+  release7?.()
+  const ran =
+    (first,
+    followForm(() => field, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (text !== first) setText(first)
+      },
+    }))
+  release7 = () => {
+    ran()
+  }
+}
+watchEffect(effect7)
+onDestroy(() => release7?.())
 </script>
 
 {@render joined.start?.()
@@ -484,7 +506,7 @@ onDestroy(() => release6?.())
     bind:this={root}
     class={styles.root}
     data-state={streaming ? 'streaming' : dragover ? 'dragover' : undefined}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-empty={(empty) ? '' : undefined}
     data-max-rows={String(maxRows)}
     data-member="prompt-input"
@@ -501,7 +523,7 @@ onDestroy(() => release6?.())
             tone="neutral"
             size="sm"
             label={prompt}
-            disabled={disabled || streaming}
+            disabled={isDisabled || streaming}
             onClick={() => { suggest(prompt) }}
         />{/each
       }</div
@@ -514,7 +536,7 @@ onDestroy(() => release6?.())
       >{#if attachments.length > 0
         }<div bind:this={chips} class={styles.attachments}
           >{#each attachments as attachment (attachment.id)
-            }{#if listening.removeAttachment && !disabled
+            }{#if listening.removeAttachment && !isDisabled
               }<AttachmentChip
                 name={attachment.name}
                 size={attachment.size}
@@ -543,7 +565,7 @@ onDestroy(() => release6?.())
         rows={1}
         value={text}
         {placeholder}
-        {disabled}
+        disabled={isDisabled}
         aria-label={label}
         aria-autocomplete={(suggesting) ? 'list' : undefined}
         aria-haspopup={(suggesting) ? 'listbox' : undefined}
@@ -568,7 +590,7 @@ onDestroy(() => release6?.())
             iconOnly={true}
             icon="attach"
             label={messages.attach}
-            {disabled}
+            disabled={isDisabled}
             onClick={() => { picker?.click() }}
         />{/if
         }{@render leading?.()
@@ -591,7 +613,7 @@ onDestroy(() => release6?.())
               iconOnly={true}
               icon="send"
               label={messages.send}
-              disabled={disabled || empty}
+              disabled={isDisabled || empty}
               onClick={() => { submit() }}
           />{/if
         }</div
@@ -603,7 +625,7 @@ onDestroy(() => release6?.())
           type="file"
           {accept}
           {multiple}
-          {disabled}
+          disabled={isDisabled}
           tabindex="-1"
           onchange={(event) => { (add((event.target as HTMLInputElement).files), ((event.target as HTMLInputElement).value = '')) }}
       />{/if

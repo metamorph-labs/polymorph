@@ -14,6 +14,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  followForm,
   scope,
   type Defaults,
 } from '@polymorph/solid'
@@ -64,13 +65,15 @@ export default function SearchInput(given: SearchInputProps): JSX.Element {
     const frame = elementRef<HTMLElement>()
     const focused = createCell(false)
     const mirror = createCell(props.defaultValue ?? '')
+    const fieldsetDisabled = createCell(false)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const current = createDerived(() => props.value ?? mirror.value)
     const holdsShortcut = createDerived(
-      () => props.shortcut !== undefined && current.value === '' && !props.disabled,
+      () => props.shortcut !== undefined && current.value === '' && !isDisabled.value,
     )
     const showShortcut = createDerived(
       () =>
-        props.shortcut !== undefined && current.value === '' && !focused.value && !props.disabled,
+        props.shortcut !== undefined && current.value === '' && !focused.value && !isDisabled.value,
     )
     let release1: (() => void) | undefined
     const effect1 = () => {
@@ -78,7 +81,7 @@ export default function SearchInput(given: SearchInputProps): JSX.Element {
       const ran = agentMember({
         member: 'SearchInput',
         element: () => frame.value?.querySelector('input'),
-        state: () => ({ value: current.value, disabled: props.disabled }),
+        state: () => ({ value: current.value, disabled: isDisabled.value }),
         actions: {
           fill: {
             argument: 'text',
@@ -94,6 +97,18 @@ export default function SearchInput(given: SearchInputProps): JSX.Element {
     }
     onMount(effect1)
     onCleanup(() => release1?.())
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
+      const ran = followForm(() => frame.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      })
+      release2 = () => {
+        ran()
+      }
+    }
+    onMount(effect2)
+    onCleanup(() => release2?.())
     return (
       <span
         class={styles.search}
@@ -109,7 +124,7 @@ export default function SearchInput(given: SearchInputProps): JSX.Element {
           clearable={true}
           clearLabel={props.clearLabel}
           size={props.size}
-          disabled={props.disabled}
+          disabled={isDisabled.value}
           value={props.value}
           defaultValue={props.defaultValue}
           placeholder={props.placeholder}

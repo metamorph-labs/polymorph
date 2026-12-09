@@ -23,6 +23,7 @@ import {
   lineStartKey,
   memberAttr,
   useAgentMember,
+  useFormControl,
 } from '@polymorph/react'
 import { MotionPresence, MotionSurface } from '@polymorph/react/motion'
 import styles from '@polymorph/recipes/controls/tag-input.module.css'
@@ -131,7 +132,7 @@ export function TagInput({
   max,
   size = 'md',
   onBlur,
-  disabled = false,
+  disabled: disabledProp = false,
   invalid = false,
   name,
   id,
@@ -165,6 +166,17 @@ export function TagInput({
     setUncontrolled(next)
     onChange?.(next)
   }
+
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // tags the field was drawn with and drops the text not yet committed (`useFormControl`).
+  const [first] = useState(() => [...(value ?? defaultValue ?? [])])
+  const disabled =
+    useFormControl(inputRef, () => {
+      setText('')
+      if (first.length !== values.length || first.some((tag, at) => tag !== values[at])) {
+        commit([...first])
+      }
+    }) || disabledProp
 
   /*
    * Escape clears uncommitted text, and that Escape is the field's: a Dialog around the field

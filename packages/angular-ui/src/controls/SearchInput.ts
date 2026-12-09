@@ -15,6 +15,7 @@ import {
   cell,
   derived,
   elementRef,
+  followForm,
   mountEffect,
   useMember,
   type Emitted,
@@ -155,23 +156,30 @@ export class SearchInput {
   protected readonly $p = this.$.props
   protected readonly focused = cell(() => false)
   protected readonly mirror = cell(() => this.$p.defaultValue ?? '')
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly frame = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly current = derived(() => this.$p.value ?? this.mirror.value)
   protected readonly holdsShortcut = derived(
-    () => this.$p.shortcut !== undefined && this.current.value === '' && !this.$p.disabled,
+    () => this.$p.shortcut !== undefined && this.current.value === '' && !this.isDisabled.value,
   )
   protected readonly showShortcut = derived(
     () =>
       this.$p.shortcut !== undefined &&
       this.current.value === '' &&
       !this.focused.value &&
-      !this.$p.disabled,
+      !this.isDisabled.value,
   )
   private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1() {
@@ -203,7 +211,7 @@ export class SearchInput {
   }
 
   protected e6(): InputProps['disabled'] {
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
   protected e7(): InputProps['value'] {
@@ -259,7 +267,7 @@ export class SearchInput {
     const ran = agentMember({
       member: 'SearchInput',
       element: () => this.frame.value?.querySelector('input'),
-      state: () => ({ value: this.current.value, disabled: this.$p.disabled }),
+      state: () => ({ value: this.current.value, disabled: this.isDisabled.value }),
       actions: {
         fill: {
           argument: 'text',
@@ -270,6 +278,16 @@ export class SearchInput {
       withholds: () => this.frame.value,
     })
     this.release1 = () => {
+      ran()
+    }
+  }
+
+  private effect2(): void {
+    this.release2?.()
+    const ran = followForm(() => this.frame.value, {
+      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+    })
+    this.release2 = () => {
       ran()
     }
   }

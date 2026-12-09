@@ -14,16 +14,21 @@ import {
   Ref,
   Spread,
   agentMember,
+  cell,
   derived,
   elementRef,
+  fieldValue,
+  followForm,
   mergeParts,
   mountEffect,
   normalizeProps,
+  presence,
   setup,
   uniqueId,
   useDirection,
   useMachine,
   useMember,
+  type Each,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/controls/slider.module.css'
 
@@ -45,6 +50,11 @@ export interface SliderProps {
   invalid?: boolean
   max?: number
   min?: number
+  /**
+   * Posts the number under this name. Under `range` it posts two values under the name, the low
+   * end and then the high end. A disabled slider posts nothing.
+   */
+  name?: string
   /**
    * Two thumbs on one track. The pair is `[low, high]` and the thumbs cannot cross.
    */
@@ -90,7 +100,13 @@ aria-hidden="true"
 @for (_thumb of e10(); track e11($index); let index = $index) {<!-- thumb -->
 <div
 [pmSpread]="e12(index)"
-></div>}</div></div>`,
+></div>}</div>
+@if (e13()) {@for (thumb of e14(); track e15($index); let index = $index) {<input
+type="hidden"
+[attr.name]="e16()"
+[value]="e17(thumb)"
+[attr.disabled]="e18()"
+/>}}</div>`,
 })
 export class Slider {
   static readonly controlKind = 'group'
@@ -129,6 +145,11 @@ export class Slider {
   readonly min = input<Exclude<SliderProps['min'], undefined>, SliderProps['min']>(0, {
     transform: (value: SliderProps['min']) => (value === undefined ? 0 : value),
   })
+  /**
+   * Posts the number under this name. Under `range` it posts two values under the name, the low
+   * end and then the high end. A disabled slider posts nothing.
+   */
+  readonly name = input<SliderProps['name']>(undefined)
   /**
    * Two thumbs on one track. The pair is `[low, high]` and the thumbs cannot cross.
    */
@@ -169,6 +190,7 @@ export class Slider {
       invalid: () => this.invalid(),
       max: () => this.max(),
       min: () => this.min(),
+      name: () => this.name(),
       range: () => this.range(),
       showValue: () => this.showValue(),
       step: () => this.step(),
@@ -177,7 +199,25 @@ export class Slider {
   })
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(
+    () =>
+      (this.$p.value === undefined
+        ? undefined
+        : Array.isArray(this.$p.value)
+          ? [...this.$p.value]
+          : [this.$p.value]) ??
+      (this.$p.defaultValue === undefined
+        ? undefined
+        : Array.isArray(this.$p.defaultValue)
+          ? [...this.$p.defaultValue]
+          : [this.$p.defaultValue]) ??
+      (this.$p.range ? [this.$p.min, this.$p.min] : [this.$p.min]),
+  )
   protected readonly root = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly documentDirection = useDirection(() => this.root.value)
   protected readonly service: { readonly value: zag.Service } = setup(() =>
     useMachine(
@@ -202,7 +242,7 @@ export class Slider {
           min: this.$p.min,
           max: this.$p.max,
           step: this.$p.step,
-          disabled: this.$p.disabled,
+          disabled: this.isDisabled.value,
           invalid: this.$p.invalid,
           getAriaValueText: (details) => this.$p.formatValue(details.value),
           onValueChange: (details) => {
@@ -233,10 +273,13 @@ export class Slider {
     this.api.value.value.map((value) => this.$p.formatValue(value)),
   )
   private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1() {
@@ -244,7 +287,7 @@ export class Slider {
   }
 
   protected e2() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e3() {
@@ -302,6 +345,34 @@ export class Slider {
     })
   }
 
+  protected e13() {
+    return this.$p.name !== undefined
+  }
+
+  e14() {
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return this.api.value.value
+  }
+
+  protected e15(index: number) {
+    return index
+  }
+
+  protected e16() {
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return this.$p.name
+  }
+
+  protected e17(thumb: Each<ReturnType<Slider['e14']>>) {
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return fieldValue(String(thumb))
+  }
+
+  protected e18() {
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return presence(this.isDisabled.value)
+  }
+
   private effect1(): void {
     this.release1?.()
     const ran = agentMember({
@@ -310,7 +381,7 @@ export class Slider {
       state: () => ({
         value: this.api.value.value[0] ?? this.$p.min,
         high: this.$p.range ? (this.api.value.value[1] ?? this.$p.min) : null,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
       }),
       actions: {
@@ -326,6 +397,22 @@ export class Slider {
       },
     })
     this.release1 = () => {
+      ran()
+    }
+  }
+
+  private effect2(): void {
+    this.release2?.()
+    const ran =
+      (this.first.value,
+      followForm(() => this.root.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (this.api.value.value.join() !== this.first.value.join())
+            this.api.value.setValue(this.first.value)
+        },
+      }))
+    this.release2 = () => {
       ran()
     }
   }

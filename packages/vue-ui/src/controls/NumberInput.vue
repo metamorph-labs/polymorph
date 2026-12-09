@@ -14,6 +14,7 @@ import { normalizeProps, useMachine } from '@zag-js/vue'
 import {
   Icon,
   agentMember,
+  followForm,
   readsAsFigure,
   useDirection,
   withoutOtherCurrency,
@@ -100,7 +101,10 @@ const uid = useId()
 const browserLanguage = ref(undefined as string | undefined)
 const committed = ref(props.value === undefined ? (props.defaultValue ?? null) : props.value)
 const draft = ref('')
+const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? null)
 const control = useTemplateRef<HTMLElement>('control')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const say = computed(() => ({
   increment: 'increment value',
   decrement: 'decrease value',
@@ -140,7 +144,7 @@ const service = useMachine(
     step: props.step,
     locale: language.value,
     formatOptions: formatting.value,
-    disabled: props.disabled,
+    disabled: isDisabled.value,
     readOnly: props.readOnly,
     invalid: props.invalid,
     required: props.ariaRequired,
@@ -198,7 +202,7 @@ const effect3 = () => {
     element: () => control.value,
     state: () => ({
       value: committed.value,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
       readonly: props.readOnly,
     }),
@@ -232,6 +236,27 @@ const effect3 = () => {
 }
 onMounted(effect3)
 onBeforeUnmount(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran =
+    (first.value,
+    followForm(() => control.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (first.value === null) api.value.clearValue()
+        else api.value.setValue(first.value)
+        ;((next) => next === committed.value || ((committed.value = next), emit('change', next)))(
+          Number.isNaN(first.value ?? NaN) ? null : (first.value ?? NaN),
+        )
+      },
+    }))
+  release4 = () => {
+    ran()
+  }
+}
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
@@ -239,7 +264,7 @@ onBeforeUnmount(() => release3?.())
     v-bind="api.getRootProps()"
     :class="styles.field"
     :data-size="size"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-readonly="readOnly ? '' : undefined"
     data-member="number-input"
@@ -297,7 +322,7 @@ onBeforeUnmount(() => release3?.())
       type="hidden"
       :name="name"
       :value="committed ?? ''"
-      :disabled="disabled || undefined"
+      :disabled="isDisabled || undefined"
     />
   </div>
 </template>

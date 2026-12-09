@@ -8,7 +8,14 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
 
-import { Icon, agentFill, agentMember, useControlRef, type IconRole } from '@polymorph/vue'
+import {
+  Icon,
+  agentFill,
+  agentMember,
+  followForm,
+  useControlRef,
+  type IconRole,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/input.module.css'
 
 export type InputType = NonNullable<InputProps['type']>
@@ -106,10 +113,13 @@ const emit = defineEmits<{
 }>()
 defineSlots<{ trailing?: (props: Record<string, never>) => unknown }>()
 const draft = ref(props.defaultValue ?? '')
+const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? '')
 const [control, attachControl] = useControlRef(() => props.controlRef)
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const current = computed(() => props.value ?? draft.value)
 const showClear = computed(
-  () => props.clearable && current.value !== '' && !props.disabled && !props.readOnly,
+  () => props.clearable && current.value !== '' && !isDisabled.value && !props.readOnly,
 )
 const effect1 = () => {
   props.autoFocus && control.value?.focus()
@@ -123,7 +133,7 @@ const effect2 = () => {
     element: () => control.value,
     state: () => ({
       value: current.value,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
       readonly: props.readOnly,
     }),
@@ -151,13 +161,30 @@ const effect2 = () => {
 }
 onMounted(effect2)
 onBeforeUnmount(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
+  const ran =
+    (first.value,
+    followForm(() => control.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (current.value !== first.value) agentFill(control.value, first.value)
+      },
+    }))
+  release3 = () => {
+    ran()
+  }
+}
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
   <div
     :class="styles.field"
     :data-size="size"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-readonly="readOnly ? '' : undefined"
     data-member="input"
@@ -186,7 +213,7 @@ onBeforeUnmount(() => release2?.())
       :type="type"
       :value="current"
       :placeholder="placeholder"
-      :disabled="disabled"
+      :disabled="isDisabled"
       :readonly="readOnly"
       :min="min"
       :max="max"

@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 
-import { agentFill, agentMember } from '@polymorph/vue'
+import { agentFill, agentMember, followForm } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/search-input.module.css'
 import Input from './Input.vue'
 import Kbd from '../structure/Kbd.vue'
@@ -52,13 +52,15 @@ const props = withDefaults(defineProps<SearchInputProps>(), {
 const emit = defineEmits<{ change: [value: string] }>()
 const focused = ref(false)
 const mirror = ref(props.defaultValue ?? '')
+const fieldsetDisabled = ref(false)
 const frame = useTemplateRef<HTMLElement>('frame')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const current = computed(() => props.value ?? mirror.value)
 const holdsShortcut = computed(
-  () => props.shortcut !== undefined && current.value === '' && !props.disabled,
+  () => props.shortcut !== undefined && current.value === '' && !isDisabled.value,
 )
 const showShortcut = computed(
-  () => props.shortcut !== undefined && current.value === '' && !focused.value && !props.disabled,
+  () => props.shortcut !== undefined && current.value === '' && !focused.value && !isDisabled.value,
 )
 let release1: (() => void) | undefined
 const effect1 = () => {
@@ -66,7 +68,7 @@ const effect1 = () => {
   const ran = agentMember({
     member: 'SearchInput',
     element: () => frame.value?.querySelector('input'),
-    state: () => ({ value: current.value, disabled: props.disabled }),
+    state: () => ({ value: current.value, disabled: isDisabled.value }),
     actions: {
       fill: {
         argument: 'text',
@@ -82,6 +84,18 @@ const effect1 = () => {
 }
 onMounted(effect1)
 onBeforeUnmount(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran = followForm(() => frame.value, {
+    disabled: (held: boolean) => (fieldsetDisabled.value = held),
+  })
+  release2 = () => {
+    ran()
+  }
+}
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
@@ -99,7 +113,7 @@ onBeforeUnmount(() => release1?.())
       :clearable="true"
       :clearLabel="clearLabel"
       :size="size"
-      :disabled="disabled"
+      :disabled="isDisabled"
       :value="value"
       :defaultValue="defaultValue"
       :placeholder="placeholder"
