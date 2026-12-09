@@ -152,11 +152,13 @@ export default describeMember({
     // The open branches while the caller passes no `expanded`: the branches `defaultExpanded`
     // names, with those above the chosen node when the popup opens on mount.
     ownExpanded: `defaultOpen === true ? ${reveal('items', 'defaultExpanded ?? new Set<string>()', 'defaultValue ?? null')} : (defaultExpanded ?? new Set<string>())`,
-    // The node the field was drawn with, which a form's reset puts back.
-    first: '(value === undefined ? (defaultValue ?? null) : value) as string | null',
   },
   // The reset goes through `choose`, as a person's choice does.
-  form: { on: 'trigger', reset: 'first === chosen || choose(first ?? emptyId)' },
+  form: {
+    on: 'trigger',
+    first: '(value === undefined ? (defaultValue ?? null) : value) as string | null',
+    reset: 'first === chosen || choose(first ?? emptyId)',
+  },
   derived: {
     // The sheet form under `'auto'` and below the threshold; `'popover'` keeps the anchored panel.
     sheeting: "presentation === 'auto' && phone",

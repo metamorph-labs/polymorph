@@ -143,9 +143,9 @@ const invalid = $derived(
     : (joined.passed['invalid'] as typeof invalidOwn),
 )
 let fieldLabels = $state(undefined as string | undefined)
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state(value === undefined ? (defaultValue ?? null) : value)
-let fieldsetDisabled = $state(false)
 let panel = $state<HTMLElement | null>(null)
 let scrim = $state<HTMLElement | null>(null)
 let sheetPanel = $state<HTMLElement | null>(null)
@@ -286,18 +286,20 @@ onDestroy(() => release5?.())
 let release6: (() => void) | undefined
 const effect6 = () => {
   release6?.()
-  const ran = followForm(() => trigger, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      api.setValue(
-        first === null
-          ? emptyOption === undefined
-            ? []
-            : ['__polymorph-empty-choice__']
-          : [first],
-      )
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => trigger, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        api.setValue(
+          first === null
+            ? emptyOption === undefined
+              ? []
+              : ['__polymorph-empty-choice__']
+            : [first],
+        )
+      },
+    }))
   release6 = () => {
     ran()
   }

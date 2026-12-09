@@ -126,9 +126,9 @@ let landing = $state(
     value: string
   } | null,
 )
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state([...(value ?? defaultValue ?? [])] as string[])
-let fieldsetDisabled = $state(false)
 let availableSlot = $state<HTMLElement | null>(null)
 let chosenSlot = $state<HTMLElement | null>(null)
 let commands = $state<HTMLElement | null>(null)
@@ -323,15 +323,17 @@ onDestroy(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran = followForm(() => root, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      if (first.length !== chosen.length || first.some((choice) => !chosen.includes(choice))) {
-        own = [...first]
-        onChange?.([...first])
-      }
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => root, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (first.length !== chosen.length || first.some((choice) => !chosen.includes(choice))) {
+          own = [...first]
+          onChange?.([...first])
+        }
+      },
+    }))
   release3 = () => {
     ran()
   }

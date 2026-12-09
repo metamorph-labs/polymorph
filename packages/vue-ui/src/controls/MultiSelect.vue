@@ -175,9 +175,11 @@ const announcement = ref('')
 const loadMoreAt = ref(-1)
 const settled = ref(false)
 const fieldLabels = ref(undefined as string | undefined)
-const first = ref([...(props.value ?? props.defaultValue ?? [])])
-const firstText = ref(props.inputValue ?? props.defaultInputValue ?? '')
 const fieldsetDisabled = ref(false)
+const first = ref({
+  values: [...(props.value ?? props.defaultValue ?? [])],
+  text: props.inputValue ?? props.defaultInputValue ?? '',
+})
 const chipList = useTemplateRef<HTMLElement>('chipList')
 const frame = useTemplateRef<HTMLElement>('frame')
 const list = useTemplateRef<HTMLElement>('list')
@@ -649,17 +651,19 @@ onBeforeUnmount(() => release7?.())
 let release8: (() => void) | undefined
 const effect8 = () => {
   release8?.()
-  const ran = followForm(() => frame.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      if (
-        first.value.length !== values.value.length ||
-        first.value.some((entry) => !values.value.includes(entry))
-      )
-        commit.value(ordered.value(new Set(first.value)))
-      if (text.value !== firstText.value) commitText.value(firstText.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => frame.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (
+          first.value.values.length !== values.value.length ||
+          first.value.values.some((entry) => !values.value.includes(entry))
+        )
+          commit.value(ordered.value(new Set(first.value.values)))
+        if (text.value !== first.value.text) commitText.value(first.value.text)
+      },
+    }))
   release8 = () => {
     ran()
   }

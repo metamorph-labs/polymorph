@@ -89,8 +89,9 @@ const at = ref(0)
 const anchor = ref(null as string | null)
 const typed = ref('')
 const typedAt = ref(0)
-const first = ref(true)
-const firstChoice = ref(
+const revealing = ref(true)
+const fieldsetDisabled = ref(false)
+const first = ref(
   (props.value === undefined
     ? props.defaultValue === undefined || props.defaultValue === null
       ? []
@@ -103,7 +104,6 @@ const firstChoice = ref(
         ? [props.value]
         : [...props.value]) as string[],
 )
-const fieldsetDisabled = ref(false)
 const list = useTemplateRef<HTMLElement>('list')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const said = computed(() => ({ empty: 'No options', ...props.messages }))
@@ -254,8 +254,8 @@ const settle = computed(() => () => {
   }
   const stop = stopOf.value(box)
   rove.value(box, stop)
-  if (first.value && stop !== null) reveal.value(box, stop)
-  first.value = false
+  if (revealing.value && stop !== null) reveal.value(box, stop)
+  revealing.value = false
 })
 const span = computed(
   () =>
@@ -456,19 +456,21 @@ onBeforeUnmount(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran = followForm(() => list.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      if (props.multiple)
-        commit.value(
-          flat.value
-            .filter((option) => firstChoice.value.includes(option.value))
-            .map((option) => option.value),
-        )
-      else if (firstChoice.value[0] !== undefined) select.value(firstChoice.value[0])
-      else if (chosen.value.length > 0) own.value = []
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => list.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (props.multiple)
+          commit.value(
+            flat.value
+              .filter((option) => first.value.includes(option.value))
+              .map((option) => option.value),
+          )
+        else if (first.value[0] !== undefined) select.value(first.value[0])
+        else if (chosen.value.length > 0) own.value = []
+      },
+    }))
   release3 = () => {
     ran()
   }

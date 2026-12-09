@@ -443,19 +443,17 @@ export class Combobox {
   )
   protected readonly showAll = cell(() => false)
   protected readonly loadMoreAt = cell(() => -1)
-  protected readonly first = cell(() =>
-    this.$p.value === undefined ? (this.$p.defaultValue ?? null) : this.$p.value,
-  )
-  protected readonly firstText = cell(
-    () =>
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => ({
+    value: this.$p.value === undefined ? (this.$p.defaultValue ?? null) : this.$p.value,
+    text:
       this.$p.inputValue ??
       this.$p.options.find(
         (option) =>
           option.value === (this.$p.value === undefined ? this.$p.defaultValue : this.$p.value),
       )?.label ??
       '',
-  )
-  protected readonly fieldsetDisabled = cell(() => false)
+  }))
   protected readonly frame = elementRef<HTMLElement>()
   protected readonly input = elementRef<HTMLElement>()
   protected readonly list = elementRef<HTMLElement>()
@@ -1197,13 +1195,15 @@ export class Combobox {
 
   private effect4(): void {
     this.release4?.()
-    const ran = followForm(() => this.frame.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.api.value.setValue(this.first.value === null ? [] : [this.first.value])
-        this.api.value.setInputValue(this.firstText.value)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.frame.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.api.value.setValue(this.first.value.value === null ? [] : [this.first.value.value])
+          this.api.value.setInputValue(this.first.value.text)
+        },
+      }))
     this.release4 = () => {
       ran()
     }

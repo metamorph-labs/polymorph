@@ -526,9 +526,11 @@ export class MultiSelect {
   protected readonly loadMoreAt = cell(() => -1)
   protected readonly settled = cell(() => false)
   protected readonly fieldLabels = cell(() => undefined as string | undefined)
-  protected readonly first = cell(() => [...(this.$p.value ?? this.$p.defaultValue ?? [])])
-  protected readonly firstText = cell(() => this.$p.inputValue ?? this.$p.defaultInputValue ?? '')
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => ({
+    values: [...(this.$p.value ?? this.$p.defaultValue ?? [])],
+    text: this.$p.inputValue ?? this.$p.defaultInputValue ?? '',
+  }))
   protected readonly chipList = elementRef<HTMLElement>()
   protected readonly frame = elementRef<HTMLElement>()
   protected readonly list = elementRef<HTMLElement>()
@@ -1632,17 +1634,20 @@ export class MultiSelect {
 
   private effect8(): void {
     this.release8?.()
-    const ran = followForm(() => this.frame.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        if (
-          this.first.value.length !== this.values.value.length ||
-          this.first.value.some((entry) => !this.values.value.includes(entry))
-        )
-          this.commit.value(this.ordered.value(new Set(this.first.value)))
-        if (this.text.value !== this.firstText.value) this.commitText.value(this.firstText.value)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.frame.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (
+            this.first.value.values.length !== this.values.value.length ||
+            this.first.value.values.some((entry) => !this.values.value.includes(entry))
+          )
+            this.commit.value(this.ordered.value(new Set(this.first.value.values)))
+          if (this.text.value !== this.first.value.text)
+            this.commitText.value(this.first.value.text)
+        },
+      }))
     this.release8 = () => {
       ran()
     }

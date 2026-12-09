@@ -102,8 +102,8 @@ const props = withDefaults(defineProps<SelectProps>(), {
 const emit = defineEmits<{ change: [value: string | null] }>()
 const uid = useId()
 const fieldLabels = ref(undefined as string | undefined)
-const first = ref(props.value === undefined ? (props.defaultValue ?? null) : props.value)
 const fieldsetDisabled = ref(false)
+const first = ref(props.value === undefined ? (props.defaultValue ?? null) : props.value)
 const panel = useTemplateRef<HTMLElement>('panel')
 const scrim = useTemplateRef<HTMLElement>('scrim')
 const sheetPanel = useTemplateRef<HTMLElement>('sheetPanel')
@@ -242,18 +242,20 @@ onBeforeUnmount(() => release5?.())
 let release6: (() => void) | undefined
 const effect6 = () => {
   release6?.()
-  const ran = followForm(() => trigger.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      api.value.setValue(
-        first.value === null
-          ? props.emptyOption === undefined
-            ? []
-            : ['__polymorph-empty-choice__']
-          : [first.value],
-      )
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => trigger.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        api.value.setValue(
+          first.value === null
+            ? props.emptyOption === undefined
+              ? []
+              : ['__polymorph-empty-choice__']
+            : [first.value],
+        )
+      },
+    }))
   release6 = () => {
     ran()
   }

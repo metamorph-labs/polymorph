@@ -218,19 +218,18 @@ export default describeMember({
     // The letters typed so far, and when the last one was typed.
     typed: "''",
     typedAt: '0',
-    // The first settle scrolls the list to the stop.
-    first: 'true',
-    // The choice the list was drawn with, which a form's reset puts back.
-    firstChoice:
-      "(value === undefined ? (defaultValue === undefined || defaultValue === null ? [] : typeof defaultValue === 'string' ? [defaultValue] : [...defaultValue]) : value === null ? [] : typeof value === 'string' ? [value] : [...value]) as string[]",
+    // Whether the next settle is the first, which scrolls the list to the stop.
+    revealing: 'true',
   },
   // The reset goes through the member's own choice, as a press does, in options order. A list of
   // one choice drawn with nothing chosen goes back to nothing chosen and reports nothing, because
   // its `change` carries a chosen value and a person never clears the choice.
   form: {
     on: 'list',
-    reset: `if (multiple) commit(flat.filter((option) => firstChoice.includes(option.value)).map((option) => option.value))
-      else if (firstChoice[0] !== undefined) select(firstChoice[0])
+    first:
+      "(value === undefined ? (defaultValue === undefined || defaultValue === null ? [] : typeof defaultValue === 'string' ? [defaultValue] : [...defaultValue]) : value === null ? [] : typeof value === 'string' ? [value] : [...value]) as string[]",
+    reset: `if (multiple) commit(flat.filter((option) => first.includes(option.value)).map((option) => option.value))
+      else if (first[0] !== undefined) select(first[0])
       else if (chosen.length > 0) own = []`,
   },
   derived: {
@@ -284,7 +283,7 @@ export default describeMember({
     // the stop the first time, and keeps focus in the list when the option that had it leaves
     // the document, on the option that now has its place. Focus that moved to another element
     // is left there.
-    settle: `() => { ${LIST}; if (box === null) return; const active = document.activeElement; const fell = active === null || active === document.body; if (held && !box.contains(active) && !fell) held = false; const found = optionsOf(box); if (held && fell && found.length > 0) { placed = true; moveTo(box, found[Math.min(at, found.length - 1)]!); return } const stop = stopOf(box); rove(box, stop); if (first && stop !== null) reveal(box, stop); first = false }`,
+    settle: `() => { ${LIST}; if (box === null) return; const active = document.activeElement; const fell = active === null || active === document.body; if (held && !box.contains(active) && !fell) held = false; const found = optionsOf(box); if (held && fell && found.length > 0) { placed = true; moveTo(box, found[Math.min(at, found.length - 1)]!); return } const stop = stopOf(box); rove(box, stop); if (revealing && stop !== null) reveal(box, stop); revealing = false }`,
     // The enabled options from one option to another, both included.
     span: '(found: HTMLElement[], from: HTMLElement, to: HTMLElement): string[] => { const a = found.indexOf(from); const b = found.indexOf(to); if (a < 0 || b < 0) return [valueOf(to)]; return found.slice(Math.min(a, b), Math.max(a, b) + 1).map(valueOf) }',
     anchorOf:

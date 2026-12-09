@@ -118,8 +118,8 @@ export default function Select(given: SelectProps): JSX.Element {
     const trigger = elementRef<HTMLElement>()
     const phone = useMediaQuery('phone')
     const fieldLabels = createCell(undefined as string | undefined)
-    const first = createCell(props.value === undefined ? (props.defaultValue ?? null) : props.value)
     const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value === undefined ? (props.defaultValue ?? null) : props.value)
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const sheeting = createDerived(() => props.presentation === 'auto' && phone())
     const unnamed = createDerived(
@@ -284,18 +284,20 @@ export default function Select(given: SelectProps): JSX.Element {
     let release6: (() => void) | undefined
     const effect6 = () => {
       release6?.()
-      const ran = followForm(() => trigger.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          api.value.setValue(
-            first.value === null
-              ? props.emptyOption === undefined
-                ? []
-                : ['__polymorph-empty-choice__']
-              : [first.value],
-          )
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => trigger.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            api.value.setValue(
+              first.value === null
+                ? props.emptyOption === undefined
+                  ? []
+                  : ['__polymorph-empty-choice__']
+                : [first.value],
+            )
+          },
+        }))
       release6 = () => {
         ran()
       }

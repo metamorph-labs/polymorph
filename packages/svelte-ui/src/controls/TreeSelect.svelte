@@ -211,9 +211,9 @@ let ownExpanded = $state(
       })(items, defaultExpanded ?? new Set<string>(), defaultValue ?? null)
     : (defaultExpanded ?? new Set<string>()),
 )
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state((value === undefined ? (defaultValue ?? null) : value) as string | null)
-let fieldsetDisabled = $state(false)
 let panel = $state<HTMLElement | null>(null)
 let scrim = $state<HTMLElement | null>(null)
 let sheetPanel = $state<HTMLElement | null>(null)
@@ -397,12 +397,14 @@ onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => trigger, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      first === chosen || choose(first ?? emptyId)
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => trigger, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        first === chosen || choose(first ?? emptyId)
+      },
+    }))
   release2 = () => {
     ran()
   }

@@ -139,10 +139,10 @@ const ownExpanded = ref(
       })(props.items, props.defaultExpanded ?? new Set<string>(), props.defaultValue ?? null)
     : (props.defaultExpanded ?? new Set<string>()),
 )
+const fieldsetDisabled = ref(false)
 const first = ref(
   (props.value === undefined ? (props.defaultValue ?? null) : props.value) as string | null,
 )
-const fieldsetDisabled = ref(false)
 const panel = useTemplateRef<HTMLElement>('panel')
 const scrim = useTemplateRef<HTMLElement>('scrim')
 const sheetPanel = useTemplateRef<HTMLElement>('sheetPanel')
@@ -323,12 +323,14 @@ onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => trigger.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      first.value === chosen.value || choose.value(first.value ?? emptyId.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => trigger.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        first.value === chosen.value || choose.value(first.value ?? emptyId.value)
+      },
+    }))
   release2 = () => {
     ran()
   }

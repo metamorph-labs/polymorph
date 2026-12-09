@@ -106,8 +106,9 @@ export default function Listbox(given: ListboxProps): JSX.Element {
     const anchor = createCell(null as string | null)
     const typed = createCell('')
     const typedAt = createCell(0)
-    const first = createCell(true)
-    const firstChoice = createCell(
+    const revealing = createCell(true)
+    const fieldsetDisabled = createCell(false)
+    const first = createCell(
       (props.value === undefined
         ? props.defaultValue === undefined || props.defaultValue === null
           ? []
@@ -120,7 +121,6 @@ export default function Listbox(given: ListboxProps): JSX.Element {
             ? [props.value]
             : [...props.value]) as string[],
     )
-    const fieldsetDisabled = createCell(false)
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const said = createDerived(() => ({ empty: 'No options', ...props.messages }))
     const chosen = createDerived(() =>
@@ -280,8 +280,8 @@ export default function Listbox(given: ListboxProps): JSX.Element {
       }
       const stop = stopOf.value(box)
       rove.value(box, stop)
-      if (first.value && stop !== null) reveal.value(box, stop)
-      first.value = false
+      if (revealing.value && stop !== null) reveal.value(box, stop)
+      revealing.value = false
     })
     const span = createDerived(
       () =>
@@ -484,19 +484,21 @@ export default function Listbox(given: ListboxProps): JSX.Element {
     let release3: (() => void) | undefined
     const effect3 = () => {
       release3?.()
-      const ran = followForm(() => list.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          if (props.multiple)
-            commit.value(
-              flat.value
-                .filter((option) => firstChoice.value.includes(option.value))
-                .map((option) => option.value),
-            )
-          else if (firstChoice.value[0] !== undefined) select.value(firstChoice.value[0])
-          else if (chosen.value.length > 0) own.value = []
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => list.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (props.multiple)
+              commit.value(
+                flat.value
+                  .filter((option) => first.value.includes(option.value))
+                  .map((option) => option.value),
+              )
+            else if (first.value[0] !== undefined) select.value(first.value[0])
+            else if (chosen.value.length > 0) own.value = []
+          },
+        }))
       release3 = () => {
         ran()
       }

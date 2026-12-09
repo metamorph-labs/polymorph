@@ -149,12 +149,11 @@ export default describeMember({
   state: {
     // The ids of the labels that name the trigger, read as the list opens (`fieldLabelIds`).
     fieldLabels: 'undefined as string | undefined',
-    // What the field was drawn with, which a form's reset puts back.
-    first: 'value === undefined ? (defaultValue ?? null) : value',
   },
   // The reset sets the machine's value, which reports `change` only when it changes.
   form: {
     on: 'trigger',
+    first: 'value === undefined ? (defaultValue ?? null) : value',
     reset: `api.setValue(first === null ? (emptyOption === undefined ? [] : [${EMPTY}]) : [first])`,
   },
   derived: {

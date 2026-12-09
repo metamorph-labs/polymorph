@@ -217,16 +217,14 @@ export default describeMember({
     settled: 'false',
     // The ids of the labels that name the field, read as the list opens (`fieldLabelIds`).
     fieldLabels: 'undefined as string | undefined',
-    // The values and the text the field was drawn with, which a form's reset puts back.
-    first: '[...(value ?? defaultValue ?? [])]',
-    firstText: "inputValue ?? defaultInputValue ?? ''",
   },
   // The reset goes through the two writers, so each reports only what changed, and text typed
   // since is cleared as a native field's is.
   form: {
     on: 'frame',
-    reset: `if (first.length !== values.length || first.some((entry) => !values.includes(entry))) commit(ordered(new Set(first)))
-      if (text !== firstText) commitText(firstText)`,
+    first: "{ values: [...(value ?? defaultValue ?? [])], text: inputValue ?? defaultInputValue ?? '' }",
+    reset: `if (first.values.length !== values.length || first.values.some((entry) => !values.includes(entry))) commit(ordered(new Set(first.values)))
+      if (text !== first.text) commitText(first.text)`,
   },
   derived: {
     values: 'value ?? uncontrolled',

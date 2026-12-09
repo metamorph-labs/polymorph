@@ -102,8 +102,8 @@ export default function TransferList(given: TransferListProps): JSX.Element {
         value: string
       } | null,
     )
-    const first = createCell([...(props.value ?? props.defaultValue ?? [])] as string[])
     const fieldsetDisabled = createCell(false)
+    const first = createCell([...(props.value ?? props.defaultValue ?? [])] as string[])
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const say = createDerived(() => ({
       available: 'Available',
@@ -346,18 +346,20 @@ export default function TransferList(given: TransferListProps): JSX.Element {
     let release3: (() => void) | undefined
     const effect3 = () => {
       release3?.()
-      const ran = followForm(() => root.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          if (
-            first.value.length !== chosen.value.length ||
-            first.value.some((choice) => !chosen.value.includes(choice))
-          ) {
-            own.value = [...first.value]
-            props.onChange?.([...first.value])
-          }
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => root.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (
+              first.value.length !== chosen.value.length ||
+              first.value.some((choice) => !chosen.value.includes(choice))
+            ) {
+              own.value = [...first.value]
+              props.onChange?.([...first.value])
+            }
+          },
+        }))
       release3 = () => {
         ran()
       }

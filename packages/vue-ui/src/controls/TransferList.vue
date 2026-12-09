@@ -85,8 +85,8 @@ const landing = ref(
     value: string
   } | null,
 )
-const first = ref([...(props.value ?? props.defaultValue ?? [])] as string[])
 const fieldsetDisabled = ref(false)
+const first = ref([...(props.value ?? props.defaultValue ?? [])] as string[])
 const availableSlot = useTemplateRef<HTMLElement>('availableSlot')
 const chosenSlot = useTemplateRef<HTMLElement>('chosenSlot')
 const commands = useTemplateRef<HTMLElement>('commands')
@@ -319,18 +319,20 @@ onBeforeUnmount(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran = followForm(() => root.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      if (
-        first.value.length !== chosen.value.length ||
-        first.value.some((choice) => !chosen.value.includes(choice))
-      ) {
-        own.value = [...first.value]
-        emit('change', [...first.value])
-      }
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => root.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (
+          first.value.length !== chosen.value.length ||
+          first.value.some((choice) => !chosen.value.includes(choice))
+        ) {
+          own.value = [...first.value]
+          emit('change', [...first.value])
+        }
+      },
+    }))
   release3 = () => {
     ran()
   }

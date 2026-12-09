@@ -177,16 +177,17 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
     )
     const showAll = createCell(false)
     const loadMoreAt = createCell(-1)
-    const first = createCell(props.value === undefined ? (props.defaultValue ?? null) : props.value)
-    const firstText = createCell(
-      props.inputValue ??
+    const fieldsetDisabled = createCell(false)
+    const first = createCell({
+      value: props.value === undefined ? (props.defaultValue ?? null) : props.value,
+      text:
+        props.inputValue ??
         props.options.find(
           (option) =>
             option.value === (props.value === undefined ? props.defaultValue : props.value),
         )?.label ??
         '',
-    )
-    const fieldsetDisabled = createCell(false)
+    })
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const sheeting = createDerived(() => props.presentation === 'auto' && phone())
     const say = createDerived(() => ({
@@ -420,13 +421,15 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
     let release4: (() => void) | undefined
     const effect4 = () => {
       release4?.()
-      const ran = followForm(() => frame.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          api.value.setValue(first.value === null ? [] : [first.value])
-          api.value.setInputValue(firstText.value)
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => frame.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            api.value.setValue(first.value.value === null ? [] : [first.value.value])
+            api.value.setInputValue(first.value.text)
+          },
+        }))
       release4 = () => {
         ran()
       }

@@ -129,15 +129,16 @@ const query = ref(
 )
 const showAll = ref(false)
 const loadMoreAt = ref(-1)
-const first = ref(props.value === undefined ? (props.defaultValue ?? null) : props.value)
-const firstText = ref(
-  props.inputValue ??
+const fieldsetDisabled = ref(false)
+const first = ref({
+  value: props.value === undefined ? (props.defaultValue ?? null) : props.value,
+  text:
+    props.inputValue ??
     props.options.find(
       (option) => option.value === (props.value === undefined ? props.defaultValue : props.value),
     )?.label ??
     '',
-)
-const fieldsetDisabled = ref(false)
+})
 const frame = useTemplateRef<HTMLElement>('frame')
 const input = useTemplateRef<HTMLElement>('input')
 const list = useTemplateRef<HTMLElement>('list')
@@ -356,13 +357,15 @@ onBeforeUnmount(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran = followForm(() => frame.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      api.value.setValue(first.value === null ? [] : [first.value])
-      api.value.setInputValue(firstText.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => frame.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        api.value.setValue(first.value.value === null ? [] : [first.value.value])
+        api.value.setInputValue(first.value.text)
+      },
+    }))
   release4 = () => {
     ran()
   }

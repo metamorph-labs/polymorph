@@ -378,12 +378,12 @@ export class TreeSelect {
         )
       : (this.$p.defaultExpanded ?? new Set<string>()),
   )
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly first = cell(
     () =>
       (this.$p.value === undefined ? (this.$p.defaultValue ?? null) : this.$p.value) as
         string | null,
   )
-  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly panel = elementRef<HTMLElement>()
   protected readonly scrim = elementRef<HTMLElement>()
   protected readonly sheetPanel = elementRef<HTMLElement>()
@@ -865,13 +865,15 @@ export class TreeSelect {
 
   private effect2(): void {
     this.release2?.()
-    const ran = followForm(() => this.trigger.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.first.value === this.chosen.value ||
-          this.choose.value(this.first.value ?? this.emptyId.value)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.trigger.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.first.value === this.chosen.value ||
+            this.choose.value(this.first.value ?? this.emptyId.value)
+        },
+      }))
     this.release2 = () => {
       ran()
     }

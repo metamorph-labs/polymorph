@@ -130,9 +130,10 @@ let at = $state(0)
 let anchor = $state(null as string | null)
 let typed = $state('')
 let typedAt = $state(0)
-let first = $state(true)
+let revealing = $state(true)
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
-let firstChoice = $state(
+let first = $state(
   (value === undefined
     ? defaultValue === undefined || defaultValue === null
       ? []
@@ -145,7 +146,6 @@ let firstChoice = $state(
         ? [value]
         : [...value]) as string[],
 )
-let fieldsetDisabled = $state(false)
 let list = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const said = $derived({ empty: 'No options', ...messages })
@@ -272,8 +272,8 @@ const settle = $derived(() => {
   }
   const stop = stopOf(box)
   rove(box, stop)
-  if (first && stop !== null) reveal(box, stop)
-  first = false
+  if (revealing && stop !== null) reveal(box, stop)
+  revealing = false
 })
 const span = $derived((found: HTMLElement[], from: HTMLElement, to: HTMLElement): string[] => {
   const a = found.indexOf(from)
@@ -466,17 +466,19 @@ onDestroy(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran = followForm(() => list, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      if (multiple)
-        commit(
-          flat.filter((option) => firstChoice.includes(option.value)).map((option) => option.value),
-        )
-      else if (firstChoice[0] !== undefined) select(firstChoice[0])
-      else if (chosen.length > 0) own = []
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => list, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (multiple)
+          commit(
+            flat.filter((option) => first.includes(option.value)).map((option) => option.value),
+          )
+        else if (first[0] !== undefined) select(first[0])
+        else if (chosen.length > 0) own = []
+      },
+    }))
   release3 = () => {
     ran()
   }

@@ -225,11 +225,12 @@ let announcement = $state('')
 let loadMoreAt = $state(-1)
 let settled = $state(false)
 let fieldLabels = $state(undefined as string | undefined)
-// svelte-ignore state_referenced_locally
-let first = $state([...(value ?? defaultValue ?? [])])
-// svelte-ignore state_referenced_locally
-let firstText = $state(inputValue ?? defaultInputValue ?? '')
 let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state({
+  values: [...(value ?? defaultValue ?? [])],
+  text: inputValue ?? defaultInputValue ?? '',
+})
 let chipList = $state<HTMLElement | null>(null)
 let frame = $state<HTMLElement | null>(null)
 let list = $state<HTMLElement | null>(null)
@@ -647,14 +648,19 @@ onDestroy(() => release7?.())
 let release8: (() => void) | undefined
 const effect8 = () => {
   release8?.()
-  const ran = followForm(() => frame, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      if (first.length !== values.length || first.some((entry) => !values.includes(entry)))
-        commit(ordered(new Set(first)))
-      if (text !== firstText) commitText(firstText)
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => frame, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (
+          first.values.length !== values.length ||
+          first.values.some((entry) => !values.includes(entry))
+        )
+          commit(ordered(new Set(first.values)))
+        if (text !== first.text) commitText(first.text)
+      },
+    }))
   release8 = () => {
     ran()
   }

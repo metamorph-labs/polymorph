@@ -189,16 +189,16 @@ const invalid = $derived(
 let query = $state(options.find((option) => option.value === (value ?? defaultValue))?.label ?? '')
 let showAll = $state(false)
 let loadMoreAt = $state(-1)
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
-let first = $state(value === undefined ? (defaultValue ?? null) : value)
-// svelte-ignore state_referenced_locally
-let firstText = $state(
-  inputValue ??
+let first = $state({
+  value: value === undefined ? (defaultValue ?? null) : value,
+  text:
+    inputValue ??
     options.find((option) => option.value === (value === undefined ? defaultValue : value))
       ?.label ??
     '',
-)
-let fieldsetDisabled = $state(false)
+})
 let frame = $state<HTMLElement | null>(null)
 let input = $state<HTMLElement | null>(null)
 let list = $state<HTMLElement | null>(null)
@@ -403,13 +403,15 @@ onDestroy(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran = followForm(() => frame, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      api.setValue(first === null ? [] : [first])
-      api.setInputValue(firstText)
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => frame, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        api.setValue(first.value === null ? [] : [first.value])
+        api.setInputValue(first.text)
+      },
+    }))
   release4 = () => {
     ran()
   }

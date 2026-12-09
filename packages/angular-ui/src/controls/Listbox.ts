@@ -290,8 +290,9 @@ export class Listbox {
   protected readonly anchor = cell(() => null as string | null)
   protected readonly typed = cell(() => '')
   protected readonly typedAt = cell(() => 0)
-  protected readonly first = cell(() => true)
-  protected readonly firstChoice = cell(
+  protected readonly revealing = cell(() => true)
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(
     () =>
       (this.$p.value === undefined
         ? this.$p.defaultValue === undefined || this.$p.defaultValue === null
@@ -305,7 +306,6 @@ export class Listbox {
             ? [this.$p.value]
             : [...this.$p.value]) as string[],
   )
-  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly list = elementRef<HTMLElement>()
   protected readonly isDisabled = derived(
     () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
@@ -473,8 +473,8 @@ export class Listbox {
     }
     const stop = this.stopOf.value(box)
     this.rove.value(box, stop)
-    if (this.first.value && stop !== null) this.reveal.value(box, stop)
-    this.first.value = false
+    if (this.revealing.value && stop !== null) this.reveal.value(box, stop)
+    this.revealing.value = false
   })
   protected readonly span = derived(
     () =>
@@ -1028,20 +1028,21 @@ export class Listbox {
 
   private effect3(): void {
     this.release3?.()
-    const ran = followForm(() => this.list.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        if (this.$p.multiple)
-          this.commit.value(
-            this.flat.value
-              .filter((option) => this.firstChoice.value.includes(option.value))
-              .map((option) => option.value),
-          )
-        else if (this.firstChoice.value[0] !== undefined)
-          this.select.value(this.firstChoice.value[0])
-        else if (this.chosen.value.length > 0) this.own.value = []
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.list.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (this.$p.multiple)
+            this.commit.value(
+              this.flat.value
+                .filter((option) => this.first.value.includes(option.value))
+                .map((option) => option.value),
+            )
+          else if (this.first.value[0] !== undefined) this.select.value(this.first.value[0])
+          else if (this.chosen.value.length > 0) this.own.value = []
+        },
+      }))
     this.release3 = () => {
       ran()
     }

@@ -351,10 +351,10 @@ export class Select {
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
   protected readonly fieldLabels = cell(() => undefined as string | undefined)
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly first = cell(() =>
     this.$p.value === undefined ? (this.$p.defaultValue ?? null) : this.$p.value,
   )
-  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly panel = elementRef<HTMLElement>()
   protected readonly scrim = elementRef<HTMLElement>()
   protected readonly sheetPanel = elementRef<HTMLElement>()
@@ -1164,18 +1164,20 @@ export class Select {
 
   private effect6(): void {
     this.release6?.()
-    const ran = followForm(() => this.trigger.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.api.value.setValue(
-          this.first.value === null
-            ? this.$p.emptyOption === undefined
-              ? []
-              : ['__polymorph-empty-choice__']
-            : [this.first.value],
-        )
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.trigger.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.api.value.setValue(
+            this.first.value === null
+              ? this.$p.emptyOption === undefined
+                ? []
+                : ['__polymorph-empty-choice__']
+              : [this.first.value],
+          )
+        },
+      }))
     this.release6 = () => {
       ran()
     }

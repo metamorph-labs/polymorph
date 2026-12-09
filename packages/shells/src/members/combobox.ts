@@ -161,17 +161,15 @@ export default describeMember({
     showAll: 'false',
     // Paging fires once per `options` length, and again only after the app appends.
     loadMoreAt: '-1',
-    // The choice and the text the field was drawn with, which a form's reset puts back.
-    first: 'value === undefined ? (defaultValue ?? null) : value',
-    firstText:
-      "inputValue ?? options.find((option) => option.value === (value === undefined ? defaultValue : value))?.label ?? ''",
   },
   // The reset sets the machine's value and text, which report `change` and `inputChange` only
   // when they change. The text is set after the value, because the machine names a value only
   // from the options the typed text leaves, and text typed since is cleared as a native field's is.
   form: {
     on: 'frame',
-    reset: 'api.setValue(first === null ? [] : [first]); api.setInputValue(firstText)',
+    first:
+      "{ value: value === undefined ? (defaultValue ?? null) : value, text: inputValue ?? options.find((option) => option.value === (value === undefined ? defaultValue : value))?.label ?? '' }",
+    reset: 'api.setValue(first.value === null ? [] : [first.value]); api.setInputValue(first.text)',
   },
   derived: {
     sheeting: "presentation === 'auto' && phone",

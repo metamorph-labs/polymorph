@@ -171,10 +171,10 @@ export default function TreeSelect(given: TreeSelectProps): JSX.Element {
           })(props.items, props.defaultExpanded ?? new Set<string>(), props.defaultValue ?? null)
         : (props.defaultExpanded ?? new Set<string>()),
     )
+    const fieldsetDisabled = createCell(false)
     const first = createCell(
       (props.value === undefined ? (props.defaultValue ?? null) : props.value) as string | null,
     )
-    const fieldsetDisabled = createCell(false)
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const sheeting = createDerived(() => props.presentation === 'auto' && phone())
     const chosen = createDerived(() => (props.value === undefined ? ownValue.value : props.value))
@@ -365,12 +365,14 @@ export default function TreeSelect(given: TreeSelectProps): JSX.Element {
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
-      const ran = followForm(() => trigger.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          first.value === chosen.value || choose.value(first.value ?? emptyId.value)
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => trigger.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            first.value === chosen.value || choose.value(first.value ?? emptyId.value)
+          },
+        }))
       release2 = () => {
         ran()
       }

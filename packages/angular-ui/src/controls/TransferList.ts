@@ -307,10 +307,10 @@ export class TransferList {
         value: string
       } | null,
   )
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly first = cell(
     () => [...(this.$p.value ?? this.$p.defaultValue ?? [])] as string[],
   )
-  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly availableSlot = elementRef<HTMLElement>()
   protected readonly chosenSlot = elementRef<HTMLElement>()
   protected readonly commands = elementRef<HTMLElement>()
@@ -842,18 +842,20 @@ export class TransferList {
 
   private effect3(): void {
     this.release3?.()
-    const ran = followForm(() => this.root.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        if (
-          this.first.value.length !== this.chosen.value.length ||
-          this.first.value.some((choice) => !this.chosen.value.includes(choice))
-        ) {
-          this.own.value = [...this.first.value]
-          this.$.emit(this.onChange, 'onChange', [...this.first.value])
-        }
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.root.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (
+            this.first.value.length !== this.chosen.value.length ||
+            this.first.value.some((choice) => !this.chosen.value.includes(choice))
+          ) {
+            this.own.value = [...this.first.value]
+            this.$.emit(this.onChange, 'onChange', [...this.first.value])
+          }
+        },
+      }))
     this.release3 = () => {
       ran()
     }

@@ -216,9 +216,11 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
     const loadMoreAt = createCell(-1)
     const settled = createCell(false)
     const fieldLabels = createCell(undefined as string | undefined)
-    const first = createCell([...(props.value ?? props.defaultValue ?? [])])
-    const firstText = createCell(props.inputValue ?? props.defaultInputValue ?? '')
     const fieldsetDisabled = createCell(false)
+    const first = createCell({
+      values: [...(props.value ?? props.defaultValue ?? [])],
+      text: props.inputValue ?? props.defaultInputValue ?? '',
+    })
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const values = createDerived(() => props.value ?? uncontrolled.value)
     const text = createDerived(() => props.inputValue ?? uncontrolledText.value)
@@ -717,17 +719,19 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
     let release8: (() => void) | undefined
     const effect8 = () => {
       release8?.()
-      const ran = followForm(() => frame.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          if (
-            first.value.length !== values.value.length ||
-            first.value.some((entry) => !values.value.includes(entry))
-          )
-            commit.value(ordered.value(new Set(first.value)))
-          if (text.value !== firstText.value) commitText.value(firstText.value)
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => frame.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (
+              first.value.values.length !== values.value.length ||
+              first.value.values.some((entry) => !values.value.includes(entry))
+            )
+              commit.value(ordered.value(new Set(first.value.values)))
+            if (text.value !== first.value.text) commitText.value(first.value.text)
+          },
+        }))
       release8 = () => {
         ran()
       }

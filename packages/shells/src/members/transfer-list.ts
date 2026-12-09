@@ -197,13 +197,12 @@ export default describeMember({
     // leaves focus alone.
     landing:
       "null as { from: 'available' | 'chosen'; inside: boolean; kept: boolean; at: number; value: string } | null",
-    // The chosen values the member was drawn with, which a form's reset puts back.
-    first: '[...(value ?? defaultValue ?? [])] as string[]',
   },
   // The reset reports the values as a move does. Each list puts back its own selection, which is
   // the list's value and not the member's.
   form: {
     on: 'root',
+    first: '[...(value ?? defaultValue ?? [])] as string[]',
     reset: `if (first.length !== chosen.length || first.some((choice) => !chosen.includes(choice))) {
         own = [...first]
         emit('change', [...first])
