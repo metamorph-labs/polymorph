@@ -33,5 +33,5 @@ and `id`, so a call that passes those by position needs their names.
 In React the `Slider` no longer moves focus to its thumb when its form resets.
 
 The engine exports `followForm`, `followFieldset` and `inDisabledFieldset`, and `@polymorph/react`
-exports `useFormControl`, for a vendored or bespoke control that should follow its form the same
+exports `useFormControl` and `useFormReset`, for a vendored or bespoke control that should follow its form the same
 way. `docs/consuming.md` states what each member posts and what a reset and a fieldset do.

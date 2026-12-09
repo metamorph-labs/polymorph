@@ -193,7 +193,8 @@ every renderer already draws: the states `fieldsetDisabled` and `first`, the der
 `isDisabled` ahead of the description's own, and one effect that reads `first`, calls the
 engine's `followForm` on mount and calls the function it returned on unmount. `pnpm shells`
 refuses a description that declares one of those names itself. The
-React member calls the foundation's `useFormControl` for the same two things.
+React member calls the foundation's `useFormControl` for the same two things, or `useFormControl`
+for the fieldset and `useFormReset` for the reset where the reset reads state made later.
 
 The engine decides what one reset does (`packages/engine/src/conventions/fieldset.ts`):
 
