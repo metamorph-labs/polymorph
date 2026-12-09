@@ -44,14 +44,36 @@ final class LibraryTests: XCTestCase {
     XCTAssertEqual(Set(state.pins.map(\.reportId)), Set(pinned.map(\.id)))
   }
 
-  func testTheSortRunsBothWaysAndKeepsTiesInOrder() {
-    let names = ReportLibrary.sorted(state.reports, by: .name, ascending: true, folders: state.folders).map(\.name)
+  func testTheLatestChangeRunsNewestFirstAndTheOthersAToZ() {
+    let names = ReportLibrary.sorted(state.reports, by: .name, folders: state.folders).map(\.name)
     XCTAssertEqual(names.map { $0.lowercased() }, names.map { $0.lowercased() }.sorted())
-    let newest = ReportLibrary.sorted(state.reports, by: .updated, ascending: false, folders: state.folders)
+    let newest = ReportLibrary.sorted(state.reports, by: .updated, folders: state.folders)
     XCTAssertEqual(newest.map(\.updatedAt), newest.map(\.updatedAt).sorted(by: >))
-    let byFolder = ReportLibrary.sorted(state.reports, by: .folder, ascending: true, folders: state.folders)
+    let kinds = ReportLibrary.sorted(state.reports, by: .kind, folders: state.folders).map { Words.kindLabel($0.def.kind) }
+    XCTAssertEqual(kinds, kinds.sorted())
+    XCTAssertEqual([.updated, .name, .kind, .folder], LibrarySortKey.allCases)
+    XCTAssertEqual(AppWords.librarySortChanged, LibrarySortKey.updated.label)
+  }
+
+  func testReportsThatTieKeepTheirOrder() {
+    let byFolder = ReportLibrary.sorted(state.reports, by: .folder, folders: state.folders)
     let sameFolder = byFolder.filter { $0.folderId == "f-revenue" }.map(\.id)
     XCTAssertEqual(state.reports.filter { $0.folderId == "f-revenue" }.map(\.id), sameFolder)
+  }
+
+  func testARowSaysWhetherItIsPinnedOrUnsavedThenWhatItAnswers() throws {
+    var report = try XCTUnwrap(state.report("r-funnel"))
+    let about = report.description
+    XCTAssertEqual(about, ReportLibrary.detail(report, pinned: false, unsaved: false, folders: state.folders))
+    XCTAssertEqual(
+      "Pinned · Unsaved changes · \(about)",
+      ReportLibrary.detail(report, pinned: true, unsaved: true, folders: state.folders))
+    report.description = ""
+    XCTAssertEqual(
+      "Funnel · Growth / Activation", ReportLibrary.detail(report, pinned: false, unsaved: false, folders: state.folders))
+    report.folderId = nil
+    XCTAssertEqual(
+      "Pinned · Funnel · No folder", ReportLibrary.detail(report, pinned: true, unsaved: false, folders: state.folders))
   }
 
   func testPagesHoldTenAndAPageAskedForStaysInside() {
@@ -86,8 +108,7 @@ final class LibraryTests: XCTestCase {
 
   func testTheLibrarysPlaceSurvivesAsText() {
     let place = LibraryFilter(
-      query: "mrr", kind: .trend, folderId: "f-revenue", tags: ["board"], pinnedOnly: true, sort: .name,
-      ascending: true, page: 2)
+      query: "mrr", kind: .trend, folderId: "f-revenue", tags: ["board"], pinnedOnly: true, sort: .name, page: 2)
     XCTAssertEqual(place, LibraryFilter(rawValue: place.rawValue))
     XCTAssertNil(LibraryFilter(rawValue: "not json"))
     let cleared = place.cleared

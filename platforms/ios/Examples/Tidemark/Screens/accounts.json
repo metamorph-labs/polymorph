@@ -58,7 +58,11 @@
     { "name": "onRowClick", "type": "(row: AccountsRow) => void", "doc": "Opens the account." },
     { "name": "sort", "type": "DataTableSort" },
     { "name": "onSortChange", "type": "(sort: DataTableSort) => void" },
-    { "name": "paged", "type": "boolean", "doc": "Whether the accounts kept fill more than one page." },
+    {
+      "name": "paged",
+      "type": "boolean",
+      "doc": "Whether the accounts kept fill more than one page."
+    },
     { "name": "page", "type": "number" },
     { "name": "pageCount", "type": "number" },
     { "name": "onPageChange", "type": "(page: number) => void" }

@@ -1,9 +1,11 @@
 // The Reports tab: the library, the emitted page's model and actions (`Screens/reports.json`). The
-// web's table is a list on an iPhone and a table on an iPad. A row opens the report on the tab's
-// stack; its menu opens the report, renames and moves it in the details sheet, duplicates it, pins
-// or unpins it, and deletes it after a confirmation, with Undo. "New report" asks for the kind in
-// a sheet. The search, the filters, the sort and the page are kept for the scene, so leaving the
-// tab and coming back finds the list as it was left.
+// web's table is a List on a phone, as Segments and Annotations are: each report is a row with its
+// kind's icon, its name, the line about what it answers and the day it last changed, and the order
+// is a Select in the filters because a list has no column headers. A row opens the report on the
+// tab's stack; its menu opens the report, renames and moves it in the details sheet, duplicates
+// it, pins or unpins it, and deletes it after a confirmation, with Undo. "New report" asks for the
+// kind in a sheet. The search, the filters, the order and the page are kept for the scene, so
+// leaving the tab and coming back finds the list as it was left.
 
 import PolymorphUI
 import SwiftUI
@@ -23,6 +25,7 @@ struct LibraryWords {
   var tags = Words.Library.tags
   var anyTag = Words.Library.anyTag
   var pinnedOnly = Words.Library.pinnedOnly
+  var sort = AppWords.librarySort
   var table = Words.Library.table
   var pages = Words.Library.pages
   var deleteBody = Words.Library.deleteBody
@@ -31,20 +34,18 @@ struct LibraryWords {
 }
 
 /// One saved report as a row of the library.
-struct LibraryRow: Hashable, Sendable {
+struct LibraryRow {
   var id: String
   var name: String
-  /// What it answers.
-  var about: String
-  var kind: ReportKind
-  var folder: String
-  var tags: [String]
-  /// Milliseconds since 1970.
-  var updatedAt: Int
-  var updated: String
-  var pinned: Bool
-  /// Whether it has changes that are not saved.
-  var unsaved: Bool
+  /// Pinned and unsaved marks, then what it answers.
+  var detail: String
+  /// The day it last changed, short.
+  var changed: String
+  var icon: PMIconRole
+  /// Its kind, the icon's spoken name.
+  var kind: String
+  var menuLabel: String
+  var menu: [PMMenuEntry]
 }
 
 struct ReportsRoute: View {
@@ -66,8 +67,7 @@ struct ReportsRoute: View {
     let state = session.state
     let words = Words.Library.self
     let matching = ReportLibrary.matching(state, filter)
-    let sorted = ReportLibrary.sorted(
-      matching, by: filter.sort, ascending: filter.ascending, folders: state.folders)
+    let sorted = ReportLibrary.sorted(matching, by: filter.sort, folders: state.folders)
     let page = ReportLibrary.page(filter.page, of: sorted.count)
     let pages = ReportLibrary.pageCount(sorted.count)
     let status = app.status(Self.key, empty: matching.isEmpty)
@@ -94,9 +94,9 @@ struct ReportsRoute: View {
           resultCount: { words.results(Int($0.shown), Int($0.total ?? $0.shown)) },
           filters: words.filters),
         emptyState: emptyState(none: state.reports.isEmpty || !filter.isFiltered),
+        sortOptions: options(LibrarySortKey.allCases.map { ($0.rawValue, $0.label) }),
+        sortBy: filter.sort.rawValue,
         rows: ReportLibrary.slice(sorted, page: page).map { row($0, state, session.format) },
-        columns: columns(state),
-        sort: PMDataTableSort(key: filter.sort.rawValue, direction: filter.ascending ? .asc : .desc),
         paged: pages > 1,
         page: Double(page),
         pageCount: Double(pages),
@@ -111,22 +111,15 @@ struct ReportsRoute: View {
         onTagsChange: { tags in narrow { $0.tags = tags } },
         onPinnedOnlyChange: { pinned in narrow { $0.pinnedOnly = pinned } },
         onClear: { filter = filter.cleared },
-        getRowId: { $0.id },
-        getRowName: { $0.name },
-        onRowClick: { app.router.open(.report($0.id)) },
-        onSortChange: { sort in
-          narrow {
-            $0.sort = LibrarySortKey(rawValue: sort.key) ?? .updated
-            $0.ascending = sort.direction == .asc
-          }
-        },
+        onSortByChange: { sort in narrow { $0.sort = sort.flatMap(LibrarySortKey.init(rawValue:)) ?? .updated } },
+        onOpen: { app.router.open(.report($0)) },
         onPageChange: { filter.page = Int($0) },
         onDeletingChange: { open in if !open { deleting = nil } },
         onDelete: delete)
     )
   }
 
-  /// Changes the search, a filter or the sort, and goes back to the first page.
+  /// Changes the search, a filter or the order, and goes back to the first page.
   private func narrow(_ change: (inout LibraryFilter) -> Void) {
     var next = filter
     change(&next)
@@ -157,69 +150,28 @@ struct ReportsRoute: View {
   }
 
   private func row(_ report: SavedReport, _ state: AppState, _ format: Format) -> LibraryRow {
-    LibraryRow(
-      id: report.id, name: report.name, about: report.description, kind: report.def.kind,
-      folder: report.folderId == nil ? Words.Details.noFolder : folderPath(state.folders, report.folderId),
-      tags: report.tags, updatedAt: report.updatedAt,
-      updated: format.day(Time.dayOfMs(report.updatedAt)), pinned: state.isPinned(report.id),
-      unsaved: state.drafts[report.id] != nil)
-  }
-
-  // MARK: The columns
-
-  private func columns(_ state: AppState) -> [PMDataTableColumn<LibraryRow>] {
-    let words = Words.Library.self
-    return [
-      PMDataTableColumn(
-        key: LibrarySortKey.name.rawValue, header: words.Columns.name, value: { $0.name },
-        cell: { row in AnyView(NameCell(row: row)) }, sortable: true, width: .fill),
-      PMDataTableColumn(
-        key: LibrarySortKey.kind.rawValue, header: words.Columns.kind,
-        value: { Words.kindLabel($0.kind) },
-        cell: { row in AnyView(PMBadge(Words.kindLabel(row.kind), icon: kindIcon(row.kind))) },
-        sortable: true, hideOrder: 4),
-      PMDataTableColumn(
-        key: LibrarySortKey.folder.rawValue, header: words.Columns.folder, value: { $0.folder },
-        sortable: true, hideOrder: 2),
-      PMDataTableColumn(
-        key: "tags", header: words.Columns.tags,
-        value: { $0.tags.isEmpty ? Words.ReportPage.About.noTags : $0.tags.joined(separator: ", ") },
-        cell: { row in AnyView(TagsCell(tags: row.tags)) }, hideOrder: 1),
-      PMDataTableColumn(
-        key: LibrarySortKey.updated.rawValue, header: words.Columns.updated, value: { $0.updated },
-        cell: { row in
-          AnyView(PMRelativeTime(value: ReportLibrary.instant(row.updatedAt)))
-        },
-        sortable: true, hideOrder: 5),
-      PMDataTableColumn(
-        key: "actions", header: words.Columns.actions, value: { words.actionsFor($0.name) },
-        cell: { row in AnyView(rowMenu(row)) }),
-    ]
+    let pinned = state.isPinned(report.id)
+    return LibraryRow(
+      id: report.id, name: report.name,
+      detail: ReportLibrary.detail(
+        report, pinned: pinned, unsaved: state.drafts[report.id] != nil, folders: state.folders),
+      changed: format.shortDay(Time.dayOfMs(report.updatedAt)),
+      icon: kindIcon(report.def.kind), kind: Words.kindLabel(report.def.kind),
+      menuLabel: Words.Library.actionsFor(report.name),
+      menu: menu(report.id, pinned: pinned))
   }
 
   /// What can be done with one report, behind its overflow button.
-  private func rowMenu(_ row: LibraryRow) -> some View {
+  private func menu(_ id: String, pinned: Bool) -> [PMMenuEntry] {
     let words = Words.Library.self
-    return PMMenu(
-      trigger: {
-        PMButton(
-          label: words.actionsFor(row.name), appearance: .ghostNeutral, size: .sm, icon: .overflow,
-          iconOnly: true)
-      },
-      items: [
-        .item(
-          PMMenuItemEntry(label: words.open, icon: .forward, onSelect: { app.router.open(.report(row.id)) })),
-        .item(
-          PMMenuItemEntry(label: words.details, icon: .edit, onSelect: { app.router.present(.details(row.id)) })),
-        .item(PMMenuItemEntry(label: words.duplicate, icon: .duplicate, onSelect: { duplicate(row.id) })),
-        .item(
-          PMMenuItemEntry(
-            label: row.pinned ? words.unpin : words.pin, icon: .pinned, onSelect: { togglePin(row.id) })),
-        .separator,
-        .item(
-          PMMenuItemEntry(label: words.delete, icon: .delete, tone: .danger, onSelect: { deleting = row.id })),
-      ],
-      align: .end)
+    return [
+      .item(PMMenuItemEntry(label: words.open, icon: .forward, onSelect: { app.router.open(.report(id)) })),
+      .item(PMMenuItemEntry(label: words.details, icon: .edit, onSelect: { app.router.present(.details(id)) })),
+      .item(PMMenuItemEntry(label: words.duplicate, icon: .duplicate, onSelect: { duplicate(id) })),
+      .item(PMMenuItemEntry(label: pinned ? words.unpin : words.pin, icon: .pinned, onSelect: { togglePin(id) })),
+      .separator,
+      .item(PMMenuItemEntry(label: words.delete, icon: .delete, tone: .danger, onSelect: { deleting = id })),
+    ]
   }
 
   // MARK: Changes
@@ -253,42 +205,5 @@ struct ReportsRoute: View {
     app.change(
       .deleteReports(ids: [id]), said: Words.Library.deleted(1, report.name),
       before: Restore(reports: state.reports, pins: state.pins, drafts: state.drafts))
-  }
-}
-
-/// A report's name with its pin and its unsaved mark, and what it answers under it.
-private struct NameCell: View {
-  let row: LibraryRow
-
-  var body: some View {
-    PMStack(gap: .s1) {
-      PMInline(gap: .s2, align: .center, wrap: true) {
-        PMText(row.name)
-        if row.pinned {
-          PMIcon(name: .pinned, size: .sm, label: Words.Library.pinned)
-        }
-        if row.unsaved {
-          PMBadge(Words.Library.unsaved, tone: .warning)
-        }
-      }
-      if !row.about.isEmpty {
-        PMText(row.about, size: .sm, tone: .secondary, lines: 2)
-      }
-    }
-  }
-}
-
-/// A report's tags, each an outline Badge, or the word for none.
-private struct TagsCell: View {
-  let tags: [String]
-
-  var body: some View {
-    if tags.isEmpty {
-      PMText(Words.ReportPage.About.noTags, size: .sm, tone: .secondary)
-    } else {
-      PMInline(gap: .s1, wrap: true) {
-        ForEach(tags, id: \.self) { PMBadge($0, variant: .outline) }
-      }
-    }
   }
 }

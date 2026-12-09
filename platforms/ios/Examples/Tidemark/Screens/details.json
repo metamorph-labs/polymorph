@@ -26,7 +26,11 @@
     },
     { "name": "about", "type": "string", "doc": "The line about what the report answers." },
     { "name": "onAboutChange", "type": "(value: string) => void" },
-    { "name": "folders", "type": "TreeItem[]", "doc": "The folders as a tree, each level in name order." },
+    {
+      "name": "folders",
+      "type": "TreeItem[]",
+      "doc": "The folders as a tree, each level in name order."
+    },
     { "name": "folder", "type": "string | null", "doc": "The report's folder, or none." },
     { "name": "folderName", "type": "string | undefined", "doc": "The chosen folder's path." },
     { "name": "onFolderChange", "type": "(value: string | null) => void" },
@@ -43,7 +47,11 @@
       "type": "string",
       "doc": "Where the new folder goes: inside the one chosen, or at the top level."
     },
-    { "name": "cannotAddFolder", "type": "boolean", "doc": "Whether the new folder has no name yet." },
+    {
+      "name": "cannotAddFolder",
+      "type": "boolean",
+      "doc": "Whether the new folder has no name yet."
+    },
     {
       "name": "onAddFolder",
       "type": "() => void",
@@ -52,7 +60,11 @@
     { "name": "onCancelFolder", "type": "() => void", "doc": "Closes the new folder's name." },
     { "name": "tags", "type": "string[]" },
     { "name": "onTagsChange", "type": "(value: string[]) => void" },
-    { "name": "removeTag", "type": "(tag: string) => string", "doc": "Names a tag's remove button." }
+    {
+      "name": "removeTag",
+      "type": "(tag: string) => string",
+      "doc": "Names a tag's remove button."
+    }
   ],
   "root": {
     "component": "FormPage",

@@ -14,9 +14,17 @@
       "type": "ChoiceCardOption[]",
       "doc": "One card for each stand-in account: the name, then the title."
     },
-    { "name": "chosen", "type": "string", "doc": "The account chosen. The first is chosen at the start." },
+    {
+      "name": "chosen",
+      "type": "string",
+      "doc": "The account chosen. The first is chosen at the start."
+    },
     { "name": "onChoose", "type": "(value: string) => void" },
-    { "name": "submitLabel", "type": "string", "doc": "Continue as the chosen person, by first name." },
+    {
+      "name": "submitLabel",
+      "type": "string",
+      "doc": "Continue as the chosen person, by first name."
+    },
     { "name": "onSubmit", "type": "() => void", "doc": "Signs in as the chosen account." }
   ],
   "root": {

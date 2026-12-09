@@ -10,8 +10,16 @@
   "inputs": [
     { "name": "words", "type": "AnnotationFormWords", "doc": "The sheet's words." },
     { "name": "title", "type": "string", "doc": "Annotate a date, or change the annotation." },
-    { "name": "submitLabel", "type": "string", "doc": "Add a new annotation, or save a changed one." },
-    { "name": "day", "type": "CalendarDate | null", "doc": "The day it marks; empty once the date is cleared." },
+    {
+      "name": "submitLabel",
+      "type": "string",
+      "doc": "Add a new annotation, or save a changed one."
+    },
+    {
+      "name": "day",
+      "type": "CalendarDate | null",
+      "doc": "The day it marks; empty once the date is cleared."
+    },
     { "name": "onDayChange", "type": "(value: CalendarDate | null) => void" },
     { "name": "dateError", "type": "string | null", "doc": "Shown after the first refused save." },
     { "name": "firstDay", "type": "CalendarDate", "doc": "The first day of data." },
@@ -20,7 +28,11 @@
       "type": "CalendarDate",
       "doc": "The day the demo data was made, the day after the last day of data."
     },
-    { "name": "firstDayOfWeek", "type": "FirstDayOfWeek", "doc": "The day Settings says a week starts on." },
+    {
+      "name": "firstDayOfWeek",
+      "type": "FirstDayOfWeek",
+      "doc": "The day Settings says a week starts on."
+    },
     { "name": "locale", "type": "string", "doc": "The number format Settings names." },
     { "name": "label", "type": "string" },
     { "name": "onLabelChange", "type": "(value: string) => void" },

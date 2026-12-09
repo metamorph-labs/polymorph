@@ -31,7 +31,11 @@
       "doc": "No date is annotated, or none of the kind kept."
     },
     { "name": "rows", "type": "AnnotationRow[]", "doc": "The annotations kept, newest first." },
-    { "name": "onEdit", "type": "(annotationId: string) => void", "doc": "Presents the annotation to change it." },
+    {
+      "name": "onEdit",
+      "type": "(annotationId: string) => void",
+      "doc": "Presents the annotation to change it."
+    },
     { "name": "deleteOpen", "type": "boolean" },
     { "name": "onDeleteOpenChange", "type": "(open: boolean) => void" },
     { "name": "deleteTitle", "type": "string", "doc": "Names the annotation about to be deleted." },

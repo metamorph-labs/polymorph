@@ -18,7 +18,11 @@
     { "name": "density", "type": "string | null" },
     { "name": "densityOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
     { "name": "onDensityChange", "type": "(value: string | null) => void" },
-    { "name": "weekStart", "type": "string | null", "doc": "The day a week starts on, as `Date` counts it: `1` is Monday." },
+    {
+      "name": "weekStart",
+      "type": "string | null",
+      "doc": "The day a week starts on, as `Date` counts it: `1` is Monday."
+    },
     { "name": "weekStartOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
     { "name": "onWeekStartChange", "type": "(value: string | null) => void" },
     { "name": "currency", "type": "string | null" },

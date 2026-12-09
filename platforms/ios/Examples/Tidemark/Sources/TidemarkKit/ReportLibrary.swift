@@ -1,13 +1,25 @@
 // The library's rules (`apps/analytics/src/screens/ReportsPage.tsx`): which saved reports the
-// search and the filters keep, in which order, a page at a time, and the checks the details sheet
-// makes before it saves (`parts/ReportDetailsDialog.tsx`). The screens draw what these return.
+// search and the filters keep, in which order, a page at a time, what a row says under a report's
+// name, and the checks the details sheet makes before it saves (`parts/ReportDetailsDialog.tsx`).
+// The screens draw what these return.
 
 import Foundation
 import PolymorphUI
 
-/// The columns the library sorts by.
+/// The orders the library offers. The latest change runs newest first; the others run A to Z.
 enum LibrarySortKey: String, CaseIterable, Sendable {
-  case name, kind, folder, updated
+  case updated, name, kind, folder
+
+  var ascending: Bool { self != .updated }
+
+  var label: String {
+    switch self {
+    case .updated: AppWords.librarySortChanged
+    case .name: Words.Library.Columns.name
+    case .kind: Words.Library.Columns.kind
+    case .folder: Words.Library.Columns.folder
+    }
+  }
 }
 
 /// Where the library is: the search, the filters, the sort and the page.
@@ -20,7 +32,6 @@ struct LibraryFilter: Hashable, Sendable {
   var tags: [String] = []
   var pinnedOnly = false
   var sort: LibrarySortKey = .updated
-  var ascending = false
   var page = 1
 
   var isFiltered: Bool {
@@ -30,7 +41,7 @@ struct LibraryFilter: Hashable, Sendable {
 
   /// The search and every filter cleared, on the first page. The sort stays.
   var cleared: LibraryFilter {
-    LibraryFilter(sort: sort, ascending: ascending)
+    LibraryFilter(sort: sort)
   }
 }
 
@@ -56,9 +67,7 @@ enum ReportLibrary {
   }
 
   /// The reports in the order the sort names. Reports that tie keep the order they came in.
-  static func sorted(
-    _ reports: [SavedReport], by key: LibrarySortKey, ascending: Bool, folders: [Folder]
-  ) -> [SavedReport] {
+  static func sorted(_ reports: [SavedReport], by key: LibrarySortKey, folders: [Folder]) -> [SavedReport] {
     func compare(_ one: SavedReport, _ other: SavedReport) -> ComparisonResult {
       switch key {
       case .name: return order(one.name.lowercased(), other.name.lowercased())
@@ -70,7 +79,7 @@ enum ReportLibrary {
     return reports.enumerated().sorted { first, second in
       let result = compare(first.element, second.element)
       if result == .orderedSame { return first.offset < second.offset }
-      return ascending ? result == .orderedAscending : result == .orderedDescending
+      return key.ascending ? result == .orderedAscending : result == .orderedDescending
     }.map(\.element)
   }
 
@@ -117,9 +126,17 @@ enum ReportLibrary {
     }
   }
 
-  /// A report's last change as the instant RelativeTime reads.
-  static func instant(_ ms: Int) -> String {
-    Date(timeIntervalSince1970: Double(ms) / 1000).ISO8601Format()
+  /// A row's line under the name: whether it is pinned and has unsaved changes, then what it
+  /// answers, or its kind and folder when it says nothing about that.
+  static func detail(_ report: SavedReport, pinned: Bool, unsaved: Bool, folders: [Folder]) -> String {
+    let about =
+      report.description.isEmpty
+      ? AppWords.libraryKindIn(
+        Words.kindLabel(report.def.kind),
+        report.folderId == nil ? Words.Details.noFolder : folderPath(folders, report.folderId))
+      : report.description
+    let marks = [pinned ? AppWords.libraryPinned : nil, unsaved ? Words.Library.unsaved : nil]
+    return (marks.compactMap { $0 } + [about]).joined(separator: " · ")
   }
 }
 
@@ -181,7 +198,6 @@ extension LibraryFilter: RawRepresentable {
     var tags: [String]
     var pinnedOnly: Bool
     var sort: String
-    var ascending: Bool
     var page: Int
   }
 
@@ -192,14 +208,13 @@ extension LibraryFilter: RawRepresentable {
     self.init(
       query: stored.query, kind: stored.kind.flatMap(ReportKind.init(rawValue:)), folderId: stored.folderId,
       tags: stored.tags, pinnedOnly: stored.pinnedOnly,
-      sort: LibrarySortKey(rawValue: stored.sort) ?? .updated, ascending: stored.ascending,
-      page: stored.page)
+      sort: LibrarySortKey(rawValue: stored.sort) ?? .updated, page: stored.page)
   }
 
   var rawValue: String {
     let stored = Stored(
       query: query, kind: kind?.rawValue, folderId: folderId, tags: tags, pinnedOnly: pinnedOnly,
-      sort: sort.rawValue, ascending: ascending, page: page)
+      sort: sort.rawValue, page: page)
     guard let data = try? JSONEncoder().encode(stored) else { return "" }
     return String(decoding: data, as: UTF8.self)
   }

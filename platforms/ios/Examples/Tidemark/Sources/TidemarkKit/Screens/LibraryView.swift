@@ -32,12 +32,11 @@ struct LibraryModel {
   /// No report yet, with the way to start one, or none that the filters keep, with the way to clear
   /// them.
   var emptyState: PMEmptyStateProps
+  var sortOptions: [PMSelectOptionEntry]
+  /// The order the reports are in.
+  var sortBy: String
   /// The page of reports shown, in order.
   var rows: [LibraryRow]
-  /// The name with what it answers, the kind, the folder, the tags, when it changed, and the row's
-  /// menu.
-  var columns: [PMDataTableColumn<LibraryRow>]
-  var sort: PMDataTableSort
   /// Whether the reports kept fill more than one page.
   var paged: Bool
   var page: Double
@@ -61,18 +60,16 @@ struct LibraryActions {
   let onPinnedOnlyChange: @MainActor (Bool) -> Void
   /// Clears the search and every filter, and goes back to the first page.
   let onClear: @MainActor () -> Void
-  let getRowId: @MainActor (LibraryRow) -> String
-  let getRowName: @MainActor (LibraryRow) -> String
+  let onSortByChange: @MainActor (String?) -> Void
   /// Opens the report.
-  let onRowClick: @MainActor (LibraryRow) -> Void
-  let onSortChange: @MainActor (PMDataTableSort) -> Void
+  let onOpen: @MainActor (String) -> Void
   let onPageChange: @MainActor (Double) -> Void
   let onDeletingChange: @MainActor (Bool) -> Void
   /// Deletes the report, unpins it, and offers Undo.
   let onDelete: @MainActor () -> Void
 }
 
-/// The library: every saved report, found by name, kind, folder or tag, newest change first, a page
+/// The library: every saved report, found by name, kind, folder or tag, in the order chosen, a page
 /// at a time. A row opens the report; its menu renames and moves it, duplicates it, pins it and
 /// deletes it.
 @MainActor
@@ -151,6 +148,15 @@ struct LibraryView: View {
                       onCheckedChange: actions.onPinnedOnlyChange
                     )
                   )
+                  PMSelect(
+                    props: .init(
+                      options: model.sortOptions,
+                      size: .sm,
+                      value: model.sortBy,
+                      onChange: actions.onSortByChange,
+                      ariaLabel: model.words.sort
+                    )
+                  )
                 }
               )
             )
@@ -158,31 +164,53 @@ struct LibraryView: View {
         ),
         children: AnyView(
           Group {
-            PMDataTable(
+            PMList(
               props: .init(
-                columns: model.columns,
-                data: model.rows,
-                getRowId: actions.getRowId,
-                emptyState: nil,
                 label: model.words.table,
-                sort: model.sort,
-                onSortChange: actions.onSortChange,
-                getRowName: actions.getRowName,
-                onRowClick: actions.onRowClick,
-                pagination: model.paged
-                  ? AnyView(
-                    PMPagination(
+                children: AnyView(
+                  ForEach(model.rows, id: \.id) { row in
+                    PMList.Item(
                       props: .init(
-                        page: model.page,
-                        pageCount: model.pageCount,
-                        onPageChange: actions.onPageChange,
-                        label: model.words.pages
+                        title: row.name,
+                        description: row.detail,
+                        meta: row.changed,
+                        onSelect: { actions.onOpen(row.id) },
+                        leading: AnyView(PMIcon(props: .init(name: row.icon, label: row.kind))),
+                        trailing: AnyView(
+                          PMMenu(
+                            props: .init(
+                              trigger: AnyView(
+                                PMButton(
+                                  props: .init(
+                                    label: row.menuLabel,
+                                    appearance: .ghostNeutral,
+                                    size: .sm,
+                                    icon: .overflow,
+                                    iconOnly: true
+                                  )
+                                )
+                              ),
+                              items: row.menu,
+                              align: .end
+                            )
+                          )
+                        )
                       )
                     )
-                  )
-                  : nil
+                  }
+                )
               )
             )
+            if model.paged {
+              PMPagination(
+                props: .init(
+                  page: model.page,
+                  pageCount: model.pageCount,
+                  onPageChange: actions.onPageChange,
+                  label: model.words.pages
+                )
+              )
+            }
             PMConfirmDialog(
               props: .init(
                 title: model.deleteTitle,
@@ -214,10 +242,8 @@ extension LibraryActions {
     onTagsChange: { _ in },
     onPinnedOnlyChange: { _ in },
     onClear: {},
-    getRowId: { _ in "" },
-    getRowName: { _ in "" },
-    onRowClick: { _ in },
-    onSortChange: { _ in },
+    onSortByChange: { _ in },
+    onOpen: { _ in },
     onPageChange: { _ in },
     onDeletingChange: { _ in },
     onDelete: {}

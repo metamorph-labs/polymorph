@@ -17,8 +17,16 @@
       "type": "EmptyStateProps",
       "doc": "No segments yet, with the way to make one."
     },
-    { "name": "rows", "type": "SegmentRow[]", "doc": "Every segment, in the order they were made." },
-    { "name": "onOpen", "type": "(segmentId: string) => void", "doc": "Presents the segment's rules." },
+    {
+      "name": "rows",
+      "type": "SegmentRow[]",
+      "doc": "Every segment, in the order they were made."
+    },
+    {
+      "name": "onOpen",
+      "type": "(segmentId: string) => void",
+      "doc": "Presents the segment's rules."
+    },
     { "name": "deleteOpen", "type": "boolean" },
     { "name": "onDeleteOpenChange", "type": "(open: boolean) => void" },
     { "name": "deleteTitle", "type": "string", "doc": "Names the segment about to be deleted." },
