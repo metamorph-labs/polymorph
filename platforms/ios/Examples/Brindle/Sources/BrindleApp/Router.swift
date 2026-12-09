@@ -58,14 +58,42 @@ struct NewPageRequest: Hashable, Identifiable, Sendable {
   var id: String { "\(spaceId ?? "")-\(parentId ?? "")-\(templateId ?? "")" }
 }
 
+/// What the one sheet over the tabs shows.
+enum Sheet: Hashable, Identifiable, Sendable {
+  case newPage(NewPageRequest)
+  case editor(EditRequest)
+
+  var id: String {
+    switch self {
+    case .newPage(let request): "new-\(request.id)"
+    case .editor(let request): "edit-\(request.id)"
+    }
+  }
+}
+
 @MainActor @Observable
 final class Router {
   var tab: Tab = .home
   private(set) var stacks: [Tab: [Destination]] = [:]
+  /// What a sheet shows over the tabs: the new-page form or the editor. One
+  /// sheet holds either, so the form hands over to the editor in place.
+  var sheet: Sheet?
+
   /// The editor, while it is open.
-  var editor: EditRequest?
+  var editor: EditRequest? {
+    get { if case .editor(let request)? = sheet { request } else { nil } }
+    set {
+      if let newValue { sheet = .editor(newValue) } else if editor != nil { sheet = nil }
+    }
+  }
+
   /// The new-page form, while it is open.
-  var newPage: NewPageRequest?
+  var newPage: NewPageRequest? {
+    get { if case .newPage(let request)? = sheet { request } else { nil } }
+    set {
+      if let newValue { sheet = .newPage(newValue) } else if newPage != nil { sheet = nil }
+    }
+  }
 
   func stack(_ tab: Tab) -> [Destination] { stacks[tab] ?? [] }
 
@@ -111,7 +139,6 @@ final class Router {
   func reset(to tab: Tab) {
     self.tab = tab
     stacks = [:]
-    editor = nil
-    newPage = nil
+    sheet = nil
   }
 }

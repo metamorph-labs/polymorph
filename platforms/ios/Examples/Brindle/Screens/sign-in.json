@@ -1,0 +1,74 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInView",
+  "purpose": "Brindle's sign-in: one of three stand-in accounts, beside the drawing of pages in a tree.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["ChoiceCardOption"]
+  },
+  "inputs": [
+    {
+      "name": "accounts",
+      "type": "ChoiceCardOption[]",
+      "doc": "The stand-in accounts: each person's name, and what their account shows."
+    },
+    { "name": "account", "type": "string", "doc": "The account chosen, by its person's id." },
+    { "name": "onAccountChange", "type": "(value: string) => void" },
+    { "name": "onSubmit", "type": "() => void", "doc": "Signs in as the account chosen." },
+    {
+      "name": "picture",
+      "type": "string",
+      "doc": "The drawing of pages, by its name in the asset catalog."
+    }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": "Open the Marlow wiki",
+      "description": "Brindle is where Marlow Transit writes things down. This is a demo, so pick who to be.",
+      "layout": "illustrated",
+      "illustration": {
+        "component": "Image",
+        "props": {
+          "src": { "$": "picture" },
+          "alt": "A drawing of pages in a tree, one of them open with lines of writing on it.",
+          "fit": "cover"
+        }
+      },
+      "onSubmit": { "$": "onSubmit" },
+      "footer": {
+        "component": "Text",
+        "props": { "size": "sm", "tone": "secondary" },
+        "children": [
+          "Nothing here leaves your phone. Reset the demo data in Settings whenever you like."
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 5 },
+        "children": [
+          {
+            "component": "ChoiceCard",
+            "props": {
+              "label": "Who are you today?",
+              "mode": "single",
+              "options": { "$": "accounts" },
+              "value": { "$": "account" },
+              "onChange": { "$": "onAccountChange" }
+            }
+          },
+          {
+            "component": "Button",
+            "props": {
+              "type": "submit",
+              "icon": "signin",
+              "label": "Open the wiki"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

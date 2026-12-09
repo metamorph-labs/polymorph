@@ -1,0 +1,111 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "NewPageView",
+  "purpose": "The start of a new page: the template it starts from, the space and the page it sits under, and its title, before the person writes it.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["ChoiceCardOption", "SelectOption", "SelectOptionGroup", "TreeItem"]
+  },
+  "inputs": [
+    { "name": "template", "type": "string", "doc": "The template chosen, or `blank`." },
+    { "name": "templateOptions", "type": "ChoiceCardOption[]" },
+    { "name": "onTemplateChange", "type": "(value: string) => void" },
+    { "name": "space", "type": "string | null" },
+    { "name": "spaceOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onSpaceChange", "type": "(value: string | null) => void" },
+    { "name": "parent", "type": "string | null", "doc": "The page it sits under, or the top of the space." },
+    { "name": "parentItems", "type": "TreeItem[]", "doc": "The space's pages, as a tree." },
+    { "name": "onParentChange", "type": "(value: string | null) => void" },
+    { "name": "pageTitle", "type": "string" },
+    { "name": "onPageTitleChange", "type": "(value: string) => void" },
+    { "name": "titleError", "type": "string | null" },
+    { "name": "onSubmit", "type": "() => void", "doc": "Opens the editor on the new page." },
+    { "name": "onCancel", "type": "() => void" }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": "New page",
+      "description": "Pick where it lives and how it starts. You write it next.",
+      "onSubmit": { "$": "onSubmit" },
+      "actions": [
+        {
+          "component": "Button",
+          "props": {
+            "variant": "ghost",
+            "tone": "neutral",
+            "label": "Cancel",
+            "onClick": { "$": "onCancel" }
+          }
+        },
+        {
+          "component": "Button",
+          "props": { "type": "submit", "icon": "edit", "label": "Start writing" }
+        }
+      ]
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 6 },
+        "children": [
+          {
+            "component": "FormField",
+            "props": { "label": "Title", "required": true, "error": { "$": "titleError" }, "id": "title" },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "value": { "$": "pageTitle" },
+                  "onChange": { "$": "onPageTitleChange" },
+                  "placeholder": "What is this page about?",
+                  "maxLength": 120
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": { "label": "Space" },
+            "children": [
+              {
+                "component": "Select",
+                "props": {
+                  "options": { "$": "spaceOptions" },
+                  "value": { "$": "space" },
+                  "onChange": { "$": "onSpaceChange" }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": { "label": "Under", "description": "The page it sits under, or the top of the space." },
+            "children": [
+              {
+                "component": "TreeSelect",
+                "props": {
+                  "label": "Under",
+                  "items": { "$": "parentItems" },
+                  "value": { "$": "parent" },
+                  "onChange": { "$": "onParentChange" },
+                  "emptyOption": "The top of the space"
+                }
+              }
+            ]
+          },
+          {
+            "component": "ChoiceCard",
+            "props": {
+              "label": "Start from",
+              "mode": "single",
+              "options": { "$": "templateOptions" },
+              "value": { "$": "template" },
+              "onChange": { "$": "onTemplateChange" }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

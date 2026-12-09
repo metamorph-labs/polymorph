@@ -90,6 +90,10 @@ final class AppModel {
 
   // MARK: What this launch shows
 
+  /// The search the Search tab shows, kept while the person moves between tabs.
+  var search = Query()
+  var searchPage = 1
+
   private(set) var flash: Flash?
   private var undoPoint: (label: String, pages: [Page], threads: [Thread], accounts: [Account])?
   /// A load state every data screen shows in place of its own. A launch sets
