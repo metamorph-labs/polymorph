@@ -319,8 +319,7 @@ private struct IssueFields: View {
           PMTagInput(
             value: issue.labels,
             onChange: { labels in
-              let clean = Array(NSOrderedSet(array: labels.map(Logic.cleanLabel).filter { !$0.isEmpty }))
-                as? [String] ?? []
+              let clean = AppModel.clean(labels)
               guard clean != issue.labels else { return }
               app.edit(
                 [issue.id], IssuePatch(labels: clean),

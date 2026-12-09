@@ -459,8 +459,8 @@ final class AppModel {
           notes.append(made)
         }
       }
-      var labels = patch.labels
-      if let added = patch.addLabels {
+      var labels = patch.labels.map(Self.clean)
+      if let added = patch.addLabels.map(Self.clean) {
         let merged = issue.labels + added.filter { !issue.labels.contains($0) }
         if merged != issue.labels { labels = merged }
       }
@@ -502,6 +502,12 @@ final class AppModel {
     save()
     say(label, undoable: true)
     return true
+  }
+
+  /// Labels as the list keeps them: lower case, dashed, each once.
+  static func clean(_ labels: [String]) -> [String] {
+    var seen: Set<String> = []
+    return labels.map(Logic.cleanLabel).filter { !$0.isEmpty && seen.insert($0).inserted }
   }
 
   /// The key the next issue of a project takes.

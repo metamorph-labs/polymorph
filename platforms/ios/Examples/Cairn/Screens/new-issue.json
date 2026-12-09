@@ -1,0 +1,542 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "NewIssueView",
+  "purpose": "Writing an issue: its title and project, then who, when and where it belongs, with the reasons a submit is refused.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": [
+      "CalendarDate",
+      "ComboboxOption",
+      "ErrorSummaryError",
+      "SelectOption",
+      "SelectOptionGroup"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string",
+      "doc": "New issue, New bug report or New feature request."
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "FormPage calls it on Return in a field and on the submit Button."
+    },
+    {
+      "name": "confirming",
+      "type": "boolean",
+      "doc": "Whether the discard confirmation is open."
+    },
+    {
+      "name": "onConfirmingChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onDiscard",
+      "type": "() => void",
+      "doc": "Closes the form, asking first when something is written."
+    },
+    {
+      "name": "onConfirmDiscard",
+      "type": "() => void"
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]",
+      "doc": "What the last submit refused, each naming its field."
+    },
+    {
+      "name": "restored",
+      "type": "boolean",
+      "doc": "Whether the form holds a draft left earlier."
+    },
+    {
+      "name": "isSubIssue",
+      "type": "boolean"
+    },
+    {
+      "name": "parentNote",
+      "type": "string",
+      "doc": "Which issue the new one is a sub-issue of."
+    },
+    {
+      "name": "issueTitle",
+      "type": "string"
+    },
+    {
+      "name": "onIssueTitleChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "titleError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "project",
+      "type": "string | null"
+    },
+    {
+      "name": "projectOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onProjectChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "projectError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "status",
+      "type": "string | null"
+    },
+    {
+      "name": "statusOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onStatusChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "priority",
+      "type": "string | null"
+    },
+    {
+      "name": "priorityOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onPriorityChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "assignee",
+      "type": "string | null"
+    },
+    {
+      "name": "assigneeOptions",
+      "type": "ComboboxOption[]"
+    },
+    {
+      "name": "onAssigneeChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "onDescriptionChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "labels",
+      "type": "string[]"
+    },
+    {
+      "name": "onLabelsChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "estimate",
+      "type": "number | null"
+    },
+    {
+      "name": "onEstimateChange",
+      "type": "(value: number | null) => void"
+    },
+    {
+      "name": "due",
+      "type": "CalendarDate | null"
+    },
+    {
+      "name": "minDue",
+      "type": "CalendarDate",
+      "doc": "Today: a due date in the past is refused."
+    },
+    {
+      "name": "onDueChange",
+      "type": "(value: CalendarDate | null) => void"
+    },
+    {
+      "name": "dueError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "cycle",
+      "type": "string | null"
+    },
+    {
+      "name": "cycleOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onCycleChange",
+      "type": "(value: string | null) => void"
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": "Describe the work, then say who, when and where it belongs.",
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "actions": [
+        {
+          "component": "ConfirmDialog",
+          "props": {
+            "open": {
+              "$": "confirming"
+            },
+            "onOpenChange": {
+              "$": "onConfirmingChange"
+            },
+            "title": "Discard this issue?",
+            "description": "What you have written will be lost.",
+            "confirmLabel": "Discard",
+            "cancelLabel": "Keep writing",
+            "tone": "danger",
+            "onConfirm": {
+              "$": "onConfirmDiscard"
+            },
+            "trigger": {
+              "component": "Button",
+              "props": {
+                "variant": "ghost",
+                "tone": "neutral",
+                "label": "Cancel",
+                "onClick": {
+                  "$": "onDiscard"
+                }
+              }
+            }
+          }
+        },
+        {
+          "component": "Button",
+          "props": {
+            "type": "submit",
+            "icon": "confirm",
+            "label": "Create issue"
+          }
+        }
+      ]
+    },
+    "children": [
+      {
+        "component": "ErrorSummary",
+        "props": {
+          "title": "The issue cannot be created yet",
+          "errors": {
+            "$": "errors"
+          }
+        }
+      },
+      {
+        "$when": "restored",
+        "cases": {
+          "true": {
+            "component": "Alert",
+            "props": {
+              "tone": "info"
+            },
+            "children": ["This is the draft you left earlier."]
+          }
+        }
+      },
+      {
+        "$when": "isSubIssue",
+        "cases": {
+          "true": {
+            "component": "Alert",
+            "props": {
+              "tone": "info"
+            },
+            "children": [
+              {
+                "$": "parentNote"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "component": "Card",
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": "Title",
+                  "required": true,
+                  "error": {
+                    "$": "titleError"
+                  },
+                  "id": "title"
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "issueTitle"
+                      },
+                      "onChange": {
+                        "$": "onIssueTitleChange"
+                      },
+                      "placeholder": "What needs doing?",
+                      "maxLength": 140
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": "Project",
+                  "required": true,
+                  "error": {
+                    "$": "projectError"
+                  },
+                  "id": "project"
+                },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "placeholder": "Choose a project",
+                      "options": {
+                        "$": "projectOptions"
+                      },
+                      "value": {
+                        "$": "project"
+                      },
+                      "onChange": {
+                        "$": "onProjectChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "Grid",
+                "props": {
+                  "columns": 2,
+                  "gap": 5
+                },
+                "children": [
+                  {
+                    "component": "FormField",
+                    "props": {
+                      "label": "Status"
+                    },
+                    "children": [
+                      {
+                        "component": "Select",
+                        "props": {
+                          "options": {
+                            "$": "statusOptions"
+                          },
+                          "value": {
+                            "$": "status"
+                          },
+                          "onChange": {
+                            "$": "onStatusChange"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "component": "FormField",
+                    "props": {
+                      "label": "Priority"
+                    },
+                    "children": [
+                      {
+                        "component": "Select",
+                        "props": {
+                          "options": {
+                            "$": "priorityOptions"
+                          },
+                          "value": {
+                            "$": "priority"
+                          },
+                          "onChange": {
+                            "$": "onPriorityChange"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": "Assignee"
+                },
+                "children": [
+                  {
+                    "component": "Combobox",
+                    "props": {
+                      "clearable": true,
+                      "placeholder": "No one yet",
+                      "options": {
+                        "$": "assigneeOptions"
+                      },
+                      "value": {
+                        "$": "assignee"
+                      },
+                      "onChange": {
+                        "$": "onAssigneeChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": "Description",
+                  "description": "A blank line starts a paragraph. Start a line with - for a list, # for a heading."
+                },
+                "children": [
+                  {
+                    "component": "Textarea",
+                    "props": {
+                      "rows": 8,
+                      "autosize": true,
+                      "value": {
+                        "$": "description"
+                      },
+                      "onChange": {
+                        "$": "onDescriptionChange"
+                      },
+                      "placeholder": "Add detail, steps or a goal. Type @ and a first name to mention someone."
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": "Labels",
+                  "description": "Press return after each label."
+                },
+                "children": [
+                  {
+                    "component": "TagInput",
+                    "props": {
+                      "value": {
+                        "$": "labels"
+                      },
+                      "onChange": {
+                        "$": "onLabelsChange"
+                      },
+                      "placeholder": "Add a label"
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "Grid",
+                "props": {
+                  "columns": 2,
+                  "gap": 5
+                },
+                "children": [
+                  {
+                    "component": "FormField",
+                    "props": {
+                      "label": "Estimate"
+                    },
+                    "children": [
+                      {
+                        "component": "NumberInput",
+                        "props": {
+                          "value": {
+                            "$": "estimate"
+                          },
+                          "onChange": {
+                            "$": "onEstimateChange"
+                          },
+                          "min": 0,
+                          "max": 21,
+                          "step": 1,
+                          "suffix": "points"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "component": "FormField",
+                    "props": {
+                      "label": "Due date",
+                      "error": {
+                        "$": "dueError"
+                      },
+                      "id": "due"
+                    },
+                    "children": [
+                      {
+                        "component": "DatePicker",
+                        "props": {
+                          "clearable": true,
+                          "locale": "en-GB",
+                          "minValue": {
+                            "$": "minDue"
+                          },
+                          "value": {
+                            "$": "due"
+                          },
+                          "onChange": {
+                            "$": "onDueChange"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": "Cycle"
+                },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "options": {
+                        "$": "cycleOptions"
+                      },
+                      "value": {
+                        "$": "cycle"
+                      },
+                      "onChange": {
+                        "$": "onCycleChange"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

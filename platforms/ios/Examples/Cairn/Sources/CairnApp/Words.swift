@@ -174,12 +174,15 @@ enum Words {
     /// A bug report's description to start from.
     static let bugTemplate = """
       # What happens
+
       Say what you saw.
 
       # What should happen
+
       Say what you expected instead.
 
       # Steps to reproduce
+
       - First step
       - Second step
       """
@@ -187,12 +190,15 @@ enum Words {
     /// A feature request's description to start from.
     static let featureTemplate = """
       # Why
+
       Who needs this, and what can they not do today?
 
       # Scope
+
       - The first thing it must do
 
       # Done when
+
       - How we will know it works
       """
   }
@@ -435,7 +441,11 @@ enum Words {
     static func cardLabel(_ id: String, _ title: String) -> String { "\(id): \(title)" }
     static func actionsFor(_ id: String) -> String { "Actions for \(id)" }
     static let moveTo = "Move to"
-    static func more(_ count: Int) -> String { "\(count) older finished issues are in Issues" }
+    static func moreDone(_ count: Int) -> String { "\(count) older finished issues are in Issues" }
+    static func more(_ count: Int) -> String { "\(count) more in Issues" }
+    static func addTo(_ status: Status) -> String { "New issue in \(Words.status(status))" }
+    static func title(_ project: String) -> String { "\(project): Board" }
+    static let empty = "Nothing here yet."
   }
 
   enum Cycles {

@@ -16,3 +16,5 @@ emit settings SettingsView
 emit inbox InboxView
 emit projects ProjectsView
 emit cycles CyclesView
+emit new-issue NewIssueView
+emit team TeamView
