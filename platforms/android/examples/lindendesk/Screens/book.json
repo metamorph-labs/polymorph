@@ -1,0 +1,375 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "BookScreen",
+  "purpose": "Booking a visit in five steps: the patient, the service, the practitioner, a free time, and a last check before it is booked.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["Step", "ErrorSummaryError", "ComboboxOption", "SelectOption", "SelectOptionGroup", "RadioOption", "ChoiceCardOption", "DescriptionListItem", "CalendarDate", "Time"],
+    "./words": ["BookWords"]
+  },
+  "inputs": [
+    { "name": "words", "type": "BookWords", "doc": "The screen's words, from `Words.Book`." },
+    { "name": "stage", "type": "'patient' | 'service' | 'staff' | 'time' | 'confirm'", "doc": "The step shown." },
+    { "name": "steps", "type": "Step[]", "doc": "The five steps, each marked when it was refused." },
+    { "name": "stepIndex", "type": "number" },
+    { "name": "onStepSelect", "type": "(index: number) => void", "doc": "Goes back to a step already passed." },
+    { "name": "resumed", "type": "boolean", "doc": "The booking was left part-way and is as it was." },
+    { "name": "errors", "type": "ErrorSummaryError[]", "doc": "What keeps the step shown from being finished, once Next was pressed." },
+    { "name": "locale", "type": "string" },
+    { "name": "today", "type": "CalendarDate" },
+
+    { "name": "patientOptions", "type": "ComboboxOption[]", "doc": "The patients whose name matches what is typed, at most twenty." },
+    { "name": "patientId", "type": "string | null" },
+    { "name": "onPatientChange", "type": "(value: string | null) => void" },
+    { "name": "patientQuery", "type": "string" },
+    { "name": "onPatientQueryChange", "type": "(value: string) => void" },
+    { "name": "patientError", "type": "string | null" },
+    { "name": "hasPatient", "type": "boolean" },
+    { "name": "patientName", "type": "string" },
+    { "name": "patientFacts", "type": "DescriptionListItem[]", "doc": "Born, phone, home clinic, allergies and the next visit." },
+    { "name": "canRegister", "type": "boolean" },
+    { "name": "onRegister", "type": "() => void" },
+
+    { "name": "clinicOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "clinicId", "type": "string | null" },
+    { "name": "onClinicChange", "type": "(value: string | null) => void" },
+    { "name": "groupOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "group", "type": "string | null" },
+    { "name": "onGroupChange", "type": "(value: string | null) => void" },
+    { "name": "serviceOptions", "type": "RadioOption[]", "doc": "The services of the kind chosen: name, length and price." },
+    { "name": "serviceId", "type": "string | null" },
+    { "name": "onServiceChange", "type": "(value: string) => void" },
+    { "name": "serviceError", "type": "string | null" },
+
+    { "name": "staffOptions", "type": "ChoiceCardOption[]", "doc": "Anyone available, then each practitioner who offers the service, with their next free time." },
+    { "name": "staffId", "type": "string" },
+    { "name": "onStaffChange", "type": "(value: string) => void" },
+    { "name": "staffError", "type": "string | null" },
+
+    { "name": "from", "type": "CalendarDate" },
+    { "name": "onFromChange", "type": "(value: CalendarDate | null) => void" },
+    { "name": "foundHelp", "type": "string" },
+    { "name": "slotOptions", "type": "ChoiceCardOption[]", "doc": "The first free times from that day." },
+    { "name": "slot", "type": "string" },
+    { "name": "onSlotChange", "type": "(value: string) => void" },
+    { "name": "slotError", "type": "string | null" },
+    { "name": "noneFound", "type": "boolean" },
+    { "name": "own", "type": "boolean", "doc": "A time is typed by hand instead of chosen." },
+    { "name": "onOwnChange", "type": "(next: boolean) => void" },
+    { "name": "ownDay", "type": "CalendarDate | null" },
+    { "name": "onOwnDayChange", "type": "(value: CalendarDate | null) => void" },
+    { "name": "ownDayError", "type": "string | null" },
+    { "name": "ownHours", "type": "string", "doc": "The clinic's hours on the day typed, or that it is closed." },
+    { "name": "ownStart", "type": "Time | null" },
+    { "name": "onOwnStartChange", "type": "(value: Time | null) => void" },
+    { "name": "ownStartError", "type": "string | null" },
+    { "name": "ownMinutes", "type": "number | null" },
+    { "name": "onOwnMinutesChange", "type": "(value: number | null) => void" },
+    { "name": "ownMinutesError", "type": "string | null" },
+    { "name": "minutesSuffix", "type": "string" },
+
+    { "name": "summary", "type": "DescriptionListItem[]", "doc": "The patient, service, practitioner, time, place and price." },
+    { "name": "note", "type": "string" },
+    { "name": "onNoteChange", "type": "(value: string) => void" },
+    { "name": "reminder", "type": "boolean" },
+    { "name": "onReminderChange", "type": "(next: boolean) => void" },
+    { "name": "reminds", "type": "boolean", "doc": "The patient agreed to reminders." },
+    { "name": "fromWaitlist", "type": "boolean" },
+
+    { "name": "canGoBack", "type": "boolean" },
+    { "name": "onPrevious", "type": "() => void" },
+    { "name": "last", "type": "boolean", "doc": "The step shown is the last, whose button books." },
+    { "name": "onNext", "type": "() => void", "doc": "Finishes the step shown, or books on the last." },
+    { "name": "onStartAgain", "type": "() => void" },
+    { "name": "onClose", "type": "() => void" }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": { "$": "words.TITLE" },
+      "description": { "$": "words.DESCRIPTION" },
+      "backLabel": { "$": "words.CLOSE" },
+      "onBack": { "$": "onClose" },
+      "onSubmit": { "$": "onNext" },
+      "actions": {
+        "component": "Inline",
+        "props": { "gap": 2, "justify": "end", "wrap": true },
+        "children": [
+          {
+            "$when": "canGoBack",
+            "cases": {
+              "true": {
+                "component": "Button",
+                "props": { "variant": "outline", "tone": "neutral", "label": { "$": "words.PREVIOUS" }, "icon": "back", "onClick": { "$": "onPrevious" } }
+              },
+              "false": {
+                "component": "Button",
+                "props": { "variant": "outline", "tone": "neutral", "label": { "$": "words.START_AGAIN" }, "onClick": { "$": "onStartAgain" } }
+              }
+            }
+          },
+          {
+            "$when": "last",
+            "cases": {
+              "true": {
+                "component": "Button",
+                "props": { "variant": "solid", "tone": "accent", "label": { "$": "words.SUBMIT" }, "icon": "confirm", "type": "submit" }
+              },
+              "false": {
+                "component": "Button",
+                "props": { "variant": "solid", "tone": "accent", "label": { "$": "words.NEXT" }, "trailingIcon": "next", "type": "submit" }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "$when": "resumed",
+        "cases": { "true": { "component": "Alert", "props": { "tone": "info" }, "children": [{ "$": "words.RESUMED" }] } }
+      },
+      {
+        "component": "Stepper",
+        "props": { "steps": { "$": "steps" }, "activeIndex": { "$": "stepIndex" }, "onStepSelect": { "$": "onStepSelect" } }
+      },
+      { "component": "ErrorSummary", "props": { "title": { "$": "words.ERRORS" }, "errors": { "$": "errors" } } },
+      {
+        "$when": "stage",
+        "cases": {
+          "patient": {
+            "component": "Stack",
+            "props": { "gap": 5 },
+            "children": [
+              { "component": "Heading", "props": { "level": 2, "size": "md" }, "children": [{ "$": "words.PATIENT_TITLE" }] },
+              {
+                "component": "FormField",
+                "props": { "label": { "$": "words.PATIENT_FIELD" }, "description": { "$": "words.PATIENT_HELP" }, "error": { "$": "patientError" }, "required": true, "id": "book-patient" },
+                "children": [
+                  {
+                    "component": "Combobox",
+                    "props": {
+                      "options": { "$": "patientOptions" },
+                      "value": { "$": "patientId" },
+                      "onChange": { "$": "onPatientChange" },
+                      "inputValue": { "$": "patientQuery" },
+                      "onInputChange": { "$": "onPatientQueryChange" },
+                      "placeholder": { "$": "words.PATIENT_PLACEHOLDER" },
+                      "emptyMessage": { "$": "words.PATIENT_NONE" },
+                      "filter": false,
+                      "clearable": true
+                    }
+                  }
+                ]
+              },
+              {
+                "$when": "hasPatient",
+                "cases": {
+                  "true": {
+                    "component": "Card",
+                    "props": { "title": { "$": "patientName" }, "headingLevel": 3 },
+                    "children": [{ "component": "DescriptionList", "props": { "items": { "$": "patientFacts" } } }]
+                  }
+                }
+              },
+              {
+                "$when": "canRegister",
+                "cases": {
+                  "true": {
+                    "component": "Stack",
+                    "props": { "gap": 2, "align": "start" },
+                    "children": [
+                      { "component": "Text", "props": { "tone": "secondary" }, "children": [{ "$": "words.REGISTER_HELP" }] },
+                      {
+                        "component": "Button",
+                        "props": { "variant": "outline", "tone": "neutral", "label": { "$": "words.REGISTER" }, "icon": "add", "onClick": { "$": "onRegister" } }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "service": {
+            "component": "Stack",
+            "props": { "gap": 5 },
+            "children": [
+              { "component": "Heading", "props": { "level": 2, "size": "md" }, "children": [{ "$": "words.SERVICE_TITLE" }] },
+              {
+                "component": "FormField",
+                "props": { "label": { "$": "words.SERVICE_CLINIC" }, "required": true },
+                "children": [
+                  { "component": "Select", "props": { "options": { "$": "clinicOptions" }, "value": { "$": "clinicId" }, "onChange": { "$": "onClinicChange" } } }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": { "label": { "$": "words.SERVICE_GROUP" } },
+                "children": [
+                  { "component": "Select", "props": { "options": { "$": "groupOptions" }, "value": { "$": "group" }, "onChange": { "$": "onGroupChange" } } }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": { "label": { "$": "words.SERVICE_FIELD" }, "error": { "$": "serviceError" }, "required": true, "id": "book-service" },
+                "children": [
+                  {
+                    "component": "RadioGroup",
+                    "props": { "options": { "$": "serviceOptions" }, "value": { "$": "serviceId" }, "onChange": { "$": "onServiceChange" } }
+                  }
+                ]
+              }
+            ]
+          },
+          "staff": {
+            "component": "Stack",
+            "props": { "gap": 5 },
+            "children": [
+              { "component": "Heading", "props": { "level": 2, "size": "md" }, "children": [{ "$": "words.STAFF_TITLE" }] },
+              {
+                "component": "FormField",
+                "props": { "label": { "$": "words.STAFF_FIELD" }, "error": { "$": "staffError" }, "required": true, "id": "book-staff" },
+                "children": [
+                  {
+                    "component": "ChoiceCard",
+                    "props": {
+                      "mode": "single",
+                      "label": { "$": "words.STAFF_FIELD" },
+                      "options": { "$": "staffOptions" },
+                      "value": { "$": "staffId" },
+                      "onChange": { "$": "onStaffChange" },
+                      "columns": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "time": {
+            "component": "Stack",
+            "props": { "gap": 5 },
+            "children": [
+              { "component": "Heading", "props": { "level": 2, "size": "md" }, "children": [{ "$": "words.TIME_TITLE" }] },
+              {
+                "$when": "own",
+                "cases": {
+                  "false": {
+                    "component": "Stack",
+                    "props": { "gap": 5 },
+                    "children": [
+                      {
+                        "component": "FormField",
+                        "props": { "label": { "$": "words.FROM" }, "description": { "$": "words.FROM_HELP" } },
+                        "children": [
+                          {
+                            "component": "DatePicker",
+                            "props": { "value": { "$": "from" }, "onChange": { "$": "onFromChange" }, "minValue": { "$": "today" }, "locale": { "$": "locale" } }
+                          }
+                        ]
+                      },
+                      {
+                        "$when": "noneFound",
+                        "cases": {
+                          "true": { "component": "Alert", "props": { "tone": "warning", "title": { "$": "words.NONE_TITLE" } }, "children": [{ "$": "words.NONE" }] },
+                          "false": {
+                            "component": "FormField",
+                            "props": { "label": { "$": "words.FOUND" }, "description": { "$": "foundHelp" }, "error": { "$": "slotError" }, "required": true, "id": "book-slot" },
+                            "children": [
+                              {
+                                "component": "ChoiceCard",
+                                "props": {
+                                  "mode": "single",
+                                  "label": { "$": "words.FOUND" },
+                                  "options": { "$": "slotOptions" },
+                                  "value": { "$": "slot" },
+                                  "onChange": { "$": "onSlotChange" },
+                                  "columns": 1
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "true": {
+                    "component": "Stack",
+                    "props": { "gap": 5 },
+                    "children": [
+                      {
+                        "component": "FormField",
+                        "props": { "label": { "$": "words.OWN_DAY" }, "error": { "$": "ownDayError" }, "required": true, "id": "book-own-day" },
+                        "children": [
+                          {
+                            "component": "DatePicker",
+                            "props": { "value": { "$": "ownDay" }, "onChange": { "$": "onOwnDayChange" }, "minValue": { "$": "today" }, "locale": { "$": "locale" } }
+                          }
+                        ]
+                      },
+                      {
+                        "component": "FormField",
+                        "props": { "label": { "$": "words.OWN_START" }, "description": { "$": "ownHours" }, "error": { "$": "ownStartError" }, "required": true, "id": "book-own-start" },
+                        "children": [
+                          {
+                            "component": "TimeInput",
+                            "props": { "value": { "$": "ownStart" }, "onChange": { "$": "onOwnStartChange" }, "locale": { "$": "locale" } }
+                          }
+                        ]
+                      },
+                      {
+                        "component": "FormField",
+                        "props": { "label": { "$": "words.OWN_LENGTH" }, "description": { "$": "words.OWN_LENGTH_HELP" }, "error": { "$": "ownMinutesError" }, "required": true, "id": "book-own-length" },
+                        "children": [
+                          {
+                            "component": "NumberInput",
+                            "props": { "value": { "$": "ownMinutes" }, "onChange": { "$": "onOwnMinutesChange" }, "min": 5, "max": 180, "step": 5, "suffix": { "$": "minutesSuffix" } }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "component": "Switch",
+                "props": { "label": { "$": "words.OWN" }, "checked": { "$": "own" }, "onCheckedChange": { "$": "onOwnChange" } }
+              }
+            ]
+          },
+          "confirm": {
+            "component": "Stack",
+            "props": { "gap": 5 },
+            "children": [
+              { "component": "Heading", "props": { "level": 2, "size": "md" }, "children": [{ "$": "words.CONFIRM_TITLE" }] },
+              { "component": "DescriptionList", "props": { "items": { "$": "summary" } } },
+              {
+                "$when": "fromWaitlist",
+                "cases": { "true": { "component": "Alert", "props": { "tone": "info" }, "children": [{ "$": "words.FROM_WAITLIST" }] } }
+              },
+              {
+                "component": "FormField",
+                "props": { "label": { "$": "words.NOTE" } },
+                "children": [
+                  {
+                    "component": "Textarea",
+                    "props": { "value": { "$": "note" }, "onChange": { "$": "onNoteChange" }, "placeholder": { "$": "words.NOTE_PLACEHOLDER" }, "rows": 3 }
+                  }
+                ]
+              },
+              {
+                "$when": "reminds",
+                "cases": {
+                  "true": {
+                    "component": "Switch",
+                    "props": { "label": { "$": "words.REMINDER" }, "checked": { "$": "reminder" }, "onCheckedChange": { "$": "onReminderChange" } }
+                  },
+                  "false": { "component": "Text", "props": { "tone": "secondary" }, "children": [{ "$": "words.REMINDER_OFF" }] }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
