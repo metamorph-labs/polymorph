@@ -87,7 +87,7 @@ struct ContactsRoute: View {
       shows: [
         ("all", words.everyone), ("work", words.kinds[.work] ?? ""),
         ("personal", words.kinds[.personal] ?? ""), ("favourites", words.favourites),
-      ].map { PMSegmentedControlOption(value: $0.0, label: $0.1) },
+      ].map { .option(PMSelectOption(value: $0.0, label: $0.1)) },
       company: app.contactsCompany,
       companies: companies.map { .option(PMSelectOption(value: $0, label: $0)) },
       rows: shown.map { contact in
@@ -120,7 +120,7 @@ struct ContactsRoute: View {
   private var actions: ContactsActions {
     ContactsActions(
       onQueryChange: { app.contactsQuery = $0 },
-      onShowChange: { app.contactsShow = $0 },
+      onShowChange: { app.contactsShow = $0 ?? "all" },
       onCompanyChange: { app.contactsCompany = $0 },
       onOpen: { app.router.open(.contact($0)) },
       onAdd: { app.router.sheet = .newContact })

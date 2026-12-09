@@ -4,8 +4,13 @@
   "purpose": "Sorrel's settings: the profile, the theme, mode and density, how mail behaves, the pages that organise it, resetting the demo and signing out.",
   "platform": "ios",
   "types": {
-    "@polymorph/react-ui": ["SegmentedControlOption", "SelectOptionEntry"],
-    "./Words": ["SettingsWords"]
+    "@polymorph/react-ui": [
+      "SegmentedControlOption",
+      "SelectOptionEntry"
+    ],
+    "./Words": [
+      "SettingsWords"
+    ]
   },
   "inputs": [
     {

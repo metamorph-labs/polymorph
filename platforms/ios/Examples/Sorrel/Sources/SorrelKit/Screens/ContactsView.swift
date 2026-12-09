@@ -13,9 +13,9 @@ struct ContactsModel {
   var words: ContactsWords
   var description: String
   var query: String
-  /// `everyone` or `favourites`.
-  var show: String
-  var shows: [PMSegmentedControlOption]
+  /// `all`, `work`, `personal` or `favourites`.
+  var show: String?
+  var shows: [PMSelectOptionEntry]
   var company: String?
   var companies: [PMSelectOptionEntry]
   var rows: [ContactRow]
@@ -25,7 +25,7 @@ struct ContactsModel {
 /// The code the app supplies to `ContactsView`, one closure per action.
 struct ContactsActions {
   let onQueryChange: @MainActor (String) -> Void
-  let onShowChange: @MainActor (String) -> Void
+  let onShowChange: @MainActor (String?) -> Void
   let onCompanyChange: @MainActor (String?) -> Void
   let onOpen: @MainActor (String) -> Void
   let onAdd: @MainActor () -> Void
@@ -76,12 +76,12 @@ struct ContactsView: View {
                       wrap: true,
                       children: AnyView(
                         Group {
-                          PMSegmentedControl(
+                          PMSelect(
                             props: .init(
                               options: model.shows,
-                              label: model.words.show,
                               value: model.show,
-                              onChange: actions.onShowChange
+                              onChange: actions.onShowChange,
+                              ariaLabel: model.words.show
                             )
                           )
                           PMSelect(

@@ -50,7 +50,12 @@ enum Output {
 extension XCUIElement {
   @discardableResult
   func waited(_ seconds: TimeInterval = 5, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-    XCTAssertTrue(waitForExistence(timeout: seconds), "\(self) did not appear", file: file, line: line)
+    if !waitForExistence(timeout: seconds) {
+      // What was on the screen instead, for reading after the run.
+      Output.shoot("missed-line\(line)")
+      Output.write(XCUIApplication().debugDescription, to: "missed-line\(line).txt")
+      XCTFail("\(self) did not appear", file: file, line: line)
+    }
     return self
   }
 }

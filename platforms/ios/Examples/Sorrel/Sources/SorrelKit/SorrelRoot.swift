@@ -81,7 +81,6 @@ public struct SorrelRoot: View {
       },
       compactNavigation: .bar,
       banner: { AwayBanner() },
-      dock: { SelectionDock() },
       transitionKey: "\(router.tab)"
     ) {
       first(router.tab)
@@ -107,7 +106,10 @@ public struct SorrelRoot: View {
     let next = { (pushed: Destination) in self.destination(for: pushed, at: depth + 1) }
     let page: AnyView
     switch destination {
-    case .view(let view): page = AnyView(FolderScreen(view: view))
+    case .view(let view):
+      // AppShell's dock sits under the root of a tab's stack only, so a pushed folder carries
+      // the selection's bar itself.
+      page = AnyView(FolderScreen(view: view).safeAreaInset(edge: .bottom) { SelectionDock() })
     case .thread(let id): page = AnyView(ThreadScreen(id: id))
     case .contact(let id): page = AnyView(ContactRoute(id: id))
     case .labels: page = AnyView(LabelsRoute())
@@ -164,14 +166,7 @@ struct SheetContent: View {
 extension View {
   /// The app's notice as a Toast over this view, when `shown`.
   func noticed(by app: AppModel, shown: Bool = true) -> some View {
-    overlay {
-      if shown, let notice = app.notice {
-        PMToast(
-          title: notice.title, tone: notice.tone, action: notice.action,
-          durationMs: notice.seconds * 1000, id: String(notice.id),
-          onDismiss: { app.dismissNotice() })
-      }
-    }
+    modifier(Noticed(app: app, shown: shown))
   }
 
   /// A page `depth` screens up `tab`'s stack: it pushes the screen the router holds above it,
@@ -180,11 +175,7 @@ extension View {
   func pushing(
     _ depth: Int, on tab: Tab, app: AppModel, then next: @escaping (Destination) -> AnyView
   ) -> some View {
-    navigationDestination(item: app.router.pushed(depth, on: tab), destination: next)
-      .noticed(
-        by: app,
-        shown: app.router.tab == tab && app.router.depth(of: tab) == depth
-          && app.router.sheet == nil)
+    modifier(Pushing(depth: depth, tab: tab, app: app, next: next))
   }
 
   /// A pushed page: on the app's background, under the system's navigation bar, which draws
@@ -194,6 +185,42 @@ extension View {
   ) -> some View {
     modifier(PushedChrome())
       .pushing(depth, on: tab, app: app, then: next)
+  }
+}
+
+// Each reads the model in a modifier's own body, so the page updates when the notice or the
+// router changes. A page built in a navigation destination's closure is not observed there.
+
+private struct Noticed: ViewModifier {
+  let app: AppModel
+  let shown: Bool
+
+  func body(content: Content) -> some View {
+    content.overlay {
+      if shown, let notice = app.notice {
+        PMToast(
+          title: notice.title, tone: notice.tone, action: notice.action,
+          durationMs: notice.seconds * 1000, id: String(notice.id),
+          onDismiss: { app.dismissNotice(notice.id) })
+      }
+    }
+  }
+}
+
+private struct Pushing: ViewModifier {
+  let depth: Int
+  let tab: Tab
+  let app: AppModel
+  let next: (Destination) -> AnyView
+
+  func body(content: Content) -> some View {
+    let router = app.router
+    content
+      .navigationDestination(item: router.pushed(depth, on: tab), destination: next)
+      .modifier(
+        Noticed(
+          app: app,
+          shown: router.tab == tab && router.depth(of: tab) == depth && router.sheet == nil))
   }
 }
 

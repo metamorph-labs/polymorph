@@ -114,8 +114,9 @@ struct SignInRoute: View {
         loadStatus: .ready, words: words, product: app.words.product, persona: persona,
         personas: personas.enumerated().map { index, held in
           PMChoiceCardOption(
-            value: held.id, label: "\(held.name) · \(held.account(.work).email)",
-            description: index == 0 ? words.full(held.role) : words.empty(held.role),
+            value: held.id, label: held.name,
+            description: "\(held.account(.work).email). "
+              + (index == 0 ? words.full(held.role) : words.empty(held.role)),
             icon: .user)
         }),
       actions: SignInActions(

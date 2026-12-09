@@ -28,16 +28,16 @@
     },
     {
       "name": "show",
-      "type": "string",
-      "doc": "`everyone` or `favourites`."
+      "type": "string | null",
+      "doc": "`all`, `work`, `personal` or `favourites`."
     },
     {
       "name": "shows",
-      "type": "SegmentedControlOption[]"
+      "type": "SelectOptionEntry[]"
     },
     {
       "name": "onShowChange",
-      "type": "(value: string) => void"
+      "type": "(value: string | null) => void"
     },
     {
       "name": "company",
@@ -126,9 +126,9 @@
             },
             "children": [
               {
-                "component": "SegmentedControl",
+                "component": "Select",
                 "props": {
-                  "label": {
+                  "aria-label": {
                     "$": "words.show"
                   },
                   "options": {

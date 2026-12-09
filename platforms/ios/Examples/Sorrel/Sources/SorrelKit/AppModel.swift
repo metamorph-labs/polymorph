@@ -186,7 +186,11 @@ public final class AppModel {
       }, seconds: 8)
   }
 
-  public func dismissNotice() { notice = nil }
+  /// Clears the notice `id`. A Toast calls this after its action runs, when the action may
+  /// already have put up the next notice, which stays.
+  public func dismissNotice(_ id: Int? = nil) {
+    if id == nil || notice?.id == id { notice = nil }
+  }
 
   private func told(_ happening: Happening) {
     switch happening {

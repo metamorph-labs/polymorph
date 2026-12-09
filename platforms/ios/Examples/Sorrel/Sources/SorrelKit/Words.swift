@@ -427,7 +427,7 @@ public struct ContactsWords: Sendable {
   public func actions(_ name: String) -> String { "More for \(name)" }
   public let delete = "Delete contact"
   public func roleAt(_ role: String, _ company: String) -> String {
-    role.isEmpty ? company : company.isEmpty ? role : "\(role) at \(company)"
+    role.isEmpty ? company : company.isEmpty ? role : "\(role), \(company)"
   }
   public let details = "Details"
   public let termEmail = "Email"

@@ -271,21 +271,24 @@ struct SelectionDock: View {
     let store = app.store
     let held = app.selection.compactMap(store.conversation)
     if app.router.tab == .mail, app.selecting, !held.isEmpty {
-      PMCard(as: .section) {
-        PMInline(gap: .s3, align: .center, justify: .between, wrap: true) {
-          PMText(words.selected(held.count))
-          PMInline(gap: .s2, align: .center) {
-            PMButton(
-              label: words.archive, appearance: .outlineNeutral, icon: .archive,
-              onClick: { act(held, .move(.archive)) })
-            PMMenu(
-              trigger: {
-                PMButton(label: words.moreActions, appearance: .outlineNeutral, icon: .overflow)
-              },
-              items: app.triageEntries(held, after: { clear() }))
-            PMButton(
-              label: words.clearSelection, appearance: .ghostNeutral, icon: .close, iconOnly: true,
-              onClick: { clear() })
+      PMStack(px: .s6, py: .s4) {
+        PMCard(as: .section) {
+          PMInline(gap: .s3, align: .center, justify: .between, wrap: true) {
+            PMText(words.selected(held.count))
+            PMInline(gap: .s2, align: .center) {
+              PMButton(
+                label: words.archive, appearance: .outlineNeutral, icon: .archive,
+                onClick: { act(held, .move(.archive)) })
+              PMMenu(
+                trigger: {
+                  PMButton(label: words.moreActions, appearance: .outlineNeutral, icon: .overflow)
+                },
+                items: app.triageEntries(held, after: { clear() }))
+              PMButton(
+                label: words.clearSelection, appearance: .ghostNeutral, icon: .close,
+                iconOnly: true,
+                onClick: { clear() })
+            }
           }
         }
       }
