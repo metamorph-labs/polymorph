@@ -125,7 +125,7 @@ struct VisitScreen: View {
           PMButton(
             label: words.record, appearance: .ghostAccent, icon: .user,
             onClick: { desk.router.open(.patient(patient.id)) },
-            ariaLabel: "\(words.record): \(patient.name)")
+            ariaLabel: words.recordLabel(patient.name))
         }
       }
     }

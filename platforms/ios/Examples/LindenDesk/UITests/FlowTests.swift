@@ -285,12 +285,11 @@ final class FlowTests: XCTestCase {
 
   @MainActor
   func testTheManagersRotaAndClinics() {
-    let app = XCUIApplication.lindenDesk(.rota, account: "helen")
-    app.staticTexts["Rota"].waited()
-    dump(app, "rota")
-    Output.shoot("flow-rota")
-    // The banner opens the month with changes, which the manager publishes.
+    let app = XCUIApplication.lindenDesk(.today, account: "helen")
+    // The banner on Today opens the month with changes, which the manager publishes.
     app.buttons["Review the rota"].firstMatch.waited().tap()
+    app.staticTexts["Rota"].waited()
+    XCTAssertFalse(app.buttons["Review the rota"].exists, "the banner stays on the first screens")
     sleep(2)
     dump(app, "rota-changes")
     Output.shoot("flow-rota-changes")
@@ -304,8 +303,9 @@ final class FlowTests: XCTestCase {
     Output.shoot("flow-rota-published")
     dump(app, "rota-published")
     app.staticTexts["Published"].firstMatch.waited()
-    XCTAssertFalse(app.buttons["Review the rota"].exists, "the banner goes once nothing is unpublished")
     app.tabBars.buttons["More"].tap()
+    app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Clinics'")).firstMatch.waited()
+    XCTAssertFalse(app.buttons["Review the rota"].exists, "the banner goes once nothing is unpublished")
     app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Clinics'")).firstMatch.waited().tap()
     app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Services'")).firstMatch.waited().tap()
     Output.shoot("flow-clinics-services")

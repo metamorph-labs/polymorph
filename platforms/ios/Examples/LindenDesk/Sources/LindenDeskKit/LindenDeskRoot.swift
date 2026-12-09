@@ -121,11 +121,21 @@ struct DeskShell: View {
 }
 
 /// The frame's notice while a month of the rota holds unpublished changes, for the manager, who publishes it.
+/// It shows on the first screen of Today and of More only, above work that is about the day or the
+/// rota. At the accessibility text sizes it is left out: there it fills half the phone, and the
+/// rota's own page says which months are unpublished.
 struct RotaBanner: View {
   @Environment(Desk.self) private var desk
+  @Environment(\.dynamicTypeSize) private var textSize
+
+  private var shown: Bool {
+    let tab = desk.router.tab
+    return (tab == .today || tab == .more) && desk.router.depth(of: tab) == 0
+      && !textSize.isAccessibilitySize
+  }
 
   var body: some View {
-    if desk.can.manage, let month = RotaRules.monthsWithChanges(desk.shifts).first {
+    if desk.can.manage, shown, let month = RotaRules.monthsWithChanges(desk.shifts).first {
       let changes = RotaRules.status(desk.shifts, month: month).changes
       PMBanner(
         Words.shell.draftBanner(desk.format.month(month), changes), tone: .info,
