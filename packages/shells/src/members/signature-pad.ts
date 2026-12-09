@@ -139,9 +139,16 @@ export default describeMember({
   state: {
     // Held while the caller does not hold it, so an uncontrolled pad still reports its strokes.
     mirror: '(defaultValue ?? []) as SignatureStroke[]',
+    // The strokes the pad was drawn with, which a form's reset puts back.
+    first: '(value ?? defaultValue ?? []) as SignatureStroke[]',
     // The stroke under the pointer, and the pointer drawing it.
     draft: 'null as SignatureDraft | null',
     pointer: 'null as number | null',
+  },
+  // The strokes are compared as JSON text, so a caller that holds an equal copy hears no change.
+  form: {
+    on: 'root',
+    reset: 'if (JSON.stringify(strokes) !== JSON.stringify(first)) change(first)',
   },
   derived: {
     strokes: 'value ?? mirror',
@@ -155,7 +162,7 @@ export default describeMember({
     inkBox: '() => surface?.querySelector(\'[data-signature-pad-part="ink"]\') ?? null',
     // A pointer that lifted before this ran cannot be captured; the stroke starts either way.
     press:
-      '(event: PointerEvent) => { const box = inkBox(); if (disabled || readOnly || pointer !== null || event.button !== 0 || box === null) return; try { (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId) } catch { /* an inactive pointer: nothing to capture */ } pointer = event.pointerId; draft = drawSignatureStroke(null, event, box, view) }',
+      '(event: PointerEvent) => { const box = inkBox(); if (isDisabled || readOnly || pointer !== null || event.button !== 0 || box === null) return; try { (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId) } catch { /* an inactive pointer: nothing to capture */ } pointer = event.pointerId; draft = drawSignatureStroke(null, event, box, view) }',
     move: '(event: PointerEvent) => { const box = inkBox(); if (event.pointerId !== pointer || box === null) return; draft = drawSignatureStroke(draft, event, box, view) }',
     lift: '(event: PointerEvent) => { if (event.pointerId !== pointer) return; const target = event.currentTarget as HTMLElement; if (target.hasPointerCapture(event.pointerId)) target.releasePointerCapture(event.pointerId); const ended = draft; draft = null; pointer = null; if (ended !== null) change([...strokes, ended.stroke]) }',
     undo: '() => { if (!signed) return; const next = strokes.slice(0, -1); change(next); if (next.length === 0) surface?.focus() }',
@@ -166,7 +173,7 @@ export default describeMember({
   // leaves focus where it is.
   agent: {
     on: 'surface',
-    state: { signed: 'signed', disabled: 'disabled', readonly: 'readOnly', invalid: 'invalid' },
+    state: { signed: 'signed', disabled: 'isDisabled', readonly: 'readOnly', invalid: 'invalid' },
     actions: {
       clear: `(() => {
         if (readOnly) throw new Error('The pad is read-only.')
@@ -183,7 +190,7 @@ export default describeMember({
       class: ['root'],
       attrs: {
         'data-size': 'size',
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         'data-invalid': flag('invalid'),
         'data-signed': flag('signed'),
         'data-readonly': flag('readOnly'),
@@ -201,12 +208,12 @@ export default describeMember({
             id: 'id',
             'data-signature-pad-part': lit('surface'),
             role: lit('img'),
-            tabindex: when('!disabled', lit('0')),
+            tabindex: when('!isDisabled', lit('0')),
             'aria-label': 'ariaLabelledby === undefined ? label : undefined',
             'aria-labelledby': 'ariaLabelledby',
             'aria-describedby': "[statusId, ariaDescribedby].filter(Boolean).join(' ')",
             'aria-invalid': when('invalid', lit('true')),
-            'aria-disabled': when('disabled', lit('true')),
+            'aria-disabled': when('isDisabled', lit('true')),
             'data-drawing': flag('draft !== null'),
           },
           // The pad's shape, from the engine's table of sizes: the ink's box is drawn in it.
@@ -274,7 +281,7 @@ export default describeMember({
                 tone: lit('neutral'),
                 size: lit('sm'),
                 label: 'messages.undo',
-                disabled: 'disabled || !signed',
+                disabled: 'isDisabled || !signed',
               },
               { on: { click: run('undo()') } },
             ),
@@ -285,12 +292,23 @@ export default describeMember({
                 tone: lit('neutral'),
                 size: lit('sm'),
                 label: 'messages.clear',
-                disabled: 'disabled || !signed',
+                disabled: 'isDisabled || !signed',
               },
               { on: { click: run('clear()') } },
             ),
           ],
         ),
+      ]),
+      // The posted value. A disabled pad posts nothing, as a disabled field does.
+      cond('name !== undefined', [
+        el('input', {
+          attrs: {
+            type: lit('hidden'),
+            name: 'name',
+            value: "signed ? JSON.stringify(strokes) : ''",
+            disabled: 'isDisabled',
+          },
+        }),
       ]),
     ],
   ),

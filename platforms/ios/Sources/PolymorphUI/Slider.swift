@@ -29,8 +29,8 @@
 // the person's locale by default). The `showValue` readout at the row's end
 // shows the same text in `text.sm` `text.secondary` with tabular figures,
 // both values joined by an en dash under `range`, and is not spoken, because
-// the elements carry the values. The `aria-*by` ids have no SwiftUI
-// counterpart.
+// the elements carry the values. `name` and the `aria-*by` ids have no
+// SwiftUI counterpart.
 
 import PolymorphTokens
 import SwiftUI

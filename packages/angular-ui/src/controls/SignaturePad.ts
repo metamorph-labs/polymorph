@@ -16,7 +16,10 @@ import {
   derived,
   drawSignatureStroke,
   elementRef,
+  fieldValue,
+  followForm,
   mountEffect,
+  presence,
   signatureAspect,
   signatureStrokePath,
   signatureView,
@@ -64,6 +67,11 @@ export interface SignaturePadProps {
    * Omit for the English defaults; a localized product passes its own.
    */
   messages?: SignaturePadMessages
+  /**
+   * Posts the strokes under this name as JSON text, in the form `value` takes them. An empty pad
+   * posts an empty string, and a disabled pad posts nothing.
+   */
+  name?: string
   /**
    * Shows the signature it holds, which cannot be changed. Undo and Clear are not drawn.
    */
@@ -163,7 +171,13 @@ size="sm"
 [label]="e33()"
 [disabled]="e32()"
 (click)="h6()"
-></pm-button></div>}</div>`,
+></pm-button></div>}
+@if (e34()) {<input
+type="hidden"
+[attr.name]="e35()"
+[value]="e36()"
+[attr.disabled]="e37()"
+/>}</div>`,
 })
 export class SignaturePad {
   static readonly controlKind = 'group'
@@ -225,6 +239,11 @@ export class SignaturePad {
     },
   )
   /**
+   * Posts the strokes under this name as JSON text, in the form `value` takes them. An empty pad
+   * posts an empty string, and a disabled pad posts nothing.
+   */
+  readonly name = input<SignaturePadProps['name']>(undefined)
+  /**
    * Shows the signature it holds, which cannot be changed. Undo and Clear are not drawn.
    */
   readonly readOnly = input<
@@ -260,6 +279,7 @@ export class SignaturePad {
       invalid: () => this.invalid(),
       label: () => this.label(),
       messages: () => this.messages(),
+      name: () => this.name(),
       readOnly: () => this.readOnly(),
       size: () => this.size(),
       value: () => this.value(),
@@ -268,10 +288,17 @@ export class SignaturePad {
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
   protected readonly mirror = cell(() => (this.$p.defaultValue ?? []) as SignatureStroke[])
+  protected readonly first = cell(
+    () => (this.$p.value ?? this.$p.defaultValue ?? []) as SignatureStroke[],
+  )
   protected readonly draft = cell(() => null as SignatureDraft | null)
   protected readonly pointer = cell(() => null as number | null)
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly root = elementRef<HTMLElement>()
   protected readonly surface = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly strokes = derived(() => this.$p.value ?? this.mirror.value)
   protected readonly signed = derived(() => this.strokes.value.length > 0)
   protected readonly drawn = derived(() =>
@@ -291,7 +318,7 @@ export class SignaturePad {
   protected readonly press = derived(() => (event: PointerEvent) => {
     const box = this.inkBox.value()
     if (
-      this.$p.disabled ||
+      this.isDisabled.value ||
       this.$p.readOnly ||
       this.pointer.value !== null ||
       event.button !== 0 ||
@@ -332,10 +359,13 @@ export class SignaturePad {
     this.surface.value?.focus()
   })
   private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1() {
@@ -347,7 +377,7 @@ export class SignaturePad {
   }
 
   protected e3() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e4() {
@@ -375,7 +405,7 @@ export class SignaturePad {
   }
 
   protected e10() {
-    return !this.$p.disabled ? '0' : undefined
+    return !this.isDisabled.value ? '0' : undefined
   }
 
   protected e11() {
@@ -395,7 +425,7 @@ export class SignaturePad {
   }
 
   protected e15() {
-    return this.$p.disabled ? 'true' : undefined
+    return this.isDisabled.value ? 'true' : undefined
   }
 
   protected e16() {
@@ -484,7 +514,7 @@ export class SignaturePad {
 
   protected e32(): ButtonProps['disabled'] {
     if (this.$p.readOnly) return undefined as never
-    return this.$p.disabled || !this.signed.value
+    return this.isDisabled.value || !this.signed.value
   }
 
   protected h5(): void {
@@ -502,6 +532,25 @@ export class SignaturePad {
     this.clear.value()
   }
 
+  protected e34() {
+    return this.$p.name !== undefined
+  }
+
+  protected e35() {
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return this.$p.name
+  }
+
+  protected e36() {
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return fieldValue(this.signed.value ? JSON.stringify(this.strokes.value) : '')
+  }
+
+  protected e37() {
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return presence(this.isDisabled.value)
+  }
+
   private effect1(): void {
     this.release1?.()
     const ran = agentMember({
@@ -509,7 +558,7 @@ export class SignaturePad {
       element: () => this.surface.value,
       state: () => ({
         signed: this.signed.value,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         readonly: this.$p.readOnly,
         invalid: this.$p.invalid,
       }),
@@ -523,6 +572,20 @@ export class SignaturePad {
       withholds: () => this.root.value,
     })
     this.release1 = () => {
+      ran()
+    }
+  }
+
+  private effect2(): void {
+    this.release2?.()
+    const ran = followForm(() => this.root.value, {
+      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+      reset: () => {
+        if (JSON.stringify(this.strokes.value) !== JSON.stringify(this.first.value))
+          this.change.value(this.first.value)
+      },
+    })
+    this.release2 = () => {
       ran()
     }
   }
