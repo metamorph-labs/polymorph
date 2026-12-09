@@ -1,0 +1,156 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SearchScreen",
+  "purpose": "The phone's way to the web's command palette: find an open deal, an account or a page by name, or start a new deal.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./model": ["SearchGroup"],
+    "./words": ["CommandWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "CommandWords",
+      "doc": "The palette's words, from `Words.Command`."
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "Nothing by that name."
+    },
+    {
+      "name": "groups",
+      "type": "SearchGroup[]",
+      "doc": "What matches, by kind; before a query, the pages and what can be started."
+    },
+    {
+      "name": "onOpen",
+      "type": "(hitId: string) => void"
+    }
+  ],
+  "root": {
+    "component": "SearchPage",
+    "props": {
+      "title": {
+        "$": "words.TITLE"
+      },
+      "description": {
+        "$": "words.DESCRIPTION"
+      },
+      "backLabel": {
+        "$": "words.BACK"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "searchLabel": {
+        "$": "words.LABEL"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "stickySearch": true,
+      "search": {
+        "component": "SearchInput",
+        "props": {
+          "aria-label": {
+            "$": "words.LABEL"
+          },
+          "value": {
+            "$": "query"
+          },
+          "onChange": {
+            "$": "onQueryChange"
+          },
+          "placeholder": {
+            "$": "words.PLACEHOLDER"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "$each": "groups",
+            "as": "group",
+            "key": "key",
+            "element": {
+              "component": "Stack",
+              "props": {
+                "gap": 2
+              },
+              "children": [
+                {
+                  "component": "Heading",
+                  "props": {
+                    "level": 3
+                  },
+                  "children": [
+                    {
+                      "$": "group.title"
+                    }
+                  ]
+                },
+                {
+                  "component": "List",
+                  "props": {
+                    "label": {
+                      "$": "group.title"
+                    }
+                  },
+                  "children": [
+                    {
+                      "$each": "group.hits",
+                      "as": "hit",
+                      "key": "id",
+                      "element": {
+                        "component": "List.Item",
+                        "props": {
+                          "title": {
+                            "$": "hit.title"
+                          },
+                          "description": {
+                            "$": "hit.detail"
+                          },
+                          "onSelect": {
+                            "$": "onOpen",
+                            "with": ["hit.id"]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
