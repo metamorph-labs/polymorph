@@ -143,7 +143,7 @@ object Words {
         const val EMPTY_TITLE = "This space has no pages yet"
         const val EMPTY_BODY = "A space starts with one page. Write the first, or begin from a template."
         const val EMPTY_ACTION = "Write the first page"
-        const val EMPTY_TEMPLATES = "Start from a template"
+        const val EMPTY_TEMPLATES = "Use a template"
         const val MISSING_TITLE = "No space here"
         const val MISSING_BODY = "This space does not exist. The link may be wrong."
         const val OPEN = "Open the page"
