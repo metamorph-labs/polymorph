@@ -29,6 +29,9 @@ class LoadsStore(private val loadMillis: Long = 500) {
 
     fun hold(hold: Hold?) = mutable.update { it.copy(hold = hold) }
 
+    /** Forgets what has loaded, so the next account's screens load again. A hold stays. */
+    fun forget() = mutable.update { LoadsState(hold = it.hold) }
+
     /**
      * A screen's first load. It fails under a hold on failure, and the first time for a key that
      * `fails` names, until the retry.

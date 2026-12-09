@@ -68,6 +68,13 @@ object Words {
         fun limit(count: Int) = "$count invoices a month"
     }
 
+    object Lightbox {
+        const val CLOSE = "Close the picture"
+        const val PREVIOUS = "Previous picture"
+        const val NEXT = "Next picture"
+        fun position(position: Int, count: Int) = "Picture $position of $count"
+    }
+
     object Provider {
         const val LABEL = "Continue with Google"
         const val TITLE = "A stand-in for Google"
