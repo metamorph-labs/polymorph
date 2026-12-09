@@ -117,6 +117,23 @@
       "type": "(value: string) => string"
     },
     {
+      "name": "invitesHelp",
+      "type": "string",
+      "doc": "Who is invited, or that nobody is."
+    },
+    {
+      "name": "invitesOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onInvitesAsk",
+      "type": "() => void"
+    },
+    {
+      "name": "onInvitesOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
       "name": "reminders",
       "type": "boolean"
     },
@@ -520,30 +537,21 @@
                 "$": "words.invites"
               },
               "control": {
-                "component": "TagInput",
+                "component": "Button",
                 "props": {
-                  "aria-label": {
-                    "$": "words.invites"
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "label": {
+                    "$": "words.invitesAction"
                   },
-                  "placeholder": {
-                    "$": "words.invitesPlaceholder"
+                  "onClick": {
+                    "$": "onInvitesAsk"
                   },
-                  "value": {
-                    "$": "invites"
-                  },
-                  "onChange": {
-                    "$": "onInvitesChange"
-                  },
-                  "validate": {
-                    "$": "validateInvite"
-                  },
-                  "removeLabel": {
-                    "$": "removeInvite"
-                  }
+                  "icon": "team"
                 }
               },
               "description": {
-                "$": "words.invitesHelp"
+                "$": "invitesHelp"
               }
             }
           }
@@ -951,6 +959,51 @@
         "children": [
           {
             "$": "words.note"
+          }
+        ]
+      },
+      {
+        "component": "Dialog",
+        "props": {
+          "title": {
+            "$": "words.invites"
+          },
+          "description": {
+            "$": "words.invitesHelp"
+          },
+          "open": {
+            "$": "invitesOpen"
+          },
+          "onOpenChange": {
+            "$": "onInvitesOpenChange"
+          },
+          "closeLabel": {
+            "$": "words.exportClose"
+          }
+        },
+        "children": [
+          {
+            "component": "TagInput",
+            "props": {
+              "aria-label": {
+                "$": "words.invites"
+              },
+              "placeholder": {
+                "$": "words.invitesPlaceholder"
+              },
+              "value": {
+                "$": "invites"
+              },
+              "onChange": {
+                "$": "onInvitesChange"
+              },
+              "validate": {
+                "$": "validateInvite"
+              },
+              "removeLabel": {
+                "$": "removeInvite"
+              }
+            }
           }
         ]
       },

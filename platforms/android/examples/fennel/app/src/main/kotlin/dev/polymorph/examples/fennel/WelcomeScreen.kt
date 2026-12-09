@@ -108,7 +108,7 @@ fun WelcomeRoute(app: Fennel) {
             }
             PMStack(gap = PMSpaceStep.S4) {
                 PMHeading(Words.Welcome.NUMBERS, level = PMHeadingLevel.Level2)
-                PMStack(gap = PMSpaceStep.S3) {
+                PMStack(gap = PMSpaceStep.S6) {
                     content.figures.forEach { PMStat(label = it.label, value = it.value, description = it.description) }
                 }
             }

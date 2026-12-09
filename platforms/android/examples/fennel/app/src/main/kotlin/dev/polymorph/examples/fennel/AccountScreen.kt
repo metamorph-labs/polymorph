@@ -52,6 +52,9 @@ data class AccountModel(
     val terms: String,
     val termsOptions: List<PMSelectOptionEntry>,
     val invites: List<String>,
+    /** Who is invited, or that nobody is. */
+    val invitesHelp: String,
+    val invitesOpen: Boolean,
     val reminders: Boolean,
     val remindersLocked: Boolean,
     val remindersHelp: String,
@@ -98,6 +101,8 @@ interface AccountActions {
      */
     fun validateInvite(value: String): String?
     fun removeInvite(value: String): String
+    fun onInvitesAsk()
+    fun onInvitesOpenChange(open: Boolean)
     fun onRemindersChange(next: Boolean)
     fun onWeeklyChange(next: Boolean)
     /** Opens the plans. */
@@ -224,16 +229,14 @@ fun AccountScreen(model: AccountModel, actions: AccountActions) {
             PMSettingsRow(
                 label = model.words.invites,
                 control = {
-                    PMTagInput(
-                        value = model.invites,
-                        onChange = actions::onInvitesChange,
-                        placeholder = model.words.invitesPlaceholder,
-                        validate = actions::validateInvite,
-                        removeLabel = actions::removeInvite,
-                        ariaLabel = model.words.invites,
+                    PMButton(
+                        label = model.words.invitesAction,
+                        appearance = PMButtonAppearance.OutlineNeutral,
+                        icon = PMIconRole.Team,
+                        onClick = actions::onInvitesAsk,
                     )
                 },
-                description = model.words.invitesHelp,
+                description = model.invitesHelp,
             )
         }
         PMSettingsRowGroup(title = model.words.remindersTitle) {
@@ -401,6 +404,22 @@ fun AccountScreen(model: AccountModel, actions: AccountActions) {
         }
         PMText(size = PMTextSize.Sm, tone = PMTextTone.Secondary) { Text(model.words.note) }
         PMDialog(
+            title = model.words.invites,
+            open = model.invitesOpen,
+            onOpenChange = actions::onInvitesOpenChange,
+            description = model.words.invitesHelp,
+            closeLabel = model.words.exportClose,
+        ) {
+            PMTagInput(
+                value = model.invites,
+                onChange = actions::onInvitesChange,
+                placeholder = model.words.invitesPlaceholder,
+                validate = actions::validateInvite,
+                removeLabel = actions::removeInvite,
+                ariaLabel = model.words.invites,
+            )
+        }
+        PMDialog(
             title = model.words.exportTitle,
             open = model.exportOpen,
             onOpenChange = actions::onExportOpenChange,
@@ -470,6 +489,8 @@ object AccountInert : AccountActions {
     override fun onInvitesChange(value: List<String>) {}
     override fun validateInvite(value: String): String? = null
     override fun removeInvite(value: String): String = ""
+    override fun onInvitesAsk() {}
+    override fun onInvitesOpenChange(open: Boolean) {}
     override fun onRemindersChange(next: Boolean) {}
     override fun onWeeklyChange(next: Boolean) {}
     override fun onPlans() {}

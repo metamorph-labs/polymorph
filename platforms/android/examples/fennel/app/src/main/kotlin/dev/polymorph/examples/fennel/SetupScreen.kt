@@ -14,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import dev.polymorph.ui.PMAlert
 import dev.polymorph.ui.PMAlertTone
 import dev.polymorph.ui.PMButton
@@ -28,6 +29,7 @@ import dev.polymorph.ui.PMCombobox
 import dev.polymorph.ui.PMComboboxOption
 import dev.polymorph.ui.PMDescriptionList
 import dev.polymorph.ui.PMDescriptionListItem
+import dev.polymorph.ui.PMDescriptionListOrientation
 import dev.polymorph.ui.PMErrorSummary
 import dev.polymorph.ui.PMErrorSummaryError
 import dev.polymorph.ui.PMFormField
@@ -48,6 +50,7 @@ import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMStep
 import dev.polymorph.ui.PMStepper
+import dev.polymorph.ui.PMStepperOrientation
 import dev.polymorph.ui.PMStepperSpokenState
 import dev.polymorph.ui.PMTagInput
 import dev.polymorph.ui.PMText
@@ -55,6 +58,9 @@ import dev.polymorph.ui.PMTextSize
 import dev.polymorph.ui.PMTextTone
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+
+/** The font scale from which the setup steps stand in a column. */
+private const val LARGE_TEXT = 1.3f
 
 private data class Fault(val id: String, val label: String)
 
@@ -189,6 +195,8 @@ fun SetupRoute(app: Fennel) {
                     PMStep(label = label, description = description, error = submitted && index == step && faults.isNotEmpty())
                 },
                 activeIndex = step.toDouble(),
+                // Five steps side by side break their words at large text, so they stand in a column there.
+                orientation = if (LocalDensity.current.fontScale >= LARGE_TEXT) PMStepperOrientation.Vertical else PMStepperOrientation.Horizontal,
                 onStepSelect = { index ->
                     if (index.toInt() <= maxOf(account.setup.step, step)) {
                         submitted = false
@@ -400,6 +408,7 @@ fun CheckoutScreen(app: Fennel, plan: PlanId, period: Period, onDone: () -> Unit
         PMStack(gap = PMSpaceStep.S5) {
             PMAlert(text = Words.Checkout.NO_CARD_BODY, title = Words.Checkout.NO_CARD_TITLE, tone = PMAlertTone.Info)
             PMDescriptionList(
+                orientation = PMDescriptionListOrientation.Horizontal,
                 items = listOf(
                     PMDescriptionListItem(Words.Checkout.PLAN) { PMText(chosen.name) },
                     PMDescriptionListItem(Words.Checkout.PERIOD) { PMText(if (period == Period.Yearly) Words.Checkout.YEARLY else Words.Checkout.MONTHLY) },

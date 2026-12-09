@@ -602,6 +602,8 @@ object Words {
         const val TERMS_HELP = "How long a client has to pay."
         const val TEAM = "Team"
         const val INVITES = "Invited"
+        const val INVITES_ACTION = "Invite people"
+        const val NO_INVITES = "Nobody is invited yet."
         const val INVITES_HELP = "People with a seat, and your accountant. Nothing is sent in this demonstration."
         const val REMINDERS = "Reminders"
         const val REMINDERS_ON = "Automatic reminders"

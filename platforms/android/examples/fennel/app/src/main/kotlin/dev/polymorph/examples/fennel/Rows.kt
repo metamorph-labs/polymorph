@@ -99,6 +99,7 @@ data class AccountWords(
     val team: String = Words.Account.TEAM,
     val invites: String = Words.Account.INVITES,
     val invitesHelp: String = Words.Account.INVITES_HELP,
+    val invitesAction: String = Words.Account.INVITES_ACTION,
     val invitesPlaceholder: String = Words.Setup.EMAILS_PLACEHOLDER,
     val remindersTitle: String = Words.Account.REMINDERS,
     val reminders: String = Words.Account.REMINDERS_ON,

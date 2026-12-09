@@ -29,6 +29,7 @@ import dev.polymorph.ui.PMDatePicker
 import dev.polymorph.ui.PMDatePickerMessages
 import dev.polymorph.ui.PMDescriptionList
 import dev.polymorph.ui.PMDescriptionListItem
+import dev.polymorph.ui.PMDescriptionListOrientation
 import dev.polymorph.ui.PMDetailPage
 import dev.polymorph.ui.PMErrorSummary
 import dev.polymorph.ui.PMErrorSummaryError
@@ -42,6 +43,8 @@ import dev.polymorph.ui.PMInline
 import dev.polymorph.ui.PMInlineAlign
 import dev.polymorph.ui.PMInlineJustify
 import dev.polymorph.ui.PMInput
+import dev.polymorph.ui.PMList
+import dev.polymorph.ui.PMListItem
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMMenu
 import dev.polymorph.ui.PMMenuEntry
@@ -53,12 +56,6 @@ import dev.polymorph.ui.PMNumberInput
 import dev.polymorph.ui.PMSeparator
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
-import dev.polymorph.ui.PMTable
-import dev.polymorph.ui.PMTableBody
-import dev.polymorph.ui.PMTableCell
-import dev.polymorph.ui.PMTableHead
-import dev.polymorph.ui.PMTableHeader
-import dev.polymorph.ui.PMTableRow
 import dev.polymorph.ui.PMText
 import dev.polymorph.ui.PMTextSize
 import dev.polymorph.ui.PMTextTone
@@ -173,6 +170,7 @@ fun InvoiceRoute(app: Fennel, id: String) {
             PMStack(gap = PMSpaceStep.S3) {
                 PMHeading(Words.Invoice.DETAILS, level = PMHeadingLevel.Level2, size = PMHeadingSize.Md)
                 PMDescriptionList(
+                    orientation = PMDescriptionListOrientation.Horizontal,
                     items = listOf(
                         PMDescriptionListItem(Words.Invoice.CLIENT) { Text(clientName) },
                         PMDescriptionListItem(Words.Invoice.CONTACT) { Text(listOfNotNull(client?.contact?.ifBlank { null }, client?.email?.ifBlank { null }).joinToString(" · ").ifEmpty { Words.Account.NOT_SET }) },
@@ -185,28 +183,15 @@ fun InvoiceRoute(app: Fennel, id: String) {
             }
             PMStack(gap = PMSpaceStep.S3) {
                 PMHeading(Words.Invoice.LINES, level = PMHeadingLevel.Level2, size = PMHeadingSize.Md)
-                PMTable(caption = Words.Invoice.LINES_CAPTION, label = Words.Invoice.LINES_CAPTION) {
-                    PMTableHead {
-                        PMTableRow {
-                            PMTableHeader { Text(Words.Invoice.DESCRIPTION) }
-                            PMTableHeader(numeric = true) { Text(Words.Invoice.QUANTITY) }
-                            PMTableHeader(numeric = true) { Text(Words.Invoice.AMOUNT) }
-                        }
+                PMList(label = Words.Invoice.LINES_CAPTION) {
+                    invoice.lines.forEach { line ->
+                        PMListItem(
+                            title = line.description,
+                            description = "${Words.quantity(line.quantity)} × ${account.money(line.rate)}",
+                            meta = account.money(line.quantity * line.rate),
+                        )
                     }
-                    PMTableBody {
-                        invoice.lines.forEach { line ->
-                            PMTableRow {
-                                PMTableCell { Text(line.description) }
-                                PMTableCell(numeric = true) { Text(Words.quantity(line.quantity)) }
-                                PMTableCell(numeric = true) { Text(account.money(line.quantity * line.rate)) }
-                            }
-                        }
-                        PMTableRow {
-                            PMTableHeader { Text(Words.Invoice.TOTAL) }
-                            PMTableCell(numeric = true) { Text("") }
-                            PMTableCell(numeric = true) { Text(account.money(Invoices.totalOf(invoice))) }
-                        }
-                    }
+                    PMListItem(title = Words.Invoice.TOTAL, meta = account.money(Invoices.totalOf(invoice)))
                 }
             }
             if (invoice.note.isNotBlank()) {

@@ -28,6 +28,8 @@ import dev.polymorph.ui.PMDashboard
 import dev.polymorph.ui.PMDeltaDirection
 import dev.polymorph.ui.PMEmptyState
 import dev.polymorph.ui.PMIconRole
+import dev.polymorph.ui.PMInline
+import dev.polymorph.ui.PMInlineJustify
 import dev.polymorph.ui.PMList
 import dev.polymorph.ui.PMListItem
 import dev.polymorph.ui.PMLoadStatus
@@ -105,12 +107,15 @@ fun HomeRoute(app: Fennel) {
                 }
                 if (invoices.isEmpty()) {
                     PMCard {
-                        PMEmptyState(
-                            title = Words.Home.EMPTY_TITLE,
-                            description = Words.Home.EMPTY_BODY,
-                            icon = PMIconRole.Document,
-                            action = { PMButton(label = Words.Home.NEW, icon = PMIconRole.Add, appearance = PMButtonAppearance.SolidAccent, onClick = { newInvoice(app) }) },
-                            secondaryAction = {
+                        PMStack(gap = PMSpaceStep.S2) {
+                            PMEmptyState(
+                                title = Words.Home.EMPTY_TITLE,
+                                description = Words.Home.EMPTY_BODY,
+                                icon = PMIconRole.Document,
+                                action = { PMButton(label = Words.Home.NEW, icon = PMIconRole.Add, appearance = PMButtonAppearance.SolidAccent, onClick = { newInvoice(app) }) },
+                            )
+                            // EmptyState sets its two actions in one row that truncates on a phone, so the second sits under it.
+                            PMInline(justify = PMInlineJustify.Center) {
                                 PMButton(
                                     label = Words.Home.SAMPLE,
                                     appearance = PMButtonAppearance.OutlineNeutral,
@@ -119,8 +124,8 @@ fun HomeRoute(app: Fennel) {
                                         app.notify(Words.Home.SAMPLE_DONE)
                                     },
                                 )
-                            },
-                        )
+                            }
+                        }
                     }
                 } else {
                     Income(app, account, invoices)

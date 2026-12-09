@@ -181,7 +181,7 @@ fun InvoicesRoute(app: Fennel) {
     var page by rememberSaveable(filter) { mutableIntStateOf(1) }
     val pages = pageCount(shown.size)
     val set = { change: (InvoiceFilter) -> InvoiceFilter -> app.invoiceFilter.value = change(app.invoiceFilter.value) }
-    val outstanding = account.invoices.filter { it.status == InvoiceStatus.Sent }.sumOf { Invoices.totalOf(it) }
+    val outstanding = all.filter { it.status == InvoiceStatus.Sent }.sumOf { Invoices.totalOf(it) }
     InvoicesScreen(
         model = InvoicesModel(
             loadStatus = loadStatus(app, "invoices", empty = shown.isEmpty()),
@@ -345,6 +345,7 @@ fun AccountRoute(app: Fennel) {
     var emailError by rememberSaveable { mutableStateOf<String?>(null) }
     var businessError by rememberSaveable { mutableStateOf<String?>(null) }
     var exportOpen by rememberSaveable { mutableStateOf(false) }
+    var invitesOpen by rememberSaveable { mutableStateOf(false) }
     var resetOpen by rememberSaveable { mutableStateOf(false) }
     var deleteOpen by rememberSaveable { mutableStateOf(false) }
     val plan = content.plan(account.plan)
@@ -369,6 +370,8 @@ fun AccountRoute(app: Fennel) {
             terms = account.business.terms.toString(),
             termsOptions = Words.Setup.TERM_DAYS.map { option(it.toString(), Words.Setup.days(it)) },
             invites = account.invites,
+            invitesHelp = if (account.invites.isEmpty()) Words.Account.NO_INVITES else account.invites.joinToString(", "),
+            invitesOpen = invitesOpen,
             reminders = account.reminders && !locked,
             remindersLocked = locked,
             remindersHelp = if (locked) "${Words.Account.REMINDERS_HELP} ${Words.Account.REMINDERS_LOCKED}" else Words.Account.REMINDERS_HELP,
@@ -455,6 +458,14 @@ fun AccountRoute(app: Fennel) {
             override fun validateInvite(value: String): String? = Checks.normalEmail(value).takeIf { Checks.isEmail(value) && it != account.email }
 
             override fun removeInvite(value: String): String = Words.Setup.remove(value)
+
+            override fun onInvitesAsk() {
+                invitesOpen = true
+            }
+
+            override fun onInvitesOpenChange(open: Boolean) {
+                invitesOpen = open
+            }
 
             override fun onRemindersChange(next: Boolean) {
                 if (!locked) app.store.patch { it.copy(reminders = next) }

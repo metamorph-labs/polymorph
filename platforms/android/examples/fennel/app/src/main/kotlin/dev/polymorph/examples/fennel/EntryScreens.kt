@@ -4,6 +4,7 @@
 
 package dev.polymorph.examples.fennel
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -132,7 +133,7 @@ fun SignUpRoute(app: Fennel) {
     PMAuthPage(
         loadStatus = PMLoadStatus.Ready,
         title = Words.SignUp.TITLE,
-        description = { PMText(Words.SignUp.DESCRIPTION) },
+        description = { Text(Words.SignUp.DESCRIPTION) },
         backAction = { EntryBack(Words.Shell.BACK) { app.router.backEntry() } },
         onSubmit = submit,
         cardFooter = { EntryOffer(Words.SignUp.HAVE, Words.SignUp.SIGN_IN) { app.router.enter(Entry.SignIn) } },
@@ -189,7 +190,7 @@ fun VerifyRoute(app: Fennel) {
     PMAuthPage(
         loadStatus = PMLoadStatus.Ready,
         title = Words.Verify.TITLE,
-        description = { PMText(Words.Verify.description(account.email)) },
+        description = { Text(Words.Verify.description(account.email)) },
         transitionKey = "verify",
         onSubmit = { check(code) },
         backAction = {
@@ -254,7 +255,7 @@ fun ResetRoute(app: Fennel) {
         PMAuthPage(
             loadStatus = PMLoadStatus.Ready,
             title = Words.Reset.TITLE,
-            description = { PMText(Words.Reset.DESCRIPTION) },
+            description = { Text(Words.Reset.DESCRIPTION) },
             backAction = { EntryBack(Words.Reset.BACK, back) },
             transitionKey = "reset-1",
             onSubmit = {
@@ -286,7 +287,7 @@ fun ResetRoute(app: Fennel) {
     PMAuthPage(
         loadStatus = PMLoadStatus.Ready,
         title = Words.Reset.STEP2_TITLE,
-        description = { PMText(Words.Reset.step2(sentTo)) },
+        description = { Text(Words.Reset.step2(sentTo)) },
         backAction = { EntryBack(Words.Reset.BACK, back) },
         transitionKey = "reset-2",
         onSubmit = submit@{

@@ -55,14 +55,15 @@ object Launch {
             app.router.resetEntry(entry)
             return
         }
+        val named = extras["account"] != null
         if (screen == "setup") {
-            if (store.me == null) {
+            if (!named) {
                 store.signInWithProvider(null)
                 app.enter()
             }
             return
         }
-        if (store.me == null) app.signInAs(Seeds.DEMO_ID)
+        if (!named) app.signInAs(Seeds.DEMO_ID)
         app.setupLater.value = true
         val account = store.me ?: return
         val id = extras["id"]
