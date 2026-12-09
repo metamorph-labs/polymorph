@@ -1474,6 +1474,55 @@ class BehaviourTest {
     }
 
     /**
+     * Table's list, on a phone: each value after a row's title sits after its
+     * column's term, the terms in one column; a numeric value sits at the end
+     * of its line; and a cell that draws nothing takes no line.
+     */
+    @Test
+    fun aTablesListNamesEachValueByItsColumn() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(360.dp)) {
+                    CompositionLocalProvider(LocalPMTableLayout provides PMTableLayout.List) {
+                        PMTable(caption = "Lines") {
+                            PMTableRow {
+                                PMTableHeader { Text("Item") }
+                                PMTableHeader { Text("Note") }
+                                PMTableHeader(numeric = true) { Text("Amount") }
+                            }
+                            PMTableRow {
+                                PMTableCell { Text("Design work") }
+                                PMTableCell { Text("Two rounds") }
+                                PMTableCell(numeric = true) { Text("1,200.00") }
+                            }
+                            PMTableRow {
+                                PMTableCell { Text("Hosting") }
+                                PMTableCell {}
+                                PMTableCell(numeric = true) { Text("40.00") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val table = onNode(member("Table", "layout" to "list")).fetchSemanticsNode().boundsInRoot
+        val rows = onAllNodes(member("Table", "part" to "row")).fetchSemanticsNodes().map { it.boundsInRoot }
+        assertEquals(3, rows.size)
+        val note = onNode(hasText("Two rounds"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val amount = onNode(hasText("1,200.00"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val small = onNode(hasText("40.00"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val title = onNode(hasText("Design work"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        // The values sit after a column of terms, not at the title's start.
+        assertTrue(note.left > title.left + 40f, "the note at $note starts where the title at $title does")
+        // Figures end at one edge.
+        assertEquals(amount.right, small.right, 1f, "the amounts end at ${amount.right} and ${small.right}")
+        assertTrue(amount.right > table.right - 40f, "the amount at $amount is not at the line's end in $table")
+        // The row with an empty note is a line shorter.
+        assertTrue(rows[2].height < rows[1].height - 10f, "the row with an empty cell is ${rows[2].height} tall, the full one ${rows[1].height}")
+    }
+
+    /**
      * Every member's press commits the field being edited before its own
      * action, as Button's does (`docs/native.md`, "A press commits the field
      * being edited"). CopyButton's press is left out: it writes the clipboard.
