@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import dev.polymorph.tokens.PMThemes
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.semantics.getOrNull
@@ -157,5 +158,44 @@ class LargeTextTest {
         assertTrue(one.all { it.top == one[0].top }, "at a font scale of 1 the steps share a row")
         val two = stepBounds(2f)
         assertTrue(two.zipWithNext().all { (a, b) -> b.top >= a.bottom }, "at a font scale of 2 a step shares a row")
+    }
+
+    /**
+     * Breadcrumbs at a font scale of 2 on a phone: the crumb between the first and the current
+     * page narrows to `space.6` and no further, where it used to give up its whole width and
+     * leave two separators side by side.
+     */
+    @Test
+    fun aBreadcrumbsMiddleCrumbKeepsItsFloorAtLargeText() = runComposeUiTest {
+        setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 2f)) {
+                Harness.Scene(Harness.passes.first()) {
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(320.dp)) {
+                        PMBreadcrumbs(
+                            items = listOf(
+                                PMBreadcrumbItem(href = "#engineering", label = "Engineering"),
+                                PMBreadcrumbItem(href = "#runbooks", label = "Runbooks"),
+                                PMBreadcrumbItem(label = "Incident response"),
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val middle = onNode(androidx.compose.ui.test.hasText("Runbooks") and hasClickAction()).fetchSemanticsNode().size.width
+        val floor = with(density) { PMThemes.default.defaultDensity.spacing.s6.roundToPx() }
+        assertTrue(middle >= floor, "the middle crumb is ${middle}px wide, under the ${floor}px floor")
+    }
+
+    /** How the row narrows its crumbs: the middle ones first, in proportion, none below the floor. */
+    @Test
+    fun breadcrumbsNarrowTheMiddleFirst() {
+        val widths = mutableListOf(100, 80, 40, 120)
+        assertEquals(0, PMBreadcrumbsFit.narrow(widths, listOf(1, 2), 24, 36))
+        assertEquals(listOf(100, 52, 32, 120), widths)
+        assertEquals(30, PMBreadcrumbsFit.narrow(widths, listOf(1, 2), 24, 66))
+        assertEquals(listOf(100, 24, 24, 120), widths)
     }
 }
