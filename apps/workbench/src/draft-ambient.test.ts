@@ -87,9 +87,11 @@ describe('a stored draft is applied at boot', () => {
     expect(document.documentElement.getAttribute(DATA_ATTRS.palette)).toBe(DRAFT_PALETTE)
 
     const blocks = [...document.querySelectorAll('style')].filter((style) =>
-      (style.textContent ?? '').startsWith(
-        `[${DATA_ATTRS.system}="${DRAFT_SYSTEM}"][${DATA_ATTRS.palette}="${DRAFT_PALETTE}"]`,
-      ),
+      (style.textContent ?? '')
+        .replace(/^@layer [\w-]+\s*\{\s*/, '')
+        .startsWith(
+          `[${DATA_ATTRS.system}="${DRAFT_SYSTEM}"][${DATA_ATTRS.palette}="${DRAFT_PALETTE}"]`,
+        ),
     )
     expect(blocks, 'the draft pairing must be painted, not merely selected').toHaveLength(1)
     // The stored amendment is in the block, so the restored draft is the stored draft and not the
@@ -118,7 +120,9 @@ describe('a stored draft is applied at boot', () => {
 
     expect(document.documentElement.getAttribute(DATA_ATTRS.system)).toBe(DEFAULT_SYSTEM)
     const blocks = [...document.querySelectorAll('style')].filter((style) =>
-      (style.textContent ?? '').startsWith(`[${DATA_ATTRS.system}="${DRAFT_SYSTEM}"]`),
+      (style.textContent ?? '')
+        .replace(/^@layer [\w-]+\s*\{\s*/, '')
+        .startsWith(`[${DATA_ATTRS.system}="${DRAFT_SYSTEM}"]`),
     )
     expect(blocks, 'the draft is installed either way — the toolbar offers it').toHaveLength(1)
   })
