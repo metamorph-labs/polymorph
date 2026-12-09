@@ -56,6 +56,7 @@ fun AccessRoute(app: Nightjar) {
     var revokingId by rememberSaveable { mutableStateOf<String?>(null) }
     BackHandler { app.router.back() }
     val now = live.now
+    val tokens = state.tokens.unlessHeldEmpty(app)
     val rotating = rotatingId?.let(state::token)
     val revoking = revokingId?.let(state::token)
     fun revoke(token: Token) {
@@ -67,7 +68,7 @@ fun AccessRoute(app: Nightjar) {
         }
     }
     PMListPage(
-        loadStatus = loadStatus(app, "access", empty = state.tokens.isEmpty()),
+        loadStatus = loadStatus(app, "access", empty = tokens.isEmpty()),
         onRetry = { app.loads.retry("access") },
         title = Words.Access.TITLE,
         description = Words.Access.DESCRIPTION,
@@ -94,7 +95,7 @@ fun AccessRoute(app: Nightjar) {
     ) {
         PMStack(gap = PMSpaceStep.S5) {
             PMList(label = Words.Access.LABEL) {
-                state.tokens.forEach { token ->
+                tokens.forEach { token ->
                     PMListItem(
                         title = token.name,
                         description = Words.Access.row(

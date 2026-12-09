@@ -6,6 +6,7 @@
 package dev.polymorph.examples.nightjar
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -85,6 +86,17 @@ private fun direction(values: List<Double>): String {
 }
 
 /** A chart's label for a moment in a window. A window with steps under a minute needs the seconds. */
+/**
+ * The window segments' options. At the default text size a two-character label ("1h") makes a
+ * segment narrower than the 48dp touch target, so the labels are words ("1 hour"). From 1.3 times
+ * the text size the short labels are wide enough, and the words would be cut short.
+ */
+@Composable
+fun windowOptions(): List<PMSegmentedControlOption> {
+    val short = LocalDensity.current.fontScale >= 1.3f
+    return WindowId.entries.map { PMSegmentedControlOption(value = it.key, label = if (short) Words.windowShort(it) else Words.window(it)) }
+}
+
 fun axisTime(format: Format, stepMs: Long): (Long) -> String =
     if (stepMs < Metrics.MINUTE) { at -> format.logTime(at).take(8) } else format::clockTime
 
@@ -197,7 +209,7 @@ fun OverviewRoute(app: Nightjar) {
             PMSegmentedControl(
                 label = Words.Overview.WINDOW,
                 size = PMSegmentedControlSize.Sm,
-                options = WindowId.entries.map { PMSegmentedControlOption(value = it.key, label = Words.window(it)) },
+                options = windowOptions(),
                 value = window.id.key,
                 onChange = { value -> app.console.setSettings { it.copy(window = WindowId.of(value)) } },
             )

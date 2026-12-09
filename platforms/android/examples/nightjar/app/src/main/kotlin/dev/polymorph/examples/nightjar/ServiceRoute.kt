@@ -247,7 +247,7 @@ private fun Charts(app: Nightjar, service: Service, env: Env, ready: Boolean) {
             PMSegmentedControl(
                 label = Words.Service.WINDOW,
                 size = PMSegmentedControlSize.Sm,
-                options = WindowId.entries.map { PMSegmentedControlOption(value = it.key, label = Words.window(it)) },
+                options = windowOptions(),
                 value = window.id.key,
                 onChange = { value -> app.console.setSettings { it.copy(window = WindowId.of(value)) } },
             )

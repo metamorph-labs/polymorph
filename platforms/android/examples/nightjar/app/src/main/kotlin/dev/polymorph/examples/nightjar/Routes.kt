@@ -98,7 +98,7 @@ fun ServicesRoute(app: Nightjar) {
     val live by app.live.collectAsState()
     val refreshing by app.refreshing.collectAsState()
     val filter by app.serviceFilter.collectAsState()
-    val services = app.catalog.services
+    val services = app.catalog.services.unlessHeldEmpty(app)
     val health = { service: Service -> Metrics.healthOf(service, Metrics.sampleAt(service, state.env, live.now, live.effects)) }
     val shown = Lists.services(services, health, filter)
     fun set(change: (ServiceFilter) -> ServiceFilter) {
@@ -175,8 +175,9 @@ fun DeploysRoute(app: Nightjar) {
     val live by app.live.collectAsState()
     val refreshing by app.refreshing.collectAsState()
     val filter by app.deployFilter.collectAsState()
-    val all = Lists.deploys(state.deploys, state.env, live.now, app.console::nameOf, DeployFilter())
-    val shown = Lists.deploys(state.deploys, state.env, live.now, app.console::nameOf, filter)
+    val deploys = state.deploys.unlessHeldEmpty(app)
+    val all = Lists.deploys(deploys, state.env, live.now, app.console::nameOf, DeployFilter())
+    val shown = Lists.deploys(deploys, state.env, live.now, app.console::nameOf, filter)
     val pages = Lists.pageCount(shown.size)
     val page = filter.page.coerceIn(1, pages)
     fun set(change: (DeployFilter) -> DeployFilter) {
@@ -229,7 +230,8 @@ fun IncidentsRoute(app: Nightjar) {
     val live by app.live.collectAsState()
     val refreshing by app.refreshing.collectAsState()
     val filter by app.incidentFilter.collectAsState()
-    val shown = Lists.incidents(state.incidents, app.console::serviceName, filter)
+    val incidents = state.incidents.unlessHeldEmpty(app)
+    val shown = Lists.incidents(incidents, app.console::serviceName, filter)
     fun set(change: (IncidentFilter) -> IncidentFilter) {
         app.incidentFilter.value = change(app.incidentFilter.value)
     }
@@ -238,7 +240,7 @@ fun IncidentsRoute(app: Nightjar) {
         model = IncidentsModel(
             loadStatus = loadStatus(app, "incidents", empty = shown.isEmpty()),
             title = Words.Incidents.TITLE,
-            description = Words.Incidents.description(state.openIncidents.size),
+            description = Words.Incidents.description(incidents.count { it.open }),
             refreshing = refreshing,
             emptyState = empty(
                 filter.filtered,
@@ -250,7 +252,7 @@ fun IncidentsRoute(app: Nightjar) {
             ) { set { IncidentFilter() } },
             words = IncidentsWords(),
             isFiltered = filter.filtered,
-            resultCount = count(shown.size, state.incidents.size),
+            resultCount = count(shown.size, incidents.size),
             query = filter.query,
             severity = filter.severity?.key ?: "",
             severityOptions = listOf(option("", Words.Incidents.ANY_SEVERITY)) + Severity.entries.map { option(it.key, Words.severity(it)) },

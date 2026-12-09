@@ -59,7 +59,7 @@ fun AuditRoute(app: Nightjar) {
         }
     }
     val format = app.format()
-    val matching = Audit.filter(state.audit, filter)
+    val matching = Audit.filter(state.audit.unlessHeldEmpty(app), filter)
     val window = Audit.window(matching, cursor)
     val open = openId?.let { id -> state.audit.firstOrNull { it.id == id } }
     val filtered = filter.query.isNotBlank() || filter.actorId != null || filter.kind != null

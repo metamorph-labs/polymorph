@@ -18,8 +18,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import dev.polymorph.ui.PMBadge
 import dev.polymorph.ui.PMBespoke
 import dev.polymorph.ui.PMBadgeTone
@@ -59,8 +59,9 @@ private const val TAIL_SHARE = 0.5f
 @Composable
 private fun Tail(content: @Composable () -> Unit) {
     PMBespoke(reason = "LogView needs a height of its own inside MasterDetailPage's scrolling detail pane on a phone, or it opens at the oldest line") {
-        val height = LocalConfiguration.current.screenHeightDp * TAIL_SHARE
-        Box(Modifier.fillMaxWidth().height(height.dp)) { content() }
+        val window = LocalWindowInfo.current.containerSize.height
+        val height = with(LocalDensity.current) { (window * TAIL_SHARE).toDp() }
+        Box(Modifier.fillMaxWidth().height(height)) { content() }
     }
 }
 

@@ -60,6 +60,10 @@ fun heldEmpty(app: Nightjar): Boolean {
     return state.hold == Hold.Empty
 }
 
+/** A screen's records, or none while every data screen is held empty, so its counts agree with what it shows. */
+@Composable
+fun <T> List<T>.unlessHeldEmpty(app: Nightjar): List<T> = if (heldEmpty(app)) emptyList() else this
+
 /** What an address that names nothing draws: the screen's own empty state, and the way back. */
 @Composable
 fun Missing(title: String, body: String, back: String, onBack: () -> Unit) {

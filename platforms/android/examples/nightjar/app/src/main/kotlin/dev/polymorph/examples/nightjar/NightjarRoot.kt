@@ -127,7 +127,7 @@ private val tabs = listOf(
  * is, then the most severe open incident.
  */
 @Composable
-private fun FrameBanner(app: Nightjar, state: ConsoleState, now: Long): (@Composable () -> Unit)? {
+private fun frameBanner(app: Nightjar, state: ConsoleState, now: Long): (@Composable () -> Unit)? {
     val pausedAt = state.pausedAt
     if (pausedAt != null) {
         val time = app.format().clockTime(pausedAt)
@@ -171,7 +171,7 @@ private fun Frame(app: Nightjar) {
     val open = state.openIncidents.size
     PMAppShell(
         compactNavigation = PMAppShellCompactNavigation.Bar,
-        banner = FrameBanner(app, state, live.now),
+        banner = frameBanner(app, state, live.now),
         sidebar = {
             tabs.forEach { (tab, label, icon) ->
                 PMAppShellNavItem(
