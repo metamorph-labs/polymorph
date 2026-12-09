@@ -12,9 +12,11 @@ import type { InstallPlan, PaletteInstall, SystemInstall } from './plan'
  * `<dir>/themes/palettes/`, one file per document, named by the document's `name`. A document
  * there whose name the catalogue does not ship, and that no install wrote, is the project's own:
  * a theme it wrote for itself, under its own name. A document an install wrote under a name the
- * catalogue has since renamed is recorded in the manifest, and `update` moves it. `add` and `update` compile it beside the catalogue's, list it in
- * the theme module and the pre-paint script, and record its name in `polymorph.json`. They
- * never write or remove it, because the project owns it, and it has no hash in the manifest.
+ * catalogue has since renamed is recorded in the manifest, and `update` moves it.
+ *
+ * `add` and `update` compile an own document beside the catalogue's, list it in the theme module
+ * and the pre-paint script, and record its name in `polymorph.json`. They never write or remove
+ * it, because the project owns it, and it has no hash in the manifest.
  *
  * A catalogue document the project edited in place keeps its catalogue name and is not one of
  * these: the install keeps the edit, as it keeps any edited file.
@@ -106,7 +108,10 @@ export function withOwnThemes(
   }
 }
 
-/** Each JSON document in `directory` whose name `shipped` does not hold and `recorded` does not list. */
+/**
+ * Each JSON document in `directory` whose name `shipped` does not hold and whose file `recorded`
+ * does not list.
+ */
 function documentsIn(
   root: string,
   directory: string,
