@@ -209,10 +209,14 @@ fun RuleRoute(app: Nightjar, destination: Destination.RuleForm) {
     val live by app.live.collectAsState()
     var deleting by rememberSaveable { mutableStateOf(false) }
     BackHandler { app.router.back() }
-    val stored by app.ruleDraft.collectAsState()
+    // Read on every composition, so a change to the draft recomposes the form whichever draft it shows.
+    val stored = app.ruleDraft.collectAsState().value
     // A form opened by its address alone, as a launch option or an audit entry does, starts from
-    // the rule; the draft is kept for it from the first change.
-    val held = if (app.ruleFor == destination) stored else Held(app.ruleDraftFor(destination))
+    // the rule; the draft is kept for it from the first change. The handlers read the draft when
+    // they run rather than the one this composition drew, because a member may hold a handler from
+    // an earlier composition.
+    fun current(): Held<RuleDraft> = if (app.ruleFor == destination) app.ruleDraft.value else Held(app.ruleDraftFor(destination))
+    val held = if (app.ruleFor == destination) stored else current()
     fun keep(next: Held<RuleDraft>) {
         app.ruleFor = destination
         app.ruleDraft.value = next
@@ -227,7 +231,8 @@ fun RuleRoute(app: Nightjar, destination: Destination.RuleForm) {
     val faults = Forms.ruleFaults(draft)
     val shown = if (held.tried) faults else emptyMap()
     fun set(change: (RuleDraft) -> RuleDraft) {
-        keep(held.copy(draft = change(held.draft)))
+        val now = current()
+        keep(now.copy(draft = change(now.draft)))
     }
     val watched = draft.serviceId?.let(app.catalog::service)
     val window = Metrics.windowOf(WindowId.H1)
@@ -254,10 +259,13 @@ fun RuleRoute(app: Nightjar, destination: Destination.RuleForm) {
         )
     }
     fun submit() {
-        keep(held.copy(tried = true))
-        if (faults.isNotEmpty()) return
-        app.now { saveRule(rule?.id, draft) }
-        app.notify(if (rule == null) Words.Rule.created(draft.name.trim()) else Words.Rule.saved(draft.name.trim()), PMToastTone.Success)
+        val now = current()
+        keep(now.copy(tried = true))
+        if (Forms.ruleFaults(now.draft).isNotEmpty()) return
+        val saved = now.draft
+        val editing = destination.ruleId?.let(app.console.state.value::rule)
+        app.now { saveRule(editing?.id, saved) }
+        app.notify(if (editing == null) Words.Rule.created(saved.name.trim()) else Words.Rule.saved(saved.name.trim()), PMToastTone.Success)
         app.ruleFor = null
         app.router.back()
     }
@@ -267,7 +275,7 @@ fun RuleRoute(app: Nightjar, destination: Destination.RuleForm) {
         description = Words.Rule.description(Words.env(env)),
         backLabel = Words.Rule.BACK,
         onBack = { app.router.back() },
-        onSubmit = ::submit,
+        onSubmit = { submit() },
         leadingAction = rule?.let {
             { PMButton(label = Words.Alerts.DELETE, appearance = PMButtonAppearance.GhostDanger, icon = PMIconRole.Delete, onClick = { deleting = true }) }
         },
