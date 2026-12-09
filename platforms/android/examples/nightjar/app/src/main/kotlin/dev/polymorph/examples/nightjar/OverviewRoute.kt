@@ -28,6 +28,8 @@ import dev.polymorph.ui.PMListItem
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMProgress
 import dev.polymorph.ui.PMSegmentedControl
+import dev.polymorph.ui.PMControlSize
+import dev.polymorph.ui.PMSelect
 import dev.polymorph.ui.PMSegmentedControlOption
 import dev.polymorph.ui.PMSegmentedControlSize
 import dev.polymorph.ui.PMSparkline
@@ -174,11 +176,16 @@ fun OverviewRoute(app: Nightjar) {
                 label = Words.Overview.ERRORS,
                 value = Format.percent(fleet.errorRate),
                 numeric = true,
-                delta = PMStatDelta(
-                    value = Words.Overview.errorsDelta(String.format(java.util.Locale.UK, "%.2f", kotlin.math.abs(change * 100))),
-                    direction = if (change >= 0) PMDeltaDirection.Up else PMDeltaDirection.Down,
-                    positive = change < 0,
-                ),
+                // A change that rounds to nothing is not drawn as a rise or a fall.
+                delta = if (kotlin.math.abs(change * 100) < 0.005) {
+                    null
+                } else {
+                    PMStatDelta(
+                        value = Words.Overview.errorsDelta(String.format(java.util.Locale.UK, "%.2f", kotlin.math.abs(change * 100))),
+                        direction = if (change >= 0) PMDeltaDirection.Up else PMDeltaDirection.Down,
+                        positive = change < 0,
+                    )
+                },
             ),
             PMStatProps(
                 label = Words.Overview.LATENCY,
@@ -206,6 +213,13 @@ fun OverviewRoute(app: Nightjar) {
         refreshing = refreshing,
         refreshLabel = Words.Common.REFRESH,
         actions = {
+            PMSelect(
+                ariaLabel = Words.Shell.ENVIRONMENT,
+                size = PMControlSize.Sm,
+                options = Env.entries.map { option(it.key, Words.env(it)) },
+                value = env.key,
+                onChange = { value -> value?.let { app.setEnv(Env.of(it)) } },
+            )
             PMSegmentedControl(
                 label = Words.Overview.WINDOW,
                 size = PMSegmentedControlSize.Sm,
