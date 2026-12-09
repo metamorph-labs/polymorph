@@ -43,7 +43,7 @@ const LIST = 'const box = list as HTMLElement | null'
 /** One option, drawn the same at the top level and inside a group. */
 const optionNode = (option: Expr): Node => {
   const at = `flat.indexOf(${option})`
-  const off = `disabled || ${option}.disabled === true`
+  const off = `isDisabled || ${option}.disabled === true`
   const selected = `chosen.includes(${option}.value)`
   return el(
     'li',
@@ -220,6 +220,18 @@ export default describeMember({
     typedAt: '0',
     // The first settle scrolls the list to the stop.
     first: 'true',
+    // The choice the list was drawn with, which a form's reset puts back.
+    firstChoice:
+      "(value === undefined ? (defaultValue === undefined || defaultValue === null ? [] : typeof defaultValue === 'string' ? [defaultValue] : [...defaultValue]) : value === null ? [] : typeof value === 'string' ? [value] : [...value]) as string[]",
+  },
+  // The reset goes through the member's own choice, as a press does, in options order. A list of
+  // one choice drawn with nothing chosen goes back to nothing chosen and reports nothing, because
+  // its `change` carries a chosen value and a person never clears the choice.
+  form: {
+    on: 'list',
+    reset: `if (multiple) commit(flat.filter((option) => firstChoice.includes(option.value)).map((option) => option.value))
+      else if (firstChoice[0] !== undefined) select(firstChoice[0])
+      else if (chosen.length > 0) own = []`,
   },
   derived: {
     said: "{ empty: 'No options', ...messages }",
@@ -232,7 +244,7 @@ export default describeMember({
     describedBy:
       "[ariaDescribedby, empty ? `${uid}-empty` : undefined].filter((each) => each !== undefined).join(' ') || undefined",
     posted: "multiple ? chosen : [chosen[0] ?? '']",
-    able: '(option: ListboxOption) => !disabled && option.disabled !== true',
+    able: '(option: ListboxOption) => !isDisabled && option.disabled !== true',
     // A list of several choices, built from `options` so it is in options order. The same
     // choice reports nothing.
     commit:
@@ -370,7 +382,7 @@ export default describeMember({
       options:
         'flat.map((option) => ({ id: option.value, label: option.label, ...(option.disabled === true ? { disabled: true } : {}) }))',
       multiple: 'multiple',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
     },
     actions: {
@@ -405,7 +417,7 @@ export default describeMember({
       attrs: {
         'data-size': 'size',
         'data-invalid': flag('invalid'),
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         ...identity('Listbox'),
       },
     },
@@ -425,9 +437,9 @@ export default describeMember({
             'aria-describedby': 'describedBy',
             'aria-required': 'ariaRequired',
             'aria-invalid': when('invalid', 'true'),
-            'aria-disabled': when('disabled', 'true'),
+            'aria-disabled': when('isDisabled', 'true'),
             // A list with no option is the tab stop itself; a disabled list is never one.
-            tabindex: when('empty && !disabled', "'0'"),
+            tabindex: when('empty && !isDisabled', "'0'"),
             'data-listbox-part': lit('list'),
           },
           on: {
@@ -490,7 +502,7 @@ export default describeMember({
               type: lit('hidden'),
               name: 'name',
               value: 'posting',
-              disabled: 'disabled || undefined',
+              disabled: 'isDisabled || undefined',
             },
           }),
         ]),

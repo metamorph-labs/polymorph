@@ -19,6 +19,7 @@ import {
   attributes,
   composingKey,
   fieldLabelIds,
+  followForm,
   holdFieldEscape,
   joinSlot,
   lineStartKey,
@@ -224,6 +225,11 @@ let announcement = $state('')
 let loadMoreAt = $state(-1)
 let settled = $state(false)
 let fieldLabels = $state(undefined as string | undefined)
+// svelte-ignore state_referenced_locally
+let first = $state([...(value ?? defaultValue ?? [])])
+// svelte-ignore state_referenced_locally
+let firstText = $state(inputValue ?? defaultInputValue ?? '')
+let fieldsetDisabled = $state(false)
 let chipList = $state<HTMLElement | null>(null)
 let frame = $state<HTMLElement | null>(null)
 let list = $state<HTMLElement | null>(null)
@@ -232,6 +238,7 @@ let scrim = $state<HTMLElement | null>(null)
 let sheetPanel = $state<HTMLElement | null>(null)
 let textField = $state<HTMLElement | null>(null)
 const phone = useMediaQuery('phone')
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const values = $derived(value ?? uncontrolled)
 const text = $derived(inputValue ?? uncontrolledText)
 const sheeting = $derived(presentation === 'auto' && phone.current)
@@ -367,7 +374,7 @@ const service = useMachine(
       value: values,
       inputValue: text,
       defaultOpen: defaultOpen,
-      disabled: disabled,
+      disabled: isDisabled,
       closeOnSelect: false,
       selectionBehavior: 'preserve' as const,
       allowCustomValue: true,
@@ -508,7 +515,7 @@ const chipKeyDown = $derived((event: KeyboardEvent, entry: string) => {
   }
 })
 const toggle = $derived(() => {
-  if (disabled) return
+  if (isDisabled) return
   api.setOpen(!api.open)
   api.focus()
 })
@@ -519,7 +526,7 @@ const pressField = $derived((event: MouseEvent) => {
     event.preventDefault()
     api.focus()
   }
-  if (event.button === 0 && !disabled && !api.open) api.setOpen(true)
+  if (event.button === 0 && !isDisabled && !api.open) api.setOpen(true)
 })
 const leave = $derived((event: FocusEvent) => {
   const landed = event.relatedTarget as Node | null
@@ -600,7 +607,7 @@ const effect7 = () => {
       ],
       'input-value': text,
       open: api.open,
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
     }),
     actions: {
@@ -637,6 +644,23 @@ const effect7 = () => {
 }
 watchEffect(effect7)
 onDestroy(() => release7?.())
+let release8: (() => void) | undefined
+const effect8 = () => {
+  release8?.()
+  const ran = followForm(() => frame, {
+    disabled: (held: boolean) => (fieldsetDisabled = held),
+    reset: () => {
+      if (first.length !== values.length || first.some((entry) => !values.includes(entry)))
+        commit(ordered(new Set(first)))
+      if (text !== firstText) commitText(firstText)
+    },
+  })
+  release8 = () => {
+    ran()
+  }
+}
+watchEffect(effect8)
+onDestroy(() => release8?.())
 </script>
 
 {@render joined.start?.()
@@ -647,7 +671,7 @@ onDestroy(() => release7?.())
     id={api.getControlProps().id}
     data-size={size}
     data-state={api.open ? 'open' : 'closed'}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
     data-loading={(loading) ? '' : undefined}
     data-refused={(refused) ? '' : undefined}
@@ -663,7 +687,7 @@ onDestroy(() => release7?.())
           label={labelOf(chip.item)}
           open={chip.open}
           appear={settled}
-          {disabled}
+          disabled={isDisabled}
           removeLabel={say.remove(labelOf(chip.item))}
           onRemove={() => { remove(chip.item) }}
           onKeyDown={(event) => { chipKeyDown(event, chip.item) }}
@@ -696,7 +720,7 @@ onDestroy(() => release7?.())
     ><span class={styles.reader} aria-live="polite">{announcement}</span
     ><div class={styles.status} role="status" aria-live="polite">{status}</div
     >{#if name !== undefined
-      }<input type="hidden" {name} value={orderedValues.join(',')} {disabled}
+      }<input type="hidden" {name} value={orderedValues.join(',')} disabled={isDisabled}
     />{/if
   }</div
   ><Portal

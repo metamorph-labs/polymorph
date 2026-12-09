@@ -22,6 +22,7 @@ import {
   Icon,
   memberAttr,
   useAgentMember,
+  useFormControl,
 } from '@polymorph/react'
 import { SheetSurface, usePhoneViewport } from '../overlays/sheet'
 import { Skeleton } from '../structure/Skeleton'
@@ -183,7 +184,7 @@ export function Combobox({
   onBlur,
   size = 'md',
   placeholder,
-  disabled = false,
+  disabled: disabledProp = false,
   invalid = false,
   name,
   id,
@@ -202,6 +203,12 @@ export function Combobox({
   const listBoxRef = useRef<HTMLUListElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
+
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). A form's reset
+  // puts back the choice and the text the field was drawn with (`putBack`, set below, because it
+  // calls React Aria's state, which reads `disabled`).
+  const putBack = useRef<() => void>(undefined)
+  const disabled = useFormControl(fieldRef, () => putBack.current?.()) || disabledProp
 
   /**
    * The sheet breakpoint, resolved once (combobox.md's sheet cell). Under `'auto'`, the popup moves
@@ -278,6 +285,22 @@ export function Combobox({
     { ...shared, inputRef, listBoxRef, popoverRef, buttonRef },
     state,
   )
+
+  /*
+   * The reset, through React Aria's own setters, so `onChange` and `onInputChange` report what it
+   * changes as they report a person's. The text goes back to what the field showed when it was
+   * drawn, as a native field's text does, so text typed since is cleared. React Aria puts back its
+   * first value too when the field was drawn inside the form. It sets the same value after this
+   * one, which reports nothing a second time.
+   */
+  const [first] = useState(value === undefined ? (defaultValue ?? null) : value)
+  const [firstText] = useState(state.inputValue)
+  useEffect(() => {
+    putBack.current = () => {
+      state.setValue(first)
+      state.setInputValue(firstText)
+    }
+  })
 
   /*
    * The list must be in the page in the commit that opens it. React Aria hides the rest of the page

@@ -217,6 +217,16 @@ export default describeMember({
     settled: 'false',
     // The ids of the labels that name the field, read as the list opens (`fieldLabelIds`).
     fieldLabels: 'undefined as string | undefined',
+    // The values and the text the field was drawn with, which a form's reset puts back.
+    first: '[...(value ?? defaultValue ?? [])]',
+    firstText: "inputValue ?? defaultInputValue ?? ''",
+  },
+  // The reset goes through the two writers, so each reports only what changed, and text typed
+  // since is cleared as a native field's is.
+  form: {
+    on: 'frame',
+    reset: `if (first.length !== values.length || first.some((entry) => !values.includes(entry))) commit(ordered(new Set(first)))
+      if (text !== firstText) commitText(firstText)`,
   },
   derived: {
     values: 'value ?? uncontrolled',
@@ -406,7 +416,7 @@ export default describeMember({
     }`,
     // The chevron acts on press, so the field keeps focus; a keyboard click acts on click.
     toggle: `() => {
-      if (disabled) return
+      if (isDisabled) return
       api.setOpen(!api.open)
       api.focus()
     }`,
@@ -421,7 +431,7 @@ export default describeMember({
         event.preventDefault()
         api.focus()
       }
-      if (event.button === 0 && !disabled && !api.open) api.setOpen(true)
+      if (event.button === 0 && !isDisabled && !api.open) api.setOpen(true)
     }`,
     // Focus leaving the field and the panel closes the list and blurs the member, as React's
     // blur does. The machine hears focus that arrives outside, and not focus that arrives
@@ -447,7 +457,7 @@ export default describeMember({
       value: 'values',
       inputValue: 'text',
       defaultOpen: 'defaultOpen',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       closeOnSelect: 'false',
       selectionBehavior: "'preserve' as const",
       // Text that matches nothing is the member's to answer (the mint row, or a refusal),
@@ -482,7 +492,7 @@ export default describeMember({
         '[...options.map((option) => ({ id: option.value, label: option.label, ...(option.disabled === true || (atMax && !values.includes(option.value)) ? { disabled: true } : {}) })), ...orderedValues.filter((entry) => !labels.has(entry)).map((entry) => ({ id: entry, label: entry }))]',
       'input-value': 'text',
       open: 'api.open',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
     },
     actions: {
@@ -559,7 +569,7 @@ export default describeMember({
           id: 'api.getControlProps().id',
           'data-size': 'size',
           'data-state': "api.open ? 'open' : 'closed'",
-          'data-disabled': flag('disabled'),
+          'data-disabled': flag('isDisabled'),
           'data-invalid': flag('invalid'),
           'data-loading': flag('loading'),
           // The refusal flash, apart from `data-invalid`, which is the field's steady state.
@@ -587,7 +597,7 @@ export default describeMember({
                 label: 'labelOf(chip.item)',
                 open: 'chip.open',
                 appear: 'settled',
-                disabled: 'disabled',
+                disabled: 'isDisabled',
                 removeLabel: 'say.remove(labelOf(chip.item))',
               },
               {
@@ -668,7 +678,7 @@ export default describeMember({
               type: lit('hidden'),
               name: 'name',
               value: "orderedValues.join(',')",
-              disabled: 'disabled',
+              disabled: 'isDisabled',
             },
           }),
         ]),

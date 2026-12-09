@@ -16,6 +16,7 @@ import {
   derived,
   elementRef,
   fieldValue,
+  followForm,
   mountEffect,
   presence,
   uniqueId,
@@ -290,7 +291,25 @@ export class Listbox {
   protected readonly typed = cell(() => '')
   protected readonly typedAt = cell(() => 0)
   protected readonly first = cell(() => true)
+  protected readonly firstChoice = cell(
+    () =>
+      (this.$p.value === undefined
+        ? this.$p.defaultValue === undefined || this.$p.defaultValue === null
+          ? []
+          : typeof this.$p.defaultValue === 'string'
+            ? [this.$p.defaultValue]
+            : [...this.$p.defaultValue]
+        : this.$p.value === null
+          ? []
+          : typeof this.$p.value === 'string'
+            ? [this.$p.value]
+            : [...this.$p.value]) as string[],
+  )
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly list = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly said = derived(() => ({ empty: 'No options', ...this.$p.messages }))
   protected readonly chosen = derived(() =>
     this.$p.value === undefined
@@ -327,7 +346,7 @@ export class Listbox {
     this.$p.multiple ? this.chosen.value : [this.chosen.value[0] ?? ''],
   )
   protected readonly able = derived(
-    () => (option: ListboxOption) => !this.$p.disabled && option.disabled !== true,
+    () => (option: ListboxOption) => !this.isDisabled.value && option.disabled !== true,
   )
   protected readonly commit = derived(() => (next: string[]) => {
     if (
@@ -587,12 +606,15 @@ export class Listbox {
   })
   private release1: (() => void) | undefined
   private release2: (() => void) | undefined
+  private release3: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
     inject(DestroyRef).onDestroy(() => this.release2?.())
     mountEffect(() => this.effect2())
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
   }
 
   protected e1() {
@@ -608,7 +630,7 @@ export class Listbox {
   }
 
   protected e4() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e5() {
@@ -644,11 +666,11 @@ export class Listbox {
   }
 
   protected e13() {
-    return this.$p.disabled ? true : undefined
+    return this.isDisabled.value ? true : undefined
   }
 
   protected e14() {
-    return this.empty.value && !this.$p.disabled ? '0' : undefined
+    return this.empty.value && !this.isDisabled.value ? '0' : undefined
   }
 
   protected h1($event: FocusEvent): void {
@@ -737,7 +759,7 @@ export class Listbox {
 
   protected e29(row: Each<ReturnType<Listbox['e15']>>, option: Each<ReturnType<Listbox['e23']>>) {
     if (!(row.heading !== null)) return undefined as never
-    return this.$p.disabled || option.disabled === true ? true : undefined
+    return this.isDisabled.value || option.disabled === true ? true : undefined
   }
 
   protected e30(row: Each<ReturnType<Listbox['e15']>>, option: Each<ReturnType<Listbox['e23']>>) {
@@ -752,7 +774,7 @@ export class Listbox {
 
   protected e32(row: Each<ReturnType<Listbox['e15']>>, option: Each<ReturnType<Listbox['e23']>>) {
     if (!(row.heading !== null)) return undefined as never
-    return this.$p.disabled || option.disabled === true ? '' : undefined
+    return this.isDisabled.value || option.disabled === true ? '' : undefined
   }
 
   protected e33(row: Each<ReturnType<Listbox['e15']>>) {
@@ -831,7 +853,7 @@ export class Listbox {
 
   protected e47(row: Each<ReturnType<Listbox['e15']>>, option: Each<ReturnType<Listbox['e41']>>) {
     if (row.heading !== null) return undefined as never
-    return this.$p.disabled || option.disabled === true ? true : undefined
+    return this.isDisabled.value || option.disabled === true ? true : undefined
   }
 
   protected e48(row: Each<ReturnType<Listbox['e15']>>, option: Each<ReturnType<Listbox['e41']>>) {
@@ -846,7 +868,7 @@ export class Listbox {
 
   protected e50(row: Each<ReturnType<Listbox['e15']>>, option: Each<ReturnType<Listbox['e41']>>) {
     if (row.heading !== null) return undefined as never
-    return this.$p.disabled || option.disabled === true ? '' : undefined
+    return this.isDisabled.value || option.disabled === true ? '' : undefined
   }
 
   protected e51(row: Each<ReturnType<Listbox['e15']>>) {
@@ -936,7 +958,7 @@ export class Listbox {
 
   protected e68() {
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled || undefined)
+    return presence(this.isDisabled.value || undefined)
   }
 
   private effect1(): void {
@@ -974,7 +996,7 @@ export class Listbox {
           ...(option.disabled === true ? { disabled: true } : {}),
         })),
         multiple: this.$p.multiple,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
       }),
       actions: {
@@ -1000,6 +1022,27 @@ export class Listbox {
       },
     })
     this.release2 = () => {
+      ran()
+    }
+  }
+
+  private effect3(): void {
+    this.release3?.()
+    const ran = followForm(() => this.list.value, {
+      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+      reset: () => {
+        if (this.$p.multiple)
+          this.commit.value(
+            this.flat.value
+              .filter((option) => this.firstChoice.value.includes(option.value))
+              .map((option) => option.value),
+          )
+        else if (this.firstChoice.value[0] !== undefined)
+          this.select.value(this.firstChoice.value[0])
+        else if (this.chosen.value.length > 0) this.own.value = []
+      },
+    })
+    this.release3 = () => {
       ran()
     }
   }

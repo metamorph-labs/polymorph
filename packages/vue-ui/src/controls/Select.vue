@@ -15,6 +15,7 @@ import {
   Icon,
   agentMember,
   fieldLabelIds,
+  followForm,
   followHighlight,
   returnFocus,
   useDirection,
@@ -101,11 +102,14 @@ const props = withDefaults(defineProps<SelectProps>(), {
 const emit = defineEmits<{ change: [value: string | null] }>()
 const uid = useId()
 const fieldLabels = ref(undefined as string | undefined)
+const first = ref(props.value === undefined ? (props.defaultValue ?? null) : props.value)
+const fieldsetDisabled = ref(false)
 const panel = useTemplateRef<HTMLElement>('panel')
 const scrim = useTemplateRef<HTMLElement>('scrim')
 const sheetPanel = useTemplateRef<HTMLElement>('sheetPanel')
 const trigger = useTemplateRef<HTMLElement>('trigger')
 const phone = useMediaQuery('phone')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const sheeting = computed(() => props.presentation === 'auto' && phone.value)
 const unnamed = computed(() => props.ariaLabel === undefined && props.ariaLabelledby === undefined)
 const emptyChoice = computed(() => ({
@@ -149,7 +153,7 @@ const service = useMachine(
               : ['__polymorph-empty-choice__']
             : [props.defaultValue],
     defaultOpen: props.defaultOpen,
-    disabled: props.disabled,
+    disabled: isDisabled.value,
     invalid: props.invalid,
     positioning: { placement: 'bottom-start' as const, gutter: 2 },
     ids: props.id === undefined ? undefined : { trigger: props.id },
@@ -218,7 +222,7 @@ const effect5 = () => {
         ...(choice.disabled === true ? { disabled: true } : {}),
       })),
       open: api.value.open,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
     }),
     actions: {
       choose: {
@@ -235,6 +239,27 @@ const effect5 = () => {
 }
 onMounted(effect5)
 onBeforeUnmount(() => release5?.())
+let release6: (() => void) | undefined
+const effect6 = () => {
+  release6?.()
+  const ran = followForm(() => trigger.value, {
+    disabled: (held: boolean) => (fieldsetDisabled.value = held),
+    reset: () => {
+      api.value.setValue(
+        first.value === null
+          ? props.emptyOption === undefined
+            ? []
+            : ['__polymorph-empty-choice__']
+          : [first.value],
+      )
+    },
+  })
+  release6 = () => {
+    ran()
+  }
+}
+onMounted(effect6)
+onBeforeUnmount(() => release6?.())
 </script>
 
 <template>
@@ -249,7 +274,7 @@ onBeforeUnmount(() => release5?.())
     :aria-invalid="invalid ? true : undefined"
     :data-size="size"
     :data-invalid="invalid ? '' : undefined"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-placeholder="placeholderShown ? '' : undefined"
     data-member="select"
   >
@@ -269,7 +294,7 @@ onBeforeUnmount(() => release5?.())
         ? ''
         : api.value[0]
     "
-    :disabled="disabled || undefined"
+    :disabled="isDisabled || undefined"
   />
   <Teleport to="body">
     <div v-if="present" v-bind="api.getPositionerProps()">

@@ -17,6 +17,7 @@ import {
   agentMember,
   attributes,
   fieldLabelIds,
+  followForm,
   followHighlight,
   joinSlot,
   mergeParts,
@@ -142,11 +143,15 @@ const invalid = $derived(
     : (joined.passed['invalid'] as typeof invalidOwn),
 )
 let fieldLabels = $state(undefined as string | undefined)
+// svelte-ignore state_referenced_locally
+let first = $state(value === undefined ? (defaultValue ?? null) : value)
+let fieldsetDisabled = $state(false)
 let panel = $state<HTMLElement | null>(null)
 let scrim = $state<HTMLElement | null>(null)
 let sheetPanel = $state<HTMLElement | null>(null)
 let trigger = $state<HTMLElement | null>(null)
 const phone = useMediaQuery('phone')
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const sheeting = $derived(presentation === 'auto' && phone.current)
 const unnamed = $derived(ariaLabel === undefined && ariaLabelledby === undefined)
 const emptyChoice = $derived({
@@ -191,7 +196,7 @@ const service = useMachine(
                 : ['__polymorph-empty-choice__']
               : [defaultValue],
       defaultOpen: defaultOpen,
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
       positioning: { placement: 'bottom-start' as const, gutter: 2 },
       ids: id === undefined ? undefined : { trigger: id },
@@ -261,7 +266,7 @@ const effect5 = () => {
         ...(choice.disabled === true ? { disabled: true } : {}),
       })),
       open: api.open,
-      disabled: disabled,
+      disabled: isDisabled,
     }),
     actions: {
       choose: {
@@ -278,6 +283,27 @@ const effect5 = () => {
 }
 watchEffect(effect5)
 onDestroy(() => release5?.())
+let release6: (() => void) | undefined
+const effect6 = () => {
+  release6?.()
+  const ran = followForm(() => trigger, {
+    disabled: (held: boolean) => (fieldsetDisabled = held),
+    reset: () => {
+      api.setValue(
+        first === null
+          ? emptyOption === undefined
+            ? []
+            : ['__polymorph-empty-choice__']
+          : [first],
+      )
+    },
+  })
+  release6 = () => {
+    ran()
+  }
+}
+watchEffect(effect6)
+onDestroy(() => release6?.())
 </script>
 
 {@render joined.start?.()
@@ -293,7 +319,7 @@ onDestroy(() => release5?.())
     aria-invalid={(invalid) ? true : undefined}
     data-size={size}
     data-invalid={(invalid) ? '' : undefined}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-placeholder={(placeholderShown) ? '' : undefined}
     data-member="select"
     ><span class={styles.value}
@@ -306,7 +332,7 @@ onDestroy(() => release5?.())
       type="hidden"
       {name}
       value={api.value[0] === undefined || api.value[0] === '__polymorph-empty-choice__' ? '' : api.value[0]}
-      disabled={disabled || undefined}
+      disabled={isDisabled || undefined}
   />{/if
   }<Portal
     >{#if present.current

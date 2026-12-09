@@ -20,6 +20,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  followForm,
   mergeParts,
   scope,
   useDirection,
@@ -176,6 +177,17 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
     )
     const showAll = createCell(false)
     const loadMoreAt = createCell(-1)
+    const first = createCell(props.value === undefined ? (props.defaultValue ?? null) : props.value)
+    const firstText = createCell(
+      props.inputValue ??
+        props.options.find(
+          (option) =>
+            option.value === (props.value === undefined ? props.defaultValue : props.value),
+        )?.label ??
+        '',
+    )
+    const fieldsetDisabled = createCell(false)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const sheeting = createDerived(() => props.presentation === 'auto' && phone())
     const say = createDerived(() => ({
       showOptions: 'Show options',
@@ -254,7 +266,7 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
           defaultValue: props.defaultValue == null ? undefined : [props.defaultValue],
           inputValue: props.inputValue,
           defaultOpen: props.defaultOpen,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
           placeholder: props.placeholder,
           allowCustomValue: props.allowsCustomValue,
@@ -293,7 +305,7 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
         ),
     )
     const pressField = createDerived(() => (event: MouseEvent) => {
-      if (event.button !== 0 || props.disabled) return
+      if (event.button !== 0 || isDisabled.value) return
       const target = event.target as HTMLElement
       if (target.closest('button')) return
       if (target !== input.value) {
@@ -303,7 +315,7 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
       if (!api.value.open) api.value.setOpen(true, 'input-click')
     })
     const showClear = createDerived(
-      () => props.clearable && api.value.inputValue !== '' && !props.disabled,
+      () => props.clearable && api.value.inputValue !== '' && !isDisabled.value,
     )
     const showEmpty = createDerived(
       () => api.value.open && !props.loading && shown.value.length === 0,
@@ -378,7 +390,7 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
           })),
           'input-value': api.value.inputValue,
           open: api.value.open,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
         }),
         actions: {
@@ -405,6 +417,22 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
     }
     onMount(effect3)
     onCleanup(() => release3?.())
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
+      const ran = followForm(() => frame.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          api.value.setValue(first.value === null ? [] : [first.value])
+          api.value.setInputValue(firstText.value)
+        },
+      })
+      release4 = () => {
+        ran()
+      }
+    }
+    onMount(effect4)
+    onCleanup(() => release4?.())
     return (
       <>
         {/* field */}
@@ -413,7 +441,7 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
           id={api.value.getControlProps().id}
           data-size={props.size}
           data-state={api.value.open ? 'open' : 'closed'}
-          data-disabled={props.disabled ? '' : undefined}
+          data-disabled={isDisabled.value ? '' : undefined}
           data-invalid={props.invalid ? '' : undefined}
           data-loading={props.loading ? '' : undefined}
           data-sheeting={sheeting.value && api.value.open ? '' : undefined}
@@ -445,7 +473,7 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
               type="hidden"
               name={props.name}
               value={formValue.value}
-              disabled={props.disabled || undefined}
+              disabled={isDisabled.value || undefined}
             />
           ) : null}
           {showClear.value ? (

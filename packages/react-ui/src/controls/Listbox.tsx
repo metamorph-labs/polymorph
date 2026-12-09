@@ -8,6 +8,7 @@ import {
   Icon,
   memberAttr,
   useAgentMember,
+  useFormControl,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/listbox.module.css'
 import { useListboxKeyboard } from './listbox-keyboard'
@@ -112,7 +113,7 @@ export function Listbox(props: ListboxProps) {
     options,
     size = 'md',
     invalid = false,
-    disabled = false,
+    disabled: disabledProp = false,
     name,
     id,
     messages,
@@ -147,6 +148,20 @@ export function Listbox(props: ListboxProps) {
     setOwn([value])
     ;(props.onChange as ((value: string) => void) | undefined)?.(value)
   }
+
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). A form's reset
+  // puts back the choice the list was drawn with, as a person's choice is made, in options order.
+  // A list of one choice drawn with nothing chosen goes back to nothing chosen and reports
+  // nothing, because its `onChange` takes a chosen value and a person never clears the choice.
+  const [first] = useState(() => asList(props.value) ?? asList(props.defaultValue) ?? [])
+  const disabled =
+    useFormControl(listRef, () => {
+      if (multiple)
+        commit(flat.filter((option) => first.includes(option.value)).map((option) => option.value))
+      else if (first[0] !== undefined) select(first[0])
+      else if (chosen.length > 0) setOwn([])
+    }) || disabledProp
+
   const toggle = (value: string) =>
     commit(
       flat

@@ -8,7 +8,7 @@
  */
 import { onDestroy } from 'svelte'
 
-import { Icon, agentMember, joinSlot, watchEffect } from '@polymorph/svelte'
+import { Icon, agentMember, followForm, joinSlot, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/controls/listbox.module.css'
 
 export interface ListboxOption {
@@ -131,7 +131,23 @@ let anchor = $state(null as string | null)
 let typed = $state('')
 let typedAt = $state(0)
 let first = $state(true)
+// svelte-ignore state_referenced_locally
+let firstChoice = $state(
+  (value === undefined
+    ? defaultValue === undefined || defaultValue === null
+      ? []
+      : typeof defaultValue === 'string'
+        ? [defaultValue]
+        : [...defaultValue]
+    : value === null
+      ? []
+      : typeof value === 'string'
+        ? [value]
+        : [...value]) as string[],
+)
+let fieldsetDisabled = $state(false)
 let list = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const said = $derived({ empty: 'No options', ...messages })
 const chosen = $derived(
   value === undefined ? own : value === null ? [] : typeof value === 'string' ? [value] : value,
@@ -156,7 +172,7 @@ const describedBy = $derived(
     .join(' ') || undefined,
 )
 const posted = $derived(multiple ? chosen : [chosen[0] ?? ''])
-const able = $derived((option: ListboxOption) => !disabled && option.disabled !== true)
+const able = $derived((option: ListboxOption) => !isDisabled && option.disabled !== true)
 const commit = $derived((next: string[]) => {
   if (next.length === chosen.length && next.every((each) => chosen.includes(each))) return
   own = next
@@ -417,7 +433,7 @@ const effect2 = () => {
         ...(option.disabled === true ? { disabled: true } : {}),
       })),
       multiple: multiple,
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
     }),
     actions: {
@@ -447,6 +463,26 @@ const effect2 = () => {
 }
 watchEffect(effect2)
 onDestroy(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
+  const ran = followForm(() => list, {
+    disabled: (held: boolean) => (fieldsetDisabled = held),
+    reset: () => {
+      if (multiple)
+        commit(
+          flat.filter((option) => firstChoice.includes(option.value)).map((option) => option.value),
+        )
+      else if (firstChoice[0] !== undefined) select(firstChoice[0])
+      else if (chosen.length > 0) own = []
+    },
+  })
+  release3 = () => {
+    ran()
+  }
+}
+watchEffect(effect3)
+onDestroy(() => release3?.())
 </script>
 
 {@render joined.start?.()
@@ -455,7 +491,7 @@ onDestroy(() => release2?.())
     class={styles.root}
     data-size={size}
     data-invalid={(invalid) ? '' : undefined}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-member="listbox"
     ><ul
       bind:this={list}
@@ -468,8 +504,8 @@ onDestroy(() => release2?.())
       aria-describedby={describedBy}
       aria-required={ariaRequired}
       aria-invalid={(invalid) ? true : undefined}
-      aria-disabled={(disabled) ? true : undefined}
-      tabindex={((empty && !disabled) ? '0' : undefined) as never}
+      aria-disabled={(isDisabled) ? true : undefined}
+      tabindex={((empty && !isDisabled) ? '0' : undefined) as never}
       data-listbox-part="list"
       onfocusin={(event) => { focusIn(event) }}
       onfocusout={(event) => { focusOut(event) }}
@@ -489,10 +525,10 @@ onDestroy(() => release2?.())
                   aria-labelledby={`${uid}-${flat.indexOf(option)}-label`}
                   aria-describedby={option.description === undefined ? undefined : `${uid}-${flat.indexOf(option)}-description`}
                   aria-selected={chosen.includes(option.value)}
-                  aria-disabled={(disabled || option.disabled === true) ? true : undefined}
+                  aria-disabled={(isDisabled || option.disabled === true) ? true : undefined}
                   data-listbox-option={option.value}
                   data-selected={(chosen.includes(option.value)) ? '' : undefined}
-                  data-disabled={(disabled || option.disabled === true) ? '' : undefined}
+                  data-disabled={(isDisabled || option.disabled === true) ? '' : undefined}
                   ><span class={styles.check} aria-hidden="true"
                     >{#if chosen.includes(option.value)}<Icon name="confirm" size="sm" />{/if
                   }</span
@@ -523,10 +559,10 @@ onDestroy(() => release2?.())
               aria-labelledby={`${uid}-${flat.indexOf(option)}-label`}
               aria-describedby={option.description === undefined ? undefined : `${uid}-${flat.indexOf(option)}-description`}
               aria-selected={chosen.includes(option.value)}
-              aria-disabled={(disabled || option.disabled === true) ? true : undefined}
+              aria-disabled={(isDisabled || option.disabled === true) ? true : undefined}
               data-listbox-option={option.value}
               data-selected={(chosen.includes(option.value)) ? '' : undefined}
-              data-disabled={(disabled || option.disabled === true) ? '' : undefined}
+              data-disabled={(isDisabled || option.disabled === true) ? '' : undefined}
               ><span class={styles.check} aria-hidden="true"
                 >{#if chosen.includes(option.value)}<Icon name="confirm" size="sm" />{/if
               }</span
@@ -553,7 +589,7 @@ onDestroy(() => release2?.())
     >{#if empty}<p class={styles.empty} id={`${uid}-empty`}>{said.empty}</p>{/if
     }{#if name !== undefined
       }{#each posted as posting (posting)
-        }<input type="hidden" {name} value={posting} disabled={disabled || undefined}
+        }<input type="hidden" {name} value={posting} disabled={isDisabled || undefined}
       />{/each
     }{/if
   }</div
