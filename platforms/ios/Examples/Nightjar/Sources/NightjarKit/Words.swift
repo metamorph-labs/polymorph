@@ -957,6 +957,7 @@ public struct AuditWords: Sendable {
   public let pages = "Pages of the audit trail"
   public let newer = "Newer"
   public let older = "Older"
+  public let end = "You have reached the oldest entry."
   public let emptyTitle = "No entries match"
   public let emptyBody = "Nothing in the trail has that person, kind or text."
   public let clear = "Clear filters"
