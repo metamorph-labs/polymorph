@@ -1,0 +1,335 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ContactFormView",
+  "purpose": "A new contact, or changes to one, as a sheet: their name, address, company, role, phone and whether they are work or personal.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["SegmentedControlOption", "ErrorSummaryError"],
+    "./Words": ["ContactsWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "ContactsWords"
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "submitLabel",
+      "type": "string"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "onNameChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "nameError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "email",
+      "type": "string"
+    },
+    {
+      "name": "onEmailChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "emailError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "company",
+      "type": "string"
+    },
+    {
+      "name": "onCompanyChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "role",
+      "type": "string"
+    },
+    {
+      "name": "onRoleChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "phone",
+      "type": "string"
+    },
+    {
+      "name": "onPhoneChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "kind",
+      "type": "string"
+    },
+    {
+      "name": "kinds",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onKindChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "hasErrors",
+      "type": "boolean"
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]"
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void"
+    },
+    {
+      "name": "onCancel",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "leadingAction": {
+        "component": "Button",
+        "props": {
+          "variant": "ghost",
+          "tone": "neutral",
+          "label": {
+            "$": "words.cancel"
+          },
+          "onClick": {
+            "$": "onCancel"
+          }
+        }
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "type": "submit",
+          "icon": "confirm",
+          "label": {
+            "$": "submitLabel"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "$when": "hasErrors",
+            "cases": {
+              "true": {
+                "component": "ErrorSummary",
+                "props": {
+                  "title": {
+                    "$": "words.errorsTitle"
+                  },
+                  "errors": {
+                    "$": "errors"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.fieldName"
+              },
+              "id": "name",
+              "required": true,
+              "error": {
+                "$": "nameError"
+              }
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "value": {
+                    "$": "name"
+                  },
+                  "onChange": {
+                    "$": "onNameChange"
+                  },
+                  "placeholder": {
+                    "$": "words.namePlaceholder"
+                  },
+                  "autoComplete": "name"
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.fieldEmail"
+              },
+              "id": "email",
+              "required": true,
+              "error": {
+                "$": "emailError"
+              }
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "type": "email",
+                  "value": {
+                    "$": "email"
+                  },
+                  "onChange": {
+                    "$": "onEmailChange"
+                  },
+                  "placeholder": {
+                    "$": "words.emailPlaceholder"
+                  },
+                  "autoComplete": "email"
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.fieldCompany"
+              },
+              "id": "company"
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "value": {
+                    "$": "company"
+                  },
+                  "onChange": {
+                    "$": "onCompanyChange"
+                  },
+                  "placeholder": {
+                    "$": "words.companyPlaceholder"
+                  },
+                  "autoComplete": "organization"
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.fieldRole"
+              },
+              "id": "role"
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "value": {
+                    "$": "role"
+                  },
+                  "onChange": {
+                    "$": "onRoleChange"
+                  },
+                  "placeholder": {
+                    "$": "words.rolePlaceholder"
+                  },
+                  "autoComplete": "organization-title"
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.fieldPhone"
+              },
+              "id": "phone"
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "type": "tel",
+                  "value": {
+                    "$": "phone"
+                  },
+                  "onChange": {
+                    "$": "onPhoneChange"
+                  },
+                  "placeholder": {
+                    "$": "words.phonePlaceholder"
+                  },
+                  "autoComplete": "tel"
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.kind"
+              },
+              "id": "kind"
+            },
+            "children": [
+              {
+                "component": "SegmentedControl",
+                "props": {
+                  "label": {
+                    "$": "words.kind"
+                  },
+                  "options": {
+                    "$": "kinds"
+                  },
+                  "value": {
+                    "$": "kind"
+                  },
+                  "onChange": {
+                    "$": "onKindChange"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

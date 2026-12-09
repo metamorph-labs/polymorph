@@ -1,0 +1,221 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "RepliesView",
+  "purpose": "What Sorrel adds to mail the person sends: a signature for each address, and the out-of-office reply with its dates and its words.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["DateRange"],
+    "./Words": ["RepliesWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "RepliesWords"
+    },
+    {
+      "name": "workSignature",
+      "type": "string",
+      "doc": "The work signature's first words, or that there is none."
+    },
+    {
+      "name": "personalSignature",
+      "type": "string"
+    },
+    {
+      "name": "onEditWork",
+      "type": "() => void"
+    },
+    {
+      "name": "onEditPersonal",
+      "type": "() => void"
+    },
+    {
+      "name": "away",
+      "type": "boolean"
+    },
+    {
+      "name": "onAwayChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "awayLine",
+      "type": "string"
+    },
+    {
+      "name": "dates",
+      "type": "DateRange | null"
+    },
+    {
+      "name": "onDatesChange",
+      "type": "(value: DateRange | null) => void"
+    },
+    {
+      "name": "replyLine",
+      "type": "string",
+      "doc": "The reply's subject."
+    },
+    {
+      "name": "onEditReply",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      }
+    },
+    "children": [
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.signatures"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.workSignature"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "size": "sm",
+                  "icon": "edit",
+                  "label": {
+                    "$": "words.editWork"
+                  },
+                  "onClick": {
+                    "$": "onEditWork"
+                  }
+                }
+              },
+              "description": {
+                "$": "workSignature"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.personalSignature"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "size": "sm",
+                  "icon": "edit",
+                  "label": {
+                    "$": "words.editPersonal"
+                  },
+                  "onClick": {
+                    "$": "onEditPersonal"
+                  }
+                }
+              },
+              "description": {
+                "$": "personalSignature"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.away"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.awaySwitch"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "checked": {
+                    "$": "away"
+                  },
+                  "onCheckedChange": {
+                    "$": "onAwayChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "awayLine"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.dates"
+              },
+              "control": {
+                "component": "DateRangePicker",
+                "props": {
+                  "locale": "en-GB",
+                  "value": {
+                    "$": "dates"
+                  },
+                  "onChange": {
+                    "$": "onDatesChange"
+                  },
+                  "aria-label": {
+                    "$": "words.dates"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.datesHelp"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.reply"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "size": "sm",
+                  "icon": "edit",
+                  "label": {
+                    "$": "words.replyEdit"
+                  },
+                  "onClick": {
+                    "$": "onEditReply"
+                  }
+                }
+              },
+              "description": {
+                "$": "replyLine"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

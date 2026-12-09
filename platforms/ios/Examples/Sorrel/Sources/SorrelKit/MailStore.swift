@@ -67,7 +67,7 @@ public final class MailStore {
   public let file: SeedFile
   public private(set) var clock: MailClock
   private let storage: URL?
-  private let pace: Pace
+  public let pace: Pace
 
   public private(set) var signedIn = false
   public private(set) var personaId = "maya"

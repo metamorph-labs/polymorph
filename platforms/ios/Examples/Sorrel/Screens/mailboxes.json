@@ -1,0 +1,139 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "MailboxesView",
+  "purpose": "The Mail tab's first screen: every folder with what waits in it, then the labels, for both addresses or one.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps", "SegmentedControlOption"],
+    "./MailboxesStore": ["MailboxRow"],
+    "./Words": ["MailWords"]
+  },
+  "inputs": [
+    { "name": "words", "type": "MailWords", "doc": "The mail screens' words." },
+    { "name": "description", "type": "string", "doc": "What waits in the inbox, in a sentence." },
+    { "name": "account", "type": "string", "doc": "`all`, `work` or `personal`." },
+    { "name": "accounts", "type": "SegmentedControlOption[]" },
+    { "name": "onAccountChange", "type": "(value: string) => void" },
+    { "name": "folders", "type": "MailboxRow[]", "doc": "Every folder, in the product's order." },
+    { "name": "labels", "type": "MailboxRow[]", "doc": "Every label, in the order made." },
+    { "name": "hasLabels", "type": "boolean" },
+    { "name": "emptyState", "type": "EmptyStateProps" },
+    {
+      "name": "onOpen",
+      "type": "(key: string) => void",
+      "doc": "Opens a folder or a label by its row's key."
+    },
+    { "name": "onCompose", "type": "() => void" },
+    { "name": "onRefresh", "type": "() => void", "doc": "Checks for mail." },
+    { "name": "refreshing", "type": "boolean" },
+    { "name": "onRetry", "type": "() => void" }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": { "$": "words.mailboxes" },
+      "description": { "$": "description" },
+      "emptyState": { "$": "emptyState" },
+      "onRetry": { "$": "onRetry" },
+      "onRefresh": { "$": "onRefresh" },
+      "refreshing": { "$": "refreshing" },
+      "refreshLabel": { "$": "words.refresh" },
+      "body": "bare",
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "icon": "edit",
+          "label": { "$": "words.compose" },
+          "onClick": { "$": "onCompose" }
+        }
+      },
+      "filters": {
+        "component": "SegmentedControl",
+        "props": {
+          "label": { "$": "words.account" },
+          "options": { "$": "accounts" },
+          "value": { "$": "account" },
+          "onChange": { "$": "onAccountChange" }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 5 },
+        "children": [
+          {
+            "component": "Card",
+            "props": { "title": { "$": "words.folderList" }, "headingLevel": 2 },
+            "children": [
+              {
+                "component": "List",
+                "props": { "label": { "$": "words.folderList" } },
+                "children": [
+                  {
+                    "$each": "folders",
+                    "as": "row",
+                    "key": "key",
+                    "element": {
+                      "component": "List.Item",
+                      "props": {
+                        "title": { "$": "row.title" },
+                        "meta": { "$": "row.meta" },
+                        "leading": {
+                          "component": "Icon",
+                          "props": { "name": { "$": "row.icon" } }
+                        },
+                        "onSelect": { "$": "onOpen", "with": ["row.key"] }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Card",
+            "props": { "title": { "$": "words.labelList" }, "headingLevel": 2 },
+            "children": [
+              {
+                "$when": "hasLabels",
+                "cases": {
+                  "true": {
+                    "component": "List",
+                    "props": { "label": { "$": "words.labelList" } },
+                    "children": [
+                      {
+                        "$each": "labels",
+                        "as": "row",
+                        "key": "key",
+                        "element": {
+                          "component": "List.Item",
+                          "props": {
+                            "title": { "$": "row.title" },
+                            "meta": { "$": "row.meta" },
+                            "leading": {
+                              "component": "Icon",
+                              "props": { "name": { "$": "row.icon" } }
+                            },
+                            "onSelect": { "$": "onOpen", "with": ["row.key"] }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "false": {
+                    "component": "Text",
+                    "props": { "tone": "secondary" },
+                    "children": [{ "$": "words.noLabels" }]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -29,6 +29,7 @@ let package = Package(
       name: "SorrelKitTests",
       dependencies: [
         "SorrelKit",
+        .product(name: "PolymorphTokens", package: "ios"),
         .product(name: "PolymorphUI", package: "ios"),
       ]
     ),

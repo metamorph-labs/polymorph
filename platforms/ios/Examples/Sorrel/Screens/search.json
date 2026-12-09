@@ -1,0 +1,562 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SearchView",
+  "purpose": "Search over every conversation but the trash: the words, then who it is from, its label, its dates and whether it has a file; the conversations found, newest first.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": [
+      "ComboboxOption",
+      "SelectOptionEntry",
+      "DateRange",
+      "CheckedState",
+      "EmptyStateProps",
+      "ChoiceValue"
+    ],
+    "./Words": ["SearchWords"],
+    "./SearchStore": ["SearchRow", "RecentRow"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "SearchWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Keeps the words among the recent searches."
+    },
+    {
+      "name": "from",
+      "type": "string | null",
+      "doc": "The address the mail is from."
+    },
+    {
+      "name": "people",
+      "type": "ComboboxOption[]"
+    },
+    {
+      "name": "onFromChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "labelId",
+      "type": "string | null"
+    },
+    {
+      "name": "labels",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onLabelChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "dates",
+      "type": "DateRange | null"
+    },
+    {
+      "name": "onDatesChange",
+      "type": "(value: DateRange | null) => void"
+    },
+    {
+      "name": "attachment",
+      "type": "CheckedState"
+    },
+    {
+      "name": "onAttachmentChange",
+      "type": "(checked: CheckedState) => void"
+    },
+    {
+      "name": "filtered",
+      "type": "boolean"
+    },
+    {
+      "name": "onReset",
+      "type": "() => void"
+    },
+    {
+      "name": "asked",
+      "type": "boolean",
+      "doc": "Whether there are words or a filter to search by."
+    },
+    {
+      "name": "hasRecent",
+      "type": "boolean"
+    },
+    {
+      "name": "recents",
+      "type": "RecentRow[]"
+    },
+    {
+      "name": "onRecent",
+      "type": "(query: string) => void"
+    },
+    {
+      "name": "onClearRecent",
+      "type": "() => void"
+    },
+    {
+      "name": "found",
+      "type": "string"
+    },
+    {
+      "name": "terms",
+      "type": "ChoiceValue",
+      "doc": "The words searched for, each marked where it is found."
+    },
+    {
+      "name": "hits",
+      "type": "SearchRow[]"
+    },
+    {
+      "name": "onOpen",
+      "type": "(href: string) => void"
+    },
+    {
+      "name": "hasMore",
+      "type": "boolean"
+    },
+    {
+      "name": "onMore",
+      "type": "() => void"
+    },
+    {
+      "name": "position",
+      "type": "string"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    }
+  ],
+  "root": {
+    "component": "SearchPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "searchLabel": {
+        "$": "words.label"
+      },
+      "stickySearch": true,
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "search": {
+        "component": "SearchInput",
+        "props": {
+          "aria-label": {
+            "$": "words.label"
+          },
+          "placeholder": {
+            "$": "words.placeholder"
+          },
+          "clearLabel": {
+            "$": "words.clear"
+          },
+          "value": {
+            "$": "query"
+          },
+          "onChange": {
+            "$": "onQueryChange"
+          }
+        }
+      },
+      "filters": {
+        "component": "Stack",
+        "props": {
+          "gap": 3
+        },
+        "children": [
+          {
+            "component": "Combobox",
+            "props": {
+              "aria-label": {
+                "$": "words.from"
+              },
+              "placeholder": {
+                "$": "words.fromPlaceholder"
+              },
+              "emptyMessage": {
+                "$": "words.fromEmpty"
+              },
+              "clearable": true,
+              "options": {
+                "$": "people"
+              },
+              "value": {
+                "$": "from"
+              },
+              "onChange": {
+                "$": "onFromChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.label_"
+              },
+              "placeholder": {
+                "$": "words.anyLabel"
+              },
+              "emptyOption": {
+                "$": "words.anyLabel"
+              },
+              "options": {
+                "$": "labels"
+              },
+              "value": {
+                "$": "labelId"
+              },
+              "onChange": {
+                "$": "onLabelChange"
+              }
+            }
+          },
+          {
+            "component": "DateRangePicker",
+            "props": {
+              "aria-label": {
+                "$": "words.dates"
+              },
+              "clearable": true,
+              "locale": "en-GB",
+              "value": {
+                "$": "dates"
+              },
+              "onChange": {
+                "$": "onDatesChange"
+              }
+            }
+          },
+          {
+            "component": "Inline",
+            "props": {
+              "gap": 3,
+              "align": "center",
+              "justify": "between",
+              "wrap": true
+            },
+            "children": [
+              {
+                "component": "Checkbox",
+                "props": {
+                  "label": {
+                    "$": "words.attachment"
+                  },
+                  "checked": {
+                    "$": "attachment"
+                  },
+                  "onCheckedChange": {
+                    "$": "onAttachmentChange"
+                  }
+                }
+              },
+              {
+                "$when": "filtered",
+                "cases": {
+                  "true": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "ghost",
+                      "tone": "neutral",
+                      "size": "sm",
+                      "label": {
+                        "$": "words.reset"
+                      },
+                      "onClick": {
+                        "$": "onReset"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "$when": "asked",
+        "cases": {
+          "false": {
+            "component": "Stack",
+            "props": {
+              "gap": 4
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "gap": 1
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "children": [
+                      {
+                        "$": "words.startTitle"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "size": "sm",
+                      "tone": "secondary"
+                    },
+                    "children": [
+                      {
+                        "$": "words.startDescription"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "$when": "hasRecent",
+                "cases": {
+                  "true": {
+                    "component": "Card",
+                    "props": {
+                      "as": "section",
+                      "title": {
+                        "$": "words.recent"
+                      },
+                      "headingLevel": 2
+                    },
+                    "children": [
+                      {
+                        "component": "Stack",
+                        "props": {
+                          "gap": 3
+                        },
+                        "children": [
+                          {
+                            "component": "List",
+                            "props": {
+                              "label": {
+                                "$": "words.recent"
+                              }
+                            },
+                            "children": [
+                              {
+                                "$each": "recents",
+                                "as": "recent",
+                                "key": "query",
+                                "element": {
+                                  "component": "List.Item",
+                                  "props": {
+                                    "title": {
+                                      "$": "recent.query"
+                                    },
+                                    "leading": {
+                                      "component": "Icon",
+                                      "props": {
+                                        "name": "time",
+                                        "size": "sm"
+                                      }
+                                    },
+                                    "onSelect": {
+                                      "$": "onRecent",
+                                      "with": ["recent.query"]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Inline",
+                            "children": [
+                              {
+                                "component": "Button",
+                                "props": {
+                                  "variant": "ghost",
+                                  "tone": "neutral",
+                                  "size": "sm",
+                                  "label": {
+                                    "$": "words.clearRecent"
+                                  },
+                                  "onClick": {
+                                    "$": "onClearRecent"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "true": {
+            "component": "Stack",
+            "props": {
+              "gap": 4
+            },
+            "children": [
+              {
+                "component": "Text",
+                "props": {
+                  "size": "sm",
+                  "tone": "secondary"
+                },
+                "children": [
+                  {
+                    "$": "found"
+                  }
+                ]
+              },
+              {
+                "$each": "hits",
+                "as": "hit",
+                "key": "id",
+                "element": {
+                  "component": "Card",
+                  "props": {
+                    "as": "article",
+                    "href": {
+                      "$": "hit.href"
+                    },
+                    "label": {
+                      "$": "hit.label"
+                    },
+                    "onNavigate": {
+                      "$": "onOpen"
+                    }
+                  },
+                  "children": [
+                    {
+                      "component": "Stack",
+                      "props": {
+                        "gap": 1
+                      },
+                      "children": [
+                        {
+                          "component": "Inline",
+                          "props": {
+                            "gap": 2,
+                            "align": "center",
+                            "justify": "between"
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "children": [
+                                {
+                                  "component": "Highlight",
+                                  "props": {
+                                    "text": {
+                                      "$": "hit.subject"
+                                    },
+                                    "query": {
+                                      "$": "terms"
+                                    },
+                                    "locale": "en-GB"
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "$when": "hit.attachment",
+                              "cases": {
+                                "true": {
+                                  "component": "Icon",
+                                  "props": {
+                                    "name": "attach",
+                                    "size": "sm",
+                                    "label": {
+                                      "$": "words.hasAttachment"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "size": "sm",
+                            "tone": "secondary"
+                          },
+                          "children": [
+                            {
+                              "$": "hit.line"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "size": "sm",
+                            "lines": 2
+                          },
+                          "children": [
+                            {
+                              "component": "Highlight",
+                              "props": {
+                                "text": {
+                                  "$": "hit.excerpt"
+                                },
+                                "query": {
+                                  "$": "terms"
+                                },
+                                "locale": "en-GB"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "component": "CursorPagination",
+                "props": {
+                  "mode": "append",
+                  "label": {
+                    "$": "words.more"
+                  },
+                  "hasPrevious": false,
+                  "hasNext": {
+                    "$": "hasMore"
+                  },
+                  "onNext": {
+                    "$": "onMore"
+                  },
+                  "position": {
+                    "$": "position"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

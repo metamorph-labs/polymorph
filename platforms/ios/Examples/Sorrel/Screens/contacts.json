@@ -1,0 +1,233 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ContactsView",
+  "purpose": "The people the person writes to, by name, found by a name or a company and narrowed to favourites.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["SegmentedControlOption", "SelectOptionEntry", "EmptyStateProps"],
+    "./Words": ["ContactsWords"],
+    "./ContactsStore": ["ContactRow"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "ContactsWords",
+      "doc": "The contacts screens' words."
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "show",
+      "type": "string",
+      "doc": "`everyone` or `favourites`."
+    },
+    {
+      "name": "shows",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onShowChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "company",
+      "type": "string | null"
+    },
+    {
+      "name": "companies",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onCompanyChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "rows",
+      "type": "ContactRow[]"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "onAdd",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "icon": "add",
+          "label": {
+            "$": "words.add"
+          },
+          "onClick": {
+            "$": "onAdd"
+          }
+        }
+      },
+      "filters": {
+        "component": "Stack",
+        "props": {
+          "gap": 3
+        },
+        "children": [
+          {
+            "component": "SearchInput",
+            "props": {
+              "aria-label": {
+                "$": "words.search"
+              },
+              "placeholder": {
+                "$": "words.search"
+              },
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              }
+            }
+          },
+          {
+            "component": "Inline",
+            "props": {
+              "gap": 3,
+              "align": "center",
+              "wrap": true
+            },
+            "children": [
+              {
+                "component": "SegmentedControl",
+                "props": {
+                  "label": {
+                    "$": "words.show"
+                  },
+                  "options": {
+                    "$": "shows"
+                  },
+                  "value": {
+                    "$": "show"
+                  },
+                  "onChange": {
+                    "$": "onShowChange"
+                  }
+                }
+              },
+              {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.company"
+                  },
+                  "placeholder": {
+                    "$": "words.anyCompany"
+                  },
+                  "emptyOption": {
+                    "$": "words.anyCompany"
+                  },
+                  "options": {
+                    "$": "companies"
+                  },
+                  "value": {
+                    "$": "company"
+                  },
+                  "onChange": {
+                    "$": "onCompanyChange"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "words.table"
+          }
+        },
+        "children": [
+          {
+            "$each": "rows",
+            "as": "row",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "row.name"
+                },
+                "description": {
+                  "$": "row.line"
+                },
+                "meta": {
+                  "$": "row.meta"
+                },
+                "leading": {
+                  "component": "Avatar",
+                  "props": {
+                    "name": {
+                      "$": "row.name"
+                    },
+                    "size": "sm"
+                  }
+                },
+                "trailing": {
+                  "$when": "row.favourite",
+                  "cases": {
+                    "true": {
+                      "component": "Icon",
+                      "props": {
+                        "name": "favorite",
+                        "size": "sm",
+                        "label": {
+                          "$": "words.favourites"
+                        }
+                      }
+                    }
+                  }
+                },
+                "onSelect": {
+                  "$": "onOpen",
+                  "with": ["row.id"]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

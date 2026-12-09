@@ -45,7 +45,7 @@ public struct SignInWords: Sendable {
   public let description =
     "This is a demo, so there is no password. Choose a mailbox to look around in. Nothing you send leaves this phone."
   public let choose = "Mailbox"
-  public let `continue` = "Open the mailbox"
+  public let open = "Open the mailbox"
   public let footer = "Sorrel is a made-up product, built to show Polymorph at work."
   public let tagline = "Work and home mail, in one calm place."
   public func full(_ role: String) -> String { "\(role). A busy mailbox, five months deep." }
@@ -76,6 +76,7 @@ public struct MailWords: Sendable {
 
   public func unread(_ count: Int) -> String { count == 1 ? "1 unread" : "\(count) unread" }
   public func draftsCount(_ count: Int) -> String { count == 1 ? "1 draft" : "\(count) drafts" }
+  public func waiting(_ count: Int) -> String { "\(count) waiting" }
 
   public func inboxDescription(unread: Int, total: Int) -> String {
     if total == 0 { return "Nothing waiting." }
@@ -103,6 +104,13 @@ public struct MailWords: Sendable {
     count > 1 ? "\(people) (\(count))" : people
   }
 
+  public func line(_ head: String, _ text: String) -> String { text.isEmpty ? head : "\(head) · \(text)" }
+  public func draftLine(_ to: String, _ text: String) -> String { text.isEmpty ? to : "\(to) · \(text)" }
+  public func toNames(_ names: String) -> String { "To \(names)" }
+  public let loading = "Loading your mail"
+  public let writeOne = "Write a message"
+  public let moreEnd = "That is everything."
+  public let clearSelection = "Clear the selection"
   public let more = "Show more"
   public let moreLabel = "More conversations"
   public func position(_ shown: Int, _ total: Int) -> String { "Showing \(shown) of \(total)" }
@@ -242,6 +250,14 @@ public struct MailWords: Sendable {
   public let sendNow = "Send now"
   public let cancelSend = "Cancel and edit"
   public let autoReply = "Out-of-office reply"
+  public func messageMore(_ name: String) -> String { "More for the message from \(name)" }
+  public let writeTo = "Write a message"
+  public let notContact = "Not in your contacts"
+  public let retry = "Try again"
+  public let retrying = "Loading the conversation"
+  public let missingLabelTitle = "This label is not here"
+  public let missingLabelBody = "It may have been deleted. Your mail is where you left it."
+  public let threadActions = "Act on this conversation"
   public let failTitle = "This conversation did not load"
   public let failBody = "The connection dropped while the messages were on their way. Nothing is lost."
   public let missingTitle = "This conversation is not here"
@@ -265,6 +281,7 @@ public struct ComposeWords: Sendable {
   public let from = "From"
   public let to = "To"
   public let cc = "Cc"
+  public let addCc = "Add Cc"
   public let subject = "Subject"
   public let subjectPlaceholder = "What is it about?"
   public let body = "Message"
@@ -316,6 +333,10 @@ public struct SearchWords: Sendable {
   public let description = "Every conversation but the ones in the trash."
   public let label = "Search mail"
   public let placeholder = "Subjects, people and messages"
+  public let clear = "Clear the search"
+  public let hasAttachment = "Has attachments"
+  public let more = "More results"
+  public func open(_ subject: String) -> String { "Open “\(subject)”" }
   public let from = "From"
   public let fromPlaceholder = "Anyone"
   public let fromEmpty = "No contact matches."
@@ -422,6 +443,7 @@ public struct ContactsWords: Sendable {
   public let notesPlaceholder =
     "Anything worth remembering: how they like to be reached, who they work with."
   public let notesSaved = "Notes saved"
+  public let saveNotes = "Save notes"
   public func mailWith(_ first: String) -> String { "Mail with \(first)" }
   public func noMail(_ first: String) -> String {
     "You and \(first) have not written to each other yet. Write a message to start."
@@ -484,6 +506,9 @@ public struct SettingsWords: Sendable {
   public let filters = "Filters"
   public let filtersHelp = "Rules that sort new mail as it arrives."
   public let open = "Open"
+  public let openLabels = "Open labels"
+  public let openReplies = "Open signatures and replies"
+  public let openFilters = "Open filters"
   public let demo = "Demo"
   public let reset = "Start again"
   public let resetHelp =
@@ -616,6 +641,9 @@ public struct FiltersWords: Sendable {
   public let remove = "Delete filter"
   public let add = "New filter"
   public let run = "Run on the inbox now"
+  public let stateOn = "On"
+  public let stateOff = "Off"
+  public let enabled = "Sorts new mail"
   public let runHelp = "Sort the conversations already in the inbox by every filter that is on."
   public let list = "Your filters"
   public let newTitle = "New filter"

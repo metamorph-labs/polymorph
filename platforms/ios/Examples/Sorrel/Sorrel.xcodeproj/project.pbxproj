@@ -1,0 +1,353 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+		5E0A11000000000000000001 /* PolymorphUI in Frameworks */ = {isa = PBXBuildFile; productRef = 5E0A11000000000000000002 /* PolymorphUI */; };
+		5E0A11000000000000000003 /* PolymorphTokens in Frameworks */ = {isa = PBXBuildFile; productRef = 5E0A11000000000000000004 /* PolymorphTokens */; };
+
+		5E0A11000000000000000005 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5E0A11000000000000000006 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5E0A11000000000000000007;
+			remoteInfo = Sorrel;
+		};
+
+		5E0A11000000000000000008 /* Sorrel.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sorrel.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5E0A11000000000000000009 /* SorrelUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SorrelUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+
+		5E0A1100000000000000000A /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		5E0A1100000000000000000B /* Sources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		5E0A1100000000000000000C /* Resources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		5E0A1100000000000000000D /* UITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+
+		5E0A1100000000000000000E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5E0A11000000000000000001 /* PolymorphUI in Frameworks */,
+				5E0A11000000000000000003 /* PolymorphTokens in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5E0A1100000000000000000F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		5E0A11000000000000000010 = {
+			isa = PBXGroup;
+			children = (
+				5E0A1100000000000000000A /* App */,
+				5E0A1100000000000000000B /* Sources */,
+				5E0A1100000000000000000C /* Resources */,
+				5E0A1100000000000000000D /* UITests */,
+				5E0A11000000000000000011 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		5E0A11000000000000000011 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				5E0A11000000000000000008 /* Sorrel.app */,
+				5E0A11000000000000000009 /* SorrelUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+
+		5E0A11000000000000000007 /* Sorrel */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5E0A11000000000000000012;
+			buildPhases = (
+				5E0A11000000000000000013 /* Sources */,
+				5E0A1100000000000000000E /* Frameworks */,
+				5E0A11000000000000000014 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5E0A11000000000000000024 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				5E0A1100000000000000000A /* App */,
+				5E0A1100000000000000000B /* Sources */,
+				5E0A1100000000000000000C /* Resources */,
+			);
+			name = Sorrel;
+			packageProductDependencies = (
+				5E0A11000000000000000002 /* PolymorphUI */,
+				5E0A11000000000000000004 /* PolymorphTokens */,
+			);
+			productName = Sorrel;
+			productReference = 5E0A11000000000000000008 /* Sorrel.app */;
+			productType = "com.apple.product-type.application";
+		};
+		5E0A11000000000000000015 /* SorrelUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5E0A11000000000000000016;
+			buildPhases = (
+				5E0A11000000000000000017 /* Sources */,
+				5E0A1100000000000000000F /* Frameworks */,
+				5E0A11000000000000000018 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5E0A11000000000000000019 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				5E0A1100000000000000000D /* UITests */,
+			);
+			name = SorrelUITests;
+			productName = SorrelUITests;
+			productReference = 5E0A11000000000000000009 /* SorrelUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+
+		5E0A11000000000000000006 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2650;
+				TargetAttributes = {
+					5E0A11000000000000000015 = {
+						TestTargetID = 5E0A11000000000000000007;
+					};
+				};
+			};
+			buildConfigurationList = 5E0A1100000000000000001A;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 5E0A11000000000000000010;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				5E0A1100000000000000001B /* XCLocalSwiftPackageReference "../.." */,
+				5E0A11000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 5E0A11000000000000000011 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				5E0A11000000000000000007 /* Sorrel */,
+				5E0A11000000000000000015 /* SorrelUITests */,
+			);
+		};
+
+		5E0A11000000000000000014 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5E0A11000000000000000013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5E0A11000000000000000018 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5E0A11000000000000000017 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		5E0A11000000000000000019 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 5E0A11000000000000000007 /* Sorrel */;
+			targetProxy = 5E0A11000000000000000005 /* PBXContainerItemProxy */;
+		};
+		5E0A11000000000000000024 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 5E0A11000000000000000023 /* plugin:PolymorphLint */;
+		};
+
+		5E0A1100000000000000001C /* project:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				ENABLE_TESTABILITY = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+			};
+			name = Debug;
+		};
+		5E0A1100000000000000001D /* project:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		5E0A1100000000000000001E /* app:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Sorrel;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.sorrel;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		5E0A1100000000000000001F /* app:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Sorrel;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.sorrel;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		5E0A11000000000000000020 /* uit:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.sorrel.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Sorrel;
+			};
+			name = Debug;
+		};
+		5E0A11000000000000000021 /* uit:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.sorrel.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Sorrel;
+			};
+			name = Release;
+		};
+
+		5E0A1100000000000000001A /* Build configuration list for PBXProject "Sorrel" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5E0A1100000000000000001C /* Debug */,
+				5E0A1100000000000000001D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5E0A11000000000000000012 /* Build configuration list for PBXNativeTarget "Sorrel" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5E0A1100000000000000001E /* Debug */,
+				5E0A1100000000000000001F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		5E0A11000000000000000016 /* Build configuration list for PBXNativeTarget "SorrelUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5E0A11000000000000000020 /* Debug */,
+				5E0A11000000000000000021 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		5E0A1100000000000000001B /* XCLocalSwiftPackageReference "../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+		5E0A11000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Lint;
+		};
+
+		5E0A11000000000000000002 /* PolymorphUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5E0A1100000000000000001B /* XCLocalSwiftPackageReference "../.." */;
+			productName = PolymorphUI;
+		};
+		5E0A11000000000000000004 /* PolymorphTokens */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5E0A1100000000000000001B /* XCLocalSwiftPackageReference "../.." */;
+			productName = PolymorphTokens;
+		};
+		5E0A11000000000000000023 /* plugin:PolymorphLint */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5E0A11000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */;
+			productName = "plugin:PolymorphLint";
+		};
+	};
+	rootObject = 5E0A11000000000000000006 /* Project object */;
+}

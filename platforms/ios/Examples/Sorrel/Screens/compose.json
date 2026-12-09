@@ -1,0 +1,509 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ComposeView",
+  "purpose": "Writing a message, as a sheet: the address it goes from, the people it goes to, the subject, the text and the files it carries, then Send or Send later.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": [
+      "SelectOptionEntry",
+      "MultiSelectOption",
+      "MenuEntry",
+      "ErrorSummaryError"
+    ],
+    "./Words": ["ComposeWords"],
+    "./ComposeStore": ["ComposeFile"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "ComposeWords",
+      "doc": "The composer's words."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "doc": "New message, Reply, Forward, or the draft's subject."
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "from",
+      "type": "string | null",
+      "doc": "`work` or `personal`."
+    },
+    {
+      "name": "froms",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onFromChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "people",
+      "type": "MultiSelectOption[]",
+      "doc": "Every contact, as a choice by address."
+    },
+    {
+      "name": "to",
+      "type": "string[]",
+      "doc": "The addresses it goes to."
+    },
+    {
+      "name": "onToChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "toError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "cc",
+      "type": "string[]"
+    },
+    {
+      "name": "onCcChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "showCc",
+      "type": "boolean",
+      "doc": "Whether the Cc field is shown: it is once it holds someone or is asked for."
+    },
+    {
+      "name": "onShowCc",
+      "type": "() => void"
+    },
+    {
+      "name": "validate",
+      "type": "(value: string) => string | undefined",
+      "doc": "An address typed in full, tidied, or nothing."
+    },
+    {
+      "name": "subject",
+      "type": "string"
+    },
+    {
+      "name": "onSubjectChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "subjectError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "body",
+      "type": "string",
+      "doc": "The text, paragraphs apart by a blank line."
+    },
+    {
+      "name": "onBodyChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "files",
+      "type": "ComposeFile[]",
+      "doc": "The files it carries."
+    },
+    {
+      "name": "hasFiles",
+      "type": "boolean"
+    },
+    {
+      "name": "onRemoveFile",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "hasProblems",
+      "type": "boolean"
+    },
+    {
+      "name": "problems",
+      "type": "ErrorSummaryError[]"
+    },
+    {
+      "name": "sendEntries",
+      "type": "MenuEntry[]",
+      "doc": "The other way to send: later."
+    },
+    {
+      "name": "onSend",
+      "type": "() => void"
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "doc": "Closes the sheet; the draft keeps what is written."
+    },
+    {
+      "name": "discarding",
+      "type": "boolean",
+      "doc": "Whether the discard confirmation is open."
+    },
+    {
+      "name": "onDiscardingChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onDiscard",
+      "type": "() => void"
+    },
+    {
+      "name": "onConfirmDiscard",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onSubmit": {
+        "$": "onSend"
+      },
+      "leadingAction": {
+        "component": "Button",
+        "props": {
+          "variant": "ghost",
+          "tone": "neutral",
+          "icon": "close",
+          "label": {
+            "$": "words.close"
+          },
+          "onClick": {
+            "$": "onClose"
+          }
+        }
+      },
+      "actions": {
+        "component": "Inline",
+        "props": {
+          "gap": 2,
+          "wrap": true
+        },
+        "children": [
+          {
+            "component": "ConfirmDialog",
+            "props": {
+              "open": {
+                "$": "discarding"
+              },
+              "onOpenChange": {
+                "$": "onDiscardingChange"
+              },
+              "title": {
+                "$": "words.discardTitle"
+              },
+              "description": {
+                "$": "words.discardBody"
+              },
+              "confirmLabel": {
+                "$": "words.discardConfirm"
+              },
+              "cancelLabel": {
+                "$": "words.discardCancel"
+              },
+              "tone": "danger",
+              "onConfirm": {
+                "$": "onConfirmDiscard"
+              },
+              "trigger": {
+                "component": "Button",
+                "props": {
+                  "variant": "ghost",
+                  "tone": "danger",
+                  "icon": "delete",
+                  "label": {
+                    "$": "words.discard"
+                  },
+                  "onClick": {
+                    "$": "onDiscard"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SplitButton",
+            "props": {
+              "label": {
+                "$": "words.send"
+              },
+              "icon": "send",
+              "menuLabel": {
+                "$": "words.sendMenu"
+              },
+              "entries": {
+                "$": "sendEntries"
+              },
+              "onClick": {
+                "$": "onSend"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "$when": "hasProblems",
+            "cases": {
+              "true": {
+                "component": "ErrorSummary",
+                "props": {
+                  "title": {
+                    "$": "words.problemsTitle"
+                  },
+                  "errors": {
+                    "$": "problems"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.from"
+              },
+              "id": "from"
+            },
+            "children": [
+              {
+                "component": "Select",
+                "props": {
+                  "options": {
+                    "$": "froms"
+                  },
+                  "value": {
+                    "$": "from"
+                  },
+                  "onChange": {
+                    "$": "onFromChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.to"
+              },
+              "id": "to",
+              "error": {
+                "$": "toError"
+              }
+            },
+            "children": [
+              {
+                "component": "MultiSelect",
+                "props": {
+                  "options": {
+                    "$": "people"
+                  },
+                  "value": {
+                    "$": "to"
+                  },
+                  "onChange": {
+                    "$": "onToChange"
+                  },
+                  "allowCustom": true,
+                  "validate": {
+                    "$": "validate"
+                  },
+                  "placeholder": {
+                    "$": "words.recipientPlaceholder"
+                  },
+                  "emptyMessage": {
+                    "$": "words.noMatch"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "$when": "showCc",
+            "cases": {
+              "true": {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.cc"
+                  },
+                  "id": "cc"
+                },
+                "children": [
+                  {
+                    "component": "MultiSelect",
+                    "props": {
+                      "options": {
+                        "$": "people"
+                      },
+                      "value": {
+                        "$": "cc"
+                      },
+                      "onChange": {
+                        "$": "onCcChange"
+                      },
+                      "allowCustom": true,
+                      "validate": {
+                        "$": "validate"
+                      },
+                      "placeholder": {
+                        "$": "words.recipientPlaceholder"
+                      },
+                      "emptyMessage": {
+                        "$": "words.noMatch"
+                      }
+                    }
+                  }
+                ]
+              },
+              "false": {
+                "component": "Inline",
+                "children": [
+                  {
+                    "component": "Button",
+                    "props": {
+                      "variant": "ghost",
+                      "tone": "neutral",
+                      "size": "sm",
+                      "icon": "add",
+                      "label": {
+                        "$": "words.addCc"
+                      },
+                      "onClick": {
+                        "$": "onShowCc"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.subject"
+              },
+              "id": "subject",
+              "error": {
+                "$": "subjectError"
+              }
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "value": {
+                    "$": "subject"
+                  },
+                  "onChange": {
+                    "$": "onSubjectChange"
+                  },
+                  "placeholder": {
+                    "$": "words.subjectPlaceholder"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.body"
+              },
+              "id": "body"
+            },
+            "children": [
+              {
+                "component": "Textarea",
+                "props": {
+                  "value": {
+                    "$": "body"
+                  },
+                  "onChange": {
+                    "$": "onBodyChange"
+                  },
+                  "placeholder": {
+                    "$": "words.bodyPlaceholder"
+                  },
+                  "rows": 10,
+                  "autosize": true
+                }
+              }
+            ]
+          },
+          {
+            "$when": "hasFiles",
+            "cases": {
+              "true": {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.attachments"
+                  },
+                  "id": "files"
+                },
+                "children": [
+                  {
+                    "component": "Inline",
+                    "props": {
+                      "gap": 2,
+                      "wrap": true
+                    },
+                    "children": [
+                      {
+                        "$each": "files",
+                        "as": "file",
+                        "key": "id",
+                        "element": {
+                          "component": "AttachmentChip",
+                          "props": {
+                            "name": {
+                              "$": "file.name"
+                            },
+                            "size": {
+                              "$": "file.size"
+                            },
+                            "icon": {
+                              "$": "file.icon"
+                            },
+                            "removeLabel": {
+                              "$": "file.removeLabel"
+                            },
+                            "onRemove": {
+                              "$": "onRemoveFile",
+                              "with": ["file.id"]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
