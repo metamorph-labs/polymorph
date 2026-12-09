@@ -22,6 +22,7 @@ export const definition: ElementDefinition = {
     invalid: 'boolean',
     label: 'string',
     mode: 'string',
+    name: 'string',
     options: 'json',
     value: { union: [], string: true, json: true },
   },
@@ -43,6 +44,7 @@ export type PolyChoiceCardElement = MemberElement<
   | 'invalid'
   | 'label'
   | 'mode'
+  | 'name'
   | 'options'
   | 'value'
 >

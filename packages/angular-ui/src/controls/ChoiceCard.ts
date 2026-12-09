@@ -16,6 +16,8 @@ import {
   derived,
   elementList,
   elementRef,
+  fieldValue,
+  followForm,
   mountEffect,
   presence,
   roveRadio,
@@ -65,6 +67,11 @@ export interface ChoiceCardProps {
    */
   label: string
   mode: 'single' | 'multiple'
+  /**
+   * Posts the choice under this name: the chosen value in the single mode, or an empty string
+   * while nothing is chosen, and each chosen value, in options order, in the multiple mode.
+   */
+  name?: string
   /**
    * Items render from data (Radio's law).
    */
@@ -138,64 +145,76 @@ size="md"
 ><pm-icon
 name="confirm"
 size="md"
-></pm-icon></span>}</label>}</div>} @else {<!-- root -->
+></pm-icon></span>}</label>}
+@if (e37()) {@for (posting of e38(); track e39(posting)) {<input
+type="hidden"
+[attr.name]="e40()"
+[value]="e41(posting)"
+[attr.disabled]="e42()"
+/>}}</div>} @else {<!-- root -->
 <div
-[attr.class]="e37()"
+[attr.class]="e43()"
 role="group"
-[attr.aria-label]="e38()"
-[attr.id]="e39()"
-[attr.aria-labelledby]="e40()"
-[attr.aria-describedby]="e41()"
-[attr.aria-required]="e42()"
-[attr.aria-invalid]="e43()"
-[attr.data-invalid]="e44()"
-[attr.data-columns]="e45()"
-[attr.data-disabled]="e46()"
+[attr.aria-label]="e44()"
+[attr.id]="e45()"
+[attr.aria-labelledby]="e46()"
+[attr.aria-describedby]="e47()"
+[attr.aria-required]="e48()"
+[attr.aria-invalid]="e49()"
+[attr.data-invalid]="e50()"
+[attr.data-columns]="e51()"
+[attr.data-disabled]="e52()"
 data-member="choice-card"
 [pmRef]="grid"
->@for (option of e47(); track e48(option); let index = $index) {<!-- option -->
+>@for (option of e53(); track e54(option); let index = $index) {<!-- option -->
 <label
-[attr.class]="e49()"
-[attr.data-state]="e50(option)"
-[attr.data-disabled]="e51(option)"
+[attr.class]="e55()"
+[attr.data-state]="e56(option)"
+[attr.data-disabled]="e57(option)"
 ><!-- card -->
 <button
-[attr.class]="e52()"
+[attr.class]="e58()"
 type="button"
 role="checkbox"
-[attr.value]="e53(option)"
-[attr.aria-checked]="e54(option)"
-[attr.disabled]="e55(option)"
-[attr.aria-labelledby]="e56(index)"
-[attr.aria-describedby]="e57(option, index)"
-[attr.data-state]="e50(option)"
-[attr.data-disabled]="e51(option)"
+[attr.value]="e59(option)"
+[attr.aria-checked]="e60(option)"
+[attr.disabled]="e61(option)"
+[attr.aria-labelledby]="e62(index)"
+[attr.aria-describedby]="e63(option, index)"
+[attr.data-state]="e56(option)"
+[attr.data-disabled]="e57(option)"
 (click)="h3(option)"
 (keydown)="h4($event)"
 ></button>
-@if (e58(option)) {<span
-[attr.class]="e59(option)"
+@if (e64(option)) {<span
+[attr.class]="e65(option)"
 ><pm-icon
-[name]="e60(option)"
+[name]="e66(option)"
 size="md"
 ></pm-icon></span>}
 <span
-[attr.class]="e61()"
-[attr.id]="e56(index)"
->{{ e62(option) }}</span>
-@if (e63(option)) {<span
-[attr.class]="e64(option)"
-[attr.id]="e65(option, index)"
->{{ e66(option) }}</span>}
-@if (e67(option)) {<span
-[attr.class]="e68(option)"
-[attr.data-state]="e69(option)"
-[attr.data-value]="e70(option)"
+[attr.class]="e67()"
+[attr.id]="e62(index)"
+>{{ e68(option) }}</span>
+@if (e69(option)) {<span
+[attr.class]="e70(option)"
+[attr.id]="e71(option, index)"
+>{{ e72(option) }}</span>}
+@if (e73(option)) {<span
+[attr.class]="e74(option)"
+[attr.data-state]="e75(option)"
+[attr.data-value]="e76(option)"
 [pmRef]="glyphs"
 ><pm-icon
 name="confirm"
 size="md"
-></pm-icon></span>}</label>}</div>}`,
+></pm-icon></span>}</label>}
+@if (e77()) {@for (posting of e78(); track e79(posting)) {<input
+type="hidden"
+[attr.name]="e80()"
+[value]="e81(posting)"
+[attr.disabled]="e82()"
+/>}}</div>}`,
 })
 export class ChoiceCard {
   static readonly controlKind = 'group'
@@ -245,6 +264,11 @@ export class ChoiceCard {
   readonly label = input.required<ChoiceCardProps['label']>()
   readonly mode = input.required<ChoiceCardProps['mode']>()
   /**
+   * Posts the choice under this name: the chosen value in the single mode, or an empty string
+   * while nothing is chosen, and each chosen value, in options order, in the multiple mode.
+   */
+  readonly name = input<ChoiceCardProps['name']>(undefined)
+  /**
    * Items render from data (Radio's law).
    */
   readonly options = input.required<ChoiceCardProps['options']>()
@@ -264,6 +288,7 @@ export class ChoiceCard {
       invalid: () => this.invalid(),
       label: () => this.label(),
       mode: () => this.mode(),
+      name: () => this.name(),
       options: () => this.options(),
       value: () => this.value(),
     },
@@ -276,8 +301,22 @@ export class ChoiceCard {
   protected readonly multipleMirror = cell(() =>
     this.$p.mode === 'multiple' ? ((this.$p.defaultValue as string[] | undefined) ?? []) : [],
   )
+  protected readonly firstChosen = cell(() =>
+    this.$p.mode === 'single'
+      ? ((this.$p.value ?? this.$p.defaultValue) as string | undefined)
+      : undefined,
+  )
+  protected readonly firstChecked = cell(() =>
+    this.$p.mode === 'multiple'
+      ? (((this.$p.value ?? this.$p.defaultValue) as string[] | undefined) ?? [])
+      : ([] as string[]),
+  )
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly glyphs = elementList<HTMLElement>()
   protected readonly grid = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly chosen = derived(() =>
     this.$p.mode === 'single'
       ? ((this.$p.value as string | undefined) ?? this.singleMirror.value)
@@ -297,19 +336,25 @@ export class ChoiceCard {
   protected readonly stop = derived(
     () =>
       this.chosen.value ??
-      this.$p.options.find((option) => !(this.$p.disabled || option.disabled === true))?.value,
+      this.$p.options.find((option) => !(this.isDisabled.value || option.disabled === true))?.value,
   )
   protected readonly select = derived(
-    () => (next: string) =>
+    () => (next: string | undefined) =>
       next !== this.chosen.value &&
-      ((this.singleMirror.value = next), this.$.emit(this.onChange, 'onChange', next), true),
+      ((this.singleMirror.value = next),
+      this.$.emit(this.onChange, 'onChange', next ?? null),
+      true),
+  )
+  protected readonly commit = derived(
+    () => (next: string[]) =>
+      next.length === this.checkedValues.value.length &&
+      next.every((each) => this.checkedValues.value.includes(each))
+        ? undefined
+        : ((this.multipleMirror.value = next), this.$.emit(this.onChange, 'onChange', next)),
   )
   protected readonly toggle = derived(
     () => (optionValue: string, checked: boolean) =>
-      ((next: string[]) => (
-        (this.multipleMirror.value = next),
-        this.$.emit(this.onChange, 'onChange', next)
-      ))(
+      this.commit.value(
         this.$p.options
           .filter((option) =>
             option.value === optionValue
@@ -321,19 +366,22 @@ export class ChoiceCard {
   )
   protected readonly chooseAll = derived(
     () => (chosen: readonly string[]) =>
-      ((next: string[]) =>
-        next.length === this.checkedValues.value.length &&
-        next.every((each) => this.checkedValues.value.includes(each))
-          ? undefined
-          : ((this.multipleMirror.value = next), this.$.emit(this.onChange, 'onChange', next)))(
+      this.commit.value(
         this.$p.options
           .filter((option) =>
-            this.$p.disabled || option.disabled === true
+            this.isDisabled.value || option.disabled === true
               ? this.checkedValues.value.includes(option.value)
               : chosen.includes(option.value),
           )
           .map((option) => option.value),
       ),
+  )
+  protected readonly posted = derived(() =>
+    this.$p.mode === 'single'
+      ? [this.chosen.value ?? '']
+      : this.$p.options
+          .filter((option) => this.checkedValues.value.includes(option.value))
+          .map((option) => option.value),
   )
   protected readonly glyphPresent = setup(() =>
     useKeyedPresence(
@@ -348,10 +396,13 @@ export class ChoiceCard {
     ),
   )
   private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1() {
@@ -405,7 +456,7 @@ export class ChoiceCard {
 
   protected e11() {
     if (!(this.$p.mode === 'single')) return undefined as never
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   e12() {
@@ -429,7 +480,7 @@ export class ChoiceCard {
 
   protected e16(option: Each<ReturnType<ChoiceCard['e12']>>) {
     if (!(this.$p.mode === 'single')) return undefined as never
-    return this.$p.disabled || option.disabled === true ? '' : undefined
+    return this.isDisabled.value || option.disabled === true ? '' : undefined
   }
 
   protected e17() {
@@ -449,7 +500,7 @@ export class ChoiceCard {
 
   protected e20(option: Each<ReturnType<ChoiceCard['e12']>>) {
     if (!(this.$p.mode === 'single')) return undefined as never
-    return presence(this.$p.disabled || option.disabled === true)
+    return presence(this.isDisabled.value || option.disabled === true)
   }
 
   protected e21(index: number) {
@@ -553,110 +604,143 @@ export class ChoiceCard {
   }
 
   protected e37() {
-    if (this.$p.mode === 'single') return undefined as never
-    return styles.grid
+    if (!(this.$p.mode === 'single')) return undefined as never
+    return this.$p.name !== undefined
   }
 
-  protected e38() {
-    if (this.$p.mode === 'single') return undefined as never
-    return this.$p.label
+  e38() {
+    if (!(this.$p.mode === 'single')) return undefined as never
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return this.posted.value
   }
 
-  protected e39() {
-    if (this.$p.mode === 'single') return undefined as never
-    return this.$p.id
+  protected e39(posting: Each<ReturnType<ChoiceCard['e38']>>) {
+    return posting
   }
 
   protected e40() {
-    if (this.$p.mode === 'single') return undefined as never
-    return this.$p['aria-labelledby']
+    if (!(this.$p.mode === 'single')) return undefined as never
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return this.$p.name
   }
 
-  protected e41() {
-    if (this.$p.mode === 'single') return undefined as never
-    return this.$p['aria-describedby']
+  protected e41(posting: Each<ReturnType<ChoiceCard['e38']>>) {
+    if (!(this.$p.mode === 'single')) return undefined as never
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return fieldValue(posting)
   }
 
   protected e42() {
-    if (this.$p.mode === 'single') return undefined as never
-    return this.$p['aria-required']
+    if (!(this.$p.mode === 'single')) return undefined as never
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return presence(this.isDisabled.value)
   }
 
   protected e43() {
     if (this.$p.mode === 'single') return undefined as never
-    return this.$p.invalid ? true : undefined
+    return styles.grid
   }
 
   protected e44() {
     if (this.$p.mode === 'single') return undefined as never
-    return this.$p.invalid ? '' : undefined
+    return this.$p.label
   }
 
   protected e45() {
     if (this.$p.mode === 'single') return undefined as never
-    return String(this.$p.columns)
+    return this.$p.id
   }
 
   protected e46() {
     if (this.$p.mode === 'single') return undefined as never
-    return this.$p.disabled ? '' : undefined
+    return this.$p['aria-labelledby']
   }
 
-  e47() {
+  protected e47() {
     if (this.$p.mode === 'single') return undefined as never
-    return this.$p.options
+    return this.$p['aria-describedby']
   }
 
-  protected e48(option: Each<ReturnType<ChoiceCard['e47']>>) {
-    return option.value
+  protected e48() {
+    if (this.$p.mode === 'single') return undefined as never
+    return this.$p['aria-required']
   }
 
   protected e49() {
     if (this.$p.mode === 'single') return undefined as never
-    return styles.option
+    return this.$p.invalid ? true : undefined
   }
 
-  protected e50(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e50() {
     if (this.$p.mode === 'single') return undefined as never
-    return this.isChecked.value(option.value) ? 'checked' : 'unchecked'
+    return this.$p.invalid ? '' : undefined
   }
 
-  protected e51(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e51() {
     if (this.$p.mode === 'single') return undefined as never
-    return this.$p.disabled || option.disabled === true ? '' : undefined
+    return String(this.$p.columns)
   }
 
   protected e52() {
     if (this.$p.mode === 'single') return undefined as never
+    return this.isDisabled.value ? '' : undefined
+  }
+
+  e53() {
+    if (this.$p.mode === 'single') return undefined as never
+    return this.$p.options
+  }
+
+  protected e54(option: Each<ReturnType<ChoiceCard['e53']>>) {
+    return option.value
+  }
+
+  protected e55() {
+    if (this.$p.mode === 'single') return undefined as never
+    return styles.option
+  }
+
+  protected e56(option: Each<ReturnType<ChoiceCard['e53']>>) {
+    if (this.$p.mode === 'single') return undefined as never
+    return this.isChecked.value(option.value) ? 'checked' : 'unchecked'
+  }
+
+  protected e57(option: Each<ReturnType<ChoiceCard['e53']>>) {
+    if (this.$p.mode === 'single') return undefined as never
+    return this.isDisabled.value || option.disabled === true ? '' : undefined
+  }
+
+  protected e58() {
+    if (this.$p.mode === 'single') return undefined as never
     return styles.control
   }
 
-  protected e53(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e59(option: Each<ReturnType<ChoiceCard['e53']>>) {
     if (this.$p.mode === 'single') return undefined as never
     return option.value
   }
 
-  protected e54(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e60(option: Each<ReturnType<ChoiceCard['e53']>>) {
     if (this.$p.mode === 'single') return undefined as never
     return this.isChecked.value(option.value)
   }
 
-  protected e55(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e61(option: Each<ReturnType<ChoiceCard['e53']>>) {
     if (this.$p.mode === 'single') return undefined as never
-    return presence(this.$p.disabled || option.disabled === true)
+    return presence(this.isDisabled.value || option.disabled === true)
   }
 
-  protected e56(index: number) {
+  protected e62(index: number) {
     if (this.$p.mode === 'single') return undefined as never
     return `${this.uid}-option-${index}-label`
   }
 
-  protected e57(option: Each<ReturnType<ChoiceCard['e47']>>, index: number) {
+  protected e63(option: Each<ReturnType<ChoiceCard['e53']>>, index: number) {
     if (this.$p.mode === 'single') return undefined as never
     return option.description !== undefined ? `${this.uid}-option-${index}-description` : undefined
   }
 
-  protected h3(option: Each<ReturnType<ChoiceCard['e47']>>): void {
+  protected h3(option: Each<ReturnType<ChoiceCard['e53']>>): void {
     if (this.$p.mode === 'single') return
     this.toggle.value(option.value, !this.isChecked.value(option.value))
   }
@@ -668,77 +752,110 @@ export class ChoiceCard {
     }
   }
 
-  protected e58(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e64(option: Each<ReturnType<ChoiceCard['e53']>>) {
     if (this.$p.mode === 'single') return undefined as never
     return option.icon !== undefined
   }
 
-  protected e59(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e65(option: Each<ReturnType<ChoiceCard['e53']>>) {
     if (this.$p.mode === 'single') return undefined as never
     if (!(option.icon !== undefined)) return undefined as never
     return styles.icon
   }
 
-  protected e60(option: Each<ReturnType<ChoiceCard['e47']>>): IconProps['name'] {
+  protected e66(option: Each<ReturnType<ChoiceCard['e53']>>): IconProps['name'] {
     if (this.$p.mode === 'single') return undefined as never
     if (!(option.icon !== undefined)) return undefined as never
     return option.icon
   }
 
-  protected e61() {
+  protected e67() {
     if (this.$p.mode === 'single') return undefined as never
     return styles.label
   }
 
-  protected e62(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e68(option: Each<ReturnType<ChoiceCard['e53']>>) {
     if (this.$p.mode === 'single') return undefined as never
     return option.label
   }
 
-  protected e63(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e69(option: Each<ReturnType<ChoiceCard['e53']>>) {
     if (this.$p.mode === 'single') return undefined as never
     return option.description !== undefined
   }
 
-  protected e64(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e70(option: Each<ReturnType<ChoiceCard['e53']>>) {
     if (this.$p.mode === 'single') return undefined as never
     if (!(option.description !== undefined)) return undefined as never
     return styles.description
   }
 
-  protected e65(option: Each<ReturnType<ChoiceCard['e47']>>, index: number) {
+  protected e71(option: Each<ReturnType<ChoiceCard['e53']>>, index: number) {
     if (this.$p.mode === 'single') return undefined as never
     if (!(option.description !== undefined)) return undefined as never
     return `${this.uid}-option-${index}-description`
   }
 
-  protected e66(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e72(option: Each<ReturnType<ChoiceCard['e53']>>) {
     if (this.$p.mode === 'single') return undefined as never
     if (!(option.description !== undefined)) return undefined as never
     return option.description
   }
 
-  protected e67(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e73(option: Each<ReturnType<ChoiceCard['e53']>>) {
     if (this.$p.mode === 'single') return undefined as never
     return this.glyphPresent.value().has(option.value)
   }
 
-  protected e68(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e74(option: Each<ReturnType<ChoiceCard['e53']>>) {
     if (this.$p.mode === 'single') return undefined as never
     if (!this.glyphPresent.value().has(option.value)) return undefined as never
     return styles.glyph
   }
 
-  protected e69(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e75(option: Each<ReturnType<ChoiceCard['e53']>>) {
     if (this.$p.mode === 'single') return undefined as never
     if (!this.glyphPresent.value().has(option.value)) return undefined as never
     return this.isChecked.value(option.value) ? 'checked' : 'unchecked'
   }
 
-  protected e70(option: Each<ReturnType<ChoiceCard['e47']>>) {
+  protected e76(option: Each<ReturnType<ChoiceCard['e53']>>) {
     if (this.$p.mode === 'single') return undefined as never
     if (!this.glyphPresent.value().has(option.value)) return undefined as never
     return option.value
+  }
+
+  protected e77() {
+    if (this.$p.mode === 'single') return undefined as never
+    return this.$p.name !== undefined
+  }
+
+  e78() {
+    if (this.$p.mode === 'single') return undefined as never
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return this.posted.value
+  }
+
+  protected e79(posting: Each<ReturnType<ChoiceCard['e78']>>) {
+    return posting
+  }
+
+  protected e80() {
+    if (this.$p.mode === 'single') return undefined as never
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return this.$p.name
+  }
+
+  protected e81(posting: Each<ReturnType<ChoiceCard['e78']>>) {
+    if (this.$p.mode === 'single') return undefined as never
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return fieldValue(posting)
+  }
+
+  protected e82() {
+    if (this.$p.mode === 'single') return undefined as never
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return presence(this.isDisabled.value)
   }
 
   private effect1(): void {
@@ -759,7 +876,7 @@ export class ChoiceCard {
           ...(option.disabled === true ? { disabled: true } : {}),
         })),
         mode: this.$p.mode,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
       }),
       actions: {
         choose: {
@@ -776,6 +893,21 @@ export class ChoiceCard {
       },
     })
     this.release1 = () => {
+      ran()
+    }
+  }
+
+  private effect2(): void {
+    this.release2?.()
+    const ran = followForm(() => this.grid.value, {
+      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+      reset: () => {
+        this.$p.mode === 'single'
+          ? this.select.value(this.firstChosen.value)
+          : this.commit.value(this.firstChecked.value)
+      },
+    })
+    this.release2 = () => {
       ran()
     }
   }

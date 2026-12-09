@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 
-import { Icon, agentMember, roveRadio, type IconRole } from '@polymorph/vue'
+import { Icon, agentMember, followForm, roveRadio, type IconRole } from '@polymorph/vue'
 import { useKeyedPresence } from '@polymorph/vue/motion'
 import styles from '@polymorph/recipes/controls/choice-card.module.css'
 
@@ -48,6 +48,11 @@ export interface ChoiceCardProps {
   label: string
   mode: 'single' | 'multiple'
   /**
+   * Posts the choice under this name: the chosen value in the single mode, or an empty string
+   * while nothing is chosen, and each chosen value, in options order, in the multiple mode.
+   */
+  name?: string
+  /**
    * Items render from data (Radio's law).
    */
   options: ChoiceCardOption[]
@@ -70,8 +75,18 @@ const singleMirror = ref(
 const multipleMirror = ref(
   props.mode === 'multiple' ? ((props.defaultValue as string[] | undefined) ?? []) : [],
 )
+const firstChosen = ref(
+  props.mode === 'single' ? ((props.value ?? props.defaultValue) as string | undefined) : undefined,
+)
+const firstChecked = ref(
+  props.mode === 'multiple'
+    ? (((props.value ?? props.defaultValue) as string[] | undefined) ?? [])
+    : ([] as string[]),
+)
+const fieldsetDisabled = ref(false)
 const glyphs = useTemplateRef<HTMLElement[]>('glyphs')
 const grid = useTemplateRef<HTMLElement>('grid')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const chosen = computed(() =>
   props.mode === 'single' ? ((props.value as string | undefined) ?? singleMirror.value) : undefined,
 )
@@ -89,15 +104,22 @@ const isChecked = computed(
 const stop = computed(
   () =>
     chosen.value ??
-    props.options.find((option) => !(props.disabled || option.disabled === true))?.value,
+    props.options.find((option) => !(isDisabled.value || option.disabled === true))?.value,
 )
 const select = computed(
-  () => (next: string) =>
-    next !== chosen.value && ((singleMirror.value = next), emit('change', next), true),
+  () => (next: string | undefined) =>
+    next !== chosen.value && ((singleMirror.value = next), emit('change', next ?? null), true),
+)
+const commit = computed(
+  () => (next: string[]) =>
+    next.length === checkedValues.value.length &&
+    next.every((each) => checkedValues.value.includes(each))
+      ? undefined
+      : ((multipleMirror.value = next), emit('change', next)),
 )
 const toggle = computed(
   () => (optionValue: string, checked: boolean) =>
-    ((next: string[]) => ((multipleMirror.value = next), emit('change', next)))(
+    commit.value(
       props.options
         .filter((option) =>
           option.value === optionValue ? checked : checkedValues.value.includes(option.value),
@@ -107,19 +129,22 @@ const toggle = computed(
 )
 const chooseAll = computed(
   () => (chosen: readonly string[]) =>
-    ((next: string[]) =>
-      next.length === checkedValues.value.length &&
-      next.every((each) => checkedValues.value.includes(each))
-        ? undefined
-        : ((multipleMirror.value = next), emit('change', next)))(
+    commit.value(
       props.options
         .filter((option) =>
-          props.disabled || option.disabled === true
+          isDisabled.value || option.disabled === true
             ? checkedValues.value.includes(option.value)
             : chosen.includes(option.value),
         )
         .map((option) => option.value),
     ),
+)
+const posted = computed(() =>
+  props.mode === 'single'
+    ? [chosen.value ?? '']
+    : props.options
+        .filter((option) => checkedValues.value.includes(option.value))
+        .map((option) => option.value),
 )
 const glyphPresent = useKeyedPresence(
   () =>
@@ -150,7 +175,7 @@ const effect1 = () => {
         ...(option.disabled === true ? { disabled: true } : {}),
       })),
       mode: props.mode,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
     }),
     actions: {
       choose: {
@@ -172,6 +197,21 @@ const effect1 = () => {
 }
 onMounted(effect1)
 onBeforeUnmount(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran = followForm(() => grid.value, {
+    disabled: (held: boolean) => (fieldsetDisabled.value = held),
+    reset: () => {
+      props.mode === 'single' ? select.value(firstChosen.value) : commit.value(firstChecked.value)
+    },
+  })
+  release2 = () => {
+    ran()
+  }
+}
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
@@ -188,7 +228,7 @@ onBeforeUnmount(() => release1?.())
     :aria-invalid="invalid ? true : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-columns="String(columns)"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     data-member="choice-card"
   >
     <template v-for="(option, index) in options" :key="option.value">
@@ -196,7 +236,7 @@ onBeforeUnmount(() => release1?.())
       <label
         :class="styles.option"
         :data-state="isChecked(option.value) ? 'checked' : 'unchecked'"
-        :data-disabled="disabled || option.disabled === true ? '' : undefined"
+        :data-disabled="isDisabled || option.disabled === true ? '' : undefined"
       >
         <!-- card -->
         <button
@@ -205,13 +245,13 @@ onBeforeUnmount(() => release1?.())
           role="radio"
           :value="option.value"
           :aria-checked="isChecked(option.value)"
-          :disabled="disabled || option.disabled === true"
+          :disabled="isDisabled || option.disabled === true"
           :aria-labelledby="`${uid}-option-${index}-label`"
           :aria-describedby="
             option.description !== undefined ? `${uid}-option-${index}-description` : undefined
           "
           :data-state="isChecked(option.value) ? 'checked' : 'unchecked'"
-          :data-disabled="disabled || option.disabled === true ? '' : undefined"
+          :data-disabled="isDisabled || option.disabled === true ? '' : undefined"
           :tabindex="option.value === stop ? 0 : -1"
           @click="select(option.value)"
           @keydown="
@@ -244,6 +284,11 @@ onBeforeUnmount(() => release1?.())
         </span>
       </label>
     </template>
+    <template v-if="name !== undefined">
+      <template v-for="posting in posted" :key="posting">
+        <input type="hidden" :name="name" :value="posting" :disabled="isDisabled" />
+      </template>
+    </template>
   </div>
   <div
     v-else
@@ -258,7 +303,7 @@ onBeforeUnmount(() => release1?.())
     :aria-invalid="invalid ? true : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-columns="String(columns)"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     data-member="choice-card"
   >
     <template v-for="(option, index) in options" :key="option.value">
@@ -266,7 +311,7 @@ onBeforeUnmount(() => release1?.())
       <label
         :class="styles.option"
         :data-state="isChecked(option.value) ? 'checked' : 'unchecked'"
-        :data-disabled="disabled || option.disabled === true ? '' : undefined"
+        :data-disabled="isDisabled || option.disabled === true ? '' : undefined"
       >
         <!-- card -->
         <button
@@ -275,13 +320,13 @@ onBeforeUnmount(() => release1?.())
           role="checkbox"
           :value="option.value"
           :aria-checked="isChecked(option.value)"
-          :disabled="disabled || option.disabled === true"
+          :disabled="isDisabled || option.disabled === true"
           :aria-labelledby="`${uid}-option-${index}-label`"
           :aria-describedby="
             option.description !== undefined ? `${uid}-option-${index}-description` : undefined
           "
           :data-state="isChecked(option.value) ? 'checked' : 'unchecked'"
-          :data-disabled="disabled || option.disabled === true ? '' : undefined"
+          :data-disabled="isDisabled || option.disabled === true ? '' : undefined"
           @click="toggle(option.value, !isChecked(option.value))"
           @keydown="$event.key === 'Enter' && $event.preventDefault()"
         />
@@ -308,6 +353,11 @@ onBeforeUnmount(() => release1?.())
           <Icon name="confirm" size="md" />
         </span>
       </label>
+    </template>
+    <template v-if="name !== undefined">
+      <template v-for="posting in posted" :key="posting">
+        <input type="hidden" :name="name" :value="posting" :disabled="isDisabled" />
+      </template>
     </template>
   </div>
 </template>

@@ -170,6 +170,36 @@ describe('mode="multiple"', () => {
     // Controlled, so nothing changes until the owner re-renders.
     expect(cardOf(box('Email')).dataset['state']).toBe('unchecked')
   })
+
+  it('puts back the cards it was drawn with when its form resets, and reports it once', async () => {
+    const onChange = vi.fn()
+    const { container } = render(
+      <form>
+        <ChoiceCard
+          mode="multiple"
+          options={CHANNELS}
+          defaultValue={['email']}
+          onChange={onChange}
+          label="Notification channels"
+        />
+      </form>,
+    )
+    await userEvent.click(cardOf(box('In-app')))
+    await userEvent.click(cardOf(box('Chat')))
+    await userEvent.click(cardOf(box('Email')))
+    expect(onChange).toHaveBeenLastCalledWith(['inapp', 'chat'])
+    onChange.mockClear()
+
+    ;(container.querySelector('form') as HTMLFormElement).reset()
+    await vi.waitFor(() =>
+      expect(CHANNELS.map((option) => cardOf(box(option.label)).dataset['state'])).toEqual([
+        'checked',
+        'unchecked',
+        'unchecked',
+      ]),
+    )
+    expect(onChange.mock.calls).toEqual([[['email']]])
+  })
 })
 
 describe('the description is announced with its option', () => {

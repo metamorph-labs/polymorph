@@ -47,7 +47,7 @@ const CHANNELS = [
 ]
 
 const CHECKED = 'isChecked(option.value)'
-const OFF = 'disabled || option.disabled === true'
+const OFF = 'isDisabled || option.disabled === true'
 const LABEL_ID = '`${uid}-option-${index}-label`'
 const DESCRIPTION_ID = '`${uid}-option-${index}-description`'
 
@@ -98,7 +98,6 @@ const card = (control: Node): Node =>
     ],
   )
 
-/** The control's attributes both modes share. */
 /** The group's wiring from FormField, the same on the root in both modes. */
 const GROUP = {
   id: 'id',
@@ -109,6 +108,16 @@ const GROUP = {
   'data-invalid': flag('invalid'),
 }
 
+/** The posted values. A disabled control posts nothing, as a disabled field does. */
+const posting: Node = cond('name !== undefined', [
+  each('posted', 'posting', 'posting', [
+    el('input', {
+      attrs: { type: lit('hidden'), name: 'name', value: 'posting', disabled: 'isDisabled' },
+    }),
+  ]),
+])
+
+/** The control's attributes both modes share. */
 const control = (role: string) => ({
   type: lit('button'),
   role: lit(role),
@@ -131,7 +140,8 @@ const control = (role: string) => ({
  * stop, where arrow keys do nothing and `change` reports values in options
  * order, as CheckboxGroup does. Each control is a `<button>` with its role, as
  * Radix renders it, so neither mode needs a machine: the member holds the
- * value while the caller does not control it.
+ * value while the caller does not control it. With `name`, hidden inputs post
+ * the chosen value, or each chosen value.
  */
 export default describeMember({
   member: 'ChoiceCard',
@@ -147,7 +157,12 @@ export default describeMember({
   state: {
     singleMirror: "mode === 'single' ? (defaultValue as string | undefined) : undefined",
     multipleMirror: "mode === 'multiple' ? ((defaultValue as string[] | undefined) ?? []) : []",
+    // What the cards were drawn with, in the mode's own shape, which a form's reset puts back.
+    firstChosen: "mode === 'single' ? ((value ?? defaultValue) as string | undefined) : undefined",
+    firstChecked:
+      "mode === 'multiple' ? (((value ?? defaultValue) as string[] | undefined) ?? []) : ([] as string[])",
   },
+  form: { on: 'grid', reset: "mode === 'single' ? select(firstChosen) : commit(firstChecked)" },
   // A checked card's glyph stays through its exit, found by the value it marks.
   presence: {
     glyphPresent: {
@@ -163,16 +178,24 @@ export default describeMember({
     isChecked:
       "(optionValue: string) => (mode === 'single' ? chosen === optionValue : checkedValues.includes(optionValue))",
     // The single mode's one tab stop.
-    stop: 'chosen ?? options.find((option) => !(disabled || option.disabled === true))?.value',
-    // A radio reports only a change, as Radix's group does.
+    stop: 'chosen ?? options.find((option) => !(isDisabled || option.disabled === true))?.value',
+    // A radio reports only a change, as Radix's group does. Only a form's reset chooses nothing,
+    // when the cards were drawn with nothing chosen, and it reports `null`, as Radix's does.
     select:
-      "(next: string) => next !== chosen && (singleMirror = next, emit('change', next), true)",
+      "(next: string | undefined) => next !== chosen && ((singleMirror = next), emit('change', next ?? null), true)",
+    // Sets the multiple mode's checked values and reports them. The same values report nothing.
+    commit:
+      "(next: string[]) => next.length === checkedValues.length && next.every((each) => checkedValues.includes(each)) ? undefined : ((multipleMirror = next), emit('change', next))",
     toggle:
-      "(optionValue: string, checked: boolean) => ((next: string[]) => (multipleMirror = next, emit('change', next)))(options.filter((option) => (option.value === optionValue ? checked : checkedValues.includes(option.value))).map((option) => option.value))",
+      '(optionValue: string, checked: boolean) => commit(options.filter((option) => (option.value === optionValue ? checked : checkedValues.includes(option.value))).map((option) => option.value))',
     // An agent's choice in the multiple mode: the whole selection of the enabled options, in
     // options order. A disabled option keeps what it holds, because a person cannot change it.
     chooseAll:
-      "(chosen: readonly string[]) => ((next: string[]) => next.length === checkedValues.length && next.every((each) => checkedValues.includes(each)) ? undefined : (multipleMirror = next, emit('change', next)))(options.filter((option) => (disabled || option.disabled === true ? checkedValues.includes(option.value) : chosen.includes(option.value))).map((option) => option.value))",
+      '(chosen: readonly string[]) => commit(options.filter((option) => (isDisabled || option.disabled === true ? checkedValues.includes(option.value) : chosen.includes(option.value))).map((option) => option.value))',
+    // The values a form posts: the chosen value, or an empty string while nothing is chosen, or
+    // each chosen value in options order.
+    posted:
+      "mode === 'single' ? [chosen ?? ''] : options.filter((option) => checkedValues.includes(option.value)).map((option) => option.value)",
   },
   // The spec's `agent` fence. The value is a list of ids in both modes. The single mode takes
   // exactly one, because its choice cannot be cleared, and reports it as a press does; the
@@ -184,7 +207,7 @@ export default describeMember({
       options:
         'options.map((option) => ({ id: option.value, label: option.label, ...(option.disabled === true ? { disabled: true } : {}) }))',
       mode: 'mode',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
     },
     actions: {
       choose: {
@@ -213,7 +236,7 @@ export default describeMember({
             'aria-label': 'label',
             ...GROUP,
             'data-columns': 'String(columns)',
-            'data-disabled': flag('disabled'),
+            'data-disabled': flag('isDisabled'),
             ...identity('ChoiceCard'),
           },
         },
@@ -243,6 +266,7 @@ export default describeMember({
             ],
             'index',
           ),
+          posting,
         ],
       ),
     ],
@@ -258,7 +282,7 @@ export default describeMember({
             'aria-label': 'label',
             ...GROUP,
             'data-columns': 'String(columns)',
-            'data-disabled': flag('disabled'),
+            'data-disabled': flag('isDisabled'),
             ...identity('ChoiceCard'),
           },
         },
@@ -283,6 +307,7 @@ export default describeMember({
             ],
             'index',
           ),
+          posting,
         ],
       ),
     ],

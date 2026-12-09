@@ -8,7 +8,7 @@ const PLANS = [
 
 /** The option's state, for the circle's attributes. */
 const CHECKED = 'api.value === option.value'
-const OFF = 'disabled || option.disabled === true'
+const OFF = 'isDisabled || option.disabled === true'
 
 /**
  * RadioGroup (`design/components/radio-group.md`): one choice from a short list.
@@ -36,14 +36,21 @@ export default describeMember({
     context: {
       value: 'value',
       defaultValue: 'defaultValue',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       name: 'name',
       orientation: 'orientation',
     },
     events: { onValueChange: { emit: 'change', payload: "details.value ?? ''" } },
   },
+  // What the group was drawn with, which a form's reset puts back: a value, or `null` for nothing
+  // chosen yet.
+  state: { first: 'value ?? defaultValue ?? null' },
+  form: {
+    on: 'group',
+    reset: 'api.value !== first && (first === null ? api.clearValue() : api.setValue(first))',
+  },
   derived: {
-    stop: 'api.value ?? options.find((option) => !(disabled || option.disabled === true))?.value',
+    stop: 'api.value ?? options.find((option) => !(isDisabled || option.disabled === true))?.value',
   },
   // A dot stays through the fade its recipe plays on `data-state="unchecked"`, as Radix's presence
   // keeps it in the React member. It is found by the value it marks.
@@ -62,7 +69,7 @@ export default describeMember({
       value: 'api.value ?? null',
       options:
         'options.map((option) => ({ id: option.value, label: option.label, ...(option.disabled === true ? { disabled: true } : {}) }))',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
     },
     actions: { choose: { argument: 'id', run: 'value !== api.value && api.setValue(value)' } },
@@ -84,7 +91,7 @@ export default describeMember({
           'aria-required': 'ariaRequired',
           'aria-invalid': when('invalid', 'true'),
           'data-orientation': 'orientation',
-          'data-disabled': flag('disabled'),
+          'data-disabled': flag('isDisabled'),
           'data-invalid': flag('invalid'),
           'data-required': flag('ariaRequired'),
           ...identity('RadioGroup'),
@@ -142,7 +149,7 @@ export default describeMember({
           type: lit('hidden'),
           name: 'name',
           value: "api.value ?? ''",
-          disabled: 'disabled',
+          disabled: 'isDisabled',
         },
       }),
     ]),

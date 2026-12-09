@@ -16,6 +16,7 @@ import {
   createDerived,
   elementList,
   elementRef,
+  followForm,
   roveRadio,
   scope,
   type Defaults,
@@ -59,6 +60,11 @@ export interface ChoiceCardProps {
    */
   label: string
   mode: 'single' | 'multiple'
+  /**
+   * Posts the choice under this name: the chosen value in the single mode, or an empty string
+   * while nothing is chosen, and each chosen value, in options order, in the multiple mode.
+   */
+  name?: string
   onChange?: ((value: string) => void) | ((values: string[]) => void)
   /**
    * Items render from data (Radio's law).
@@ -86,6 +92,18 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
     const multipleMirror = createCell(
       props.mode === 'multiple' ? ((props.defaultValue as string[] | undefined) ?? []) : [],
     )
+    const firstChosen = createCell(
+      props.mode === 'single'
+        ? ((props.value ?? props.defaultValue) as string | undefined)
+        : undefined,
+    )
+    const firstChecked = createCell(
+      props.mode === 'multiple'
+        ? (((props.value ?? props.defaultValue) as string[] | undefined) ?? [])
+        : ([] as string[]),
+    )
+    const fieldsetDisabled = createCell(false)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const chosen = createDerived(() =>
       props.mode === 'single'
         ? ((props.value as string | undefined) ?? singleMirror.value)
@@ -105,21 +123,28 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
     const stop = createDerived(
       () =>
         chosen.value ??
-        props.options.find((option) => !(props.disabled || option.disabled === true))?.value,
+        props.options.find((option) => !(isDisabled.value || option.disabled === true))?.value,
     )
     const select = createDerived(
-      () => (next: string) =>
+      () => (next: string | undefined) =>
         next !== chosen.value &&
         ((singleMirror.value = next),
-        (props.onChange as unknown as ((...args: unknown[]) => unknown) | undefined)?.(next),
+        (props.onChange as unknown as ((...args: unknown[]) => unknown) | undefined)?.(
+          next ?? null,
+        ),
         true),
+    )
+    const commit = createDerived(
+      () => (next: string[]) =>
+        next.length === checkedValues.value.length &&
+        next.every((each) => checkedValues.value.includes(each))
+          ? undefined
+          : ((multipleMirror.value = next),
+            (props.onChange as unknown as ((...args: unknown[]) => unknown) | undefined)?.(next)),
     )
     const toggle = createDerived(
       () => (optionValue: string, checked: boolean) =>
-        ((next: string[]) => (
-          (multipleMirror.value = next),
-          (props.onChange as unknown as ((...args: unknown[]) => unknown) | undefined)?.(next)
-        ))(
+        commit.value(
           props.options
             .filter((option) =>
               option.value === optionValue ? checked : checkedValues.value.includes(option.value),
@@ -129,22 +154,22 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
     )
     const chooseAll = createDerived(
       () => (chosen: readonly string[]) =>
-        ((next: string[]) =>
-          next.length === checkedValues.value.length &&
-          next.every((each) => checkedValues.value.includes(each))
-            ? undefined
-            : ((multipleMirror.value = next),
-              (props.onChange as unknown as ((...args: unknown[]) => unknown) | undefined)?.(
-                next,
-              )))(
+        commit.value(
           props.options
             .filter((option) =>
-              props.disabled || option.disabled === true
+              isDisabled.value || option.disabled === true
                 ? checkedValues.value.includes(option.value)
                 : chosen.includes(option.value),
             )
             .map((option) => option.value),
         ),
+    )
+    const posted = createDerived(() =>
+      props.mode === 'single'
+        ? [chosen.value ?? '']
+        : props.options
+            .filter((option) => checkedValues.value.includes(option.value))
+            .map((option) => option.value),
     )
     const glyphPresent = useKeyedPresence(
       () =>
@@ -175,7 +200,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
             ...(option.disabled === true ? { disabled: true } : {}),
           })),
           mode: props.mode,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
         }),
         actions: {
           choose: {
@@ -197,6 +222,23 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
     }
     onMount(effect1)
     onCleanup(() => release1?.())
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
+      const ran = followForm(() => grid.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          props.mode === 'single'
+            ? select.value(firstChosen.value)
+            : commit.value(firstChecked.value)
+        },
+      })
+      release2 = () => {
+        ran()
+      }
+    }
+    onMount(effect2)
+    onCleanup(() => release2?.())
     return (
       <>
         {props.mode === 'single' ? (
@@ -211,7 +253,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
             aria-invalid={props.invalid ? true : undefined}
             data-invalid={props.invalid ? '' : undefined}
             data-columns={String(props.columns)}
-            data-disabled={props.disabled ? '' : undefined}
+            data-disabled={isDisabled.value ? '' : undefined}
             data-member="choice-card"
             ref={grid.attach}
           >
@@ -220,7 +262,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
                 <label
                   class={styles.option}
                   data-state={isChecked.value(option.value) ? 'checked' : 'unchecked'}
-                  data-disabled={props.disabled || option.disabled === true ? '' : undefined}
+                  data-disabled={isDisabled.value || option.disabled === true ? '' : undefined}
                 >
                   {/* card */}
                   <button
@@ -229,7 +271,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
                     role="radio"
                     value={option.value}
                     aria-checked={isChecked.value(option.value)}
-                    disabled={props.disabled || option.disabled === true}
+                    disabled={isDisabled.value || option.disabled === true}
                     aria-labelledby={`${uid}-option-${index()}-label`}
                     aria-describedby={
                       option.description !== undefined
@@ -237,7 +279,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
                         : undefined
                     }
                     data-state={isChecked.value(option.value) ? 'checked' : 'unchecked'}
-                    data-disabled={props.disabled || option.disabled === true ? '' : undefined}
+                    data-disabled={isDisabled.value || option.disabled === true ? '' : undefined}
                     tabindex={option.value === stop.value ? 0 : -1}
                     onclick={() => select.value(option.value)}
                     onkeydown={($event: KeyboardEvent) =>
@@ -272,6 +314,18 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
                 </label>
               )}
             </Each>
+            {props.name !== undefined ? (
+              <Each of={posted.value} by={(posting) => posting} renew>
+                {(posting) => (
+                  <input
+                    type="hidden"
+                    name={props.name}
+                    value={posting}
+                    disabled={isDisabled.value}
+                  />
+                )}
+              </Each>
+            ) : null}
           </div>
         ) : (
           <div
@@ -285,7 +339,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
             aria-invalid={props.invalid ? true : undefined}
             data-invalid={props.invalid ? '' : undefined}
             data-columns={String(props.columns)}
-            data-disabled={props.disabled ? '' : undefined}
+            data-disabled={isDisabled.value ? '' : undefined}
             data-member="choice-card"
             ref={grid.attach}
           >
@@ -294,7 +348,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
                 <label
                   class={styles.option}
                   data-state={isChecked.value(option.value) ? 'checked' : 'unchecked'}
-                  data-disabled={props.disabled || option.disabled === true ? '' : undefined}
+                  data-disabled={isDisabled.value || option.disabled === true ? '' : undefined}
                 >
                   {/* card */}
                   <button
@@ -303,7 +357,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
                     role="checkbox"
                     value={option.value}
                     aria-checked={isChecked.value(option.value)}
-                    disabled={props.disabled || option.disabled === true}
+                    disabled={isDisabled.value || option.disabled === true}
                     aria-labelledby={`${uid}-option-${index()}-label`}
                     aria-describedby={
                       option.description !== undefined
@@ -311,7 +365,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
                         : undefined
                     }
                     data-state={isChecked.value(option.value) ? 'checked' : 'unchecked'}
-                    data-disabled={props.disabled || option.disabled === true ? '' : undefined}
+                    data-disabled={isDisabled.value || option.disabled === true ? '' : undefined}
                     onclick={() => toggle.value(option.value, !isChecked.value(option.value))}
                     onkeydown={($event: KeyboardEvent) =>
                       $event.key === 'Enter' && $event.preventDefault()
@@ -343,6 +397,18 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
                 </label>
               )}
             </Each>
+            {props.name !== undefined ? (
+              <Each of={posted.value} by={(posting) => posting} renew>
+                {(posting) => (
+                  <input
+                    type="hidden"
+                    name={props.name}
+                    value={posting}
+                    disabled={isDisabled.value}
+                  />
+                )}
+              </Each>
+            ) : null}
           </div>
         )}
       </>

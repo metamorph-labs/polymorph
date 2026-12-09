@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 
-import { Icon, type IconRole, memberAttr, useAgentMember } from '@polymorph/react'
+import { Icon, type IconRole, memberAttr, useAgentMember, useFormControl } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/toggle-group.module.css'
 
 /**
@@ -12,9 +12,9 @@ import styles from '@polymorph/recipes/controls/toggle-group.module.css'
  *
  * It is not SegmentedControl, which always holds exactly one value: here each chip is its own
  * decision and none on is an answer. It is not CheckboxGroup, which is a form field named by
- * FormField and submitted under `name`: this control acts at once, submits nothing and names
- * itself with `label`. It is not TagInput, whose values a person types in: these choices are fixed
- * and only turn on and off.
+ * FormField: this control acts at once and names itself with `label`. With a `name`, a form posts
+ * the values that are on, as it posts a CheckboxGroup's. It is not TagInput, whose values a person
+ * types in: these choices are fixed and only turn on and off.
  *
  * Each chip is a native `<button>` with `aria-pressed` under one named `role="group"`, and each
  * is its own tab stop, as CheckboxGroup's boxes are. There is no substrate.
@@ -45,6 +45,11 @@ export interface ToggleGroupProps {
   size?: ToggleGroupSize
   /** Disables the whole group. Use `disabled` in `options` for single options. */
   disabled?: boolean
+  /**
+   * Posts each value that is on under this name, in options order, as a CheckboxGroup does. None
+   * on posts nothing.
+   */
+  name?: string
 }
 
 export function ToggleGroup({
@@ -54,17 +59,26 @@ export function ToggleGroup({
   onChange,
   label,
   size = 'md',
-  disabled = false,
+  disabled: disabledProp = false,
+  name,
 }: ToggleGroupProps) {
   // The member holds the value while the caller does not, and every chip reads it, so a person's
   // press and an agent's choice change it through the same setter.
   const [own, setOwn] = useState<string[]>(defaultValue ?? [])
   const current = value ?? own
 
+  // Sets the values that are on and reports them. The same values report nothing.
   function commit(next: string[]) {
+    if (next.length === current.length && next.every((each) => current.includes(each))) return
     if (value === undefined) setOwn(next)
     onChange?.(next)
   }
+
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // values the group was drawn with (`useFormControl`).
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [first] = useState(value ?? defaultValue ?? [])
+  const disabled = useFormControl(rootRef, () => commit(first)) || disabledProp
 
   // Built fresh from `options`, in options order, so press order never affects the answer.
   function toggle(pressed: string) {
@@ -82,18 +96,17 @@ export function ToggleGroup({
   // An agent's choice sets the whole set of enabled options that are on, in options order. A
   // disabled option keeps what it holds, because a person cannot change it either.
   function choose(chosen: readonly string[]) {
-    const next = options
-      .filter((option) =>
-        disabled || option.disabled === true
-          ? current.includes(option.value)
-          : chosen.includes(option.value),
-      )
-      .map((option) => option.value)
-    if (next.length === current.length && next.every((each) => current.includes(each))) return
-    commit(next)
+    commit(
+      options
+        .filter((option) =>
+          disabled || option.disabled === true
+            ? current.includes(option.value)
+            : chosen.includes(option.value),
+        )
+        .map((option) => option.value),
+    )
   }
 
-  const rootRef = useRef<HTMLDivElement>(null)
   useAgentMember({
     member: 'ToggleGroup',
     element: () => rootRef.current,
@@ -148,6 +161,20 @@ export function ToggleGroup({
           </button>
         )
       })}
+      {/* The posted values. A disabled control posts nothing, as a disabled field does. */}
+      {name === undefined
+        ? null
+        : options
+            .filter((option) => current.includes(option.value))
+            .map((option) => (
+              <input
+                key={option.value}
+                type="hidden"
+                name={name}
+                value={option.value}
+                disabled={disabled}
+              />
+            ))}
     </div>
   )
 }

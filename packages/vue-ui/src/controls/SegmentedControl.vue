@@ -12,6 +12,7 @@ import {
   onBeforeUnmount,
   onMounted,
   provide,
+  ref,
   useId,
   useTemplateRef,
   watch,
@@ -23,6 +24,7 @@ import { normalizeProps, useMachine } from '@zag-js/vue'
 import {
   Icon,
   agentMember,
+  followForm,
   roveRadio,
   slideIndicator,
   useDirection,
@@ -50,6 +52,10 @@ export interface SegmentedControlProps {
    */
   label: string
   /**
+   * Posts the chosen option's `value` under this name, as a native radio group does.
+   */
+  name?: string
+  /**
    * Items render from data, because free-form children invite ad hoc layouts (Radio's law).
    */
   options: SegmentedControlOption[]
@@ -73,8 +79,11 @@ const lender = inject<{ element?: () => Element | null | undefined } | undefined
   undefined,
 )
 provide('polymorph:borrowed', undefined)
+const first = ref(props.value ?? props.defaultValue ?? props.options[0]?.value)
+const fieldsetDisabled = ref(false)
 const chip = useTemplateRef<HTMLElement>('chip')
 const track = useTemplateRef<HTMLElement>('track')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const documentDirection = useDirection(() => track.value)
 const service = useMachine(
   zag.machine,
@@ -83,7 +92,7 @@ const service = useMachine(
     dir: documentDirection.value,
     value: props.value,
     defaultValue: props.defaultValue ?? props.options[0]?.value,
-    disabled: props.disabled,
+    disabled: isDisabled.value,
     onValueChange: (details) => {
       emit('change', details.value ?? '')
     },
@@ -93,7 +102,7 @@ const api = computed(() => zag.connect(service, normalizeProps))
 const stop = computed(
   () =>
     api.value.value ??
-    props.options.find((option) => !(props.disabled || option.disabled === true))?.value,
+    props.options.find((option) => !(isDisabled.value || option.disabled === true))?.value,
 )
 const checkedAt = computed(() =>
   props.options.findIndex((option) => option.value === api.value.value),
@@ -120,7 +129,7 @@ const effect3 = () => {
         label: option.label,
         ...(option.disabled === true ? { disabled: true } : {}),
       })),
-      disabled: props.disabled,
+      disabled: isDisabled.value,
     }),
     actions: {
       choose: {
@@ -135,6 +144,23 @@ const effect3 = () => {
 }
 onMounted(effect3)
 onBeforeUnmount(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = followForm(() => track.value, {
+    disabled: (held: boolean) => (fieldsetDisabled.value = held),
+    reset: () => {
+      first.value !== undefined &&
+        first.value !== api.value.value &&
+        api.value.setValue(first.value)
+    },
+  })
+  release4 = () => {
+    ran()
+  }
+}
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
@@ -144,7 +170,7 @@ onBeforeUnmount(() => release3?.())
     role="radiogroup"
     :aria-label="label"
     :data-size="size"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-member="lent ?? 'segmented-control'"
   >
     <span
@@ -153,7 +179,7 @@ onBeforeUnmount(() => release3?.())
       :class="styles.chip"
       :style="{ gridColumnStart: String(checkedAt + 1) }"
       aria-hidden="true"
-      :data-disabled="disabled || options[checkedAt]?.disabled === true ? '' : undefined"
+      :data-disabled="isDisabled || options[checkedAt]?.disabled === true ? '' : undefined"
     />
     <template v-for="option in options" :key="option.value">
       <!-- segment -->
@@ -163,10 +189,10 @@ onBeforeUnmount(() => release3?.())
         role="radio"
         :value="option.value"
         :aria-checked="api.value === option.value"
-        :disabled="disabled || option.disabled === true"
+        :disabled="isDisabled || option.disabled === true"
         :tabindex="option.value === stop ? 0 : -1"
         :data-state="api.value === option.value ? 'checked' : 'unchecked'"
-        :data-disabled="disabled || option.disabled === true ? '' : undefined"
+        :data-disabled="isDisabled || option.disabled === true ? '' : undefined"
         @click="api.setValue(option.value)"
         @keydown="
           $event.key === 'Enter'
@@ -182,5 +208,12 @@ onBeforeUnmount(() => release3?.())
         </span>
       </button>
     </template>
+    <input
+      v-if="name !== undefined"
+      type="hidden"
+      :name="name"
+      :value="api.value ?? ''"
+      :disabled="isDisabled"
+    />
   </div>
 </template>

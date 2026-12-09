@@ -15,6 +15,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  followForm,
   scope,
   type Defaults,
 } from '@polymorph/solid'
@@ -75,10 +76,19 @@ export default function CheckboxGroup(given: CheckboxGroupProps): JSX.Element {
     const uid = createUniqueId()
     const group = elementRef<HTMLElement>()
     const mirror = createCell(props.defaultValue ?? [])
+    const first = createCell(props.value ?? props.defaultValue ?? [])
+    const fieldsetDisabled = createCell(false)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const current = createDerived(() => props.value ?? mirror.value)
+    const commit = createDerived(
+      () => (next: string[]) =>
+        next.length === current.value.length && next.every((each) => current.value.includes(each))
+          ? undefined
+          : ((mirror.value = next), props.onChange?.(next)),
+    )
     const toggle = createDerived(
       () => (optionValue: string, checked: boolean) =>
-        ((next: string[]) => ((mirror.value = next), props.onChange?.(next)))(
+        commit.value(
           props.options
             .filter((option) =>
               option.value === optionValue ? checked : current.value.includes(option.value),
@@ -88,13 +98,10 @@ export default function CheckboxGroup(given: CheckboxGroupProps): JSX.Element {
     )
     const choose = createDerived(
       () => (chosen: readonly string[]) =>
-        ((next: string[]) =>
-          next.length === current.value.length && next.every((each) => current.value.includes(each))
-            ? undefined
-            : ((mirror.value = next), props.onChange?.(next)))(
+        commit.value(
           props.options
             .filter((option) =>
-              props.disabled || option.disabled === true
+              isDisabled.value || option.disabled === true
                 ? current.value.includes(option.value)
                 : chosen.includes(option.value),
             )
@@ -114,7 +121,7 @@ export default function CheckboxGroup(given: CheckboxGroupProps): JSX.Element {
             label: option.label,
             ...(option.disabled === true ? { disabled: true } : {}),
           })),
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
         }),
         actions: { choose: { argument: 'ids', run: (value) => choose.value(value) } },
@@ -125,6 +132,21 @@ export default function CheckboxGroup(given: CheckboxGroupProps): JSX.Element {
     }
     onMount(effect1)
     onCleanup(() => release1?.())
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
+      const ran = followForm(() => group.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          commit.value(first.value)
+        },
+      })
+      release2 = () => {
+        ran()
+      }
+    }
+    onMount(effect2)
+    onCleanup(() => release2?.())
     return (
       <div
         class={styles.group}
@@ -132,7 +154,7 @@ export default function CheckboxGroup(given: CheckboxGroupProps): JSX.Element {
         role="group"
         data-orientation={props.orientation}
         data-invalid={props.invalid ? '' : undefined}
-        data-disabled={props.disabled ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
         data-required={props['aria-required'] ? '' : undefined}
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby']}
@@ -145,13 +167,13 @@ export default function CheckboxGroup(given: CheckboxGroupProps): JSX.Element {
           {(option, index) => (
             <div
               class={styles.item}
-              data-disabled={props.disabled || option.disabled === true ? '' : undefined}
+              data-disabled={isDisabled.value || option.disabled === true ? '' : undefined}
             >
               {/* row */}
               <label
                 class={styles.row}
                 data-state={current.value.includes(option.value) ? 'checked' : 'unchecked'}
-                data-disabled={props.disabled || option.disabled === true ? '' : undefined}
+                data-disabled={isDisabled.value || option.disabled === true ? '' : undefined}
               >
                 {/* box */}
                 <button
@@ -160,14 +182,14 @@ export default function CheckboxGroup(given: CheckboxGroupProps): JSX.Element {
                   role="checkbox"
                   value={option.value}
                   aria-checked={current.value.includes(option.value)}
-                  disabled={props.disabled || option.disabled === true}
+                  disabled={isDisabled.value || option.disabled === true}
                   aria-describedby={
                     option.description !== undefined
                       ? `${props.id ?? uid}-option-${index()}-description`
                       : undefined
                   }
                   data-state={current.value.includes(option.value) ? 'checked' : 'unchecked'}
-                  data-disabled={props.disabled || option.disabled === true ? '' : undefined}
+                  data-disabled={isDisabled.value || option.disabled === true ? '' : undefined}
                   onclick={() => toggle.value(option.value, !current.value.includes(option.value))}
                   onkeydown={($event: KeyboardEvent) =>
                     $event.key === 'Enter' && $event.preventDefault()

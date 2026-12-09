@@ -8,7 +8,7 @@
  */
 import { onDestroy } from 'svelte'
 
-import { Icon, agentMember, joinSlot, watchEffect } from '@polymorph/svelte'
+import { Icon, agentMember, followForm, joinSlot, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/controls/checkbox-group.module.css'
 
 export type CheckboxGroupOrientation = NonNullable<CheckboxGroupProps['orientation']>
@@ -99,23 +99,29 @@ const invalid = $derived(
 )
 // svelte-ignore state_referenced_locally
 let mirror = $state(defaultValue ?? [])
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? [])
+let fieldsetDisabled = $state(false)
 let group = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const current = $derived(value ?? mirror)
+const commit = $derived((next: string[]) =>
+  next.length === current.length && next.every((each) => current.includes(each))
+    ? undefined
+    : ((mirror = next), onChange?.(next)),
+)
 const toggle = $derived((optionValue: string, checked: boolean) =>
-  ((next: string[]) => ((mirror = next), onChange?.(next)))(
+  commit(
     options
       .filter((option) => (option.value === optionValue ? checked : current.includes(option.value)))
       .map((option) => option.value),
   ),
 )
 const choose = $derived((chosen: readonly string[]) =>
-  ((next: string[]) =>
-    next.length === current.length && next.every((each) => current.includes(each))
-      ? undefined
-      : ((mirror = next), onChange?.(next)))(
+  commit(
     options
       .filter((option) =>
-        disabled || option.disabled === true
+        isDisabled || option.disabled === true
           ? current.includes(option.value)
           : chosen.includes(option.value),
       )
@@ -135,7 +141,7 @@ const effect1 = () => {
         label: option.label,
         ...(option.disabled === true ? { disabled: true } : {}),
       })),
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
     }),
     actions: { choose: { argument: 'ids', run: (value) => choose(value) } },
@@ -146,6 +152,21 @@ const effect1 = () => {
 }
 watchEffect(effect1)
 onDestroy(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran = followForm(() => group, {
+    disabled: (held: boolean) => (fieldsetDisabled = held),
+    reset: () => {
+      commit(first)
+    },
+  })
+  release2 = () => {
+    ran()
+  }
+}
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -157,7 +178,7 @@ onDestroy(() => release1?.())
     role="group"
     data-orientation={orientation}
     data-invalid={(invalid) ? '' : undefined}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-required={(ariaRequired) ? '' : undefined}
     aria-label={ariaLabel}
     aria-labelledby={ariaLabelledby}
@@ -167,21 +188,21 @@ onDestroy(() => release1?.())
     >{#each options as option, index (option.value)
       }<div
         class={styles.item}
-        data-disabled={(disabled || option.disabled === true) ? '' : undefined}
+        data-disabled={(isDisabled || option.disabled === true) ? '' : undefined}
         ><label
           class={styles.row}
           data-state={(current.includes(option.value)) ? 'checked' : 'unchecked'}
-          data-disabled={(disabled || option.disabled === true) ? '' : undefined}
+          data-disabled={(isDisabled || option.disabled === true) ? '' : undefined}
           ><button
             class={styles.box}
             type="button"
             role="checkbox"
             value={option.value}
             aria-checked={current.includes(option.value)}
-            disabled={disabled || option.disabled === true}
+            disabled={isDisabled || option.disabled === true}
             aria-describedby={(option.description !== undefined) ? `${id ?? uid}-option-${index}-description` : undefined}
             data-state={(current.includes(option.value)) ? 'checked' : 'unchecked'}
-            data-disabled={(disabled || option.disabled === true) ? '' : undefined}
+            data-disabled={(isDisabled || option.disabled === true) ? '' : undefined}
             onclick={() => { toggle(option.value, !(current.includes(option.value))) }}
             onkeydown={(event) => { if (event.key === 'Enter') event.preventDefault() }}
             >{#if current.includes(option.value)

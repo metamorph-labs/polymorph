@@ -4,7 +4,13 @@ import * as RadioGroupPrimitive from '@radix-ui/react-radio-group'
 import { useRef, useState } from 'react'
 
 import styles from '@polymorph/recipes/controls/radio-group.module.css'
-import { type ControlKind, memberAttr, useAgentMember, useDirection } from '@polymorph/react'
+import {
+  type ControlKind,
+  memberAttr,
+  useAgentMember,
+  useDirection,
+  useFormControl,
+} from '@polymorph/react'
 import { useArrowSelection } from './radio-arrows'
 
 /**
@@ -52,7 +58,7 @@ export function RadioGroup({
   onChange,
   orientation = 'vertical',
   invalid = false,
-  disabled = false,
+  disabled: disabledProp = false,
   name,
   id,
   'aria-label': ariaLabel,
@@ -64,6 +70,9 @@ export function RadioGroup({
   // left-to-right.
   const rootRef = useRef<HTMLDivElement>(null)
   const dir = useDirection(rootRef)
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). Radix puts the
+  // first value back when the form resets, through `change`.
+  const disabled = useFormControl(rootRef) || disabledProp
   // Arrow-key selection that also works for a quick tap (`radio-arrows.ts`).
   const arrows = useArrowSelection()
 

@@ -74,11 +74,16 @@ interface ChoiceCardOption {
 | `disabled` | `boolean` | `false` | group-level; per-option `disabled` in `options` |
 | `invalid` | `boolean` | `false` | the choice is wrong or missing; set by FormField from its `error`. Every card not chosen takes the danger border |
 | `id` | native passthrough | — | on the group. FormField sets it, so an ErrorSummary link reaches the field and puts focus on its first card |
+| `name` | `string` | — | posts the choice under this name: the chosen value at `'single'`, or an empty string while nothing is chosen; each chosen value, in options order, at `'multiple'` |
 
 **In a FormField.** ChoiceCard is a group, as RadioGroup is: FormField names it by association
 (`aria-labelledby` on the root naming the field's label, over `label`), describes it, marks it
 required and invalid, and puts its `id` on the root. A choice the form refuses is its field's
 error, and ErrorSummary's link to it puts focus on the group's first card (`error-summary.md`).
+
+**The form.** With `name`, hidden inputs post the choice, and a disabled ChoiceCard posts
+nothing. A form's reset puts back the choice the cards were drawn with, and a disabled
+`<fieldset>` around the group disables it.
 
 Attributes: root `data-disabled?`, `data-invalid?`, `data-columns` *(Grid's published mechanism,
 exposed by composing Grid's ladder instead of restating it; the spec names what the
