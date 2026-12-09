@@ -2326,6 +2326,35 @@ class BehaviourTest {
     }
 
     /**
+     * Select's menu is at least its trigger's width and widens to its longest option
+     * (`select.md`, panel), so a small trigger beside others does not cut its options short.
+     */
+    @Test
+    fun aSelectsMenuIsAsWideAsItsLongestOption() = runComposeUiTest {
+        setContent {
+            Scene {
+                androidx.compose.foundation.layout.Box(Modifier.width(96.dp)) {
+                    PMSelect(
+                        defaultOpen = true,
+                        options = listOf("Production deploys", "Staging").map { PMSelectOptionEntry.Option(PMSelectOption(value = it, label = it)) },
+                        placeholder = "Env",
+                        size = PMControlSize.Sm,
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        val trigger = onNode(member("Select")).fetchSemanticsNode().boundsInRoot
+        val label = onAllNodes(hasText("Production deploys"), useUnmergedTree = true).fetchSemanticsNodes().first()
+        val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        label.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        assertFalse(layouts.single().hasVisualOverflow, "the option's label is cut")
+        val staging = onAllNodes(hasText("Staging"), useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot
+        assertTrue(label.boundsInRoot.width > trigger.width, "the menu is no wider than its trigger")
+        assertTrue(staging.left >= 0f, "the menu starts on the screen")
+    }
+
+    /**
      * A Slider whose parent asks for its intrinsic width, as a row sized to its content does of
      * each item: the track is measured with no width to fill, and the slider takes the
      * `space-10 × 2` it asks for (`slider.md`, Recipes), in a FormField too, not the label's width.
