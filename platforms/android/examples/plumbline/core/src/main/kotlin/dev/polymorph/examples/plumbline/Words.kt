@@ -659,6 +659,10 @@ object Words {
         fun fiscalHelp(quarter: String) = "Quarters and years follow it. Today is in $quarter."
         const val STALLED = "A deal is stalled after"
         const val STALLED_HELP = "Days with no activity before an open deal needs attention."
+        val MONTHS = listOf(
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December",
+        )
         fun stalledDays(days: Int) = "$days days"
         const val DEMO = "Demo"
         const val LOAD = "Page loading"
