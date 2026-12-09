@@ -10,6 +10,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import dev.polymorph.ui.PMFile
 import dev.polymorph.ui.PMFilePicker
 
@@ -46,13 +48,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if (savedInstanceState == null) Launch.apply(model.app, intent.extras?.let { extras -> extras.keySet().associateWith { extras.getString(it) } }.orEmpty())
-        setContent { SorrelRoot(model.app, picker, onDark = ::styleSystemBars) }
+        if (savedInstanceState == null) model.launch(intent.extras?.let { extras -> extras.keySet().associateWith { extras.getString(it) } }.orEmpty())
+        setContent {
+            val app by model.app.collectAsState()
+            app?.let { SorrelRoot(it, picker, onDark = ::styleSystemBars) }
+        }
     }
 
     override fun onStop() {
         super.onStop()
-        model.app.store.flush()
+        model.app.value?.store?.flush()
     }
 
     /** The system bars' icons take the mode the app draws in, which the person may pin. */

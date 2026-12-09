@@ -9,9 +9,11 @@ import androidx.lifecycle.viewModelScope
 import java.io.File
 import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 /** A notice the app shows once, over whichever screen is drawn, with one action at most. */
 data class Notice(
@@ -37,7 +39,7 @@ class FileStorage(private val file: File) : Storage {
 
 class Sorrel(scope: CoroutineScope, storage: Storage?, zone: ZoneId = ZoneId.systemDefault()) {
     val data: SorrelData = SorrelData.bundled()
-    val store = MailStore(data, scope, zone, System::currentTimeMillis, storage)
+    val store = MailStore(data, scope, zone, System::currentTimeMillis, storage, writing = Dispatchers.IO)
     val router = Router()
     val loads = LoadsStore()
     val acts = Acts(this)
@@ -93,10 +95,38 @@ class Sorrel(scope: CoroutineScope, storage: Storage?, zone: ZoneId = ZoneId.sys
     }
 }
 
+/**
+ * Holds the app across a rotation. Reading the bundled mail and the kept file takes long enough
+ * to stall the first frame, so it happens away from the main thread, and `app` is null until then.
+ */
 class SorrelViewModel(application: Application) : AndroidViewModel(application) {
-    val app = Sorrel(viewModelScope, FileStorage(File(application.filesDir, "mailbox.json")))
+    private val ready = MutableStateFlow<Sorrel?>(null)
+    val app: StateFlow<Sorrel?> = ready.asStateFlow()
+
+    // The launch options that arrive before the app is read wait here, and apply before it is shown.
+    private var pending: Map<String, String?>? = null
+    private val lock = Any()
+
+    init {
+        viewModelScope.launch(Dispatchers.Default) {
+            val app = Sorrel(viewModelScope, FileStorage(File(application.filesDir, "mailbox.json")))
+            synchronized(lock) {
+                pending?.let { Launch.apply(app, it) }
+                pending = null
+                ready.value = app
+            }
+        }
+    }
+
+    /** Applies the launch options: at once when the app is read, or before it is first shown. */
+    fun launch(extras: Map<String, String?>) {
+        synchronized(lock) {
+            val app = ready.value
+            if (app == null) pending = extras else Launch.apply(app, extras)
+        }
+    }
 
     override fun onCleared() {
-        app.store.flush()
+        ready.value?.store?.flush()
     }
 }

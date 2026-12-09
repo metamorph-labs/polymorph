@@ -14,6 +14,8 @@ package dev.polymorph.examples.sorrel
 
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -105,6 +108,8 @@ class MailStore(
     private val storage: Storage? = null,
     private val pace: Pace = Pace(),
     val defaultPairing: String = DEFAULT_PAIRING,
+    /** Where the kept file is written, away from the thread that draws. */
+    private val writing: CoroutineContext = EmptyCoroutineContext,
 ) {
     private val mutable = MutableStateFlow(start())
     val state: StateFlow<MailState> = mutable.asStateFlow()
@@ -153,7 +158,8 @@ class MailStore(
         saveJob?.cancel()
         saveJob = scope.launch {
             delay(pace.saveMs)
-            storage.write(Kept.write(mutable.value))
+            val held = mutable.value
+            withContext(writing) { storage.write(Kept.write(held)) }
         }
     }
 
