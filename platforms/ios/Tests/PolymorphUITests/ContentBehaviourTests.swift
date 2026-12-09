@@ -208,6 +208,33 @@
         "a reply to a reply is not at the second level")
     }
 
+    // MARK: PricingTable
+
+    /// `pricing-table.md`: a plan's line is text, one element read as text, as
+    /// the plan's other words are, and a line the plan lacks says so first. A
+    /// line published with no role is read by Xcode's audit as something to
+    /// press, and held to the hit region.
+    func testAPlansLinesAreText() throws {
+      let scene = Scene(
+        PMPricingTable(
+          props: PMPricingTableProps(
+            plans: [
+              PMPricingPlan(
+                id: "solo", name: "Solo", price: "€12",
+                features: [
+                  PMPricingFeature(label: "5 invoices a month"),
+                  PMPricingFeature(label: "Income reports", included: false),
+                ])
+            ], label: "Plans")),
+        size: CGSize(width: 360, height: 640))
+      defer { scene.close() }
+      XCTAssertNotNil(
+        scene.element(role: .staticText, named: "5 invoices a month"), "a line is not text")
+      XCTAssertNotNil(
+        scene.element(role: .staticText, named: "Not included, Income reports"),
+        "a lacking line is not text that says so")
+    }
+
     // MARK: Tour
 
     /// The step's index is clamped to the steps (`tour.md`, API).

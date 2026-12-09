@@ -36,7 +36,7 @@
 // The table is a group named by `label`. Each part is its own element, read
 // plan by plan in the order given, whatever the columns. A line the plan lacks
 // is one element that says `excludedLabel`, "Not included" by default, before
-// its words. An empty `plans` renders nothing. The root carries `columns`, the
+// its words; each line is static text. An empty `plans` renders nothing. The root carries `columns`, the
 // number of plans up to four.
 
 import PolymorphTokens
@@ -180,7 +180,11 @@ public struct PMPricingTable: PMPricingTableRendering {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        // One element read as text, as the plan's other words are. With no
+        // trait it would be a node with no role, which Xcode's audit holds to
+        // a control's hit region.
         .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isStaticText)
         // The glyph is not the only signal: a lacking line says so before its words.
         .accessibilityLabel(
           included
