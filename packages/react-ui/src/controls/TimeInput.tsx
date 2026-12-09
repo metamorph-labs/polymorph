@@ -121,10 +121,9 @@ function TimeField({
   const { locale: resolvedLocale } = useLocale()
   const fieldRef = useRef<HTMLDivElement>(null)
 
-  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
-  // time the field was drawn with (`useFormControl`).
-  const [first] = useState(value ?? defaultValue ?? null)
-  const disabled = useFormControl(fieldRef, () => settle(first)) || disabledProp
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). React Aria's
+  // state reads it, so the reset, which writes that state, is tied to the form below.
+  const disabled = useFormControl(fieldRef) || disabledProp
 
   const shared = {
     value,
@@ -165,6 +164,8 @@ function TimeField({
     if (time !== null && state.timeValue?.toString() === time.toString()) return
     state.setValue(time === null ? null : toCalendarDateTime(today(getLocalTimeZone()), time))
   }
+  const [first] = useState(value ?? defaultValue ?? null)
+  useFormControl(fieldRef, () => settle(first))
 
   /*
    * An agent reads the time in `Time`'s own form and sets or clears it through React Aria's own

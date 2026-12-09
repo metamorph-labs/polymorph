@@ -144,12 +144,9 @@ export function DurationInput({
   // What the reader has typed into the focused count since it took focus.
   const typed = useRef('')
 
-  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
-  // seconds the field was drawn with, through `commit` (`useFormControl`).
-  const [first] = useState(value ?? defaultValue ?? null)
-  const disabled =
-    useFormControl(groupRef, () => commit(durationDraft(first, live.current.options))) ||
-    disabledProp
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). What the
+  // handlers read holds it, so the reset, which commits through them, is tied to the form below.
+  const disabled = useFormControl(groupRef) || disabledProp
 
   /*
    * The handlers read the latest render through this ref, and write a new draft into it at
@@ -175,6 +172,10 @@ export function DurationInput({
     setReported(result.value)
     live.current.onChange?.(result.value)
   }
+
+  // A form's reset commits the seconds the field was drawn with (`useFormControl`).
+  const [first] = useState(value ?? defaultValue ?? null)
+  useFormControl(groupRef, () => commit(durationDraft(first, live.current.options)))
 
   const act = (action: DurationKeyResult, from: HTMLElement) => {
     switch (action.kind) {

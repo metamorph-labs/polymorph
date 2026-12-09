@@ -128,10 +128,7 @@ export interface DateRangePickerProps {
    * entered posts nothing.
    */
   name?: string
-  /**
-   * Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
-   * cannot carry two values.
-   */
+  /** Two hidden inputs serialize ISO-8601, as DatePicker does, each end under its own name. */
   startName?: string
   endName?: string
   /** Opens on mount, for galleries and tests. Screens let the user open it. */
@@ -205,11 +202,10 @@ function RangeField({
 
   /*
    * Disabled by its prop or by a disabled fieldset around it, read from the field and never from
-   * the popup, which is drawn elsewhere in the document. A form's reset puts back the range the
-   * field was drawn with (`useFormControl`).
+   * the popup, which is drawn elsewhere in the document (`useFormControl`). React Aria's state
+   * reads it, so the reset, which writes that state, is tied to the form below.
    */
-  const [first] = useState(value ?? defaultValue ?? null)
-  const disabled = useFormControl(groupRef, () => settle(first)) || disabledProp
+  const disabled = useFormControl(groupRef) || disabledProp
 
   /**
    * The sheet breakpoint, resolved once (the spec's presentation row, same as DatePicker). Under
@@ -283,6 +279,8 @@ function RangeField({
     }
     state.setValue(range)
   }
+  const [first] = useState(value ?? defaultValue ?? null)
+  useFormControl(groupRef, () => settle(first))
 
   /*
    * An agent reads the range as one ISO text, start and end joined by `/`, as the member's value

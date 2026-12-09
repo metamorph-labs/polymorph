@@ -187,7 +187,8 @@ export default describeMember({
   // as a person's committed range.
   form: {
     on: 'field',
-    reset: 'report(dateFieldDraft(first?.start, fieldOptions), dateFieldDraft(first?.end, fieldOptions))',
+    reset:
+      'report(dateFieldDraft(first?.start, fieldOptions), dateFieldDraft(first?.end, fieldOptions))',
   },
   derived: {
     // `empty`, `start` and `end` are optional, so a host's messages written before them keep
@@ -345,7 +346,7 @@ export default describeMember({
             },
           }),
         ]),
-        // Each end in ISO form, under its own name, because one name cannot carry two values.
+        // Each end in ISO form, under its own name.
         cond('startName !== undefined', [
           el('input', {
             attrs: {

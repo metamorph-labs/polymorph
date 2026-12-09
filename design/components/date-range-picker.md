@@ -35,7 +35,8 @@ place where range state lives. An app's preset writes *into* this member by sett
 | `clearable`                                 | `boolean`           | `false` | DatePicker's clear control: `onChange(null)`, and both segment groups return to their patterns |
 | `size`                                      | `'sm' \| 'md' \| 'lg'` | `'md'` | conventions §2. No free-text placeholder; empty segments show their own localized patterns (`date-picker.md`'s law) |
 | `disabled` / `invalid` / `id`               | Input's             | —       |                                                                                                                                                                                                                                                                              |
-| `startName` / `endName`                     | `string`            | —       | two hidden inputs serialize ISO-8601, as DatePicker does, because one `name` cannot carry two values |
+| `name`                                      | `string`            | —       | the range posts as two values under the one name, the start and then the end, each ISO-8601 as DatePicker writes its date. A range that is empty or half entered posts nothing |
+| `startName` / `endName`                     | `string`            | —       | two hidden inputs serialize ISO-8601, as DatePicker does, each end under its own name |
 | `presentation`                              | `'auto' \| 'popover'` | `'auto'` | DatePicker's cell verbatim (`date-picker.md`; conventions §12): `'auto'` shows the popup as a sheet below `30rem` with **RangeCalendar inside the sheet verbatim**. `'popover'` keeps the popper at every width. The anchored-span keyboard model, the two-stage Escape and the hand-off are the same in the sheet |
 | `messages` | `{ showCalendar: string; clear: string; chooseRange: string; previousMonth: string; nextMonth: string; empty?: string; start?: string; end?: string }` | English | DatePicker's cell, with the popup's name reworded for a range *(the localization seam)*, and the two halves' names: `start` and `end` (FormField integration, below) |
 
@@ -121,7 +122,9 @@ named by the half, `messages.start` or `messages.end`, with the field's label, s
 reader says "Report range, Start Date, month…". Left out, the halves' names are React Aria's
 "Start Date" and "End Date" in the page's locale on React, and "Start date" and "End date" in
 English in a generated member. `start`, `end` and `empty` are optional, so a catalog written
-before them still fits. The en-dash never carries the meaning. On iOS each of the field's two
+before them still fits. The en-dash never carries the meaning. With `name`, the form posts the
+range as two values under that name, the start first. With `startName` and `endName`, it posts
+each end under its own name. On iOS each of the field's two
 dates is a button named the same way, the field's label and then its half's word ("Report range,
 Start date"), with its date as its value and none while the range is empty. On Android the two
 dates are one button named by the field, whose value is both dates, so `start` and `end` name

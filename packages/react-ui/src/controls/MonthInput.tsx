@@ -141,15 +141,8 @@ export function MonthInput({
   // The value last reported or supplied, so an edit that changes nothing reports nothing.
   const reported = useRef(monthFieldValue(monthDraft(supplied)) ?? '')
 
-  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
-  // month the field was drawn with, through `commit` (`useFormControl`).
-  const fieldRef = useRef<HTMLDivElement>(null)
-  const [first] = useState(value ?? defaultValue ?? null)
-  const disabled = useFormControl(fieldRef, () => commit(monthDraft(first))) || disabledProp
-
   const current = monthFieldValue(draft)
   const fieldInvalid = invalid || monthOutOfBounds(current, { min, max })
-  const editable = !disabled && !readOnly
 
   const commit = (next: DateFieldDraft): void => {
     latest.current = next
@@ -160,6 +153,13 @@ export function MonthInput({
       onChange?.(after)
     }
   }
+
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // month the field was drawn with, through `commit` (`useFormControl`).
+  const fieldRef = useRef<HTMLDivElement>(null)
+  const [first] = useState(value ?? defaultValue ?? null)
+  const disabled = useFormControl(fieldRef, () => commit(monthDraft(first))) || disabledProp
+  const editable = !disabled && !readOnly
 
   /*
    * A controlled value the caller changes is shown, unless it clears a draft the reader is still
