@@ -200,9 +200,10 @@ const MEMBER_CONTRACT: Record<Framework, string[]> = {
     'handler must carry the directive, and a purely static one must not.',
   ],
   vue: [
-    'A member declares no `class` or `style` and inherits no attributes, so either on',
-    'a member does nothing. State surfaces as `data-*` attributes for CSS and tests,',
-    'never as class names. Rest state is the *absence* of `data-state`.',
+    'A member declares no `class` or `style` and inherits no attribute or listener it does',
+    'not declare, so `class`, `style` or an undeclared `@submit` on a member does nothing.',
+    'State surfaces as `data-*` attributes for CSS and tests, never as class names. Rest',
+    'state is the *absence* of `data-state`.',
   ],
   svelte: [
     'A member declares no `class` or `style` and ignores a prop it does not declare, so',

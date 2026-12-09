@@ -466,6 +466,10 @@ The route that mounts the page passes the router's navigation as \`onDone\`: in 
   ${f.p('FormField', 'id')} of its FormField.
 - Vue writes \`@submit\` and \`<template #actions>\`, Angular \`(submit)\`. On a page with no build, a
   \`<form>\` around the elements posts each member's value under its \`name\`.
+- A form that is not a page, in a ${f.m('Dialog')} or a ${f.m('Card')}, is the app's own \`<form noValidate>\`
+  around the members, whose submit handler calls \`event.preventDefault()\` (\`@submit.prevent\` in
+  Vue). A member takes no listener it does not declare: a ${f.m('Stack')} with ${f.v('Stack', 'as', 'form')} draws
+  the element and takes no submit handler.
 
 ## 3. Feedback and overlays
 

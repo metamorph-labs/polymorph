@@ -26,7 +26,8 @@ export type StackJustify = NonNullable<StackProps['justify']>
 export interface StackProps {
   align?: 'stretch' | 'start' | 'center' | 'end'
   /**
-   * List and form semantics without a wrapper element.
+   * List and form semantics without a wrapper element. Stack takes no submit handler, so a form
+   * the app handles is FormPage's `onSubmit`, or the app's own `<form>` around the Stack.
    */
   as?: 'form' | 'div' | 'section' | 'ul' | 'ol'
   children?: Snippet

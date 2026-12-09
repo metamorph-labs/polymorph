@@ -346,6 +346,14 @@ describe('it is the whole vocabulary, compressed', () => {
     )
   })
 
+  it('says a Vue member drops a listener it does not declare, as it drops `class`', () => {
+    // The Vue renderer declares every member with `inheritAttrs: false`, so `@submit` on a
+    // member with no `submit` event binds nothing, and vue-tsc does not report it.
+    const vue = renderSystemCard(registry, { framework: 'vue' }).replace(/\s+/g, ' ')
+    expect(vue).toContain('inherits no attribute or listener it does not declare')
+    expect(vue).toContain('an undeclared `@submit` on a member does nothing')
+  })
+
   it('states the destructive order in the words the rule and the specs use', () => {
     const flat = card.replace(/\s+/g, ' ')
     expect(flat).toContain(
