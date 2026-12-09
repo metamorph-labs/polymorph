@@ -34,8 +34,10 @@ import {
   linkStylelintConfig,
   STYLELINT_FRAGMENT,
 } from './patch'
+import { ownPalettesPresent, withOwnThemes } from './own-themes'
 import {
   DEFAULT_SYSTEM,
+  installOrder,
   vendoredText,
   type InstallPlan,
   type PaletteInstall,
@@ -112,6 +114,8 @@ export function applyPlan(
   }
   const dir = plan.dir
   const manifest: Manifest = previous ?? emptyManifest(plan.version, dir)
+  // The project's own theme documents are compiled with the catalogue's (`own-themes.ts`).
+  plan = withOwnThemes(root, registry, plan, manifest.files)
 
   const written: string[] = []
   const skipped: string[] = []
@@ -151,6 +155,7 @@ export function applyPlan(
   // module emits one stylesheet covering every pairing, and regenerating it from
   // this plan alone would uninstall the systems already there.
   const { systems, palettes } = allTheme(registry, manifest, plan)
+  ownPalettesPresent(dir, systems, palettes)
   const components = [...new Set([...manifest.components, ...plan.requested])]
 
   // The values the generated lint configs compare a raw colour or length with,
@@ -193,11 +198,14 @@ export function applyPlan(
       contents: vendoredText(registry, file.from, readFileSync(resolve(source, file.from), 'utf8')),
       from: file.from,
     })),
-    ...[...plan.systems, ...plan.palettes].map((entry) => ({
-      path: entry.file.to,
-      contents: readFileSync(resolve(source, entry.file.from), 'utf8'),
-      from: entry.file.from,
-    })),
+    // The project's own documents are read and never written.
+    ...[...plan.systems, ...plan.palettes]
+      .filter((entry) => entry.own !== true)
+      .map((entry) => ({
+        path: entry.file.to,
+        contents: readFileSync(resolve(source, entry.file.from), 'utf8'),
+        from: entry.file.from,
+      })),
     // The installed Stylelint config checks each `var(--pm-…)` against a token
     // list. That list comes from the catalogue, like the pre-paint script below.
     // The installer reads what the registry knows and computes nothing itself;
@@ -283,6 +291,24 @@ export function applyPlan(
         `package.json pins ${conflict.name} at ${conflict.theirs}; the vocabulary was built ` +
           `against ${conflict.ours} — left as it is`,
       )
+    }
+  }
+
+  // The catalogue's fonts are planned with their ranges. A font the project's own system names
+  // has no range here, so the theme module imports it and the project installs it.
+  if (existsSync(manifestJson)) {
+    const declared = JSON.parse(readFileSync(manifestJson, 'utf8')) as Record<string, unknown>
+    const has = (name: string) =>
+      ['dependencies', 'devDependencies'].some((field) =>
+        Object.hasOwn((declared[field] ?? {}) as object, name),
+      )
+    for (const system of systems.filter((entry) => entry.own === true)) {
+      for (const font of system.fonts.filter((entry) => !has(entry.package))) {
+        notes.push(
+          `${system.name} reads ${font.family}, and package.json does not list ${font.package} — ` +
+            'install it',
+        )
+      }
     }
   }
 
@@ -395,7 +421,11 @@ function themeDocuments(
   plan: InstallPlan,
   force: boolean,
 ): (entry: SystemInstall | PaletteInstall) => unknown {
-  const planned = new Set([...plan.systems, ...plan.palettes].map((entry) => entry.file.to))
+  const planned = new Set(
+    [...plan.systems, ...plan.palettes]
+      .filter((entry) => entry.own !== true)
+      .map((entry) => entry.file.to),
+  )
   return (entry) => {
     const vendored = resolve(root, entry.file.to)
     const recorded = manifest.files[entry.file.to]
@@ -467,8 +497,8 @@ function allTheme(
   }
 
   return {
-    systems: [...systems.values()].sort((a, b) => a.name.localeCompare(b.name)),
-    palettes: [...palettes.values()].sort((a, b) => a.name.localeCompare(b.name)),
+    systems: [...systems.values()].sort(installOrder),
+    palettes: [...palettes.values()].sort(installOrder),
   }
 }
 

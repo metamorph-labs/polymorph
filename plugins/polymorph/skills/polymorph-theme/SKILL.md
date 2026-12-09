@@ -24,7 +24,10 @@ and `save_theme`.
 - A vendoring project: `src/polymorph/themes/systems/` and `src/polymorph/themes/palettes/`,
   compiled by `add` into the sheets beside them. After a hand edit, run `update`: it keeps the
   edited file and compiles the sheet from it. `update --force` puts the shipped document back and
-  compiles from that.
+  compiles from that. A system and palette under the app's own names go in the same two
+  directories, each file named by its document's `name` (`--save --dir src/polymorph/themes`
+  in step 3 writes them there): `update` compiles them, opens the app in its own system, and
+  never writes or removes them.
 - A page with no build: `public/polymorph/theme.css`, compiled from a catalogue
   system.
 

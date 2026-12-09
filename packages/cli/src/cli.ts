@@ -31,6 +31,7 @@ import {
   type Origin,
 } from './init'
 import { readManifest } from './manifest'
+import { OwnThemeError, ownThemes } from './own-themes'
 import { planInstall, EscapingDirError, UnknownItemError } from './plan'
 import { PatchError } from './patch'
 import {
@@ -274,7 +275,8 @@ export function run(cli: Cli, argv: string[]): Outcome {
       error instanceof FrameworkMismatchError ||
       error instanceof UnknownFrameworkError ||
       error instanceof NoBuildFilesError ||
-      error instanceof AgentRecordError
+      error instanceof AgentRecordError ||
+      error instanceof OwnThemeError
     ) {
       cli.out(error.message)
       return { code: 1 }
@@ -300,10 +302,11 @@ interface Flags {
   force: boolean
   dryRun: boolean
   json: boolean
+  lint: boolean
 }
 
 function parse(argv: string[]): { flags: Flags; rest: string[] } {
-  const flags: Flags = { install: true, force: false, dryRun: false, json: false }
+  const flags: Flags = { install: true, force: false, dryRun: false, json: false, lint: false }
   const rest: string[] = []
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -311,6 +314,7 @@ function parse(argv: string[]): { flags: Flags; rest: string[] } {
     if (argument === '--force') flags.force = true
     else if (argument === '--json') flags.json = true
     else if (argument === '--dry-run') flags.dryRun = true
+    else if (argument === '--lint') flags.lint = true
     else if (argument === '--no-install') flags.install = false
     else if (argument === '--framework') {
       index += 1
@@ -696,9 +700,14 @@ function update(cli: Cli, flags: Flags): Outcome {
   const held = before.files.filter((file) => file.state === 'edited' || file.state === 'diverged')
 
   // An edited system or palette is the one edit `update` acts on: the sheets
-  // are compiled from the app's copies, so they are compiled again.
+  // are compiled from the app's copies, so they are compiled again. So is a
+  // system or palette the project wrote under its own name, which has no record
+  // to compare with.
   const themes = `${before.manifest.dir}/themes/`
-  const retheme = held.some((file) => file.path.startsWith(themes) && file.path.endsWith('.json'))
+  const own = ownThemes(cli.root, before.manifest.dir, cli.registry, before.manifest.files)
+  const retheme =
+    own.systems.length + own.palettes.length > 0 ||
+    held.some((file) => file.path.startsWith(themes) && file.path.endsWith('.json'))
 
   if (stale.length === 0 && before.installed === before.available && !flags.force && !retheme) {
     cli.out(`polymorph ${before.installed} — nothing to update`)

@@ -10,6 +10,8 @@ import {
   type Admission,
 } from '@polymorph/theme'
 
+import { tokenValuesIn, valuesLiteral, VALUES_DECLARATION } from './emit'
+
 /**
  * `polymorph theme`: theme admission from the terminal, for guest pairings.
  *
@@ -40,7 +42,12 @@ import {
 export interface ThemeFlags {
   out?: string
   json?: boolean
+  /** `emit` writes the pairing's token values into the project's lint fragments. */
+  lint?: boolean
 }
+
+/** The fragments whose `VALUES` name the nearest token, at the project's root. */
+const FRAGMENTS = ['polymorph.eslint.js', 'polymorph.stylelint.js']
 
 interface ThemeCli {
   root: string
@@ -67,7 +74,8 @@ export function themeCommand(cli: ThemeCli, items: string[], flags: ThemeFlags):
       cli.out(
         'polymorph theme — bring your own system\n\n' +
           '  polymorph theme validate <system.json> <palette.json> [<partner.json>]   the laws, as a report\n' +
-          '  polymorph theme emit <system.json> <palette.json> [<partner.json>]       the emitted sheet (--out file.css)\n' +
+          '  polymorph theme emit <system.json> <palette.json> [<partner.json>]       the emitted sheet (--out file.css;\n' +
+          '                                                                           --lint writes its values into the lint fragments)\n' +
           '  polymorph theme schema <system|palette>                                  the JSON Schema (--out file.json)\n' +
           '  polymorph theme hue <colour>                                             a colour in OKLCH, and its accentHue (--json)\n' +
           '  polymorph theme propose "<intent>"                                        a checked pair from plain words (--save)\n\n' +
@@ -221,6 +229,11 @@ function emit(cli: ThemeCli, paths: string[], flags: ThemeFlags): { code: number
     ' * pasted copy of this file is a fork that has already stopped re-deriving. */\n'
   const css = banner + admission.css
 
+  if (flags.lint === true) {
+    if (flags.out !== undefined) writeFileSync(resolve(cli.root, flags.out), css, 'utf8')
+    return lintValues(cli, admission.theme.name, admission.css)
+  }
+
   if (flags.out !== undefined) {
     writeFileSync(resolve(cli.root, flags.out), css, 'utf8')
     cli.out(`polymorph theme emit: wrote ${flags.out} (${(css.length / 1024).toFixed(1)}KB)`)
@@ -228,6 +241,41 @@ function emit(cli: ThemeCli, paths: string[], flags: ThemeFlags): { code: number
   }
   cli.out(css)
   return { code: 0 }
+}
+
+/**
+ * Writes the pairing's token values into each lint fragment at the project's root. The values are what a report compares a raw value with to
+ * name the nearest token. An app whose build compiles its own theme (the Vite plugin) has no
+ * sheet on disk for `add` or `update` to read them from, so this is how its fragments follow a
+ * change to its theme.
+ */
+function lintValues(cli: ThemeCli, name: string, sheet: string): { code: number } {
+  const values = tokenValuesIn(sheet)
+  const found = FRAGMENTS.filter((file) => existsSync(resolve(cli.root, file)))
+  if (found.length === 0) {
+    cli.out(
+      `polymorph theme emit: there is no ${FRAGMENTS.join(' or ')} here — run it from the ` +
+        "project's root",
+    )
+    return { code: 1 }
+  }
+  const written: string[] = []
+  for (const file of found) {
+    const path = resolve(cli.root, file)
+    const text = readFileSync(path, 'utf8')
+    if (!VALUES_DECLARATION.test(text)) {
+      cli.out(`polymorph theme emit: ${file} declares no VALUES — kept as it is`)
+      continue
+    }
+    const after = text.replace(VALUES_DECLARATION, `const VALUES = ${valuesLiteral(values)}\n\n`)
+    if (after !== text) writeFileSync(path, after)
+    written.push(file)
+  }
+  cli.out(
+    `polymorph theme emit: the token values of ${name} are in ` +
+      `${written.join(' and ') || 'no fragment'}`,
+  )
+  return { code: written.length === found.length ? 0 : 1 }
 }
 
 function schema(cli: ThemeCli, paths: string[], flags: ThemeFlags): { code: number } {

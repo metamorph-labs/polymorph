@@ -12,7 +12,13 @@ import {
 
 import type { Framework } from '@polymorph/registry'
 
-import { DEFAULT_SYSTEM, type InstallPlan, type PaletteInstall, type SystemInstall } from './plan'
+import {
+  DEFAULT_SYSTEM,
+  installOrder,
+  type InstallPlan,
+  type PaletteInstall,
+  type SystemInstall,
+} from './plan'
 
 /**
  * The files `polymorph add` generates instead of copying.
@@ -146,8 +152,8 @@ export function themeModule(
    */
   modes: Readonly<Record<string, ModePreference>> = {},
 ): string {
-  const orderedSystems = [...systems].sort((a, b) => a.name.localeCompare(b.name))
-  const orderedPalettes = [...palettes].sort((a, b) => a.name.localeCompare(b.name))
+  const orderedSystems = [...systems].sort(installOrder)
+  const orderedPalettes = [...palettes].sort(installOrder)
 
   const fonts = [
     ...new Set(orderedSystems.flatMap((system) => system.fonts.map((font) => font.package))),
@@ -311,7 +317,7 @@ export function tokenValuesIn(sheet: string): TokenValues {
 const quoted = (text: string) => `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
 
 /** `values` as an object literal, one token per line, for a generated config. */
-function valuesLiteral(values: TokenValues): string {
+export function valuesLiteral(values: TokenValues): string {
   const families = Object.entries(values).filter(
     (entry): entry is [string, Record<string, string>] =>
       entry[1] !== undefined && Object.keys(entry[1]).length > 0,
@@ -330,6 +336,12 @@ function valuesLiteral(values: TokenValues): string {
   return lines.join('\n')
 }
 
+/**
+ * The `VALUES` declaration in a fragment, up to the blank line after it, which
+ * `polymorph theme emit --lint` replaces.
+ */
+export const VALUES_DECLARATION = /^const VALUES = [\s\S]*?\n\n/m
+
 /** The comment above `VALUES` in every fragment, whichever command wrote it. */
 const VALUES_DOC = `/**
  * What each token is worth in your installed theme, by family: what a rule
@@ -341,7 +353,8 @@ const VALUES_DOC = `/**
  * before any scope attribute applies. \`polymorph add\` and \`polymorph update\`
  * read them from the theme sheet they compile. \`polymorph init\` writes the
  * registry's values for the same pairing, because its app compiles the theme
- * at build time. An install with no system of its own, such as an app that
+ * at build time: after a change to that theme, \`polymorph theme emit
+ * <system.json> <palette.json> --lint\` writes its values here. An install with no system of its own, such as an app that
  * builds its theme at run time, gets the registry's values for
  * \`${DEFAULT_SYSTEM}\` with its own palette: a report names the token nearest
  * the raw value there, which for anything but a space step can differ from the

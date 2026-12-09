@@ -503,8 +503,16 @@ export const VERBS: readonly Verb[] = [
     name: 'theme emit',
     group: 'themes',
     summary: 'Print the stylesheet a system and a palette you wrote emit, for handoff.',
-    usage: 'polymorph theme emit <system.json> <palette.json> [partner.json] [--out <file>]',
-    flags: [{ name: 'out', value: 'file', summary: 'write the sheet to a file' }],
+    usage:
+      'polymorph theme emit <system.json> <palette.json> [partner.json] [--out <file>] [--lint]',
+    flags: [
+      { name: 'out', value: 'file', summary: 'write the sheet to a file' },
+      {
+        name: 'lint',
+        summary:
+          'write the theme’s token values into polymorph.eslint.js and polymorph.stylelint.js',
+      },
+    ],
     tools: [],
     needs: null,
   },

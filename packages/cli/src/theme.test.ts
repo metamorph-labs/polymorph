@@ -3,10 +3,12 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
 import { buildRegistry, type Registry } from '@polymorph/registry'
-import { generateRamp, toHex } from '@polymorph/theme'
+import { admitTheme, generateRamp, toHex } from '@polymorph/theme'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { run } from './cli'
+import { installedEslintFragment, stylelintFragment, tokenValuesIn, valuesLiteral } from './emit'
+import { DEFAULT_SYSTEM } from './plan'
 import type { HueReading } from './theme'
 
 /**
@@ -122,6 +124,46 @@ describe('emit', () => {
     const { code, lines } = themed(['emit', 'system.json', 'broken.json'])
     expect(code).toBe(1)
     expect(lines[0]).toContain('`validate` has the report')
+  })
+
+  it('writes the pairing’s token values into the lint fragments with --lint', () => {
+    // The fragments `init` writes, with the values of the catalogue's default pairing.
+    const plain = registry.theme.systems.find((system) => system.name === DEFAULT_SYSTEM)
+    const fragments = {
+      'polymorph.eslint.js': installedEslintFragment(plain?.tokenValues ?? {}),
+      'polymorph.stylelint.js': stylelintFragment('src/polymorph', [], plain?.tokenValues ?? {}),
+    }
+    for (const [file, text] of Object.entries(fragments)) writeFileSync(join(consumer, file), text)
+
+    const { code, lines } = themed(['emit', 'system.json', 'palette.json', '--lint'])
+    expect(code).toBe(0)
+    expect(lines).toEqual([
+      'polymorph theme emit: the token values of meridian-desk/meridian-moss are in ' +
+        'polymorph.eslint.js and polymorph.stylelint.js',
+    ])
+    const css = admitTheme({ system: GUEST_SYSTEM, palette: GUEST_PALETTE }).css ?? ''
+    const values = tokenValuesIn(css)
+    expect(values.color?.['--pm-accent-bg']).not.toBe(plain?.tokenValues.color?.['--pm-accent-bg'])
+    for (const [file, text] of Object.entries(fragments)) {
+      const strip = (fragment: string) => fragment.replace(/const VALUES = [\s\S]*?\n\n/, '')
+      const written = readFileSync(join(consumer, file), 'utf8')
+      // Only the values change, and they are the guest pairing's.
+      expect(strip(written), file).toBe(strip(text))
+      expect(written, file).toContain(`const VALUES = ${valuesLiteral(values)}\n\n`)
+    }
+
+    // Run where there is no fragment, it says where to run it.
+    const elsewhere = mkdtempSync(join(tmpdir(), 'polymorph-guest-lint-'))
+    for (const file of ['system.json', 'palette.json']) {
+      writeFileSync(join(elsewhere, file), readFileSync(join(consumer, file)))
+    }
+    const lost: string[] = []
+    const outcome = run(
+      { root: elsewhere, source: ROOT, registry, out: (line) => lost.push(line) },
+      ['theme', 'emit', 'system.json', 'palette.json', '--lint'],
+    )
+    expect(outcome.code).toBe(1)
+    expect(lost.join('\n')).toContain("run it from the project's root")
   })
 })
 

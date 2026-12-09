@@ -6,6 +6,7 @@ import type { Registry } from '@polymorph/registry'
 import { applyPlan, type ApplyResult } from './apply'
 import { generatedFiles } from './emit'
 import { digest, readManifest, writeManifest, type Manifest } from './manifest'
+import { ownThemes, withOwnThemes } from './own-themes'
 import {
   absenceReason,
   membersAt,
@@ -139,10 +140,17 @@ export function updateInstall(
   // palette it declares, so naming that palette again is a no-op, not a
   // duplicate. Listing palettes separately keeps a palette the consumer added on
   // its own when no system declares it.
+  //
+  // The project's own systems and palettes are not catalogue items: they are planned from their
+  // documents (`withOwnThemes`), and a name the catalogue lacks is not one that stopped shipping.
+  const own = ownThemes(root, manifest.dir, registry, manifest.files)
+  const owned = (names: readonly { name: string }[]) => new Set(names.map((entry) => entry.name))
+  const ownSystems = owned(own.systems)
+  const ownPalettes = owned(own.palettes)
   const items = [
     ...manifest.components,
-    ...manifest.systems.map((name) => `theme:${name}`),
-    ...manifest.palettes.map((name) => `palette:${name}`),
+    ...manifest.systems.filter((name) => !ownSystems.has(name)).map((name) => `theme:${name}`),
+    ...manifest.palettes.filter((name) => !ownPalettes.has(name)).map((name) => `palette:${name}`),
   ]
 
   // A member is shipped in the install's framework or not at all: one the
@@ -200,11 +208,16 @@ export function updateInstall(
       dir: manifest.dir,
       ...(manifest.framework === undefined ? {} : { framework: manifest.framework }),
     })
-    return {
-      ...resolved,
-      base: resolved.base && missing(resolved.base) ? null : resolved.base,
-      files: resolved.files.filter((file) => !missing(file)),
-    }
+    return withOwnThemes(
+      root,
+      registry,
+      {
+        ...resolved,
+        base: resolved.base && missing(resolved.base) ? null : resolved.base,
+        files: resolved.files.filter((file) => !missing(file)),
+      },
+      manifest.files,
+    )
   }
 
   // A vendored file the plan no longer carries is deleted by `prune`. Where the

@@ -345,6 +345,7 @@ the same job. `polymorph <verb> --help` prints one verb's usage and flags.
 | `--dir <path>` | `add`, `plan` | Where vendored source lands. Default `src/polymorph`. Must stay inside the repository. |
 | `--dir <path>` | `theme propose --save` | The directory holding `systems/` and `palettes/`. Default `design`. |
 | `--out <path>` | `theme emit`, `theme schema` | Write to a file instead of stdout |
+| `--lint` | `theme emit` | Write the pairing's token values into `polymorph.eslint.js` and `polymorph.stylelint.js` at the project's root, where a report reads the nearest token from |
 | `--out <dir>` | `render` | Where the pictures are written. Default `<spec>.render/` beside the spec |
 | `--system <name>` | `init` | The catalogue system the app wears. Default `plain`; an unknown name lists the catalogue |
 | `--registry <name>` | `init` | Where the app installs the packages from: `npmjs` (no `.npmrc`, no token) or `github` (GitHub Packages, with a token). Default `npmjs` from the published package and `github` from a checkout |
@@ -717,7 +718,13 @@ Re-plans the install from the manifest's requested items (members, `theme:<syste
 - any other item upstream does not ship is dropped with a note, naming its likely replacement
   where there is one;
 - generated files are rewritten, and the installed themes are recompiled from the JSON the
-  application has after the update, which is your edited copy where you have one.
+  application has after the update, which is your edited copy where you have one;
+- a system or palette you wrote under a name of your own, saved in the install's
+  `themes/systems/` or `themes/palettes/` with its file named by its `name`, is compiled with
+  the rest and recorded in the manifest's `systems` or `palettes` with no hash. It comes first,
+  so the pre-paint script opens in your own system and the lint fragments' values are its. No
+  command writes or removes it. A font it names that `package.json` does not list is named in a
+  note, for you to install. `add` compiles it the same way.
 
 In an elements install, `update` copies again each file the build changed and you did not, writes
 the theme sheet again, and removes a copied file the build no longer writes where it is as
@@ -732,6 +739,7 @@ ones from this repository's catalogue. They run the same admission check as `adm
 ```sh
 polymorph theme validate my-system.json my-palette.json   # the laws, as a report; exit 1 if unlawful
 polymorph theme emit my-system.json my-palette.json --out theme.css
+polymorph theme emit src/theme/my-system.json src/theme/my-palette.json --lint
 polymorph theme schema system --out system.schema.json    # or: palette
 ```
 
@@ -746,7 +754,10 @@ the report says where the partner is looked for.
 - `emit` prints the emitted stylesheet. It is for handoff and inspection, not for installing. A
   product keeps the two JSON documents and compiles them in its build (`@polymorph/engine/vite`) or
   its install (`add`, then `update` after an edit), so the sheet is re-derived when a decision
-  changes. A banner in the file marks it as a handoff.
+  changes. A banner in the file marks it as a handoff. With `--lint` it writes the pairing's token
+  values into the lint fragments at the project's root instead of printing the sheet: an app whose
+  build compiles its theme has no sheet on disk for `add` or `update` to read them from, so this
+  is how its reports keep naming the token nearest a raw value in its own theme.
 - `schema` prints the JSON Schema for a system or a palette document, for an editor.
 
 `theme hue <colour>` reads one colour, written as a palette writes one (`#rrggbb`, or
