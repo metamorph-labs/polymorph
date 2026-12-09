@@ -41,7 +41,7 @@ struct PlanScreen: View {
                     Format.money(price, .EUR, whole: true),
                     account.period == .yearly ? words.perYear : words.perMonth),
                   Billing.renewsOn(account).map { words.renews(Format.longDay($0)) } ?? "",
-                ].joined(separator: " "))
+                ].joined(separator: ". "))
           }
         }
       }

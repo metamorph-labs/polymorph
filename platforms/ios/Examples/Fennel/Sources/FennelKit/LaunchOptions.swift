@@ -146,12 +146,12 @@ public struct LaunchOptions: Equatable, Sendable {
     case "verify":
       store.signUp(
         name: "Ana Lima", email: "ana@lima.example", password: "Quiet-River-41", wanted: nil)
-      app.router.entry = [.verify]
+      app.router.entry = [.signUp, .verify]
     case "signIn": app.router.entry = [.signIn]
-    case "reset": app.router.entry = [.reset]
+    case "reset": app.router.entry = [.signIn, .reset]
     case "resetCode":
       _ = store.startReset(store.catalog.demoEmail)
-      app.router.entry = [.reset]
+      app.router.entry = [.signIn, .reset]
     default: app.router.entry = []
     }
   }

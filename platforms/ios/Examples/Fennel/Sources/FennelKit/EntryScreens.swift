@@ -41,7 +41,7 @@ struct SignInRoute: View {
           refusal = .none
         },
         onSubmit: submit,
-        onForgot: { app.router.entry = [.reset] },
+        onForgot: { app.router.entry.append(.reset) },
         onSignUp: { app.router.entry = [.signUp] },
         onDemo: {
           app.store.signInDemo()
@@ -253,7 +253,7 @@ struct SignUpScreen: View {
     if Check.isEmail(email), app.store.taken(email) { taken = Check.normalEmail(email) }
     guard faults.isEmpty else { return }
     app.store.signUp(name: name, email: email, password: password, wanted: app.wanted)
-    app.router.entry = [.verify]
+    app.router.entry.append(.verify)
   }
 }
 
@@ -282,11 +282,6 @@ struct VerifyScreen: View {
       PMAuthPage(
         loadStatus: .ready, title: words.title,
         brand: { FennelBrand() },
-        backAction: {
-          PMButton(
-            label: words.change, appearance: .ghostNeutral, size: .sm, icon: .back,
-            onClick: { app.router.entry = [.signUp] })
-        },
         onSubmit: { confirm(code) },
         description: { Text(words.description(account.email)) }
       ) {
@@ -407,11 +402,6 @@ struct ResetScreen: View {
       PMAuthPage(
         loadStatus: .ready, title: words.title,
         brand: { FennelBrand() },
-        backAction: {
-          PMButton(
-            label: words.back, appearance: .ghostNeutral, size: .sm, icon: .back,
-            onClick: { app.router.entry = [.signIn] })
-        },
         onSubmit: start,
         description: { Text(words.description) }
       ) {
