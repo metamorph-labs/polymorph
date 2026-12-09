@@ -240,10 +240,9 @@ object Words {
         const val JUMP = "Jump to the latest"
         const val YOU = "You"
         fun emptyTitle(project: String) = "Ask Fern about $project"
-        fun emptyBody(sources: Int) =
-            "Fern follows a script. No model is called and nothing leaves this phone. It answers from the ${plural(sources, "source")} in this project, and says so when they do not cover a question."
-        const val EMPTY_BODY_NONE =
-            "Fern follows a script. No model is called and nothing leaves this phone. This project has no sources yet, so add one to the library or attach a text file to your first message."
+        // Short, because ChatThread centres its empty slot in the thread's height without scrolling it.
+        fun emptyBody(sources: Int) = "Fern follows a script and answers from the ${plural(sources, "source")} here. Nothing leaves this phone."
+        const val EMPTY_BODY_NONE = "Fern follows a script. Add a source to the library, or attach a text file to your first message."
         const val MORE = "Conversation actions"
         const val RENAME = "Rename"
         const val PIN = "Pin"

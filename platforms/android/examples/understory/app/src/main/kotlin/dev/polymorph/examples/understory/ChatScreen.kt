@@ -269,7 +269,6 @@ private fun Chat(app: Understory, state: AppState, project: Project, conversatio
                     multiple = true,
                     maxSize = Uploads.MAX_BYTES.toDouble(),
                     suggestedPrompts = suggested,
-                    hint = Words.Chat.HINT,
                     messages = PMPromptInputMessages(
                         send = Words.Chat.SEND,
                         stop = Words.Chat.STOP,

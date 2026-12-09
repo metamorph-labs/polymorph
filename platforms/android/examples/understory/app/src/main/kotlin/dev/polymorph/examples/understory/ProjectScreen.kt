@@ -49,10 +49,11 @@ fun ProjectRoute(app: Understory, at: Destination.ProjectView) {
     }
     var deleting by rememberSaveable(project.id) { mutableStateOf(false) }
     val now = app.now
-    val sources = workspace.sourcesOf(project.id)
-    val conversations = workspace.conversations.filter { it.projectId == project.id }
-    val artifacts = workspace.artifacts.filter { it.projectId == project.id }
+    // Under the empty hold the project shows none of what it holds, its counts included.
     val held = heldEmpty(app)
+    val sources = if (held) emptyList() else workspace.sourcesOf(project.id)
+    val conversations = if (held) emptyList() else workspace.conversations.filter { it.projectId == project.id }
+    val artifacts = if (held) emptyList() else workspace.artifacts.filter { it.projectId == project.id }
     val status = loadStatus(app, "project:${project.id}")
     val tab = at.tab
     PMDetailPage(
@@ -110,13 +111,13 @@ fun ProjectRoute(app: Understory, at: Destination.ProjectView) {
             onChange = { value -> app.router.replace(at.copy(tab = ProjectTab.valueOf(value))) },
         ) {
             PMTabsContent(value = ProjectTab.Conversations.name) {
-                Conversations(app, project, if (held) emptyList() else conversations, sources.isEmpty(), now)
+                Conversations(app, project, conversations, sources.isEmpty(), now)
             }
             PMTabsContent(value = ProjectTab.Sources.name) {
-                Library(app, project, if (held) emptyList() else sources)
+                Library(app, project, sources)
             }
             PMTabsContent(value = ProjectTab.Artifacts.name) {
-                ProjectArtifacts(app, project, if (held) emptyList() else artifacts, now)
+                ProjectArtifacts(app, project, artifacts, now)
             }
         }
     }

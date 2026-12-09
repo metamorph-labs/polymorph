@@ -196,4 +196,19 @@ class AccessibilityTest {
         idle(id)
         assertEquals(before + 1, app.store.state.value.workspace.artifacts.size)
     }
+
+    // The form Fern drew hands its values over on its button, and sending them asks Fern to read them back.
+    @Test
+    fun aFormSendsItsAnswersToFern() {
+        fresh(account = "imani")
+        rule.runOnUiThread { app.router.open(Destination.ArtifactView("art-intercept-survey-r0")) }
+        rule.waitUntil(WAIT_MILLIS) { "artifact:art-intercept-survey-r0" in app.loads.state.value.loaded }
+        rule.onNode(hasText("Record this answer"), true).performScrollTo().performClick()
+        rule.onNode(hasText(Words.Artifact.SEND), true).performScrollTo().performClick()
+        rule.waitForIdle()
+        idle("intercept-survey")
+        val thread = Tree.thread(app.store.state.value.workspace.conversation("intercept-survey")!!)
+        assertTrue(thread[thread.size - 2].text.startsWith("Form answers"))
+        assertEquals(MessageStatus.Complete, thread.last().status)
+    }
 }

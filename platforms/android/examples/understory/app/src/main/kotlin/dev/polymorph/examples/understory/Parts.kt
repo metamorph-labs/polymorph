@@ -18,14 +18,12 @@ import dev.polymorph.ui.PMCitationSource
 import dev.polymorph.ui.PMEmptyStateProps
 import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMImageLoader
-import dev.polymorph.ui.PMInline
 import dev.polymorph.ui.PMJSONMember
 import dev.polymorph.ui.PMJSONValue
 import dev.polymorph.ui.PMListPage
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMSelectOption
 import dev.polymorph.ui.PMSelectOptionEntry
-import dev.polymorph.ui.PMSpaceStep
 import java.time.LocalDate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -116,10 +114,6 @@ object Links {
         return rest.substringBefore('#') to rest.substringAfter('#', "").toIntOrNull()
     }
 }
-
-/** A row of controls that wraps when the type is large. */
-@Composable
-fun Controls(content: @Composable () -> Unit) = PMInline(gap = PMSpaceStep.S2, wrap = true) { content() }
 
 /** What a screen shows when the record it names is not there, with the way back. */
 @Composable
