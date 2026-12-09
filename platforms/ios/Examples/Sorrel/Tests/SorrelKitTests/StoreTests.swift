@@ -25,6 +25,16 @@ final class StoreTests: XCTestCase {
     XCTAssertEqual(second.mode, .dark)
   }
 
+  func testForgettingStartsFromTheFirstLaunchsLook() {
+    let store = Fixture.store(storage: Fixture.temporaryFile())
+    store.pairing = "journal_umber"
+    store.mode = .dark
+    store.forget()
+    XCTAssertFalse(store.signedIn)
+    XCTAssertEqual(store.pairing, MailStore.firstPairing)
+    XCTAssertEqual(store.mode, .system)
+  }
+
   func testAMessageInItsUndoWindowHasLeftAfterARelaunch() throws {
     let file = Fixture.temporaryFile()
     let first = MailStore(

@@ -38,7 +38,7 @@ conversation that fails to load), `missing` (a conversation that is not there), 
 `reply`, `search`, `contacts`, `contact`, `newContact`, `settings`, `labels`, `replies` or
 `filters`. `sorrel.pairing` is a catalogue pairing as `system_palette`. `-sorrel.state loading`,
 `empty` or `failed` holds every data screen in that state. `-sorrel.persona theo` signs in as the
-nearly empty mailbox. `-sorrel.fresh YES` forgets the stored mailbox first, and `-sorrel.away YES`
+nearly empty mailbox. `-sorrel.fresh YES` forgets the stored mailbox, pairing and mode first, and `-sorrel.away YES`
 turns the out-of-office reply on.
 
 The mailbox is kept in `Application Support/Sorrel/mailbox.json` and read at the next launch.
@@ -62,19 +62,19 @@ because every seeded message after the first quotes the one before it.
 
 ## What is where
 
-| Path | |
-| --- | --- |
-| `Resources/data.json` | The two stand-in accounts and each one's mailbox, as above. |
-| `Resources/Pictures.xcassets` | The drawings the seed attaches, from `apps/mail/src/art/`, each an SVG kept as a vector. Image draws a picture by its name through `PMImageLoader.assets()`, which the root installs. |
-| `Screens/` | The screen specs the emitter reads: sign in, Mailboxes, the composer, Search, Contacts, a contact, the contact form, Settings, Labels, Filters, and Signatures and replies. |
-| `Sources/SorrelKit/Screens/` | The views emitted from those specs by `emit.sh`. Never edited by hand. |
-| `Sources/SorrelKit/` | The app's own code: the seed's types, the clock, the mailbox's rules, the composer's rules, search, the store, the words, the router, each screen's model and actions, the screens written by hand (a folder, a thread, a record that is not there) and the root. |
-| `App/SorrelApp.swift` | The app's entry. The Xcode project compiles it with `Sources/` into the app. |
-| `Tests/SorrelKitTests/` | The logic's tests, which `swift test --package-path platforms/ios/Examples/Sorrel` runs on macOS. |
-| `UITests/` | UI tests for the simulator: Xcode's accessibility audit over every screen and load state, a walk through each flow, and every screen on its side. |
-| `Package.swift` | The library `SorrelKit` and its tests, on the package in `platforms/ios` by path. |
-| `Sorrel.xcodeproj` | The app target and the UI test target. Its groups follow the folders, so a new file needs no project change. |
-| `seed.mjs` | Writes `Resources/data.json` from the web app's seed. |
+| Path                          |                                                                                                                                                                                                                                                                   |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Resources/data.json`         | The two stand-in accounts and each one's mailbox, as above.                                                                                                                                                                                                       |
+| `Resources/Pictures.xcassets` | The drawings the seed attaches, from `apps/mail/src/art/`, each an SVG kept as a vector. Image draws a picture by its name through `PMImageLoader.assets()`, which the root installs.                                                                             |
+| `Screens/`                    | The screen specs the emitter reads: sign in, Mailboxes, the composer, Search, Contacts, a contact, the contact form, Settings, Labels, Filters, and Signatures and replies.                                                                                       |
+| `Sources/SorrelKit/Screens/`  | The views emitted from those specs by `emit.sh`. Never edited by hand.                                                                                                                                                                                            |
+| `Sources/SorrelKit/`          | The app's own code: the seed's types, the clock, the mailbox's rules, the composer's rules, search, the store, the words, the router, each screen's model and actions, the screens written by hand (a folder, a thread, a record that is not there) and the root. |
+| `App/SorrelApp.swift`         | The app's entry. The Xcode project compiles it with `Sources/` into the app.                                                                                                                                                                                      |
+| `Tests/SorrelKitTests/`       | The logic's tests, which `swift test --package-path platforms/ios/Examples/Sorrel` runs on macOS.                                                                                                                                                                 |
+| `UITests/`                    | UI tests for the simulator: Xcode's accessibility audit over every screen and load state, a walk through each flow, and every screen on its side.                                                                                                                 |
+| `Package.swift`               | The library `SorrelKit` and its tests, on the package in `platforms/ios` by path.                                                                                                                                                                                 |
+| `Sorrel.xcodeproj`            | The app target and the UI test target. Its groups follow the folders, so a new file needs no project change.                                                                                                                                                      |
+| `seed.mjs`                    | Writes `Resources/data.json` from the web app's seed.                                                                                                                                                                                                             |
 
 ## Emitted and hand-written screens
 

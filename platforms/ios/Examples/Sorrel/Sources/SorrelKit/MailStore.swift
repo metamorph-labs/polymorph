@@ -110,7 +110,7 @@ public final class MailStore {
     self.pace = pace
     let seed = file.seed(for: "maya") ?? file.seeds.values.first
     preferences = seed?.preferences ?? Self.blankPreferences(clock)
-    pairing = "desktop_azure"
+    pairing = Self.firstPairing
     if let stored = Self.read(storage) { revive(stored) }
   }
 
@@ -680,13 +680,18 @@ public final class MailStore {
     conversations = Mailbox.settle(sent, now: clock.now)
   }
 
-  /// Forgets the stored mailbox and starts signed out.
+  /// Forgets the stored mailbox, the pairing and the mode, and starts signed out.
   public func forget() {
     cancelWaits()
     if let storage { try? FileManager.default.removeItem(at: storage) }
     signedIn = false
     conversations = []
+    pairing = Self.firstPairing
+    mode = .system
   }
+
+  /// The pairing of a first launch, the web app's default.
+  public static let firstPairing = "desktop_azure"
 
   private static func blankPreferences(_ clock: MailClock) -> Preferences {
     Preferences(
