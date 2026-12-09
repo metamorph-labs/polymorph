@@ -87,12 +87,13 @@ fun ProjectsRoute(app: Understory) {
                 ProjectRow(
                     id = project.id,
                     name = project.name,
-                    detail = project.summary.ifBlank { Words.Projects.NO_SUMMARY },
-                    meta = Words.Projects.counts(
+                    detail = Words.Projects.counts(
                         workspace.sourcesOf(project.id).size,
                         workspace.conversations.count { it.projectId == project.id },
                         workspace.artifacts.count { it.projectId == project.id },
-                    ) + " · " + (last?.let { Words.Projects.active(Words.ago(it, now)) } ?: Words.Projects.QUIET),
+                    ),
+                    // Meta sits beside the row's menu, so it stays short: when the project was last talked about.
+                    meta = last?.let { Words.ago(it, now) } ?: Words.Projects.QUIET_SHORT,
                     icon = iconOf(project.icon),
                     menuLabel = Words.Projects.more(project.name),
                     menu = listOf(

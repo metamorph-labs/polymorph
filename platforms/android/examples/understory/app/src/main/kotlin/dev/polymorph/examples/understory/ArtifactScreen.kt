@@ -94,6 +94,7 @@ private fun Artifact(app: Understory, state: AppState, artifact: Artifact, last:
     var renameValue by rememberSaveable(artifact.id) { mutableStateOf("") }
     var deleting by rememberSaveable(artifact.id) { mutableStateOf(false) }
     var ask by rememberSaveable(artifact.id) { mutableStateOf("") }
+    var asking by rememberSaveable(artifact.id) { mutableStateOf(false) }
     val writing = last.streaming
     val version = (if (writing) last else artifact.versions.firstOrNull { it.number == picked }) ?: last
     val index = artifact.versions.indexOf(version)
@@ -196,13 +197,6 @@ private fun Artifact(app: Understory, state: AppState, artifact: Artifact, last:
         description = listOfNotNull(artifact.kind.label, conversation?.let { Words.Artifact.writtenIn(it.title) }).joinToString(" · "),
         backLabel = Words.Load.BACK,
         onBack = { app.router.back() },
-        actions = {
-            PMMenu(
-                align = PMMenuAlign.End,
-                trigger = { PMButton(label = Words.Artifact.MORE, appearance = PMButtonAppearance.GhostNeutral, icon = PMIconRole.Overflow, iconOnly = true) },
-                items = menu,
-            )
-        },
         thread = {
             PMArtifactPane(
                 title = Words.Artifact.heading(version.number, artifact.versions.size),
@@ -239,35 +233,57 @@ private fun Artifact(app: Understory, state: AppState, artifact: Artifact, last:
                         onClick = { picked = artifact.versions.getOrNull(index + 1)?.number },
                     )
                     PMCopyButton(value = version.text, label = Words.Artifact.COPY, copiedLabel = Words.Artifact.COPIED, size = PMCopyButtonSize.Sm, disabled = writing)
+                    PMMenu(
+                        align = PMMenuAlign.End,
+                        trigger = {
+                            PMButton(label = Words.Artifact.MORE, appearance = PMButtonAppearance.GhostNeutral, size = PMControlSize.Sm, icon = PMIconRole.Overflow, iconOnly = true)
+                        },
+                        items = menu,
+                    )
                 },
             )
         },
+        // The pane takes the height; asking for a change opens its own sheet, where the field and its suggestions have room.
         composer = {
-            PMPromptInput(
+            PMButton(
                 label = Words.Artifact.ASK_LABEL,
-                placeholder = Words.Artifact.ASK_PLACEHOLDER,
-                value = ask,
-                onChange = { ask = it },
-                onSubmit = { text ->
-                    send(text, change = true)
-                    ask = ""
-                },
-                onStop = { conversation?.let { app.store.stop(it.id) } },
-                streaming = running != null,
-                disabled = conversation == null || conversation.archivedAt != null,
-                suggestedPrompts = Words.Chat.FOLLOW_UPS[artifact.kind].orEmpty(),
-                hint = Words.Artifact.ASK_HINT,
-                messages = PMPromptInputMessages(
-                    send = Words.Chat.SEND,
-                    stop = Words.Chat.STOP,
-                    attach = Words.Chat.ATTACH,
-                    remove = Words.Chat::removeFile,
-                    uploading = Words.Chat::reading,
-                    suggestedPrompts = Words.Chat.SUGGESTED,
-                ),
+                appearance = PMButtonAppearance.OutlineNeutral,
+                icon = PMIconRole.Send,
+                disabled = writing || conversation == null || conversation.archivedAt != null,
+                onClick = { asking = true },
             )
         },
     )
+
+    PMDialog(
+        title = Words.Artifact.ASK_LABEL,
+        description = Words.Artifact.ASK_HINT,
+        open = asking,
+        onOpenChange = { asking = it },
+    ) {
+        PMPromptInput(
+            label = Words.Artifact.ASK_LABEL,
+            placeholder = Words.Artifact.ASK_PLACEHOLDER,
+            value = ask,
+            onChange = { ask = it },
+            onSubmit = { text ->
+                asking = false
+                send(text, change = true)
+                ask = ""
+            },
+            onStop = { conversation?.let { app.store.stop(it.id) } },
+            streaming = running != null,
+            suggestedPrompts = Words.Chat.FOLLOW_UPS[artifact.kind].orEmpty(),
+            messages = PMPromptInputMessages(
+                send = Words.Chat.SEND,
+                stop = Words.Chat.STOP,
+                attach = Words.Chat.ATTACH,
+                remove = Words.Chat::removeFile,
+                uploading = Words.Chat::reading,
+                suggestedPrompts = Words.Chat.SUGGESTED,
+            ),
+        )
+    }
 
     PMDialog(
         title = Words.Artifact.EDIT_TITLE,

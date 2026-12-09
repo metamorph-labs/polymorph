@@ -92,6 +92,7 @@ object Words {
         const val EMPTY_TITLE = "No projects yet"
         const val EMPTY_BODY = "A project holds the sources for one question and the conversations about them. Make one, then add a source or attach a text file to your first message."
         const val QUIET = "No conversations yet"
+        const val QUIET_SHORT = "New"
         fun active(day: String) = "Last conversation $day"
         fun counts(sources: Int, conversations: Int, artifacts: Int) =
             "${plural(sources, "source")} · ${plural(conversations, "conversation")} · ${plural(artifacts, "artifact")}"
@@ -126,7 +127,7 @@ object Words {
         const val RENAME = "Project name"
         const val NEW_CHAT = "New conversation"
         const val MORE = "Project actions"
-        const val BACK = "Projects"
+        const val BACK = "All projects"
         const val TABS = "Project"
         const val CONVERSATIONS = "Conversations"
         const val SOURCES = "Sources"
