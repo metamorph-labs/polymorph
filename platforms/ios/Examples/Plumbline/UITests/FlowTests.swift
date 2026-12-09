@@ -59,10 +59,12 @@ final class FlowTests: XCTestCase {
     dump(app, "new-deal-refused")
     Audit.check(app, "new-deal-refused", in: self)
     app.buttons["Account"].firstMatch.tap()
+    // The open Combobox is a sheet whose search field takes focus once the sheet has settled.
+    let search = app.searchFields.firstMatch.waited()
     sleep(1)
     dump(app, "new-deal-combobox")
-    app.typeText("Fjord")
-    app.buttons.matching(starting("Fjordline Cargo")).firstMatch.waited().tap()
+    search.typeText("Fjord")
+    app.buttons.matching(starting("Fjordline Cargo")).firstMatch.waited(15).tap()
     let name = app.textFields["Deal name"].firstMatch
     name.tap()
     name.typeText("Yard pilot\n")
