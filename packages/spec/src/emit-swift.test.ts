@@ -499,7 +499,7 @@ describe('the type table', () => {
     expect(fault('boolean | "indeterminate"')).toMatch(/`CheckedState`/)
     expect(fault('Ticket | Pair')).toMatch(/union of unlike types/)
     expect(fault('Unknown')).toMatch(/names `Unknown`, which `types` does not declare/)
-    expect(fault('1 | 2')).toMatch(/only a union of string literals maps/)
+    expect(fault('1 | 2')).toMatch(/only a union of string literals, or of numbers/)
     expect(fault('true')).toMatch(/only a union of string literals maps/)
     expect(fault('null')).toMatch(/`null` or `undefined` alone/)
     expect(fault('void')).toMatch(/does not map/)
@@ -655,6 +655,47 @@ describe('literals, written in the member package’s terms', () => {
     expect(code).toMatch(/\.group\(\n +PMSelectOptionGroup\(\n +label: "Group",\n/)
     expect(code).toContain('options: [PMSelectOption(value: "b", label: "B", disabled: true)]')
     expect(code).toContain('spark: [1, 2.5, -3]')
+  })
+
+  it('takes a Badge with no children, a dot, as its initialiser does', async () => {
+    const code = await emitProbe(
+      probe({
+        inputs: [],
+        root: {
+          component: 'SettingsPage',
+          props: { title: 'Probe' },
+          children: [
+            { component: 'Badge', props: { dot: true, tone: 'danger' } },
+            { component: 'TimeInput', props: { ariaLabel: 'Starts', hourCycle: 12 } },
+          ],
+        },
+      }),
+    )
+    expect(code).toContain('PMBadge(props: .init(tone: .danger, dot: true))')
+    // A union of number literals is a named enum too, so a screen sets the clock.
+    expect(code).toContain(
+      'PMTimeInput(props: .init(hourCycle: .hourCycle12, ariaLabel: "Starts"))',
+    )
+  })
+
+  it('binds a TimeInput’s hour cycle to an input, as the app’s clock setting', async () => {
+    const code = await emitProbe(
+      probe({
+        inputs: [{ name: 'hourCycle', type: '12 | 24' }],
+        root: {
+          component: 'SettingsPage',
+          props: { title: 'Probe' },
+          children: [
+            {
+              component: 'TimeInput',
+              props: { ariaLabel: 'Starts', hourCycle: { $: 'hourCycle' } },
+            },
+          ],
+        },
+      }),
+    )
+    expect(code).toContain('var hourCycle: PMTimeInputHourCycle')
+    expect(code).toContain('hourCycle: model.hourCycle')
   })
 
   it('writes a plain value where the contract declares a union of payload cases', async () => {
