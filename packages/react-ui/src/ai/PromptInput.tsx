@@ -31,6 +31,7 @@ import {
   promptPick,
   promptToken,
   useAgentMember,
+  useFormControl,
 } from '@polymorph/react'
 
 import { Button } from '../controls/Button'
@@ -231,7 +232,7 @@ export function PromptInput(props: PromptInputProps) {
     onSubmit,
     onStop,
     streaming = false,
-    disabled = false,
+    disabled: disabledProp = false,
     placeholder,
     label,
     maxRows = 8,
@@ -259,6 +260,16 @@ export function PromptInput(props: PromptInputProps) {
   const [uncontrolled, setUncontrolled] = useState(defaultValue ?? '')
   const text = value ?? uncontrolled
   const [dragover, setDragover] = useState(false)
+
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). A form's reset
+  // puts back the prompt the composer was drawn with as a person's change does, so `onChange` is
+  // called in either form. The browser's own reset leaves the field as it is, because React keeps
+  // the field's text as its default.
+  const [first] = useState(value ?? defaultValue ?? '')
+  const disabled =
+    useFormControl(root, () => {
+      if (text !== first) setText(first)
+    }) || disabledProp
 
   const empty = text.trim() === '' && attachments.length === 0
   const attachable = onAttach !== undefined && !disabled

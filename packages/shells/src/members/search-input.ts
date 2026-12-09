@@ -20,10 +20,14 @@ export default describeMember({
   recipe: 'controls/search-input',
   defaults: { placeholder: lit('Search…'), size: lit('md'), disabled: 'false' },
   state: { focused: 'false', mirror: "defaultValue ?? ''" },
+  // Disabled by its prop or by a disabled fieldset around it. The Input inside holds the value
+  // and puts back the first one when the form resets, through its `change`, which the mirror
+  // follows.
+  form: { on: 'frame' },
   derived: {
     current: 'value ?? mirror',
-    holdsShortcut: "shortcut !== undefined && current === '' && !disabled",
-    showShortcut: "shortcut !== undefined && current === '' && !focused && !disabled",
+    holdsShortcut: "shortcut !== undefined && current === '' && !isDisabled",
+    showShortcut: "shortcut !== undefined && current === '' && !focused && !isDisabled",
   },
   // The spec's `agent` fence. One search box is one member: this one registers and withholds
   // the Input it draws, whose field it reads through the frame. An agent writes through the
@@ -31,7 +35,7 @@ export default describeMember({
   agent: {
     on: 'frame',
     element: "frame?.querySelector('input')",
-    state: { value: 'current', disabled: 'disabled' },
+    state: { value: 'current', disabled: 'isDisabled' },
     actions: {
       fill: { argument: 'text', run: "agentFill(frame?.querySelector('input'), value)" },
       clear: "agentFill(frame?.querySelector('input'), '')",
@@ -56,7 +60,7 @@ export default describeMember({
           clearable: 'true',
           clearLabel: 'clearLabel',
           size: 'size',
-          disabled: 'disabled',
+          disabled: 'isDisabled',
           value: 'value',
           defaultValue: 'defaultValue',
           placeholder: 'placeholder',

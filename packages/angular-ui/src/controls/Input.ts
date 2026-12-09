@@ -18,6 +18,7 @@ import {
   cell,
   derived,
   fieldValue,
+  followForm,
   mountEffect,
   presence,
   useControlRef,
@@ -335,17 +336,26 @@ export class Input {
   })
   protected readonly $p = this.$.props
   protected readonly draft = cell(() => this.$p.defaultValue ?? '')
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? '')
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly control = useControlRef(() => this.$p.controlRef)
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly current = derived(() => this.$p.value ?? this.draft.value)
   protected readonly showClear = derived(
-    () => this.$p.clearable && this.current.value !== '' && !this.$p.disabled && !this.$p.readOnly,
+    () =>
+      this.$p.clearable && this.current.value !== '' && !this.isDisabled.value && !this.$p.readOnly,
   )
   private release2: (() => void) | undefined
+  private release3: (() => void) | undefined
 
   constructor() {
     mountEffect(() => this.effect1())
     inject(DestroyRef).onDestroy(() => this.release2?.())
     mountEffect(() => this.effect2())
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
   }
 
   protected e1() {
@@ -357,7 +367,7 @@ export class Input {
   }
 
   protected e3() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e4() {
@@ -431,7 +441,7 @@ export class Input {
   }
 
   protected e17() {
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   protected e18() {
@@ -579,7 +589,7 @@ export class Input {
       element: () => this.control.value,
       state: () => ({
         value: this.current.value,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
         readonly: this.$p.readOnly,
       }),
@@ -602,6 +612,20 @@ export class Input {
       },
     })
     this.release2 = () => {
+      ran()
+    }
+  }
+
+  private effect3(): void {
+    this.release3?.()
+    const ran = followForm(() => this.control.value, {
+      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+      reset: () => {
+        if (this.control.value) this.control.value.defaultValue = this.first.value
+        if (this.current.value !== this.first.value) agentFill(this.control.value, this.first.value)
+      },
+    })
+    this.release3 = () => {
       ran()
     }
   }

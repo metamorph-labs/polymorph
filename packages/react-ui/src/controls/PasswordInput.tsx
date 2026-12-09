@@ -9,6 +9,7 @@ import {
   Icon,
   memberAttr,
   useAgentMember,
+  useFormControl,
 } from '@polymorph/react'
 import { Input } from './Input'
 import styles from '@polymorph/recipes/controls/password-input.module.css'
@@ -84,7 +85,7 @@ export function PasswordInput({
   onChange,
   placeholder,
   size = 'md',
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   invalid = false,
   autoComplete = 'current-password',
@@ -98,6 +99,9 @@ export function PasswordInput({
   const [revealed, setRevealed] = useState(false)
   const frame = useRef<HTMLSpanElement>(null)
   const held = useRef<Selection | null>(null)
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). The Input inside
+  // holds the value, and it puts the first value back when the form resets.
+  const disabled = useFormControl(frame) || disabledProp
 
   // Before paint, on mount. React does not manage these attributes, so no later render
   // removes them.
