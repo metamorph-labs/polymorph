@@ -1242,7 +1242,9 @@ internal object PMChartCartesian {
             } else {
                 estimate * PMChartGeometry.LABEL_LINE
             }
-            val fits = PMChartGeometry.labelCapacity(bandLength, each, PMChartGeometry.LABEL_GAP)
+            // Names stacked down a horizontal chart's side keep no gap, because a line box holds
+            // its own leading; names side by side along x keep the label gap.
+            val fits = PMChartGeometry.labelCapacity(bandLength, each, if (vertical) PMChartGeometry.LABEL_GAP else 0.0)
             val kept = PMChartScales.thin(labels, fits).toSet()
             categoryTicks = labels.filter { it in kept }.map { entry ->
                 PMChartAxisTick(entry, scale.center(entry) ?: 0.0, categories.getOrNull(labels.indexOf(entry)) ?: entry)

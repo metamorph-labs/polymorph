@@ -109,6 +109,7 @@ import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -276,10 +277,18 @@ internal fun PMChartFrame(
     messages: PMChartMessages,
     announcement: String?,
     legend: (@Composable () -> Unit)? = null,
+    rows: Int = 0,
     plot: @Composable () -> Unit,
 ) {
     val theme = PM.theme
     val space = theme.defaultDensity.spacing
+    // A horizontal chart's frame follows its rows: the size's height at least, and past it a
+    // row per category (`--pm-chart-height-row`, a `text.xs` line and `space.4`) and the x
+    // axis's band, so every bar keeps a line for its name.
+    val tall = with(LocalDensity.current) {
+        val line = theme.text.xs.lineBox.sp.toDp()
+        maxOf(PMChartMetrics.height(size, space), (line + space.s4) * rows + line + space.s1)
+    }
     val motion = theme.defaultMotion
     val enter = remember { Animatable(0f) }
     LaunchedEffect(Unit) { enter.animateTo(1f, motion.easing.enter.tween(motion.duration.surface)) }
@@ -297,7 +306,7 @@ internal fun PMChartFrame(
             .graphicsLayer { alpha = enter.value },
         verticalArrangement = Arrangement.spacedBy(space.s4),
     ) {
-        Box(Modifier.fillMaxWidth().height(PMChartMetrics.height(size, space))) {
+        Box(Modifier.fillMaxWidth().height(tall)) {
             when (state) {
                 PMChartState.Empty -> Text(
                     text = empty,

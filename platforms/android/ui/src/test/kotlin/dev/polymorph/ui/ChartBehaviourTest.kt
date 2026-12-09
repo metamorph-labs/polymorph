@@ -280,6 +280,59 @@ class ChartBehaviourTest {
     }
 
     /**
+     * A horizontal BarChart names every bar whose row has a line for its name (`bar-chart.md`,
+     * row): names stacked down the side keep no gap, as the engine's do, where the side-by-side
+     * gap used to leave every second bar of nine unnamed.
+     */
+    @Test
+    fun aHorizontalBarChartNamesEveryRowThatHasALine() {
+        val text = PMChartText("en-US", PMSpecDefault.chartMessages)
+        val props = PMBarChartProps(
+            data = (1..9).map { pmRow("who" to "Practitioner $it", "visits" to it * 4) },
+            label = "Visits by practitioner",
+            orientation = PMBarChartOrientation.Horizontal,
+            series = listOf(PMChartSeries(key = "visits", label = "Visits")),
+            x = PMChartXAxis(key = "who"),
+        )
+        // Nine rows, each a little more than a label's line tall.
+        val box = PMChartBox(240.0, 9 * PMChartGeometry.ESTIMATED_TEXT * PMChartGeometry.LABEL_LINE + 9)
+        val model = PMBarChartModel(props, emptySet(), text, PMSpecDefault.chartMessages, box, PMChartGeometry.ESTIMATED_TEXT)
+        assertEquals(9, model.yTicks.size, "named rows: ${model.yTicks.map { it.label }}")
+    }
+
+    /**
+     * A horizontal BarChart's frame follows its rows (`bar-chart.md`, `size`): three rows keep
+     * the size's height, and twelve take a row each past it, `data-rows` naming the count.
+     */
+    @Test
+    fun aHorizontalBarChartsFrameTakesARowPerCategory() = runComposeUiTest {
+        fun chart(count: Int) = PMBarChartProps(
+            data = (1..count).map { pmRow("team" to "Team $it", "tickets" to it * 10) },
+            label = "Tickets by team, $count",
+            orientation = PMBarChartOrientation.Horizontal,
+            series = listOf(PMChartSeries(key = "tickets", label = "Tickets")),
+            x = PMChartXAxis(key = "team"),
+        )
+        setContent {
+            Scene {
+                Column {
+                    for (count in listOf(3, 12)) {
+                        val props = chart(count)
+                        PMBarChart(data = props.data, label = props.label, orientation = props.orientation, series = props.series, x = props.x)
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val few = onNode(member("BarChart", "rows" to "3")).fetchSemanticsNode().boundsInRoot.height
+        val many = onNode(member("BarChart", "rows" to "12")).fetchSemanticsNode().boundsInRoot.height
+        val theme = Harness.passes.first().theme
+        val row = with(density) { (theme.text.xs.lineBox.toDouble().let { androidx.compose.ui.unit.TextUnit(it.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp) }.toDp() + theme.defaultDensity.spacing.s4).toPx() }
+        assertTrue(many >= few + row, "twelve rows are drawn in ${many}px, three in ${few}px")
+        assertTrue(many >= 12 * row, "twelve rows are drawn in ${many}px, under twelve rows of ${row}px")
+    }
+
+    /**
      * A LineChart's value axis on a short plot at twice the type: every tick stays, and the
      * labels are emptied at an even stride so no two come nearer than a label's line, where
      * they used to overlap.
