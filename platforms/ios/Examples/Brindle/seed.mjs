@@ -72,7 +72,10 @@ try {
   const { ACCOUNT_IDS } = await server.ssrLoadModule(resolve(ROOT, 'apps/wiki/src/data/cast.ts'))
   const { now: _now, ...seed } = buildSeed(NOW)
   const out = offsets({ ...seed, accountIds: ACCOUNT_IDS })
-  writeFileSync(join(import.meta.dirname, 'Resources/data.json'), `${JSON.stringify(out, null, 2)}\n`)
+  writeFileSync(
+    join(import.meta.dirname, 'Resources/data.json'),
+    `${JSON.stringify(out, null, 2)}\n`,
+  )
 } finally {
   await server.close()
 }
