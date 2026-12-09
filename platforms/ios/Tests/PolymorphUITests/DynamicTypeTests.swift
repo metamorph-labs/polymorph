@@ -402,6 +402,32 @@
 
     /// A view hosted in a window, and the frames of its accessibility elements.
     @MainActor
+    /// A citation mark in Markdown's prose is said as a Citation is named,
+    /// "{index}. {title}" (`citation.md`), not by its number alone, and a
+    /// mark whose source has an address opens by that name.
+    func testAMarkdownCitationIsNamedByItsNumberAndItsTitle() throws {
+      let host = Host(
+        PMMarkdown(
+          props: PMMarkdownProps(
+            sources: [
+              PMCitationSource(title: "Rider survey", href: "https://example.com/survey"),
+              PMCitationSource(title: "Stop audit"),
+            ],
+            children:
+              "Run the N4 every 20 minutes [1] and light the worst stops [2]. See the "
+              + "[timetable](https://example.com/n4)."))
+        .padding())
+      defer { host.close() }
+      let labels = host.elements().compactMap(\.accessibilityLabel)
+      let paragraph = try XCTUnwrap(labels.first { $0.hasPrefix("Run the N4") }, "\(labels)")
+      XCTAssertTrue(paragraph.contains("1. Rider survey"), paragraph)
+      XCTAssertTrue(paragraph.contains("2. Stop audit"), paragraph)
+      let element = try XCTUnwrap(host.elements().first { $0.accessibilityLabel == paragraph })
+      let actions = (element.accessibilityCustomActions ?? []).map(\.name)
+      // Its own label takes the text's links rotor away, so every link is an action.
+      XCTAssertEqual(Set(actions), ["1. Rider survey", "timetable"])
+    }
+
     struct Host {
       let window: UIWindow
 
