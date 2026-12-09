@@ -103,7 +103,7 @@ fun SegmentsRoute(store: TidemarkStore, session: Session) {
                     id = segment.id,
                     name = segment.name,
                     detail = listOfNotNull(segment.description.ifEmpty { null }, words.usedBy(reports).takeIf { reports > 0 }).joinToString(" "),
-                    size = if (size == 0) words.NOBODY else format.value(size.toDouble(), ValueUnit.Count),
+                    size = if (size == 0) words.NOBODY else words.members(size),
                     menuLabel = words.actionsFor(segment.name),
                     menu = listOf(
                         PMMenuEntry.Item(PMMenuItemEntry(label = words.EDIT, icon = PMIconRole.Edit) { open(segment.id) }),

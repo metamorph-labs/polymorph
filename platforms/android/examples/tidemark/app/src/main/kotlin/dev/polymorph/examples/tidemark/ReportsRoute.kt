@@ -18,6 +18,7 @@ import dev.polymorph.ui.PMEmptyStateProps
 import dev.polymorph.ui.PMFilterBarMessages
 import dev.polymorph.ui.PMFilterResultCount
 import dev.polymorph.ui.PMIconRole
+import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMMenuEntry
 import dev.polymorph.ui.PMMenuItemEntry
 import dev.polymorph.ui.PMMenuItemEntryTone
@@ -143,7 +144,7 @@ fun ReportsRoute(store: TidemarkStore, session: Session) {
             owner = owner,
             pinnedOnly = pinnedOnly,
             isFiltered = isFiltered,
-            resultCount = PMFilterResultCount(shown = filtered.size.toDouble(), total = state.reports.size.toDouble()),
+            resultCount = PMFilterResultCount(shown = if (status == PMLoadStatus.Empty) 0.0 else filtered.size.toDouble(), total = state.reports.size.toDouble()),
             filterMessages = PMFilterBarMessages(
                 clear = words.CLEAR,
                 filters = words.FILTERS,

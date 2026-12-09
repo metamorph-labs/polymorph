@@ -127,7 +127,7 @@ fun AccountsRoute(store: TidemarkStore, session: Session) {
             ),
             sort = sort,
             isFiltered = isFiltered,
-            resultCount = PMFilterResultCount(shown = shownCount.toDouble(), total = data.accounts.size.toDouble()),
+            resultCount = PMFilterResultCount(shown = if (status == PMLoadStatus.Empty) 0.0 else shownCount.toDouble(), total = data.accounts.size.toDouble()),
             filterMessages = PMFilterBarMessages(
                 clear = words.CLEAR,
                 filters = words.FILTERS,

@@ -228,16 +228,19 @@ fun ReportRoute(store: TidemarkStore, session: Session, reportId: String?, kind:
                 if (saved == null) {
                     PMButton(label = words.SAVE, icon = PMIconRole.Confirm, appearance = PMButtonAppearance.SolidAccent, disabled = problem != null, onClick = { dialog = Dialog.Save })
                 } else {
-                    PMButton(
-                        label = words.SAVE_CHANGES,
-                        icon = PMIconRole.Confirm,
-                        appearance = PMButtonAppearance.SolidAccent,
-                        disabled = !dirty || problem != null,
-                        onClick = {
-                            store.dispatch(Action.UpdateReport(saved.id, def, store.now()))
-                            store.notify(words.CHANGES_SAVED)
-                        },
-                    )
+                    // A phone has no room for a button that does nothing yet: saving shows only with a change to save.
+                    if (dirty) {
+                        PMButton(
+                            label = words.SAVE_CHANGES,
+                            icon = PMIconRole.Confirm,
+                            appearance = PMButtonAppearance.SolidAccent,
+                            disabled = problem != null,
+                            onClick = {
+                                store.dispatch(Action.UpdateReport(saved.id, def, store.now()))
+                                store.notify(words.CHANGES_SAVED)
+                            },
+                        )
+                    }
                     PMButton(
                         label = if (pinned) words.UNPIN else words.PIN,
                         icon = PMIconRole.Pinned,
@@ -444,7 +447,8 @@ private fun Outcome(
         }
     }
     definition()
-    PMCollapsible(label = words.TABLE, defaultOpen = true) {
+    // Closed on a phone: the rows draw as cards, a page of them is longer than the chart they repeat.
+    PMCollapsible(label = words.TABLE, defaultOpen = false) {
         ResultTable(session, if (result.empty) result.table.copy(rows = emptyList()) else result.table, title, busy, onDrill, onAccount)
     }
 }

@@ -697,8 +697,9 @@ object Words {
             const val CHART = "Chart"
             const val BRUSH_HINT = "to brush a range of dates, then"
             const val BRUSH_HINT_END = "to zoom to it."
-            const val DRILL_HINT = "Choose a mark to see the accounts behind it."
-            const val POINT_HINT = "Choose a point to open its account."
+            // A phone shows a mark's readout on the first tap and drills on the second.
+            const val DRILL_HINT = "Tap a mark to read it, and again to see the accounts behind it."
+            const val POINT_HINT = "Tap a point to read it, and again to open its account."
             const val TABLE = "The same numbers as a table"
             fun rows(n: Int) = count(n, "row", "rows")
             const val VIEW_ACCOUNTS = "Accounts"
@@ -855,6 +856,7 @@ object Words {
         fun share(name: String) = "Share of all accounts in $name"
         fun shareText(percent: String, n: Int) = "$percent, ${count(n, "account", "accounts")}"
         const val NOBODY = "Matches nobody"
+        fun members(n: Int) = count(n, "account", "accounts")
         fun actionsFor(name: String) = "Actions for $name"
         const val EDIT = "Change the rules"
         const val ACCOUNTS = "See its accounts"
