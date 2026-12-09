@@ -102,7 +102,6 @@ public struct PMFormField: PMFormFieldRendering {
           labelEnd
             .pmTextStyle(theme.text.sm)
             .foregroundStyle(colors.textSecondary.color)
-            .fixedSize()
           // The label's longest word, each on a line of its own: its width is
           // the least the label takes beside `labelEnd`. Measured, not drawn.
           VStack(alignment: .leading, spacing: 0) {
@@ -332,13 +331,16 @@ private struct PMLabelEndRow: Layout {
   }
 
   private func sizes(_ proposal: ProposedViewSize, _ subviews: Subviews) -> Sizes {
-    let end = subviews[1].sizeThatFits(.unspecified)
+    let whole = subviews[1].sizeThatFits(.unspecified)
     let word = subviews[2].sizeThatFits(.unspecified).width
     let ideal = subviews[0].sizeThatFits(.unspecified).width
-    let width = proposal.width ?? (ideal + gap + end.width)
-    let beside = word + gap + end.width <= width
-    let room = beside ? max(0, width - gap - end.width) : width
+    let width = proposal.width ?? (ideal + gap + whole.width)
+    let beside = word + gap + whole.width <= width
+    let room = beside ? max(0, width - gap - whole.width) : width
     let label = subviews[0].sizeThatFits(ProposedViewSize(width: room, height: nil))
+    // Beside the label `labelEnd` keeps its one line; under it, it wraps to
+    // the row's width rather than run past the field.
+    let end = beside ? whole : subviews[1].sizeThatFits(ProposedViewSize(width: width, height: nil))
     return Sizes(width: width, label: label, end: end, beside: beside)
   }
 

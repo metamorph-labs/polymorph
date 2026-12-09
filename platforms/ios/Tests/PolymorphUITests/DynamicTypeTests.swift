@@ -342,6 +342,31 @@
         "the page's content is drawn under the status bar: \(rgba)")
     }
 
+    /// A FormField's `labelEnd` under its label wraps to the field's width at
+    /// the largest text size, rather than run past the field on one line.
+    func testALabelEndUnderTheLabelStaysInsideTheField() throws {
+      let width: CGFloat = 264
+      let field = VStack(spacing: 0) {
+        PMFormField(
+          props: PMFormFieldProps(
+            label: "Password",
+            labelEnd: AnyView(
+              PMLink(
+                props: PMLinkProps(
+                  href: "#reset", variant: .standalone, children: "Forgot your password?"))),
+            children: AnyView(PMInput(props: PMInputProps(type: .password)))))
+        Spacer(minLength: 0)
+      }
+      .frame(width: width)
+      .pmTheme(PMTheme.default)
+      .dynamicTypeSize(.accessibility3)
+      let host = Host(field, size: CGSize(width: width, height: 600))
+      defer { host.close() }
+      let link = try XCTUnwrap(
+        host.elements().first { $0.accessibilityLabel == "Forgot your password?" })
+      XCTAssertLessThanOrEqual(link.accessibilityFrame.maxX, width + 0.5)
+    }
+
     /// A view hosted in a window, and the frames of its accessibility elements.
     @MainActor
     struct Host {
