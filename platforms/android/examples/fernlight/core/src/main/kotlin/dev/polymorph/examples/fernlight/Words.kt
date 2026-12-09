@@ -301,7 +301,6 @@ object Words {
         const val PALETTE_ABOUT = "The five colours that cover most of the picture."
         const val NO_PALETTE = "There is no file to measure colours from."
         fun copyColour(colour: String) = "Copy $colour"
-        fun swatch(colour: String) = "The colour $colour"
         const val COVER_OF = "Used as a cover"
         fun episode(number: Int, title: String) = "$number. $title"
         const val COMPARE = "Compare"
@@ -485,6 +484,8 @@ object Words {
         const val NO_DATE = "Not set"
         const val EMPTY_TITLE = "No episode matches"
         const val EMPTY_BODY = "Try another word or another state."
+        const val NONE_TITLE = "No episodes yet"
+        const val NONE_BODY = "Start the first postcard. It stays a draft until you publish it."
     }
 
     object NewEpisode {

@@ -237,7 +237,7 @@ fun PhotoRoute(app: Fernlight, pictureId: String) {
                 fit = PMImageFit.Contain,
                 onClick = if (lost) null else openLarge,
             )
-            PMInline(gap = PMSpaceStep.S2, justify = PMInlineJustify.Between) {
+            PMInline(gap = PMSpaceStep.S2, justify = PMInlineJustify.Between, wrap = true) {
                 PMButton(
                     label = Words.Photo.PREVIOUS,
                     icon = PMIconRole.Previous,
@@ -270,11 +270,13 @@ fun PhotoRoute(app: Fernlight, pictureId: String) {
     ActsDialogs(app, acts)
 }
 
-/** One colour of a palette: a square of it, its hex and a control that copies the hex. */
+/**
+ * One colour of a palette: its hex and a control that copies it. No square of the colour is
+ * drawn: no member draws a colour the data names, and the red rules refuse one the app makes.
+ */
 @Composable
 fun Swatch(colour: String) {
     PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center) {
-        PMImage(src = Pictures.swatch(colour), alt = Words.Photo.swatch(colour), width = 24.0, height = 24.0)
         PMCode(colour)
         PMCopyButton(value = colour, label = Words.Photo.copyColour(colour), copiedLabel = Words.Photo.COPIED, size = PMCopyButtonSize.Sm)
     }

@@ -53,11 +53,14 @@ fun HomeRoute(app: Fernlight) {
     val empty = heldEmpty(app)
     val status = loadStatus(app, "home")
     val me = state.person(state.me)
-    val live = state.pictures.filterNot { it.deleted }
-    val published = state.episodes.filter { it.state == EpisodeState.Published }
-    val works = state.episodes.filter { it.state != EpisodeState.Published }.sortedBy { it.number }
+    // Under the launch's empty hold the studio reads as a new one: no pictures, albums or episodes.
+    val live = if (empty) emptyList() else state.pictures.filterNot { it.deleted }
+    val albums = if (empty) 0 else state.albums.size
+    val episodes = if (empty) emptyList() else state.episodes
+    val published = episodes.filter { it.state == EpisodeState.Published }
+    val works = episodes.filter { it.state != EpisodeState.Published }.sortedBy { it.number }
     val scheduled = works.count { it.state == EpisodeState.Scheduled }
-    val next = Episodes.nextRelease(state.episodes, app.now)
+    val next = Episodes.nextRelease(episodes, app.now)
     PMDashboard(
         loadStatus = status,
         onRetry = { app.loads.retry("home") },
@@ -70,14 +73,14 @@ fun HomeRoute(app: Fernlight) {
             PMButton(label = Words.Home.NEW_EPISODE, icon = PMIconRole.Add, appearance = PMButtonAppearance.OutlineNeutral, onClick = { app.router.show(Tab.Episodes, Destination.NewEpisode) })
         },
         stats = listOf(
-            PMStatProps(label = Words.Home.PICTURES, value = Words.number(if (empty) 0 else live.size), icon = PMIconRole.Folder, description = Words.Home.picturesAbout(live.count { it.starred })),
-            PMStatProps(label = Words.Home.ALBUMS, value = Words.number(state.albums.size), icon = PMIconRole.Archive, description = Words.Home.albumsAbout(live.count { it.albumId == null })),
+            PMStatProps(label = Words.Home.PICTURES, value = Words.number(live.size), icon = PMIconRole.Folder, description = Words.Home.picturesAbout(live.count { it.starred })),
+            PMStatProps(label = Words.Home.ALBUMS, value = Words.number(albums), icon = PMIconRole.Archive, description = Words.Home.albumsAbout(live.count { it.albumId == null })),
             PMStatProps(label = Words.Home.PUBLISHED, value = Words.number(published.size), icon = PMIconRole.Volume, description = Words.Home.publishedAbout(Words.number(published.sumOf { it.plays }))),
             PMStatProps(label = Words.Home.WORKS, value = Words.number(works.size), icon = PMIconRole.Edit, description = Words.Home.worksAbout(scheduled)),
         ),
         primary = {
             PMStack(gap = PMSpaceStep.S5) {
-                Recent(app, if (empty) emptyList() else live.sortedByDescending { it.addedAt }.take(RECENT))
+                Recent(app, live.sortedByDescending { it.addedAt }.take(RECENT))
                 NextOut(app, next)
                 InTheWorks(app, works)
                 Activity(app, state, if (empty) emptyList() else state.activity, shown)

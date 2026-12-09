@@ -196,6 +196,7 @@ private fun LibraryFilters(app: Fernlight, state: StudioState, query: Query, sho
 /** The count of pictures ticked and the acts on them all. */
 @Composable
 private fun SelectionBar(app: Fernlight, acts: Acts, query: Query, selected: List<String>, onPage: List<String>, setSelected: (Set<String>) -> Unit) {
+    val state by app.studio.state.collectAsState()
     PMStack(gap = PMSpaceStep.S2) {
         PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center, wrap = true) {
             PMText(Words.Library.selected(selected.size), size = PMTextSize.Sm, tone = PMTextTone.Secondary)
@@ -213,7 +214,6 @@ private fun SelectionBar(app: Fernlight, acts: Acts, query: Query, selected: Lis
                 })
                 PMButton(label = Words.Library.PURGE, icon = PMIconRole.Delete, size = PMControlSize.Sm, appearance = PMButtonAppearance.OutlineDanger, disabled = none, onClick = { acts.purging = selected })
             } else {
-                val state = app.studio.state.value
                 val allStarred = !none && selected.all { state.picture(it)?.starred == true }
                 PMButton(label = if (allStarred) Words.Library.UNSTAR else Words.Library.STAR, icon = PMIconRole.Favorite, size = PMControlSize.Sm, appearance = PMButtonAppearance.OutlineNeutral, disabled = none, onClick = {
                     PictureDo.star(app, selected, !allStarred)

@@ -124,9 +124,9 @@ fun EpisodesRoute(app: Fernlight) {
             words = EpisodesWords(),
             refreshing = refreshing,
             emptyState = PMEmptyStateProps(
-                title = Words.Episodes.EMPTY_TITLE,
-                description = Words.Episodes.EMPTY_BODY,
-                icon = PMIconRole.Search,
+                title = if (isFiltered) Words.Episodes.EMPTY_TITLE else Words.Episodes.NONE_TITLE,
+                description = if (isFiltered) Words.Episodes.EMPTY_BODY else Words.Episodes.NONE_BODY,
+                icon = if (isFiltered) PMIconRole.Search else PMIconRole.Volume,
                 action = if (isFiltered) {
                     { PMButton(label = Words.Episodes.CLEAR, appearance = PMButtonAppearance.OutlineNeutral, onClick = clear) }
                 } else {

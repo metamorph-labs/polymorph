@@ -13,6 +13,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaPlayer
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.OpenableColumns
@@ -55,11 +56,6 @@ object Pictures {
     private const val THUMB = 480
     private const val FULL = 1600
 
-    /** A flat square of one colour, drawn by Image: the vocabulary draws no colour the app names. */
-    fun swatch(hex: String): String = "swatch:$hex"
-
-    private const val SWATCH = 24
-
     /**
      * The app's image loader. It is the app's own rather than `PMImageLoader.decoding`, which
      * starts a decode inside composition: a decode that finished before that composition was
@@ -71,10 +67,6 @@ object Pictures {
         val kept = java.util.concurrent.ConcurrentHashMap<String, ImageBitmap>()
         val refused = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
         fun read(src: String): ImageBitmap? {
-            if (src.startsWith("swatch:")) {
-                val argb = runCatching { android.graphics.Color.parseColor(src.removePrefix("swatch:")) }.getOrNull() ?: return null
-                return Bitmap.createBitmap(SWATCH, SWATCH, Bitmap.Config.ARGB_8888).apply { eraseColor(argb) }.asImageBitmap()
-            }
             val full = src.endsWith("@full")
             val key = src.removeSuffix("@full")
             val edge = if (full) FULL else THUMB
@@ -132,7 +124,8 @@ object Pictures {
     val encoder = PMImageEncoder { image: ImageBitmap, type: String ->
         val format = when (type) {
             "image/jpeg" -> Bitmap.CompressFormat.JPEG
-            "image/webp" -> Bitmap.CompressFormat.WEBP_LOSSY
+            // WEBP_LOSSY arrives in API 30; the older WEBP is the same lossy encoding below it.
+            "image/webp" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
             else -> Bitmap.CompressFormat.PNG
         }
         ByteArrayOutputStream().use { out ->
