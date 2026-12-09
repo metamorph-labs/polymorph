@@ -1,0 +1,67 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInView",
+  "purpose": "Sorrel's sign-in: a choice of two stand-in mailboxes and the button that opens the one chosen.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["ChoiceCardOption"],
+    "./Words": ["SignInWords"]
+  },
+  "inputs": [
+    { "name": "words", "type": "SignInWords", "doc": "The screen's words." },
+    { "name": "product", "type": "string", "doc": "The product's name, on the brand mark." },
+    { "name": "persona", "type": "string", "doc": "The stand-in account chosen." },
+    {
+      "name": "personas",
+      "type": "ChoiceCardOption[]",
+      "doc": "One card for each stand-in account."
+    },
+    { "name": "onPersonaChange", "type": "(value: string) => void" },
+    { "name": "onSubmit", "type": "() => void", "doc": "Opens the chosen mailbox." }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "brand": {
+        "component": "Badge",
+        "props": { "variant": "solid", "tone": "accent" },
+        "children": [{ "$": "product" }]
+      },
+      "title": { "$": "words.title" },
+      "description": { "$": "words.description" },
+      "onSubmit": { "$": "onSubmit" },
+      "footer": {
+        "component": "Text",
+        "props": { "size": "sm", "tone": "secondary" },
+        "children": [{ "$": "words.footer" }]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 5 },
+        "children": [
+          {
+            "component": "ChoiceCard",
+            "props": {
+              "mode": "single",
+              "label": { "$": "words.choose" },
+              "columns": 1,
+              "value": { "$": "persona" },
+              "onChange": { "$": "onPersonaChange" },
+              "options": { "$": "personas" }
+            }
+          },
+          {
+            "component": "Button",
+            "props": {
+              "type": "submit",
+              "icon": "signin",
+              "label": { "$": "words.open" }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

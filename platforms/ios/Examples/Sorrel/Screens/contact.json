@@ -1,0 +1,400 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ContactView",
+  "purpose": "One contact: how to reach them, notes about them, and the mail shared with them, with writing to them, editing them and deleting them.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["MenuEntry", "DescriptionListItem"],
+    "./Words": ["ContactsWords"],
+    "./ContactsStore": ["ThreadRow"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "ContactsWords"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "line",
+      "type": "string",
+      "doc": "Their role and company."
+    },
+    {
+      "name": "kind",
+      "type": "string"
+    },
+    {
+      "name": "menu",
+      "type": "MenuEntry[]",
+      "doc": "Favourite or not, and delete."
+    },
+    {
+      "name": "menuLabel",
+      "type": "string"
+    },
+    {
+      "name": "onWrite",
+      "type": "() => void"
+    },
+    {
+      "name": "onEdit",
+      "type": "() => void"
+    },
+    {
+      "name": "details",
+      "type": "DescriptionListItem[]"
+    },
+    {
+      "name": "notesLabel",
+      "type": "string"
+    },
+    {
+      "name": "notes",
+      "type": "string"
+    },
+    {
+      "name": "onNotesChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "notesChanged",
+      "type": "boolean"
+    },
+    {
+      "name": "onSaveNotes",
+      "type": "() => void"
+    },
+    {
+      "name": "mailTitle",
+      "type": "string"
+    },
+    {
+      "name": "hasMail",
+      "type": "boolean"
+    },
+    {
+      "name": "noMail",
+      "type": "string"
+    },
+    {
+      "name": "threads",
+      "type": "ThreadRow[]"
+    },
+    {
+      "name": "onOpenThread",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "deleting",
+      "type": "boolean"
+    },
+    {
+      "name": "onDeletingChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "deleteTitle",
+      "type": "string"
+    },
+    {
+      "name": "onConfirmDelete",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the screen again after it failed."
+    }
+  ],
+  "root": {
+    "component": "DetailPage",
+    "props": {
+      "title": {
+        "$": "name"
+      },
+      "meta": {
+        "component": "Inline",
+        "props": {
+          "gap": 2,
+          "align": "center",
+          "wrap": true
+        },
+        "children": [
+          {
+            "component": "Text",
+            "props": {
+              "size": "sm",
+              "tone": "secondary"
+            },
+            "children": [
+              {
+                "$": "line"
+              }
+            ]
+          },
+          {
+            "component": "Badge",
+            "props": {
+              "variant": "soft"
+            },
+            "children": [
+              {
+                "$": "kind"
+              }
+            ]
+          }
+        ]
+      },
+      "actions": {
+        "component": "Inline",
+        "props": {
+          "gap": 2,
+          "wrap": true
+        },
+        "children": [
+          {
+            "component": "Button",
+            "props": {
+              "variant": "solid",
+              "tone": "accent",
+              "icon": "mail",
+              "label": {
+                "$": "words.write"
+              },
+              "onClick": {
+                "$": "onWrite"
+              }
+            }
+          },
+          {
+            "component": "Button",
+            "props": {
+              "variant": "outline",
+              "tone": "neutral",
+              "icon": "edit",
+              "label": {
+                "$": "words.edit"
+              },
+              "onClick": {
+                "$": "onEdit"
+              }
+            }
+          },
+          {
+            "component": "Menu",
+            "props": {
+              "align": "end",
+              "items": {
+                "$": "menu"
+              },
+              "trigger": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "icon": "overflow",
+                  "iconOnly": true,
+                  "label": {
+                    "$": "menuLabel"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "onRetry": {
+        "$": "onRetry"
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "Card",
+            "props": {
+              "title": {
+                "$": "words.details"
+              },
+              "headingLevel": 2
+            },
+            "children": [
+              {
+                "component": "DescriptionList",
+                "props": {
+                  "items": {
+                    "$": "details"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Card",
+            "props": {
+              "title": {
+                "$": "words.notes"
+              },
+              "headingLevel": 2
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "gap": 3
+                },
+                "children": [
+                  {
+                    "component": "FormField",
+                    "props": {
+                      "label": {
+                        "$": "notesLabel"
+                      },
+                      "id": "notes"
+                    },
+                    "children": [
+                      {
+                        "component": "Textarea",
+                        "props": {
+                          "value": {
+                            "$": "notes"
+                          },
+                          "onChange": {
+                            "$": "onNotesChange"
+                          },
+                          "placeholder": {
+                            "$": "words.notesPlaceholder"
+                          },
+                          "rows": 4,
+                          "autosize": true
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "$when": "notesChanged",
+                    "cases": {
+                      "true": {
+                        "component": "Inline",
+                        "children": [
+                          {
+                            "component": "Button",
+                            "props": {
+                              "variant": "soft",
+                              "tone": "accent",
+                              "icon": "confirm",
+                              "label": {
+                                "$": "words.saveNotes"
+                              },
+                              "onClick": {
+                                "$": "onSaveNotes"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Card",
+            "props": {
+              "title": {
+                "$": "mailTitle"
+              },
+              "headingLevel": 2
+            },
+            "children": [
+              {
+                "$when": "hasMail",
+                "cases": {
+                  "true": {
+                    "component": "List",
+                    "props": {
+                      "label": {
+                        "$": "mailTitle"
+                      }
+                    },
+                    "children": [
+                      {
+                        "$each": "threads",
+                        "as": "thread",
+                        "key": "id",
+                        "element": {
+                          "component": "List.Item",
+                          "props": {
+                            "title": {
+                              "$": "thread.subject"
+                            },
+                            "description": {
+                              "$": "thread.line"
+                            },
+                            "meta": {
+                              "$": "thread.meta"
+                            },
+                            "onSelect": {
+                              "$": "onOpenThread",
+                              "with": ["thread.id"]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "false": {
+                    "component": "Text",
+                    "props": {
+                      "tone": "secondary"
+                    },
+                    "children": [
+                      {
+                        "$": "noMail"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "ConfirmDialog",
+            "props": {
+              "open": {
+                "$": "deleting"
+              },
+              "onOpenChange": {
+                "$": "onDeletingChange"
+              },
+              "title": {
+                "$": "deleteTitle"
+              },
+              "description": {
+                "$": "words.deleteBody"
+              },
+              "confirmLabel": {
+                "$": "words.delete"
+              },
+              "cancelLabel": {
+                "$": "words.deleteCancel"
+              },
+              "tone": "danger",
+              "onConfirm": {
+                "$": "onConfirmDelete"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

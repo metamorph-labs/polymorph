@@ -1,0 +1,110 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "LabelsView",
+  "purpose": "Every label, with how many conversations carry it; a label opens to be renamed, recoloured or deleted.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./Words": ["LabelsWords"],
+    "./OrganiseStore": ["LabelRow"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "LabelsWords"
+    },
+    {
+      "name": "rows",
+      "type": "LabelRow[]"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "onAdd",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the screen again after it failed."
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "icon": "add",
+          "label": {
+            "$": "words.add"
+          },
+          "onClick": {
+            "$": "onAdd"
+          }
+        }
+      },
+      "onRetry": {
+        "$": "onRetry"
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "words.list"
+          }
+        },
+        "children": [
+          {
+            "$each": "rows",
+            "as": "row",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "row.name"
+                },
+                "description": {
+                  "$": "row.count"
+                },
+                "meta": {
+                  "$": "row.tone"
+                },
+                "leading": {
+                  "component": "Icon",
+                  "props": {
+                    "name": "tag"
+                  }
+                },
+                "onSelect": {
+                  "$": "onOpen",
+                  "with": ["row.id"]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
