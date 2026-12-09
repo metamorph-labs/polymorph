@@ -221,15 +221,49 @@ enum PMGridSelection {
 /// slides the new one in from the side it comes from, and fades it under
 /// Reduce Motion; the month is announced.
 ///
+/// The month and year in the header are a button that swaps the weeks for a
+/// month wheel and a year wheel, as the system's graphical date picker does,
+/// so a far month is two turns away and not a press per month. The arrows
+/// stand aside while the wheels show; pressing the header again shows the
+/// weeks of the month chosen. The years run a century either side of today
+/// and of the month shown, inside `min` and `max`.
+///
 /// To assistive technology each day is a button named by its full date, with
 /// the selected trait while chosen or inside a chosen range, and today's day
 /// says so as its value, in the locale's word for it.
+/// Keeps a view's place and takes it from sight, from assistive technology
+/// and from the pointer: the header's arrows while the wheels show.
+private struct PMStandAside: ViewModifier {
+  let aside: Bool
+
+  func body(content: Content) -> some View {
+    content
+      .opacity(aside ? 0 : 1)
+      .allowsHitTesting(!aside)
+      .accessibilityHidden(aside)
+  }
+}
+
+extension View {
+  /// The wheel style where the platform has one (iOS), else the menu's.
+  @ViewBuilder
+  fileprivate func pmWheelPicker() -> some View {
+    #if os(iOS)
+      pickerStyle(.wheel)
+    #else
+      pickerStyle(.menu)
+    #endif
+  }
+}
+
 struct PMMonthGrid: View {
   @Environment(\.pmTheme) private var theme
   @Environment(\.locale) private var environmentLocale
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var month: Date?
   @State private var forward = true
+  /// Whether the month and year wheels show in the weeks' place.
+  @State private var choosing = false
   let selection: PMGridSelection
   var focus: PMCalendarDate? = nil
   var minValue: PMCalendarDate? = nil
@@ -265,19 +299,57 @@ struct PMMonthGrid: View {
         PMButton(
           props: PMButtonProps(
             label: previousLabel, appearance: .ghostNeutral, size: .sm, icon: .previous,
-            iconOnly: true, disabled: disabled, onClick: { step(-1, from: shown) }))
-        Text(shown.formatted(.dateTime.month(.wide).year().locale(resolvedLocale)))
-          .pmTextStyle(theme.text.sm)
-          .pmTabularFigures(true)
-          .foregroundStyle(theme.colors.textPrimary.color)
+            iconOnly: true, disabled: disabled, onClick: { step(-1, from: shown) })
+        )
+        .modifier(PMStandAside(aside: choosing))
+        Button {
+          choosing.toggle()
+        } label: {
+          HStack(spacing: space.s1) {
+            Text(shown.formatted(.dateTime.month(.wide).year().locale(resolvedLocale)))
+              .pmTextStyle(theme.text.sm)
+              .pmTabularFigures(true)
+              .foregroundStyle(theme.colors.textPrimary.color)
+            PMIconView(choosing ? .up : .down, size: .sm)
+              .foregroundStyle(theme.colors.textMuted.color)
+              .accessibilityHidden(true)
+          }
           .frame(maxWidth: .infinity)
-          .accessibilityAddTraits(.isHeader)
+          .pmHitTarget()
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityAddTraits(choosing ? .isSelected : [])
         PMButton(
           props: PMButtonProps(
             label: nextLabel, appearance: .ghostNeutral, size: .sm, icon: .next, iconOnly: true,
-            disabled: disabled, onClick: { step(1, from: shown) }))
+            disabled: disabled, onClick: { step(1, from: shown) })
+        )
+        .modifier(PMStandAside(aside: choosing))
       }
       .frame(minHeight: density.controlHeight.sm)
+      if choosing {
+        // The wheels take the square the weeks are as wide as.
+        let side = pitch * CGFloat(weekdays(calendar).count)
+        wheels(shown: shown, calendar)
+          .frame(width: side, height: side)
+      } else {
+        days(shown: shown, pitch: pitch, reach: reach, calendar)
+      }
+    }
+    .padding(space.s3)
+    .fixedSize()
+    .accessibilityElement(children: .contain)
+  }
+
+  /// The weekday row and the weeks of the month shown.
+  @ViewBuilder
+  private func days(shown: Date, pitch: CGFloat, reach: PMGridReach, _ calendar: Calendar)
+    -> some View
+  {
+    let space = theme.defaultDensity.space
+    VStack(spacing: space.s2) {
       HStack(spacing: 0) {
         ForEach(weekdays(calendar), id: \.self) { name in
           Text(name)
@@ -313,9 +385,52 @@ struct PMMonthGrid: View {
           : .asymmetric(
             insertion: .push(from: forward ? .trailing : .leading), removal: .opacity))
     }
-    .padding(space.s3)
-    .fixedSize()
-    .accessibilityElement(children: .contain)
+  }
+
+  /// The month wheel and the year wheel, set to the month shown; turning
+  /// either shows that month.
+  private func wheels(shown: Date, _ calendar: Calendar) -> some View {
+    let parts = calendar.dateComponents([.year, .month], from: shown)
+    let year = parts.year ?? 1
+    let month = parts.month ?? 1
+    let choose = { (year: Int, month: Int) in
+      guard let next = calendar.date(from: DateComponents(year: year, month: month, day: 1))
+      else { return }
+      self.month = next
+      onMonth?(PMDates.value(next, in: calendar))
+    }
+    return HStack(spacing: 0) {
+      Picker(
+        selection: Binding(get: { month }, set: { choose(year, $0) }), label: EmptyView()
+      ) {
+        ForEach(Array(calendar.standaloneMonthSymbols.enumerated()), id: \.offset) { index, name in
+          Text(name).tag(index + 1)
+        }
+      }
+      Picker(
+        selection: Binding(get: { year }, set: { choose($0, month) }), label: EmptyView()
+      ) {
+        ForEach(years(around: year, calendar), id: \.self) { year in
+          Text(
+            (calendar.date(from: DateComponents(year: year, month: 1, day: 1)) ?? shown)
+              .formatted(.dateTime.year().locale(resolvedLocale))
+          )
+          .tag(year)
+        }
+      }
+    }
+    .labelsHidden()
+    .pmWheelPicker()
+    .disabled(disabled)
+  }
+
+  /// The years the wheel offers: a century either side of today and of the
+  /// year shown, inside `min` and `max`.
+  private func years(around shown: Int, _ calendar: Calendar) -> [Int] {
+    let now = calendar.component(.year, from: Date())
+    let low = max(minValue.map { Int($0.year) } ?? Int.min, min(now, shown) - 100)
+    let high = min(maxValue.map { Int($0.year) } ?? Int.max, max(now, shown) + 100)
+    return low <= high ? Array(low...high) : [shown]
   }
 
   private var isRange: Bool {

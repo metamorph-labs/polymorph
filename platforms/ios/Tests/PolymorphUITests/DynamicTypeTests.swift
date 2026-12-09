@@ -7,7 +7,8 @@
   @testable import PolymorphUI
 
   /// What members draw at the larger Dynamic Type sizes, which only iOS
-  /// scales (`@ScaledMetric` and the text styles hold still on macOS). Each
+  /// scales (`@ScaledMetric` and the text styles hold still on macOS), and
+  /// what a member publishes that only UIKit's accessibility shows. Each
   /// view is rendered with `ImageRenderer` at a text size, or hosted in a
   /// window, and measured. It runs where UIKit does, on the simulator, in the
   /// audit's run of `PolymorphUITests`.
@@ -202,6 +203,35 @@
       XCTAssertTrue(card.accessibilityActivate(), "the card takes no press")
       RunLoop.main.run(until: Date().addingTimeInterval(0.2))
       XCTAssertEqual(opened, ["app://projects/7"])
+    }
+
+    /// A month grid's header is a button that swaps the weeks for a month
+    /// wheel and a year wheel, as the system's graphical date picker does:
+    /// a year away is one turn of the year wheel, not twelve presses.
+    func testAMonthGridsHeaderJumpsByMonthAndYear() throws {
+      var shown: [String] = []
+      let host = Host(
+        PMCalendar(
+          props: PMCalendarProps(
+            locale: "en-GB", focusedValue: PMCalendarDate(year: 2026, month: 12, day: 1),
+            onFocusChange: { shown.append("\(Int($0.year))-\(Int($0.month))") })))
+      defer { host.close() }
+      let header = try XCTUnwrap(
+        host.elements().first {
+          $0.accessibilityLabel == "December 2026" && $0.accessibilityTraits.contains(.button)
+        }, "the month and year are not a button")
+      XCTAssertTrue(header.accessibilityActivate())
+      RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+      // The wheels are the system's picker views: the month's, then the year's.
+      let wheels = host.elements().compactMap { $0 as? UIPickerView }
+      XCTAssertEqual(wheels.count, 2, "the month and the year wheels do not show")
+      let year = try XCTUnwrap(wheels.last)
+      let row = year.selectedRow(inComponent: 0) - 1
+      year.selectRow(row, inComponent: 0, animated: false)
+      year.delegate?.pickerView?(year, didSelectRow: row, inComponent: 0)
+      RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+      XCTAssertEqual(shown.last, "2025-12", "turning the year wheel shows that year's month")
+      XCTAssertNotNil(host.frame(named: "December 2025"), "the header names the month shown")
     }
 
     /// A view hosted in a window, and the frames of its accessibility elements.
