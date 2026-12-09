@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's mark: a tide line over three bars, inside the adaptive icon's safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#BFDCE8" android:pathData="M38,60 h8 v14 h-8 Z M50,52 h8 v22 h-8 Z M62,44 h8 v30 h-8 Z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M34,46 C42,38 48,52 56,44 C64,36 68,40 74,34" />
+</vector>
