@@ -230,13 +230,6 @@ enum Words {
       case .stalled: "No activity for \(days) days"
       }
     }
-    static func badge(_ reason: Metrics.Reason) -> String {
-      switch reason {
-      case .overdue: "Overdue"
-      case .nextStep: "Next step"
-      case .stalled: "Stalled"
-      }
-    }
 
     static let quotaTitle = "Team quota"
     static let quotaLabel = "Team quota attainment"

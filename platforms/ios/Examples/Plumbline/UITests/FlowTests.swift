@@ -42,7 +42,7 @@ final class FlowTests: XCTestCase {
     app.staticTexts["Good to see you, Tobias"].firstMatch.waited(30)
     Output.shoot("flow-overview-tobias")
     dump(app, "overview-tobias")
-    let attention = reach(app.buttons.matching(holding("Overdue")).firstMatch, in: app)
+    let attention = reach(app.buttons.matching(holding("Close date passed")).firstMatch, in: app)
     attention.tap()
     app.buttons["Mark won"].firstMatch.waited()
     Output.shoot("flow-attention-deal")
