@@ -17,8 +17,9 @@ let hosts = 0
 export async function mount(
   entry: Pick<StateEntry, 'render'>,
   overrides: Overrides = {},
+  within: HTMLElement = document.body,
 ): Promise<{ host: HTMLElement; unmount(): void }> {
-  return render(MountedEntry, { render: entry.render, overrides })
+  return render(MountedEntry, { render: entry.render, overrides }, within)
 }
 
 /**
@@ -29,12 +30,13 @@ export async function mount(
 export async function render<Props extends object>(
   component: Component<Props>,
   props: Props,
+  within: HTMLElement = document.body,
 ): Promise<{ host: HTMLElement; unmount(): void }> {
   const host = document.createElement('div')
   // An id, so a pointer harness that addresses an element by a selector built
   // from its ancestors finds the host however portals come and go beside it.
   host.id = `svelte-mount-${++hosts}`
-  document.body.append(host)
+  within.append(host)
   const root = mountRoot(component, { target: host, props })
   flushSync()
   await tick()

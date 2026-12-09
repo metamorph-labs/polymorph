@@ -436,10 +436,19 @@ export interface FormBlock {
   /** The ref of an element of the member, from which its form and its fieldsets are found. */
   on: string
   /**
-   * Statements a reset of the form runs. They put back the value the member
-   * was drawn with through the member's own change, so a caller that controls
-   * the value hears it as a person's. Absent for a member with no value to put
-   * back (FileUpload, whose files the caller holds).
+   * The value the member is drawn with, which a reset puts back: `value` when
+   * the caller gives one, else the default, else the member's empty value
+   * (`'value ?? defaultValue ?? null'`). The block holds it as the state
+   * `first` and reads it when the member mounts, in every framework, so a
+   * value the caller changes later is not taken for the first.
+   */
+  first?: Expr
+  /**
+   * Statements a reset of the form runs, which read `first`. They put the
+   * first value back through the member's own change, so a caller that
+   * controls the value hears it as a person's. Absent for a member with no
+   * value to put back (FileUpload, whose files the caller holds), and for one
+   * whose machine already resets it.
    */
   reset?: Expr
 }

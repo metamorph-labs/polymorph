@@ -9,6 +9,7 @@ import {
   memberAttr,
   useAgentMember,
   useDirection,
+  useFormControl,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/slider.module.css'
 
@@ -50,6 +51,11 @@ interface SliderBaseProps {
   formatValue?: (value: number) => string
   disabled?: boolean
   invalid?: boolean
+  /**
+   * Posts the number under this name. Under `range` it posts two values under the name, the low
+   * end and then the high end. A disabled slider posts nothing.
+   */
+  name?: string
   /** Wired by FormField; set directly only when there is no visible label. */
   'aria-label'?: string
   'aria-labelledby'?: string
@@ -98,8 +104,9 @@ export function Slider(props: SliderProps) {
     step = 1,
     showValue = false,
     formatValue = String,
-    disabled = false,
+    disabled: disabledProp = false,
     invalid = false,
+    name,
     'aria-label': ariaLabel,
     'aria-labelledby': labelledBy,
     'aria-describedby': describedBy,
@@ -114,6 +121,10 @@ export function Slider(props: SliderProps) {
     () => asThumbs(props.defaultValue) ?? (range ? [min, min] : [min]),
   )
   const thumbs = asThumbs(props.value) ?? mirror
+
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). Radix puts the
+  // first value back when the form resets, through `onValueChange`.
+  const disabled = useFormControl(rootRef) || disabledProp
 
   const [dragging, setDragging] = useState(false)
   /**
@@ -263,6 +274,20 @@ export function Slider(props: SliderProps) {
           />
         ))}
       </SliderPrimitive.Root>
+
+      {/* The posted value: one input per thumb, the low end first. Radix names a range's inputs
+          `name[]`, so the member writes its own. A disabled slider posts nothing. */}
+      {name === undefined
+        ? null
+        : thumbs.map((thumb, index) => (
+            <input
+              key={index}
+              type="hidden"
+              name={name}
+              value={String(thumb)}
+              disabled={disabled}
+            />
+          ))}
     </div>
   )
 }

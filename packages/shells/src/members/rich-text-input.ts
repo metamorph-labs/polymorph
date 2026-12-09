@@ -422,7 +422,7 @@ const toolbarHandlers = (
  * focus entering and leaving the field, a press on its label and a form's
  * reset are the engine's (`toolbarKeydown`, `placeSelectionBar`,
  * `placeTokenList`, `followFieldFocus`, `focusOnLabelPress`,
- * `followFormReset`), which the React member calls too.
+ * `followForm`), which the React member calls too.
  */
 export default describeMember({
   member: 'RichTextInput',
@@ -457,8 +457,8 @@ export default describeMember({
   state: {
     // The document while the caller does not control it.
     own: 'defaultValue ?? emptyRichText()',
-    // The first document, which a form's reset puts back.
-    initial: 'defaultValue ?? emptyRichText()',
+    // The document the field was drawn with, which a form's reset puts back.
+    initial: 'value ?? defaultValue ?? emptyRichText()',
     // What the editor last published; null until it is mounted.
     editorState: 'null as RichTextEditorState | null',
     // The status region's words, each with a number of its own so the same words are heard again.
@@ -492,6 +492,9 @@ export default describeMember({
     // Whether the bar's first appearance since focus entered the field has been said.
     barHeard: 'false',
   },
+  // A disabled fieldset disables the field, and a form's reset puts back the document the field
+  // was drawn with (`reset`).
+  form: { on: 'root', reset: 'reset()' },
   derived: {
     // The mounted editor, held outside the framework's reactivity: the field reads it when a
     // control or a callback runs, and the editor's state re-renders the field. Beside it, the
@@ -510,7 +513,7 @@ export default describeMember({
     newer: 'isRichTextNewer(doc)',
     unwritable: 'readOnly || pending || newer',
     // Disabled, read-only or pending: nothing edits the text.
-    locked: 'disabled || unwritable',
+    locked: 'isDisabled || unwritable',
     editable: '!locked',
     // The formats in the toolbar's order.
     allowed:
@@ -691,7 +694,7 @@ export default describeMember({
     // Mod+Enter and the submit control: refused, with the reason said, while the field cannot be
     // submitted.
     submit: `() => {
-      if (!listening.submit || disabled) return
+      if (!listening.submit || isDisabled) return
       if (pending) return announce(say.submitPending)
       if (empty) return announce(say.submitEmpty)
       if (overLimit) return announce(say.submitOverLimit(over))
@@ -757,7 +760,7 @@ export default describeMember({
 
     // The selection bar.
     formatsInBar: "toolbarPlacement === 'selection' && editable && allowed.length > 0",
-    actionsInBar: '!!slots.selectionActions && !disabled',
+    actionsInBar: '!!slots.selectionActions && !isDisabled',
     rangeKey: '`${selection.range.start}:${selection.range.end}`',
     barPopup: 'formatsInBar && (linkOpen || headingOpen)',
     barOpen:
@@ -829,9 +832,9 @@ export default describeMember({
       'aria-describedby': describedByAll,
       'aria-required': ariaRequired === true ? 'true' : undefined,
       'aria-invalid': invalid || overLimit ? 'true' : undefined,
-      'aria-disabled': disabled ? 'true' : undefined,
-      'aria-readonly': !disabled && unwritable ? 'true' : undefined,
-      tabindex: disabled ? undefined : '0',
+      'aria-disabled': isDisabled ? 'true' : undefined,
+      'aria-readonly': !isDisabled && unwritable ? 'true' : undefined,
+      tabindex: isDisabled ? undefined : '0',
       'aria-autocomplete': suggesting ? 'list' : undefined,
       'aria-haspopup': suggesting ? 'listbox' : undefined,
       'aria-controls': open && shown.length > 0 ? listId : undefined,
@@ -840,12 +843,12 @@ export default describeMember({
     // What changes without a new editor, as one key: the schema's formats and kinds, editing, the
     // attributes, the placeholder and the annotations.
     options:
-      'JSON.stringify([allowed, kinds, editable, !disabled && unwritable, attributes, placeholder ?? null, annotations ?? null, activeAnnotation ?? null, listening.submit, listening.files])',
+      'JSON.stringify([allowed, kinds, editable, !isDisabled && unwritable, attributes, placeholder ?? null, annotations ?? null, activeAnnotation ?? null, listening.submit, listening.files])',
     editorUpdate: `() => ({
       formats: allowed,
       entities: kinds,
       editable,
-      readOnly: !disabled && unwritable,
+      readOnly: !isDisabled && unwritable,
       attributes,
       placeholder,
       annotations,
@@ -863,7 +866,7 @@ export default describeMember({
         entities: kinds,
         classes: ${CLASSES},
         editable,
-        readOnly: !disabled && unwritable,
+        readOnly: !isDisabled && unwritable,
         attributes,
         placeholder,
         annotations,
@@ -914,7 +917,7 @@ export default describeMember({
       const target = event.target instanceof Element ? event.target : null
       const annotation = target?.closest('[data-annotation-id]')?.getAttribute('data-annotation-id')
       if (annotation === null || annotation === undefined || !drawn(annotation)) return
-      if (held.editor?.getState().collapsed === false || disabled) return
+      if (held.editor?.getState().collapsed === false || isDisabled) return
       caretAnnotation = annotation
       if (pressed?.entered !== annotation) emit('annotationSelect', annotation)
     }`,
@@ -954,13 +957,11 @@ export default describeMember({
   effects: [
     { run: 'root ? followFocus(root) : () => {}', release: 'ran()' },
     { run: 'surface ? mountEditor(surface) : () => {}', release: 'ran()' },
-    // A form's reset puts the first document back.
-    { run: 'root ? followFormReset(root, () => reset()) : () => {}', release: 'ran()' },
     // A press on the FormField's label focuses the text: a group is named by `aria-labelledby`,
     // which a label's `for` cannot reach.
     {
       watch: 'ariaLabelledby',
-      run: 'surface ? focusOnLabelPress(surface, () => held.editor?.focus(), () => !disabled) : () => {}',
+      run: 'surface ? focusOnLabelPress(surface, () => held.editor?.focus(), () => !isDisabled) : () => {}',
       release: 'ran()',
     },
     // The last value the caller gave, kept for when it stops controlling the field.
@@ -1051,7 +1052,7 @@ export default describeMember({
     on: 'surface',
     state: {
       value: 'richTextPlainText(doc)',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid || overLimit',
       readonly: 'unwritable',
       empty: 'empty',
@@ -1094,8 +1095,8 @@ export default describeMember({
         'data-min-rows': 'String(minRows)',
         'data-max-rows': 'String(maxRows)',
         'data-empty': flag('empty'),
-        'data-disabled': flag('disabled'),
-        'data-readonly': flag('!disabled && unwritable'),
+        'data-disabled': flag('isDisabled'),
+        'data-readonly': flag('!isDisabled && unwritable'),
         'data-invalid': flag('invalid || overLimit'),
         ...identity('RichTextInput'),
       },
@@ -1153,9 +1154,9 @@ export default describeMember({
               // The same values the editor keeps (`attributes`), typed as each attribute is.
               'aria-required': when('ariaRequired === true', lit('true')),
               'aria-invalid': when('invalid || overLimit', lit('true')),
-              'aria-disabled': when('disabled', lit('true')),
-              'aria-readonly': when('!disabled && unwritable', lit('true')),
-              tabindex: when('!disabled', lit('0')),
+              'aria-disabled': when('isDisabled', lit('true')),
+              'aria-readonly': when('!isDisabled && unwritable', lit('true')),
+              tabindex: when('!isDisabled', lit('0')),
               'aria-autocomplete': when('suggesting', lit('list')),
               'aria-haspopup': when('suggesting', lit('listbox')),
               'aria-controls': "attributes['aria-controls']",
@@ -1226,7 +1227,7 @@ export default describeMember({
                         tone: lit('neutral'),
                         size: lit('sm'),
                         label: 'cancelLabel',
-                        disabled: 'disabled',
+                        disabled: 'isDisabled',
                       },
                       { on: { click: run("emit('cancel')") } },
                     ),
@@ -1238,7 +1239,7 @@ export default describeMember({
                       tone: lit('accent'),
                       size: lit('sm'),
                       label: "submitLabel ?? ''",
-                      disabled: 'disabled || empty || overLimit',
+                      disabled: 'isDisabled || empty || overLimit',
                       loading: 'pending',
                     },
                     { on: { click: run('submit()') } },
@@ -1366,7 +1367,7 @@ export default describeMember({
             type: lit('hidden'),
             name: 'name',
             value: 'serializeRichText(doc)',
-            disabled: 'disabled',
+            disabled: 'isDisabled',
           },
         }),
       ]),

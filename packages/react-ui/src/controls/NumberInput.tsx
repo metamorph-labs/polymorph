@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef, type FocusEvent, type MouseEvent } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type MouseEvent } from 'react'
 import { useButton, useLocale, useNumberField } from 'react-aria'
 import { useNumberFieldState } from 'react-stately'
 
@@ -12,6 +12,7 @@ import {
   memberAttr,
   readsAsFigure,
   useAgentMember,
+  useFormControl,
   type ValueFormat,
   withoutOtherCurrency,
 } from '@polymorph/react'
@@ -152,7 +153,7 @@ export function NumberInput({
   suffix,
   size = 'md',
   placeholder,
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   invalid = false,
   id,
@@ -167,6 +168,13 @@ export function NumberInput({
   const inputRef = useRef<HTMLInputElement>(null)
   const incrementRef = useRef<HTMLButtonElement>(null)
   const decrementRef = useRef<HTMLButtonElement>(null)
+
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // number the field was drawn with (`useFormControl`). The reset goes through the substrate's
+  // state, which reads `disabled`, so it is kept in `putBack` once the state exists.
+  const [first] = useState(value ?? defaultValue ?? null)
+  const putBack = useRef<() => void>(undefined)
+  const disabled = useFormControl(inputRef, () => putBack.current?.()) || disabledProp
 
   const formatOptions = useMemo(() => intlOptions(format), [format])
 
@@ -253,6 +261,16 @@ export function NumberInput({
    */
   const { buttonProps: incrementDom } = useButton(incrementButtonProps, incrementRef)
   const { buttonProps: decrementDom } = useButton(decrementButtonProps, decrementRef)
+
+  /*
+   * A form's reset commits the first number through the substrate's setter, as an agent's number
+   * is committed, so `onChange` is called in either form. The setter does nothing for the number it
+   * holds, so React Aria's own reset, which runs after this one for a field drawn inside its form,
+   * calls nothing a second time.
+   */
+  useLayoutEffect(() => {
+    putBack.current = () => state.setNumberValue(first ?? NaN)
+  })
 
   /*
    * An agent commits a number as a typed commit does: held within `min` and `max`, and reported

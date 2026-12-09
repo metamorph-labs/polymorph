@@ -719,33 +719,40 @@ export function withAgent(shell: MemberShell): MemberShell {
 
 /**
  * The description with its form block written out as what every renderer already draws: the
- * state `fieldsetDisabled`, the derived value `isDisabled` before the description's own, which
- * may read it, and one effect that calls `followForm` and is released with the member.
+ * states `fieldsetDisabled` and `first`, the derived value `isDisabled` before the description's
+ * own, which may read it, and one effect that calls `followForm` and is released with the member.
+ *
+ * The effect reads `first` as it mounts. Angular makes a state's first value when the state is
+ * first read, so without that read a reset would take the value the caller holds at the reset for
+ * the first one.
  */
 export function withForm(shell: MemberShell): MemberShell {
   const form = shell.form
   if (form === undefined) return shell
-  for (const name of ['fieldsetDisabled', 'isDisabled']) {
+  const names = ['fieldsetDisabled', 'isDisabled', ...(form.first === undefined ? [] : ['first'])]
+  for (const name of names) {
     if (name in (shell.state ?? {}) || name in (shell.derived ?? {})) {
-      throw new Error(`${shell.member}: \`${name}\` is the form block's name, and the description declares it`)
+      throw new Error(
+        `${shell.member}: \`${name}\` is the form block's name, and the description declares it`,
+      )
     }
   }
   const ties = [
-    '(held: boolean) => (fieldsetDisabled = held)',
-    ...(form.reset === undefined ? [] : [`() => { ${form.reset} }`]),
+    'disabled: (held: boolean) => (fieldsetDisabled = held)',
+    ...(form.reset === undefined ? [] : [`reset: () => { ${form.reset} }`]),
   ]
+  const follow = `followForm(() => ${form.on}, { ${ties.join(', ')} })`
   return {
     ...shell,
-    state: { ...shell.state, fieldsetDisabled: 'false' },
+    state: {
+      ...shell.state,
+      fieldsetDisabled: 'false',
+      ...(form.first === undefined ? {} : { first: form.first }),
+    },
     derived: { isDisabled: 'Boolean(disabled) || fieldsetDisabled', ...shell.derived },
     effects: [
       ...(shell.effects ?? []),
-      {
-        run: `followForm(() => ${form.on}, { disabled: ${ties[0]}${
-          ties[1] === undefined ? '' : `, reset: ${ties[1]}`
-        } })`,
-        release: 'ran()',
-      },
+      { run: form.first === undefined ? follow : `(first, ${follow})`, release: 'ran()' },
     ],
   }
 }

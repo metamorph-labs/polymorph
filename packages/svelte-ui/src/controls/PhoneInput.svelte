@@ -14,6 +14,7 @@ import {
   commitPhone,
   composingKey,
   devWarning,
+  followForm,
   isPhoneValue,
   joinSlot,
   phoneCountries,
@@ -148,7 +149,17 @@ let chosen = $state(
 )
 let draft = $state(null as string | null)
 let typed = $state(null as { text: string; under: string } | null)
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state({
+  value: value ?? defaultValue ?? '',
+  country: readPhone(value ?? defaultValue ?? '', {
+    country: phoneDefaultCountry(defaultCountry, countries),
+    countries,
+  }).country,
+})
 let root = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const language = $derived(locale ?? browserLanguage ?? 'en-US')
 const say = $derived({
   country: 'Country calling code',
@@ -229,7 +240,7 @@ const effect4 = () => {
     state: () => ({
       value: current,
       country: country,
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
       readonly: readOnly,
     }),
@@ -259,6 +270,29 @@ const effect4 = () => {
 }
 watchEffect(effect4)
 onDestroy(() => release4?.())
+let release5: (() => void) | undefined
+const effect5 = () => {
+  release5?.()
+  const ran =
+    (first,
+    followForm(() => root, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        chosen = first.country
+        draft = null
+        typed = null
+        if (first.value !== current) {
+          kept = first.value
+          onChange?.(first.value)
+        }
+      },
+    }))
+  release5 = () => {
+    ran()
+  }
+}
+watchEffect(effect5)
+onDestroy(() => release5?.())
 </script>
 
 {@render joined.start?.()
@@ -271,7 +305,7 @@ onDestroy(() => release4?.())
     aria-labelledby={ariaLabelledby}
     aria-describedby={ariaDescribedby}
     data-size={size}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
     data-readonly={(readOnly) ? '' : undefined}
     data-member="phone-input"
@@ -282,7 +316,7 @@ onDestroy(() => release4?.())
           readOnly={true}
           {size}
           {invalid}
-          {disabled}
+          disabled={isDisabled}
           id={countryId}
           aria-label={say.country}
           aria-labelledby={countryLabelledby}
@@ -294,7 +328,7 @@ onDestroy(() => release4?.())
           inputValue={countryText}
           {size}
           {invalid}
-          {disabled}
+          disabled={isDisabled}
           id={countryId}
           messages={{ showOptions: say.showCountries, options: say.countriesShown, list: say.country }}
           emptyMessage={say.noCountry}
@@ -315,7 +349,7 @@ onDestroy(() => release4?.())
         value={national}
         {size}
         {invalid}
-        {disabled}
+        disabled={isDisabled}
         {readOnly}
         {id}
         autoComplete="tel-national"
@@ -327,7 +361,7 @@ onDestroy(() => release4?.())
         onBlur={() => { commitDraft() }}
     /></span
     >{#if name !== undefined
-      }<input type="hidden" {name} value={current} disabled={disabled || undefined}
+      }<input type="hidden" {name} value={current} disabled={isDisabled || undefined}
     />{/if
   }</div
 >{/if

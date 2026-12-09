@@ -85,6 +85,9 @@ export default describeMember({
     // Whether the member has mounted: only a row that joins after it plays its enter.
     settled: 'false',
   },
+  // A form's reset puts nothing back: the files are the application's, and it lists them in
+  // `files`.
+  form: { on: 'root' },
   derived: {
     zoneState: "dragover ? 'dragover' : 'idle'",
     // The picker and a drop both end here, so the same three rules apply to both. No handler
@@ -95,7 +98,7 @@ export default describeMember({
     // A row's remove control, its last Button.
     removeControl:
       "(row: Element | null) => (row === null ? null : ([...row.querySelectorAll<HTMLElement>('button')].pop() ?? null))",
-    add: "(list: FileList | null | undefined) => !disabled && list != null && list.length > 0 && ((gate) => (gate.accepted.length > 0 && emit('filesAdd', gate.accepted), gate.rejected.length > 0 && emit('reject', gate.rejected)))(gateFiles(Array.from(list), { accept, multiple, maxSize }))",
+    add: "(list: FileList | null | undefined) => !isDisabled && list != null && list.length > 0 && ((gate) => (gate.accepted.length > 0 && emit('filesAdd', gate.accepted), gate.rejected.length > 0 && emit('reject', gate.rejected)))(gateFiles(Array.from(list), { accept, multiple, maxSize }))",
   },
   listPresence: { rows: { of: 'files', key: '(file: FileUploadItem) => file.id' } },
   effects: [
@@ -114,7 +117,7 @@ export default describeMember({
     state: {
       files: 'files.map((file) => ({ ...file }))',
       rows: 'files.map((file) => ({ id: file.id, label: file.name }))',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
     },
     actions: {
@@ -142,7 +145,7 @@ export default describeMember({
       // Mirrored from the zone, so the root reports the field's state.
       attrs: {
         'data-state': 'zoneState',
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         'data-invalid': flag('invalid'),
         ...identity('FileUpload'),
       },
@@ -157,9 +160,9 @@ export default describeMember({
           ref: 'zone',
           attrs: {
             type: lit('button'),
-            disabled: 'disabled',
+            disabled: 'isDisabled',
             'data-state': 'zoneState',
-            'data-disabled': flag('disabled'),
+            'data-disabled': flag('isDisabled'),
             'data-invalid': flag('invalid'),
             'aria-label': 'ariaLabel',
             'aria-labelledby': 'ariaLabelledby',
@@ -170,7 +173,7 @@ export default describeMember({
           on: {
             click: run('picker?.click()'),
             // Without the default prevented, the browser opens the file instead of dropping it.
-            dragover: run('($event.preventDefault(), !disabled && (dragover = true))'),
+            dragover: run('($event.preventDefault(), !isDisabled && (dragover = true))'),
             // A move between the zone's own children is not a leave.
             dragleave: run(
               '(dragover = false)',
@@ -200,7 +203,7 @@ export default describeMember({
           accept: 'accept',
           multiple: 'multiple',
           name: 'name',
-          disabled: 'disabled',
+          disabled: 'isDisabled',
           tabindex: lit('-1'),
         },
         on: {
@@ -221,7 +224,7 @@ export default describeMember({
                 appear: 'settled',
                 size: 'row.item.size === undefined ? undefined : messages.formatSize(row.item.size)',
                 retryable: 'listening.retry === true',
-                disabled: 'disabled',
+                disabled: 'isDisabled',
                 retryLabel: 'messages.retry',
                 removeLabel: 'messages.remove(row.item.name)',
                 progressLabel: 'messages.progress(row.item.name)',

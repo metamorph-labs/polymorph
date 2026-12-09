@@ -40,10 +40,11 @@ export async function mount(
   states: ComponentStates,
   name: string,
   overrides: Readonly<Record<string, unknown>> = {},
+  within: HTMLElement = document.body,
 ): Promise<Mounted> {
   const entry = states.entries.findIndex((candidate) => candidate.name === name)
   if (entry === -1) throw new Error(`mount: ${states.component} has no entry "${name}"`)
-  return mountComponent(states.fixture, { entry, overrides })
+  return mountComponent(states.fixture, { entry, overrides }, within)
 }
 
 /**
@@ -54,13 +55,14 @@ export async function mount(
 export async function mountComponent(
   type: Type<unknown>,
   inputs: Readonly<Record<string, unknown>> = {},
+  within: HTMLElement = document.body,
 ): Promise<Mounted> {
   const { appRef, injector } = await app()
   const host = document.createElement('div')
   // An id, so a pointer harness that addresses an element by a selector built
   // from its ancestors finds the host however portals come and go beside it.
   host.id = `angular-mount-${++hosts}`
-  document.body.append(host)
+  within.append(host)
   const element = document.createElement('div')
   host.append(element)
   const ref = createComponent(type, { environmentInjector: injector, hostElement: element })

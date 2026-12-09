@@ -335,6 +335,47 @@ describe('range', () => {
  * (`design/components/slider.md`, Agent): the number snaps to the step and stays within the
  * range and the other thumb, and `onChange` and then `onCommit` report it in both forms.
  */
+describe('the form', () => {
+  /** What the form a test mounted posts under `volume`. */
+  const posted = (form: HTMLElement) => new FormData(form as HTMLFormElement).getAll('volume')
+
+  it('posts the number under its name, and the number a key moves it to', async () => {
+    const form = mount(
+      <form>
+        <Slider defaultValue={40} name="volume" aria-label="Volume" />
+      </form>,
+    )
+    expect(posted(form)).toEqual(['40'])
+    thumb().focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await vi.waitFor(() => expect(posted(form)).toEqual(['41']))
+  })
+
+  it('posts both ends of a range under one name, the low end first', () => {
+    const form = mount(
+      <form>
+        <Slider range defaultValue={[20, 60]} name="volume" aria-label="Price" />
+      </form>,
+    )
+    expect(posted(form)).toEqual(['20', '60'])
+  })
+
+  it('posts nothing while disabled, or without a name', () => {
+    const disabled = mount(
+      <form>
+        <Slider defaultValue={40} name="volume" disabled aria-label="Volume" />
+      </form>,
+    )
+    expect(posted(disabled)).toEqual([])
+    const unnamed = mount(
+      <form>
+        <Slider defaultValue={40} aria-label="Volume" />
+      </form>,
+    )
+    expect([...new FormData(unnamed as HTMLFormElement).keys()]).toEqual([])
+  })
+})
+
 describe('an agent', () => {
   it('sets an uncontrolled slider, snapped to its step and held within its range', async () => {
     const bridge = createAgentBridge()

@@ -113,6 +113,11 @@ export interface MountProps {
   state: string
   /** Props set on the member inside that entry, over the fixture's own. */
   overrides?: Readonly<Record<string, Override>>
+  /**
+   * The element the entry's host is appended to: the body when absent. The form law gives a
+   * `<fieldset>` in a `<form>`, so a member is in its form from its first draw, as on a page.
+   */
+  within?: HTMLElement
 }
 
 /** How a framework's shell renders a member for the runner. */

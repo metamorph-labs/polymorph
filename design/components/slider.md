@@ -31,6 +31,7 @@ explicit.
 | `showValue` | `boolean` | `false` | current value at the row's end: `text.sm` · `--pm-text-secondary` · `font-variant-numeric: var(--pm-font-numeric)` (figures keep their width while dragging, in the theme's own font) |
 | `formatValue` | `(value: number) => string` | `String` | formats both the readout and `aria-valuetext` |
 | `disabled` / `invalid` | `boolean` | `false` | |
+| `name` | `string` | — | posts the number under this name; under `range`, two values under the same name, the low end first. A disabled slider posts nothing |
 
 Attributes: root `data-disabled?`, `data-invalid?`, `data-orientation="horizontal"`
 (vertical is not offered); thumb `data-state="dragging"`, **emitted by the vocabulary**
@@ -59,6 +60,10 @@ Slider behaves like an input: it renders inside FormField, takes `aria-labelledb
 the field label and `aria-describedby` from the description or error, and receives
 `invalid` from FormField context as Input does. The `showValue` readout is `aria-hidden`,
 because the thumb's `aria-valuetext` is the single accessible value.
+
+**The form.** With `name`, a hidden input posts the number. Under `range`, two hidden inputs post
+the low end and then the high end under the same name, so a server reads the pair in order. A
+disabled slider posts nothing.
 
 ## States
 

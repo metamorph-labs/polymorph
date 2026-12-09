@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { createAgentBridge, type AgentSnapshotMember, type AgentStep } from '@polymorph/engine/agent'
+import {
+  createAgentBridge,
+  type AgentSnapshotMember,
+  type AgentStep,
+} from '@polymorph/engine/agent'
 
 import { tabStops } from './disabled'
 import type { MountAdapter } from './run'
@@ -14,6 +18,11 @@ import type { MountAdapter } from './run'
  * A reset puts back the value the member was drawn with, in what an agent reads and in what the
  * form posts. Inside a disabled fieldset the member says it is disabled, holds no tab stop and
  * offers an agent no action, and it takes all three back when the fieldset is enabled again.
+ *
+ * A required field leaves a native submit to the page. `required` on a FormField, a Checkbox or a
+ * Switch draws the marker and writes `aria-required`; it writes no native `required`, so the
+ * browser stops no submit and shows no message of its own, and the page or its server validates
+ * and gives the field its `error`.
  *
  * The law changes a value through the agent bridge, because each member's agent fence already
  * states one action that sets its value as a person's gesture does. PasswordInput and OTPInput
@@ -37,6 +46,8 @@ interface FormField {
   readonly types?: string
   /** The member takes no `name`, so the law does not read what it posts. */
   readonly unnamed?: true
+  /** The handler that hears a change of the value: `onChange` when absent. */
+  readonly hears?: string
 }
 
 export const FORM_FIELDS: readonly FormField[] = [
@@ -53,9 +64,26 @@ export const FORM_FIELDS: readonly FormField[] = [
   },
   { member: 'OTPInput', state: 'empty', types: '12' },
   { member: 'TagInput', state: 'empty', reads: 'value', step: { action: 'add', value: 'alpha' } },
-  { member: 'ColorInput', state: 'rest', reads: 'value', step: { action: 'set', value: '#ff0000' } },
-  { member: 'Checkbox', state: 'unchecked', reads: 'checked', step: { action: 'check' } },
-  { member: 'Switch', state: 'off', reads: 'checked', step: { action: 'check' } },
+  {
+    member: 'ColorInput',
+    state: 'rest',
+    reads: 'value',
+    step: { action: 'set', value: '#ff0000' },
+  },
+  {
+    member: 'Checkbox',
+    state: 'unchecked',
+    reads: 'checked',
+    step: { action: 'check' },
+    hears: 'onCheckedChange',
+  },
+  {
+    member: 'Switch',
+    state: 'off',
+    reads: 'checked',
+    step: { action: 'check' },
+    hears: 'onCheckedChange',
+  },
   {
     member: 'CheckboxGroup',
     state: 'none checked',
@@ -68,8 +96,18 @@ export const FORM_FIELDS: readonly FormField[] = [
     reads: 'value',
     step: { action: 'choose', pick: true },
   },
-  { member: 'Select', state: 'closed rest', reads: 'value', step: { action: 'choose', pick: true } },
-  { member: 'MultiSelect', state: 'empty', reads: 'value', step: { action: 'choose', picks: true } },
+  {
+    member: 'Select',
+    state: 'closed rest',
+    reads: 'value',
+    step: { action: 'choose', pick: true },
+  },
+  {
+    member: 'MultiSelect',
+    state: 'empty',
+    reads: 'value',
+    step: { action: 'choose', picks: true },
+  },
   {
     member: 'Combobox',
     state: 'closed rest',
@@ -94,11 +132,31 @@ export const FORM_FIELDS: readonly FormField[] = [
     reads: 'value',
     step: { action: 'add', picks: true, among: 'available' },
   },
-  { member: 'DatePicker', state: 'empty', reads: 'value', step: { action: 'set', value: '2026-07-15' } },
-  { member: 'MonthInput', state: 'empty', reads: 'value', step: { action: 'set', value: '2026-07' } },
-  { member: 'TimeInput', state: 'empty', reads: 'value', step: { action: 'set', value: '09:30:00' } },
+  {
+    member: 'DatePicker',
+    state: 'empty',
+    reads: 'value',
+    step: { action: 'set', value: '2026-07-15' },
+  },
+  {
+    member: 'MonthInput',
+    state: 'empty',
+    reads: 'value',
+    step: { action: 'set', value: '2026-07' },
+  },
+  {
+    member: 'TimeInput',
+    state: 'empty',
+    reads: 'value',
+    step: { action: 'set', value: '09:30:00' },
+  },
   { member: 'DurationInput', state: 'empty', reads: 'value', step: { action: 'set', value: 120 } },
-  { member: 'Rating', state: 'nothing chosen yet', reads: 'value', step: { action: 'set', value: 3 } },
+  {
+    member: 'Rating',
+    state: 'nothing chosen yet',
+    reads: 'value',
+    step: { action: 'set', value: 3 },
+  },
   {
     member: 'RichTextInput',
     state: 'empty',
@@ -106,7 +164,7 @@ export const FORM_FIELDS: readonly FormField[] = [
     step: { action: 'fill', value: 'Ada' },
   },
   { member: 'PromptInput', state: 'empty', reads: 'value', step: { action: 'fill', value: 'Ada' } },
-  { member: 'Slider', state: 'rest', reads: 'value', step: { action: 'set', value: 80 }, unnamed: true },
+  { member: 'Slider', state: 'rest', reads: 'value', step: { action: 'set', value: 80 } },
   {
     member: 'DateRangePicker',
     state: 'empty',
@@ -135,7 +193,7 @@ export const FORM_FIELDS: readonly FormField[] = [
     step: { action: 'choose', picks: true },
     unnamed: true,
   },
-  { member: 'SignaturePad', state: 'signed', reads: 'signed', step: { action: 'clear' }, unnamed: true },
+  { member: 'SignaturePad', state: 'signed', reads: 'signed', step: { action: 'clear' } },
   { member: 'FileUpload', state: 'idle' },
 ]
 
@@ -158,6 +216,8 @@ interface Placed {
   readonly form: HTMLFormElement
   readonly fieldset: HTMLFieldSetElement
   readonly host: HTMLElement
+  /** The spy in the member's change handler. */
+  readonly heard: ReturnType<typeof vi.fn>
   read(): AgentSnapshotMember
   act(step: AgentStep): Promise<void>
   posted(): string[]
@@ -172,22 +232,29 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
     const entry = entries.find(
       (candidate) =>
         candidate.name === field.state ||
-        (candidate.name.startsWith(field.state) && /^\W/.test(candidate.name.slice(field.state.length))),
+        (candidate.name.startsWith(field.state) &&
+          /^\W/.test(candidate.name.slice(field.state.length))),
     )
     if (entry === undefined) throw new Error(`form: ${field.member} has no entry "${field.state}"`)
     return entry.name
   }
 
   const place = async (field: FormField): Promise<Placed> => {
-    const mounted = await adapter.mount(field.member, {
-      state: entryOf(field),
-      overrides: field.unnamed ? {} : { name: NAME },
-    })
+    // The member is drawn inside the form, as on a page: a machine that follows its form's reset
+    // finds the form when the member mounts.
     const form = document.createElement('form')
     const fieldset = document.createElement('fieldset')
     form.append(fieldset)
-    mounted.root.before(form)
-    fieldset.append(mounted.root)
+    document.body.append(form)
+    const heard = vi.fn()
+    const mounted = await adapter.mount(field.member, {
+      state: entryOf(field),
+      overrides: {
+        ...(field.unnamed ? {} : { name: NAME }),
+        [field.hears ?? 'onChange']: heard,
+      },
+      within: fieldset,
+    })
     const bridge = createAgentBridge({})
     const read = (): AgentSnapshotMember => {
       const member = bridge
@@ -201,11 +268,13 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
       form,
       fieldset,
       host: mounted.root,
+      heard,
       read,
       act: async (step) => {
         const { results } = await bridge.act([{ ...step, id: read().id }])
         const failed = results.find((result) => !result.ok)
-        if (failed !== undefined) throw new Error(`form: ${field.member} ${step.action} failed: ${JSON.stringify(failed)}`)
+        if (failed !== undefined)
+          throw new Error(`form: ${field.member} ${step.action} failed: ${JSON.stringify(failed)}`)
       },
       posted: () => new FormData(form).getAll(NAME).map(String),
       leave: () => {
@@ -264,9 +333,13 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
           const firstPosted = placed.posted()
           await change(field, placed)
           await vi.waitFor(() => expect(valueOf(field, placed)).not.toEqual(first))
+          placed.heard.mockClear()
           placed.form.reset()
           await vi.waitFor(() => expect(valueOf(field, placed)).toEqual(first))
           if (!field.unnamed) await vi.waitFor(() => expect(placed.posted()).toEqual(firstPosted))
+          // The caller hears the reset as one change: a member and the machine or the member it
+          // draws do not each report it.
+          expect(placed.heard).toHaveBeenCalledTimes(1)
         } finally {
           placed.leave()
         }
@@ -294,6 +367,44 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
           })
         } finally {
           placed.leave()
+        }
+      })
+    }
+  })
+  /** The fixture entries that show a required field, by member and the entry's first words. */
+  const REQUIRED: readonly (readonly [string, string])[] = [
+    ['FormField', 'required'],
+    ['Checkbox', 'required'],
+    ['Switch', 'required'],
+  ]
+
+  describe(`a required field leaves a native submit to the page — the ${shell} shell`, () => {
+    for (const [member, state] of REQUIRED) {
+      it(member, { timeout: 60_000 }, async () => {
+        const form = document.createElement('form')
+        document.body.append(form)
+        const mounted = await adapter.mount(member, {
+          state: entryOf({ member, state }),
+          within: form,
+        })
+        const submitted: Event[] = []
+        form.addEventListener('submit', (event) => {
+          event.preventDefault()
+          submitted.push(event)
+        })
+        try {
+          await vi.waitFor(() =>
+            expect(mounted.root.querySelector('[aria-required="true"]')).not.toBeNull(),
+          )
+          // A native control with `required` is what the browser validates. An element's own
+          // `required` attribute is the page's markup for the prop.
+          expect(mounted.root.querySelector(':is(input, select, textarea)[required]')).toBeNull()
+          expect(form.checkValidity()).toBe(true)
+          form.requestSubmit()
+          expect(submitted).toHaveLength(1)
+        } finally {
+          mounted.unmount()
+          form.remove()
         }
       })
     }

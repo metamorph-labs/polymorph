@@ -6320,6 +6320,11 @@ data class PMSignaturePadProps(
     /** Shows the signature it holds, which cannot be changed. Undo and Clear are not drawn. */
     val readOnly: Boolean? = null,
     val invalid: Boolean? = null,
+    /**
+     * Posts the strokes under this name as JSON text, in the form `value` takes them. An empty pad
+     * posts an empty string, and a disabled pad posts nothing.
+     */
+    val name: String? = null,
     /** Omit for the English defaults; a localized product passes its own. */
     val messages: PMSignaturePadMessages? = null,
     /** The surface's id: FormField's, so an error summary can move focus to it. */
@@ -6435,6 +6440,11 @@ data class PMSliderProps(
     val formatValue: ((Double) -> String)? = null,
     val disabled: Boolean? = null,
     val invalid: Boolean? = null,
+    /**
+     * Posts the number under this name. Under `range` it posts two values under the name, the low
+     * end and then the high end. A disabled slider posts nothing.
+     */
+    val name: String? = null,
     val ariaDescribedby: String? = null,
     /** Wired by FormField; set directly only when there is no visible label. */
     val ariaLabel: String? = null,

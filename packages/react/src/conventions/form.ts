@@ -19,9 +19,16 @@ export function useFormControl(root: RefObject<Element | null>, reset?: () => vo
   useLayoutEffect(() => {
     latest.current = reset
   })
+  // A member that gives no reset takes no part in one: of members drawn in each other only the
+  // outermost that resets is run (`followForm`), and a wrapper with none leaves it to its field.
+  const resets = reset !== undefined
   useLayoutEffect(
-    () => followForm(() => root.current, { disabled: setHeld, reset: () => latest.current?.() }),
-    [root],
+    () =>
+      followForm(() => root.current, {
+        disabled: setHeld,
+        ...(resets ? { reset: () => latest.current?.() } : {}),
+      }),
+    [root, resets],
   )
   return held
 }

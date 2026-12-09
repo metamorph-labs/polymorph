@@ -46,7 +46,8 @@
 // before the name and their number as Material writes it, because Material
 // sets their value itself. A thumb pressed from the keyboard does not grow,
 // because Material's keys move it without a press. `ariaRequired` has no
-// Android semantics, and the `aria-*by` ids have no Compose counterpart.
+// Android semantics, and `name` and the `aria-*by` ids have no Compose
+// counterpart.
 
 package dev.polymorph.ui
 

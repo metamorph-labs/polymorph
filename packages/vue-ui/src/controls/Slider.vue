@@ -6,12 +6,12 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 
 import * as zag from '@zag-js/slider'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
-import { agentMember, mergeParts, useDirection } from '@polymorph/vue'
+import { agentMember, followForm, mergeParts, useDirection } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/slider.module.css'
 
 export interface SliderProps {
@@ -31,6 +31,11 @@ export interface SliderProps {
   invalid?: boolean
   max?: number
   min?: number
+  /**
+   * Posts the number under this name. Under `range` it posts two values under the name, the low
+   * end and then the high end. A disabled slider posts nothing.
+   */
+  name?: string
   /**
    * Two thumbs on one track. The pair is `[low, high]` and the thumbs cannot cross.
    */
@@ -61,7 +66,22 @@ const emit = defineEmits<{
   commit: [value: number | [number, number]]
 }>()
 const uid = useId()
+const fieldsetDisabled = ref(false)
+const first = ref(
+  (props.value === undefined
+    ? undefined
+    : Array.isArray(props.value)
+      ? [...props.value]
+      : [props.value]) ??
+    (props.defaultValue === undefined
+      ? undefined
+      : Array.isArray(props.defaultValue)
+        ? [...props.defaultValue]
+        : [props.defaultValue]) ??
+    (props.range ? [props.min, props.min] : [props.min]),
+)
 const root = useTemplateRef<HTMLElement>('root')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const documentDirection = useDirection(() => root.value)
 const service = useMachine(
   zag.machine,
@@ -83,7 +103,7 @@ const service = useMachine(
     min: props.min,
     max: props.max,
     step: props.step,
-    disabled: props.disabled,
+    disabled: isDisabled.value,
     invalid: props.invalid,
     getAriaValueText: (details) => props.formatValue(details.value),
     onValueChange: (details) => {
@@ -115,7 +135,7 @@ const effect1 = () => {
     state: () => ({
       value: api.value.value[0] ?? props.min,
       high: props.range ? (api.value.value[1] ?? props.min) : null,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
     }),
     actions: {
@@ -136,13 +156,30 @@ const effect1 = () => {
 }
 onMounted(effect1)
 onBeforeUnmount(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran =
+    (first.value,
+    followForm(() => root.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (api.value.value.join() !== first.value.join()) api.value.setValue(first.value)
+      },
+    }))
+  release2 = () => {
+    ran()
+  }
+}
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
   <div
     ref="root"
     :class="styles.root"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     data-orientation="horizontal"
     data-member="slider"
@@ -173,5 +210,10 @@ onBeforeUnmount(() => release1?.())
         />
       </template>
     </div>
+    <template v-if="name !== undefined">
+      <template v-for="(thumb, index) in api.value" :key="index">
+        <input type="hidden" :name="name" :value="String(thumb)" :disabled="isDisabled" />
+      </template>
+    </template>
   </div>
 </template>

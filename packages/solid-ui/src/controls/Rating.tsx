@@ -97,8 +97,8 @@ export default function Rating(given: RatingProps): JSX.Element {
   return scope(() => {
     const root = elementRef<HTMLElement>()
     const mirror = createCell(props.defaultValue ?? null)
-    const first = createCell(props.value ?? props.defaultValue ?? null)
     const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? null)
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const model = createDerived(() =>
       ratingModel({
@@ -158,12 +158,14 @@ export default function Rating(given: RatingProps): JSX.Element {
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
-      const ran = followForm(() => root.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          settle.value(first.value)
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => root.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            settle.value(first.value)
+          },
+        }))
       release2 = () => {
         ran()
       }

@@ -19,6 +19,7 @@ import {
   derived,
   elementRef,
   fieldValue,
+  followForm,
   mergeParts,
   mountEffect,
   normalizeProps,
@@ -260,7 +261,12 @@ export class NumberInput {
     this.$p.value === undefined ? (this.$p.defaultValue ?? null) : this.$p.value,
   )
   protected readonly draft = cell(() => '')
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
   protected readonly control = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly say = derived(() => ({
     increment: 'increment value',
     decrement: 'decrease value',
@@ -306,7 +312,7 @@ export class NumberInput {
           step: this.$p.step,
           locale: this.language.value,
           formatOptions: this.formatting.value,
-          disabled: this.$p.disabled,
+          disabled: this.isDisabled.value,
           readOnly: this.$p.readOnly,
           invalid: this.$p.invalid,
           required: this.$p['aria-required'],
@@ -360,6 +366,7 @@ export class NumberInput {
     zag.connect(this.service.value, normalizeProps),
   )
   private release3: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
     mountEffect(() => this.effect1())
@@ -370,6 +377,8 @@ export class NumberInput {
     )
     inject(DestroyRef).onDestroy(() => this.release3?.())
     mountEffect(() => this.effect3())
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected h1($event: MouseEvent): void {
@@ -389,7 +398,7 @@ export class NumberInput {
     return mergeParts(this.api.value.getRootProps(), {
       class: styles.field,
       'data-size': this.$p.size,
-      'data-disabled': this.$p.disabled ? '' : undefined,
+      'data-disabled': this.isDisabled.value ? '' : undefined,
       'data-invalid': this.$p.invalid ? '' : undefined,
       'data-readonly': this.$p.readOnly ? '' : undefined,
       'data-member': 'number-input',
@@ -498,7 +507,7 @@ export class NumberInput {
 
   protected e17() {
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled || undefined)
+    return presence(this.isDisabled.value || undefined)
   }
 
   private effect1(): void {
@@ -521,7 +530,7 @@ export class NumberInput {
       element: () => this.control.value,
       state: () => ({
         value: this.committed.value,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
         readonly: this.$p.readOnly,
       }),
@@ -556,6 +565,27 @@ export class NumberInput {
       },
     })
     this.release3 = () => {
+      ran()
+    }
+  }
+
+  private effect4(): void {
+    this.release4?.()
+    const ran =
+      (this.first.value,
+      followForm(() => this.control.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (this.first.value === null) this.api.value.clearValue()
+          else this.api.value.setValue(this.first.value)
+          ;((next) =>
+            next === this.committed.value ||
+            ((this.committed.value = next), this.$.emit(this.onChange, 'onChange', next)))(
+            Number.isNaN(this.first.value ?? NaN) ? null : (this.first.value ?? NaN),
+          )
+        },
+      }))
+    this.release4 = () => {
       ran()
     }
   }

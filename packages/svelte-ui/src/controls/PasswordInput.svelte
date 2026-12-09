@@ -8,7 +8,7 @@
  */
 import { onDestroy } from 'svelte'
 
-import { Icon, agentMember, joinSlot, watchEffect } from '@polymorph/svelte'
+import { Icon, agentMember, followForm, joinSlot, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/controls/password-input.module.css'
 import Input from './Input.svelte'
 
@@ -92,7 +92,9 @@ let held = $state({
   end: null as number | null,
   direction: 'none' as 'forward' | 'backward' | 'none',
 })
+let fieldsetDisabled = $state(false)
 let frame = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const field = $derived(frame?.querySelector('input') ?? null)
 const effect1 = () => {
   ;(field?.setAttribute('spellcheck', 'false'),
@@ -116,7 +118,7 @@ const effect3 = () => {
     state: () => ({
       value: frame?.querySelector('input')?.value ?? '',
       revealed: revealed,
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
       readonly: readOnly,
     }),
@@ -129,6 +131,16 @@ const effect3 = () => {
 }
 watchEffect(effect3)
 onDestroy(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = followForm(() => frame, { disabled: (held: boolean) => (fieldsetDisabled = held) })
+  release4 = () => {
+    ran()
+  }
+}
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -137,7 +149,7 @@ onDestroy(() => release3?.())
     bind:this={frame}
     class={styles.password}
     data-size={size}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
     data-readonly={(readOnly) ? '' : undefined}
     data-state={revealed ? 'visible' : 'hidden'}
@@ -146,7 +158,7 @@ onDestroy(() => release3?.())
       }<button
         class={styles.toggle}
         type="button"
-        {disabled}
+        disabled={isDisabled}
         aria-pressed={revealed}
         aria-label={toggleLabel}
         onclick={() => { (held = { start: field?.selectionStart ?? null, end: field?.selectionEnd ?? null, direction: field?.selectionDirection ?? 'none' }, revealed = !revealed) }}
@@ -159,7 +171,7 @@ onDestroy(() => release3?.())
       {defaultValue}
       {placeholder}
       {size}
-      {disabled}
+      disabled={isDisabled}
       {readOnly}
       {invalid}
       {autoComplete}

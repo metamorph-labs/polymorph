@@ -25,7 +25,7 @@ import {
   fieldValue,
   focusOnLabelPress,
   followFieldFocus,
-  followFormReset,
+  followForm,
   followSelectionBar,
   holdToolbarEscape,
   idPart,
@@ -862,7 +862,7 @@ export class RichTextInput {
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
   protected readonly own = cell(() => this.$p.defaultValue ?? emptyRichText())
-  protected readonly initial = cell(() => this.$p.defaultValue ?? emptyRichText())
+  protected readonly initial = cell(() => this.$p.value ?? this.$p.defaultValue ?? emptyRichText())
   protected readonly editorState = cell(() => null as RichTextEditorState | null)
   protected readonly said = cell(() => ({ text: '', at: 0 }))
   protected readonly highlight = cell(() => ({ key: '', index: 0 }))
@@ -881,6 +881,7 @@ export class RichTextInput {
   protected readonly selecting = cell(() => false)
   protected readonly barDismissed = cell(() => null as string | null)
   protected readonly barHeard = cell(() => false)
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly actions = elementRef<HTMLElement>()
   protected readonly bar = elementRef<HTMLElement>()
   protected readonly controls = elementRef<HTMLElement>()
@@ -889,6 +890,9 @@ export class RichTextInput {
   protected readonly root = elementRef<HTMLElement>()
   protected readonly toolbarRow = elementRef<HTMLElement>()
   protected readonly surface = useControlRef(() => this.$p.controlRef)
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly held = derived(() => ({
     editor: null as RichTextEditor | null,
     handle: null as RichTextInputEditor | null,
@@ -958,7 +962,7 @@ export class RichTextInput {
   protected readonly unwritable = derived(
     () => this.$p.readOnly || this.$p.pending || this.newer.value,
   )
-  protected readonly locked = derived(() => this.$p.disabled || this.unwritable.value)
+  protected readonly locked = derived(() => this.isDisabled.value || this.unwritable.value)
   protected readonly editable = derived(() => !this.locked.value)
   protected readonly allowed = derived(() =>
     RICH_TEXT_FORMATS.filter((format) => (this.$p.formats ?? RICH_TEXT_FORMATS).includes(format)),
@@ -1231,7 +1235,7 @@ export class RichTextInput {
     }),
   )
   protected readonly submit = derived(() => () => {
-    if (!this.$.listening(this.onSubmit, 'onSubmit') || this.$p.disabled) return
+    if (!this.$.listening(this.onSubmit, 'onSubmit') || this.isDisabled.value) return
     if (this.$p.pending) return this.announce.value(this.say.value.submitPending)
     if (this.empty.value) return this.announce.value(this.say.value.submitEmpty)
     if (this.overLimit.value)
@@ -1329,7 +1333,7 @@ export class RichTextInput {
       this.allowed.value.length > 0,
   )
   protected readonly actionsInBar = measured(
-    () => !!(this.$p.selectionActions !== undefined) && !this.$p.disabled,
+    () => !!(this.$p.selectionActions !== undefined) && !this.isDisabled.value,
   )
   protected readonly rangeKey = derived(
     () => `${this.selection.value.range.start}:${this.selection.value.range.end}`,
@@ -1430,9 +1434,9 @@ export class RichTextInput {
         'aria-describedby': this.describedByAll.value,
         'aria-required': this.$p['aria-required'] === true ? 'true' : undefined,
         'aria-invalid': this.$p.invalid || this.overLimit.value ? 'true' : undefined,
-        'aria-disabled': this.$p.disabled ? 'true' : undefined,
-        'aria-readonly': !this.$p.disabled && this.unwritable.value ? 'true' : undefined,
-        tabindex: this.$p.disabled ? undefined : '0',
+        'aria-disabled': this.isDisabled.value ? 'true' : undefined,
+        'aria-readonly': !this.isDisabled.value && this.unwritable.value ? 'true' : undefined,
+        tabindex: this.isDisabled.value ? undefined : '0',
         'aria-autocomplete': this.suggesting.value ? 'list' : undefined,
         'aria-haspopup': this.suggesting.value ? 'listbox' : undefined,
         'aria-controls':
@@ -1448,7 +1452,7 @@ export class RichTextInput {
       this.allowed.value,
       this.kinds.value,
       this.editable.value,
-      !this.$p.disabled && this.unwritable.value,
+      !this.isDisabled.value && this.unwritable.value,
       this.attributes.value,
       this.$p.placeholder ?? null,
       this.$p.annotations ?? null,
@@ -1461,7 +1465,7 @@ export class RichTextInput {
     formats: this.allowed.value,
     entities: this.kinds.value,
     editable: this.editable.value,
-    readOnly: !this.$p.disabled && this.unwritable.value,
+    readOnly: !this.isDisabled.value && this.unwritable.value,
     attributes: this.attributes.value,
     placeholder: this.$p.placeholder,
     annotations: this.$p.annotations,
@@ -1496,7 +1500,7 @@ export class RichTextInput {
         unknown: styles.unknown ?? '',
       },
       editable: this.editable.value,
-      readOnly: !this.$p.disabled && this.unwritable.value,
+      readOnly: !this.isDisabled.value && this.unwritable.value,
       attributes: this.attributes.value,
       placeholder: this.$p.placeholder,
       annotations: this.$p.annotations,
@@ -1545,7 +1549,7 @@ export class RichTextInput {
     const target = event.target instanceof Element ? event.target : null
     const annotation = target?.closest('[data-annotation-id]')?.getAttribute('data-annotation-id')
     if (annotation === null || annotation === undefined || !this.drawn.value(annotation)) return
-    if (this.held.value.editor?.getState().collapsed === false || this.$p.disabled) return
+    if (this.held.value.editor?.getState().collapsed === false || this.isDisabled.value) return
     this.caretAnnotation.value = annotation
     if (pressed?.entered !== annotation)
       this.$.emit(this.onAnnotationSelect, 'onAnnotationSelect', annotation)
@@ -1598,15 +1602,15 @@ export class RichTextInput {
   private release1: (() => void) | undefined
   private release2: (() => void) | undefined
   private release3: (() => void) | undefined
-  private release4: (() => void) | undefined
+  private release9: (() => void) | undefined
   private release10: (() => void) | undefined
   private release11: (() => void) | undefined
   private release12: (() => void) | undefined
   private release13: (() => void) | undefined
   private release14: (() => void) | undefined
   private release15: (() => void) | undefined
-  private release16: (() => void) | undefined
-  private release18: (() => void) | undefined
+  private release17: (() => void) | undefined
+  private release23: (() => void) | undefined
   private release24: (() => void) | undefined
 
   constructor() {
@@ -1615,53 +1619,57 @@ export class RichTextInput {
     inject(DestroyRef).onDestroy(() => this.release2?.())
     mountEffect(() => this.effect2())
     inject(DestroyRef).onDestroy(() => this.release3?.())
-    mountEffect(() => this.effect3())
-    inject(DestroyRef).onDestroy(() => this.release4?.())
     watchEffect(
       () => this.$p['aria-labelledby'],
-      () => this.effect4(),
+      () => this.effect3(),
       true,
     )
     watchEffect(
       () => this.$p.value,
-      () => this.effect5(),
+      () => this.effect4(),
       true,
     )
     watchEffect(
       () => this.options.value,
-      () => this.effect6(),
+      () => this.effect5(),
       false,
     )
     watchEffect(
       () => [this.$p.value, this.own.value],
-      () => this.effect7(),
+      () => this.effect6(),
       false,
     )
     watchEffect(
       () => this.listStatus.value,
-      () => this.effect8(),
+      () => this.effect7(),
       true,
     )
     watchEffect(
       () => [this.suggestion.value, this.shown.value.length, this.loading.value, this.failed.value],
+      () => this.effect8(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release9?.())
+    watchEffect(
+      () => this.open.value,
       () => this.effect9(),
       true,
     )
     inject(DestroyRef).onDestroy(() => this.release10?.())
     watchEffect(
-      () => this.open.value,
+      () => this.holding.value,
       () => this.effect10(),
       true,
     )
     inject(DestroyRef).onDestroy(() => this.release11?.())
     watchEffect(
-      () => this.holding.value,
+      () => this.selecting.value,
       () => this.effect11(),
       true,
     )
     inject(DestroyRef).onDestroy(() => this.release12?.())
     watchEffect(
-      () => this.selecting.value,
+      () => this.toolbarDrawn.value,
       () => this.effect12(),
       true,
     )
@@ -1673,7 +1681,7 @@ export class RichTextInput {
     )
     inject(DestroyRef).onDestroy(() => this.release14?.())
     watchEffect(
-      () => this.toolbarDrawn.value,
+      () => this.barPresent.value(),
       () => this.effect14(),
       true,
     )
@@ -1683,48 +1691,44 @@ export class RichTextInput {
       () => this.effect15(),
       true,
     )
-    inject(DestroyRef).onDestroy(() => this.release16?.())
     watchEffect(
-      () => this.barPresent.value(),
+      () => [this.barOpen.value, this.editorState.value],
       () => this.effect16(),
       true,
     )
+    inject(DestroyRef).onDestroy(() => this.release17?.())
     watchEffect(
-      () => [this.barOpen.value, this.editorState.value],
+      () => this.barOpen.value,
       () => this.effect17(),
       true,
     )
-    inject(DestroyRef).onDestroy(() => this.release18?.())
     watchEffect(
       () => this.barOpen.value,
       () => this.effect18(),
-      true,
+      false,
     )
     watchEffect(
       () => this.barOpen.value,
       () => this.effect19(),
-      false,
-    )
-    watchEffect(
-      () => this.barOpen.value,
-      () => this.effect20(),
       true,
     )
     watchEffect(
       () => [this.rangeKey.value, this.selection.value.empty],
-      () => this.effect21(),
+      () => this.effect20(),
       false,
     )
     watchEffect(
       () => this.linkOpen.value,
-      () => this.effect22(),
+      () => this.effect21(),
       false,
     )
     watchEffect(
       () => this.headingOpen.value,
-      () => this.effect23(),
+      () => this.effect22(),
       false,
     )
+    inject(DestroyRef).onDestroy(() => this.release23?.())
+    mountEffect(() => this.effect23())
     inject(DestroyRef).onDestroy(() => this.release24?.())
     mountEffect(() => this.effect24())
   }
@@ -1746,11 +1750,11 @@ export class RichTextInput {
   }
 
   protected e5() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e6() {
-    return !this.$p.disabled && this.unwritable.value ? '' : undefined
+    return !this.isDisabled.value && this.unwritable.value ? '' : undefined
   }
 
   protected e7() {
@@ -2318,15 +2322,15 @@ export class RichTextInput {
   }
 
   protected e74() {
-    return this.$p.disabled ? 'true' : undefined
+    return this.isDisabled.value ? 'true' : undefined
   }
 
   protected e75() {
-    return !this.$p.disabled && this.unwritable.value ? 'true' : undefined
+    return !this.isDisabled.value && this.unwritable.value ? 'true' : undefined
   }
 
   protected e76() {
-    return !this.$p.disabled ? '0' : undefined
+    return !this.isDisabled.value ? '0' : undefined
   }
 
   protected e77() {
@@ -2916,7 +2920,7 @@ export class RichTextInput {
     if (this.$p.footer !== undefined) return undefined as never
     if (!(this.$p.cancelLabel !== undefined && this.$.listening(this.onCancel, 'onCancel')))
       return undefined as never
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
   protected h34(): void {
@@ -2935,7 +2939,7 @@ export class RichTextInput {
   protected e148(): ButtonProps['disabled'] {
     if (!this.footerDrawn.value) return undefined as never
     if (this.$p.footer !== undefined) return undefined as never
-    return this.$p.disabled || this.empty.value || this.overLimit.value
+    return this.isDisabled.value || this.empty.value || this.overLimit.value
   }
 
   protected e149(): ButtonProps['loading'] {
@@ -3248,7 +3252,7 @@ export class RichTextInput {
 
   protected e198() {
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   private effect1(): void {
@@ -3269,8 +3273,12 @@ export class RichTextInput {
 
   private effect3(): void {
     this.release3?.()
-    const ran = this.root.value
-      ? followFormReset(this.root.value, () => this.reset.value())
+    const ran = this.surface.value
+      ? focusOnLabelPress(
+          this.surface.value,
+          () => this.held.value.editor?.focus(),
+          () => !this.isDisabled.value,
+        )
       : () => {}
     this.release3 = () => {
       ran()
@@ -3278,44 +3286,41 @@ export class RichTextInput {
   }
 
   private effect4(): void {
-    this.release4?.()
-    const ran = this.surface.value
-      ? focusOnLabelPress(
-          this.surface.value,
-          () => this.held.value.editor?.focus(),
-          () => !this.$p.disabled,
-        )
-      : () => {}
-    this.release4 = () => {
-      ran()
-    }
-  }
-
-  private effect5(): void {
     this.followValue.value()
   }
 
-  private effect6(): void {
+  private effect5(): void {
     this.held.value.editor?.update(this.editorUpdate.value())
   }
 
-  private effect7(): void {
+  private effect6(): void {
     void (this.$p.value === undefined || this.held.value.editor?.setValue(this.$p.value))
   }
 
-  private effect8(): void {
+  private effect7(): void {
     void (this.listStatus.value === null || this.announce.value(this.listStatus.value))
   }
 
-  private effect9(): void {
+  private effect8(): void {
     this.placeList.value()
+  }
+
+  private effect9(): void {
+    this.release9?.()
+    const ran =
+      this.open.value && this.panel.value
+        ? followSelectionBar(this.panel.value, this.placeList.value)
+        : () => {}
+    this.release9 = () => {
+      ran()
+    }
   }
 
   private effect10(): void {
     this.release10?.()
     const ran =
-      this.open.value && this.panel.value
-        ? followSelectionBar(this.panel.value, this.placeList.value)
+      this.holding.value && this.surface.value
+        ? this.holdSurfaceEscape.value(this.surface.value)
         : () => {}
     this.release10 = () => {
       ran()
@@ -3325,8 +3330,8 @@ export class RichTextInput {
   private effect11(): void {
     this.release11?.()
     const ran =
-      this.holding.value && this.surface.value
-        ? this.holdSurfaceEscape.value(this.surface.value)
+      this.selecting.value && this.root.value
+        ? this.releaseSelecting.value(this.root.value)
         : () => {}
     this.release11 = () => {
       ran()
@@ -3335,17 +3340,6 @@ export class RichTextInput {
 
   private effect12(): void {
     this.release12?.()
-    const ran =
-      this.selecting.value && this.root.value
-        ? this.releaseSelecting.value(this.root.value)
-        : () => {}
-    this.release12 = () => {
-      ran()
-    }
-  }
-
-  private effect13(): void {
-    this.release13?.()
     const run = () => {
       syncToolbarStop(this.toolbarRow.value, this.toolbarStops.value)
     }
@@ -3358,25 +3352,25 @@ export class RichTextInput {
           subtree: true,
           attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'inert'],
         })
-    this.release13 = () => {
+    this.release12 = () => {
       mutation?.disconnect()
     }
     run()
   }
 
-  private effect14(): void {
-    this.release14?.()
+  private effect13(): void {
+    this.release13?.()
     const ran =
       this.toolbarDrawn.value && this.toolbarRow.value
         ? this.holdEscapeIn.value(this.toolbarRow.value, () => this.toolbarRow.value)
         : () => {}
-    this.release14 = () => {
+    this.release13 = () => {
       ran()
     }
   }
 
-  private effect15(): void {
-    this.release15?.()
+  private effect14(): void {
+    this.release14?.()
     const run = () => {
       syncToolbarStop(this.bar.value, this.barStops.value)
     }
@@ -3389,43 +3383,43 @@ export class RichTextInput {
           subtree: true,
           attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'inert'],
         })
-    this.release15 = () => {
+    this.release14 = () => {
       mutation?.disconnect()
     }
     run()
   }
 
-  private effect16(): void {
-    this.release16?.()
+  private effect15(): void {
+    this.release15?.()
     const ran =
       this.barPresent.value() && this.bar.value
         ? this.holdEscapeIn.value(this.bar.value, () => this.bar.value)
         : () => {}
-    this.release16 = () => {
+    this.release15 = () => {
       ran()
     }
   }
 
-  private effect17(): void {
+  private effect16(): void {
     void (this.barOpen.value && this.placeBar.value())
   }
 
-  private effect18(): void {
-    this.release18?.()
+  private effect17(): void {
+    this.release17?.()
     const ran =
       this.barOpen.value && this.bar.value
         ? followSelectionBar(this.bar.value, this.placeBar.value)
         : () => {}
-    this.release18 = () => {
+    this.release17 = () => {
       ran()
     }
   }
 
-  private effect19(): void {
+  private effect18(): void {
     void (this.barOpen.value || this.barLeft.value())
   }
 
-  private effect20(): void {
+  private effect19(): void {
     void (
       this.barOpen.value &&
       !this.barHeard.value &&
@@ -3434,7 +3428,7 @@ export class RichTextInput {
     )
   }
 
-  private effect21(): void {
+  private effect20(): void {
     void (
       this.barDismissed.value !== null &&
       (this.selection.value.empty || this.barDismissed.value !== this.rangeKey.value) &&
@@ -3442,22 +3436,22 @@ export class RichTextInput {
     )
   }
 
-  private effect22(): void {
+  private effect21(): void {
     void (this.linkOpen.value || this.linkClosed.value())
   }
 
-  private effect23(): void {
+  private effect22(): void {
     void (this.headingOpen.value || this.headingClosed.value())
   }
 
-  private effect24(): void {
-    this.release24?.()
+  private effect23(): void {
+    this.release23?.()
     const ran = agentMember({
       member: 'RichTextInput',
       element: () => this.surface.value,
       state: () => ({
         value: richTextPlainText(this.doc.value),
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid || this.overLimit.value,
         readonly: this.unwritable.value,
         empty: this.empty.value,
@@ -3507,6 +3501,19 @@ export class RichTextInput {
         this.bar.value,
         this.linkForm.value?.closest('[data-member="popover"]') ?? null,
       ],
+    })
+    this.release23 = () => {
+      ran()
+    }
+  }
+
+  private effect24(): void {
+    this.release24?.()
+    const ran = followForm(() => this.root.value, {
+      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+      reset: () => {
+        this.reset.value()
+      },
     })
     this.release24 = () => {
       ran()

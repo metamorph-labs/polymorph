@@ -195,6 +195,12 @@ beside its own ring.
 - **Disabled:** text and icons use `--pm-text-disabled`. Fills collapse to
   `--pm-bg-subtle` and borders to `--pm-border-subtle`. Ghost and soft fills become
   transparent. The root gets `cursor: not-allowed` and has no hover or active response.
+- **Disabled by a fieldset:** on the web a member that holds a value is disabled while a
+  `<fieldset disabled>` holds it, as the browser disables a native control there, and enabled
+  again when the fieldset is. Everything this section says of a disabled control holds for it
+  then: the look, no tab stop, no key and no press, and nothing for an agent to do. A member in
+  the fieldset's first `<legend>` stays enabled, as a native control does. The form law
+  (`packages/conformance/src/form.ts`) holds it in every web shell.
 - **Disabled and focus:** a disabled control is **never** a tab stop, and takes no key and no
   press, as a platform's own disabled control does on the web, in SwiftUI and in Compose. A
   native control carries the native `disabled` attribute. A part that is not a native control (a

@@ -61,9 +61,12 @@ export default describeMember({
     },
     events: { onCheckedChange: { emit: 'checkedChange', payload: 'details.checked' } },
   },
-  // What the switch was drawn with, which a form's reset puts back.
-  state: { first: 'checked ?? defaultChecked ?? false' },
-  form: { on: 'track', reset: 'api.setChecked(first)' },
+  // A form's reset puts back what the switch was drawn with.
+  form: {
+    on: 'track',
+    first: 'checked ?? defaultChecked ?? false',
+    reset: 'api.setChecked(first)',
+  },
   // Not named `state`: Svelte reads `$state` as a store of a value of that name.
   derived: { dataState: "api.checked ? 'on' : 'off'" },
   // The recipe places the thumb by its state, and the thumb springs to each new place on

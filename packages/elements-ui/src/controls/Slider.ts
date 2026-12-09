@@ -22,6 +22,7 @@ export const definition: ElementDefinition = {
     invalid: 'boolean',
     max: 'number',
     min: 'number',
+    name: 'string',
     range: 'boolean',
     showValue: 'boolean',
     step: 'number',
@@ -45,6 +46,7 @@ export type PolySliderElement = MemberElement<
   | 'invalid'
   | 'max'
   | 'min'
+  | 'name'
   | 'range'
   | 'showValue'
   | 'step'

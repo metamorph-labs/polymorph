@@ -25,6 +25,7 @@ import {
   createDerived,
   elementRef,
   focusAfterListRemoval,
+  followForm,
   formatBytes,
   gateFiles,
   itemOf,
@@ -151,6 +152,8 @@ export default function FileUpload(given: FileUploadProps): JSX.Element {
     const dragover = createCell(false)
     const pressed = createCell(null as { id: string; at: number } | null)
     const settled = createCell(false)
+    const fieldsetDisabled = createCell(false)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const zoneState = createDerived(() => (dragover.value ? 'dragover' : 'idle'))
     const rowOf = createDerived(
       () => (id: string | undefined) =>
@@ -164,7 +167,7 @@ export default function FileUpload(given: FileUploadProps): JSX.Element {
     )
     const add = createDerived(
       () => (list: FileList | null | undefined) =>
-        !props.disabled &&
+        !isDisabled.value &&
         list != null &&
         list.length > 0 &&
         ((gate) => (
@@ -239,7 +242,7 @@ export default function FileUpload(given: FileUploadProps): JSX.Element {
         state: () => ({
           files: props.files.map((file) => ({ ...file })),
           rows: props.files.map((file) => ({ id: file.id, label: file.name })),
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
         }),
         actions: {
@@ -265,11 +268,23 @@ export default function FileUpload(given: FileUploadProps): JSX.Element {
     }
     onMount(effect3)
     onCleanup(() => release3?.())
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
+      const ran = followForm(() => root.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      })
+      release4 = () => {
+        ran()
+      }
+    }
+    onMount(effect4)
+    onCleanup(() => release4?.())
     return (
       <div
         class={styles.root}
         data-state={zoneState.value}
-        data-disabled={props.disabled ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
         data-invalid={props.invalid ? '' : undefined}
         data-member="file-upload"
         ref={root.attach}
@@ -278,9 +293,9 @@ export default function FileUpload(given: FileUploadProps): JSX.Element {
         <button
           class={styles.zone}
           type="button"
-          disabled={props.disabled}
+          disabled={isDisabled.value}
           data-state={zoneState.value}
-          data-disabled={props.disabled ? '' : undefined}
+          data-disabled={isDisabled.value ? '' : undefined}
           data-invalid={props.invalid ? '' : undefined}
           aria-label={props['aria-label']}
           aria-labelledby={props['aria-labelledby']}
@@ -290,7 +305,7 @@ export default function FileUpload(given: FileUploadProps): JSX.Element {
           onclick={() => picker.value?.click()}
           ondragover={($event: DragEvent) => (
             $event.preventDefault(),
-            !props.disabled && (dragover.value = true)
+            !isDisabled.value && (dragover.value = true)
           )}
           ondragleave={($event: DragEvent) =>
             !($event.currentTarget as HTMLElement).contains($event.relatedTarget as Node | null) &&
@@ -315,7 +330,7 @@ export default function FileUpload(given: FileUploadProps): JSX.Element {
           accept={props.accept}
           multiple={props.multiple}
           name={props.name}
-          disabled={props.disabled}
+          disabled={isDisabled.value}
           tabindex="-1"
           onchange={($event: Event) => (
             add.value(($event.target as HTMLInputElement).files),
@@ -337,7 +352,7 @@ export default function FileUpload(given: FileUploadProps): JSX.Element {
                       : props.messages.formatSize(row.item.size)
                   }
                   retryable={(props.onRetry !== undefined) === true}
-                  disabled={props.disabled}
+                  disabled={isDisabled.value}
                   retryLabel={props.messages.retry}
                   removeLabel={props.messages.remove(row.item.name)}
                   progressLabel={props.messages.progress(row.item.name)}
