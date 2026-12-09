@@ -66,7 +66,8 @@ export default describeMember({
   // default.
   form: {
     on: 'control',
-    reset: 'if (control) control.defaultValue = first; if (current !== first) agentFill(control, first)',
+    reset:
+      'if (control) control.defaultValue = first; if (current !== first) agentFill(control, first)',
   },
   derived: {
     current: 'value ?? draft',
