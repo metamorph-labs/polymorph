@@ -25,7 +25,10 @@
 // each time the dialog opens, and Return in it confirms nothing.
 //
 // The trigger is any view; the confirm puts its opening action in the
-// environment (`pmTriggerAction`), and Button runs it, as Dialog does.
+// environment (`pmTriggerAction`), and Button runs it, as Dialog does. It is
+// presented on the run loop's next turn after `open`, and after any
+// presentation then in motion (`PMPresentationGate`), so a question asked
+// from a command of a Menu, whose sheet is still closing, appears.
 //
 // Choosing confirm runs `onConfirm` and closes the dialog. The web's
 // `onConfirm` may return a promise, which holds the dialog pending until it
@@ -43,6 +46,9 @@ import SwiftUI
 public struct PMConfirmDialog: PMConfirmDialogRendering {
   @Environment(\.pmTheme) private var theme
   @State private var presented = false
+  /// Whether the question is presented: `open`, once UIKit can present it
+  /// (`PMPresentationGate`).
+  @State private var shown = false
   @State private var typed = ""
   @State private var contentHeight: CGFloat = 0
   private let props: PMConfirmDialogProps
@@ -57,8 +63,9 @@ public struct PMConfirmDialog: PMConfirmDialogRendering {
     let typing = props.confirmWith != nil
 
     PMOverlayTrigger(trigger: props.trigger) { setOpen(true) }
+      .modifier(PMPresentationGate(open: open, presented: $shown))
       .confirmationDialog(
-        Text(props.title), isPresented: Binding(get: { open && !typing }, set: setOpen),
+        Text(props.title), isPresented: Binding(get: { shown && !typing }, set: setOpen),
         titleVisibility: .visible
       ) {
         // Choosing an action dismisses the sheet, and SwiftUI writes `false`
@@ -75,7 +82,7 @@ public struct PMConfirmDialog: PMConfirmDialogRendering {
           Text(description)
         }
       }
-      .sheet(isPresented: Binding(get: { open && typing }, set: setOpen)) {
+      .sheet(isPresented: Binding(get: { shown && typing }, set: setOpen)) {
         PMConfirmPhrasePanel(props: props, typed: $typed, overflow: .scrolls) { setOpen(false) }
           .background {
             // The content-high sheet is as tall as the panel whose body grows,

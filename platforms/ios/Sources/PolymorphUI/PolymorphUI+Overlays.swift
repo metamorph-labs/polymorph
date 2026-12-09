@@ -25,6 +25,77 @@ struct PMOverlayTrigger: View {
   }
 }
 
+/// Whether an overlay is presented: `open`, once UIKit can present it. A
+/// presentation asked for while another is coming or going is one UIKit
+/// drops, and the overlay never appears: a ConfirmDialog opened from a
+/// command of a Menu held by a navigation bar is asked for while the Menu's
+/// sheet, presented from the bar's own hosting, is still closing, and SwiftUI
+/// orders presentations only within one hosting. The overlay therefore opens
+/// on the next turn of the main run loop, after the changes that closed the
+/// other have begun, and when a presentation is then in motion, as that
+/// presentation ends. It closes at once.
+struct PMPresentationGate: ViewModifier {
+  let open: Bool
+  @Binding var presented: Bool
+  /// The latest change of `open`, so an opening that waits is dropped when
+  /// the overlay is closed before it lands.
+  @State private var asked = 0
+
+  func body(content: Content) -> some View {
+    content
+      .onAppear { follow(open) }
+      .onChange(of: open) { _, now in follow(now) }
+  }
+
+  private func follow(_ now: Bool) {
+    asked += 1
+    guard now else {
+      presented = false
+      return
+    }
+    let mine = asked
+    PMPresentations.whenSettled { if asked == mine { presented = true } }
+  }
+}
+
+/// The presentations UIKit is making or taking away, read across the app's
+/// windows.
+@MainActor
+enum PMPresentations {
+  /// Runs `action` on the next turn of the main run loop, or, when a
+  /// presentation is then coming or going, as it ends.
+  static func whenSettled(_ action: @escaping @MainActor () -> Void) {
+    DispatchQueue.main.async {
+      #if canImport(UIKit) && !os(watchOS)
+        if let moving = inMotion(), let coordinator = moving.transitionCoordinator {
+          coordinator.animate(alongsideTransition: nil) { _ in
+            whenSettled(action)
+          }
+          return
+        }
+      #endif
+      action()
+    }
+  }
+
+  #if canImport(UIKit) && !os(watchOS)
+    /// A controller being presented or dismissed in any of the app's windows.
+    private static func inMotion() -> UIViewController? {
+      let windows = UIApplication.shared.connectedScenes
+        .compactMap { $0 as? UIWindowScene }
+        .flatMap(\.windows)
+      for window in windows {
+        var next = window.rootViewController
+        while let controller = next {
+          if controller.isBeingPresented || controller.isBeingDismissed { return controller }
+          next = controller.presentedViewController
+        }
+      }
+      return nil
+    }
+  #endif
+}
+
 /// The overlay surface drawn in place: `bg.overlay`, a `border.subtle`
 /// hairline, `radius.surface` and the transient shadow.
 struct PMSurfaceFrame: ViewModifier {

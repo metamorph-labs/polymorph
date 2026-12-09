@@ -1871,6 +1871,36 @@
       XCTAssertEqual(opens, [false], "the dialog reports its close once")
     }
 
+    /// An overlay asked for is presented on the run loop's next turn, after
+    /// the changes that close another have begun (`PMPresentationGate`), so a
+    /// ConfirmDialog asked for by a Menu's command, whose sheet is closing,
+    /// appears; a close is at once.
+    func testAnOverlayIsPresentedOnTheTurnAfterItIsAskedFor() {
+      final class Held: ObservableObject {
+        @Published var open = false
+        var presented: [Bool] = []
+      }
+      struct Probe: View {
+        @ObservedObject var held: Held
+        @State private var shown = false
+        var body: some View {
+          Color.clear.frame(width: 10, height: 10)
+            .modifier(PMPresentationGate(open: held.open, presented: $shown))
+            .onChange(of: shown) { _, now in held.presented.append(now) }
+        }
+      }
+      let held = Held()
+      let scene = Scene(Probe(held: held))
+      defer { scene.close() }
+      held.open = true
+      scene.settle()
+      XCTAssertEqual(held.presented, [true])
+
+      held.open = false
+      scene.settle()
+      XCTAssertEqual(held.presented, [true, false], "a close is at once")
+    }
+
     /// An AvatarButton is an overlay's trigger as a Button is: a press runs its
     /// own action and then the opening action a Menu, a Popover or a Dialog
     /// puts in the environment, and while loading a press runs neither.
