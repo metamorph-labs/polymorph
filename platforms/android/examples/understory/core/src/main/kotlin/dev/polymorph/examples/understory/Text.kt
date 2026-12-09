@@ -98,3 +98,32 @@ object TextKit {
     fun number(value: Double): String =
         if (value == Math.floor(value) && !value.isInfinite() && kotlin.math.abs(value) < 1e15) value.toLong().toString() else value.toString()
 }
+
+/** A text file the person adds, made into a source (`apps/research/src/parts/Composer.tsx`). */
+object Uploads {
+    const val MAX_BYTES = 500L * 1024
+    val EXTENSIONS = setOf("txt", "md", "csv", "json", "log")
+    const val ACCEPT = ".txt,.md,.csv,.json,.log,text/plain,text/markdown,text/csv,application/json"
+
+    /** The paragraphs of a text: its blank-line blocks, or its lines when it has one block. */
+    fun paragraphsOf(text: String): List<String> {
+        val blocks = text.split(Regex("""\n\s*\n""")).map { it.replace(Regex("""\s+"""), " ").trim() }.filter { it.isNotEmpty() }
+        if (blocks.size > 1) return blocks
+        return text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }
+    }
+
+    fun isText(name: String, type: String): Boolean =
+        name.substringAfterLast('.', "").lowercase() in EXTENSIONS || type.startsWith("text/") || type == "application/json"
+
+    fun source(id: String, projectId: String, name: String, author: String, at: java.time.Instant, paragraphs: List<String>): Source = Source(
+        id = id,
+        projectId = projectId,
+        title = name.replace(Regex("""\.[A-Za-z0-9]+$"""), ""),
+        kind = SourceKind.Upload,
+        author = author,
+        published = java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.UK).format(at.atZone(java.time.ZoneId.systemDefault())),
+        origin = name,
+        addedAt = at,
+        paragraphs = paragraphs,
+    )
+}

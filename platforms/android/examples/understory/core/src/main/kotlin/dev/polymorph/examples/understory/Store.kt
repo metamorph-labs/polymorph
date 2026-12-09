@@ -117,6 +117,15 @@ class Store(
         }
     }
 
+    /** Writes a change that is still waiting, as when the app leaves the screen. */
+    fun flush() {
+        val storage = storage ?: return
+        if (persisting?.isActive != true) return
+        persisting?.cancel()
+        val now = mutable.value
+        storage.write(Codec.write(Codec.Stored(now.me, now.look, now.accounts, now.workspace)))
+    }
+
     /** An id nothing else in the launch has. */
     fun newId(prefix: String): String {
         serial += 1
