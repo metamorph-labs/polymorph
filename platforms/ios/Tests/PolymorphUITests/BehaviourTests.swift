@@ -1341,6 +1341,32 @@
       XCTAssertGreaterThan(end.maxX, 390 / 2, "the actions are not at the row's end")
     }
 
+    /// EmptyState's two actions (`empty-state.md`) sit on one line while both
+    /// fit, and the second goes under the first, whole, where they do not.
+    func testAnEmptyStatesActionsWrapWhereTheyDoNotFit() throws {
+      func frames(width: CGFloat) throws -> (CGRect, CGRect) {
+        let scene = Scene(
+          PMEmptyState(
+            props: PMEmptyStateProps(
+              title: "No pages yet",
+              action: AnyView(PMButton(props: PMButtonProps(label: "Write the first page"))),
+              secondaryAction: AnyView(
+                PMButton(props: PMButtonProps(label: "Import pages", appearance: .ghostNeutral))))),
+          size: CGSize(width: width, height: 400))
+        defer { scene.close() }
+        let first = try XCTUnwrap(scene.element(role: .button, named: "Write the first page").map(frame))
+        let second = try XCTUnwrap(scene.element(role: .button, named: "Import pages").map(frame))
+        return (first, second)
+      }
+      let (first, second) = try frames(width: 600)
+      XCTAssertEqual(first.midY, second.midY, accuracy: 1, "one line while both fit")
+      let (wide, under) = try frames(width: 240)
+      // AppKit's window coordinates grow upwards.
+      XCTAssertLessThanOrEqual(under.maxY, wide.minY + 0.5, "the second action is not under the first")
+      XCTAssertEqual(wide.width, first.width, accuracy: 0.5, "the first action is cut")
+      XCTAssertEqual(under.width, second.width, accuracy: 0.5, "the second action is cut")
+    }
+
     /// A `submit` Button with an `onClick` runs it and then submits its form,
     /// once each, as the web's submit button runs its click handler before the
     /// form submits (`button.md`).

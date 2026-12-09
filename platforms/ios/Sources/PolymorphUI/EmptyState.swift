@@ -2,7 +2,7 @@
 // when there is nothing to show, for first runs, filters that match nothing
 // and error-empty cases alike. Guidance, not an alarm: a muted glyph on a
 // subtle wash whatever the case, a title that states the situation, what to do
-// about it, and at most two actions.
+// about it, and at most two actions, in a centred row that wraps.
 //
 // No entrance motion of its own: the fade belongs to whatever swapped the
 // content out (ListPage's body), because a fade on first paint would animate a
@@ -48,7 +48,9 @@ public struct PMEmptyState: PMEmptyStateRendering {
       }
 
       if props.action != nil || props.secondaryAction != nil {
-        HStack(spacing: space.s3) {
+        // A wrapping row, centred: the second action goes under the first
+        // where both do not fit on one line, as the web's wrapping Inline does.
+        PMInlineLayout(gap: space.s3, align: .center, justify: .center, wrap: true) {
           props.action
           props.secondaryAction
         }
