@@ -1168,13 +1168,19 @@ class Run {
     await settle(20)
   }
 
-  /** Tab moves through the member's tab stops, whatever their roles. */
+  /**
+   * Tab moves through the member's tab stops, whatever their roles. An element with no box is
+   * not one: a library's input drawn with `display: none` takes no focus.
+   */
   private tabStops(at: HTMLElement): HTMLElement[] {
     const scope =
       at.closest(`[data-member="${this.subject.slug}"]`) ?? (this.mounted as Mounted).root
     return [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
       (element) =>
-        element.tabIndex >= 0 && !isDisabled(element) && element.closest('[hidden]') === null,
+        element.tabIndex >= 0 &&
+        !isDisabled(element) &&
+        element.closest('[hidden]') === null &&
+        element.getClientRects().length > 0,
     )
   }
 
