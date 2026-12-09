@@ -1,0 +1,556 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SettingsScreen",
+  "purpose": "How Tidemark looks and writes its numbers, how this demo behaves, and who is signed in. Each change applies at once.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "SelectOption",
+      "SelectOptionGroup",
+      "SegmentedControlOption",
+      "ModePreference",
+      "ModeSwitchMessages"
+    ],
+    "./words": [
+      "SettingsWords",
+      "PhoneWords"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "SettingsWords",
+      "doc": "The screen's words, from `Words.Settings`."
+    },
+    {
+      "name": "phone",
+      "type": "PhoneWords",
+      "doc": "The phone's own words, from `AppWords`."
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "mode",
+      "type": "ModePreference"
+    },
+    {
+      "name": "modeMessages",
+      "type": "ModeSwitchMessages"
+    },
+    {
+      "name": "onModeChange",
+      "type": "(value: ModePreference) => void"
+    },
+    {
+      "name": "pairing",
+      "type": "string | null",
+      "doc": "The pairing worn, as `system/palette`."
+    },
+    {
+      "name": "pairingOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onPairingChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "density",
+      "type": "string | null"
+    },
+    {
+      "name": "densityOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onDensityChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "weekStart",
+      "type": "string"
+    },
+    {
+      "name": "weekStartOptions",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onWeekStartChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "currency",
+      "type": "string | null"
+    },
+    {
+      "name": "currencyOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onCurrencyChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "locale",
+      "type": "string | null"
+    },
+    {
+      "name": "localeOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "localeHelp",
+      "type": "string",
+      "doc": "How one and a quarter million reads in the chosen format."
+    },
+    {
+      "name": "onLocaleChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "zone",
+      "type": "string | null"
+    },
+    {
+      "name": "zoneOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onZoneChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "load",
+      "type": "string"
+    },
+    {
+      "name": "loadOptions",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onLoadChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onReset",
+      "type": "() => void"
+    },
+    {
+      "name": "resetOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onResetOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onResetConfirm",
+      "type": "() => void"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "doc": "The signed-in person's name."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "doc": "What they do at Ferrule."
+    },
+    {
+      "name": "onSignOut",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": {
+        "$": "words.TITLE"
+      },
+      "description": {
+        "$": "phone.SETTINGS_DESCRIPTION"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "backLabel": {
+        "$": "phone.BACK"
+      },
+      "onBack": {
+        "$": "onBack"
+      }
+    },
+    "children": [
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.LOOK"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.MODE"
+              },
+              "control": {
+                "component": "ModeSwitch",
+                "props": {
+                  "label": {
+                    "$": "words.MODE"
+                  },
+                  "messages": {
+                    "$": "modeMessages"
+                  },
+                  "value": {
+                    "$": "mode"
+                  },
+                  "onChange": {
+                    "$": "onModeChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.MODE_HELP"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "phone.PAIRING"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "phone.PAIRING"
+                  },
+                  "options": {
+                    "$": "pairingOptions"
+                  },
+                  "value": {
+                    "$": "pairing"
+                  },
+                  "onChange": {
+                    "$": "onPairingChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "phone.PAIRING_HELP"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.DENSITY"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.DENSITY"
+                  },
+                  "options": {
+                    "$": "densityOptions"
+                  },
+                  "value": {
+                    "$": "density"
+                  },
+                  "onChange": {
+                    "$": "onDensityChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.DENSITY_HELP"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.NUMBERS"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.WEEK_START"
+              },
+              "control": {
+                "component": "SegmentedControl",
+                "props": {
+                  "label": {
+                    "$": "words.WEEK_START"
+                  },
+                  "options": {
+                    "$": "weekStartOptions"
+                  },
+                  "value": {
+                    "$": "weekStart"
+                  },
+                  "onChange": {
+                    "$": "onWeekStartChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.WEEK_START_HELP"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.CURRENCY"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.CURRENCY"
+                  },
+                  "options": {
+                    "$": "currencyOptions"
+                  },
+                  "value": {
+                    "$": "currency"
+                  },
+                  "onChange": {
+                    "$": "onCurrencyChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.CURRENCY_HELP"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.LOCALE"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.LOCALE"
+                  },
+                  "options": {
+                    "$": "localeOptions"
+                  },
+                  "value": {
+                    "$": "locale"
+                  },
+                  "onChange": {
+                    "$": "onLocaleChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "localeHelp"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.ZONE"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.ZONE"
+                  },
+                  "options": {
+                    "$": "zoneOptions"
+                  },
+                  "value": {
+                    "$": "zone"
+                  },
+                  "onChange": {
+                    "$": "onZoneChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.ZONE_HELP"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.DEMO"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.LOAD"
+              },
+              "control": {
+                "component": "SegmentedControl",
+                "props": {
+                  "label": {
+                    "$": "words.LOAD"
+                  },
+                  "options": {
+                    "$": "loadOptions"
+                  },
+                  "value": {
+                    "$": "load"
+                  },
+                  "onChange": {
+                    "$": "onLoadChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.LOAD_HELP"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.RESET"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "danger",
+                  "icon": "refresh",
+                  "label": {
+                    "$": "words.RESET_ACTION"
+                  },
+                  "onClick": {
+                    "$": "onReset"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.RESET_HELP"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.ACCOUNT"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.SIGNED_IN_AS"
+              },
+              "control": {
+                "component": "Text",
+                "props": {
+                  "tone": "secondary"
+                },
+                "children": [
+                  {
+                    "$": "name"
+                  }
+                ]
+              },
+              "description": {
+                "$": "title"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.SIGN_OUT"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "icon": "signout",
+                  "label": {
+                    "$": "words.SIGN_OUT"
+                  },
+                  "onClick": {
+                    "$": "onSignOut"
+                  }
+                }
+              },
+              "description": {
+                "$": "phone.SIGN_OUT_HELP"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": {
+            "$": "resetOpen"
+          },
+          "onOpenChange": {
+            "$": "onResetOpenChange"
+          },
+          "tone": "danger",
+          "title": {
+            "$": "words.RESET_TITLE"
+          },
+          "description": {
+            "$": "words.RESET_BODY"
+          },
+          "confirmLabel": {
+            "$": "words.RESET_CONFIRM"
+          },
+          "cancelLabel": {
+            "$": "words.CANCEL"
+          },
+          "onConfirm": {
+            "$": "onResetConfirm"
+          }
+        }
+      }
+    ]
+  }
+}

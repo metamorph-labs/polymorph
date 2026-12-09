@@ -14,8 +14,7 @@ object AppWords {
     const val SEARCH = "Search"
     const val SEARCH_TITLE = "Search"
     const val SEARCH_DESCRIPTION = "Find a report, a segment, an account or a page."
-    const val SEARCH_EMPTY_TITLE = "Start typing"
-    const val SEARCH_EMPTY_BODY = "Reports, segments and accounts appear here as you type. Pages and new reports are below."
+    const val SEARCH_NONE = "Nothing found"
     const val ACCOUNT_MENU = "Account and settings"
     const val BACK = "Back"
     const val LOAD_FAILED = "This page could not load. Nothing you saved is lost."
@@ -29,4 +28,6 @@ object AppWords {
     const val NEW_REPORT_TITLE = "What do you want to know?"
     const val NEW_REPORT_DESCRIPTION = "Pick the kind of report. You can change everything about it before you save."
     const val CLOSE = "Close"
+    const val PAIRING = "Theme"
+    const val PAIRING_HELP = "A design system and the palette it wears."
 }

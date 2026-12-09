@@ -9,7 +9,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import dev.polymorph.ui.PMBadge
-import dev.polymorph.ui.PMBadgeTone
 import dev.polymorph.ui.PMCalendarDate
 import dev.polymorph.ui.PMFirstDayOfWeek
 import dev.polymorph.ui.PMIconRole
@@ -68,13 +67,6 @@ fun annotationTone(kind: AnnotationKind): PMTimelineTone = when (kind) {
     AnnotationKind.Incident -> PMTimelineTone.Danger
     AnnotationKind.Campaign -> PMTimelineTone.Info
     AnnotationKind.Note -> PMTimelineTone.Neutral
-}
-
-fun annotationBadgeTone(kind: AnnotationKind): PMBadgeTone = when (kind) {
-    AnnotationKind.Launch -> PMBadgeTone.Accent
-    AnnotationKind.Incident -> PMBadgeTone.Danger
-    AnnotationKind.Campaign -> PMBadgeTone.Info
-    AnnotationKind.Note -> PMBadgeTone.Neutral
 }
 
 fun annotationIcon(kind: AnnotationKind): PMIconRole = when (kind) {

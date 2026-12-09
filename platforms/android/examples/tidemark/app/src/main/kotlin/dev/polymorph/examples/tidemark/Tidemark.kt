@@ -80,3 +80,4 @@ typealias SegmentsWords = Words.Segments
 typealias AnnotationsWords = Words.Annotations
 typealias SettingsWords = Words.Settings
 typealias PhoneWords = AppWords
+typealias CommandWords = Words.Shell.Command

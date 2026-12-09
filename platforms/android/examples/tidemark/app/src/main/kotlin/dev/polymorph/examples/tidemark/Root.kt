@@ -138,7 +138,7 @@ private fun Frame(app: TidemarkModel, session: Session) {
     val place by store.router.place.collectAsState()
     val opening by app.opening.collectAsState()
     LaunchedEffect(opening) {
-        opening?.let { open(store, it) }
+        opening?.let { openPlace(store, it) }
         app.opened()
     }
     BackHandler(enabled = place != Place()) { store.router.back() }
@@ -221,8 +221,8 @@ private fun Frame(app: TidemarkModel, session: Session) {
     )
 }
 
-/** Applies a launch's `open` option: a tab, a page, or a record by id. */
-private fun open(store: TidemarkStore, name: String) {
+/** Goes where a name says: a tab, a page, or a record by id. A launch's `open` option and a search hit use it. */
+fun openPlace(store: TidemarkStore, name: String) {
     val router = store.router
     val tab = Tab.entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
     when {
