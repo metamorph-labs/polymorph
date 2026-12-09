@@ -105,8 +105,8 @@ private fun DealView(store: PlumblineStore, state: AppState, deal: Deal) {
     val status = loadStatus(store, state, "deal:${deal.id}")
     val activityKey = "activity:${deal.id}"
     val loads by store.loads.state.collectAsState()
-    LaunchedEffect(activityKey) { store.loads.load(activityKey, state.settings.load.millis, failOnce = deal.id == FAILING_DEAL_ID) }
     val activity = LoadsStore.status(loads, activityKey)
+    LaunchedEffect(activityKey, activity) { store.loads.load(activityKey, state.settings.load.millis, failOnce = deal.id == FAILING_DEAL_ID) }
     var kind by rememberSaveable { mutableStateOf(ActivityKind.Call) }
     var text by rememberSaveable { mutableStateOf("") }
     var tried by rememberSaveable { mutableStateOf(false) }
