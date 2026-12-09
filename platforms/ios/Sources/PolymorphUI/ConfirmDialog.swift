@@ -94,11 +94,10 @@ public struct PMConfirmDialog: PMConfirmDialogRendering {
           }
           .pmToastLayer()
           .modifier(PMSheetWidth(width: PMDialog.width(.sm, theme)))
-          .presentationDetents([.custom(PMContentSheetDetent.self)])
+          .modifier(PMContentSheet(height: contentHeight))
           .presentationBackground(theme.colors.bgOverlay.color)
           .presentationCornerRadius(theme.radius.surface)
       }
-      .environment(\.pmSheetContentHeight, contentHeight)
       // Emptied as it opens, so a phrase typed for one confirm is never there for the next.
       .onChange(of: open) { _, now in
         if now { typed = "" }

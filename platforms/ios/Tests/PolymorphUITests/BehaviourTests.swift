@@ -1930,6 +1930,33 @@
       return condition()
     }
 
+    /// A content-high sheet (Tour's step, Dialog's sheet, a Menu on a phone,
+    /// a bottom Drawer) is as tall as its measured content, up to its share
+    /// of the room a sheet has, and opens at that cap until the content and
+    /// the room are known. The presenter computes the height: a custom
+    /// detent's context does not carry the presenter's environment, so a
+    /// detent that read the height there stayed at the cap.
+    func testAContentHighSheetIsItsContentsHeightUpToItsCap() {
+      let room = PMSheetRoom.height
+      defer { PMSheetRoom.height = room }
+      PMSheetRoom.height = 0
+      XCTAssertEqual(
+        PMContentSheet.detent(180, share: PMRecipe.sheetHeight), .custom(PMSheetCapDetent.self),
+        "with the room not known the sheet is not at its cap")
+      PMSheetRoom.height = 800
+      XCTAssertEqual(
+        PMContentSheet.detent(0, share: PMRecipe.sheetHeight), .custom(PMSheetCapDetent.self),
+        "with its content not measured the sheet is not at its cap")
+      XCTAssertEqual(
+        PMContentSheet.detent(180, share: PMRecipe.sheetHeight), .height(180),
+        "a short sheet is not its content's height")
+      XCTAssertEqual(
+        PMContentSheet.detent(700, share: PMRecipe.sheetHeight),
+        .height(800 * PMRecipe.sheetHeight), "a tall sheet passes its cap")
+      XCTAssertEqual(
+        PMContentSheet.detent(700, share: 0.8), .height(640), "a Drawer's own share is not its cap")
+    }
+
     /// While a sheet a member presents is up, the toast is drawn in it, over
     /// the sheet (`toast.md`), and not under it; a press there dismisses the
     /// toast once, and when the sheet closes nothing is drawn again.
