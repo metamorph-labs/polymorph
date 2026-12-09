@@ -1,0 +1,92 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "MoreView",
+  "purpose": "The pages the five tabs leave out: logs, alert rules, access, the audit trail and settings.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./Words": ["MoreWords"],
+    "./MoreStore": ["MoreRow"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "MoreWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "pages",
+      "type": "MoreRow[]",
+      "doc": "The pages the five tabs leave out."
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "words.list"
+          }
+        },
+        "children": [
+          {
+            "$each": "pages",
+            "as": "page",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "page.title"
+                },
+                "description": {
+                  "$": "page.line"
+                },
+                "leading": {
+                  "component": "Icon",
+                  "props": {
+                    "name": {
+                      "$": "page.icon"
+                    }
+                  }
+                },
+                "onSelect": {
+                  "$": "onOpen",
+                  "with": ["page.id"]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
