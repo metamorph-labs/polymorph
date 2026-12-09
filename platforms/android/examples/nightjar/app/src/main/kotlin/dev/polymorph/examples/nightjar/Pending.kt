@@ -2,7 +2,6 @@ package dev.polymorph.examples.nightjar
 
 import androidx.compose.runtime.Composable
 
-@Composable fun ServiceRoute(app: Nightjar, id: String) = Missing("Service", id, "Back") { app.router.back() }
 @Composable fun DeployRoute(app: Nightjar, id: String) = Missing("Deploy", id, "Back") { app.router.back() }
 @Composable fun IncidentRoute(app: Nightjar, id: String) = Missing("Incident", id, "Back") { app.router.back() }
 @Composable fun LogsRoute(app: Nightjar) = Missing("Logs", "", "Back") { app.router.back() }

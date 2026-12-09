@@ -221,6 +221,30 @@ class Nightjar(storage: Storage?, val scope: CoroutineScope, clock: () -> Long =
         router.open(Destination.NewIncident)
     }
 
+    /** The rule form the draft was made for, so opening the same form again keeps what was typed. */
+    var ruleFor: Destination.RuleForm? = null
+
+    /**
+     * Opens the rule form: the rule `ruleId` to edit, a copy of `copyOf`, or a new rule about
+     * `serviceId` when one is named.
+     */
+    fun startRule(ruleId: String? = null, copyOf: String? = null, serviceId: String? = null) {
+        val destination = Destination.RuleForm(ruleId, copyOf)
+        ruleDraft.value = Held(ruleDraftFor(destination).let { if (serviceId != null) it.copy(serviceId = serviceId) else it })
+        ruleFor = destination
+        if (router.place.value.tab != Tab.More) router.show(Tab.More, Destination.Alerts, destination) else router.open(destination)
+    }
+
+    /** The draft a rule form starts from: the rule itself, a copy of it under a new name, or a blank rule. */
+    fun ruleDraftFor(destination: Destination.RuleForm): RuleDraft {
+        val state = console.state.value
+        val edited = destination.ruleId?.let(state::rule)
+        if (edited != null) return Alerts.draftOf(edited)
+        val copied = destination.copyOf?.let(state::rule)
+        if (copied != null) return Alerts.draftOf(copied).copy(name = Words.Rule.copyOf(copied.name))
+        return RuleDraft()
+    }
+
     fun startToken() {
         tokenDraft.value = Held(TokenDraft())
         router.open(Destination.NewToken)
