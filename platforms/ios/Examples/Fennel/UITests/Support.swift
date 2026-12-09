@@ -102,6 +102,17 @@ enum Audit {
     // NumberInput publishes its editable line, one text line high, inside the 44-point box that
     // takes the tap (the editor's quantity and rate).
     Known(kind: .hitRegion, label: "Quantity|Rate"),
+    // PricingTable publishes each of a plan's lines as one element of its glyph and its words,
+    // which the audit measures as a control one text line high. A line is no control.
+    Known(
+      kind: .hitRegion,
+      label:
+        "(Not included, )?(5 invoices a month|3 clients|Card and transfer payments|Income reports"
+        + "|Invoices and clients without limit|Automatic reminders and late fees"
+        + "|Recurring invoices, quotes with deposits|Timer, expenses, tax summary"
+        + "|A free seat for your accountant|Everything in Solo|Ten seats for one price"
+        + "|Roles and approval before sending|A page for each client"
+        + "|Next-day payouts, support in four hours)"),
     // Stat's loading Skeleton is one text line high and published as an element named "Loading".
     Known(kind: .hitRegion, label: "Loading"),
   ]

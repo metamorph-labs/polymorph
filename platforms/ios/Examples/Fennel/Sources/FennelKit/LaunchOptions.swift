@@ -53,7 +53,7 @@ public struct LaunchOptions: Equatable, Sendable {
   @MainActor
   public func apply(to app: AppModel) {
     let store = app.store
-    if fresh { store.reset() }
+    if fresh { store.forget() }
     if let pairing { store.state.appearance.pairing = pairing }
     if let mode { store.state.appearance.mode = mode }
     switch state {

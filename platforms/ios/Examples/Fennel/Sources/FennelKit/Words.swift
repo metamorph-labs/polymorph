@@ -484,7 +484,7 @@ public struct InvoicesWords: Sendable {
   public let search = "Search invoices"
   public let searchPlaceholder = "Number, client or line"
   public let status = "Status"
-  public let all = "All"
+  public let all = "All statuses"
   public let client = "Client"
   public let allClients = "All clients"
   public let clear = "Clear filters"

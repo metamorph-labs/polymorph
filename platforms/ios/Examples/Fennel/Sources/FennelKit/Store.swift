@@ -204,6 +204,12 @@ public final class FennelStore {
     loaded = []
   }
 
+  /// Forgets everything stored, the look included, as a fresh install has it.
+  public func forget() {
+    state = Self.seed(catalog, now: clock())
+    loaded = []
+  }
+
   public func deleteAccount() {
     state.accounts.removeAll { $0.id == state.session }
     state.session = nil
