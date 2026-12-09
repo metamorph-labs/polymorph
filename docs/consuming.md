@@ -1417,9 +1417,11 @@ three behaviours below on each member in each one.
 **A reset.** `form.reset()`, or a `<button type="reset">`, puts back the value each member was
 drawn with: its `value` when the page gave one, else its default, else empty. The member reports
 it as one change (`onChange`, or the `change` event of an element), so a page that holds the value
-hears the reset and can follow it. A member that already holds its first value reports nothing. A
-reset that a listener cancels with `preventDefault()` resets no member. A FileUpload holds no value
-of its own, so a reset leaves the files to the page.
+hears the reset and can follow it. A member that already holds its first value reports nothing.
+A RadioGroup, a single ChoiceCard and a single Listbox report a chosen value, so one drawn with
+nothing chosen goes back to nothing chosen and reports nothing. A reset that a listener cancels
+with `preventDefault()` resets no member. A FileUpload holds no value of its own, so a reset
+leaves the files to the page.
 
 **A disabled fieldset.** A member inside `<fieldset disabled>` is disabled as if it had its own
 `disabled`: it looks disabled, takes no focus and no press, tells an agent it is disabled, and
