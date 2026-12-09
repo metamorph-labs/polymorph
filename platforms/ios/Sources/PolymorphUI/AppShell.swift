@@ -28,7 +28,8 @@
 //   rail. A NavItem's `end` is not drawn in the bar: the system's badge is a
 //   number or a word, and `end` is a view. The root page's navigation bar is
 //   hidden when the topbar holds no slot, because the page draws its own
-//   title and the bar would hold nothing.
+//   title and the bar would hold nothing; the status bar's band is then
+//   `bg.app`, so what the page scrolls up passes under it.
 //
 // `PMAppShell.NavItem` is a row of the rail, the web's `AppShell.NavItem`:
 // start-aligned, a `Link` with an `href` (routed through `onNavigate`, or the
@@ -640,12 +641,33 @@ private struct PMShellTabBarSurface: ViewModifier {
 /// A navigation bar that would hold nothing is not drawn: the page draws its
 /// own title, and the tab bar's root page has no menu button. A page pushed
 /// onto the tab's stack draws its own bar, with Back.
+///
+/// Without the bar, the status bar's band is the shell's `bg.app`, as a
+/// large-title page's bar is clear over the page at rest and covers what
+/// scrolls under it: the band matches the page at rest, and a page's content
+/// that scrolls up passes under it and not under the clock.
 private struct PMShellBarShown: ViewModifier {
+  @Environment(\.pmTheme) private var theme
   let shown: Bool
 
   func body(content: Content) -> some View {
     #if os(iOS)
-      content.toolbar(shown ? .automatic : .hidden, for: .navigationBar)
+      if shown {
+        content.toolbar(.automatic, for: .navigationBar)
+      } else {
+        content
+          .toolbar(.hidden, for: .navigationBar)
+          .overlay(alignment: .top) {
+            GeometryReader { proxy in
+              let band = proxy.safeAreaInsets.top
+              theme.colors.bgApp.color
+                .frame(width: proxy.size.width, height: band)
+                .offset(y: -band)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+          }
+      }
     #else
       content
     #endif

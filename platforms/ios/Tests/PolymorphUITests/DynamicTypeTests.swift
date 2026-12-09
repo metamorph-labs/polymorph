@@ -299,6 +299,49 @@
       XCTAssertNotNil(host.frame(named: "December 2025"), "the header names the month shown")
     }
 
+    /// `app-shell.md`: the tab bar's root page has no navigation bar when the
+    /// topbar holds nothing, and what its page scrolls up passes under a band
+    /// of the shell's `bg.app` behind the status bar, as under a large-title
+    /// page's bar, and not under the clock.
+    func testWhatScrollsUnderTheStatusBarOfABarsRootPageIsCovered() throws {
+      let host = Host(
+        PMAppShell(
+          props: PMAppShellProps(
+            sidebar: AnyView(
+              ForEach(["Home", "Library"], id: \.self) { label in
+                PMAppShell.NavItem(
+                  props: PMAppShellNavItemProps(
+                    label: label, icon: .inbox, current: label == "Home", onSelect: {}))
+              }),
+            compactNavigation: .bar,
+            children: AnyView(
+              ScrollView {
+                Color(red: 1, green: 0, blue: 0).frame(height: 3000)
+              }
+              .defaultScrollAnchor(.bottom))))
+        .environment(\.pmShellLayout, .stack),
+        size: UIScreen.main.bounds.size)
+      defer { host.close() }
+      RunLoop.main.run(until: Date().addingTimeInterval(1))
+      let top = host.window.safeAreaInsets.top
+      XCTAssertGreaterThan(top, 20, "the window has no status bar to measure under")
+      let picture = UIGraphicsImageRenderer(bounds: host.window.bounds).image { drawing in
+        host.window.layer.render(in: drawing.cgContext)
+      }
+      let pixel = try XCTUnwrap(picture.cgImage?.cropping(to: CGRect(
+        x: picture.size.width / 2 * picture.scale, y: top / 2 * picture.scale, width: 1, height: 1)))
+      var rgba = [UInt8](repeating: 0, count: 4)
+      let context = try XCTUnwrap(
+        CGContext(
+          data: &rgba, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+          space: CGColorSpaceCreateDeviceRGB(),
+          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+      context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+      XCTAssertFalse(
+        rgba[0] > 200 && rgba[1] < 60 && rgba[2] < 60,
+        "the page's content is drawn under the status bar: \(rgba)")
+    }
+
     /// A view hosted in a window, and the frames of its accessibility elements.
     @MainActor
     struct Host {
