@@ -32,6 +32,8 @@ import dev.polymorph.ui.LocalPMImageLoader
 import dev.polymorph.ui.LocalPMToday
 import dev.polymorph.ui.PM
 import dev.polymorph.ui.PMAppShell
+import dev.polymorph.ui.PMHeadingLevel
+import dev.polymorph.ui.PMHeading
 import dev.polymorph.ui.PMAppShellCompactNavigation
 import dev.polymorph.ui.PMAppShellNavItem
 import dev.polymorph.ui.PMAppShellTopbar
@@ -178,7 +180,10 @@ private fun Frame(app: LindenDeskModel, state: AppState, now: Now) {
                 )
             }
         },
+        brand = { PMHeading(children = Words.Product.NAME, level = PMHeadingLevel.Level4) },
         topbar = PMAppShellTopbar(
+            // The rail's brand is not drawn on a phone, so the bar names the product.
+            leading = { PMHeading(children = Words.Product.NAME, level = PMHeadingLevel.Level4) },
             trailing = {
                 PMInline(gap = PMSpaceStep.S2) {
                     if (state.can.desk && top != Destination.Book) {

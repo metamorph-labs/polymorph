@@ -50,7 +50,7 @@ fun PatientRoute(app: LindenDeskModel, state: AppState, now: Now, patientId: Str
     if (patient == null) {
         PMDetailPage(
             loadStatus = dev.polymorph.ui.PMLoadStatus.Ready,
-            title = Words.Shell.NOT_FOUND_TITLE,
+            title = Words.PatientRecord.TITLE,
             backLabel = Words.Common.BACK,
             onBack = { desk.router.back() },
         ) {

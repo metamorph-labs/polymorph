@@ -8,11 +8,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import dev.polymorph.ui.PMChartBaseline
 import dev.polymorph.ui.PMChartSeries
 import dev.polymorph.ui.PMChartSlot
 import dev.polymorph.ui.PMChartValue
 import dev.polymorph.ui.PMChartXAxis
 import dev.polymorph.ui.PMChartYAxis
+import dev.polymorph.ui.PMChartYAxisDomain
 import dev.polymorph.ui.PMDeltaDirection
 import dev.polymorph.ui.PMHeatmapValue
 import dev.polymorph.ui.PMHeatmapYAxis
@@ -27,6 +29,9 @@ import kotlin.math.roundToInt
 
 /** A patient who missed visits, as the list shows them. */
 data class MissedRow(val id: String, val name: String, val detail: String)
+
+/** A practitioner's share of rota time booked, as its Meter shows it. */
+data class StaffRow(val id: String, val name: String, val value: Double, val text: String)
 
 private const val ALL = "all"
 
@@ -44,7 +49,7 @@ private data class Counted(
 private fun delta(now: Double, before: Double, upIsGood: Boolean): PMStatDelta? {
     val points = ((now - before) * 100).roundToInt()
     if (points == 0) return null
-    return PMStatDelta(value = "${abs(points)} pts", direction = if (points > 0) PMDeltaDirection.Up else PMDeltaDirection.Down, positive = (points > 0) == upIsGood)
+    return PMStatDelta(value = Words.InsightsWords.points(abs(points)), direction = if (points > 0) PMDeltaDirection.Up else PMDeltaDirection.Down, positive = (points > 0) == upIsGood)
 }
 
 @Composable
@@ -133,14 +138,20 @@ fun InsightsRoute(app: LindenDeskModel, state: AppState, now: Now) {
                 )
             },
             peopleX = PMChartXAxis(key = "name"),
+            peopleY = PMChartYAxis(label = Words.InsightsWords.PEOPLE_AXIS),
             peopleSeries = listOf(
                 PMChartSeries(key = "kept", label = Words.InsightsWords.KEPT, slot = PMChartSlot.Slot1),
                 PMChartSeries(key = "missed", label = Words.InsightsWords.MISSED, tone = PMSeriesTone.Danger),
             ),
-            weeks = weeks.map { mapOf("week" to PMChartValue.Text(format.day(it.week, now.day)), "rate" to PMChartValue.Number(it.rate)) },
+            weeks = weeks.map { mapOf("week" to PMChartValue.Text(format.day(it.week, now.day)), "rate" to PMChartValue.Number(it.rate / 100)) },
             weeksX = PMChartXAxis(key = "week"),
             weeksSeries = listOf(PMChartSeries(key = "rate", label = Words.InsightsWords.WEEKS_SERIES, tone = PMSeriesTone.Danger)),
-            weeksY = PMChartYAxis(format = PMValueFormat(style = PMValueFormatStyle.Percent)),
+            weeksY = PMChartYAxis(label = Words.InsightsWords.WEEKS_AXIS, format = PMValueFormat(style = PMValueFormatStyle.Percent, maximumFractionDigits = 1.0), domain = PMChartYAxisDomain.Zero),
+            weeksBaseline = PMChartBaseline(value = 0.05, label = Words.InsightsWords.WEEKS_TARGET),
+            staff = people.sortedByDescending { it.utilisation }.map {
+                StaffRow(it.staff.id, it.staff.name, (it.utilisation * 100).roundToInt().toDouble(), Words.InsightsWords.peopleText(format.percent(it.utilisation), it.visits, it.missed))
+            },
+            hasStaff = people.isNotEmpty(),
             missed = missed.map { MissedRow(it.patient.id, it.patient.name, Words.InsightsWords.missedCount(it.missed, it.visits)) },
             hasMissed = missed.isNotEmpty(),
         ),

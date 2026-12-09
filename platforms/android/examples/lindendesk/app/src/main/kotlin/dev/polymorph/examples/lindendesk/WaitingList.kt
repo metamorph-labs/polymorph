@@ -26,6 +26,7 @@ import dev.polymorph.ui.PMDescriptionList
 import dev.polymorph.ui.PMDescriptionListItem
 import dev.polymorph.ui.PMDialog
 import dev.polymorph.ui.PMEmptyState
+import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMEmptyStateProps
 import dev.polymorph.ui.PMErrorSummary
 import dev.polymorph.ui.PMErrorSummaryError
@@ -56,8 +57,10 @@ fun WaitingRoute(app: LindenDeskModel, state: AppState, now: Now) {
     var refreshing by rememberSaveable { mutableStateOf(false) }
     val entries = state.waitlist.filter { clinic == ALL || it.clinicId == clinic }.sortedBy { it.added }
     val selected = entries.firstOrNull { it.id == app.waitingId }
+    // MasterDetailPage draws `empty` as `ready`, so the list draws the empty state itself.
+    val status = loadStatus(desk, "waiting", empty = entries.isEmpty())
     PMMasterDetailPage(
-        loadStatus = loadStatus(desk, "waiting", empty = entries.isEmpty()),
+        loadStatus = status,
         onRetry = { desk.loads.retry("waiting") },
         title = Words.Waiting.TITLE,
         description = Words.Waiting.description(state.waitlist.size),
@@ -76,11 +79,7 @@ fun WaitingRoute(app: LindenDeskModel, state: AppState, now: Now) {
             }
         },
         listLabel = Words.Waiting.LIST,
-        emptyState = PMEmptyStateProps(
-            title = Words.Waiting.NONE_TITLE,
-            icon = PMIconRole.Time,
-            description = if (state.waitlist.isEmpty()) Words.Waiting.NONE_BODY else Words.Waiting.NONE_FILTERED,
-        ),
+        emptyState = PMEmptyStateProps(title = Words.Waiting.PICK_TITLE, icon = PMIconRole.Time, description = Words.Waiting.PICK_BODY),
         backLabel = Words.Waiting.BACK,
         onBack = { app.waitingId = null },
         onRefresh = {
@@ -92,7 +91,14 @@ fun WaitingRoute(app: LindenDeskModel, state: AppState, now: Now) {
         },
         refreshing = refreshing,
         list = {
-            PMList(label = Words.Waiting.LIST) {
+            if (status == PMLoadStatus.Empty) {
+                PMEmptyState(
+                    title = Words.Waiting.NONE_TITLE,
+                    icon = PMIconRole.Time,
+                    description = if (state.waitlist.isEmpty()) Words.Waiting.NONE_BODY else Words.Waiting.NONE_FILTERED,
+                )
+            }
+            else PMList(label = Words.Waiting.LIST) {
                 entries.forEach { entry ->
                     PMListItem(
                         title = state.patientName(entry.patientId),
@@ -104,9 +110,7 @@ fun WaitingRoute(app: LindenDeskModel, state: AppState, now: Now) {
                 }
             }
         },
-        detail = selected?.let { { WaitingDetail(app, state, now, it) } } ?: {
-            PMEmptyState(title = Words.Waiting.PICK_TITLE, icon = PMIconRole.Time, description = Words.Waiting.PICK_BODY)
-        },
+        detail = selected?.let { { WaitingDetail(app, state, now, it) } },
     )
     WaitDialog(app, state, now, open = adding, onClose = { adding = false }, patientId = null)
 }

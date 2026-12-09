@@ -627,6 +627,7 @@ object Words {
     }
 
     object PatientRecord {
+        const val TITLE = "Patient record"
         fun number(id: String) = "Patient no. ${id.drop(2)}"
         fun allergy(what: String) = "Allergy: $what"
         const val NO_REMINDERS = "No reminders"
@@ -935,6 +936,7 @@ object Words {
         const val CANCELLED = "Cancelled"
         fun cancelledHelp(count: Int) = plural(count, "cancelled visit", "cancelled visits")
         const val BEFORE = "than the period before"
+        fun points(count: Int) = plural(count, "pt", "pts")
         const val HEAT_TITLE = "How full each hour is"
         const val HEAT_LABEL = "Share of rota time booked, by weekday and hour of the day"
         const val HEAT_HELP = "Darker is fuller. An hour with nobody on the rota is left out."
@@ -944,11 +946,15 @@ object Words {
         fun peopleLabel(name: String) = "$name, time used"
         fun peopleText(percent: String, visits: Int, missed: Int) = "$percent used · ${plural(visits, "visit", "visits")} · $missed missed"
         const val PEOPLE_CHART = "Visits by practitioner"
+        const val PEOPLE_NONE = "Nobody was on the rota in this period."
+        const val PEOPLE_AXIS = "Visits"
         const val KEPT = "Kept"
         const val MISSED = "Missed"
         const val WEEKS_TITLE = "No-shows week by week"
         const val WEEKS_LABEL = "Share of visits missed in each week"
         const val WEEKS_SERIES = "Missed"
+        const val WEEKS_TARGET = "Target: under 5%"
+        const val WEEKS_AXIS = "Visits missed"
         const val MISSED_TITLE = "Who misses most"
         const val MISSED_LIST = "Patients with the most missed visits"
         fun missedCount(missed: Int, visits: Int) = "Missed $missed of $visits"

@@ -12,9 +12,10 @@
       "ChartYAxis",
       "HeatmapYAxis",
       "HeatmapValue",
-      "ChartSeries"
+      "ChartSeries",
+      "ChartBaseline"
     ],
-    "./model": ["MissedRow"],
+    "./model": ["MissedRow", "StaffRow"],
     "./words": ["InsightsWords"]
   },
   "inputs": [
@@ -96,6 +97,10 @@
       "type": "ChartSeries[]"
     },
     {
+      "name": "peopleY",
+      "type": "ChartYAxis"
+    },
+    {
       "name": "weeks",
       "type": "readonly Readonly<Record<string, string | number | null>>[]",
       "doc": "The share of visits missed in each week."
@@ -113,6 +118,10 @@
       "type": "ChartYAxis"
     },
     {
+      "name": "weeksBaseline",
+      "type": "ChartBaseline"
+    },
+    {
       "name": "missed",
       "type": "MissedRow[]",
       "doc": "The patients who missed most."
@@ -124,6 +133,15 @@
     {
       "name": "onOpenPatient",
       "type": "(patientId: string) => void"
+    },
+    {
+      "name": "staff",
+      "type": "StaffRow[]",
+      "doc": "Each practitioner's share of rota time booked, fullest first."
+    },
+    {
+      "name": "hasStaff",
+      "type": "boolean"
     }
   ],
   "root": {
@@ -261,68 +279,12 @@
             "component": "Dashboard.Panel",
             "props": {
               "title": {
-                "$": "words.PEOPLE_TITLE"
-              }
-            },
-            "children": [
-              {
-                "component": "Stack",
-                "props": {
-                  "gap": 3
-                },
-                "children": [
-                  {
-                    "component": "Text",
-                    "props": {
-                      "tone": "secondary"
-                    },
-                    "children": [
-                      {
-                        "$": "words.PEOPLE_HELP"
-                      }
-                    ]
-                  },
-                  {
-                    "component": "BarChart",
-                    "props": {
-                      "data": {
-                        "$": "people"
-                      },
-                      "x": {
-                        "$": "peopleX"
-                      },
-                      "series": {
-                        "$": "peopleSeries"
-                      },
-                      "label": {
-                        "$": "words.PEOPLE_CHART"
-                      },
-                      "orientation": "horizontal",
-                      "mode": "stacked"
-                    }
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      "secondary": {
-        "component": "Stack",
-        "props": {
-          "gap": 5
-        },
-        "children": [
-          {
-            "component": "Dashboard.Panel",
-            "props": {
-              "title": {
                 "$": "words.WEEKS_TITLE"
               }
             },
             "children": [
               {
-                "component": "BarChart",
+                "component": "LineChart",
                 "props": {
                   "data": {
                     "$": "weeks"
@@ -336,9 +298,45 @@
                   "y": {
                     "$": "weeksY"
                   },
+                  "baseline": {
+                    "$": "weeksBaseline"
+                  },
                   "label": {
                     "$": "words.WEEKS_LABEL"
                   }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Dashboard.Panel",
+            "props": {
+              "title": {
+                "$": "words.PEOPLE_CHART"
+              }
+            },
+            "children": [
+              {
+                "component": "BarChart",
+                "props": {
+                  "data": {
+                    "$": "people"
+                  },
+                  "x": {
+                    "$": "peopleX"
+                  },
+                  "y": {
+                    "$": "peopleY"
+                  },
+                  "series": {
+                    "$": "peopleSeries"
+                  },
+                  "label": {
+                    "$": "words.PEOPLE_CHART"
+                  },
+                  "orientation": "horizontal",
+                  "mode": "stacked",
+                  "size": "lg"
                 }
               }
             ]
@@ -398,6 +396,90 @@
                 }
               }
             ]
+          }
+        ]
+      },
+      "secondary": {
+        "component": "Dashboard.Panel",
+        "props": {
+          "title": {
+            "$": "words.PEOPLE_TITLE"
+          }
+        },
+        "children": [
+          {
+            "$when": "hasStaff",
+            "cases": {
+              "true": {
+                "component": "Stack",
+                "props": {
+                  "gap": 4
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "size": "sm",
+                      "tone": "secondary"
+                    },
+                    "children": [
+                      {
+                        "$": "words.PEOPLE_HELP"
+                      }
+                    ]
+                  },
+                  {
+                    "$each": "staff",
+                    "as": "row",
+                    "key": "id",
+                    "element": {
+                      "component": "Stack",
+                      "props": {
+                        "gap": 2
+                      },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": {
+                            "size": "sm"
+                          },
+                          "children": [
+                            {
+                              "$": "row.name"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Meter",
+                          "props": {
+                            "label": {
+                              "$": "row.name"
+                            },
+                            "value": {
+                              "$": "row.value"
+                            },
+                            "valueText": {
+                              "$": "row.text"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "false": {
+                "component": "Text",
+                "props": {
+                  "tone": "secondary"
+                },
+                "children": [
+                  {
+                    "$": "words.PEOPLE_NONE"
+                  }
+                ]
+              }
+            }
           }
         ]
       }
