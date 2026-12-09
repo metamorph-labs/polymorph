@@ -2952,11 +2952,12 @@ class BehaviourTest {
     }
 
     /**
-     * A DataTable's list form on a phone: when the sort buttons wrap onto a second line, the
-     * select-all Checkbox stays beside the first, not between the two.
+     * A DataTable's list form on a phone: the sort buttons are one line, a hit target tall, with
+     * the select-all Checkbox beside it, and the line scrolls sideways to a button past its end,
+     * where wrapped lines of buttons took a third of the screen before the first record.
      */
     @Test
-    fun aDataTablesWrappedSortBarKeepsSelectAllBesideItsFirstLine() = runComposeUiTest {
+    fun aDataTablesSortBarIsOneLineThatScrolls() = runComposeUiTest {
         setContent {
             Scene {
                 Box(Modifier.width(320.dp)) {
@@ -2979,10 +2980,18 @@ class BehaviourTest {
         }
         waitForIdle()
         val first = onNode(hasContentDescription("Invoice") and hasClickAction()).fetchSemanticsNode().boundsInRoot
-        val last = onNode(hasContentDescription("Due") and hasClickAction()).fetchSemanticsNode().boundsInRoot
-        assertTrue(last.top >= first.bottom, "the sort buttons fit one line, so nothing wraps")
         val all = onNode(hasContentDescription("Select all")).fetchSemanticsNode().boundsInRoot
-        assertTrue(abs(all.center.y - first.center.y) < 1f, "select-all sits at ${all.center.y}, its first line at ${first.center.y}")
+        assertTrue(abs(all.center.y - first.center.y) < 1f, "select-all sits at ${all.center.y}, the sort line at ${first.center.y}")
+        val target = Harness.passes.first().theme.defaultDensity.hitTarget
+        val title = onAllNodes(hasText(INVOICES.first().name), useUnmergedTree = true).fetchSemanticsNodes()
+            .map { it.boundsInRoot }.filter { it.top > first.bottom }.minOf { it.top }
+        assertTrue(title - first.top < target * 2, "the first record starts ${title - first.top} under the sort bar's top")
+        val due = onNode(hasContentDescription("Due") and hasClickAction())
+        due.performScrollTo()
+        waitForIdle()
+        val last = due.fetchSemanticsNode().boundsInRoot
+        assertTrue(abs(last.center.y - first.center.y) < 1f, "the last sort button is on a line of its own")
+        assertTrue(last.right <= 320f + 0.5f, "the last sort button scrolls into view")
     }
 
     /** A DataTable in a narrow region of a wide window is a list, as a Table there is. */
