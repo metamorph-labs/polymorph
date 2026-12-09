@@ -1,0 +1,175 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "PatientsScreen",
+  "purpose": "Every registered patient, found by name, phone or number and narrowed by home clinic or by what is on their record, a page at a time.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "SelectOption",
+      "SelectOptionGroup",
+      "EmptyStateProps",
+      "FilterResultCount"
+    ],
+    "./model": ["PatientRow"],
+    "./words": ["PatientsWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "PatientsWords",
+      "doc": "The screen's words, from `Words.Patients`."
+    },
+    { "name": "description", "type": "string", "doc": "How many people are registered." },
+    { "name": "onRetry", "type": "() => void" },
+    { "name": "refreshing", "type": "boolean" },
+    { "name": "onRefresh", "type": "() => void" },
+    { "name": "canRegister", "type": "boolean", "doc": "The role may register a patient." },
+    { "name": "onRegister", "type": "() => void" },
+    { "name": "query", "type": "string" },
+    { "name": "onQueryChange", "type": "(value: string) => void" },
+    {
+      "name": "clinicOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]",
+      "doc": "Every clinic, after all of them."
+    },
+    { "name": "clinic", "type": "string | null" },
+    { "name": "onClinicChange", "type": "(value: string | null) => void" },
+    { "name": "showOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "show", "type": "string | null" },
+    { "name": "onShowChange", "type": "(value: string | null) => void" },
+    { "name": "isFiltered", "type": "boolean" },
+    { "name": "onClear", "type": "() => void" },
+    { "name": "resultCount", "type": "FilterResultCount" },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "Nobody matches, with a way to clear the search."
+    },
+    { "name": "rows", "type": "PatientRow[]", "doc": "The page of patients shown." },
+    { "name": "onOpen", "type": "(patientId: string) => void" },
+    { "name": "page", "type": "number" },
+    { "name": "pageCount", "type": "number" },
+    { "name": "hasPages", "type": "boolean" },
+    { "name": "onPageChange", "type": "(page: number) => void" }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": { "$": "words.TITLE" },
+      "description": { "$": "description" },
+      "onRetry": { "$": "onRetry" },
+      "onRefresh": { "$": "onRefresh" },
+      "refreshing": { "$": "refreshing" },
+      "emptyState": { "$": "emptyState" },
+      "actions": {
+        "$when": "canRegister",
+        "cases": {
+          "true": {
+            "component": "Button",
+            "props": {
+              "variant": "solid",
+              "tone": "accent",
+              "size": "sm",
+              "label": { "$": "words.REGISTER" },
+              "aria-label": { "$": "words.REGISTER_LABEL" },
+              "icon": "add",
+              "onClick": { "$": "onRegister" }
+            }
+          }
+        }
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": { "$": "isFiltered" },
+          "onClear": { "$": "onClear" },
+          "resultCount": { "$": "resultCount" },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "value": { "$": "query" },
+              "onChange": { "$": "onQueryChange" },
+              "placeholder": { "$": "words.SEARCH_PLACEHOLDER" },
+              "aria-label": { "$": "words.SEARCH" }
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": { "$": "words.CLINIC" },
+              "options": { "$": "clinicOptions" },
+              "value": { "$": "clinic" },
+              "onChange": { "$": "onClinicChange" },
+              "size": "sm"
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": { "$": "words.SHOW" },
+              "options": { "$": "showOptions" },
+              "value": { "$": "show" },
+              "onChange": { "$": "onShowChange" },
+              "size": "sm"
+            }
+          }
+        ]
+      },
+      "body": "bare"
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 5 },
+        "children": [
+          {
+            "component": "List",
+            "props": { "label": { "$": "words.LIST" } },
+            "children": [
+              {
+                "$each": "rows",
+                "as": "row",
+                "key": "id",
+                "element": {
+                  "component": "List.Item",
+                  "props": {
+                    "title": { "$": "row.name" },
+                    "description": { "$": "row.detail" },
+                    "meta": { "$": "row.number" },
+                    "onSelect": { "$": "onOpen", "with": ["row.id"] },
+                    "trailing": {
+                      "$when": "row.allergy",
+                      "cases": {
+                        "true": {
+                          "component": "Badge",
+                          "props": { "tone": "warning", "icon": "warning" },
+                          "children": [{ "$": "words.ALLERGY" }]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "$when": "hasPages",
+            "cases": {
+              "true": {
+                "component": "Pagination",
+                "props": {
+                  "page": { "$": "page" },
+                  "pageCount": { "$": "pageCount" },
+                  "onPageChange": { "$": "onPageChange" },
+                  "label": { "$": "words.PAGES" }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

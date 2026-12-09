@@ -1,0 +1,866 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SettingsScreen",
+  "purpose": "How Linden Desk looks and reads for the person at the desk: the pairing and mode, density, dates and times, the clinic shown first, the tour, the desk PIN and lock, resetting the demo data and signing out.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "SelectOption",
+      "SelectOptionGroup",
+      "ModePreference",
+      "ModeSwitchMessages",
+      "ErrorSummaryError"
+    ],
+    "./words": ["SettingsWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "SettingsWords",
+      "doc": "The screen's words, from `Words.Settings`."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "doc": "The signed-in person's name."
+    },
+    {
+      "name": "role",
+      "type": "string"
+    },
+    {
+      "name": "ownClinic",
+      "type": "string"
+    },
+    {
+      "name": "pairing",
+      "type": "string | null",
+      "doc": "The pairing worn, as `system/palette`."
+    },
+    {
+      "name": "pairingOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onPairingChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "mode",
+      "type": "ModePreference"
+    },
+    {
+      "name": "modeMessages",
+      "type": "ModeSwitchMessages"
+    },
+    {
+      "name": "onModeChange",
+      "type": "(value: ModePreference) => void"
+    },
+    {
+      "name": "density",
+      "type": "string | null"
+    },
+    {
+      "name": "densityOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onDensityChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "region",
+      "type": "string | null"
+    },
+    {
+      "name": "regionOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onRegionChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "clock",
+      "type": "string | null"
+    },
+    {
+      "name": "clockOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onClockChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "weekStart",
+      "type": "string | null"
+    },
+    {
+      "name": "weekStartOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onWeekStartChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "sample",
+      "type": "string",
+      "doc": "Today and the time now, written as the choices above write them."
+    },
+    {
+      "name": "clinic",
+      "type": "string | null"
+    },
+    {
+      "name": "clinicOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onClinicChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "onTour",
+      "type": "() => void"
+    },
+    {
+      "name": "onLock",
+      "type": "() => void"
+    },
+    {
+      "name": "pinOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onPinOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onPinAsk",
+      "type": "() => void"
+    },
+    {
+      "name": "pinDescription",
+      "type": "string"
+    },
+    {
+      "name": "pinErrors",
+      "type": "ErrorSummaryError[]"
+    },
+    {
+      "name": "pinCurrent",
+      "type": "string"
+    },
+    {
+      "name": "onPinCurrentChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "pinCurrentError",
+      "type": "string | null"
+    },
+    {
+      "name": "pinNext",
+      "type": "string"
+    },
+    {
+      "name": "onPinNextChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "pinNextError",
+      "type": "string | null"
+    },
+    {
+      "name": "pinRepeat",
+      "type": "string"
+    },
+    {
+      "name": "onPinRepeatChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "pinRepeatError",
+      "type": "string | null"
+    },
+    {
+      "name": "onPinSave",
+      "type": "() => void"
+    },
+    {
+      "name": "resetOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onResetOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onResetAsk",
+      "type": "() => void"
+    },
+    {
+      "name": "onReset",
+      "type": "() => void"
+    },
+    {
+      "name": "signOutOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onSignOutOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onSignOutAsk",
+      "type": "() => void"
+    },
+    {
+      "name": "onSignOut",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": {
+        "$": "words.TITLE"
+      },
+      "description": {
+        "$": "words.DESCRIPTION"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      }
+    },
+    "children": [
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.YOU"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.ROLE"
+              },
+              "control": {
+                "component": "Text",
+                "props": {
+                  "tone": "secondary"
+                },
+                "children": [
+                  {
+                    "$": "role"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.CLINIC"
+              },
+              "control": {
+                "component": "Text",
+                "props": {
+                  "tone": "secondary"
+                },
+                "children": [
+                  {
+                    "$": "ownClinic"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.APPEARANCE"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.THEME"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.THEME"
+                  },
+                  "options": {
+                    "$": "pairingOptions"
+                  },
+                  "value": {
+                    "$": "pairing"
+                  },
+                  "onChange": {
+                    "$": "onPairingChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.MODE"
+              },
+              "control": {
+                "component": "ModeSwitch",
+                "props": {
+                  "label": {
+                    "$": "words.MODE"
+                  },
+                  "messages": {
+                    "$": "modeMessages"
+                  },
+                  "value": {
+                    "$": "mode"
+                  },
+                  "onChange": {
+                    "$": "onModeChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.DENSITY"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.DENSITY"
+                  },
+                  "options": {
+                    "$": "densityOptions"
+                  },
+                  "value": {
+                    "$": "density"
+                  },
+                  "onChange": {
+                    "$": "onDensityChange"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.TIME"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.REGION"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.REGION"
+                  },
+                  "options": {
+                    "$": "regionOptions"
+                  },
+                  "value": {
+                    "$": "region"
+                  },
+                  "onChange": {
+                    "$": "onRegionChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.CLOCK"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.CLOCK"
+                  },
+                  "options": {
+                    "$": "clockOptions"
+                  },
+                  "value": {
+                    "$": "clock"
+                  },
+                  "onChange": {
+                    "$": "onClockChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.WEEK_START"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.WEEK_START"
+                  },
+                  "options": {
+                    "$": "weekStartOptions"
+                  },
+                  "value": {
+                    "$": "weekStart"
+                  },
+                  "onChange": {
+                    "$": "onWeekStartChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.SAMPLE"
+              },
+              "control": {
+                "component": "Text",
+                "props": {
+                  "tone": "secondary"
+                },
+                "children": [
+                  {
+                    "$": "sample"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.DESK"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.DEFAULT_CLINIC"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.DEFAULT_CLINIC"
+                  },
+                  "options": {
+                    "$": "clinicOptions"
+                  },
+                  "value": {
+                    "$": "clinic"
+                  },
+                  "onChange": {
+                    "$": "onClinicChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.TOUR"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "label": {
+                    "$": "words.TOUR_ACTION"
+                  },
+                  "onClick": {
+                    "$": "onTour"
+                  },
+                  "icon": "help"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.SECURITY"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.PIN"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "label": {
+                    "$": "words.PIN_ACTION"
+                  },
+                  "onClick": {
+                    "$": "onPinAsk"
+                  },
+                  "icon": "key"
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.LOCK"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "label": {
+                    "$": "words.LOCK_ACTION"
+                  },
+                  "onClick": {
+                    "$": "onLock"
+                  },
+                  "icon": "locked"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.DATA"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.RESET"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "danger",
+                  "label": {
+                    "$": "words.RESET_ACTION"
+                  },
+                  "onClick": {
+                    "$": "onResetAsk"
+                  },
+                  "icon": "refresh"
+                }
+              },
+              "description": {
+                "$": "words.RESET_BODY"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.ACCOUNT"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "name"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "danger",
+                  "label": {
+                    "$": "words.SIGN_OUT"
+                  },
+                  "onClick": {
+                    "$": "onSignOutAsk"
+                  },
+                  "icon": "signout"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "Dialog",
+        "props": {
+          "title": {
+            "$": "words.PIN_TITLE"
+          },
+          "description": {
+            "$": "pinDescription"
+          },
+          "open": {
+            "$": "pinOpen"
+          },
+          "onOpenChange": {
+            "$": "onPinOpenChange"
+          },
+          "footer": {
+            "component": "Inline",
+            "props": {
+              "gap": 2,
+              "justify": "end",
+              "wrap": true
+            },
+            "children": [
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "solid",
+                  "tone": "accent",
+                  "label": {
+                    "$": "words.PIN_SAVE"
+                  },
+                  "onClick": {
+                    "$": "onPinSave"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "ErrorSummary",
+                "props": {
+                  "title": {
+                    "$": "words.PIN_ERRORS"
+                  },
+                  "errors": {
+                    "$": "pinErrors"
+                  }
+                }
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.PIN_CURRENT"
+                  },
+                  "error": {
+                    "$": "pinCurrentError"
+                  },
+                  "required": true,
+                  "id": "pin-current"
+                },
+                "children": [
+                  {
+                    "component": "PasswordInput",
+                    "props": {
+                      "toggleLabel": {
+                        "$": "words.PIN_SHOW"
+                      },
+                      "value": {
+                        "$": "pinCurrent"
+                      },
+                      "onChange": {
+                        "$": "onPinCurrentChange"
+                      },
+                      "autoComplete": "current-password"
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.PIN_NEXT"
+                  },
+                  "error": {
+                    "$": "pinNextError"
+                  },
+                  "required": true,
+                  "id": "pin-next"
+                },
+                "children": [
+                  {
+                    "component": "PasswordInput",
+                    "props": {
+                      "toggleLabel": {
+                        "$": "words.PIN_SHOW"
+                      },
+                      "value": {
+                        "$": "pinNext"
+                      },
+                      "onChange": {
+                        "$": "onPinNextChange"
+                      },
+                      "autoComplete": "new-password"
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.PIN_REPEAT"
+                  },
+                  "error": {
+                    "$": "pinRepeatError"
+                  },
+                  "required": true,
+                  "id": "pin-repeat"
+                },
+                "children": [
+                  {
+                    "component": "PasswordInput",
+                    "props": {
+                      "toggleLabel": {
+                        "$": "words.PIN_SHOW"
+                      },
+                      "value": {
+                        "$": "pinRepeat"
+                      },
+                      "onChange": {
+                        "$": "onPinRepeatChange"
+                      },
+                      "autoComplete": "new-password"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": {
+            "$": "resetOpen"
+          },
+          "onOpenChange": {
+            "$": "onResetOpenChange"
+          },
+          "title": {
+            "$": "words.RESET_TITLE"
+          },
+          "description": {
+            "$": "words.RESET_BODY"
+          },
+          "confirmLabel": {
+            "$": "words.RESET_CONFIRM"
+          },
+          "cancelLabel": {
+            "$": "words.RESET_CANCEL"
+          },
+          "tone": "danger",
+          "onConfirm": {
+            "$": "onReset"
+          }
+        }
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": {
+            "$": "signOutOpen"
+          },
+          "onOpenChange": {
+            "$": "onSignOutOpenChange"
+          },
+          "title": {
+            "$": "words.SIGN_OUT_TITLE"
+          },
+          "description": {
+            "$": "words.SIGN_OUT_BODY"
+          },
+          "confirmLabel": {
+            "$": "words.SIGN_OUT"
+          },
+          "cancelLabel": {
+            "$": "words.SIGN_OUT_CANCEL"
+          },
+          "tone": "danger",
+          "onConfirm": {
+            "$": "onSignOut"
+          }
+        }
+      }
+    ]
+  }
+}
