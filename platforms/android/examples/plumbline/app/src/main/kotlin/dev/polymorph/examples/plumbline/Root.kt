@@ -166,9 +166,9 @@ private fun Frame(app: PlumblineModel, state: AppState) {
                 )
             }
         },
-        brand = brand,
+        // The bar names the product at every width. The rail's brand is not drawn on a phone, and
+        // in landscape the rail's head is narrower than the mark, so the rail carries none.
         topbar = PMAppShellTopbar(
-            // The rail's brand is not drawn on a phone, so the bar names the product.
             leading = brand,
             trailing = {
                 PMInline(gap = PMSpaceStep.S1, align = PMInlineAlign.Center) {

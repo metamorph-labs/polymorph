@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import dev.polymorph.ui.PMAlert
 import dev.polymorph.ui.PMAlertTone
 import dev.polymorph.ui.PMAvatar
@@ -48,6 +49,7 @@ import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMStep
 import dev.polymorph.ui.PMStepper
+import dev.polymorph.ui.PMStepperOrientation
 import dev.polymorph.ui.PMText
 import dev.polymorph.ui.PMTextSize
 import dev.polymorph.ui.PMTextTone
@@ -60,6 +62,9 @@ import dev.polymorph.ui.PMTimelineTone
 const val FAILING_DEAL_ID = "d-1002"
 
 private const val FIRST_EVENTS = 8
+
+/** The font scale from which the deal's stage steps stand in a column. */
+private const val LARGE_TEXT = 1.3f
 
 /** The days in one stage from which a deal has sat longer than usual, and from which it is stalled. */
 private const val STAGE_LONG = 21.0
@@ -193,6 +198,9 @@ private fun DealView(store: PlumblineStore, state: AppState, deal: Deal) {
         PMStack(gap = PMSpaceStep.S5) {
             PMStack(gap = PMSpaceStep.S2) {
                 PMStepper(
+                    // Five steps across a phone leave each label a fifth of the width; at a large
+                    // text size the labels break inside words, so the steps stand in a column.
+                    orientation = if (LocalDensity.current.fontScale >= LARGE_TEXT) PMStepperOrientation.Vertical else PMStepperOrientation.Horizontal,
                     activeIndex = stageIndex.toDouble(),
                     steps = Stage.OPEN.map { PMStep(label = Words.stage(it)) } +
                         PMStep(label = if (open) words.CLOSED_STEP else Words.stage(deal.stage), error = deal.stage == Stage.Lost),
