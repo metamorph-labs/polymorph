@@ -271,10 +271,12 @@ moves to Polymorph one screen at a time, the screens not yet moved keep their ow
 headings, paragraphs, lists and `color-scheme`. What those screens leave to the browser's defaults,
 the base layer still sets: border-box sizing, no margin on headings, paragraphs and lists, no
 margin on `body`, the body's type, colours and font smoothing from the theme, and the selection
-colours. A member sets the margins of what it renders, so your rule for a bare `p` or `h2` does
-not reach a member's paragraph or title. Your rules for a bare element's other properties, such as
-`h1 { font-family }` or `a { color }`, reach a member's element where its stylesheet does not set
-that property.
+colours. Where those screens take their type from `html`, as Tailwind's reset gives it, one rule
+of your own keeps it until the last screen moves:
+`body { font: inherit; letter-spacing: inherit; }`. A member sets the margins of what it renders,
+so your rule for a bare `p` or `h2` does not reach a member's paragraph or title. Your rules for a
+bare element's other properties, such as `h1 { font-family }` or `a { color }`, reach a member's
+element where its stylesheet does not set that property.
 
 A layer outweighs every layer the page named before it. The page names a layer where a stylesheet
 first mentions it, and a theme sheet that loads before your own stylesheets names `polymorph-base`
