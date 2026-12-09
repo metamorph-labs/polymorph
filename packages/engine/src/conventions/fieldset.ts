@@ -1,3 +1,5 @@
+'use client'
+
 /*
  * A member inside a `<fieldset disabled>`.
  *

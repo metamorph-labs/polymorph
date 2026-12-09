@@ -248,8 +248,12 @@ const card = renderSystemCard(registry)
  * `messages` and the five icon roles a video's controls draw, they are 3,724
  * characters, about 210 a member. Each purpose is one clause, and each member
  * lists the props its spec could not do without.
+ *
+ * It also includes `name` on Slider, DateRangePicker, SegmentedControl,
+ * ToggleGroup, ChoiceCard and SignaturePad (36 characters), without which a
+ * `<form>` posts nothing for them.
  */
-const BUDGET_CHARS = 45_236
+const BUDGET_CHARS = 45_272
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the
