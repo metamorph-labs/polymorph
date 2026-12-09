@@ -15,6 +15,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  followForm,
   itemOf,
   scope,
   type Defaults,
@@ -105,7 +106,22 @@ export default function Listbox(given: ListboxProps): JSX.Element {
     const anchor = createCell(null as string | null)
     const typed = createCell('')
     const typedAt = createCell(0)
-    const first = createCell(true)
+    const revealing = createCell(true)
+    const fieldsetDisabled = createCell(false)
+    const first = createCell(
+      (props.value === undefined
+        ? props.defaultValue === undefined || props.defaultValue === null
+          ? []
+          : typeof props.defaultValue === 'string'
+            ? [props.defaultValue]
+            : [...props.defaultValue]
+        : props.value === null
+          ? []
+          : typeof props.value === 'string'
+            ? [props.value]
+            : [...props.value]) as string[],
+    )
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const said = createDerived(() => ({ empty: 'No options', ...props.messages }))
     const chosen = createDerived(() =>
       props.value === undefined
@@ -140,7 +156,7 @@ export default function Listbox(given: ListboxProps): JSX.Element {
     )
     const posted = createDerived(() => (props.multiple ? chosen.value : [chosen.value[0] ?? '']))
     const able = createDerived(
-      () => (option: ListboxOption) => !props.disabled && option.disabled !== true,
+      () => (option: ListboxOption) => !isDisabled.value && option.disabled !== true,
     )
     const commit = createDerived(() => (next: string[]) => {
       if (next.length === chosen.value.length && next.every((each) => chosen.value.includes(each)))
@@ -264,8 +280,8 @@ export default function Listbox(given: ListboxProps): JSX.Element {
       }
       const stop = stopOf.value(box)
       rove.value(box, stop)
-      if (first.value && stop !== null) reveal.value(box, stop)
-      first.value = false
+      if (revealing.value && stop !== null) reveal.value(box, stop)
+      revealing.value = false
     })
     const span = createDerived(
       () =>
@@ -434,7 +450,7 @@ export default function Listbox(given: ListboxProps): JSX.Element {
             ...(option.disabled === true ? { disabled: true } : {}),
           })),
           multiple: props.multiple,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
         }),
         actions: {
@@ -465,12 +481,36 @@ export default function Listbox(given: ListboxProps): JSX.Element {
     }
     onMount(effect2)
     onCleanup(() => release2?.())
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
+      const ran =
+        (first.value,
+        followForm(() => list.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (props.multiple)
+              commit.value(
+                flat.value
+                  .filter((option) => first.value.includes(option.value))
+                  .map((option) => option.value),
+              )
+            else if (first.value[0] !== undefined) select.value(first.value[0])
+            else if (chosen.value.length > 0) own.value = []
+          },
+        }))
+      release3 = () => {
+        ran()
+      }
+    }
+    onMount(effect3)
+    onCleanup(() => release3?.())
     return (
       <div
         class={styles.root}
         data-size={props.size}
         data-invalid={props.invalid ? '' : undefined}
-        data-disabled={props.disabled ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
         data-member="listbox"
       >
         {/* list */}
@@ -484,8 +524,8 @@ export default function Listbox(given: ListboxProps): JSX.Element {
           aria-describedby={describedBy.value}
           aria-required={props['aria-required']}
           aria-invalid={props.invalid ? true : undefined}
-          aria-disabled={props.disabled ? true : undefined}
-          tabindex={empty.value && !props.disabled ? '0' : undefined}
+          aria-disabled={isDisabled.value ? true : undefined}
+          tabindex={empty.value && !isDisabled.value ? '0' : undefined}
           data-listbox-part="list"
           onfocusin={($event: FocusEvent) => focusIn.value($event)}
           onfocusout={($event: FocusEvent) => focusOut.value($event)}
@@ -523,12 +563,12 @@ export default function Listbox(given: ListboxProps): JSX.Element {
                             }
                             aria-selected={chosen.value.includes(option.value)}
                             aria-disabled={
-                              props.disabled || option.disabled === true ? true : undefined
+                              isDisabled.value || option.disabled === true ? true : undefined
                             }
                             data-listbox-option={option.value}
                             data-selected={chosen.value.includes(option.value) ? '' : undefined}
                             data-disabled={
-                              props.disabled || option.disabled === true ? '' : undefined
+                              isDisabled.value || option.disabled === true ? '' : undefined
                             }
                           >
                             <span class={styles.check} aria-hidden="true">
@@ -572,11 +612,13 @@ export default function Listbox(given: ListboxProps): JSX.Element {
                         }
                         aria-selected={chosen.value.includes(option.value)}
                         aria-disabled={
-                          props.disabled || option.disabled === true ? true : undefined
+                          isDisabled.value || option.disabled === true ? true : undefined
                         }
                         data-listbox-option={option.value}
                         data-selected={chosen.value.includes(option.value) ? '' : undefined}
-                        data-disabled={props.disabled || option.disabled === true ? '' : undefined}
+                        data-disabled={
+                          isDisabled.value || option.disabled === true ? '' : undefined
+                        }
                       >
                         <span class={styles.check} aria-hidden="true">
                           {chosen.value.includes(option.value) ? (
@@ -620,7 +662,7 @@ export default function Listbox(given: ListboxProps): JSX.Element {
                 type="hidden"
                 name={props.name}
                 value={posting}
-                disabled={props.disabled || undefined}
+                disabled={isDisabled.value || undefined}
               />
             )}
           </Each>

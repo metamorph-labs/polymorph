@@ -28,6 +28,7 @@ import {
   lineStartKey,
   memberAttr,
   useAgentMember,
+  useFormControl,
 } from '@polymorph/react'
 import { MotionPresence, MotionSurface } from '@polymorph/react/motion'
 import { SheetSurface, usePhoneViewport } from '../overlays/sheet'
@@ -223,7 +224,7 @@ export function MultiSelect({
   onBlur,
   placeholder,
   size = 'md',
-  disabled = false,
+  disabled: disabledProp = false,
   invalid = false,
   name,
   id,
@@ -374,6 +375,19 @@ export function MultiSelect({
     setUncontrolledText(next)
     onInputChange?.(next)
   }
+
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). A form's reset
+  // puts back the values and the text the field was drawn with, as a native field's reset puts
+  // back its text, through the two writers, so each reports only what changed.
+  const [first] = useState(value ?? defaultValue ?? [])
+  const [firstText] = useState(inputValue ?? defaultInputValue ?? '')
+  const disabled =
+    useFormControl(fieldRef, () => {
+      if (first.length !== values.length || first.some((entry) => !selected.has(entry))) {
+        commit(ordered(new Set(first)))
+      }
+      if (text !== firstText) commitText(firstText)
+    }) || disabledProp
 
   /*
    * With the list closed, Escape clears the filter text, and that Escape is the field's: a

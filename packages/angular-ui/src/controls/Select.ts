@@ -21,6 +21,7 @@ import {
   elementRef,
   fieldLabelIds,
   fieldValue,
+  followForm,
   followHighlight,
   mergeParts,
   mountEffect,
@@ -350,11 +351,18 @@ export class Select {
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
   protected readonly fieldLabels = cell(() => undefined as string | undefined)
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() =>
+    this.$p.value === undefined ? (this.$p.defaultValue ?? null) : this.$p.value,
+  )
   protected readonly panel = elementRef<HTMLElement>()
   protected readonly scrim = elementRef<HTMLElement>()
   protected readonly sheetPanel = elementRef<HTMLElement>()
   protected readonly trigger = elementRef<HTMLElement>()
   protected readonly phone = useMediaQuery('phone')
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly sheeting = derived(() => this.$p.presentation === 'auto' && this.phone())
   protected readonly unnamed = derived(
     () => this.$p['aria-label'] === undefined && this.$p['aria-labelledby'] === undefined,
@@ -402,7 +410,7 @@ export class Select {
                     : ['__polymorph-empty-choice__']
                   : [this.$p.defaultValue],
           defaultOpen: this.$p.defaultOpen,
-          disabled: this.$p.disabled,
+          disabled: this.isDisabled.value,
           invalid: this.$p.invalid,
           positioning: { placement: 'bottom-start' as const, gutter: 2 },
           ids: this.$p.id === undefined ? undefined : { trigger: this.$p.id },
@@ -447,6 +455,7 @@ export class Select {
     ),
   )
   private release5: (() => void) | undefined
+  private release6: (() => void) | undefined
 
   constructor() {
     watchEffect(
@@ -471,6 +480,8 @@ export class Select {
     )
     inject(DestroyRef).onDestroy(() => this.release5?.())
     mountEffect(() => this.effect5())
+    inject(DestroyRef).onDestroy(() => this.release6?.())
+    mountEffect(() => this.effect6())
   }
 
   protected e1() {
@@ -483,7 +494,7 @@ export class Select {
       'aria-invalid': this.$p.invalid ? true : undefined,
       'data-size': this.$p.size,
       'data-invalid': this.$p.invalid ? '' : undefined,
-      'data-disabled': this.$p.disabled ? '' : undefined,
+      'data-disabled': this.isDisabled.value ? '' : undefined,
       'data-placeholder': this.placeholderShown.value ? '' : undefined,
       'data-member': 'select',
     })
@@ -529,7 +540,7 @@ export class Select {
 
   protected e9() {
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled || undefined)
+    return presence(this.isDisabled.value || undefined)
   }
 
   protected e10() {
@@ -1134,7 +1145,7 @@ export class Select {
           ...(choice.disabled === true ? { disabled: true } : {}),
         })),
         open: this.api.value.open,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
       }),
       actions: {
         choose: {
@@ -1147,6 +1158,27 @@ export class Select {
       },
     })
     this.release5 = () => {
+      ran()
+    }
+  }
+
+  private effect6(): void {
+    this.release6?.()
+    const ran =
+      (this.first.value,
+      followForm(() => this.trigger.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.api.value.setValue(
+            this.first.value === null
+              ? this.$p.emptyOption === undefined
+                ? []
+                : ['__polymorph-empty-choice__']
+              : [this.first.value],
+          )
+        },
+      }))
+    this.release6 = () => {
       ran()
     }
   }

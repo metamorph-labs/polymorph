@@ -162,6 +162,16 @@ export default describeMember({
     // Paging fires once per `options` length, and again only after the app appends.
     loadMoreAt: '-1',
   },
+  // The reset sets the machine's value and text, which report `change` and `inputChange` only
+  // when they change. The text is set after the value, because the machine names a value only
+  // from the options the typed text leaves, and text typed since is cleared as a native field's is.
+  // The machine does not follow its form, so this is the only reset.
+  form: {
+    on: 'frame',
+    first:
+      "{ value: value === undefined ? (defaultValue ?? null) : value, text: inputValue ?? options.find((option) => option.value === (value === undefined ? defaultValue : value))?.label ?? '' }",
+    reset: 'api.setValue(first.value === null ? [] : [first.value]); api.setInputValue(first.text)',
+  },
   derived: {
     sheeting: "presentation === 'auto' && phone",
     say: "{ showOptions: 'Show options', clear: 'Clear', loadingOptions: 'Loading options…', options: (count: number) => (count === 1 ? '1 option' : `${count} options`), list: 'Suggestions', ...messages }",
@@ -186,7 +196,7 @@ export default describeMember({
     // presses. Keyboard focus sends no `mousedown`, so it opens nothing, and a touch sends one only
     // for a tap.
     pressField: `(event: MouseEvent) => {
-      if (event.button !== 0 || disabled) return
+      if (event.button !== 0 || isDisabled) return
       const target = event.target as HTMLElement
       if (target.closest('button')) return
       if (target !== input) {
@@ -195,7 +205,7 @@ export default describeMember({
       }
       if (!api.open) api.setOpen(true, 'input-click')
     }`,
-    showClear: "clearable && api.inputValue !== '' && !disabled",
+    showClear: "clearable && api.inputValue !== '' && !isDisabled",
     showEmpty: 'api.open && !loading && shown.length === 0',
     // One live region, in the field: a region that mounts with its words announces nothing.
     announcement:
@@ -212,7 +222,7 @@ export default describeMember({
       defaultValue: 'defaultValue == null ? undefined : [defaultValue]',
       inputValue: 'inputValue',
       defaultOpen: 'defaultOpen',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
       placeholder: 'placeholder',
       allowCustomValue: 'allowsCustomValue',
@@ -256,7 +266,7 @@ export default describeMember({
         'options.map((option) => ({ id: option.value, label: option.label, ...(option.disabled === true ? { disabled: true } : {}) }))',
       'input-value': 'api.inputValue',
       open: 'api.open',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
     },
     actions: {
@@ -310,7 +320,7 @@ export default describeMember({
           id: 'api.getControlProps().id',
           'data-size': 'size',
           'data-state': "api.open ? 'open' : 'closed'",
-          'data-disabled': flag('disabled'),
+          'data-disabled': flag('isDisabled'),
           'data-invalid': flag('invalid'),
           'data-loading': flag('loading'),
           // The field and its sheet are one composite: the field sits above the scrim.
@@ -350,7 +360,7 @@ export default describeMember({
               type: lit('hidden'),
               name: 'name',
               value: 'formValue',
-              disabled: 'disabled || undefined',
+              disabled: 'isDisabled || undefined',
             },
           }),
         ]),

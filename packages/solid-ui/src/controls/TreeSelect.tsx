@@ -19,6 +19,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  followForm,
   mergeParts,
   scope,
   useDirection,
@@ -170,6 +171,11 @@ export default function TreeSelect(given: TreeSelectProps): JSX.Element {
           })(props.items, props.defaultExpanded ?? new Set<string>(), props.defaultValue ?? null)
         : (props.defaultExpanded ?? new Set<string>()),
     )
+    const fieldsetDisabled = createCell(false)
+    const first = createCell(
+      (props.value === undefined ? (props.defaultValue ?? null) : props.value) as string | null,
+    )
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const sheeting = createDerived(() => props.presentation === 'auto' && phone())
     const chosen = createDerived(() => (props.value === undefined ? ownValue.value : props.value))
     const branches = createDerived(() => props.expanded ?? ownExpanded.value)
@@ -233,7 +239,7 @@ export default function TreeSelect(given: TreeSelectProps): JSX.Element {
         ({
           id: uid,
           dir: documentDirection(),
-          defaultOpen: props.defaultOpen === true && !props.disabled,
+          defaultOpen: props.defaultOpen === true && !isDisabled.value,
           modal: true,
           positioning: { placement: 'bottom-start' as const, offset: { mainAxis: 2 } },
           ids: {
@@ -265,7 +271,7 @@ export default function TreeSelect(given: TreeSelectProps): JSX.Element {
     const openFromKeys = createDerived(() => (event: KeyboardEvent): void => {
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
       event.preventDefault()
-      if (!props.disabled) api.value.setOpen(true)
+      if (!isDisabled.value) api.value.setOpen(true)
     })
     const closeOnRepick = createDerived(() => (event: Event): void => {
       const target = event.target instanceof Element ? event.target : null
@@ -335,7 +341,7 @@ export default function TreeSelect(given: TreeSelectProps): JSX.Element {
             })(props.items),
           ],
           open: api.value.open,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
         }),
         actions: {
@@ -356,6 +362,23 @@ export default function TreeSelect(given: TreeSelectProps): JSX.Element {
     }
     onMount(effect1)
     onCleanup(() => release1?.())
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
+      const ran =
+        (first.value,
+        followForm(() => trigger.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            first.value === chosen.value || choose.value(first.value ?? emptyId.value)
+          },
+        }))
+      release2 = () => {
+        ran()
+      }
+    }
+    onMount(effect2)
+    onCleanup(() => release2?.())
     return (
       <>
         {/* trigger */}
@@ -370,10 +393,10 @@ export default function TreeSelect(given: TreeSelectProps): JSX.Element {
             'aria-describedby': props['aria-describedby'],
             'aria-required': props['aria-required'],
             'aria-invalid': props.invalid ? true : undefined,
-            disabled: props.disabled ? true : undefined,
+            disabled: isDisabled.value ? true : undefined,
             'data-size': props.size,
             'data-invalid': props.invalid ? '' : undefined,
-            'data-disabled': props.disabled ? '' : undefined,
+            'data-disabled': isDisabled.value ? '' : undefined,
             'data-placeholder': placeholderShown.value ? '' : undefined,
             'data-member': 'tree-select',
             onkeydown: ($event: KeyboardEvent) => openFromKeys.value($event),
@@ -390,7 +413,7 @@ export default function TreeSelect(given: TreeSelectProps): JSX.Element {
             type="hidden"
             name={props.name}
             value={chosen.value ?? ''}
-            disabled={props.disabled ? true : undefined}
+            disabled={isDisabled.value ? true : undefined}
           />
         ) : null}
         <Portal>

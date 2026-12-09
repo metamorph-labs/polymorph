@@ -20,6 +20,7 @@ import {
   derived,
   elementRef,
   fieldValue,
+  followForm,
   mergeParts,
   mountEffect,
   normalizeProps,
@@ -377,11 +378,20 @@ export class TreeSelect {
         )
       : (this.$p.defaultExpanded ?? new Set<string>()),
   )
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(
+    () =>
+      (this.$p.value === undefined ? (this.$p.defaultValue ?? null) : this.$p.value) as
+        string | null,
+  )
   protected readonly panel = elementRef<HTMLElement>()
   protected readonly scrim = elementRef<HTMLElement>()
   protected readonly sheetPanel = elementRef<HTMLElement>()
   protected readonly trigger = elementRef<HTMLElement>()
   protected readonly phone = useMediaQuery('phone')
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly sheeting = derived(() => this.$p.presentation === 'auto' && this.phone())
   protected readonly chosen = derived(() =>
     this.$p.value === undefined ? this.ownValue.value : this.$p.value,
@@ -452,7 +462,7 @@ export class TreeSelect {
         ({
           id: this.uid,
           dir: this.documentDirection(),
-          defaultOpen: this.$p.defaultOpen === true && !this.$p.disabled,
+          defaultOpen: this.$p.defaultOpen === true && !this.isDisabled.value,
           modal: true,
           positioning: { placement: 'bottom-start' as const, offset: { mainAxis: 2 } },
           ids: {
@@ -487,7 +497,7 @@ export class TreeSelect {
   protected readonly openFromKeys = derived(() => (event: KeyboardEvent): void => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
     event.preventDefault()
-    if (!this.$p.disabled) this.api.value.setOpen(true)
+    if (!this.isDisabled.value) this.api.value.setOpen(true)
   })
   protected readonly closeOnRepick = derived(() => (event: Event): void => {
     const target = event.target instanceof Element ? event.target : null
@@ -533,10 +543,13 @@ export class TreeSelect {
     ),
   )
   private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected h1($event: KeyboardEvent): void {
@@ -554,10 +567,10 @@ export class TreeSelect {
       'aria-describedby': this.$p['aria-describedby'],
       'aria-required': this.$p['aria-required'],
       'aria-invalid': this.$p.invalid ? true : undefined,
-      disabled: this.$p.disabled ? true : undefined,
+      disabled: this.isDisabled.value ? true : undefined,
       'data-size': this.$p.size,
       'data-invalid': this.$p.invalid ? '' : undefined,
-      'data-disabled': this.$p.disabled ? '' : undefined,
+      'data-disabled': this.isDisabled.value ? '' : undefined,
       'data-placeholder': this.placeholderShown.value ? '' : undefined,
       'data-member': 'tree-select',
       onKeydown: ($event: KeyboardEvent) => this.h1($event),
@@ -596,7 +609,7 @@ export class TreeSelect {
 
   protected e9() {
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled ? true : undefined)
+    return presence(this.isDisabled.value ? true : undefined)
   }
 
   protected e10() {
@@ -830,7 +843,7 @@ export class TreeSelect {
           })(this.$p.items),
         ],
         open: this.api.value.open,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
       }),
       actions: {
@@ -846,6 +859,22 @@ export class TreeSelect {
       withholds: () => this.sheetPanel.value ?? this.panel.value,
     })
     this.release1 = () => {
+      ran()
+    }
+  }
+
+  private effect2(): void {
+    this.release2?.()
+    const ran =
+      (this.first.value,
+      followForm(() => this.trigger.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.first.value === this.chosen.value ||
+            this.choose.value(this.first.value ?? this.emptyId.value)
+        },
+      }))
+    this.release2 = () => {
       ran()
     }
   }

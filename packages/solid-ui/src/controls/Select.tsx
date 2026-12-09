@@ -21,6 +21,7 @@ import {
   createDerived,
   elementRef,
   fieldLabelIds,
+  followForm,
   followHighlight,
   mergeParts,
   returnFocus,
@@ -117,6 +118,9 @@ export default function Select(given: SelectProps): JSX.Element {
     const trigger = elementRef<HTMLElement>()
     const phone = useMediaQuery('phone')
     const fieldLabels = createCell(undefined as string | undefined)
+    const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value === undefined ? (props.defaultValue ?? null) : props.value)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const sheeting = createDerived(() => props.presentation === 'auto' && phone())
     const unnamed = createDerived(
       () => props['aria-label'] === undefined && props['aria-labelledby'] === undefined,
@@ -163,7 +167,7 @@ export default function Select(given: SelectProps): JSX.Element {
                     : ['__polymorph-empty-choice__']
                   : [props.defaultValue],
           defaultOpen: props.defaultOpen,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
           positioning: { placement: 'bottom-start' as const, gutter: 2 },
           ids: props.id === undefined ? undefined : { trigger: props.id },
@@ -259,7 +263,7 @@ export default function Select(given: SelectProps): JSX.Element {
             ...(choice.disabled === true ? { disabled: true } : {}),
           })),
           open: api.value.open,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
         }),
         actions: {
           choose: {
@@ -277,6 +281,29 @@ export default function Select(given: SelectProps): JSX.Element {
     }
     onMount(effect5)
     onCleanup(() => release5?.())
+    let release6: (() => void) | undefined
+    const effect6 = () => {
+      release6?.()
+      const ran =
+        (first.value,
+        followForm(() => trigger.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            api.value.setValue(
+              first.value === null
+                ? props.emptyOption === undefined
+                  ? []
+                  : ['__polymorph-empty-choice__']
+                : [first.value],
+            )
+          },
+        }))
+      release6 = () => {
+        ran()
+      }
+    }
+    onMount(effect6)
+    onCleanup(() => release6?.())
     return (
       <>
         {/* trigger */}
@@ -290,7 +317,7 @@ export default function Select(given: SelectProps): JSX.Element {
             'aria-invalid': props.invalid ? true : undefined,
             'data-size': props.size,
             'data-invalid': props.invalid ? '' : undefined,
-            'data-disabled': props.disabled ? '' : undefined,
+            'data-disabled': isDisabled.value ? '' : undefined,
             'data-placeholder': placeholderShown.value ? '' : undefined,
             'data-member': 'select',
           })}
@@ -314,7 +341,7 @@ export default function Select(given: SelectProps): JSX.Element {
                 ? ''
                 : api.value.value[0]
             }
-            disabled={props.disabled || undefined}
+            disabled={isDisabled.value || undefined}
           />
         ) : null}
         <Portal>

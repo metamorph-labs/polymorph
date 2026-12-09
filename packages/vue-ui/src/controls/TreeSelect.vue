@@ -11,7 +11,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from
 import * as zag from '@zag-js/popover'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
-import { Icon, agentMember, useDirection, useMediaQuery } from '@polymorph/vue'
+import { Icon, agentMember, followForm, useDirection, useMediaQuery } from '@polymorph/vue'
 import { usePresence } from '@polymorph/vue/motion'
 import styles from '@polymorph/recipes/controls/tree-select.module.css'
 import sheet from '@polymorph/recipes/overlays/sheet.module.css'
@@ -139,11 +139,16 @@ const ownExpanded = ref(
       })(props.items, props.defaultExpanded ?? new Set<string>(), props.defaultValue ?? null)
     : (props.defaultExpanded ?? new Set<string>()),
 )
+const fieldsetDisabled = ref(false)
+const first = ref(
+  (props.value === undefined ? (props.defaultValue ?? null) : props.value) as string | null,
+)
 const panel = useTemplateRef<HTMLElement>('panel')
 const scrim = useTemplateRef<HTMLElement>('scrim')
 const sheetPanel = useTemplateRef<HTMLElement>('sheetPanel')
 const trigger = useTemplateRef<HTMLElement>('trigger')
 const phone = useMediaQuery('phone')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const sheeting = computed(() => props.presentation === 'auto' && phone.value)
 const chosen = computed(() => (props.value === undefined ? ownValue.value : props.value))
 const branches = computed(() => props.expanded ?? ownExpanded.value)
@@ -203,7 +208,7 @@ const service = useMachine(
   computed(() => ({
     id: uid,
     dir: documentDirection.value,
-    defaultOpen: props.defaultOpen === true && !props.disabled,
+    defaultOpen: props.defaultOpen === true && !isDisabled.value,
     modal: true,
     positioning: { placement: 'bottom-start' as const, offset: { mainAxis: 2 } },
     ids: { ...(props.id === undefined ? {} : { trigger: props.id }), content: `${uid}-panel` },
@@ -232,7 +237,7 @@ const choose = computed(() => (picked: string): void => {
 const openFromKeys = computed(() => (event: KeyboardEvent): void => {
   if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
   event.preventDefault()
-  if (!props.disabled) api.value.setOpen(true)
+  if (!isDisabled.value) api.value.setOpen(true)
 })
 const closeOnRepick = computed(() => (event: Event): void => {
   const target = event.target instanceof Element ? event.target : null
@@ -294,7 +299,7 @@ const effect1 = () => {
         })(props.items),
       ],
       open: api.value.open,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
     }),
     actions: {
@@ -315,6 +320,23 @@ const effect1 = () => {
 }
 onMounted(effect1)
 onBeforeUnmount(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran =
+    (first.value,
+    followForm(() => trigger.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        first.value === chosen.value || choose.value(first.value ?? emptyId.value)
+      },
+    }))
+  release2 = () => {
+    ran()
+  }
+}
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
@@ -330,10 +352,10 @@ onBeforeUnmount(() => release1?.())
     :aria-describedby="ariaDescribedby"
     :aria-required="ariaRequired"
     :aria-invalid="invalid ? true : undefined"
-    :disabled="disabled ? true : undefined"
+    :disabled="isDisabled ? true : undefined"
     :data-size="size"
     :data-invalid="invalid ? '' : undefined"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-placeholder="placeholderShown ? '' : undefined"
     data-member="tree-select"
     @keydown="openFromKeys($event)"
@@ -350,7 +372,7 @@ onBeforeUnmount(() => release1?.())
     type="hidden"
     :name="name"
     :value="chosen ?? ''"
-    :disabled="disabled ? true : undefined"
+    :disabled="isDisabled ? true : undefined"
   />
   <Teleport to="body">
     <div v-if="present" v-bind="api.getPositionerProps()">

@@ -1,7 +1,15 @@
 'use client'
 
 import * as SelectPrimitive from '@radix-ui/react-select'
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react'
 import { useListBox, useListBoxSection, useOption } from 'react-aria'
 import {
   Item,
@@ -21,6 +29,7 @@ import {
   useAgentMember,
   useDirection,
   useDevWarning,
+  useFormControl,
 } from '@polymorph/react'
 import { SheetSurface, usePhoneViewport } from '../overlays/sheet'
 import styles from '@polymorph/recipes/controls/select.module.css'
@@ -151,7 +160,7 @@ export function Select({
   placeholder,
   emptyOption,
   invalid = false,
-  disabled = false,
+  disabled: disabledProp = false,
   value,
   defaultValue,
   onChange,
@@ -265,13 +274,33 @@ export function Select({
     triggerRef.current?.focus()
   }, [open, sheeting])
 
+  // The value last reported or drawn. A report in the same event as another one reads it, before
+  // the member draws again.
+  const latest = useRef(selected)
+  useLayoutEffect(() => {
+    latest.current = selected
+  })
+
   function commit(reported: string | null) {
+    latest.current = reported
     setChosen(reported)
     onChange?.(reported)
   }
 
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // value the field was drawn with (`useFormControl`). In the popper version Radix puts its first
+  // value back as it hears the reset on the form, before the member does, and the member's reset
+  // then finds the value already back and reports nothing. The sheet version has no Radix root,
+  // and there the member's reset puts the value back.
+  const [first] = useState(value === undefined ? (defaultValue ?? null) : value)
+  const disabled =
+    useFormControl(triggerRef, () => {
+      if (latest.current !== first) commit(first)
+    }) || disabledProp
+
+  // Radix reports its reset to nothing chosen as `''`, the value it holds then.
   function handleValueChange(next: string) {
-    commit(next === EMPTY_CHOICE ? null : next)
+    commit(next === EMPTY_CHOICE || next === '' ? null : next)
   }
 
   // An agent chooses an option by its id without opening the list, through the member's own

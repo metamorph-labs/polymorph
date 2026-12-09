@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 
-import { Icon, agentMember } from '@polymorph/vue'
+import { Icon, agentMember, followForm } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/listbox.module.css'
 
 export interface ListboxOption {
@@ -89,8 +89,23 @@ const at = ref(0)
 const anchor = ref(null as string | null)
 const typed = ref('')
 const typedAt = ref(0)
-const first = ref(true)
+const revealing = ref(true)
+const fieldsetDisabled = ref(false)
+const first = ref(
+  (props.value === undefined
+    ? props.defaultValue === undefined || props.defaultValue === null
+      ? []
+      : typeof props.defaultValue === 'string'
+        ? [props.defaultValue]
+        : [...props.defaultValue]
+    : props.value === null
+      ? []
+      : typeof props.value === 'string'
+        ? [props.value]
+        : [...props.value]) as string[],
+)
 const list = useTemplateRef<HTMLElement>('list')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const said = computed(() => ({ empty: 'No options', ...props.messages }))
 const chosen = computed(() =>
   props.value === undefined
@@ -124,7 +139,9 @@ const describedBy = computed(
       .join(' ') || undefined,
 )
 const posted = computed(() => (props.multiple ? chosen.value : [chosen.value[0] ?? '']))
-const able = computed(() => (option: ListboxOption) => !props.disabled && option.disabled !== true)
+const able = computed(
+  () => (option: ListboxOption) => !isDisabled.value && option.disabled !== true,
+)
 const commit = computed(() => (next: string[]) => {
   if (next.length === chosen.value.length && next.every((each) => chosen.value.includes(each)))
     return
@@ -237,8 +254,8 @@ const settle = computed(() => () => {
   }
   const stop = stopOf.value(box)
   rove.value(box, stop)
-  if (first.value && stop !== null) reveal.value(box, stop)
-  first.value = false
+  if (revealing.value && stop !== null) reveal.value(box, stop)
+  revealing.value = false
 })
 const span = computed(
   () =>
@@ -405,7 +422,7 @@ const effect2 = () => {
         ...(option.disabled === true ? { disabled: true } : {}),
       })),
       multiple: props.multiple,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
     }),
     actions: {
@@ -436,6 +453,30 @@ const effect2 = () => {
 }
 onMounted(effect2)
 onBeforeUnmount(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
+  const ran =
+    (first.value,
+    followForm(() => list.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (props.multiple)
+          commit.value(
+            flat.value
+              .filter((option) => first.value.includes(option.value))
+              .map((option) => option.value),
+          )
+        else if (first.value[0] !== undefined) select.value(first.value[0])
+        else if (chosen.value.length > 0) own.value = []
+      },
+    }))
+  release3 = () => {
+    ran()
+  }
+}
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
@@ -443,7 +484,7 @@ onBeforeUnmount(() => release2?.())
     :class="styles.root"
     :data-size="size"
     :data-invalid="invalid ? '' : undefined"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     data-member="listbox"
   >
     <!-- list -->
@@ -458,8 +499,8 @@ onBeforeUnmount(() => release2?.())
       :aria-describedby="describedBy"
       :aria-required="ariaRequired"
       :aria-invalid="invalid ? true : undefined"
-      :aria-disabled="disabled ? true : undefined"
-      :tabindex="empty && !disabled ? '0' : undefined"
+      :aria-disabled="isDisabled ? true : undefined"
+      :tabindex="empty && !isDisabled ? '0' : undefined"
       data-listbox-part="list"
       @focusin="focusIn($event)"
       @focusout="focusOut($event)"
@@ -490,10 +531,10 @@ onBeforeUnmount(() => release2?.())
                     : `${uid}-${flat.indexOf(option)}-description`
                 "
                 :aria-selected="chosen.includes(option.value)"
-                :aria-disabled="disabled || option.disabled === true ? true : undefined"
+                :aria-disabled="isDisabled || option.disabled === true ? true : undefined"
                 :data-listbox-option="option.value"
                 :data-selected="chosen.includes(option.value) ? '' : undefined"
-                :data-disabled="disabled || option.disabled === true ? '' : undefined"
+                :data-disabled="isDisabled || option.disabled === true ? '' : undefined"
               >
                 <span :class="styles.check" aria-hidden="true">
                   <Icon v-if="chosen.includes(option.value)" name="confirm" size="sm" />
@@ -531,10 +572,10 @@ onBeforeUnmount(() => release2?.())
                   : `${uid}-${flat.indexOf(option)}-description`
               "
               :aria-selected="chosen.includes(option.value)"
-              :aria-disabled="disabled || option.disabled === true ? true : undefined"
+              :aria-disabled="isDisabled || option.disabled === true ? true : undefined"
               :data-listbox-option="option.value"
               :data-selected="chosen.includes(option.value) ? '' : undefined"
-              :data-disabled="disabled || option.disabled === true ? '' : undefined"
+              :data-disabled="isDisabled || option.disabled === true ? '' : undefined"
             >
               <span :class="styles.check" aria-hidden="true">
                 <Icon v-if="chosen.includes(option.value)" name="confirm" size="sm" />
@@ -566,7 +607,7 @@ onBeforeUnmount(() => release2?.())
     </p>
     <template v-if="name !== undefined">
       <template v-for="posting in posted" :key="posting">
-        <input type="hidden" :name="name" :value="posting" :disabled="disabled || undefined" />
+        <input type="hidden" :name="name" :value="posting" :disabled="isDisabled || undefined" />
       </template>
     </template>
   </div>

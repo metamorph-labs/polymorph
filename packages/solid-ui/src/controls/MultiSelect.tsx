@@ -33,6 +33,7 @@ import {
   createDerived,
   elementRef,
   fieldLabelIds,
+  followForm,
   holdFieldEscape,
   lineStartKey,
   mergeParts,
@@ -215,6 +216,12 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
     const loadMoreAt = createCell(-1)
     const settled = createCell(false)
     const fieldLabels = createCell(undefined as string | undefined)
+    const fieldsetDisabled = createCell(false)
+    const first = createCell({
+      values: [...(props.value ?? props.defaultValue ?? [])],
+      text: props.inputValue ?? props.defaultInputValue ?? '',
+    })
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const values = createDerived(() => props.value ?? uncontrolled.value)
     const text = createDerived(() => props.inputValue ?? uncontrolledText.value)
     const sheeting = createDerived(() => props.presentation === 'auto' && phone())
@@ -370,7 +377,7 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
           value: values.value,
           inputValue: text.value,
           defaultOpen: props.defaultOpen,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           closeOnSelect: false,
           selectionBehavior: 'preserve' as const,
           allowCustomValue: true,
@@ -517,7 +524,7 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
       }
     })
     const toggle = createDerived(() => () => {
-      if (props.disabled) return
+      if (isDisabled.value) return
       api.value.setOpen(!api.value.open)
       api.value.focus()
     })
@@ -528,7 +535,7 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
         event.preventDefault()
         api.value.focus()
       }
-      if (event.button === 0 && !props.disabled && !api.value.open) api.value.setOpen(true)
+      if (event.button === 0 && !isDisabled.value && !api.value.open) api.value.setOpen(true)
     })
     const leave = createDerived(() => (event: FocusEvent) => {
       const landed = event.relatedTarget as Node | null
@@ -672,7 +679,7 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
           ],
           'input-value': text.value,
           open: api.value.open,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
         }),
         actions: {
@@ -709,6 +716,28 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
     }
     onMount(effect7)
     onCleanup(() => release7?.())
+    let release8: (() => void) | undefined
+    const effect8 = () => {
+      release8?.()
+      const ran =
+        (first.value,
+        followForm(() => frame.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (
+              first.value.values.length !== values.value.length ||
+              first.value.values.some((entry) => !values.value.includes(entry))
+            )
+              commit.value(ordered.value(new Set(first.value.values)))
+            if (text.value !== first.value.text) commitText.value(first.value.text)
+          },
+        }))
+      release8 = () => {
+        ran()
+      }
+    }
+    onMount(effect8)
+    onCleanup(() => release8?.())
     return (
       <>
         {/* field */}
@@ -717,7 +746,7 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
           id={api.value.getControlProps().id}
           data-size={props.size}
           data-state={api.value.open ? 'open' : 'closed'}
-          data-disabled={props.disabled ? '' : undefined}
+          data-disabled={isDisabled.value ? '' : undefined}
           data-invalid={props.invalid ? '' : undefined}
           data-loading={props.loading ? '' : undefined}
           data-refused={refused.value ? '' : undefined}
@@ -739,7 +768,7 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
                   label={labelOf.value(chip.item)}
                   open={chip.open}
                   appear={settled.value}
-                  disabled={props.disabled}
+                  disabled={isDisabled.value}
                   removeLabel={say.value.remove(labelOf.value(chip.item))}
                   onRemove={() => remove.value(chip.item)}
                   onKeyDown={($event) => chipKeyDown.value($event, chip.item)}
@@ -804,7 +833,7 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
               type="hidden"
               name={props.name}
               value={orderedValues.value.join(',')}
-              disabled={props.disabled}
+              disabled={isDisabled.value}
             />
           ) : null}
         </div>

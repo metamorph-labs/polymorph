@@ -122,7 +122,8 @@ export const FORM_FIELDS: readonly FormField[] = [
   },
   {
     member: 'Listbox',
-    state: 'one choice — nothing chosen',
+    // A list of one choice reports a chosen value, so a reset to nothing chosen reports nothing.
+    state: 'one choice — an option chosen',
     reads: 'value',
     step: { action: 'choose', pick: true },
   },

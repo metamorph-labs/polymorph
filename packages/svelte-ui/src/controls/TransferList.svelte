@@ -8,7 +8,7 @@
  */
 import { onDestroy } from 'svelte'
 
-import { agentMember, joinSlot, watchEffect } from '@polymorph/svelte'
+import { agentMember, followForm, joinSlot, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/controls/transfer-list.module.css'
 import Button from './Button.svelte'
 import Listbox from './Listbox.svelte'
@@ -126,10 +126,14 @@ let landing = $state(
     value: string
   } | null,
 )
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state([...(value ?? defaultValue ?? [])] as string[])
 let availableSlot = $state<HTMLElement | null>(null)
 let chosenSlot = $state<HTMLElement | null>(null)
 let commands = $state<HTMLElement | null>(null)
 let root = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const say = $derived({
   available: 'Available',
   chosen: 'Chosen',
@@ -145,7 +149,7 @@ const say = $derived({
 })
 const chosen = $derived(value ?? own)
 const flat = $derived(options.flatMap((entry) => ('options' in entry ? entry.options : [entry])))
-const able = $derived((option: ListboxOption) => !disabled && option.disabled !== true)
+const able = $derived((option: ListboxOption) => !isDisabled && option.disabled !== true)
 const availableOptions = $derived(flat.filter((option) => !chosen.includes(option.value)))
 const chosenOptions = $derived(flat.filter((option) => chosen.includes(option.value)))
 const keep = $derived(
@@ -172,10 +176,10 @@ const movable = $derived((from: 'available' | 'chosen', choices: readonly string
     (option) => able(option) && choices.includes(option.value),
   ),
 )
-const addOff = $derived(disabled || movable('available', availableSelection).length === 0)
-const addAllOff = $derived(disabled || movable('available', allValues).length === 0)
-const removeOff = $derived(disabled || movable('chosen', chosenSelection).length === 0)
-const removeAllOff = $derived(disabled || movable('chosen', allValues).length === 0)
+const addOff = $derived(isDisabled || movable('available', availableSelection).length === 0)
+const addAllOff = $derived(isDisabled || movable('available', allValues).length === 0)
+const removeOff = $derived(isDisabled || movable('chosen', chosenSelection).length === 0)
+const removeAllOff = $derived(isDisabled || movable('chosen', allValues).length === 0)
 const listOf = $derived(
   (side: 'available' | 'chosen'): HTMLElement | null =>
     (
@@ -301,7 +305,7 @@ const effect2 = () => {
       value: chosenOptions.map((option) => option.value),
       available: choicesOf(availableOptions),
       chosen: choicesOf(chosenOptions),
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
     }),
     actions: {
@@ -316,6 +320,26 @@ const effect2 = () => {
 }
 watchEffect(effect2)
 onDestroy(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
+  const ran =
+    (first,
+    followForm(() => root, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (first.length !== chosen.length || first.some((choice) => !chosen.includes(choice))) {
+          own = [...first]
+          onChange?.([...first])
+        }
+      },
+    }))
+  release3 = () => {
+    ran()
+  }
+}
+watchEffect(effect3)
+onDestroy(() => release3?.())
 </script>
 
 {@render joined.start?.()
@@ -329,7 +353,7 @@ onDestroy(() => release2?.())
     aria-labelledby={ariaLabelledby}
     aria-describedby={ariaDescribedby}
     data-invalid={(invalid) ? '' : undefined}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-required={(ariaRequired === true) ? '' : undefined}
     data-member="transfer-list"
     ><div class={styles.layout}
@@ -347,7 +371,7 @@ onDestroy(() => release2?.())
             multiple={true}
             options={availableEntries}
             value={availableSelection}
-            {disabled}
+            disabled={isDisabled}
             invalid={false}
             aria-required={undefined}
             aria-labelledby={`${uid}-available-title ${uid}-available-count`}
@@ -411,7 +435,7 @@ onDestroy(() => release2?.())
             multiple={true}
             options={chosenEntries}
             value={chosenSelection}
-            {disabled}
+            disabled={isDisabled}
             {invalid}
             aria-required={ariaRequired}
             aria-labelledby={`${uid}-chosen-title ${uid}-chosen-count`}
@@ -423,7 +447,7 @@ onDestroy(() => release2?.())
     ><span class={styles.status} role="status">{announcement}</span
     >{#if name !== undefined
       }{#each chosenOptions as option (option.value)
-        }<input type="hidden" {name} value={option.value} disabled={disabled || undefined}
+        }<input type="hidden" {name} value={option.value} disabled={isDisabled || undefined}
       />{/each
     }{/if
   }</div
