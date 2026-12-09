@@ -75,6 +75,7 @@ object Pairings {
 /* The emitted screens bind their words through these names. */
 typealias SignInWords = Words.SignIn
 typealias LibraryWords = Words.Library
+typealias AccountsWords = Words.Accounts
 typealias SegmentsWords = Words.Segments
 typealias AnnotationsWords = Words.Annotations
 typealias SettingsWords = Words.Settings

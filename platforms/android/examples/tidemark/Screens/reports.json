@@ -1,0 +1,493 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ReportsScreen",
+  "purpose": "The library: every saved report, found by name, kind, folder, tag or maker, and from each row what can be done with it, a page at a time.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "SelectOption",
+      "SelectOptionGroup",
+      "MultiSelectOption",
+      "TreeItem",
+      "MenuEntry",
+      "EmptyStateProps",
+      "FilterResultCount",
+      "FilterBarMessages"
+    ],
+    "./model": [
+      "ReportRow"
+    ],
+    "./words": [
+      "LibraryWords"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "LibraryWords",
+      "doc": "The screen's words, from `Words.Library`."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "newMenu",
+      "type": "MenuEntry[]",
+      "doc": "One entry for each kind of report, each opening a new one."
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "kindOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "kind",
+      "type": "string | null"
+    },
+    {
+      "name": "onKindChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "folders",
+      "type": "TreeItem[]",
+      "doc": "The folders as a tree, each level in name order."
+    },
+    {
+      "name": "folder",
+      "type": "string | null"
+    },
+    {
+      "name": "folderName",
+      "type": "string | undefined",
+      "doc": "The chosen folder's path, which the closed field shows."
+    },
+    {
+      "name": "onFolderChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "tagOptions",
+      "type": "MultiSelectOption[]"
+    },
+    {
+      "name": "tags",
+      "type": "string[]"
+    },
+    {
+      "name": "onTagsChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "ownerOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "owner",
+      "type": "string | null"
+    },
+    {
+      "name": "onOwnerChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "pinnedOnly",
+      "type": "boolean"
+    },
+    {
+      "name": "onPinnedOnlyChange",
+      "type": "(value: boolean) => void"
+    },
+    {
+      "name": "isFiltered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void"
+    },
+    {
+      "name": "resultCount",
+      "type": "FilterResultCount"
+    },
+    {
+      "name": "filterMessages",
+      "type": "FilterBarMessages"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "No reports yet, or none that match, with the way out of each."
+    },
+    {
+      "name": "rows",
+      "type": "ReportRow[]",
+      "doc": "The page of reports shown."
+    },
+    {
+      "name": "onOpen",
+      "type": "(reportId: string) => void"
+    },
+    {
+      "name": "page",
+      "type": "number"
+    },
+    {
+      "name": "pageCount",
+      "type": "number"
+    },
+    {
+      "name": "hasPages",
+      "type": "boolean"
+    },
+    {
+      "name": "onPageChange",
+      "type": "(page: number) => void"
+    },
+    {
+      "name": "deleteOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onDeleteOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "deleteTitle",
+      "type": "string"
+    },
+    {
+      "name": "onDelete",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.TITLE"
+      },
+      "description": {
+        "$": "words.DESCRIPTION"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Menu",
+        "props": {
+          "items": {
+            "$": "newMenu"
+          },
+          "align": "end",
+          "trigger": {
+            "component": "Button",
+            "props": {
+              "label": {
+                "$": "words.NEW"
+              },
+              "icon": "add",
+              "trailingIcon": "down",
+              "size": "sm"
+            }
+          }
+        }
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "fold": "narrow",
+          "isFiltered": {
+            "$": "isFiltered"
+          },
+          "onClear": {
+            "$": "onClear"
+          },
+          "resultCount": {
+            "$": "resultCount"
+          },
+          "messages": {
+            "$": "filterMessages"
+          },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              },
+              "placeholder": {
+                "$": "words.SEARCH_PLACEHOLDER"
+              },
+              "aria-label": {
+                "$": "words.SEARCH"
+              },
+              "size": "sm"
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.KIND"
+              },
+              "options": {
+                "$": "kindOptions"
+              },
+              "emptyOption": {
+                "$": "words.ANY_KIND"
+              },
+              "value": {
+                "$": "kind"
+              },
+              "onChange": {
+                "$": "onKindChange"
+              },
+              "size": "sm"
+            }
+          },
+          {
+            "component": "TreeSelect",
+            "props": {
+              "label": {
+                "$": "words.FOLDER_LABEL"
+              },
+              "aria-label": {
+                "$": "words.FOLDER"
+              },
+              "items": {
+                "$": "folders"
+              },
+              "emptyOption": {
+                "$": "words.ANY_FOLDER"
+              },
+              "value": {
+                "$": "folder"
+              },
+              "valueLabel": {
+                "$": "folderName"
+              },
+              "onChange": {
+                "$": "onFolderChange"
+              },
+              "size": "sm"
+            }
+          },
+          {
+            "component": "MultiSelect",
+            "props": {
+              "aria-label": {
+                "$": "words.TAGS"
+              },
+              "placeholder": {
+                "$": "words.ANY_TAG"
+              },
+              "options": {
+                "$": "tagOptions"
+              },
+              "value": {
+                "$": "tags"
+              },
+              "onChange": {
+                "$": "onTagsChange"
+              },
+              "size": "sm"
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.OWNER"
+              },
+              "options": {
+                "$": "ownerOptions"
+              },
+              "emptyOption": {
+                "$": "words.ANYONE"
+              },
+              "value": {
+                "$": "owner"
+              },
+              "onChange": {
+                "$": "onOwnerChange"
+              },
+              "size": "sm"
+            }
+          },
+          {
+            "component": "Switch",
+            "props": {
+              "label": {
+                "$": "words.PINNED_ONLY"
+              },
+              "checked": {
+                "$": "pinnedOnly"
+              },
+              "onCheckedChange": {
+                "$": "onPinnedOnlyChange"
+              }
+            }
+          }
+        ]
+      },
+      "body": "bare"
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "List",
+            "props": {
+              "label": {
+                "$": "words.TABLE"
+              }
+            },
+            "children": [
+              {
+                "$each": "rows",
+                "as": "row",
+                "key": "id",
+                "element": {
+                  "component": "List.Item",
+                  "props": {
+                    "title": {
+                      "$": "row.name"
+                    },
+                    "description": {
+                      "$": "row.description"
+                    },
+                    "meta": {
+                      "$": "row.meta"
+                    },
+                    "onSelect": {
+                      "$": "onOpen",
+                      "with": [
+                        "row.id"
+                      ]
+                    },
+                    "leading": {
+                      "$when": "row.pinned",
+                      "cases": {
+                        "true": {
+                          "component": "Icon",
+                          "props": {
+                            "name": "pinned",
+                            "label": {
+                              "$": "words.PINNED"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "trailing": {
+                      "component": "Menu",
+                      "props": {
+                        "items": {
+                          "$": "row.menu"
+                        },
+                        "align": "end",
+                        "trigger": {
+                          "component": "Button",
+                          "props": {
+                            "label": {
+                              "$": "row.menuLabel"
+                            },
+                            "icon": "overflow",
+                            "iconOnly": true,
+                            "variant": "ghost",
+                            "tone": "neutral",
+                            "size": "sm"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "$when": "hasPages",
+            "cases": {
+              "true": {
+                "component": "Pagination",
+                "props": {
+                  "page": {
+                    "$": "page"
+                  },
+                  "pageCount": {
+                    "$": "pageCount"
+                  },
+                  "onPageChange": {
+                    "$": "onPageChange"
+                  },
+                  "label": {
+                    "$": "words.PAGES"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": {
+            "$": "deleteOpen"
+          },
+          "onOpenChange": {
+            "$": "onDeleteOpenChange"
+          },
+          "tone": "danger",
+          "title": {
+            "$": "deleteTitle"
+          },
+          "description": {
+            "$": "words.DELETE_BODY"
+          },
+          "confirmLabel": {
+            "$": "words.DELETE_CONFIRM"
+          },
+          "onConfirm": {
+            "$": "onDelete"
+          }
+        }
+      }
+    ]
+  }
+}
