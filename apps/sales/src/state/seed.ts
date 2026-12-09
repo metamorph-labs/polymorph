@@ -134,7 +134,7 @@ export function seedState(now: number, stream = STREAM): AppState {
     named.set(account, made + 1)
     const round = Math.floor(made / PRODUCTS.length)
     const product = PRODUCTS[(made + account.length) % PRODUCTS.length] as string
-    return `${account}: ${product}${round === 0 ? '' : `, phase ${round + 1}`}`
+    return `${account}: ${product}${round === 0 ? '' : `, round ${round + 1}`}`
   }
 
   reps.forEach((rep, repIndex) => {

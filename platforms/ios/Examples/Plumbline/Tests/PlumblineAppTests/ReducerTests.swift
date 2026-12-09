@@ -78,7 +78,7 @@ final class ReducerTests: XCTestCase {
   func testEditingADealKeepsItsHistory() throws {
     let before = try XCTUnwrap(state.deal(showcase))
     let draft = DealDraft(
-      name: "Fjordline Cargo: Network rollout, phase 1", accountId: before.accountId,
+      name: "Fjordline Cargo: Network rollout, round 1", accountId: before.accountId,
       ownerId: before.ownerId, value: 200_000, stage: before.stage, forecast: .commit,
       close: before.close, source: before.source, nextStep: before.nextStep,
       nextStepDay: before.nextStepDay)
