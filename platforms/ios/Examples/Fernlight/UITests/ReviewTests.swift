@@ -31,13 +31,18 @@ final class ReviewTests: XCTestCase {
     }
   }
 
-  /// Shoots the screen, then swipes up until it stops moving, eight times at most.
+  /// Shoots the screen, then drags up until it stops moving, ten times at most. The drag runs
+  /// near the leading edge, where no slider, player or editor takes it.
   @MainActor
   private func walk(_ app: XCUIApplication, _ name: String) {
     Output.shoot("\(name)-0")
     var last = XCUIScreen.main.screenshot().pngRepresentation
-    for step in 1...8 {
-      app.swipeUp(velocity: .slow)
+    for step in 1...10 {
+      let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.8))
+      start.press(
+        forDuration: 0.05,
+        thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.3)),
+        withVelocity: .slow, thenHoldForDuration: 0.3)
       sleep(1)
       let next = XCUIScreen.main.screenshot().pngRepresentation
       if next == last { break }

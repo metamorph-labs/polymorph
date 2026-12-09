@@ -262,41 +262,57 @@ struct PictureCard: View {
   var body: some View {
     let words = Words.Library.self
     PMContextMenu(entries: entries) {
-      PMCard(
-        title: picture.name, description: meta,
-        leading: {
+      // No `href`: a linked card's link covers its trailing part, and the Menu and the Checkbox
+      // must take their own presses. The picture and the name open it, as on the web.
+      PMCard(media: { picturePart }) { body(words) }
+    }
+  }
+
+  private var picturePart: some View {
+    let open: (() -> Void)? = picture.isDeleted ? nil : press
+    return PMImage(
+      src: app.src(picture), alt: picture.alt, aspectRatio: 4.0 / 3, fit: .cover, onClick: open)
+  }
+
+  private func body(_ words: Words.Library.Type) -> some View {
+    PMStack(gap: .s2) {
+      PMInline(gap: .s2, align: .center, justify: .between) {
+        PMInline(gap: .s2, align: .center) {
           if selecting {
             PMCheckbox(
               checked: selected ? .checked : .unchecked,
               onCheckedChange: { onSelectedChange($0 == .checked) },
               ariaLabel: words.selectOne(picture.name))
           }
-        },
-        trailing: {
-          PMMenu(
-            trigger: {
-              PMButton(
-                label: words.more(picture.name), appearance: .ghostNeutral, size: .sm,
-                icon: .overflow, iconOnly: true)
-            }, items: entries)
-        },
-        href: "/photos/\(picture.id)", label: picture.name,
-        onNavigate: { _ in
-          if selecting { onSelectedChange(!selected) } else { app.router.open(.photo(picture.id)) }
-        },
-        media: {
-          PMImage(src: app.src(picture), alt: picture.alt, aspectRatio: 4.0 / 3, fit: .cover)
+          if picture.isDeleted {
+            PMText(picture.name)
+          } else {
+            PMLink(
+              picture.name, href: "/photos/\(picture.id)", onNavigate: { _ in press() },
+              variant: .standalone)
+          }
         }
-      ) {
-        if !badges.isEmpty {
-          PMInline(gap: .s2, wrap: true) {
-            ForEach(badges, id: \.0) { badge in
-              PMBadge(badge.0, tone: badge.1, icon: badge.2)
-            }
+        PMMenu(
+          trigger: {
+            PMButton(
+              label: words.more(picture.name), appearance: .ghostNeutral, size: .sm,
+              icon: .overflow, iconOnly: true)
+          }, items: entries)
+      }
+      PMText(meta, size: .sm, tone: .secondary)
+      if !badges.isEmpty {
+        PMInline(gap: .s2, wrap: true) {
+          ForEach(badges, id: \.0) { badge in
+            PMBadge(badge.0, tone: badge.1, icon: badge.2)
           }
         }
       }
     }
+  }
+
+  /// Opens the picture, or while selecting adds it to the selection or takes it out.
+  private func press() {
+    if selecting { onSelectedChange(!selected) } else { app.router.open(.photo(picture.id)) }
   }
 
   /// The card's line: its album and when it was added.

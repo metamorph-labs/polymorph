@@ -64,8 +64,11 @@ enum Output {
 
 extension XCUIElement {
   @discardableResult
-  func waited(_ seconds: TimeInterval = 8, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
-    XCTAssertTrue(waitForExistence(timeout: seconds), "\(self) did not appear", file: file, line: line)
+  func waited(_ seconds: TimeInterval = 8, file: StaticString = #filePath, line: UInt = #line)
+    -> XCUIElement
+  {
+    XCTAssertTrue(
+      waitForExistence(timeout: seconds), "\(self) did not appear", file: file, line: line)
     return self
   }
 }
@@ -101,6 +104,9 @@ enum Audit {
     // Stat's loading Skeleton, the one placeholder a Dashboard's loading stat names, is measured
     // as a control.
     Known(kind: .hitRegion, label: "Loading"),
+    // NumberInput publishes its text field at the height of its text, inside the 44-point box
+    // that takes the press.
+    Known(kind: .hitRegion, label: "Episode number"),
   ]
 
   @MainActor
@@ -125,10 +131,12 @@ enum Audit {
         let unplaced = issue.auditType == .elementDetection && issue.element == nil
         // The keyboard is the system's, and its own keys are not the app's to name.
         let onKeyboard = keyboard.map { frame.isEmpty || $0.intersects(frame) } ?? false
-        let listed = unplaced || onKeyboard || known.contains { known in
-          issue.auditType == known.kind
-            && label.range(of: "^(\(known.label))$", options: .regularExpression) != nil
-        }
+        let listed =
+          unplaced || onKeyboard
+          || known.contains { known in
+            issue.auditType == known.kind
+              && label.range(of: "^(\(known.label))$", options: .regularExpression) != nil
+          }
         if !listed { unlisted.append(text) }
         return true
       }
@@ -140,7 +148,8 @@ enum Audit {
     let before = test.continueAfterFailure
     test.continueAfterFailure = true
     XCTAssertEqual(
-      unlisted, [], "the audit of \(name) reports an issue outside the list", file: file, line: line)
+      unlisted, [], "the audit of \(name) reports an issue outside the list", file: file, line: line
+    )
     test.continueAfterFailure = before
   }
 }

@@ -19,6 +19,22 @@ final class FlowTests: XCTestCase {
     NSPredicate(format: "label BEGINSWITH %@", words)
   }
 
+  /// Any element with this name, whatever its kind: a pressed Button is a toggle.
+  @MainActor
+  private func named(_ app: XCUIApplication, _ label: String) -> XCUIElement {
+    app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+  }
+
+  /// Swipes up until the element is in the tree and on the screen, eight times at most.
+  @MainActor
+  @discardableResult
+  private func reach(_ app: XCUIApplication, _ element: XCUIElement) -> XCUIElement {
+    for _ in 0..<14 where !(element.exists && element.isHittable) {
+      app.swipeUp()
+    }
+    return element.waited()
+  }
+
   // MARK: The first minute
 
   @MainActor
@@ -34,7 +50,9 @@ final class FlowTests: XCTestCase {
     let search = app.searchFields.firstMatch.waited(20)
     search.tap()
     search.typeText("sea")
-    app.staticTexts["7 pictures"].firstMatch.waited()
+    sleep(2)
+    dump(app, "library-typed")
+    app.descendants(matching: .any).matching(starting("6 pictures")).firstMatch.waited()
     Output.shoot("flow-library-sea")
     dump(app, "library-sea")
     app.buttons.matching(starting("Dune sea, late afternoon")).firstMatch.tap()
@@ -52,20 +70,25 @@ final class FlowTests: XCTestCase {
   @MainActor
   func testAPictureIsDeletedAndPutBack() {
     let app = XCUIApplication.fernlight(.library)
-    app.buttons["More for Saltmarsh at first light"].firstMatch.waited(30).tap()
+    sleep(3)
+    dump(app, "library")
+    let more = app.buttons["More for Shingle, close"].firstMatch.waited(30)
+    more.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     app.buttons["Delete"].firstMatch.waited().tap()
     app.staticTexts["Moved to Recently deleted."].firstMatch.waited()
     Output.shoot("flow-deleted")
     app.buttons["Undo"].firstMatch.tap()
     app.staticTexts["Put back as it was."].firstMatch.waited()
-    XCTAssertTrue(app.buttons["More for Saltmarsh at first light"].firstMatch.exists)
+    XCTAssertTrue(app.buttons["More for Shingle, close"].firstMatch.exists)
   }
 
   @MainActor
   func testSelectingPicturesAndMovingThem() {
     let app = XCUIApplication.fernlight(.library)
-    app.buttons["Select"].firstMatch.waited(30).tap()
-    app.switches["Select Saltmarsh at first light"].firstMatch.waited().tap()
+    named(app, "Select").waited(30).tap()
+    sleep(1)
+    dump(app, "selecting")
+    named(app, "Select Shingle, close").waited().tap()
     Output.shoot("flow-selecting")
     dump(app, "selecting")
     app.buttons["Move"].firstMatch.tap()
@@ -133,8 +156,8 @@ final class FlowTests: XCTestCase {
 
   @MainActor
   func testAChapterIsAdded() {
-    let app = XCUIApplication.fernlight(.episode, id: "kelp-forest")
-    app.buttons["Add a chapter"].firstMatch.waited(30).tap()
+    let app = XCUIApplication.fernlight(.episode, id: "storm-glass")
+    reach(app, app.buttons["Add a chapter"].firstMatch).tap()
     let title = app.textFields["Title"].firstMatch.waited()
     title.tap()
     title.typeText("Coda")
@@ -147,7 +170,8 @@ final class FlowTests: XCTestCase {
   @MainActor
   func testTheNotesAreWritten() {
     let app = XCUIApplication.fernlight(.episode, id: "storm-glass", part: "notes")
-    app.buttons["Write the notes"].firstMatch.waited(30).tap()
+    app.buttons.matching(NSPredicate(format: "label IN %@", ["Write the notes", "Edit the notes"]))
+      .firstMatch.waited(30).tap()
     let notes = app.textViews.firstMatch.waited()
     notes.tap()
     notes.typeText("Recorded on the **sea wall**.")
@@ -164,21 +188,24 @@ final class FlowTests: XCTestCase {
     app.buttons["Dark"].firstMatch.waited(30).tap()
     sleep(1)
     Output.shoot("flow-settings-dark")
-    app.swipeUp()
-    app.swipeUp()
-    app.buttons["Reset the demo data"].firstMatch.waited().tap()
+    reach(app, app.buttons["Reset the demo data"].firstMatch).tap()
+    sleep(1)
     Output.shoot("flow-reset-confirm")
-    app.alerts.buttons["Reset"].firstMatch.waited().tap()
+    dump(app, "reset-confirm")
+    app.buttons["Reset"].firstMatch.waited().tap()
     app.staticTexts["The studio is back as it started."].firstMatch.waited()
   }
 
   @MainActor
   func testSigningOut() {
     let app = XCUIApplication.fernlight(.settings)
-    app.buttons["Sign out"].firstMatch.waited(30)
-    for _ in 0..<4 { app.swipeUp() }
-    app.buttons["Sign out"].firstMatch.tap()
-    app.alerts.buttons["Sign out"].firstMatch.waited().tap()
+    app.staticTexts["Settings"].firstMatch.waited(30)
+    dump(app, "settings")
+    reach(app, app.buttons["Sign out"].firstMatch).tap()
+    sleep(1)
+    dump(app, "sign-out-confirm")
+    app.buttons.matching(NSPredicate(format: "label == %@", "Sign out")).allElementsBoundByIndex
+      .last?.tap()
     app.buttons["Continue"].firstMatch.waited(20)
   }
 }

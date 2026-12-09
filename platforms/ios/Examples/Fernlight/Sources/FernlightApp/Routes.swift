@@ -37,7 +37,10 @@ struct SignInRoute: View {
 /// One person of the team, as Settings lists them.
 struct TeamRow: Hashable, Identifiable {
   var id: String
+  /// The name the avatar's initials come from.
   var name: String
+  /// The row's label: the name, with "(You)" for the person signed in.
+  var label: String
   var about: String
 }
 
@@ -77,7 +80,8 @@ struct SettingsRoute: View {
         team: app.people.map { person in
           TeamRow(
             id: person.id,
-            name: person.id == app.meId ? "\(person.name) (\(words.you))" : person.name,
+            name: person.name,
+            label: person.id == app.meId ? "\(person.name) (\(words.you))" : person.name,
             about: "\(person.role). \(words.joined(Format.day(person.joined)))")
         },
         kept: words.kept(

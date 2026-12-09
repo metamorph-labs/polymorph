@@ -264,7 +264,7 @@ struct SettingsView: View {
                   ForEach(model.team, id: \.id) { person in
                     PMSettingsRow(
                       props: .init(
-                        label: person.name,
+                        label: person.label,
                         control: AnyView(PMAvatar(props: .init(name: person.name, size: .sm))),
                         description: person.about
                       )

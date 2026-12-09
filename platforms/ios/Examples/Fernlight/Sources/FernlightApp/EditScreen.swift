@@ -52,23 +52,6 @@ struct EditScreen: View {
       aside: {
         PMStack(gap: .s4) {
           PMCard {
-            PMStack(gap: .s5) {
-              PMChoiceCard(
-                options: [
-                  PMChoiceCardOption(
-                    value: "version", label: words.version, description: words.versionAbout),
-                  PMChoiceCardOption(
-                    value: "copy", label: words.copy, description: words.copyAbout),
-                ],
-                label: words.saveAs, value: mode, onChange: { saveAs = $0 }, columns: .columns1)
-              PMFormField(label: words.size, description: words.sizeHelp) {
-                PMSelect(
-                  options: [1080, 1600, 2400].map { option(String($0), Words.Settings.pixels($0)) },
-                  value: String(edge), onChange: { size = $0.flatMap { Int($0) } })
-              }
-            }
-          }
-          PMCard {
             PMCollapsible(label: words.guide, defaultOpen: true) {
               PMStack(gap: .s3) {
                 PMText(words.guideBody, size: .sm, tone: .secondary)
@@ -82,6 +65,20 @@ struct EditScreen: View {
       PMStack(gap: .s5) {
         if failed {
           PMAlert(words.failed, tone: .danger, onDismiss: { failed = false })
+        }
+        // On a phone the aside comes after the editor, so what Save makes is chosen above it.
+        PMChoiceCard(
+          options: [
+            PMChoiceCardOption(
+              value: "version", label: words.version, description: words.versionAbout),
+            PMChoiceCardOption(
+              value: "copy", label: words.copy, description: words.copyAbout),
+          ],
+          label: words.saveAs, value: mode, onChange: { saveAs = $0 }, columns: .columns1)
+        PMFormField(label: words.size, description: words.sizeHelp) {
+          PMSelect(
+            options: [1080, 1600, 2400].map { option(String($0), Words.Settings.pixels($0)) },
+            value: String(edge), onChange: { size = $0.flatMap { Int($0) } })
         }
         PMFormField(label: words.crop, description: words.cropHelp) {
           PMSelect(
