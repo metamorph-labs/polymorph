@@ -98,9 +98,9 @@ const invalid = $derived(
     ? invalidOwn
     : (joined.passed['invalid'] as typeof invalidOwn),
 )
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state(value ?? defaultValue ?? null)
-let fieldsetDisabled = $state(false)
 const dots = refList()
 let group = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
@@ -159,12 +159,17 @@ onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => group, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      api.value !== first && (first === null ? api.clearValue() : api.setValue(first))
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => group, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (api.value !== first) {
+          if (first === null) api.clearValue()
+          else api.setValue(first)
+        }
+      },
+    }))
   release2 = () => {
     ran()
   }

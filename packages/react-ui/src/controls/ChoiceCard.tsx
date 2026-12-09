@@ -107,7 +107,8 @@ export function ChoiceCard(props: ChoiceCardProps) {
 
   // The multiple mode's checked values as the member last drew or reported them. A toggle builds
   // on them, not on `multipleCurrent`, which changes only at the next draw, so two toggles in one
-  // event (a form's reset, below) each see the other's change.
+  // event each see the other's change. A form's reset is such an event: Radix puts back each box
+  // that changed, one toggle per box, and without this the last toggle would undo the others.
   const latestMultiple = useRef(multipleCurrent)
   useLayoutEffect(() => {
     latestMultiple.current = multipleCurrent
@@ -122,18 +123,10 @@ export function ChoiceCard(props: ChoiceCardProps) {
     if (props.mode === 'multiple') props.onChange?.(next)
   }
 
-  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). In the single
-  // mode, Radix's radio group puts the first value back when the form resets, through
-  // `onValueChange`. In the multiple mode, the reset here puts back the values the cards were
-  // drawn with. Radix also puts back each box that changed, in the same event, by toggling it to
-  // its first state, and this reset runs first, so each of those toggles reports nothing.
-  const [firstMultiple] = useState(
-    props.mode === 'multiple' ? (props.value ?? props.defaultValue ?? []) : [],
-  )
-  const disabled =
-    useFormControl(rootRef, () => {
-      if (props.mode === 'multiple') commitMultiple(firstMultiple)
-    }) || disabledProp
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). Radix puts the
+  // first value back when the form resets: the radio group's through `onValueChange`, and each
+  // box that changed through `toggle`, so the multiple mode reports one change for each box.
+  const disabled = useFormControl(rootRef) || disabledProp
 
   /**
    * An agent's choice, by ids in both modes. Single takes exactly one id, because the choice

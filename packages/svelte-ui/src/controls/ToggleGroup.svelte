@@ -81,9 +81,9 @@ const label = $derived(
 )
 // svelte-ignore state_referenced_locally
 let own = $state(defaultValue ?? [])
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state(value ?? defaultValue ?? [])
-let fieldsetDisabled = $state(false)
 let root = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const current = $derived(value ?? own)
@@ -141,12 +141,14 @@ onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => root, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      commit(first)
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => root, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        commit(first)
+      },
+    }))
   release2 = () => {
     ran()
   }

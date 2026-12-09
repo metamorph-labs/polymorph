@@ -51,8 +51,8 @@ defineOptions({ name: 'ToggleGroup', inheritAttrs: false })
 const props = withDefaults(defineProps<ToggleGroupProps>(), { disabled: false, size: 'md' })
 const emit = defineEmits<{ change: [values: string[]] }>()
 const own = ref(props.defaultValue ?? [])
-const first = ref(props.value ?? props.defaultValue ?? [])
 const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? [])
 const root = useTemplateRef<HTMLElement>('root')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const current = computed(() => props.value ?? own.value)
@@ -117,12 +117,14 @@ onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => root.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      commit.value(first.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => root.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        commit.value(first.value)
+      },
+    }))
   release2 = () => {
     ran()
   }

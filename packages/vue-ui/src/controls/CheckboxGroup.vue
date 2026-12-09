@@ -58,8 +58,8 @@ const props = withDefaults(defineProps<CheckboxGroupProps>(), {
 const emit = defineEmits<{ change: [values: string[]] }>()
 const uid = useId()
 const mirror = ref(props.defaultValue ?? [])
-const first = ref(props.value ?? props.defaultValue ?? [])
 const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? [])
 const group = useTemplateRef<HTMLElement>('group')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const current = computed(() => props.value ?? mirror.value)
@@ -118,12 +118,14 @@ onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => group.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      commit.value(first.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => group.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        commit.value(first.value)
+      },
+    }))
   release2 = () => {
     ran()
   }

@@ -123,17 +123,9 @@ let singleMirror = $state(mode === 'single' ? (defaultValue as string | undefine
 let multipleMirror = $state(
   mode === 'multiple' ? ((defaultValue as string[] | undefined) ?? []) : [],
 )
-// svelte-ignore state_referenced_locally
-let firstChosen = $state(
-  mode === 'single' ? ((value ?? defaultValue) as string | undefined) : undefined,
-)
-// svelte-ignore state_referenced_locally
-let firstChecked = $state(
-  mode === 'multiple'
-    ? (((value ?? defaultValue) as string[] | undefined) ?? [])
-    : ([] as string[]),
-)
 let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? (mode === 'multiple' ? [] : undefined))
 const glyphs = refList()
 let grid = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
@@ -153,7 +145,7 @@ const select = $derived(
   (next: string | undefined) =>
     next !== chosen &&
     ((singleMirror = next),
-    (onChange as ((...args: any[]) => unknown) | undefined)?.(next ?? null),
+    (onChange as ((...args: any[]) => unknown) | undefined)?.((next ?? null) as string),
     true),
 )
 const commit = $derived((next: string[]) =>
@@ -232,12 +224,18 @@ onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => grid, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      mode === 'single' ? select(firstChosen) : commit(firstChecked)
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => grid, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (mode === 'single') {
+          select(first as string | undefined)
+        } else {
+          commit((first as string[] | undefined) ?? [])
+        }
+      },
+    }))
   release2 = () => {
     ran()
   }

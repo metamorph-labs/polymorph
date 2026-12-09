@@ -42,12 +42,13 @@ export default describeMember({
     },
     events: { onValueChange: { emit: 'change', payload: "details.value ?? ''" } },
   },
-  // What the group was drawn with, which a form's reset puts back: a value, or `null` for nothing
-  // chosen yet.
-  state: { first: 'value ?? defaultValue ?? null' },
+  // A form's reset puts back what the group was drawn with: a value, or `null` for nothing chosen
+  // yet.
   form: {
     on: 'group',
-    reset: 'api.value !== first && (first === null ? api.clearValue() : api.setValue(first))',
+    first: 'value ?? defaultValue ?? null',
+    reset:
+      'if (api.value !== first) { if (first === null) api.clearValue(); else api.setValue(first) }',
   },
   derived: {
     stop: 'api.value ?? options.find((option) => !(isDisabled || option.disabled === true))?.value',

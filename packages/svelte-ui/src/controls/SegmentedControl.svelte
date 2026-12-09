@@ -89,9 +89,9 @@ const lender = getContext<{ element?: () => Element | null | undefined } | undef
   'polymorph:borrowed',
 )
 setContext('polymorph:borrowed', undefined)
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state(value ?? defaultValue ?? options[0]?.value)
-let fieldsetDisabled = $state(false)
 let chip = $state<HTMLElement | null>(null)
 let track = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
@@ -151,12 +151,14 @@ onDestroy(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran = followForm(() => track, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      first !== undefined && first !== api.value && api.setValue(first)
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => track, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (first !== undefined && first !== api.value) api.setValue(first)
+      },
+    }))
   release4 = () => {
     ran()
   }

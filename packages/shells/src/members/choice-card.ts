@@ -157,12 +157,14 @@ export default describeMember({
   state: {
     singleMirror: "mode === 'single' ? (defaultValue as string | undefined) : undefined",
     multipleMirror: "mode === 'multiple' ? ((defaultValue as string[] | undefined) ?? []) : []",
-    // What the cards were drawn with, in the mode's own shape, which a form's reset puts back.
-    firstChosen: "mode === 'single' ? ((value ?? defaultValue) as string | undefined) : undefined",
-    firstChecked:
-      "mode === 'multiple' ? (((value ?? defaultValue) as string[] | undefined) ?? []) : ([] as string[])",
   },
-  form: { on: 'grid', reset: "mode === 'single' ? select(firstChosen) : commit(firstChecked)" },
+  // A form's reset puts back what the cards were drawn with, in the mode's own shape.
+  form: {
+    on: 'grid',
+    first: "value ?? defaultValue ?? (mode === 'multiple' ? [] : undefined)",
+    reset:
+      "if (mode === 'single') { select(first as string | undefined) } else { commit((first as string[] | undefined) ?? []) }",
+  },
   // A checked card's glyph stays through its exit, found by the value it marks.
   presence: {
     glyphPresent: {

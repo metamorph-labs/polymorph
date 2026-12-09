@@ -46,12 +46,12 @@ export default describeMember({
     },
     events: { onValueChange: { emit: 'change', payload: "details.value ?? ''" } },
   },
-  // What the control was drawn with, which a form's reset puts back. It is never empty, as the
-  // control is not.
-  state: { first: 'value ?? defaultValue ?? options[0]?.value' },
+  // A form's reset puts back what the control was drawn with. It is never empty, as the control
+  // is not.
   form: {
     on: 'track',
-    reset: 'first !== undefined && first !== api.value && api.setValue(first)',
+    first: 'value ?? defaultValue ?? options[0]?.value',
+    reset: 'if (first !== undefined && first !== api.value) api.setValue(first)',
   },
   derived: {
     stop: 'api.value ?? options.find((option) => !(isDisabled || option.disabled === true))?.value',

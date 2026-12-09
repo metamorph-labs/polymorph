@@ -75,15 +75,8 @@ const singleMirror = ref(
 const multipleMirror = ref(
   props.mode === 'multiple' ? ((props.defaultValue as string[] | undefined) ?? []) : [],
 )
-const firstChosen = ref(
-  props.mode === 'single' ? ((props.value ?? props.defaultValue) as string | undefined) : undefined,
-)
-const firstChecked = ref(
-  props.mode === 'multiple'
-    ? (((props.value ?? props.defaultValue) as string[] | undefined) ?? [])
-    : ([] as string[]),
-)
 const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? (props.mode === 'multiple' ? [] : undefined))
 const glyphs = useTemplateRef<HTMLElement[]>('glyphs')
 const grid = useTemplateRef<HTMLElement>('grid')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
@@ -108,7 +101,8 @@ const stop = computed(
 )
 const select = computed(
   () => (next: string | undefined) =>
-    next !== chosen.value && ((singleMirror.value = next), emit('change', next ?? null), true),
+    next !== chosen.value &&
+    ((singleMirror.value = next), emit('change', (next ?? null) as string), true),
 )
 const commit = computed(
   () => (next: string[]) =>
@@ -200,12 +194,18 @@ onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => grid.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      props.mode === 'single' ? select.value(firstChosen.value) : commit.value(firstChecked.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => grid.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (props.mode === 'single') {
+          select.value(first.value as string | undefined)
+        } else {
+          commit.value((first.value as string[] | undefined) ?? [])
+        }
+      },
+    }))
   release2 = () => {
     ran()
   }

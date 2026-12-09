@@ -58,12 +58,8 @@ export default describeMember({
   defaults: { orientation: lit('vertical'), invalid: 'false', disabled: 'false' },
   // Named by association, as RadioGroup: `<label for>` binds only to a labelable element.
   statics: { controlKind: lit('group') },
-  state: {
-    mirror: 'defaultValue ?? []',
-    // What the group was drawn with, which a form's reset puts back.
-    first: 'value ?? defaultValue ?? []',
-  },
-  form: { on: 'group', reset: 'commit(first)' },
+  state: { mirror: 'defaultValue ?? []' },
+  form: { on: 'group', first: 'value ?? defaultValue ?? []', reset: 'commit(first)' },
   derived: {
     current: 'value ?? mirror',
     // Sets the checked values and reports them. The same values report nothing.

@@ -76,8 +76,8 @@ export default function CheckboxGroup(given: CheckboxGroupProps): JSX.Element {
     const uid = createUniqueId()
     const group = elementRef<HTMLElement>()
     const mirror = createCell(props.defaultValue ?? [])
-    const first = createCell(props.value ?? props.defaultValue ?? [])
     const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? [])
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const current = createDerived(() => props.value ?? mirror.value)
     const commit = createDerived(
@@ -135,12 +135,14 @@ export default function CheckboxGroup(given: CheckboxGroupProps): JSX.Element {
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
-      const ran = followForm(() => group.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          commit.value(first.value)
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => group.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            commit.value(first.value)
+          },
+        }))
       release2 = () => {
         ran()
       }

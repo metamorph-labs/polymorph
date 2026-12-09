@@ -214,8 +214,8 @@ export class Checkbox {
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
   protected readonly shown = cell(() => 'confirm' as 'confirm' | 'indeterminate')
-  protected readonly first = cell(() => this.$p.checked ?? this.$p.defaultChecked ?? false)
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.checked ?? this.$p.defaultChecked ?? false)
   protected readonly box = elementRef<HTMLElement>()
   protected readonly indicator = elementRef<HTMLElement>()
   protected readonly isDisabled = derived(
@@ -576,12 +576,14 @@ export class Checkbox {
 
   private effect3(): void {
     this.release3?.()
-    const ran = followForm(() => this.box.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.api.value.setChecked(this.first.value)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.box.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.api.value.setChecked(this.first.value)
+        },
+      }))
     this.release3 = () => {
       ran()
     }

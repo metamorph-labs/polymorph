@@ -56,8 +56,8 @@ const props = withDefaults(defineProps<CheckboxProps>(), {
 const emit = defineEmits<{ checkedChange: [checked: CheckedState] }>()
 const uid = useId()
 const shown = ref('confirm' as 'confirm' | 'indeterminate')
-const first = ref(props.checked ?? props.defaultChecked ?? false)
 const fieldsetDisabled = ref(false)
+const first = ref(props.checked ?? props.defaultChecked ?? false)
 const box = useTemplateRef<HTMLElement>('box')
 const indicator = useTemplateRef<HTMLElement>('indicator')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
@@ -116,12 +116,14 @@ onBeforeUnmount(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran = followForm(() => box.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      api.value.setChecked(first.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => box.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        api.value.setChecked(first.value)
+      },
+    }))
   release3 = () => {
     ran()
   }

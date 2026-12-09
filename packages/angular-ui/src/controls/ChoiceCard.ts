@@ -301,17 +301,10 @@ export class ChoiceCard {
   protected readonly multipleMirror = cell(() =>
     this.$p.mode === 'multiple' ? ((this.$p.defaultValue as string[] | undefined) ?? []) : [],
   )
-  protected readonly firstChosen = cell(() =>
-    this.$p.mode === 'single'
-      ? ((this.$p.value ?? this.$p.defaultValue) as string | undefined)
-      : undefined,
-  )
-  protected readonly firstChecked = cell(() =>
-    this.$p.mode === 'multiple'
-      ? (((this.$p.value ?? this.$p.defaultValue) as string[] | undefined) ?? [])
-      : ([] as string[]),
-  )
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(
+    () => this.$p.value ?? this.$p.defaultValue ?? (this.$p.mode === 'multiple' ? [] : undefined),
+  )
   protected readonly glyphs = elementList<HTMLElement>()
   protected readonly grid = elementRef<HTMLElement>()
   protected readonly isDisabled = derived(
@@ -342,7 +335,7 @@ export class ChoiceCard {
     () => (next: string | undefined) =>
       next !== this.chosen.value &&
       ((this.singleMirror.value = next),
-      this.$.emit(this.onChange, 'onChange', next ?? null),
+      this.$.emit(this.onChange, 'onChange', (next ?? null) as string),
       true),
   )
   protected readonly commit = derived(
@@ -899,14 +892,18 @@ export class ChoiceCard {
 
   private effect2(): void {
     this.release2?.()
-    const ran = followForm(() => this.grid.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.$p.mode === 'single'
-          ? this.select.value(this.firstChosen.value)
-          : this.commit.value(this.firstChecked.value)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.grid.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (this.$p.mode === 'single') {
+            this.select.value(this.first.value as string | undefined)
+          } else {
+            this.commit.value((this.first.value as string[] | undefined) ?? [])
+          }
+        },
+      }))
     this.release2 = () => {
       ran()
     }

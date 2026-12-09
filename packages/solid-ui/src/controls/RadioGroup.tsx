@@ -69,8 +69,8 @@ export default function RadioGroup(given: RadioGroupProps): JSX.Element {
   const uid = createUniqueId()
   const dots = elementList<HTMLElement>()
   const group = elementRef<HTMLElement>()
-  const first = createCell(props.value ?? props.defaultValue ?? null)
   const fieldsetDisabled = createCell(false)
+  const first = createCell(props.value ?? props.defaultValue ?? null)
   const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const documentDirection = useDirection(() => group.value)
   const service = useMachine(
@@ -132,13 +132,17 @@ export default function RadioGroup(given: RadioGroupProps): JSX.Element {
   let release2: (() => void) | undefined
   const effect2 = () => {
     release2?.()
-    const ran = followForm(() => group.value, {
-      disabled: (held: boolean) => (fieldsetDisabled.value = held),
-      reset: () => {
-        api.value.value !== first.value &&
-          (first.value === null ? api.value.clearValue() : api.value.setValue(first.value))
-      },
-    })
+    const ran =
+      (first.value,
+      followForm(() => group.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          if (api.value.value !== first.value) {
+            if (first.value === null) api.value.clearValue()
+            else api.value.setValue(first.value)
+          }
+        },
+      }))
     release2 = () => {
       ran()
     }

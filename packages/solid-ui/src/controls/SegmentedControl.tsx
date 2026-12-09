@@ -91,8 +91,8 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
     const uid = createUniqueId()
     const chip = elementRef<HTMLElement>()
     const track = elementRef<HTMLElement>()
-    const first = createCell(props.value ?? props.defaultValue ?? props.options[0]?.value)
     const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? props.options[0]?.value)
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const documentDirection = useDirection(() => track.value)
     const service = useMachine(
@@ -161,14 +161,15 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
     let release4: (() => void) | undefined
     const effect4 = () => {
       release4?.()
-      const ran = followForm(() => track.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          first.value !== undefined &&
-            first.value !== api.value.value &&
-            api.value.setValue(first.value)
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => track.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (first.value !== undefined && first.value !== api.value.value)
+              api.value.setValue(first.value)
+          },
+        }))
       release4 = () => {
         ran()
       }

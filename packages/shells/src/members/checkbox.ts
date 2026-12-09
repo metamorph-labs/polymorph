@@ -94,12 +94,8 @@ export default describeMember({
   presence: { indicatorPresent: { open: 'api.checked || api.indeterminate', ref: 'indicator' } },
   // The glyph an unchecked box showed last, so its indicator fades out the dash as it fades out
   // the check.
-  state: {
-    shown: "'confirm' as 'confirm' | 'indeterminate'",
-    // What the box was drawn with, which a form's reset puts back.
-    first: 'checked ?? defaultChecked ?? false',
-  },
-  form: { on: 'box', reset: 'api.setChecked(first)' },
+  state: { shown: "'confirm' as 'confirm' | 'indeterminate'" },
+  form: { on: 'box', first: 'checked ?? defaultChecked ?? false', reset: 'api.setChecked(first)' },
   derived: {
     dataState: "api.indeterminate ? 'indeterminate' : api.checked ? 'checked' : 'unchecked'",
     glyph: "api.indeterminate ? 'indeterminate' : api.checked ? 'confirm' : shown",

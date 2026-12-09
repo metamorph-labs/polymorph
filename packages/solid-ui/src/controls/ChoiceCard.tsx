@@ -92,17 +92,10 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
     const multipleMirror = createCell(
       props.mode === 'multiple' ? ((props.defaultValue as string[] | undefined) ?? []) : [],
     )
-    const firstChosen = createCell(
-      props.mode === 'single'
-        ? ((props.value ?? props.defaultValue) as string | undefined)
-        : undefined,
-    )
-    const firstChecked = createCell(
-      props.mode === 'multiple'
-        ? (((props.value ?? props.defaultValue) as string[] | undefined) ?? [])
-        : ([] as string[]),
-    )
     const fieldsetDisabled = createCell(false)
+    const first = createCell(
+      props.value ?? props.defaultValue ?? (props.mode === 'multiple' ? [] : undefined),
+    )
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const chosen = createDerived(() =>
       props.mode === 'single'
@@ -130,7 +123,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
         next !== chosen.value &&
         ((singleMirror.value = next),
         (props.onChange as unknown as ((...args: unknown[]) => unknown) | undefined)?.(
-          next ?? null,
+          (next ?? null) as string,
         ),
         true),
     )
@@ -225,14 +218,18 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
-      const ran = followForm(() => grid.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          props.mode === 'single'
-            ? select.value(firstChosen.value)
-            : commit.value(firstChecked.value)
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => grid.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (props.mode === 'single') {
+              select.value(first.value as string | undefined)
+            } else {
+              commit.value((first.value as string[] | undefined) ?? [])
+            }
+          },
+        }))
       release2 = () => {
         ran()
       }

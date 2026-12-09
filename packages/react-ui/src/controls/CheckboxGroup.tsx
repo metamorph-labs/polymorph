@@ -81,8 +81,9 @@ export function CheckboxGroup({
   const generated = useId()
 
   // The checked values the group last drew or reported. A toggle builds on them, not on
-  // `current`, which changes only at the next draw, so two toggles in one event (a form's reset,
-  // below) each see the other's change.
+  // `current`, which changes only at the next draw, so two toggles in one event each see the
+  // other's change. A form's reset is such an event: Radix puts back each box that changed, one
+  // toggle per box, and without this the last toggle would undo the others.
   const latest = useRef(current)
   useLayoutEffect(() => {
     latest.current = current
@@ -108,13 +109,11 @@ export function CheckboxGroup({
     )
   }
 
-  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
-  // values the group was drawn with (`useFormControl`). Radix also puts back each box that
-  // changed, in the same event, by toggling it to its first state. The group's reset runs first,
-  // so each of those toggles finds its box already put back and reports nothing.
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). Radix puts each
+  // box's first value back when the form resets, through `toggle`, so the group reports one
+  // change for each box that changed.
   const rootRef = useRef<HTMLDivElement>(null)
-  const [first] = useState(value ?? defaultValue ?? [])
-  const disabled = useFormControl(rootRef, () => commit(first)) || disabledProp
+  const disabled = useFormControl(rootRef) || disabledProp
 
   // An agent's choice sets the whole selection of the enabled options, built from `options` in
   // options order as a person's toggle is. A disabled option keeps what it holds, because a

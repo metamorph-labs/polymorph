@@ -72,8 +72,8 @@ export default function ToggleGroup(given: ToggleGroupProps): JSX.Element {
   return scope(() => {
     const root = elementRef<HTMLElement>()
     const own = createCell(props.defaultValue ?? [])
-    const first = createCell(props.value ?? props.defaultValue ?? [])
     const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? [])
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const current = createDerived(() => props.value ?? own.value)
     const commit = createDerived(
@@ -137,12 +137,14 @@ export default function ToggleGroup(given: ToggleGroupProps): JSX.Element {
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
-      const ran = followForm(() => root.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          commit.value(first.value)
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => root.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            commit.value(first.value)
+          },
+        }))
       release2 = () => {
         ran()
       }

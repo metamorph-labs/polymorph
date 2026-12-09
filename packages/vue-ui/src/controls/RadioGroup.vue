@@ -54,8 +54,8 @@ const props = withDefaults(defineProps<RadioGroupProps>(), {
 })
 const emit = defineEmits<{ change: [value: string] }>()
 const uid = useId()
-const first = ref(props.value ?? props.defaultValue ?? null)
 const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? null)
 const dots = useTemplateRef<HTMLElement[]>('dots')
 const group = useTemplateRef<HTMLElement>('group')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
@@ -118,13 +118,17 @@ onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => group.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      api.value.value !== first.value &&
-        (first.value === null ? api.value.clearValue() : api.value.setValue(first.value))
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => group.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (api.value.value !== first.value) {
+          if (first.value === null) api.value.clearValue()
+          else api.value.setValue(first.value)
+        }
+      },
+    }))
   release2 = () => {
     ran()
   }

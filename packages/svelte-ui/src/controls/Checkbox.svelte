@@ -101,9 +101,9 @@ const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
 let shown = $state('confirm' as 'confirm' | 'indeterminate')
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state(checked ?? defaultChecked ?? false)
-let fieldsetDisabled = $state(false)
 let box = $state<HTMLElement | null>(null)
 let indicator = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
@@ -157,12 +157,14 @@ onDestroy(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran = followForm(() => box, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      api.setChecked(first)
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => box, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        api.setChecked(first)
+      },
+    }))
   release3 = () => {
     ran()
   }

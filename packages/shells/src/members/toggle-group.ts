@@ -41,12 +41,8 @@ export default describeMember({
     ToggleGroupOption: '{ value: string; label: string; icon?: IconRole; disabled?: boolean }',
   },
   defaults: { size: lit('md'), disabled: 'false' },
-  state: {
-    own: 'defaultValue ?? []',
-    // What the group was drawn with, which a form's reset puts back.
-    first: 'value ?? defaultValue ?? []',
-  },
-  form: { on: 'root', reset: 'commit(first)' },
+  state: { own: 'defaultValue ?? []' },
+  form: { on: 'root', first: 'value ?? defaultValue ?? []', reset: 'commit(first)' },
   derived: {
     current: 'value ?? own',
     // Sets the values that are on and reports them. The same values report nothing.

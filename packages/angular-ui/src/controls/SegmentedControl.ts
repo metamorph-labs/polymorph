@@ -183,10 +183,10 @@ export class SegmentedControl {
   protected readonly lent = lentIdentity()
   protected readonly lender = lenderHolder()
   protected readonly uid = uniqueId()
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly first = cell(
     () => this.$p.value ?? this.$p.defaultValue ?? this.$p.options[0]?.value,
   )
-  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly chip = elementRef<HTMLElement>()
   protected readonly track = elementRef<HTMLElement>()
   protected readonly isDisabled = derived(
@@ -404,14 +404,15 @@ export class SegmentedControl {
 
   private effect4(): void {
     this.release4?.()
-    const ran = followForm(() => this.track.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.first.value !== undefined &&
-          this.first.value !== this.api.value.value &&
-          this.api.value.setValue(this.first.value)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.track.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (this.first.value !== undefined && this.first.value !== this.api.value.value)
+            this.api.value.setValue(this.first.value)
+        },
+      }))
     this.release4 = () => {
       ran()
     }

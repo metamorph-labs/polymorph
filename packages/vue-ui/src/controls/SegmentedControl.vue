@@ -79,8 +79,8 @@ const lender = inject<{ element?: () => Element | null | undefined } | undefined
   undefined,
 )
 provide('polymorph:borrowed', undefined)
-const first = ref(props.value ?? props.defaultValue ?? props.options[0]?.value)
 const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? props.options[0]?.value)
 const chip = useTemplateRef<HTMLElement>('chip')
 const track = useTemplateRef<HTMLElement>('track')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
@@ -147,14 +147,15 @@ onBeforeUnmount(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran = followForm(() => track.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      first.value !== undefined &&
-        first.value !== api.value.value &&
-        api.value.setValue(first.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => track.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (first.value !== undefined && first.value !== api.value.value)
+          api.value.setValue(first.value)
+      },
+    }))
   release4 = () => {
     ran()
   }

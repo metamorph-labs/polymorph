@@ -69,8 +69,8 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
     const box = elementRef<HTMLElement>()
     const indicator = elementRef<HTMLElement>()
     const shown = createCell('confirm' as 'confirm' | 'indeterminate')
-    const first = createCell(props.checked ?? props.defaultChecked ?? false)
     const fieldsetDisabled = createCell(false)
+    const first = createCell(props.checked ?? props.defaultChecked ?? false)
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const documentDirection = useDirection(() => box.value)
     const service = useMachine(
@@ -134,12 +134,14 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
     let release3: (() => void) | undefined
     const effect3 = () => {
       release3?.()
-      const ran = followForm(() => box.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          api.value.setChecked(first.value)
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => box.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            api.value.setChecked(first.value)
+          },
+        }))
       release3 = () => {
         ran()
       }
