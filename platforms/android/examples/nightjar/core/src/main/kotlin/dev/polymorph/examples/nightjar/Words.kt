@@ -259,7 +259,9 @@ object Words {
         "config.viewed" to "read a configuration",
     )
 
-    fun auditSentence(name: String, action: String) = "$name ${AUDIT_ACTION[action] ?: action}"
+    fun auditAction(action: String) = AUDIT_ACTION[action] ?: action
+
+    fun auditSentence(name: String, action: String) = "$name ${auditAction(action)}"
 
     object Logs {
         const val TITLE = "Logs"
@@ -821,6 +823,11 @@ object Words {
         const val OPEN_TARGET = "Open it"
         const val RECORD = "The record as stored"
         fun recordLabel(id: String) = "Stored record of entry $id"
+        const val CLEAR = "Clear filters"
+        const val NEWER = "Newer"
+        const val OLDER = "Older"
+        const val END = "The start of the trail"
+        fun matching(count: String) = "$count entries match"
     }
 
     object More {
