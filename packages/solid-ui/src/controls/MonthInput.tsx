@@ -17,6 +17,7 @@ import {
   elementRef,
   eraseSegment,
   fieldSegments,
+  followForm,
   insertedText,
   isSegmentText,
   itemOf,
@@ -101,6 +102,9 @@ export default function MonthInput(given: MonthInputProps): JSX.Element {
   const reported = createCell(
     monthFieldValue(monthDraft(props.value !== undefined ? props.value : props.defaultValue)) ?? '',
   )
+  const fieldsetDisabled = createCell(false)
+  const first = createCell(props.value ?? props.defaultValue ?? null)
+  const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const say = createDerived(() => props.messages ?? { empty: 'Empty' })
   const language = createDerived(() => props.locale ?? browserLanguage.value ?? 'en-US')
   const fieldOptions = createDerived(() => ({
@@ -151,7 +155,7 @@ export default function MonthInput(given: MonthInputProps): JSX.Element {
           return
         }
         if (event.ctrlKey || event.metaKey || event.key === 'Tab') return
-        const editable = !props.disabled && !props.readOnly
+        const editable = !isDisabled.value && !props.readOnly
         if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
           event.preventDefault()
           typed.value = ''
@@ -195,7 +199,7 @@ export default function MonthInput(given: MonthInputProps): JSX.Element {
     () =>
       (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
         event.preventDefault()
-        if (segment.type === 'literal' || !(!props.disabled && !props.readOnly)) return
+        if (segment.type === 'literal' || !(!isDisabled.value && !props.readOnly)) return
         const data = insertedText(event as InputEvent)
         if (isSegmentText(data, (event as InputEvent).inputType)) {
           segmentText.value(data, segment.type, event.currentTarget)
@@ -260,7 +264,7 @@ export default function MonthInput(given: MonthInputProps): JSX.Element {
       element: () => field.value,
       state: () => ({
         value: current.value ?? '',
-        disabled: props.disabled,
+        disabled: isDisabled.value,
         invalid: fieldInvalid.value,
         readonly: props.readOnly,
       }),
@@ -286,6 +290,22 @@ export default function MonthInput(given: MonthInputProps): JSX.Element {
   }
   onMount(effect3)
   onCleanup(() => release3?.())
+  let release4: (() => void) | undefined
+  const effect4 = () => {
+    release4?.()
+    const ran = ((_first: unknown) =>
+      followForm(() => field.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          commit.value(monthDraft(first.value))
+        },
+      }))(first.value)
+    release4 = () => {
+      ran()
+    }
+  }
+  onMount(effect4)
+  onCleanup(() => release4?.())
   return (
     <div
       class={styles.field}
@@ -294,9 +314,9 @@ export default function MonthInput(given: MonthInputProps): JSX.Element {
       aria-label={props['aria-label']}
       aria-labelledby={props['aria-labelledby']}
       aria-describedby={props['aria-describedby']}
-      aria-disabled={props.disabled ? 'true' : undefined}
+      aria-disabled={isDisabled.value ? 'true' : undefined}
       data-size={props.size}
-      data-disabled={props.disabled ? '' : undefined}
+      data-disabled={isDisabled.value ? '' : undefined}
       data-invalid={fieldInvalid.value ? '' : undefined}
       data-readonly={props.readOnly ? '' : undefined}
       data-member="month-input"
@@ -329,15 +349,15 @@ export default function MonthInput(given: MonthInputProps): JSX.Element {
                   aria-valuetext={segmentValueText(segment, language.value, say.value.empty)}
                   aria-required={props['aria-required'] ? 'true' : undefined}
                   aria-readonly={props.readOnly ? 'true' : undefined}
-                  aria-disabled={props.disabled ? 'true' : undefined}
+                  aria-disabled={isDisabled.value ? 'true' : undefined}
                   aria-invalid={fieldInvalid.value ? 'true' : undefined}
-                  contenteditable={!props.disabled && !props.readOnly ? 'true' : undefined}
+                  contenteditable={!isDisabled.value && !props.readOnly ? 'true' : undefined}
                   inputmode={segment.type === 'dayPeriod' ? undefined : 'numeric'}
                   spellcheck="false"
-                  tabindex={props.disabled ? undefined : '0'}
+                  tabindex={isDisabled.value ? undefined : '0'}
                   data-segment={segment.type}
                   data-placeholder={segment.placeholder ? '' : undefined}
-                  data-disabled={props.disabled ? '' : undefined}
+                  data-disabled={isDisabled.value ? '' : undefined}
                   onfocus={() => (typed.value = '')}
                   onkeydown={($event: KeyboardEvent) => segmentKeys.value($event, itemOf(segment))}
                   onbeforeinput={($event: InputEvent) =>
@@ -356,7 +376,7 @@ export default function MonthInput(given: MonthInputProps): JSX.Element {
           type="hidden"
           name={props.name}
           value={current.value ?? ''}
-          disabled={props.disabled ? true : undefined}
+          disabled={isDisabled.value ? true : undefined}
         />
       ) : null}
     </div>

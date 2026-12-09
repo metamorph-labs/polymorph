@@ -12,6 +12,7 @@ import {
   Icon,
   agentFill,
   agentMember,
+  followForm,
   joinSlot,
   useControlRef,
   watchEffect,
@@ -187,9 +188,13 @@ const slots = {
 }
 // svelte-ignore state_referenced_locally
 let draft = $state(defaultValue ?? '')
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? '')
 let control = $state<HTMLInputElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const current = $derived(value ?? draft)
-const showClear = $derived(clearable && current !== '' && !disabled && !readOnly)
+const showClear = $derived(clearable && current !== '' && !isDisabled && !readOnly)
 useControlRef(
   () => controlRef,
   () => control,
@@ -204,7 +209,7 @@ const effect2 = () => {
   const ran = agentMember({
     member: 'Input',
     element: () => control,
-    state: () => ({ value: current, disabled: disabled, invalid: invalid, readonly: readOnly }),
+    state: () => ({ value: current, disabled: isDisabled, invalid: invalid, readonly: readOnly }),
     actions: {
       fill: {
         argument: 'text',
@@ -229,6 +234,22 @@ const effect2 = () => {
 }
 watchEffect(effect2)
 onDestroy(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => control, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (current !== first) agentFill(control, first)
+      },
+    }))(first)
+  release3 = () => {
+    ran()
+  }
+}
+watchEffect(effect3)
+onDestroy(() => release3?.())
 </script>
 
 {@render joined.start?.()
@@ -236,7 +257,7 @@ onDestroy(() => release2?.())
   }<div
     class={styles.field}
     data-size={size}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
     data-readonly={(readOnly) ? '' : undefined}
     data-member="input"
@@ -249,7 +270,7 @@ onDestroy(() => release2?.())
       {type}
       value={current}
       {placeholder}
-      {disabled}
+      disabled={isDisabled}
       readonly={readOnly}
       {min}
       {max}

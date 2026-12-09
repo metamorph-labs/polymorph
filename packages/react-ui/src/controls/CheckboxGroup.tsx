@@ -3,7 +3,15 @@
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox'
 import { useId, useRef, useState } from 'react'
 
-import { type ControlKind, Icon, memberAttr, useAgentMember } from '@polymorph/react'
+import {
+  type ControlKind,
+  Icon,
+  memberAttr,
+  useAgentMember,
+  useFormControl,
+  useFormReset,
+  useFormResetting,
+} from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/checkbox-group.module.css'
 
 /**
@@ -60,7 +68,7 @@ export function CheckboxGroup({
   onChange,
   orientation = 'vertical',
   invalid = false,
-  disabled = false,
+  disabled: disabledProp = false,
   name,
   id,
   'aria-label': ariaLabel,
@@ -74,33 +82,54 @@ export function CheckboxGroup({
   const current = value ?? mirror
   const generated = useId()
 
-  function toggle(optionValue: string, checked: boolean) {
-    // Built fresh from `options`, in options order. The result is a filter over the options, so
-    // click order never affects it.
-    const next = options
-      .filter((option) => (option.value === optionValue ? checked : current.includes(option.value)))
-      .map((option) => option.value)
+  // Sets the checked values and reports them. The same values report nothing.
+  function commit(next: string[]) {
+    if (next.length === current.length && next.every((each) => current.includes(each))) return
     setMirror(next)
     onChange?.(next)
+  }
+
+  /*
+   * Disabled by its prop or by a disabled fieldset around it (`useFormControl`), and a form's
+   * reset puts back the values the group was drawn with as one change (`useFormReset`). Radix
+   * resets each box by itself and reports each as a toggle, which the group ignores during a
+   * reset (`useFormResetting`): a caller would hear one change for each box, each with some
+   * boxes put back and some not.
+   */
+  const rootRef = useRef<HTMLDivElement>(null)
+  const disabled = useFormControl(rootRef) || disabledProp
+  const resetting = useFormResetting(rootRef)
+  const [first] = useState(current)
+  useFormReset(rootRef, () => commit(first))
+
+  function toggle(optionValue: string, checked: boolean) {
+    if (resetting.current) return
+    // Built fresh from `options`, in options order. The result is a filter over the options, so
+    // click order never affects it.
+    commit(
+      options
+        .filter((option) =>
+          option.value === optionValue ? checked : current.includes(option.value),
+        )
+        .map((option) => option.value),
+    )
   }
 
   // An agent's choice sets the whole selection of the enabled options, built from `options` in
   // options order as a person's toggle is. A disabled option keeps what it holds, because a
   // person cannot change it either.
   function choose(chosen: readonly string[]) {
-    const next = options
-      .filter((option) =>
-        disabled || option.disabled === true
-          ? current.includes(option.value)
-          : chosen.includes(option.value),
-      )
-      .map((option) => option.value)
-    if (next.length === current.length && next.every((each) => current.includes(each))) return
-    setMirror(next)
-    onChange?.(next)
+    commit(
+      options
+        .filter((option) =>
+          disabled || option.disabled === true
+            ? current.includes(option.value)
+            : chosen.includes(option.value),
+        )
+        .map((option) => option.value),
+    )
   }
 
-  const rootRef = useRef<HTMLDivElement>(null)
   useAgentMember({
     member: 'CheckboxGroup',
     element: () => rootRef.current,

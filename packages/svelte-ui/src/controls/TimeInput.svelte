@@ -13,6 +13,7 @@ import {
   agentTime,
   eraseSegment,
   fieldSegments,
+  followForm,
   insertedText,
   isSegmentText,
   joinSlot,
@@ -139,7 +140,11 @@ let draft = $state(
 let typed = $state('')
 // svelte-ignore state_referenced_locally
 let reported = $state((value !== undefined ? value : defaultValue)?.toString() ?? '')
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? null)
 let field = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const say = $derived(messages ?? { empty: 'Empty' })
 const language = $derived(locale ?? browserLanguage ?? 'en-US')
 const fieldOptions = $derived({
@@ -189,7 +194,7 @@ const segmentKeys = $derived(
       return
     }
     if (event.ctrlKey || event.metaKey || event.key === 'Tab') return
-    const editable = !disabled && !readOnly
+    const editable = !isDisabled && !readOnly
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault()
       typed = ''
@@ -219,7 +224,7 @@ const segmentKeys = $derived(
 const segmentInput = $derived(
   (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
     event.preventDefault()
-    if (segment.type === 'literal' || !(!disabled && !readOnly)) return
+    if (segment.type === 'literal' || !(!isDisabled && !readOnly)) return
     const data = insertedText(event as InputEvent)
     if (isSegmentText(data, (event as InputEvent).inputType)) {
       segmentText(data, segment.type, event.currentTarget)
@@ -275,7 +280,7 @@ const effect3 = () => {
     element: () => field,
     state: () => ({
       value: current?.toString() ?? '',
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
       readonly: readOnly,
     }),
@@ -301,6 +306,22 @@ const effect3 = () => {
 }
 watchEffect(effect3)
 onDestroy(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => field, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        commit(timeDraft(first, fieldOptions))
+      },
+    }))(first)
+  release4 = () => {
+    ran()
+  }
+}
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -313,9 +334,9 @@ onDestroy(() => release3?.())
     aria-label={ariaLabel}
     aria-labelledby={ariaLabelledby}
     aria-describedby={ariaDescribedby}
-    aria-disabled={(disabled) ? 'true' : undefined}
+    aria-disabled={(isDisabled) ? 'true' : undefined}
     data-size={size}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
     data-readonly={(readOnly) ? '' : undefined}
     data-member="time-input"
@@ -337,15 +358,15 @@ onDestroy(() => release3?.())
             aria-valuetext={segment.placeholder ? say.empty : segment.text}
             aria-required={(ariaRequired) ? 'true' : undefined}
             aria-readonly={(readOnly) ? 'true' : undefined}
-            aria-disabled={(disabled) ? 'true' : undefined}
+            aria-disabled={(isDisabled) ? 'true' : undefined}
             aria-invalid={(invalid) ? 'true' : undefined}
-            contenteditable={(!disabled && !readOnly) ? 'true' : undefined}
+            contenteditable={(!isDisabled && !readOnly) ? 'true' : undefined}
             inputmode={segment.type === 'dayPeriod' ? undefined : 'numeric'}
             spellcheck="false"
-            tabindex={(disabled ? undefined : '0') as never}
+            tabindex={((isDisabled) ? undefined : '0') as never}
             data-segment={segment.type}
             data-placeholder={(segment.placeholder) ? '' : undefined}
-            data-disabled={(disabled) ? '' : undefined}
+            data-disabled={(isDisabled) ? '' : undefined}
             onfocus={() => { typed = '' }}
             onkeydown={(event) => { segmentKeys(event, segment) }}
             onbeforeinput={(event) => { segmentInput(event, segment) }}
@@ -359,7 +380,7 @@ onDestroy(() => release3?.())
         type="hidden"
         {name}
         value={current?.toString() ?? ''}
-        disabled={(disabled) ? true : undefined}
+        disabled={(isDisabled) ? true : undefined}
     />{/if
   }</div
 >{/if

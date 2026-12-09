@@ -135,8 +135,12 @@ import { VOCABULARY } from './vocabulary'
  * prop with its type and each data type they take, and Avatar's `status` and
  * `messages` (9,324 characters), and the five icon roles a video's controls
  * draw (64), which every card that lists the roles carries, the subset's too.
+ *
+ * It also includes `name` on the six members that gained a form value, each
+ * with its type: Slider, DateRangePicker, SegmentedControl, ToggleGroup,
+ * ChoiceCard and SignaturePad (90 characters).
  */
-const BUDGET_CHARS = 73_123
+const BUDGET_CHARS = 73_213
 const SUBSET_BUDGET_CHARS = 13_848
 
 /** What a host that draws forms, lists and simple pages might allow. */

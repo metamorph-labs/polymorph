@@ -317,6 +317,8 @@ export type { ViewportBox } from './conventions/selection-bar'
    entering and leaving a field of several parts; and a form's reset reaching it. */
 export { focusOnLabelPress } from './conventions/label-press'
 export { followFieldFocus, followFormReset, inField } from './conventions/field-focus'
+export { followFieldset, followForm, inDisabledFieldset } from './conventions/fieldset'
+export type { FormPlace } from './conventions/fieldset'
 export type { FieldFocusHooks } from './conventions/field-focus'
 /* A reader's selection in a RichTextContent and a press or a key on one of its highlights, which
    every framework's RichTextContent reads by. */

@@ -8,7 +8,7 @@
  */
 import { onDestroy } from 'svelte'
 
-import { agentMember, joinSlot, watchEffect } from '@polymorph/svelte'
+import { agentMember, followForm, joinSlot, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/controls/otp-input.module.css'
 
 export type OTPLength = NonNullable<OTPInputProps['length']>
@@ -97,7 +97,11 @@ const invalid = $derived(
 // svelte-ignore state_referenced_locally
 let uncontrolled = $state((defaultValue ?? '').replace(/\D/g, '').slice(0, length))
 let focused = $state(false)
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state((value ?? defaultValue ?? '').replace(/\D/g, '').slice(0, length))
 let field = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const code = $derived((value ?? uncontrolled).replace(/\D/g, '').slice(0, length))
 const caretIndex = $derived(code.length === length ? length - 1 : code.length)
 const cells = $derived(Array.from({ length }, (_, index) => index))
@@ -136,7 +140,7 @@ const effect1 = () => {
   const ran = agentMember({
     member: 'OTPInput',
     element: () => field,
-    state: () => ({ value: code, disabled: disabled, invalid: invalid }),
+    state: () => ({ value: code, disabled: isDisabled, invalid: invalid }),
     actions: {},
     secret: ['value'],
   })
@@ -146,6 +150,25 @@ const effect1 = () => {
 }
 watchEffect(effect1)
 onDestroy(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => field, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (first !== code) {
+          uncontrolled = first
+          onChange?.(first)
+        }
+      },
+    }))(first)
+  release2 = () => {
+    ran()
+  }
+}
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -153,14 +176,14 @@ onDestroy(() => release1?.())
   }<div
     class={styles.root}
     data-invalid={(invalid) ? '' : undefined}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-member="otp-input"
     ><input
       bind:this={field}
       class={styles.input}
       type="text"
       value={code}
-      {disabled}
+      disabled={isDisabled}
       {name}
       {id}
       inputmode="numeric"

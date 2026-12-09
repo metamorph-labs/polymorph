@@ -4,7 +4,13 @@ import * as RadioGroupPrimitive from '@radix-ui/react-radio-group'
 import { useRef, useState } from 'react'
 
 import styles from '@polymorph/recipes/controls/radio-group.module.css'
-import { type ControlKind, memberAttr, useAgentMember, useDirection } from '@polymorph/react'
+import {
+  type ControlKind,
+  memberAttr,
+  useAgentMember,
+  useDirection,
+  useFormControl,
+} from '@polymorph/react'
 import { useArrowSelection } from './radio-arrows'
 
 /**
@@ -52,7 +58,7 @@ export function RadioGroup({
   onChange,
   orientation = 'vertical',
   invalid = false,
-  disabled = false,
+  disabled: disabledProp = false,
   name,
   id,
   'aria-label': ariaLabel,
@@ -64,6 +70,9 @@ export function RadioGroup({
   // left-to-right.
   const rootRef = useRef<HTMLDivElement>(null)
   const dir = useDirection(rootRef)
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). Radix puts the
+  // first value back when the form resets, through `change`.
+  const disabled = useFormControl(rootRef) || disabledProp
   // Arrow-key selection that also works for a quick tap (`radio-arrows.ts`).
   const arrows = useArrowSelection()
 
@@ -73,10 +82,13 @@ export function RadioGroup({
   // choice, and `onChange` reports both the same way.
   const [own, setOwn] = useState<string | null>(defaultValue ?? null)
   const current = value === undefined ? own : value
-  const change = (next: string) => {
-    if (next === current) return
-    if (value === undefined) setOwn(next)
-    onChange?.(next)
+  // Radix reports no value when a form's reset puts back a group drawn with nothing chosen. The
+  // member holds that, and reports only a chosen value, because `onChange` takes one.
+  const change = (next: string | null) => {
+    const chosen = next === '' ? null : next
+    if (chosen === current) return
+    if (value === undefined) setOwn(chosen)
+    if (chosen !== null) onChange?.(chosen)
   }
 
   useAgentMember({

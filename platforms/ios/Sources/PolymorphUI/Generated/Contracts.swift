@@ -2113,6 +2113,9 @@ public struct PMChoiceCardProps {
   public var invalid: Bool?
   /// On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField.
   public var id: String?
+  /// Posts the choice under this name: the chosen value in the single mode, or an empty string
+  /// while nothing is chosen, and each chosen value, in options order, in the multiple mode.
+  public var name: String?
   public var ariaDescribedby: String?
   /// Wired by FormField, because the group's question is the field's label.
   public var ariaLabelledby: String?
@@ -2128,6 +2131,7 @@ public struct PMChoiceCardProps {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -2144,6 +2148,7 @@ public struct PMChoiceCardProps {
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
@@ -2161,6 +2166,7 @@ public struct PMChoiceCardProps {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -2177,6 +2183,7 @@ public struct PMChoiceCardProps {
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
@@ -2193,6 +2200,7 @@ public struct PMChoiceCardProps {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -2209,6 +2217,7 @@ public struct PMChoiceCardProps {
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
@@ -2226,6 +2235,7 @@ public struct PMChoiceCardProps {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -2242,6 +2252,7 @@ public struct PMChoiceCardProps {
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
@@ -3539,8 +3550,11 @@ public struct PMDateRangePickerProps {
   public var disabled: Bool?
   public var invalid: Bool?
   public var id: String?
-  /// Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
-  /// cannot carry two values.
+  /// Posts the range as two values under this one name, the start and then the end, each in
+  /// ISO-8601 as DatePicker writes its date (`"2026-06-01"`). A range that is empty or half entered
+  /// posts nothing.
+  public var name: String?
+  /// Two hidden inputs serialize ISO-8601, as DatePicker does, each end under its own name.
   public var startName: String?
   public var endName: String?
   /// Same as DatePicker (`date-picker.md`, the conventions' sheet presentation). `'auto'` shows the
@@ -3572,6 +3586,7 @@ public struct PMDateRangePickerProps {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     startName: String? = nil,
     endName: String? = nil,
     presentation: PMDateRangePickerPresentation? = nil,
@@ -3595,6 +3610,7 @@ public struct PMDateRangePickerProps {
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
+    self.name = name
     self.startName = startName
     self.endName = endName
     self.presentation = presentation
@@ -3622,6 +3638,7 @@ public struct PMDateRangePickerProps {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     startName: String? = nil,
     endName: String? = nil,
     presentation: PMDateRangePickerPresentation? = nil,
@@ -3645,6 +3662,7 @@ public struct PMDateRangePickerProps {
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
+    self.name = name
     self.startName = startName
     self.endName = endName
     self.presentation = presentation
@@ -8578,6 +8596,8 @@ public struct PMSegmentedControlProps {
   public var size: PMSegmentedControlSize?
   /// Disables the whole group. Use `disabled` in `options` for single options.
   public var disabled: Bool?
+  /// Posts the chosen option's `value` under this name, as a native radio group does.
+  public var name: String?
 
   public init(
     options: [PMSegmentedControlOption],
@@ -8586,7 +8606,8 @@ public struct PMSegmentedControlProps {
     defaultValue: String? = nil,
     onChange: (@MainActor (String) -> Void)? = nil,
     size: PMSegmentedControlSize? = nil,
-    disabled: Bool? = nil
+    disabled: Bool? = nil,
+    name: String? = nil
   ) {
     self.options = options
     self.label = label
@@ -8595,6 +8616,7 @@ public struct PMSegmentedControlProps {
     self.onChange = onChange
     self.size = size
     self.disabled = disabled
+    self.name = name
   }
 }
 
@@ -8870,6 +8892,9 @@ public struct PMSignaturePadProps {
   /// Shows the signature it holds, which cannot be changed. Undo and Clear are not drawn.
   public var readOnly: Bool?
   public var invalid: Bool?
+  /// Posts the strokes under this name as JSON text, in the form `value` takes them. An empty pad
+  /// posts an empty string, and a disabled pad posts nothing.
+  public var name: String?
   /// Omit for the English defaults; a localized product passes its own.
   public var messages: PMSignaturePadMessages?
   /// The surface's id: FormField's, so an error summary can move focus to it.
@@ -8887,6 +8912,7 @@ public struct PMSignaturePadProps {
     disabled: Bool? = nil,
     readOnly: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     messages: PMSignaturePadMessages? = nil,
     id: String? = nil,
     ariaDescribedby: String? = nil,
@@ -8900,6 +8926,7 @@ public struct PMSignaturePadProps {
     self.disabled = disabled
     self.readOnly = readOnly
     self.invalid = invalid
+    self.name = name
     self.messages = messages
     self.id = id
     self.ariaDescribedby = ariaDescribedby
@@ -9015,6 +9042,9 @@ public struct PMSliderProps {
   public var formatValue: (@MainActor (Double) -> String)?
   public var disabled: Bool?
   public var invalid: Bool?
+  /// Posts the number under this name. Under `range` it posts two values under the name, the low
+  /// end and then the high end. A disabled slider posts nothing.
+  public var name: String?
   public var ariaDescribedby: String?
   /// Wired by FormField; set directly only when there is no visible label.
   public var ariaLabel: String?
@@ -9033,6 +9063,7 @@ public struct PMSliderProps {
     formatValue: (@MainActor (Double) -> String)? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -9054,6 +9085,7 @@ public struct PMSliderProps {
     self.formatValue = formatValue
     self.disabled = disabled
     self.invalid = invalid
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
@@ -9074,6 +9106,7 @@ public struct PMSliderProps {
     formatValue: (@MainActor (Double) -> String)? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -9095,6 +9128,7 @@ public struct PMSliderProps {
     self.formatValue = formatValue
     self.disabled = disabled
     self.invalid = invalid
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
@@ -9114,6 +9148,7 @@ public struct PMSliderProps {
     formatValue: (@MainActor (Double) -> String)? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -9135,6 +9170,7 @@ public struct PMSliderProps {
     self.formatValue = formatValue
     self.disabled = disabled
     self.invalid = invalid
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
@@ -9155,6 +9191,7 @@ public struct PMSliderProps {
     formatValue: (@MainActor (Double) -> String)? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -9176,6 +9213,7 @@ public struct PMSliderProps {
     self.formatValue = formatValue
     self.disabled = disabled
     self.invalid = invalid
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
@@ -10604,6 +10642,9 @@ public struct PMToggleGroupProps {
   public var size: PMToggleGroupSize?
   /// Disables the whole group. Use `disabled` in `options` for single options.
   public var disabled: Bool?
+  /// Posts each value that is on under this name, in options order, as a CheckboxGroup does. None
+  /// on posts nothing.
+  public var name: String?
 
   public init(
     options: [PMToggleGroupOption],
@@ -10612,7 +10653,8 @@ public struct PMToggleGroupProps {
     defaultValue: [String]? = nil,
     onChange: (@MainActor ([String]) -> Void)? = nil,
     size: PMToggleGroupSize? = nil,
-    disabled: Bool? = nil
+    disabled: Bool? = nil,
+    name: String? = nil
   ) {
     self.options = options
     self.label = label
@@ -10621,6 +10663,7 @@ public struct PMToggleGroupProps {
     self.onChange = onChange
     self.size = size
     self.disabled = disabled
+    self.name = name
   }
 }
 

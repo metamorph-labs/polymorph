@@ -44,7 +44,7 @@ const field: Node = cond('name !== undefined', [
       type: lit('hidden'),
       name: 'name',
       value: "model.value === null ? '' : String(model.value)",
-      disabled: 'disabled && !readOnly',
+      disabled: 'isDisabled && !readOnly',
     },
   }),
 ])
@@ -80,6 +80,8 @@ export default describeMember({
   statics: { controlKind: lit('group') },
   // What the rating holds while the caller does not hold it.
   state: { mirror: 'defaultValue ?? null' },
+  // A form's reset puts back what the rating was drawn with.
+  form: { on: 'root', first: 'value ?? defaultValue ?? null', reset: 'settle(first)' },
   derived: {
     model:
       'ratingModel({ value: value === undefined ? mirror : value, label, max, readOnly, locale, messages })',
@@ -98,7 +100,7 @@ export default describeMember({
       value: 'model.value',
       max: 'model.max',
       readonly: 'readOnly',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
     },
     actions: {
@@ -164,7 +166,7 @@ export default describeMember({
             'aria-required': when('ariaRequired === true', 'true'),
             'aria-invalid': when('invalid', 'true'),
             'data-size': 'size',
-            'data-disabled': flag('disabled'),
+            'data-disabled': flag('isDisabled'),
             'data-invalid': flag('invalid'),
             ...identity('Rating'),
           },
@@ -181,7 +183,7 @@ export default describeMember({
                   role: lit('radio'),
                   'aria-checked': 'mark.value === model.value',
                   'aria-label': 'mark.name',
-                  disabled: 'disabled',
+                  disabled: 'isDisabled',
                   tabindex: 'mark.value === stop ? 0 : -1',
                   'data-fill': 'mark.fill',
                 },

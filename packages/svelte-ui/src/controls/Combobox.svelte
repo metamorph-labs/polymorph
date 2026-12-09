@@ -16,6 +16,7 @@ import {
   Portal,
   agentMember,
   attributes,
+  followForm,
   joinSlot,
   mergeParts,
   normalizeProps,
@@ -188,6 +189,16 @@ const invalid = $derived(
 let query = $state(options.find((option) => option.value === (value ?? defaultValue))?.label ?? '')
 let showAll = $state(false)
 let loadMoreAt = $state(-1)
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state({
+  value: value === undefined ? (defaultValue ?? null) : value,
+  text:
+    inputValue ??
+    options.find((option) => option.value === (value === undefined ? defaultValue : value))
+      ?.label ??
+    '',
+})
 let frame = $state<HTMLElement | null>(null)
 let input = $state<HTMLElement | null>(null)
 let list = $state<HTMLElement | null>(null)
@@ -195,6 +206,7 @@ let panel = $state<HTMLElement | null>(null)
 let scrim = $state<HTMLElement | null>(null)
 let sheetPanel = $state<HTMLElement | null>(null)
 const phone = useMediaQuery('phone')
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const sheeting = $derived(presentation === 'auto' && phone.current)
 const say = $derived({
   showOptions: 'Show options',
@@ -262,7 +274,7 @@ const service = useMachine(
       defaultValue: defaultValue == null ? undefined : [defaultValue],
       inputValue: inputValue,
       defaultOpen: defaultOpen,
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
       placeholder: placeholder,
       allowCustomValue: allowsCustomValue,
@@ -299,7 +311,7 @@ const revert = $derived(
     api.setInputValue(options.find((option) => option.value === api.value[0])?.label ?? ''),
 )
 const pressField = $derived((event: MouseEvent) => {
-  if (event.button !== 0 || disabled) return
+  if (event.button !== 0 || isDisabled) return
   const target = event.target as HTMLElement
   if (target.closest('button')) return
   if (target !== input) {
@@ -308,7 +320,7 @@ const pressField = $derived((event: MouseEvent) => {
   }
   if (!api.open) api.setOpen(true, 'input-click')
 })
-const showClear = $derived(clearable && api.inputValue !== '' && !disabled)
+const showClear = $derived(clearable && api.inputValue !== '' && !isDisabled)
 const showEmpty = $derived(api.open && !loading && shown.length === 0)
 const announcement = $derived(
   !api.open
@@ -363,7 +375,7 @@ const effect3 = () => {
       })),
       'input-value': api.inputValue,
       open: api.open,
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
     }),
     actions: {
@@ -388,6 +400,23 @@ const effect3 = () => {
 }
 watchEffect(effect3)
 onDestroy(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => frame, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        api.setValue(first.value === null ? [] : [first.value])
+        api.setInputValue(first.text)
+      },
+    }))(first)
+  release4 = () => {
+    ran()
+  }
+}
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -398,7 +427,7 @@ onDestroy(() => release3?.())
     id={api.getControlProps().id}
     data-size={size}
     data-state={api.open ? 'open' : 'closed'}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
     data-loading={(loading) ? '' : undefined}
     data-sheeting={(sheeting && api.open) ? '' : undefined}
@@ -415,7 +444,7 @@ onDestroy(() => release3?.())
       aria-describedby={ariaDescribedby}
       aria-required={ariaRequired}
     />{#if name !== undefined
-      }<input type="hidden" {name} value={formValue} disabled={disabled || undefined}
+      }<input type="hidden" {name} value={formValue} disabled={isDisabled || undefined}
     />{/if
     }{#if showClear
       }<button

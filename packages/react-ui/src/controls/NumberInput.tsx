@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useRef, type FocusEvent, type MouseEvent } from 'react'
+import { useMemo, useRef, useState, type FocusEvent, type MouseEvent } from 'react'
 import { useButton, useLocale, useNumberField } from 'react-aria'
 import { useNumberFieldState } from 'react-stately'
 
@@ -12,6 +12,8 @@ import {
   memberAttr,
   readsAsFigure,
   useAgentMember,
+  useFormControl,
+  useFormReset,
   type ValueFormat,
   withoutOtherCurrency,
 } from '@polymorph/react'
@@ -152,7 +154,7 @@ export function NumberInput({
   suffix,
   size = 'md',
   placeholder,
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   invalid = false,
   id,
@@ -167,6 +169,10 @@ export function NumberInput({
   const inputRef = useRef<HTMLInputElement>(null)
   const incrementRef = useRef<HTMLButtonElement>(null)
   const decrementRef = useRef<HTMLButtonElement>(null)
+
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). The substrate's
+  // state below reads it, and the reset runs through that state.
+  const disabled = useFormControl(inputRef) || disabledProp
 
   const formatOptions = useMemo(() => intlOptions(format), [format])
 
@@ -253,6 +259,15 @@ export function NumberInput({
    */
   const { buttonProps: incrementDom } = useButton(incrementButtonProps, incrementRef)
   const { buttonProps: decrementDom } = useButton(decrementButtonProps, decrementRef)
+
+  /*
+   * A form's reset commits the first number through the substrate's setter, as an agent's number
+   * is committed, so `onChange` is called in either form. The setter does nothing for the number it
+   * holds, so React Aria's own reset, which also runs for a field drawn inside its form, and this
+   * one report one change between them.
+   */
+  const [first] = useState(value ?? defaultValue ?? null)
+  useFormReset(inputRef, () => state.setNumberValue(first ?? NaN))
 
   /*
    * An agent commits a number as a typed commit does: held within `min` and `max`, and reported

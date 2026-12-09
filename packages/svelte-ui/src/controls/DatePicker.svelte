@@ -25,6 +25,7 @@ import {
   dateOutOfBounds,
   eraseSegment,
   fieldSegments,
+  followForm,
   insertedText,
   isSegmentText,
   joinSlot,
@@ -178,12 +179,21 @@ let typed = $state('')
 // svelte-ignore state_referenced_locally
 let reported = $state((value !== undefined ? value : defaultValue)?.toString() ?? '')
 let pressed = $state(false)
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(
+  (() => {
+    const held = value ?? defaultValue ?? null
+    return () => held
+  })(),
+)
 let anchor = $state<HTMLElement | null>(null)
 let field = $state<HTMLElement | null>(null)
 let panel = $state<HTMLElement | null>(null)
 let scrim = $state<HTMLElement | null>(null)
 let sheetPanel = $state<HTMLElement | null>(null)
 const phone = useMediaQuery('phone')
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const say = $derived({
   empty: 'Empty',
   ...(messages ?? {
@@ -212,7 +222,7 @@ const fieldInvalid = $derived(
   invalid ||
     dateOutOfBounds(current, { min: minValue, max: maxValue, unavailable: isDateUnavailable }),
 )
-const showClear = $derived(clearable && current !== null && !disabled)
+const showClear = $derived(clearable && current !== null && !isDisabled)
 const commit = $derived((next: ReturnType<typeof dateFieldDraft>): void => {
   draft = next
   const after = dateFieldValue(next, fieldOptions, kept)
@@ -261,7 +271,7 @@ const segmentKeys = $derived(
       return
     }
     if (event.ctrlKey || event.metaKey || event.key === 'Tab') return
-    const editable = !disabled
+    const editable = !isDisabled
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault()
       typed = ''
@@ -291,7 +301,7 @@ const segmentKeys = $derived(
 const segmentInput = $derived(
   (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
     event.preventDefault()
-    if (segment.type === 'literal' || !!disabled) return
+    if (segment.type === 'literal' || !!isDisabled) return
     const data = insertedText(event as InputEvent)
     if (isSegmentText(data, (event as InputEvent).inputType)) {
       segmentText(data, segment.type, event.currentTarget)
@@ -325,7 +335,7 @@ const segmentText = $derived(
 )
 const pressSegment = $derived((event: MouseEvent): void => {
   const target = event.target as Element
-  if (disabled || event.button !== 0 || target.closest('[data-segment], button') !== null) return
+  if (isDisabled || event.button !== 0 || target.closest('[data-segment], button') !== null) return
   event.preventDefault()
   const all = [...(field?.querySelectorAll<HTMLElement>('[data-segment]') ?? [])]
   const before = all
@@ -383,12 +393,12 @@ const choose = $derived((date: CalendarDate | null): void => {
   api.setOpen(false)
 })
 const pressOpen = $derived((event: MouseEvent): void => {
-  if (disabled || api.open || (event.target as Element).closest('button') !== null) return
+  if (isDisabled || api.open || (event.target as Element).closest('button') !== null) return
   pressed = !sheeting
   api.setOpen(true)
 })
 const openCalendar = $derived((): void => {
-  if (disabled) return
+  if (isDisabled) return
   if (!api.open) {
     api.setOpen(true)
     return
@@ -443,7 +453,7 @@ const effect4 = () => {
     state: () => ({
       value: current?.toString() ?? '',
       open: api.open,
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: fieldInvalid,
     }),
     actions: {
@@ -474,6 +484,22 @@ const effect4 = () => {
 }
 watchEffect(effect4)
 onDestroy(() => release4?.())
+let release5: (() => void) | undefined
+const effect5 = () => {
+  release5?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => field, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        commit(dateFieldDraft(first(), fieldOptions))
+      },
+    }))(first)
+  release5 = () => {
+    ran()
+  }
+}
+watchEffect(effect5)
+onDestroy(() => release5?.())
 </script>
 
 {@render joined.start?.()
@@ -486,9 +512,9 @@ onDestroy(() => release4?.())
     aria-label={ariaLabel}
     aria-labelledby={ariaLabelledby}
     aria-describedby={ariaDescribedby}
-    aria-disabled={(disabled) ? 'true' : undefined}
+    aria-disabled={(isDisabled) ? 'true' : undefined}
     data-size={size}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(fieldInvalid) ? '' : undefined}
     data-state={api.open ? 'open' : 'closed'}
     data-member="date-picker"
@@ -509,15 +535,15 @@ onDestroy(() => release4?.())
             aria-valuemax={segment.max}
             aria-valuetext={segment.placeholder ? say.empty : segment.text}
             aria-required={(ariaRequired) ? 'true' : undefined}
-            aria-disabled={(disabled) ? 'true' : undefined}
+            aria-disabled={(isDisabled) ? 'true' : undefined}
             aria-invalid={(fieldInvalid) ? 'true' : undefined}
-            contenteditable={(!disabled) ? 'true' : undefined}
+            contenteditable={(!isDisabled) ? 'true' : undefined}
             inputmode={segment.type === 'dayPeriod' ? undefined : 'numeric'}
             spellcheck="false"
-            tabindex={(disabled ? undefined : '0') as never}
+            tabindex={((isDisabled) ? undefined : '0') as never}
             data-segment={segment.type}
             data-placeholder={(segment.placeholder) ? '' : undefined}
-            data-disabled={(disabled) ? '' : undefined}
+            data-disabled={(isDisabled) ? '' : undefined}
             onfocus={() => { typed = '' }}
             onkeydown={(event) => { segmentKeys(event, segment) }}
             onbeforeinput={(event) => { segmentInput(event, segment) }}
@@ -531,7 +557,7 @@ onDestroy(() => release4?.())
         type="hidden"
         {name}
         value={current?.toString() ?? ''}
-        disabled={(disabled) ? true : undefined}
+        disabled={(isDisabled) ? true : undefined}
     />{/if
     }{#if showClear
       }<button class={styles.clear} type="button" aria-label={say.clear} onclick={() => { clear() }}
@@ -549,7 +575,7 @@ onDestroy(() => release4?.())
         iconOnly={true}
         icon="calendar"
         label={say.showCalendar}
-        {disabled}
+        disabled={isDisabled}
     /></span
   ></div
   ><Portal

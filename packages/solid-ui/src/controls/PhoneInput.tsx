@@ -17,6 +17,7 @@ import {
   createDerived,
   devWarning,
   elementRef,
+  followForm,
   isPhoneValue,
   phoneCountries,
   phoneCountryOptions,
@@ -114,6 +115,15 @@ export default function PhoneInput(given: PhoneInputProps): JSX.Element {
     )
     const draft = createCell(null as string | null)
     const typed = createCell(null as { text: string; under: string } | null)
+    const fieldsetDisabled = createCell(false)
+    const first = createCell({
+      value: props.value ?? props.defaultValue ?? '',
+      country: readPhone(props.value ?? props.defaultValue ?? '', {
+        country: phoneDefaultCountry(props.defaultCountry, props.countries),
+        countries: props.countries,
+      }).country,
+    })
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const language = createDerived(() => props.locale ?? browserLanguage.value ?? 'en-US')
     const say = createDerived(() => ({
       country: 'Country calling code',
@@ -222,7 +232,7 @@ export default function PhoneInput(given: PhoneInputProps): JSX.Element {
         state: () => ({
           value: current.value,
           country: country.value,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
           readonly: props.readOnly,
         }),
@@ -254,6 +264,28 @@ export default function PhoneInput(given: PhoneInputProps): JSX.Element {
     }
     onMount(effect4)
     onCleanup(() => release4?.())
+    let release5: (() => void) | undefined
+    const effect5 = () => {
+      release5?.()
+      const ran = ((_first: unknown) =>
+        followForm(() => root.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            chosen.value = first.value.country
+            draft.value = null
+            typed.value = null
+            if (first.value.value !== current.value) {
+              kept.value = first.value.value
+              props.onChange?.(first.value.value)
+            }
+          },
+        }))(first.value)
+      release5 = () => {
+        ran()
+      }
+    }
+    onMount(effect5)
+    onCleanup(() => release5?.())
     return (
       <div
         class={styles.root}
@@ -262,7 +294,7 @@ export default function PhoneInput(given: PhoneInputProps): JSX.Element {
         aria-labelledby={props['aria-labelledby']}
         aria-describedby={props['aria-describedby']}
         data-size={props.size}
-        data-disabled={props.disabled ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
         data-invalid={props.invalid ? '' : undefined}
         data-readonly={props.readOnly ? '' : undefined}
         data-member="phone-input"
@@ -276,7 +308,7 @@ export default function PhoneInput(given: PhoneInputProps): JSX.Element {
               readOnly={true}
               size={props.size}
               invalid={props.invalid}
-              disabled={props.disabled}
+              disabled={isDisabled.value}
               id={countryId.value}
               aria-label={say.value.country}
               aria-labelledby={countryLabelledby.value}
@@ -289,7 +321,7 @@ export default function PhoneInput(given: PhoneInputProps): JSX.Element {
               inputValue={countryText.value}
               size={props.size}
               invalid={props.invalid}
-              disabled={props.disabled}
+              disabled={isDisabled.value}
               id={countryId.value}
               messages={{
                 showOptions: say.value.showCountries,
@@ -319,7 +351,7 @@ export default function PhoneInput(given: PhoneInputProps): JSX.Element {
             value={national.value}
             size={props.size}
             invalid={props.invalid}
-            disabled={props.disabled}
+            disabled={isDisabled.value}
             readOnly={props.readOnly}
             id={props.id}
             autoComplete="tel-national"
@@ -336,7 +368,7 @@ export default function PhoneInput(given: PhoneInputProps): JSX.Element {
             type="hidden"
             name={props.name}
             value={current.value}
-            disabled={props.disabled || undefined}
+            disabled={isDisabled.value || undefined}
           />
         ) : null}
       </div>

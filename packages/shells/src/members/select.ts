@@ -150,6 +150,13 @@ export default describeMember({
     // The ids of the labels that name the trigger, read as the list opens (`fieldLabelIds`).
     fieldLabels: 'undefined as string | undefined',
   },
+  // The reset sets the machine's value, which reports `change` only when it changes. The machine's
+  // own reset follows a hidden select the member does not draw, so it never runs.
+  form: {
+    on: 'trigger',
+    first: 'value === undefined ? (defaultValue ?? null) : value',
+    reset: `api.setValue(first === null ? (emptyOption === undefined ? [] : [${EMPTY}]) : [first])`,
+  },
   derived: {
     // The sheet form under `'auto'` and below the threshold; `'popover'` keeps the anchored panel.
     sheeting: "presentation === 'auto' && phone",
@@ -170,7 +177,7 @@ export default describeMember({
       // With an empty choice and no default, the empty choice is chosen, as React's Select has it.
       defaultValue: `defaultValue === undefined && emptyOption !== undefined ? [${EMPTY}] : ${asList('defaultValue')}`,
       defaultOpen: 'defaultOpen',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
       // Two pixels: the panel's border must not merge with the trigger's.
       positioning: "{ placement: 'bottom-start' as const, gutter: 2 }",
@@ -194,7 +201,7 @@ export default describeMember({
       value: `api.value[0] === undefined ? (emptyOption === undefined ? null : '') : api.value[0] === ${EMPTY} ? '' : api.value[0]`,
       options: `flat.map((choice) => ({ id: choice.value === ${EMPTY} ? '' : choice.value, label: choice.label, ...(choice.disabled === true ? { disabled: true } : {}) }))`,
       open: 'api.open',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
     },
     actions: {
       choose: { argument: 'id', run: `api.setValue([value === '' ? ${EMPTY} : value])` },
@@ -245,7 +252,7 @@ export default describeMember({
           'aria-invalid': when('invalid', 'true'),
           'data-size': 'size',
           'data-invalid': flag('invalid'),
-          'data-disabled': flag('disabled'),
+          'data-disabled': flag('isDisabled'),
           'data-placeholder': flag('placeholderShown'),
           ...identity('Select'),
         },
@@ -266,7 +273,7 @@ export default describeMember({
           type: lit('hidden'),
           name: 'name',
           value: `api.value[0] === undefined || api.value[0] === ${EMPTY} ? '' : api.value[0]`,
-          disabled: 'disabled || undefined',
+          disabled: 'isDisabled || undefined',
         },
       }),
     ]),

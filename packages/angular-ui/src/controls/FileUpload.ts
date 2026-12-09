@@ -16,6 +16,7 @@ import {
   derived,
   elementRef,
   focusAfterListRemoval,
+  followForm,
   formatBytes,
   gateFiles,
   mountEffect,
@@ -322,10 +323,14 @@ export class FileUpload {
   protected readonly dragover = cell(() => false)
   protected readonly pressed = cell(() => null as { id: string; at: number } | null)
   protected readonly settled = cell(() => false)
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly picker = elementRef<HTMLElement>()
   protected readonly root = elementRef<HTMLElement>()
   protected readonly rowList = elementRef<HTMLElement>()
   protected readonly zone = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly zoneState = derived(() => (this.dragover.value ? 'dragover' : 'idle'))
   protected readonly rowOf = derived(
     () => (id: string | undefined) =>
@@ -340,7 +345,7 @@ export class FileUpload {
   )
   protected readonly add = derived(
     () => (list: FileList | null | undefined) =>
-      !this.$p.disabled &&
+      !this.isDisabled.value &&
       list != null &&
       list.length > 0 &&
       ((gate) => (
@@ -361,6 +366,7 @@ export class FileUpload {
     ),
   )
   private release3: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
     mountEffect(() => this.effect1())
@@ -371,6 +377,8 @@ export class FileUpload {
     )
     inject(DestroyRef).onDestroy(() => this.release3?.())
     mountEffect(() => this.effect3())
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected e1() {
@@ -382,7 +390,7 @@ export class FileUpload {
   }
 
   protected e3() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e4() {
@@ -394,7 +402,7 @@ export class FileUpload {
   }
 
   protected e6() {
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   protected e7() {
@@ -422,7 +430,7 @@ export class FileUpload {
   }
 
   protected h2($event: DragEvent): void {
-    void ($event.preventDefault(), !this.$p.disabled && (this.dragover.value = true))
+    void ($event.preventDefault(), !this.isDisabled.value && (this.dragover.value = true))
   }
 
   protected h3($event: DragEvent): void {
@@ -525,7 +533,7 @@ export class FileUpload {
 
   protected e30(): FileUploadRowProps['disabled'] {
     if (!(this.$p.files.length > 0)) return undefined as never
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
   protected e31(): FileUploadRowProps['retryLabel'] {
@@ -600,7 +608,7 @@ export class FileUpload {
       state: () => ({
         files: this.$p.files.map((file) => ({ ...file })),
         rows: this.$p.files.map((file) => ({ id: file.id, label: file.name })),
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
       }),
       actions: {
@@ -621,6 +629,16 @@ export class FileUpload {
       withholds: () => this.root.value,
     })
     this.release3 = () => {
+      ran()
+    }
+  }
+
+  private effect4(): void {
+    this.release4?.()
+    const ran = followForm(() => this.root.value, {
+      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+    })
+    this.release4 = () => {
       ran()
     }
   }

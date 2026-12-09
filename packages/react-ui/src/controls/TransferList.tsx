@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from 'react'
 
-import { type ControlKind, memberAttr, useAgentMember } from '@polymorph/react'
+import { type ControlKind, memberAttr, useAgentMember, useFormControl } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/transfer-list.module.css'
 import { Button } from './Button'
 import { Listbox, type ListboxOption, type ListboxOptionGroup } from './Listbox'
@@ -132,7 +132,7 @@ export function TransferList({
   defaultValue,
   onChange,
   name,
-  disabled = false,
+  disabled: disabledProp = false,
   invalid = false,
   id,
   messages,
@@ -150,8 +150,21 @@ export function TransferList({
 
   const [own, setOwn] = useState<string[]>(() => defaultValue ?? [])
   const chosen = value ?? own
+
   // What a person has selected in each list, which the commands move.
   const [picked, setPicked] = useState<Record<Side, string[]>>({ available: [], chosen: [] })
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). A form's reset
+  // puts back the values the member was drawn with and reports them as a move does. It also
+  // clears what is selected in each list: the member holds the two lists, so their own resets
+  // do not run.
+  const [first] = useState(() => value ?? defaultValue ?? [])
+  const disabled =
+    useFormControl(rootRef, () => {
+      setPicked({ available: [], chosen: [] })
+      if (first.length === chosen.length && first.every((each) => chosen.includes(each))) return
+      setOwn(first)
+      onChange?.(first)
+    }) || disabledProp
   const [announcement, setAnnouncement] = useState('')
   // Where focus goes after a move, if the element that had it can no longer hold it.
   const landing = useRef<Landing | null>(null)

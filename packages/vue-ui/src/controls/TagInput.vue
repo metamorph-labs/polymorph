@@ -17,7 +17,13 @@ import {
   watch,
 } from 'vue'
 
-import { agentMember, composingKey, holdFieldEscape, lineStartKey } from '@polymorph/vue'
+import {
+  agentMember,
+  composingKey,
+  followForm,
+  holdFieldEscape,
+  lineStartKey,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/tag-input.module.css'
 import TagInputChip from './TagInputChip.vue'
 
@@ -98,8 +104,11 @@ const flashing = ref(null as string | null)
 const refused = ref(false)
 const announcement = ref('')
 const settled = ref(false)
+const fieldsetDisabled = ref(false)
+const first = ref([...(props.value ?? props.defaultValue ?? [])])
 const chipList = useTemplateRef<HTMLElement>('chipList')
 const field = useTemplateRef<HTMLElement>('field')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const values = computed(() => props.value ?? uncontrolled.value)
 const atMax = computed(() => props.max !== undefined && values.value.length >= props.max)
 const countId = computed(() => `${props.id ?? uid}-count`)
@@ -260,7 +269,7 @@ const effect3 = () => {
   const ran = agentMember({
     member: 'TagInput',
     element: () => field.value,
-    state: () => ({ value: values.value, disabled: props.disabled, invalid: props.invalid }),
+    state: () => ({ value: values.value, disabled: isDisabled.value, invalid: props.invalid }),
     actions: {
       add: {
         argument: 'text',
@@ -288,6 +297,27 @@ const effect3 = () => {
 }
 onMounted(effect3)
 onBeforeUnmount(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => field.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        draft.value = ''
+        if (
+          first.value.length !== values.value.length ||
+          first.value.some((tag, at) => tag !== values.value[at])
+        )
+          commit.value([...first.value])
+      },
+    }))(first.value)
+  release4 = () => {
+    ran()
+  }
+}
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
@@ -295,7 +325,7 @@ onBeforeUnmount(() => release3?.())
     :class="styles.container"
     :data-size="size"
     :data-state="atMax ? 'at-max' : undefined"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-refused="refused ? '' : undefined"
     data-member="tag-input"
@@ -311,7 +341,7 @@ onBeforeUnmount(() => release3?.())
           :open="chip.open"
           :appear="settled"
           :flash="flashing === chip.item"
-          :disabled="disabled"
+          :disabled="isDisabled"
           :removeLabel="removeLabel(chip.item)"
           @remove="remove(chip.item)"
           @keyDown="chipKeyDown($event, chip.item)"
@@ -327,7 +357,7 @@ onBeforeUnmount(() => release3?.())
       :value="draft"
       :placeholder="values.length === 0 ? placeholder : undefined"
       :readonly="atMax"
-      :disabled="disabled"
+      :disabled="isDisabled"
       :id="id"
       :aria-label="ariaLabel"
       :aria-labelledby="ariaLabelledby"
@@ -351,7 +381,7 @@ onBeforeUnmount(() => release3?.())
       type="hidden"
       :name="name"
       :value="values.join(',')"
-      :disabled="disabled"
+      :disabled="isDisabled"
     />
   </div>
 </template>

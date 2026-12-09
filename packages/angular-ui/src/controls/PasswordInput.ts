@@ -15,6 +15,7 @@ import {
   cell,
   derived,
   elementRef,
+  followForm,
   mountEffect,
   presence,
   useMember,
@@ -190,9 +191,14 @@ export class PasswordInput {
     end: null as number | null,
     direction: 'none' as 'forward' | 'backward' | 'none',
   }))
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly frame = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly field = derived(() => this.frame.value?.querySelector('input') ?? null)
   private release3: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
     mountEffect(() => this.effect1())
@@ -203,6 +209,8 @@ export class PasswordInput {
     )
     inject(DestroyRef).onDestroy(() => this.release3?.())
     mountEffect(() => this.effect3())
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected e1() {
@@ -214,7 +222,7 @@ export class PasswordInput {
   }
 
   protected e3() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e4() {
@@ -250,7 +258,7 @@ export class PasswordInput {
   }
 
   protected e12(): InputProps['disabled'] {
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
   protected e13(): InputProps['readOnly'] {
@@ -299,7 +307,7 @@ export class PasswordInput {
   }
 
   protected e23() {
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   protected e24() {
@@ -362,7 +370,7 @@ export class PasswordInput {
       state: () => ({
         value: this.frame.value?.querySelector('input')?.value ?? '',
         revealed: this.revealed.value,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
         readonly: this.$p.readOnly,
       }),
@@ -370,6 +378,16 @@ export class PasswordInput {
       secret: ['value'],
     })
     this.release3 = () => {
+      ran()
+    }
+  }
+
+  private effect4(): void {
+    this.release4?.()
+    const ran = followForm(() => this.frame.value, {
+      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+    })
+    this.release4 = () => {
       ran()
     }
   }

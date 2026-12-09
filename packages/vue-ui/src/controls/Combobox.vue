@@ -11,7 +11,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch
 import * as zag from '@zag-js/combobox'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
-import { Icon, agentMember, useDirection, useMediaQuery } from '@polymorph/vue'
+import { Icon, agentMember, followForm, useDirection, useMediaQuery } from '@polymorph/vue'
 import { usePresence } from '@polymorph/vue/motion'
 import styles from '@polymorph/recipes/controls/combobox.module.css'
 import sheet from '@polymorph/recipes/overlays/sheet.module.css'
@@ -129,6 +129,16 @@ const query = ref(
 )
 const showAll = ref(false)
 const loadMoreAt = ref(-1)
+const fieldsetDisabled = ref(false)
+const first = ref({
+  value: props.value === undefined ? (props.defaultValue ?? null) : props.value,
+  text:
+    props.inputValue ??
+    props.options.find(
+      (option) => option.value === (props.value === undefined ? props.defaultValue : props.value),
+    )?.label ??
+    '',
+})
 const frame = useTemplateRef<HTMLElement>('frame')
 const input = useTemplateRef<HTMLElement>('input')
 const list = useTemplateRef<HTMLElement>('list')
@@ -136,6 +146,7 @@ const panel = useTemplateRef<HTMLElement>('panel')
 const scrim = useTemplateRef<HTMLElement>('scrim')
 const sheetPanel = useTemplateRef<HTMLElement>('sheetPanel')
 const phone = useMediaQuery('phone')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const sheeting = computed(() => props.presentation === 'auto' && phone.value)
 const say = computed(() => ({
   showOptions: 'Show options',
@@ -211,7 +222,7 @@ const service = useMachine(
     defaultValue: props.defaultValue == null ? undefined : [props.defaultValue],
     inputValue: props.inputValue,
     defaultOpen: props.defaultOpen,
-    disabled: props.disabled,
+    disabled: isDisabled.value,
     invalid: props.invalid,
     placeholder: props.placeholder,
     allowCustomValue: props.allowsCustomValue,
@@ -250,7 +261,7 @@ const revert = computed(
     ),
 )
 const pressField = computed(() => (event: MouseEvent) => {
-  if (event.button !== 0 || props.disabled) return
+  if (event.button !== 0 || isDisabled.value) return
   const target = event.target as HTMLElement
   if (target.closest('button')) return
   if (target !== input.value) {
@@ -259,7 +270,9 @@ const pressField = computed(() => (event: MouseEvent) => {
   }
   if (!api.value.open) api.value.setOpen(true, 'input-click')
 })
-const showClear = computed(() => props.clearable && api.value.inputValue !== '' && !props.disabled)
+const showClear = computed(
+  () => props.clearable && api.value.inputValue !== '' && !isDisabled.value,
+)
 const showEmpty = computed(() => api.value.open && !props.loading && shown.value.length === 0)
 const announcement = computed(() =>
   !api.value.open
@@ -314,7 +327,7 @@ const effect3 = () => {
       })),
       'input-value': api.value.inputValue,
       open: api.value.open,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
     }),
     actions: {
@@ -341,6 +354,23 @@ const effect3 = () => {
 }
 onMounted(effect3)
 onBeforeUnmount(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => frame.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        api.value.setValue(first.value.value === null ? [] : [first.value.value])
+        api.value.setInputValue(first.value.text)
+      },
+    }))(first.value)
+  release4 = () => {
+    ran()
+  }
+}
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
@@ -350,7 +380,7 @@ onBeforeUnmount(() => release3?.())
     :id="api.getControlProps().id"
     :data-size="size"
     :data-state="api.open ? 'open' : 'closed'"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-loading="loading ? '' : undefined"
     :data-sheeting="sheeting && api.open ? '' : undefined"
@@ -381,7 +411,7 @@ onBeforeUnmount(() => release3?.())
       type="hidden"
       :name="name"
       :value="formValue"
-      :disabled="disabled || undefined"
+      :disabled="isDisabled || undefined"
     />
     <!-- clear -->
     <button

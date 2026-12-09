@@ -717,6 +717,50 @@ export function withAgent(shell: MemberShell): MemberShell {
   return { ...shell, effects: [...(shell.effects ?? []), effect] }
 }
 
+/**
+ * The description with its form block written out as what every renderer already draws: the
+ * states `fieldsetDisabled` and `first`, the derived value `isDisabled` before the description's
+ * own, which may read it, and one effect that calls `followForm` and is released with the member.
+ *
+ * The effect reads `first` as it mounts. Angular makes a state's first value when the state is
+ * first read, so without that read a reset would take the value the caller holds at the reset for
+ * the first one.
+ */
+export function withForm(shell: MemberShell): MemberShell {
+  const form = shell.form
+  if (form === undefined) return shell
+  const names = ['fieldsetDisabled', 'isDisabled', ...(form.first === undefined ? [] : ['first'])]
+  for (const name of names) {
+    if (name in (shell.state ?? {}) || name in (shell.derived ?? {})) {
+      throw new Error(
+        `${shell.member}: \`${name}\` is the form block's name, and the description declares it`,
+      )
+    }
+  }
+  const ties = [
+    'disabled: (held: boolean) => (fieldsetDisabled = held)',
+    ...(form.reset === undefined ? [] : [`reset: () => { ${form.reset} }`]),
+  ]
+  const follow = `followForm(() => ${form.on}, { ${ties.join(', ')} })`
+  return {
+    ...shell,
+    state: {
+      ...shell.state,
+      fieldsetDisabled: 'false',
+      ...(form.first === undefined ? {} : { first: form.first }),
+    },
+    derived: { isDisabled: 'Boolean(disabled) || fieldsetDisabled', ...shell.derived },
+    effects: [
+      ...(shell.effects ?? []),
+      {
+        // The read of `first` is the function's argument, which no checker reports as unused.
+        run: form.first === undefined ? follow : `((_first: unknown) => ${follow})(first)`,
+        release: 'ran()',
+      },
+    ],
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* Slots and presences                                                        */
 /* -------------------------------------------------------------------------- */

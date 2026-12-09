@@ -20,6 +20,7 @@ import {
   derived,
   elementRef,
   fieldValue,
+  followForm,
   mergeParts,
   mountEffect,
   normalizeProps,
@@ -442,6 +443,17 @@ export class Combobox {
   )
   protected readonly showAll = cell(() => false)
   protected readonly loadMoreAt = cell(() => -1)
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => ({
+    value: this.$p.value === undefined ? (this.$p.defaultValue ?? null) : this.$p.value,
+    text:
+      this.$p.inputValue ??
+      this.$p.options.find(
+        (option) =>
+          option.value === (this.$p.value === undefined ? this.$p.defaultValue : this.$p.value),
+      )?.label ??
+      '',
+  }))
   protected readonly frame = elementRef<HTMLElement>()
   protected readonly input = elementRef<HTMLElement>()
   protected readonly list = elementRef<HTMLElement>()
@@ -449,6 +461,9 @@ export class Combobox {
   protected readonly scrim = elementRef<HTMLElement>()
   protected readonly sheetPanel = elementRef<HTMLElement>()
   protected readonly phone = useMediaQuery('phone')
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly sheeting = derived(() => this.$p.presentation === 'auto' && this.phone())
   protected readonly say = derived(() => ({
     showOptions: 'Show options',
@@ -537,7 +552,7 @@ export class Combobox {
           defaultValue: this.$p.defaultValue == null ? undefined : [this.$p.defaultValue],
           inputValue: this.$p.inputValue,
           defaultOpen: this.$p.defaultOpen,
-          disabled: this.$p.disabled,
+          disabled: this.isDisabled.value,
           invalid: this.$p.invalid,
           placeholder: this.$p.placeholder,
           allowCustomValue: this.$p.allowsCustomValue,
@@ -579,7 +594,7 @@ export class Combobox {
       ),
   )
   protected readonly pressField = derived(() => (event: MouseEvent) => {
-    if (event.button !== 0 || this.$p.disabled) return
+    if (event.button !== 0 || this.isDisabled.value) return
     const target = event.target as HTMLElement
     if (target.closest('button')) return
     if (target !== this.input.value) {
@@ -589,7 +604,7 @@ export class Combobox {
     if (!this.api.value.open) this.api.value.setOpen(true, 'input-click')
   })
   protected readonly showClear = derived(
-    () => this.$p.clearable && this.api.value.inputValue !== '' && !this.$p.disabled,
+    () => this.$p.clearable && this.api.value.inputValue !== '' && !this.isDisabled.value,
   )
   protected readonly showEmpty = derived(
     () => this.api.value.open && !this.$p.loading && this.shown.value.length === 0,
@@ -628,6 +643,7 @@ export class Combobox {
     ),
   )
   private release3: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
     watchEffect(
@@ -642,6 +658,8 @@ export class Combobox {
     )
     inject(DestroyRef).onDestroy(() => this.release3?.())
     mountEffect(() => this.effect3())
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected e1() {
@@ -661,7 +679,7 @@ export class Combobox {
   }
 
   protected e5() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e6() {
@@ -723,7 +741,7 @@ export class Combobox {
 
   protected e13() {
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled || undefined)
+    return presence(this.isDisabled.value || undefined)
   }
 
   protected e14() {
@@ -1149,7 +1167,7 @@ export class Combobox {
         })),
         'input-value': this.api.value.inputValue,
         open: this.api.value.open,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
       }),
       actions: {
@@ -1171,6 +1189,21 @@ export class Combobox {
       },
     })
     this.release3 = () => {
+      ran()
+    }
+  }
+
+  private effect4(): void {
+    this.release4?.()
+    const ran = ((_first: unknown) =>
+      followForm(() => this.frame.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.api.value.setValue(this.first.value.value === null ? [] : [this.first.value.value])
+          this.api.value.setInputValue(this.first.value.text)
+        },
+      }))(this.first.value)
+    this.release4 = () => {
       ran()
     }
   }

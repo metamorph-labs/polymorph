@@ -316,6 +316,82 @@ describe('a pad that takes no ink', () => {
   })
 })
 
+describe('the form', () => {
+  const SIGNED: SignatureStroke[] = [
+    {
+      points: [
+        { x: 0.4, y: 0.5, weight: 0.5 },
+        { x: 1.2, y: 0.6, weight: 0.5 },
+      ],
+    },
+  ]
+  const form = () => document.querySelector('form') as HTMLFormElement
+  const posted = () => new FormData(form()).getAll('signature')
+
+  it('posts the strokes as JSON text in the form value takes them, and an empty pad an empty string', async () => {
+    const onChange = vi.fn()
+    mount(
+      <form>
+        <SignaturePad label="Signature" name="signature" onChange={onChange} />
+      </form>,
+    )
+    expect(posted()).toEqual([''])
+    draw(LINE)
+    await vi.waitFor(() => expect(onChange).toHaveBeenCalledTimes(1))
+    await vi.waitFor(() => expect(posted()).toEqual([JSON.stringify(reported(onChange))]))
+    const [text] = posted()
+    expect(JSON.parse(String(text))).toEqual(reported(onChange))
+  })
+
+  it('posts nothing while disabled', () => {
+    mount(
+      <form>
+        <SignaturePad label="Signature" name="signature" disabled defaultValue={SIGNED} />
+      </form>,
+    )
+    expect(posted()).toEqual([])
+  })
+
+  it('puts back the signature it was drawn with when the form resets, as one change', async () => {
+    const onChange = vi.fn()
+    mount(
+      <form>
+        <SignaturePad
+          label="Signature"
+          name="signature"
+          defaultValue={SIGNED}
+          onChange={onChange}
+        />
+      </form>,
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    await vi.waitFor(() => expect(posted()).toEqual(['']))
+    form().reset()
+    await vi.waitFor(() => expect(posted()).toEqual([JSON.stringify(SIGNED)]))
+    expect(onChange.mock.calls).toEqual([[[]], [SIGNED]])
+    // A reset that finds the first signature there changes nothing.
+    form().reset()
+    expect(onChange).toHaveBeenCalledTimes(2)
+  })
+
+  it('takes no ink inside a disabled fieldset, and its Undo and Clear are disabled', async () => {
+    const onChange = vi.fn()
+    mount(
+      <fieldset disabled>
+        <SignaturePad label="Signature" defaultValue={SIGNED} onChange={onChange} />
+      </fieldset>,
+    )
+    await vi.waitFor(() => expect(surface().getAttribute('aria-disabled')).toBe('true'))
+    expect(surface().hasAttribute('tabindex')).toBe(false)
+    draw(LINE)
+    await expect.poll(() => paths().length).toBe(1)
+    expect(onChange).not.toHaveBeenCalled()
+    for (const name of ['Undo', 'Clear']) {
+      expect(screen.getByRole('button', { name }).hasAttribute('data-disabled')).toBe(true)
+    }
+  })
+})
+
 describe('direction', () => {
   it('puts the mark at the line’s start, and never mirrors the ink', async () => {
     const onChange = vi.fn()

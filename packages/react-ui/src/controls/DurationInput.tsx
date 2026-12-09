@@ -30,6 +30,8 @@ import {
   typeIntoDuration,
   typeTextIntoDuration,
   useAgentMember,
+  useFormControl,
+  useFormReset,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/duration-input.module.css'
 
@@ -111,7 +113,7 @@ export function DurationInput({
   locale,
   messages = DEFAULT_MESSAGES,
   size = 'md',
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   invalid = false,
   name,
@@ -143,6 +145,10 @@ export function DurationInput({
   // What the reader has typed into the focused count since it took focus.
   const typed = useRef('')
 
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). What the
+  // handlers read holds it, so the reset, which commits through them, is tied to the form below.
+  const disabled = useFormControl(groupRef) || disabledProp
+
   /*
    * The handlers read the latest render through this ref, and write a new draft into it at
    * once, so several characters in one input event each see the one before. It is updated
@@ -167,6 +173,10 @@ export function DurationInput({
     setReported(result.value)
     live.current.onChange?.(result.value)
   }
+
+  // A form's reset commits the seconds the field was drawn with (`useFormReset`).
+  const [first] = useState(value ?? defaultValue ?? null)
+  useFormReset(groupRef, () => commit(durationDraft(first, live.current.options)))
 
   const act = (action: DurationKeyResult, from: HTMLElement) => {
     switch (action.kind) {

@@ -3,6 +3,7 @@
 import {
   useCallback,
   useLayoutEffect,
+  useState,
   type ChangeEvent,
   type CompositionEventHandler,
   type FocusEvent,
@@ -11,7 +12,14 @@ import {
 } from 'react'
 
 import styles from '@polymorph/recipes/controls/textarea.module.css'
-import { agentFill, fitTextarea, memberAttr, useAgentMember, useControlRef } from '@polymorph/react'
+import {
+  agentFill,
+  fitTextarea,
+  memberAttr,
+  useAgentMember,
+  useControlRef,
+  useFormControl,
+} from '@polymorph/react'
 
 /**
  * Multi-line text entry (`design/components/textarea.md`).
@@ -106,7 +114,7 @@ export function Textarea({
   autosize = false,
   resize = autosize ? 'none' : 'vertical',
   invalid = false,
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   value,
   defaultValue,
@@ -128,6 +136,16 @@ export function Textarea({
   'aria-required': required,
 }: TextareaProps) {
   const [boxRef, attach] = useControlRef(controlRef)
+
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). A form's reset
+  // puts back the value the field was drawn with through the field, as typing does, so the box
+  // fits its text and `onChange` is called in either form. The browser's own reset changes only
+  // the field.
+  const [first] = useState(value ?? defaultValue ?? '')
+  const disabled =
+    useFormControl(boxRef, () => {
+      if ((value ?? boxRef.current?.value ?? '') !== first) agentFill(boxRef.current, first)
+    }) || disabledProp
 
   // The measurement is shared with the composer (`autosize.ts`). This member only
   // decides whether to run it.

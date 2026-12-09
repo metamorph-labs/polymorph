@@ -18,6 +18,7 @@ import {
   devWarning,
   elementRef,
   fieldValue,
+  followForm,
   isPhoneValue,
   mountEffect,
   phoneCountries,
@@ -282,7 +283,18 @@ export class PhoneInput {
   )
   protected readonly draft = cell(() => null as string | null)
   protected readonly typed = cell(() => null as { text: string; under: string } | null)
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => ({
+    value: this.$p.value ?? this.$p.defaultValue ?? '',
+    country: readPhone(this.$p.value ?? this.$p.defaultValue ?? '', {
+      country: phoneDefaultCountry(this.$p.defaultCountry, this.$p.countries),
+      countries: this.$p.countries,
+    }).country,
+  }))
   protected readonly root = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly language = derived(
     () => this.$p.locale ?? this.browserLanguage.value ?? 'en-US',
   )
@@ -358,6 +370,7 @@ export class PhoneInput {
     )
   })
   private release4: (() => void) | undefined
+  private release5: (() => void) | undefined
 
   constructor() {
     mountEffect(() => this.effect1())
@@ -373,6 +386,8 @@ export class PhoneInput {
     )
     inject(DestroyRef).onDestroy(() => this.release4?.())
     mountEffect(() => this.effect4())
+    inject(DestroyRef).onDestroy(() => this.release5?.())
+    mountEffect(() => this.effect5())
   }
 
   protected e1() {
@@ -396,7 +411,7 @@ export class PhoneInput {
   }
 
   protected e6() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e7() {
@@ -437,7 +452,7 @@ export class PhoneInput {
 
   protected e15(): InputProps['disabled'] {
     if (!this.$p.readOnly) return undefined as never
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
   protected e16(): InputProps['id'] {
@@ -487,7 +502,7 @@ export class PhoneInput {
 
   protected e25(): ComboboxProps['disabled'] {
     if (this.$p.readOnly) return undefined as never
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
   protected e26(): ComboboxProps['id'] {
@@ -565,7 +580,7 @@ export class PhoneInput {
   }
 
   protected e36(): InputProps['disabled'] {
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
   protected e37(): InputProps['readOnly'] {
@@ -616,7 +631,7 @@ export class PhoneInput {
 
   protected e46() {
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled || undefined)
+    return presence(this.isDisabled.value || undefined)
   }
 
   private effect1(): void {
@@ -646,7 +661,7 @@ export class PhoneInput {
       state: () => ({
         value: this.current.value,
         country: this.country.value,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
         readonly: this.$p.readOnly,
       }),
@@ -674,6 +689,26 @@ export class PhoneInput {
       withholds: () => this.root.value,
     })
     this.release4 = () => {
+      ran()
+    }
+  }
+
+  private effect5(): void {
+    this.release5?.()
+    const ran = ((_first: unknown) =>
+      followForm(() => this.root.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.chosen.value = this.first.value.country
+          this.draft.value = null
+          this.typed.value = null
+          if (this.first.value.value !== this.current.value) {
+            this.kept.value = this.first.value.value
+            this.$.emit(this.onChange, 'onChange', this.first.value.value)
+          }
+        },
+      }))(this.first.value)
+    this.release5 = () => {
       ran()
     }
   }

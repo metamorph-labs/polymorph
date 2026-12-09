@@ -58,6 +58,7 @@
     "./video-player": "./src/video-player.ts",
     "./record-button": "./src/record-button.ts",
     "./phone-input": "./src/phone-input.ts",
+    "./form": "./src/form.ts",
     "./donut-centre": "./src/donut-centre.ts",
     "./duration-input": "./src/duration-input.ts",
     "./comment-thread": "./src/comment-thread.ts",

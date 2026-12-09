@@ -22,6 +22,7 @@ import {
   elementRef,
   fieldLabelIds,
   fieldValue,
+  followForm,
   holdFieldEscape,
   lineStartKey,
   mergeParts,
@@ -525,6 +526,11 @@ export class MultiSelect {
   protected readonly loadMoreAt = cell(() => -1)
   protected readonly settled = cell(() => false)
   protected readonly fieldLabels = cell(() => undefined as string | undefined)
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => ({
+    values: [...(this.$p.value ?? this.$p.defaultValue ?? [])],
+    text: this.$p.inputValue ?? this.$p.defaultInputValue ?? '',
+  }))
   protected readonly chipList = elementRef<HTMLElement>()
   protected readonly frame = elementRef<HTMLElement>()
   protected readonly list = elementRef<HTMLElement>()
@@ -533,6 +539,9 @@ export class MultiSelect {
   protected readonly sheetPanel = elementRef<HTMLElement>()
   protected readonly textField = elementRef<HTMLElement>()
   protected readonly phone = useMediaQuery('phone')
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly values = derived(() => this.$p.value ?? this.uncontrolled.value)
   protected readonly text = derived(() => this.$p.inputValue ?? this.uncontrolledText.value)
   protected readonly sheeting = derived(() => this.$p.presentation === 'auto' && this.phone())
@@ -702,7 +711,7 @@ export class MultiSelect {
           value: this.values.value,
           inputValue: this.text.value,
           defaultOpen: this.$p.defaultOpen,
-          disabled: this.$p.disabled,
+          disabled: this.isDisabled.value,
           closeOnSelect: false,
           selectionBehavior: 'preserve' as const,
           allowCustomValue: true,
@@ -854,7 +863,7 @@ export class MultiSelect {
     }
   })
   protected readonly toggle = derived(() => () => {
-    if (this.$p.disabled) return
+    if (this.isDisabled.value) return
     this.api.value.setOpen(!this.api.value.open)
     this.api.value.focus()
   })
@@ -865,7 +874,7 @@ export class MultiSelect {
       event.preventDefault()
       this.api.value.focus()
     }
-    if (event.button === 0 && !this.$p.disabled && !this.api.value.open)
+    if (event.button === 0 && !this.isDisabled.value && !this.api.value.open)
       this.api.value.setOpen(true)
   })
   protected readonly leave = derived(() => (event: FocusEvent) => {
@@ -909,6 +918,7 @@ export class MultiSelect {
   )
   private release2: (() => void) | undefined
   private release7: (() => void) | undefined
+  private release8: (() => void) | undefined
 
   constructor() {
     mountEffect(() => this.effect1())
@@ -940,6 +950,8 @@ export class MultiSelect {
     )
     inject(DestroyRef).onDestroy(() => this.release7?.())
     mountEffect(() => this.effect7())
+    inject(DestroyRef).onDestroy(() => this.release8?.())
+    mountEffect(() => this.effect8())
   }
 
   protected e1() {
@@ -959,7 +971,7 @@ export class MultiSelect {
   }
 
   protected e5() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e6() {
@@ -1021,7 +1033,7 @@ export class MultiSelect {
   }
 
   protected e17(): MultiSelectChipProps['disabled'] {
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
   protected e18(chip: Each<ReturnType<MultiSelect['e12']>>): MultiSelectChipProps['removeLabel'] {
@@ -1147,7 +1159,7 @@ export class MultiSelect {
 
   protected e34() {
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   protected e35() {
@@ -1584,7 +1596,7 @@ export class MultiSelect {
         ],
         'input-value': this.text.value,
         open: this.api.value.open,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
       }),
       actions: {
@@ -1616,6 +1628,26 @@ export class MultiSelect {
       },
     })
     this.release7 = () => {
+      ran()
+    }
+  }
+
+  private effect8(): void {
+    this.release8?.()
+    const ran = ((_first: unknown) =>
+      followForm(() => this.frame.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (
+            this.first.value.values.length !== this.values.value.length ||
+            this.first.value.values.some((entry) => !this.values.value.includes(entry))
+          )
+            this.commit.value(this.ordered.value(new Set(this.first.value.values)))
+          if (this.text.value !== this.first.value.text)
+            this.commitText.value(this.first.value.text)
+        },
+      }))(this.first.value)
+    this.release8 = () => {
       ran()
     }
   }

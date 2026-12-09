@@ -16,6 +16,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  followForm,
   scope,
   type Defaults,
   type IconRole,
@@ -42,6 +43,11 @@ export interface ToggleGroupProps {
    */
   label: string
   /**
+   * Posts each value that is on under this name, in options order, as a CheckboxGroup does. None
+   * on posts nothing.
+   */
+  name?: string
+  /**
    * Reports the values that are on in **options order**, not press order, so the answer is
    * stable and comparable. The empty array is an answer ("no filter"), not an error.
    */
@@ -66,10 +72,19 @@ export default function ToggleGroup(given: ToggleGroupProps): JSX.Element {
   return scope(() => {
     const root = elementRef<HTMLElement>()
     const own = createCell(props.defaultValue ?? [])
+    const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? [])
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const current = createDerived(() => props.value ?? own.value)
+    const commit = createDerived(
+      () => (next: string[]) =>
+        next.length === current.value.length && next.every((each) => current.value.includes(each))
+          ? undefined
+          : ((own.value = next), props.onChange?.(next)),
+    )
     const toggle = createDerived(
       () => (pressed: string) =>
-        ((next: string[]) => ((own.value = next), props.onChange?.(next)))(
+        commit.value(
           props.options
             .filter((option) =>
               option.value === pressed
@@ -81,18 +96,20 @@ export default function ToggleGroup(given: ToggleGroupProps): JSX.Element {
     )
     const choose = createDerived(
       () => (chosen: readonly string[]) =>
-        ((next: string[]) =>
-          next.length === current.value.length && next.every((each) => current.value.includes(each))
-            ? undefined
-            : ((own.value = next), props.onChange?.(next)))(
+        commit.value(
           props.options
             .filter((option) =>
-              props.disabled || option.disabled === true
+              isDisabled.value || option.disabled === true
                 ? current.value.includes(option.value)
                 : chosen.includes(option.value),
             )
             .map((option) => option.value),
         ),
+    )
+    const posted = createDerived(() =>
+      props.options
+        .filter((option) => current.value.includes(option.value))
+        .map((option) => option.value),
     )
     let release1: (() => void) | undefined
     const effect1 = () => {
@@ -107,7 +124,7 @@ export default function ToggleGroup(given: ToggleGroupProps): JSX.Element {
             label: option.label,
             ...(option.disabled === true ? { disabled: true } : {}),
           })),
-          disabled: props.disabled,
+          disabled: isDisabled.value,
         }),
         actions: { choose: { argument: 'ids', run: (value) => choose.value(value) } },
       })
@@ -117,13 +134,29 @@ export default function ToggleGroup(given: ToggleGroupProps): JSX.Element {
     }
     onMount(effect1)
     onCleanup(() => release1?.())
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
+      const ran = ((_first: unknown) =>
+        followForm(() => root.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            commit.value(first.value)
+          },
+        }))(first.value)
+      release2 = () => {
+        ran()
+      }
+    }
+    onMount(effect2)
+    onCleanup(() => release2?.())
     return (
       <div
         class={styles.root}
         role="group"
         aria-label={props.label}
         data-size={props.size}
-        data-disabled={props.disabled ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
         data-member="toggle-group"
         ref={root.attach}
       >
@@ -133,9 +166,9 @@ export default function ToggleGroup(given: ToggleGroupProps): JSX.Element {
               class={styles.toggle}
               type="button"
               aria-pressed={current.value.includes(option.value)}
-              disabled={props.disabled || option.disabled === true}
+              disabled={isDisabled.value || option.disabled === true}
               data-state={current.value.includes(option.value) ? 'on' : 'off'}
-              data-disabled={props.disabled || option.disabled === true ? '' : undefined}
+              data-disabled={isDisabled.value || option.disabled === true ? '' : undefined}
               onclick={() => toggle.value(option.value)}
             >
               {current.value.includes(option.value) ? (
@@ -151,6 +184,13 @@ export default function ToggleGroup(given: ToggleGroupProps): JSX.Element {
             </button>
           )}
         </Each>
+        {props.name !== undefined ? (
+          <Each of={posted.value} by={(posting) => posting} renew>
+            {(posting) => (
+              <input type="hidden" name={props.name} value={posting} disabled={isDisabled.value} />
+            )}
+          </Each>
+        ) : null}
       </div>
     )
   })

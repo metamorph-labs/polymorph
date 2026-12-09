@@ -15,6 +15,7 @@ import {
   derived,
   elementRef,
   fieldValue,
+  followForm,
   mountEffect,
   presence,
   uniqueId,
@@ -306,10 +307,17 @@ export class TransferList {
         value: string
       } | null,
   )
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(
+    () => [...(this.$p.value ?? this.$p.defaultValue ?? [])] as string[],
+  )
   protected readonly availableSlot = elementRef<HTMLElement>()
   protected readonly chosenSlot = elementRef<HTMLElement>()
   protected readonly commands = elementRef<HTMLElement>()
   protected readonly root = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly say = derived(() => ({
     available: 'Available',
     chosen: 'Chosen',
@@ -328,7 +336,7 @@ export class TransferList {
     this.$p.options.flatMap((entry) => ('options' in entry ? entry.options : [entry])),
   )
   protected readonly able = derived(
-    () => (option: ListboxOption) => !this.$p.disabled && option.disabled !== true,
+    () => (option: ListboxOption) => !this.isDisabled.value && option.disabled !== true,
   )
   protected readonly availableOptions = derived(() =>
     this.flat.value.filter((option) => !this.chosen.value.includes(option.value)),
@@ -372,17 +380,20 @@ export class TransferList {
   )
   protected readonly addOff = derived(
     () =>
-      this.$p.disabled ||
+      this.isDisabled.value ||
       this.movable.value('available', this.availableSelection.value).length === 0,
   )
   protected readonly addAllOff = derived(
-    () => this.$p.disabled || this.movable.value('available', this.allValues.value).length === 0,
+    () =>
+      this.isDisabled.value || this.movable.value('available', this.allValues.value).length === 0,
   )
   protected readonly removeOff = derived(
-    () => this.$p.disabled || this.movable.value('chosen', this.chosenSelection.value).length === 0,
+    () =>
+      this.isDisabled.value ||
+      this.movable.value('chosen', this.chosenSelection.value).length === 0,
   )
   protected readonly removeAllOff = derived(
-    () => this.$p.disabled || this.movable.value('chosen', this.allValues.value).length === 0,
+    () => this.isDisabled.value || this.movable.value('chosen', this.allValues.value).length === 0,
   )
   protected readonly listOf = derived(
     () =>
@@ -520,6 +531,7 @@ export class TransferList {
       })),
   )
   private release2: (() => void) | undefined
+  private release3: (() => void) | undefined
 
   constructor() {
     watchEffect(
@@ -529,6 +541,8 @@ export class TransferList {
     )
     inject(DestroyRef).onDestroy(() => this.release2?.())
     mountEffect(() => this.effect2())
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
   }
 
   protected e1() {
@@ -556,7 +570,7 @@ export class TransferList {
   }
 
   protected e7() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e8() {
@@ -624,7 +638,7 @@ export class TransferList {
   }
 
   protected e22(): ListboxProps['disabled'] {
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
   protected e23(): ListboxProps['invalid'] {
@@ -788,7 +802,7 @@ export class TransferList {
 
   protected e54() {
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled || undefined)
+    return presence(this.isDisabled.value || undefined)
   }
 
   private effect1(): void {
@@ -804,7 +818,7 @@ export class TransferList {
         value: this.chosenOptions.value.map((option) => option.value),
         available: this.choicesOf.value(this.availableOptions.value),
         chosen: this.choicesOf.value(this.chosenOptions.value),
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
       }),
       actions: {
@@ -822,6 +836,28 @@ export class TransferList {
       withholds: () => [this.availableSlot.value, this.chosenSlot.value, this.commands.value],
     })
     this.release2 = () => {
+      ran()
+    }
+  }
+
+  private effect3(): void {
+    this.release3?.()
+    const ran = ((_first: unknown) =>
+      followForm(() => this.root.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.pickedAvailable.value = []
+          this.pickedChosen.value = []
+          if (
+            this.first.value.length !== this.chosen.value.length ||
+            this.first.value.some((choice) => !this.chosen.value.includes(choice))
+          ) {
+            this.own.value = [...this.first.value]
+            this.$.emit(this.onChange, 'onChange', [...this.first.value])
+          }
+        },
+      }))(this.first.value)
+    this.release3 = () => {
       ran()
     }
   }

@@ -100,6 +100,36 @@ describe('the control applies values immediately', () => {
   })
 })
 
+describe('in a form', () => {
+  it('posts the value it holds under its name, and nothing while disabled', async () => {
+    const { container, rerender } = render(
+      <form>
+        <SegmentedControl options={SCOPE} name="scope" label="Queue scope" />
+      </form>,
+    )
+    const form = () => new FormData(container.querySelector('form') as HTMLFormElement)
+    // Never empty: the first option before any choice.
+    expect(form().getAll('scope')).toEqual(['open'])
+    await userEvent.click(segment('Closed'))
+    expect(form().getAll('scope')).toEqual(['closed'])
+    rerender(
+      <form>
+        <SegmentedControl options={SCOPE} name="scope" label="Queue scope" disabled />
+      </form>,
+    )
+    expect(form().getAll('scope')).toEqual([])
+  })
+
+  it('posts nothing without a name', () => {
+    const { container } = render(
+      <form>
+        <SegmentedControl options={SCOPE} label="Queue scope" />
+      </form>,
+    )
+    expect([...new FormData(container.querySelector('form') as HTMLFormElement).keys()]).toEqual([])
+  })
+})
+
 describe('one tab stop, arrows move focus and selection', () => {
   it.skipIf(TAB_PASSES_BUTTONS)('tabs to the checked segment, not to every segment', async () => {
     render(

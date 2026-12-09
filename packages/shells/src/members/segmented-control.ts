@@ -13,7 +13,7 @@ const APPEARANCE = [
 ]
 
 const CHECKED = 'api.value === option.value'
-const OFF = 'disabled || option.disabled === true'
+const OFF = 'isDisabled || option.disabled === true'
 
 /**
  * SegmentedControl (`design/components/segmented-control.md`): a joined row
@@ -25,7 +25,8 @@ const OFF = 'disabled || option.disabled === true'
  * renders it and as the Vue RadioGroup draws its circles, and arrow keys move
  * focus and selection through `roveRadio`. One segment is a tab stop: the
  * chosen one. An uncontrolled control with no `defaultValue` chooses the first
- * option, because the control is never empty.
+ * option, because the control is never empty. With `name`, a hidden input
+ * posts the value it holds.
  */
 export default describeMember({
   member: 'SegmentedControl',
@@ -41,12 +42,19 @@ export default describeMember({
     context: {
       value: 'value',
       defaultValue: 'defaultValue ?? options[0]?.value',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
     },
     events: { onValueChange: { emit: 'change', payload: "details.value ?? ''" } },
   },
+  // A form's reset puts back what the control was drawn with. It is never empty, as the control
+  // is not.
+  form: {
+    on: 'track',
+    first: 'value ?? defaultValue ?? options[0]?.value',
+    reset: 'if (first !== undefined && first !== api.value) api.setValue(first)',
+  },
   derived: {
-    stop: 'api.value ?? options.find((option) => !(disabled || option.disabled === true))?.value',
+    stop: 'api.value ?? options.find((option) => !(isDisabled || option.disabled === true))?.value',
     // The checked segment's place, which puts the chip in its column.
     checkedAt: 'options.findIndex((option) => option.value === api.value)',
   },
@@ -69,7 +77,7 @@ export default describeMember({
       value: 'api.value ?? null',
       options:
         'options.map((option) => ({ id: option.value, label: option.label, ...(option.disabled === true ? { disabled: true } : {}) }))',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
     },
     actions: { choose: { argument: 'id', run: 'value !== api.value && api.setValue(value)' } },
   },
@@ -84,7 +92,7 @@ export default describeMember({
         role: lit('radiogroup'),
         'aria-label': 'label',
         'data-size': 'size',
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         // A preset with no track of its own (ModeSwitch) lends its identity.
         'data-member': "lent ?? 'segmented-control'",
       },
@@ -99,7 +107,7 @@ export default describeMember({
           ref: 'chip',
           attrs: {
             'aria-hidden': lit('true'),
-            'data-disabled': flag('disabled || options[checkedAt]?.disabled === true'),
+            'data-disabled': flag('isDisabled || options[checkedAt]?.disabled === true'),
           },
           geometry: { 'grid-column-start': 'String(checkedAt + 1)' },
         }),
@@ -137,6 +145,17 @@ export default describeMember({
             el('span', { class: ['label'] }, [text('option.label')]),
           ],
         ),
+      ]),
+      // The posted value. A disabled control posts nothing, as a disabled field does.
+      cond('name !== undefined', [
+        el('input', {
+          attrs: {
+            type: lit('hidden'),
+            name: 'name',
+            value: "api.value ?? ''",
+            disabled: 'isDisabled',
+          },
+        }),
       ]),
     ],
   ),

@@ -17,6 +17,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  followForm,
   mergeParts,
   readsAsFigure,
   scope,
@@ -116,6 +117,9 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
       props.value === undefined ? (props.defaultValue ?? null) : props.value,
     )
     const draft = createCell('')
+    const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? null)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const say = createDerived(() => ({
       increment: 'increment value',
       decrement: 'decrease value',
@@ -160,7 +164,7 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
           step: props.step,
           locale: language.value,
           formatOptions: formatting.value,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           readOnly: props.readOnly,
           invalid: props.invalid,
           required: props['aria-required'],
@@ -229,7 +233,7 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
         element: () => control.value,
         state: () => ({
           value: committed.value,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
           readonly: props.readOnly,
         }),
@@ -267,12 +271,33 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
     }
     onMount(effect3)
     onCleanup(() => release3?.())
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
+      const ran = ((_first: unknown) =>
+        followForm(() => control.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (first.value === null) api.value.clearValue()
+            else api.value.setValue(first.value)
+            ;((next) =>
+              next === committed.value || ((committed.value = next), props.onChange?.(next)))(
+              Number.isNaN(first.value ?? NaN) ? null : (first.value ?? NaN),
+            )
+          },
+        }))(first.value)
+      release4 = () => {
+        ran()
+      }
+    }
+    onMount(effect4)
+    onCleanup(() => release4?.())
     return (
       <div
         {...mergeParts(api.value.getRootProps(), {
           class: styles.field,
           'data-size': props.size,
-          'data-disabled': props.disabled ? '' : undefined,
+          'data-disabled': isDisabled.value ? '' : undefined,
           'data-invalid': props.invalid ? '' : undefined,
           'data-readonly': props.readOnly ? '' : undefined,
           'data-member': 'number-input',
@@ -303,6 +328,7 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
             'aria-valuemax': undefined,
             'aria-valuenow': undefined,
             'aria-valuetext': undefined,
+            required: undefined,
             'aria-label': props['aria-label'],
             'aria-labelledby': props['aria-labelledby'],
             'aria-describedby': props['aria-describedby'],
@@ -339,7 +365,7 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
             type="hidden"
             name={props.name}
             value={committed.value ?? ''}
-            disabled={props.disabled || undefined}
+            disabled={isDisabled.value || undefined}
           />
         ) : null}
       </div>

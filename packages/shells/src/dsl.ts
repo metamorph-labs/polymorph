@@ -424,6 +424,36 @@ export interface AgentBlock {
 }
 
 /**
+ * What a member that holds a value does inside a `<form>` (`followForm` in
+ * `@polymorph/engine`, `docs/consuming.md`, Forms). The React member calls
+ * `useFormControl` for the same two things.
+ *
+ * A description with this block reads `isDisabled` wherever it would read its
+ * `disabled` prop: the prop, or a disabled `<fieldset>` around the member.
+ * `fieldsetDisabled` is the fieldset's half alone.
+ */
+export interface FormBlock {
+  /** The ref of an element of the member, from which its form and its fieldsets are found. */
+  on: string
+  /**
+   * The value the member is drawn with, which a reset puts back: `value` when
+   * the caller gives one, else the default, else the member's empty value
+   * (`'value ?? defaultValue ?? null'`). The block holds it as the state
+   * `first` and reads it when the member mounts, in every framework, so a
+   * value the caller changes later is not taken for the first.
+   */
+  first?: Expr
+  /**
+   * Statements a reset of the form runs, which read `first`. They put the
+   * first value back through the member's own change, so a caller that
+   * controls the value hears it as a person's. Absent for a member with no
+   * value to put back (FileUpload, whose files the caller holds), and for one
+   * whose machine already resets it.
+   */
+  reset?: Expr
+}
+
+/**
  * A value a fixture passes: JSON; JavaScript written out as it is (a
  * formatter), which may read `zag`, the member's machine module, to construct
  * a value the machine takes (`zag.parse('2026-07-15')`, a calendar date), and
@@ -700,6 +730,8 @@ export interface MemberShell {
   effects?: readonly Effect[]
   /** What an agent reads and does with the member (`AgentBlock`), as its spec's `agent` fence declares. */
   agent?: AgentBlock
+  /** What the member does inside a `<form>` (`FormBlock`): it follows a disabled fieldset and a reset. */
+  form?: FormBlock
   /** Static facts a parent reads from the member's component (`controlKind`). */
   statics?: Readonly<Record<string, Expr>>
   /** What the member's parts read, as `owner.<name>`: its machine, its state. */

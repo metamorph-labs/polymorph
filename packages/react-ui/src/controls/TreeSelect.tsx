@@ -11,7 +11,14 @@ import {
   type ReactNode,
 } from 'react'
 
-import { type ControlSize, Icon, memberAttr, useAgentMember, useDevWarning } from '@polymorph/react'
+import {
+  type ControlSize,
+  Icon,
+  memberAttr,
+  useAgentMember,
+  useDevWarning,
+  useFormControl,
+} from '@polymorph/react'
 import { SheetSurface, usePhoneViewport } from '../overlays/sheet'
 import { Tree, type TreeItem, type TreeMessages } from '../structure/Tree'
 import styles from '@polymorph/recipes/controls/tree-select.module.css'
@@ -201,7 +208,7 @@ export function TreeSelect({
   placeholder,
   size = 'md',
   invalid = false,
-  disabled = false,
+  disabled: disabledProp = false,
   name,
   id,
   defaultOpen,
@@ -228,6 +235,15 @@ export function TreeSelect({
   const [ownValue, setOwnValue] = useState<string | null>(defaultValue ?? null)
   const chosen = value === undefined ? ownValue : value
 
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // node the field was drawn with through `choose`, as a person's choice is made (`useFormControl`).
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const [first] = useState(value === undefined ? (defaultValue ?? null) : value)
+  const disabled =
+    useFormControl(triggerRef, () => {
+      if (chosen !== first) choose(first)
+    }) || disabledProp
+
   // The member holds the open branches while the popup is closed, and the
   // popup's Tree is told them, so a reader finds them as they left them.
   const [ownExpanded, setOwnExpanded] = useState<ReadonlySet<string>>(() => {
@@ -241,7 +257,6 @@ export function TreeSelect({
 
   const phone = usePhoneViewport()
   const sheeting = presentation === 'auto' && phone
-  const triggerRef = useRef<HTMLButtonElement>(null)
 
   /**
    * Focus returns to the trigger whenever the sheet closes, as Radix returns it

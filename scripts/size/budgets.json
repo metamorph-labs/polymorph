@@ -36,7 +36,7 @@
     "css": 5
   },
   "agent-bridge": {
-    "js": 78,
+    "js": 79,
     "css": 7
   },
   "elements-button": {
@@ -44,7 +44,7 @@
     "css": 61
   },
   "elements-all": {
-    "js": 678,
+    "js": 682,
     "css": 61
   },
   "elements-agent": {
@@ -52,7 +52,7 @@
     "css": 61
   },
   "elements-screen": {
-    "js": 95,
+    "js": 97,
     "css": 61
   }
 }

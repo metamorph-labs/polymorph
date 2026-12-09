@@ -23,7 +23,7 @@ import {
   enterToolbar,
   focusOnLabelPress,
   followFieldFocus,
-  followFormReset,
+  followForm,
   followSelectionBar,
   holdToolbarEscape,
   idPart,
@@ -308,7 +308,7 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
     const toolbarRow = elementRef<HTMLElement>()
     const surface = useControlRef(() => props.controlRef)
     const own = createCell(props.defaultValue ?? emptyRichText())
-    const initial = createCell(props.defaultValue ?? emptyRichText())
+    const initial = createCell(props.value ?? props.defaultValue ?? emptyRichText())
     const editorState = createCell(null as RichTextEditorState | null)
     const said = createCell({ text: '', at: 0 })
     const highlight = createCell({ key: '', index: 0 })
@@ -327,6 +327,8 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
     const selecting = createCell(false)
     const barDismissed = createCell(null as string | null)
     const barHeard = createCell(false)
+    const fieldsetDisabled = createCell(false)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const held = createDerived(() => ({
       editor: null as RichTextEditor | null,
       handle: null as RichTextInputEditor | null,
@@ -394,7 +396,7 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
     const overLimit = createDerived(() => over.value > 0)
     const newer = createDerived(() => isRichTextNewer(doc.value))
     const unwritable = createDerived(() => props.readOnly || props.pending || newer.value)
-    const locked = createDerived(() => props.disabled || unwritable.value)
+    const locked = createDerived(() => isDisabled.value || unwritable.value)
     const editable = createDerived(() => !locked.value)
     const allowed = createDerived(() =>
       RICH_TEXT_FORMATS.filter((format) => (props.formats ?? RICH_TEXT_FORMATS).includes(format)),
@@ -653,7 +655,7 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
       }),
     )
     const submit = createDerived(() => () => {
-      if (!(props.onSubmit !== undefined) || props.disabled) return
+      if (!(props.onSubmit !== undefined) || isDisabled.value) return
       if (props.pending) return announce.value(say.value.submitPending)
       if (empty.value) return announce.value(say.value.submitEmpty)
       if (overLimit.value) return announce.value(say.value.submitOverLimit(over.value))
@@ -738,7 +740,7 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
       () => props.toolbarPlacement === 'selection' && editable.value && allowed.value.length > 0,
     )
     const actionsInBar = createDerived(
-      () => !!(props.selectionActions !== undefined) && !props.disabled,
+      () => !!(props.selectionActions !== undefined) && !isDisabled.value,
     )
     const rangeKey = createDerived(
       () => `${selection.value.range.start}:${selection.value.range.end}`,
@@ -831,9 +833,9 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
           'aria-describedby': describedByAll.value,
           'aria-required': props['aria-required'] === true ? 'true' : undefined,
           'aria-invalid': props.invalid || overLimit.value ? 'true' : undefined,
-          'aria-disabled': props.disabled ? 'true' : undefined,
-          'aria-readonly': !props.disabled && unwritable.value ? 'true' : undefined,
-          tabindex: props.disabled ? undefined : '0',
+          'aria-disabled': isDisabled.value ? 'true' : undefined,
+          'aria-readonly': !isDisabled.value && unwritable.value ? 'true' : undefined,
+          tabindex: isDisabled.value ? undefined : '0',
           'aria-autocomplete': suggesting.value ? 'list' : undefined,
           'aria-haspopup': suggesting.value ? 'listbox' : undefined,
           'aria-controls': open.value && shown.value.length > 0 ? listId.value : undefined,
@@ -848,7 +850,7 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
         allowed.value,
         kinds.value,
         editable.value,
-        !props.disabled && unwritable.value,
+        !isDisabled.value && unwritable.value,
         attributes.value,
         props.placeholder ?? null,
         props.annotations ?? null,
@@ -861,7 +863,7 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
       formats: allowed.value,
       entities: kinds.value,
       editable: editable.value,
-      readOnly: !props.disabled && unwritable.value,
+      readOnly: !isDisabled.value && unwritable.value,
       attributes: attributes.value,
       placeholder: props.placeholder,
       annotations: props.annotations,
@@ -894,7 +896,7 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
           unknown: styles.unknown ?? '',
         },
         editable: editable.value,
-        readOnly: !props.disabled && unwritable.value,
+        readOnly: !isDisabled.value && unwritable.value,
         attributes: attributes.value,
         placeholder: props.placeholder,
         annotations: props.annotations,
@@ -940,7 +942,7 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
       const target = event.target instanceof Element ? event.target : null
       const annotation = target?.closest('[data-annotation-id]')?.getAttribute('data-annotation-id')
       if (annotation === null || annotation === undefined || !drawn.value(annotation)) return
-      if (held.value.editor?.getState().collapsed === false || props.disabled) return
+      if (held.value.editor?.getState().collapsed === false || isDisabled.value) return
       caretAnnotation.value = annotation
       if (pressed?.entered !== annotation) props.onAnnotationSelect?.(annotation)
     })
@@ -1004,84 +1006,88 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
     let release3: (() => void) | undefined
     const effect3 = () => {
       release3?.()
-      const ran = root.value ? followFormReset(root.value, () => reset.value()) : () => {}
-      release3 = () => {
-        ran()
-      }
-    }
-    onMount(effect3)
-    onCleanup(() => release3?.())
-    let release4: (() => void) | undefined
-    const effect4 = () => {
-      release4?.()
       const ran = surface.value
         ? focusOnLabelPress(
             surface.value,
             () => held.value.editor?.focus(),
-            () => !props.disabled,
+            () => !isDisabled.value,
           )
         : () => {}
-      release4 = () => {
+      release3 = () => {
         ran()
       }
     }
     watchEffect(
       createMemo(() => props['aria-labelledby']),
-      effect4,
+      effect3,
       true,
     )
-    onCleanup(() => release4?.())
-    const effect5 = () => {
+    onCleanup(() => release3?.())
+    const effect4 = () => {
       followValue.value()
     }
     watchEffect(
       createMemo(() => props.value),
-      effect5,
+      effect4,
       true,
     )
-    const effect6 = () => {
+    const effect5 = () => {
       held.value.editor?.update(editorUpdate.value())
     }
     watchEffect(
       createMemo(() => options.value),
-      effect6,
+      effect5,
       false,
     )
-    const effect7 = () => {
+    const effect6 = () => {
       void (props.value === undefined || held.value.editor?.setValue(props.value))
     }
     watchEffect(
       createMemo(() => [props.value, own.value]),
-      effect7,
+      effect6,
       false,
     )
-    const effect8 = () => {
+    const effect7 = () => {
       void (listStatus.value === null || announce.value(listStatus.value))
     }
     watchEffect(
       createMemo(() => listStatus.value),
-      effect8,
+      effect7,
       true,
     )
-    const effect9 = () => {
+    const effect8 = () => {
       placeList.value()
     }
     watchEffect(
       createMemo(() => [suggestion.value, shown.value.length, loading.value, failed.value]),
-      effect9,
+      effect8,
       true,
     )
-    let release10: (() => void) | undefined
-    const effect10 = () => {
-      release10?.()
+    let release9: (() => void) | undefined
+    const effect9 = () => {
+      release9?.()
       const ran =
         open.value && panel.value ? followSelectionBar(panel.value, placeList.value) : () => {}
-      release10 = () => {
+      release9 = () => {
         ran()
       }
     }
     watchEffect(
       createMemo(() => open.value),
+      effect9,
+      true,
+    )
+    onCleanup(() => release9?.())
+    let release10: (() => void) | undefined
+    const effect10 = () => {
+      release10?.()
+      const ran = holding.value && surface.value ? holdSurfaceEscape.value(surface.value) : () => {}
+      release10 = () => {
+        ran()
+      }
+    }
+    watchEffect(
+      createMemo(() => holding.value),
       effect10,
       true,
     )
@@ -1089,13 +1095,13 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
     let release11: (() => void) | undefined
     const effect11 = () => {
       release11?.()
-      const ran = holding.value && surface.value ? holdSurfaceEscape.value(surface.value) : () => {}
+      const ran = selecting.value && root.value ? releaseSelecting.value(root.value) : () => {}
       release11 = () => {
         ran()
       }
     }
     watchEffect(
-      createMemo(() => holding.value),
+      createMemo(() => selecting.value),
       effect11,
       true,
     )
@@ -1103,20 +1109,6 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
     let release12: (() => void) | undefined
     const effect12 = () => {
       release12?.()
-      const ran = selecting.value && root.value ? releaseSelecting.value(root.value) : () => {}
-      release12 = () => {
-        ran()
-      }
-    }
-    watchEffect(
-      createMemo(() => selecting.value),
-      effect12,
-      true,
-    )
-    onCleanup(() => release12?.())
-    let release13: (() => void) | undefined
-    const effect13 = () => {
-      release13?.()
       const run = () => {
         syncToolbarStop(toolbarRow.value, toolbarStops.value)
       }
@@ -1130,10 +1122,27 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
             subtree: true,
             attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'inert'],
           })
-      release13 = () => {
+      release12 = () => {
         mutation?.disconnect()
       }
       run()
+    }
+    watchEffect(
+      createMemo(() => toolbarDrawn.value),
+      effect12,
+      true,
+    )
+    onCleanup(() => release12?.())
+    let release13: (() => void) | undefined
+    const effect13 = () => {
+      release13?.()
+      const ran =
+        toolbarDrawn.value && toolbarRow.value
+          ? holdEscapeIn.value(toolbarRow.value, () => toolbarRow.value)
+          : () => {}
+      release13 = () => {
+        ran()
+      }
     }
     watchEffect(
       createMemo(() => toolbarDrawn.value),
@@ -1144,23 +1153,6 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
     let release14: (() => void) | undefined
     const effect14 = () => {
       release14?.()
-      const ran =
-        toolbarDrawn.value && toolbarRow.value
-          ? holdEscapeIn.value(toolbarRow.value, () => toolbarRow.value)
-          : () => {}
-      release14 = () => {
-        ran()
-      }
-    }
-    watchEffect(
-      createMemo(() => toolbarDrawn.value),
-      effect14,
-      true,
-    )
-    onCleanup(() => release14?.())
-    let release15: (() => void) | undefined
-    const effect15 = () => {
-      release15?.()
       const run = () => {
         syncToolbarStop(bar.value, barStops.value)
       }
@@ -1174,10 +1166,25 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
             subtree: true,
             attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'inert'],
           })
-      release15 = () => {
+      release14 = () => {
         mutation?.disconnect()
       }
       run()
+    }
+    watchEffect(
+      createMemo(() => barPresent()),
+      effect14,
+      true,
+    )
+    onCleanup(() => release14?.())
+    let release15: (() => void) | undefined
+    const effect15 = () => {
+      release15?.()
+      const ran =
+        barPresent() && bar.value ? holdEscapeIn.value(bar.value, () => bar.value) : () => {}
+      release15 = () => {
+        ran()
+      }
     }
     watchEffect(
       createMemo(() => barPresent()),
@@ -1185,53 +1192,38 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
       true,
     )
     onCleanup(() => release15?.())
-    let release16: (() => void) | undefined
     const effect16 = () => {
-      release16?.()
-      const ran =
-        barPresent() && bar.value ? holdEscapeIn.value(bar.value, () => bar.value) : () => {}
-      release16 = () => {
-        ran()
-      }
-    }
-    watchEffect(
-      createMemo(() => barPresent()),
-      effect16,
-      true,
-    )
-    onCleanup(() => release16?.())
-    const effect17 = () => {
       void (barOpen.value && placeBar.value())
     }
     watchEffect(
       createMemo(() => [barOpen.value, editorState.value]),
-      effect17,
+      effect16,
       true,
     )
-    let release18: (() => void) | undefined
-    const effect18 = () => {
-      release18?.()
+    let release17: (() => void) | undefined
+    const effect17 = () => {
+      release17?.()
       const ran =
         barOpen.value && bar.value ? followSelectionBar(bar.value, placeBar.value) : () => {}
-      release18 = () => {
+      release17 = () => {
         ran()
       }
     }
     watchEffect(
       createMemo(() => barOpen.value),
-      effect18,
+      effect17,
       true,
     )
-    onCleanup(() => release18?.())
-    const effect19 = () => {
+    onCleanup(() => release17?.())
+    const effect18 = () => {
       void (barOpen.value || barLeft.value())
     }
     watchEffect(
       createMemo(() => barOpen.value),
-      effect19,
+      effect18,
       false,
     )
-    const effect20 = () => {
+    const effect19 = () => {
       void (
         barOpen.value &&
         !barHeard.value &&
@@ -1240,10 +1232,10 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
     }
     watchEffect(
       createMemo(() => barOpen.value),
-      effect20,
+      effect19,
       true,
     )
-    const effect21 = () => {
+    const effect20 = () => {
       void (
         barDismissed.value !== null &&
         (selection.value.empty || barDismissed.value !== rangeKey.value) &&
@@ -1252,34 +1244,34 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
     }
     watchEffect(
       createMemo(() => [rangeKey.value, selection.value.empty]),
-      effect21,
+      effect20,
       false,
     )
-    const effect22 = () => {
+    const effect21 = () => {
       void (linkOpen.value || linkClosed.value())
     }
     watchEffect(
       createMemo(() => linkOpen.value),
-      effect22,
+      effect21,
       false,
     )
-    const effect23 = () => {
+    const effect22 = () => {
       void (headingOpen.value || headingClosed.value())
     }
     watchEffect(
       createMemo(() => headingOpen.value),
-      effect23,
+      effect22,
       false,
     )
-    let release24: (() => void) | undefined
-    const effect24 = () => {
-      release24?.()
+    let release23: (() => void) | undefined
+    const effect23 = () => {
+      release23?.()
       const ran = agentMember({
         member: 'RichTextInput',
         element: () => surface.value,
         state: () => ({
           value: richTextPlainText(doc.value),
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid || overLimit.value,
           readonly: unwritable.value,
           empty: empty.value,
@@ -1324,6 +1316,21 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
           linkForm.value?.closest('[data-member="popover"]') ?? null,
         ],
       })
+      release23 = () => {
+        ran()
+      }
+    }
+    onMount(effect23)
+    onCleanup(() => release23?.())
+    let release24: (() => void) | undefined
+    const effect24 = () => {
+      release24?.()
+      const ran = followForm(() => surface.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          reset.value()
+        },
+      })
       release24 = () => {
         ran()
       }
@@ -1336,8 +1343,8 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
         data-min-rows={String(props.minRows)}
         data-max-rows={String(props.maxRows)}
         data-empty={empty.value ? '' : undefined}
-        data-disabled={props.disabled ? '' : undefined}
-        data-readonly={!props.disabled && unwritable.value ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
+        data-readonly={!isDisabled.value && unwritable.value ? '' : undefined}
         data-invalid={props.invalid || overLimit.value ? '' : undefined}
         data-member="rich-text-input"
         ref={root.attach}
@@ -1568,9 +1575,9 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
               aria-describedby={describedByAll.value}
               aria-required={props['aria-required'] === true ? 'true' : undefined}
               aria-invalid={props.invalid || overLimit.value ? 'true' : undefined}
-              aria-disabled={props.disabled ? 'true' : undefined}
-              aria-readonly={!props.disabled && unwritable.value ? 'true' : undefined}
-              tabindex={!props.disabled ? '0' : undefined}
+              aria-disabled={isDisabled.value ? 'true' : undefined}
+              aria-readonly={!isDisabled.value && unwritable.value ? 'true' : undefined}
+              tabindex={!isDisabled.value ? '0' : undefined}
               aria-autocomplete={suggesting.value ? 'list' : undefined}
               aria-haspopup={suggesting.value ? 'listbox' : undefined}
               aria-controls={attributes.value['aria-controls']}
@@ -1809,7 +1816,7 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
                       tone="neutral"
                       size="sm"
                       label={props.cancelLabel}
-                      disabled={props.disabled}
+                      disabled={isDisabled.value}
                       onClick={() => props.onCancel?.()}
                     />
                   ) : null}
@@ -1818,7 +1825,7 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
                     tone="accent"
                     size="sm"
                     label={props.submitLabel ?? ''}
-                    disabled={props.disabled || empty.value || overLimit.value}
+                    disabled={isDisabled.value || empty.value || overLimit.value}
                     loading={props.pending}
                     onClick={() => submit.value()}
                   />
@@ -1922,7 +1929,7 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
             type="hidden"
             name={props.name}
             value={serializeRichText(doc.value)}
-            disabled={props.disabled}
+            disabled={isDisabled.value}
           />
         ) : null}
       </div>

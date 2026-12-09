@@ -22,6 +22,7 @@ import {
   fieldValue,
   fitTextarea,
   focusAfterListRemoval,
+  followForm,
   gateFiles,
   holdFieldEscape,
   mountEffect,
@@ -509,6 +510,8 @@ export class PromptInput {
   protected readonly side = cell(() => 'top' as 'top' | 'bottom')
   protected readonly reported = cell(() => null as string | null)
   protected readonly pressed = cell(() => null as { id: string; at: number } | null)
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? '')
   protected readonly chips = elementRef<HTMLElement>()
   protected readonly end = elementRef<HTMLElement>()
   protected readonly field = elementRef<HTMLElement>()
@@ -516,12 +519,15 @@ export class PromptInput {
   protected readonly prompts = elementRef<HTMLElement>()
   protected readonly root = elementRef<HTMLElement>()
   protected readonly toolbar = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly text = derived(() => this.$p.value ?? this.uncontrolled.value)
   protected readonly empty = derived(
     () => this.text.value.trim() === '' && this.$p.attachments.length === 0,
   )
   protected readonly attachable = derived(
-    () => this.$.listening(this.onAttach, 'onAttach') && !this.$p.disabled,
+    () => this.$.listening(this.onAttach, 'onAttach') && !this.isDisabled.value,
   )
   protected readonly setText = derived(
     () => (next: string) => (
@@ -531,7 +537,7 @@ export class PromptInput {
   )
   protected readonly submit = derived(
     () => () =>
-      !this.$p.disabled &&
+      !this.isDisabled.value &&
       !this.$p.streaming &&
       !this.empty.value &&
       (this.$.emit(this.onSubmit, 'onSubmit', this.text.value),
@@ -541,7 +547,7 @@ export class PromptInput {
     () => this.$p.suggestedPrompts.length > 0 && this.text.value.trim() === '',
   )
   protected readonly suggest = derived(() => (prompt: string) => {
-    if (this.$p.disabled || this.$p.streaming || this.text.value.trim() !== '') return
+    if (this.isDisabled.value || this.$p.streaming || this.text.value.trim() !== '') return
     this.setText.value(prompt)
     const element = this.field.value as HTMLTextAreaElement | null
     element?.focus()
@@ -565,7 +571,7 @@ export class PromptInput {
   )
   protected readonly suggesting = derived(() => this.$p.triggers.length > 0)
   protected readonly token = derived(() =>
-    this.$p.disabled ? null : promptToken(this.text.value, this.caret.value, this.$p.triggers),
+    this.isDisabled.value ? null : promptToken(this.text.value, this.caret.value, this.$p.triggers),
   )
   protected readonly trigger = derived(() =>
     this.token.value === null ? undefined : this.$p.triggers[this.token.value.trigger],
@@ -649,7 +655,7 @@ export class PromptInput {
       element.selectionStart === element.selectionEnd
         ? element.selectionStart
         : null
-    const found = this.$p.disabled ? null : promptToken(nextText, next, this.$p.triggers)
+    const found = this.isDisabled.value ? null : promptToken(nextText, next, this.$p.triggers)
     const closed =
       found !== null && found.start === this.dismissed.value ? this.dismissed.value : null
     this.caret.value = next
@@ -723,6 +729,7 @@ export class PromptInput {
   })
   private release3: (() => void) | undefined
   private release6: (() => void) | undefined
+  private release7: (() => void) | undefined
 
   constructor() {
     watchEffect(
@@ -749,6 +756,8 @@ export class PromptInput {
     )
     inject(DestroyRef).onDestroy(() => this.release6?.())
     mountEffect(() => this.effect6())
+    inject(DestroyRef).onDestroy(() => this.release7?.())
+    mountEffect(() => this.effect7())
   }
 
   protected e1() {
@@ -760,7 +769,7 @@ export class PromptInput {
   }
 
   protected e3() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e4() {
@@ -801,7 +810,7 @@ export class PromptInput {
 
   protected e12(): ButtonProps['disabled'] {
     if (!this.offering.value) return undefined as never
-    return this.$p.disabled || this.$p.streaming
+    return this.isDisabled.value || this.$p.streaming
   }
 
   protected h1(prompt: Each<ReturnType<PromptInput['e9']>>): void {
@@ -850,33 +859,41 @@ export class PromptInput {
 
   protected e18() {
     if (!(this.$p.attachments.length > 0)) return undefined as never
-    return this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled
+    return this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.isDisabled.value
   }
 
   protected e19(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['name'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
-    if (!(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled))
+    if (!(
+      this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.isDisabled.value
+    ))
       return undefined as never
     return attachment.name
   }
 
   protected e20(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['size'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
-    if (!(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled))
+    if (!(
+      this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.isDisabled.value
+    ))
       return undefined as never
     return attachment.size
   }
 
   protected e21(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['status'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
-    if (!(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled))
+    if (!(
+      this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.isDisabled.value
+    ))
       return undefined as never
     return attachment.status
   }
 
   protected e22(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['message'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
-    if (!(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled))
+    if (!(
+      this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.isDisabled.value
+    ))
       return undefined as never
     return attachment.message
   }
@@ -885,7 +902,9 @@ export class PromptInput {
     attachment: Each<ReturnType<PromptInput['e16']>>,
   ): AttachmentChipProps['removeLabel'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
-    if (!(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled))
+    if (!(
+      this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.isDisabled.value
+    ))
       return undefined as never
     return this.$p.messages.remove(attachment.name)
   }
@@ -894,14 +913,18 @@ export class PromptInput {
     attachment: Each<ReturnType<PromptInput['e16']>>,
   ): AttachmentChipProps['uploadingLabel'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
-    if (!(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled))
+    if (!(
+      this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.isDisabled.value
+    ))
       return undefined as never
     return this.$p.messages.uploading(attachment.name)
   }
 
   protected h5(attachment: Each<ReturnType<PromptInput['e16']>>): void {
     if (!(this.$p.attachments.length > 0)) return
-    if (!(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled))
+    if (!(
+      this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.isDisabled.value
+    ))
       return
     void ((this.pressed.value = { id: attachment.id, at: this.$p.attachments.indexOf(attachment) }),
     this.$.emit(this.onRemoveAttachment, 'onRemoveAttachment', attachment.id))
@@ -909,28 +932,28 @@ export class PromptInput {
 
   protected e25(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['name'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
-    if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled)
+    if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.isDisabled.value)
       return undefined as never
     return attachment.name
   }
 
   protected e26(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['size'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
-    if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled)
+    if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.isDisabled.value)
       return undefined as never
     return attachment.size
   }
 
   protected e27(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['status'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
-    if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled)
+    if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.isDisabled.value)
       return undefined as never
     return attachment.status
   }
 
   protected e28(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['message'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
-    if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled)
+    if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.isDisabled.value)
       return undefined as never
     return attachment.message
   }
@@ -939,7 +962,7 @@ export class PromptInput {
     attachment: Each<ReturnType<PromptInput['e16']>>,
   ): AttachmentChipProps['removeLabel'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
-    if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled)
+    if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.isDisabled.value)
       return undefined as never
     return this.$p.messages.remove(attachment.name)
   }
@@ -948,7 +971,7 @@ export class PromptInput {
     attachment: Each<ReturnType<PromptInput['e16']>>,
   ): AttachmentChipProps['uploadingLabel'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
-    if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled)
+    if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.isDisabled.value)
       return undefined as never
     return this.$p.messages.uploading(attachment.name)
   }
@@ -978,7 +1001,7 @@ export class PromptInput {
   }
 
   protected e37() {
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   protected e38() {
@@ -1071,7 +1094,7 @@ export class PromptInput {
 
   protected e47(): ButtonProps['disabled'] {
     if (!this.$.listening(this.onAttach, 'onAttach')) return undefined as never
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
   protected h15(): void {
@@ -1114,7 +1137,7 @@ export class PromptInput {
 
   protected e54(): ButtonProps['disabled'] {
     if (this.$p.streaming) return undefined as never
-    return this.$p.disabled || this.empty.value
+    return this.isDisabled.value || this.empty.value
   }
 
   protected h17(): void {
@@ -1139,7 +1162,7 @@ export class PromptInput {
 
   protected e58() {
     if (!this.$.listening(this.onAttach, 'onAttach')) return undefined as never
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   protected h18($event: Event): void {
@@ -1399,12 +1422,13 @@ export class PromptInput {
         attachments: this.$p.attachments.map((attachment) => ({
           id: attachment.id,
           label: attachment.name,
-          ...(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled
+          ...(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') &&
+          !this.isDisabled.value
             ? {}
             : { disabled: true }),
         })),
         streaming: this.$p.streaming,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
       }),
       actions: {
         fill: { argument: 'text', run: (value) => agentFill(this.field.value, value) },
@@ -1436,6 +1460,20 @@ export class PromptInput {
       ],
     })
     this.release6 = () => {
+      ran()
+    }
+  }
+
+  private effect7(): void {
+    this.release7?.()
+    const ran = ((_first: unknown) =>
+      followForm(() => this.field.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (this.text.value !== this.first.value) this.setText.value(this.first.value)
+        },
+      }))(this.first.value)
+    this.release7 = () => {
       ran()
     }
   }

@@ -12,6 +12,7 @@ import {
   Icon,
   agentMember,
   focusAfterListRemoval,
+  followForm,
   formatBytes,
   gateFiles,
   joinSlot,
@@ -175,10 +176,12 @@ const listening = {
 let dragover = $state(false)
 let pressed = $state(null as { id: string; at: number } | null)
 let settled = $state(false)
+let fieldsetDisabled = $state(false)
 let picker = $state<HTMLElement | null>(null)
 let root = $state<HTMLElement | null>(null)
 let rowList = $state<HTMLElement | null>(null)
 let zone = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const zoneState = $derived(dragover ? 'dragover' : 'idle')
 const rowOf = $derived((id: string | undefined) =>
   id === undefined
@@ -190,7 +193,7 @@ const removeControl = $derived((row: Element | null) =>
 )
 const add = $derived(
   (list: FileList | null | undefined) =>
-    !disabled &&
+    !isDisabled &&
     list != null &&
     list.length > 0 &&
     ((gate) => (
@@ -225,7 +228,7 @@ const effect3 = () => {
     state: () => ({
       files: files.map((file) => ({ ...file })),
       rows: files.map((file) => ({ id: file.id, label: file.name })),
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
     }),
     actions: {
@@ -250,6 +253,16 @@ const effect3 = () => {
 }
 watchEffect(effect3)
 onDestroy(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = followForm(() => root, { disabled: (held: boolean) => (fieldsetDisabled = held) })
+  release4 = () => {
+    ran()
+  }
+}
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -258,16 +271,16 @@ onDestroy(() => release3?.())
     bind:this={root}
     class={styles.root}
     data-state={zoneState}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
     data-member="file-upload"
     ><button
       bind:this={zone}
       class={styles.zone}
       type="button"
-      {disabled}
+      disabled={isDisabled}
       data-state={zoneState}
-      data-disabled={(disabled) ? '' : undefined}
+      data-disabled={(isDisabled) ? '' : undefined}
       data-invalid={(invalid) ? '' : undefined}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
@@ -275,7 +288,7 @@ onDestroy(() => release3?.())
       aria-required={ariaRequired}
       aria-invalid={(invalid) ? true : undefined}
       onclick={() => { picker?.click() }}
-      ondragover={(event) => { (event.preventDefault(), !disabled && (dragover = true)) }}
+      ondragover={(event) => { (event.preventDefault(), !isDisabled && (dragover = true)) }}
       ondragleave={(event) => { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) (dragover = false) }}
       ondrop={(event) => { (event.preventDefault(), (dragover = false), add(event.dataTransfer?.files)) }}
       ><Icon name="upload" size="lg"
@@ -289,7 +302,7 @@ onDestroy(() => release3?.())
       {accept}
       {multiple}
       {name}
-      {disabled}
+      disabled={isDisabled}
       tabindex="-1"
       onchange={(event) => { (add((event.target as HTMLInputElement).files), ((event.target as HTMLInputElement).value = '')) }}
     />{#if files.length > 0
@@ -301,7 +314,7 @@ onDestroy(() => release3?.())
             appear={settled}
             size={row.item.size === undefined ? undefined : messages.formatSize(row.item.size)}
             retryable={listening.retry === true}
-            {disabled}
+            disabled={isDisabled}
             retryLabel={messages.retry}
             removeLabel={messages.remove(row.item.name)}
             progressLabel={messages.progress(row.item.name)}

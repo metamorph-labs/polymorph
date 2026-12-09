@@ -21,6 +21,7 @@ import {
   memberAttr,
   useAgentMember,
   useControlRef,
+  useFormControl,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/input.module.css'
 
@@ -138,7 +139,7 @@ export function Input({
   clearLabel = 'Clear',
   trailing,
   invalid = false,
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   value,
   defaultValue,
@@ -170,6 +171,16 @@ export function Input({
   const [inputRef, attach] = useControlRef(controlRef)
   const [uncontrolled, setUncontrolled] = useState(defaultValue ?? '')
   const current = value ?? uncontrolled
+
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). A form's reset
+  // puts back the value the field was drawn with through the field, as typing does, so the member's
+  // state follows and `onChange` is called in either form. The browser's own reset changes only the
+  // field.
+  const [first] = useState(value ?? defaultValue ?? '')
+  const disabled =
+    useFormControl(inputRef, () => {
+      if (current !== first) agentFill(inputRef.current, first)
+    }) || disabledProp
   const showClear = clearable && current !== '' && !disabled && !readOnly
 
   // An agent writes through the field as typing does (`agentFill`), so `handleChange` runs and

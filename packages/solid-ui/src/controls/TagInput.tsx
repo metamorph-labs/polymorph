@@ -25,6 +25,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  followForm,
   holdFieldEscape,
   lineStartKey,
   scope,
@@ -124,6 +125,9 @@ export default function TagInput(given: TagInputProps): JSX.Element {
     const refused = createCell(false)
     const announcement = createCell('')
     const settled = createCell(false)
+    const fieldsetDisabled = createCell(false)
+    const first = createCell([...(props.value ?? props.defaultValue ?? [])])
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const values = createDerived(() => props.value ?? uncontrolled.value)
     const atMax = createDerived(() => props.max !== undefined && values.value.length >= props.max)
     const countId = createDerived(() => `${props.id ?? uid}-count`)
@@ -286,7 +290,7 @@ export default function TagInput(given: TagInputProps): JSX.Element {
       const ran = agentMember({
         member: 'TagInput',
         element: () => field.value,
-        state: () => ({ value: values.value, disabled: props.disabled, invalid: props.invalid }),
+        state: () => ({ value: values.value, disabled: isDisabled.value, invalid: props.invalid }),
         actions: {
           add: {
             argument: 'text',
@@ -315,12 +319,33 @@ export default function TagInput(given: TagInputProps): JSX.Element {
     }
     onMount(effect3)
     onCleanup(() => release3?.())
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
+      const ran = ((_first: unknown) =>
+        followForm(() => field.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            draft.value = ''
+            if (
+              first.value.length !== values.value.length ||
+              first.value.some((tag, at) => tag !== values.value[at])
+            )
+              commit.value([...first.value])
+          },
+        }))(first.value)
+      release4 = () => {
+        ran()
+      }
+    }
+    onMount(effect4)
+    onCleanup(() => release4?.())
     return (
       <div
         class={styles.container}
         data-size={props.size}
         data-state={atMax.value ? 'at-max' : undefined}
-        data-disabled={props.disabled ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
         data-invalid={props.invalid ? '' : undefined}
         data-refused={refused.value ? '' : undefined}
         data-member="tag-input"
@@ -337,7 +362,7 @@ export default function TagInput(given: TagInputProps): JSX.Element {
                 open={chip.open}
                 appear={settled.value}
                 flash={flashing.value === chip.item}
-                disabled={props.disabled}
+                disabled={isDisabled.value}
                 removeLabel={props.removeLabel(chip.item)}
                 onRemove={() => remove.value(chip.item)}
                 onKeyDown={($event) => chipKeyDown.value($event, chip.item)}
@@ -353,7 +378,7 @@ export default function TagInput(given: TagInputProps): JSX.Element {
           value={draft.value}
           placeholder={values.value.length === 0 ? props.placeholder : undefined}
           readonly={atMax.value}
-          disabled={props.disabled}
+          disabled={isDisabled.value}
           id={props.id}
           aria-label={props['aria-label']}
           aria-labelledby={props['aria-labelledby']}
@@ -378,7 +403,7 @@ export default function TagInput(given: TagInputProps): JSX.Element {
             type="hidden"
             name={props.name}
             value={values.value.join(',')}
-            disabled={props.disabled}
+            disabled={isDisabled.value}
           />
         ) : null}
       </div>

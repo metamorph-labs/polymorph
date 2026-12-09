@@ -16,6 +16,7 @@ import {
   composingKey,
   fitTextarea,
   focusAfterListRemoval,
+  followForm,
   gateFiles,
   holdFieldEscape,
   promptPick,
@@ -171,6 +172,8 @@ const highlight = ref({ key: '', index: 0 })
 const side = ref('top' as 'top' | 'bottom')
 const reported = ref(null as string | null)
 const pressed = ref(null as { id: string; at: number } | null)
+const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? '')
 const chips = useTemplateRef<HTMLElement>('chips')
 const end = useTemplateRef<HTMLElement>('end')
 const field = useTemplateRef<HTMLElement>('field')
@@ -178,22 +181,23 @@ const picker = useTemplateRef<HTMLElement>('picker')
 const prompts = useTemplateRef<HTMLElement>('prompts')
 const root = useTemplateRef<HTMLElement>('root')
 const toolbar = useTemplateRef<HTMLElement>('toolbar')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const text = computed(() => props.value ?? uncontrolled.value)
 const empty = computed(() => text.value.trim() === '' && props.attachments.length === 0)
-const attachable = computed(() => listening.attach && !props.disabled)
+const attachable = computed(() => listening.attach && !isDisabled.value)
 const setText = computed(
   () => (next: string) => ((uncontrolled.value = next), emit('change', next)),
 )
 const submit = computed(
   () => () =>
-    !props.disabled &&
+    !isDisabled.value &&
     !props.streaming &&
     !empty.value &&
     (emit('submit', text.value), props.value === undefined && (uncontrolled.value = '')),
 )
 const offering = computed(() => props.suggestedPrompts.length > 0 && text.value.trim() === '')
 const suggest = computed(() => (prompt: string) => {
-  if (props.disabled || props.streaming || text.value.trim() !== '') return
+  if (isDisabled.value || props.streaming || text.value.trim() !== '') return
   setText.value(prompt)
   const element = field.value as HTMLTextAreaElement | null
   element?.focus()
@@ -217,7 +221,7 @@ const add = computed(
 )
 const suggesting = computed(() => props.triggers.length > 0)
 const token = computed(() =>
-  props.disabled ? null : promptToken(text.value, caret.value, props.triggers),
+  isDisabled.value ? null : promptToken(text.value, caret.value, props.triggers),
 )
 const trigger = computed(() =>
   token.value === null ? undefined : props.triggers[token.value.trigger],
@@ -291,7 +295,7 @@ const track = computed(() => (element: HTMLTextAreaElement, nextText: string) =>
     element.selectionStart === element.selectionEnd
       ? element.selectionStart
       : null
-  const found = props.disabled ? null : promptToken(nextText, next, props.triggers)
+  const found = isDisabled.value ? null : promptToken(nextText, next, props.triggers)
   const closed = found !== null && found.start === dismissed.value ? dismissed.value : null
   caret.value = next
   dismissed.value = closed
@@ -408,10 +412,10 @@ const effect6 = () => {
       attachments: props.attachments.map((attachment) => ({
         id: attachment.id,
         label: attachment.name,
-        ...(listening.removeAttachment && !props.disabled ? {} : { disabled: true }),
+        ...(listening.removeAttachment && !isDisabled.value ? {} : { disabled: true }),
       })),
       streaming: props.streaming,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
     }),
     actions: {
       fill: { argument: 'text', run: (value) => agentFill(field.value, value) },
@@ -444,6 +448,22 @@ const effect6 = () => {
 }
 onMounted(effect6)
 onBeforeUnmount(() => release6?.())
+let release7: (() => void) | undefined
+const effect7 = () => {
+  release7?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => field.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (text.value !== first.value) setText.value(first.value)
+      },
+    }))(first.value)
+  release7 = () => {
+    ran()
+  }
+}
+onMounted(effect7)
+onBeforeUnmount(() => release7?.())
 </script>
 
 <template>
@@ -451,7 +471,7 @@ onBeforeUnmount(() => release6?.())
     ref="root"
     :class="styles.root"
     :data-state="streaming ? 'streaming' : dragover ? 'dragover' : undefined"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-empty="empty ? '' : undefined"
     :data-max-rows="String(maxRows)"
     data-member="prompt-input"
@@ -471,7 +491,7 @@ onBeforeUnmount(() => release6?.())
           tone="neutral"
           size="sm"
           :label="prompt"
-          :disabled="disabled || streaming"
+          :disabled="isDisabled || streaming"
           @click="suggest(prompt)"
         />
       </template>
@@ -492,7 +512,7 @@ onBeforeUnmount(() => release6?.())
       <div v-if="attachments.length > 0" ref="chips" :class="styles.attachments">
         <template v-for="attachment in attachments" :key="attachment.id">
           <AttachmentChip
-            v-if="listening.removeAttachment && !disabled"
+            v-if="listening.removeAttachment && !isDisabled"
             :name="attachment.name"
             :size="attachment.size"
             :status="attachment.status"
@@ -524,7 +544,7 @@ onBeforeUnmount(() => release6?.())
         :rows="1"
         :value="text"
         :placeholder="placeholder"
-        :disabled="disabled"
+        :disabled="isDisabled"
         :aria-label="label"
         :aria-autocomplete="suggesting ? 'list' : undefined"
         :aria-haspopup="suggesting ? 'listbox' : undefined"
@@ -565,7 +585,7 @@ onBeforeUnmount(() => release6?.())
           :iconOnly="true"
           icon="attach"
           :label="messages.attach"
-          :disabled="disabled"
+          :disabled="isDisabled"
           @click="picker?.click()"
         />
         <slot name="leading" />
@@ -590,7 +610,7 @@ onBeforeUnmount(() => release6?.())
             :iconOnly="true"
             icon="send"
             :label="messages.send"
-            :disabled="disabled || empty"
+            :disabled="isDisabled || empty"
             @click="submit()"
           />
         </div>
@@ -603,7 +623,7 @@ onBeforeUnmount(() => release6?.())
         type="file"
         :accept="accept"
         :multiple="multiple"
-        :disabled="disabled"
+        :disabled="isDisabled"
         tabindex="-1"
         @change="
           (add(($event.target as HTMLInputElement).files),

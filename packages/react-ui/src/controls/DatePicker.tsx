@@ -6,6 +6,7 @@ import {
   useEffect,
   useId,
   useRef,
+  useState,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -22,6 +23,8 @@ import {
   Icon,
   memberAttr,
   useAgentMember,
+  useFormControl,
+  useFormReset,
 } from '@polymorph/react'
 import { SheetSurface, usePhoneViewport } from '../overlays/sheet'
 import { TriggerAnchor } from '../overlays/trigger-anchor'
@@ -169,7 +172,7 @@ function DateField({
   granularity = 'day',
   clearable = false,
   size = 'md',
-  disabled = false,
+  disabled: disabledProp = false,
   invalid = false,
   name,
   id,
@@ -184,6 +187,13 @@ function DateField({
   const { locale: resolvedLocale } = useLocale()
   const groupRef = useRef<HTMLDivElement>(null)
   const panelId = useId()
+
+  /*
+   * Disabled by its prop or by a disabled fieldset around it, read from the field and never from
+   * the popup, which is drawn elsewhere in the document (`useFormControl`). React Aria's state
+   * reads it, so the reset, which writes that state, is tied to the form below.
+   */
+  const disabled = useFormControl(groupRef) || disabledProp
 
   /**
    * The sheet breakpoint, resolved once (date-picker.md's sheet cell). Under `'auto'`, the popup
@@ -227,6 +237,18 @@ function DateField({
   const { groupProps, fieldProps, isInvalid } = useDatePicker(shared, state, groupRef)
 
   const showClear = clearable && state.value !== null && !disabled
+
+  /*
+   * A form's reset: the first date through React Aria's own value, which reports it through
+   * `onChange` as a person's entry. React Aria reports a date equal to the one it holds as a
+   * change, so that date is left as it is.
+   */
+  function settle(date: CalendarDate | CalendarDateTime | null): void {
+    if (date !== null && state.value?.toString() === date.toString()) return
+    state.setValue(date)
+  }
+  const [first] = useState(value ?? defaultValue ?? null)
+  useFormReset(groupRef, () => settle(first))
 
   /*
    * An agent reads the value as ISO text at the granularity and sets it through React Aria's own

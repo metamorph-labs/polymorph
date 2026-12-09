@@ -48,7 +48,7 @@ const pane = (side: 'available' | 'chosen'): Node => {
               multiple: 'true',
               options: `${side}Entries`,
               value: `${side}Selection`,
-              disabled: 'disabled',
+              disabled: 'isDisabled',
               // The chosen list is the value, so it carries the field's invalid and required states.
               invalid: side === 'chosen' ? 'invalid' : 'false',
               'aria-required': side === 'chosen' ? 'ariaRequired' : 'undefined',
@@ -198,6 +198,18 @@ export default describeMember({
     landing:
       "null as { from: 'available' | 'chosen'; inside: boolean; kept: boolean; at: number; value: string } | null",
   },
+  // The reset reports the values as a move does. It also clears what is selected in each list:
+  // the member holds the two lists, so their own resets do not run.
+  form: {
+    on: 'root',
+    first: '[...(value ?? defaultValue ?? [])] as string[]',
+    reset: `pickedAvailable = []
+      pickedChosen = []
+      if (first.length !== chosen.length || first.some((choice) => !chosen.includes(choice))) {
+        own = [...first]
+        emit('change', [...first])
+      }`,
+  },
   derived: {
     say: `{
       available: 'Available',
@@ -214,7 +226,7 @@ export default describeMember({
     }`,
     chosen: 'value ?? own',
     flat: "options.flatMap((entry) => ('options' in entry ? entry.options : [entry]))",
-    able: '(option: ListboxOption) => !disabled && option.disabled !== true',
+    able: '(option: ListboxOption) => !isDisabled && option.disabled !== true',
     availableOptions: 'flat.filter((option) => !chosen.includes(option.value))',
     chosenOptions: 'flat.filter((option) => chosen.includes(option.value))',
     // The entries of `options` a list draws, each group with only its own options.
@@ -230,10 +242,10 @@ export default describeMember({
     allValues: 'flat.map((option) => option.value)',
     movable:
       "(from: 'available' | 'chosen', choices: readonly string[]) => (from === 'available' ? availableOptions : chosenOptions).filter((option) => able(option) && choices.includes(option.value))",
-    addOff: "disabled || movable('available', availableSelection).length === 0",
-    addAllOff: "disabled || movable('available', allValues).length === 0",
-    removeOff: "disabled || movable('chosen', chosenSelection).length === 0",
-    removeAllOff: "disabled || movable('chosen', allValues).length === 0",
+    addOff: "isDisabled || movable('available', availableSelection).length === 0",
+    addAllOff: "isDisabled || movable('available', allValues).length === 0",
+    removeOff: "isDisabled || movable('chosen', chosenSelection).length === 0",
+    removeAllOff: "isDisabled || movable('chosen', allValues).length === 0",
     // The lists as they are drawn now, and their enabled options.
     listOf:
       "(side: 'available' | 'chosen'): HTMLElement | null => ((side === 'available' ? availableSlot : chosenSlot) as HTMLElement | null)?.querySelector<HTMLElement>('[role=\"listbox\"]') ?? null",
@@ -327,7 +339,7 @@ export default describeMember({
       value: 'chosenOptions.map((option) => option.value)',
       available: 'choicesOf(availableOptions)',
       chosen: 'choicesOf(chosenOptions)',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
     },
     actions: {
@@ -352,7 +364,7 @@ export default describeMember({
         'aria-labelledby': 'ariaLabelledby',
         'aria-describedby': 'ariaDescribedby',
         'data-invalid': flag('invalid'),
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         // Mirrored from the injected `aria-required`, which ARIA does not allow on a group.
         'data-required': flag('ariaRequired === true'),
         ...identity('TransferList'),
@@ -414,7 +426,7 @@ export default describeMember({
               type: lit('hidden'),
               name: 'name',
               value: 'option.value',
-              disabled: 'disabled || undefined',
+              disabled: 'isDisabled || undefined',
             },
           }),
         ]),

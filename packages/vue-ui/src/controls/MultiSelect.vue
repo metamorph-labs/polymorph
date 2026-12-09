@@ -26,6 +26,7 @@ import {
   agentMember,
   composingKey,
   fieldLabelIds,
+  followForm,
   holdFieldEscape,
   lineStartKey,
   useDirection,
@@ -174,6 +175,11 @@ const announcement = ref('')
 const loadMoreAt = ref(-1)
 const settled = ref(false)
 const fieldLabels = ref(undefined as string | undefined)
+const fieldsetDisabled = ref(false)
+const first = ref({
+  values: [...(props.value ?? props.defaultValue ?? [])],
+  text: props.inputValue ?? props.defaultInputValue ?? '',
+})
 const chipList = useTemplateRef<HTMLElement>('chipList')
 const frame = useTemplateRef<HTMLElement>('frame')
 const list = useTemplateRef<HTMLElement>('list')
@@ -182,6 +188,7 @@ const scrim = useTemplateRef<HTMLElement>('scrim')
 const sheetPanel = useTemplateRef<HTMLElement>('sheetPanel')
 const textField = useTemplateRef<HTMLElement>('textField')
 const phone = useMediaQuery('phone')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const values = computed(() => props.value ?? uncontrolled.value)
 const text = computed(() => props.inputValue ?? uncontrolledText.value)
 const sheeting = computed(() => props.presentation === 'auto' && phone.value)
@@ -333,7 +340,7 @@ const service = useMachine(
     value: values.value,
     inputValue: text.value,
     defaultOpen: props.defaultOpen,
-    disabled: props.disabled,
+    disabled: isDisabled.value,
     closeOnSelect: false,
     selectionBehavior: 'preserve' as const,
     allowCustomValue: true,
@@ -479,7 +486,7 @@ const chipKeyDown = computed(() => (event: KeyboardEvent, entry: string) => {
   }
 })
 const toggle = computed(() => () => {
-  if (props.disabled) return
+  if (isDisabled.value) return
   api.value.setOpen(!api.value.open)
   api.value.focus()
 })
@@ -490,7 +497,7 @@ const pressField = computed(() => (event: MouseEvent) => {
     event.preventDefault()
     api.value.focus()
   }
-  if (event.button === 0 && !props.disabled && !api.value.open) api.value.setOpen(true)
+  if (event.button === 0 && !isDisabled.value && !api.value.open) api.value.setOpen(true)
 })
 const leave = computed(() => (event: FocusEvent) => {
   const landed = event.relatedTarget as Node | null
@@ -604,7 +611,7 @@ const effect7 = () => {
       ],
       'input-value': text.value,
       open: api.value.open,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
     }),
     actions: {
@@ -641,6 +648,27 @@ const effect7 = () => {
 }
 onMounted(effect7)
 onBeforeUnmount(() => release7?.())
+let release8: (() => void) | undefined
+const effect8 = () => {
+  release8?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => frame.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (
+          first.value.values.length !== values.value.length ||
+          first.value.values.some((entry) => !values.value.includes(entry))
+        )
+          commit.value(ordered.value(new Set(first.value.values)))
+        if (text.value !== first.value.text) commitText.value(first.value.text)
+      },
+    }))(first.value)
+  release8 = () => {
+    ran()
+  }
+}
+onMounted(effect8)
+onBeforeUnmount(() => release8?.())
 </script>
 
 <template>
@@ -650,7 +678,7 @@ onBeforeUnmount(() => release7?.())
     :id="api.getControlProps().id"
     :data-size="size"
     :data-state="api.open ? 'open' : 'closed'"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-loading="loading ? '' : undefined"
     :data-refused="refused ? '' : undefined"
@@ -668,7 +696,7 @@ onBeforeUnmount(() => release7?.())
           :label="labelOf(chip.item)"
           :open="chip.open"
           :appear="settled"
-          :disabled="disabled"
+          :disabled="isDisabled"
           :removeLabel="say.remove(labelOf(chip.item))"
           @remove="remove(chip.item)"
           @keyDown="chipKeyDown($event, chip.item)"
@@ -719,7 +747,7 @@ onBeforeUnmount(() => release7?.())
       type="hidden"
       :name="name"
       :value="orderedValues.join(',')"
-      :disabled="disabled"
+      :disabled="isDisabled"
     />
   </div>
   <Teleport to="body">

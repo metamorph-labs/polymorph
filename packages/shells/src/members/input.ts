@@ -55,10 +55,19 @@ export default describeMember({
     autoFocus: 'false',
     exact: 'false',
   },
-  state: { draft: "defaultValue ?? ''" },
+  state: {
+    draft: "defaultValue ?? ''",
+  },
+  // A form's reset puts the first value back through the field, as typing does, so the draft
+  // follows and `change` is emitted.
+  form: {
+    on: 'control',
+    first: "value ?? defaultValue ?? ''",
+    reset: 'if (current !== first) agentFill(control, first)',
+  },
   derived: {
     current: 'value ?? draft',
-    showClear: "clearable && current !== '' && !disabled && !readOnly",
+    showClear: "clearable && current !== '' && !isDisabled && !readOnly",
   },
   controlRefs: { control: 'controlRef' },
   // On mount only, as React's `autoFocus`.
@@ -68,7 +77,7 @@ export default describeMember({
   // and a password field refuses `fill`: a person types a password.
   agent: {
     on: 'control',
-    state: { value: 'current', disabled: 'disabled', invalid: 'invalid', readonly: 'readOnly' },
+    state: { value: 'current', disabled: 'isDisabled', invalid: 'invalid', readonly: 'readOnly' },
     actions: {
       fill: {
         argument: 'text',
@@ -91,7 +100,7 @@ export default describeMember({
       class: ['field'],
       attrs: {
         'data-size': 'size',
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         'data-invalid': flag('invalid'),
         'data-readonly': flag('readOnly'),
         ...identity('Input'),
@@ -114,7 +123,7 @@ export default describeMember({
           type: 'type',
           value: 'current',
           placeholder: 'placeholder',
-          disabled: 'disabled',
+          disabled: 'isDisabled',
           readonly: 'readOnly',
           min: 'min',
           max: 'max',

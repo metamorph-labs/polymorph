@@ -16,8 +16,11 @@ import {
   MEMBER_PROVIDERS,
   Ref,
   agentMember,
+  cell,
   derived,
   elementRef,
+  fieldValue,
+  followForm,
   lenderHolder,
   lentIdentity,
   mountEffect,
@@ -57,6 +60,10 @@ export interface SegmentedControlProps {
    * The group's accessible name, because outside a form there is no FormField to name it.
    */
   label: string
+  /**
+   * Posts the chosen option's `value` under this name, as a native radio group does.
+   */
+  name?: string
   /**
    * Items render from data, because free-form children invite ad hoc layouts (Radio's law).
    */
@@ -116,7 +123,13 @@ role="radio"
 ></pm-icon></span>}
 <span
 [attr.class]="e22()"
->{{ e23(option) }}</span></button>}</div>`,
+>{{ e23(option) }}</span></button>}
+@if (e24()) {<input
+type="hidden"
+[attr.name]="e25()"
+[value]="e26()"
+[attr.disabled]="e27()"
+/>}</div>`,
 })
 export class SegmentedControl {
   readonly defaultValue = input<SegmentedControlProps['defaultValue']>(undefined)
@@ -133,6 +146,10 @@ export class SegmentedControl {
    * The group's accessible name, because outside a form there is no FormField to name it.
    */
   readonly label = input.required<SegmentedControlProps['label']>()
+  /**
+   * Posts the chosen option's `value` under this name, as a native radio group does.
+   */
+  readonly name = input<SegmentedControlProps['name']>(undefined)
   /**
    * Items render from data, because free-form children invite ad hoc layouts (Radio's law).
    */
@@ -156,6 +173,7 @@ export class SegmentedControl {
       defaultValue: () => this.defaultValue(),
       disabled: () => this.disabled(),
       label: () => this.label(),
+      name: () => this.name(),
       options: () => this.options(),
       size: () => this.size(),
       value: () => this.value(),
@@ -165,8 +183,15 @@ export class SegmentedControl {
   protected readonly lent = lentIdentity()
   protected readonly lender = lenderHolder()
   protected readonly uid = uniqueId()
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(
+    () => this.$p.value ?? this.$p.defaultValue ?? this.$p.options[0]?.value,
+  )
   protected readonly chip = elementRef<HTMLElement>()
   protected readonly track = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly documentDirection = useDirection(() => this.track.value)
   protected readonly service: { readonly value: zag.Service } = setup(() =>
     useMachine(
@@ -177,7 +202,7 @@ export class SegmentedControl {
           dir: this.documentDirection(),
           value: this.$p.value,
           defaultValue: this.$p.defaultValue ?? this.$p.options[0]?.value,
-          disabled: this.$p.disabled,
+          disabled: this.isDisabled.value,
           onValueChange: (details) => {
             this.$.emit(this.onChange, 'onChange', details.value ?? '')
           },
@@ -190,12 +215,13 @@ export class SegmentedControl {
   protected readonly stop = derived(
     () =>
       this.api.value.value ??
-      this.$p.options.find((option) => !(this.$p.disabled || option.disabled === true))?.value,
+      this.$p.options.find((option) => !(this.isDisabled.value || option.disabled === true))?.value,
   )
   protected readonly checkedAt = derived(() =>
     this.$p.options.findIndex((option) => option.value === this.api.value.value),
   )
   private release3: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
     mountEffect(() => this.effect1())
@@ -206,6 +232,8 @@ export class SegmentedControl {
     )
     inject(DestroyRef).onDestroy(() => this.release3?.())
     mountEffect(() => this.effect3())
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected e1() {
@@ -221,7 +249,7 @@ export class SegmentedControl {
   }
 
   protected e4() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e5() {
@@ -244,7 +272,7 @@ export class SegmentedControl {
 
   protected e9() {
     if (!(this.checkedAt.value !== -1)) return undefined as never
-    return this.$p.disabled || this.$p.options[this.checkedAt.value]?.disabled === true
+    return this.isDisabled.value || this.$p.options[this.checkedAt.value]?.disabled === true
       ? ''
       : undefined
   }
@@ -266,7 +294,7 @@ export class SegmentedControl {
   }
 
   protected e14(option: Each<ReturnType<SegmentedControl['e10']>>) {
-    return presence(this.$p.disabled || option.disabled === true)
+    return presence(this.isDisabled.value || option.disabled === true)
   }
 
   protected e15(option: Each<ReturnType<SegmentedControl['e10']>>) {
@@ -278,7 +306,7 @@ export class SegmentedControl {
   }
 
   protected e17(option: Each<ReturnType<SegmentedControl['e10']>>) {
-    return this.$p.disabled || option.disabled === true ? '' : undefined
+    return this.isDisabled.value || option.disabled === true ? '' : undefined
   }
 
   protected h1(option: Each<ReturnType<SegmentedControl['e10']>>): void {
@@ -318,6 +346,25 @@ export class SegmentedControl {
     return option.label
   }
 
+  protected e24() {
+    return this.$p.name !== undefined
+  }
+
+  protected e25() {
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return this.$p.name
+  }
+
+  protected e26() {
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return fieldValue(this.api.value.value ?? '')
+  }
+
+  protected e27() {
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return presence(this.isDisabled.value)
+  }
+
   private effect1(): void {
     void (this.lender && (this.lender.element = () => this.track.value))
   }
@@ -341,7 +388,7 @@ export class SegmentedControl {
           label: option.label,
           ...(option.disabled === true ? { disabled: true } : {}),
         })),
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
       }),
       actions: {
         choose: {
@@ -351,6 +398,21 @@ export class SegmentedControl {
       },
     })
     this.release3 = () => {
+      ran()
+    }
+  }
+
+  private effect4(): void {
+    this.release4?.()
+    const ran = ((_first: unknown) =>
+      followForm(() => this.track.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (this.first.value !== undefined && this.first.value !== this.api.value.value)
+            this.api.value.setValue(this.first.value)
+        },
+      }))(this.first.value)
+    this.release4 = () => {
       ran()
     }
   }

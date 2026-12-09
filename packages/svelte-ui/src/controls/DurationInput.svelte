@@ -15,6 +15,7 @@ import {
   durationDraft,
   durationKey,
   durationSegments,
+  followForm,
   insertedText,
   isSegmentText,
   joinSlot,
@@ -143,10 +144,14 @@ let draft = $state(
 let typed = $state('')
 // svelte-ignore state_referenced_locally
 let reported = $state((value !== undefined ? value : (defaultValue ?? null)) as number | null)
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? null)
 let field = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const language = $derived(locale ?? browserLanguage ?? 'en-US')
 const fieldOptions = $derived({ units, min, max, locale: language })
-const editable = $derived(!disabled && !readOnly)
+const editable = $derived(!isDisabled && !readOnly)
 const segments = $derived(durationSegments(draft, fieldOptions, messages))
 const posted = $derived(value !== undefined ? value : reported)
 const moveSegment = $derived((from: EventTarget | null, by: number): void => {
@@ -238,7 +243,7 @@ const effect3 = () => {
   const ran = agentMember({
     member: 'DurationInput',
     element: () => field,
-    state: () => ({ value: posted, disabled: disabled, invalid: invalid, readonly: readOnly }),
+    state: () => ({ value: posted, disabled: isDisabled, invalid: invalid, readonly: readOnly }),
     actions: {
       set: {
         argument: 'number',
@@ -261,6 +266,22 @@ const effect3 = () => {
 }
 watchEffect(effect3)
 onDestroy(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => field, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        commit(durationDraft(first, fieldOptions))
+      },
+    }))(first)
+  release4 = () => {
+    ran()
+  }
+}
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -273,9 +294,9 @@ onDestroy(() => release3?.())
     aria-label={ariaLabel}
     aria-labelledby={ariaLabelledby}
     aria-describedby={ariaDescribedby}
-    aria-disabled={(disabled) ? 'true' : undefined}
+    aria-disabled={(isDisabled) ? 'true' : undefined}
     data-size={size}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
     data-readonly={(readOnly) ? '' : undefined}
     data-member="duration-input"
@@ -299,15 +320,15 @@ onDestroy(() => release3?.())
             aria-valuetext={segment.valueText}
             aria-required={(ariaRequired) ? 'true' : undefined}
             aria-readonly={(readOnly) ? 'true' : undefined}
-            aria-disabled={(disabled) ? 'true' : undefined}
+            aria-disabled={(isDisabled) ? 'true' : undefined}
             aria-invalid={(invalid) ? 'true' : undefined}
             contenteditable={editable ? 'true' : undefined}
             inputmode="numeric"
             spellcheck="false"
-            tabindex={(disabled ? undefined : '0') as never}
+            tabindex={(isDisabled ? undefined : '0') as never}
             data-segment={segment.unit}
             data-placeholder={(segment.placeholder) ? '' : undefined}
-            data-disabled={(disabled) ? '' : undefined}
+            data-disabled={(isDisabled) ? '' : undefined}
             onfocus={() => { typed = '' }}
             onkeydown={(event) => { segmentKeys(event, segment) }}
             onbeforeinput={(event) => { segmentInput(event, segment) }}
@@ -324,7 +345,7 @@ onDestroy(() => release3?.())
         type="hidden"
         {name}
         value={posted === null ? '' : String(posted)}
-        disabled={(disabled) ? true : undefined}
+        disabled={(isDisabled) ? true : undefined}
     />{/if
   }</div
 >{/if

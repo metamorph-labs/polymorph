@@ -16,6 +16,7 @@ import {
   Portal,
   agentMember,
   attributes,
+  followForm,
   joinSlot,
   mergeParts,
   normalizeProps,
@@ -210,11 +211,15 @@ let ownExpanded = $state(
       })(items, defaultExpanded ?? new Set<string>(), defaultValue ?? null)
     : (defaultExpanded ?? new Set<string>()),
 )
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state((value === undefined ? (defaultValue ?? null) : value) as string | null)
 let panel = $state<HTMLElement | null>(null)
 let scrim = $state<HTMLElement | null>(null)
 let sheetPanel = $state<HTMLElement | null>(null)
 let trigger = $state<HTMLElement | null>(null)
 const phone = useMediaQuery('phone')
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const sheeting = $derived(presentation === 'auto' && phone.current)
 const chosen = $derived(value === undefined ? ownValue : value)
 const branches = $derived(expanded ?? ownExpanded)
@@ -271,7 +276,7 @@ const service = useMachine(
     ({
       id: uid,
       dir: documentDirection.current,
-      defaultOpen: defaultOpen === true && !disabled,
+      defaultOpen: defaultOpen === true && !isDisabled,
       modal: true,
       positioning: { placement: 'bottom-start' as const, offset: { mainAxis: 2 } },
       ids: { ...(id === undefined ? {} : { trigger: id }), content: `${uid}-panel` },
@@ -300,7 +305,7 @@ const choose = $derived((picked: string): void => {
 const openFromKeys = $derived((event: KeyboardEvent): void => {
   if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
   event.preventDefault()
-  if (!disabled) api.setOpen(true)
+  if (!isDisabled) api.setOpen(true)
 })
 const closeOnRepick = $derived((event: Event): void => {
   const target = event.target instanceof Element ? event.target : null
@@ -369,7 +374,7 @@ const effect1 = () => {
         })(items),
       ],
       open: api.open,
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
     }),
     actions: {
@@ -389,6 +394,22 @@ const effect1 = () => {
 }
 watchEffect(effect1)
 onDestroy(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => trigger, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (first !== chosen) choose(first ?? emptyId)
+      },
+    }))(first)
+  release2 = () => {
+    ran()
+  }
+}
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -405,17 +426,17 @@ onDestroy(() => release1?.())
     aria-describedby={ariaDescribedby}
     aria-required={ariaRequired}
     aria-invalid={(invalid) ? true : undefined}
-    disabled={(disabled) ? true : undefined}
+    disabled={(isDisabled) ? true : undefined}
     data-size={size}
     data-invalid={(invalid) ? '' : undefined}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-placeholder={(placeholderShown) ? '' : undefined}
     data-member="tree-select"
     ><span class={styles.value}>{shown}</span
     ><span class={styles.chevron} aria-hidden="true"><Icon name="expand" {size} /></span
   ></button
   >{#if name !== undefined
-    }<input type="hidden" {name} value={chosen ?? ''} disabled={(disabled) ? true : undefined}
+    }<input type="hidden" {name} value={chosen ?? ''} disabled={(isDisabled) ? true : undefined}
   />{/if
   }<Portal
     >{#if present.current

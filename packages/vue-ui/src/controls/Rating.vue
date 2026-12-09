@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 
-import { Icon, agentMember, ratingModel, ratingPress, roveRating } from '@polymorph/vue'
+import { Icon, agentMember, followForm, ratingModel, ratingPress, roveRating } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/rating.module.css'
 
 export type RatingSize = NonNullable<RatingProps['size']>
@@ -78,7 +78,10 @@ const props = withDefaults(defineProps<RatingProps>(), {
 })
 const emit = defineEmits<{ change: [value: number | null] }>()
 const mirror = ref(props.defaultValue ?? null)
+const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? null)
 const root = useTemplateRef<HTMLElement>('root')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const model = computed(() =>
   ratingModel({
     value: props.value === undefined ? mirror.value : props.value,
@@ -104,7 +107,7 @@ const effect1 = () => {
       value: model.value.value,
       max: model.value.max,
       readonly: props.readOnly,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
     }),
     actions: {
@@ -133,6 +136,22 @@ const effect1 = () => {
 }
 onMounted(effect1)
 onBeforeUnmount(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => root.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        settle.value(first.value)
+      },
+    }))(first.value)
+  release2 = () => {
+    ran()
+  }
+}
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
@@ -164,7 +183,7 @@ onBeforeUnmount(() => release1?.())
       type="hidden"
       :name="name"
       :value="model.value === null ? '' : String(model.value)"
-      :disabled="disabled && !readOnly"
+      :disabled="isDisabled && !readOnly"
     />
   </span>
   <span
@@ -179,7 +198,7 @@ onBeforeUnmount(() => release1?.())
     :aria-required="ariaRequired === true ? true : undefined"
     :aria-invalid="invalid ? true : undefined"
     :data-size="size"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     data-member="rating"
   >
@@ -191,7 +210,7 @@ onBeforeUnmount(() => release1?.())
         role="radio"
         :aria-checked="mark.value === model.value"
         :aria-label="mark.name"
-        :disabled="disabled"
+        :disabled="isDisabled"
         :tabindex="mark.value === stop ? 0 : -1"
         :data-fill="mark.fill"
         @click="settle(ratingPress(mark.value, model.value, ariaRequired === true))"
@@ -210,7 +229,7 @@ onBeforeUnmount(() => release1?.())
       type="hidden"
       :name="name"
       :value="model.value === null ? '' : String(model.value)"
-      :disabled="disabled && !readOnly"
+      :disabled="isDisabled && !readOnly"
     />
   </span>
 </template>

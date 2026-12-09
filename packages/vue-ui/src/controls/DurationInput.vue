@@ -15,6 +15,7 @@ import {
   durationDraft,
   durationKey,
   durationSegments,
+  followForm,
   insertedText,
   isSegmentText,
   typeIntoDuration,
@@ -103,7 +104,10 @@ const typed = ref('')
 const reported = ref(
   (props.value !== undefined ? props.value : (props.defaultValue ?? null)) as number | null,
 )
+const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? null)
 const field = useTemplateRef<HTMLElement>('field')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const language = computed(() => props.locale ?? browserLanguage.value ?? 'en-US')
 const fieldOptions = computed(() => ({
   units: props.units,
@@ -111,7 +115,7 @@ const fieldOptions = computed(() => ({
   max: props.max,
   locale: language.value,
 }))
-const editable = computed(() => !props.disabled && !props.readOnly)
+const editable = computed(() => !isDisabled.value && !props.readOnly)
 const segments = computed(() => durationSegments(draft.value, fieldOptions.value, props.messages))
 const posted = computed(() => (props.value !== undefined ? props.value : reported.value))
 const moveSegment = computed(() => (from: EventTarget | null, by: number): void => {
@@ -220,7 +224,7 @@ const effect3 = () => {
     element: () => field.value,
     state: () => ({
       value: posted.value,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
       readonly: props.readOnly,
     }),
@@ -248,6 +252,22 @@ const effect3 = () => {
 }
 onMounted(effect3)
 onBeforeUnmount(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => field.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        commit.value(durationDraft(first.value, fieldOptions.value))
+      },
+    }))(first.value)
+  release4 = () => {
+    ran()
+  }
+}
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
@@ -259,9 +279,9 @@ onBeforeUnmount(() => release3?.())
     :aria-label="ariaLabel"
     :aria-labelledby="ariaLabelledby"
     :aria-describedby="ariaDescribedby"
-    :aria-disabled="disabled ? 'true' : undefined"
+    :aria-disabled="isDisabled ? 'true' : undefined"
     :data-size="size"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-readonly="readOnly ? '' : undefined"
     data-member="duration-input"
@@ -292,15 +312,15 @@ onBeforeUnmount(() => release3?.())
             :aria-valuetext="segment.valueText"
             :aria-required="ariaRequired ? 'true' : undefined"
             :aria-readonly="readOnly ? 'true' : undefined"
-            :aria-disabled="disabled ? 'true' : undefined"
+            :aria-disabled="isDisabled ? 'true' : undefined"
             :aria-invalid="invalid ? 'true' : undefined"
             :contenteditable="editable ? 'true' : undefined"
             inputmode="numeric"
             spellcheck="false"
-            :tabindex="disabled ? undefined : '0'"
+            :tabindex="isDisabled ? undefined : '0'"
             :data-segment="segment.unit"
             :data-placeholder="segment.placeholder ? '' : undefined"
-            :data-disabled="disabled ? '' : undefined"
+            :data-disabled="isDisabled ? '' : undefined"
             @focus="typed = ''"
             @keydown="segmentKeys($event, segment)"
             @beforeinput="segmentInput($event, segment)"
@@ -319,7 +339,7 @@ onBeforeUnmount(() => release3?.())
       type="hidden"
       :name="name"
       :value="posted === null ? '' : String(posted)"
-      :disabled="disabled ? true : undefined"
+      :disabled="isDisabled ? true : undefined"
     />
   </div>
 </template>

@@ -18,6 +18,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  followForm,
   scope,
   useDirection,
   useMachine,
@@ -68,6 +69,9 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
     const box = elementRef<HTMLElement>()
     const indicator = elementRef<HTMLElement>()
     const shown = createCell('confirm' as 'confirm' | 'indeterminate')
+    const fieldsetDisabled = createCell(false)
+    const first = createCell(props.checked ?? props.defaultChecked ?? false)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const documentDirection = useDirection(() => box.value)
     const service = useMachine(
       zag.machine,
@@ -77,7 +81,7 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
           dir: documentDirection(),
           checked: props.checked,
           defaultChecked: props.defaultChecked,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
           required: props['aria-required'],
           name: props.name,
@@ -114,7 +118,7 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
         element: () => box.value,
         state: () => ({
           checked: api.value.indeterminate ? 'mixed' : api.value.checked,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
         }),
         actions: {
           check: () => api.value.setChecked(true),
@@ -127,6 +131,22 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
     }
     onMount(effect2)
     onCleanup(() => release2?.())
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
+      const ran = ((_first: unknown) =>
+        followForm(() => box.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            api.value.setChecked(first.value)
+          },
+        }))(first.value)
+      release3 = () => {
+        ran()
+      }
+    }
+    onMount(effect3)
+    onCleanup(() => release3?.())
     return (
       <>
         {props.label === undefined ? (
@@ -136,7 +156,7 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
             role="checkbox"
             id={props.id}
             aria-checked={api.value.indeterminate ? 'mixed' : api.value.checked}
-            disabled={props.disabled}
+            disabled={isDisabled.value}
             aria-label={props['aria-label']}
             aria-labelledby={props.label === undefined ? props['aria-labelledby'] : undefined}
             aria-describedby={
@@ -150,7 +170,7 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
             aria-required={props['aria-required']}
             aria-invalid={props.invalid ? true : undefined}
             data-state={dataState.value}
-            data-disabled={props.disabled ? '' : undefined}
+            data-disabled={isDisabled.value ? '' : undefined}
             data-required={props['aria-required'] ? '' : undefined}
             data-invalid={props.invalid ? '' : undefined}
             data-member="checkbox"
@@ -174,7 +194,7 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
           <label
             class={styles.row}
             data-state={dataState.value}
-            data-disabled={props.disabled ? '' : undefined}
+            data-disabled={isDisabled.value ? '' : undefined}
             data-invalid={props.invalid ? '' : undefined}
             data-required={props['aria-required'] ? '' : undefined}
             data-member="checkbox"
@@ -186,7 +206,7 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
               role="checkbox"
               id={props.id}
               aria-checked={api.value.indeterminate ? 'mixed' : api.value.checked}
-              disabled={props.disabled}
+              disabled={isDisabled.value}
               aria-label={props['aria-label']}
               aria-labelledby={props.label === undefined ? props['aria-labelledby'] : undefined}
               aria-describedby={
@@ -200,7 +220,7 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
               aria-required={props['aria-required']}
               aria-invalid={props.invalid ? true : undefined}
               data-state={dataState.value}
-              data-disabled={props.disabled ? '' : undefined}
+              data-disabled={isDisabled.value ? '' : undefined}
               data-required={props['aria-required'] ? '' : undefined}
               data-invalid={props.invalid ? '' : undefined}
               data-member="checkbox"

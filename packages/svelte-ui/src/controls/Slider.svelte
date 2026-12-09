@@ -14,6 +14,7 @@ import { useMachine } from '@zag-js/svelte'
 import {
   agentMember,
   attributes,
+  followForm,
   joinSlot,
   mergeParts,
   normalizeProps,
@@ -39,6 +40,11 @@ export interface SliderProps {
   invalid?: boolean
   max?: number
   min?: number
+  /**
+   * Posts the number under this name. Under `range` it posts two values under the name, the low
+   * end and then the high end. A disabled slider posts nothing.
+   */
+  name?: string
   onChange?: ((value: number) => void) | ((value: [number, number]) => void)
   /**
    * Fires on release. Use it for expensive side effects instead of debouncing `onChange`. Radix
@@ -73,6 +79,7 @@ let {
   invalid: invalidOwn = false,
   max = 100,
   min = 0,
+  name,
   onChange,
   onCommit,
   range = false,
@@ -81,7 +88,7 @@ let {
   value,
 }: SliderProps = $props()
 const uid = $props.id()
-const joined = joinSlot(controlKind, () => ({ disabled: disabled }))
+const joined = joinSlot(controlKind, () => ({ disabled: disabled, name: name }))
 const ariaDescribedby = $derived(
   joined.passed['aria-describedby'] === undefined
     ? ariaDescribedbyOwn
@@ -102,7 +109,19 @@ const invalid = $derived(
     ? invalidOwn
     : (joined.passed['invalid'] as typeof invalidOwn),
 )
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(
+  (value === undefined ? undefined : Array.isArray(value) ? [...value] : [value]) ??
+    (defaultValue === undefined
+      ? undefined
+      : Array.isArray(defaultValue)
+        ? [...defaultValue]
+        : [defaultValue]) ??
+    (range ? [min, min] : [min]),
+)
 let root = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const documentDirection = useDirection(() => root)
 const service = useMachine(
   zag.machine,
@@ -120,7 +139,7 @@ const service = useMachine(
       min: min,
       max: max,
       step: step,
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
       getAriaValueText: (details) => formatValue(details.value),
       onValueChange: (details) => {
@@ -146,7 +165,7 @@ const effect1 = () => {
     state: () => ({
       value: api.value[0] ?? min,
       high: range ? (api.value[1] ?? min) : null,
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
     }),
     actions: {
@@ -167,6 +186,22 @@ const effect1 = () => {
 }
 watchEffect(effect1)
 onDestroy(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => root, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (api.value.join() !== first.join()) api.setValue(first)
+      },
+    }))(first)
+  release2 = () => {
+    ran()
+  }
+}
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -174,7 +209,7 @@ onDestroy(() => release1?.())
   }<div
     bind:this={root}
     class={styles.root}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
     data-orientation="horizontal"
     data-member="slider"
@@ -198,6 +233,11 @@ onDestroy(() => release1?.())
         ></div
       >{/each
     }</div
-  ></div
+    >{#if name !== undefined
+      }{#each api.value as thumb, index (index)
+        }<input type="hidden" {name} value={String(thumb)} disabled={isDisabled}
+      />{/each
+    }{/if
+  }</div
 >{/if
 }{@render joined.end?.()}

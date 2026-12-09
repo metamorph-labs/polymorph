@@ -11,6 +11,7 @@ import { onDestroy } from 'svelte'
 import {
   Icon,
   agentMember,
+  followForm,
   joinSlot,
   ratingModel,
   ratingPress,
@@ -136,7 +137,11 @@ const label = $derived(
 )
 // svelte-ignore state_referenced_locally
 let mirror = $state(defaultValue ?? null)
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? null)
 let root = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const model = $derived(
   ratingModel({
     value: value === undefined ? mirror : value,
@@ -161,7 +166,7 @@ const effect1 = () => {
       value: model.value,
       max: model.max,
       readonly: readOnly,
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
     }),
     actions: {
@@ -190,6 +195,22 @@ const effect1 = () => {
 }
 watchEffect(effect1)
 onDestroy(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => root, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        settle(first)
+      },
+    }))(first)
+  release2 = () => {
+    ran()
+  }
+}
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -220,7 +241,7 @@ onDestroy(() => release1?.())
           type="hidden"
           {name}
           value={model.value === null ? '' : String(model.value)}
-          disabled={disabled && !readOnly}
+          disabled={isDisabled && !readOnly}
       />{/if
     }</span
   >{:else
@@ -235,7 +256,7 @@ onDestroy(() => release1?.())
       aria-required={(ariaRequired === true) ? true : undefined}
       aria-invalid={(invalid) ? true : undefined}
       data-size={size}
-      data-disabled={(disabled) ? '' : undefined}
+      data-disabled={(isDisabled) ? '' : undefined}
       data-invalid={(invalid) ? '' : undefined}
       data-member="rating"
       >{#each model.marks as mark (mark.value)
@@ -245,7 +266,7 @@ onDestroy(() => release1?.())
           role="radio"
           aria-checked={mark.value === model.value}
           aria-label={mark.name}
-          {disabled}
+          disabled={isDisabled}
           tabindex={(mark.value === stop ? 0 : -1) as never}
           data-fill={mark.fill}
           onclick={() => { settle(ratingPress(mark.value, model.value, ariaRequired === true)) }}
@@ -263,7 +284,7 @@ onDestroy(() => release1?.())
           type="hidden"
           {name}
           value={model.value === null ? '' : String(model.value)}
-          disabled={disabled && !readOnly}
+          disabled={isDisabled && !readOnly}
       />{/if
     }</span
   >{/if

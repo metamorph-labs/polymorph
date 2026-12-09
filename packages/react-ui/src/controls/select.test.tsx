@@ -1015,3 +1015,76 @@ describe('an agent', () => {
     }
   })
 })
+
+/**
+ * A Select drawn inside a form. Radix hears the form's reset as well as the member, so a reset
+ * must report once, and report nothing chosen as `null`, in the popper and in the sheet, which
+ * has no Radix root.
+ */
+describe('in a form', () => {
+  function inForm(onChange: (value: string | null) => void): HTMLFormElement {
+    const { container } = render(
+      <form>
+        <Select
+          name="priority"
+          options={OPTIONS}
+          placeholder="Choose"
+          onChange={onChange}
+          aria-label="Priority"
+        />
+      </form>,
+    )
+    return container.firstElementChild as HTMLFormElement
+  }
+
+  it('puts back the value it was drawn with on a reset, and reports it once', async () => {
+    const onChange = vi.fn()
+    const form = inForm(onChange)
+    const trigger = form.querySelector('[role="combobox"]') as HTMLElement
+    await userEvent.click(trigger)
+    await userEvent.click(items()[1] as HTMLElement)
+    expect(new FormData(form).get('priority')).toBe('high')
+    onChange.mockClear()
+
+    act(() => form.reset())
+    await vi.waitFor(() => expect(trigger.hasAttribute('data-placeholder')).toBe(true))
+    expect(new FormData(form).get('priority')).toBe('')
+    expect(onChange.mock.calls).toEqual([[null]])
+  })
+
+  it('puts back the value in the sheet too', async () => {
+    await page.viewport(NARROW, 800)
+    const onChange = vi.fn()
+    const form = inForm(onChange)
+    const trigger = form.querySelector('[role="combobox"]') as HTMLElement
+    await userEvent.click(trigger)
+    await vi.waitFor(() => expect(sheetPanel()).not.toBeNull())
+    await userEvent.click(items().find((item) => item.textContent?.includes('High')) as HTMLElement)
+    await vi.waitFor(() => expect(sheetPanel()).toBeNull())
+    expect(new FormData(form).get('priority')).toBe('high')
+    onChange.mockClear()
+
+    act(() => form.reset())
+    await vi.waitFor(() => expect(trigger.hasAttribute('data-placeholder')).toBe(true))
+    expect(new FormData(form).get('priority')).toBe('')
+    expect(onChange.mock.calls).toEqual([[null]])
+  })
+
+  it('is disabled inside a disabled fieldset, and enabled again with it', async () => {
+    const { container } = render(
+      <form>
+        <fieldset disabled>
+          <Select name="priority" options={OPTIONS} aria-label="Priority" />
+        </fieldset>
+      </form>,
+    )
+    const fieldset = container.querySelector('fieldset') as HTMLFieldSetElement
+    const trigger = container.querySelector('[role="combobox"]') as HTMLElement
+    await vi.waitFor(() => expect(trigger.hasAttribute('data-disabled')).toBe(true))
+    expect(trigger).toBeDisabled()
+
+    fieldset.disabled = false
+    await vi.waitFor(() => expect(trigger.hasAttribute('data-disabled')).toBe(false))
+    expect(trigger).not.toBeDisabled()
+  })
+})

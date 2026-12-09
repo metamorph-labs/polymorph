@@ -15,6 +15,7 @@ import {
   createCell,
   createDerived,
   fitTextarea,
+  followForm,
   useControlRef,
   watchEffect,
   type Defaults,
@@ -110,6 +111,9 @@ export default function Textarea(given: TextareaProps): JSX.Element {
   )
   const control = useControlRef(() => props.controlRef)
   const draft = createCell(props.defaultValue ?? '')
+  const fieldsetDisabled = createCell(false)
+  const first = createCell(props.value ?? props.defaultValue ?? '')
+  const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const resizing = createDerived(() => props.resize ?? (props.autosize ? 'none' : 'vertical'))
   const effect1 = () => {
     void (props.autosize && control.value && fitTextarea(control.value))
@@ -131,7 +135,7 @@ export default function Textarea(given: TextareaProps): JSX.Element {
       element: () => control.value,
       state: () => ({
         value: props.value ?? draft.value,
-        disabled: props.disabled,
+        disabled: isDisabled.value,
         invalid: props.invalid,
         readonly: props.readOnly,
       }),
@@ -157,6 +161,22 @@ export default function Textarea(given: TextareaProps): JSX.Element {
   }
   onMount(effect3)
   onCleanup(() => release3?.())
+  let release4: (() => void) | undefined
+  const effect4 = () => {
+    release4?.()
+    const ran = ((_first: unknown) =>
+      followForm(() => control.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          if ((props.value ?? draft.value) !== first.value) agentFill(control.value, first.value)
+        },
+      }))(first.value)
+    release4 = () => {
+      ran()
+    }
+  }
+  onMount(effect4)
+  onCleanup(() => release4?.())
   return (
     <textarea
       class={styles.textarea}
@@ -166,7 +186,7 @@ export default function Textarea(given: TextareaProps): JSX.Element {
       placeholder={props.placeholder}
       name={props.name}
       maxlength={props.maxLength}
-      disabled={props.disabled}
+      disabled={isDisabled.value}
       readonly={props.readOnly}
       aria-label={props['aria-label']}
       aria-labelledby={props['aria-labelledby']}
@@ -176,7 +196,7 @@ export default function Textarea(given: TextareaProps): JSX.Element {
       data-resize={resizing.value}
       data-autosize={props.autosize ? '' : undefined}
       data-invalid={props.invalid ? '' : undefined}
-      data-disabled={props.disabled ? '' : undefined}
+      data-disabled={isDisabled.value ? '' : undefined}
       data-readonly={props.readOnly ? '' : undefined}
       data-member="textarea"
       oninput={($event: InputEvent) => (

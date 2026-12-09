@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import axeCore, { type RunOptions } from 'axe-core'
 import { useState } from 'react'
 import { page, userEvent } from 'vitest/browser'
@@ -444,6 +444,46 @@ describe('clearing and serialising', () => {
       </form>,
     )
     expect(new FormData(container.firstElementChild as HTMLFormElement).get('assignee')).toBe('')
+  })
+})
+
+/**
+ * A Combobox drawn inside a form. React Aria hears the form's reset as well as the member, so a
+ * reset must report the choice once, and put back the text the field was drawn with.
+ */
+describe('in a form', () => {
+  it('puts back the choice and the text it was drawn with on a reset, and reports the choice once', async () => {
+    const onChange = vi.fn()
+    const onInputChange = vi.fn()
+    const { container } = render(
+      <form>
+        <Combobox
+          name="assignee"
+          options={PEOPLE}
+          defaultValue="ada"
+          onChange={onChange}
+          onInputChange={onInputChange}
+          aria-label="Assignee"
+        />
+      </form>,
+    )
+    const form = container.firstElementChild as HTMLFormElement
+    const field = form.firstElementChild as HTMLElement
+    await open(field)
+    await userEvent.click(
+      options().find((option) => option.textContent?.includes('Grace')) as HTMLElement,
+    )
+    await vi.waitFor(() => expect(input(field).value).toBe('Grace Hopper'))
+    await userEvent.keyboard('x')
+    await vi.waitFor(() => expect(input(field).value).not.toBe('Grace Hopper'))
+    expect(new FormData(form).get('assignee')).toBe('grace')
+    onChange.mockClear()
+
+    act(() => form.reset())
+    await vi.waitFor(() => expect(input(field).value).toBe('Ada Lovelace'))
+    expect(new FormData(form).get('assignee')).toBe('ada')
+    expect(onChange.mock.calls).toEqual([['ada']])
+    expect(onInputChange).toHaveBeenLastCalledWith('Ada Lovelace')
   })
 })
 

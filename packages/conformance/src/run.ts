@@ -113,6 +113,11 @@ export interface MountProps {
   state: string
   /** Props set on the member inside that entry, over the fixture's own. */
   overrides?: Readonly<Record<string, Override>>
+  /**
+   * The element the entry's host is appended to: the body when absent. The form law gives a
+   * `<fieldset>` in a `<form>`, so a member is in its form from its first draw, as on a page.
+   */
+  within?: HTMLElement
 }
 
 /** How a framework's shell renders a member for the runner. */
@@ -1163,13 +1168,19 @@ class Run {
     await settle(20)
   }
 
-  /** Tab moves through the member's tab stops, whatever their roles. */
+  /**
+   * Tab moves through the member's tab stops, whatever their roles. An element with no box is
+   * not one: a library's input drawn with `display: none` takes no focus.
+   */
   private tabStops(at: HTMLElement): HTMLElement[] {
     const scope =
       at.closest(`[data-member="${this.subject.slug}"]`) ?? (this.mounted as Mounted).root
     return [...scope.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
       (element) =>
-        element.tabIndex >= 0 && !isDisabled(element) && element.closest('[hidden]') === null,
+        element.tabIndex >= 0 &&
+        !isDisabled(element) &&
+        element.closest('[hidden]') === null &&
+        element.getClientRects().length > 0,
     )
   }
 

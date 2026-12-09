@@ -11,7 +11,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch
 import * as zag from '@zag-js/checkbox'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
-import { Icon, agentMember, useDirection } from '@polymorph/vue'
+import { Icon, agentMember, followForm, useDirection } from '@polymorph/vue'
 import { usePresence } from '@polymorph/vue/motion'
 import styles from '@polymorph/recipes/controls/checkbox.module.css'
 
@@ -56,8 +56,11 @@ const props = withDefaults(defineProps<CheckboxProps>(), {
 const emit = defineEmits<{ checkedChange: [checked: CheckedState] }>()
 const uid = useId()
 const shown = ref('confirm' as 'confirm' | 'indeterminate')
+const fieldsetDisabled = ref(false)
+const first = ref(props.checked ?? props.defaultChecked ?? false)
 const box = useTemplateRef<HTMLElement>('box')
 const indicator = useTemplateRef<HTMLElement>('indicator')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const documentDirection = useDirection(() => box.value)
 const service = useMachine(
   zag.machine,
@@ -66,7 +69,7 @@ const service = useMachine(
     dir: documentDirection.value,
     checked: props.checked,
     defaultChecked: props.defaultChecked,
-    disabled: props.disabled,
+    disabled: isDisabled.value,
     invalid: props.invalid,
     required: props.ariaRequired,
     name: props.name,
@@ -97,7 +100,7 @@ const effect2 = () => {
     element: () => box.value,
     state: () => ({
       checked: api.value.indeterminate ? 'mixed' : api.value.checked,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
     }),
     actions: {
       check: () => api.value.setChecked(true),
@@ -110,6 +113,22 @@ const effect2 = () => {
 }
 onMounted(effect2)
 onBeforeUnmount(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => box.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        api.value.setChecked(first.value)
+      },
+    }))(first.value)
+  release3 = () => {
+    ran()
+  }
+}
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
@@ -121,7 +140,7 @@ onBeforeUnmount(() => release2?.())
     role="checkbox"
     :id="id"
     :aria-checked="api.indeterminate ? 'mixed' : api.checked"
-    :disabled="disabled"
+    :disabled="isDisabled"
     :aria-label="ariaLabel"
     :aria-labelledby="label === undefined ? ariaLabelledby : undefined"
     :aria-describedby="
@@ -132,7 +151,7 @@ onBeforeUnmount(() => release2?.())
     :aria-required="ariaRequired"
     :aria-invalid="invalid ? true : undefined"
     :data-state="dataState"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-required="ariaRequired ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     data-member="checkbox"
@@ -150,7 +169,7 @@ onBeforeUnmount(() => release2?.())
     v-else
     :class="styles.row"
     :data-state="dataState"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-required="ariaRequired ? '' : undefined"
     data-member="checkbox"
@@ -163,7 +182,7 @@ onBeforeUnmount(() => release2?.())
       role="checkbox"
       :id="id"
       :aria-checked="api.indeterminate ? 'mixed' : api.checked"
-      :disabled="disabled"
+      :disabled="isDisabled"
       :aria-label="ariaLabel"
       :aria-labelledby="label === undefined ? ariaLabelledby : undefined"
       :aria-describedby="
@@ -174,7 +193,7 @@ onBeforeUnmount(() => release2?.())
       :aria-required="ariaRequired"
       :aria-invalid="invalid ? true : undefined"
       :data-state="dataState"
-      :data-disabled="disabled ? '' : undefined"
+      :data-disabled="isDisabled ? '' : undefined"
       :data-required="ariaRequired ? '' : undefined"
       :data-invalid="invalid ? '' : undefined"
       data-member="checkbox"

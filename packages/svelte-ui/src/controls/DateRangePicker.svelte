@@ -24,6 +24,7 @@ import {
   dateOutOfBounds,
   eraseSegment,
   fieldSegments,
+  followForm,
   insertedText,
   isSegmentText,
   joinSlot,
@@ -96,6 +97,12 @@ export interface DateRangePickerProps {
    * React Aria marks a reversed pair (end before start) invalid on both halves.
    */
   minValue?: CalendarDate
+  /**
+   * Posts the range as two values under this one name, the start and then the end, each in
+   * ISO-8601 as DatePicker writes its date (`"2026-06-01"`). A range that is empty or half
+   * entered posts nothing.
+   */
+  name?: string
   onChange?: (value: DateRange | null) => void
   /**
    * Same as DatePicker (`date-picker.md`, the conventions' sheet presentation). `'auto'` shows
@@ -106,8 +113,7 @@ export interface DateRangePickerProps {
   presentation?: 'auto' | 'popover'
   size?: 'sm' | 'md' | 'lg'
   /**
-   * Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
-   * cannot carry two values.
+   * Two hidden inputs serialize ISO-8601, as DatePicker does, each end under its own name.
    */
   startName?: string
   /**
@@ -140,6 +146,7 @@ let {
   maxValue,
   messages,
   minValue,
+  name,
   onChange,
   presentation = 'auto',
   size = 'md',
@@ -147,7 +154,7 @@ let {
   value,
 }: DateRangePickerProps = $props()
 const uid = $props.id()
-const joined = joinSlot(controlKind, () => ({ disabled: disabled, size: size }))
+const joined = joinSlot(controlKind, () => ({ disabled: disabled, name: name, size: size }))
 const ariaDescribedby = $derived(
   joined.passed['aria-describedby'] === undefined
     ? ariaDescribedbyOwn
@@ -198,12 +205,21 @@ let reported = $state(
 )
 let anchored = $state(false)
 let pressed = $state(false)
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(
+  (() => {
+    const held = value ?? defaultValue ?? null
+    return () => held
+  })(),
+)
 let anchor = $state<HTMLElement | null>(null)
 let field = $state<HTMLElement | null>(null)
 let panel = $state<HTMLElement | null>(null)
 let scrim = $state<HTMLElement | null>(null)
 let sheetPanel = $state<HTMLElement | null>(null)
 const phone = useMediaQuery('phone')
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const say = $derived({
   empty: 'Empty',
   start: 'Start date',
@@ -241,7 +257,7 @@ const fieldInvalid = $derived(
     dateOutOfBounds(dateFieldValue(endDraft, fieldOptions), bounds) ||
     (range !== null && range.end.compare(range.start) < 0),
 )
-const showClear = $derived(clearable && range !== null && !disabled)
+const showClear = $derived(clearable && range !== null && !isDisabled)
 const report = $derived(
   (start: ReturnType<typeof dateFieldDraft>, end: ReturnType<typeof dateFieldDraft>): void => {
     startDraft = start
@@ -299,7 +315,7 @@ const startKeys = $derived(
       return
     }
     if (event.ctrlKey || event.metaKey || event.key === 'Tab') return
-    const editable = !disabled
+    const editable = !isDisabled
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault()
       typed = ''
@@ -331,7 +347,7 @@ const startKeys = $derived(
 const startInput = $derived(
   (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
     event.preventDefault()
-    if (segment.type === 'literal' || !!disabled) return
+    if (segment.type === 'literal' || !!isDisabled) return
     const data = insertedText(event as InputEvent)
     if (isSegmentText(data, (event as InputEvent).inputType)) {
       startText(data, segment.type, event.currentTarget)
@@ -388,7 +404,7 @@ const endKeys = $derived(
       return
     }
     if (event.ctrlKey || event.metaKey || event.key === 'Tab') return
-    const editable = !disabled
+    const editable = !isDisabled
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
       event.preventDefault()
       typed = ''
@@ -420,7 +436,7 @@ const endKeys = $derived(
 const endInput = $derived(
   (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
     event.preventDefault()
-    if (segment.type === 'literal' || !!disabled) return
+    if (segment.type === 'literal' || !!isDisabled) return
     const data = insertedText(event as InputEvent)
     if (isSegmentText(data, (event as InputEvent).inputType)) {
       endText(data, segment.type, event.currentTarget)
@@ -458,7 +474,7 @@ const endText = $derived(
 )
 const pressSegment = $derived((event: MouseEvent): void => {
   const target = event.target as Element
-  if (disabled || event.button !== 0 || target.closest('[data-segment], button') !== null) return
+  if (isDisabled || event.button !== 0 || target.closest('[data-segment], button') !== null) return
   event.preventDefault()
   const all = [...(field?.querySelectorAll<HTMLElement>('[data-segment]') ?? [])]
   const before = all
@@ -518,12 +534,12 @@ const choose = $derived((next: DateRange): void => {
   api.setOpen(false)
 })
 const pressOpen = $derived((event: MouseEvent): void => {
-  if (disabled || api.open || (event.target as Element).closest('button') !== null) return
+  if (isDisabled || api.open || (event.target as Element).closest('button') !== null) return
   pressed = !sheeting
   api.setOpen(true)
 })
 const openCalendar = $derived((): void => {
-  if (disabled) return
+  if (isDisabled) return
   if (!api.open) {
     api.setOpen(true)
     return
@@ -573,7 +589,7 @@ const effect4 = () => {
     state: () => ({
       value: range === null ? '' : `${range.start.toString()}/${range.end.toString()}`,
       open: api.open,
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: fieldInvalid,
     }),
     actions: {
@@ -598,6 +614,25 @@ const effect4 = () => {
 }
 watchEffect(effect4)
 onDestroy(() => release4?.())
+let release5: (() => void) | undefined
+const effect5 = () => {
+  release5?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => field, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        report(
+          dateFieldDraft(first()?.start, fieldOptions),
+          dateFieldDraft(first()?.end, fieldOptions),
+        )
+      },
+    }))(first)
+  release5 = () => {
+    ran()
+  }
+}
+watchEffect(effect5)
+onDestroy(() => release5?.())
 </script>
 
 {@render joined.start?.()
@@ -610,9 +645,9 @@ onDestroy(() => release4?.())
     aria-label={ariaLabel}
     aria-labelledby={ariaLabelledby}
     aria-describedby={ariaDescribedby}
-    aria-disabled={(disabled) ? 'true' : undefined}
+    aria-disabled={(isDisabled) ? 'true' : undefined}
     data-size={size}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(fieldInvalid) ? '' : undefined}
     data-state={api.open ? 'open' : 'closed'}
     data-member="date-range-picker"
@@ -633,15 +668,15 @@ onDestroy(() => release4?.())
             aria-valuemax={segment.max}
             aria-valuetext={segment.placeholder ? say.empty : segment.text}
             aria-required={(ariaRequired) ? 'true' : undefined}
-            aria-disabled={(disabled) ? 'true' : undefined}
+            aria-disabled={(isDisabled) ? 'true' : undefined}
             aria-invalid={(fieldInvalid) ? 'true' : undefined}
-            contenteditable={(!disabled) ? 'true' : undefined}
+            contenteditable={(!isDisabled) ? 'true' : undefined}
             inputmode={segment.type === 'dayPeriod' ? undefined : 'numeric'}
             spellcheck="false"
-            tabindex={(disabled ? undefined : '0') as never}
+            tabindex={((isDisabled) ? undefined : '0') as never}
             data-segment={segment.type}
             data-placeholder={(segment.placeholder) ? '' : undefined}
-            data-disabled={(disabled) ? '' : undefined}
+            data-disabled={(isDisabled) ? '' : undefined}
             onfocus={() => { typed = '' }}
             onkeydown={(event) => { startKeys(event, segment) }}
             onbeforeinput={(event) => { startInput(event, segment) }}
@@ -668,15 +703,15 @@ onDestroy(() => release4?.())
             aria-valuemax={segment.max}
             aria-valuetext={segment.placeholder ? say.empty : segment.text}
             aria-required={(ariaRequired) ? 'true' : undefined}
-            aria-disabled={(disabled) ? 'true' : undefined}
+            aria-disabled={(isDisabled) ? 'true' : undefined}
             aria-invalid={(fieldInvalid) ? 'true' : undefined}
-            contenteditable={(!disabled) ? 'true' : undefined}
+            contenteditable={(!isDisabled) ? 'true' : undefined}
             inputmode={segment.type === 'dayPeriod' ? undefined : 'numeric'}
             spellcheck="false"
-            tabindex={(disabled ? undefined : '0') as never}
+            tabindex={((isDisabled) ? undefined : '0') as never}
             data-segment={segment.type}
             data-placeholder={(segment.placeholder) ? '' : undefined}
-            data-disabled={(disabled) ? '' : undefined}
+            data-disabled={(isDisabled) ? '' : undefined}
             onfocus={() => { typed = '' }}
             onkeydown={(event) => { endKeys(event, segment) }}
             onbeforeinput={(event) => { endInput(event, segment) }}
@@ -686,19 +721,31 @@ onDestroy(() => release4?.())
       }{/each
     }</div
     ><span class={styles.spacer}></span
-    >{#if startName !== undefined
+    >{#if name !== undefined && range !== null
+      }<input
+        type="hidden"
+        {name}
+        value={range?.start.toString() ?? ''}
+        disabled={(isDisabled) ? true : undefined}
+      /><input
+        type="hidden"
+        {name}
+        value={range?.end.toString() ?? ''}
+        disabled={(isDisabled) ? true : undefined}
+    />{/if
+    }{#if startName !== undefined
       }<input
         type="hidden"
         name={startName}
         value={range?.start.toString() ?? ''}
-        disabled={(disabled) ? true : undefined}
+        disabled={(isDisabled) ? true : undefined}
     />{/if
     }{#if endName !== undefined
       }<input
         type="hidden"
         name={endName}
         value={range?.end.toString() ?? ''}
-        disabled={(disabled) ? true : undefined}
+        disabled={(isDisabled) ? true : undefined}
     />{/if
     }{#if showClear
       }<button class={styles.clear} type="button" aria-label={say.clear} onclick={() => { clear() }}
@@ -716,7 +763,7 @@ onDestroy(() => release4?.())
         iconOnly={true}
         icon="calendar"
         label={say.showCalendar}
-        {disabled}
+        disabled={isDisabled}
     /></span
   ></div
   ><Portal
@@ -739,7 +786,7 @@ onDestroy(() => release4?.())
             {isDateUnavailable}
             locale={language}
             {firstDayOfWeek}
-            {disabled}
+            disabled={isDisabled}
             messages={say}
             label={say.chooseRange}
             onCommit={(event) => { choose(event) }}
@@ -770,7 +817,7 @@ onDestroy(() => release4?.())
               {isDateUnavailable}
               locale={language}
               {firstDayOfWeek}
-              {disabled}
+              disabled={isDisabled}
               messages={say}
               label={say.chooseRange}
               onCommit={(event) => { choose(event) }}

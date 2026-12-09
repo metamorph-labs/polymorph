@@ -10,6 +10,7 @@ type Override = string | number | boolean | readonly unknown[] | ((...args: neve
 interface MountProps {
   state: string
   overrides?: Readonly<Record<string, Override>>
+  within?: HTMLElement
 }
 interface Mounted {
   root: HTMLElement
@@ -31,10 +32,10 @@ interface MountAdapter {
  * caller's `(click)` binding.
  */
 export const angularAdapter: MountAdapter = {
-  async mount(member, { state, overrides }) {
+  async mount(member, { state, overrides, within }) {
     const states = GALLERIES.find((gallery) => gallery.component === member)
     if (states === undefined) throw new Error(`conformance: no Angular fixture for ${member}`)
-    const { host, unmount } = await mount(states, state, overrides ?? {})
+    const { host, unmount } = await mount(states, state, overrides ?? {}, within)
     return { root: host, unmount }
   },
 }

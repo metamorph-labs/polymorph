@@ -20,6 +20,7 @@ import {
   durationSegments,
   elementRef,
   fieldValue,
+  followForm,
   insertedText,
   isSegmentText,
   mountEffect,
@@ -284,7 +285,12 @@ export class DurationInput {
       (this.$p.value !== undefined ? this.$p.value : (this.$p.defaultValue ?? null)) as
         number | null,
   )
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
   protected readonly field = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly language = derived(
     () => this.$p.locale ?? this.browserLanguage.value ?? 'en-US',
   )
@@ -294,7 +300,7 @@ export class DurationInput {
     max: this.$p.max,
     locale: this.language.value,
   }))
-  protected readonly editable = derived(() => !this.$p.disabled && !this.$p.readOnly)
+  protected readonly editable = derived(() => !this.isDisabled.value && !this.$p.readOnly)
   protected readonly segments = derived(() =>
     durationSegments(this.draft.value, this.fieldOptions.value, this.$p.messages),
   )
@@ -396,6 +402,7 @@ export class DurationInput {
     this.commit.value(this.draft.value)
   })
   private release3: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
     mountEffect(() => this.effect1())
@@ -406,6 +413,8 @@ export class DurationInput {
     )
     inject(DestroyRef).onDestroy(() => this.release3?.())
     mountEffect(() => this.effect3())
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected e1() {
@@ -429,7 +438,7 @@ export class DurationInput {
   }
 
   protected e6() {
-    return this.$p.disabled ? 'true' : undefined
+    return this.isDisabled.value ? 'true' : undefined
   }
 
   protected e7() {
@@ -437,7 +446,7 @@ export class DurationInput {
   }
 
   protected e8() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e9() {
@@ -533,7 +542,7 @@ export class DurationInput {
   }
 
   protected e30() {
-    return this.$p.disabled ? undefined : '0'
+    return this.isDisabled.value ? undefined : '0'
   }
 
   protected e31(segment: Each<ReturnType<DurationInput['e12']>>) {
@@ -586,7 +595,7 @@ export class DurationInput {
 
   protected e39() {
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled ? true : undefined)
+    return presence(this.isDisabled.value ? true : undefined)
   }
 
   private effect1(): void {
@@ -608,7 +617,7 @@ export class DurationInput {
       element: () => this.field.value,
       state: () => ({
         value: this.posted.value,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
         readonly: this.$p.readOnly,
       }),
@@ -634,6 +643,20 @@ export class DurationInput {
       },
     })
     this.release3 = () => {
+      ran()
+    }
+  }
+
+  private effect4(): void {
+    this.release4?.()
+    const ran = ((_first: unknown) =>
+      followForm(() => this.field.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.commit.value(durationDraft(this.first.value, this.fieldOptions.value))
+        },
+      }))(this.first.value)
+    this.release4 = () => {
       ran()
     }
   }

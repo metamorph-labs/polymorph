@@ -153,6 +153,12 @@ export default describeMember({
     // names, with those above the chosen node when the popup opens on mount.
     ownExpanded: `defaultOpen === true ? ${reveal('items', 'defaultExpanded ?? new Set<string>()', 'defaultValue ?? null')} : (defaultExpanded ?? new Set<string>())`,
   },
+  // The reset goes through `choose`, as a person's choice does.
+  form: {
+    on: 'trigger',
+    first: '(value === undefined ? (defaultValue ?? null) : value) as string | null',
+    reset: 'if (first !== chosen) choose(first ?? emptyId)',
+  },
   derived: {
     // The sheet form under `'auto'` and below the threshold; `'popover'` keeps the anchored panel.
     sheeting: "presentation === 'auto' && phone",
@@ -180,7 +186,7 @@ export default describeMember({
       "(picked: string): void => { const reported = picked === emptyId ? null : picked; ownValue = reported; emit('change', reported); api.setOpen(false) }",
     // ArrowDown and ArrowUp open the popup, as they open Select. Enter and Space are the button's click.
     openFromKeys:
-      "(event: KeyboardEvent): void => { if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return; event.preventDefault(); if (!disabled) api.setOpen(true) }",
+      "(event: KeyboardEvent): void => { if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return; event.preventDefault(); if (!isDisabled) api.setOpen(true) }",
     // Tree reports nothing for the chosen node chosen again, and the popup still closes, as
     // Select's does. It reads Tree's attributes: the row a press lands on, the chevron, and
     // `aria-selected`, which only an enabled item that asks for nothing can carry as `true`.
@@ -190,7 +196,7 @@ export default describeMember({
   machine: {
     of: 'popover',
     context: {
-      defaultOpen: 'defaultOpen === true && !disabled',
+      defaultOpen: 'defaultOpen === true && !isDisabled',
       // Modal while open, as Select's list is: focus stays in the tree, so Tab does nothing, and
       // the page behind takes no press.
       modal: 'true',
@@ -232,7 +238,7 @@ export default describeMember({
         })(items),
       ]`,
       open: 'api.open',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
     },
     actions: {
@@ -276,10 +282,10 @@ export default describeMember({
           'aria-describedby': 'ariaDescribedby',
           'aria-required': 'ariaRequired',
           'aria-invalid': when('invalid', 'true'),
-          disabled: when('disabled', 'true'),
+          disabled: when('isDisabled', 'true'),
           'data-size': 'size',
           'data-invalid': flag('invalid'),
-          'data-disabled': flag('disabled'),
+          'data-disabled': flag('isDisabled'),
           'data-placeholder': flag('placeholderShown'),
           ...identity('TreeSelect'),
         },
@@ -299,7 +305,7 @@ export default describeMember({
           type: lit('hidden'),
           name: 'name',
           value: "chosen ?? ''",
-          disabled: when('disabled', 'true'),
+          disabled: when('isDisabled', 'true'),
         },
       }),
     ]),

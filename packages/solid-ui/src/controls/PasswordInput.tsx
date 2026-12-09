@@ -14,6 +14,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  followForm,
   scope,
   watchEffect,
   type Defaults,
@@ -74,6 +75,8 @@ export default function PasswordInput(given: PasswordInputProps): JSX.Element {
       end: null as number | null,
       direction: 'none' as 'forward' | 'backward' | 'none',
     })
+    const fieldsetDisabled = createCell(false)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const field = createDerived(() => frame.value?.querySelector('input') ?? null)
     const effect1 = () => {
       void (field.value?.setAttribute('spellcheck', 'false'),
@@ -105,7 +108,7 @@ export default function PasswordInput(given: PasswordInputProps): JSX.Element {
         state: () => ({
           value: frame.value?.querySelector('input')?.value ?? '',
           revealed: revealed.value,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
           readonly: props.readOnly,
         }),
@@ -118,11 +121,23 @@ export default function PasswordInput(given: PasswordInputProps): JSX.Element {
     }
     onMount(effect3)
     onCleanup(() => release3?.())
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
+      const ran = followForm(() => frame.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      })
+      release4 = () => {
+        ran()
+      }
+    }
+    onMount(effect4)
+    onCleanup(() => release4?.())
     return (
       <span
         class={styles.password}
         data-size={props.size}
-        data-disabled={props.disabled ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
         data-invalid={props.invalid ? '' : undefined}
         data-readonly={props.readOnly ? '' : undefined}
         data-state={revealed.value ? 'visible' : 'hidden'}
@@ -135,7 +150,7 @@ export default function PasswordInput(given: PasswordInputProps): JSX.Element {
           defaultValue={props.defaultValue}
           placeholder={props.placeholder}
           size={props.size}
-          disabled={props.disabled}
+          disabled={isDisabled.value}
           readOnly={props.readOnly}
           invalid={props.invalid}
           autoComplete={props.autoComplete}
@@ -150,7 +165,7 @@ export default function PasswordInput(given: PasswordInputProps): JSX.Element {
             <button
               class={styles.toggle}
               type="button"
-              disabled={props.disabled}
+              disabled={isDisabled.value}
               aria-pressed={revealed.value}
               aria-label={props.toggleLabel}
               onclick={() => (

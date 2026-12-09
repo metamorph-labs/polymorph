@@ -167,8 +167,24 @@ export const UNDRAWN: readonly UndrawnProps[] = [
     reason:
       'The name a web form submits the control’s value under. A native screen submits no ' +
       'form: the app holds each value and sends it itself (`design/native/screen-contract.md`).',
-    ios: [...NAMED_CONTROLS, 'FileUpload'],
-    android: [...NAMED_CONTROLS, 'FileUpload'],
+    ios: [
+      ...NAMED_CONTROLS,
+      'ChoiceCard',
+      'FileUpload',
+      'SegmentedControl',
+      'SignaturePad',
+      'Slider',
+      'ToggleGroup',
+    ],
+    android: [
+      ...NAMED_CONTROLS,
+      'ChoiceCard',
+      'FileUpload',
+      'SegmentedControl',
+      'SignaturePad',
+      'Slider',
+      'ToggleGroup',
+    ],
   },
   {
     props: ['value'],

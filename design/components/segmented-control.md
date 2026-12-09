@@ -42,9 +42,13 @@ travel between segments (Motion).
 | `size` | `'sm' \| 'md'` | `'md'` | control heights per conventions §2. No `lg`: the control sits inline in toolbars, page headers and filter rows beside `sm`/`md` controls. A form-scale single choice is a RadioGroup in a FormField, not this at 44px |
 | `label` | `string` | required | the group's accessible name (`aria-label` on the root), required because outside a form there is no FormField to name it |
 | `disabled` | `boolean` | `false` | group-level; per-option `disabled` in `options` |
+| `name` | `string` | — | posts the chosen option's `value` under this name, as a native radio group does |
 
-No `name`: the control acts immediately and does not submit with a form. A single choice
-that submits is a RadioGroup.
+**The form.** The control acts immediately. With `name`, a hidden input also posts the value it
+holds, so a form that holds the control sends its setting with the rest; a disabled control
+posts nothing. A form's reset puts back the value the control was drawn with, and a disabled
+`<fieldset>` around it disables it. A question a form asks, with one answer, is still a
+RadioGroup in a FormField.
 
 Attributes: root `data-size`, `data-disabled?`; segments
 `data-state="checked|unchecked"`, `data-disabled?`. Horizontal only. A vertical stack of

@@ -14,6 +14,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  followForm,
   type Defaults,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/controls/otp-input.module.css'
@@ -72,6 +73,11 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
     (props.defaultValue ?? '').replace(/\D/g, '').slice(0, props.length),
   )
   const focused = createCell(false)
+  const fieldsetDisabled = createCell(false)
+  const first = createCell(
+    (props.value ?? props.defaultValue ?? '').replace(/\D/g, '').slice(0, props.length),
+  )
+  const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const code = createDerived(() =>
     (props.value ?? uncontrolled.value).replace(/\D/g, '').slice(0, props.length),
   )
@@ -126,7 +132,7 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
     const ran = agentMember({
       member: 'OTPInput',
       element: () => field.value,
-      state: () => ({ value: code.value, disabled: props.disabled, invalid: props.invalid }),
+      state: () => ({ value: code.value, disabled: isDisabled.value, invalid: props.invalid }),
       actions: {},
       secret: ['value'],
     })
@@ -136,11 +142,30 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
   }
   onMount(effect1)
   onCleanup(() => release1?.())
+  let release2: (() => void) | undefined
+  const effect2 = () => {
+    release2?.()
+    const ran = ((_first: unknown) =>
+      followForm(() => field.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          if (first.value !== code.value) {
+            uncontrolled.value = first.value
+            props.onChange?.(first.value)
+          }
+        },
+      }))(first.value)
+    release2 = () => {
+      ran()
+    }
+  }
+  onMount(effect2)
+  onCleanup(() => release2?.())
   return (
     <div
       class={styles.root}
       data-invalid={props.invalid ? '' : undefined}
-      data-disabled={props.disabled ? '' : undefined}
+      data-disabled={isDisabled.value ? '' : undefined}
       data-member="otp-input"
     >
       {/* field */}
@@ -148,7 +173,7 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
         class={styles.input}
         type="text"
         value={code.value}
-        disabled={props.disabled}
+        disabled={isDisabled.value}
         name={props.name}
         id={props.id}
         inputmode="numeric"

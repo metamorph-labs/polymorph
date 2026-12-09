@@ -18,6 +18,7 @@ import {
   slideIndicator,
   useAgentMember,
   useDirection,
+  useFormControl,
 } from '@polymorph/react'
 import { useArrowSelection } from './radio-arrows'
 import styles from '@polymorph/recipes/controls/segmented-control.module.css'
@@ -33,9 +34,10 @@ import styles from '@polymorph/recipes/controls/segmented-control.module.css'
  * immediately and is never empty. So an uncontrolled one with no `defaultValue` selects
  * the first option (Tabs' default, for the same reason).
  *
- * There is no `name`, because this control acts immediately and is not submitted. For a
- * single choice in a form, use RadioGroup. It is horizontal only, because a vertical stack
- * of joined segments would just be RadioGroup with different styling.
+ * With a `name`, a form posts the value it holds, so a form that holds one sends its setting
+ * with the rest. A question a form asks, with one answer, is still a RadioGroup in a FormField.
+ * It is horizontal only, because a vertical stack of joined segments would just be RadioGroup
+ * with different styling.
  */
 
 export interface SegmentedControlOption {
@@ -63,6 +65,8 @@ export interface SegmentedControlProps {
   label: string
   /** Disables the whole group. Use `disabled` in `options` for single options. */
   disabled?: boolean
+  /** Posts the chosen option's `value` under this name, as a native radio group does. */
+  name?: string
 }
 
 /**
@@ -106,7 +110,8 @@ export function SegmentedControl({
   onChange,
   size = 'md',
   label,
-  disabled = false,
+  disabled: disabledProp = false,
+  name,
 }: SegmentedControlProps) {
   const member = useContext(TrackMember)
   const lentTrack = useContext(LentTrack)
@@ -114,6 +119,9 @@ export function SegmentedControl({
   // left-to-right.
   const trackRef = useRef<HTMLDivElement | null>(null)
   const dir = useDirection(trackRef)
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). Radix puts the
+  // first value back when the form resets, through `change`.
+  const disabled = useFormControl(trackRef) || disabledProp
   // Arrow-key selection that also works for a quick tap (`radio-arrows.ts`).
   const arrows = useArrowSelection()
 
@@ -213,6 +221,10 @@ export function SegmentedControl({
           <span className={styles.label}>{option.label}</span>
         </RadioGroupPrimitive.Item>
       ))}
+      {/* The posted value. A disabled control posts nothing, as a disabled field does. */}
+      {name === undefined ? null : (
+        <input type="hidden" name={name} value={current ?? ''} disabled={disabled} />
+      )}
     </RadioGroupPrimitive.Root>
   )
 }

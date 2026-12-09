@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 
-import { agentMember } from '@polymorph/vue'
+import { agentMember, followForm } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/transfer-list.module.css'
 import Button from './Button.vue'
 import Listbox, { type ListboxOption, type ListboxOptionGroup } from './Listbox.vue'
@@ -85,10 +85,13 @@ const landing = ref(
     value: string
   } | null,
 )
+const fieldsetDisabled = ref(false)
+const first = ref([...(props.value ?? props.defaultValue ?? [])] as string[])
 const availableSlot = useTemplateRef<HTMLElement>('availableSlot')
 const chosenSlot = useTemplateRef<HTMLElement>('chosenSlot')
 const commands = useTemplateRef<HTMLElement>('commands')
 const root = useTemplateRef<HTMLElement>('root')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const say = computed(() => ({
   available: 'Available',
   chosen: 'Chosen',
@@ -106,7 +109,9 @@ const chosen = computed(() => props.value ?? own.value)
 const flat = computed(() =>
   props.options.flatMap((entry) => ('options' in entry ? entry.options : [entry])),
 )
-const able = computed(() => (option: ListboxOption) => !props.disabled && option.disabled !== true)
+const able = computed(
+  () => (option: ListboxOption) => !isDisabled.value && option.disabled !== true,
+)
 const availableOptions = computed(() =>
   flat.value.filter((option) => !chosen.value.includes(option.value)),
 )
@@ -144,16 +149,16 @@ const movable = computed(
     ),
 )
 const addOff = computed(
-  () => props.disabled || movable.value('available', availableSelection.value).length === 0,
+  () => isDisabled.value || movable.value('available', availableSelection.value).length === 0,
 )
 const addAllOff = computed(
-  () => props.disabled || movable.value('available', allValues.value).length === 0,
+  () => isDisabled.value || movable.value('available', allValues.value).length === 0,
 )
 const removeOff = computed(
-  () => props.disabled || movable.value('chosen', chosenSelection.value).length === 0,
+  () => isDisabled.value || movable.value('chosen', chosenSelection.value).length === 0,
 )
 const removeAllOff = computed(
-  () => props.disabled || movable.value('chosen', allValues.value).length === 0,
+  () => isDisabled.value || movable.value('chosen', allValues.value).length === 0,
 )
 const listOf = computed(
   () =>
@@ -288,7 +293,7 @@ const effect2 = () => {
       value: chosenOptions.value.map((option) => option.value),
       available: choicesOf.value(availableOptions.value),
       chosen: choicesOf.value(chosenOptions.value),
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
     }),
     actions: {
@@ -311,6 +316,30 @@ const effect2 = () => {
 }
 onMounted(effect2)
 onBeforeUnmount(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => root.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        pickedAvailable.value = []
+        pickedChosen.value = []
+        if (
+          first.value.length !== chosen.value.length ||
+          first.value.some((choice) => !chosen.value.includes(choice))
+        ) {
+          own.value = [...first.value]
+          emit('change', [...first.value])
+        }
+      },
+    }))(first.value)
+  release3 = () => {
+    ran()
+  }
+}
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
@@ -323,7 +352,7 @@ onBeforeUnmount(() => release2?.())
     :aria-labelledby="ariaLabelledby"
     :aria-describedby="ariaDescribedby"
     :data-invalid="invalid ? '' : undefined"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-required="ariaRequired === true ? '' : undefined"
     data-member="transfer-list"
   >
@@ -348,7 +377,7 @@ onBeforeUnmount(() => release2?.())
             :multiple="true"
             :options="availableEntries"
             :value="availableSelection"
-            :disabled="disabled"
+            :disabled="isDisabled"
             :invalid="false"
             :aria-required="undefined"
             :aria-labelledby="`${uid}-available-title ${uid}-available-count`"
@@ -424,7 +453,7 @@ onBeforeUnmount(() => release2?.())
             :multiple="true"
             :options="chosenEntries"
             :value="chosenSelection"
-            :disabled="disabled"
+            :disabled="isDisabled"
             :invalid="invalid"
             :aria-required="ariaRequired"
             :aria-labelledby="`${uid}-chosen-title ${uid}-chosen-count`"
@@ -440,7 +469,12 @@ onBeforeUnmount(() => release2?.())
     </span>
     <template v-if="name !== undefined">
       <template v-for="option in chosenOptions" :key="option.value">
-        <input type="hidden" :name="name" :value="option.value" :disabled="disabled || undefined" />
+        <input
+          type="hidden"
+          :name="name"
+          :value="option.value"
+          :disabled="isDisabled || undefined"
+        />
       </template>
     </template>
   </div>

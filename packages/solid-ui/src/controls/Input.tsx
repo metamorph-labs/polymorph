@@ -14,6 +14,7 @@ import {
   claimSlot,
   createCell,
   createDerived,
+  followForm,
   resolveSlot,
   scope,
   useControlRef,
@@ -151,9 +152,12 @@ export default function Input(given: InputProps): JSX.Element {
     const control = useControlRef(() => props.controlRef)
     const trailingSlot = resolveSlot(() => props.trailing)
     const draft = createCell(props.defaultValue ?? '')
+    const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? '')
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const current = createDerived(() => props.value ?? draft.value)
     const showClear = createDerived(
-      () => props.clearable && current.value !== '' && !props.disabled && !props.readOnly,
+      () => props.clearable && current.value !== '' && !isDisabled.value && !props.readOnly,
     )
     const effect1 = () => {
       void (props.autoFocus && control.value?.focus())
@@ -167,7 +171,7 @@ export default function Input(given: InputProps): JSX.Element {
         element: () => control.value,
         state: () => ({
           value: current.value,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
           readonly: props.readOnly,
         }),
@@ -195,11 +199,27 @@ export default function Input(given: InputProps): JSX.Element {
     }
     onMount(effect2)
     onCleanup(() => release2?.())
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
+      const ran = ((_first: unknown) =>
+        followForm(() => control.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (current.value !== first.value) agentFill(control.value, first.value)
+          },
+        }))(first.value)
+      release3 = () => {
+        ran()
+      }
+    }
+    onMount(effect3)
+    onCleanup(() => release3?.())
     return (
       <div
         class={styles.field}
         data-size={props.size}
-        data-disabled={props.disabled ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
         data-invalid={props.invalid ? '' : undefined}
         data-readonly={props.readOnly ? '' : undefined}
         data-member="input"
@@ -229,7 +249,7 @@ export default function Input(given: InputProps): JSX.Element {
           type={props.type}
           value={current.value}
           placeholder={props.placeholder}
-          disabled={props.disabled}
+          disabled={isDisabled.value}
           readonly={props.readOnly}
           min={props.min}
           max={props.max}

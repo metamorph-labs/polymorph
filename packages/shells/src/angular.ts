@@ -64,6 +64,7 @@ import {
   typeParameters,
   walk,
   withAgent,
+  withForm,
   wrapDoc,
   type Location,
   type RegistryMemberLike,
@@ -807,7 +808,7 @@ export function renderAngularMember(
   hostTag?: string,
 ): string {
   // The agent block is one more effect, which registers the instance with the agent registry.
-  const shell = withAgent(described)
+  const shell = withForm(withAgent(described))
   const face = angularInterface(component)
   const values = VALUE_PARAMETERS[shell.member]
   if (values !== undefined) {

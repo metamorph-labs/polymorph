@@ -13,6 +13,7 @@ import { useMachine } from '@zag-js/svelte'
 
 import {
   agentMember,
+  followForm,
   joinSlot,
   normalizeProps,
   refList,
@@ -97,8 +98,12 @@ const invalid = $derived(
     ? invalidOwn
     : (joined.passed['invalid'] as typeof invalidOwn),
 )
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? null)
 const dots = refList()
 let group = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const documentDirection = useDirection(() => group)
 const service = useMachine(
   zag.machine,
@@ -108,17 +113,17 @@ const service = useMachine(
       dir: documentDirection.current,
       value: value,
       defaultValue: defaultValue,
-      disabled: disabled,
+      disabled: isDisabled,
       name: name,
       orientation: orientation,
       onValueChange: (details) => {
-        onChange?.(details.value ?? '')
+        details.value !== null && onChange?.(details.value)
       },
     }) as Partial<zag.Props>,
 )
 const api = $derived(zag.connect(service, normalizeProps))
 const stop = $derived(
-  api.value ?? options.find((option) => !(disabled || option.disabled === true))?.value,
+  api.value ?? options.find((option) => !(isDisabled || option.disabled === true))?.value,
 )
 const dotPresent = useKeyedPresence(
   () => (api.value === null ? [] : [api.value]),
@@ -138,7 +143,7 @@ const effect1 = () => {
         label: option.label,
         ...(option.disabled === true ? { disabled: true } : {}),
       })),
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
     }),
     actions: {
@@ -151,6 +156,25 @@ const effect1 = () => {
 }
 watchEffect(effect1)
 onDestroy(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => group, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (api.value !== first) {
+          if (first === null) api.clearValue()
+          else api.setValue(first)
+        }
+      },
+    }))(first)
+  release2 = () => {
+    ran()
+  }
+}
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -166,7 +190,7 @@ onDestroy(() => release1?.())
     aria-required={ariaRequired}
     aria-invalid={(invalid) ? true : undefined}
     data-orientation={orientation}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
     data-required={(ariaRequired) ? '' : undefined}
     data-member="radio-group"
@@ -178,10 +202,10 @@ onDestroy(() => release1?.())
           role="radio"
           value={option.value}
           aria-checked={api.value === option.value}
-          disabled={disabled || option.disabled === true}
+          disabled={isDisabled || option.disabled === true}
           tabindex={(option.value === stop ? 0 : -1) as never}
           data-state={(api.value === option.value) ? 'checked' : 'unchecked'}
-          data-disabled={(disabled || option.disabled === true) ? '' : undefined}
+          data-disabled={(isDisabled || option.disabled === true) ? '' : undefined}
           onclick={() => { api.setValue(option.value) }}
           onkeydown={(event) => { event.key === 'Enter' ? event.preventDefault() : roveRadio(event, (next) => api.setValue(next)) }}
           >{#if dotPresent.current.has(option.value)
@@ -197,6 +221,8 @@ onDestroy(() => release1?.())
       ></label
     >{/each
   }</div
-  >{#if name !== undefined}<input type="hidden" {name} value={api.value ?? ''} {disabled} />{/if
+  >{#if name !== undefined
+    }<input type="hidden" {name} value={api.value ?? ''} disabled={isDisabled}
+  />{/if
 }{/if
 }{@render joined.end?.()}

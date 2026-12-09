@@ -29,6 +29,7 @@ import {
   eraseSegment,
   fieldSegments,
   fieldValue,
+  followForm,
   insertedText,
   isSegmentText,
   mergeParts,
@@ -381,12 +382,22 @@ export class DatePicker<
     () => (this.$p.value !== undefined ? this.$p.value : this.$p.defaultValue)?.toString() ?? '',
   )
   protected readonly pressed = cell(() => false)
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() =>
+    (() => {
+      const held = this.$p.value ?? this.$p.defaultValue ?? null
+      return () => held
+    })(),
+  )
   protected readonly anchor = elementRef<HTMLElement>()
   protected readonly field = elementRef<HTMLElement>()
   protected readonly panel = elementRef<HTMLElement>()
   protected readonly scrim = elementRef<HTMLElement>()
   protected readonly sheetPanel = elementRef<HTMLElement>()
   protected readonly phone = useMediaQuery('phone')
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly say = derived(() => ({
     empty: 'Empty',
     ...(this.$p.messages ?? {
@@ -429,7 +440,7 @@ export class DatePicker<
       }),
   )
   protected readonly showClear = derived(
-    () => this.$p.clearable && this.current.value !== null && !this.$p.disabled,
+    () => this.$p.clearable && this.current.value !== null && !this.isDisabled.value,
   )
   protected readonly commit = derived(() => (next: ReturnType<typeof dateFieldDraft>): void => {
     this.draft.value = next
@@ -480,7 +491,7 @@ export class DatePicker<
           return
         }
         if (event.ctrlKey || event.metaKey || event.key === 'Tab') return
-        const editable = !this.$p.disabled
+        const editable = !this.isDisabled.value
         if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
           event.preventDefault()
           this.typed.value = ''
@@ -526,7 +537,7 @@ export class DatePicker<
     () =>
       (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
         event.preventDefault()
-        if (segment.type === 'literal' || !!this.$p.disabled) return
+        if (segment.type === 'literal' || !!this.isDisabled.value) return
         const data = insertedText(event as InputEvent)
         if (isSegmentText(data, (event as InputEvent).inputType)) {
           this.segmentText.value(data, segment.type, event.currentTarget)
@@ -568,7 +579,11 @@ export class DatePicker<
   )
   protected readonly pressSegment = derived(() => (event: MouseEvent): void => {
     const target = event.target as Element
-    if (this.$p.disabled || event.button !== 0 || target.closest('[data-segment], button') !== null)
+    if (
+      this.isDisabled.value ||
+      event.button !== 0 ||
+      target.closest('[data-segment], button') !== null
+    )
       return
     event.preventDefault()
     const all = [...(this.field.value?.querySelectorAll<HTMLElement>('[data-segment]') ?? [])]
@@ -634,7 +649,7 @@ export class DatePicker<
   })
   protected readonly pressOpen = derived(() => (event: MouseEvent): void => {
     if (
-      this.$p.disabled ||
+      this.isDisabled.value ||
       this.api.value.open ||
       (event.target as Element).closest('button') !== null
     )
@@ -643,7 +658,7 @@ export class DatePicker<
     this.api.value.setOpen(true)
   })
   protected readonly openCalendar = derived(() => (): void => {
-    if (this.$p.disabled) return
+    if (this.isDisabled.value) return
     if (!this.api.value.open) {
       this.api.value.setOpen(true)
       return
@@ -674,6 +689,7 @@ export class DatePicker<
     ),
   )
   private release4: (() => void) | undefined
+  private release5: (() => void) | undefined
 
   constructor() {
     mountEffect(() => this.effect1())
@@ -689,6 +705,8 @@ export class DatePicker<
     )
     inject(DestroyRef).onDestroy(() => this.release4?.())
     mountEffect(() => this.effect4())
+    inject(DestroyRef).onDestroy(() => this.release5?.())
+    mountEffect(() => this.effect5())
   }
 
   protected h1($event: MouseEvent): void {
@@ -706,9 +724,9 @@ export class DatePicker<
       'aria-label': this.$p['aria-label'],
       'aria-labelledby': this.$p['aria-labelledby'],
       'aria-describedby': this.$p['aria-describedby'],
-      'aria-disabled': this.$p.disabled ? 'true' : undefined,
+      'aria-disabled': this.isDisabled.value ? 'true' : undefined,
       'data-size': this.$p.size,
-      'data-disabled': this.$p.disabled ? '' : undefined,
+      'data-disabled': this.isDisabled.value ? '' : undefined,
       'data-invalid': this.fieldInvalid.value ? '' : undefined,
       'data-state': this.api.value.open ? 'open' : 'closed',
       'data-member': 'date-picker',
@@ -801,7 +819,7 @@ export class DatePicker<
 
   protected e19(segment: Each<ReturnType<DatePicker<Value>['e4']>>) {
     if (segment.type === 'literal') return undefined as never
-    return this.$p.disabled ? 'true' : undefined
+    return this.isDisabled.value ? 'true' : undefined
   }
 
   protected e20(segment: Each<ReturnType<DatePicker<Value>['e4']>>) {
@@ -811,7 +829,7 @@ export class DatePicker<
 
   protected e21(segment: Each<ReturnType<DatePicker<Value>['e4']>>) {
     if (segment.type === 'literal') return undefined as never
-    return !this.$p.disabled ? 'true' : undefined
+    return !this.isDisabled.value ? 'true' : undefined
   }
 
   protected e22(segment: Each<ReturnType<DatePicker<Value>['e4']>>) {
@@ -821,7 +839,7 @@ export class DatePicker<
 
   protected e23(segment: Each<ReturnType<DatePicker<Value>['e4']>>) {
     if (segment.type === 'literal') return undefined as never
-    return this.$p.disabled ? undefined : '0'
+    return this.isDisabled.value ? undefined : '0'
   }
 
   protected e24(segment: Each<ReturnType<DatePicker<Value>['e4']>>) {
@@ -836,7 +854,7 @@ export class DatePicker<
 
   protected e26(segment: Each<ReturnType<DatePicker<Value>['e4']>>) {
     if (segment.type === 'literal') return undefined as never
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected h3(segment: Each<ReturnType<DatePicker<Value>['e4']>>): void {
@@ -875,7 +893,7 @@ export class DatePicker<
 
   protected e31() {
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled ? true : undefined)
+    return presence(this.isDisabled.value ? true : undefined)
   }
 
   protected e32() {
@@ -921,7 +939,7 @@ export class DatePicker<
   }
 
   protected e40(): ButtonProps['disabled'] {
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
   protected e41() {
@@ -1115,7 +1133,7 @@ export class DatePicker<
       state: () => ({
         value: this.current.value?.toString() ?? '',
         open: this.api.value.open,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.fieldInvalid.value,
       }),
       actions: {
@@ -1145,6 +1163,20 @@ export class DatePicker<
       withholds: () => [this.field.value, this.sheetPanel.value ?? this.panel.value],
     })
     this.release4 = () => {
+      ran()
+    }
+  }
+
+  private effect5(): void {
+    this.release5?.()
+    const ran = ((_first: unknown) =>
+      followForm(() => this.field.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.commit.value(dateFieldDraft(this.first.value(), this.fieldOptions.value))
+        },
+      }))(this.first.value)
+    this.release5 = () => {
       ran()
     }
   }

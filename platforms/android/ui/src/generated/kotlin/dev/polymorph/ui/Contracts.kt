@@ -1532,6 +1532,11 @@ data class PMChoiceCardProps(
     val invalid: Boolean? = null,
     /** On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField. */
     val id: String? = null,
+    /**
+     * Posts the choice under this name: the chosen value in the single mode, or an empty string
+     * while nothing is chosen, and each chosen value, in options order, in the multiple mode.
+     */
+    val name: String? = null,
     val ariaDescribedby: String? = null,
     /** Wired by FormField, because the group's question is the field's label. */
     val ariaLabelledby: String? = null,
@@ -2471,9 +2476,12 @@ data class PMDateRangePickerProps(
     val invalid: Boolean? = null,
     val id: String? = null,
     /**
-     * Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
-     * cannot carry two values.
+     * Posts the range as two values under this one name, the start and then the end, each in
+     * ISO-8601 as DatePicker writes its date (`"2026-06-01"`). A range that is empty or half
+     * entered posts nothing.
      */
+    val name: String? = null,
+    /** Two hidden inputs serialize ISO-8601, as DatePicker does, each end under its own name. */
     val startName: String? = null,
     val endName: String? = null,
     /**
@@ -6133,6 +6141,8 @@ data class PMSegmentedControlProps(
     val size: PMSegmentedControlSize? = null,
     /** Disables the whole group. Use `disabled` in `options` for single options. */
     val disabled: Boolean? = null,
+    /** Posts the chosen option's `value` under this name, as a native radio group does. */
+    val name: String? = null,
 )
 
 /**
@@ -6320,6 +6330,11 @@ data class PMSignaturePadProps(
     /** Shows the signature it holds, which cannot be changed. Undo and Clear are not drawn. */
     val readOnly: Boolean? = null,
     val invalid: Boolean? = null,
+    /**
+     * Posts the strokes under this name as JSON text, in the form `value` takes them. An empty pad
+     * posts an empty string, and a disabled pad posts nothing.
+     */
+    val name: String? = null,
     /** Omit for the English defaults; a localized product passes its own. */
     val messages: PMSignaturePadMessages? = null,
     /** The surface's id: FormField's, so an error summary can move focus to it. */
@@ -6435,6 +6450,11 @@ data class PMSliderProps(
     val formatValue: ((Double) -> String)? = null,
     val disabled: Boolean? = null,
     val invalid: Boolean? = null,
+    /**
+     * Posts the number under this name. Under `range` it posts two values under the name, the low
+     * end and then the high end. A disabled slider posts nothing.
+     */
+    val name: String? = null,
     val ariaDescribedby: String? = null,
     /** Wired by FormField; set directly only when there is no visible label. */
     val ariaLabel: String? = null,
@@ -7528,6 +7548,11 @@ data class PMToggleGroupProps(
     val size: PMToggleGroupSize? = null,
     /** Disables the whole group. Use `disabled` in `options` for single options. */
     val disabled: Boolean? = null,
+    /**
+     * Posts each value that is on under this name, in options order, as a CheckboxGroup does. None
+     * on posts nothing.
+     */
+    val name: String? = null,
 )
 
 /**

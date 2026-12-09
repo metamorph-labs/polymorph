@@ -170,6 +170,85 @@ describe('mode="multiple"', () => {
     // Controlled, so nothing changes until the owner re-renders.
     expect(cardOf(box('Email')).dataset['state']).toBe('unchecked')
   })
+
+  it('puts back the cards it was drawn with when its form resets', async () => {
+    const onChange = vi.fn()
+    const { container } = render(
+      <form>
+        <ChoiceCard
+          mode="multiple"
+          options={CHANNELS}
+          defaultValue={['email']}
+          name="channels"
+          onChange={onChange}
+          label="Notification channels"
+        />
+      </form>,
+    )
+    const form = container.querySelector('form') as HTMLFormElement
+    await userEvent.click(cardOf(box('In-app')))
+    await userEvent.click(cardOf(box('Chat')))
+    await userEvent.click(cardOf(box('Email')))
+    expect(onChange).toHaveBeenLastCalledWith(['inapp', 'chat'])
+    onChange.mockClear()
+
+    form.reset()
+    await vi.waitFor(() =>
+      expect(CHANNELS.map((option) => cardOf(box(option.label)).dataset['state'])).toEqual([
+        'checked',
+        'unchecked',
+        'unchecked',
+      ]),
+    )
+    // One change, whatever number of cards changed.
+    expect(onChange.mock.calls).toEqual([[['email']]])
+    expect(new FormData(form).getAll('channels')).toEqual(['email'])
+  })
+})
+
+describe('in a form', () => {
+  it('posts the chosen value under its name in the single mode, or an empty one', async () => {
+    const { container } = render(
+      <form>
+        <ChoiceCard mode="single" options={PLANS} name="plan" label="Plan" />
+      </form>,
+    )
+    const form = () => new FormData(container.querySelector('form') as HTMLFormElement)
+    expect(form().getAll('plan')).toEqual([''])
+    await userEvent.click(cardOf(radio('Scale')))
+    expect(form().getAll('plan')).toEqual(['scale'])
+  })
+
+  it('posts each chosen value in options order in the multiple mode, and none while disabled', async () => {
+    const { container, rerender } = render(
+      <form>
+        <ChoiceCard
+          mode="multiple"
+          options={CHANNELS}
+          name="channels"
+          label="Notification channels"
+        />
+      </form>,
+    )
+    const form = () => new FormData(container.querySelector('form') as HTMLFormElement)
+    expect(form().getAll('channels')).toEqual([])
+    await userEvent.click(cardOf(box('Chat')))
+    await userEvent.click(cardOf(box('Email')))
+    expect(form().getAll('channels')).toEqual(['email', 'chat'])
+    rerender(
+      <form>
+        <ChoiceCard
+          mode="multiple"
+          options={CHANNELS}
+          value={['chat', 'email']}
+          name="channels"
+          label="Notification channels"
+          disabled
+        />
+      </form>,
+    )
+    expect(form().getAll('channels')).toEqual([])
+  })
 })
 
 describe('the description is announced with its option', () => {

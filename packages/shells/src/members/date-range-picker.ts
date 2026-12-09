@@ -56,7 +56,8 @@ const half = (name: 'start' | 'end'): SegmentField => ({
   keys: `${name}Keys`,
   input: `${name}Input`,
   text: `${name}Text`,
-  editable: '!disabled',
+  editable: '!isDisabled',
+  disabled: 'isDisabled',
   invalid: 'fieldInvalid',
   open: 'openCalendar()',
 })
@@ -87,7 +88,7 @@ const grid: Node = member(
     // The field's locale, so the grid and the fields never read two.
     locale: 'language',
     firstDayOfWeek: 'firstDayOfWeek',
-    disabled: 'disabled',
+    disabled: 'isDisabled',
     messages: 'say',
     label: 'say.chooseRange',
   },
@@ -179,6 +180,18 @@ export default describeMember({
     // Whether the open calendar was opened by a press on the field, which leaves focus there.
     pressed: 'false',
   },
+  // A disabled fieldset is read from the field, never from the popup, which is drawn elsewhere
+  // in the document. A form's reset writes the range the field was drawn with through `report`,
+  // which reports it as a person's committed range.
+  form: {
+    on: 'field',
+    // The first range is held behind a function: a framework that makes its state reactive in
+    // depth would wrap a date object held as it is. Its drafts are made at the reset, with the
+    // clock and the parts the fields have then.
+    first: '(() => { const held = value ?? defaultValue ?? null; return () => held })()',
+    reset:
+      'report(dateFieldDraft(first()?.start, fieldOptions), dateFieldDraft(first()?.end, fieldOptions))',
+  },
   derived: {
     // `empty`, `start` and `end` are optional, so a host's messages written before them keep
     // their English.
@@ -197,7 +210,7 @@ export default describeMember({
     // An end outside the bounds, or an end before the start, which React Aria marks on both halves.
     fieldInvalid:
       'invalid || dateOutOfBounds(dateFieldValue(startDraft, fieldOptions), bounds) || dateOutOfBounds(dateFieldValue(endDraft, fieldOptions), bounds) || (range !== null && range.end.compare(range.start) < 0)',
-    showClear: 'clearable && range !== null && !disabled',
+    showClear: 'clearable && range !== null && !isDisabled',
     report:
       "(start: ReturnType<typeof dateFieldDraft>, end: ReturnType<typeof dateFieldDraft>): void => { startDraft = start; endDraft = end; const after = rangeOf(start, end); const text = after === null ? '' : `${after.start.toString()}/${after.end.toString()}`; if (text !== reported) { reported = text; emit('change', after) } }",
     startCommit: '(next: ReturnType<typeof dateFieldDraft>): void => report(next, endDraft)',
@@ -246,7 +259,7 @@ export default describeMember({
     state: {
       value: "range === null ? '' : `${range.start.toString()}/${range.end.toString()}`",
       open: 'api.open',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'fieldInvalid',
     },
     actions: {
@@ -300,9 +313,9 @@ export default describeMember({
           'aria-label': 'ariaLabel',
           'aria-labelledby': 'ariaLabelledby',
           'aria-describedby': 'ariaDescribedby',
-          'aria-disabled': when('disabled', lit('true')),
+          'aria-disabled': when('isDisabled', lit('true')),
           'data-size': 'size',
-          'data-disabled': flag('disabled'),
+          'data-disabled': flag('isDisabled'),
           'data-invalid': flag('fieldInvalid'),
           'data-state': "api.open ? 'open' : 'closed'",
           ...identity('DateRangePicker'),
@@ -316,14 +329,33 @@ export default describeMember({
         ]),
         segmentRow(END, { key: 'end', half: 'say.end', attrs: { 'data-size': 'size' } }),
         el('span', { class: ['spacer'] }),
-        // Each end in ISO form, under its own name, because one name cannot carry two values.
+        // Both ends in ISO form under the one `name`, the start first, while the range is whole.
+        cond('name !== undefined && range !== null', [
+          el('input', {
+            attrs: {
+              type: lit('hidden'),
+              name: 'name',
+              value: "range?.start.toString() ?? ''",
+              disabled: when('isDisabled', 'true'),
+            },
+          }),
+          el('input', {
+            attrs: {
+              type: lit('hidden'),
+              name: 'name',
+              value: "range?.end.toString() ?? ''",
+              disabled: when('isDisabled', 'true'),
+            },
+          }),
+        ]),
+        // Each end in ISO form, under its own name.
         cond('startName !== undefined', [
           el('input', {
             attrs: {
               type: lit('hidden'),
               name: 'startName',
               value: "range?.start.toString() ?? ''",
-              disabled: when('disabled', 'true'),
+              disabled: when('isDisabled', 'true'),
             },
           }),
         ]),
@@ -333,7 +365,7 @@ export default describeMember({
               type: lit('hidden'),
               name: 'endName',
               value: "range?.end.toString() ?? ''",
-              disabled: when('disabled', 'true'),
+              disabled: when('isDisabled', 'true'),
             },
           }),
         ]),
@@ -366,7 +398,7 @@ export default describeMember({
               iconOnly: 'true',
               icon: lit('calendar'),
               label: 'say.showCalendar',
-              disabled: 'disabled',
+              disabled: 'isDisabled',
             }),
           ],
         ),

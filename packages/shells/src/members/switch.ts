@@ -17,7 +17,7 @@ const track = el(
       role: lit('switch'),
       id: 'id',
       'aria-checked': 'api.checked',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       'aria-label': 'ariaLabel',
       // One that draws its label keeps it as its name (WCAG 2.5.3); an outside label, as a
       // SettingsRow's, then describes it. Only one with no label takes its name from one.
@@ -26,7 +26,7 @@ const track = el(
         "[label === undefined ? undefined : ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined",
       'aria-required': 'ariaRequired',
       'data-state': 'dataState',
-      'data-disabled': flag('disabled'),
+      'data-disabled': flag('isDisabled'),
       'data-required': flag('ariaRequired'),
       ...identity('Switch'),
     },
@@ -54,12 +54,18 @@ export default describeMember({
     context: {
       checked: 'checked',
       defaultChecked: 'defaultChecked',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       required: 'ariaRequired',
       name: 'name',
       value: 'value',
     },
     events: { onCheckedChange: { emit: 'checkedChange', payload: 'details.checked' } },
+  },
+  // A form's reset puts back what the switch was drawn with.
+  form: {
+    on: 'track',
+    first: 'checked ?? defaultChecked ?? false',
+    reset: 'api.setChecked(first)',
   },
   // Not named `state`: Svelte reads `$state` as a store of a value of that name.
   derived: { dataState: "api.checked ? 'on' : 'off'" },
@@ -70,7 +76,7 @@ export default describeMember({
   // it through the machine and the machine calls `checkedChange`.
   agent: {
     on: 'track',
-    state: { checked: 'api.checked', disabled: 'disabled' },
+    state: { checked: 'api.checked', disabled: 'isDisabled' },
     actions: { check: 'api.setChecked(true)', uncheck: 'api.setChecked(false)' },
   },
   template: [
@@ -85,7 +91,7 @@ export default describeMember({
             class: ['row'],
             attrs: {
               'data-state': 'dataState',
-              'data-disabled': flag('disabled'),
+              'data-disabled': flag('isDisabled'),
               'data-required': flag('ariaRequired'),
               ...identity('Switch'),
             },

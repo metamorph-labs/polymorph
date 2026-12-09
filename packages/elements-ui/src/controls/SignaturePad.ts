@@ -20,6 +20,7 @@ export const definition: ElementDefinition = {
     invalid: 'boolean',
     label: 'string',
     messages: 'json',
+    name: 'string',
     readOnly: 'boolean',
     size: 'string',
     value: 'json',
@@ -40,6 +41,7 @@ export type PolySignaturePadElement = MemberElement<
   | 'invalid'
   | 'label'
   | 'messages'
+  | 'name'
   | 'readOnly'
   | 'size'
   | 'value'

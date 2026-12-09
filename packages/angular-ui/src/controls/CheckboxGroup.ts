@@ -16,6 +16,7 @@ import {
   derived,
   elementRef,
   fieldValue,
+  followForm,
   mountEffect,
   presence,
   uniqueId,
@@ -200,14 +201,23 @@ export class CheckboxGroup {
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
   protected readonly mirror = cell(() => this.$p.defaultValue ?? [])
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? [])
   protected readonly group = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly current = derived(() => this.$p.value ?? this.mirror.value)
+  protected readonly commit = derived(
+    () => (next: string[]) =>
+      next.length === this.current.value.length &&
+      next.every((each) => this.current.value.includes(each))
+        ? undefined
+        : ((this.mirror.value = next), this.$.emit(this.onChange, 'onChange', next)),
+  )
   protected readonly toggle = derived(
     () => (optionValue: string, checked: boolean) =>
-      ((next: string[]) => (
-        (this.mirror.value = next),
-        this.$.emit(this.onChange, 'onChange', next)
-      ))(
+      this.commit.value(
         this.$p.options
           .filter((option) =>
             option.value === optionValue ? checked : this.current.value.includes(option.value),
@@ -217,14 +227,10 @@ export class CheckboxGroup {
   )
   protected readonly choose = derived(
     () => (chosen: readonly string[]) =>
-      ((next: string[]) =>
-        next.length === this.current.value.length &&
-        next.every((each) => this.current.value.includes(each))
-          ? undefined
-          : ((this.mirror.value = next), this.$.emit(this.onChange, 'onChange', next)))(
+      this.commit.value(
         this.$p.options
           .filter((option) =>
-            this.$p.disabled || option.disabled === true
+            this.isDisabled.value || option.disabled === true
               ? this.current.value.includes(option.value)
               : chosen.includes(option.value),
           )
@@ -232,10 +238,13 @@ export class CheckboxGroup {
       ),
   )
   private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1() {
@@ -255,7 +264,7 @@ export class CheckboxGroup {
   }
 
   protected e5() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e6() {
@@ -291,7 +300,7 @@ export class CheckboxGroup {
   }
 
   protected e14(option: Each<ReturnType<CheckboxGroup['e11']>>) {
-    return this.$p.disabled || option.disabled === true ? '' : undefined
+    return this.isDisabled.value || option.disabled === true ? '' : undefined
   }
 
   protected e15() {
@@ -311,7 +320,7 @@ export class CheckboxGroup {
   }
 
   protected e19(option: Each<ReturnType<CheckboxGroup['e11']>>) {
-    return presence(this.$p.disabled || option.disabled === true)
+    return presence(this.isDisabled.value || option.disabled === true)
   }
 
   protected e20(option: Each<ReturnType<CheckboxGroup['e11']>>, index: number) {
@@ -390,12 +399,26 @@ export class CheckboxGroup {
           label: option.label,
           ...(option.disabled === true ? { disabled: true } : {}),
         })),
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
       }),
       actions: { choose: { argument: 'ids', run: (value) => this.choose.value(value) } },
     })
     this.release1 = () => {
+      ran()
+    }
+  }
+
+  private effect2(): void {
+    this.release2?.()
+    const ran = ((_first: unknown) =>
+      followForm(() => this.group.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.commit.value(this.first.value)
+        },
+      }))(this.first.value)
+    this.release2 = () => {
       ran()
     }
   }

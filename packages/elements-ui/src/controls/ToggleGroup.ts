@@ -15,6 +15,7 @@ export const definition: ElementDefinition = {
     defaultValue: 'json',
     disabled: 'boolean',
     label: 'string',
+    name: 'string',
     options: 'json',
     size: 'string',
     value: 'json',
@@ -27,7 +28,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-toggle-group>` element. */
 export type PolyToggleGroupElement = MemberElement<
   ToggleGroupProps,
-  'defaultValue' | 'disabled' | 'label' | 'options' | 'size' | 'value'
+  'defaultValue' | 'disabled' | 'label' | 'name' | 'options' | 'size' | 'value'
 >
 
 export const PolyToggleGroup = define(definition, ToggleGroup)

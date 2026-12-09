@@ -19,6 +19,8 @@ import {
   readPhone,
   useAgentMember,
   useDevWarning,
+  useFormControl,
+  useFormResetting,
 } from '@polymorph/react'
 import { Combobox } from './Combobox'
 import { Input } from './Input'
@@ -105,7 +107,7 @@ export function PhoneInput({
   locale,
   messages,
   size = 'md',
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   invalid = false,
   name,
@@ -135,6 +137,23 @@ export function PhoneInput({
 
   /** The national text the reader is editing, until it commits. */
   const [draft, setDraft] = useState<string | null>(null)
+
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // number and the country the field was drawn with and drops the text not yet committed
+  // (`useFormControl`). The value is put back as it was drawn, not read again as typed text.
+  const rootRef = useRef<HTMLDivElement>(null)
+  // React Aria's combobox reports its own first country during a reset (`useFormResetting`).
+  // That choice is the reset's, and is not committed with the number the field showed before it.
+  const resetting = useFormResetting(rootRef)
+  const [first] = useState(() => ({ value: current, country: chosen }))
+  const disabled =
+    useFormControl(rootRef, () => {
+      setChosen(first.country)
+      setDraft(null)
+      if (first.value === current) return
+      setKept(first.value)
+      onChange?.(first.value)
+    }) || disabledProp
 
   const drawn = readPhone(current, { country: chosen, countries })
   const country = drawn.country
@@ -208,7 +227,7 @@ export function PhoneInput({
 
   /** A country chosen from the list. A cleared country text restores the chosen country. */
   function onCountryChange(next: string | null) {
-    if (next !== null) commit(next, national)
+    if (next !== null && !resetting.current) commit(next, national)
   }
 
   /*
@@ -218,7 +237,6 @@ export function PhoneInput({
    * under the shown country. It refuses text with no number in it, and a read-only field
    * refuses both actions.
    */
-  const rootRef = useRef<HTMLDivElement>(null)
   function writable() {
     if (readOnly) throw new Error('The field is read-only.')
   }

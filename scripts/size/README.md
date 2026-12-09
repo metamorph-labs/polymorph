@@ -242,3 +242,14 @@ writes that member's tag.
 members. `polymorph-all.js` holds every element, so it holds each of them whole, with the engine
 modules they use: the sortable list's drag and keyboard moves, the calendar's layout, the virtual
 window, the signature's strokes, the emoji table and the video conventions.
+
+`agent-bridge`'s JavaScript ceiling is 79 kB, `elements-screen`'s 97 kB and `elements-all`'s
+682 kB. They measured 77.6 kB, 94.9 kB and 677.7 kB, and now measure 78.5 kB, 96.1 kB and
+681.2 kB. `pnpm size --why` shows no package any of the pages did not already ship. Each page
+draws a member that holds a value (Checkbox in `agent-bridge`, Input in `elements-screen`), and
+such a member follows the form it is in: a disabled fieldset disables it and a reset puts back its
+first value. The engine module that does this (`packages/engine/src/conventions/fieldset.ts`) is
+1.1 kB compressed, a chunk of its own on an elements page, and a page with no such member does
+not fetch it: `button`, `dialog` and `elements-button` measure what they did. The rest of
+`elements-all`'s 3.5 kB is each member's own reset and the hidden inputs of the six members that
+gained a `name`.

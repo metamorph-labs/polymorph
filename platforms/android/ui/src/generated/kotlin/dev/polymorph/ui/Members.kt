@@ -798,11 +798,12 @@ fun PMChoiceCard(
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Single, options = options, label = label, value = null, defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Single, options = options, label = label, value = null, defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -821,11 +822,12 @@ fun PMChoiceCard(
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Single, options = options, label = label, value = PMChoiceValue.Single(value), defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Single, options = options, label = label, value = PMChoiceValue.Single(value), defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -843,11 +845,12 @@ fun PMChoiceCard(
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Multiple, options = options, label = label, value = null, defaultValue = PMChoiceValue.Multiple(defaultValue), onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Multiple, options = options, label = label, value = null, defaultValue = PMChoiceValue.Multiple(defaultValue), onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -866,11 +869,12 @@ fun PMChoiceCard(
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Multiple, options = options, label = label, value = PMChoiceValue.Multiple(value), defaultValue = defaultValue?.let { PMChoiceValue.Multiple(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Multiple, options = options, label = label, value = PMChoiceValue.Multiple(value), defaultValue = defaultValue?.let { PMChoiceValue.Multiple(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -1344,6 +1348,7 @@ fun PMDateRangePicker(
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
+    name: String? = null,
     startName: String? = null,
     endName: String? = null,
     presentation: PMDateRangePickerPresentation? = null,
@@ -1354,7 +1359,7 @@ fun PMDateRangePicker(
     ariaRequired: Boolean? = null,
     defaultOpen: Boolean? = null,
 ) {
-    PMDateRangePicker.Render(PMDateRangePickerProps(value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, minValue = minValue, maxValue = maxValue, isDateUnavailable = isDateUnavailable, locale = locale, firstDayOfWeek = firstDayOfWeek, clearable = clearable, size = size, disabled = disabled, invalid = invalid, id = id, startName = startName, endName = endName, presentation = presentation, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
+    PMDateRangePicker.Render(PMDateRangePickerProps(value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, minValue = minValue, maxValue = maxValue, isDateUnavailable = isDateUnavailable, locale = locale, firstDayOfWeek = firstDayOfWeek, clearable = clearable, size = size, disabled = disabled, invalid = invalid, id = id, name = name, startName = startName, endName = endName, presentation = presentation, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
 }
 
 /**
@@ -1377,6 +1382,7 @@ fun PMDateRangePicker(
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
+    name: String? = null,
     startName: String? = null,
     endName: String? = null,
     presentation: PMDateRangePickerPresentation? = null,
@@ -1387,7 +1393,7 @@ fun PMDateRangePicker(
     ariaRequired: Boolean? = null,
     defaultOpen: Boolean? = null,
 ) {
-    PMDateRangePicker.Render(PMDateRangePickerProps(value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, minValue = minValue, maxValue = maxValue, isDateUnavailable = isDateUnavailable, locale = locale, firstDayOfWeek = firstDayOfWeek, clearable = clearable, size = size, disabled = disabled, invalid = invalid, id = id, startName = startName, endName = endName, presentation = presentation, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
+    PMDateRangePicker.Render(PMDateRangePickerProps(value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, minValue = minValue, maxValue = maxValue, isDateUnavailable = isDateUnavailable, locale = locale, firstDayOfWeek = firstDayOfWeek, clearable = clearable, size = size, disabled = disabled, invalid = invalid, id = id, name = name, startName = startName, endName = endName, presentation = presentation, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
 }
 
 /**
@@ -3023,8 +3029,9 @@ fun PMSegmentedControl(
     onChange: ((String) -> Unit)? = null,
     size: PMSegmentedControlSize? = null,
     disabled: Boolean? = null,
+    name: String? = null,
 ) {
-    PMSegmentedControl.Render(PMSegmentedControlProps(options = options, label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled))
+    PMSegmentedControl.Render(PMSegmentedControlProps(options = options, label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled, name = name))
 }
 
 /**
@@ -3149,12 +3156,13 @@ fun PMSignaturePad(
     disabled: Boolean? = null,
     readOnly: Boolean? = null,
     invalid: Boolean? = null,
+    name: String? = null,
     messages: PMSignaturePadMessages? = null,
     id: String? = null,
     ariaDescribedby: String? = null,
     ariaLabelledby: String? = null,
 ) {
-    PMSignaturePad.Render(PMSignaturePadProps(label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled, readOnly = readOnly, invalid = invalid, messages = messages, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby))
+    PMSignaturePad.Render(PMSignaturePadProps(label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled, readOnly = readOnly, invalid = invalid, name = name, messages = messages, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby))
 }
 
 /**
@@ -3189,12 +3197,13 @@ fun PMSlider(
     formatValue: ((Double) -> String)? = null,
     disabled: Boolean? = null,
     invalid: Boolean? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMSlider.Render(PMSliderProps(value = null, defaultValue = defaultValue?.let { PMSliderValue.Single(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, range = false, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMSlider.Render(PMSliderProps(value = null, defaultValue = defaultValue?.let { PMSliderValue.Single(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, range = false, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, name = name, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -3214,12 +3223,13 @@ fun PMSlider(
     formatValue: ((Double) -> String)? = null,
     disabled: Boolean? = null,
     invalid: Boolean? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMSlider.Render(PMSliderProps(value = PMSliderValue.Single(value), defaultValue = defaultValue?.let { PMSliderValue.Single(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, range = false, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMSlider.Render(PMSliderProps(value = PMSliderValue.Single(value), defaultValue = defaultValue?.let { PMSliderValue.Single(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, range = false, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, name = name, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -3239,12 +3249,13 @@ fun PMSlider(
     formatValue: ((Double) -> String)? = null,
     disabled: Boolean? = null,
     invalid: Boolean? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMSlider.Render(PMSliderProps(value = null, defaultValue = PMSliderValue.Range(defaultValue), onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, range = true, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMSlider.Render(PMSliderProps(value = null, defaultValue = PMSliderValue.Range(defaultValue), onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, range = true, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, name = name, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -3265,12 +3276,13 @@ fun PMSlider(
     formatValue: ((Double) -> String)? = null,
     disabled: Boolean? = null,
     invalid: Boolean? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMSlider.Render(PMSliderProps(value = PMSliderValue.Range(value), defaultValue = defaultValue?.let { PMSliderValue.Range(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, range = true, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMSlider.Render(PMSliderProps(value = PMSliderValue.Range(value), defaultValue = defaultValue?.let { PMSliderValue.Range(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, range = true, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, name = name, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -3800,8 +3812,9 @@ fun PMToggleGroup(
     onChange: ((List<String>) -> Unit)? = null,
     size: PMToggleGroupSize? = null,
     disabled: Boolean? = null,
+    name: String? = null,
 ) {
-    PMToggleGroup.Render(PMToggleGroupProps(options = options, label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled))
+    PMToggleGroup.Render(PMToggleGroupProps(options = options, label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled, name = name))
 }
 
 /**

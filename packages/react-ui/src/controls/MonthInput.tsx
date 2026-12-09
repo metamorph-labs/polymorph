@@ -24,6 +24,7 @@ import {
   typeIntoSegment,
   typeTextIntoSegments,
   useAgentMember,
+  useFormControl,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/month-input.module.css'
 
@@ -111,7 +112,7 @@ export function MonthInput({
   max,
   locale,
   size = 'md',
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   invalid = false,
   name,
@@ -142,7 +143,6 @@ export function MonthInput({
 
   const current = monthFieldValue(draft)
   const fieldInvalid = invalid || monthOutOfBounds(current, { min, max })
-  const editable = !disabled && !readOnly
 
   const commit = (next: DateFieldDraft): void => {
     latest.current = next
@@ -153,6 +153,13 @@ export function MonthInput({
       onChange?.(after)
     }
   }
+
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // month the field was drawn with, through `commit` (`useFormControl`).
+  const fieldRef = useRef<HTMLDivElement>(null)
+  const [first] = useState(value ?? defaultValue ?? null)
+  const disabled = useFormControl(fieldRef, () => commit(monthDraft(first))) || disabledProp
+  const editable = !disabled && !readOnly
 
   /*
    * A controlled value the caller changes is shown, unless it clears a draft the reader is still
@@ -229,7 +236,6 @@ export function MonthInput({
    * form, or a month outside `min` and `max`, is refused, and a read-only field refuses both
    * actions, as its segments edit nothing.
    */
-  const fieldRef = useRef<HTMLDivElement>(null)
   function writable(): void {
     if (readOnly) throw new Error('The field is read-only.')
   }

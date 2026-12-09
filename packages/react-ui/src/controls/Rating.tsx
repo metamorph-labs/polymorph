@@ -12,6 +12,7 @@ import {
   ratingPress,
   roveRating,
   useAgentMember,
+  useFormControl,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/rating.module.css'
 
@@ -24,9 +25,9 @@ import styles from '@polymorph/recipes/controls/rating.module.css'
  * fraction is no radio's value, and it draws the mark the fraction lands in part filled.
  *
  * It is not RadioGroup, whose options are labelled rows that never clear. It is not
- * SegmentedControl, which always holds a value and is not submitted. It is not Meter, which
- * measures a quantity against a limit. Thumbs up and down under a reply are two pressed
- * Buttons, not a rating out of two.
+ * SegmentedControl, which always holds a value. It is not Meter, which measures a quantity
+ * against a limit. Thumbs up and down under a reply are two pressed Buttons, not a rating out of
+ * two.
  *
  * The marks are the member's own: Radix's radio group neither clears nor stops at the ends,
  * and both are this member's rules. Every key, press and fill comes from the engine's
@@ -104,7 +105,7 @@ export function Rating({
   onChange,
   max,
   readOnly = false,
-  disabled = false,
+  disabled: disabledProp = false,
   invalid = false,
   size = 'md',
   name,
@@ -133,9 +134,14 @@ export function Rating({
     onChange?.(next)
   }
 
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // value the rating was drawn with (`useFormControl`).
+  const rootRef = useRef<HTMLSpanElement>(null)
+  const [first] = useState(value ?? defaultValue ?? null)
+  const disabled = useFormControl(rootRef, () => settle(first)) || disabledProp
+
   // An agent chooses a mark, or clears the rating, as a press does: only a mark a person can
   // press, never on a shown rating, and never empty when the rating is required.
-  const rootRef = useRef<HTMLSpanElement>(null)
   function pressable() {
     if (readOnly) throw new Error('The rating is shown and takes no press.')
   }

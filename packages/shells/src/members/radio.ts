@@ -8,7 +8,7 @@ const PLANS = [
 
 /** The option's state, for the circle's attributes. */
 const CHECKED = 'api.value === option.value'
-const OFF = 'disabled || option.disabled === true'
+const OFF = 'isDisabled || option.disabled === true'
 
 /**
  * RadioGroup (`design/components/radio-group.md`): one choice from a short list.
@@ -36,14 +36,26 @@ export default describeMember({
     context: {
       value: 'value',
       defaultValue: 'defaultValue',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       name: 'name',
       orientation: 'orientation',
     },
-    events: { onValueChange: { emit: 'change', payload: "details.value ?? ''" } },
+    // A form's reset to nothing chosen clears the machine, which reports no value. The member
+    // reports only a chosen value, because `change` carries one.
+    events: {
+      onValueChange: { run: "details.value !== null && emit('change', details.value)" },
+    },
+  },
+  // A form's reset puts back what the group was drawn with: a value, or `null` for nothing chosen
+  // yet.
+  form: {
+    on: 'group',
+    first: 'value ?? defaultValue ?? null',
+    reset:
+      'if (api.value !== first) { if (first === null) api.clearValue(); else api.setValue(first) }',
   },
   derived: {
-    stop: 'api.value ?? options.find((option) => !(disabled || option.disabled === true))?.value',
+    stop: 'api.value ?? options.find((option) => !(isDisabled || option.disabled === true))?.value',
   },
   // A dot stays through the fade its recipe plays on `data-state="unchecked"`, as Radix's presence
   // keeps it in the React member. It is found by the value it marks.
@@ -62,7 +74,7 @@ export default describeMember({
       value: 'api.value ?? null',
       options:
         'options.map((option) => ({ id: option.value, label: option.label, ...(option.disabled === true ? { disabled: true } : {}) }))',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
     },
     actions: { choose: { argument: 'id', run: 'value !== api.value && api.setValue(value)' } },
@@ -84,7 +96,7 @@ export default describeMember({
           'aria-required': 'ariaRequired',
           'aria-invalid': when('invalid', 'true'),
           'data-orientation': 'orientation',
-          'data-disabled': flag('disabled'),
+          'data-disabled': flag('isDisabled'),
           'data-invalid': flag('invalid'),
           'data-required': flag('ariaRequired'),
           ...identity('RadioGroup'),
@@ -142,7 +154,7 @@ export default describeMember({
           type: lit('hidden'),
           name: 'name',
           value: "api.value ?? ''",
-          disabled: 'disabled',
+          disabled: 'isDisabled',
         },
       }),
     ]),

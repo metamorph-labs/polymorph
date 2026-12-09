@@ -14,6 +14,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  followForm,
   scope,
   watchEffect,
   type Defaults,
@@ -101,6 +102,9 @@ export default function TransferList(given: TransferListProps): JSX.Element {
         value: string
       } | null,
     )
+    const fieldsetDisabled = createCell(false)
+    const first = createCell([...(props.value ?? props.defaultValue ?? [])] as string[])
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const say = createDerived(() => ({
       available: 'Available',
       chosen: 'Chosen',
@@ -119,7 +123,7 @@ export default function TransferList(given: TransferListProps): JSX.Element {
       props.options.flatMap((entry) => ('options' in entry ? entry.options : [entry])),
     )
     const able = createDerived(
-      () => (option: ListboxOption) => !props.disabled && option.disabled !== true,
+      () => (option: ListboxOption) => !isDisabled.value && option.disabled !== true,
     )
     const availableOptions = createDerived(() =>
       flat.value.filter((option) => !chosen.value.includes(option.value)),
@@ -160,16 +164,16 @@ export default function TransferList(given: TransferListProps): JSX.Element {
         ),
     )
     const addOff = createDerived(
-      () => props.disabled || movable.value('available', availableSelection.value).length === 0,
+      () => isDisabled.value || movable.value('available', availableSelection.value).length === 0,
     )
     const addAllOff = createDerived(
-      () => props.disabled || movable.value('available', allValues.value).length === 0,
+      () => isDisabled.value || movable.value('available', allValues.value).length === 0,
     )
     const removeOff = createDerived(
-      () => props.disabled || movable.value('chosen', chosenSelection.value).length === 0,
+      () => isDisabled.value || movable.value('chosen', chosenSelection.value).length === 0,
     )
     const removeAllOff = createDerived(
-      () => props.disabled || movable.value('chosen', allValues.value).length === 0,
+      () => isDisabled.value || movable.value('chosen', allValues.value).length === 0,
     )
     const listOf = createDerived(
       () =>
@@ -316,7 +320,7 @@ export default function TransferList(given: TransferListProps): JSX.Element {
           value: chosenOptions.value.map((option) => option.value),
           available: choicesOf.value(availableOptions.value),
           chosen: choicesOf.value(chosenOptions.value),
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: props.invalid,
         }),
         actions: {
@@ -339,6 +343,30 @@ export default function TransferList(given: TransferListProps): JSX.Element {
     }
     onMount(effect2)
     onCleanup(() => release2?.())
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
+      const ran = ((_first: unknown) =>
+        followForm(() => root.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            pickedAvailable.value = []
+            pickedChosen.value = []
+            if (
+              first.value.length !== chosen.value.length ||
+              first.value.some((choice) => !chosen.value.includes(choice))
+            ) {
+              own.value = [...first.value]
+              props.onChange?.([...first.value])
+            }
+          },
+        }))(first.value)
+      release3 = () => {
+        ran()
+      }
+    }
+    onMount(effect3)
+    onCleanup(() => release3?.())
     return (
       <div
         class={styles.root}
@@ -348,7 +376,7 @@ export default function TransferList(given: TransferListProps): JSX.Element {
         aria-labelledby={props['aria-labelledby']}
         aria-describedby={props['aria-describedby']}
         data-invalid={props.invalid ? '' : undefined}
-        data-disabled={props.disabled ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
         data-required={props['aria-required'] === true ? '' : undefined}
         data-member="transfer-list"
         ref={root.attach}
@@ -374,7 +402,7 @@ export default function TransferList(given: TransferListProps): JSX.Element {
                 multiple={true}
                 options={availableEntries.value}
                 value={availableSelection.value}
-                disabled={props.disabled}
+                disabled={isDisabled.value}
                 invalid={false}
                 aria-required={undefined}
                 aria-labelledby={`${uid}-available-title ${uid}-available-count`}
@@ -450,7 +478,7 @@ export default function TransferList(given: TransferListProps): JSX.Element {
                 multiple={true}
                 options={chosenEntries.value}
                 value={chosenSelection.value}
-                disabled={props.disabled}
+                disabled={isDisabled.value}
                 invalid={props.invalid}
                 aria-required={props['aria-required']}
                 aria-labelledby={`${uid}-chosen-title ${uid}-chosen-count`}
@@ -471,7 +499,7 @@ export default function TransferList(given: TransferListProps): JSX.Element {
                 type="hidden"
                 name={props.name}
                 value={option.value}
-                disabled={props.disabled || undefined}
+                disabled={isDisabled.value || undefined}
               />
             )}
           </Each>

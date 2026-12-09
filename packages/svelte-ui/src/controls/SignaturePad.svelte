@@ -12,6 +12,7 @@ import {
   Icon,
   agentMember,
   drawSignatureStroke,
+  followForm,
   joinSlot,
   signatureAspect,
   signatureStrokePath,
@@ -58,6 +59,11 @@ export interface SignaturePadProps {
    */
   messages?: SignaturePadMessages
   /**
+   * Posts the strokes under this name as JSON text, in the form `value` takes them. An empty pad
+   * posts an empty string, and a disabled pad posts nothing.
+   */
+  name?: string
+  /**
    * Called when a stroke ends, and on Undo and Clear, with every stroke the pad then holds.
    */
   onChange?: (strokes: SignatureStroke[]) => void
@@ -94,13 +100,19 @@ let {
     empty: 'Not signed',
     signed: 'Signed',
   }))(),
+  name,
   onChange,
   readOnly = false,
   size = 'md',
   value,
 }: SignaturePadProps = $props()
 const uid = $props.id()
-const joined = joinSlot(controlKind, () => ({ disabled: disabled, label: labelOwn, size: size }))
+const joined = joinSlot(controlKind, () => ({
+  disabled: disabled,
+  label: labelOwn,
+  name: name,
+  size: size,
+}))
 const ariaDescribedby = $derived(
   joined.passed['aria-describedby'] === undefined
     ? ariaDescribedbyOwn
@@ -126,8 +138,12 @@ const label = $derived(
 let mirror = $state((defaultValue ?? []) as SignatureStroke[])
 let draft = $state(null as SignatureDraft | null)
 let pointer = $state(null as number | null)
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state((value ?? defaultValue ?? []) as SignatureStroke[])
 let root = $state<HTMLElement | null>(null)
 let surface = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const strokes = $derived(value ?? mirror)
 const signed = $derived(strokes.length > 0)
 const drawn = $derived(draft === null ? strokes : [...strokes, draft.stroke])
@@ -140,7 +156,7 @@ const change = $derived((next: SignatureStroke[]) => {
 const inkBox = $derived(() => surface?.querySelector('[data-signature-pad-part="ink"]') ?? null)
 const press = $derived((event: PointerEvent) => {
   const box = inkBox()
-  if (disabled || readOnly || pointer !== null || event.button !== 0 || box === null) return
+  if (isDisabled || readOnly || pointer !== null || event.button !== 0 || box === null) return
   try {
     ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
   } catch {
@@ -180,7 +196,7 @@ const effect1 = () => {
   const ran = agentMember({
     member: 'SignaturePad',
     element: () => surface,
-    state: () => ({ signed: signed, disabled: disabled, readonly: readOnly, invalid: invalid }),
+    state: () => ({ signed: signed, disabled: isDisabled, readonly: readOnly, invalid: invalid }),
     actions: {
       clear: () =>
         (() => {
@@ -196,6 +212,22 @@ const effect1 = () => {
 }
 watchEffect(effect1)
 onDestroy(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => root, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (JSON.stringify(strokes) !== JSON.stringify(first)) change(first)
+      },
+    }))(first)
+  release2 = () => {
+    ran()
+  }
+}
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -204,7 +236,7 @@ onDestroy(() => release1?.())
     bind:this={root}
     class={styles.root}
     data-size={size}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
     data-signed={(signed) ? '' : undefined}
     data-readonly={(readOnly) ? '' : undefined}
@@ -216,12 +248,12 @@ onDestroy(() => release1?.())
       {id}
       data-signature-pad-part="surface"
       role="img"
-      tabindex={((!disabled) ? '0' : undefined) as never}
+      tabindex={((!isDisabled) ? '0' : undefined) as never}
       aria-label={ariaLabelledby === undefined ? label : undefined}
       aria-labelledby={ariaLabelledby}
       aria-describedby={[statusId, ariaDescribedby].filter(Boolean).join(' ')}
       aria-invalid={(invalid) ? 'true' : undefined}
-      aria-disabled={(disabled) ? 'true' : undefined}
+      aria-disabled={(isDisabled) ? 'true' : undefined}
       data-drawing={(draft !== null) ? '' : undefined}
       onpointerdown={(event) => { press(event) }}
       onpointermove={(event) => { move(event) }}
@@ -250,17 +282,24 @@ onDestroy(() => release1?.())
           tone="neutral"
           size="sm"
           label={messages.undo}
-          disabled={disabled || !signed}
+          disabled={isDisabled || !signed}
           onClick={() => { undo() }}
         /><Button
           variant="ghost"
           tone="neutral"
           size="sm"
           label={messages.clear}
-          disabled={disabled || !signed}
+          disabled={isDisabled || !signed}
           onClick={() => { clear() }}
       /></div
     >{/if
+    }{#if name !== undefined
+      }<input
+        type="hidden"
+        {name}
+        value={signed ? JSON.stringify(strokes) : ''}
+        disabled={isDisabled}
+    />{/if
   }</div
 >{/if
 }{@render joined.end?.()}

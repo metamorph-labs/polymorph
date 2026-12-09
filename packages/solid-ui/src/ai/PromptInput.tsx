@@ -21,6 +21,7 @@ import {
   elementRef,
   fitTextarea,
   focusAfterListRemoval,
+  followForm,
   gateFiles,
   holdFieldEscape,
   itemOf,
@@ -218,15 +219,18 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
     const side = createCell('top' as 'top' | 'bottom')
     const reported = createCell(null as string | null)
     const pressed = createCell(null as { id: string; at: number } | null)
+    const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? '')
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const text = createDerived(() => props.value ?? uncontrolled.value)
     const empty = createDerived(() => text.value.trim() === '' && props.attachments.length === 0)
-    const attachable = createDerived(() => props.onAttach !== undefined && !props.disabled)
+    const attachable = createDerived(() => props.onAttach !== undefined && !isDisabled.value)
     const setText = createDerived(
       () => (next: string) => ((uncontrolled.value = next), props.onChange?.(next)),
     )
     const submit = createDerived(
       () => () =>
-        !props.disabled &&
+        !isDisabled.value &&
         !props.streaming &&
         !empty.value &&
         (props.onSubmit?.(text.value), props.value === undefined && (uncontrolled.value = '')),
@@ -235,7 +239,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
       () => props.suggestedPrompts.length > 0 && text.value.trim() === '',
     )
     const suggest = createDerived(() => (prompt: string) => {
-      if (props.disabled || props.streaming || text.value.trim() !== '') return
+      if (isDisabled.value || props.streaming || text.value.trim() !== '') return
       setText.value(prompt)
       const element = field.value as HTMLTextAreaElement | null
       element?.focus()
@@ -259,7 +263,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
     )
     const suggesting = createDerived(() => props.triggers.length > 0)
     const token = createDerived(() =>
-      props.disabled ? null : promptToken(text.value, caret.value, props.triggers),
+      isDisabled.value ? null : promptToken(text.value, caret.value, props.triggers),
     )
     const trigger = createDerived(() =>
       token.value === null ? undefined : props.triggers[token.value.trigger],
@@ -336,7 +340,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
         element.selectionStart === element.selectionEnd
           ? element.selectionStart
           : null
-      const found = props.disabled ? null : promptToken(nextText, next, props.triggers)
+      const found = isDisabled.value ? null : promptToken(nextText, next, props.triggers)
       const closed = found !== null && found.start === dismissed.value ? dismissed.value : null
       caret.value = next
       dismissed.value = closed
@@ -476,12 +480,12 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
           attachments: props.attachments.map((attachment) => ({
             id: attachment.id,
             label: attachment.name,
-            ...(props.onRemoveAttachment !== undefined && !props.disabled
+            ...(props.onRemoveAttachment !== undefined && !isDisabled.value
               ? {}
               : { disabled: true }),
           })),
           streaming: props.streaming,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
         }),
         actions: {
           fill: { argument: 'text', run: (value) => agentFill(field.value, value) },
@@ -515,11 +519,27 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
     }
     onMount(effect6)
     onCleanup(() => release6?.())
+    let release7: (() => void) | undefined
+    const effect7 = () => {
+      release7?.()
+      const ran = ((_first: unknown) =>
+        followForm(() => field.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (text.value !== first.value) setText.value(first.value)
+          },
+        }))(first.value)
+      release7 = () => {
+        ran()
+      }
+    }
+    onMount(effect7)
+    onCleanup(() => release7?.())
     return (
       <div
         class={styles.root}
         data-state={props.streaming ? 'streaming' : dragover.value ? 'dragover' : undefined}
-        data-disabled={props.disabled ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
         data-empty={empty.value ? '' : undefined}
         data-max-rows={String(props.maxRows)}
         data-member="prompt-input"
@@ -540,7 +560,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
                   tone="neutral"
                   size="sm"
                   label={prompt}
-                  disabled={props.disabled || props.streaming}
+                  disabled={isDisabled.value || props.streaming}
                   onClick={() => suggest.value(itemOf(prompt))}
                 />
               )}
@@ -569,7 +589,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
               <Each of={props.attachments} by={(attachment) => attachment.id} renew>
                 {(attachment) => (
                   <>
-                    {props.onRemoveAttachment !== undefined && !props.disabled ? (
+                    {props.onRemoveAttachment !== undefined && !isDisabled.value ? (
                       <AttachmentChip
                         name={attachment.name}
                         size={attachment.size}
@@ -608,7 +628,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
             rows={1}
             value={text.value}
             placeholder={props.placeholder}
-            disabled={props.disabled}
+            disabled={isDisabled.value}
             aria-label={props.label}
             aria-autocomplete={suggesting.value ? 'list' : undefined}
             aria-haspopup={suggesting.value ? 'listbox' : undefined}
@@ -664,7 +684,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
                 iconOnly={true}
                 icon="attach"
                 label={props.messages.attach}
-                disabled={props.disabled}
+                disabled={isDisabled.value}
                 onClick={() => picker.value?.click()}
               />
             ) : null}
@@ -690,7 +710,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
                   iconOnly={true}
                   icon="send"
                   label={props.messages.send}
-                  disabled={props.disabled || empty.value}
+                  disabled={isDisabled.value || empty.value}
                   onClick={() => submit.value()}
                 />
               )}
@@ -702,7 +722,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
               type="file"
               accept={props.accept}
               multiple={props.multiple}
-              disabled={props.disabled}
+              disabled={isDisabled.value}
               tabindex="-1"
               onchange={($event: Event) => (
                 add.value(($event.target as HTMLInputElement).files),

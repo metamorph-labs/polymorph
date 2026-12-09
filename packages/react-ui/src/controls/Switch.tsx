@@ -4,7 +4,13 @@ import * as SwitchPrimitive from '@radix-ui/react-switch'
 import { useEffect, useRef, useState } from 'react'
 
 import styles from '@polymorph/recipes/controls/switch.module.css'
-import { type ControlKind, followPlace, memberAttr, useAgentMember } from '@polymorph/react'
+import {
+  type ControlKind,
+  followPlace,
+  memberAttr,
+  useAgentMember,
+  useFormControl,
+} from '@polymorph/react'
 
 /**
  * Immediate on/off setting (`design/components/switch.md`). A choice that waits for
@@ -45,7 +51,7 @@ export function Switch({
   checked,
   defaultChecked,
   onCheckedChange,
-  disabled = false,
+  disabled: disabledProp = false,
   name,
   value,
   id,
@@ -68,6 +74,9 @@ export function Switch({
   }
 
   const trackRef = useRef<HTMLButtonElement>(null)
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). Radix puts the
+  // first value back when the form resets, through `change`.
+  const disabled = useFormControl(trackRef) || disabledProp
   // The recipe places the thumb by its state, and the thumb springs to each new place on
   // `switch.thumb` (`followPlace`), as the other renderers' thumbs do.
   const thumbRef = useRef<HTMLSpanElement>(null)

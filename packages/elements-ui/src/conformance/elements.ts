@@ -16,6 +16,7 @@ type Override =
 interface MountProps {
   state: string
   overrides?: Readonly<Record<string, Override>>
+  within?: HTMLElement
 }
 interface Mounted {
   root: HTMLElement
@@ -35,12 +36,12 @@ interface MountAdapter {
  * for the event of its name (`onClick` is `poly-click`).
  */
 export const elementsAdapter: MountAdapter = {
-  async mount(member, { state, overrides }) {
+  async mount(member, { state, overrides, within }) {
     const entry = GALLERIES.find((gallery) => gallery.component === member)?.entries.find(
       (candidate) => candidate.name === state,
     )
     if (entry === undefined) throw new Error(`conformance: ${member} has no entry "${state}"`)
-    const { host, unmount } = await mount(entry, overrides ?? {})
+    const { host, unmount } = await mount(entry, overrides ?? {}, within)
     return { root: host, unmount }
   },
 }

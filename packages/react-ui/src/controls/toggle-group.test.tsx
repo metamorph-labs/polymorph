@@ -93,6 +93,69 @@ describe('the answer', () => {
   })
 })
 
+describe('in a form', () => {
+  it('posts each value that is on under its name, in options order, and none while disabled', async () => {
+    const { container, rerender } = render(
+      <form>
+        <ToggleGroup options={FILTERS} name="filter" label="Filter tickets" />
+      </form>,
+    )
+    const form = () => new FormData(container.querySelector('form') as HTMLFormElement)
+    expect(form().getAll('filter')).toEqual([])
+    await userEvent.click(toggle('Overdue'))
+    await userEvent.click(toggle('Open'))
+    expect(form().getAll('filter')).toEqual(['open', 'overdue'])
+    rerender(
+      <form>
+        <ToggleGroup
+          options={FILTERS}
+          value={['overdue', 'mine']}
+          name="filter"
+          label="Filter tickets"
+        />
+      </form>,
+    )
+    // A held value in another order still posts in options order.
+    expect(form().getAll('filter')).toEqual(['mine', 'overdue'])
+    rerender(
+      <form>
+        <ToggleGroup
+          options={FILTERS}
+          value={['mine']}
+          name="filter"
+          label="Filter tickets"
+          disabled
+        />
+      </form>,
+    )
+    expect(form().getAll('filter')).toEqual([])
+  })
+
+  it('puts back the values it was drawn with when its form resets, and reports it once', async () => {
+    const onChange = vi.fn()
+    const { container } = render(
+      <form>
+        <ToggleGroup
+          options={FILTERS}
+          defaultValue={['mine']}
+          name="filter"
+          onChange={onChange}
+          label="Filter tickets"
+        />
+      </form>,
+    )
+    const form = container.querySelector('form') as HTMLFormElement
+    await userEvent.click(toggle('Open'))
+    await userEvent.click(toggle('Mine'))
+    onChange.mockClear()
+    form.reset()
+    await vi.waitFor(() => expect(toggle('Mine').getAttribute('aria-pressed')).toBe('true'))
+    expect(toggle('Open').getAttribute('aria-pressed')).toBe('false')
+    expect(onChange.mock.calls).toEqual([[['mine']]])
+    expect(new FormData(form).getAll('filter')).toEqual(['mine'])
+  })
+})
+
 describe('on is a shape as well as a colour', () => {
   const glyph = (button: HTMLElement) => button.querySelector('svg')
 

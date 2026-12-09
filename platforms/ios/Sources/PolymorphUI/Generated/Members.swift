@@ -933,6 +933,7 @@ extension PMChoiceCard {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -946,6 +947,7 @@ extension PMChoiceCard {
       disabled: disabled,
       invalid: invalid,
       id: id,
+      name: name,
       ariaDescribedby: ariaDescribedby,
       ariaLabelledby: ariaLabelledby,
       ariaRequired: ariaRequired
@@ -964,6 +966,7 @@ extension PMChoiceCard {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -978,6 +981,7 @@ extension PMChoiceCard {
       disabled: disabled,
       invalid: invalid,
       id: id,
+      name: name,
       ariaDescribedby: ariaDescribedby,
       ariaLabelledby: ariaLabelledby,
       ariaRequired: ariaRequired
@@ -996,6 +1000,7 @@ extension PMChoiceCard {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -1009,6 +1014,7 @@ extension PMChoiceCard {
       disabled: disabled,
       invalid: invalid,
       id: id,
+      name: name,
       ariaDescribedby: ariaDescribedby,
       ariaLabelledby: ariaLabelledby,
       ariaRequired: ariaRequired
@@ -1027,6 +1033,7 @@ extension PMChoiceCard {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -1041,6 +1048,7 @@ extension PMChoiceCard {
       disabled: disabled,
       invalid: invalid,
       id: id,
+      name: name,
       ariaDescribedby: ariaDescribedby,
       ariaLabelledby: ariaLabelledby,
       ariaRequired: ariaRequired
@@ -1739,6 +1747,7 @@ extension PMDateRangePicker {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     startName: String? = nil,
     endName: String? = nil,
     presentation: PMDateRangePickerPresentation? = nil,
@@ -1762,6 +1771,7 @@ extension PMDateRangePicker {
       disabled: disabled,
       invalid: invalid,
       id: id,
+      name: name,
       startName: startName,
       endName: endName,
       presentation: presentation,
@@ -1791,6 +1801,7 @@ extension PMDateRangePicker {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     startName: String? = nil,
     endName: String? = nil,
     presentation: PMDateRangePickerPresentation? = nil,
@@ -1815,6 +1826,7 @@ extension PMDateRangePicker {
       disabled: disabled,
       invalid: invalid,
       id: id,
+      name: name,
       startName: startName,
       endName: endName,
       presentation: presentation,
@@ -4250,7 +4262,8 @@ extension PMSegmentedControl {
     defaultValue: String? = nil,
     onChange: (@MainActor (String) -> Void)? = nil,
     size: PMSegmentedControlSize? = nil,
-    disabled: Bool? = nil
+    disabled: Bool? = nil,
+    name: String? = nil
   ) {
     self.init(props: PMSegmentedControlProps(
       options: options,
@@ -4259,7 +4272,8 @@ extension PMSegmentedControl {
       defaultValue: defaultValue,
       onChange: onChange,
       size: size,
-      disabled: disabled
+      disabled: disabled,
+      name: name
     ))
   }
 }
@@ -4420,6 +4434,7 @@ extension PMSignaturePad {
     disabled: Bool? = nil,
     readOnly: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     messages: PMSignaturePadMessages? = nil,
     id: String? = nil,
     ariaDescribedby: String? = nil,
@@ -4434,6 +4449,7 @@ extension PMSignaturePad {
       disabled: disabled,
       readOnly: readOnly,
       invalid: invalid,
+      name: name,
       messages: messages,
       id: id,
       ariaDescribedby: ariaDescribedby,
@@ -4477,6 +4493,7 @@ extension PMSlider {
     formatValue: (@MainActor (Double) -> String)? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -4493,6 +4510,7 @@ extension PMSlider {
       formatValue: formatValue,
       disabled: disabled,
       invalid: invalid,
+      name: name,
       ariaDescribedby: ariaDescribedby,
       ariaLabel: ariaLabel,
       ariaLabelledby: ariaLabelledby,
@@ -4514,6 +4532,7 @@ extension PMSlider {
     formatValue: (@MainActor (Double) -> String)? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -4531,6 +4550,7 @@ extension PMSlider {
       formatValue: formatValue,
       disabled: disabled,
       invalid: invalid,
+      name: name,
       ariaDescribedby: ariaDescribedby,
       ariaLabel: ariaLabel,
       ariaLabelledby: ariaLabelledby,
@@ -4551,6 +4571,7 @@ extension PMSlider {
     formatValue: (@MainActor (Double) -> String)? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -4567,6 +4588,7 @@ extension PMSlider {
       formatValue: formatValue,
       disabled: disabled,
       invalid: invalid,
+      name: name,
       ariaDescribedby: ariaDescribedby,
       ariaLabel: ariaLabel,
       ariaLabelledby: ariaLabelledby,
@@ -4588,6 +4610,7 @@ extension PMSlider {
     formatValue: (@MainActor (Double) -> String)? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -4605,6 +4628,7 @@ extension PMSlider {
       formatValue: formatValue,
       disabled: disabled,
       invalid: invalid,
+      name: name,
       ariaDescribedby: ariaDescribedby,
       ariaLabel: ariaLabel,
       ariaLabelledby: ariaLabelledby,
@@ -5379,7 +5403,8 @@ extension PMToggleGroup {
     defaultValue: [String]? = nil,
     onChange: (@MainActor ([String]) -> Void)? = nil,
     size: PMToggleGroupSize? = nil,
-    disabled: Bool? = nil
+    disabled: Bool? = nil,
+    name: String? = nil
   ) {
     self.init(props: PMToggleGroupProps(
       options: options,
@@ -5388,7 +5413,8 @@ extension PMToggleGroup {
       defaultValue: defaultValue,
       onChange: onChange,
       size: size,
-      disabled: disabled
+      disabled: disabled,
+      name: name
     ))
   }
 }

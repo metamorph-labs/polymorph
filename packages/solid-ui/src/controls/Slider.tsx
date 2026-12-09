@@ -14,8 +14,10 @@ import {
   Each,
   agentMember,
   claimSlot,
+  createCell,
   createDerived,
   elementRef,
+  followForm,
   mergeParts,
   useDirection,
   useMachine,
@@ -40,6 +42,11 @@ export interface SliderProps {
   invalid?: boolean
   max?: number
   min?: number
+  /**
+   * Posts the number under this name. Under `range` it posts two values under the name, the low
+   * end and then the high end. A disabled slider posts nothing.
+   */
+  name?: string
   onChange?: ((value: number) => void) | ((value: [number, number]) => void)
   /**
    * Fires on release. Use it for expensive side effects instead of debouncing `onChange`. Radix
@@ -79,6 +86,21 @@ export default function Slider(given: SliderProps): JSX.Element {
   )
   const uid = createUniqueId()
   const root = elementRef<HTMLElement>()
+  const fieldsetDisabled = createCell(false)
+  const first = createCell(
+    (props.value === undefined
+      ? undefined
+      : Array.isArray(props.value)
+        ? [...props.value]
+        : [props.value]) ??
+      (props.defaultValue === undefined
+        ? undefined
+        : Array.isArray(props.defaultValue)
+          ? [...props.defaultValue]
+          : [props.defaultValue]) ??
+      (props.range ? [props.min, props.min] : [props.min]),
+  )
+  const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const documentDirection = useDirection(() => root.value)
   const service = useMachine(
     zag.machine,
@@ -101,7 +123,7 @@ export default function Slider(given: SliderProps): JSX.Element {
         min: props.min,
         max: props.max,
         step: props.step,
-        disabled: props.disabled,
+        disabled: isDisabled.value,
         invalid: props.invalid,
         getAriaValueText: (details) => props.formatValue(details.value),
         onValueChange: (details) => {
@@ -131,7 +153,7 @@ export default function Slider(given: SliderProps): JSX.Element {
       state: () => ({
         value: api.value.value[0] ?? props.min,
         high: props.range ? (api.value.value[1] ?? props.min) : null,
-        disabled: props.disabled,
+        disabled: isDisabled.value,
         invalid: props.invalid,
       }),
       actions: {
@@ -152,10 +174,26 @@ export default function Slider(given: SliderProps): JSX.Element {
   }
   onMount(effect1)
   onCleanup(() => release1?.())
+  let release2: (() => void) | undefined
+  const effect2 = () => {
+    release2?.()
+    const ran = ((_first: unknown) =>
+      followForm(() => root.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          if (api.value.value.join() !== first.value.join()) api.value.setValue(first.value)
+        },
+      }))(first.value)
+    release2 = () => {
+      ran()
+    }
+  }
+  onMount(effect2)
+  onCleanup(() => release2?.())
   return (
     <div
       class={styles.root}
-      data-disabled={props.disabled ? '' : undefined}
+      data-disabled={isDisabled.value ? '' : undefined}
       data-invalid={props.invalid ? '' : undefined}
       data-orientation="horizontal"
       data-member="slider"
@@ -196,6 +234,18 @@ export default function Slider(given: SliderProps): JSX.Element {
           )}
         </Each>
       </div>
+      {props.name !== undefined ? (
+        <Each of={api.value.value} by={(_thumb, index) => index} renew>
+          {(thumb) => (
+            <input
+              type="hidden"
+              name={props.name}
+              value={String(thumb)}
+              disabled={isDisabled.value}
+            />
+          )}
+        </Each>
+      ) : null}
     </div>
   )
 }

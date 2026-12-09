@@ -11,6 +11,7 @@ import { onDestroy } from 'svelte'
 import {
   agentMember,
   composingKey,
+  followForm,
   holdFieldEscape,
   joinSlot,
   lineStartKey,
@@ -140,8 +141,12 @@ let flashing = $state(null as string | null)
 let refused = $state(false)
 let announcement = $state('')
 let settled = $state(false)
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state([...(value ?? defaultValue ?? [])])
 let chipList = $state<HTMLElement | null>(null)
 let field = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const values = $derived(value ?? uncontrolled)
 const atMax = $derived(max !== undefined && values.length >= max)
 const countId = $derived(`${id ?? uid}-count`)
@@ -267,7 +272,7 @@ const effect3 = () => {
   const ran = agentMember({
     member: 'TagInput',
     element: () => field,
-    state: () => ({ value: values, disabled: disabled, invalid: invalid }),
+    state: () => ({ value: values, disabled: isDisabled, invalid: invalid }),
     actions: {
       add: {
         argument: 'text',
@@ -295,6 +300,24 @@ const effect3 = () => {
 }
 watchEffect(effect3)
 onDestroy(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => field, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        draft = ''
+        if (first.length !== values.length || first.some((tag, at) => tag !== values[at]))
+          commit([...first])
+      },
+    }))(first)
+  release4 = () => {
+    ran()
+  }
+}
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -303,7 +326,7 @@ onDestroy(() => release3?.())
     class={styles.container}
     data-size={size}
     data-state={(atMax) ? 'at-max' : undefined}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
     data-refused={(refused) ? '' : undefined}
     data-member="tag-input"
@@ -317,7 +340,7 @@ onDestroy(() => release3?.())
           open={chip.open}
           appear={settled}
           flash={flashing === chip.item}
-          {disabled}
+          disabled={isDisabled}
           removeLabel={removeLabel(chip.item)}
           onRemove={() => { remove(chip.item) }}
           onKeyDown={(event) => { chipKeyDown(event, chip.item) }}
@@ -331,7 +354,7 @@ onDestroy(() => release3?.())
       value={draft}
       placeholder={values.length === 0 ? placeholder : undefined}
       readonly={atMax}
-      {disabled}
+      disabled={isDisabled}
       {id}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
@@ -345,7 +368,9 @@ onDestroy(() => release3?.())
       >{countLabel({ count: values.length, max, atMax })
     }</span
     ><span class={styles.reader} aria-live="polite">{announcement}</span
-    >{#if name !== undefined}<input type="hidden" {name} value={values.join(',')} {disabled} />{/if
+    >{#if name !== undefined
+      }<input type="hidden" {name} value={values.join(',')} disabled={isDisabled}
+    />{/if
   }</div
 >{/if
 }{@render joined.end?.()}

@@ -90,15 +90,33 @@ export function followFieldFocus(root: HTMLElement, hooks: FieldFocusHooks): () 
 /**
  * Runs `reset` when a form the field is in is reset, as a native control is
  * put back to its first value. The form is read when it resets, so a field
- * moved into a form after it was drawn is reset too. Returns the function that
- * stops listening.
+ * moved into a form after it was drawn is reset too. `root` is the field's
+ * element, or a function that reads the one it has now.
+ *
+ * It listens on the document as the event bubbles, after the form's own
+ * listeners, and does nothing for a reset one of them cancelled, because the
+ * browser resets no control then either. Returns the function that stops
+ * listening.
  */
-export function followFormReset(root: HTMLElement, reset: () => void): () => void {
-  const owner = root.ownerDocument
+export function followFormReset(
+  root: Element | (() => Element | null | undefined),
+  reset: () => void,
+): () => void {
+  if (typeof document === 'undefined') return () => {}
+  const read = () => (typeof root === 'function' ? root() : root) ?? null
+  // The document or the shadow root the field is in when the call is made, where its form's
+  // reset is heard. A field not drawn yet takes the page's.
+  const top = read()?.getRootNode()
+  const owner =
+    top !== undefined && (top.nodeType === 9 || top.nodeType === 11)
+      ? top
+      : (read()?.ownerDocument ?? document)
   const heard = (event: Event) => {
-    const form = event.target
-    if (form instanceof Element && form.tagName === 'FORM' && form.contains(root)) reset()
+    const form = event.target as Element | null
+    const field = read()
+    if (event.defaultPrevented || field === null || form?.tagName !== 'FORM') return
+    if (form.contains(field)) reset()
   }
-  owner.addEventListener('reset', heard, true)
-  return () => owner.removeEventListener('reset', heard, true)
+  owner.addEventListener('reset', heard)
+  return () => owner.removeEventListener('reset', heard)
 }

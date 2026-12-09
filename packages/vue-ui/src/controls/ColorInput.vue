@@ -15,6 +15,7 @@ import {
   COLOR_INPUT_REST,
   agentMember,
   composingKey,
+  followForm,
   mergeParts,
   useDirection,
 } from '@polymorph/vue'
@@ -87,8 +88,11 @@ const borrowed: { element?: () => Element | null | undefined } = {}
 provide('polymorph:borrowed', borrowed)
 const mirror = ref(null as string | null)
 const draft = ref(null as string | null)
+const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? COLOR_INPUT_REST)
 const hexField = useTemplateRef<HTMLElement>('hexField')
 const root = useTemplateRef<HTMLElement>('root')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const say = computed(() => ({
   plane: 'saturation and brightness',
   planeValue: (saturation: number, brightness: number) =>
@@ -156,7 +160,7 @@ const service = useMachine(
     value: color.value,
     format: 'hsba' as const,
     inline: true,
-    disabled: props.disabled,
+    disabled: isDisabled.value,
     onValueChange: (details) => {
       setColor.value(details.value)
     },
@@ -182,7 +186,7 @@ const effect1 = () => {
   const ran = agentMember({
     member: 'ColorInput',
     element: () => hexField.value?.querySelector('input'),
-    state: () => ({ value: hex.value, disabled: props.disabled, invalid: props.invalid }),
+    state: () => ({ value: hex.value, disabled: isDisabled.value, invalid: props.invalid }),
     actions: {
       set: {
         argument: 'text',
@@ -203,6 +207,24 @@ const effect1 = () => {
 }
 onMounted(effect1)
 onBeforeUnmount(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => root.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        draft.value = null
+        const next = parseHex.value(first.value) ?? parseHex.value(COLOR_INPUT_REST)
+        if (next !== null && formatHex.value(next) !== hex.value) setColor.value(next)
+      },
+    }))(first.value)
+  release2 = () => {
+    ran()
+  }
+}
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
@@ -210,7 +232,7 @@ onBeforeUnmount(() => release1?.())
     ref="root"
     :class="styles.root"
     :data-size="size"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-alpha="alpha ? '' : undefined"
     data-member="color-input"
@@ -218,7 +240,12 @@ onBeforeUnmount(() => release1?.())
     <Popover :label="pickerLabel" :defaultOpen="defaultOpen" align="start">
       <template #trigger>
         <!-- trigger -->
-        <button :class="styles.swatch" type="button" :disabled="disabled" :aria-label="pickerLabel">
+        <button
+          :class="styles.swatch"
+          type="button"
+          :disabled="isDisabled"
+          :aria-label="pickerLabel"
+        >
           <span
             :class="styles.swatchFill"
             :style="{ '--pm-color-input-swatch': color.toString('css') }"
@@ -255,7 +282,7 @@ onBeforeUnmount(() => release1?.())
                 :max="color.getChannelRange('saturation').maxValue"
                 :step="color.getChannelRange('saturation').step"
                 :value="color.getChannelValue('saturation')"
-                :disabled="disabled"
+                :disabled="isDisabled"
                 :aria-label="say.plane"
                 :aria-valuetext="
                   say.planeValue(
@@ -272,7 +299,7 @@ onBeforeUnmount(() => release1?.())
                 :max="color.getChannelRange('brightness').maxValue"
                 :step="color.getChannelRange('brightness').step"
                 :value="color.getChannelValue('brightness')"
-                :disabled="disabled"
+                :disabled="isDisabled"
                 tabindex="-1"
                 aria-hidden="true"
                 @input="fromRange('brightness', $event)"
@@ -312,7 +339,7 @@ onBeforeUnmount(() => release1?.())
                 :max="color.getChannelRange('hue').maxValue"
                 :step="color.getChannelRange('hue').step"
                 :value="color.getChannelValue('hue')"
-                :disabled="disabled"
+                :disabled="isDisabled"
                 :aria-label="say.hue"
                 :aria-valuetext="say.railValue(say.hue, color.getChannelValue('hue'))"
                 @input="fromRange('hue', $event)"
@@ -353,7 +380,7 @@ onBeforeUnmount(() => release1?.())
                 :max="color.getChannelRange('alpha').maxValue"
                 :step="color.getChannelRange('alpha').step"
                 :value="color.getChannelValue('alpha')"
-                :disabled="disabled"
+                :disabled="isDisabled"
                 :aria-label="say.alpha"
                 :aria-valuetext="say.railValue(say.alpha, color.getChannelValue('alpha'))"
                 @input="fromRange('alpha', $event)"
@@ -372,7 +399,7 @@ onBeforeUnmount(() => release1?.())
         :value="draft ?? hex.replace(/^#/, '')"
         prefix="#"
         :size="size"
-        :disabled="disabled"
+        :disabled="isDisabled"
         :invalid="invalid"
         :id="id"
         autoComplete="off"

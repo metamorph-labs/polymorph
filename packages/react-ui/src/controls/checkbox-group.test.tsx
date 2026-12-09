@@ -186,6 +186,41 @@ describe('the group wiring', () => {
   })
 })
 
+describe('a form reset', () => {
+  it('puts back the boxes the group was drawn with after several changes', async () => {
+    const onChange = vi.fn()
+    const { container } = render(
+      <form>
+        <CheckboxGroup
+          options={OPTIONS}
+          name="notify"
+          defaultValue={['replies']}
+          onChange={onChange}
+          aria-label="Notify the reporter about"
+        />
+      </form>,
+    )
+    const form = container.querySelector('form') as HTMLFormElement
+    await userEvent.click(box('Status changes'))
+    await userEvent.click(box('Assignments'))
+    await userEvent.click(box('Replies'))
+    expect(onChange).toHaveBeenLastCalledWith(['status', 'assignments'])
+    onChange.mockClear()
+
+    form.reset()
+    await vi.waitFor(() =>
+      expect(boxes().map((each) => each.getAttribute('aria-checked'))).toEqual([
+        'true',
+        'false',
+        'false',
+      ]),
+    )
+    // One change, whatever number of boxes changed.
+    expect(onChange.mock.calls).toEqual([[['replies']]])
+    await vi.waitFor(() => expect(new FormData(form).getAll('notify')).toEqual(['replies']))
+  })
+})
+
 describe('an agent', () => {
   /**
    * The bridge waits for the member to render, and React holds every update

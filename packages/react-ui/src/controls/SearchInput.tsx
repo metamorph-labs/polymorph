@@ -5,7 +5,13 @@ import { useRef, useState } from 'react'
 import { Kbd } from '../structure/Kbd'
 import { Input } from './Input'
 import styles from '@polymorph/recipes/controls/search-input.module.css'
-import { agentFill, type ControlSize, memberAttr, useAgentMember } from '@polymorph/react'
+import {
+  agentFill,
+  type ControlSize,
+  memberAttr,
+  useAgentMember,
+  useFormControl,
+} from '@polymorph/react'
 
 /**
  * An Input preset for searching (`design/components/search-input.md`).
@@ -50,7 +56,7 @@ export function SearchInput({
   onChange,
   placeholder = 'Search…',
   size = 'md',
-  disabled = false,
+  disabled: disabledProp = false,
   shortcut,
   clearLabel,
   'aria-label': ariaLabel,
@@ -62,6 +68,11 @@ export function SearchInput({
   const [focused, setFocused] = useState(false)
   const [mirror, setMirror] = useState(defaultValue ?? '')
   const current = value ?? mirror
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). The Input inside
+  // holds the value and puts back the first one when the form resets, through its `onChange`,
+  // which the mirror follows.
+  const rootRef = useRef<HTMLSpanElement>(null)
+  const disabled = useFormControl(rootRef) || disabledProp
 
   // The hint gives way to the clear button instead of sharing the same space. Once the
   // field has a value, clearing it is more useful than a reminder of the shortcut. While the
@@ -73,7 +84,6 @@ export function SearchInput({
   // One search box is one member: this one registers and withholds the Input it draws. An
   // agent writes through the field as typing does (`agentFill`), so the Input's change path
   // runs and `onChange` is called in either form.
-  const rootRef = useRef<HTMLSpanElement>(null)
   const fieldRef = useRef<HTMLInputElement>(null)
   useAgentMember({
     member: 'SearchInput',

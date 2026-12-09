@@ -27,7 +27,7 @@ import {
   enterToolbar,
   focusOnLabelPress,
   followFieldFocus,
-  followFormReset,
+  followForm,
   followSelectionBar,
   holdToolbarEscape,
   idPart,
@@ -267,7 +267,7 @@ const slots = useTrackedSlots(callerSlots)
 const uid = useId()
 const listening = useListening()
 const own = ref(props.defaultValue ?? emptyRichText())
-const initial = ref(props.defaultValue ?? emptyRichText())
+const initial = ref(props.value ?? props.defaultValue ?? emptyRichText())
 const editorState = ref(null as RichTextEditorState | null)
 const said = ref({ text: '', at: 0 })
 const highlight = ref({ key: '', index: 0 })
@@ -286,6 +286,7 @@ const barFocus = ref(false)
 const selecting = ref(false)
 const barDismissed = ref(null as string | null)
 const barHeard = ref(false)
+const fieldsetDisabled = ref(false)
 const actions = useTemplateRef<HTMLElement>('actions')
 const bar = useTemplateRef<HTMLElement>('bar')
 const controls = useTemplateRef<HTMLElement>('controls')
@@ -294,6 +295,7 @@ const panel = useTemplateRef<HTMLElement>('panel')
 const root = useTemplateRef<HTMLElement>('root')
 const toolbarRow = useTemplateRef<HTMLElement>('toolbarRow')
 const [surface, attachSurface] = useControlRef(() => props.controlRef)
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const held = computed(() => ({
   editor: null as RichTextEditor | null,
   handle: null as RichTextInputEditor | null,
@@ -361,7 +363,7 @@ const over = computed(() =>
 const overLimit = computed(() => over.value > 0)
 const newer = computed(() => isRichTextNewer(doc.value))
 const unwritable = computed(() => props.readOnly || props.pending || newer.value)
-const locked = computed(() => props.disabled || unwritable.value)
+const locked = computed(() => isDisabled.value || unwritable.value)
 const editable = computed(() => !locked.value)
 const allowed = computed(() =>
   RICH_TEXT_FORMATS.filter((format) => (props.formats ?? RICH_TEXT_FORMATS).includes(format)),
@@ -611,7 +613,7 @@ const handle = computed(() =>
   }),
 )
 const submit = computed(() => () => {
-  if (!listening.submit || props.disabled) return
+  if (!listening.submit || isDisabled.value) return
   if (props.pending) return announce.value(say.value.submitPending)
   if (empty.value) return announce.value(say.value.submitEmpty)
   if (overLimit.value) return announce.value(say.value.submitOverLimit(over.value))
@@ -695,7 +697,7 @@ const headingClosed = computed(() => () => {
 const formatsInBar = computed(
   () => props.toolbarPlacement === 'selection' && editable.value && allowed.value.length > 0,
 )
-const actionsInBar = computed(() => !!slots.selectionActions && !props.disabled)
+const actionsInBar = computed(() => !!slots.selectionActions && !isDisabled.value)
 const rangeKey = computed(() => `${selection.value.range.start}:${selection.value.range.end}`)
 const barPopup = computed(() => formatsInBar.value && (linkOpen.value || headingOpen.value))
 const barOpen = computed(
@@ -783,9 +785,9 @@ const attributes = computed(
       'aria-describedby': describedByAll.value,
       'aria-required': props.ariaRequired === true ? 'true' : undefined,
       'aria-invalid': props.invalid || overLimit.value ? 'true' : undefined,
-      'aria-disabled': props.disabled ? 'true' : undefined,
-      'aria-readonly': !props.disabled && unwritable.value ? 'true' : undefined,
-      tabindex: props.disabled ? undefined : '0',
+      'aria-disabled': isDisabled.value ? 'true' : undefined,
+      'aria-readonly': !isDisabled.value && unwritable.value ? 'true' : undefined,
+      tabindex: isDisabled.value ? undefined : '0',
       'aria-autocomplete': suggesting.value ? 'list' : undefined,
       'aria-haspopup': suggesting.value ? 'listbox' : undefined,
       'aria-controls': open.value && shown.value.length > 0 ? listId.value : undefined,
@@ -800,7 +802,7 @@ const options = computed(() =>
     allowed.value,
     kinds.value,
     editable.value,
-    !props.disabled && unwritable.value,
+    !isDisabled.value && unwritable.value,
     attributes.value,
     props.placeholder ?? null,
     props.annotations ?? null,
@@ -813,7 +815,7 @@ const editorUpdate = computed(() => () => ({
   formats: allowed.value,
   entities: kinds.value,
   editable: editable.value,
-  readOnly: !props.disabled && unwritable.value,
+  readOnly: !isDisabled.value && unwritable.value,
   attributes: attributes.value,
   placeholder: props.placeholder,
   annotations: props.annotations,
@@ -846,7 +848,7 @@ const mountEditor = computed(() => (element: HTMLElement) => {
       unknown: styles.unknown ?? '',
     },
     editable: editable.value,
-    readOnly: !props.disabled && unwritable.value,
+    readOnly: !isDisabled.value && unwritable.value,
     attributes: attributes.value,
     placeholder: props.placeholder,
     annotations: props.annotations,
@@ -890,7 +892,7 @@ const surfaceClick = computed(() => (event: MouseEvent) => {
   const target = event.target instanceof Element ? event.target : null
   const annotation = target?.closest('[data-annotation-id]')?.getAttribute('data-annotation-id')
   if (annotation === null || annotation === undefined || !drawn.value(annotation)) return
-  if (held.value.editor?.getState().collapsed === false || props.disabled) return
+  if (held.value.editor?.getState().collapsed === false || isDisabled.value) return
   caretAnnotation.value = annotation
   if (pressed?.entered !== annotation) emit('annotationSelect', annotation)
 })
@@ -948,92 +950,82 @@ onBeforeUnmount(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran = root.value ? followFormReset(root.value, () => reset.value()) : () => {}
+  const ran = surface.value
+    ? focusOnLabelPress(
+        surface.value,
+        () => held.value.editor?.focus(),
+        () => !isDisabled.value,
+      )
+    : () => {}
   release3 = () => {
     ran()
   }
 }
 onMounted(effect3)
+watch(() => props.ariaLabelledby, effect3, { flush: 'post' })
 onBeforeUnmount(() => release3?.())
-let release4: (() => void) | undefined
 const effect4 = () => {
-  release4?.()
-  const ran = surface.value
-    ? focusOnLabelPress(
-        surface.value,
-        () => held.value.editor?.focus(),
-        () => !props.disabled,
-      )
-    : () => {}
-  release4 = () => {
+  followValue.value()
+}
+onMounted(effect4)
+watch(() => props.value, effect4, { flush: 'post' })
+const effect5 = () => {
+  held.value.editor?.update(editorUpdate.value())
+}
+watch(() => options.value, effect5, { flush: 'post' })
+const effect6 = () => {
+  props.value === undefined || held.value.editor?.setValue(props.value)
+}
+watch(() => [props.value, own.value], effect6, { flush: 'post' })
+const effect7 = () => {
+  listStatus.value === null || announce.value(listStatus.value)
+}
+onMounted(effect7)
+watch(() => listStatus.value, effect7, { flush: 'post' })
+const effect8 = () => {
+  placeList.value()
+}
+onMounted(effect8)
+watch(() => [suggestion.value, shown.value.length, loading.value, failed.value], effect8, {
+  flush: 'post',
+})
+let release9: (() => void) | undefined
+const effect9 = () => {
+  release9?.()
+  const ran =
+    open.value && panel.value ? followSelectionBar(panel.value, placeList.value) : () => {}
+  release9 = () => {
     ran()
   }
 }
-onMounted(effect4)
-watch(() => props.ariaLabelledby, effect4, { flush: 'post' })
-onBeforeUnmount(() => release4?.())
-const effect5 = () => {
-  followValue.value()
-}
-onMounted(effect5)
-watch(() => props.value, effect5, { flush: 'post' })
-const effect6 = () => {
-  held.value.editor?.update(editorUpdate.value())
-}
-watch(() => options.value, effect6, { flush: 'post' })
-const effect7 = () => {
-  props.value === undefined || held.value.editor?.setValue(props.value)
-}
-watch(() => [props.value, own.value], effect7, { flush: 'post' })
-const effect8 = () => {
-  listStatus.value === null || announce.value(listStatus.value)
-}
-onMounted(effect8)
-watch(() => listStatus.value, effect8, { flush: 'post' })
-const effect9 = () => {
-  placeList.value()
-}
 onMounted(effect9)
-watch(() => [suggestion.value, shown.value.length, loading.value, failed.value], effect9, {
-  flush: 'post',
-})
+watch(() => open.value, effect9, { flush: 'post' })
+onBeforeUnmount(() => release9?.())
 let release10: (() => void) | undefined
 const effect10 = () => {
   release10?.()
-  const ran =
-    open.value && panel.value ? followSelectionBar(panel.value, placeList.value) : () => {}
+  const ran = holding.value && surface.value ? holdSurfaceEscape.value(surface.value) : () => {}
   release10 = () => {
     ran()
   }
 }
 onMounted(effect10)
-watch(() => open.value, effect10, { flush: 'post' })
+watch(() => holding.value, effect10, { flush: 'post' })
 onBeforeUnmount(() => release10?.())
 let release11: (() => void) | undefined
 const effect11 = () => {
   release11?.()
-  const ran = holding.value && surface.value ? holdSurfaceEscape.value(surface.value) : () => {}
+  const ran = selecting.value && root.value ? releaseSelecting.value(root.value) : () => {}
   release11 = () => {
     ran()
   }
 }
 onMounted(effect11)
-watch(() => holding.value, effect11, { flush: 'post' })
+watch(() => selecting.value, effect11, { flush: 'post' })
 onBeforeUnmount(() => release11?.())
 let release12: (() => void) | undefined
 const effect12 = () => {
   release12?.()
-  const ran = selecting.value && root.value ? releaseSelecting.value(root.value) : () => {}
-  release12 = () => {
-    ran()
-  }
-}
-onMounted(effect12)
-watch(() => selecting.value, effect12, { flush: 'post' })
-onBeforeUnmount(() => release12?.())
-let release13: (() => void) | undefined
-const effect13 = () => {
-  release13?.()
   const run = () => {
     syncToolbarStop(toolbarRow.value, toolbarStops.value)
   }
@@ -1046,10 +1038,24 @@ const effect13 = () => {
         subtree: true,
         attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'inert'],
       })
-  release13 = () => {
+  release12 = () => {
     mutation?.disconnect()
   }
   run()
+}
+onMounted(effect12)
+watch(() => toolbarDrawn.value, effect12, { flush: 'post' })
+onBeforeUnmount(() => release12?.())
+let release13: (() => void) | undefined
+const effect13 = () => {
+  release13?.()
+  const ran =
+    toolbarDrawn.value && toolbarRow.value
+      ? holdEscapeIn.value(toolbarRow.value, () => toolbarRow.value)
+      : () => {}
+  release13 = () => {
+    ran()
+  }
 }
 onMounted(effect13)
 watch(() => toolbarDrawn.value, effect13, { flush: 'post' })
@@ -1057,20 +1063,6 @@ onBeforeUnmount(() => release13?.())
 let release14: (() => void) | undefined
 const effect14 = () => {
   release14?.()
-  const ran =
-    toolbarDrawn.value && toolbarRow.value
-      ? holdEscapeIn.value(toolbarRow.value, () => toolbarRow.value)
-      : () => {}
-  release14 = () => {
-    ran()
-  }
-}
-onMounted(effect14)
-watch(() => toolbarDrawn.value, effect14, { flush: 'post' })
-onBeforeUnmount(() => release14?.())
-let release15: (() => void) | undefined
-const effect15 = () => {
-  release15?.()
   const run = () => {
     syncToolbarStop(bar.value, barStops.value)
   }
@@ -1083,76 +1075,76 @@ const effect15 = () => {
         subtree: true,
         attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'inert'],
       })
-  release15 = () => {
+  release14 = () => {
     mutation?.disconnect()
   }
   run()
 }
+onMounted(effect14)
+watch(() => barPresent.value, effect14, { flush: 'post' })
+onBeforeUnmount(() => release14?.())
+let release15: (() => void) | undefined
+const effect15 = () => {
+  release15?.()
+  const ran =
+    barPresent.value && bar.value ? holdEscapeIn.value(bar.value, () => bar.value) : () => {}
+  release15 = () => {
+    ran()
+  }
+}
 onMounted(effect15)
 watch(() => barPresent.value, effect15, { flush: 'post' })
 onBeforeUnmount(() => release15?.())
-let release16: (() => void) | undefined
 const effect16 = () => {
-  release16?.()
-  const ran =
-    barPresent.value && bar.value ? holdEscapeIn.value(bar.value, () => bar.value) : () => {}
-  release16 = () => {
-    ran()
-  }
-}
-onMounted(effect16)
-watch(() => barPresent.value, effect16, { flush: 'post' })
-onBeforeUnmount(() => release16?.())
-const effect17 = () => {
   barOpen.value && placeBar.value()
 }
-onMounted(effect17)
-watch(() => [barOpen.value, editorState.value], effect17, { flush: 'post' })
-let release18: (() => void) | undefined
-const effect18 = () => {
-  release18?.()
+onMounted(effect16)
+watch(() => [barOpen.value, editorState.value], effect16, { flush: 'post' })
+let release17: (() => void) | undefined
+const effect17 = () => {
+  release17?.()
   const ran = barOpen.value && bar.value ? followSelectionBar(bar.value, placeBar.value) : () => {}
-  release18 = () => {
+  release17 = () => {
     ran()
   }
 }
-onMounted(effect18)
-watch(() => barOpen.value, effect18, { flush: 'post' })
-onBeforeUnmount(() => release18?.())
-const effect19 = () => {
+onMounted(effect17)
+watch(() => barOpen.value, effect17, { flush: 'post' })
+onBeforeUnmount(() => release17?.())
+const effect18 = () => {
   barOpen.value || barLeft.value()
 }
-watch(() => barOpen.value, effect19, { flush: 'post' })
-const effect20 = () => {
+watch(() => barOpen.value, effect18, { flush: 'post' })
+const effect19 = () => {
   barOpen.value &&
     !barHeard.value &&
     ((barHeard.value = true), held.value.saidNow || announce.value(say.value.selectionBarReady))
 }
-onMounted(effect20)
-watch(() => barOpen.value, effect20, { flush: 'post' })
-const effect21 = () => {
+onMounted(effect19)
+watch(() => barOpen.value, effect19, { flush: 'post' })
+const effect20 = () => {
   barDismissed.value !== null &&
     (selection.value.empty || barDismissed.value !== rangeKey.value) &&
     (barDismissed.value = null)
 }
-watch(() => [rangeKey.value, selection.value.empty], effect21, { flush: 'post' })
-const effect22 = () => {
+watch(() => [rangeKey.value, selection.value.empty], effect20, { flush: 'post' })
+const effect21 = () => {
   linkOpen.value || linkClosed.value()
 }
-watch(() => linkOpen.value, effect22, { flush: 'post' })
-const effect23 = () => {
+watch(() => linkOpen.value, effect21, { flush: 'post' })
+const effect22 = () => {
   headingOpen.value || headingClosed.value()
 }
-watch(() => headingOpen.value, effect23, { flush: 'post' })
-let release24: (() => void) | undefined
-const effect24 = () => {
-  release24?.()
+watch(() => headingOpen.value, effect22, { flush: 'post' })
+let release23: (() => void) | undefined
+const effect23 = () => {
+  release23?.()
   const ran = agentMember({
     member: 'RichTextInput',
     element: () => surface.value,
     state: () => ({
       value: richTextPlainText(doc.value),
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid || overLimit.value,
       readonly: unwritable.value,
       empty: empty.value,
@@ -1197,6 +1189,21 @@ const effect24 = () => {
       linkForm.value?.closest('[data-member="popover"]') ?? null,
     ],
   })
+  release23 = () => {
+    ran()
+  }
+}
+onMounted(effect23)
+onBeforeUnmount(() => release23?.())
+let release24: (() => void) | undefined
+const effect24 = () => {
+  release24?.()
+  const ran = followForm(() => surface.value, {
+    disabled: (held: boolean) => (fieldsetDisabled.value = held),
+    reset: () => {
+      reset.value()
+    },
+  })
   release24 = () => {
     ran()
   }
@@ -1212,8 +1219,8 @@ onBeforeUnmount(() => release24?.())
     :data-min-rows="String(minRows)"
     :data-max-rows="String(maxRows)"
     :data-empty="empty ? '' : undefined"
-    :data-disabled="disabled ? '' : undefined"
-    :data-readonly="!disabled && unwritable ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
+    :data-readonly="!isDisabled && unwritable ? '' : undefined"
     :data-invalid="invalid || overLimit ? '' : undefined"
     data-member="rich-text-input"
   >
@@ -1407,9 +1414,9 @@ onBeforeUnmount(() => release24?.())
           :aria-describedby="describedByAll"
           :aria-required="ariaRequired === true ? 'true' : undefined"
           :aria-invalid="invalid || overLimit ? 'true' : undefined"
-          :aria-disabled="disabled ? 'true' : undefined"
-          :aria-readonly="!disabled && unwritable ? 'true' : undefined"
-          :tabindex="!disabled ? '0' : undefined"
+          :aria-disabled="isDisabled ? 'true' : undefined"
+          :aria-readonly="!isDisabled && unwritable ? 'true' : undefined"
+          :tabindex="!isDisabled ? '0' : undefined"
           :aria-autocomplete="suggesting ? 'list' : undefined"
           :aria-haspopup="suggesting ? 'listbox' : undefined"
           :aria-controls="attributes['aria-controls']"
@@ -1616,7 +1623,7 @@ onBeforeUnmount(() => release24?.())
             tone="neutral"
             size="sm"
             :label="cancelLabel"
-            :disabled="disabled"
+            :disabled="isDisabled"
             @click="emit('cancel')"
           />
           <Button
@@ -1624,7 +1631,7 @@ onBeforeUnmount(() => release24?.())
             tone="accent"
             size="sm"
             :label="submitLabel ?? ''"
-            :disabled="disabled || empty || overLimit"
+            :disabled="isDisabled || empty || overLimit"
             :loading="pending"
             @click="submit()"
           />
@@ -1715,7 +1722,7 @@ onBeforeUnmount(() => release24?.())
       type="hidden"
       :name="name"
       :value="serializeRichText(doc)"
-      :disabled="disabled"
+      :disabled="isDisabled"
     />
   </div>
 </template>

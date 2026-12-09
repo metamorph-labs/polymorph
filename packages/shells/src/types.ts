@@ -413,6 +413,7 @@ export const ENGINE_HELPERS: readonly string[] = [
   'focusOnLabelPress',
   'followFieldFocus',
   'followFormReset',
+  'followForm',
   // RichTextContent's: the drawing of a document, a reader's selection in it, and a press or a
   // key on a highlight.
   'richTextDrawing',
