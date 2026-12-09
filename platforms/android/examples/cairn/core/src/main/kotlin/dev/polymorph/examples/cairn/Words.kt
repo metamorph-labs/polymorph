@@ -51,6 +51,23 @@ object Words {
 
     fun moment(moment: LocalDateTime, today: LocalDate): String = day(moment.toLocalDate(), today)
 
+    private val clock = DateTimeFormatter.ofPattern("HH:mm", Locale.UK)
+
+    /** When something happened: "Today, 10:42", "Yesterday, 09:15", or the day. */
+    fun whenAt(moment: LocalDateTime, today: LocalDate): String = when (moment.toLocalDate()) {
+        today -> "Today, ${moment.format(clock)}"
+        today.minusDays(1) -> "Yesterday, ${moment.format(clock)}"
+        else -> day(moment.toLocalDate(), today)
+    }
+
+    /** A due day as a person reads it beside today. */
+    fun due(date: LocalDate, today: LocalDate): String = when (date) {
+        today -> "Due today"
+        today.plusDays(1) -> "Due tomorrow"
+        today.minusDays(1) -> "Due yesterday"
+        else -> "Due ${day(date, today)}"
+    }
+
     /** `1 Dec – 14 Dec`. */
     fun span(start: LocalDate, end: LocalDate, today: LocalDate): String = "${day(start, today)} – ${day(end, today)}"
 
@@ -370,6 +387,8 @@ object Words {
         const val COMMENTS = "Comments"
         const val ACTIVITY = "Activity"
         const val DETAILS = "Details"
+        const val OVERVIEW = "Overview"
+        fun points(count: Int) = if (count == 1) "1 point" else "$count points"
         const val STATUS = "Status"
         const val PRIORITY = "Priority"
         const val ASSIGNEE = "Assignee"
@@ -389,6 +408,7 @@ object Words {
         fun copyOf(title: String) = "$title (copy)"
         const val FIELDS_NOTE = "Each change saves at once."
         const val NO_PARENT = "None"
+        fun labelsInUse(labels: String) = "In use: $labels"
         const val OPEN_PARENT = "Open the parent issue"
     }
 
@@ -505,6 +525,9 @@ object Words {
         const val FLOW = "Written and finished, by week"
         const val FLOW_CREATED = "Written"
         const val FLOW_COMPLETED = "Finished"
+        const val FLOW_AXIS = "Issues"
+        const val WEEK = "Week of"
+        const val PERSON = "Person"
         const val STATUS = "Open work by status"
         const val STATUS_CENTRE = "open"
         const val LOAD = "Open points by person"

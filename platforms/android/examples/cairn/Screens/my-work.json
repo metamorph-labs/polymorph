@@ -1,0 +1,237 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "MyWorkScreen",
+  "purpose": "Home: the person's numbers, their open issues most pressing first, the cycle, and what changed on their issues.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["StatProps", "TimelineEvent", "BadgeTone", "BadgeVariant"],
+    "./rows": ["IssueRow"]
+  },
+  "inputs": [
+    { "name": "title", "type": "string" },
+    { "name": "description", "type": "string" },
+    { "name": "onRetry", "type": "() => void" },
+    { "name": "refreshing", "type": "boolean" },
+    {
+      "name": "onRefresh",
+      "type": "() => void",
+      "doc": "Reads the workspace again, from a pull or TalkBack's action."
+    },
+    { "name": "newIssueLabel", "type": "string" },
+    { "name": "onNewIssue", "type": "() => void" },
+    {
+      "name": "stats",
+      "type": "StatProps[]",
+      "doc": "Assigned, due this week, in review and done this cycle."
+    },
+    { "name": "mineTitle", "type": "string" },
+    {
+      "name": "mine",
+      "type": "IssueRow[]",
+      "doc": "The first of the person's open issues, most pressing first."
+    },
+    { "name": "hasMine", "type": "boolean" },
+    { "name": "mineEmptyTitle", "type": "string" },
+    { "name": "mineEmptyBody", "type": "string" },
+    { "name": "mineEmptyAction", "type": "string" },
+    { "name": "onBrowseBacklog", "type": "() => void" },
+    {
+      "name": "seeAllLabel",
+      "type": "string",
+      "doc": "Says how many more open issues Issues holds."
+    },
+    {
+      "name": "onSeeAll",
+      "type": "() => void",
+      "doc": "Opens Issues filtered to the person's open issues."
+    },
+    { "name": "onOpenIssue", "type": "(issueId: string) => void" },
+    { "name": "cycleTitle", "type": "string" },
+    { "name": "hasCycle", "type": "boolean" },
+    { "name": "cycleName", "type": "string" },
+    { "name": "cycleProgress", "type": "number" },
+    { "name": "cycleProgressLabel", "type": "string" },
+    { "name": "cycleSummary", "type": "string" },
+    { "name": "noCycle", "type": "string" },
+    { "name": "cycleLink", "type": "string" },
+    { "name": "onOpenCycle", "type": "() => void" },
+    { "name": "activityTitle", "type": "string" },
+    {
+      "name": "activity",
+      "type": "TimelineEvent[]",
+      "doc": "Each event's href is its issue's key."
+    },
+    { "name": "hasActivity", "type": "boolean" },
+    { "name": "activityEmpty", "type": "string" },
+    { "name": "onOpenActivity", "type": "(href: string) => void" }
+  ],
+  "root": {
+    "component": "Dashboard",
+    "props": {
+      "title": { "$": "title" },
+      "description": { "$": "description" },
+      "onRetry": { "$": "onRetry" },
+      "refreshing": { "$": "refreshing" },
+      "onRefresh": { "$": "onRefresh" },
+      "stats": { "$": "stats" },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "icon": "add",
+          "label": { "$": "newIssueLabel" },
+          "onClick": { "$": "onNewIssue" }
+        }
+      },
+      "primary": [
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": { "$": "mineTitle" } },
+          "children": [
+            {
+              "$when": "hasMine",
+              "cases": {
+                "true": {
+                  "component": "Stack",
+                  "props": { "gap": 3 },
+                  "children": [
+                    {
+                      "component": "List",
+                      "props": { "label": { "$": "mineTitle" } },
+                      "children": [
+                        {
+                          "$each": "mine",
+                          "as": "row",
+                          "key": "id",
+                          "element": {
+                            "component": "List.Item",
+                            "props": {
+                              "title": { "$": "row.title" },
+                              "description": { "$": "row.detail" },
+                              "meta": { "$": "row.id" },
+                              "onSelect": { "$": "onOpenIssue", "with": ["row.id"] },
+                              "trailing": {
+                                "component": "Badge",
+                                "props": {
+                                  "tone": { "$": "row.priorityTone" },
+                                  "variant": { "$": "row.priorityVariant" }
+                                },
+                                "children": [{ "$": "row.priority" }]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "outline",
+                        "tone": "neutral",
+                        "label": { "$": "seeAllLabel" },
+                        "onClick": { "$": "onSeeAll" }
+                      }
+                    }
+                  ]
+                },
+                "false": {
+                  "component": "EmptyState",
+                  "props": {
+                    "title": { "$": "mineEmptyTitle" },
+                    "description": { "$": "mineEmptyBody" },
+                    "icon": "success",
+                    "headingLevel": 3,
+                    "action": {
+                      "component": "Button",
+                      "props": {
+                        "variant": "outline",
+                        "tone": "neutral",
+                        "label": { "$": "mineEmptyAction" },
+                        "onClick": { "$": "onBrowseBacklog" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "secondary": [
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": { "$": "cycleTitle" } },
+          "children": [
+            {
+              "$when": "hasCycle",
+              "cases": {
+                "true": {
+                  "component": "Stack",
+                  "props": { "gap": 3 },
+                  "children": [
+                    {
+                      "component": "Heading",
+                      "props": { "level": 3 },
+                      "children": [{ "$": "cycleName" }]
+                    },
+                    {
+                      "component": "Progress",
+                      "props": {
+                        "value": { "$": "cycleProgress" },
+                        "label": { "$": "cycleProgressLabel" }
+                      }
+                    },
+                    {
+                      "component": "Text",
+                      "props": { "tone": "secondary" },
+                      "children": [{ "$": "cycleSummary" }]
+                    },
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "outline",
+                        "tone": "neutral",
+                        "label": { "$": "cycleLink" },
+                        "onClick": { "$": "onOpenCycle" }
+                      }
+                    }
+                  ]
+                },
+                "false": {
+                  "component": "Text",
+                  "props": { "tone": "secondary" },
+                  "children": [{ "$": "noCycle" }]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": { "$": "activityTitle" } },
+          "children": [
+            {
+              "$when": "hasActivity",
+              "cases": {
+                "true": {
+                  "component": "Timeline",
+                  "props": {
+                    "label": { "$": "activityTitle" },
+                    "events": { "$": "activity" },
+                    "onNavigate": { "$": "onOpenActivity" }
+                  }
+                },
+                "false": {
+                  "component": "Text",
+                  "props": { "tone": "secondary" },
+                  "children": [{ "$": "activityEmpty" }]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

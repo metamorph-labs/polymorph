@@ -1,0 +1,123 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ProjectsScreen",
+  "purpose": "The projects Fernhill is building, each a card with its progress that opens its overview.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./rows": ["ProjectCard"]
+  },
+  "inputs": [
+    { "name": "title", "type": "string" },
+    { "name": "description", "type": "string" },
+    { "name": "onRetry", "type": "() => void" },
+    { "name": "refreshing", "type": "boolean" },
+    { "name": "onRefresh", "type": "() => void" },
+    { "name": "emptyState", "type": "EmptyStateProps" },
+    {
+      "name": "projects",
+      "type": "ProjectCard[]",
+      "doc": "Each project already written in words."
+    },
+    {
+      "name": "onOpen",
+      "type": "(projectId: string, href: string) => void",
+      "doc": "Opens a project's overview."
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": { "$": "title" },
+      "description": { "$": "description" },
+      "onRetry": { "$": "onRetry" },
+      "refreshing": { "$": "refreshing" },
+      "onRefresh": { "$": "onRefresh" },
+      "emptyState": { "$": "emptyState" },
+      "body": "bare"
+    },
+    "children": [
+      {
+        "component": "Grid",
+        "props": { "columns": 2, "gap": 4 },
+        "children": [
+          {
+            "$each": "projects",
+            "as": "project",
+            "key": "id",
+            "element": {
+              "component": "Card",
+              "props": {
+                "href": { "$": "project.href" },
+                "label": { "$": "project.label" },
+                "onNavigate": { "$": "onOpen", "with": ["project.id"] }
+              },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": { "gap": 3 },
+                  "children": [
+                    {
+                      "component": "Inline",
+                      "props": { "justify": "between", "align": "start", "gap": 3 },
+                      "children": [
+                        {
+                          "component": "Heading",
+                          "props": { "level": 3 },
+                          "children": [{ "$": "project.name" }]
+                        },
+                        {
+                          "component": "Badge",
+                          "props": { "tone": "neutral", "variant": "outline" },
+                          "children": [{ "$": "project.key" }]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": { "tone": "secondary" },
+                      "children": [{ "$": "project.summary" }]
+                    },
+                    {
+                      "component": "Progress",
+                      "props": {
+                        "value": { "$": "project.percent" },
+                        "label": { "$": "project.progressLabel" }
+                      }
+                    },
+                    {
+                      "component": "Inline",
+                      "props": { "justify": "between", "align": "center", "gap": 3, "wrap": true },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": { "size": "sm" },
+                          "children": [{ "$": "project.counts" }]
+                        },
+                        {
+                          "component": "Inline",
+                          "props": { "gap": 2, "align": "center" },
+                          "children": [
+                            {
+                              "component": "Avatar",
+                              "props": { "name": { "$": "project.leadName" }, "size": "sm" }
+                            },
+                            {
+                              "component": "Text",
+                              "props": { "size": "sm", "tone": "secondary" },
+                              "children": [{ "$": "project.lead" }]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

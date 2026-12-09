@@ -1,0 +1,472 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ProjectScreen",
+  "purpose": "One project's overview: its numbers, how work flows, where the open work sits, who carries it and what changed last.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "StatProps",
+      "ChartSeries",
+      "ChartXAxis",
+      "ChartYAxis",
+      "DonutSegment",
+      "DonutCenter",
+      "DescriptionListItem"
+    ],
+    "./rows": ["IssueRow"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "boardLabel",
+      "type": "string"
+    },
+    {
+      "name": "onBoard",
+      "type": "() => void"
+    },
+    {
+      "name": "issuesLabel",
+      "type": "string"
+    },
+    {
+      "name": "onIssues",
+      "type": "() => void",
+      "doc": "Opens Issues filtered to the project."
+    },
+    {
+      "name": "stats",
+      "type": "StatProps[]"
+    },
+    {
+      "name": "flowTitle",
+      "type": "string"
+    },
+    {
+      "name": "flowData",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]"
+    },
+    {
+      "name": "flowSeries",
+      "type": "ChartSeries[]"
+    },
+    {
+      "name": "flowX",
+      "type": "ChartXAxis"
+    },
+    {
+      "name": "flowY",
+      "type": "ChartYAxis"
+    },
+    {
+      "name": "hasShares",
+      "type": "boolean"
+    },
+    {
+      "name": "statusTitle",
+      "type": "string"
+    },
+    {
+      "name": "statusSegments",
+      "type": "DonutSegment[]"
+    },
+    {
+      "name": "statusCenter",
+      "type": "DonutCenter"
+    },
+    {
+      "name": "hasLoad",
+      "type": "boolean"
+    },
+    {
+      "name": "loadTitle",
+      "type": "string"
+    },
+    {
+      "name": "loadData",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]"
+    },
+    {
+      "name": "loadSeries",
+      "type": "ChartSeries[]"
+    },
+    {
+      "name": "loadX",
+      "type": "ChartXAxis"
+    },
+    {
+      "name": "loadY",
+      "type": "ChartYAxis"
+    },
+    {
+      "name": "recentTitle",
+      "type": "string"
+    },
+    {
+      "name": "recent",
+      "type": "IssueRow[]",
+      "doc": "The issues changed last."
+    },
+    {
+      "name": "hasRecent",
+      "type": "boolean"
+    },
+    {
+      "name": "recentEmpty",
+      "type": "string"
+    },
+    {
+      "name": "onOpenIssue",
+      "type": "(issueId: string) => void"
+    },
+    {
+      "name": "aboutTitle",
+      "type": "string"
+    },
+    {
+      "name": "about",
+      "type": "DescriptionListItem[]",
+      "doc": "The key, the lead, when it started and its people."
+    },
+    {
+      "name": "hasIssues",
+      "type": "boolean",
+      "doc": "False for a project with no issues yet, whose charts would be empty."
+    },
+    {
+      "name": "emptyTitle",
+      "type": "string"
+    },
+    {
+      "name": "emptyBody",
+      "type": "string"
+    },
+    {
+      "name": "emptyAction",
+      "type": "string"
+    },
+    {
+      "name": "onWriteFirst",
+      "type": "() => void",
+      "doc": "Starts the project's first issue."
+    }
+  ],
+  "root": {
+    "component": "Dashboard",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "backLabel": {
+        "$": "backLabel"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "stats": {
+        "$": "stats"
+      },
+      "actions": [
+        {
+          "component": "Button",
+          "props": {
+            "variant": "outline",
+            "tone": "neutral",
+            "icon": "table",
+            "label": {
+              "$": "boardLabel"
+            },
+            "onClick": {
+              "$": "onBoard"
+            }
+          }
+        },
+        {
+          "component": "Button",
+          "props": {
+            "variant": "outline",
+            "tone": "neutral",
+            "icon": "list-bulleted",
+            "label": {
+              "$": "issuesLabel"
+            },
+            "onClick": {
+              "$": "onIssues"
+            }
+          }
+        }
+      ],
+      "primary": [
+        {
+          "$when": "hasIssues",
+          "cases": {
+            "true": {
+              "component": "Stack",
+              "props": {
+                "gap": 5
+              },
+              "children": [
+                {
+                  "component": "Dashboard.Panel",
+                  "props": {
+                    "title": {
+                      "$": "flowTitle"
+                    }
+                  },
+                  "children": [
+                    {
+                      "component": "BarChart",
+                      "props": {
+                        "label": {
+                          "$": "flowTitle"
+                        },
+                        "data": {
+                          "$": "flowData"
+                        },
+                        "series": {
+                          "$": "flowSeries"
+                        },
+                        "x": {
+                          "$": "flowX"
+                        },
+                        "y": {
+                          "$": "flowY"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "$when": "hasShares",
+                  "cases": {
+                    "true": {
+                      "component": "Dashboard.Panel",
+                      "props": {
+                        "title": {
+                          "$": "statusTitle"
+                        }
+                      },
+                      "children": [
+                        {
+                          "component": "DonutChart",
+                          "props": {
+                            "label": {
+                              "$": "statusTitle"
+                            },
+                            "size": "sm",
+                            "segments": {
+                              "$": "statusSegments"
+                            },
+                            "center": {
+                              "$": "statusCenter"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "$when": "hasLoad",
+                  "cases": {
+                    "true": {
+                      "component": "Dashboard.Panel",
+                      "props": {
+                        "title": {
+                          "$": "loadTitle"
+                        }
+                      },
+                      "children": [
+                        {
+                          "component": "BarChart",
+                          "props": {
+                            "label": {
+                              "$": "loadTitle"
+                            },
+                            "orientation": "horizontal",
+                            "data": {
+                              "$": "loadData"
+                            },
+                            "series": {
+                              "$": "loadSeries"
+                            },
+                            "x": {
+                              "$": "loadX"
+                            },
+                            "y": {
+                              "$": "loadY"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "false": {
+              "component": "EmptyState",
+              "props": {
+                "title": {
+                  "$": "emptyTitle"
+                },
+                "description": {
+                  "$": "emptyBody"
+                },
+                "icon": "document",
+                "action": {
+                  "component": "Button",
+                  "props": {
+                    "variant": "solid",
+                    "tone": "accent",
+                    "icon": "add",
+                    "label": {
+                      "$": "emptyAction"
+                    },
+                    "onClick": {
+                      "$": "onWriteFirst"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "secondary": [
+        {
+          "component": "Dashboard.Panel",
+          "props": {
+            "title": {
+              "$": "recentTitle"
+            }
+          },
+          "children": [
+            {
+              "$when": "hasRecent",
+              "cases": {
+                "true": {
+                  "component": "List",
+                  "props": {
+                    "label": {
+                      "$": "recentTitle"
+                    }
+                  },
+                  "children": [
+                    {
+                      "$each": "recent",
+                      "as": "row",
+                      "key": "id",
+                      "element": {
+                        "component": "List.Item",
+                        "props": {
+                          "title": {
+                            "$": "row.title"
+                          },
+                          "description": {
+                            "$": "row.detail"
+                          },
+                          "meta": {
+                            "$": "row.id"
+                          },
+                          "onSelect": {
+                            "$": "onOpenIssue",
+                            "with": ["row.id"]
+                          },
+                          "trailing": {
+                            "component": "Badge",
+                            "props": {
+                              "tone": {
+                                "$": "row.statusTone"
+                              },
+                              "variant": {
+                                "$": "row.statusVariant"
+                              }
+                            },
+                            "children": [
+                              {
+                                "$": "row.status"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "false": {
+                  "component": "Text",
+                  "props": {
+                    "tone": "secondary"
+                  },
+                  "children": [
+                    {
+                      "$": "recentEmpty"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": {
+            "title": {
+              "$": "aboutTitle"
+            }
+          },
+          "children": [
+            {
+              "component": "DescriptionList",
+              "props": {
+                "items": {
+                  "$": "about"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

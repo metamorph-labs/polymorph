@@ -1,0 +1,148 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "WriteScreen",
+  "purpose": "Writing an issue's description, a reply or an edit of a comment, as text that becomes a formatted document when it is saved.",
+  "platform": "android",
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "What is being written, and about which issue."
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void",
+      "doc": "Leaves without saving; the text stays as a draft where the product keeps one."
+    },
+    {
+      "name": "fieldLabel",
+      "type": "string"
+    },
+    {
+      "name": "hint",
+      "type": "string",
+      "doc": "How mentions, links and formatting are written."
+    },
+    {
+      "name": "text",
+      "type": "string"
+    },
+    {
+      "name": "onTextChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "placeholder",
+      "type": "string"
+    },
+    {
+      "name": "error",
+      "type": "string | null",
+      "doc": "Why the text cannot be saved yet, or null."
+    },
+    {
+      "name": "saveLabel",
+      "type": "string"
+    },
+    {
+      "name": "onSave",
+      "type": "() => void"
+    },
+    {
+      "name": "cancelLabel",
+      "type": "string"
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "backLabel": {
+        "$": "backLabel"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onSubmit": {
+        "$": "onSave"
+      },
+      "actions": [
+        {
+          "component": "Button",
+          "props": {
+            "variant": "outline",
+            "tone": "neutral",
+            "label": {
+              "$": "cancelLabel"
+            },
+            "onClick": {
+              "$": "onBack"
+            }
+          }
+        },
+        {
+          "component": "Button",
+          "props": {
+            "variant": "solid",
+            "tone": "accent",
+            "type": "submit",
+            "label": {
+              "$": "saveLabel"
+            },
+            "onClick": {
+              "$": "onSave"
+            }
+          }
+        }
+      ]
+    },
+    "children": [
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "fieldLabel"
+          },
+          "description": {
+            "$": "hint"
+          },
+          "error": {
+            "$": "error"
+          }
+        },
+        "children": [
+          {
+            "component": "Textarea",
+            "props": {
+              "value": {
+                "$": "text"
+              },
+              "onChange": {
+                "$": "onTextChange"
+              },
+              "placeholder": {
+                "$": "placeholder"
+              },
+              "rows": 10,
+              "autosize": true,
+              "autoFocus": true
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,619 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SettingsScreen",
+  "purpose": "Settings: the person's name, the look of the app, where it opens, what notifies them, the demo data and signing out.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "SelectOption",
+      "SelectOptionGroup",
+      "SegmentedControlOption",
+      "ModePreference",
+      "ModeSwitchMessages"
+    ],
+    "./words": [
+      "SettingsWords"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "words",
+      "type": "SettingsWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "nameError",
+      "type": "string | null",
+      "doc": "Why the name typed cannot be used, or null."
+    },
+    {
+      "name": "onNameCommit",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "role",
+      "type": "string"
+    },
+    {
+      "name": "email",
+      "type": "string"
+    },
+    {
+      "name": "pairing",
+      "type": "string",
+      "doc": "The pairing worn, as system/palette."
+    },
+    {
+      "name": "pairingOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onPairingChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "mode",
+      "type": "ModePreference"
+    },
+    {
+      "name": "modeMessages",
+      "type": "ModeSwitchMessages"
+    },
+    {
+      "name": "onModeChange",
+      "type": "(value: ModePreference) => void"
+    },
+    {
+      "name": "density",
+      "type": "string"
+    },
+    {
+      "name": "densityOptions",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onDensityChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "startPage",
+      "type": "string"
+    },
+    {
+      "name": "startPageOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onStartPageChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "perPage",
+      "type": "string"
+    },
+    {
+      "name": "perPageOptions",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onPerPageChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "notifyAssigned",
+      "type": "boolean"
+    },
+    {
+      "name": "onNotifyAssignedChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "notifyMentions",
+      "type": "boolean"
+    },
+    {
+      "name": "onNotifyMentionsChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "notifyStatus",
+      "type": "boolean"
+    },
+    {
+      "name": "onNotifyStatusChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "resetOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onResetAsk",
+      "type": "() => void"
+    },
+    {
+      "name": "onResetOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onReset",
+      "type": "() => void",
+      "doc": "Puts the workspace back to the seed."
+    },
+    {
+      "name": "signOutHelp",
+      "type": "string"
+    },
+    {
+      "name": "signOutOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onSignOutAsk",
+      "type": "() => void"
+    },
+    {
+      "name": "onSignOutOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onSignOut",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      }
+    },
+    "children": [
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.profile"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.name"
+              },
+              "control": {
+                "component": "InlineEdit",
+                "props": {
+                  "label": {
+                    "$": "words.nameLabel"
+                  },
+                  "value": {
+                    "$": "name"
+                  },
+                  "onCommit": {
+                    "$": "onNameCommit"
+                  },
+                  "required": true,
+                  "error": {
+                    "$": "nameError"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.role"
+              },
+              "control": {
+                "component": "Text",
+                "props": {
+                  "tone": "secondary"
+                },
+                "children": [
+                  {
+                    "$": "role"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.email"
+              },
+              "control": {
+                "component": "Text",
+                "props": {
+                  "tone": "secondary"
+                },
+                "children": [
+                  {
+                    "$": "email"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.appearance"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.theme"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.theme"
+                  },
+                  "options": {
+                    "$": "pairingOptions"
+                  },
+                  "value": {
+                    "$": "pairing"
+                  },
+                  "onChange": {
+                    "$": "onPairingChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.themeHelp"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.mode"
+              },
+              "control": {
+                "component": "ModeSwitch",
+                "props": {
+                  "label": {
+                    "$": "words.mode"
+                  },
+                  "messages": {
+                    "$": "modeMessages"
+                  },
+                  "value": {
+                    "$": "mode"
+                  },
+                  "onChange": {
+                    "$": "onModeChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.density"
+              },
+              "control": {
+                "component": "SegmentedControl",
+                "props": {
+                  "label": {
+                    "$": "words.density"
+                  },
+                  "options": {
+                    "$": "densityOptions"
+                  },
+                  "value": {
+                    "$": "density"
+                  },
+                  "onChange": {
+                    "$": "onDensityChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.densityHelp"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.preferences"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.startPage"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.startPage"
+                  },
+                  "options": {
+                    "$": "startPageOptions"
+                  },
+                  "value": {
+                    "$": "startPage"
+                  },
+                  "onChange": {
+                    "$": "onStartPageChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.startPageHelp"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.perPage"
+              },
+              "control": {
+                "component": "SegmentedControl",
+                "props": {
+                  "label": {
+                    "$": "words.perPage"
+                  },
+                  "options": {
+                    "$": "perPageOptions"
+                  },
+                  "value": {
+                    "$": "perPage"
+                  },
+                  "onChange": {
+                    "$": "onPerPageChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.perPageHelp"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.notifications"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.notifyAssigned"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": {
+                    "$": "words.notifyAssigned"
+                  },
+                  "checked": {
+                    "$": "notifyAssigned"
+                  },
+                  "onCheckedChange": {
+                    "$": "onNotifyAssignedChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.notifyMentions"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": {
+                    "$": "words.notifyMentions"
+                  },
+                  "checked": {
+                    "$": "notifyMentions"
+                  },
+                  "onCheckedChange": {
+                    "$": "onNotifyMentionsChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.notifyStatus"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": {
+                    "$": "words.notifyStatus"
+                  },
+                  "checked": {
+                    "$": "notifyStatus"
+                  },
+                  "onCheckedChange": {
+                    "$": "onNotifyStatusChange"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.data"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.reset"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "danger",
+                  "label": {
+                    "$": "words.resetAction"
+                  },
+                  "onClick": {
+                    "$": "onResetAsk"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.resetHelp"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.account"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.signOut"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "icon": "signout",
+                  "label": {
+                    "$": "words.signOut"
+                  },
+                  "onClick": {
+                    "$": "onSignOutAsk"
+                  }
+                }
+              },
+              "description": {
+                "$": "signOutHelp"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "title": {
+            "$": "words.resetTitle"
+          },
+          "description": {
+            "$": "words.resetBody"
+          },
+          "confirmLabel": {
+            "$": "words.resetConfirm"
+          },
+          "cancelLabel": {
+            "$": "words.resetCancel"
+          },
+          "tone": "danger",
+          "open": {
+            "$": "resetOpen"
+          },
+          "onOpenChange": {
+            "$": "onResetOpenChange"
+          },
+          "onConfirm": {
+            "$": "onReset"
+          }
+        }
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "title": {
+            "$": "words.signOutTitle"
+          },
+          "description": {
+            "$": "words.signOutBody"
+          },
+          "confirmLabel": {
+            "$": "words.signOutConfirm"
+          },
+          "cancelLabel": {
+            "$": "words.signOutCancel"
+          },
+          "tone": "accent",
+          "open": {
+            "$": "signOutOpen"
+          },
+          "onOpenChange": {
+            "$": "onSignOutOpenChange"
+          },
+          "onConfirm": {
+            "$": "onSignOut"
+          }
+        }
+      }
+    ]
+  }
+}
