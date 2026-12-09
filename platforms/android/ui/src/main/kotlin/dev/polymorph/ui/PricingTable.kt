@@ -245,13 +245,15 @@ object PMPricingTable : PMPricingTableRendering {
             },
             modifier = modifier,
         ) { measurables, constraints ->
-            val width = constraints.maxWidth
             val across = space.s3.roundToPx()
             val down = space.s2.roundToPx()
-            val badge = measurables.getOrNull(1)?.measure(Constraints(maxWidth = width))
             val name = measurables[0]
+            val badge = measurables.getOrNull(1)?.measure(Constraints(maxWidth = constraints.maxWidth))
+            val natural = name.maxIntrinsicWidth(constraints.maxHeight)
+            // Offered no bound (an intrinsic measure), the head is its name's one line beside the Badge.
+            val width = if (constraints.hasBoundedWidth) constraints.maxWidth else natural + (badge?.let { across + it.width } ?: 0)
             // One row when the name's one line and the Badge fit side by side.
-            val beside = badge == null || name.maxIntrinsicWidth(constraints.maxHeight) + across + badge.width <= width
+            val beside = badge == null || natural + across + badge.width <= width
             val text = name.measure(Constraints(maxWidth = if (badge != null && beside) width - across - badge.width else width))
             val height = when {
                 badge == null -> text.height

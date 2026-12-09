@@ -1412,6 +1412,42 @@ class BehaviourTest {
     }
 
     /**
+     * A SettingsRow asks its control for its own width with no bound on it. A
+     * TagInput and a MultiSelect, whose chips flow onto lines, answer with one
+     * line of chips where the flow used to measure its entry at an unbounded
+     * width and throw. The wide field then moves under the row's label.
+     */
+    @Test
+    fun aSettingsRowTakesAFieldWhoseChipsFlow() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(360.dp)) {
+                    Column {
+                        PMSettingsRow(
+                            label = "Invites",
+                            control = { PMTagInput(defaultValue = listOf("marta@example.com", "robin@example.com"), placeholder = "Add an address") },
+                        )
+                        PMSettingsRow(
+                            label = "Channels",
+                            control = {
+                                PMMultiSelect(
+                                    options = listOf(PMMultiSelectOption("email", "Email"), PMMultiSelectOption("push", "Push")),
+                                    defaultValue = listOf("email", "push"),
+                                )
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val label = onNode(hasText("Invites")).fetchSemanticsNode().boundsInRoot
+        val field = onNode(member("TagInput")).fetchSemanticsNode().boundsInRoot
+        assertTrue(field.top >= label.bottom, "the TagInput at $field is beside its label at $label")
+        onNode(member("MultiSelect")).assertExists()
+    }
+
+    /**
      * Every member's press commits the field being edited before its own
      * action, as Button's does (`docs/native.md`, "A press commits the field
      * being edited"). CopyButton's press is left out: it writes the clipboard.

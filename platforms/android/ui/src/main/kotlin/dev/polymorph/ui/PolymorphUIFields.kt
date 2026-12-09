@@ -48,7 +48,13 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -420,9 +426,21 @@ fun PMValueChip(
 @Composable
 fun PMChipFlow(spacing: Dp, modifier: Modifier = Modifier, lastMinWidth: Dp? = null, content: @Composable () -> Unit) {
     val hitTarget = PM.theme.defaultDensity.hitTarget.dp
-    Layout(content, modifier) { measurables, constraints ->
+    Layout(content, modifier, PMChipFlowPolicy(spacing, lastMinWidth, hitTarget))
+}
+
+/**
+ * PMChipFlow's measure. Offered no bound on its width (a SettingsRow asking
+ * its control for its own width, a horizontal scroll), the flow is one line:
+ * the chips at their own widths and the entry at `lastMinWidth`. Its
+ * intrinsic widths answer the same question without measuring: the widest
+ * child is the least it can be, one line of every child the most.
+ */
+private class PMChipFlowPolicy(val spacing: Dp, val lastMinWidth: Dp?, val hitTarget: Dp) : MeasurePolicy {
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val gap = spacing.roundToPx()
-        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else Constraints.Infinity
+        val bounded = constraints.hasBoundedWidth
+        val width = constraints.maxWidth
         val fills = lastMinWidth != null
         val chips = (if (fills) measurables.dropLast(1) else measurables).map { it.measure(Constraints(maxWidth = width)) }
         // Each line's placeables with their x.
@@ -430,7 +448,7 @@ fun PMChipFlow(spacing: Dp, modifier: Modifier = Modifier, lastMinWidth: Dp? = n
         var x = 0
         for (chip in chips) {
             val start = if (x == 0) 0 else x + gap
-            if (start + chip.width > width && x > 0) {
+            if (bounded && start + chip.width > width && x > 0) {
                 lines += mutableListOf<Pair<Placeable, Int>>()
                 x = 0
             }
@@ -440,23 +458,24 @@ fun PMChipFlow(spacing: Dp, modifier: Modifier = Modifier, lastMinWidth: Dp? = n
         }
         if (lastMinWidth != null) {
             measurables.lastOrNull()?.let { last ->
+                val least = lastMinWidth.roundToPx()
                 var at = if (x == 0) 0 else x + gap
-                var room = width - at
-                if (room < lastMinWidth.roundToPx() && x > 0) {
+                var room = if (bounded) width - at else least
+                if (room < least && x > 0) {
                     lines += mutableListOf<Pair<Placeable, Int>>()
                     at = 0
                     room = width
                 }
-                lines.last() += last.measure(Constraints(minWidth = room, maxWidth = room)) to at
+                lines.last() += last.measure(Constraints.fixedWidth(room.coerceAtLeast(0))) to at
             }
         }
         val filled = lines.filter { it.isNotEmpty() }
         val least = if (filled.size > 1) hitTarget.roundToPx() else 0
         val heights = filled.map { line -> maxOf(least, line.maxOf { it.first.height }) }
         val total = heights.sum() + gap * (filled.size - 1).coerceAtLeast(0)
-        val laid = if (width == Constraints.Infinity) filled.maxOfOrNull { line -> line.maxOf { it.second + it.first.width } } ?: 0 else width
+        val laid = if (bounded) width else filled.maxOfOrNull { line -> line.maxOf { it.second + it.first.width } } ?: 0
         val tall = total.coerceIn(constraints.minHeight, constraints.maxHeight)
-        layout(laid, tall) {
+        return layout(laid, tall) {
             // Lines shorter than the flow's least height are centred in it.
             var y = ((tall - total) / 2).coerceAtLeast(0)
             filled.forEachIndexed { index, line ->
@@ -464,6 +483,21 @@ fun PMChipFlow(spacing: Dp, modifier: Modifier = Modifier, lastMinWidth: Dp? = n
                 y += heights[index] + gap
             }
         }
+    }
+
+    /** The chips' widths, as one line draws them, and the entry's least width. */
+    private fun IntrinsicMeasureScope.widths(measurables: List<IntrinsicMeasurable>, height: Int): List<Int> {
+        val fills = lastMinWidth != null
+        val chips = (if (fills) measurables.dropLast(1) else measurables).map { it.maxIntrinsicWidth(height) }
+        return if (fills && measurables.isNotEmpty()) chips + lastMinWidth.roundToPx() else chips
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+        widths(measurables, height).maxOrNull() ?: 0
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int {
+        val widths = widths(measurables, height)
+        return widths.sum() + spacing.roundToPx() * (widths.size - 1).coerceAtLeast(0)
     }
 }
 
