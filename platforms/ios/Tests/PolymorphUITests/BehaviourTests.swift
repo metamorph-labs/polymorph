@@ -1341,6 +1341,37 @@
       XCTAssertGreaterThan(end.maxX, 390 / 2, "the actions are not at the row's end")
     }
 
+    /// A List item's row (`list.md`, A row wraps): the meta stands at the
+    /// row's end beside the text while the row holds the text's measure
+    /// beside it, and goes to a line of its own under the text, at the end,
+    /// where it does not, so the title keeps the whole first line.
+    func testAListItemsMetaGoesUnderTheTextWhereTheRowCannotHoldBoth() throws {
+      func frames(width: CGFloat) throws -> (title: CGRect, meta: CGRect) {
+        let scene = Scene(
+          PMListItemRow(gap: 12, measure: 160) {
+            Text(verbatim: "Ramana Iyer")
+            Text(verbatim: "Wrote in 12 pages").lineLimit(1)
+              .layoutValue(key: PMListItemPart.self, value: .meta)
+          }
+          .frame(width: width),
+          size: CGSize(width: width, height: 200))
+        defer { scene.close() }
+        return (
+          try XCTUnwrap(scene.element(named: "Ramana Iyer").map(frame)),
+          try XCTUnwrap(scene.element(named: "Wrote in 12 pages").map(frame))
+        )
+      }
+      let wide = try frames(width: 400)
+      XCTAssertEqual(wide.title.midY, wide.meta.midY, accuracy: 1, "the meta left the title's line")
+      XCTAssertEqual(wide.meta.maxX, 400, accuracy: 1, "the meta is not at the row's end")
+
+      let narrow = try frames(width: 200)
+      // AppKit's window coordinates grow upwards.
+      XCTAssertLessThanOrEqual(narrow.meta.maxY, narrow.title.minY + 0.5, "the meta is beside the title")
+      XCTAssertEqual(narrow.meta.maxX, 200, accuracy: 1, "the meta is not at the row's end")
+      XCTAssertEqual(narrow.title.height, wide.title.height, accuracy: 0.5, "the title broke")
+    }
+
     /// EmptyState's two actions (`empty-state.md`) sit on one line while both
     /// fit, and the second goes under the first, whole, where they do not.
     func testAnEmptyStatesActionsWrapWhereTheyDoNotFit() throws {

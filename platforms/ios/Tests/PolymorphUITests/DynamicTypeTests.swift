@@ -103,6 +103,48 @@
       XCTAssertEqual(PMWholeWords<EmptyView>.sizes(from: .small), [.small])
     }
 
+    /// At the largest text size a List item's meta goes under its title
+    /// (`list.md`, A row wraps), so the item with a meta is the item without
+    /// one and the meta's line: the title does not break to make room.
+    func testAListItemsMetaMovesUnderTheTitleAtTheLargestText() {
+      func item(_ meta: String?) -> some View {
+        PMList.Item(props: PMListItemProps(title: "Ramana Iyer", meta: meta, onSelect: {}))
+      }
+      let meta = "Wrote in 12 pages"
+      let line = size(Text(meta).pmTextStyle(PMTheme.default.text.xs).lineLimit(1), .accessibility5)
+      let gap = PMTheme.default.defaultDensity.space.s3
+      let with = size(item(meta), .accessibility5, width: 390).height
+      let without = size(item(nil), .accessibility5, width: 390).height
+      XCTAssertLessThanOrEqual(with, without + gap + line.height + 1, "the title breaks beside the meta")
+    }
+
+    /// A MasterDetailPage's title at the largest text size stays inside the
+    /// page column, from its leading inset, whatever the list pane holds.
+    func testAMasterDetailPagesTitleStaysOnScreenAtTheLargestText() throws {
+      let host = Host(
+        PMMasterDetailPage(
+          props: PMMasterDetailPageProps(
+            loadStatus: .ready, title: "History of “Incident response”",
+            list: AnyView(
+              PMList(
+                props: PMListProps(
+                  label: "Changes",
+                  children: AnyView(
+                    PMList.Item(
+                      props: PMListItemProps(
+                        title: "Ramana Iyer", meta: "Wrote in 12 pages", onSelect: {},
+                        leading: AnyView(PMAvatar(props: PMAvatarProps(name: "Ramana Iyer"))),
+                        trailing: AnyView(PMBadge(props: PMBadgeProps(children: "Editor"))))))))),
+            listLabel: "Changes", emptyState: PMEmptyStateProps(title: "Nothing picked"),
+            backLabel: "All changes", onBack: {}))
+        .environment(\.pmPageScrolls, false)
+        .dynamicTypeSize(.accessibility5))
+      defer { host.close() }
+      let title = try XCTUnwrap(host.frame(prefixed: "History of"))
+      XCTAssertGreaterThanOrEqual(title.minX, 0, "the title runs off the leading edge")
+      XCTAssertLessThanOrEqual(title.maxX, 390, "the title runs off the trailing edge")
+    }
+
     /// At the accessibility text sizes a Dashboard's stats are one track on a
     /// phone, where two would break their labels inside words; below them two.
     func testAPhonesStatRowIsOneTrackAtTheAccessibilitySizes() throws {

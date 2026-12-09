@@ -93,7 +93,9 @@ text takes the whole first line beside its leading part. In a row with room noth
 the text takes what the others leave. Without the measure a narrow row leaves the text a word a
 line, and a long word breaks inside itself. The meta and the trailing part are one box, the
 `end` part, so they go to the next line together and never one without the other, and the box's
-auto margin stands it at the row's end.
+auto margin stands it at the row's end. SwiftUI's row keeps the trailing part beside the row,
+outside the element that takes the row's press, so there the meta alone goes to the line of its
+own.
 
 **Inside a Card** the list reaches the card's edges, because a Card publishes its inset as
 `--pm-surface-bleed` (`card.md`) and a row's side padding takes it. A padding patch on the Card
