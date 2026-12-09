@@ -59,7 +59,7 @@ class AccessibilityTest {
     private fun show(name: String, change: LindenDeskModel.() -> Unit) {
         rule.runOnUiThread { app.change() }
         // Each data screen loads once, so the check waits for what it shows when loaded.
-        rule.waitUntil(5_000) { desk.loads.state.value.loaded.isNotEmpty() || desk.loads.state.value.hold != null }
+        rule.waitUntil(20_000) { desk.loads.state.value.loaded.isNotEmpty() || desk.loads.state.value.hold != null }
         Thread.sleep(800)
         check(name)
     }

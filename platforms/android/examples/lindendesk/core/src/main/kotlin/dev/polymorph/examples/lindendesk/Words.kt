@@ -524,7 +524,7 @@ object Words {
         const val NEW_DESCRIPTION = "Five sections. Everything marked * is needed before the first visit."
         fun editTitle(name: String) = "Edit $name"
         const val EDIT_DESCRIPTION = "Change what has changed. Notes and visits stay with the record."
-        const val BACK = "Patients"
+        const val BACK = "Back to patients"
         const val BACK_TO_RECORD = "Record"
         fun progress(done: Int, count: Int) = "$done of $count sections complete"
         const val PROGRESS_LABEL = "Sections complete"
@@ -634,7 +634,7 @@ object Words {
         fun book(name: String) = "Book for $name"
         const val BOOK = "Book"
         const val EDIT = "Edit details"
-        const val MORE = "More"
+        const val MORE = "More for this patient"
         const val WAIT = "Add to the waiting list"
         const val DELETE = "Delete patient"
         fun deleteTitle(name: String) = "Delete $name?"
@@ -732,7 +732,7 @@ object Words {
         }
         const val ADD = "Add someone"
         const val LIST = "People waiting"
-        const val BACK = "Waiting list"
+        const val BACK = "Back to the list"
         const val CLINIC = "Clinic"
         fun item(service: String, days: Int) =
             "$service · ${if (days == 0) "added today" else "waiting ${plural(days, "day", "days")}"}"
@@ -788,7 +788,7 @@ object Words {
         }
         const val PUBLISH = "Publish"
         fun published(month: String) = "The rota for $month is published"
-        const val MORE = "More"
+        const val MORE = "More for this month"
         const val DISCARD = "Discard changes"
         fun discardTitle(month: String) = "Discard the changes to $month?"
         fun discardBody(count: Int) =

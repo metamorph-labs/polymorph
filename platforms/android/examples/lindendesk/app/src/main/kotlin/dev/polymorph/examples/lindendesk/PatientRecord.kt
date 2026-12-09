@@ -59,7 +59,7 @@ fun PatientRoute(app: LindenDeskModel, state: AppState, now: Now, patientId: Str
                 icon = PMIconRole.Search,
                 description = Words.Shell.NOT_FOUND_BODY,
                 action = {
-                    PMButton(label = Words.Nav.PATIENTS, appearance = PMButtonAppearance.OutlineNeutral, onClick = { desk.router.select(Tab.Patients) })
+                    PMButton(label = Words.Intake.BACK, appearance = PMButtonAppearance.OutlineNeutral, onClick = { desk.router.select(Tab.Patients) })
                 },
             )
         }
