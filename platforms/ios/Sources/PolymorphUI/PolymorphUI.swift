@@ -1705,11 +1705,7 @@ struct PMFigure: View {
     let steps = Self.steps(ladder)
     ViewThatFits(in: .horizontal) {
       ForEach(Array(steps.dropLast().enumerated()), id: \.offset) { _, step in
-        Text(verbatim: text)
-          .pmTextStyle(step)
-          .pmTabularFigures(tabular)
-          .lineLimit(1)
-          .fixedSize(horizontal: true, vertical: false)
+        Self.step(text, step, tabular: tabular)
       }
       if let last = steps.last {
         Text(verbatim: text)
@@ -1720,6 +1716,15 @@ struct PMFigure: View {
           .frame(minHeight: lineBox)
       }
     }
+  }
+
+  /// `text` at one of the ladder's steps (`steps`), on one line at its own width.
+  static func step(_ text: String, _ step: PMTextStyle, tabular: Bool) -> some View {
+    Text(verbatim: text)
+      .pmTextStyle(step)
+      .pmTabularFigures(tabular)
+      .lineLimit(1)
+      .fixedSize(horizontal: true, vertical: false)
   }
 
   /// The ladder's steps as drawn: each one's size and tracking, in the first
