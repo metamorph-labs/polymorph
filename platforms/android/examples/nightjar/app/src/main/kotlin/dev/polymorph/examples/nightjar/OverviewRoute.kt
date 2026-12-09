@@ -197,7 +197,7 @@ fun OverviewRoute(app: Nightjar) {
             PMSegmentedControl(
                 label = Words.Overview.WINDOW,
                 size = PMSegmentedControlSize.Sm,
-                options = WindowId.entries.map { PMSegmentedControlOption(value = it.key, label = Words.windowShort(it)) },
+                options = WindowId.entries.map { PMSegmentedControlOption(value = it.key, label = Words.window(it)) },
                 value = window.id.key,
                 onChange = { value -> app.console.setSettings { it.copy(window = WindowId.of(value)) } },
             )
