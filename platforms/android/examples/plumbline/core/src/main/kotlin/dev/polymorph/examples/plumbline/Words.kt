@@ -280,6 +280,7 @@ object Words {
 
         const val FILTERS = "Filters"
         const val CLEAR = "Clear filters"
+        fun results(shown: Int, total: Int) = "$shown of ${plural(total, "deal", "deals")}"
         const val EMPTY_TITLE = "No deal matches these filters"
         const val EMPTY_BODY = "Try another owner or region, or clear the filters to see every open deal."
         const val NONE_TITLE = "The pipeline is empty"
@@ -528,6 +529,7 @@ object Words {
         const val FILTERS = "Filters"
         const val CLEAR = "Clear filters"
         const val LIST = "Accounts"
+        fun results(shown: Int, total: Int) = "$shown of ${plural(total, "account", "accounts")}"
         const val NEVER = "No deals yet"
         fun row(region: String, owner: String, open: Int) = "$region · $owner · ${plural(open, "open deal", "open deals")}"
         const val EMPTY_TITLE = "No account matches"
