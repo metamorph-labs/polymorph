@@ -1480,6 +1480,56 @@
         "the invalid field, the second, takes focus")
     }
 
+    /// ErrorSummary (`error-summary.md`): a link moves focus to the control of
+    /// the FormField whose `id` it names wherever the two are drawn, not only
+    /// inside a FormPage: here in a plain stack, as on an AuthPage or in a
+    /// Dialog. A link to an id no field has goes on to the app's `openURL`.
+    func testAnErrorSummaryLinkFocusesItsFieldOutsideAFormPage() throws {
+      var opened: [String] = []
+      let scene = Scene(
+        VStack {
+          PMErrorSummary(
+            props: PMErrorSummaryProps(
+              title: "There are 2 problems",
+              errors: [
+                PMErrorSummaryError(label: "Enter a subject", fieldId: "subject"),
+                PMErrorSummaryError(label: "Pick a team", fieldId: "team"),
+              ]))
+          PMFormField(
+            props: PMFormFieldProps(
+              label: "Name", id: "name", children: AnyView(PMInput(props: PMInputProps()))))
+          PMFormField(
+            props: PMFormFieldProps(
+              label: "Subject", error: "Enter a subject", id: "subject",
+              children: AnyView(PMInput(props: PMInputProps()))))
+        }
+        .environment(
+          \.openURL,
+          OpenURLAction { url in
+            opened.append(url.absoluteString)
+            return .handled
+          }),
+        size: CGSize(width: 390, height: 640))
+      defer { scene.close() }
+      func fields(_ view: NSView) -> [NSTextField] {
+        ((view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? [])
+          + view.subviews.flatMap(fields)
+      }
+      let ordered = fields(scene.host).sorted {
+        $0.convert($0.bounds, to: nil).maxY > $1.convert($1.bounds, to: nil).maxY
+      }
+      XCTAssertEqual(ordered.count, 2, "the form has two fields")
+      press(try XCTUnwrap(scene.element(role: .link, named: "Enter a subject")))
+      scene.settle()
+      XCTAssertTrue(
+        (scene.window.firstResponder as? NSTextView)?.delegate as? NSTextField === ordered.last,
+        "the link does not focus the field it names")
+      XCTAssertEqual(opened, [], "a link to a drawn field goes to the app")
+      press(try XCTUnwrap(scene.element(role: .link, named: "Pick a team")))
+      scene.settle()
+      XCTAssertEqual(opened, ["#team"], "a link to no drawn field does not go to the app")
+    }
+
     /// A page too short for the thread scrolls as a whole, and the composer
     /// keeps its draft and its focus across the change: the page keeps one
     /// structure, and the composer stays pinned inside the window.

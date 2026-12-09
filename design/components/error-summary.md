@@ -53,7 +53,10 @@ errors and so always danger.
   renderer. **On Android** a composable has no id, so a FormField given `id` registers its
   control under it while it is drawn, and the link moves focus into that control, which brings
   it into view. With no such field drawn, the link opens `#fieldId` through the composition's
-  `LocalUriHandler`.
+  `LocalUriHandler`. **On iOS** the same: a FormField given `id` registers its control while it
+  is drawn, and the link moves keyboard focus into a control that takes text and VoiceOver's
+  focus into any other, wherever the field is drawn. With no such field drawn, the link opens
+  `#fieldId` through the environment's `openURL`.
 - A second failed submit updates the list in place, and `role="alert"` announces the new
   content. The member never sorts `errors`. The app passes them in form order, which is the
   tab order (Stat's rule).

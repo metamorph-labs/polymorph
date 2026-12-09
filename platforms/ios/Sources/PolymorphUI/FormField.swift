@@ -26,8 +26,8 @@
 // toast viewport; iOS has no viewport for a field to report to, so the app
 // raises it as a `PMToast`. `required` has no accessibility trait on iOS: the
 // marker is drawn and the control is not told. `id` is the name an
-// ErrorSummary link gives the field: inside a FormPage, a link to `#<id>`
-// moves focus to the field's control (`PMFieldFocusRequest`). An invalid field
+// ErrorSummary link gives the field: a link to `#<id>` moves focus to the
+// field's control wherever the two are drawn (`PMFieldFocusBus`). An invalid field
 // says so to the FormPage around it, which focuses the first one after a
 // submit its handler refused.
 
