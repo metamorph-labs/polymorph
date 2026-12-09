@@ -47,7 +47,7 @@ export { useDevWarning, useDevWarnings } from './conventions/dev'
 
 export { useDirection } from './conventions/direction'
 
-export { useFormControl, useFormReset } from './conventions/form'
+export { useFormControl, useFormReset, useFormResetting } from './conventions/form'
 
 export { useMode } from './conventions/mode'
 

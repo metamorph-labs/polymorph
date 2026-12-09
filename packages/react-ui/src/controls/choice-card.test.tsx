@@ -200,9 +200,8 @@ describe('mode="multiple"', () => {
         'unchecked',
       ]),
     )
-    // Radix puts back each box that changed, and the member reports each, the first value last.
-    expect(onChange).toHaveBeenCalledTimes(3)
-    expect(onChange).toHaveBeenLastCalledWith(['email'])
+    // One change, whatever number of cards changed.
+    expect(onChange.mock.calls).toEqual([[['email']]])
     expect(new FormData(form).getAll('channels')).toEqual(['email'])
   })
 })

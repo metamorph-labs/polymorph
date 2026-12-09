@@ -1,7 +1,7 @@
 'use client'
 
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox'
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 
 import {
   type ControlKind,
@@ -9,6 +9,8 @@ import {
   memberAttr,
   useAgentMember,
   useFormControl,
+  useFormReset,
+  useFormResetting,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/checkbox-group.module.css'
 
@@ -80,40 +82,38 @@ export function CheckboxGroup({
   const current = value ?? mirror
   const generated = useId()
 
-  // The checked values the group last drew or reported. A toggle builds on them, not on
-  // `current`, which changes only at the next draw, so two toggles in one event each see the
-  // other's change. A form's reset is such an event: Radix puts back each box that changed, one
-  // toggle per box, and without this the last toggle would undo the others.
-  const latest = useRef(current)
-  useLayoutEffect(() => {
-    latest.current = current
-  })
-
   // Sets the checked values and reports them. The same values report nothing.
   function commit(next: string[]) {
-    const held = latest.current
-    if (next.length === held.length && next.every((each) => held.includes(each))) return
-    latest.current = next
+    if (next.length === current.length && next.every((each) => current.includes(each))) return
     setMirror(next)
     onChange?.(next)
   }
 
+  /*
+   * Disabled by its prop or by a disabled fieldset around it (`useFormControl`), and a form's
+   * reset puts back the values the group was drawn with as one change (`useFormReset`). Radix
+   * resets each box by itself and reports each as a toggle, which the group ignores during a
+   * reset (`useFormResetting`): a caller would hear one change for each box, each with some
+   * boxes put back and some not.
+   */
+  const rootRef = useRef<HTMLDivElement>(null)
+  const disabled = useFormControl(rootRef) || disabledProp
+  const resetting = useFormResetting(rootRef)
+  const [first] = useState(current)
+  useFormReset(rootRef, () => commit(first))
+
   function toggle(optionValue: string, checked: boolean) {
+    if (resetting.current) return
     // Built fresh from `options`, in options order. The result is a filter over the options, so
     // click order never affects it.
-    const held = latest.current
     commit(
       options
-        .filter((option) => (option.value === optionValue ? checked : held.includes(option.value)))
+        .filter((option) =>
+          option.value === optionValue ? checked : current.includes(option.value),
+        )
         .map((option) => option.value),
     )
   }
-
-  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). Radix puts each
-  // box's first value back when the form resets, through `toggle`, so the group reports one
-  // change for each box that changed.
-  const rootRef = useRef<HTMLDivElement>(null)
-  const disabled = useFormControl(rootRef) || disabledProp
 
   // An agent's choice sets the whole selection of the enabled options, built from `options` in
   // options order as a person's toggle is. A disabled option keeps what it holds, because a

@@ -46,3 +46,29 @@ export function useFormReset(root: RefObject<Element | null>, reset: () => void)
   })
   useLayoutEffect(() => followForm(() => root.current, { reset: () => latest.current() }), [root])
 }
+
+/**
+ * Whether a form the member is in is being reset, as a ref a handler reads. A substrate that
+ * follows its form itself (React Aria, Radix) listens on the form, so it resets its part before
+ * the member's own reset runs on the document, and reports that as a person's change. A member
+ * that holds the value of several such parts, or of one part and more, ignores those reports and
+ * puts its whole first value back in its own reset, so the caller hears one change.
+ *
+ * The mark is set as the document hears the reset on its way to the form. A timer takes it off,
+ * because the member never hears a reset a listener cancelled.
+ */
+export function useFormResetting(root: RefObject<Element | null>): RefObject<boolean> {
+  const resetting = useRef(false)
+  useLayoutEffect(() => {
+    const begin = (event: Event) => {
+      const form = event.target
+      const element = root.current
+      if (!(form instanceof HTMLFormElement) || element === null || !form.contains(element)) return
+      resetting.current = true
+      setTimeout(() => (resetting.current = false), 0)
+    }
+    document.addEventListener('reset', begin, true)
+    return () => document.removeEventListener('reset', begin, true)
+  }, [root])
+  return resetting
+}

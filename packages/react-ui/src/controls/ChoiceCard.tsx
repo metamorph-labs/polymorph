@@ -2,7 +2,7 @@
 
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox'
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group'
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 
 import {
   type ControlKind,
@@ -12,6 +12,8 @@ import {
   useAgentMember,
   useDirection,
   useFormControl,
+  useFormReset,
+  useFormResetting,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/choice-card.module.css'
 import { useKeptRegion } from '../structure/kept-region'
@@ -105,28 +107,31 @@ export function ChoiceCard(props: ChoiceCardProps) {
   const singleCurrent = props.mode === 'single' ? (props.value ?? singleMirror) : undefined
   const multipleCurrent = props.mode === 'multiple' ? (props.value ?? multipleMirror) : []
 
-  // The multiple mode's checked values as the member last drew or reported them. A toggle builds
-  // on them, not on `multipleCurrent`, which changes only at the next draw, so two toggles in one
-  // event each see the other's change. A form's reset is such an event: Radix puts back each box
-  // that changed, one toggle per box, and without this the last toggle would undo the others.
-  const latestMultiple = useRef(multipleCurrent)
-  useLayoutEffect(() => {
-    latestMultiple.current = multipleCurrent
-  })
-
   // Sets the multiple mode's checked values and reports them. The same values report nothing.
   function commitMultiple(next: string[]) {
-    const held = latestMultiple.current
-    if (next.length === held.length && next.every((each) => held.includes(each))) return
-    latestMultiple.current = next
+    if (
+      next.length === multipleCurrent.length &&
+      next.every((each) => multipleCurrent.includes(each))
+    ) {
+      return
+    }
     setMultipleMirror(next)
     if (props.mode === 'multiple') props.onChange?.(next)
   }
 
-  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). Radix puts the
-  // first value back when the form resets: the radio group's through `onValueChange`, and each
-  // box that changed through `toggle`, so the multiple mode reports one change for each box.
+  /*
+   * Disabled by its prop or by a disabled fieldset around it (`useFormControl`). A form's reset
+   * puts the first value back as one change. In the single mode Radix's radio group does it,
+   * through `onValueChange`. In the multiple mode the member does (`useFormReset`): Radix resets
+   * each box by itself and reports each as a toggle, which the member ignores during a reset
+   * (`useFormResetting`).
+   */
   const disabled = useFormControl(rootRef) || disabledProp
+  const resetting = useFormResetting(rootRef)
+  const [firstMultiple] = useState(multipleCurrent)
+  useFormReset(rootRef, () => {
+    if (props.mode === 'multiple') commitMultiple(firstMultiple)
+  })
 
   /**
    * An agent's choice, by ids in both modes. Single takes exactly one id, because the choice
@@ -276,12 +281,14 @@ export function ChoiceCard(props: ChoiceCardProps) {
   const current = multipleCurrent
 
   function toggle(optionValue: string, checked: boolean) {
+    if (resetting.current) return
     // Built fresh from `options`, in options order. The result is a filter over the options, so
     // click order never affects it (the same rule as CheckboxGroup).
-    const held = latestMultiple.current
     commitMultiple(
       options
-        .filter((option) => (option.value === optionValue ? checked : held.includes(option.value)))
+        .filter((option) =>
+          option.value === optionValue ? checked : current.includes(option.value),
+        )
         .map((option) => option.value),
     )
   }

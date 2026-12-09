@@ -1,14 +1,6 @@
 'use client'
 
-import {
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ClipboardEvent,
-  type KeyboardEvent,
-} from 'react'
+import { useId, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { useLocale } from 'react-aria'
 
@@ -28,6 +20,7 @@ import {
   useAgentMember,
   useDevWarning,
   useFormControl,
+  useFormResetting,
 } from '@polymorph/react'
 import { Combobox } from './Combobox'
 import { Input } from './Input'
@@ -145,29 +138,13 @@ export function PhoneInput({
   /** The national text the reader is editing, until it commits. */
   const [draft, setDraft] = useState<string | null>(null)
 
-  /*
-   * Whether a form this field is in is being reset. React Aria's combobox hears the reset on
-   * the form, before this field hears it on the document, and reports its own first country as
-   * a choice. That choice is the reset's, and is not committed with the number the field showed
-   * before the reset. The mark is set as the document hears the reset on its way to the form.
-   * A timer takes it off, because this field never hears a reset a listener cancelled.
-   */
-  const resetting = useRef(false)
-  useLayoutEffect(() => {
-    const begin = (event: Event) => {
-      const form = event.target
-      if (!(form instanceof HTMLFormElement) || !form.contains(rootRef.current)) return
-      resetting.current = true
-      setTimeout(() => (resetting.current = false), 0)
-    }
-    document.addEventListener('reset', begin, true)
-    return () => document.removeEventListener('reset', begin, true)
-  }, [])
-
   // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
   // number and the country the field was drawn with and drops the text not yet committed
   // (`useFormControl`). The value is put back as it was drawn, not read again as typed text.
   const rootRef = useRef<HTMLDivElement>(null)
+  // React Aria's combobox reports its own first country during a reset (`useFormResetting`).
+  // That choice is the reset's, and is not committed with the number the field showed before it.
+  const resetting = useFormResetting(rootRef)
   const [first] = useState(() => ({ value: current, country: chosen }))
   const disabled =
     useFormControl(rootRef, () => {

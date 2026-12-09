@@ -215,9 +215,8 @@ describe('a form reset', () => {
         'false',
       ]),
     )
-    // Radix puts back each box that changed, and the group reports each, the first value last.
-    expect(onChange).toHaveBeenCalledTimes(3)
-    expect(onChange).toHaveBeenLastCalledWith(['replies'])
+    // One change, whatever number of boxes changed.
+    expect(onChange.mock.calls).toEqual([[['replies']]])
     await vi.waitFor(() => expect(new FormData(form).getAll('notify')).toEqual(['replies']))
   })
 })
