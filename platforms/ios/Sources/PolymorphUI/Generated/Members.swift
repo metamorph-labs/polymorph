@@ -933,6 +933,7 @@ extension PMChoiceCard {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -946,6 +947,7 @@ extension PMChoiceCard {
       disabled: disabled,
       invalid: invalid,
       id: id,
+      name: name,
       ariaDescribedby: ariaDescribedby,
       ariaLabelledby: ariaLabelledby,
       ariaRequired: ariaRequired
@@ -964,6 +966,7 @@ extension PMChoiceCard {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -978,6 +981,7 @@ extension PMChoiceCard {
       disabled: disabled,
       invalid: invalid,
       id: id,
+      name: name,
       ariaDescribedby: ariaDescribedby,
       ariaLabelledby: ariaLabelledby,
       ariaRequired: ariaRequired
@@ -996,6 +1000,7 @@ extension PMChoiceCard {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -1009,6 +1014,7 @@ extension PMChoiceCard {
       disabled: disabled,
       invalid: invalid,
       id: id,
+      name: name,
       ariaDescribedby: ariaDescribedby,
       ariaLabelledby: ariaLabelledby,
       ariaRequired: ariaRequired
@@ -1027,6 +1033,7 @@ extension PMChoiceCard {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -1041,6 +1048,7 @@ extension PMChoiceCard {
       disabled: disabled,
       invalid: invalid,
       id: id,
+      name: name,
       ariaDescribedby: ariaDescribedby,
       ariaLabelledby: ariaLabelledby,
       ariaRequired: ariaRequired
@@ -4255,7 +4263,8 @@ extension PMSegmentedControl {
     defaultValue: String? = nil,
     onChange: (@MainActor (String) -> Void)? = nil,
     size: PMSegmentedControlSize? = nil,
-    disabled: Bool? = nil
+    disabled: Bool? = nil,
+    name: String? = nil
   ) {
     self.init(props: PMSegmentedControlProps(
       options: options,
@@ -4264,7 +4273,8 @@ extension PMSegmentedControl {
       defaultValue: defaultValue,
       onChange: onChange,
       size: size,
-      disabled: disabled
+      disabled: disabled,
+      name: name
     ))
   }
 }
@@ -5384,7 +5394,8 @@ extension PMToggleGroup {
     defaultValue: [String]? = nil,
     onChange: (@MainActor ([String]) -> Void)? = nil,
     size: PMToggleGroupSize? = nil,
-    disabled: Bool? = nil
+    disabled: Bool? = nil,
+    name: String? = nil
   ) {
     self.init(props: PMToggleGroupProps(
       options: options,
@@ -5393,7 +5404,8 @@ extension PMToggleGroup {
       defaultValue: defaultValue,
       onChange: onChange,
       size: size,
-      disabled: disabled
+      disabled: disabled,
+      name: name
     ))
   }
 }

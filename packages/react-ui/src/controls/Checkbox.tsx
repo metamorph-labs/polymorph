@@ -3,7 +3,13 @@
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox'
 import { useRef, useState } from 'react'
 
-import { type ControlKind, Icon, memberAttr, useAgentMember, useFormControl } from '@polymorph/react'
+import {
+  type ControlKind,
+  Icon,
+  memberAttr,
+  useAgentMember,
+  useFormControl,
+} from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/checkbox.module.css'
 
 /**

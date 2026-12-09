@@ -1532,6 +1532,11 @@ data class PMChoiceCardProps(
     val invalid: Boolean? = null,
     /** On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField. */
     val id: String? = null,
+    /**
+     * Posts the choice under this name: the chosen value in the single mode, or an empty string
+     * while nothing is chosen, and each chosen value, in options order, in the multiple mode.
+     */
+    val name: String? = null,
     val ariaDescribedby: String? = null,
     /** Wired by FormField, because the group's question is the field's label. */
     val ariaLabelledby: String? = null,
@@ -6133,6 +6138,8 @@ data class PMSegmentedControlProps(
     val size: PMSegmentedControlSize? = null,
     /** Disables the whole group. Use `disabled` in `options` for single options. */
     val disabled: Boolean? = null,
+    /** Posts the chosen option's `value` under this name, as a native radio group does. */
+    val name: String? = null,
 )
 
 /**
@@ -7528,6 +7535,11 @@ data class PMToggleGroupProps(
     val size: PMToggleGroupSize? = null,
     /** Disables the whole group. Use `disabled` in `options` for single options. */
     val disabled: Boolean? = null,
+    /**
+     * Posts each value that is on under this name, in options order, as a CheckboxGroup does. None
+     * on posts nothing.
+     */
+    val name: String? = null,
 )
 
 /**

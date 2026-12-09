@@ -180,9 +180,10 @@ export default describeMember({
     // The single mode's one tab stop.
     stop: 'chosen ?? options.find((option) => !(isDisabled || option.disabled === true))?.value',
     // A radio reports only a change, as Radix's group does. Only a form's reset chooses nothing,
-    // when the cards were drawn with nothing chosen, and it reports `null`, as Radix's does.
+    // when the cards were drawn with nothing chosen, and it reports `null`, as Radix's reset does
+    // in the React member. The event's type names a string, as React's `onChange` does.
     select:
-      "(next: string | undefined) => next !== chosen && ((singleMirror = next), emit('change', next ?? null), true)",
+      "(next: string | undefined) => next !== chosen && ((singleMirror = next), emit('change', (next ?? null) as string), true)",
     // Sets the multiple mode's checked values and reports them. The same values report nothing.
     commit:
       "(next: string[]) => next.length === checkedValues.length && next.every((each) => checkedValues.includes(each)) ? undefined : ((multipleMirror = next), emit('change', next))",

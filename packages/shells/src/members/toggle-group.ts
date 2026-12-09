@@ -59,7 +59,8 @@ export default describeMember({
     choose:
       '(chosen: readonly string[]) => commit(options.filter((option) => (isDisabled || option.disabled === true ? current.includes(option.value) : chosen.includes(option.value))).map((option) => option.value))',
     // The values a form posts, in options order.
-    posted: 'options.filter((option) => current.includes(option.value)).map((option) => option.value)',
+    posted:
+      'options.filter((option) => current.includes(option.value)).map((option) => option.value)',
   },
   // The spec's `agent` fence. The member holds the values while the caller does not, so a choice
   // goes through the same path as a person's press and reports `change`.

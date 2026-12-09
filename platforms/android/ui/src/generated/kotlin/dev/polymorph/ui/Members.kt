@@ -798,11 +798,12 @@ fun PMChoiceCard(
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Single, options = options, label = label, value = null, defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Single, options = options, label = label, value = null, defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -821,11 +822,12 @@ fun PMChoiceCard(
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Single, options = options, label = label, value = PMChoiceValue.Single(value), defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Single, options = options, label = label, value = PMChoiceValue.Single(value), defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -843,11 +845,12 @@ fun PMChoiceCard(
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Multiple, options = options, label = label, value = null, defaultValue = PMChoiceValue.Multiple(defaultValue), onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Multiple, options = options, label = label, value = null, defaultValue = PMChoiceValue.Multiple(defaultValue), onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -866,11 +869,12 @@ fun PMChoiceCard(
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Multiple, options = options, label = label, value = PMChoiceValue.Multiple(value), defaultValue = defaultValue?.let { PMChoiceValue.Multiple(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Multiple, options = options, label = label, value = PMChoiceValue.Multiple(value), defaultValue = defaultValue?.let { PMChoiceValue.Multiple(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, name = name, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -3023,8 +3027,9 @@ fun PMSegmentedControl(
     onChange: ((String) -> Unit)? = null,
     size: PMSegmentedControlSize? = null,
     disabled: Boolean? = null,
+    name: String? = null,
 ) {
-    PMSegmentedControl.Render(PMSegmentedControlProps(options = options, label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled))
+    PMSegmentedControl.Render(PMSegmentedControlProps(options = options, label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled, name = name))
 }
 
 /**
@@ -3800,8 +3805,9 @@ fun PMToggleGroup(
     onChange: ((List<String>) -> Unit)? = null,
     size: PMToggleGroupSize? = null,
     disabled: Boolean? = null,
+    name: String? = null,
 ) {
-    PMToggleGroup.Render(PMToggleGroupProps(options = options, label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled))
+    PMToggleGroup.Render(PMToggleGroupProps(options = options, label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled, name = name))
 }
 
 /**
