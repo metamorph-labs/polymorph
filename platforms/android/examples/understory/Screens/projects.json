@@ -1,0 +1,97 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ProjectsScreen",
+  "purpose": "The projects, each with what it holds and when it was last talked about, opening its page; a new project, and each project's acts on its menu.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./rows": ["ProjectRow", "ProjectsWords"]
+  },
+  "inputs": [
+    { "name": "words", "type": "ProjectsWords" },
+    { "name": "description", "type": "string" },
+    { "name": "onRetry", "type": "() => void" },
+    { "name": "refreshing", "type": "boolean" },
+    { "name": "onRefresh", "type": "() => void" },
+    { "name": "emptyState", "type": "EmptyStateProps" },
+    {
+      "name": "projects",
+      "type": "ProjectRow[]",
+      "doc": "Each project with its summary, its counts and its last conversation."
+    },
+    { "name": "onOpen", "type": "(projectId: string) => void" },
+    { "name": "onCreate", "type": "() => void" },
+    { "name": "deleteOpen", "type": "boolean" },
+    { "name": "onDeleteOpenChange", "type": "(open: boolean) => void" },
+    { "name": "deleteTitle", "type": "string" },
+    { "name": "onDelete", "type": "() => void" }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": { "$": "words.title" },
+      "description": { "$": "description" },
+      "onRetry": { "$": "onRetry" },
+      "refreshing": { "$": "refreshing" },
+      "onRefresh": { "$": "onRefresh" },
+      "emptyState": { "$": "emptyState" },
+      "actions": {
+        "component": "Button",
+        "props": { "label": { "$": "words.create" }, "icon": "add", "onClick": { "$": "onCreate" } }
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": { "label": { "$": "words.list" } },
+        "children": [
+          {
+            "$each": "projects",
+            "as": "project",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": { "$": "project.name" },
+                "description": { "$": "project.detail" },
+                "meta": { "$": "project.meta" },
+                "onSelect": { "$": "onOpen", "with": ["project.id"] },
+                "leading": { "component": "Icon", "props": { "name": { "$": "project.icon" } } },
+                "trailing": {
+                  "component": "Menu",
+                  "props": {
+                    "items": { "$": "project.menu" },
+                    "trigger": {
+                      "component": "Button",
+                      "props": {
+                        "label": { "$": "project.menuLabel" },
+                        "icon": "overflow",
+                        "iconOnly": true,
+                        "variant": "ghost",
+                        "tone": "neutral",
+                        "size": "sm"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "title": { "$": "deleteTitle" },
+          "description": { "$": "words.deleteBody" },
+          "confirmLabel": { "$": "words.deleteConfirm" },
+          "cancelLabel": { "$": "words.keep" },
+          "tone": "danger",
+          "open": { "$": "deleteOpen" },
+          "onOpenChange": { "$": "onDeleteOpenChange" },
+          "onConfirm": { "$": "onDelete" }
+        }
+      }
+    ]
+  }
+}

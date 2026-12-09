@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's mark: a sheet of notes with a line of data and a fern frond, from the sign-in picture, inside the adaptive icon's safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:strokeColor="#5B7FA6" android:strokeWidth="1.5" android:pathData="M37,30 L69,30 Q72,30 72,33 L72,77 Q72,80 69,80 L37,80 Q34,80 34,77 L34,33 Q34,30 37,30 Z" />
+    <path android:strokeColor="#2F5F94" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M40,38 L58,38" />
+    <path android:strokeColor="#A9BED5" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M40,46 L66,46 M40,51 L63,51 M40,56 L60,56" />
+    <path android:fillColor="#DCE8F5" android:pathData="M40,62 L66,62 L66,72 L40,72 Z" />
+    <path android:strokeColor="#2F6FD0" android:strokeWidth="1.6" android:strokeLineCap="round" android:pathData="M43,69 L48,65 L52,67 L57,63 L63,65" />
+    <path android:strokeColor="#2E8A63" android:strokeWidth="2.2" android:strokeLineCap="round" android:pathData="M76,84 Q76,66 66,58 M74,74 L79,71 M73,68 L68,66 M71,64 L75,60" />
+</vector>
