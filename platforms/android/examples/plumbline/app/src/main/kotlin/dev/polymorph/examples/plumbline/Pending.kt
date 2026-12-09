@@ -2,7 +2,6 @@ package dev.polymorph.examples.plumbline
 
 import androidx.compose.runtime.Composable
 
-@Composable fun ForecastRoute(store: PlumblineStore, state: AppState) {}
 @Composable fun AccountsRoute(store: PlumblineStore, state: AppState) {}
 @Composable fun TeamRoute(store: PlumblineStore, state: AppState) {}
 @Composable fun AccountRoute(store: PlumblineStore, state: AppState, id: String) {}

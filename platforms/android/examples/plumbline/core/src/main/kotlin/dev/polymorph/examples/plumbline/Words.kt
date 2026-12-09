@@ -486,7 +486,8 @@ object Words {
         const val MONTHS_LABEL = "The forecast for each month of the quarter"
         const val MONTHS_MEASURE = "Value"
         const val MONTHS_X = "Month"
-        fun monthsNote(quota: String) = "The line is a month’s share of quota, $quota."
+        const val MONTHS_QUOTA = "Monthly quota"
+        fun monthsNote(quota: String) = "The dashed line is a month’s share of quota, $quota."
         const val MONTHS_EMPTY = "Nothing closes in this quarter yet."
 
         const val HISTORY_TITLE = "Open pipeline, last 12 weeks"
