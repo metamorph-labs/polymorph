@@ -367,6 +367,39 @@
       XCTAssertLessThanOrEqual(link.accessibilityFrame.maxX, width + 0.5)
     }
 
+    /// An Input is never squeezed below its line: offered less height than its
+    /// text needs at the largest text size, it keeps its own height, so the
+    /// box a person taps holds the line UIKit draws.
+    func testAnInputOfferedTooLittleHeightKeepsItsLine() throws {
+      final class Boxes { var heights: [CGFloat] = [] }
+      let boxes = Boxes()
+      func input() -> some View {
+        PMInput(props: PMInputProps(placeholder: "you@example.com", type: .email))
+      }
+      let own = UIHostingController(
+        rootView: input().pmTheme(PMTheme.default).dynamicTypeSize(.accessibility5)
+      ).sizeThatFits(in: CGSize(width: 264, height: CGFloat.greatestFiniteMagnitude)).height
+      // The stack offers the field half of its 30 points first, the share a
+      // field less flexible than its neighbour gets.
+      let squeezed = VStack(spacing: 0) {
+        input()
+        Spacer(minLength: 0)
+      }
+      .frame(width: 264, height: 30, alignment: .top)
+      .backgroundPreferenceValue(PMTapBoxKey.self) { anchors in
+        GeometryReader { proxy in
+          Color.clear.onAppear { boxes.heights = anchors.map { proxy[$0].height } }
+        }
+      }
+      .pmTheme(PMTheme.default)
+      .dynamicTypeSize(.accessibility5)
+      let host = Host(squeezed, size: CGSize(width: 264, height: 200))
+      defer { host.close() }
+      XCTAssertGreaterThan(own, 44)
+      let box = try XCTUnwrap(boxes.heights.first)
+      XCTAssertEqual(box, own, accuracy: 0.5)
+    }
+
     /// A view hosted in a window, and the frames of its accessibility elements.
     @MainActor
     struct Host {

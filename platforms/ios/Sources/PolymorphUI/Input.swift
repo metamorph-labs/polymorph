@@ -111,6 +111,9 @@ struct PMInputCore: View {
     // The clear button fades in over the control duration (the `input.clear` binding).
     .animation(motion.easing.enter.animation(duration: motion.duration.control), value: showClear)
     .pmHitTarget()
+    // One line is the least the field is: a stack short of room never
+    // squeezes it below the line UIKit draws its text on.
+    .fixedSize(horizontal: false, vertical: true)
     // A tap in the frame focuses the field, as a click on the web's root does,
     // except on a button in it (the clear button, a trailing control), whose
     // tap is its own.
