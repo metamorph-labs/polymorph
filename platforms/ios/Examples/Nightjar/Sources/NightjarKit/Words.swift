@@ -813,6 +813,9 @@ public struct AlertsWords: Sendable {
   public let noneTitle = "No rules watch this environment"
   public let noneBody = "A rule pages someone when a service’s numbers stay wrong for a while."
   public let clear = "Clear filters"
+  public func results(_ shown: Int, _ total: Int) -> String {
+    "\(shown) of \(plural(total, "rule"))"
+  }
 }
 
 public struct RuleWords: Sendable {

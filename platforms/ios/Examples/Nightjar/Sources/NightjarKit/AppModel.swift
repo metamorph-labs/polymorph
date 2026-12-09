@@ -354,14 +354,14 @@ public final class AppModel {
     router.sheet = .newRule
   }
 
-  /// Opens a rule to edit, pushed on the tab shown.
-  public func editRule(_ id: String) {
+  /// Opens a rule to edit, pushed on the tab shown unless `push` is false.
+  public func editRule(_ id: String, push: Bool = true) {
     if let rule = store.rule(id) {
       ruleDraft = RuleDraft(rule)
       editing = id
       ruleTried = false
     }
-    router.open(.rule(id))
+    if push { router.open(.rule(id)) }
   }
 
   public func newToken() {
