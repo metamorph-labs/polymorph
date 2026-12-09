@@ -42,6 +42,7 @@ struct EntryScreen: View {
           tone: .secondary)
       },
       actions: {
+        if desk.forced == nil && desk.isLoaded("entry") {
         if desk.patient(entry.patientId) != nil {
           PMButton(
             label: Words.waiting.record, appearance: .outlineNeutral, icon: .user,
@@ -59,6 +60,7 @@ struct EntryScreen: View {
           trigger: {
             PMButton(label: Words.waiting.remove, appearance: .outlineDanger, icon: .delete)
           })
+        }
       }
     ) {
       PMStack(gap: .s6) {

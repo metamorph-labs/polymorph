@@ -132,7 +132,10 @@ struct RotaBanner: View {
         action: {
           PMButton(
             label: Words.shell.draftBannerAction, appearance: .ghostAccent, size: .sm,
-            onClick: { desk.router.show(.more, [.rota]) })
+            onClick: {
+              desk.rotaMonth = month
+              desk.router.show(.more, [.rota])
+            })
         })
     }
   }

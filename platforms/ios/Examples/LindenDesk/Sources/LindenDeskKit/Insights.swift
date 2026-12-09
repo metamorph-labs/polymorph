@@ -121,12 +121,14 @@ struct InsightsRoute: View {
     let format = desk.format
     let words = Words.insights.self
     let board = InsightsBoard(
-      diary: desk.diary, patients: desk.patients, today: desk.today, days: days,
+      diary: desk.shownDiary, patients: desk.patients, today: desk.today, days: days,
       clinicId: clinicId, firstDay: format.firstDay)
     let now = board.now
     let before = board.before
     return InsightsModel(
-      loadStatus: desk.shown(desk.isLoaded("insights") ? .ready : .loading),
+      // A dashboard has no empty state of its own: held empty, it draws a period with nothing in it.
+      loadStatus: desk.forced == .empty
+        ? .ready : desk.shown(desk.isLoaded("insights") ? .ready : .loading),
       words: InsightsWords(),
       description: words.description(
         words.rangeText(format.date(board.range.from), format.date(board.range.to)),

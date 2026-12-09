@@ -42,7 +42,7 @@ extension Words {
     static let publishConfirm = "Publish the rota"
     static let publishCancel = "Not yet"
     static func published(_ month: String) -> String { "The rota for \(month) is published" }
-    static let more = "More"
+    static let more = "More for this month"
     static let discard = "Discard changes"
     static func discardTitle(_ month: String) -> String { "Discard the changes to \(month)?" }
     static func discardBody(_ count: Int) -> String {

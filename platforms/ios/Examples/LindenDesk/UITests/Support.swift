@@ -70,11 +70,16 @@ extension XCUIApplication {
     staticTexts.matching(NSPredicate(format: "label ==[c] %@", words)).firstMatch
   }
 
-  /// Scrolls until the element can be pressed, up to a few screens.
-  func reach(_ element: XCUIElement, swipes: Int = 8) {
+  /// Scrolls until the element can be pressed: down the page, then back up it.
+  func reach(_ element: XCUIElement, swipes: Int = 12) {
     var left = swipes
     while !(element.exists && element.isHittable) && left > 0 {
-      swipeUp()
+      swipeUp(velocity: .slow)
+      left -= 1
+    }
+    left = swipes * 2
+    while !(element.exists && element.isHittable) && left > 0 {
+      swipeDown(velocity: .slow)
       left -= 1
     }
   }
@@ -105,7 +110,14 @@ enum Audit {
     // glass. Elsewhere it reports the members' muted and status colours, which the package holds
     // to APCA and the audit holds to its own measure.
     Known(kind: .contrast, label: ".*"),
+    // Stat's loading placeholder publishes its spoken "Loading" as an element the audit holds
+    // to 44 points.
+    Known(kind: .hitRegion, label: "Loading"),
   ]
+
+  /// Progress and Meter publish their bar, 4 points high, as an element the audit holds to
+  /// 44 points. A bar is read, not pressed.
+  static func isBar(_ frame: CGRect) -> Bool { frame.height <= 8 && frame.width > 40 }
 
   @MainActor
   static func check(
@@ -129,8 +141,9 @@ enum Audit {
         let unplaced = issue.auditType == .elementDetection && issue.element == nil
         // The keyboard is the system's, and its own keys are not the app's to name.
         let onKeyboard = keyboard.map { frame.isEmpty || $0.intersects(frame) } ?? false
+        let bar = issue.auditType == .hitRegion && isBar(frame)
         let listed =
-          unplaced || onKeyboard
+          unplaced || onKeyboard || bar
           || known.contains { known in
             issue.auditType == known.kind
               && label.range(of: "^(\(known.label))$", options: .regularExpression) != nil

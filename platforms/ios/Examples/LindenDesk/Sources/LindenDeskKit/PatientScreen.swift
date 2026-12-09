@@ -74,7 +74,7 @@ struct PatientScreen: View {
       loadStatus: desk.shown(status), onRetry: retry, title: patient.name,
       meta: { meta(patient) },
       actions: {
-        if desk.can.desk, leaving == nil {
+        if desk.can.desk, leaving == nil, status == .ready, desk.forced == nil {
           actions(patient)
         }
       }
@@ -120,7 +120,7 @@ struct PatientScreen: View {
     return PMInline(gap: .s2, align: .center) {
       PMMenu(
         trigger: {
-          PMButton(label: words.more, appearance: .ghostNeutral, icon: .overflow, iconOnly: true)
+          PMButton(label: words.more, appearance: .outlineNeutral, icon: .overflow, iconOnly: true)
         },
         items: [
           .item(

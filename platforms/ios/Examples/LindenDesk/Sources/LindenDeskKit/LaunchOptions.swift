@@ -26,6 +26,10 @@ struct LaunchOptions: Equatable, Sendable {
   var tour = false
   /// `en-GB` or `en-US`.
   var region: String?
+  /// The id of the visit, patient or waiting-list entry a record screen opens,
+  /// in place of the one chosen for it. An id nothing has opens the screen a
+  /// missing record draws.
+  var record: String?
 
   init(defaults: UserDefaults = .standard) {
     screen = defaults.string(forKey: "lindendesk.screen")
@@ -36,6 +40,7 @@ struct LaunchOptions: Equatable, Sendable {
     fresh = defaults.bool(forKey: "lindendesk.fresh")
     tour = defaults.bool(forKey: "lindendesk.tour")
     region = defaults.string(forKey: "lindendesk.region")
+    record = defaults.string(forKey: "lindendesk.record")
   }
 
   init(screen: String? = nil, account: String? = nil, state: String? = nil) {
@@ -69,15 +74,17 @@ struct LaunchOptions: Equatable, Sendable {
     switch screen {
     case "calendar": router.show(.calendar)
     case "patients": router.show(.patients)
-    case "patient": if let patient { router.show(.patients, [.patient(patient.id)]) }
+    case "patient":
+      if let id = record ?? patient?.id { router.show(.patients, [.patient(id)]) }
     case "intake":
       router.show(.patients)
       router.present(.intake(nil))
     case "book":
       router.present(.book)
     case "waitlist": router.show(.waitlist)
-    case "entry": if let entry = desk.waitlist.first { router.show(.waitlist, [.entry(entry.id)]) }
-    case "visit": if let visit { router.show(.today, [.visit(visit.id)]) }
+    case "entry":
+      if let id = record ?? desk.waitlist.first?.id { router.show(.waitlist, [.entry(id)]) }
+    case "visit": if let id = record ?? visit?.id { router.show(.today, [.visit(id)]) }
     case "more": router.show(.more)
     case "rota": router.show(.more, [.rota])
     case "clinics": router.show(.more, [.clinics])

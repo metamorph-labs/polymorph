@@ -104,6 +104,8 @@ public final class Desk {
   /// archetype's loading, empty and failed drawing can be seen. A launch sets it;
   /// a failed screen's retry clears it.
   var forced: PMLoadStatus?
+  /// The month the rota opens on next, when a notice sends the person to it.
+  var rotaMonth: String?
   /// The pages that have loaded once this session. A page's first visit waits a
   /// moment, as a request would, so its loading state is seen.
   private var loadedPages = Set<String>()

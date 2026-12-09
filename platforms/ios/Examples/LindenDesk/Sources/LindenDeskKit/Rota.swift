@@ -192,6 +192,12 @@ struct RotaScreen: View {
       }
     }
     .task { await desk.load("rota") }
+    .onChange(of: desk.rotaMonth, initial: true) {
+      if let month = desk.rotaMonth {
+        chosenMonth = month
+        desk.rotaMonth = nil
+      }
+    }
   }
 
   // MARK: The page's controls

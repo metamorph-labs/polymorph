@@ -67,7 +67,12 @@ struct VisitScreen: View {
           PMInline(gap: .s2) { CalendarStatus(visit: visit, now: desk.now) }
         }
       },
-      actions: { actions(visit, rights: rights, restorable: restorable) }
+      actions: {
+        // A visit that has not loaded offers nothing to do to it.
+        if desk.forced == nil && desk.isLoaded("visit") {
+          actions(visit, rights: rights, restorable: restorable)
+        }
+      }
     ) {
       PMStack(gap: .s6) {
         if late >= 5, let patient {

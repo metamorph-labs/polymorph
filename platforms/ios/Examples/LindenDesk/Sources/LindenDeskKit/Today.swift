@@ -79,16 +79,24 @@ enum TodayGroup: String {
 }
 
 extension Desk {
+  /// The diary a dashboard reads: the desk's, or one with no visits and no
+  /// shifts while every data screen is held empty.
+  var shownDiary: Diary {
+    guard forced == .empty else { return diary }
+    return Diary(clinics: clinics, services: services, staff: staff, appointments: [], shifts: [])
+  }
+
   /// Everything Today shows, for the person signed in.
   func todayModel(groupBy: TodayGroup) -> TodayModel {
     let words = Words.today.self
+    let diary = shownDiary
     let practitioner = me?.role == .practitioner
     let clinic = clinic(clinicId)
     let open = clinic.map { Schedule.hours($0, on: today) != nil } ?? false
 
     let columns: [(clinicId: String, column: DayColumn)]
     if practitioner, let me {
-      let ownClinics = Schedule.published(shifts)
+      let ownClinics = Schedule.published(diary.shifts)
         .filter { $0.staffId == me.id && $0.day == today && $0.kind == .shift }
         .map(\.clinicId)
       columns = ownClinics.flatMap { id in
@@ -142,10 +150,11 @@ extension Desk {
       practitioner
       ? (columns.isEmpty ? .noVisits : .columns)
       : !open ? .closed : columns.isEmpty ? .noStaff : .columns
-    let waiters = can.desk ? Array(waitRows(at: clinicId).prefix(4)) : []
+    let waiters = can.desk && forced != .empty ? Array(waitRows(at: clinicId).prefix(4)) : []
 
     return TodayModel(
-      loadStatus: shown(isLoaded("today") ? .ready : .loading),
+      // A dashboard has no empty state of its own: held empty, it draws a day with nothing in it.
+      loadStatus: forced == .empty ? .ready : shown(isLoaded("today") ? .ready : .loading),
       words: TodayWords(),
       title: words.greeting(part, Format.firstName(me?.name ?? "")),
       description: practitioner

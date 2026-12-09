@@ -58,7 +58,7 @@ extension Words {
     static let registered = "Registered"
     static let book = "Book a visit"
     static let edit = "Edit details"
-    static let more = "More"
+    static let more = "More for this patient"
     static let delete = "Delete patient"
     static func deleteTitle(_ name: String) -> String { "Delete \(name)?" }
     static func deleteBody(_ visits: Int) -> String {
