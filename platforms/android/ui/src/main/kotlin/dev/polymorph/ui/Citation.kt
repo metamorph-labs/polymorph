@@ -15,8 +15,9 @@
 // with `source.href` in place of the handler, so the app's router takes it.
 //
 // The mark's touch area is a slot the hit target square (`pmHitTarget`), the
-// mark at its top start, where the web's mark sits after its sentence: a
-// touch area must be the mark's own, so marks set one after another are a
+// mark at its start and centred on it, so a line that centres the slot on its
+// words, as RichTextContent sets what an app draws, centres the mark on them:
+// a touch area must be the mark's own, so marks set one after another are a
 // hit target apart. Set in a paragraph as inline content, the mark has the
 // size of its place in the line, and Compose extends its touch area to the
 // hit target over the words around it; Markdown keeps room for that area
@@ -101,7 +102,7 @@ object PMCitation : PMCitationRendering {
                         }
                     }
                 }
-                .pmHitTarget(alignment = Alignment.TopStart)
+                .pmHitTarget(alignment = Alignment.CenterStart)
                 .padding(start = space.s1),
         ) {
             Box(

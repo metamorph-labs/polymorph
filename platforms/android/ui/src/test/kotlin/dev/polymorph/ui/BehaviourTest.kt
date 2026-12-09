@@ -3016,6 +3016,33 @@ class BehaviourTest {
     }
 
     /**
+     * Citation drawn by an app in RichTextContent: the line centres the mark's touch slot on its
+     * words, and the mark is drawn at the slot's centre, so it sits on its sentence's line and
+     * not half a hit target above it.
+     */
+    @Test
+    fun aCitationInRichTextSitsOnItsLine() = runDesktopComposeUiTest(PHONE_WIDTH, PHONE_HEIGHT) {
+        setContent {
+            Scene {
+                PMRichTextContent(
+                    entity = { entity ->
+                        if (entity.kind == "user") PMCitation(index = 1.0, source = PMCitationSource(title = entity.label, href = "https://docs.example.com"))
+                    },
+                    value = RichTextContentStates.entities,
+                )
+            }
+        }
+        waitForIdle()
+        val slot = onNode(member("Citation")).fetchSemanticsNode()
+        val pixels = captureToImage(slot).toPixelMap()
+        val fill = pixels[0, 0]
+        val rows = (0 until pixels.height).filter { y -> (0 until pixels.width).any { x -> pixels[x, y] != fill } }
+        assertTrue(rows.isNotEmpty(), "no mark is drawn")
+        val centre = (rows.first() + rows.last() + 1) / 2f
+        assertEquals(pixels.height / 2f, centre, 1.5f, "the mark is not on its line")
+    }
+
+    /**
      * A Switch that is off draws its track's edge in `border.field` at rest (`switch.md`), as
      * Checkbox's box and Radio's circle draw theirs and as the web and SwiftUI draw the track: the
      * control edge the contrast law holds at 3:1. `border.strong` is the edge under a press.
