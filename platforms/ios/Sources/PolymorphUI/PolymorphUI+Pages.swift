@@ -187,6 +187,47 @@ extension EnvironmentValues {
   }
 }
 
+private struct PMScrollViewportKey: EnvironmentKey {
+  static let defaultValue: CGFloat? = nil
+}
+
+extension EnvironmentValues {
+  /// The height of the scroll view around a member, where the region that
+  /// scrolls gives a member that fills its box that height (MasterDetailPage's
+  /// detail); `nil` elsewhere. A LogView takes it where it is offered no
+  /// height of its own (`PMFillsViewport`).
+  var pmScrollViewport: CGFloat? {
+    get { self[PMScrollViewportKey.self] }
+    set { self[PMScrollViewportKey.self] = newValue }
+  }
+}
+
+/// A member that fills the box it is given, laid out in a box: the height it
+/// is offered, or `viewport` where it is offered none, as inside a scroll
+/// view, and its own height where there is no viewport either.
+struct PMFillsViewport: Layout {
+  let viewport: CGFloat?
+
+  private func height(_ proposal: ProposedViewSize) -> CGFloat? {
+    if let offered = proposal.height, offered.isFinite { return offered }
+    return viewport
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let child = subviews.first else { return .zero }
+    let size = child.sizeThatFits(ProposedViewSize(width: proposal.width, height: height(proposal)))
+    return CGSize(width: size.width, height: height(proposal) ?? size.height)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews.first?.place(
+      at: bounds.origin, anchor: .topLeading,
+      proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
+  }
+}
+
 // MARK: - The page body's two regions, the narrow step, the transitions
 
 /// A page body of two regions, a main one and a side one, side by side from

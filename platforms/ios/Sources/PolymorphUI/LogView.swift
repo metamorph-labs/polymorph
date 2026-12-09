@@ -5,7 +5,8 @@
 // inside a `border.subtle` hairline at `radius.md`, the lines `space.2` from
 // its top and bottom. The lines are a lazy stack, so a line that arrives lays
 // out itself and the ones on screen. In a container with no height of its own
-// the log grows with its lines.
+// the log grows with its lines, except in MasterDetailPage's detail, which
+// gives it the detail's height.
 //
 // A line is a marker cell `space.6` wide, its time, and its text, each
 // `space.3` in from the cell before it. A level is never colour alone: its icon
@@ -49,6 +50,7 @@ import SwiftUI
 public struct PMLogView: PMLogViewRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.pmPageScrolls) private var scrolls
+  @Environment(\.pmScrollViewport) private var viewport
   /// The reader has scrolled up out of the follow: the web's `data-state="detached"`.
   @State private var detached = false
   @State private var follow = PMFollow("log-view")
@@ -64,9 +66,24 @@ public struct PMLogView: PMLogViewRendering {
     let streaming = props.streaming ?? false
     let wrap = props.wrap ?? true
     let messages = props.messages ?? PMStrings.logViewMessages
-    let shape = RoundedRectangle(cornerRadius: theme.radius.md)
 
-    ScrollViewReader { proxy in
+    // Offered no height, in MasterDetailPage's detail, the log takes the
+    // detail's height (`pmScrollViewport`); elsewhere it grows with its lines.
+    PMFillsViewport(viewport: viewport) {
+      log(wrap: wrap, streaming: streaming, messages: messages)
+    }
+    // A log with no lines is one element of its own, because UIKit publishes
+    // no container that holds nothing a reader can reach.
+    .accessibilityElement(children: props.lines.isEmpty ? .ignore : .contain)
+    .accessibilityLabel(Text(props.label))
+    .accessibilityAddTraits(streaming ? .updatesFrequently : [])
+    .pmMember("LogView", attributes(streaming: streaming, wrap: wrap))
+  }
+
+  /// The lines in their surface, with the jump control while the reader is detached.
+  private func log(wrap: Bool, streaming: Bool, messages: PMLogViewMessages) -> some View {
+    let shape = RoundedRectangle(cornerRadius: theme.radius.md)
+    return ScrollViewReader { proxy in
       region(proxy, wrap: wrap, streaming: streaming, messages: messages)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(theme.colors.bgSubtle.color, in: shape)
@@ -87,12 +104,6 @@ public struct PMLogView: PMLogViewRendering {
           }
         }
     }
-    // A log with no lines is one element of its own, because UIKit publishes
-    // no container that holds nothing a reader can reach.
-    .accessibilityElement(children: props.lines.isEmpty ? .ignore : .contain)
-    .accessibilityLabel(Text(props.label))
-    .accessibilityAddTraits(streaming ? .updatesFrequently : [])
-    .pmMember("LogView", attributes(streaming: streaming, wrap: wrap))
   }
 
   /// The lines in their scroll region, or at rest where scrolling is off.

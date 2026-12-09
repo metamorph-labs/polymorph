@@ -151,7 +151,7 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
           PMPageBack(label: props.backLabel, onBack: props.onBack)
             .modifier(PMMasterDetailSpoken(spoken: $backSpoken))
             .padding(.bottom, theme.defaultDensity.space.s3)
-          scrolling(detail)
+          scrolling(detail, viewport: true)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(theme.colors.bgApp.color)
@@ -185,7 +185,7 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
   @ViewBuilder
   private var detailPane: some View {
     if let detail = props.detail {
-      scrolling(detail)
+      scrolling(detail, viewport: true)
     } else {
       PMEmptyState(props: props.emptyState)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -196,13 +196,23 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
   /// refresh, or at rest where the harness draws no scroll view: from its
   /// top, cut at the pane's end, as the scroll view shows it before it
   /// scrolls.
+  ///
+  /// The detail's scroll view gives a member in it that fills its box, a
+  /// LogView, its own height (`pmScrollViewport`), as the web's detail gives
+  /// a child its block size, so the log scrolls itself and opens at its end.
   @ViewBuilder
-  private func scrolling(_ content: PMContent) -> some View {
+  private func scrolling(_ content: PMContent, viewport: Bool = false) -> some View {
     let column = VStack(alignment: .leading, spacing: 0) { content }
       .frame(maxWidth: .infinity, alignment: .topLeading)
     if scrolls {
-      ScrollView { column.pmPageScrollContent() }
+      GeometryReader { proxy in
+        ScrollView {
+          column
+            .environment(\.pmScrollViewport, viewport ? proxy.size.height : nil)
+            .pmPageScrollContent()
+        }
         .modifier(PMPageRefreshable(refresh: refresh))
+      }
     } else {
       column
         .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)

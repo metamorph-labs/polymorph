@@ -84,6 +84,25 @@
       XCTAssertNil(wide.element(role: .button, named: "All tickets"), "the split draws a way back")
     }
 
+    /// On a phone the detail scrolls, and it gives a LogView in it the
+    /// detail's height (`log-view.md`), so the log is a box that scrolls
+    /// itself rather than growing with its lines.
+    func testANarrowPagesLogDetailTakesTheDetailsHeight() throws {
+      let lines = (0..<300).map { PMLogLine(id: "\($0)", text: "Line \($0)") }
+      let scene = Scene(
+        PMMasterDetailPage(
+          props: PMMasterDetailPageProps(
+            loadStatus: .ready, title: "Logs", list: AnyView(Text(verbatim: "Streams")),
+            listLabel: "Streams", emptyState: PMEmptyStateProps(title: "Nothing picked"),
+            backLabel: "All streams", onBack: {},
+            detail: AnyView(PMLogView(props: PMLogViewProps(label: "api", lines: lines))))),
+        size: CGSize(width: 360, height: 600))
+      defer { scene.close() }
+      let log = try XCTUnwrap(scene.element(named: "api").map(frame))
+      XCTAssertGreaterThan(log.height, 200, "the log has no height")
+      XCTAssertLessThan(log.height, 600, "the log grows with its lines")
+    }
+
     /// A list wider than the page column does not widen the page: the title
     /// keeps the column's leading inset.
     func testAListWiderThanTheColumnLeavesTheTitleInPlace() throws {
