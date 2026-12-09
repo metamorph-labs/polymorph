@@ -1,0 +1,130 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInScreen",
+  "purpose": "Brindle's sign-in: choose one of the three stand-in accounts and open the wiki as that person.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["ChoiceCardOption"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "accountsLabel",
+      "type": "string"
+    },
+    {
+      "name": "accounts",
+      "type": "ChoiceCardOption[]",
+      "doc": "The stand-in accounts, each with what the person's account holds as its description."
+    },
+    {
+      "name": "account",
+      "type": "string",
+      "doc": "The account chosen, the first until another is."
+    },
+    {
+      "name": "onAccountChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "continueLabel",
+      "type": "string",
+      "doc": "Opens the wiki as the chosen person."
+    },
+    {
+      "name": "onContinue",
+      "type": "() => void",
+      "doc": "Signs in as the chosen account."
+    },
+    {
+      "name": "footer",
+      "type": "string"
+    },
+    {
+      "name": "art",
+      "type": "string",
+      "doc": "The address of the picture of pages in a tree."
+    },
+    {
+      "name": "artAlt",
+      "type": "string"
+    }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onSubmit": {
+        "$": "onContinue"
+      },
+      "illustration": {
+        "component": "Image",
+        "props": {
+          "src": {
+            "$": "art"
+          },
+          "alt": {
+            "$": "artAlt"
+          },
+          "aspectRatio": 0.8,
+          "fit": "cover"
+        }
+      },
+      "footer": {
+        "component": "Text",
+        "props": {
+          "size": "sm",
+          "tone": "secondary"
+        },
+        "children": [
+          {
+            "$": "footer"
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "ChoiceCard",
+        "props": {
+          "mode": "single",
+          "label": {
+            "$": "accountsLabel"
+          },
+          "options": {
+            "$": "accounts"
+          },
+          "value": {
+            "$": "account"
+          },
+          "onChange": {
+            "$": "onAccountChange"
+          }
+        }
+      },
+      {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "type": "submit",
+          "label": {
+            "$": "continueLabel"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "NewPageScreen",
+  "purpose": "A new page: the template it starts from, its space, the page it sits under and its title, before it is written.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["ChoiceCardOption", "SelectOption", "SelectOptionGroup", "TreeItem"],
+    "./rows": ["NewPageWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "NewPageWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "templates",
+      "type": "ChoiceCardOption[]"
+    },
+    {
+      "name": "template",
+      "type": "string"
+    },
+    {
+      "name": "onTemplateChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "space",
+      "type": "string"
+    },
+    {
+      "name": "spaceOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onSpaceChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "parents",
+      "type": "TreeItem[]",
+      "doc": "The live pages of the space picked, as a tree."
+    },
+    {
+      "name": "parent",
+      "type": "string | null"
+    },
+    {
+      "name": "parentLabel",
+      "type": "string"
+    },
+    {
+      "name": "onParentChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "titleError",
+      "type": "string | null"
+    },
+    {
+      "name": "onTitleChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Keeps the new page as a draft and opens it to write."
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "backLabel": {
+        "$": "backLabel"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "type": "submit",
+          "label": {
+            "$": "words.submit"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "words.titleField"
+          },
+          "error": {
+            "$": "titleError"
+          },
+          "required": true
+        },
+        "children": [
+          {
+            "component": "Input",
+            "props": {
+              "value": {
+                "$": "title"
+              },
+              "onChange": {
+                "$": "onTitleChange"
+              },
+              "placeholder": {
+                "$": "words.titlePlaceholder"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "ChoiceCard",
+        "props": {
+          "mode": "single",
+          "label": {
+            "$": "words.template"
+          },
+          "options": {
+            "$": "templates"
+          },
+          "value": {
+            "$": "template"
+          },
+          "onChange": {
+            "$": "onTemplateChange"
+          }
+        }
+      },
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "words.space"
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "options": {
+                "$": "spaceOptions"
+              },
+              "value": {
+                "$": "space"
+              },
+              "onChange": {
+                "$": "onSpaceChange"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "words.parent"
+          },
+          "description": {
+            "$": "words.parentHelp"
+          }
+        },
+        "children": [
+          {
+            "component": "TreeSelect",
+            "props": {
+              "label": {
+                "$": "words.parent"
+              },
+              "items": {
+                "$": "parents"
+              },
+              "value": {
+                "$": "parent"
+              },
+              "valueLabel": {
+                "$": "parentLabel"
+              },
+              "emptyOption": {
+                "$": "words.top"
+              },
+              "onChange": {
+                "$": "onParentChange"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
