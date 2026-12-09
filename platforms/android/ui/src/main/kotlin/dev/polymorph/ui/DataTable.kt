@@ -362,11 +362,13 @@ object PMDataTable : PMDataTableRendering {
             Column {
                 if (sortable.isNotEmpty() || props.selection != null) {
                     // The header's Checkbox over the rows' Checkboxes, and the
-                    // sort bar over the rows' text.
+                    // sort bar over the rows' text. Both are a hit target tall
+                    // and sit at the top, so when the sort buttons wrap onto a
+                    // second line the Checkbox stays beside the first.
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(space.s3),
-                        verticalAlignment = Alignment.CenterVertically,
+                        verticalAlignment = Alignment.Top,
                     ) {
                         if (props.selection != null) Box(Modifier.width(mark), contentAlignment = Alignment.Center) { SelectAll() }
                         if (props.rowDetail != null) Box(Modifier.width(mark))
@@ -428,7 +430,10 @@ object PMDataTable : PMDataTableRendering {
                                         ) {
                                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(space.s2)) {
                                                 first?.let { Cell(it, row) }
-                                                if (rest.isNotEmpty()) Terms(rest, row)
+                                                // A text cell with nothing in it has no term: a label over
+                                                // an empty value reads as a value the row forgot.
+                                                val filled = rest.filter { it.cell != null || it.value(row).isNotBlank() }
+                                                if (filled.isNotEmpty()) Terms(filled, row)
                                             }
                                             if (props.onRowClick != null) {
                                                 PMIconView(PMIconRole.Next, PMControlSize.Sm, tint = theme.colors.textMuted.color)

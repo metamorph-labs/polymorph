@@ -7,7 +7,8 @@
 // The stat row takes data, not composables: each `PMStatProps` is a Stat in a
 // Card, in equal tracks, all of them from 44rem and two below it, because a
 // stat's figure steps down to fit a half-width card, with the page gutter
-// between them rather than a space step. The body is the primary region and
+// between them rather than a space step. Where a half-width card is narrower
+// than a stat's longest word at the reader's font scale, one to a row. The body is the primary region and
 // the secondary one at 2 to 1 from a 44rem body, stacked below it with the
 // secondary second (`PMPageRegions`); with no secondary the primary takes the
 // width. Each region is a column of the app's panels at the page gutter.
@@ -37,6 +38,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.toUpperCase
+import androidx.compose.ui.unit.dp
 
 object PMDashboard : PMDashboardRendering {
     /** The stat row's least count, the spec's, drawn while loading an empty row. */
@@ -63,7 +69,13 @@ object PMDashboard : PMDashboardRendering {
             when (status) {
                 PMLoadStatus.Ready, PMLoadStatus.Empty -> {
                     if (stats.isNotEmpty()) {
-                        PMGridLayout(ceiling = stats.size, gap = space.s6, align = PMCrossAlign.Stretch, floor = 2) {
+                        PMGridLayout(
+                            ceiling = stats.size,
+                            gap = space.s6,
+                            align = PMCrossAlign.Stretch,
+                            floor = 2,
+                            least = leastTrack(stats),
+                        ) {
                             for (stat in stats) PMCard { PMStat.Render(stat) }
                         }
                     }
@@ -86,6 +98,26 @@ object PMDashboard : PMDashboardRendering {
                 is PMLoadStatus.Failed -> PMPageFailure(status.message, props.onRetry)
             }
         }
+    }
+
+    /**
+     * The narrowest card a stat's words fit, in pixels: its label's longest word in the
+     * overline and its description's in `text.xs`, at the reader's font scale, inside the
+     * card's inset. Two stats to a row hold only while each card is that wide, so at a large
+     * font scale the row drops to one column rather than break a word inside itself.
+     */
+    @Composable
+    private fun leastTrack(stats: List<PMStatProps>): Int {
+        val theme = PM.theme
+        val measurer = rememberTextMeasurer()
+        val style = theme.text.xs.textStyle
+        val inset = with(LocalDensity.current) { theme.defaultDensity.inset.surface.dp.roundToPx() }
+        val locale = LocaleList.current
+        val words = stats.flatMap { stat ->
+            stat.label.toUpperCase(locale).split(' ') + (stat.description?.split(' ') ?: emptyList())
+        }
+        val widest = words.filter { it.isNotEmpty() }.maxOfOrNull { measurer.measure(it, style, maxLines = 1).size.width } ?: 0
+        return widest + inset * 2
     }
 
     /** A named region: a Card whose `title` is the panel's, drawn in the section-heading recipe as a level-2 heading. */

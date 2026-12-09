@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
@@ -407,6 +408,32 @@ class PageBehaviourTest {
                 )
             }
         }
+    }
+
+    /**
+     * MasterDetailPage on a phone with a LogView as the detail: the log takes the detail's
+     * height and scrolls itself, so it opens at its newest line, as the web's does, where it
+     * used to grow with its lines and open at the oldest.
+     */
+    @Test
+    fun aNarrowPagesLogDetailOpensAtItsNewestLine() = runComposeUiTest {
+        setContent {
+            Phone {
+                PMMasterDetailPage(
+                    loadStatus = PMLoadStatus.Ready,
+                    backLabel = "All streams",
+                    detail = { PMLogView(label = "Gateway log", lines = List(300) { PMLogLine(id = "l$it", text = "line $it") }) },
+                    emptyState = PMEmptyStateProps(title = "No stream selected"),
+                    list = { Text("The streams.") },
+                    listLabel = "Streams",
+                    onBack = {},
+                    title = "Logs",
+                )
+            }
+        }
+        waitForIdle()
+        onNode(hasText("line 299")).assertIsDisplayed()
+        assertTrue(onAllNodes(hasText("line 0")).fetchSemanticsNodes().isEmpty(), "the log opens at its oldest line")
     }
 
     /**

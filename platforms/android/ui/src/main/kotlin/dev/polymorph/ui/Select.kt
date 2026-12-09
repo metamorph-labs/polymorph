@@ -6,6 +6,7 @@
 // changes nothing. The menu is drawn inside the Material bridge, and its
 // surface is the overlay recipe: `bg.overlay`, `radius.surface`, a
 // `border.subtle` hairline and `inset.list` across, at no Material elevation.
+// The menu is at least the trigger's width and widens to its longest option.
 // Material's menu is a popup sized to its content, which clips a shadow drawn
 // outside it, so the menu has no `shadow-transient`: its hairline is its edge.
 //
@@ -45,6 +46,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -98,6 +103,7 @@ object PMSelect : PMSelectRendering {
         val report = LocalPMFieldReport.current
         SideEffect { report?.invoke(PMFieldControl(disabled = disabled)) }
         val interaction = remember { MutableInteractionSource() }
+        var anchor by remember { mutableIntStateOf(0) }
         val hovered by interaction.collectIsHoveredAsState()
         val focused by interaction.collectIsFocusedAsState()
         val attributes = buildMap {
@@ -136,6 +142,7 @@ object PMSelect : PMSelectRendering {
                             if (disabled) disabled()
                         }
                         .fillMaxWidth()
+                        .onSizeChanged { anchor = it.width }
                         .pmHitTarget()
                         .pmFieldBox(invalid = invalid, disabled = disabled, readOnly = false, focused = focused, hovered = hovered, held = open)
                         .heightIn(min = metrics.height)
@@ -160,6 +167,9 @@ object PMSelect : PMSelectRendering {
                 ExposedDropdownMenu(
                     expanded = open,
                     onDismissRequest = { open = false },
+                    // At least the trigger's width and as wide as its longest option, as
+                    // the web's popper is, so a small trigger does not cut the options.
+                    matchAnchorWidth = false,
                     shape = theme.rounded(theme.radius.surface),
                     containerColor = colors.bgOverlay.color,
                     tonalElevation = 0.dp,
@@ -167,7 +177,9 @@ object PMSelect : PMSelectRendering {
                     border = BorderStroke(PMGeometry.hairline, colors.borderSubtle.color),
                 ) {
                     Column(
-                        Modifier.padding(horizontal = theme.defaultDensity.inset.list.dp),
+                        Modifier
+                            .widthIn(min = with(LocalDensity.current) { anchor.toDp() })
+                            .padding(horizontal = theme.defaultDensity.inset.list.dp),
                         verticalArrangement = Arrangement.spacedBy(theme.defaultDensity.spacing.s1),
                     ) {
                         props.emptyOption?.let { empty ->

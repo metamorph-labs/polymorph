@@ -12,7 +12,7 @@
 // takes the width it is offered and the labels truncate, with the Large Content
 // Viewer for the whole label. A segment is its icon and its label at the size's
 // type step and padding, `text.secondary`, `text.primary` under the pointer;
-// the chosen one is a raised chip, `bg.surface` with the control shadow and
+// the chosen one is a raised chip, `bg.raised` with the control shadow and
 // `radius.sm`, inset half `space-2` on every side, its text `text.primary`. The
 // chip is the selection's second channel, so no accent is needed. A disabled
 // segment is `text.disabled`; a chosen disabled one keeps its chip, without the
@@ -173,7 +173,7 @@ private struct PMSegment<Label: View>: View {
       .frame(maxWidth: .infinity, minHeight: metrics.height)
       .background {
         if checked {
-          chip.fill(colors.bgSurface.color)
+          chip.fill(colors.bgRaised.color)
             .pmShadow(enabled ? theme.shadows.control : PMShadow(layers: []))
             .padding(inset)
             .matchedGeometryEffect(id: "chip", in: chipNamespace)

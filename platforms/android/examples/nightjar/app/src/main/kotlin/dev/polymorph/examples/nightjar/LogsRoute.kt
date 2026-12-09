@@ -14,14 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import dev.polymorph.ui.PMBadge
-import dev.polymorph.ui.PMBespoke
 import dev.polymorph.ui.PMBadgeTone
 import dev.polymorph.ui.PMBadgeVariant
 import dev.polymorph.ui.PMButton
@@ -46,24 +39,6 @@ import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
 
 private const val ALL = "all"
-
-/** The share of the window's height the log takes on a phone, where the detail pane scrolls. */
-private const val TAIL_SHARE = 0.5f
-
-/**
- * The log in a box of its own height. On a phone MasterDetailPage's detail pane scrolls, so a
- * LogView in it has no height of its own, grows with its lines and starts at the oldest of
- * them: a tail of 1,500 lines would open ten minutes back. The box gives the log a height, so
- * it fills it, starts at the newest line and follows the tail, as the web's does.
- */
-@Composable
-private fun Tail(content: @Composable () -> Unit) {
-    PMBespoke(reason = "LogView needs a height of its own inside MasterDetailPage's scrolling detail pane on a phone, or it opens at the oldest line") {
-        val window = LocalWindowInfo.current.containerSize.height
-        val height = with(LocalDensity.current) { (window * TAIL_SHARE).toDp() }
-        Box(Modifier.fillMaxWidth().height(height)) { content() }
-    }
-}
 
 /** A stream's error count as a badge, or nothing when it has none. */
 private fun errors(count: Int): (@Composable () -> Unit)? =
@@ -184,7 +159,6 @@ fun LogsRoute(app: Nightjar) {
                             action = { PMButton(label = Words.Logs.CLEAR, appearance = PMButtonAppearance.SoftAccent, onClick = { setFilter { LogFilter() } }) },
                         )
                     } else {
-                        Tail {
                         PMLogView(
                             label = Words.Logs.logLabel(streamName),
                             lines = shown.map { entry ->
@@ -200,7 +174,6 @@ fun LogsRoute(app: Nightjar) {
                             wrap = state.settings.wrapLogs,
                             messages = logMessages,
                         )
-                        }
                     }
                 }
             }

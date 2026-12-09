@@ -29,8 +29,10 @@ package dev.polymorph.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -95,7 +97,7 @@ object PMSplitButton : PMSplitButtonRendering {
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    seam?.let { PMRule(it, Modifier.height(metrics.height), vertical = true) }
+                    seam?.let { color -> Line(metrics) { PMRule(color, Modifier.matchParentSize(), vertical = true) } }
                 }
                 PMButtonFrame(
                     appearance = appearance,
@@ -107,7 +109,7 @@ object PMSplitButton : PMSplitButtonRendering {
                     corners = PMButtonCorners.End,
                     held = open,
                     hitWidth = false,
-                ) { text -> PMIconView(PMIconRole.Expand, size, tint = text) }
+                ) { text -> Line(metrics) { PMIconView(PMIconRole.Expand, size, tint = text) } }
             }
             PMMenuPresentation(
                 open = open,
@@ -118,6 +120,23 @@ object PMSplitButton : PMSplitButtonRendering {
                 close = { open = false },
                 align = PMAnchorAlign.End,
             )
+        }
+    }
+
+    /**
+     * `content` as tall as one line of the label at the reader's font scale: the chevron half
+     * and the seam take the primary half's height, which grows with its label's text, where
+     * a chevron alone kept the size's height and was shorter than the half beside it.
+     */
+    @Composable
+    private fun Line(metrics: PMControlMetrics, content: @Composable BoxScope.() -> Unit) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                text = "",
+                style = metrics.text.textStyle,
+                modifier = Modifier.width(PMGeometry.hairline).heightIn(min = metrics.height),
+            )
+            content()
         }
     }
 

@@ -336,7 +336,9 @@ object PMBarChart : PMBarChartRendering {
         val style = PMChartTooltipStyle.of(props.tooltip)
         val format = props.y?.format
         val announcement = if (active) model.announcement(view, format, text, messages.noData, notes) else ""
-        val identity = mapOf("orientation" to (props.orientation ?: PMBarChartOrientation.Vertical).value, "mode" to model.drawn)
+        val horizontal = props.orientation == PMBarChartOrientation.Horizontal
+        val identity = mapOf("orientation" to (props.orientation ?: PMBarChartOrientation.Vertical).value, "mode" to model.drawn) +
+            (if (horizontal && props.data.isNotEmpty()) mapOf("rows" to props.data.size.toString()) else emptyMap())
 
         fun activate() {
             val onSelect = props.onSelect ?: return
@@ -353,6 +355,7 @@ object PMBarChart : PMBarChartRendering {
             twin = model.twin,
             messages = messages,
             announcement = announcement.ifEmpty { null },
+            rows = if (horizontal) model.categories.size else 0,
             legend = if (model.painted.size >= 2) {
                 {
                     PMChartLegend(model.painted, PMChartKeyShape.Rect, model.lineKeys.toSet(), hiddenSeries) { key ->

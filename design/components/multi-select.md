@@ -136,7 +136,9 @@ prop, in the same element as the count (TagInput's one-sentence rule).
 | mint row *(`allowCustom`)* | the option recipe unchanged, with `data-mint` on the row. The check column holds Icon `add` `--pm-text-muted` (an offer, not a choice, so never the check's accent), label `Add "{text}"` `--pm-text-primary`. Last in the list; navigated and highlighted like any row |
 
 **On Android**: the chips keep TagInput's Android measure (`tag-input.md`): 8dp apart at the
-standard density while they have remove buttons, and lines at least 48dp tall once they wrap.
+standard density while they have remove buttons, and lines at least 48dp tall once they wrap. The
+list's search field takes focus as the list opens, so the keyboard comes up and typing filters at
+once, as the web's input holds focus while its list is open.
 
 ## FormField integration
 

@@ -184,7 +184,7 @@ strategy):
 | Part | Tokens |
 | --- | --- |
 | toast | bg `--pm-bg-raised` · border `1px solid --pm-border-default` · radius `--pm-radius-lg` · shadow `--pm-shadow-overlay` |
-| title | `text.sm` quartet · `--pm-text-primary` |
+| title | `text.sm` quartet · `--pm-text-primary` · Compose, whose buttons take their hit target in the row: the icon and the words are centred on the buttons' line while they are shorter than it, and start at its top once taller |
 | description | `text.sm` · `--pm-text-secondary` · top gap `--pm-space-1` |
 | tone icon | size `md`, top-aligned to title line: `success→--pm-success-text` · `danger→--pm-danger-text` · `warning→--pm-warning-text` · `info→--pm-info-text` · neutral: no icon |
 | action | Tertiary Button `ghost/accent/sm` (`ghost/danger/sm` when `tone="danger"`) |

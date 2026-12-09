@@ -52,10 +52,6 @@ Launch options, each an `--es` extra:
 
 ## Declared exceptions
 
-- `LogsRoute.kt`: `PMBespoke` around a box of half the window's height that holds the LogView. In
-  MasterDetailPage's detail pane on a phone the LogView has no height of its own, so it grows with
-  its lines and opens at the oldest of them. In the box it opens at the newest line and follows the
-  tail.
 - `NightjarRoot.kt`: `PMDensityScope` around the frame, for the density chosen in Settings.
 
 ## The data file's name

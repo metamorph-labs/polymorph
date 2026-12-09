@@ -7,7 +7,9 @@
  * The selected segment uses no accent by default, because of the conventions' selection
  * treatment. That treatment's second signal is structural. There is no room for a
  * `confirm` glyph next to a short label, so the structural signal is the raised chip:
- * surface colour plus the control seat shadow on a subtle track. The chip alone shows the
+ * raised colour plus the control seat shadow on a subtle track. The raised colour is the
+ * surface colour in light mode and a step lighter in dark, where a shadow does not show on a
+ * dark track. The chip alone shows the
  * selection. Hover changes only text colour, so it cannot be mistaken for selection, and
  * the accent background and border are not needed. Under `depth: flat` the seat is
  * `none`, and the chip is one surface step lighter with the text step, which is how every
@@ -24,7 +26,8 @@
 
    Where they do not fit at all, the track pans sideways and no bar is drawn: every label
    stays whole, arrow keys bring the focused segment into view, and a touch or a trackpad pans.
-   The SwiftUI and Compose members share the width and cut a label at their full padding. */
+   Compose lays its columns out the same way; SwiftUI shares the width and cuts a label at its
+   full padding. */
 .track {
   position: relative;
   display: inline-grid;
@@ -124,7 +127,7 @@
   grid-row: 1;
   grid-column-end: span 1;
   pointer-events: none;
-  background: var(--pm-bg-surface);
+  background: var(--pm-bg-raised);
   border-radius: calc(var(--pm-radius-control) - var(--pm-space-2) / 2);
   box-shadow: var(--pm-shadow-seat);
   transform-origin: left center;

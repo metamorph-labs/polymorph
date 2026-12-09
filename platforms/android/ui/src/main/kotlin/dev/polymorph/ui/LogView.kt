@@ -5,7 +5,8 @@
 // inside a `border.subtle` hairline at `radius.md`, the lines `space.2` from
 // its top and bottom. The lines are a `LazyColumn` keyed by each line's id, so
 // a line that arrives composes itself and the ones on screen. Given no height
-// of its own (in a column that scrolls), the log grows with its lines.
+// of its own (in a column that scrolls), the log grows with its lines, except
+// in MasterDetailPage's detail, which gives it the detail's height.
 //
 // A line is a marker cell `space.6` wide, its time, and its text, each
 // `space.3` in from the cell before it. A level is never colour alone: its icon
@@ -67,6 +68,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -97,14 +99,28 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
+/**
+ * The height of the region that scrolls around a member, given by a region that gives a member
+ * which fills its box that height, as MasterDetailPage's detail does; null elsewhere.
+ */
+internal val LocalPMScrollViewport = compositionLocalOf<Dp?> { null }
+
 object PMLogView : PMLogViewRendering {
     @Composable
     override fun Render(props: PMLogViewProps) {
         // The constraints decide whether the log scrolls itself: it does
         // wherever its height is bounded, and grows with its lines in a column
         // that scrolls. It fills the height a box gives it, however few its lines.
+        // In a region that scrolls and gives its height to what fills it
+        // (MasterDetailPage's detail), the log takes that height.
+        val viewport = LocalPMScrollViewport.current
         BoxWithConstraints(propagateMinConstraints = true) {
-            Log(props, bounded = constraints.maxHeight != Constraints.Infinity, least = minHeight)
+            val bounded = constraints.maxHeight != Constraints.Infinity
+            if (!bounded && viewport != null) {
+                Box(Modifier.height(viewport), propagateMinConstraints = true) { Log(props, bounded = true, least = viewport) }
+            } else {
+                Log(props, bounded = bounded, least = minHeight)
+            }
         }
     }
 

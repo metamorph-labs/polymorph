@@ -15,10 +15,10 @@
 //   `NavigationBar` at the frame's foot, in place of the drawer, inside the
 //   pairing's Material bridge, on `shell.topbar.bg` with the topbar's border
 //   along its top edge. The shell composes `sidebar` in the bar's row, where
-//   each NavItem is a `NavigationBarItem`: its glyph in a `BadgedBox` with its
-//   `end` as the badge, its label in `text.xs` on one line, Material's
-//   indicator in `selection.bg` behind the current glyph, `Role.Tab` with its
-//   selected state. The NavItems count themselves as they are composed: a
+//   each NavItem is a `NavigationBarItem`: its glyph with its `end` at the
+//   glyph's top, past its centre, as the recipe places a count, its label in
+//   `text.xs` on one line, Material's indicator in `selection.bg` behind the
+//   current glyph, `Role.Tab` with its selected state. The NavItems count themselves as they are composed: a
 //   rail of more than five (`PMRecipe.appShellBarMost`), or one with a
 //   `sidebarFooter`, is the drawer, so a phone loses no destination.
 //
@@ -123,7 +123,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -156,6 +155,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -421,7 +421,7 @@ object PMAppShell : PMAppShellRendering {
                 icon = {
                     val end = props.end
                     if (end != null) {
-                        BadgedBox(badge = { end() }) { props.icon?.let { PMIconView(it) } }
+                        PMBarGlyph(props.icon, end)
                     } else {
                         props.icon?.let { PMIconView(it) }
                     }
@@ -438,6 +438,32 @@ object PMAppShell : PMAppShellRendering {
                     unselectedTextColor = colors.textSecondary.color,
                 ),
             )
+        }
+    }
+
+    /**
+     * A bar item's glyph and its `end`, where the recipe puts a count or a dot: the end's top
+     * at the glyph's top, its start `space.1` past the glyph's centre, growing toward the end
+     * edge and down. Material's `BadgedBox` centres a badge on the glyph's top end corner, which
+     * suits its own small badge; a Badge is taller, covered most of the glyph and, at a large
+     * font scale, rose past the bar's top edge. The glyph alone sets the size, as in a
+     * `BadgedBox`, so the item's indicator and label do not move.
+     */
+    @Composable
+    private fun PMBarGlyph(icon: PMIconRole?, end: PMContent) {
+        val step = PM.theme.defaultDensity.spacing.s1
+        Layout(
+            content = {
+                Box { icon?.let { PMIconView(it) } }
+                Box { end() }
+            },
+        ) { measurables, constraints ->
+            val glyph = measurables[0].measure(constraints.copy(minWidth = 0, minHeight = 0))
+            val badge = measurables[1].measure(Constraints())
+            layout(glyph.width, glyph.height) {
+                glyph.placeRelative(0, 0)
+                badge.placeRelative(glyph.width / 2 + step.roundToPx(), 0)
+            }
         }
     }
 

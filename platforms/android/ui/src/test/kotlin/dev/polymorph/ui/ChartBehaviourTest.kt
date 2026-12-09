@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.sqrt
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -276,6 +277,86 @@ class ChartBehaviourTest {
         assertTrue(large.xTicks.size < plain.xTicks.size, "${large.xTicks.size} labels at twice the type, ${plain.xTicks.size} at once")
         assertEquals(plain.xTicks.first().label, large.xTicks.first().label)
         assertEquals(plain.xTicks.last().label, large.xTicks.last().label)
+    }
+
+    /**
+     * A horizontal BarChart names every bar whose row has a line for its name (`bar-chart.md`,
+     * row): names stacked down the side keep no gap, as the engine's do, where the side-by-side
+     * gap used to leave every second bar of nine unnamed.
+     */
+    @Test
+    fun aHorizontalBarChartNamesEveryRowThatHasALine() {
+        val text = PMChartText("en-US", PMSpecDefault.chartMessages)
+        val props = PMBarChartProps(
+            data = (1..9).map { pmRow("who" to "Practitioner $it", "visits" to it * 4) },
+            label = "Visits by practitioner",
+            orientation = PMBarChartOrientation.Horizontal,
+            series = listOf(PMChartSeries(key = "visits", label = "Visits")),
+            x = PMChartXAxis(key = "who"),
+        )
+        // Nine rows, each a little more than a label's line tall.
+        val box = PMChartBox(240.0, 9 * PMChartGeometry.ESTIMATED_TEXT * PMChartGeometry.LABEL_LINE + 9)
+        val model = PMBarChartModel(props, emptySet(), text, PMSpecDefault.chartMessages, box, PMChartGeometry.ESTIMATED_TEXT)
+        assertEquals(9, model.yTicks.size, "named rows: ${model.yTicks.map { it.label }}")
+    }
+
+    /**
+     * A horizontal BarChart's frame follows its rows (`bar-chart.md`, `size`): three rows keep
+     * the size's height, and twelve take a row each past it, `data-rows` naming the count.
+     */
+    @Test
+    fun aHorizontalBarChartsFrameTakesARowPerCategory() = runComposeUiTest {
+        fun chart(count: Int) = PMBarChartProps(
+            data = (1..count).map { pmRow("team" to "Team $it", "tickets" to it * 10) },
+            label = "Tickets by team, $count",
+            orientation = PMBarChartOrientation.Horizontal,
+            series = listOf(PMChartSeries(key = "tickets", label = "Tickets")),
+            x = PMChartXAxis(key = "team"),
+        )
+        setContent {
+            Scene {
+                Column {
+                    for (count in listOf(3, 12)) {
+                        val props = chart(count)
+                        PMBarChart(data = props.data, label = props.label, orientation = props.orientation, series = props.series, x = props.x)
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val few = onNode(member("BarChart", "rows" to "3")).fetchSemanticsNode().boundsInRoot.height
+        val many = onNode(member("BarChart", "rows" to "12")).fetchSemanticsNode().boundsInRoot.height
+        val theme = Harness.passes.first().theme
+        val row = with(density) { (theme.text.xs.lineBox.toDouble().let { androidx.compose.ui.unit.TextUnit(it.toFloat(), androidx.compose.ui.unit.TextUnitType.Sp) }.toDp() + theme.defaultDensity.spacing.s4).toPx() }
+        assertTrue(many >= few + row, "twelve rows are drawn in ${many}px, three in ${few}px")
+        assertTrue(many >= 12 * row, "twelve rows are drawn in ${many}px, under twelve rows of ${row}px")
+    }
+
+    /**
+     * A LineChart's value axis on a short plot at twice the type: every tick stays, and the
+     * labels are emptied at an even stride so no two come nearer than a label's line, where
+     * they used to overlap.
+     */
+    @Test
+    fun aLargerFontSpacesTheValueLabels() {
+        val text = PMChartText("en-US", PMSpecDefault.chartMessages)
+        val props = PMLineChartProps(
+            data = (1..6).map { pmRow("day" to "Day $it", "requests" to it * 1300) },
+            label = "Requests by day",
+            series = listOf(PMChartSeries(key = "requests", label = "Requests")),
+            x = PMChartXAxis(key = "day"),
+        )
+        val box = PMChartBox(320.0, 140.0)
+        val pitch = { estimate: Double -> estimate * PMChartGeometry.ROW_LABEL_LINE }
+        val plain = PMLineChartModel(props, emptySet(), text, PMSpecDefault.chartRangeMessages, box, PMChartGeometry.ESTIMATED_TEXT)
+        val large = PMLineChartModel(props, emptySet(), text, PMSpecDefault.chartRangeMessages, box, PMChartGeometry.ESTIMATED_TEXT * 2)
+        assertTrue(plain.yTicks.all { it.label.isNotEmpty() }, "at the default type every value label is drawn")
+        assertEquals(plain.yTicks.size, large.yTicks.size, "every tick stays at twice the type")
+        val drawn = large.yTicks.filter { it.label.isNotEmpty() }
+        assertTrue(drawn.size < large.yTicks.size, "no label gave way at twice the type")
+        for ((a, b) in drawn.zipWithNext()) {
+            assertTrue(abs(a.at - b.at) >= pitch(PMChartGeometry.ESTIMATED_TEXT * 2), "${a.label} and ${b.label} overlap")
+        }
     }
 
     /**
