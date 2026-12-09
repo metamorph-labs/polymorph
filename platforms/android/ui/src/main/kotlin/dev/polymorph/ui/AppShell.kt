@@ -146,6 +146,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -642,13 +643,9 @@ object PMAppShell : PMAppShellRendering {
                 .padding(horizontal = if (collapsed) space.s2 else space.s4, vertical = space.s4),
             verticalArrangement = Arrangement.spacedBy(space.s2),
         ) {
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = space.s7 + space.s6),
-                horizontalArrangement = Arrangement.spacedBy(space.s2),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Head {
                 props.brand?.let { brand ->
-                    if (!collapsed) Box(Modifier.weight(1f).padding(horizontal = space.s3)) { brand() }
+                    if (!collapsed) Box(Modifier.layoutId(BrandSlot).padding(horizontal = space.s3)) { brand() }
                 }
                 toggle?.let {
                     PMButton(
@@ -667,6 +664,43 @@ object PMAppShell : PMAppShellRendering {
                     verticalArrangement = Arrangement.spacedBy(space.s2),
                 ) { props.sidebar() }
                 props.sidebarFooter?.invoke()
+            }
+        }
+    }
+
+    /** The layout id of the brand in the rail's head. */
+    private object BrandSlot
+
+    /**
+     * The rail's head: the brand, taking the room beside the collapse toggle,
+     * and the toggle at the end (at the start with no brand), centred on a
+     * line at least the topbar's height. A brand wider than that room (a long wordmark, a large font
+     * scale) takes a line of its own, the toggle at the end of the line under
+     * it, as a folded head stacks its mark over the toggle, so the brand is
+     * drawn whole rather than cut.
+     */
+    @Composable
+    private fun Head(content: @Composable () -> Unit) {
+        val space = PM.theme.defaultDensity.spacing
+        Layout(content, Modifier.fillMaxWidth()) { measurables, constraints ->
+            val width = constraints.maxWidth
+            val line = (space.s7 + space.s6).roundToPx()
+            val gap = space.s2.roundToPx()
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val brand = measurables.firstOrNull { it.layoutId == BrandSlot }
+            val toggle = measurables.firstOrNull { it.layoutId != BrandSlot }?.measure(loose)
+            val room = width - (toggle?.let { it.width + gap } ?: 0)
+            val beside = brand == null || toggle == null || brand.maxIntrinsicWidth(Constraints.Infinity) <= room
+            val brandPlaced = brand?.measure(loose.copy(minWidth = if (beside) room.coerceAtLeast(0) else 0, maxWidth = if (beside) room.coerceAtLeast(0) else width))
+            val first = maxOf(line, brandPlaced?.height ?: 0, if (beside) toggle?.height ?: 0 else 0)
+            val height = if (beside) first else first + gap + toggle.height
+            layout(width, height) {
+                brandPlaced?.placeRelative(0, (first - brandPlaced.height) / 2)
+                toggle?.let {
+                    // With no brand beside it (a folded rail, a rail with no brand) the toggle starts the head.
+                    val x = if (brandPlaced == null) 0 else width - it.width
+                    it.placeRelative(x, if (beside) (first - it.height) / 2 else first + gap)
+                }
             }
         }
     }

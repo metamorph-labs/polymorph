@@ -149,11 +149,27 @@ export function restParameters(
 export const EVENT_HANDLER_ALIAS = /^(?:React\.)?[A-Z]\w*EventHandler(?:<.*>)?$/s
 
 /**
+ * The function types the vocabulary exports by name, which the registry prints
+ * by that name rather than written out. Each is a localization seam, a
+ * function of the member's facts that returns words, as TagInput's
+ * `removeLabel` is, so a prop of one takes an action. `action-type.test.ts`
+ * holds the set to the vocabulary's exported function aliases.
+ */
+export const VOCABULARY_FUNCTION_ALIASES: ReadonlySet<string> = new Set([
+  'CommandSpoken',
+  'StatDeltaLabel',
+  'StepperSpoken',
+  'TagInputCountLabel',
+  'TagInputRemovedLabel',
+])
+
+/**
  * Whether a printed or written TypeScript type is a function, alone or in a
  * union with `null` or `undefined`: an action among a screen's inputs, an
  * event among a member's props. A union of functions (`DatePicker`'s
  * `onChange`, one per granularity) is an event too, and so is one of React's
- * handler aliases (`EVENT_HANDLER_ALIAS`). Read from the text, because this
+ * handler aliases (`EVENT_HANDLER_ALIAS`) or of the vocabulary's function
+ * aliases (`VOCABULARY_FUNCTION_ALIASES`). Read from the text, because this
  * half has no compiler; the brackets are tracked, so
  * `(sort: DataTableSort) => void` is one function and `DataTableColumn<Row>[]`
  * none.
@@ -165,6 +181,11 @@ export function isActionType(type: string): boolean {
   const solid = unionParts(type).filter((part) => part !== 'null')
   return (
     solid.length > 0 &&
-    solid.every((part) => isFunctionText(part) || EVENT_HANDLER_ALIAS.test(unwrap(part)))
+    solid.every(
+      (part) =>
+        isFunctionText(part) ||
+        EVENT_HANDLER_ALIAS.test(unwrap(part)) ||
+        VOCABULARY_FUNCTION_ALIASES.has(unwrap(part)),
+    )
   )
 }

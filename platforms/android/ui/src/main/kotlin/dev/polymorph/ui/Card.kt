@@ -4,8 +4,9 @@
 // and the border is drawn at every depth. Cards do not nest.
 //
 // The interactive card navigates only. With `href`, a pressable layer covers
-// the surface: one element named by `label`, opening the URL through the
-// composition's `LocalUriHandler`, so the app decides where it goes. Given
+// the surface: one element named by `label`, which `href` requires (the card
+// throws without it, where the web's types do not compile), opening the URL
+// through the composition's `LocalUriHandler`, so the app decides where it goes. Given
 // `onNavigate`, a press calls it with `href` in place of opening it, as Link
 // does (`link.md` §Routing): what the app's router throws reaches the app,
 // while an `href` the handler cannot open does nothing. The card's own content
@@ -85,6 +86,12 @@ object PMCard : PMCardRendering {
         val corner = patch?.radius?.let { radius(theme, it) } ?: theme.radius.surface
         val shape = theme.rounded(corner)
         val link = props.href
+        // The web's types refuse `href` without `label`; Kotlin cannot pair two optional
+        // parameters, so the card refuses it here, as Compose refuses an argument out of its
+        // range, rather than name its link by an address TalkBack would read out.
+        require(link == null || props.label != null) {
+            "PMCard: `href` needs `label`, the link's accessible name (card.md). Pass label = \"…\" with href = \"$link\"."
+        }
         val uri = LocalUriHandler.current
         val interaction = remember { MutableInteractionSource() }
         val hovered by interaction.collectIsHoveredAsState()
@@ -237,7 +244,7 @@ object PMCard : PMCardRendering {
         ring: Boolean,
         open: (String) -> Unit,
     ) {
-        val name = props.label ?: link
+        val name = props.label.orEmpty()
         Box(
             Modifier
                 .matchParentSize()

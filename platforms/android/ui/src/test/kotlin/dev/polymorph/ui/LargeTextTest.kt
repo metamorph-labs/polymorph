@@ -2,6 +2,7 @@ package dev.polymorph.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -124,16 +125,20 @@ class LargeTextTest {
     }
 
     /** The bounds of a five-step Stepper's labels, 360dp wide at `fontScale`, in order. */
-    private fun stepBounds(fontScale: Float): List<androidx.compose.ui.geometry.Rect> {
-        val labels = listOf("Patient", "Service", "Doctor", "Time", "Confirm")
+    private fun stepBounds(
+        fontScale: Float,
+        labels: List<String> = listOf("Patient", "Service", "Doctor", "Time", "Confirm"),
+        descriptions: List<String?> = labels.map { null },
+        width: Int = 360,
+    ): List<androidx.compose.ui.geometry.Rect> {
         var bounds = emptyList<androidx.compose.ui.geometry.Rect>()
         runComposeUiTest {
             setContent {
                 val density = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
                     Harness.Scene(Harness.passes.first()) {
-                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(360.dp)) {
-                            PMStepper(activeIndex = 1.0, steps = labels.map { PMStep(it) })
+                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(width.dp)) {
+                            PMStepper(activeIndex = 1.0, steps = labels.mapIndexed { at, label -> PMStep(label, description = descriptions[at]) })
                         }
                     }
                 }
@@ -158,6 +163,101 @@ class LargeTextTest {
         assertTrue(one.all { it.top == one[0].top }, "at a font scale of 1 the steps share a row")
         val two = stepBounds(2f)
         assertTrue(two.zipWithNext().all { (a, b) -> b.top >= a.bottom }, "at a font scale of 2 a step shares a row")
+        // An invoicing app's setup, in a page's column, at the font scale where its words first break.
+        val setup = stepBounds(
+            1.3f,
+            labels = listOf("You", "Business", "First invoice", "Team", "Plan"),
+            descriptions = listOf("Who is invoicing", "Where and how", "A draft to start from", "Optional", "Starter is free"),
+            width = 320,
+        )
+        assertTrue(setup.zipWithNext().all { (a, b) -> b.top >= a.bottom }, "at a font scale of 1.3 a setup step shares a row")
+    }
+
+    /**
+     * A Stepper's numbers keep their size at a font scale of 2, inside a disc that keeps its
+     * own, where they used to outgrow it and be cut.
+     */
+    @Test
+    fun aSteppersNumbersKeepTheirSizeAtLargeText() {
+        val drawn = { scale: Float ->
+            pixels(scale) {
+                PMStepper(activeIndex = 0.0, orientation = PMStepperOrientation.Vertical, steps = listOf(PMStep("A"), PMStep("B")))
+            }
+        }
+        // The first mark, 24dp square at the start, left of the label, which does grow.
+        val mark = { bytes: ByteArray -> (0 until 48).flatMap { y -> (0 until 48 * 4).map { bytes[y * 240 * 4 + it] } } }
+        assertEquals(mark(drawn(1f)), mark(drawn(2f)), "the first mark changed at a font scale of 2")
+    }
+
+    /**
+     * FormField's `labelEnd` at a font scale of 2 on a phone: the link moves under the label,
+     * which keeps "Password" on one line, where the label used to be squeezed to "Passw / ord".
+     */
+    @Test
+    fun aFormFieldsLabelEndMovesUnderTheLabelAtLargeText() = runComposeUiTest {
+        val scale = mutableStateOf(1f)
+        setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale.value)) {
+                Harness.Scene(Harness.passes.first()) {
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(320.dp)) {
+                        PMFormField(
+                            label = "Password",
+                            labelEnd = { PMLink(children = "Forgot password?", href = "/reset", variant = PMLinkVariant.Standalone) },
+                        ) { PMInput(type = PMInputType.Password) }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val label = { onNode(androidx.compose.ui.test.hasText("Password"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
+        val link = { onAllNodes(androidx.compose.ui.test.hasText("Forgot password?"), useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot }
+        assertEquals(label().center.y, link().center.y, 1f, "at a font scale of 1 the link is not beside the label")
+        scale.value = 2f
+        waitForIdle()
+        assertTrue(link().top >= label().bottom, "at a font scale of 2 the link at ${link()} is beside the label at ${label()}")
+        val oneLine = onNode(androidx.compose.ui.test.hasText("Password"), useUnmergedTree = true)
+            .fetchSemanticsNode().let { node ->
+                val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+                results.first().lineCount
+            }
+        assertEquals(1, oneLine, "the label breaks inside a word")
+    }
+
+    /**
+     * At a font scale of 2 a ProviderButton's and a Button's long label wraps and the button grows
+     * to hold it, as Material's Button does, where it used to be cut to "Continue with Goo…": each
+     * is taller than a one-word button beside it. At a scale of 1 both keep one line.
+     */
+    @Test
+    fun aButtonsLabelWrapsAtLargeText() {
+        for (scale in listOf(1f, 2f)) {
+            runComposeUiTest {
+                setContent {
+                    val density = LocalDensity.current
+                    CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                        Harness.Scene(Harness.passes.first()) {
+                            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.width(300.dp)) {
+                                PMProviderButton(label = "Continue with Google", provider = PMProviderButtonProvider.Google)
+                                PMButton(label = "Load sample invoices for the year")
+                                PMButton(label = "Go")
+                            }
+                        }
+                    }
+                }
+                waitForIdle()
+                val height = { name: String -> onNode(hasContentDescription(name)).fetchSemanticsNode().size.height }
+                val one = height("Go")
+                for (name in listOf("Continue with Google", "Load sample invoices for the year")) {
+                    if (scale > 1f) {
+                        assertTrue(height(name) > one, "at a font scale of $scale \"$name\" is ${height(name)} px tall, a one-line button $one")
+                    } else {
+                        assertEquals(one, height(name), "at a font scale of 1 \"$name\" is not one line")
+                    }
+                }
+            }
+        }
     }
 
     /**

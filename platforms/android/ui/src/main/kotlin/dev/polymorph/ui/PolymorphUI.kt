@@ -609,6 +609,14 @@ object PMGeometry {
     val popoverOffset: Dp = 4.dp
 
     /**
+     * The least font scale a member treats as large text, where a Button's
+     * label wraps rather than being cut: past 1.3, the largest step Android
+     * offered before it added larger sizes for accessibility, as iOS's
+     * accessibility text sizes lie past its largest standard size.
+     */
+    const val largeFontScale: Float = 1.5f
+
+    /**
      * A rem in dp (`platforms/android/README.md`, "Names and units"): the unit
      * the specs write breakpoints in. A breakpoint is geometry, not theme: one
      * that moved with density would change a layout for a person who only
@@ -1274,6 +1282,32 @@ internal class PMInvalidFields {
 
 /** The FormPage's invalid fields, or `null` outside a FormPage. */
 internal val LocalPMInvalidFields = staticCompositionLocalOf<PMInvalidFields?> { null }
+
+/**
+ * The fields an ErrorSummary's links reach, by the `id` each FormField was
+ * given: the web's `#fieldId` fragment finds the control whose id it names, and
+ * a composable has no id, so a FormField with an `id` registers its control's
+ * focus here while it is drawn. The latest field drawn with an id holds it, and
+ * leaving takes only its own entry. One focus moves at a time, so there is one
+ * registry, read and written on the main thread.
+ */
+internal object PMFieldTargets {
+    private val fields = mutableMapOf<String, FocusRequester>()
+
+    fun register(id: String, field: FocusRequester) {
+        fields[id] = field
+    }
+
+    fun unregister(id: String, field: FocusRequester) {
+        if (fields[id] == field) fields.remove(id)
+    }
+
+    /** Moves focus into the field drawn with `id`; false when none is drawn. */
+    fun focus(id: String): Boolean {
+        val field = fields[id] ?: return false
+        return runCatching { field.requestFocus() }.isSuccess
+    }
+}
 
 /**
  * The commits the fields being edited hold back (`docs/native.md`, "A press

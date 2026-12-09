@@ -10,7 +10,8 @@
 //   column follows under it as a term and its value, so no column is dropped
 //   on a narrow screen ("never hidden data"). A row's text starts `space.4`
 //   from the table's edge, as a table's cells do. Sortable columns are a bar of
-//   header buttons above the rows, each acting as the table's header does.
+//   header buttons above the rows, each acting as the table's header does, on
+//   one line that scrolls sideways when they do not fit.
 // - **The table** (a medium or expanded window): a header row, then one row
 //   per record, the columns sharing the width equally. Numeric columns take
 //   tabular figures, at the side of the column the system chooses
@@ -71,6 +72,8 @@
 package dev.polymorph.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -368,20 +371,24 @@ object PMDataTable : PMDataTableRendering {
             Column {
                 if (sortable.isNotEmpty() || props.selection != null) {
                     // The header's Checkbox over the rows' Checkboxes, and the
-                    // sort bar over the rows' text. Both are a hit target tall
-                    // and sit at the top, so when the sort buttons wrap onto a
-                    // second line the Checkbox stays beside the first.
+                    // sort bar over the rows' text. The bar is one line a hit
+                    // target tall, which scrolls sideways when its buttons do not
+                    // fit, as the web's header row pans with a table wider than
+                    // its region: lines of buttons wrapped under it took a third
+                    // of a phone's screen before the first record.
                     Row(
                         Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(space.s3),
-                        verticalAlignment = Alignment.Top,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (props.selection != null) Box(Modifier.width(mark), contentAlignment = Alignment.Center) { SelectAll() }
                         if (props.rowDetail != null) Box(Modifier.width(mark))
                         if (sortable.isNotEmpty()) {
-                            Box(Modifier.padding(horizontal = space.s2)) {
-                                PMInline(gap = PMSpaceStep.S4, wrap = true) { for (column in sortable) Header(column) }
-                            }
+                            Row(
+                                Modifier.weight(1f).horizontalScroll(rememberScrollState()).padding(horizontal = space.s2),
+                                horizontalArrangement = Arrangement.spacedBy(space.s4),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) { for (column in sortable) Header(column) }
                         }
                     }
                     PMRule(theme.colors.borderDefault)

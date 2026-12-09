@@ -3,7 +3,8 @@
 // reference (`PMButtonFrame`), at every size and in every state, with the
 // provider's mark in the icon slot (`PMBrandMark`, the foundation's: Google's
 // four-colour "G", Microsoft's four squares, GitHub's mark in the text
-// colour) and the label after it, on one line, cut with an ellipsis. The cell
+// colour) and the label after it, on one line, cut with an ellipsis, except at
+// a large font scale, where it wraps as Button's does (`PMButtonLabel`). The cell
 // is fixed, because a mark is legible and within its provider's terms only on
 // a neutral surface. It takes the width it is offered, so in a column it is
 // the column's width, as the web's stretches.
@@ -22,10 +23,8 @@ package dev.polymorph.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextOverflow
 
 object PMProviderButton : PMProviderButtonRendering {
     @Composable
@@ -63,13 +62,7 @@ object PMProviderButton : PMProviderButtonRendering {
             } else {
                 PMBrandMark(props.provider, size, disabled = disabled, tint = text)
             }
-            Text(
-                text = props.label,
-                style = metrics.text.textStyle,
-                color = text,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            PMButtonLabel(props.label, metrics.text.textStyle, text)
         }
     }
 }

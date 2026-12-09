@@ -54,7 +54,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -64,7 +63,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.style.TextOverflow
 import dev.polymorph.tokens.PMColors
 import dev.polymorph.tokens.PMDynamicColor
 
@@ -140,13 +138,7 @@ object PMButton : PMButtonRendering {
                     props.icon != null -> PMIconView(props.icon, size, tint = text)
                 }
                 if (!iconOnly) {
-                    Text(
-                        text = props.label,
-                        style = metrics.text.textStyle,
-                        color = text,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    PMButtonLabel(props.label, metrics.text.textStyle, text)
                     props.trailingIcon?.let { PMIconView(it, size, tint = text) }
                     count?.let { PMButtonCountBadge(it.value, disabled) }
                 }

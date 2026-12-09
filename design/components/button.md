@@ -254,7 +254,9 @@ icon per the size table. A folded Button takes the same width and padding (Folde
 Label text never wraps. Overflow is a caller bug, made visible by ellipsis
 (`text-overflow: ellipsis`). On iOS, at the accessibility text sizes, the label
 wraps and the button grows to hold it, as the system's buttons do, because a label that large
-cut to one line loses most of its words.
+cut to one line loses most of its words. On Android the same holds from a font scale of 1.5,
+past the largest step Android offered before its accessibility sizes: the label wraps, centred,
+as Material's Button does.
 
 ## Recipes (exact tokens)
 
