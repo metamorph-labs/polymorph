@@ -1747,6 +1747,29 @@ class BehaviourTest {
         }
     }
 
+    /**
+     * Toast: a one-line title, its action and the dismiss share a centre line, so the card
+     * leaves no band under the title; a title taller than the buttons starts at their top.
+     */
+    @Test
+    fun aOneLineToastCentresItsTitleOnItsButtons() {
+        for (title in listOf("Ticket archived", "Ticket archived. ".repeat(8).trim())) {
+            runComposeUiTest {
+                setContent {
+                    Scene { PMToast(action = PMToastAction(label = "Undo", onClick = {}), durationMs = Double.POSITIVE_INFINITY, title = title, tone = PMToastTone.Success) }
+                }
+                waitForIdle()
+                val words = onNode(hasText(title), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+                val undo = onNode(button("Undo")).fetchSemanticsNode().boundsInRoot
+                if (words.height < undo.height) {
+                    assertEquals(undo.center.y, words.center.y, 1.5f, "the one-line title is off its buttons' centre line")
+                } else {
+                    assertEquals(undo.top, words.top, 1.5f, "a long title does not start at its buttons' top")
+                }
+            }
+        }
+    }
+
     /** Toast: a pause keeps the time left, and the time resumes from it when the pause ends. */
     @Test
     fun aToastResumesItsTimeAfterAPause() = runComposeUiTest {
