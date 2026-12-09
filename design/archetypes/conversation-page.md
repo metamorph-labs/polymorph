@@ -83,6 +83,13 @@ otherwise see of it. The drawer takes focus by Drawer's policy and gives it
 back when it closes. An aside the page is drawn with stays behind its toggle
 until a person presses it, and widening closes the drawer in either case.
 
+**On Android**, in a window of Material's compact height (under `30rem`, a phone held sideways),
+the header and the gutter under it fold away as the thread scrolls, as the platform's top app bar
+does with its enter-always behaviour: a drag toward newer turns folds the header before the thread
+moves, and a drag toward older turns, or focus that moves into the header, unfolds it. The page
+opens with the header folded, because a header and a composer at their full height leave such a
+window no room for a turn. In a window of regular height the header stays at the top.
+
 The body is always SplitPane, and the aside is its end pane only while it sits
 beside the thread; otherwise the split draws the conversation alone
 (`split-pane.md`). The conversation is therefore the same element in every
