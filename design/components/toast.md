@@ -281,7 +281,11 @@ surface stays hidden. There, Escape on a toast or on one of its own controls is 
 the surface stays open; an Escape from the toast's content is the content's. When the surface
 closes, the viewport returns to the end of the page. The rule is the engine's
 (`openToastLayer`, `packages/engine/src/toast/layer.ts`), and
-`packages/conformance/src/toast-modal.ts` holds it in every web framework.
+`packages/conformance/src/toast-modal.ts` holds it in every web framework. On iOS a sheet a
+member presents (Drawer, Dialog, ConfirmDialog's typed confirmation, Lightbox) covers the screen
+the Toast is placed over, so while one is up the topmost draws the card at its own foot, and the
+Toast draws nothing in its place; it keeps its time and its dismissal, and the card returns over
+the screen when the sheet closes.
 
 When a toast that holds focus leaves, by its close control, its action, Escape, a call to
 `toast.dismiss`, its owner's removal or a newer toast's eviction, focus moves to the next toast,

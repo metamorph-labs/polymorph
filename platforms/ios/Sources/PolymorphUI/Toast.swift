@@ -38,6 +38,14 @@
 // `retained` has no eviction to prevent here, because the viewport holds one
 // card, which its owner replaces; a call that sets it chooses the lifetime, as
 // on the web.
+//
+// A sheet covers the screen the toast is placed over. While a member's sheet
+// is up (Drawer, Dialog, ConfirmDialog's typed confirmation, Lightbox), the
+// topmost one draws the card at its own foot, in the same viewport, and the
+// toast draws nothing in its place (`PMToastLayer`), as the web draws the
+// viewport at the end of the topmost modal surface. The toast keeps its time,
+// its announcement and its dismissal; when the sheet closes the card is drawn
+// over the screen again.
 
 import PolymorphTokens
 import SwiftUI
@@ -47,8 +55,9 @@ public struct PMToast: PMToastRendering {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
   @State private var dismissed = false
-  @State private var drag: CGFloat = 0
   @State private var dismissal = PMToastDismissal()
+  @State private var layers = PMToastLayers.shared
+  @State private var owner = UUID()
   private let props: PMToastProps
 
   public init(props: PMToastProps) {
@@ -60,13 +69,16 @@ public struct PMToast: PMToastRendering {
     let motion = theme.defaultMotion
     let _ = (dismissal.onDismiss = props.onDismiss)
 
+    // While a member's sheet is up, the topmost one draws the card
+    // (`PMToastLayer`); this one keeps its time, its announcement and whether
+    // it was dismissed.
+    let relayed = !layers.sheets.isEmpty
     PMToastViewport(
       phoneInset: density.space.s4, inset: density.space.s6,
       width: density.space.s10 * PMRecipe.toastWidth
     ) {
-      if !dismissed {
-        card
-          .offset(x: drag)
+      if !dismissed && !relayed {
+        PMToastCard(props: props, dismiss: dismiss)
           .transition(
             reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
       }
@@ -83,6 +95,24 @@ public struct PMToast: PMToastRendering {
     .onAppear(perform: announce)
     .onChange(of: identity, announce)
     .task(id: TimerKey(identity: identity, paused: voiceOver)) { await expire() }
+    .onChange(of: relayKey, initial: true) { relay() }
+    .onDisappear {
+      if layers.relay?.owner == owner { layers.relay = nil }
+    }
+  }
+
+  /// What the topmost sheet draws of this toast changes with.
+  private var relayKey: [String] {
+    [
+      identity, props.description ?? "", props.action?.label ?? "", String(dismissible),
+      String(dismissed),
+    ]
+  }
+
+  /// Hands the card to the sheets, which draw it while one is up.
+  private func relay() {
+    layers.relay = PMToastRelay(
+      owner: owner, props: props, dismissed: dismissed, dismiss: { dismiss() })
   }
 
   private var tone: PMToastTone { props.tone ?? .neutral }
@@ -92,7 +122,10 @@ public struct PMToast: PMToastRendering {
   /// `retained` nor `durationMs`, pinned for an action and otherwise its
   /// tone's lifetime; otherwise `durationMs`, or the default where only
   /// `retained` is set.
-  private var duration: Double {
+  private var duration: Double { Self.duration(props) }
+
+  static func duration(_ props: PMToastProps) -> Double {
+    let tone = props.tone ?? .neutral
     if props.retained == nil && props.durationMs == nil {
       if props.action != nil { return .infinity }
       return tone == .danger || tone == .warning ? .infinity : PMSpecDefault.toastDurationMs
@@ -102,6 +135,51 @@ public struct PMToast: PMToastRendering {
 
   /// What makes this a new notification rather than the same one.
   private var identity: String { "\(props.id ?? "")\u{1F}\(props.title)\u{1F}\(tone.rawValue)" }
+
+  private func dismiss() {
+    guard !dismissed else { return }
+    dismissed = true
+    dismissal.onDismiss?()
+  }
+
+  /// Waits out the toast's time, unless it is pinned or VoiceOver runs.
+  private func expire() async {
+    guard dismissible, duration.isFinite, !voiceOver else { return }
+    try? await Task.sleep(for: .milliseconds(Int(duration)))
+    if !Task.isCancelled { dismiss() }
+  }
+
+  /// The title and description, spoken once: assertively for danger and
+  /// warning, politely otherwise.
+  private func announce() {
+    var spoken = AttributedString(
+      [props.title, props.description].compactMap { $0 }.joined(separator: ". "))
+    spoken.accessibilitySpeechAnnouncementPriority =
+      tone == .danger || tone == .warning ? .high : .default
+    AccessibilityNotification.Announcement(spoken).post()
+  }
+
+  private struct TimerKey: Equatable {
+    let identity: String
+    let paused: Bool
+  }
+}
+
+/// The toast's card (`toast.md`), drawn by the viewport of the toast it
+/// belongs to, or by the topmost sheet a member presents (`PMToastLayer`).
+/// `dismiss` is its toast's, which keeps the time and calls `onDismiss`.
+struct PMToastCard: View {
+  @Environment(\.pmTheme) private var theme
+  @State private var drag: CGFloat = 0
+  let props: PMToastProps
+  let dismiss: @MainActor () -> Void
+
+  private var tone: PMToastTone { props.tone ?? .neutral }
+  private var dismissible: Bool { props.dismissible ?? true }
+
+  var body: some View {
+    card.offset(x: drag)
+  }
 
   private var card: some View {
     let density = theme.defaultDensity
@@ -196,36 +274,71 @@ public struct PMToast: PMToastRendering {
   private var attributes: [String: String] {
     var attributes = ["tone": tone.rawValue]
     if !dismissible { attributes["dismissible"] = "false" }
-    if duration == .infinity || !dismissible { attributes["pinned"] = "true" }
+    if PMToast.duration(props) == .infinity || !dismissible { attributes["pinned"] = "true" }
     return attributes
   }
 
-  private func dismiss() {
-    guard !dismissed else { return }
-    dismissed = true
-    dismissal.onDismiss?()
-  }
+}
 
-  /// Waits out the toast's time, unless it is pinned or VoiceOver runs.
-  private func expire() async {
-    guard dismissible, duration.isFinite, !voiceOver else { return }
-    try? await Task.sleep(for: .milliseconds(Int(duration)))
-    if !Task.isCancelled { dismiss() }
-  }
+/// A toast's card as its toast hands it to the sheets (`PMToast.relay`).
+struct PMToastRelay {
+  let owner: UUID
+  let props: PMToastProps
+  let dismissed: Bool
+  let dismiss: @MainActor () -> Void
+}
 
-  /// The title and description, spoken once: assertively for danger and
-  /// warning, politely otherwise.
-  private func announce() {
-    var spoken = AttributedString(
-      [props.title, props.description].compactMap { $0 }.joined(separator: ". "))
-    spoken.accessibilitySpeechAnnouncementPriority =
-      tone == .danger || tone == .warning ? .high : .default
-    AccessibilityNotification.Announcement(spoken).post()
-  }
+/// The sheets members present (Drawer, Dialog, ConfirmDialog's typed
+/// confirmation, Lightbox), in the order they appeared, and the toast's card.
+/// A sheet covers the screen the toast is placed over, so while one is up the
+/// topmost draws the card over itself, as the web draws the toast viewport at
+/// the end of the topmost modal surface (`toast.md`), and the toast draws
+/// nothing in its own place. One app shows one toast at a time.
+@MainActor @Observable
+final class PMToastLayers {
+  static let shared = PMToastLayers()
 
-  private struct TimerKey: Equatable {
-    let identity: String
-    let paused: Bool
+  var sheets: [UUID] = []
+  var relay: PMToastRelay?
+}
+
+/// A member's sheet as a layer the toast is drawn in: while it is the
+/// topmost, it draws the toast's card at its foot, in the toast's viewport.
+struct PMToastLayer: ViewModifier {
+  @Environment(\.pmTheme) private var theme
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var layers = PMToastLayers.shared
+  @State private var id = UUID()
+
+  func body(content: Content) -> some View {
+    let density = theme.defaultDensity
+    let relay = layers.sheets.last == id ? layers.relay : nil
+    content
+      .overlay {
+        PMToastViewport(
+          phoneInset: density.space.s4, inset: density.space.s6,
+          width: density.space.s10 * PMRecipe.toastWidth
+        ) {
+          if let relay, !relay.dismissed {
+            PMToastCard(props: relay.props, dismiss: relay.dismiss)
+              .id(relay.owner)
+              .transition(
+                reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+          }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .animation(theme.defaultMotion.spring.base.animation, value: relay?.dismissed)
+      }
+      .onAppear { layers.sheets.append(id) }
+      .onDisappear { layers.sheets.removeAll { $0 == id } }
+  }
+}
+
+extension View {
+  /// Draws the toast over this sheet while it is the topmost one a member
+  /// presents (`PMToastLayer`).
+  func pmToastLayer() -> some View {
+    modifier(PMToastLayer())
   }
 }
 
@@ -256,7 +369,7 @@ private struct PMEscape: ViewModifier {
 /// its width the card spans it inside `phoneInset`; from it the card is
 /// `width` wide in the bottom trailing corner, `inset` from both edges. Either
 /// way the card's foot is `inset` above the bottom.
-private struct PMToastViewport: Layout {
+struct PMToastViewport: Layout {
   let phoneInset: CGFloat
   let inset: CGFloat
   let width: CGFloat

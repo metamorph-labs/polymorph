@@ -1930,6 +1930,35 @@
       return condition()
     }
 
+    /// While a sheet a member presents is up, the toast is drawn in it, over
+    /// the sheet (`toast.md`), and not under it; a press there dismisses the
+    /// toast once, and when the sheet closes nothing is drawn again.
+    func testAToastIsDrawnOverTheSheetAMemberPresents() throws {
+      var dismissed = 0
+      let screen = Scene(
+        PMToast(
+          props: PMToastProps(
+            title: "Comment added", durationMs: .infinity, onDismiss: { dismissed += 1 })))
+      defer { screen.close() }
+      XCTAssertNotNil(screen.element(named: "Comment added"), "the toast is not drawn")
+
+      // A member's sheet is a view in a window of its own, as a sheet is.
+      let sheet = Scene(Color.clear.frame(width: 360, height: 400).pmToastLayer())
+      screen.settle()
+      XCTAssertNotNil(sheet.element(named: "Comment added"), "the sheet does not draw the toast")
+      XCTAssertNil(screen.element(named: "Comment added"), "the toast is drawn under the sheet")
+
+      press(try XCTUnwrap(sheet.element(role: .button, named: PMStrings.dismiss)))
+      screen.settle()
+      XCTAssertEqual(dismissed, 1, "the dismissal is not reported once")
+      sheet.close()
+      // The window leaves the hierarchy, so the layer is gone.
+      sheet.window.contentView = nil
+      screen.settle()
+      XCTAssertNil(screen.element(named: "Comment added"), "a dismissed toast is drawn again")
+      XCTAssertTrue(PMToastLayers.shared.sheets.isEmpty, "the sheet's layer stays")
+    }
+
     func testAToastReportsItsDismissalOnceAndItsRemovalNever() throws {
       var dismissed = 0
       let scene = Scene(

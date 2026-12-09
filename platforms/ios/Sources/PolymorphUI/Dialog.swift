@@ -64,6 +64,7 @@ public struct PMDialog: PMDialogRendering {
                 }
             }
           }
+          .pmToastLayer()
           .modifier(PMSheetWidth(width: Self.width(props.size ?? .md, theme)))
           .presentationDetents(detents)
           .presentationBackground(theme.colors.bgOverlay.color)

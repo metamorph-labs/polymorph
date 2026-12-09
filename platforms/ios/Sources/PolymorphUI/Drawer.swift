@@ -61,6 +61,7 @@ public struct PMDrawer: PMDrawerRendering {
             laidOut = $0
           }
           .onPreferenceChange(PMPanelOverflowKey.self) { overflow = $0 }
+          .pmToastLayer()
           .presentationDetents([detent])
           .presentationDragIndicator(dismissible ? .visible : .hidden)
           .presentationBackground(theme.colors.bgOverlay.color)
@@ -70,6 +71,7 @@ public struct PMDrawer: PMDrawerRendering {
       #if os(iOS)
         .fullScreenCover(isPresented: sheeted ? .constant(false) : binding) {
           PMDrawerSideSheet(props: props) { setOpen(false) }
+            .pmToastLayer()
             .presentationBackground(.clear)
         }
         // The side panel slides itself in; the cover's own rise is not drawn.
