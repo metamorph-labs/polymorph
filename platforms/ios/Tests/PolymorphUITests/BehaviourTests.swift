@@ -1236,6 +1236,82 @@
 
     // MARK: Pages
 
+    /// Return in a field that does its own thing with it, a Combobox's search
+    /// and a TagInput, does that and no more: it does not submit the FormPage
+    /// around it, as the web's Enter in them does not. Return in an Input
+    /// submits the page.
+    func testReturnInAComboboxOrATagInputDoesNotSubmitTheForm() throws {
+      var submitted = 0
+      var chosen: [String?] = []
+      var tags: [[String]] = []
+      let scene = Scene(
+        PMFormPage(
+          props: PMFormPageProps(
+            loadStatus: .ready, title: "Add to the waiting list",
+            actions: AnyView(PMButton(props: PMButtonProps(label: "Save", type: .submit))),
+            onSubmit: { submitted += 1 },
+            children: AnyView(
+              VStack {
+                PMInput(props: PMInputProps(ariaLabel: "Reason"))
+                PMTagInput(props: PMTagInputProps(onChange: { tags.append($0) }, ariaLabel: "Labels"))
+                PMCombobox(
+                  props: PMComboboxProps(
+                    options: ComboboxStates.team, onChange: { chosen.append($0) },
+                    ariaLabel: "Patient", defaultOpen: true))
+              }))),
+        size: CGSize(width: 390, height: 700))
+      defer { scene.close() }
+      func pressReturn(in field: NSTextField) {
+        scene.type("", into: field)
+        (field.window?.firstResponder as? NSTextView)?.insertNewline(nil)
+        scene.settle()
+      }
+
+      let panel = try XCTUnwrap(
+        NSApp.windows.first { $0 !== scene.window && $0.isVisible && $0.contentView != nil },
+        "the list is presented")
+      let search = try XCTUnwrap(scene.textField(in: panel.contentView), "the list has its search")
+      scene.type("Ben", into: search)
+      pressReturn(in: search)
+      XCTAssertEqual(chosen, ["ben"], "Return in the search chooses the first match")
+      XCTAssertEqual(submitted, 0, "Return in the Combobox's search submits the form")
+
+      func fields(_ view: NSView) -> [NSTextField] {
+        ((view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? []) + view.subviews.flatMap(fields)
+      }
+      // AppKit's window coordinates grow upwards, so the first field is the highest.
+      let ordered = fields(scene.host).sorted {
+        $0.convert($0.bounds, to: nil).maxY > $1.convert($1.bounds, to: nil).maxY
+      }
+      XCTAssertGreaterThanOrEqual(ordered.count, 2, "the form has its Input and its TagInput")
+      scene.type("urgent", into: ordered[1])
+      pressReturn(in: ordered[1])
+      XCTAssertEqual(tags.last, ["urgent"], "Return in the TagInput adds the tag")
+      XCTAssertEqual(submitted, 0, "Return in the TagInput submits the form")
+
+      pressReturn(in: ordered[0])
+      XCTAssertEqual(submitted, 1, "Return in an Input does not submit the form")
+    }
+
+    /// A `submit` Button with an `onClick` runs it and then submits its form,
+    /// once each, as the web's submit button runs its click handler before the
+    /// form submits (`button.md`).
+    func testASubmitButtonRunsItsClickThenSubmitsTheForm() throws {
+      var did: [String] = []
+      let scene = Scene(
+        PMFormPage(
+          props: PMFormPageProps(
+            loadStatus: .ready, title: "New ticket",
+            actions: AnyView(
+              PMButton(props: PMButtonProps(label: "Save", type: .submit, onClick: { did.append("click") }))),
+            onSubmit: { did.append("submit") },
+            children: AnyView(PMInput(props: PMInputProps(ariaLabel: "Subject"))))),
+        size: CGSize(width: 390, height: 500))
+      defer { scene.close() }
+      press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+      XCTAssertEqual(did, ["click", "submit"])
+    }
+
     /// FormPage (`form-page.md`, A11y): a submit the handler refuses by
     /// marking a field invalid moves focus to the first invalid field once the
     /// page is drawn with the error, here the second of two.

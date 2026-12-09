@@ -168,6 +168,9 @@ public struct PMInlineEdit: PMInlineEditRendering {
     }
     .submitLabel(.done)
     .onSubmit(commit)
+    // Return saves the edit and does not submit a form around it, as the
+    // web's Enter does not.
+    .submitScope()
     .onKeyPress(.escape) {
       cancel()
       return .handled

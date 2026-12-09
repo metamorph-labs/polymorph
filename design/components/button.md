@@ -89,6 +89,11 @@ run the commit those fields hold before `onClick`, the overlay a trigger opens a
 `submit` button submits (`docs/native.md`, "A press commits the field being edited").
 ProviderButton does the same.
 
+**A `submit` Button with an `onClick` runs both, on every platform.** The web's click handler
+runs and then the form submits, so `onClick` is for what goes with the press, and the form's
+`onSubmit` is the submit. SwiftUI and Compose run `onClick` and then the form's submit, once
+each. A screen that saves in `onSubmit` passes no `onClick` that saves too.
+
 No `className`/`style`/`css` (red rules). Attributes: `data-variant`, `data-tone`,
 `data-size`, `data-state="loading|on|off"?`, `data-disabled?`, `data-icon-only?`,
 `data-leading-icon?` (an `icon` beside the label, on a Button that is not `iconOnly`).
