@@ -23,6 +23,7 @@ import {
   HARNESSES,
   planAgents,
   projectChecks,
+  projectFramework,
   projectLint,
   readAgentRecord,
   type AgentOptions,
@@ -1173,6 +1174,27 @@ describe('polymorph agents', () => {
     expect(agents(dir).code).toBe(0)
     expect(read(dir, 'AGENTS.md')).toContain('card --framework svelte')
     expect(readAgentRecord(dir)?.framework).toBe('svelte')
+  })
+
+  it('reads the app’s own framework when it has no polymorph package yet', () => {
+    const apps: [Record<string, Record<string, string>>, Framework][] = [
+      [{ dependencies: { vue: '^3.5.0', 'vue-router': '^5.0.0' } }, 'vue'],
+      [{ devDependencies: { svelte: '^5.0.0', '@sveltejs/kit': '^2.0.0' } }, 'svelte'],
+      [{ dependencies: { '@angular/core': '^21.0.0', rxjs: '^7.8.0' } }, 'angular'],
+      [{ dependencies: { 'solid-js': '^1.9.0' } }, 'solid'],
+      [{ dependencies: { next: '^16.0.0', react: '^19.0.0' } }, 'react'],
+      [{ dependencies: { lodash: '^4.0.0' } }, 'react'],
+      // A polymorph vocabulary decides over the app's own framework.
+      [{ dependencies: { react: '^19.0.0', '@polymorph/vue-ui': '^1.0.0' } }, 'vue'],
+    ]
+    for (const [manifest, framework] of apps) {
+      expect(projectFramework(project({ 'package.json': JSON.stringify(manifest) })), framework).toBe(
+        framework,
+      )
+    }
+    const dir = project({ 'package.json': JSON.stringify(apps[0]?.[0]) })
+    expect(agents(dir).code).toBe(0)
+    expect(read(dir, 'AGENTS.md')).toContain('card --framework vue')
   })
 })
 

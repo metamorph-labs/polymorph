@@ -1055,9 +1055,23 @@ function packageManifest(root: string): Record<string, unknown> | null {
 }
 
 /**
+ * The packages that say which framework an app is written in before it has any
+ * of polymorph's: the framework itself, or Next.js, which is React.
+ */
+const APP_FRAMEWORKS: readonly [Framework, readonly string[]][] = [
+  ['vue', ['vue']],
+  ['svelte', ['svelte']],
+  ['angular', ['@angular/core']],
+  ['solid', ['solid-js']],
+  ['react', ['react', 'next']],
+]
+
+/**
  * The framework a project's texts and card are for: the one its install
  * manifest records, else the first whose vocabulary or foundation its
- * `package.json` depends on, else React.
+ * `package.json` depends on, else the first framework it depends on itself,
+ * else React. An app that has no polymorph yet is answered by its own
+ * framework, so `agents` run before the install writes its texts for that one.
  */
 export function projectFramework(root: string): Framework {
   try {
@@ -1079,7 +1093,9 @@ export function projectFramework(root: string): Framework {
       (framework) =>
         declared.has(FRAMEWORK_VOCABULARY[framework]) ||
         declared.has(FRAMEWORK_FOUNDATION[framework]),
-    ) ?? 'react'
+    ) ??
+    APP_FRAMEWORKS.find(([, names]) => names.some((name) => declared.has(name)))?.[0] ??
+    'react'
   )
 }
 
