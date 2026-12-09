@@ -86,6 +86,12 @@ public struct PMNumberInput: PMNumberInputRendering {
             @unknown default: break
             }
           }
+          // The field's element is its part of the box, grown to the hit
+          // target, as Input's is, and not its one line of text: UIKit takes
+          // the frame of the container that holds the field alone.
+          .frame(maxWidth: .infinity, minHeight: metrics.height)
+          .pmHitTargetOutset()
+          .accessibilityElement(children: .contain)
       }
       if let suffix = props.suffix { affix(suffix, disabled: disabled) }
       if !readOnly {
