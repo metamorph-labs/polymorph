@@ -135,14 +135,13 @@ export default function CheckboxGroup(given: CheckboxGroupProps): JSX.Element {
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
-      const ran =
-        (first.value,
+      const ran = ((_first: unknown) =>
         followForm(() => group.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
             commit.value(first.value)
           },
-        }))
+        }))(first.value)
       release2 = () => {
         ran()
       }

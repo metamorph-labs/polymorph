@@ -651,8 +651,7 @@ onBeforeUnmount(() => release7?.())
 let release8: (() => void) | undefined
 const effect8 = () => {
   release8?.()
-  const ran =
-    (first.value,
+  const ran = ((_first: unknown) =>
     followForm(() => frame.value, {
       disabled: (held: boolean) => (fieldsetDisabled.value = held),
       reset: () => {
@@ -663,7 +662,7 @@ const effect8 = () => {
           commit.value(ordered.value(new Set(first.value.values)))
         if (text.value !== first.value.text) commitText.value(first.value.text)
       },
-    }))
+    }))(first.value)
   release8 = () => {
     ran()
   }

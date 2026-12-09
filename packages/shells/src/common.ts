@@ -752,7 +752,11 @@ export function withForm(shell: MemberShell): MemberShell {
     derived: { isDisabled: 'Boolean(disabled) || fieldsetDisabled', ...shell.derived },
     effects: [
       ...(shell.effects ?? []),
-      { run: form.first === undefined ? follow : `(first, ${follow})`, release: 'ran()' },
+      {
+        // The read of `first` is the function's argument, which no checker reports as unused.
+        run: form.first === undefined ? follow : `((_first: unknown) => ${follow})(first)`,
+        release: 'ran()',
+      },
     ],
   }
 }

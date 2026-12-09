@@ -484,8 +484,7 @@ export default function Listbox(given: ListboxProps): JSX.Element {
     let release3: (() => void) | undefined
     const effect3 = () => {
       release3?.()
-      const ran =
-        (first.value,
+      const ran = ((_first: unknown) =>
         followForm(() => list.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
@@ -498,7 +497,7 @@ export default function Listbox(given: ListboxProps): JSX.Element {
             else if (first.value[0] !== undefined) select.value(first.value[0])
             else if (chosen.value.length > 0) own.value = []
           },
-        }))
+        }))(first.value)
       release3 = () => {
         ran()
       }

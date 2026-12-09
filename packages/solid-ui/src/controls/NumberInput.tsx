@@ -274,8 +274,7 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
     let release4: (() => void) | undefined
     const effect4 = () => {
       release4?.()
-      const ran =
-        (first.value,
+      const ran = ((_first: unknown) =>
         followForm(() => control.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
@@ -286,7 +285,7 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
               Number.isNaN(first.value ?? NaN) ? null : (first.value ?? NaN),
             )
           },
-        }))
+        }))(first.value)
       release4 = () => {
         ran()
       }

@@ -1195,15 +1195,14 @@ export class Combobox {
 
   private effect4(): void {
     this.release4?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.frame.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
           this.api.value.setValue(this.first.value.value === null ? [] : [this.first.value.value])
           this.api.value.setInputValue(this.first.value.text)
         },
-      }))
+      }))(this.first.value)
     this.release4 = () => {
       ran()
     }

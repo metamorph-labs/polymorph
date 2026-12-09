@@ -403,15 +403,14 @@ onDestroy(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran =
-    (first,
+  const ran = ((_first: unknown) =>
     followForm(() => frame, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
       reset: () => {
         api.setValue(first.value === null ? [] : [first.value])
         api.setInputValue(first.text)
       },
-    }))
+    }))(first)
   release4 = () => {
     ran()
   }

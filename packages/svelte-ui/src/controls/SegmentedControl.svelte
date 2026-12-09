@@ -151,14 +151,13 @@ onDestroy(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran =
-    (first,
+  const ran = ((_first: unknown) =>
     followForm(() => track, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
       reset: () => {
         if (first !== undefined && first !== api.value) api.setValue(first)
       },
-    }))
+    }))(first)
   release4 = () => {
     ran()
   }

@@ -185,9 +185,10 @@ export default describeMember({
   // which reports it as a person's committed range.
   form: {
     on: 'field',
-    first: 'value ?? defaultValue ?? null',
-    reset:
-      'report(dateFieldDraft(first?.start, fieldOptions), dateFieldDraft(first?.end, fieldOptions))',
+    // The first range is held as its two drafts, which are plain numbers: a framework that makes
+    // its state reactive in depth would wrap a date object.
+    first: `{ start: dateFieldDraft((value ?? defaultValue)?.start, ${options(LANGUAGE)}), end: dateFieldDraft((value ?? defaultValue)?.end, ${options(LANGUAGE)}) }`,
+    reset: 'report(first.start, first.end)',
   },
   derived: {
     // `empty`, `start` and `end` are optional, so a host's messages written before them keep

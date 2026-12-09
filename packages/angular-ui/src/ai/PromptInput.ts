@@ -1466,14 +1466,13 @@ export class PromptInput {
 
   private effect7(): void {
     this.release7?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.field.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
           if (this.text.value !== this.first.value) this.setText.value(this.first.value)
         },
-      }))
+      }))(this.first.value)
     this.release7 = () => {
       ran()
     }

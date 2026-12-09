@@ -161,15 +161,14 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
     let release4: (() => void) | undefined
     const effect4 = () => {
       release4?.()
-      const ran =
-        (first.value,
+      const ran = ((_first: unknown) =>
         followForm(() => track.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
             if (first.value !== undefined && first.value !== api.value.value)
               api.value.setValue(first.value)
           },
-        }))
+        }))(first.value)
       release4 = () => {
         ran()
       }

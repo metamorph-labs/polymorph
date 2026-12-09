@@ -137,14 +137,13 @@ export default function ToggleGroup(given: ToggleGroupProps): JSX.Element {
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
-      const ran =
-        (first.value,
+      const ran = ((_first: unknown) =>
         followForm(() => root.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
             commit.value(first.value)
           },
-        }))
+        }))(first.value)
       release2 = () => {
         ran()
       }

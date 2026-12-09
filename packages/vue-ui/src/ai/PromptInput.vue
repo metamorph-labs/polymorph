@@ -451,14 +451,13 @@ onBeforeUnmount(() => release6?.())
 let release7: (() => void) | undefined
 const effect7 = () => {
   release7?.()
-  const ran =
-    (first.value,
+  const ran = ((_first: unknown) =>
     followForm(() => field.value, {
       disabled: (held: boolean) => (fieldsetDisabled.value = held),
       reset: () => {
         if (text.value !== first.value) setText.value(first.value)
       },
-    }))
+    }))(first.value)
   release7 = () => {
     ran()
   }

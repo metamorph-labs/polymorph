@@ -181,7 +181,17 @@ let reported = $state((value !== undefined ? value : defaultValue)?.toString() ?
 let pressed = $state(false)
 let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
-let first = $state(value ?? defaultValue ?? null)
+let first = $state(
+  dateFieldDraft(value ?? defaultValue ?? null, {
+    locale: locale ?? browserLanguage ?? 'en-US',
+    parts:
+      granularity === 'minute'
+        ? (['year', 'month', 'day', 'hour', 'minute'] as const)
+        : granularity === 'hour'
+          ? (['year', 'month', 'day', 'hour'] as const)
+          : (['year', 'month', 'day'] as const),
+  }),
+)
 let anchor = $state<HTMLElement | null>(null)
 let field = $state<HTMLElement | null>(null)
 let panel = $state<HTMLElement | null>(null)
@@ -482,14 +492,13 @@ onDestroy(() => release4?.())
 let release5: (() => void) | undefined
 const effect5 = () => {
   release5?.()
-  const ran =
-    (first,
+  const ran = ((_first: unknown) =>
     followForm(() => field, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
       reset: () => {
-        commit(dateFieldDraft(first, fieldOptions))
+        commit(first)
       },
-    }))
+    }))(first)
   release5 = () => {
     ran()
   }

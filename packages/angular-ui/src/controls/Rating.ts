@@ -574,14 +574,13 @@ export class Rating {
 
   private effect2(): void {
     this.release2?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.root.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
           this.settle.value(this.first.value)
         },
-      }))
+      }))(this.first.value)
     this.release2 = () => {
       ran()
     }

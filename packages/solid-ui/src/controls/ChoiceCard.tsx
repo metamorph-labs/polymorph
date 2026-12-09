@@ -217,8 +217,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
-      const ran =
-        (first.value,
+      const ran = ((_first: unknown) =>
         followForm(() => grid.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
@@ -228,7 +227,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
               commit.value((first.value as string[] | undefined) ?? [])
             }
           },
-        }))
+        }))(first.value)
       release2 = () => {
         ran()
       }

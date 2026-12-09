@@ -322,8 +322,7 @@ export default function TagInput(given: TagInputProps): JSX.Element {
     let release4: (() => void) | undefined
     const effect4 = () => {
       release4?.()
-      const ran =
-        (first.value,
+      const ran = ((_first: unknown) =>
         followForm(() => field.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
@@ -334,7 +333,7 @@ export default function TagInput(given: TagInputProps): JSX.Element {
             )
               commit.value([...first.value])
           },
-        }))
+        }))(first.value)
       release4 = () => {
         ran()
       }

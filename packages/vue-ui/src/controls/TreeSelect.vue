@@ -323,14 +323,13 @@ onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran =
-    (first.value,
+  const ran = ((_first: unknown) =>
     followForm(() => trigger.value, {
       disabled: (held: boolean) => (fieldsetDisabled.value = held),
       reset: () => {
         first.value === chosen.value || choose.value(first.value ?? emptyId.value)
       },
-    }))
+    }))(first.value)
   release2 = () => {
     ran()
   }

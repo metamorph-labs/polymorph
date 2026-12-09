@@ -404,15 +404,14 @@ export class SegmentedControl {
 
   private effect4(): void {
     this.release4?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.track.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
           if (this.first.value !== undefined && this.first.value !== this.api.value.value)
             this.api.value.setValue(this.first.value)
         },
-      }))
+      }))(this.first.value)
     this.release4 = () => {
       ran()
     }

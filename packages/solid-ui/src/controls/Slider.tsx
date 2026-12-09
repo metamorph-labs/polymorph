@@ -177,14 +177,13 @@ export default function Slider(given: SliderProps): JSX.Element {
   let release2: (() => void) | undefined
   const effect2 = () => {
     release2?.()
-    const ran =
-      (first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => root.value, {
         disabled: (held: boolean) => (fieldsetDisabled.value = held),
         reset: () => {
           if (api.value.value.join() !== first.value.join()) api.value.setValue(first.value)
         },
-      }))
+      }))(first.value)
     release2 = () => {
       ran()
     }

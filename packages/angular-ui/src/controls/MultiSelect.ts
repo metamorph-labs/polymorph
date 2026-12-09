@@ -1634,8 +1634,7 @@ export class MultiSelect {
 
   private effect8(): void {
     this.release8?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.frame.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
@@ -1647,7 +1646,7 @@ export class MultiSelect {
           if (this.text.value !== this.first.value.text)
             this.commitText.value(this.first.value.text)
         },
-      }))
+      }))(this.first.value)
     this.release8 = () => {
       ran()
     }

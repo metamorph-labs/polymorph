@@ -178,7 +178,16 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
     const anchored = createCell(false)
     const pressed = createCell(false)
     const fieldsetDisabled = createCell(false)
-    const first = createCell(props.value ?? props.defaultValue ?? null)
+    const first = createCell({
+      start: dateFieldDraft((props.value ?? props.defaultValue)?.start, {
+        locale: props.locale ?? browserLanguage.value ?? 'en-US',
+        parts: ['year', 'month', 'day'] as const,
+      }),
+      end: dateFieldDraft((props.value ?? props.defaultValue)?.end, {
+        locale: props.locale ?? browserLanguage.value ?? 'en-US',
+        parts: ['year', 'month', 'day'] as const,
+      }),
+    })
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const say = createDerived(() => ({
       empty: 'Empty',
@@ -664,17 +673,13 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
     let release5: (() => void) | undefined
     const effect5 = () => {
       release5?.()
-      const ran =
-        (first.value,
+      const ran = ((_first: unknown) =>
         followForm(() => field.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
-            report.value(
-              dateFieldDraft(first.value?.start, fieldOptions.value),
-              dateFieldDraft(first.value?.end, fieldOptions.value),
-            )
+            report.value(first.value.start, first.value.end)
           },
-        }))
+        }))(first.value)
       release5 = () => {
         ran()
       }

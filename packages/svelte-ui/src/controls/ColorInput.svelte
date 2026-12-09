@@ -242,8 +242,7 @@ onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran =
-    (first,
+  const ran = ((_first: unknown) =>
     followForm(() => root, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
       reset: () => {
@@ -251,7 +250,7 @@ const effect2 = () => {
         const next = parseHex(first) ?? parseHex(COLOR_INPUT_REST)
         if (next !== null && formatHex(next) !== hex) setColor(next)
       },
-    }))
+    }))(first)
   release2 = () => {
     ran()
   }

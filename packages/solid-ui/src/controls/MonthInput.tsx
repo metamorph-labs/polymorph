@@ -293,14 +293,13 @@ export default function MonthInput(given: MonthInputProps): JSX.Element {
   let release4: (() => void) | undefined
   const effect4 = () => {
     release4?.()
-    const ran =
-      (first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => field.value, {
         disabled: (held: boolean) => (fieldsetDisabled.value = held),
         reset: () => {
           commit.value(monthDraft(first.value))
         },
-      }))
+      }))(first.value)
     release4 = () => {
       ran()
     }

@@ -158,14 +158,13 @@ export default function Rating(given: RatingProps): JSX.Element {
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
-      const ran =
-        (first.value,
+      const ran = ((_first: unknown) =>
         followForm(() => root.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
             settle.value(first.value)
           },
-        }))
+        }))(first.value)
       release2 = () => {
         ran()
       }

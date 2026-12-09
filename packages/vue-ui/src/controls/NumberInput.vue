@@ -239,8 +239,7 @@ onBeforeUnmount(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran =
-    (first.value,
+  const ran = ((_first: unknown) =>
     followForm(() => control.value, {
       disabled: (held: boolean) => (fieldsetDisabled.value = held),
       reset: () => {
@@ -250,7 +249,7 @@ const effect4 = () => {
           Number.isNaN(first.value ?? NaN) ? null : (first.value ?? NaN),
         )
       },
-    }))
+    }))(first.value)
   release4 = () => {
     ran()
   }

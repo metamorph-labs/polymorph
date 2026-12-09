@@ -648,8 +648,7 @@ onDestroy(() => release7?.())
 let release8: (() => void) | undefined
 const effect8 = () => {
   release8?.()
-  const ran =
-    (first,
+  const ran = ((_first: unknown) =>
     followForm(() => frame, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
       reset: () => {
@@ -660,7 +659,7 @@ const effect8 = () => {
           commit(ordered(new Set(first.values)))
         if (text !== first.text) commitText(first.text)
       },
-    }))
+    }))(first)
   release8 = () => {
     ran()
   }

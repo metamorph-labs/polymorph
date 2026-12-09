@@ -286,8 +286,7 @@ onDestroy(() => release5?.())
 let release6: (() => void) | undefined
 const effect6 = () => {
   release6?.()
-  const ran =
-    (first,
+  const ran = ((_first: unknown) =>
     followForm(() => trigger, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
       reset: () => {
@@ -299,7 +298,7 @@ const effect6 = () => {
             : [first],
         )
       },
-    }))
+    }))(first)
   release6 = () => {
     ran()
   }

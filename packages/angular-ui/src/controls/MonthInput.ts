@@ -671,14 +671,13 @@ export class MonthInput {
 
   private effect4(): void {
     this.release4?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.field.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
           this.commit.value(monthDraft(this.first.value))
         },
-      }))
+      }))(this.first.value)
     this.release4 = () => {
       ran()
     }

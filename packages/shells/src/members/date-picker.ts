@@ -139,8 +139,10 @@ export default describeMember({
   // which reports it as a person's entry.
   form: {
     on: 'field',
-    first: 'value ?? defaultValue ?? null',
-    reset: 'commit(dateFieldDraft(first, fieldOptions))',
+    // The first date is held as its draft, which is plain numbers: a framework that makes its
+    // state reactive in depth would wrap a date object.
+    first: `dateFieldDraft(value ?? defaultValue ?? null, ${options(LANGUAGE)})`,
+    reset: 'commit(first)',
   },
   derived: {
     // `empty` is optional, so a host's messages written before it keep its English.

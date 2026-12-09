@@ -96,11 +96,13 @@ const NATIVE_FIELDS = 'input, textarea, select'
  */
 function holdNativeFields(root: Element): void {
   // The place may be the field itself: an Input follows its form from its `<input>`.
-  const fields = root.matches(NATIVE_FIELDS) ? [root] : root.querySelectorAll(NATIVE_FIELDS)
+  const fields = root.matches(NATIVE_FIELDS)
+    ? [root]
+    : Array.from(root.querySelectorAll(NATIVE_FIELDS))
   for (const field of fields) {
     if (field instanceof HTMLTextAreaElement) field.defaultValue = field.value
     else if (field instanceof HTMLSelectElement) {
-      for (const option of field.options) option.defaultSelected = option.selected
+      for (const option of Array.from(field.options)) option.defaultSelected = option.selected
     } else if (field instanceof HTMLInputElement) {
       if (field.type === 'checkbox' || field.type === 'radio') field.defaultChecked = field.checked
       else if (!['hidden', 'file', 'password'].includes(field.type))

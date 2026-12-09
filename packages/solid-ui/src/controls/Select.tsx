@@ -284,8 +284,7 @@ export default function Select(given: SelectProps): JSX.Element {
     let release6: (() => void) | undefined
     const effect6 = () => {
       release6?.()
-      const ran =
-        (first.value,
+      const ran = ((_first: unknown) =>
         followForm(() => trigger.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
@@ -297,7 +296,7 @@ export default function Select(given: SelectProps): JSX.Element {
                 : [first.value],
             )
           },
-        }))
+        }))(first.value)
       release6 = () => {
         ran()
       }

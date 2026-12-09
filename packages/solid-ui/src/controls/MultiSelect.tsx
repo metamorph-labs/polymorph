@@ -719,8 +719,7 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
     let release8: (() => void) | undefined
     const effect8 = () => {
       release8?.()
-      const ran =
-        (first.value,
+      const ran = ((_first: unknown) =>
         followForm(() => frame.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
@@ -731,7 +730,7 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
               commit.value(ordered.value(new Set(first.value.values)))
             if (text.value !== first.value.text) commitText.value(first.value.text)
           },
-        }))
+        }))(first.value)
       release8 = () => {
         ran()
       }

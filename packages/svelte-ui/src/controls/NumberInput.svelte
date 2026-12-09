@@ -281,8 +281,7 @@ onDestroy(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran =
-    (first,
+  const ran = ((_first: unknown) =>
     followForm(() => control, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
       reset: () => {
@@ -292,7 +291,7 @@ const effect4 = () => {
           Number.isNaN(first ?? NaN) ? null : (first ?? NaN),
         )
       },
-    }))
+    }))(first)
   release4 = () => {
     ran()
   }

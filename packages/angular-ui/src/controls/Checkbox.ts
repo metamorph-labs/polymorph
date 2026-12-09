@@ -576,14 +576,13 @@ export class Checkbox {
 
   private effect3(): void {
     this.release3?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.box.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
           this.api.value.setChecked(this.first.value)
         },
-      }))
+      }))(this.first.value)
     this.release3 = () => {
       ran()
     }

@@ -466,8 +466,7 @@ onDestroy(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran =
-    (first,
+  const ran = ((_first: unknown) =>
     followForm(() => list, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
       reset: () => {
@@ -478,7 +477,7 @@ const effect3 = () => {
         else if (first[0] !== undefined) select(first[0])
         else if (chosen.length > 0) own = []
       },
-    }))
+    }))(first)
   release3 = () => {
     ran()
   }

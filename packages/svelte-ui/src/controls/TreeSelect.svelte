@@ -397,14 +397,13 @@ onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran =
-    (first,
+  const ran = ((_first: unknown) =>
     followForm(() => trigger, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
       reset: () => {
         first === chosen || choose(first ?? emptyId)
       },
-    }))
+    }))(first)
   release2 = () => {
     ran()
   }

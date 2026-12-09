@@ -1028,8 +1028,7 @@ export class Listbox {
 
   private effect3(): void {
     this.release3?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.list.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
@@ -1042,7 +1041,7 @@ export class Listbox {
           else if (this.first.value[0] !== undefined) this.select.value(this.first.value[0])
           else if (this.chosen.value.length > 0) this.own.value = []
         },
-      }))
+      }))(this.first.value)
     this.release3 = () => {
       ran()
     }

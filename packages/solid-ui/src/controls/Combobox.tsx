@@ -421,15 +421,14 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
     let release4: (() => void) | undefined
     const effect4 = () => {
       release4?.()
-      const ran =
-        (first.value,
+      const ran = ((_first: unknown) =>
         followForm(() => frame.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
             api.value.setValue(first.value.value === null ? [] : [first.value.value])
             api.value.setInputValue(first.value.text)
           },
-        }))
+        }))(first.value)
       release4 = () => {
         ran()
       }

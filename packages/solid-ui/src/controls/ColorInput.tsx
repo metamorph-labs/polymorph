@@ -231,8 +231,7 @@ export default function ColorInput(given: ColorInputProps): JSX.Element {
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
-      const ran =
-        (first.value,
+      const ran = ((_first: unknown) =>
         followForm(() => root.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
@@ -240,7 +239,7 @@ export default function ColorInput(given: ColorInputProps): JSX.Element {
             const next = parseHex.value(first.value) ?? parseHex.value(COLOR_INPUT_REST)
             if (next !== null && formatHex.value(next) !== hex.value) setColor.value(next)
           },
-        }))
+        }))(first.value)
       release2 = () => {
         ran()
       }

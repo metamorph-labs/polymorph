@@ -842,8 +842,7 @@ export class TransferList {
 
   private effect3(): void {
     this.release3?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.root.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
@@ -855,7 +854,7 @@ export class TransferList {
             this.$.emit(this.onChange, 'onChange', [...this.first.value])
           }
         },
-      }))
+      }))(this.first.value)
     this.release3 = () => {
       ran()
     }

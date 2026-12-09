@@ -156,7 +156,16 @@ const reported = ref(
 const anchored = ref(false)
 const pressed = ref(false)
 const fieldsetDisabled = ref(false)
-const first = ref(props.value ?? props.defaultValue ?? null)
+const first = ref({
+  start: dateFieldDraft((props.value ?? props.defaultValue)?.start, {
+    locale: props.locale ?? browserLanguage.value ?? 'en-US',
+    parts: ['year', 'month', 'day'] as const,
+  }),
+  end: dateFieldDraft((props.value ?? props.defaultValue)?.end, {
+    locale: props.locale ?? browserLanguage.value ?? 'en-US',
+    parts: ['year', 'month', 'day'] as const,
+  }),
+})
 const anchor = useTemplateRef<HTMLElement>('anchor')
 const field = useTemplateRef<HTMLElement>('field')
 const panel = useTemplateRef<HTMLElement>('panel')
@@ -614,17 +623,13 @@ onBeforeUnmount(() => release4?.())
 let release5: (() => void) | undefined
 const effect5 = () => {
   release5?.()
-  const ran =
-    (first.value,
+  const ran = ((_first: unknown) =>
     followForm(() => field.value, {
       disabled: (held: boolean) => (fieldsetDisabled.value = held),
       reset: () => {
-        report.value(
-          dateFieldDraft(first.value?.start, fieldOptions.value),
-          dateFieldDraft(first.value?.end, fieldOptions.value),
-        )
+        report.value(first.value.start, first.value.end)
       },
-    }))
+    }))(first.value)
   release5 = () => {
     ran()
   }

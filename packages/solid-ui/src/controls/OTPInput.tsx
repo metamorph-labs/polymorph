@@ -145,8 +145,7 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
   let release2: (() => void) | undefined
   const effect2 = () => {
     release2?.()
-    const ran =
-      (first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => field.value, {
         disabled: (held: boolean) => (fieldsetDisabled.value = held),
         reset: () => {
@@ -155,7 +154,7 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
             props.onChange?.(first.value)
           }
         },
-      }))
+      }))(first.value)
     release2 = () => {
       ran()
     }

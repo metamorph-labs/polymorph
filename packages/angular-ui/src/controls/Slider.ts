@@ -403,15 +403,14 @@ export class Slider {
 
   private effect2(): void {
     this.release2?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.root.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
           if (this.api.value.value.join() !== this.first.value.join())
             this.api.value.setValue(this.first.value)
         },
-      }))
+      }))(this.first.value)
     this.release2 = () => {
       ran()
     }

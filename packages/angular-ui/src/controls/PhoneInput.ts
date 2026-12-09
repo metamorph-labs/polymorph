@@ -695,8 +695,7 @@ export class PhoneInput {
 
   private effect5(): void {
     this.release5?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.root.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
@@ -708,7 +707,7 @@ export class PhoneInput {
             this.$.emit(this.onChange, 'onChange', this.first.value.value)
           }
         },
-      }))
+      }))(this.first.value)
     this.release5 = () => {
       ran()
     }

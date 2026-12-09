@@ -892,8 +892,7 @@ export class ChoiceCard {
 
   private effect2(): void {
     this.release2?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.grid.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
@@ -903,7 +902,7 @@ export class ChoiceCard {
             this.commit.value((this.first.value as string[] | undefined) ?? [])
           }
         },
-      }))
+      }))(this.first.value)
     this.release2 = () => {
       ran()
     }

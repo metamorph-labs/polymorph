@@ -194,8 +194,7 @@ onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran =
-    (first.value,
+  const ran = ((_first: unknown) =>
     followForm(() => grid.value, {
       disabled: (held: boolean) => (fieldsetDisabled.value = held),
       reset: () => {
@@ -205,7 +204,7 @@ const effect2 = () => {
           commit.value((first.value as string[] | undefined) ?? [])
         }
       },
-    }))
+    }))(first.value)
   release2 = () => {
     ran()
   }

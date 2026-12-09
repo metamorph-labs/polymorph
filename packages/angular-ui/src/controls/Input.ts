@@ -618,15 +618,14 @@ export class Input {
 
   private effect3(): void {
     this.release3?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.control.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
           if (this.current.value !== this.first.value)
             agentFill(this.control.value, this.first.value)
         },
-      }))
+      }))(this.first.value)
     this.release3 = () => {
       ran()
     }

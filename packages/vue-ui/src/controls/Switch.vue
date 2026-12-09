@@ -103,14 +103,13 @@ onBeforeUnmount(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran =
-    (first.value,
+  const ran = ((_first: unknown) =>
     followForm(() => track.value, {
       disabled: (held: boolean) => (fieldsetDisabled.value = held),
       reset: () => {
         api.value.setChecked(first.value)
       },
-    }))
+    }))(first.value)
   release3 = () => {
     ran()
   }

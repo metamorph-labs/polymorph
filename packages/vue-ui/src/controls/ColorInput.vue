@@ -210,8 +210,7 @@ onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran =
-    (first.value,
+  const ran = ((_first: unknown) =>
     followForm(() => root.value, {
       disabled: (held: boolean) => (fieldsetDisabled.value = held),
       reset: () => {
@@ -219,7 +218,7 @@ const effect2 = () => {
         const next = parseHex.value(first.value) ?? parseHex.value(COLOR_INPUT_REST)
         if (next !== null && formatHex.value(next) !== hex.value) setColor.value(next)
       },
-    }))
+    }))(first.value)
   release2 = () => {
     ran()
   }

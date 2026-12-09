@@ -407,15 +407,14 @@ export class Textarea {
 
   private effect4(): void {
     this.release4?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.control.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
           if ((this.$p.value ?? this.draft.value) !== this.first.value)
             agentFill(this.control.value, this.first.value)
         },
-      }))
+      }))(this.first.value)
     this.release4 = () => {
       ran()
     }

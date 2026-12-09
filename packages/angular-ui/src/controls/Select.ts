@@ -1164,8 +1164,7 @@ export class Select {
 
   private effect6(): void {
     this.release6?.()
-    const ran =
-      (this.first.value,
+    const ran = ((_first: unknown) =>
       followForm(() => this.trigger.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
@@ -1177,7 +1176,7 @@ export class Select {
               : [this.first.value],
           )
         },
-      }))
+      }))(this.first.value)
     this.release6 = () => {
       ran()
     }
