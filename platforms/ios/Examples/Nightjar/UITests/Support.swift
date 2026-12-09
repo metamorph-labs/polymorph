@@ -86,9 +86,14 @@ enum Audit {
     // glass, and elsewhere the members' muted and status colours, which the package holds to
     // APCA and the audit holds to its own measure.
     Known(kind: .contrast, label: ".*"),
-    // PasswordInput read-only draws its value as selectable text one line high, which the audit
-    // reads as a control smaller than the least hit area (findings.md).
-    Known(kind: .hitRegion, label: "Secret"),
+    // The field's element is its text line, not its box: PasswordInput read-only ("Secret") and
+    // NumberInput ("Threshold") publish an element one line high inside a 44-point box.
+    Known(kind: .hitRegion, label: "Secret|Threshold"),
+    // Progress's bar is published as the system's ProgressView, which the audit measures at the
+    // bar's 4-point height.
+    Known(kind: .hitRegion, label: ".* rollout"),
+    // Stat's loading Skeleton is one text line high and published as an element named "Loading".
+    Known(kind: .hitRegion, label: "Loading"),
   ]
 
   @MainActor
@@ -116,7 +121,7 @@ enum Audit {
         let onKeyboard = keyboard.map { frame.isEmpty || $0.intersects(frame) } ?? false
         let listed = unplaced || onKeyboard || known.contains { known in
           issue.auditType == known.kind
-            && label.range(of: "^(\(known.label))$", options: .regularExpression) != nil
+            && label.range(of: "(?s)^(\(known.label))$", options: .regularExpression) != nil
         }
         if !listed { unlisted.append(text) }
         return true
