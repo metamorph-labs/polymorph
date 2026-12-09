@@ -159,7 +159,7 @@ struct SheetContent: View {
         case .export: ExportScreen()
         }
       }
-      .modifier(PushedChrome())
+      .modifier(SheetChrome())
     }
     .noticed(by: app)
   }
@@ -222,6 +222,20 @@ private struct Pushing: ViewModifier {
         Noticed(
           app: app,
           shown: router.tab == tab && router.depth(of: tab) == depth && router.sheet == nil))
+  }
+}
+
+/// A sheet's page: on the app's background, with no navigation bar, because a sheet's archetype
+/// draws its own title and its own way out.
+struct SheetChrome: ViewModifier {
+  @Environment(\.pmTheme) private var theme
+
+  func body(content: Content) -> some View {
+    content
+      .background(theme.colors.bgApp.color)
+      #if os(iOS)
+        .toolbar(.hidden, for: .navigationBar)
+      #endif
   }
 }
 

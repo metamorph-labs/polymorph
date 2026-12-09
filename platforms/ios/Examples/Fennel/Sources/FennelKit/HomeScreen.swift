@@ -121,22 +121,23 @@ struct HomeScreen: View {
 
   private var empty: some View {
     let words = app.words.home
+    // The sample is a button of its own under the empty state, so each button keeps its words.
     return PMCard {
-      PMEmptyState(
-        title: words.emptyTitle, icon: .document, description: words.emptyBody,
-        action: {
-          PMButton(
-            label: app.words.invoices.new, appearance: .outlineNeutral, icon: .add,
-            onClick: { app.newInvoice() })
-        },
-        secondaryAction: {
-          PMButton(
-            label: words.sample, appearance: .ghostAccent,
-            onClick: {
-              app.store.loadSamples()
-              app.announce(words.loaded, tone: .success)
-            })
-        })
+      PMStack(gap: .s4) {
+        PMEmptyState(
+          title: words.emptyTitle, icon: .document, description: words.emptyBody,
+          action: {
+            PMButton(
+              label: app.words.invoices.new, appearance: .outlineNeutral, icon: .add,
+              onClick: { app.newInvoice() })
+          })
+        PMButton(
+          label: words.sample, appearance: .ghostAccent,
+          onClick: {
+            app.store.loadSamples()
+            app.announce(words.loaded, tone: .success)
+          })
+      }
     }
   }
 
