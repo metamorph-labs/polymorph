@@ -461,6 +461,26 @@ describe('the type table, in Kotlin', () => {
     expect(inert).toContain('    override fun onStage(stage: ProbeActions.OnStage) {}')
   })
 
+  it('binds a TimeInput’s hour cycle to an input, as the package’s enum of 12 and 24', async () => {
+    const code = await emitProbe(
+      probe({
+        inputs: [{ name: 'hourCycle', type: '12 | 24' }],
+        root: {
+          component: 'SettingsPage',
+          props: { title: 'Probe' },
+          children: [
+            {
+              component: 'TimeInput',
+              props: { ariaLabel: 'Starts', hourCycle: { $: 'hourCycle' } },
+            },
+          ],
+        },
+      }),
+    )
+    expect(code).toContain('val hourCycle: PMTimeInputHourCycle')
+    expect(code).toContain('hourCycle = model.hourCycle')
+  })
+
   it('writes an inert object with nothing in it for a screen with no actions', async () => {
     const code = await emitProbe(
       probe({

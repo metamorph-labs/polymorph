@@ -1,8 +1,9 @@
 // The layout parts several members share: the spacing a layout member's props
 // give (Stack, Inline, Grid, Card), the collapse that closes a row (Alert), the
 // row child that takes the row's height (a vertical Separator in an Inline),
-// the mark that is at least square (Citation), and what a horizontal scroll
-// view shows at rest, for the rendering harness (CodeBlock).
+// the mark that is at least square (Citation), what a horizontal scroll
+// view shows at rest, for the rendering harness (CodeBlock), and the text that
+// stops growing before a word would break inside itself (PageHeader, Stat).
 
 import PolymorphTokens
 import SwiftUI
@@ -111,5 +112,93 @@ struct PMScrollAtRest: Layout {
     in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
   ) {
     subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: .unspecified)
+  }
+}
+
+// MARK: - Whole words
+
+/// Wrapping text that never breaks a word inside itself: at the reader's
+/// Dynamic Type size while its longest word fits the width it is offered, and
+/// otherwise at the largest smaller size at which it does, down to the default
+/// size (`large`), as the system's large title stops growing. Below that it is
+/// drawn at the default size, where a word longer than the line breaks as the
+/// last resort. `content` is the styled text; `text` and `style` are its words
+/// and its type step, which measure the longest word.
+struct PMWholeWords<Content: View>: View {
+  @Environment(\.dynamicTypeSize) private var reader
+  let text: String
+  let style: PMTextStyle
+  @ViewBuilder let content: () -> Content
+
+  var body: some View {
+    let sizes = Self.sizes(from: reader)
+    ViewThatFits(in: .horizontal) {
+      ForEach(sizes, id: \.self) { size in
+        PMIdealWidth {
+          PMLongestWord(text: text, style: style)
+        } content: {
+          content()
+        }
+        .dynamicTypeSize(size)
+      }
+      content().dynamicTypeSize(sizes.last ?? reader)
+    }
+  }
+
+  /// The sizes tried, the reader's first, then each smaller one down to the
+  /// default size. A reader below the default size is the one size tried.
+  static func sizes(from reader: DynamicTypeSize) -> [DynamicTypeSize] {
+    guard reader > .large else { return [reader] }
+    return DynamicTypeSize.allCases.filter { $0 >= .large && $0 <= reader }.reversed()
+  }
+}
+
+/// The widest word of `text`, in `style`, drawn nowhere: the width a line
+/// needs so no word breaks inside itself.
+struct PMLongestWord: View {
+  let text: String
+  let style: PMTextStyle
+
+  var body: some View {
+    let words = text.split(whereSeparator: \.isWhitespace).map(String.init)
+    VStack(alignment: .leading, spacing: 0) {
+      ForEach(Array(words.enumerated()), id: \.offset) { _, word in
+        Text(verbatim: word).pmTextStyle(style).fixedSize()
+      }
+    }
+    .hidden()
+    .accessibilityHidden(true)
+  }
+}
+
+/// `content` laid out in the width it is offered, with the ideal width of
+/// `probe`: what `ViewThatFits` measures a child by, so the child fits where
+/// the probe does. The probe is laid out and drawn nowhere.
+struct PMIdealWidth<Probe: View, Content: View>: View {
+  @ViewBuilder let probe: () -> Probe
+  @ViewBuilder let content: () -> Content
+
+  var body: some View {
+    PMIdealWidthLayout {
+      probe()
+      content()
+    }
+  }
+}
+
+private struct PMIdealWidthLayout: Layout {
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard subviews.count == 2 else { return .zero }
+    let width = proposal.width ?? subviews[0].sizeThatFits(.unspecified).width
+    return subviews[1].sizeThatFits(ProposedViewSize(width: width, height: proposal.height))
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    guard subviews.count == 2 else { return }
+    subviews[0].place(at: bounds.origin, proposal: .zero)
+    subviews[1].place(
+      at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
   }
 }

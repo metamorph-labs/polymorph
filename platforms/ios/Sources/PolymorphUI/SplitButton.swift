@@ -78,7 +78,9 @@ public struct PMSplitButton: PMSplitButtonRendering {
         PMEditing.commit()
         presented = true
       } label: {
-        PMIconView(.expand, size: size)
+        // It grows with the primary half's label, as a symbol in a system
+        // button's label does.
+        PMIconView(.expand, size: size, scalesWithText: true)
       }
       .buttonStyle(
         PMButtonStyle(
@@ -96,7 +98,10 @@ public struct PMSplitButton: PMSplitButtonRendering {
         }
       )
     }
+    // Each half is as tall as the taller one (`PMButtonStyle.split`), and the
+    // group keeps the hit target's height in the layout, as a Button does.
     .fixedSize()
+    .frame(minHeight: theme.defaultDensity.hitTarget)
     .disabled(disabled)
     .accessibilityElement(children: .contain)
     .pmMember("SplitButton", Self.attributes(appearance, size: size, open: presented, props: props))

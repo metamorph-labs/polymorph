@@ -125,6 +125,7 @@ result. A type the table does not map is a fault naming the input.
 | `unknown` | `PMJSONValue`, the member package's: any JSON value, an object's keys in order | `PMJSONValue`, the same |
 | `T \| null`, `T \| undefined` | `T?` | `T?` |
 | a union of string literals, `'low' \| 'high'` | an enum named after the input, nested in the record that holds it: `enum Priority: String { case low, high }` | `enum class Priority(val value: String) { Low("low"), High("high") }` |
+| a union of number literals the member package declares an enum of, `12 \| 24` | that enum, whose raw values are the numbers: `PMTimeInputHourCycle` | the same |
 | an identifier the spec's `types` names from `@polymorph/react-ui` | `PM` + its name, as the member package declares it: `PMDataTableSort`, `PMEmptyStateProps` | the same |
 | a union of vocabulary types the member package names (`SelectOption \| SelectOptionGroup`, `CheckedState`), or of text, numbers and booleans (`string \| number`) | the member package's enum of one case per branch: `PMSelectOptionEntry`, `PMCheckedState`, `PMChartValue` | the same |
 | an identifier the spec's `types` names from another package, which the member package also declares as `PM` + its name (`CalendarDate` from `@internationalized/date`) | the member package's type: `PMCalendarDate` | the same |

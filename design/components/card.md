@@ -291,7 +291,9 @@ makes a section a region landmark; a titled `div` is not named, because a generi
 takes no name. Card never traps or manages focus. The stretched link is a real `<a href>` named
 by `label`: one tab stop and one announced name. The card's visible content reads
 normally and is never the link's content, because reading a whole card out as one link
-name is noise.
+name is noise. On iOS a linked card's body is one element, as a list row that navigates is:
+its `label` first, then what the body reads, with the link trait. The pressable layer takes
+every press on the body, so nothing under it is an element of its own.
 
 ## Agent
 

@@ -418,15 +418,29 @@ export function mapInput(input: ScreenInput, context: TypeContext): MappedInput 
       let mapped: NativeType
       const strings = solid.map(stripParens)
       const literals = strings.every((part) => ts.isLiteralTypeNode(part))
-      if (
+      const numbers = literals
+        ? strings.map((part) => {
+            const literal = (part as ts.LiteralTypeNode).literal
+            return ts.isNumericLiteral(literal) ? Number(literal.text) : null
+          })
+        : []
+      // A union of number literals is the member package's enum of those raw values, as
+      // TimeInput's `hourCycle` (`12 | 24`) is `PMTimeInputHourCycle`.
+      const numbered =
+        literals && contract !== null && numbers.every((value) => value !== null)
+          ? rawNamed(contract, numbers as number[])
+          : null
+      if (numbered !== null) {
+        mapped = { kind: 'named', name: numbered, args: [] }
+      } else if (
         literals &&
         !strings.every((part) => ts.isStringLiteral((part as ts.LiteralTypeNode).literal))
       ) {
         throw new Unmapped(
-          `holds the literals \`${textOf(type, file)}\`; only a union of string literals maps, as an enum`,
+          `holds the literals \`${textOf(type, file)}\`; only a union of string literals, or of ` +
+            'numbers the member package declares an enum of, maps',
         )
-      }
-      if (literals) {
+      } else if (literals) {
         mapped = literalUnion(
           strings.map((part) => ((part as ts.LiteralTypeNode).literal as ts.StringLiteral).text),
         )
@@ -669,6 +683,21 @@ export function nativeInputFault(
  * `PMSelectOptionGroup`, and a chart's `string | number` the one whose cases
  * hold `String` and `Double`.
  */
+/** The enum whose cases have exactly these raw numbers, when the package declares one. */
+function rawNamed(contract: Contract, values: number[]): string | null {
+  const wanted = new Set(values)
+  for (const [name, union] of contract.enums) {
+    const raws = union.cases.map((entry) => entry.raw)
+    if (
+      raws.length === wanted.size &&
+      raws.every((raw) => typeof raw === 'number' && wanted.has(raw))
+    ) {
+      return name
+    }
+  }
+  return null
+}
+
 function unionNamed(contract: Contract, payloads: string[]): string | null {
   const wanted = new Set(payloads)
   for (const [name, union] of contract.enums) {
@@ -1272,8 +1301,9 @@ export function element(node: SpecElement, walk: Walk): Code {
       const prop = given.get(param.label)
       given.delete(param.label)
       if (prop !== undefined) value = valueOf(prop.value, param.type, struct.generics, where, walk)
-      // A page or a group with no children still takes its content: nothing.
-      else if (param.label === 'children') {
+      // A page or a group with no children still takes its content: nothing. A member whose
+      // children are optional takes none: a dot Badge has no words.
+      else if (param.label === 'children' && !param.defaulted) {
         value = valueOf([], param.type, struct.generics, where, walk)
       }
     }

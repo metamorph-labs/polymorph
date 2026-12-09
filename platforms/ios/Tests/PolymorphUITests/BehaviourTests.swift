@@ -91,6 +91,58 @@
       XCTAssertEqual(Set(widths).count, 1, "the segments are \(widths) wide")
     }
 
+    /// Four short labels on a phone keep their words: offered less than its
+    /// natural width, a segment's side padding gives way down to `space.3`
+    /// before its label is cut, so "Favourites" keeps the width it needs in a
+    /// quarter of a 370-point row. The track's natural width still counts the
+    /// whole padding.
+    func testPaddingGivesWayBeforeALabelIsCut() throws {
+      let theme = PMTheme.default
+      let metrics = PMControlMetrics(.md, theme)
+      let least = theme.defaultDensity.space.s3
+      let labels = ["Everyone", "Work", "Personal", "Favourites"]
+      func natural(_ label: String) -> CGFloat {
+        let renderer = ImageRenderer(
+          content: Text(label).pmTextStyle(metrics.text).fixedSize().pmTheme(theme))
+        return renderer.cgImage.map { CGFloat($0.width) / renderer.scale } ?? 0
+      }
+      let widest = try XCTUnwrap(labels.map(natural).max())
+      let row: CGFloat = 370
+      let share = row / CGFloat(labels.count)
+      XCTAssertGreaterThan(widest + 2 * metrics.padding, share, "the full padding would cut a label")
+      XCTAssertLessThanOrEqual(widest + 2 * least, share, "the least padding keeps the label")
+
+      let control = PMSegmentedControl(
+        props: PMSegmentedControlProps(
+          options: labels.map { PMSegmentedControlOption(value: $0, label: $0) }, label: "Show"))
+      let alone = Scene(control.fixedSize(), size: CGSize(width: 600, height: 120))
+      let segment = try XCTUnwrap(alone.element(role: .button, named: "Favourites").map(frame))
+      alone.close()
+      XCTAssertEqual(segment.width, widest + 2 * metrics.padding, accuracy: 1, "the natural share")
+
+      let scene = Scene(control.frame(width: row), size: CGSize(width: row, height: 120))
+      defer { scene.close() }
+      let narrow = try XCTUnwrap(scene.element(role: .button, named: "Favourites").map(frame))
+      XCTAssertEqual(narrow.width, share, accuracy: 1)
+      let renderer = ImageRenderer(
+        content: control.frame(width: row).pmTheme(theme).environment(\.colorScheme, .light))
+      renderer.scale = 2
+      // The last segment's ink, from its first to its last drawn column, is
+      // the whole label's width: a cut label ends in an ellipsis short of it.
+      let image = NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage))
+      let track = try XCTUnwrap(image.colorAt(x: image.pixelsWide - 4, y: image.pixelsHigh / 2))
+      let start = Int((share * 3 + 4) * 2)
+      let rows = (image.pixelsHigh / 3)..<(image.pixelsHigh * 2 / 3)
+      let inked = (start..<(image.pixelsWide - 4)).filter { x in
+        rows.contains { y in
+          guard let pixel = image.colorAt(x: x, y: y) else { return false }
+          return abs(pixel.brightnessComponent - track.brightnessComponent) > 0.25
+        }
+      }
+      let ink = CGFloat((inked.last ?? 0) - (inked.first ?? 0)) / 2
+      XCTAssertGreaterThan(ink, widest - 4, "the label is cut: \(ink) of \(widest) points drawn")
+    }
+
     /// Beside a sibling that takes any width, as a search field or a line of
     /// text does, the control keeps its natural width at the default text
     /// size and the sibling gives way.
@@ -283,6 +335,21 @@
       }
       XCTAssertNotNil(scene.element(named: "Display name"), "an icon-only Button takes the row's label")
       XCTAssertNotNil(scene.element(named: "Mobile push"), "a Switch with no label takes the row's label")
+    }
+
+    /// A Text in the control slot is words, not a control: the row is read as
+    /// a labelled value, its label and then the words, with the description
+    /// as its hint, where a name in place of the label would drop the words.
+    func testASettingsRowReadsATextControlAfterItsLabel() throws {
+      let scene = Scene(
+        PMSettingsRow(
+          props: PMSettingsRowProps(
+            label: "Desk PIN", control: AnyView(PMText(props: PMTextProps(children: AnyView(Text("Set"))))),
+            description: "Asked for after five minutes away.")),
+        size: CGSize(width: 360, height: 200))
+      defer { scene.close() }
+      let row = try XCTUnwrap(scene.element(named: "Desk PIN, Set"), "the row drops the Text's words")
+      XCTAssertEqual(attribute(row, "accessibilityHelp"), "Asked for after five minutes away.")
     }
 
     /// A Button preset keeps its required `label` as its name, and the row's
@@ -706,6 +773,27 @@
           XCTAssertEqual(button, short, accuracy: 1, "the Button's label keeps to one line")
         }
       }
+    }
+
+    /// SplitButton's seam between its halves stays inside the drawn box,
+    /// never in the hit target's room above and below it.
+    func testSplitButtonsSeamKeepsToTheDrawnBox() throws {
+      let split = PMSplitButton(
+        props: PMSplitButtonProps(
+          label: "New issue", entries: [.item(PMMenuItemEntry(label: "From a template", onSelect: {}))],
+          menuLabel: "More ways to add", icon: .add))
+      let renderer = ImageRenderer(
+        content: split.fixedSize().pmTheme(PMTheme.default).environment(\.colorScheme, .light))
+      renderer.scale = 2
+      let image = NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage))
+      let drawn = PMControlMetrics(.md, PMTheme.default).height * 2
+      let room = (CGFloat(image.pixelsHigh) - drawn) / 2
+      XCTAssertGreaterThan(room, 2, "the group keeps no room above its drawn box")
+      // The rows above the drawn box: nothing is drawn there.
+      let above = (0..<Int(room) - 1).flatMap { y in
+        (0..<image.pixelsWide).compactMap { x in image.colorAt(x: x, y: y)?.alphaComponent }
+      }
+      XCTAssertLessThan(above.max() ?? 0, 0.2, "something is drawn above the box: the seam")
     }
 
     /// A Button fills the column of a Stack that stretches its children, as
@@ -1162,6 +1250,115 @@
     }
 
     // MARK: Pages
+
+    /// Return in a field that does its own thing with it, a Combobox's search
+    /// and a TagInput, does that and no more: it does not submit the FormPage
+    /// around it, as the web's Enter in them does not. Return in an Input
+    /// submits the page.
+    func testReturnInAComboboxOrATagInputDoesNotSubmitTheForm() throws {
+      var submitted = 0
+      var chosen: [String?] = []
+      var tags: [[String]] = []
+      let scene = Scene(
+        PMFormPage(
+          props: PMFormPageProps(
+            loadStatus: .ready, title: "Add to the waiting list",
+            actions: AnyView(PMButton(props: PMButtonProps(label: "Save", type: .submit))),
+            onSubmit: { submitted += 1 },
+            children: AnyView(
+              VStack {
+                PMInput(props: PMInputProps(ariaLabel: "Reason"))
+                PMTagInput(props: PMTagInputProps(onChange: { tags.append($0) }, ariaLabel: "Labels"))
+                PMCombobox(
+                  props: PMComboboxProps(
+                    options: ComboboxStates.team, onChange: { chosen.append($0) },
+                    ariaLabel: "Patient", defaultOpen: true))
+              }))),
+        size: CGSize(width: 390, height: 700))
+      defer { scene.close() }
+      func pressReturn(in field: NSTextField) {
+        scene.type("", into: field)
+        (field.window?.firstResponder as? NSTextView)?.insertNewline(nil)
+        scene.settle()
+      }
+
+      let panel = try XCTUnwrap(
+        NSApp.windows.first { $0 !== scene.window && $0.isVisible && $0.contentView != nil },
+        "the list is presented")
+      let search = try XCTUnwrap(scene.textField(in: panel.contentView), "the list has its search")
+      scene.type("Ben", into: search)
+      pressReturn(in: search)
+      XCTAssertEqual(chosen, ["ben"], "Return in the search chooses the first match")
+      XCTAssertEqual(submitted, 0, "Return in the Combobox's search submits the form")
+
+      func fields(_ view: NSView) -> [NSTextField] {
+        ((view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? []) + view.subviews.flatMap(fields)
+      }
+      // AppKit's window coordinates grow upwards, so the first field is the highest.
+      let ordered = fields(scene.host).sorted {
+        $0.convert($0.bounds, to: nil).maxY > $1.convert($1.bounds, to: nil).maxY
+      }
+      XCTAssertGreaterThanOrEqual(ordered.count, 2, "the form has its Input and its TagInput")
+      scene.type("urgent", into: ordered[1])
+      pressReturn(in: ordered[1])
+      XCTAssertEqual(tags.last, ["urgent"], "Return in the TagInput adds the tag")
+      XCTAssertEqual(submitted, 0, "Return in the TagInput submits the form")
+
+      pressReturn(in: ordered[0])
+      XCTAssertEqual(submitted, 1, "Return in an Input does not submit the form")
+    }
+
+    /// FormPage's actions row with a leading action wraps (`form-page.md`):
+    /// both on one line while they fit, and the actions on a line of their own
+    /// under the leading action when they do not.
+    func testAFormPagesActionsRowWrapsUnderItsLeadingAction() throws {
+      func frames(_ labels: [String], width: CGFloat) throws -> (CGRect, CGRect) {
+        let scene = Scene(
+          PMFormPage(
+            props: PMFormPageProps(
+              loadStatus: .ready, title: "Edit the visit",
+              actions: AnyView(
+                PMInline(
+                  props: PMInlineProps(
+                    gap: .s3,
+                    children: AnyView(
+                      ForEach(labels, id: \.self) { PMButton(props: PMButtonProps(label: $0)) })))),
+              leadingAction: AnyView(
+                PMButton(props: PMButtonProps(label: "Delete", appearance: .ghostDanger))),
+              children: AnyView(Text(verbatim: "Fields")))),
+          size: CGSize(width: width, height: 600))
+        defer { scene.close() }
+        let delete = try XCTUnwrap(scene.element(role: .button, named: "Delete").map(frame))
+        let last = try XCTUnwrap(scene.element(role: .button, named: labels.last ?? "").map(frame))
+        return (delete, last)
+      }
+      let (delete, save) = try frames(["Save"], width: 390)
+      XCTAssertEqual(delete.midY, save.midY, accuracy: 1, "one line while both fit")
+      XCTAssertGreaterThan(save.midX, delete.midX)
+      let (wide, end) = try frames(["Cancel the changes", "Save and send the reminder"], width: 390)
+      // AppKit's window coordinates grow upwards.
+      XCTAssertLessThanOrEqual(end.maxY, wide.minY + 0.5, "the actions are not under the leading action")
+      XCTAssertGreaterThan(end.maxX, 390 / 2, "the actions are not at the row's end")
+    }
+
+    /// A `submit` Button with an `onClick` runs it and then submits its form,
+    /// once each, as the web's submit button runs its click handler before the
+    /// form submits (`button.md`).
+    func testASubmitButtonRunsItsClickThenSubmitsTheForm() throws {
+      var did: [String] = []
+      let scene = Scene(
+        PMFormPage(
+          props: PMFormPageProps(
+            loadStatus: .ready, title: "New ticket",
+            actions: AnyView(
+              PMButton(props: PMButtonProps(label: "Save", type: .submit, onClick: { did.append("click") }))),
+            onSubmit: { did.append("submit") },
+            children: AnyView(PMInput(props: PMInputProps(ariaLabel: "Subject"))))),
+        size: CGSize(width: 390, height: 500))
+      defer { scene.close() }
+      press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+      XCTAssertEqual(did, ["click", "submit"])
+    }
 
     /// FormPage (`form-page.md`, A11y): a submit the handler refuses by
     /// marking a field invalid moves focus to the first invalid field once the
@@ -1919,13 +2116,13 @@
       }
       let scene = Scene(card { routed.append($0) })
       defer { scene.close() }
-      press(try XCTUnwrap(scene.element(named: "Open billing settings")))
+      press(try XCTUnwrap(linkedCard(in: scene, named: "Open billing settings")))
       XCTAssertEqual(routed, ["/settings/billing"])
       XCTAssertEqual(opened, [], "the router took the card, so nothing opened it")
 
       let unrouted = Scene(card(nil))
       defer { unrouted.close() }
-      press(try XCTUnwrap(unrouted.element(named: "Open billing settings")))
+      press(try XCTUnwrap(linkedCard(in: unrouted, named: "Open billing settings")))
       XCTAssertEqual(opened, ["/settings/billing"], "without a router, the card opens its href")
     }
 
@@ -1989,8 +2186,16 @@
       press(try XCTUnwrap(scene.element(role: .button, named: "Next photograph")))
       XCTAssertEqual(moved, [1], "the Carousel's next Button moves it")
       XCTAssertEqual(routed, [], "a press on a control of the media is not the card's")
-      press(try XCTUnwrap(scene.element(named: "Open the listing")))
+      press(try XCTUnwrap(linkedCard(in: scene, named: "Open the listing")))
       XCTAssertEqual(routed, ["/listings/7"])
+    }
+
+    /// A linked card's body: one element named by its `label` first, then
+    /// what the body reads (`card.md`, A11y).
+    private func linkedCard(in scene: Scene, named label: String) -> NSObject? {
+      Scene.elements(in: scene.host).first {
+        attribute($0, "accessibilityLabel")?.hasPrefix(label) == true
+      }
     }
 
     /// List (`list.md`): an item with an `href` is a link that runs `onSelect`
@@ -2742,6 +2947,36 @@
         XCTAssertNotNil(
           apart.element(role: .checkBox, named: "Select Invoice 12"),
           "\(layout): the Checkbox is not named by getRowLabel")
+      }
+    }
+
+    /// DataTable: in a row whose elements stay apart (a column draws its own
+    /// cell), the button that opens the row is named by the row's name and
+    /// then each other column's header and value, so the press says whose row
+    /// it opens.
+    func testARowsOpeningButtonCarriesTheRowsName() throws {
+      for layout in [PMDataTableLayout.list, .table] {
+        var opened: [String] = []
+        let scene = Scene(
+          PMDataTable(
+            props: PMDataTableProps(
+              columns: [
+                PMDataTableColumn(key: "name", header: "Patient", value: { $0.name }),
+                PMDataTableColumn(
+                  key: "born", header: "Born", value: { _ in "2 Aug 1983" },
+                  cell: { _ in AnyView(PMBadge(props: PMBadgeProps(children: "2 Aug 1983"))) }),
+              ],
+              data: [Invoice(id: "p1", name: "Beatrix Okafor")],
+              getRowId: { $0.id }, emptyState: PMEmptyStateProps(title: "No patients"),
+              label: "Patients", getRowName: { $0.name }, onRowClick: { opened.append($0.id) }))
+          .environment(\.pmDataTableLayout, layout),
+          size: CGSize(width: 390, height: 300))
+        defer { scene.close() }
+        let button = try XCTUnwrap(
+          scene.element(role: .button, named: "Beatrix Okafor, Born: 2 Aug 1983"),
+          "\(layout): the row's button is not named by the row")
+        press(button)
+        XCTAssertEqual(opened, ["p1"], "\(layout): the button opens the row")
       }
     }
 

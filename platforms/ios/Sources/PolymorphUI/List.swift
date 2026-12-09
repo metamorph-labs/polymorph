@@ -117,6 +117,7 @@ extension PMList {
         if let trailing = props.trailing {
           trailing
             .fixedSize()
+            .environment(\.pmIconBesideText, true)
             .padding(.trailing, theme.defaultDensity.space.s4)
             .frame(maxHeight: .infinity)
             .modifier(PMListTrailingPress(press: rowPress))
@@ -187,6 +188,7 @@ extension PMList {
       return HStack(spacing: space.s3) {
         if let leading = props.leading {
           leading.fixedSize()
+            .environment(\.pmIconBesideText, true)
         }
         VStack(alignment: .leading, spacing: space.s1) {
           Text(props.title)

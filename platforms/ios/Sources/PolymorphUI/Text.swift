@@ -45,6 +45,8 @@ public struct PMText: PMTextRendering {
       .fixedSize(horizontal: false, vertical: true)
       .accessibilityElement(children: .combine)
       .accessibilityAddTraits(.isStaticText)
+      // Words, not a control: a SettingsRow reads them after its label.
+      .preference(key: PMStaticWordsKey.self, value: true)
       .pmMember("Text", attributes)
   }
 }

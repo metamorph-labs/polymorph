@@ -1,7 +1,8 @@
 // Checkbox (`design/components/checkbox.md`): a boolean, or indeterminate,
 // choice. A SwiftUI `Toggle` in a style drawn from the recipe: the
 // glyph-scale box with the `confirm` or `indeterminate` glyph, aligned to the
-// label's first line, and the whole row as the hit area. The indeterminate
+// label's first line, and the whole row as the hit area. The box and its glyph
+// grow with Dynamic Type as the label does. The indeterminate
 // state is the toggle's mixed state, made from two sources that disagree, so
 // assistive technology reports it as the platform's own "mixed". Choosing a
 // mixed box checks it; tri-state cycling is not offered.
@@ -111,6 +112,10 @@ private struct PMCheckboxRow: View {
   @Environment(\.isEnabled) private var enabled
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var hovering = false
+  /// How much Dynamic Type grows the label's text: 1 at the default size. The
+  /// box and its line grow with it, as a system checkbox's box grows with
+  /// its label.
+  @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
   let configuration: ToggleStyleConfiguration
   let invalid: Bool
 
@@ -121,8 +126,8 @@ private struct PMCheckboxRow: View {
     let value: PMCheckedState =
       configuration.isMixed ? .indeterminate : configuration.isOn ? .checked : .unchecked
     let marked = value != .unchecked
-    let box = theme.icon.size.md
-    let line = theme.text.sm.lineBox
+    let box = theme.icon.size.md * textScale
+    let line = theme.text.sm.lineBox * textScale
     let shape = RoundedRectangle(cornerRadius: theme.radius.detail)
     // The box centred on the label's first line, and the row centred in the
     // small control height.
@@ -135,7 +140,8 @@ private struct PMCheckboxRow: View {
         .overlay { shape.strokeBorder(border(marked).color, lineWidth: 1) }
         .overlay {
           if marked {
-            PMIconView(value == .indeterminate ? .indeterminate : .confirm, size: .sm)
+            PMIconView(
+              value == .indeterminate ? .indeterminate : .confirm, size: .sm, scalesWithText: true)
               .foregroundStyle((enabled ? colors.accentContrast : colors.textDisabled).color)
               // The `checkbox.indicator` binding: in, a spring pop from half
               // size with a fade; out, a fade. Reduce Motion fades both ways.

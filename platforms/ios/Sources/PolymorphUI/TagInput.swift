@@ -110,6 +110,9 @@ public struct PMTagInput: PMTagInputRendering {
       .modifier(PMTextEntry(type: .text, autoComplete: "off"))
       .pmEntryName(name)
       .onSubmit(commitText)
+      // Return adds the tag and does not submit the form around the field, as
+      // the web's Enter does not.
+      .submitScope()
       .onChange(of: text) { _, next in take(next) }
       .onKeyPress(.delete) {
         guard text.isEmpty, let last = values.last else { return .ignored }

@@ -376,6 +376,9 @@ struct PMOptionList: View {
           placeholder: PMStrings.search, type: .search, autoFocus: !framed,
           ariaLabel: searchLabel))
       .onSubmit { onSubmit?() }
+      // Return in the search chooses and goes no further: it does not submit
+      // the form around the field, as the web's listbox keeps its Enter.
+      .submitScope()
       if framed {
         VStack(alignment: .leading, spacing: 0) { rows }
       } else {

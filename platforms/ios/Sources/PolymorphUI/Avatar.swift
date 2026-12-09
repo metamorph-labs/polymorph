@@ -11,7 +11,9 @@
 // so two people get two colours, the same on every screen and the same as on
 // the web, without a hue outside the role table the contrast law checks. The
 // glyph means there is no name (unassigned), a different fact from a missing
-// picture.
+// picture. The circle keeps its size at every text size, so the initials grow
+// with Dynamic Type only as far as the circle holds them, and then stay whole
+// at the size that fits, never an ellipsis.
 //
 // A `status` draws the person's presence as a mark in the bottom corner of the
 // avatar's box at the trailing edge, on the circle's edge: a third of the
@@ -81,6 +83,8 @@ public struct PMAvatar: PMAvatarRendering {
         Text(initials)
           .pmTextStyle(step)
           .lineLimit(1)
+          // Smaller rather than cut, inside the circle (above).
+          .minimumScaleFactor(0.01)
       }
       if let src = props.src, !src.isEmpty, let held = loader?.image(src) {
         // The app holds the picture: it is there at once, so nothing fades in.
