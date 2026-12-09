@@ -14,6 +14,7 @@ import { useMachine } from '@zag-js/svelte'
 import {
   Icon,
   agentMember,
+  followForm,
   joinSlot,
   normalizeProps,
   roveRadio,
@@ -43,6 +44,10 @@ export interface SegmentedControlProps {
    * The group's accessible name, because outside a form there is no FormField to name it.
    */
   label: string
+  /**
+   * Posts the chosen option's `value` under this name, as a native radio group does.
+   */
+  name?: string
   onChange?: (value: string) => void
   /**
    * Items render from data, because free-form children invite ad hoc layouts (Radio's law).
@@ -63,13 +68,19 @@ let {
   defaultValue,
   disabled = false,
   label: labelOwn,
+  name,
   onChange,
   options,
   size = 'md',
   value,
 }: SegmentedControlProps = $props()
 const uid = $props.id()
-const joined = joinSlot(undefined, () => ({ disabled: disabled, label: labelOwn, size: size }))
+const joined = joinSlot(undefined, () => ({
+  disabled: disabled,
+  label: labelOwn,
+  name: name,
+  size: size,
+}))
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
@@ -78,8 +89,12 @@ const lender = getContext<{ element?: () => Element | null | undefined } | undef
   'polymorph:borrowed',
 )
 setContext('polymorph:borrowed', undefined)
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? options[0]?.value)
 let chip = $state<HTMLElement | null>(null)
 let track = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const documentDirection = useDirection(() => track)
 const service = useMachine(
   zag.machine,
@@ -89,7 +104,7 @@ const service = useMachine(
       dir: documentDirection.current,
       value: value,
       defaultValue: defaultValue ?? options[0]?.value,
-      disabled: disabled,
+      disabled: isDisabled,
       onValueChange: (details) => {
         onChange?.(details.value ?? '')
       },
@@ -97,7 +112,7 @@ const service = useMachine(
 )
 const api = $derived(zag.connect(service, normalizeProps))
 const stop = $derived(
-  api.value ?? options.find((option) => !(disabled || option.disabled === true))?.value,
+  api.value ?? options.find((option) => !(isDisabled || option.disabled === true))?.value,
 )
 const checkedAt = $derived(options.findIndex((option) => option.value === api.value))
 const effect1 = () => {
@@ -121,7 +136,7 @@ const effect3 = () => {
         label: option.label,
         ...(option.disabled === true ? { disabled: true } : {}),
       })),
-      disabled: disabled,
+      disabled: isDisabled,
     }),
     actions: {
       choose: { argument: 'id', run: (value) => value !== api.value && api.setValue(value) },
@@ -133,6 +148,23 @@ const effect3 = () => {
 }
 watchEffect(effect3)
 onDestroy(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran =
+    (first,
+    followForm(() => track, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (first !== undefined && first !== api.value) api.setValue(first)
+      },
+    }))
+  release4 = () => {
+    ran()
+  }
+}
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -143,7 +175,7 @@ onDestroy(() => release3?.())
     role="radiogroup"
     aria-label={label}
     data-size={size}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-member={lent ?? 'segmented-control'}
     >{#if checkedAt !== -1
       }<span
@@ -151,7 +183,7 @@ onDestroy(() => release3?.())
         class={styles.chip}
         style:grid-column-start={String(checkedAt + 1)}
         aria-hidden="true"
-        data-disabled={(disabled || options[checkedAt]?.disabled === true) ? '' : undefined}
+        data-disabled={(isDisabled || options[checkedAt]?.disabled === true) ? '' : undefined}
       ></span
     >{/if
     }{#each options as option (option.value)
@@ -161,10 +193,10 @@ onDestroy(() => release3?.())
         role="radio"
         value={option.value}
         aria-checked={api.value === option.value}
-        disabled={disabled || option.disabled === true}
+        disabled={isDisabled || option.disabled === true}
         tabindex={(option.value === stop ? 0 : -1) as never}
         data-state={(api.value === option.value) ? 'checked' : 'unchecked'}
-        data-disabled={(disabled || option.disabled === true) ? '' : undefined}
+        data-disabled={(isDisabled || option.disabled === true) ? '' : undefined}
         onclick={() => { api.setValue(option.value) }}
         onkeydown={(event) => { event.key === 'Enter' ? event.preventDefault() : roveRadio(event, (next) => api.setValue(next)) }}
         >{#if option.icon !== undefined
@@ -173,6 +205,9 @@ onDestroy(() => release3?.())
         }<span class={styles.label}>{option.label}</span
       ></button
     >{/each
+    }{#if name !== undefined
+      }<input type="hidden" {name} value={api.value ?? ''} disabled={isDisabled}
+    />{/if
   }</div
 >{/if
 }{@render joined.end?.()}

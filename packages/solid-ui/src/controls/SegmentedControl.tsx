@@ -25,8 +25,10 @@ import {
   Icon,
   agentMember,
   claimSlot,
+  createCell,
   createDerived,
   elementRef,
+  followForm,
   provide,
   roveRadio,
   scope,
@@ -58,6 +60,10 @@ export interface SegmentedControlProps {
    * The group's accessible name, because outside a form there is no FormField to name it.
    */
   label: string
+  /**
+   * Posts the chosen option's `value` under this name, as a native radio group does.
+   */
+  name?: string
   onChange?: (value: string) => void
   /**
    * Items render from data, because free-form children invite ad hoc layouts (Radio's law).
@@ -85,6 +91,9 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
     const uid = createUniqueId()
     const chip = elementRef<HTMLElement>()
     const track = elementRef<HTMLElement>()
+    const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? props.options[0]?.value)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const documentDirection = useDirection(() => track.value)
     const service = useMachine(
       zag.machine,
@@ -94,7 +103,7 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
           dir: documentDirection(),
           value: props.value,
           defaultValue: props.defaultValue ?? props.options[0]?.value,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           onValueChange: (details) => {
             props.onChange?.(details.value ?? '')
           },
@@ -104,7 +113,7 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
     const stop = createDerived(
       () =>
         api.value.value ??
-        props.options.find((option) => !(props.disabled || option.disabled === true))?.value,
+        props.options.find((option) => !(isDisabled.value || option.disabled === true))?.value,
     )
     const checkedAt = createDerived(() =>
       props.options.findIndex((option) => option.value === api.value.value),
@@ -134,7 +143,7 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
             label: option.label,
             ...(option.disabled === true ? { disabled: true } : {}),
           })),
-          disabled: props.disabled,
+          disabled: isDisabled.value,
         }),
         actions: {
           choose: {
@@ -149,13 +158,31 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
     }
     onMount(effect3)
     onCleanup(() => release3?.())
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
+      const ran =
+        (first.value,
+        followForm(() => track.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (first.value !== undefined && first.value !== api.value.value)
+              api.value.setValue(first.value)
+          },
+        }))
+      release4 = () => {
+        ran()
+      }
+    }
+    onMount(effect4)
+    onCleanup(() => release4?.())
     return (
       <div
         class={styles.track}
         role="radiogroup"
         aria-label={props.label}
         data-size={props.size}
-        data-disabled={props.disabled ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
         data-member={lent ?? 'segmented-control'}
         ref={track.attach}
       >
@@ -165,7 +192,7 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
             style={{ 'grid-column-start': String(checkedAt.value + 1) }}
             aria-hidden="true"
             data-disabled={
-              props.disabled || props.options[checkedAt.value]?.disabled === true ? '' : undefined
+              isDisabled.value || props.options[checkedAt.value]?.disabled === true ? '' : undefined
             }
             ref={chip.attach}
           />
@@ -178,10 +205,10 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
               role="radio"
               value={option.value}
               aria-checked={api.value.value === option.value}
-              disabled={props.disabled || option.disabled === true}
+              disabled={isDisabled.value || option.disabled === true}
               tabindex={option.value === stop.value ? 0 : -1}
               data-state={api.value.value === option.value ? 'checked' : 'unchecked'}
-              data-disabled={props.disabled || option.disabled === true ? '' : undefined}
+              data-disabled={isDisabled.value || option.disabled === true ? '' : undefined}
               onclick={() => api.value.setValue(option.value)}
               onkeydown={($event: KeyboardEvent) =>
                 $event.key === 'Enter'
@@ -198,6 +225,14 @@ export default function SegmentedControl(given: SegmentedControlProps): JSX.Elem
             </button>
           )}
         </Each>
+        {props.name !== undefined ? (
+          <input
+            type="hidden"
+            name={props.name}
+            value={api.value.value ?? ''}
+            disabled={isDisabled.value}
+          />
+        ) : null}
       </div>
     )
   })

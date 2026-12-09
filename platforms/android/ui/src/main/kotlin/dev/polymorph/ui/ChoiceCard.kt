@@ -34,7 +34,7 @@
 // disabled when it or the group is. The root is named by `label`. The arrow
 // keys move focus between the cards and Enter or Space chooses one; in
 // `single` mode the web's arrows also choose, which Android's radio buttons do
-// not.
+// not. `name`, `id` and the `aria-*by` ids have no Compose counterpart.
 
 package dev.polymorph.ui
 

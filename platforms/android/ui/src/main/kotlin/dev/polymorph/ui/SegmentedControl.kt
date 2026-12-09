@@ -25,7 +25,8 @@
 // while chosen, disabled when it or the group is. The arrow keys move focus
 // and Enter or Space chooses, as on Android's radio buttons; the web's arrows
 // also choose. In a right-to-left layout the first option is at the right.
-// There is no `lg`: a form-scale choice is a RadioGroup.
+// There is no `lg`: a form-scale choice is a RadioGroup. `name` has no Compose
+// counterpart.
 
 package dev.polymorph.ui
 

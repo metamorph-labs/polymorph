@@ -15,10 +15,10 @@ How it differs from the three members a reader will confuse it with:
   another, and none pressed is a lawful answer ("no filter"). One value that is always held is
   a SegmentedControl.
 - **Not CheckboxGroup.** A CheckboxGroup is a form field: a question with its answers, named by
-  FormField's label, submitted with the form under `name`, drawn as boxes beside labels in a
-  column. A ToggleGroup is a toolbar or filter-row control. It acts at once, submits nothing,
-  names itself with `label`, and draws each choice as a chip whose whole face is the target.
-  Several choices that answer a form's question are a CheckboxGroup.
+  FormField's label, drawn as boxes beside labels in a column. A ToggleGroup is a toolbar or
+  filter-row control. It acts at once, names itself with `label`, and draws each choice as a
+  chip whose whole face is the target. Several choices that answer a form's question are a
+  CheckboxGroup.
 - **Not TagInput.** A TagInput holds values a person types in and removes. A ToggleGroup's
   choices are fixed by the application and only turn on and off; nothing is added or removed.
 
@@ -42,9 +42,14 @@ by its shape and not only by its colour.
 | `label` | `string` | required | the group's accessible name (`aria-label` on the root), required because outside a form there is no FormField to name it: "Filter tickets", "Repeat on" |
 | `size` | `'sm' \| 'md'` | `'md'` | control heights per conventions §2, SegmentedControl's two. No `lg`: the chips sit in toolbars and filter rows beside `sm`/`md` controls |
 | `disabled` | `boolean` | `false` | group-level; per-option `disabled` in `options` |
+| `name` | `string` | — | posts each value that is on under this name, in options order, as a CheckboxGroup does; none on posts nothing |
 
-No `name`: the chips act immediately and do not submit with a form. Choices that submit are a
-CheckboxGroup. No `variant`: there is one look, chips that wrap. A joined row of toggles reads
+**The form.** The chips act immediately. With `name`, hidden inputs also post the values that
+are on, so a form that holds the group sends them with the rest; a disabled group posts nothing.
+A form's reset puts back the values the group was drawn with, and a disabled `<fieldset>` around
+it disables it.
+
+No `variant`: there is one look, chips that wrap. A joined row of toggles reads
 as SegmentedControl's track and would say "one of these" to the eye while meaning "any of
 these". No count on an option: a count beside a filter is information about the list, which the
 list's FilterBar already reports.

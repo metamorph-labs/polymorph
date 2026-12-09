@@ -14,9 +14,11 @@ import {
   Each,
   agentMember,
   claimSlot,
+  createCell,
   createDerived,
   elementList,
   elementRef,
+  followForm,
   roveRadio,
   useDirection,
   useMachine,
@@ -67,6 +69,9 @@ export default function RadioGroup(given: RadioGroupProps): JSX.Element {
   const uid = createUniqueId()
   const dots = elementList<HTMLElement>()
   const group = elementRef<HTMLElement>()
+  const fieldsetDisabled = createCell(false)
+  const first = createCell(props.value ?? props.defaultValue ?? null)
+  const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const documentDirection = useDirection(() => group.value)
   const service = useMachine(
     zag.machine,
@@ -76,7 +81,7 @@ export default function RadioGroup(given: RadioGroupProps): JSX.Element {
         dir: documentDirection(),
         value: props.value,
         defaultValue: props.defaultValue,
-        disabled: props.disabled,
+        disabled: isDisabled.value,
         name: props.name,
         orientation: props.orientation,
         onValueChange: (details) => {
@@ -88,7 +93,7 @@ export default function RadioGroup(given: RadioGroupProps): JSX.Element {
   const stop = createDerived(
     () =>
       api.value.value ??
-      props.options.find((option) => !(props.disabled || option.disabled === true))?.value,
+      props.options.find((option) => !(isDisabled.value || option.disabled === true))?.value,
   )
   const dotPresent = useKeyedPresence(
     () => (api.value.value === null ? [] : [api.value.value]),
@@ -108,7 +113,7 @@ export default function RadioGroup(given: RadioGroupProps): JSX.Element {
           label: option.label,
           ...(option.disabled === true ? { disabled: true } : {}),
         })),
-        disabled: props.disabled,
+        disabled: isDisabled.value,
         invalid: props.invalid,
       }),
       actions: {
@@ -124,6 +129,26 @@ export default function RadioGroup(given: RadioGroupProps): JSX.Element {
   }
   onMount(effect1)
   onCleanup(() => release1?.())
+  let release2: (() => void) | undefined
+  const effect2 = () => {
+    release2?.()
+    const ran =
+      (first.value,
+      followForm(() => group.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          if (api.value.value !== first.value) {
+            if (first.value === null) api.value.clearValue()
+            else api.value.setValue(first.value)
+          }
+        },
+      }))
+    release2 = () => {
+      ran()
+    }
+  }
+  onMount(effect2)
+  onCleanup(() => release2?.())
   return (
     <>
       {/* root */}
@@ -137,7 +162,7 @@ export default function RadioGroup(given: RadioGroupProps): JSX.Element {
         aria-required={props['aria-required']}
         aria-invalid={props.invalid ? true : undefined}
         data-orientation={props.orientation}
-        data-disabled={props.disabled ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
         data-invalid={props.invalid ? '' : undefined}
         data-required={props['aria-required'] ? '' : undefined}
         data-member="radio-group"
@@ -153,10 +178,10 @@ export default function RadioGroup(given: RadioGroupProps): JSX.Element {
                 role="radio"
                 value={option.value}
                 aria-checked={api.value.value === option.value}
-                disabled={props.disabled || option.disabled === true}
+                disabled={isDisabled.value || option.disabled === true}
                 tabindex={option.value === stop.value ? 0 : -1}
                 data-state={api.value.value === option.value ? 'checked' : 'unchecked'}
-                data-disabled={props.disabled || option.disabled === true ? '' : undefined}
+                data-disabled={isDisabled.value || option.disabled === true ? '' : undefined}
                 onclick={() => api.value.setValue(option.value)}
                 onkeydown={($event: KeyboardEvent) =>
                   $event.key === 'Enter'
@@ -183,7 +208,7 @@ export default function RadioGroup(given: RadioGroupProps): JSX.Element {
           type="hidden"
           name={props.name}
           value={api.value.value ?? ''}
-          disabled={props.disabled}
+          disabled={isDisabled.value}
         />
       ) : null}
     </>

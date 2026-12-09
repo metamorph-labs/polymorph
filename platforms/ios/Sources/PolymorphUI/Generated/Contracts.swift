@@ -2113,6 +2113,9 @@ public struct PMChoiceCardProps {
   public var invalid: Bool?
   /// On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField.
   public var id: String?
+  /// Posts the choice under this name: the chosen value in the single mode, or an empty string
+  /// while nothing is chosen, and each chosen value, in options order, in the multiple mode.
+  public var name: String?
   public var ariaDescribedby: String?
   /// Wired by FormField, because the group's question is the field's label.
   public var ariaLabelledby: String?
@@ -2128,6 +2131,7 @@ public struct PMChoiceCardProps {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -2144,6 +2148,7 @@ public struct PMChoiceCardProps {
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
@@ -2161,6 +2166,7 @@ public struct PMChoiceCardProps {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -2177,6 +2183,7 @@ public struct PMChoiceCardProps {
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
@@ -2193,6 +2200,7 @@ public struct PMChoiceCardProps {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -2209,6 +2217,7 @@ public struct PMChoiceCardProps {
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
@@ -2226,6 +2235,7 @@ public struct PMChoiceCardProps {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
@@ -2242,6 +2252,7 @@ public struct PMChoiceCardProps {
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
@@ -8585,6 +8596,8 @@ public struct PMSegmentedControlProps {
   public var size: PMSegmentedControlSize?
   /// Disables the whole group. Use `disabled` in `options` for single options.
   public var disabled: Bool?
+  /// Posts the chosen option's `value` under this name, as a native radio group does.
+  public var name: String?
 
   public init(
     options: [PMSegmentedControlOption],
@@ -8593,7 +8606,8 @@ public struct PMSegmentedControlProps {
     defaultValue: String? = nil,
     onChange: (@MainActor (String) -> Void)? = nil,
     size: PMSegmentedControlSize? = nil,
-    disabled: Bool? = nil
+    disabled: Bool? = nil,
+    name: String? = nil
   ) {
     self.options = options
     self.label = label
@@ -8602,6 +8616,7 @@ public struct PMSegmentedControlProps {
     self.onChange = onChange
     self.size = size
     self.disabled = disabled
+    self.name = name
   }
 }
 
@@ -10627,6 +10642,9 @@ public struct PMToggleGroupProps {
   public var size: PMToggleGroupSize?
   /// Disables the whole group. Use `disabled` in `options` for single options.
   public var disabled: Bool?
+  /// Posts each value that is on under this name, in options order, as a CheckboxGroup does. None
+  /// on posts nothing.
+  public var name: String?
 
   public init(
     options: [PMToggleGroupOption],
@@ -10635,7 +10653,8 @@ public struct PMToggleGroupProps {
     defaultValue: [String]? = nil,
     onChange: (@MainActor ([String]) -> Void)? = nil,
     size: PMToggleGroupSize? = nil,
-    disabled: Bool? = nil
+    disabled: Bool? = nil,
+    name: String? = nil
   ) {
     self.options = options
     self.label = label
@@ -10644,6 +10663,7 @@ public struct PMToggleGroupProps {
     self.onChange = onChange
     self.size = size
     self.disabled = disabled
+    self.name = name
   }
 }
 

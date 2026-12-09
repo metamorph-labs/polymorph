@@ -22,7 +22,7 @@
 // default) is a ceiling the width resolves, so a phone shows one column.
 // Each card is one button, named by its label and described by its
 // description, with the selected trait while checked; the group is named by
-// `label`.
+// `label`. `name`, `id` and the `aria-*by` ids have no SwiftUI counterpart.
 
 import PolymorphTokens
 import SwiftUI

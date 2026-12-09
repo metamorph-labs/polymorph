@@ -2,7 +2,7 @@
 
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox'
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group'
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 import {
   type ControlKind,
@@ -11,6 +11,7 @@ import {
   memberAttr,
   useAgentMember,
   useDirection,
+  useFormControl,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/choice-card.module.css'
 import { useKeptRegion } from '../structure/kept-region'
@@ -54,6 +55,11 @@ export type ChoiceCardProps = {
   invalid?: boolean
   /** On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField. */
   id?: string
+  /**
+   * Posts the choice under this name: the chosen value in the single mode, or an empty string
+   * while nothing is chosen, and each chosen value, in options order, in the multiple mode.
+   */
+  name?: string
   /** Wired by FormField, because the group's question is the field's label. */
   'aria-labelledby'?: string
   'aria-describedby'?: string
@@ -73,7 +79,7 @@ export function ChoiceCard(props: ChoiceCardProps) {
   // left-to-right.
   const rootRef = useRef<HTMLDivElement>(null)
   const dir = useDirection(rootRef)
-  const { options, label, columns = 1, disabled = false, invalid = false } = props
+  const { options, label, columns = 1, disabled: disabledProp = false, invalid = false } = props
   // The group's wiring from FormField, the same on the root in both modes.
   const group = {
     id: props.id,
@@ -99,6 +105,29 @@ export function ChoiceCard(props: ChoiceCardProps) {
   const singleCurrent = props.mode === 'single' ? (props.value ?? singleMirror) : undefined
   const multipleCurrent = props.mode === 'multiple' ? (props.value ?? multipleMirror) : []
 
+  // The multiple mode's checked values as the member last drew or reported them. A toggle builds
+  // on them, not on `multipleCurrent`, which changes only at the next draw, so two toggles in one
+  // event each see the other's change. A form's reset is such an event: Radix puts back each box
+  // that changed, one toggle per box, and without this the last toggle would undo the others.
+  const latestMultiple = useRef(multipleCurrent)
+  useLayoutEffect(() => {
+    latestMultiple.current = multipleCurrent
+  })
+
+  // Sets the multiple mode's checked values and reports them. The same values report nothing.
+  function commitMultiple(next: string[]) {
+    const held = latestMultiple.current
+    if (next.length === held.length && next.every((each) => held.includes(each))) return
+    latestMultiple.current = next
+    setMultipleMirror(next)
+    if (props.mode === 'multiple') props.onChange?.(next)
+  }
+
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). Radix puts the
+  // first value back when the form resets: the radio group's through `onValueChange`, and each
+  // box that changed through `toggle`, so the multiple mode reports one change for each box.
+  const disabled = useFormControl(rootRef) || disabledProp
+
   /**
    * An agent's choice, by ids in both modes. Single takes exactly one id, because the choice
    * cannot be cleared, and reports it as a person's press does. Multiple sets the whole selection
@@ -116,20 +145,15 @@ export function ChoiceCard(props: ChoiceCardProps) {
       props.onChange?.(only)
       return
     }
-    const next = options
-      .filter((option) =>
-        disabled || option.disabled === true
-          ? multipleCurrent.includes(option.value)
-          : chosen.includes(option.value),
-      )
-      .map((option) => option.value)
-    if (
-      next.length === multipleCurrent.length &&
-      next.every((each) => multipleCurrent.includes(each))
+    commitMultiple(
+      options
+        .filter((option) =>
+          disabled || option.disabled === true
+            ? multipleCurrent.includes(option.value)
+            : chosen.includes(option.value),
+        )
+        .map((option) => option.value),
     )
-      return
-    setMultipleMirror(next)
-    props.onChange?.(next)
   }
 
   useAgentMember({
@@ -199,6 +223,15 @@ export function ChoiceCard(props: ChoiceCardProps) {
   // single mode's radios use it. The multiple mode's boxes do not respond to arrow keys.
   const arrows = useArrowSelection()
 
+  // The posted values, in options order. A disabled control posts nothing, as a disabled field
+  // does.
+  const posted = (values: readonly string[]) =>
+    props.name === undefined
+      ? null
+      : values.map((value) => (
+          <input key={value} type="hidden" name={props.name} value={value} disabled={disabled} />
+        ))
+
   if (props.mode === 'single') {
     const current = singleCurrent
 
@@ -235,23 +268,22 @@ export function ChoiceCard(props: ChoiceCardProps) {
             />,
           ),
         )}
+        {posted([current ?? ''])}
       </RadioGroupPrimitive.Root>
     )
   }
 
   const current = multipleCurrent
-  // Bound here, where the mode is narrowed. Otherwise the closure below would see the whole union
-  // and require a value that is both string and string[].
-  const onCheckedValuesChange = props.onChange
 
   function toggle(optionValue: string, checked: boolean) {
     // Built fresh from `options`, in options order. The result is a filter over the options, so
     // click order never affects it (the same rule as CheckboxGroup).
-    const next = options
-      .filter((option) => (option.value === optionValue ? checked : current.includes(option.value)))
-      .map((option) => option.value)
-    setMultipleMirror(next)
-    onCheckedValuesChange?.(next)
+    const held = latestMultiple.current
+    commitMultiple(
+      options
+        .filter((option) => (option.value === optionValue ? checked : held.includes(option.value)))
+        .map((option) => option.value),
+    )
   }
 
   return (
@@ -281,6 +313,9 @@ export function ChoiceCard(props: ChoiceCardProps) {
           />,
         )
       })}
+      {posted(
+        options.filter((option) => current.includes(option.value)).map((option) => option.value),
+      )}
     </div>
   )
 }

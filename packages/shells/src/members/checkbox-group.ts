@@ -32,7 +32,7 @@ const LABEL = { 'aria-label': 'Notify the reporter about' }
 
 /** The option's state, for its row and its box. */
 const CHECKED = 'current.includes(option.value)'
-const OFF = 'disabled || option.disabled === true'
+const OFF = 'isDisabled || option.disabled === true'
 const DESCRIPTION_ID = '`${id ?? uid}-option-${index}-description`'
 
 /**
@@ -59,14 +59,18 @@ export default describeMember({
   // Named by association, as RadioGroup: `<label for>` binds only to a labelable element.
   statics: { controlKind: lit('group') },
   state: { mirror: 'defaultValue ?? []' },
+  form: { on: 'group', first: 'value ?? defaultValue ?? []', reset: 'commit(first)' },
   derived: {
     current: 'value ?? mirror',
+    // Sets the checked values and reports them. The same values report nothing.
+    commit:
+      "(next: string[]) => next.length === current.length && next.every((each) => current.includes(each)) ? undefined : ((mirror = next), emit('change', next))",
     toggle:
-      "(optionValue: string, checked: boolean) => ((next: string[]) => (mirror = next, emit('change', next)))(options.filter((option) => (option.value === optionValue ? checked : current.includes(option.value))).map((option) => option.value))",
+      '(optionValue: string, checked: boolean) => commit(options.filter((option) => (option.value === optionValue ? checked : current.includes(option.value))).map((option) => option.value))',
     // An agent's choice: the whole selection of the enabled options, in options order. A disabled
     // option keeps what it holds, because a person cannot change it either.
     choose:
-      "(chosen: readonly string[]) => ((next: string[]) => next.length === current.length && next.every((each) => current.includes(each)) ? undefined : (mirror = next, emit('change', next)))(options.filter((option) => (disabled || option.disabled === true ? current.includes(option.value) : chosen.includes(option.value))).map((option) => option.value))",
+      '(chosen: readonly string[]) => commit(options.filter((option) => (isDisabled || option.disabled === true ? current.includes(option.value) : chosen.includes(option.value))).map((option) => option.value))',
   },
   // The spec's `agent` fence. The member holds the checked values while the caller does not, so
   // a choice goes through the same path as a person's toggle and reports `change`.
@@ -76,7 +80,7 @@ export default describeMember({
       value: 'current',
       options:
         'options.map((option) => ({ id: option.value, label: option.label, ...(option.disabled === true ? { disabled: true } : {}) }))',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
     },
     actions: { choose: { argument: 'ids', run: 'choose(value)' } },
@@ -93,7 +97,7 @@ export default describeMember({
         role: lit('group'),
         'data-orientation': 'orientation',
         'data-invalid': flag('invalid'),
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         // `aria-required` is not allowed on a group, so the injected requirement is mirrored here
         // for CSS and tests, and FormField's marker shows it.
         'data-required': flag('ariaRequired'),

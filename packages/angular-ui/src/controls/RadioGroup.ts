@@ -13,10 +13,12 @@ import {
   MEMBER_PROVIDERS,
   Ref,
   agentMember,
+  cell,
   derived,
   elementList,
   elementRef,
   fieldValue,
+  followForm,
   mountEffect,
   normalizeProps,
   presence,
@@ -181,8 +183,13 @@ export class RadioGroup {
   })
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
   protected readonly dots = elementList<HTMLElement>()
   protected readonly group = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly documentDirection = useDirection(() => this.group.value)
   protected readonly service: { readonly value: zag.Service } = setup(() =>
     useMachine(
@@ -193,7 +200,7 @@ export class RadioGroup {
           dir: this.documentDirection(),
           value: this.$p.value,
           defaultValue: this.$p.defaultValue,
-          disabled: this.$p.disabled,
+          disabled: this.isDisabled.value,
           name: this.$p.name,
           orientation: this.$p.orientation,
           onValueChange: (details) => {
@@ -208,7 +215,7 @@ export class RadioGroup {
   protected readonly stop = derived(
     () =>
       this.api.value.value ??
-      this.$p.options.find((option) => !(this.$p.disabled || option.disabled === true))?.value,
+      this.$p.options.find((option) => !(this.isDisabled.value || option.disabled === true))?.value,
   )
   protected readonly dotPresent = setup(() =>
     useKeyedPresence(
@@ -218,10 +225,13 @@ export class RadioGroup {
     ),
   )
   private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1() {
@@ -257,7 +267,7 @@ export class RadioGroup {
   }
 
   protected e9() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e10() {
@@ -289,7 +299,7 @@ export class RadioGroup {
   }
 
   protected e17(option: Each<ReturnType<RadioGroup['e12']>>) {
-    return presence(this.$p.disabled || option.disabled === true)
+    return presence(this.isDisabled.value || option.disabled === true)
   }
 
   protected e18(option: Each<ReturnType<RadioGroup['e12']>>) {
@@ -301,7 +311,7 @@ export class RadioGroup {
   }
 
   protected e20(option: Each<ReturnType<RadioGroup['e12']>>) {
-    return this.$p.disabled || option.disabled === true ? '' : undefined
+    return this.isDisabled.value || option.disabled === true ? '' : undefined
   }
 
   protected h1(option: Each<ReturnType<RadioGroup['e12']>>): void {
@@ -357,7 +367,7 @@ export class RadioGroup {
 
   protected e30() {
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   private effect1(): void {
@@ -372,7 +382,7 @@ export class RadioGroup {
           label: option.label,
           ...(option.disabled === true ? { disabled: true } : {}),
         })),
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
       }),
       actions: {
@@ -383,6 +393,24 @@ export class RadioGroup {
       },
     })
     this.release1 = () => {
+      ran()
+    }
+  }
+
+  private effect2(): void {
+    this.release2?.()
+    const ran =
+      (this.first.value,
+      followForm(() => this.group.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (this.api.value.value !== this.first.value) {
+            if (this.first.value === null) this.api.value.clearValue()
+            else this.api.value.setValue(this.first.value)
+          }
+        },
+      }))
+    this.release2 = () => {
       ran()
     }
   }

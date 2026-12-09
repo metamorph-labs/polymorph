@@ -8,7 +8,14 @@
  */
 import { onDestroy } from 'svelte'
 
-import { Icon, agentMember, joinSlot, watchEffect, type IconRole } from '@polymorph/svelte'
+import {
+  Icon,
+  agentMember,
+  followForm,
+  joinSlot,
+  watchEffect,
+  type IconRole,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/controls/toggle-group.module.css'
 
 export type ToggleGroupSize = NonNullable<ToggleGroupProps['size']>
@@ -31,6 +38,11 @@ export interface ToggleGroupProps {
    */
   label: string
   /**
+   * Posts each value that is on under this name, in options order, as a CheckboxGroup does. None
+   * on posts nothing.
+   */
+  name?: string
+  /**
    * Reports the values that are on in **options order**, not press order, so the answer is
    * stable and comparable. The empty array is an answer ("no filter"), not an error.
    */
@@ -52,21 +64,36 @@ let {
   defaultValue,
   disabled = false,
   label: labelOwn,
+  name,
   onChange,
   options,
   size = 'md',
   value,
 }: ToggleGroupProps = $props()
-const joined = joinSlot(undefined, () => ({ disabled: disabled, label: labelOwn, size: size }))
+const joined = joinSlot(undefined, () => ({
+  disabled: disabled,
+  label: labelOwn,
+  name: name,
+  size: size,
+}))
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
 // svelte-ignore state_referenced_locally
 let own = $state(defaultValue ?? [])
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? [])
 let root = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const current = $derived(value ?? own)
+const commit = $derived((next: string[]) =>
+  next.length === current.length && next.every((each) => current.includes(each))
+    ? undefined
+    : ((own = next), onChange?.(next)),
+)
 const toggle = $derived((pressed: string) =>
-  ((next: string[]) => ((own = next), onChange?.(next)))(
+  commit(
     options
       .filter((option) =>
         option.value === pressed ? !current.includes(option.value) : current.includes(option.value),
@@ -75,18 +102,18 @@ const toggle = $derived((pressed: string) =>
   ),
 )
 const choose = $derived((chosen: readonly string[]) =>
-  ((next: string[]) =>
-    next.length === current.length && next.every((each) => current.includes(each))
-      ? undefined
-      : ((own = next), onChange?.(next)))(
+  commit(
     options
       .filter((option) =>
-        disabled || option.disabled === true
+        isDisabled || option.disabled === true
           ? current.includes(option.value)
           : chosen.includes(option.value),
       )
       .map((option) => option.value),
   ),
+)
+const posted = $derived(
+  options.filter((option) => current.includes(option.value)).map((option) => option.value),
 )
 let release1: (() => void) | undefined
 const effect1 = () => {
@@ -101,7 +128,7 @@ const effect1 = () => {
         label: option.label,
         ...(option.disabled === true ? { disabled: true } : {}),
       })),
-      disabled: disabled,
+      disabled: isDisabled,
     }),
     actions: { choose: { argument: 'ids', run: (value) => choose(value) } },
   })
@@ -111,6 +138,23 @@ const effect1 = () => {
 }
 watchEffect(effect1)
 onDestroy(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran =
+    (first,
+    followForm(() => root, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        commit(first)
+      },
+    }))
+  release2 = () => {
+    ran()
+  }
+}
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -121,16 +165,16 @@ onDestroy(() => release1?.())
     role="group"
     aria-label={label}
     data-size={size}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-member="toggle-group"
     >{#each options as option (option.value)
       }<button
         class={styles.toggle}
         type="button"
         aria-pressed={current.includes(option.value)}
-        disabled={disabled || option.disabled === true}
+        disabled={isDisabled || option.disabled === true}
         data-state={(current.includes(option.value)) ? 'on' : 'off'}
-        data-disabled={(disabled || option.disabled === true) ? '' : undefined}
+        data-disabled={(isDisabled || option.disabled === true) ? '' : undefined}
         onclick={() => { toggle(option.value) }}
         >{#if current.includes(option.value)
           }<span class={[styles.glyph, styles.check]}><Icon name="confirm" {size} /></span
@@ -140,6 +184,11 @@ onDestroy(() => release1?.())
         }<span class={styles.label}>{option.label}</span
       ></button
     >{/each
+    }{#if name !== undefined
+      }{#each posted as posting (posting)
+        }<input type="hidden" {name} value={posting} disabled={isDisabled}
+      />{/each
+    }{/if
   }</div
 >{/if
 }{@render joined.end?.()}

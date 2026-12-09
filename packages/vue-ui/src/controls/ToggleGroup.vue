@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 
-import { Icon, agentMember, type IconRole } from '@polymorph/vue'
+import { Icon, agentMember, followForm, type IconRole } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/toggle-group.module.css'
 
 export type ToggleGroupSize = NonNullable<ToggleGroupProps['size']>
@@ -31,6 +31,11 @@ export interface ToggleGroupProps {
    */
   label: string
   /**
+   * Posts each value that is on under this name, in options order, as a CheckboxGroup does. None
+   * on posts nothing.
+   */
+  name?: string
+  /**
    * Items render from data, because free-form children invite ad hoc layouts (Radio's law).
    */
   options: ToggleGroupOption[]
@@ -46,11 +51,20 @@ defineOptions({ name: 'ToggleGroup', inheritAttrs: false })
 const props = withDefaults(defineProps<ToggleGroupProps>(), { disabled: false, size: 'md' })
 const emit = defineEmits<{ change: [values: string[]] }>()
 const own = ref(props.defaultValue ?? [])
+const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? [])
 const root = useTemplateRef<HTMLElement>('root')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const current = computed(() => props.value ?? own.value)
+const commit = computed(
+  () => (next: string[]) =>
+    next.length === current.value.length && next.every((each) => current.value.includes(each))
+      ? undefined
+      : ((own.value = next), emit('change', next)),
+)
 const toggle = computed(
   () => (pressed: string) =>
-    ((next: string[]) => ((own.value = next), emit('change', next)))(
+    commit.value(
       props.options
         .filter((option) =>
           option.value === pressed
@@ -62,18 +76,20 @@ const toggle = computed(
 )
 const choose = computed(
   () => (chosen: readonly string[]) =>
-    ((next: string[]) =>
-      next.length === current.value.length && next.every((each) => current.value.includes(each))
-        ? undefined
-        : ((own.value = next), emit('change', next)))(
+    commit.value(
       props.options
         .filter((option) =>
-          props.disabled || option.disabled === true
+          isDisabled.value || option.disabled === true
             ? current.value.includes(option.value)
             : chosen.includes(option.value),
         )
         .map((option) => option.value),
     ),
+)
+const posted = computed(() =>
+  props.options
+    .filter((option) => current.value.includes(option.value))
+    .map((option) => option.value),
 )
 let release1: (() => void) | undefined
 const effect1 = () => {
@@ -88,7 +104,7 @@ const effect1 = () => {
         label: option.label,
         ...(option.disabled === true ? { disabled: true } : {}),
       })),
-      disabled: props.disabled,
+      disabled: isDisabled.value,
     }),
     actions: { choose: { argument: 'ids', run: (value) => choose.value(value) } },
   })
@@ -98,6 +114,23 @@ const effect1 = () => {
 }
 onMounted(effect1)
 onBeforeUnmount(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran =
+    (first.value,
+    followForm(() => root.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        commit.value(first.value)
+      },
+    }))
+  release2 = () => {
+    ran()
+  }
+}
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
@@ -107,7 +140,7 @@ onBeforeUnmount(() => release1?.())
     role="group"
     :aria-label="label"
     :data-size="size"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     data-member="toggle-group"
   >
     <template v-for="option in options" :key="option.value">
@@ -116,9 +149,9 @@ onBeforeUnmount(() => release1?.())
         :class="styles.toggle"
         type="button"
         :aria-pressed="current.includes(option.value)"
-        :disabled="disabled || option.disabled === true"
+        :disabled="isDisabled || option.disabled === true"
         :data-state="current.includes(option.value) ? 'on' : 'off'"
-        :data-disabled="disabled || option.disabled === true ? '' : undefined"
+        :data-disabled="isDisabled || option.disabled === true ? '' : undefined"
         @click="toggle(option.value)"
       >
         <span v-if="current.includes(option.value)" :class="[styles.glyph, styles.check]">
@@ -131,6 +164,11 @@ onBeforeUnmount(() => release1?.())
           {{ option.label }}
         </span>
       </button>
+    </template>
+    <template v-if="name !== undefined">
+      <template v-for="posting in posted" :key="posting">
+        <input type="hidden" :name="name" :value="posting" :disabled="isDisabled" />
+      </template>
     </template>
   </div>
 </template>

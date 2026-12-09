@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 
-import { Icon, agentMember } from '@polymorph/vue'
+import { Icon, agentMember, followForm } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/checkbox-group.module.css'
 
 export type CheckboxGroupOrientation = NonNullable<CheckboxGroupProps['orientation']>
@@ -58,11 +58,20 @@ const props = withDefaults(defineProps<CheckboxGroupProps>(), {
 const emit = defineEmits<{ change: [values: string[]] }>()
 const uid = useId()
 const mirror = ref(props.defaultValue ?? [])
+const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? [])
 const group = useTemplateRef<HTMLElement>('group')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const current = computed(() => props.value ?? mirror.value)
+const commit = computed(
+  () => (next: string[]) =>
+    next.length === current.value.length && next.every((each) => current.value.includes(each))
+      ? undefined
+      : ((mirror.value = next), emit('change', next)),
+)
 const toggle = computed(
   () => (optionValue: string, checked: boolean) =>
-    ((next: string[]) => ((mirror.value = next), emit('change', next)))(
+    commit.value(
       props.options
         .filter((option) =>
           option.value === optionValue ? checked : current.value.includes(option.value),
@@ -72,13 +81,10 @@ const toggle = computed(
 )
 const choose = computed(
   () => (chosen: readonly string[]) =>
-    ((next: string[]) =>
-      next.length === current.value.length && next.every((each) => current.value.includes(each))
-        ? undefined
-        : ((mirror.value = next), emit('change', next)))(
+    commit.value(
       props.options
         .filter((option) =>
-          props.disabled || option.disabled === true
+          isDisabled.value || option.disabled === true
             ? current.value.includes(option.value)
             : chosen.includes(option.value),
         )
@@ -98,7 +104,7 @@ const effect1 = () => {
         label: option.label,
         ...(option.disabled === true ? { disabled: true } : {}),
       })),
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
     }),
     actions: { choose: { argument: 'ids', run: (value) => choose.value(value) } },
@@ -109,6 +115,23 @@ const effect1 = () => {
 }
 onMounted(effect1)
 onBeforeUnmount(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran =
+    (first.value,
+    followForm(() => group.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        commit.value(first.value)
+      },
+    }))
+  release2 = () => {
+    ran()
+  }
+}
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
@@ -119,7 +142,7 @@ onBeforeUnmount(() => release1?.())
     role="group"
     :data-orientation="orientation"
     :data-invalid="invalid ? '' : undefined"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-required="ariaRequired ? '' : undefined"
     :aria-label="ariaLabel"
     :aria-labelledby="ariaLabelledby"
@@ -130,13 +153,13 @@ onBeforeUnmount(() => release1?.())
     <template v-for="(option, index) in options" :key="option.value">
       <div
         :class="styles.item"
-        :data-disabled="disabled || option.disabled === true ? '' : undefined"
+        :data-disabled="isDisabled || option.disabled === true ? '' : undefined"
       >
         <!-- row -->
         <label
           :class="styles.row"
           :data-state="current.includes(option.value) ? 'checked' : 'unchecked'"
-          :data-disabled="disabled || option.disabled === true ? '' : undefined"
+          :data-disabled="isDisabled || option.disabled === true ? '' : undefined"
         >
           <!-- box -->
           <button
@@ -145,14 +168,14 @@ onBeforeUnmount(() => release1?.())
             role="checkbox"
             :value="option.value"
             :aria-checked="current.includes(option.value)"
-            :disabled="disabled || option.disabled === true"
+            :disabled="isDisabled || option.disabled === true"
             :aria-describedby="
               option.description !== undefined
                 ? `${id ?? uid}-option-${index}-description`
                 : undefined
             "
             :data-state="current.includes(option.value) ? 'checked' : 'unchecked'"
-            :data-disabled="disabled || option.disabled === true ? '' : undefined"
+            :data-disabled="isDisabled || option.disabled === true ? '' : undefined"
             @click="toggle(option.value, !current.includes(option.value))"
             @keydown="$event.key === 'Enter' && $event.preventDefault()"
           >

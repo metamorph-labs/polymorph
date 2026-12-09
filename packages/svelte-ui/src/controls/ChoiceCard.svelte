@@ -11,6 +11,7 @@ import { onDestroy } from 'svelte'
 import {
   Icon,
   agentMember,
+  followForm,
   joinSlot,
   refList,
   roveRadio,
@@ -55,6 +56,11 @@ export interface ChoiceCardProps {
    */
   label: string
   mode: 'single' | 'multiple'
+  /**
+   * Posts the choice under this name: the chosen value in the single mode, or an empty string
+   * while nothing is chosen, and each chosen value, in options order, in the multiple mode.
+   */
+  name?: string
   onChange?: ((value: string) => void) | ((values: string[]) => void)
   /**
    * Items render from data (Radio's law).
@@ -78,12 +84,13 @@ let {
   invalid: invalidOwn = false,
   label: labelOwn,
   mode,
+  name,
   onChange,
   options,
   value,
 }: ChoiceCardProps = $props()
 const uid = $props.id()
-const joined = joinSlot(controlKind, () => ({ disabled: disabled, label: labelOwn }))
+const joined = joinSlot(controlKind, () => ({ disabled: disabled, label: labelOwn, name: name }))
 const ariaDescribedby = $derived(
   joined.passed['aria-describedby'] === undefined
     ? ariaDescribedbyOwn
@@ -116,8 +123,12 @@ let singleMirror = $state(mode === 'single' ? (defaultValue as string | undefine
 let multipleMirror = $state(
   mode === 'multiple' ? ((defaultValue as string[] | undefined) ?? []) : [],
 )
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? (mode === 'multiple' ? [] : undefined))
 const glyphs = refList()
 let grid = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const chosen = $derived(
   mode === 'single' ? ((value as string | undefined) ?? singleMirror) : undefined,
 )
@@ -128,18 +139,22 @@ const isChecked = $derived((optionValue: string) =>
   mode === 'single' ? chosen === optionValue : checkedValues.includes(optionValue),
 )
 const stop = $derived(
-  chosen ?? options.find((option) => !(disabled || option.disabled === true))?.value,
+  chosen ?? options.find((option) => !(isDisabled || option.disabled === true))?.value,
 )
 const select = $derived(
-  (next: string) =>
+  (next: string | undefined) =>
     next !== chosen &&
-    ((singleMirror = next), (onChange as ((...args: any[]) => unknown) | undefined)?.(next), true),
+    ((singleMirror = next),
+    (onChange as ((...args: any[]) => unknown) | undefined)?.((next ?? null) as string),
+    true),
+)
+const commit = $derived((next: string[]) =>
+  next.length === checkedValues.length && next.every((each) => checkedValues.includes(each))
+    ? undefined
+    : ((multipleMirror = next), (onChange as ((...args: any[]) => unknown) | undefined)?.(next)),
 )
 const toggle = $derived((optionValue: string, checked: boolean) =>
-  ((next: string[]) => (
-    (multipleMirror = next),
-    (onChange as ((...args: any[]) => unknown) | undefined)?.(next)
-  ))(
+  commit(
     options
       .filter((option) =>
         option.value === optionValue ? checked : checkedValues.includes(option.value),
@@ -148,18 +163,22 @@ const toggle = $derived((optionValue: string, checked: boolean) =>
   ),
 )
 const chooseAll = $derived((chosen: readonly string[]) =>
-  ((next: string[]) =>
-    next.length === checkedValues.length && next.every((each) => checkedValues.includes(each))
-      ? undefined
-      : ((multipleMirror = next), (onChange as ((...args: any[]) => unknown) | undefined)?.(next)))(
+  commit(
     options
       .filter((option) =>
-        disabled || option.disabled === true
+        isDisabled || option.disabled === true
           ? checkedValues.includes(option.value)
           : chosen.includes(option.value),
       )
       .map((option) => option.value),
   ),
+)
+const posted = $derived(
+  mode === 'single'
+    ? [chosen ?? '']
+    : options
+        .filter((option) => checkedValues.includes(option.value))
+        .map((option) => option.value),
 )
 const glyphPresent = useKeyedPresence(
   () => (mode === 'single' ? (chosen === undefined ? [] : [chosen]) : checkedValues),
@@ -180,7 +199,7 @@ const effect1 = () => {
         ...(option.disabled === true ? { disabled: true } : {}),
       })),
       mode: mode,
-      disabled: disabled,
+      disabled: isDisabled,
     }),
     actions: {
       choose: {
@@ -202,6 +221,27 @@ const effect1 = () => {
 }
 watchEffect(effect1)
 onDestroy(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran =
+    (first,
+    followForm(() => grid, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (mode === 'single') {
+          select(first as string | undefined)
+        } else {
+          commit((first as string[] | undefined) ?? [])
+        }
+      },
+    }))
+  release2 = () => {
+    ran()
+  }
+}
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -219,24 +259,24 @@ onDestroy(() => release1?.())
       aria-invalid={(invalid) ? true : undefined}
       data-invalid={(invalid) ? '' : undefined}
       data-columns={String(columns)}
-      data-disabled={(disabled) ? '' : undefined}
+      data-disabled={(isDisabled) ? '' : undefined}
       data-member="choice-card"
       >{#each options as option, index (option.value)
         }<label
           class={styles.option}
           data-state={(isChecked(option.value)) ? 'checked' : 'unchecked'}
-          data-disabled={(disabled || option.disabled === true) ? '' : undefined}
+          data-disabled={(isDisabled || option.disabled === true) ? '' : undefined}
           ><button
             class={styles.control}
             type="button"
             role="radio"
             value={option.value}
             aria-checked={isChecked(option.value)}
-            disabled={disabled || option.disabled === true}
+            disabled={isDisabled || option.disabled === true}
             aria-labelledby={`${uid}-option-${index}-label`}
             aria-describedby={(option.description !== undefined) ? `${uid}-option-${index}-description` : undefined}
             data-state={(isChecked(option.value)) ? 'checked' : 'unchecked'}
-            data-disabled={(disabled || option.disabled === true) ? '' : undefined}
+            data-disabled={(isDisabled || option.disabled === true) ? '' : undefined}
             tabindex={(option.value === stop ? 0 : -1) as never}
             onclick={() => { select(option.value) }}
             onkeydown={(event) => { event.key === 'Enter' ? event.preventDefault() : roveRadio(event, (next) => select(next)) }}
@@ -261,6 +301,11 @@ onDestroy(() => release1?.())
           >{/if
         }</label
       >{/each
+      }{#if name !== undefined
+        }{#each posted as posting (posting)
+          }<input type="hidden" {name} value={posting} disabled={isDisabled}
+        />{/each
+      }{/if
     }</div
   >{:else
     }<div
@@ -275,24 +320,24 @@ onDestroy(() => release1?.())
       aria-invalid={(invalid) ? true : undefined}
       data-invalid={(invalid) ? '' : undefined}
       data-columns={String(columns)}
-      data-disabled={(disabled) ? '' : undefined}
+      data-disabled={(isDisabled) ? '' : undefined}
       data-member="choice-card"
       >{#each options as option, index (option.value)
         }<label
           class={styles.option}
           data-state={(isChecked(option.value)) ? 'checked' : 'unchecked'}
-          data-disabled={(disabled || option.disabled === true) ? '' : undefined}
+          data-disabled={(isDisabled || option.disabled === true) ? '' : undefined}
           ><button
             class={styles.control}
             type="button"
             role="checkbox"
             value={option.value}
             aria-checked={isChecked(option.value)}
-            disabled={disabled || option.disabled === true}
+            disabled={isDisabled || option.disabled === true}
             aria-labelledby={`${uid}-option-${index}-label`}
             aria-describedby={(option.description !== undefined) ? `${uid}-option-${index}-description` : undefined}
             data-state={(isChecked(option.value)) ? 'checked' : 'unchecked'}
-            data-disabled={(disabled || option.disabled === true) ? '' : undefined}
+            data-disabled={(isDisabled || option.disabled === true) ? '' : undefined}
             onclick={() => { toggle(option.value, !(isChecked(option.value))) }}
             onkeydown={(event) => { if (event.key === 'Enter') event.preventDefault() }}
           ></button
@@ -316,6 +361,11 @@ onDestroy(() => release1?.())
           >{/if
         }</label
       >{/each
+      }{#if name !== undefined
+        }{#each posted as posting (posting)
+          }<input type="hidden" {name} value={posting} disabled={isDisabled}
+        />{/each
+      }{/if
     }</div
   >{/if
 }{/if

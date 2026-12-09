@@ -20,7 +20,7 @@ const box = el(
       role: lit('checkbox'),
       id: 'id',
       'aria-checked': "api.indeterminate ? 'mixed' : api.checked",
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       'aria-label': 'ariaLabel',
       // One that draws its label keeps it as its name (WCAG 2.5.3); an outside label, as a
       // SettingsRow's, then describes it. Only one with no label takes its name from one.
@@ -30,7 +30,7 @@ const box = el(
       'aria-required': 'ariaRequired',
       'aria-invalid': when('invalid', 'true'),
       'data-state': 'dataState',
-      'data-disabled': flag('disabled'),
+      'data-disabled': flag('isDisabled'),
       // Mirrored so the row can draw the required marker FormField has no row for.
       'data-required': flag('ariaRequired'),
       'data-invalid': flag('invalid'),
@@ -81,7 +81,7 @@ export default describeMember({
     context: {
       checked: 'checked',
       defaultChecked: 'defaultChecked',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
       required: 'ariaRequired',
       name: 'name',
@@ -95,6 +95,7 @@ export default describeMember({
   // The glyph an unchecked box showed last, so its indicator fades out the dash as it fades out
   // the check.
   state: { shown: "'confirm' as 'confirm' | 'indeterminate'" },
+  form: { on: 'box', first: 'checked ?? defaultChecked ?? false', reset: 'api.setChecked(first)' },
   derived: {
     dataState: "api.indeterminate ? 'indeterminate' : api.checked ? 'checked' : 'unchecked'",
     glyph: "api.indeterminate ? 'indeterminate' : api.checked ? 'confirm' : shown",
@@ -104,7 +105,7 @@ export default describeMember({
   // it through the machine and the machine calls `checkedChange`.
   agent: {
     on: 'box',
-    state: { checked: "api.indeterminate ? 'mixed' : api.checked", disabled: 'disabled' },
+    state: { checked: "api.indeterminate ? 'mixed' : api.checked", disabled: 'isDisabled' },
     actions: { check: 'api.setChecked(true)', uncheck: 'api.setChecked(false)' },
   },
   template: [
@@ -120,7 +121,7 @@ export default describeMember({
             class: ['row'],
             attrs: {
               'data-state': 'dataState',
-              'data-disabled': flag('disabled'),
+              'data-disabled': flag('isDisabled'),
               'data-invalid': flag('invalid'),
               'data-required': flag('ariaRequired'),
               ...identity('Checkbox'),

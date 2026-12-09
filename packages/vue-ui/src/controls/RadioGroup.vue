@@ -6,12 +6,12 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 
 import * as zag from '@zag-js/radio-group'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
-import { agentMember, roveRadio, useDirection } from '@polymorph/vue'
+import { agentMember, followForm, roveRadio, useDirection } from '@polymorph/vue'
 import { useKeyedPresence } from '@polymorph/vue/motion'
 import styles from '@polymorph/recipes/controls/radio-group.module.css'
 
@@ -54,8 +54,11 @@ const props = withDefaults(defineProps<RadioGroupProps>(), {
 })
 const emit = defineEmits<{ change: [value: string] }>()
 const uid = useId()
+const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? null)
 const dots = useTemplateRef<HTMLElement[]>('dots')
 const group = useTemplateRef<HTMLElement>('group')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const documentDirection = useDirection(() => group.value)
 const service = useMachine(
   zag.machine,
@@ -64,7 +67,7 @@ const service = useMachine(
     dir: documentDirection.value,
     value: props.value,
     defaultValue: props.defaultValue,
-    disabled: props.disabled,
+    disabled: isDisabled.value,
     name: props.name,
     orientation: props.orientation,
     onValueChange: (details) => {
@@ -76,7 +79,7 @@ const api = computed(() => zag.connect(service, normalizeProps))
 const stop = computed(
   () =>
     api.value.value ??
-    props.options.find((option) => !(props.disabled || option.disabled === true))?.value,
+    props.options.find((option) => !(isDisabled.value || option.disabled === true))?.value,
 )
 const dotPresent = useKeyedPresence(
   () => (api.value.value === null ? [] : [api.value.value]),
@@ -96,7 +99,7 @@ const effect1 = () => {
         label: option.label,
         ...(option.disabled === true ? { disabled: true } : {}),
       })),
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
     }),
     actions: {
@@ -112,6 +115,26 @@ const effect1 = () => {
 }
 onMounted(effect1)
 onBeforeUnmount(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran =
+    (first.value,
+    followForm(() => group.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (api.value.value !== first.value) {
+          if (first.value === null) api.value.clearValue()
+          else api.value.setValue(first.value)
+        }
+      },
+    }))
+  release2 = () => {
+    ran()
+  }
+}
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
@@ -126,7 +149,7 @@ onBeforeUnmount(() => release1?.())
     :aria-required="ariaRequired"
     :aria-invalid="invalid ? true : undefined"
     :data-orientation="orientation"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-required="ariaRequired ? '' : undefined"
     data-member="radio-group"
@@ -141,10 +164,10 @@ onBeforeUnmount(() => release1?.())
           role="radio"
           :value="option.value"
           :aria-checked="api.value === option.value"
-          :disabled="disabled || option.disabled === true"
+          :disabled="isDisabled || option.disabled === true"
           :tabindex="option.value === stop ? 0 : -1"
           :data-state="api.value === option.value ? 'checked' : 'unchecked'"
-          :data-disabled="disabled || option.disabled === true ? '' : undefined"
+          :data-disabled="isDisabled || option.disabled === true ? '' : undefined"
           @click="api.setValue(option.value)"
           @keydown="
             $event.key === 'Enter'
@@ -172,6 +195,6 @@ onBeforeUnmount(() => release1?.())
     type="hidden"
     :name="name"
     :value="api.value ?? ''"
-    :disabled="disabled"
+    :disabled="isDisabled"
   />
 </template>

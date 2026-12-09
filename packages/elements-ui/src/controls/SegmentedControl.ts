@@ -17,6 +17,7 @@ export const definition: ElementDefinition = {
     defaultValue: 'string',
     disabled: 'boolean',
     label: 'string',
+    name: 'string',
     options: 'json',
     size: 'string',
     value: 'string',
@@ -29,7 +30,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-segmented-control>` element. */
 export type PolySegmentedControlElement = MemberElement<
   SegmentedControlProps,
-  'defaultValue' | 'disabled' | 'label' | 'options' | 'size' | 'value'
+  'defaultValue' | 'disabled' | 'label' | 'name' | 'options' | 'size' | 'value'
 >
 
 export const PolySegmentedControl = define(definition, SegmentedControl)

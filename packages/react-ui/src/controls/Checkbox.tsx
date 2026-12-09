@@ -3,7 +3,13 @@
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox'
 import { useRef, useState } from 'react'
 
-import { type ControlKind, Icon, memberAttr, useAgentMember } from '@polymorph/react'
+import {
+  type ControlKind,
+  Icon,
+  memberAttr,
+  useAgentMember,
+  useFormControl,
+} from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/checkbox.module.css'
 
 /**
@@ -55,7 +61,7 @@ export function Checkbox({
   checked,
   defaultChecked,
   onCheckedChange,
-  disabled = false,
+  disabled: disabledProp = false,
   invalid = false,
   name,
   value,
@@ -78,6 +84,11 @@ export function Checkbox({
     onCheckedChange?.(next)
   }
 
+  const boxRef = useRef<HTMLButtonElement>(null)
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). Radix puts the
+  // first value back when the form resets, through `change`.
+  const disabled = useFormControl(boxRef) || disabledProp
+
   // The glyph the box shows: the check or the dash of its state, and, while an unchecked box fades
   // its indicator out, the one it showed last, so the dash fades as the check does. The glyph is
   // keyed on its name, so a change between check and dash pops the new one in.
@@ -87,7 +98,6 @@ export function Checkbox({
   const glyph = current === 'indeterminate' ? 'indeterminate' : current ? 'confirm' : shown
   if (glyph !== shown) setShown(glyph)
 
-  const boxRef = useRef<HTMLButtonElement>(null)
   useAgentMember({
     member: 'Checkbox',
     element: () => boxRef.current,

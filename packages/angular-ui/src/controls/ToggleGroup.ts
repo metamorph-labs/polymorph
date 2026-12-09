@@ -16,6 +16,8 @@ import {
   classes,
   derived,
   elementRef,
+  fieldValue,
+  followForm,
   mountEffect,
   presence,
   useMember,
@@ -45,6 +47,11 @@ export interface ToggleGroupProps {
    * The group's accessible name, because outside a form there is no FormField to name it.
    */
   label: string
+  /**
+   * Posts each value that is on under this name, in options order, as a CheckboxGroup does. None
+   * on posts nothing.
+   */
+  name?: string
   /**
    * Items render from data, because free-form children invite ad hoc layouts (Radio's law).
    */
@@ -95,7 +102,13 @@ name="confirm"
 ></pm-icon></span>}
 <span
 [attr.class]="e18()"
->{{ e19(option) }}</span></button>}</div>`,
+>{{ e19(option) }}</span></button>}
+@if (e20()) {@for (posting of e21(); track e22(posting)) {<input
+type="hidden"
+[attr.name]="e23()"
+[value]="e24(posting)"
+[attr.disabled]="e25()"
+/>}}</div>`,
 })
 export class ToggleGroup {
   readonly defaultValue = input<ToggleGroupProps['defaultValue']>(undefined)
@@ -112,6 +125,11 @@ export class ToggleGroup {
    * The group's accessible name, because outside a form there is no FormField to name it.
    */
   readonly label = input.required<ToggleGroupProps['label']>()
+  /**
+   * Posts each value that is on under this name, in options order, as a CheckboxGroup does. None
+   * on posts nothing.
+   */
+  readonly name = input<ToggleGroupProps['name']>(undefined)
   /**
    * Items render from data, because free-form children invite ad hoc layouts (Radio's law).
    */
@@ -135,6 +153,7 @@ export class ToggleGroup {
       defaultValue: () => this.defaultValue(),
       disabled: () => this.disabled(),
       label: () => this.label(),
+      name: () => this.name(),
       options: () => this.options(),
       size: () => this.size(),
       value: () => this.value(),
@@ -142,11 +161,23 @@ export class ToggleGroup {
   })
   protected readonly $p = this.$.props
   protected readonly own = cell(() => this.$p.defaultValue ?? [])
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? [])
   protected readonly root = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly current = derived(() => this.$p.value ?? this.own.value)
+  protected readonly commit = derived(
+    () => (next: string[]) =>
+      next.length === this.current.value.length &&
+      next.every((each) => this.current.value.includes(each))
+        ? undefined
+        : ((this.own.value = next), this.$.emit(this.onChange, 'onChange', next)),
+  )
   protected readonly toggle = derived(
     () => (pressed: string) =>
-      ((next: string[]) => ((this.own.value = next), this.$.emit(this.onChange, 'onChange', next)))(
+      this.commit.value(
         this.$p.options
           .filter((option) =>
             option.value === pressed
@@ -158,25 +189,29 @@ export class ToggleGroup {
   )
   protected readonly choose = derived(
     () => (chosen: readonly string[]) =>
-      ((next: string[]) =>
-        next.length === this.current.value.length &&
-        next.every((each) => this.current.value.includes(each))
-          ? undefined
-          : ((this.own.value = next), this.$.emit(this.onChange, 'onChange', next)))(
+      this.commit.value(
         this.$p.options
           .filter((option) =>
-            this.$p.disabled || option.disabled === true
+            this.isDisabled.value || option.disabled === true
               ? this.current.value.includes(option.value)
               : chosen.includes(option.value),
           )
           .map((option) => option.value),
       ),
   )
+  protected readonly posted = derived(() =>
+    this.$p.options
+      .filter((option) => this.current.value.includes(option.value))
+      .map((option) => option.value),
+  )
   private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1() {
@@ -192,7 +227,7 @@ export class ToggleGroup {
   }
 
   protected e4() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   e5() {
@@ -212,7 +247,7 @@ export class ToggleGroup {
   }
 
   protected e9(option: Each<ReturnType<ToggleGroup['e5']>>) {
-    return presence(this.$p.disabled || option.disabled === true)
+    return presence(this.isDisabled.value || option.disabled === true)
   }
 
   protected e10(option: Each<ReturnType<ToggleGroup['e5']>>) {
@@ -220,7 +255,7 @@ export class ToggleGroup {
   }
 
   protected e11(option: Each<ReturnType<ToggleGroup['e5']>>) {
-    return this.$p.disabled || option.disabled === true ? '' : undefined
+    return this.isDisabled.value || option.disabled === true ? '' : undefined
   }
 
   protected h1(option: Each<ReturnType<ToggleGroup['e5']>>): void {
@@ -268,6 +303,34 @@ export class ToggleGroup {
     return option.label
   }
 
+  protected e20() {
+    return this.$p.name !== undefined
+  }
+
+  e21() {
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return this.posted.value
+  }
+
+  protected e22(posting: Each<ReturnType<ToggleGroup['e21']>>) {
+    return posting
+  }
+
+  protected e23() {
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return this.$p.name
+  }
+
+  protected e24(posting: Each<ReturnType<ToggleGroup['e21']>>) {
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return fieldValue(posting)
+  }
+
+  protected e25() {
+    if (!(this.$p.name !== undefined)) return undefined as never
+    return presence(this.isDisabled.value)
+  }
+
   private effect1(): void {
     this.release1?.()
     const ran = agentMember({
@@ -280,11 +343,26 @@ export class ToggleGroup {
           label: option.label,
           ...(option.disabled === true ? { disabled: true } : {}),
         })),
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
       }),
       actions: { choose: { argument: 'ids', run: (value) => this.choose.value(value) } },
     })
     this.release1 = () => {
+      ran()
+    }
+  }
+
+  private effect2(): void {
+    this.release2?.()
+    const ran =
+      (this.first.value,
+      followForm(() => this.root.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.commit.value(this.first.value)
+        },
+      }))
+    this.release2 = () => {
       ran()
     }
   }
