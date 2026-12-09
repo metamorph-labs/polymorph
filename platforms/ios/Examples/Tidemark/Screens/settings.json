@@ -1,0 +1,275 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SettingsView",
+  "purpose": "How Tidemark looks and writes its numbers, how this demo behaves, and who is signed in. Each change applies at once and is kept on the phone.",
+  "platform": "ios",
+  "types": {
+    "./words": ["SettingsWords"],
+    "@polymorph/react-ui": ["SegmentedControlOption", "SelectOption", "SelectOptionGroup"]
+  },
+  "inputs": [
+    { "name": "words", "type": "SettingsWords", "doc": "The page's words." },
+    { "name": "mode", "type": "string", "doc": "`system`, `light` or `dark`." },
+    { "name": "modeOptions", "type": "SegmentedControlOption[]" },
+    { "name": "onModeChange", "type": "(value: string) => void" },
+    { "name": "pairing", "type": "string | null", "doc": "The pairing worn, as `system/palette`." },
+    { "name": "pairingOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onPairingChange", "type": "(value: string | null) => void" },
+    { "name": "density", "type": "string | null" },
+    { "name": "densityOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onDensityChange", "type": "(value: string | null) => void" },
+    {
+      "name": "weekStart",
+      "type": "string | null",
+      "doc": "The day a week starts on, as `Date` counts it: `1` is Monday."
+    },
+    { "name": "weekStartOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onWeekStartChange", "type": "(value: string | null) => void" },
+    { "name": "currency", "type": "string | null" },
+    { "name": "currencyOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onCurrencyChange", "type": "(value: string | null) => void" },
+    { "name": "locale", "type": "string | null" },
+    { "name": "localeOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    {
+      "name": "localeHelp",
+      "type": "string",
+      "doc": "How one and a quarter million reads in the format chosen."
+    },
+    { "name": "onLocaleChange", "type": "(value: string | null) => void" },
+    { "name": "zone", "type": "string | null" },
+    { "name": "zoneOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onZoneChange", "type": "(value: string | null) => void" },
+    { "name": "load", "type": "string | null", "doc": "How long a page waits on its first visit." },
+    { "name": "loadOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onLoadChange", "type": "(value: string | null) => void" },
+    {
+      "name": "onReset",
+      "type": "() => void",
+      "doc": "Seeds the demo data again, once the person has said yes."
+    },
+    { "name": "name", "type": "string", "doc": "The person signed in." },
+    { "name": "role", "type": "string", "doc": "What they do at Ferrule." },
+    { "name": "onSignOut", "type": "() => void", "doc": "Signs out, once the person has said yes." }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": { "$": "words.title" },
+      "description": { "$": "words.description" }
+    },
+    "children": [
+      {
+        "component": "SettingsRow.Group",
+        "props": { "title": { "$": "words.look" } },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": { "$": "words.mode" },
+              "description": { "$": "words.modeHelp" },
+              "control": {
+                "component": "SegmentedControl",
+                "props": {
+                  "label": { "$": "words.mode" },
+                  "size": "sm",
+                  "options": { "$": "modeOptions" },
+                  "value": { "$": "mode" },
+                  "onChange": { "$": "onModeChange" }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": { "$": "words.theme" },
+              "description": { "$": "words.themeHelp" },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "options": { "$": "pairingOptions" },
+                  "value": { "$": "pairing" },
+                  "onChange": { "$": "onPairingChange" }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": { "$": "words.density" },
+              "description": { "$": "words.densityHelp" },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "options": { "$": "densityOptions" },
+                  "value": { "$": "density" },
+                  "onChange": { "$": "onDensityChange" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": { "title": { "$": "words.numbers" } },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": { "$": "words.weekStart" },
+              "description": { "$": "words.weekStartHelp" },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "options": { "$": "weekStartOptions" },
+                  "value": { "$": "weekStart" },
+                  "onChange": { "$": "onWeekStartChange" }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": { "$": "words.currency" },
+              "description": { "$": "words.currencyHelp" },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "options": { "$": "currencyOptions" },
+                  "value": { "$": "currency" },
+                  "onChange": { "$": "onCurrencyChange" }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": { "$": "words.locale" },
+              "description": { "$": "localeHelp" },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "options": { "$": "localeOptions" },
+                  "value": { "$": "locale" },
+                  "onChange": { "$": "onLocaleChange" }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": { "$": "words.zone" },
+              "description": { "$": "words.zoneHelp" },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "options": { "$": "zoneOptions" },
+                  "value": { "$": "zone" },
+                  "onChange": { "$": "onZoneChange" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": { "title": { "$": "words.demo" } },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": { "$": "words.load" },
+              "description": { "$": "words.loadHelp" },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "options": { "$": "loadOptions" },
+                  "value": { "$": "load" },
+                  "onChange": { "$": "onLoadChange" }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": { "$": "words.reset" },
+              "description": { "$": "words.resetHelp" },
+              "control": {
+                "component": "ConfirmDialog",
+                "props": {
+                  "title": { "$": "words.resetTitle" },
+                  "description": { "$": "words.resetBody" },
+                  "confirmLabel": { "$": "words.resetConfirm" },
+                  "cancelLabel": { "$": "words.cancel" },
+                  "tone": "danger",
+                  "onConfirm": { "$": "onReset" },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "danger",
+                      "icon": "refresh",
+                      "label": { "$": "words.resetAction" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": { "title": { "$": "words.account" } },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": { "$": "words.signedInAs" },
+              "description": { "$": "role" },
+              "control": {
+                "component": "Text",
+                "props": { "tone": "secondary" },
+                "children": [{ "$": "name" }]
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": { "$": "words.signOut" },
+              "description": { "$": "words.signOutHelp" },
+              "control": {
+                "component": "ConfirmDialog",
+                "props": {
+                  "title": { "$": "words.signOutTitle" },
+                  "description": { "$": "words.signOutBody" },
+                  "confirmLabel": { "$": "words.signOut" },
+                  "cancelLabel": { "$": "words.cancel" },
+                  "tone": "danger",
+                  "onConfirm": { "$": "onSignOut" },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "neutral",
+                      "icon": "signout",
+                      "label": { "$": "words.signOut" }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

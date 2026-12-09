@@ -1,0 +1,163 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "AccountsView",
+  "purpose": "The accounts behind the numbers: every account, or the ones behind a mark someone chose on a chart, found by name or id, narrowed by segment and plan, sorted and paged. A row opens the account.",
+  "platform": "ios",
+  "types": {
+    "./accounts": ["AccountsWords", "AccountsRow"],
+    "@polymorph/react-ui": [
+      "DataTableColumn",
+      "DataTableSort",
+      "EmptyStateProps",
+      "FilterBarMessages",
+      "FilterResultCount",
+      "SelectOption",
+      "SelectOptionGroup"
+    ]
+  },
+  "inputs": [
+    { "name": "words", "type": "AccountsWords", "doc": "The page's words." },
+    { "name": "description", "type": "string", "doc": "How many accounts Ferrule has." },
+    { "name": "onRetry", "type": "() => void", "doc": "Loads the accounts again after a failure." },
+    {
+      "name": "drilled",
+      "type": "boolean",
+      "doc": "Whether the list is narrowed to the accounts behind a mark."
+    },
+    { "name": "drillTitle", "type": "string", "doc": "How many accounts are behind the mark." },
+    { "name": "drillBody", "type": "string", "doc": "Which number the mark is." },
+    { "name": "query", "type": "string" },
+    { "name": "onQueryChange", "type": "(value: string) => void" },
+    { "name": "segmentOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "segment", "type": "string | null", "doc": "The segment kept, or every account." },
+    { "name": "onSegmentChange", "type": "(value: string | null) => void" },
+    { "name": "planOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "plan", "type": "string | null", "doc": "The plan kept, or every plan." },
+    { "name": "onPlanChange", "type": "(value: string | null) => void" },
+    { "name": "isFiltered", "type": "boolean" },
+    {
+      "name": "onClear",
+      "type": "() => void",
+      "doc": "Clears the search and both filters, and goes back to the first page."
+    },
+    { "name": "resultCount", "type": "FilterResultCount" },
+    { "name": "filterMessages", "type": "FilterBarMessages" },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "Nothing the filters keep, with the way to clear them, or no account at all."
+    },
+    { "name": "rows", "type": "AccountsRow[]", "doc": "The page of accounts shown, in order." },
+    {
+      "name": "columns",
+      "type": "DataTableColumn<AccountsRow>[]",
+      "doc": "The name with the plan and the country, the monthly revenue, and the day it signed up."
+    },
+    { "name": "getRowId", "type": "(row: AccountsRow) => string" },
+    { "name": "getRowName", "type": "(row: AccountsRow) => string" },
+    { "name": "onRowClick", "type": "(row: AccountsRow) => void", "doc": "Opens the account." },
+    { "name": "sort", "type": "DataTableSort" },
+    { "name": "onSortChange", "type": "(sort: DataTableSort) => void" },
+    {
+      "name": "paged",
+      "type": "boolean",
+      "doc": "Whether the accounts kept fill more than one page."
+    },
+    { "name": "page", "type": "number" },
+    { "name": "pageCount", "type": "number" },
+    { "name": "onPageChange", "type": "(page: number) => void" }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": { "$": "words.title" },
+      "description": { "$": "description" },
+      "onRetry": { "$": "onRetry" },
+      "emptyState": { "$": "emptyState" },
+      "summary": {
+        "$when": "drilled",
+        "cases": {
+          "true": {
+            "component": "Alert",
+            "props": { "tone": "info", "title": { "$": "drillTitle" } },
+            "children": [{ "$": "drillBody" }]
+          }
+        }
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "fold": "narrow",
+          "isFiltered": { "$": "isFiltered" },
+          "onClear": { "$": "onClear" },
+          "resultCount": { "$": "resultCount" },
+          "messages": { "$": "filterMessages" },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "size": "sm",
+              "aria-label": { "$": "words.search" },
+              "placeholder": { "$": "words.searchPlaceholder" },
+              "value": { "$": "query" },
+              "onChange": { "$": "onQueryChange" }
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "size": "sm",
+              "aria-label": { "$": "words.segment" },
+              "emptyOption": { "$": "words.everyone" },
+              "options": { "$": "segmentOptions" },
+              "value": { "$": "segment" },
+              "onChange": { "$": "onSegmentChange" }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "size": "sm",
+              "aria-label": { "$": "words.plan" },
+              "emptyOption": { "$": "words.anyPlan" },
+              "options": { "$": "planOptions" },
+              "value": { "$": "plan" },
+              "onChange": { "$": "onPlanChange" }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "DataTable",
+        "props": {
+          "label": { "$": "words.list" },
+          "columns": { "$": "columns" },
+          "data": { "$": "rows" },
+          "getRowId": { "$": "getRowId" },
+          "getRowName": { "$": "getRowName" },
+          "onRowClick": { "$": "onRowClick" },
+          "sort": { "$": "sort" },
+          "onSortChange": { "$": "onSortChange" },
+          "emptyState": null,
+          "pagination": {
+            "$when": "paged",
+            "cases": {
+              "true": {
+                "component": "Pagination",
+                "props": {
+                  "label": { "$": "words.pages" },
+                  "page": { "$": "page" },
+                  "pageCount": { "$": "pageCount" },
+                  "onPageChange": { "$": "onPageChange" }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}
