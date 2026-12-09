@@ -157,7 +157,7 @@ export default describeMember({
   form: {
     on: 'trigger',
     first: '(value === undefined ? (defaultValue ?? null) : value) as string | null',
-    reset: 'first === chosen || choose(first ?? emptyId)',
+    reset: 'if (first !== chosen) choose(first ?? emptyId)',
   },
   derived: {
     // The sheet form under `'auto'` and below the threshold; `'popover'` keeps the anchored panel.

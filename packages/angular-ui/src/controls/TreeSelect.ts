@@ -869,7 +869,7 @@ export class TreeSelect {
       followForm(() => this.trigger.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
-          this.first.value === this.chosen.value ||
+          if (this.first.value !== this.chosen.value)
             this.choose.value(this.first.value ?? this.emptyId.value)
         },
       }))(this.first.value)

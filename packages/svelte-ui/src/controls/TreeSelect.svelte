@@ -401,7 +401,7 @@ const effect2 = () => {
     followForm(() => trigger, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
       reset: () => {
-        first === chosen || choose(first ?? emptyId)
+        if (first !== chosen) choose(first ?? emptyId)
       },
     }))(first)
   release2 = () => {
