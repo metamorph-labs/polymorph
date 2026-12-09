@@ -224,7 +224,8 @@ enum Pages {
     case .addWait: AddWaitSheet()
     case .cancel(let id): CancelSheet(visitId: id)
     case .move(let id): MoveSheet(visitId: id)
-    case .shift(let id, let day, let staffId): ShiftSheet(shiftId: id, day: day, staffId: staffId)
+    case .shift(let id, let day, let staffId, let clinicId):
+      ShiftSheet(shiftId: id, day: day, staffId: staffId, clinicId: clinicId)
     case .service(let id): ServiceSheet(serviceId: id)
     case .pin: PinSheet()
     }

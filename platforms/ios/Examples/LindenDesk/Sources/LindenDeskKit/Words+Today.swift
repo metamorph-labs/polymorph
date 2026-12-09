@@ -118,6 +118,9 @@ extension Words {
     }
     static func eventBy(_ who: String) -> String { "by \(who)" }
     static let record = "Open the patient record"
+    static let more = "More"
+    static let staffLabel = "Practitioner"
+    static let missingAction = "Back to today"
     static let checkIn = "Check in"
     static let undoCheckIn = "Undo check-in"
     static let complete = "Mark as seen"

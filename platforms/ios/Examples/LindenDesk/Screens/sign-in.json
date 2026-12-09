@@ -66,8 +66,7 @@
             "component": "Button",
             "props": {
               "type": "submit",
-              "label": { "$": "submitLabel" },
-              "onClick": { "$": "onSubmit" }
+              "label": { "$": "submitLabel" }
             }
           }
         ]

@@ -44,8 +44,8 @@ enum Sheet: Hashable, Identifiable, Sendable {
   case addWait
   case cancel(String)
   case move(String)
-  /// A shift: an id edits it, `nil` adds one on the day for the person.
-  case shift(id: String?, day: String, staffId: String?)
+  /// A shift: an id edits it, `nil` adds one on the day for the person, at the clinic shown.
+  case shift(id: String?, day: String, staffId: String?, clinicId: String?)
   /// A service: an id edits it, `nil` adds one.
   case service(String?)
   case pin

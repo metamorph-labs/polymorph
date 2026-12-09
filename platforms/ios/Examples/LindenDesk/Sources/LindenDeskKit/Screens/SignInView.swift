@@ -78,9 +78,7 @@ struct SignInView: View {
                       columns: .columns1
                     )
                   )
-                  PMButton(
-                    props: .init(label: model.submitLabel, type: .submit, onClick: actions.onSubmit)
-                  )
+                  PMButton(props: .init(label: model.submitLabel, type: .submit))
                 }
               )
             )

@@ -1,0 +1,813 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "TodayView",
+  "purpose": "The day at one clinic: its numbers, each practitioner's or room's visits with the free time between them, who is due next with a way to check them in, and who is waiting for a time. A practitioner sees their own day.",
+  "platform": "ios",
+  "types": {
+    "./words": ["TodayWords", "TodayColumn", "TodayRow", "TodayArrival", "WaitRow"],
+    "@polymorph/react-ui": ["SegmentedControlOption", "SelectOptionEntry", "StatProps"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "TodayWords",
+      "doc": "The page's words."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "doc": "The greeting, by the time of day and name."
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "The day and the clinic shown."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the day again after a failure."
+    },
+    {
+      "name": "stats",
+      "type": "StatProps[]",
+      "doc": "Visits, the waiting room, no-shows and free time."
+    },
+    {
+      "name": "canBook",
+      "type": "boolean",
+      "doc": "Whether the person books visits."
+    },
+    {
+      "name": "onBook",
+      "type": "() => void",
+      "doc": "Starts a booking."
+    },
+    {
+      "name": "showClinic",
+      "type": "boolean",
+      "doc": "Whether the day is one clinic's, which can be changed."
+    },
+    {
+      "name": "clinicOptions",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "clinicId",
+      "type": "string"
+    },
+    {
+      "name": "onClinicChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "hasClock",
+      "type": "boolean",
+      "doc": "Whether the clocks change today."
+    },
+    {
+      "name": "clockTitle",
+      "type": "string"
+    },
+    {
+      "name": "clockBody",
+      "type": "string"
+    },
+    {
+      "name": "groupOptions",
+      "type": "SegmentedControlOption[]",
+      "doc": "By practitioner or by room."
+    },
+    {
+      "name": "groupBy",
+      "type": "string"
+    },
+    {
+      "name": "onGroupBy",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "dayShows",
+      "type": "'columns' | 'closed' | 'noStaff' | 'noVisits'",
+      "doc": "The day's cards, or why there are none: the clinic is closed, nobody is on, or the practitioner has no visits."
+    },
+    {
+      "name": "closedTitle",
+      "type": "string"
+    },
+    {
+      "name": "onOpenCalendar",
+      "type": "() => void"
+    },
+    {
+      "name": "onOpenRota",
+      "type": "() => void"
+    },
+    {
+      "name": "columns",
+      "type": "TodayColumn[]",
+      "doc": "One card a practitioner or room."
+    },
+    {
+      "name": "onOpenVisit",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "onOpenRow",
+      "type": "(id: string) => void",
+      "doc": "Opens a visit, or books a free gap, by its row's id."
+    },
+    {
+      "name": "progress",
+      "type": "number",
+      "doc": "The share of the day's visits over, out of 100."
+    },
+    {
+      "name": "progressLabel",
+      "type": "string"
+    },
+    {
+      "name": "forDesk",
+      "type": "boolean",
+      "doc": "Arrivals and the waiting list for the desk; the next patient for a practitioner."
+    },
+    {
+      "name": "hasArrivals",
+      "type": "boolean"
+    },
+    {
+      "name": "arrivals",
+      "type": "TodayArrival[]",
+      "doc": "The visits due next, in time order."
+    },
+    {
+      "name": "onCheckIn",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "hasNext",
+      "type": "boolean"
+    },
+    {
+      "name": "next",
+      "type": "TodayRow",
+      "doc": "The practitioner's next patient."
+    },
+    {
+      "name": "onOpenNext",
+      "type": "() => void",
+      "doc": "Opens the next patient's visit."
+    },
+    {
+      "name": "hasWaiters",
+      "type": "boolean"
+    },
+    {
+      "name": "waiters",
+      "type": "WaitRow[]",
+      "doc": "The first people waiting at the clinic."
+    },
+    {
+      "name": "onOpenEntry",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "onOpenWaitlist",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "Dashboard",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "stats": {
+        "$": "stats"
+      },
+      "actions": {
+        "component": "Inline",
+        "props": {
+          "gap": 3,
+          "align": "center",
+          "wrap": true
+        },
+        "children": [
+          {
+            "$when": "canBook",
+            "cases": {
+              "true": {
+                "component": "Button",
+                "props": {
+                  "icon": "add",
+                  "label": {
+                    "$": "words.book"
+                  },
+                  "onClick": {
+                    "$": "onBook"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "$when": "showClinic",
+            "cases": {
+              "true": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.clinic"
+                  },
+                  "options": {
+                    "$": "clinicOptions"
+                  },
+                  "value": {
+                    "$": "clinicId"
+                  },
+                  "onChange": {
+                    "$": "onClinicChange"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "primary": [
+        {
+          "component": "Stack",
+          "props": {
+            "gap": 5
+          },
+          "children": [
+            {
+              "$when": "hasClock",
+              "cases": {
+                "true": {
+                  "component": "Alert",
+                  "props": {
+                    "tone": "info",
+                    "title": {
+                      "$": "clockTitle"
+                    }
+                  },
+                  "children": [
+                    {
+                      "$": "clockBody"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "$when": "forDesk",
+              "cases": {
+                "true": {
+                  "component": "SegmentedControl",
+                  "props": {
+                    "size": "sm",
+                    "label": {
+                      "$": "words.groupBy"
+                    },
+                    "options": {
+                      "$": "groupOptions"
+                    },
+                    "value": {
+                      "$": "groupBy"
+                    },
+                    "onChange": {
+                      "$": "onGroupBy"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "$when": "dayShows",
+              "cases": {
+                "columns": {
+                  "component": "Stack",
+                  "props": {
+                    "gap": 5
+                  },
+                  "children": [
+                    {
+                      "$each": "columns",
+                      "as": "column",
+                      "key": "id",
+                      "element": {
+                        "component": "Card",
+                        "props": {
+                          "title": {
+                            "$": "column.title"
+                          },
+                          "headingLevel": 2
+                        },
+                        "children": [
+                          {
+                            "component": "Stack",
+                            "props": {
+                              "gap": 4
+                            },
+                            "children": [
+                              {
+                                "component": "Inline",
+                                "props": {
+                                  "gap": 3,
+                                  "align": "center",
+                                  "wrap": false
+                                },
+                                "children": [
+                                  {
+                                    "$when": "column.hasStaff",
+                                    "cases": {
+                                      "true": {
+                                        "component": "Avatar",
+                                        "props": {
+                                          "name": {
+                                            "$": "column.avatarName"
+                                          },
+                                          "size": "md"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  {
+                                    "component": "Text",
+                                    "props": {
+                                      "size": "sm",
+                                      "tone": "secondary"
+                                    },
+                                    "children": [
+                                      {
+                                        "$": "column.detail"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "$when": "column.hasProgress",
+                                "cases": {
+                                  "true": {
+                                    "component": "Stack",
+                                    "props": {
+                                      "gap": 2
+                                    },
+                                    "children": [
+                                      {
+                                        "component": "Progress",
+                                        "props": {
+                                          "size": "sm",
+                                          "value": {
+                                            "$": "column.progress"
+                                          },
+                                          "label": {
+                                            "$": "column.progressLabel"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "component": "Text",
+                                        "props": {
+                                          "size": "sm",
+                                          "tone": "secondary"
+                                        },
+                                        "children": [
+                                          {
+                                            "$": "column.doneText"
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "component": "List",
+                                "props": {
+                                  "label": {
+                                    "$": "column.listLabel"
+                                  }
+                                },
+                                "children": [
+                                  {
+                                    "$each": "column.rows",
+                                    "as": "row",
+                                    "key": "id",
+                                    "element": {
+                                      "component": "List.Item",
+                                      "props": {
+                                        "title": {
+                                          "$": "row.title"
+                                        },
+                                        "description": {
+                                          "$": "row.description"
+                                        },
+                                        "onSelect": {
+                                          "$": "onOpenRow",
+                                          "with": ["row.id"]
+                                        },
+                                        "trailing": {
+                                          "$when": "row.isVisit",
+                                          "cases": {
+                                            "true": {
+                                              "component": "Badge",
+                                              "props": {
+                                                "variant": {
+                                                  "$": "row.variant"
+                                                },
+                                                "tone": {
+                                                  "$": "row.tone"
+                                                }
+                                              },
+                                              "children": [
+                                                {
+                                                  "$": "row.status"
+                                                }
+                                              ]
+                                            },
+                                            "false": {
+                                              "$when": "row.bookable",
+                                              "cases": {
+                                                "true": {
+                                                  "component": "Button",
+                                                  "props": {
+                                                    "size": "sm",
+                                                    "variant": "ghost",
+                                                    "tone": "accent",
+                                                    "label": {
+                                                      "$": "words.bookGap"
+                                                    },
+                                                    "aria-label": {
+                                                      "$": "row.bookLabel"
+                                                    },
+                                                    "onClick": {
+                                                      "$": "onOpenRow",
+                                                      "with": ["row.id"]
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "closed": {
+                  "component": "EmptyState",
+                  "props": {
+                    "icon": "calendar",
+                    "title": {
+                      "$": "closedTitle"
+                    },
+                    "description": {
+                      "$": "words.closedBody"
+                    },
+                    "action": {
+                      "component": "Button",
+                      "props": {
+                        "variant": "soft",
+                        "tone": "accent",
+                        "label": {
+                          "$": "words.closedAction"
+                        },
+                        "onClick": {
+                          "$": "onOpenCalendar"
+                        }
+                      }
+                    }
+                  }
+                },
+                "noStaff": {
+                  "component": "EmptyState",
+                  "props": {
+                    "icon": "team",
+                    "title": {
+                      "$": "words.noStaffTitle"
+                    },
+                    "description": {
+                      "$": "words.noStaffBody"
+                    }
+                  }
+                },
+                "noVisits": {
+                  "component": "EmptyState",
+                  "props": {
+                    "icon": "calendar",
+                    "title": {
+                      "$": "words.noVisitsTitle"
+                    },
+                    "description": {
+                      "$": "words.noVisitsBody"
+                    },
+                    "action": {
+                      "component": "Button",
+                      "props": {
+                        "variant": "soft",
+                        "tone": "accent",
+                        "label": {
+                          "$": "words.noVisitsAction"
+                        },
+                        "onClick": {
+                          "$": "onOpenRota"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "secondary": [
+        {
+          "component": "Dashboard.Panel",
+          "props": {
+            "title": {
+              "$": "words.progress"
+            }
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": 3
+              },
+              "children": [
+                {
+                  "component": "Progress",
+                  "props": {
+                    "value": {
+                      "$": "progress"
+                    },
+                    "label": {
+                      "$": "words.progress"
+                    }
+                  }
+                },
+                {
+                  "component": "Text",
+                  "props": {
+                    "size": "sm",
+                    "tone": "secondary"
+                  },
+                  "children": [
+                    {
+                      "$": "progressLabel"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "$when": "forDesk",
+          "cases": {
+            "true": {
+              "component": "Dashboard.Panel",
+              "props": {
+                "title": {
+                  "$": "words.arrivals"
+                }
+              },
+              "children": [
+                {
+                  "$when": "hasArrivals",
+                  "cases": {
+                    "true": {
+                      "component": "List",
+                      "props": {
+                        "label": {
+                          "$": "words.arrivalsList"
+                        }
+                      },
+                      "children": [
+                        {
+                          "$each": "arrivals",
+                          "as": "arrival",
+                          "key": "id",
+                          "element": {
+                            "component": "List.Item",
+                            "props": {
+                              "title": {
+                                "$": "arrival.name"
+                              },
+                              "description": {
+                                "$": "arrival.detail"
+                              },
+                              "onSelect": {
+                                "$": "onOpenVisit",
+                                "with": ["arrival.id"]
+                              },
+                              "trailing": {
+                                "component": "Button",
+                                "props": {
+                                  "size": "sm",
+                                  "variant": "soft",
+                                  "tone": "accent",
+                                  "label": {
+                                    "$": "words.checkIn"
+                                  },
+                                  "aria-label": {
+                                    "$": "arrival.checkInLabel"
+                                  },
+                                  "onClick": {
+                                    "$": "onCheckIn",
+                                    "with": ["arrival.id"]
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "false": {
+                      "component": "Text",
+                      "props": {
+                        "tone": "secondary"
+                      },
+                      "children": [
+                        {
+                          "$": "words.arrivalsEmpty"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "false": {
+              "component": "Dashboard.Panel",
+              "props": {
+                "title": {
+                  "$": "words.next"
+                }
+              },
+              "children": [
+                {
+                  "$when": "hasNext",
+                  "cases": {
+                    "true": {
+                      "component": "List",
+                      "props": {
+                        "label": {
+                          "$": "words.next"
+                        }
+                      },
+                      "children": [
+                        {
+                          "component": "List.Item",
+                          "props": {
+                            "title": {
+                              "$": "next.title"
+                            },
+                            "description": {
+                              "$": "next.description"
+                            },
+                            "onSelect": {
+                              "$": "onOpenNext"
+                            },
+                            "trailing": {
+                              "component": "Badge",
+                              "props": {
+                                "variant": {
+                                  "$": "next.variant"
+                                },
+                                "tone": {
+                                  "$": "next.tone"
+                                }
+                              },
+                              "children": [
+                                {
+                                  "$": "next.status"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "false": {
+                      "component": "Text",
+                      "props": {
+                        "tone": "secondary"
+                      },
+                      "children": [
+                        {
+                          "$": "words.nextEmpty"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$when": "forDesk",
+          "cases": {
+            "true": {
+              "component": "Dashboard.Panel",
+              "props": {
+                "title": {
+                  "$": "words.waitlist"
+                }
+              },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": 3
+                  },
+                  "children": [
+                    {
+                      "$when": "hasWaiters",
+                      "cases": {
+                        "true": {
+                          "component": "List",
+                          "props": {
+                            "label": {
+                              "$": "words.waitlistList"
+                            }
+                          },
+                          "children": [
+                            {
+                              "$each": "waiters",
+                              "as": "waiter",
+                              "key": "id",
+                              "element": {
+                                "component": "List.Item",
+                                "props": {
+                                  "title": {
+                                    "$": "waiter.name"
+                                  },
+                                  "description": {
+                                    "$": "waiter.detail"
+                                  },
+                                  "onSelect": {
+                                    "$": "onOpenEntry",
+                                    "with": ["waiter.id"]
+                                  }
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "false": {
+                          "component": "Text",
+                          "props": {
+                            "tone": "secondary"
+                          },
+                          "children": [
+                            {
+                              "$": "words.waitlistEmpty"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "ghost",
+                        "tone": "accent",
+                        "label": {
+                          "$": "words.waitlistAll"
+                        },
+                        "onClick": {
+                          "$": "onOpenWaitlist"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

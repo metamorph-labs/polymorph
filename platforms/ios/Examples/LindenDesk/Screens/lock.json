@@ -1,0 +1,96 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "LockView",
+  "purpose": "The locked desk: the person stays signed in and their work is kept, and nothing else is drawn until they enter their own PIN. Signing out is the other way on, for a desk somebody else takes over.",
+  "platform": "ios",
+  "types": {
+    "./words": ["LockWords"]
+  },
+  "inputs": [
+    { "name": "words", "type": "LockWords", "doc": "The page's words." },
+    {
+      "name": "title",
+      "type": "string",
+      "doc": "The desk is locked, with the person's first name."
+    },
+    {
+      "name": "hint",
+      "type": "string | null",
+      "doc": "The PIN every account starts with, while the person still holds it."
+    },
+    { "name": "pin", "type": "string" },
+    { "name": "onPinChange", "type": "(value: string) => void" },
+    {
+      "name": "pinError",
+      "type": "string | null",
+      "doc": "Why the PIN was refused, after an unlock that failed."
+    },
+    { "name": "onSubmit", "type": "() => void", "doc": "Unlocks, or says why it cannot." },
+    { "name": "onSignOut", "type": "() => void" }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "brand": {
+        "component": "Badge",
+        "props": { "variant": "solid", "tone": "accent" },
+        "children": [{ "$": "words.product" }]
+      },
+      "title": { "$": "title" },
+      "description": { "$": "words.description" },
+      "onSubmit": { "$": "onSubmit" }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 6 },
+        "children": [
+          {
+            "component": "FormField",
+            "props": {
+              "label": { "$": "words.pin" },
+              "description": { "$": "hint" },
+              "required": true,
+              "error": { "$": "pinError" },
+              "id": "pin"
+            },
+            "children": [
+              {
+                "component": "PasswordInput",
+                "props": {
+                  "toggleLabel": { "$": "words.show" },
+                  "autoComplete": "current-password",
+                  "value": { "$": "pin" },
+                  "onChange": { "$": "onPinChange" }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": { "gap": 3 },
+            "children": [
+              {
+                "component": "Button",
+                "props": {
+                  "type": "submit",
+                  "icon": "unlocked",
+                  "label": { "$": "words.submit" }
+                }
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "ghost",
+                  "tone": "neutral",
+                  "label": { "$": "words.signOut" },
+                  "onClick": { "$": "onSignOut" }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
