@@ -17,13 +17,12 @@
  *
  * The move prompt is for a reader whose app exists. It has the agent read the app's design, add
  * Polymorph, write a system and a palette of the app's own, and move one screen. It asks for a
- * stop after each step, because each one changes what the reader sees. Each sentence under
- * "While the app is partly moved", and each condition on the moved screen, names a fault an
- * agent given only the prompt meets in an app that is partly moved, or a choice it has to guess:
- * lint rules that read the screens not moved yet, a page padded twice inside the old navigation,
- * a mode switch that changes only the old screens, and two sets of styles that change an old
- * screen once a moved one has loaded. `agents` names the framework because,
- * in an app with no Polymorph yet, it writes its texts for React when none is given.
+ * stop after each step, because each one changes what the reader sees. It says what the reader
+ * wants and leaves the method to the setup skill's reference for an app that moves a screen at a
+ * time (`packages/cli/src/skills/setup-moved.ts`): the list of moved files the red rules hold,
+ * the base styles beside the app's own, the old navigation around a moved page, and one light
+ * and dark choice. The reader's own asks stay in the prompt: the same words on the moved screen,
+ * and every other screen as it was, compared with what the agent kept before it changed anything.
  */
 
 import { TOOLS } from '../reference/install'
@@ -46,17 +45,12 @@ export const MOVE_PROMPT = `I want to move this app to Polymorph, the UI library
 Work in three steps, and stop after each one so I can look.
 
 1. Study the design this app has now. Read its styles, its theme or Tailwind config and its components, and open the running app if you can. Note its colours, its fonts and text sizes, how round its corners are, how tight or airy its spacing is, its borders and shadows, how things move, and whether it has a dark mode. Keep a picture or the measurements of each screen as it is now, to compare against later. Show me a short summary.
-2. Add Polymorph and make our design system. Run ${TOOLS} agents --framework and this app's framework (react, vue, svelte, solid or angular) in this folder. Then follow the polymorph-setup skill it writes, for an app that already exists, and the polymorph-theme skill to write a system and a palette of our own, named after our product, from what you found in step 1. Don't settle for one of Polymorph's ready-made looks. Match our values as closely as the theme allows. If a theme check refuses one, change only that value, by the least that passes. Show me the new theme beside the old look, with a list of everything that differs and why.
-3. Move one screen. Suggest a small one that has buttons, text and a form or a list, and rebuild it from Polymorph's components. It should do everything it did before, with the same words on it. Keep the app's navigation around it as it is for now, and make sure the page's padding isn't doubled inside it. If the app has a light and dark switch, make it change the new screen too.
-
-While the app is partly moved:
-- Turn Polymorph's lint rules on only for the files you have moved, and keep a list of them that grows.
-- Every other screen must look and work exactly as it did. Check them again after opening the moved screen, because two sets of styles now share the page.
-- Don't remove old styles or components until nothing uses them.
+2. Add Polymorph and make our design system. Run ${TOOLS} agents in this folder, then read the AGENTS.md it writes. Follow its polymorph-setup skill for an app that moves a screen at a time, and its polymorph-theme skill to write a system and a palette of our own, named after our product, from what you found in step 1. Don't settle for one of Polymorph's ready-made looks. Match our values as closely as the theme allows. If a theme check refuses one, change only that value, by the least that passes. Show me the new theme beside the old look, with a list of everything that differs and why.
+3. Move one screen. Suggest a small one that has buttons, text and a form or a list, and rebuild it from Polymorph's components. It should do everything it did before, with the same words on it. Every other screen must look and work exactly as it did: compare them with what you kept in step 1.
 
 Before you show me the moved screen, run the app's typecheck, lint and build, and fix everything they report. If you can open a browser yourself, compare the old screen and the new one at a phone's width and a desktop's. Tell me about anything that looks or behaves differently.
 
-Then list the screens that are left, in the order you'd move them, and wait for me to say go.
+Then list the screens that are left, in the order you'd move them, and wait for me to say go. Don't remove old styles or components until nothing uses them.
 
 Explain what you do in plain words.`
 
