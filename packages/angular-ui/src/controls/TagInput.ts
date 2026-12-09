@@ -16,6 +16,7 @@ import {
   derived,
   elementRef,
   fieldValue,
+  followForm,
   holdFieldEscape,
   lineStartKey,
   mountEffect,
@@ -300,8 +301,13 @@ export class TagInput {
   protected readonly refused = cell(() => false)
   protected readonly announcement = cell(() => '')
   protected readonly settled = cell(() => false)
+  protected readonly first = cell(() => [...(this.$p.value ?? this.$p.defaultValue ?? [])])
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly chipList = elementRef<HTMLElement>()
   protected readonly field = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly values = derived(() => this.$p.value ?? this.uncontrolled.value)
   protected readonly atMax = derived(
     () => this.$p.max !== undefined && this.values.value.length >= this.$p.max,
@@ -416,6 +422,7 @@ export class TagInput {
   )
   private release2: (() => void) | undefined
   private release3: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
     mountEffect(() => this.effect1())
@@ -427,6 +434,8 @@ export class TagInput {
     )
     inject(DestroyRef).onDestroy(() => this.release3?.())
     mountEffect(() => this.effect3())
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected e1() {
@@ -442,7 +451,7 @@ export class TagInput {
   }
 
   protected e4() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e5() {
@@ -494,7 +503,7 @@ export class TagInput {
   }
 
   protected e14(): TagInputChipProps['disabled'] {
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
   protected e15(chip: Each<ReturnType<TagInput['e8']>>): TagInputChipProps['removeLabel'] {
@@ -533,7 +542,7 @@ export class TagInput {
   }
 
   protected e20() {
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   protected e21() {
@@ -608,7 +617,7 @@ export class TagInput {
 
   protected e34() {
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   private effect1(): void {
@@ -631,7 +640,7 @@ export class TagInput {
       element: () => this.field.value,
       state: () => ({
         value: this.values.value,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
       }),
       actions: {
@@ -658,6 +667,24 @@ export class TagInput {
       },
     })
     this.release3 = () => {
+      ran()
+    }
+  }
+
+  private effect4(): void {
+    this.release4?.()
+    const ran = followForm(() => this.field.value, {
+      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+      reset: () => {
+        this.draft.value = ''
+        if (
+          this.first.value.length !== this.values.value.length ||
+          this.first.value.some((tag, at) => tag !== this.values.value[at])
+        )
+          this.commit.value([...this.first.value])
+      },
+    })
+    this.release4 = () => {
       ran()
     }
   }

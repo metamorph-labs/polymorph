@@ -26,6 +26,7 @@ import {
   dataFlag,
   memberAttr,
   useAgentMember,
+  useFormControl,
 } from '@polymorph/react'
 import { Popover, PopoverPanelMember } from '../overlays/Popover'
 import { Input } from './Input'
@@ -115,7 +116,7 @@ export function ColorInput({
   alpha = false,
   pickerLabel,
   size = 'md',
-  disabled = false,
+  disabled: disabledProp = false,
   invalid = false,
   id,
   name,
@@ -178,6 +179,15 @@ export function ColorInput({
   // is withheld as a second region. An agent's set commits a hex as the field's commit does, and
   // refuses text the field would revert.
   const rootRef = useRef<HTMLSpanElement>(null)
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // colour the field was drawn with and drops the hex not yet committed (`useFormControl`).
+  const [first] = useState(value ?? defaultValue ?? COLOR_INPUT_REST)
+  const disabled =
+    useFormControl(rootRef, () => {
+      setDraft(null)
+      const next = parseHex(first, alpha) ?? parseColor(COLOR_INPUT_REST).toFormat('hsba')
+      if (formatHex(next, alpha) !== hex) setColor(next)
+    }) || disabledProp
   const fieldRef = useRef<HTMLInputElement>(null)
   const panelRef = useRef<HTMLElement | null>(null)
   const holdPanel = useCallback((panel: HTMLElement | null) => {

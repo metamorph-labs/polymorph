@@ -1,6 +1,14 @@
 'use client'
 
-import { useId, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
+import {
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type KeyboardEvent,
+} from 'react'
 import { flushSync } from 'react-dom'
 import { useLocale } from 'react-aria'
 
@@ -19,6 +27,7 @@ import {
   readPhone,
   useAgentMember,
   useDevWarning,
+  useFormControl,
 } from '@polymorph/react'
 import { Combobox } from './Combobox'
 import { Input } from './Input'
@@ -105,7 +114,7 @@ export function PhoneInput({
   locale,
   messages,
   size = 'md',
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   invalid = false,
   name,
@@ -135,6 +144,32 @@ export function PhoneInput({
 
   /** The national text the reader is editing, until it commits. */
   const [draft, setDraft] = useState<string | null>(null)
+
+  /*
+   * The country a form's reset put back, until the field draws it. React Aria's combobox puts
+   * its own first country back on the same reset, after this field has, and reports it as a
+   * choice: that choice is the reset's, and is not committed again with the number the field
+   * showed before the reset.
+   */
+  const restored = useRef<string | null>(null)
+  useLayoutEffect(() => {
+    restored.current = null
+  })
+
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // number and the country the field was drawn with and drops the text not yet committed
+  // (`useFormControl`). The value is put back as it was drawn, not read again as typed text.
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [first] = useState(() => ({ value: current, country: chosen }))
+  const disabled =
+    useFormControl(rootRef, () => {
+      restored.current = first.country
+      setChosen(first.country)
+      setDraft(null)
+      if (first.value === current) return
+      setKept(first.value)
+      onChange?.(first.value)
+    }) || disabledProp
 
   const drawn = readPhone(current, { country: chosen, countries })
   const country = drawn.country
@@ -208,7 +243,7 @@ export function PhoneInput({
 
   /** A country chosen from the list. A cleared country text restores the chosen country. */
   function onCountryChange(next: string | null) {
-    if (next !== null) commit(next, national)
+    if (next !== null && next !== restored.current) commit(next, national)
   }
 
   /*
@@ -218,7 +253,6 @@ export function PhoneInput({
    * under the shown country. It refuses text with no number in it, and a read-only field
    * refuses both actions.
    */
-  const rootRef = useRef<HTMLDivElement>(null)
   function writable() {
     if (readOnly) throw new Error('The field is read-only.')
   }

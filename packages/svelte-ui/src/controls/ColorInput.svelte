@@ -16,6 +16,7 @@ import {
   agentMember,
   attributes,
   composingKey,
+  followForm,
   joinSlot,
   mergeParts,
   normalizeProps,
@@ -128,8 +129,12 @@ const borrowed: { element?: () => Element | null | undefined } = {}
 setContext('polymorph:borrowed', borrowed)
 let mirror = $state(null as string | null)
 let draft = $state(null as string | null)
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? COLOR_INPUT_REST)
+let fieldsetDisabled = $state(false)
 let hexField = $state<HTMLElement | null>(null)
 let root = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const say = $derived({
   plane: 'saturation and brightness',
   planeValue: (saturation: number, brightness: number) =>
@@ -189,7 +194,7 @@ const service = useMachine(
       value: color,
       format: 'hsba' as const,
       inline: true,
-      disabled: disabled,
+      disabled: isDisabled,
       onValueChange: (details) => {
         setColor(details.value)
       },
@@ -213,7 +218,7 @@ const effect1 = () => {
   const ran = agentMember({
     member: 'ColorInput',
     element: () => hexField?.querySelector('input'),
-    state: () => ({ value: hex, disabled: disabled, invalid: invalid }),
+    state: () => ({ value: hex, disabled: isDisabled, invalid: invalid }),
     actions: {
       set: {
         argument: 'text',
@@ -234,6 +239,23 @@ const effect1 = () => {
 }
 watchEffect(effect1)
 onDestroy(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran = followForm(() => root, {
+    disabled: (held: boolean) => (fieldsetDisabled = held),
+    reset: () => {
+      draft = null
+      const next = parseHex(first) ?? parseHex(COLOR_INPUT_REST)
+      if (next !== null && formatHex(next) !== hex) setColor(next)
+    },
+  })
+  release2 = () => {
+    ran()
+  }
+}
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -242,12 +264,12 @@ onDestroy(() => release1?.())
     bind:this={root}
     class={styles.root}
     data-size={size}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
     data-alpha={(alpha) ? '' : undefined}
     data-member="color-input"
     >{#snippet triggerOfPopover1()
-      }<button class={styles.swatch} type="button" {disabled} aria-label={pickerLabel}
+      }<button class={styles.swatch} type="button" disabled={isDisabled} aria-label={pickerLabel}
         ><span class={styles.swatchFill} style:--pm-color-input-swatch={color.toString('css')}></span
       ></button
     >{/snippet
@@ -277,7 +299,7 @@ onDestroy(() => release1?.())
               max={color.getChannelRange('saturation').maxValue}
               step={color.getChannelRange('saturation').step}
               value={color.getChannelValue('saturation')}
-              {disabled}
+              disabled={isDisabled}
               aria-label={say.plane}
               aria-valuetext={say.planeValue(color.getChannelValue('saturation'), color.getChannelValue('brightness'))}
               oninput={(event) => { fromRange('saturation', event) }}
@@ -288,7 +310,7 @@ onDestroy(() => release1?.())
               max={color.getChannelRange('brightness').maxValue}
               step={color.getChannelRange('brightness').step}
               value={color.getChannelValue('brightness')}
-              {disabled}
+              disabled={isDisabled}
               tabindex="-1"
               aria-hidden="true"
               oninput={(event) => { fromRange('brightness', event) }}
@@ -320,7 +342,7 @@ onDestroy(() => release1?.())
               max={color.getChannelRange('hue').maxValue}
               step={color.getChannelRange('hue').step}
               value={color.getChannelValue('hue')}
-              {disabled}
+              disabled={isDisabled}
               aria-label={say.hue}
               aria-valuetext={say.railValue(say.hue, color.getChannelValue('hue'))}
               oninput={(event) => { fromRange('hue', event) }}
@@ -353,7 +375,7 @@ onDestroy(() => release1?.())
                 max={color.getChannelRange('alpha').maxValue}
                 step={color.getChannelRange('alpha').step}
                 value={color.getChannelValue('alpha')}
-                {disabled}
+                disabled={isDisabled}
                 aria-label={say.alpha}
                 aria-valuetext={say.railValue(say.alpha, color.getChannelValue('alpha'))}
                 oninput={(event) => { fromRange('alpha', event) }}
@@ -370,7 +392,7 @@ onDestroy(() => release1?.())
         value={draft ?? hex.replace(/^#/, '')}
         prefix="#"
         {size}
-        {disabled}
+        disabled={isDisabled}
         {invalid}
         {id}
         autoComplete="off"

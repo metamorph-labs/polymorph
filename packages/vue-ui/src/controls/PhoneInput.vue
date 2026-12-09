@@ -14,6 +14,7 @@ import {
   commitPhone,
   composingKey,
   devWarning,
+  followForm,
   isPhoneValue,
   phoneCountries,
   phoneCountryOptions,
@@ -101,7 +102,16 @@ const chosen = ref(
 )
 const draft = ref(null as string | null)
 const typed = ref(null as { text: string; under: string } | null)
+const first = ref({
+  value: props.value ?? props.defaultValue ?? '',
+  country: readPhone(props.value ?? props.defaultValue ?? '', {
+    country: phoneDefaultCountry(props.defaultCountry, props.countries),
+    countries: props.countries,
+  }).country,
+})
+const fieldsetDisabled = ref(false)
 const root = useTemplateRef<HTMLElement>('root')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const language = computed(() => props.locale ?? browserLanguage.value ?? 'en-US')
 const say = computed(() => ({
   country: 'Country calling code',
@@ -202,7 +212,7 @@ const effect4 = () => {
     state: () => ({
       value: current.value,
       country: country.value,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
       readonly: props.readOnly,
     }),
@@ -232,6 +242,27 @@ const effect4 = () => {
 }
 onMounted(effect4)
 onBeforeUnmount(() => release4?.())
+let release5: (() => void) | undefined
+const effect5 = () => {
+  release5?.()
+  const ran = followForm(() => root.value, {
+    disabled: (held: boolean) => (fieldsetDisabled.value = held),
+    reset: () => {
+      chosen.value = first.value.country
+      draft.value = null
+      typed.value = null
+      if (first.value.value !== current.value) {
+        kept.value = first.value.value
+        emit('change', first.value.value)
+      }
+    },
+  })
+  release5 = () => {
+    ran()
+  }
+}
+onMounted(effect5)
+onBeforeUnmount(() => release5?.())
 </script>
 
 <template>
@@ -243,7 +274,7 @@ onBeforeUnmount(() => release4?.())
     :aria-labelledby="ariaLabelledby"
     :aria-describedby="ariaDescribedby"
     :data-size="size"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-readonly="readOnly ? '' : undefined"
     data-member="phone-input"
@@ -256,7 +287,7 @@ onBeforeUnmount(() => release4?.())
         :readOnly="true"
         :size="size"
         :invalid="invalid"
-        :disabled="disabled"
+        :disabled="isDisabled"
         :id="countryId"
         :aria-label="say.country"
         :aria-labelledby="countryLabelledby"
@@ -269,7 +300,7 @@ onBeforeUnmount(() => release4?.())
         :inputValue="countryText"
         :size="size"
         :invalid="invalid"
-        :disabled="disabled"
+        :disabled="isDisabled"
         :id="countryId"
         :messages="{
           showOptions: say.showCountries,
@@ -296,7 +327,7 @@ onBeforeUnmount(() => release4?.())
         :value="national"
         :size="size"
         :invalid="invalid"
-        :disabled="disabled"
+        :disabled="isDisabled"
         :readOnly="readOnly"
         :id="id"
         autoComplete="tel-national"
@@ -313,7 +344,7 @@ onBeforeUnmount(() => release4?.())
       type="hidden"
       :name="name"
       :value="current"
-      :disabled="disabled || undefined"
+      :disabled="isDisabled || undefined"
     />
   </div>
 </template>
