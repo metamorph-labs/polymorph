@@ -17,7 +17,8 @@
 // label row, and a disabled control dims the label and the description.
 //
 // Column-labelled, the field is the label row (the label, the required marker,
-// `labelEnd` at the far end), the description, the control and the error;
+// `labelEnd` at the far end, or under the label when the label's longest word
+// would not fit beside it), the description, the control and the error;
 // row-labelled, it is the control's row, then the description and the error.
 // The error replaces the description and slides in from above by one space
 // step; it leaves with a fade at the control's exit duration, showing the last
@@ -41,7 +42,6 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
@@ -58,11 +58,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 
 object PMFormField : PMFormFieldRendering {
     @Composable
@@ -134,28 +136,63 @@ object PMFormField : PMFormFieldRendering {
     }
 
     /**
-     * The label and its required marker at the start, `labelEnd` at the end.
-     * The label is not read here: it is the control's name.
+     * The label and its required marker at the start, `labelEnd` at the end,
+     * centred on one line. `labelEnd` keeps its own width, as the web's
+     * `flex: none` does, and the label takes the rest; when the rest is
+     * narrower than the label's longest word, as at a large font scale, the end
+     * moves under the label, at the start, `space.1` below, so no word breaks
+     * inside itself. The label is not read here: it is the control's name.
      */
     @Composable
     private fun LabelRow(disabled: Boolean, required: Boolean, props: PMFormFieldProps) {
         val theme = PM.theme
         val colors = theme.colors
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(theme.defaultDensity.spacing.s3),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            PMRowLabel(
-                props.label,
-                required,
-                (if (disabled) colors.textDisabled else colors.textPrimary).color,
-                Modifier.weight(1f).semantics { hideFromAccessibility() },
-            )
-            props.labelEnd?.let { end ->
-                CompositionLocalProvider(
-                    LocalTextStyle provides theme.text.sm.textStyle,
-                    LocalContentColor provides colors.textSecondary.color,
-                ) { end() }
+        val space = theme.defaultDensity.spacing
+        Layout(
+            content = {
+                PMRowLabel(
+                    props.label,
+                    required,
+                    (if (disabled) colors.textDisabled else colors.textPrimary).color,
+                    Modifier.semantics { hideFromAccessibility() },
+                )
+                props.labelEnd?.let { end ->
+                    Box {
+                        CompositionLocalProvider(
+                            LocalTextStyle provides theme.text.sm.textStyle,
+                            LocalContentColor provides colors.textSecondary.color,
+                        ) { end() }
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) { measurables, constraints ->
+            val label = measurables[0]
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val end = measurables.getOrNull(1)
+            if (end == null) {
+                val placed = label.measure(loose)
+                return@Layout layout(placed.width, placed.height) { placed.placeRelative(0, 0) }
+            }
+            val bounded = constraints.hasBoundedWidth
+            val across = space.s3.roundToPx()
+            val endPlaced = end.measure(loose)
+            val width = if (bounded) constraints.maxWidth else label.maxIntrinsicWidth(Constraints.Infinity) + across + endPlaced.width
+            val beside = label.minIntrinsicWidth(Constraints.Infinity) + across + endPlaced.width <= width
+            if (beside) {
+                val labelPlaced = label.measure(loose.copy(maxWidth = width - across - endPlaced.width))
+                val height = maxOf(labelPlaced.height, endPlaced.height)
+                layout(width, height) {
+                    labelPlaced.placeRelative(0, (height - labelPlaced.height) / 2)
+                    endPlaced.placeRelative(width - endPlaced.width, (height - endPlaced.height) / 2)
+                }
+            } else {
+                val down = space.s1.roundToPx()
+                val labelPlaced = label.measure(loose.copy(maxWidth = width))
+                layout(width, labelPlaced.height + down + endPlaced.height) {
+                    labelPlaced.placeRelative(0, 0)
+                    endPlaced.placeRelative(0, labelPlaced.height + down)
+                }
             }
         }
     }

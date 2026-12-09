@@ -2,6 +2,7 @@ package dev.polymorph.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
@@ -186,6 +187,42 @@ class LargeTextTest {
         // The first mark, 24dp square at the start, left of the label, which does grow.
         val mark = { bytes: ByteArray -> (0 until 48).flatMap { y -> (0 until 48 * 4).map { bytes[y * 240 * 4 + it] } } }
         assertEquals(mark(drawn(1f)), mark(drawn(2f)), "the first mark changed at a font scale of 2")
+    }
+
+    /**
+     * FormField's `labelEnd` at a font scale of 2 on a phone: the link moves under the label,
+     * which keeps "Password" on one line, where the label used to be squeezed to "Passw / ord".
+     */
+    @Test
+    fun aFormFieldsLabelEndMovesUnderTheLabelAtLargeText() = runComposeUiTest {
+        val scale = mutableStateOf(1f)
+        setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, scale.value)) {
+                Harness.Scene(Harness.passes.first()) {
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(320.dp)) {
+                        PMFormField(
+                            label = "Password",
+                            labelEnd = { PMLink(children = "Forgot password?", href = "/reset", variant = PMLinkVariant.Standalone) },
+                        ) { PMInput(type = PMInputType.Password) }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val label = { onNode(androidx.compose.ui.test.hasText("Password"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot }
+        val link = { onAllNodes(androidx.compose.ui.test.hasText("Forgot password?"), useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot }
+        assertEquals(label().center.y, link().center.y, 1f, "at a font scale of 1 the link is not beside the label")
+        scale.value = 2f
+        waitForIdle()
+        assertTrue(link().top >= label().bottom, "at a font scale of 2 the link at ${link()} is beside the label at ${label()}")
+        val oneLine = onNode(androidx.compose.ui.test.hasText("Password"), useUnmergedTree = true)
+            .fetchSemanticsNode().let { node ->
+                val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(results)
+                results.first().lineCount
+            }
+        assertEquals(1, oneLine, "the label breaks inside a word")
     }
 
     /**
