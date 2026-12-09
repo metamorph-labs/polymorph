@@ -46,7 +46,7 @@ final class FlowTests: XCTestCase {
     app.buttons["On this page"].firstMatch.waited(20).tap()
     Output.shoot("flow-page-contents")
     dump(app, "page-contents")
-    app.links["Closing"].firstMatch.waited().tap()
+    app.buttons["Closing"].firstMatch.waited().tap()
     sleep(1)
     Output.shoot("flow-page-closing")
     XCTAssertTrue(app.staticTexts["Closing"].firstMatch.isHittable, "the section is not on the screen")
@@ -61,13 +61,13 @@ final class FlowTests: XCTestCase {
     dump(app, "comment-new")
     Audit.check(app, "comments", in: self)
     app.buttons["Comment"].tap()
-    app.staticTexts["Pick the sentence your comment is about."].firstMatch.waited()
+    app.staticTexts["Pick the sentence first."].firstMatch.waited()
     Output.shoot("flow-comment-refused")
     app.buttons.matching(starting("On the words")).firstMatch.tap()
     sleep(1)
     dump(app, "comment-sentences")
     app.buttons.matching(starting("An incident is anything")).firstMatch.waited().tap()
-    let field = app.textViews.matching(starting("Your comment")).firstMatch
+    let field = app.textFields["Your comment"].firstMatch
     field.tap()
     field.typeText("Does this include a late first bus?")
     app.buttons["Comment"].tap()
@@ -90,7 +90,7 @@ final class FlowTests: XCTestCase {
     title.tap()
     title.typeText("Snow days")
     app.buttons["Start writing"].tap()
-    let body = app.textViews.firstMatch.waited()
+    let body = app.textFields["The page"].firstMatch.waited()
     body.tap()
     body.typeText("# When it snows\n\nThe depot decides by 05:00. Ask @Tomás first.")
     Output.shoot("flow-editor-new")
@@ -104,7 +104,7 @@ final class FlowTests: XCTestCase {
   @MainActor
   func testAnEditIsPublishedWithANoteAndShowsInHistory() {
     let app = XCUIApplication.brindle(.edit)
-    let body = app.textViews.firstMatch.waited(20)
+    let body = app.textFields["The page"].firstMatch.waited(20)
     body.tap()
     body.typeText("A new line at the start. ")
     app.buttons["Publish…"].tap()
@@ -132,7 +132,7 @@ final class FlowTests: XCTestCase {
     Output.shoot("flow-search")
     dump(app, "search")
     Audit.check(app, "search-results", in: self)
-    app.buttons.matching(starting("Open “")).firstMatch.tap()
+    app.links.matching(starting("Open “")).firstMatch.tap()
     app.buttons["Edit"].waited()
   }
 

@@ -6,7 +6,11 @@
   "types": { "./templates": ["TemplateRow"], "@polymorph/react-ui": ["EmptyStateProps"] },
   "inputs": [
     { "name": "templates", "type": "TemplateRow[]" },
-    { "name": "onUse", "type": "(id: string) => void", "doc": "Opens the new-page form on a template." },
+    {
+      "name": "onUse",
+      "type": "(id: string) => void",
+      "doc": "Opens the new-page form on a template."
+    },
     { "name": "onBlank", "type": "() => void", "doc": "Opens the new-page form on a blank page." },
     { "name": "emptyState", "type": "EmptyStateProps" },
     { "name": "onRetry", "type": "() => void" }

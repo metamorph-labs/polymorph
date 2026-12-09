@@ -218,6 +218,8 @@ enum Words {
     static let sentence = "On the words"
     static let sentenceHelp = "Pick the sentence your comment is about."
     static let sentencePlaceholder = "Pick a sentence"
+    static let sentenceMissing = "Pick the sentence first."
+    static let textMissing = "Write your comment first."
     static let placeholder = "Say what you think. Type @ and a name to mention someone."
     static let replyPlaceholder = "Reply. Type @ and a name to mention someone."
     static let field = "Your comment"

@@ -5,7 +5,12 @@
   "platform": "ios",
   "types": {
     "./people": ["PersonRow"],
-    "@polymorph/react-ui": ["EmptyStateProps", "FilterResultCount", "SelectOption", "SelectOptionGroup"]
+    "@polymorph/react-ui": [
+      "EmptyStateProps",
+      "FilterResultCount",
+      "SelectOption",
+      "SelectOptionGroup"
+    ]
   },
   "inputs": [
     { "name": "query", "type": "string" },

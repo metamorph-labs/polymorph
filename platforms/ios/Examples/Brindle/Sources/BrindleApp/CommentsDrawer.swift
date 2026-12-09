@@ -107,7 +107,7 @@ struct CommentsDrawer: View {
         PMStack(gap: .s4) {
           PMFormField(
             label: Words.Comments.sentence, description: Words.Comments.sentenceHelp,
-            error: tried && sentence == nil ? Words.Comments.sentenceHelp : nil, required: true
+            error: tried && sentence == nil ? Words.Comments.sentenceMissing : nil, required: true
           ) {
             PMSelect(
               options: sentences.enumerated().map { index, anchor in
@@ -116,7 +116,7 @@ struct CommentsDrawer: View {
               onChange: { sentence = $0 })
           }
           PMFormField(
-            label: Words.Comments.field, error: missingWords ? Words.Comments.placeholder : nil,
+            label: Words.Comments.field, error: missingWords ? Words.Comments.textMissing : nil,
             required: true
           ) {
             PMTextarea(

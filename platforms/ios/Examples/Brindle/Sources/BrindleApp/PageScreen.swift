@@ -48,7 +48,8 @@ struct PageScreen: View {
 
   private func screen(_ page: Page) -> some View {
     let old = old(page)
-    let doc = old?.body.withoutAnnotations ?? page.body
+    // A launch that holds every screen empty shows the page with no words.
+    let doc = app.forced == .empty ? Doc([]) : old?.body.withoutAnnotations ?? page.body
     let open = app.threads(of: page.id).filter(\.isOpen)
     return PMDetailPage(
       loadStatus: status,

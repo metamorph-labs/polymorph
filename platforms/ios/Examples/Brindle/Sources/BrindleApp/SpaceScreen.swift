@@ -43,14 +43,15 @@ struct SpaceScreen: View {
           PMEmptyState(
             title: Words.Space.emptyTitle, icon: .document, description: Words.Space.emptyBody,
             action: {
-              PMButton(
-                label: Words.Space.emptyAction, icon: .add,
-                onClick: { app.router.newPage = NewPageRequest(spaceId: space.id) })
-            },
-            secondaryAction: {
-              PMButton(
-                label: Words.Space.templates, appearance: .outlineNeutral,
-                onClick: { app.router.open(.templates) })
+              // One action that wraps: EmptyState's own row of two does not (findings.md).
+              PMInline(gap: .s3, justify: .center, wrap: true) {
+                PMButton(
+                  label: Words.Space.emptyAction, icon: .add,
+                  onClick: { app.router.newPage = NewPageRequest(spaceId: space.id) })
+                PMButton(
+                  label: Words.Space.templates, appearance: .outlineNeutral,
+                  onClick: { app.router.open(.templates) })
+              }
             })
         } else {
           PMTree(

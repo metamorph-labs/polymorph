@@ -4,11 +4,7 @@
   "purpose": "Brindle's settings: how it looks and where it opens, how pages read, what the person follows, their data, and signing out.",
   "platform": "ios",
   "types": {
-    "@polymorph/react-ui": [
-      "SegmentedControlOption",
-      "SelectOption",
-      "SelectOptionGroup"
-    ]
+    "@polymorph/react-ui": ["SegmentedControlOption", "SelectOption", "SelectOptionGroup"]
   },
   "inputs": [
     {

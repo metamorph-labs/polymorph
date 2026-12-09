@@ -13,7 +13,11 @@
     { "name": "space", "type": "string | null" },
     { "name": "spaceOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
     { "name": "onSpaceChange", "type": "(value: string | null) => void" },
-    { "name": "parent", "type": "string | null", "doc": "The page it sits under, or the top of the space." },
+    {
+      "name": "parent",
+      "type": "string | null",
+      "doc": "The page it sits under, or the top of the space."
+    },
     { "name": "parentItems", "type": "TreeItem[]", "doc": "The space's pages, as a tree." },
     { "name": "onParentChange", "type": "(value: string | null) => void" },
     { "name": "pageTitle", "type": "string" },
@@ -51,7 +55,12 @@
         "children": [
           {
             "component": "FormField",
-            "props": { "label": "Title", "required": true, "error": { "$": "titleError" }, "id": "title" },
+            "props": {
+              "label": "Title",
+              "required": true,
+              "error": { "$": "titleError" },
+              "id": "title"
+            },
             "children": [
               {
                 "component": "Input",
@@ -80,7 +89,10 @@
           },
           {
             "component": "FormField",
-            "props": { "label": "Under", "description": "The page it sits under, or the top of the space." },
+            "props": {
+              "label": "Under",
+              "description": "The page it sits under, or the top of the space."
+            },
             "children": [
               {
                 "component": "TreeSelect",

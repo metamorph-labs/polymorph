@@ -9,19 +9,39 @@
   },
   "inputs": [
     { "name": "title", "type": "string", "doc": "The greeting, with the person's first name." },
-    { "name": "stats", "type": "StatProps[]", "doc": "Pages, changes this week, open threads, pages to check." },
+    {
+      "name": "stats",
+      "type": "StatProps[]",
+      "doc": "Pages, changes this week, open threads, pages to check."
+    },
     { "name": "onNewPage", "type": "() => void", "doc": "Opens the new-page form." },
-    { "name": "showWelcome", "type": "boolean", "doc": "Whether the first steps show: for an account that follows and stars nothing." },
-    { "name": "welcome", "type": "PageRow[]", "doc": "Three pages most people read in their first week." },
+    {
+      "name": "showWelcome",
+      "type": "boolean",
+      "doc": "Whether the first steps show: for an account that follows and stars nothing."
+    },
+    {
+      "name": "welcome",
+      "type": "PageRow[]",
+      "doc": "Three pages most people read in their first week."
+    },
     { "name": "onHideWelcome", "type": "() => void" },
     { "name": "hasDrafts", "type": "boolean" },
     { "name": "drafts", "type": "PageRow[]", "doc": "The pages the person is still writing." },
-    { "name": "onOpenDraft", "type": "(id: string) => void", "doc": "Opens the editor on a draft." },
+    {
+      "name": "onOpenDraft",
+      "type": "(id: string) => void",
+      "doc": "Opens the editor on a draft."
+    },
     { "name": "recent", "type": "PageRow[]", "doc": "Each page's latest change, newest first." },
     { "name": "onOpenPage", "type": "(id: string) => void" },
     { "name": "onSeeAll", "type": "() => void", "doc": "Opens every change." },
     { "name": "hasFollowing", "type": "boolean" },
-    { "name": "following", "type": "PageRow[]", "doc": "The pages the person follows, last changed first." },
+    {
+      "name": "following",
+      "type": "PageRow[]",
+      "doc": "The pages the person follows, last changed first."
+    },
     { "name": "onBrowse", "type": "() => void", "doc": "Opens the person's space." },
     { "name": "hasStarred", "type": "boolean" },
     { "name": "starred", "type": "PageRow[]" },
