@@ -4,6 +4,8 @@
 
 package dev.polymorph.examples.fennel
 
+import dev.polymorph.ui.PMBadgeTone
+
 data class SignInWords(
     val title: String = Words.SignIn.TITLE,
     val description: String = Words.SignIn.DESCRIPTION,
@@ -33,4 +35,44 @@ data class SignInWords(
     val resetBody: String = Words.SignIn.RESET_BODY,
     val resetConfirm: String = Words.SignIn.RESET_CONFIRM,
     val cancel: String = Words.Invoice.CANCEL,
+)
+
+data class InvoicesWords(
+    val new: String = Words.InvoiceList.NEW,
+    val refresh: String = Words.InvoiceList.REFRESH,
+    val search: String = Words.InvoiceList.SEARCH,
+    val searchPlaceholder: String = Words.InvoiceList.SEARCH_PLACEHOLDER,
+    val status: String = Words.InvoiceList.STATUS,
+    val client: String = Words.InvoiceList.CLIENT,
+    val list: String = Words.InvoiceList.TABLE,
+    val pages: String = Words.Shell.PAGES,
+)
+
+/** One invoice as a list row: the client, its number and due day, its total and its status. */
+data class InvoiceRow(
+    val id: String,
+    val client: String,
+    val detail: String,
+    val total: String,
+    val status: String,
+    val statusTone: PMBadgeTone,
+)
+
+data class ClientsWords(
+    val new: String = Words.ClientList.NEW,
+    val refresh: String = Words.InvoiceList.REFRESH,
+    val search: String = Words.ClientList.SEARCH,
+    val searchPlaceholder: String = Words.ClientList.SEARCH_PLACEHOLDER,
+    val list: String = Words.ClientList.TABLE,
+    val pages: String = Words.Shell.PAGES,
+)
+
+/** One client as a list row: the name, contact and city, what is owed, and six months of invoicing. */
+data class ClientRow(
+    val id: String,
+    val name: String,
+    val detail: String,
+    val outstanding: String,
+    val trend: List<Double>,
+    val trendLabel: String,
 )

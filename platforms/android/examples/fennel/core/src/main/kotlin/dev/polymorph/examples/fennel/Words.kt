@@ -25,6 +25,8 @@ object Words {
         const val BACK = "Back"
         const val UNDO = "Undo"
         const val SIGNED_OUT = "You are signed out"
+        const val PAGES = "Pages"
+        const val ANY_STATUS = "Any status"
         fun overdue(count: Int) = "$count overdue"
     }
 

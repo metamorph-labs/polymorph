@@ -1,0 +1,310 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "InvoicesScreen",
+  "purpose": "Every invoice, the newest first, searched by number, client or line and filtered by status and client, fifteen to a page.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "EmptyStateProps",
+      "SelectOption",
+      "SelectOptionGroup",
+      "FilterResultCount"
+    ],
+    "./rows": [
+      "InvoiceRow",
+      "InvoicesWords"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "InvoicesWords"
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "No record matches the filters, or none exists."
+    },
+    {
+      "name": "isFiltered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void",
+      "doc": "Clears the search and every filter."
+    },
+    {
+      "name": "resultCount",
+      "type": "FilterResultCount"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "page",
+      "type": "number"
+    },
+    {
+      "name": "pageCount",
+      "type": "number"
+    },
+    {
+      "name": "paged",
+      "type": "boolean"
+    },
+    {
+      "name": "onPageChange",
+      "type": "(page: number) => void"
+    },
+    {
+      "name": "onNew",
+      "type": "() => void",
+      "doc": "Opens a new invoice, or says the month's allowance is used."
+    },
+    {
+      "name": "status",
+      "type": "string | null"
+    },
+    {
+      "name": "statusOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onStatusChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "client",
+      "type": "string | null"
+    },
+    {
+      "name": "clientOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onClientChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "invoices",
+      "type": "InvoiceRow[]"
+    },
+    {
+      "name": "onOpen",
+      "type": "(invoiceId: string) => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshLabel": {
+        "$": "words.refresh"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "icon": "add",
+          "label": {
+            "$": "words.new"
+          },
+          "onClick": {
+            "$": "onNew"
+          }
+        }
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": {
+            "$": "isFiltered"
+          },
+          "onClear": {
+            "$": "onClear"
+          },
+          "resultCount": {
+            "$": "resultCount"
+          },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "aria-label": {
+                "$": "words.search"
+              },
+              "placeholder": {
+                "$": "words.searchPlaceholder"
+              },
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.status"
+              },
+              "options": {
+                "$": "statusOptions"
+              },
+              "value": {
+                "$": "status"
+              },
+              "onChange": {
+                "$": "onStatusChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.client"
+              },
+              "options": {
+                "$": "clientOptions"
+              },
+              "value": {
+                "$": "client"
+              },
+              "onChange": {
+                "$": "onClientChange"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "List",
+            "props": {
+              "label": {
+                "$": "words.list"
+              }
+            },
+            "children": [
+              {
+                "$each": "invoices",
+                "as": "row",
+                "element": {
+                  "component": "List.Item",
+                  "props": {
+                    "title": {
+                      "$": "row.client"
+                    },
+                    "description": {
+                      "$": "row.detail"
+                    },
+                    "meta": {
+                      "$": "row.total"
+                    },
+                    "onSelect": {
+                      "$": "onOpen",
+                      "with": [
+                        "row.id"
+                      ]
+                    },
+                    "trailing": {
+                      "component": "Badge",
+                      "props": {
+                        "tone": {
+                          "$": "row.statusTone"
+                        }
+                      },
+                      "children": [
+                        {
+                          "$": "row.status"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "key": "id"
+              }
+            ]
+          },
+          {
+            "$when": "paged",
+            "cases": {
+              "true": {
+                "component": "Pagination",
+                "props": {
+                  "label": {
+                    "$": "words.pages"
+                  },
+                  "page": {
+                    "$": "page"
+                  },
+                  "pageCount": {
+                    "$": "pageCount"
+                  },
+                  "onPageChange": {
+                    "$": "onPageChange"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
