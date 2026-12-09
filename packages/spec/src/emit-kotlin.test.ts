@@ -815,6 +815,53 @@ describe('a screen for Android is checked against the contract before anything i
     expect(validateSpec(registry, probe(), { native: android })).toEqual({ ok: true, faults: [] })
   })
 
+  it('binds TagInput’s word seams to actions, as it binds `removeLabel`', async () => {
+    // The registry prints `countLabel` and `removedLabel` by the vocabulary's alias names, which
+    // the checker used to read as data, refusing the actions bound to them.
+    const spec = probe({
+      types: { '@polymorph/react-ui': ['TagInputCountFacts'] },
+      inputs: [
+        { name: 'onSave', type: '() => void' },
+        { name: 'invites', type: 'string[]' },
+        { name: 'onInvitesChange', type: '(value: string[]) => void' },
+        { name: 'removeInvite', type: '(tag: string) => string' },
+        { name: 'countInvites', type: '(tags: TagInputCountFacts) => string' },
+        { name: 'removedInvite', type: '(tag: string, count: number) => string' },
+      ],
+      root: {
+        component: 'SettingsPage',
+        props: { title: 'Probe' },
+        children: [
+          {
+            component: 'TagInput',
+            props: {
+              'aria-label': 'Invites',
+              value: { $: 'invites' },
+              onChange: { $: 'onInvitesChange' },
+              removeLabel: { $: 'removeInvite' },
+              countLabel: { $: 'countInvites' },
+              removedLabel: { $: 'removedInvite' },
+            },
+          },
+          { component: 'Button', props: { label: 'Save', onClick: { $: 'onSave' } } },
+        ],
+      },
+    })
+    expect(faults(spec)).toEqual([])
+    // On the web the facts are written inline, as `TagInputCountLabel` writes them.
+    const { platform: _, types: __, ...web } = spec
+    const inline = web.inputs.map((input) =>
+      input.name === 'countInvites'
+        ? { ...input, type: '(tags: { count: number; max?: number; atMax: boolean }) => string' }
+        : input,
+    )
+    expect(validateSpec(registry, { ...web, inputs: inline }).faults).toEqual([])
+    const code = await emitProbe(spec)
+    expect(code).toContain('countLabel = actions::countInvites')
+    expect(code).toContain('removedLabel = actions::removedInvite')
+    expect(code).toContain('fun countInvites(tags: PMTagInputCountFacts): String')
+  })
+
   it('refuses a root that is not a page archetype', () => {
     expect(
       faults(probe({ root: { component: 'Stack', props: { gap: 4 }, children: [] } })).map(

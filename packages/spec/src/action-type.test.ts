@@ -5,7 +5,7 @@ import { buildRegistry } from '@polymorph/registry'
 import { unionParts } from '@polymorph/registry/frameworks'
 import { describe, expect, it } from 'vitest'
 
-import { EVENT_HANDLER_ALIAS, isActionType } from './action-type'
+import { EVENT_HANDLER_ALIAS, isActionType, VOCABULARY_FUNCTION_ALIASES } from './action-type'
 
 /**
  * `isActionType` reads a type's text in time linear in its length, and gives
@@ -62,7 +62,12 @@ const reference = (() => {
     const solid = unionParts(type).filter((part) => part !== 'null')
     return (
       solid.length > 0 &&
-      solid.every((part) => isFunctionText(part) || EVENT_HANDLER_ALIAS.test(unwrap(part)))
+      solid.every(
+        (part) =>
+          isFunctionText(part) ||
+          EVENT_HANDLER_ALIAS.test(unwrap(part)) ||
+          VOCABULARY_FUNCTION_ALIASES.has(unwrap(part)),
+      )
     )
   }
 })()
@@ -134,6 +139,37 @@ describe('isActionType', () => {
       for (let at = 0; at < length; at += 1) type += tokens[Math.floor(next() * tokens.length)]
       expect(isActionType(type), JSON.stringify(type)).toBe(reference(type))
     }
+  })
+
+  it('reads each function type the vocabulary exports by name, and a prop types by it, as an action', () => {
+    // The registry prints such a prop by the alias's name, as `TagInputCountLabel | undefined`.
+    const exported = new Set(
+      [
+        ...readFileSync(resolve(ROOT, 'packages/react-ui/src/index.ts'), 'utf8').matchAll(
+          /\b([A-Z]\w*)\b/g,
+        ),
+      ].map((match) => match[1] as string),
+    )
+    const aliases = new Set<string>()
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const path = join(dir, entry.name)
+        if (entry.isDirectory()) walk(path)
+        else if (/\.tsx?$/.test(entry.name)) {
+          for (const match of readFileSync(path, 'utf8').matchAll(
+            /^export type ([A-Z]\w*) = \(/gm,
+          )) {
+            if (exported.has(match[1] as string)) aliases.add(match[1] as string)
+          }
+        }
+      }
+    }
+    walk(resolve(ROOT, 'packages/react-ui/src'))
+    const named = new Set(
+      realTypes().flatMap((type) => unionParts(type).filter((part) => aliases.has(part))),
+    )
+    expect([...VOCABULARY_FUNCTION_ALIASES].sort()).toEqual([...named].sort())
+    for (const name of named) expect(isActionType(`${name} | undefined`), name).toBe(true)
   })
 
   it('reads nested parentheses in time linear in their number', () => {
