@@ -28,27 +28,29 @@ private struct TeamFigures {
   var points: [Metrics.CyclePoint]
 
   init(_ state: AppState, today: Int, range: DayRange, held: Bool) {
+    // A held empty state draws the team as it would look with no deals.
+    let deals = held ? [] : state.deals
     let done = Periods.elapsed(range, today: today)
     let preset = state.period.preset
-    let reps = Metrics.repRows(state.deals, reps: state.reps, done)
+    let reps = Metrics.repRows(deals, reps: state.reps, done)
       .sorted { $0.revenue > $1.revenue }
     var rows: [TeamRow] = []
     for (index, rep) in reps.enumerated() {
       let quota = Periods.quota(rep.person.quota, over: range, preset)
-      let months = Metrics.monthlyRevenue(state.deals, ownerId: rep.person.id, today: today, count: 6)
+      let months = Metrics.monthlyRevenue(deals, ownerId: rep.person.id, today: today, count: 6)
       rows.append(
         TeamRow(
           rep: rep, quota: quota, attainment: quota == 0 ? 0 : rep.revenue / quota, months: months,
           rank: index + 1))
     }
     self.rows = rows
-    totals = Metrics.headline(state.deals, done)
+    totals = Metrics.headline(deals, done)
     quota = rows.reduce(0) { $0 + $1.quota }
     let won = rows.reduce(0) { $0 + $1.rep.won }
     var days = 0.0
     for row in rows { days += (row.rep.cycle ?? 0) * Double(row.rep.won) }
     cycle = won == 0 ? nil : days / Double(won)
-    points = held ? [] : Metrics.cyclePoints(state.deals, done)
+    points = Metrics.cyclePoints(deals, done)
   }
 }
 
