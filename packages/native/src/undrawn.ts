@@ -137,9 +137,9 @@ export const UNDRAWN: readonly UndrawnProps[] = [
       'view and a Compose node have no id another view refers to. A FormField names and ' +
       'describes its control through the field context (`\\.pmField`, `LocalPMField`). ' +
       'SwiftUI’s FormField reads its own `id` into that context and its identifier, and ' +
-      'Compose’s does not.',
+      'Compose’s registers its control under it for an ErrorSummary’s link.',
     ios: [...NAMED_CONTROLS, 'ChoiceCard', 'ImageEditor', 'SignaturePad'],
-    android: [...NAMED_CONTROLS, 'ChoiceCard', 'FormField', 'ImageEditor', 'SignaturePad'],
+    android: [...NAMED_CONTROLS, 'ChoiceCard', 'ImageEditor', 'SignaturePad'],
   },
   {
     props: ['id'],
