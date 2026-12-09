@@ -275,7 +275,10 @@ fun EditorRoute(app: Fennel, dest: Destination.InvoiceEdit) {
     val changed = clientText != startClient?.name.orEmpty() || lines != startLines || note != existing?.note.orEmpty() ||
         issuedDay != (existing?.issued ?: today) || dueDay != (existing?.due ?: today.plusDays(account.business.terms.toLong()))
 
-    val faults = buildList {
+    // Read when called: a press of Save commits the number being typed just before the submit runs.
+    fun faultsNow() = buildList {
+        val issuedDay = LocalDate.parse(issued)
+        val dueDay = LocalDate.parse(due)
         if (clientText.isBlank()) add(PMErrorSummaryError(Words.Editor.CLIENT_MISSING, "editor-client"))
         if (dueDay.isBefore(issuedDay)) add(PMErrorSummaryError(Words.Editor.DUE_EARLY, "editor-due"))
         lines.forEachIndexed { index, line ->
@@ -283,7 +286,7 @@ fun EditorRoute(app: Fennel, dest: Destination.InvoiceEdit) {
             else if ((line.quantity ?: 0.0) <= 0.0 || (line.rate ?: 0.0) <= 0.0) add(PMErrorSummaryError(Words.Editor.lineZero(index + 1), "editor-line-$index"))
         }
     }
-    val shown = if (submitted) faults else emptyList()
+    val shown = if (submitted) faultsNow() else emptyList()
     fun faultOf(id: String) = shown.firstOrNull { it.fieldId == id }?.label
     val total = Invoices.totalOf(lines.map { Line(it.description, it.quantity ?: 0.0, it.rate ?: 0.0) })
     val leave: () -> Unit = { if (changed) discarding = true else app.router.back() }
@@ -298,7 +301,7 @@ fun EditorRoute(app: Fennel, dest: Destination.InvoiceEdit) {
         onBack = leave,
         onSubmit = submit@{
             submitted = true
-            if (faults.isNotEmpty()) return@submit
+            if (faultsNow().isNotEmpty()) return@submit
             val client = clientId?.let(account::client)?.takeIf { it.name == clientText } ?: app.store.clientNamed(clientText)
             val saved = app.store.saveInvoice(
                 Invoice(
@@ -350,7 +353,7 @@ fun EditorRoute(app: Fennel, dest: Destination.InvoiceEdit) {
                 )
             }
             PMFormField(label = Words.Editor.ISSUED, required = true) {
-                PMDatePicker(value = issuedDay.calendar(), onChange = { it?.let { day -> issued = day.local().toString() } }, messages = dateWords())
+                PMDatePicker(value = issuedDay.calendar(), onChange = { it?.let { day -> issued = day.local().toString() } }, messages = dateWords(Words.Editor.CHOOSE_ISSUED), locale = Dates.LOCALE)
             }
             PMFormField(label = Words.Editor.DUE, required = true, error = faultOf("editor-due"), id = "editor-due") {
                 PMDatePicker(
@@ -358,7 +361,8 @@ fun EditorRoute(app: Fennel, dest: Destination.InvoiceEdit) {
                     onChange = { it?.let { day -> due = day.local().toString() } },
                     minValue = issuedDay.calendar(),
                     invalid = faultOf("editor-due") != null,
-                    messages = dateWords(),
+                    messages = dateWords(Words.Editor.CHOOSE_DUE),
+                    locale = Dates.LOCALE,
                 )
             }
             PMSeparator()
@@ -418,11 +422,11 @@ fun EditorRoute(app: Fennel, dest: Destination.InvoiceEdit) {
     )
 }
 
-/** The date picker's words. */
-fun dateWords() = PMDatePickerMessages(
+/** A date picker's words, with the name of the day its calendar button opens. */
+fun dateWords(open: String) = PMDatePickerMessages(
     previousMonth = Words.Dates.PREVIOUS_MONTH,
     nextMonth = Words.Dates.NEXT_MONTH,
-    showCalendar = Words.Editor.DATE_MESSAGES_OPEN,
+    showCalendar = open,
     clear = Words.Dates.CLEAR,
-    chooseDate = Words.Editor.DATE_MESSAGES_OPEN,
+    chooseDate = open,
 )

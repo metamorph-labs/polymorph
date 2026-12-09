@@ -5,6 +5,7 @@
 
 package dev.polymorph.examples.fennel
 
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -178,13 +179,14 @@ class AccessibilityTest {
             app.router.show(Tab.Invoices, Destination.InvoiceEdit(clientId = "cl-quince"))
             app.store.me!!.invoices.size
         }
-        rule.onAllNodes(hasSetTextAction())[3].performTextInput("Cover illustration")
-        rule.onAllNodes(hasSetTextAction())[5].performTextInput("400")
+        // The fields that take text: the client, a line's description, quantity and rate, and the note.
+        rule.onAllNodes(hasSetTextAction())[1].performTextInput("Spring issue cover")
+        rule.onAllNodes(hasSetTextAction())[3].performTextInput("400")
         rule.onNode(hasText(Words.Editor.SAVE), true).performScrollTo().performClick()
         rule.waitForIdle()
         val account = app.store.me!!
         assertEquals(before + 1, account.invoices.size)
-        val made = account.invoices.single { invoice -> invoice.lines.any { it.description == "Cover illustration" } }
+        val made = account.invoices.single { invoice -> invoice.lines.any { it.description == "Spring issue cover" } }
         assertEquals(Destination.InvoiceView(made.id), app.router.place.value.top)
     }
 
@@ -208,7 +210,7 @@ class AccessibilityTest {
         fresh(marta = true)
         rule.runOnUiThread { app.router.show(Tab.Invoices, Destination.InvoiceView("inv-2026-059")) }
         rule.waitUntil(WAIT_MILLIS) { "invoice" in app.loads.state.value.loaded }
-        rule.onNode(hasText(Words.Invoice.MORE), true).performClick()
+        rule.onNode(hasContentDescription(Words.Invoice.MORE), true).performClick()
         rule.onNode(hasText(Words.Invoice.DELETE), true).performClick()
         rule.onAllNodes(hasText(Words.Invoice.DELETE), true).onLast().performClick()
         rule.waitForIdle()

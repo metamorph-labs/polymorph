@@ -521,7 +521,8 @@ object Words {
         const val DISCARD_BODY = "The invoice has changes that are not saved."
         const val DISCARD = "Discard"
         const val KEEP = "Keep editing"
-        const val DATE_MESSAGES_OPEN = "Choose a date"
+        const val CHOOSE_ISSUED = "Choose the day of issue"
+        const val CHOOSE_DUE = "Choose the due day"
     }
 
     object ClientList {

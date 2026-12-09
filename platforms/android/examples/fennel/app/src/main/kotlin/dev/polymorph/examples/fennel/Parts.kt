@@ -100,6 +100,9 @@ fun filterWords(clear: String, filters: String, count: (shown: Int, total: Int) 
 
 /** Dates as a person reads them, as the web writes them (`en-GB`). */
 object Dates {
+    /** The locale members that format a date are given. */
+    const val LOCALE = "en-GB"
+
     private val zone: ZoneId get() = ZoneId.systemDefault()
     private val day = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.UK)
     private val long = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.UK)
