@@ -63,6 +63,47 @@
       XCTAssertEqual(PMGridLayout.columns(ceiling: 1, width: phone, floor: 2), 1)
     }
 
+    /// A Dashboard's stat cards in one row are one height, as the web's grid
+    /// stretches them: a card whose label wraps does not stand taller than
+    /// the card beside it (`dashboard.md`, the stat row).
+    func testADashboardsStatCardsInARowAreOneHeight() throws {
+      let scene = Scene(
+        PMDashboard(
+          props: PMDashboardProps(
+            loadStatus: .ready, title: "Team", primary: AnyView(Text(verbatim: "Leaderboard")),
+            stats: [
+              PMStatProps(label: "Attainment", value: "76%"),
+              PMStatProps(
+                label: "Sales cycle", value: "66 days", description: "Created to won, on average"),
+            ])),
+        size: CGSize(width: 360, height: 700))
+      defer { scene.close() }
+      let cards = Scene.elements(in: scene.host).filter {
+        PMMember.parse(attribute($0, "accessibilityIdentifier") ?? "")?.name == "Card"
+      }.map { frame($0) }
+      XCTAssertEqual(cards.count, 2)
+      // AppKit's frames are from the screen's bottom, so a row's tops are its maxY.
+      XCTAssertEqual(cards[0].maxY, cards[1].maxY, accuracy: 0.5, "the stats are not in one row")
+      XCTAssertEqual(cards[0].height, cards[1].height, accuracy: 0.5, "the cards are \(cards)")
+    }
+
+    /// ConversationPage decides its form by the room the thread is left: with
+    /// the keyboard down by the page's height, and with it up by the room the
+    /// keyboard leaves, so a keyboard that leaves the thread under the largest
+    /// space step turns the page to its scrolling form, the header going up
+    /// past the top and the thread filling the room (`conversation-page.md`).
+    func testAConversationPageTheKeyboardSqueezesScrollsItsHeaderAway() {
+      let space = PMTheme.default.defaultDensity.space
+      // A phone's page with the keyboard down: the thread has room.
+      XCTAssertFalse(PMConversationPage.cramped(room: 700, besides: 400, measured: true, space: space))
+      // The keyboard up leaves the region above the composer 300 points, and
+      // the header 220 of them: the thread would get 80, under the step.
+      XCTAssertTrue(PMConversationPage.cramped(room: 300, besides: 220, measured: true, space: space))
+      XCTAssertFalse(PMConversationPage.cramped(room: 300, besides: 100, measured: true, space: space))
+      // Nothing is decided before the header is measured.
+      XCTAssertFalse(PMConversationPage.cramped(room: 300, besides: 220, measured: false, space: space))
+    }
+
     /// Below 48rem the detail is drawn alone under the way back, which calls
     /// `onBack` once, and the list is out of the tree meanwhile; from 48rem
     /// the list and the detail are SplitPane's two panes, with no way back.
@@ -148,6 +189,37 @@
       XCTAssertNil(pmSlot { () -> Text? in nil })
       XCTAssertNotNil(pmSlot { () -> Text? in Text(verbatim: "Shown") })
       XCTAssertNotNil(pmSlot { Text(verbatim: "Shown") })
+    }
+
+    /// A ChatThread from its builder initialiser draws its `empty` slot while
+    /// the builder draws no turn: a `ForEach` over no turns, or an `if` that
+    /// is false. A turn in it draws the turns (`chat-thread.md`, Empty).
+    func testAChatThreadsBuilderWithNoTurnsDrawsItsEmptySlot() throws {
+      func thread(_ turns: [String], guarded: Bool) -> AnyView {
+        let empty = { Text(verbatim: "Ask anything") }
+        if guarded {
+          return AnyView(
+            PMChatThread(label: "Conversation", empty: empty) {
+              if !turns.isEmpty { ForEach(turns, id: \.self) { Text(verbatim: $0) } }
+            })
+        }
+        return AnyView(
+          PMChatThread(label: "Conversation", empty: empty) {
+            ForEach(turns, id: \.self) { Text(verbatim: $0) }
+          })
+      }
+      for guarded in [false, true] {
+        let none = Scene(thread([], guarded: guarded))
+        defer { none.close() }
+        XCTAssertNotNil(
+          none.element(named: "Ask anything"), "no turns drew no empty slot (guarded: \(guarded))")
+
+        let some = Scene(thread(["Hello"], guarded: guarded))
+        defer { some.close() }
+        XCTAssertNotNil(some.element(named: "Hello"))
+        XCTAssertNil(some.element(named: "Ask anything"), "a thread with a turn drew its empty slot")
+      }
+      XCTAssertNil(pmSlot { ForEach([String](), id: \.self) { Text(verbatim: $0) } })
     }
 
     /// DetailPage draws its back Button only with `backLabel` and `onBack`; a

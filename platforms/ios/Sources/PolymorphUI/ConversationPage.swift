@@ -17,10 +17,14 @@
 // structure in both forms, and only the thread's height and whether the page
 // scrolls change between them, so the composer keeps its focus and its draft
 // and the thread its scroll position. The form is decided by the page's
-// height with the keyboard down: opening the keyboard shrinks the room, and
-// the page scrolls if what it holds no longer fits, but it does not change
-// form. The aside takes one of two forms by the page's own width, as the
-// web's does:
+// height with the keyboard down, and again while the keyboard is up: where
+// the keyboard leaves the thread less than the largest space step, the page
+// takes the scrolling form and scrolls to its end, so the header goes up
+// past the top and the thread fills the room above the composer, as the
+// platform's own conversation screens keep the conversation in view while
+// a reply is typed; a drag down brings the header back, and the page returns
+// to its form when the keyboard goes. The aside takes one of two forms by
+// the page's own width, as the web's does:
 //
 // - **From 48rem**: SplitPane's split, the conversation the start pane and
 //   the aside the end pane, `space.2` off the seam, at 58 to 42, with floors
@@ -123,7 +127,8 @@ public struct PMConversationPage: PMConversationPageRendering {
     // less than the largest space step of its height with the keyboard down.
     let alert = alertHeight > 0 ? alertHeight + space.s4 : 0
     let besides = inset + headerHeight + space.s5 + alert + space.s4 + composerHeight + inset
-    let cramped = headerHeight > 0 && pageHeight > 0 && pageHeight - besides < space.s10
+    let cramped = Self.cramped(
+      room: pageHeight, besides: besides, measured: headerHeight > 0, space: space)
     // The least the scrolling column takes: what it holds besides the thread.
     // In one column, the composer and its gap are the page's foot instead.
     let least = split ? besides : besides - space.s4 - composerHeight - inset
@@ -131,16 +136,27 @@ public struct PMConversationPage: PMConversationPageRendering {
     return VStack(spacing: 0) {
       GeometryReader { region in
         let room = region.size.height
+        // The keyboard leaves the thread too little of the room it shrank.
+        let squeezed =
+          !cramped && Self.cramped(room: room, besides: least, measured: headerHeight > 0, space: space)
+        let scrolling = cramped || squeezed
         let column = self.column(
-          split: split, narrow: narrow, cramped: cramped, room: room, inset: inset
+          split: split, narrow: narrow, cramped: scrolling, room: room, inset: inset
         )
         .padding(.horizontal, stepped ? space.s6 : space.s7)
-        .frame(height: cramped ? nil : max(room, least), alignment: .top)
+        .frame(height: scrolling ? nil : max(room, least), alignment: .top)
         if scrolls {
-          // Scrolls while cramped, and while the keyboard leaves the column
-          // less room than it takes.
-          ScrollView { column }
-            .scrollDisabled(!cramped && room >= least)
+          // Scrolls while cramped or squeezed, and while the keyboard leaves
+          // the column less room than it takes. Squeezed, it rests at its end,
+          // the thread filling the room above the composer.
+          ScrollViewReader { reader in
+            ScrollView { column }
+              .scrollDisabled(!scrolling && room >= least)
+              .onChange(of: squeezed) { _, now in
+                guard now else { return }
+                Task { @MainActor in reader.scrollTo(Self.threadEnd, anchor: .bottom) }
+              }
+          }
         } else {
           column
         }
@@ -244,6 +260,21 @@ public struct PMConversationPage: PMConversationPageRendering {
     }
     .frame(maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
     .frame(height: height)
+    .id(Self.threadEnd)
+  }
+
+  /// The thread's place in the page's scroll view, which a squeezed page
+  /// scrolls to the end of.
+  static let threadEnd = "pm-conversation-thread"
+
+  /// Whether `room` leaves the thread less than the largest space step once
+  /// what the page holds besides it, `besides`, is laid out: the page then
+  /// scrolls as a whole and the thread is as high as the room. Nothing is
+  /// decided before the header is `measured`.
+  static func cramped(
+    room: CGFloat, besides: CGFloat, measured: Bool, space: PMSpace
+  ) -> Bool {
+    measured && room > 0 && room - besides < space.s10
   }
 
   /// The failed state's Alert, at the composer's measure.

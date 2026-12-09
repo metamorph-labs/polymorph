@@ -27,14 +27,19 @@ import SwiftUI
 /// A renderable child: what the web types as `ReactNode` or an element.
 public typealias PMContent = AnyView
 
-/// A view that may draw nothing: the empty view, and an `if` with no `else`
-/// whose condition is false, which a view builder makes an `Optional`.
+/// A view that may draw nothing: the empty view, an `if` with no `else`
+/// whose condition is false, which a view builder makes an `Optional`, and a
+/// `ForEach` over no data.
 protocol PMAbsentContent {
   var pmIsAbsent: Bool { get }
 }
 
 extension EmptyView: PMAbsentContent {
   var pmIsAbsent: Bool { true }
+}
+
+extension ForEach: PMAbsentContent where Content: View {
+  var pmIsAbsent: Bool { data.isEmpty }
 }
 
 extension Optional: PMAbsentContent where Wrapped: View {
@@ -48,7 +53,8 @@ extension Optional: PMAbsentContent where Wrapped: View {
 
 /// An optional slot from a view builder, as the generated initialisers take
 /// it (`Members.swift`): `nil` when the builder draws nothing, so a slot
-/// written `if let x { … }` is absent while `x` is, as an omitted one is.
+/// written `if let x { … }` is absent while `x` is, as an omitted one is, and
+/// a `ForEach` over an empty list is absent as the web's empty array is.
 func pmSlot<Content: View>(_ build: () -> Content) -> PMContent? {
   let content = build()
   if let absent = content as? PMAbsentContent, absent.pmIsAbsent { return nil }

@@ -1871,6 +1871,36 @@
       XCTAssertEqual(opens, [false], "the dialog reports its close once")
     }
 
+    /// An overlay asked for is presented on the run loop's next turn, after
+    /// the changes that close another have begun (`PMPresentationGate`), so a
+    /// ConfirmDialog asked for by a Menu's command, whose sheet is closing,
+    /// appears; a close is at once.
+    func testAnOverlayIsPresentedOnTheTurnAfterItIsAskedFor() {
+      final class Held: ObservableObject {
+        @Published var open = false
+        var presented: [Bool] = []
+      }
+      struct Probe: View {
+        @ObservedObject var held: Held
+        @State private var shown = false
+        var body: some View {
+          Color.clear.frame(width: 10, height: 10)
+            .modifier(PMPresentationGate(open: held.open, presented: $shown))
+            .onChange(of: shown) { _, now in held.presented.append(now) }
+        }
+      }
+      let held = Held()
+      let scene = Scene(Probe(held: held))
+      defer { scene.close() }
+      held.open = true
+      scene.settle()
+      XCTAssertEqual(held.presented, [true])
+
+      held.open = false
+      scene.settle()
+      XCTAssertEqual(held.presented, [true, false], "a close is at once")
+    }
+
     /// An AvatarButton is an overlay's trigger as a Button is: a press runs its
     /// own action and then the opening action a Menu, a Popover or a Dialog
     /// puts in the environment, and while loading a press runs neither.
@@ -3166,6 +3196,44 @@
       held.settle()
       XCTAssertEqual(reported, [[]], "close reports to the app that holds the set")
       XCTAssertNotNil(held.element(named: "Lines of Invoice 12"), "and the app decides")
+    }
+
+    /// DataTable's list on a phone: the sort buttons are one line a hit target
+    /// tall, with the select-all Checkbox beside it, where wrapped lines of
+    /// buttons stood a third of the screen tall before the first record.
+    func testADataTablesSortBarIsOneLine() throws {
+      struct Deal { let id, name, stage, owner, value, close: String }
+      let column = { (key: String, header: String, value: @escaping (Deal) -> String) in
+        PMDataTableColumn<Deal>(key: key, header: header, value: value, sortable: true)
+      }
+      let scene = Scene(
+        PMDataTable(
+          props: PMDataTableProps(
+            columns: [
+              column("name", "Deal") { $0.name }, column("stage", "Stage") { $0.stage },
+              column("owner", "Owner") { $0.owner }, column("value", "Value") { $0.value },
+              column("close", "Close date") { $0.close },
+            ],
+            data: [
+              Deal(
+                id: "d1", name: "Fleet rollout", stage: "Proposal", owner: "Amara", value: "$40,000",
+                close: "Dec 12")
+            ],
+            getRowId: { $0.id }, emptyState: nil, label: "Deals", sort: PMDataTableSort(key: "value", direction: .desc),
+            onSortChange: { _ in }, selection: [], onSelectionChange: { _ in })
+        )
+        .environment(\.pmDataTableLayout, .list),
+        size: CGSize(width: 340, height: 480))
+      defer { scene.close() }
+      let target = PMTheme.default.defaultDensity.hitTarget
+      let deal = frame(try XCTUnwrap(scene.element(role: .button, named: "Deal")))
+      let all = frame(try XCTUnwrap(scene.element(named: "Select all")))
+      XCTAssertEqual(deal.height, target, accuracy: 0.5)
+      XCTAssertEqual(all.midY, deal.midY, accuracy: 1, "select-all sits apart from the sort line")
+      for name in ["Stage", "Owner", "Value", "Close date"] {
+        let other = frame(try XCTUnwrap(scene.element(role: .button, named: name)))
+        XCTAssertEqual(other.midY, deal.midY, accuracy: 0.5, "\(name) is on a line of its own")
+      }
     }
 
     /// A DataTable of two invoices. A row's detail is a line that names the

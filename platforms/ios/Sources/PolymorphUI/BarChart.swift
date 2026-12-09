@@ -117,7 +117,10 @@ public struct PMBarChart: PMBarChartRendering {
         }
       }
       .chartLegend(.hidden)
-      .modifier(BarAxes(model: model, theme: theme, length: plotSize.map { vertical ? $0.width : $0.height }))
+      .modifier(
+        BarAxes(
+          model: model, theme: theme, length: plotSize.map { vertical ? $0.width : $0.height },
+          valueLength: plotSize.map { vertical ? $0.height : $0.width }))
       .chartOverlay { proxy in
         GeometryReader { overlay in
           Rectangle().fill(.clear).contentShape(.rect)
@@ -328,15 +331,23 @@ public struct PMBarChart: PMBarChartRendering {
 }
 
 /// The axes: the bands on one side, the value axis with its gridlines on the
-/// other, as the orientation puts them.
+/// other, as the orientation puts them. A horizontal chart's names sit in the
+/// leading gutter, as the web's y axis holds them, and never inside the plot,
+/// where a band's first bar would be drawn over its name.
 private struct BarAxes: ViewModifier {
   let model: BarModel
   let theme: PMTheme
   /// The band axis's measured length, which its labels are thinned to.
   let length: CGFloat?
+  /// The value axis's measured length, which its labels are thinned to.
+  let valueLength: CGFloat?
+  var scale = PMTextScale()
 
   func body(content: Content) -> some View {
-    let value = PMChartAxes.value(model.domain, theme.chart.grid, vertical: model.vertical) {
+    let value = PMChartAxes.value(
+      model.domain, theme.chart.grid, vertical: model.vertical, length: valueLength,
+      scale: scale.factor
+    ) {
       model.text.number($0, model.format)
     }
     let kept = PMChartAxes.thinned(model.bands, length: length, across: model.vertical) {
@@ -346,7 +357,9 @@ private struct BarAxes: ViewModifier {
       model.vertical
       ? PMChartAxes.bandAnchors(model.bands, kept: kept, length: length) { model.label(forBand: $0) }
       : [:]
-    let band = PMChartAxes.band(kept, vertical: model.vertical, anchors: anchors) {
+    let band = PMChartAxes.band(
+      kept, vertical: model.vertical, gutter: !model.vertical, anchors: anchors
+    ) {
       model.label(forBand: $0)
     }
     if model.vertical {

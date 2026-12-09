@@ -1858,17 +1858,59 @@ enum PMChartAxes {
   /// The value axis: a hairline gridline in `chart.grid` at each tick, and the
   /// tick's figure, at the plot's leading edge when the values run up it, as
   /// the web's y column does. The axis draws no line; the zero rule is a mark.
+  /// On a plot `length` long, labels that would collide are left out at an
+  /// even stride, the first and the last kept, and every tick and gridline
+  /// stays: along the bottom as a continuous x's are (`crowded`), and up the
+  /// side where two labels' centres come nearer than a label's line at the
+  /// text size, `scale` times the estimate (`stacked`), as Compose's are.
   static func value(
     _ domain: PMChartDomain, _ grid: PMDynamicColor, vertical: Bool = true,
-    label: @escaping (Double) -> String
+    length: CGFloat? = nil, scale: CGFloat = 1, label: @escaping (Double) -> String
   ) -> some AxisContent {
-    AxisMarks(position: vertical ? .leading : .bottom, values: domain.ticks) { value in
+    let quiet =
+      vertical
+      ? stacked(domain.ticks, span: domain.range, length: length, scale: scale)
+      : crowded(domain.ticks, span: domain.range, length: length, scale: scale, label: label)
+    return AxisMarks(position: vertical ? .leading : .bottom, values: domain.ticks) { value in
       AxisGridLine(stroke: StrokeStyle(lineWidth: PMChartMetrics.hairline))
         .foregroundStyle(grid.color)
-      AxisValueLabel(anchor: vertical ? nil : edge(value)) {
-        if let number = value.as(Double.self) { PMChartTick(label(number)) }
+      if !quiet.contains(value.index) {
+        AxisValueLabel(anchor: vertical ? nil : edge(value)) {
+          if let number = value.as(Double.self) { PMChartTick(label(number)) }
+        }
       }
     }
+  }
+
+  /// The labels not drawn up a value axis `length` long over `span`: where two
+  /// neighbours' centres would come nearer than a label's line (the engine's
+  /// line estimate, `scale` times its text estimate), labels are left out at
+  /// an even stride, the first and the last kept. Nothing gives way before
+  /// the plot is measured.
+  static func stacked(
+    _ ticks: [Double], span: ClosedRange<Double>, length: CGFloat?, scale: CGFloat
+  ) -> Set<Int> {
+    guard let length, length > 0, ticks.count >= 3, span.upperBound > span.lowerBound else {
+      return []
+    }
+    let pitch = PMRecipe.chartTextEstimate * scale * PMRecipe.chartLineEstimate
+    let at = { (index: Int) in
+      CGFloat((ticks[index] - span.lowerBound) / (span.upperBound - span.lowerBound)) * length
+    }
+    func clear(_ kept: [Int]) -> Bool {
+      zip(kept, kept.dropFirst()).allSatisfy { abs(at($1) - at($0)) >= pitch }
+    }
+    let every = Array(ticks.indices)
+    if clear(every) { return [] }
+    var drawn = [0]
+    for most in stride(from: ticks.count - 1, through: 2, by: -1) {
+      let strided = PMChartThinning.kept(ticks.count, capacity: most)
+      if clear(strided) {
+        drawn = strided
+        break
+      }
+    }
+    return Set(every).subtracting(drawn)
   }
 
   /// The anchor of a label along the bottom of a continuous axis (`anchorAtEnds`):
@@ -1952,15 +1994,16 @@ enum PMChartAxes {
   /// ends there, up to half its width nearer its neighbour, and the nearest
   /// drawn label is left out when the two would come nearer than the gap,
   /// where they would read as one. Positions are on a plot `length` long over
-  /// `span`, the widths the engine's estimates; nothing gives way before the
-  /// plot is measured.
+  /// `span`, the widths the engine's estimates at `scale` times its text
+  /// size; nothing gives way before the plot is measured.
   static func crowded(
-    _ ticks: [Double], span: ClosedRange<Double>?, length: CGFloat?, label: (Double) -> String
+    _ ticks: [Double], span: ClosedRange<Double>?, length: CGFloat?, scale: CGFloat = 1,
+    label: (Double) -> String
   ) -> Set<Int> {
     guard let span, let length, length > 0, ticks.count >= 3, span.upperBound > span.lowerBound
     else { return [] }
     let widths = ticks.map {
-      PMChartMetrics.estimate(label($0), size: PMRecipe.chartTextEstimate)
+      PMChartMetrics.estimate(label($0), size: PMRecipe.chartTextEstimate * scale)
     }
     func at(_ index: Int) -> CGFloat {
       CGFloat((ticks[index] - span.lowerBound) / (span.upperBound - span.lowerBound)) * length

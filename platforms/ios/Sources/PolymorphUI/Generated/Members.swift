@@ -112,7 +112,7 @@ extension PMAlert {
       onDismiss: onDismiss,
       dismissLabel: dismissLabel,
       icon: icon,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -233,7 +233,7 @@ extension PMApprovalCard {
       approveLabel: approveLabel,
       denyLabel: denyLabel,
       messages: messages,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -341,7 +341,7 @@ extension PMArtifactPane {
       view: view,
       defaultView: defaultView,
       onViewChange: onViewChange,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -428,7 +428,7 @@ extension PMAuthPage {
       transitionKey: transitionKey,
       layout: layout,
       illustration: pmSlot(illustration),
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -593,7 +593,7 @@ extension PMBespoke {
     reason: String,
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMBespokeProps(reason: reason, children: AnyView(children())))
+    self.init(props: PMBespokeProps(reason: reason, children: pmSlot(children)))
   }
 
   /// Bespoke from its props, and no content: the fields of `PMBespokeProps`.
@@ -773,7 +773,7 @@ extension PMCard {
       label: label,
       onNavigate: onNavigate,
       media: pmSlot(media),
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -846,7 +846,7 @@ extension PMChatThread {
       empty: pmSlot(empty),
       streaming: streaming,
       messages: messages,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -1303,7 +1303,7 @@ extension PMCommentThread {
     self.init(props: PMCommentThreadProps(
       label: label,
       messages: messages,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -1337,7 +1337,7 @@ extension PMCommentThread.Comment {
       meta: pmSlot(meta),
       actions: pmSlot(actions),
       replies: pmSlot(replies),
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -1836,7 +1836,7 @@ extension PMDensityScope {
     `as`: PMDensityScopeAs? = nil,
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMDensityScopeProps(value: value, as: `as`, children: AnyView(children())))
+    self.init(props: PMDensityScopeProps(value: value, as: `as`, children: pmSlot(children)))
   }
 
   /// DensityScope from its props, and no content: the fields of `PMDensityScopeProps`.
@@ -1895,7 +1895,7 @@ extension PMDetailPage {
       onRefresh: onRefresh,
       refreshing: refreshing,
       refreshLabel: refreshLabel,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -1932,7 +1932,7 @@ extension PMDialog {
       alert: alert,
       presentation: presentation,
       closeLabel: closeLabel,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -2017,7 +2017,7 @@ extension PMDrawer {
       dismissible: dismissible,
       initialFocus: initialFocus,
       closeLabel: closeLabel,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -2277,7 +2277,7 @@ extension PMFilterBar {
       resultCount: resultCount,
       fold: fold,
       messages: messages,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -2388,7 +2388,7 @@ extension PMGrid {
       patch: patch,
       as: `as`,
       align: align,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -2619,7 +2619,7 @@ extension PMInline {
       align: align,
       justify: justify,
       wrap: wrap,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -2900,7 +2900,7 @@ extension PMList {
     label: String,
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMListProps(label: label, children: AnyView(children())))
+    self.init(props: PMListProps(label: label, children: pmSlot(children)))
   }
 
   /// List from its props, and no content: the fields of `PMListProps`.
@@ -4219,7 +4219,7 @@ extension PMSearchPage {
       onSubmit: onSubmit,
       filters: pmSlot(filters),
       stickySearch: stickySearch,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -4751,7 +4751,7 @@ extension PMStack {
       justify: justify,
       as: `as`,
       patch: patch,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -4895,7 +4895,7 @@ extension PMTable {
       grid: grid,
       label: label,
       multiselectable: multiselectable,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -4925,7 +4925,7 @@ extension PMTable.Head {
   public init<Content: View>(
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMTableHeadProps(children: AnyView(children())))
+    self.init(props: PMTableHeadProps(children: pmSlot(children)))
   }
 
   /// Table.Head from its props, and no content: the fields of `PMTableHeadProps`.
@@ -4940,7 +4940,7 @@ extension PMTableBody {
   public init<Content: View>(
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMTableBodyProps(children: AnyView(children())))
+    self.init(props: PMTableBodyProps(children: pmSlot(children)))
   }
 
   /// TableBody from its props, and no content: the fields of `PMTableBodyProps`.
@@ -4955,7 +4955,7 @@ extension PMTable.Foot {
   public init<Content: View>(
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMTableFootProps(children: AnyView(children())))
+    self.init(props: PMTableFootProps(children: pmSlot(children)))
   }
 
   /// Table.Foot from its props, and no content: the fields of `PMTableFootProps`.
@@ -4981,7 +4981,7 @@ extension PMTable.Header {
       onSort: onSort,
       numeric: numeric,
       end: pmSlot(end),
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -4999,7 +4999,7 @@ extension PMTable.Row {
       interactive: interactive,
       selected: selected,
       onClick: onClick,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -5024,7 +5024,7 @@ extension PMTable.Cell {
     numeric: Bool? = nil,
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMTableCellProps(numeric: numeric, children: AnyView(children())))
+    self.init(props: PMTableCellProps(numeric: numeric, children: pmSlot(children)))
   }
 
   /// Table.Cell from its props, and no content: the fields of `PMTableCellProps`.
@@ -5401,7 +5401,7 @@ extension PMToneScope {
     `as`: PMToneScopeAs? = nil,
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMToneScopeProps(value: value, as: `as`, children: AnyView(children())))
+    self.init(props: PMToneScopeProps(value: value, as: `as`, children: pmSlot(children)))
   }
 
   /// ToneScope from its props, and no content: the fields of `PMToneScopeProps`.

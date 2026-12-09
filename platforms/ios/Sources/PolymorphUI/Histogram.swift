@@ -28,6 +28,10 @@ public struct PMHistogram: PMHistogramRendering {
   @State private var reading: PMChartReading?
   /// The plot's measured width, which the edge labels are thinned to.
   @State private var plotWidth: CGFloat?
+  /// The plot's measured height, which the value labels are spaced on.
+  @State private var plotHeight: CGFloat?
+  /// The text size, which the value axis's labels are spaced by.
+  var textScale = PMTextScale()
   private let props: PMHistogramProps
 
   public init(props: PMHistogramProps) {
@@ -108,7 +112,9 @@ public struct PMHistogram: PMHistogramRendering {
     .chartYScale(domain: model.domain.range)
     .chartXScale(domain: model.xRange)
     .chartYAxis {
-      PMChartAxes.value(model.domain, theme.chart.grid) { model.text.number($0, props.y?.format) }
+      PMChartAxes.value(
+        model.domain, theme.chart.grid, length: plotHeight, scale: textScale.factor
+      ) { model.text.number($0, props.y?.format) }
     }
     .chartXAxis {
       PMChartAxes.continuous(model.edgeTicks(width: plotWidth), span: model.xRange, length: plotWidth) {
@@ -118,8 +124,14 @@ public struct PMHistogram: PMHistogramRendering {
     .chartOverlay { proxy in
       GeometryReader { overlay in
         Rectangle().fill(.clear).contentShape(.rect)
-          .onAppear { plotWidth = proxy.plotSize.width }
-          .onChange(of: proxy.plotSize) { _, size in plotWidth = size.width }
+          .onAppear {
+            plotWidth = proxy.plotSize.width
+            plotHeight = proxy.plotSize.height
+          }
+          .onChange(of: proxy.plotSize) { _, size in
+            plotWidth = size.width
+            plotHeight = size.height
+          }
           .gesture(
             SpatialTapGesture().onEnded { tap in
               guard let frame = proxy.plotFrame,

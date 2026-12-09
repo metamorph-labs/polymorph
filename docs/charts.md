@@ -553,8 +553,8 @@ two dates side by side read as one. Where two labels along x would come nearer t
 labels are drawn at an even stride, every second or every third, with the first and the last kept
 (the engine's `spaceLabels`, which `anchorAtEnds` runs first). Every tick stays, so the gridlines
 stay evenly spaced. This holds on every axis along x whose ticks the scale chooses: a time or
-linear x on `LineChart`, `AreaChart` and `ScatterChart`, and a horizontal `BarChart`'s value axis. On Compose, whose estimate of a word follows the font scale, a value axis that runs
-down the plot is spaced the same way: at a large font scale on a short plot, where two labels' centres
+linear x on `LineChart`, `AreaChart` and `ScatterChart`, and a horizontal `BarChart`'s value axis. On Compose and SwiftUI, whose estimate of a word follows the text size, a value axis that runs
+down the plot is spaced the same way: at a large text size on a short plot, where two labels' centres
 would come nearer than a label's line, the labels are drawn at an even stride and every tick stays. `chartBoxLaw` (`packages/conformance/src/chart-box.ts`) holds that no
 part of a chart is drawn past its inline edges, for every states fixture entry at 942px and
 343px and in both directions. The tests of `BarChart`, `LineChart`, `AreaChart`,

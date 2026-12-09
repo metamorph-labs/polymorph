@@ -9,8 +9,10 @@
 // `chat.message`, which the thread hands its turns through the environment
 // (`PMChatThreadContext`): `slide-fade` at the `sm` distance from the bottom
 // edge over the control duration, enter only, a fade under Reduce Motion. A
-// thread with no turns (`children` is `nil`) draws the app's `empty` slot,
-// centred in the box; this member writes no empty text of its own.
+// thread with no turns (`children` is `nil`, which the builder initialiser
+// passes for a builder that draws nothing: an `if` that is false or a
+// `ForEach` over no turns) draws the app's `empty` slot, centred in the box;
+// this member writes no empty text of its own.
 //
 // Follow is the rule LogView shares (`PMFollow`), two observations, as on the
 // web, with no scheduler: where the column's bottom is against the viewport's,
