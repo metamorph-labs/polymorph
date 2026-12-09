@@ -9,7 +9,7 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
@@ -133,7 +133,7 @@ class AccessibilityTest {
             app.tracker.setDraft(app.tracker.state.value.draft!!.copy(title = "One press, one issue"))
             app.tracker.state.value.issues.size
         }
-        rule.onNodeWithText(Words.Create.SUBMIT).performScrollTo().performClick()
+        rule.onNode(hasText(Words.Create.SUBMIT), true).performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals(before + 1, app.tracker.state.value.issues.size)
     }
