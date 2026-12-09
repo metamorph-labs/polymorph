@@ -24,7 +24,7 @@
 // the options' order, and none is an answer. Each chip is its own stop for
 // VoiceOver and the keyboard, as the spec's tab stops are; the group is named
 // by `label`. Each chip offers the hit target: the layout keeps room for it
-// around the drawn chip, as Button's does.
+// around the drawn chip, as Button's does. `name` has no SwiftUI counterpart.
 
 import PolymorphTokens
 import SwiftUI

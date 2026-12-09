@@ -25,7 +25,8 @@
 // its own, from `defaultValue`. `onChange` reports the values that are on in
 // the options' order, and none is an answer. Each chip is its own focus stop,
 // as the spec's tab stops are; the group is named by `label`. Each chip
-// reserves the hit target in the layout, as Button does.
+// reserves the hit target in the layout, as Button does. `name` has no Compose
+// counterpart.
 
 package dev.polymorph.ui
 

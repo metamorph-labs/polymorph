@@ -26,7 +26,7 @@
 // button with the selected trait while chosen, its hit area its cell grown to
 // the hit target past the track's edges, inside the room the control keeps for
 // it; the group is named by `label`. There is no `lg`: a form-scale choice is a
-// RadioGroup.
+// RadioGroup. `name` has no SwiftUI counterpart.
 
 import PolymorphTokens
 import SwiftUI
