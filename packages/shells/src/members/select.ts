@@ -150,7 +150,8 @@ export default describeMember({
     // The ids of the labels that name the trigger, read as the list opens (`fieldLabelIds`).
     fieldLabels: 'undefined as string | undefined',
   },
-  // The reset sets the machine's value, which reports `change` only when it changes.
+  // The reset sets the machine's value, which reports `change` only when it changes. The machine's
+  // own reset follows a hidden select the member does not draw, so it never runs.
   form: {
     on: 'trigger',
     first: 'value === undefined ? (defaultValue ?? null) : value',

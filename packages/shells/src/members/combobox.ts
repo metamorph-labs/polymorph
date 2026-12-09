@@ -165,6 +165,7 @@ export default describeMember({
   // The reset sets the machine's value and text, which report `change` and `inputChange` only
   // when they change. The text is set after the value, because the machine names a value only
   // from the options the typed text leaves, and text typed since is cleared as a native field's is.
+  // The machine does not follow its form, so this is the only reset.
   form: {
     on: 'frame',
     first:

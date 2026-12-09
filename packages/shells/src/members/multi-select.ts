@@ -222,7 +222,8 @@ export default describeMember({
   // since is cleared as a native field's is.
   form: {
     on: 'frame',
-    first: "{ values: [...(value ?? defaultValue ?? [])], text: inputValue ?? defaultInputValue ?? '' }",
+    first:
+      "{ values: [...(value ?? defaultValue ?? [])], text: inputValue ?? defaultInputValue ?? '' }",
     reset: `if (first.values.length !== values.length || first.values.some((entry) => !values.includes(entry))) commit(ordered(new Set(first.values)))
       if (text !== first.text) commitText(first.text)`,
   },

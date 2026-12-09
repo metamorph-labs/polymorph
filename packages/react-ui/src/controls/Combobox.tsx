@@ -289,9 +289,11 @@ export function Combobox({
   /*
    * The reset, through React Aria's own setters, so `onChange` and `onInputChange` report what it
    * changes as they report a person's. The text goes back to what the field showed when it was
-   * drawn, as a native field's text does, so text typed since is cleared. React Aria puts back its
-   * first value too when the field was drawn inside the form. It sets the same value after this
-   * one, which reports nothing a second time.
+   * drawn, as a native field's text does, so text typed since is cleared. React Aria also puts
+   * back its first value when the field was drawn inside the form. It hears the reset on the form,
+   * before this one does, and its setter reports a value only when it changes, so the caller
+   * hears the reset once. This reset stays for the text, which React Aria leaves as typed when
+   * the choice did not change.
    */
   const [first] = useState(value === undefined ? (defaultValue ?? null) : value)
   const [firstText] = useState(state.inputValue)

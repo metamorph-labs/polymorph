@@ -1,7 +1,15 @@
 'use client'
 
 import * as SelectPrimitive from '@radix-ui/react-select'
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react'
 import { useListBox, useListBoxSection, useOption } from 'react-aria'
 import {
   Item,
@@ -266,30 +274,33 @@ export function Select({
     triggerRef.current?.focus()
   }, [open, sheeting])
 
+  // The value last reported or drawn. A report in the same event as another one reads it, before
+  // the member draws again.
+  const latest = useRef(selected)
+  useLayoutEffect(() => {
+    latest.current = selected
+  })
+
   function commit(reported: string | null) {
+    latest.current = reported
     setChosen(reported)
     onChange?.(reported)
   }
 
   // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
-  // value the field was drawn with (`useFormControl`), in the popper and in the sheet. Radix also
-  // puts back its own first value when it hears the reset, which the sheet version has no Radix
-  // root to do and which Radix reports as `''` for nothing chosen. The member's reset is heard
-  // first, so Radix's report in the same event is dropped (`resetting`).
+  // value the field was drawn with (`useFormControl`). In the popper version Radix puts its first
+  // value back as it hears the reset on the form, before the member does, and the member's reset
+  // then finds the value already back and reports nothing. The sheet version has no Radix root,
+  // and there the member's reset puts the value back.
   const [first] = useState(value === undefined ? (defaultValue ?? null) : value)
-  const resetting = useRef(false)
   const disabled =
     useFormControl(triggerRef, () => {
-      resetting.current = true
-      queueMicrotask(() => {
-        resetting.current = false
-      })
-      if (selected !== first) commit(first)
+      if (latest.current !== first) commit(first)
     }) || disabledProp
 
+  // Radix reports its reset to nothing chosen as `''`, the value it holds then.
   function handleValueChange(next: string) {
-    if (resetting.current) return
-    commit(next === EMPTY_CHOICE ? null : next)
+    commit(next === EMPTY_CHOICE || next === '' ? null : next)
   }
 
   // An agent chooses an option by its id without opening the list, through the member's own
