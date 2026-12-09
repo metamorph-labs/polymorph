@@ -6,12 +6,13 @@ import { Section } from '../reference/Section'
 import { GuideNav, INSTALL_PAGE, START_PAGE } from '../shell/GuideNav'
 import { AGENT_APPS } from '../start/apps'
 import { PromptCard } from '../start/PromptCard'
-import { NEXT_ASKS, START_PROMPT } from '../start/prompts'
+import { MOVE_ASKS, MOVE_PROMPT, NEXT_ASKS, START_PROMPT } from '../start/prompts'
 
 /**
  * The Get started page, for a reader who is not a developer: add Polymorph to an agent app with a
  * setup prompt, paste the start prompt, allow the agent's commands, then keep going in their own
- * words. Every prompt comes from
+ * words. A reader whose app exists finds the move prompt after those steps, with what the agent
+ * shows at each of its three stops. Every prompt comes from
  * `src/start/prompts.ts`, which the home page's Get started section reads too, and every app's
  * steps from `src/start/apps.ts`. A developer's way in is the install reference
  * (`InstallPage.tsx`), which the page links to last.
@@ -40,6 +41,25 @@ const TROUBLE = [
   },
 ] as const
 
+/** What the agent shows at each stop of the move prompt, in the order it stops. */
+const MOVE_STOPS = [
+  {
+    title: 'First, what it found',
+    description:
+      'A short summary of the design your app has now: its colours, fonts, corners, spacing and motion. Correct anything it got wrong.',
+  },
+  {
+    title: 'Then, your design system',
+    description:
+      'Your look, written as a Polymorph theme of your own, beside the old one. Where a value had to change, to keep text readable for instance, it tells you which and why.',
+  },
+  {
+    title: 'Then, one screen',
+    description:
+      'One screen rebuilt from Polymorph’s components, doing what it did before. Every other screen is untouched and still works.',
+  },
+] as const
+
 const NEXT = [
   {
     href: '/guides/designing-with-an-agent',
@@ -65,7 +85,7 @@ export function StartPage() {
   useMeta({
     title: START_PAGE.title,
     description:
-      'Build your first app with your AI agent and Polymorph: add it to Claude, Cursor, ChatGPT or Copilot, paste a prompt, and watch it build.',
+      'Build your first app with your AI agent and Polymorph, or shift the app you have: add it to Claude, Cursor, ChatGPT or Copilot, paste a prompt, and watch it build.',
   })
   return (
     <DocsLayout navLabel="Guides" nav={<GuideNav current={START_PAGE.path} />}>
@@ -131,6 +151,32 @@ export function StartPage() {
               <List.Item key={ask} title={`“${ask}”`} />
             ))}
           </List>
+        </Section>
+
+        <Section
+          id="move"
+          title="Shift an app you already have"
+          lede="You don’t have to start over. Your agent studies the design your app has now, turns it into a design system of your own in Polymorph, and moves one screen at a time. Your app keeps working, and keeps its look, the whole way."
+        >
+          <Stack gap={4}>
+            <Text>
+              Open your agent app in your app’s folder, not an empty one. Add Polymorph to it as in
+              step 1, then paste this.
+            </Text>
+            <PromptCard prompt={MOVE_PROMPT} label="Move prompt" />
+            <Text>Your agent stops three times so you can look before it goes on.</Text>
+            <List label="What your agent shows you">
+              {MOVE_STOPS.map((stop) => (
+                <List.Item key={stop.title} title={stop.title} description={stop.description} />
+              ))}
+            </List>
+            <Text>After that, keep going in your own words:</Text>
+            <List label="Things to ask once the first screen has moved">
+              {MOVE_ASKS.map((ask) => (
+                <List.Item key={ask} title={`“${ask}”`} />
+              ))}
+            </List>
+          </Stack>
         </Section>
 
         <Section id="trouble" title="If something goes wrong">

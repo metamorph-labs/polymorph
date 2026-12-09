@@ -28,7 +28,11 @@ export interface SitePage {
 /** The site's top-level pages, in the order the palette lists them. */
 export const SITE_PAGES: readonly SitePage[] = [
   { path: '/', label: 'Home', keywords: ['overview', 'start'] },
-  { path: '/start', label: 'Get started', keywords: ['start', 'prompt', 'agent', 'quickstart'] },
+  {
+    path: '/start',
+    label: 'Get started',
+    keywords: ['start', 'prompt', 'agent', 'quickstart', 'move', 'migrate', 'existing', 'shift'],
+  },
   { path: '/install', label: 'Install reference', keywords: ['install', 'setup', 'npm', 'cli'] },
   { path: '/guides', label: 'Guides', keywords: ['docs', 'documentation'] },
   { path: '/components', label: 'Components', keywords: ['members', 'vocabulary'] },

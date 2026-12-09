@@ -182,12 +182,12 @@ export function HomePage() {
       </Section>
 
       {/* Last, so a reader who has seen what the system does ends on how to
-          start. It gives a prompt rather than a command, because most readers
+          start, with a new app or with the one they have. It gives a prompt rather than a command, because most readers
           are not developers. The hero's button
           takes a reader who is ready sooner to the Get started page. */}
       <Section
         title="Get started"
-        lede="Paste this into Claude, Cursor, ChatGPT or Copilot. Your agent asks what you want to make, then builds it with Polymorph."
+        lede="Start something new, or shift the app you have. Either way it’s one prompt, pasted into Claude, Cursor, ChatGPT or Copilot."
       >
         <StartPrompt />
       </Section>
