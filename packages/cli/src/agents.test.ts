@@ -1188,9 +1188,10 @@ describe('polymorph agents', () => {
       [{ dependencies: { react: '^19.0.0', '@polymorph/vue-ui': '^1.0.0' } }, 'vue'],
     ]
     for (const [manifest, framework] of apps) {
-      expect(projectFramework(project({ 'package.json': JSON.stringify(manifest) })), framework).toBe(
+      expect(
+        projectFramework(project({ 'package.json': JSON.stringify(manifest) })),
         framework,
-      )
+      ).toBe(framework)
     }
     const dir = project({ 'package.json': JSON.stringify(apps[0]?.[0]) })
     expect(agents(dir).code).toBe(0)
