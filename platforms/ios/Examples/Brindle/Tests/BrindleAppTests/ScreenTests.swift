@@ -25,4 +25,36 @@ final class ScreenTests: XCTestCase {
     let event = app.events.first { $0.kind == .created }!
     XCTAssertTrue(app.eventLine(event).hasPrefix(app.firstName(event.by)))
   }
+
+  func testALaunchOpensAPageSignedInAsPriya() {
+    let app = Fixture.app(signedIn: nil)
+    LaunchOptions(screen: "page", id: "hb-expenses").apply(to: app)
+    XCTAssertEqual(app.meId, "priya")
+    XCTAssertEqual(app.router.tab, .home)
+    XCTAssertEqual(app.router.stack(.home), [.page("hb-expenses")])
+  }
+
+  func testALaunchHoldsEveryScreenInAState() {
+    let app = Fixture.app()
+    LaunchOptions(screen: "changes", state: "empty").apply(to: app)
+    XCTAssertEqual(app.shown("changes", .ready), .empty)
+    app.retry()
+    XCTAssertEqual(app.shown("changes", .ready), .loading, "the first visit still waits")
+  }
+
+  func testTheEditorAndTheNewPageFormShareOneSheet() {
+    let app = Fixture.app()
+    app.router.newPage = NewPageRequest(spaceId: "handbook")
+    app.router.editor = EditRequest(pageId: nil)
+    XCTAssertNil(app.router.newPage)
+    XCTAssertEqual(app.router.sheet, .editor(EditRequest(pageId: nil)))
+    app.router.editor = nil
+    XCTAssertNil(app.router.sheet)
+  }
+
+  func testAMomentAfterTheLaunchReadsAsJustNow() {
+    let clock = Fixture.clock
+    XCTAssertEqual(clock.ago(clock.now.addingTimeInterval(20)), Words.justNow)
+    XCTAssertEqual(clock.ago(clock.now.addingTimeInterval(-2 * 86_400)), "2 days ago")
+  }
 }

@@ -8,6 +8,7 @@ enum Words {
   static let product = "Brindle"
   static let company = "Marlow Transit"
   static let someoneWhoLeft = "Someone who left"
+  static let justNow = "just now"
   static let failure = "Brindle could not load this. That is usually a moment’s trouble, so try once more."
 
   /// A count with its noun: "1 page", "12 pages".

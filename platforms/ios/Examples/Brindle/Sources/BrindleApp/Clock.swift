@@ -104,11 +104,14 @@ struct Clock: Sendable {
     date.formatted(.iso8601)
   }
 
-  /// A moment as words relative to now: "3 days ago".
+  /// A moment as words relative to now: "3 days ago". A moment after the
+  /// launch's `now`, such as a page published since, reads as "now".
   func ago(_ date: Date) -> String {
     let formatter = RelativeDateTimeFormatter()
     formatter.unitsStyle = .full
+    formatter.locale = Locale(identifier: "en_GB")
     formatter.calendar = calendar
+    if date >= now { return Words.justNow }
     return formatter.localizedString(for: date, relativeTo: now)
   }
 
