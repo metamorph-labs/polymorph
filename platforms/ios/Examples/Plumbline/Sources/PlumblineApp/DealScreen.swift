@@ -70,31 +70,36 @@ private struct DealPage: View {
 
   var body: some View {
     let open = deal.isOpen
+    let status = app.shown("deal:\(deal.id)", .ready)
+    // A deal that has not loaded offers nothing to act on: the header keeps its name only.
+    let loaded = status == .ready
     PMDetailPage(
-      loadStatus: app.shown("deal:\(deal.id)", .ready),
+      loadStatus: status,
       onRetry: { app.retry() },
       title: deal.name,
-      meta: { meta },
+      meta: { if loaded { meta } },
       actions: {
-        PMInline(gap: .s2, align: .center, wrap: true) {
-          if open {
-            PMButton(
-              label: Words.Deal.win, appearance: .solidAccent, icon: .confirm,
-              onClick: { app.overlay = .win(deal.id) })
-            PMButton(
-              label: Words.Deal.lose, appearance: .outlineNeutral,
-              onClick: { app.overlay = .lose(deal.id) })
-          } else {
-            PMButton(
-              label: Words.Deal.reopen, appearance: .outlineNeutral, icon: .undo,
-              onClick: { app.move([deal.id], to: .negotiation) })
-          }
-          PMMenu(
-            trigger: {
+        if loaded {
+          PMInline(gap: .s2, align: .center, wrap: true) {
+            if open {
               PMButton(
-                label: Words.Deal.more, appearance: .ghostNeutral, icon: .overflow, iconOnly: true)
-            },
-            items: app.dealEntries(deal, brief: true), align: .end)
+                label: Words.Deal.win, appearance: .solidAccent, icon: .confirm,
+                onClick: { app.overlay = .win(deal.id) })
+              PMButton(
+                label: Words.Deal.lose, appearance: .outlineNeutral,
+                onClick: { app.overlay = .lose(deal.id) })
+            } else {
+              PMButton(
+                label: Words.Deal.reopen, appearance: .outlineNeutral, icon: .undo,
+                onClick: { app.move([deal.id], to: .negotiation) })
+            }
+            PMMenu(
+              trigger: {
+                PMButton(
+                  label: Words.Deal.more, appearance: .ghostNeutral, icon: .overflow, iconOnly: true)
+              },
+              items: app.dealEntries(deal, brief: true), align: .end)
+          }
         }
       },
       aside: { aside },

@@ -172,9 +172,12 @@ private struct AccountPage: View {
         }
       },
       actions: {
-        PMButton(
-          label: W.newDeal, appearance: .solidAccent, icon: .add,
-          onClick: { app.overlay = .form(dealId: nil, accountId: account.id) })
+        // An account that failed to load offers nothing to act on.
+        if status == .ready || status == .loading {
+          PMButton(
+            label: W.newDeal, appearance: .solidAccent, icon: .add,
+            onClick: { app.overlay = .form(dealId: nil, accountId: account.id) })
+        }
       },
       aside: { aside(owner: owner) }
     ) {
