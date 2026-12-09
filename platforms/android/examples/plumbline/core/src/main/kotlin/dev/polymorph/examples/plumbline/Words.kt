@@ -530,6 +530,14 @@ object Words {
         const val FILTERS = "Filters"
         const val CLEAR = "Clear filters"
         const val LIST = "Accounts"
+        const val SORT = "Order"
+        fun sort(sort: AccountSort) = when (sort) {
+            AccountSort.Pipeline -> "Most open pipeline"
+            AccountSort.Won -> "Most won"
+            AccountSort.Last -> "Latest activity"
+            AccountSort.Name -> "Name"
+        }
+
         fun results(shown: Int, total: Int) = "$shown of ${plural(total, "account", "accounts")}"
         const val NEVER = "No deals yet"
         fun row(region: String, owner: String, open: Int) = "$region · $owner · ${plural(open, "open deal", "open deals")}"

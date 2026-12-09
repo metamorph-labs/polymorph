@@ -8,6 +8,10 @@ enum class DealSort(override val key: String) : Keyed {
     Deal("deal"), Stage("stage"), Owner("owner"), Value("value"), Close("close"),
 }
 
+enum class AccountSort(override val key: String) : Keyed {
+    Pipeline("pipeline"), Won("won"), Last("last"), Name("name"),
+}
+
 object Queries {
     /** Rows a list page shows at once. */
     const val PAGE_SIZE = 12
@@ -56,6 +60,7 @@ object Queries {
     }
 
     data class AccountFilter(
+        val sort: AccountSort = AccountSort.Pipeline,
         val query: String = "",
         val region: Region? = null,
         val industry: String? = null,
@@ -64,7 +69,7 @@ object Queries {
         val isFiltered: Boolean get() = query.isNotEmpty() || region != null || industry != null || ownerId != null
     }
 
-    /** The accounts a filter lets through, in the order of their open pipeline, then by name. */
+    /** The accounts a filter lets through, in the order it names, then by name. */
     fun accounts(rows: List<Metrics.AccountRow>, filter: AccountFilter): List<Metrics.AccountRow> {
         val text = filter.query.trim().lowercase()
         return rows.filter { row ->
@@ -73,7 +78,14 @@ object Queries {
                 (filter.industry == null || account.industry == filter.industry) &&
                 (filter.ownerId == null || account.ownerId == filter.ownerId) &&
                 (text.isEmpty() || account.name.lowercase().contains(text) || account.city.lowercase().contains(text))
-        }.sortedWith(compareByDescending<Metrics.AccountRow> { it.pipeline }.thenBy { it.account.name })
+        }.sortedWith(
+            when (filter.sort) {
+                AccountSort.Pipeline -> compareByDescending<Metrics.AccountRow> { it.pipeline }
+                AccountSort.Won -> compareByDescending { it.won }
+                AccountSort.Last -> compareByDescending { it.last ?: Int.MIN_VALUE }
+                AccountSort.Name -> compareBy { it.account.name.lowercase() }
+            }.thenBy { it.account.name },
+        )
     }
 
     /** One search over open deals and accounts, as the web's command palette finds them. */
