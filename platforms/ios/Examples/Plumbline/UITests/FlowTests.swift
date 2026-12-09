@@ -138,7 +138,7 @@ final class FlowTests: XCTestCase {
     text.typeText("Called Astrid about the rollout dates.")
     add.tap()
     app.staticTexts["Activity logged"].firstMatch.waited()
-    reach(app.staticTexts["Called Astrid about the rollout dates."].firstMatch, in: app)
+    _ = reach(app.staticTexts["Called Astrid about the rollout dates."].firstMatch, in: app)
     Output.shoot("flow-activity-logged")
   }
 
