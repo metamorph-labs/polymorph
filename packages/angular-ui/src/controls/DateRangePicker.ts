@@ -28,6 +28,7 @@ import {
   eraseSegment,
   fieldSegments,
   fieldValue,
+  followForm,
   insertedText,
   isSegmentText,
   mergeParts,
@@ -112,6 +113,12 @@ export interface DateRangePickerProps {
    * React Aria marks a reversed pair (end before start) invalid on both halves.
    */
   minValue?: CalendarDate
+  /**
+   * Posts the range as two values under this one name, the start and then the end, each in
+   * ISO-8601 as DatePicker writes its date (`"2026-06-01"`). A range that is empty or half
+   * entered posts nothing.
+   */
+  name?: string
   /**
    * Same as DatePicker (`date-picker.md`, the conventions' sheet presentation). `'auto'` shows
    * the popup as a sheet below `30rem`, with RangeCalendar unchanged inside it. `'popover'`
@@ -226,79 +233,91 @@ type="hidden"
 [attr.name]="e55()"
 [value]="e56()"
 [attr.disabled]="e57()"
-/>}
-@if (e58()) {<input
+/>
+<input
 type="hidden"
-[attr.name]="e59()"
-[value]="e60()"
-[attr.disabled]="e61()"
+[attr.name]="e55()"
+[value]="e58()"
+[attr.disabled]="e57()"
 />}
-@if (e62()) {<!-- clear -->
+@if (e59()) {<input
+type="hidden"
+[attr.name]="e60()"
+[value]="e61()"
+[attr.disabled]="e62()"
+/>}
+@if (e63()) {<input
+type="hidden"
+[attr.name]="e64()"
+[value]="e65()"
+[attr.disabled]="e66()"
+/>}
+@if (e67()) {<!-- clear -->
 <button
-[attr.class]="e63()"
+[attr.class]="e68()"
 type="button"
-[attr.aria-label]="e64()"
+[attr.aria-label]="e69()"
 (click)="h9()"
 ><pm-icon
 name="clear"
-[size]="e65()"
+[size]="e70()"
 ></pm-icon></button>}
 <!-- trigger -->
 <span
-[pmSpread]="e66()"
+[pmSpread]="e71()"
 [pmRef]="anchor"
 ><pm-button
 variant="ghost"
 tone="neutral"
-[size]="e67()"
-[iconOnly]="e68()"
+[size]="e72()"
+[iconOnly]="e73()"
 icon="calendar"
-[label]="e69()"
-[disabled]="e70()"
+[label]="e74()"
+[disabled]="e75()"
 ></pm-button></span></div>
-<ng-template pmPortal>@if (e71()) {<div
-[pmSpread]="e72()"
+<ng-template pmPortal>@if (e76()) {<div
+[pmSpread]="e77()"
 ><!-- panel -->
 <div
-[pmSpread]="e73()"
+[pmSpread]="e78()"
 [pmRef]="panel"
 ><pm-date-range-picker-range-calendar
-[value]="e74()"
-[minValue]="e75()"
-[maxValue]="e76()"
-[isDateUnavailable]="e77()"
-[locale]="e78()"
-[firstDayOfWeek]="e79()"
-[disabled]="e80()"
-[messages]="e81()"
-[label]="e82()"
+[value]="e79()"
+[minValue]="e80()"
+[maxValue]="e81()"
+[isDateUnavailable]="e82()"
+[locale]="e83()"
+[firstDayOfWeek]="e84()"
+[disabled]="e85()"
+[messages]="e86()"
+[label]="e87()"
 (commit)="h10($event)"
 (anchorChange)="h11($event)"
 ></pm-date-range-picker-range-calendar></div></div>}
-@if (e83()) {<div
-[attr.class]="e84()"
-[attr.data-state]="e85()"
+@if (e88()) {<div
+[attr.class]="e89()"
+[attr.data-state]="e90()"
 [pmRef]="scrim"
 ></div>}
-@if (e86()) {<div
-[attr.class]="e87()"
+@if (e91()) {<div
+[attr.class]="e92()"
 ><div
-[pmSpread]="e88()"
+[pmSpread]="e93()"
 [pmRef]="sheetPanel"
 ><!-- sheetBody -->
 <div
-[attr.class]="e89()"
+[attr.class]="e94()"
 data-member="date-range-picker"
 ><pm-date-range-picker-range-calendar
-[value]="e90()"
-[minValue]="e91()"
-[maxValue]="e92()"
-[isDateUnavailable]="e93()"
-[locale]="e94()"
-[firstDayOfWeek]="e95()"
-[disabled]="e96()"
-[messages]="e97()"
-[label]="e98()"
+[value]="e95()"
+[minValue]="e96()"
+[maxValue]="e97()"
+[isDateUnavailable]="e98()"
+[locale]="e99()"
+[firstDayOfWeek]="e100()"
+[disabled]="e101()"
+[messages]="e102()"
+[label]="e103()"
 (commit)="h12($event)"
 (anchorChange)="h13($event)"
 ></pm-date-range-picker-range-calendar></div></div></div>}</ng-template>`,
@@ -363,6 +382,12 @@ export class DateRangePicker {
    */
   readonly minValue = input<DateRangePickerProps['minValue']>(undefined)
   /**
+   * Posts the range as two values under this one name, the start and then the end, each in
+   * ISO-8601 as DatePicker writes its date (`"2026-06-01"`). A range that is empty or half
+   * entered posts nothing.
+   */
+  readonly name = input<DateRangePickerProps['name']>(undefined)
+  /**
    * Same as DatePicker (`date-picker.md`, the conventions' sheet presentation). `'auto'` shows
    * the popup as a sheet below `30rem`, with RangeCalendar unchanged inside it. `'popover'`
    * keeps the popover at every width. The anchored-range keyboard model, the two-stage Escape
@@ -414,6 +439,7 @@ export class DateRangePicker {
       maxValue: () => this.maxValue(),
       messages: () => this.messages(),
       minValue: () => this.minValue(),
+      name: () => this.name(),
       presentation: () => this.presentation(),
       size: () => this.size(),
       startName: () => this.startName(),
@@ -446,12 +472,17 @@ export class DateRangePicker {
   )
   protected readonly anchored = cell(() => false)
   protected readonly pressed = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly anchor = elementRef<HTMLElement>()
   protected readonly field = elementRef<HTMLElement>()
   protected readonly panel = elementRef<HTMLElement>()
   protected readonly scrim = elementRef<HTMLElement>()
   protected readonly sheetPanel = elementRef<HTMLElement>()
   protected readonly phone = useMediaQuery('phone')
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly say = derived(() => ({
     empty: 'Empty',
     start: 'Start date',
@@ -513,7 +544,7 @@ export class DateRangePicker {
       (this.range.value !== null && this.range.value.end.compare(this.range.value.start) < 0),
   )
   protected readonly showClear = derived(
-    () => this.$p.clearable && this.range.value !== null && !this.$p.disabled,
+    () => this.$p.clearable && this.range.value !== null && !this.isDisabled.value,
   )
   protected readonly report = derived(
     () =>
@@ -578,7 +609,7 @@ export class DateRangePicker {
           return
         }
         if (event.ctrlKey || event.metaKey || event.key === 'Tab') return
-        const editable = !this.$p.disabled
+        const editable = !this.isDisabled.value
         if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
           event.preventDefault()
           this.typed.value = ''
@@ -626,7 +657,7 @@ export class DateRangePicker {
     () =>
       (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
         event.preventDefault()
-        if (segment.type === 'literal' || !!this.$p.disabled) return
+        if (segment.type === 'literal' || !!this.isDisabled.value) return
         const data = insertedText(event as InputEvent)
         if (isSegmentText(data, (event as InputEvent).inputType)) {
           this.startText.value(data, segment.type, event.currentTarget)
@@ -694,7 +725,7 @@ export class DateRangePicker {
           return
         }
         if (event.ctrlKey || event.metaKey || event.key === 'Tab') return
-        const editable = !this.$p.disabled
+        const editable = !this.isDisabled.value
         if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
           event.preventDefault()
           this.typed.value = ''
@@ -742,7 +773,7 @@ export class DateRangePicker {
     () =>
       (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
         event.preventDefault()
-        if (segment.type === 'literal' || !!this.$p.disabled) return
+        if (segment.type === 'literal' || !!this.isDisabled.value) return
         const data = insertedText(event as InputEvent)
         if (isSegmentText(data, (event as InputEvent).inputType)) {
           this.endText.value(data, segment.type, event.currentTarget)
@@ -790,7 +821,11 @@ export class DateRangePicker {
   )
   protected readonly pressSegment = derived(() => (event: MouseEvent): void => {
     const target = event.target as Element
-    if (this.$p.disabled || event.button !== 0 || target.closest('[data-segment], button') !== null)
+    if (
+      this.isDisabled.value ||
+      event.button !== 0 ||
+      target.closest('[data-segment], button') !== null
+    )
       return
     event.preventDefault()
     const all = [...(this.field.value?.querySelectorAll<HTMLElement>('[data-segment]') ?? [])]
@@ -861,7 +896,7 @@ export class DateRangePicker {
   })
   protected readonly pressOpen = derived(() => (event: MouseEvent): void => {
     if (
-      this.$p.disabled ||
+      this.isDisabled.value ||
       this.api.value.open ||
       (event.target as Element).closest('button') !== null
     )
@@ -870,7 +905,7 @@ export class DateRangePicker {
     this.api.value.setOpen(true)
   })
   protected readonly openCalendar = derived(() => (): void => {
-    if (this.$p.disabled) return
+    if (this.isDisabled.value) return
     if (!this.api.value.open) {
       this.api.value.setOpen(true)
       return
@@ -901,6 +936,7 @@ export class DateRangePicker {
     ),
   )
   private release4: (() => void) | undefined
+  private release5: (() => void) | undefined
 
   constructor() {
     mountEffect(() => this.effect1())
@@ -916,6 +952,8 @@ export class DateRangePicker {
     )
     inject(DestroyRef).onDestroy(() => this.release4?.())
     mountEffect(() => this.effect4())
+    inject(DestroyRef).onDestroy(() => this.release5?.())
+    mountEffect(() => this.effect5())
   }
 
   protected h1($event: MouseEvent): void {
@@ -933,9 +971,9 @@ export class DateRangePicker {
       'aria-label': this.$p['aria-label'],
       'aria-labelledby': this.$p['aria-labelledby'],
       'aria-describedby': this.$p['aria-describedby'],
-      'aria-disabled': this.$p.disabled ? 'true' : undefined,
+      'aria-disabled': this.isDisabled.value ? 'true' : undefined,
       'data-size': this.$p.size,
-      'data-disabled': this.$p.disabled ? '' : undefined,
+      'data-disabled': this.isDisabled.value ? '' : undefined,
       'data-invalid': this.fieldInvalid.value ? '' : undefined,
       'data-state': this.api.value.open ? 'open' : 'closed',
       'data-member': 'date-range-picker',
@@ -1028,7 +1066,7 @@ export class DateRangePicker {
 
   protected e19(segment: Each<ReturnType<DateRangePicker['e4']>>) {
     if (segment.type === 'literal') return undefined as never
-    return this.$p.disabled ? 'true' : undefined
+    return this.isDisabled.value ? 'true' : undefined
   }
 
   protected e20(segment: Each<ReturnType<DateRangePicker['e4']>>) {
@@ -1038,7 +1076,7 @@ export class DateRangePicker {
 
   protected e21(segment: Each<ReturnType<DateRangePicker['e4']>>) {
     if (segment.type === 'literal') return undefined as never
-    return !this.$p.disabled ? 'true' : undefined
+    return !this.isDisabled.value ? 'true' : undefined
   }
 
   protected e22(segment: Each<ReturnType<DateRangePicker['e4']>>) {
@@ -1048,7 +1086,7 @@ export class DateRangePicker {
 
   protected e23(segment: Each<ReturnType<DateRangePicker['e4']>>) {
     if (segment.type === 'literal') return undefined as never
-    return this.$p.disabled ? undefined : '0'
+    return this.isDisabled.value ? undefined : '0'
   }
 
   protected e24(segment: Each<ReturnType<DateRangePicker['e4']>>) {
@@ -1063,7 +1101,7 @@ export class DateRangePicker {
 
   protected e26(segment: Each<ReturnType<DateRangePicker['e4']>>) {
     if (segment.type === 'literal') return undefined as never
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected h3(segment: Each<ReturnType<DateRangePicker['e4']>>): void {
@@ -1166,7 +1204,7 @@ export class DateRangePicker {
 
   protected e44(segment: Each<ReturnType<DateRangePicker['e29']>>) {
     if (segment.type === 'literal') return undefined as never
-    return this.$p.disabled ? 'true' : undefined
+    return this.isDisabled.value ? 'true' : undefined
   }
 
   protected e45(segment: Each<ReturnType<DateRangePicker['e29']>>) {
@@ -1176,7 +1214,7 @@ export class DateRangePicker {
 
   protected e46(segment: Each<ReturnType<DateRangePicker['e29']>>) {
     if (segment.type === 'literal') return undefined as never
-    return !this.$p.disabled ? 'true' : undefined
+    return !this.isDisabled.value ? 'true' : undefined
   }
 
   protected e47(segment: Each<ReturnType<DateRangePicker['e29']>>) {
@@ -1186,7 +1224,7 @@ export class DateRangePicker {
 
   protected e48(segment: Each<ReturnType<DateRangePicker['e29']>>) {
     if (segment.type === 'literal') return undefined as never
-    return this.$p.disabled ? undefined : '0'
+    return this.isDisabled.value ? undefined : '0'
   }
 
   protected e49(segment: Each<ReturnType<DateRangePicker['e29']>>) {
@@ -1201,7 +1239,7 @@ export class DateRangePicker {
 
   protected e51(segment: Each<ReturnType<DateRangePicker['e29']>>) {
     if (segment.type === 'literal') return undefined as never
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected h6(segment: Each<ReturnType<DateRangePicker['e29']>>): void {
@@ -1229,53 +1267,77 @@ export class DateRangePicker {
   }
 
   protected e54() {
-    return this.$p.startName !== undefined
+    return this.$p.name !== undefined && this.range.value !== null
   }
 
   protected e55() {
-    if (!(this.$p.startName !== undefined)) return undefined as never
-    return this.$p.startName
+    if (!(this.$p.name !== undefined && this.range.value !== null)) return undefined as never
+    return this.$p.name
   }
 
   protected e56() {
-    if (!(this.$p.startName !== undefined)) return undefined as never
+    if (!(this.$p.name !== undefined && this.range.value !== null)) return undefined as never
     return fieldValue(this.range.value?.start.toString() ?? '')
   }
 
   protected e57() {
-    if (!(this.$p.startName !== undefined)) return undefined as never
-    return presence(this.$p.disabled ? true : undefined)
+    if (!(this.$p.name !== undefined && this.range.value !== null)) return undefined as never
+    return presence(this.isDisabled.value ? true : undefined)
   }
 
   protected e58() {
-    return this.$p.endName !== undefined
+    if (!(this.$p.name !== undefined && this.range.value !== null)) return undefined as never
+    return fieldValue(this.range.value?.end.toString() ?? '')
   }
 
   protected e59() {
+    return this.$p.startName !== undefined
+  }
+
+  protected e60() {
+    if (!(this.$p.startName !== undefined)) return undefined as never
+    return this.$p.startName
+  }
+
+  protected e61() {
+    if (!(this.$p.startName !== undefined)) return undefined as never
+    return fieldValue(this.range.value?.start.toString() ?? '')
+  }
+
+  protected e62() {
+    if (!(this.$p.startName !== undefined)) return undefined as never
+    return presence(this.isDisabled.value ? true : undefined)
+  }
+
+  protected e63() {
+    return this.$p.endName !== undefined
+  }
+
+  protected e64() {
     if (!(this.$p.endName !== undefined)) return undefined as never
     return this.$p.endName
   }
 
-  protected e60() {
+  protected e65() {
     if (!(this.$p.endName !== undefined)) return undefined as never
     return fieldValue(this.range.value?.end.toString() ?? '')
   }
 
-  protected e61() {
+  protected e66() {
     if (!(this.$p.endName !== undefined)) return undefined as never
-    return presence(this.$p.disabled ? true : undefined)
+    return presence(this.isDisabled.value ? true : undefined)
   }
 
-  protected e62() {
+  protected e67() {
     return this.showClear.value
   }
 
-  protected e63() {
+  protected e68() {
     if (!this.showClear.value) return undefined as never
     return styles.clear
   }
 
-  protected e64() {
+  protected e69() {
     if (!this.showClear.value) return undefined as never
     return this.say.value.clear
   }
@@ -1285,43 +1347,43 @@ export class DateRangePicker {
     this.clear.value()
   }
 
-  protected e65(): IconProps['size'] {
+  protected e70(): IconProps['size'] {
     if (!this.showClear.value) return undefined as never
     return this.$p.size
   }
 
-  protected e66() {
+  protected e71() {
     return mergeParts(anchorProps(this.api.value.getTriggerProps()), {
       class: triggerAnchor.anchor,
     })
   }
 
-  protected e67(): ButtonProps['size'] {
+  protected e72(): ButtonProps['size'] {
     return this.$p.size
   }
 
-  protected e68(): ButtonProps['iconOnly'] {
+  protected e73(): ButtonProps['iconOnly'] {
     return true
   }
 
-  protected e69(): ButtonProps['label'] {
+  protected e74(): ButtonProps['label'] {
     return this.say.value.showCalendar
   }
 
-  protected e70(): ButtonProps['disabled'] {
-    return this.$p.disabled
+  protected e75(): ButtonProps['disabled'] {
+    return this.isDisabled.value
   }
 
-  protected e71() {
+  protected e76() {
     return this.present.value()
   }
 
-  protected e72() {
+  protected e77() {
     if (!this.present.value()) return undefined as never
     return mergeParts(this.api.value.getPositionerProps())
   }
 
-  protected e73() {
+  protected e78() {
     if (!this.present.value()) return undefined as never
     return mergeParts(this.api.value.getContentProps(), {
       class: styles.content,
@@ -1334,47 +1396,47 @@ export class DateRangePicker {
     })
   }
 
-  protected e74(): DateRangePickerRangeCalendarProps['value'] {
+  protected e79(): DateRangePickerRangeCalendarProps['value'] {
     if (!this.present.value()) return undefined as never
     return this.range.value
   }
 
-  protected e75(): DateRangePickerRangeCalendarProps['minValue'] {
+  protected e80(): DateRangePickerRangeCalendarProps['minValue'] {
     if (!this.present.value()) return undefined as never
     return this.$p.minValue
   }
 
-  protected e76(): DateRangePickerRangeCalendarProps['maxValue'] {
+  protected e81(): DateRangePickerRangeCalendarProps['maxValue'] {
     if (!this.present.value()) return undefined as never
     return this.$p.maxValue
   }
 
-  protected e77(): DateRangePickerRangeCalendarProps['isDateUnavailable'] {
+  protected e82(): DateRangePickerRangeCalendarProps['isDateUnavailable'] {
     if (!this.present.value()) return undefined as never
     return this.$p.isDateUnavailable
   }
 
-  protected e78(): DateRangePickerRangeCalendarProps['locale'] {
+  protected e83(): DateRangePickerRangeCalendarProps['locale'] {
     if (!this.present.value()) return undefined as never
     return this.language.value
   }
 
-  protected e79(): DateRangePickerRangeCalendarProps['firstDayOfWeek'] {
+  protected e84(): DateRangePickerRangeCalendarProps['firstDayOfWeek'] {
     if (!this.present.value()) return undefined as never
     return this.$p.firstDayOfWeek
   }
 
-  protected e80(): DateRangePickerRangeCalendarProps['disabled'] {
+  protected e85(): DateRangePickerRangeCalendarProps['disabled'] {
     if (!this.present.value()) return undefined as never
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
-  protected e81(): DateRangePickerRangeCalendarProps['messages'] {
+  protected e86(): DateRangePickerRangeCalendarProps['messages'] {
     if (!this.present.value()) return undefined as never
     return this.say.value
   }
 
-  protected e82(): DateRangePickerRangeCalendarProps['label'] {
+  protected e87(): DateRangePickerRangeCalendarProps['label'] {
     if (!this.present.value()) return undefined as never
     return this.say.value.chooseRange
   }
@@ -1389,30 +1451,30 @@ export class DateRangePicker {
     this.anchored.value = $event
   }
 
-  protected e83() {
+  protected e88() {
     return this.scrimPresent.value()
   }
 
-  protected e84() {
+  protected e89() {
     if (!this.scrimPresent.value()) return undefined as never
     return sheet.scrim
   }
 
-  protected e85() {
+  protected e90() {
     if (!this.scrimPresent.value()) return undefined as never
     return this.api.value.open ? 'open' : 'closed'
   }
 
-  protected e86() {
+  protected e91() {
     return this.sheetPresent.value()
   }
 
-  protected e87() {
+  protected e92() {
     if (!this.sheetPresent.value()) return undefined as never
     return sheet.positioner
   }
 
-  protected e88() {
+  protected e93() {
     if (!this.sheetPresent.value()) return undefined as never
     return mergeParts(this.api.value.getContentProps(), {
       class: sheet.panel,
@@ -1425,52 +1487,52 @@ export class DateRangePicker {
     })
   }
 
-  protected e89() {
+  protected e94() {
     if (!this.sheetPresent.value()) return undefined as never
     return styles.sheetBody
   }
 
-  protected e90(): DateRangePickerRangeCalendarProps['value'] {
+  protected e95(): DateRangePickerRangeCalendarProps['value'] {
     if (!this.sheetPresent.value()) return undefined as never
     return this.range.value
   }
 
-  protected e91(): DateRangePickerRangeCalendarProps['minValue'] {
+  protected e96(): DateRangePickerRangeCalendarProps['minValue'] {
     if (!this.sheetPresent.value()) return undefined as never
     return this.$p.minValue
   }
 
-  protected e92(): DateRangePickerRangeCalendarProps['maxValue'] {
+  protected e97(): DateRangePickerRangeCalendarProps['maxValue'] {
     if (!this.sheetPresent.value()) return undefined as never
     return this.$p.maxValue
   }
 
-  protected e93(): DateRangePickerRangeCalendarProps['isDateUnavailable'] {
+  protected e98(): DateRangePickerRangeCalendarProps['isDateUnavailable'] {
     if (!this.sheetPresent.value()) return undefined as never
     return this.$p.isDateUnavailable
   }
 
-  protected e94(): DateRangePickerRangeCalendarProps['locale'] {
+  protected e99(): DateRangePickerRangeCalendarProps['locale'] {
     if (!this.sheetPresent.value()) return undefined as never
     return this.language.value
   }
 
-  protected e95(): DateRangePickerRangeCalendarProps['firstDayOfWeek'] {
+  protected e100(): DateRangePickerRangeCalendarProps['firstDayOfWeek'] {
     if (!this.sheetPresent.value()) return undefined as never
     return this.$p.firstDayOfWeek
   }
 
-  protected e96(): DateRangePickerRangeCalendarProps['disabled'] {
+  protected e101(): DateRangePickerRangeCalendarProps['disabled'] {
     if (!this.sheetPresent.value()) return undefined as never
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
-  protected e97(): DateRangePickerRangeCalendarProps['messages'] {
+  protected e102(): DateRangePickerRangeCalendarProps['messages'] {
     if (!this.sheetPresent.value()) return undefined as never
     return this.say.value
   }
 
-  protected e98(): DateRangePickerRangeCalendarProps['label'] {
+  protected e103(): DateRangePickerRangeCalendarProps['label'] {
     if (!this.sheetPresent.value()) return undefined as never
     return this.say.value.chooseRange
   }
@@ -1517,7 +1579,7 @@ export class DateRangePicker {
             ? ''
             : `${this.range.value.start.toString()}/${this.range.value.end.toString()}`,
         open: this.api.value.open,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.fieldInvalid.value,
       }),
       actions: {
@@ -1537,6 +1599,22 @@ export class DateRangePicker {
       withholds: () => [this.field.value, this.sheetPanel.value ?? this.panel.value],
     })
     this.release4 = () => {
+      ran()
+    }
+  }
+
+  private effect5(): void {
+    this.release5?.()
+    const ran = followForm(() => this.field.value, {
+      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+      reset: () => {
+        this.report.value(
+          dateFieldDraft(this.first.value?.start, this.fieldOptions.value),
+          dateFieldDraft(this.first.value?.end, this.fieldOptions.value),
+        )
+      },
+    })
+    this.release5 = () => {
       ran()
     }
   }

@@ -1,7 +1,7 @@
 'use client'
 
 import { getLocalTimeZone, type Time, toCalendarDateTime, today } from '@internationalized/date'
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { I18nProvider, useLocale, useTimeField } from 'react-aria'
 import { useTimeFieldState } from 'react-stately'
 
@@ -12,6 +12,7 @@ import {
   dataFlag,
   memberAttr,
   useAgentMember,
+  useFormControl,
 } from '@polymorph/react'
 import { Segment, type SegmentStyles, useSegmentText } from './date-segments'
 import styles from '@polymorph/recipes/controls/time-input.module.css'
@@ -106,7 +107,7 @@ function TimeField({
   granularity = 'minute',
   hourCycle,
   size = 'md',
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   invalid = false,
   name,
@@ -119,6 +120,11 @@ function TimeField({
 }: TimeInputProps) {
   const { locale: resolvedLocale } = useLocale()
   const fieldRef = useRef<HTMLDivElement>(null)
+
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // time the field was drawn with (`useFormControl`).
+  const [first] = useState(value ?? defaultValue ?? null)
+  const disabled = useFormControl(fieldRef, () => settle(first)) || disabledProp
 
   const shared = {
     value,
@@ -148,6 +154,17 @@ function TimeField({
   // Text inserted whole, a pasted time among it, is read by the row (`useSegmentText`).
   const rowRef = useRef<HTMLDivElement>(null)
   useSegmentText(rowRef, state, resolvedLocale)
+
+  /*
+   * A form's reset: the first time through React Aria's own value, which reports it through
+   * `onChange` as a person's entry. React Aria reports a time equal to the one it holds as a
+   * change, so that time is left as it is. Emptying an empty field reports nothing and clears
+   * the segments a person has half filled.
+   */
+  function settle(time: Time | null): void {
+    if (time !== null && state.timeValue?.toString() === time.toString()) return
+    state.setValue(time === null ? null : toCalendarDateTime(today(getLocalTimeZone()), time))
+  }
 
   /*
    * An agent reads the time in `Time`'s own form and sets or clears it through React Aria's own

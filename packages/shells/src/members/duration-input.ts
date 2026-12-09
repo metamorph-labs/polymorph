@@ -54,11 +54,15 @@ export default describeMember({
     typed: "''",
     // The value last reported or supplied: what the hidden field posts and a commit compares with.
     reported: `(${SUPPLIED}) as number | null`,
+    // What the field was drawn with, which a form's reset puts back.
+    first: 'value ?? defaultValue ?? null',
   },
+  // A form's reset commits the first seconds, which reports them as a person's commit.
+  form: { on: 'field', reset: 'commit(durationDraft(first, fieldOptions))' },
   derived: {
     language: LANGUAGE,
     fieldOptions: options('language'),
-    editable: '!disabled && !readOnly',
+    editable: '!isDisabled && !readOnly',
     segments: 'durationSegments(draft, fieldOptions, messages)',
     posted: 'value !== undefined ? value : reported',
     // Focus moves to the count `by` places away in the field, staying put at either end.
@@ -85,7 +89,7 @@ export default describeMember({
     on: 'field',
     state: {
       value: 'posted',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
       readonly: 'readOnly',
     },
@@ -127,9 +131,9 @@ export default describeMember({
         'aria-label': 'ariaLabel',
         'aria-labelledby': 'ariaLabelledby',
         'aria-describedby': 'ariaDescribedby',
-        'aria-disabled': when('disabled', lit('true')),
+        'aria-disabled': when('isDisabled', lit('true')),
         'data-size': 'size',
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         'data-invalid': flag('invalid'),
         'data-readonly': flag('readOnly'),
         ...identity('DurationInput'),
@@ -162,16 +166,16 @@ export default describeMember({
                   'aria-valuetext': 'segment.valueText',
                   'aria-required': when('ariaRequired', lit('true')),
                   'aria-readonly': when('readOnly', lit('true')),
-                  'aria-disabled': when('disabled', lit('true')),
+                  'aria-disabled': when('isDisabled', lit('true')),
                   'aria-invalid': when('invalid', lit('true')),
                   // Editable text, so a phone shows its keyboard; the handlers write every change.
                   contenteditable: "editable ? 'true' : undefined",
                   inputmode: lit('numeric'),
                   spellcheck: lit('false'),
-                  tabindex: "disabled ? undefined : '0'",
+                  tabindex: "isDisabled ? undefined : '0'",
                   'data-segment': 'segment.unit',
                   'data-placeholder': flag('segment.placeholder'),
-                  'data-disabled': flag('disabled'),
+                  'data-disabled': flag('isDisabled'),
                 },
                 on: {
                   focus: run("typed = ''"),
@@ -192,7 +196,7 @@ export default describeMember({
             type: lit('hidden'),
             name: 'name',
             value: "posted === null ? '' : String(posted)",
-            disabled: when('disabled', 'true'),
+            disabled: when('isDisabled', 'true'),
           },
         }),
       ]),

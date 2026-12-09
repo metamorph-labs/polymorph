@@ -32,6 +32,7 @@ export const definition: ElementDefinition = {
     maxValue: { temporal: 'date' },
     messages: 'json',
     minValue: { temporal: 'date' },
+    name: 'string',
     presentation: 'string',
     size: 'string',
     startName: 'string',
@@ -62,6 +63,7 @@ export type PolyDateRangePickerElement = MemberElement<
   | 'maxValue'
   | 'messages'
   | 'minValue'
+  | 'name'
   | 'presentation'
   | 'size'
   | 'startName'

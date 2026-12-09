@@ -107,6 +107,11 @@ export interface SegmentField {
   text: string
   /** Whether the reader may edit the segments; a read-only or disabled field moves focus and edits nothing. */
   editable: Expr
+  /**
+   * Whether the field is disabled, by its prop or by a disabled `<fieldset>` around it (the
+   * member's `isDisabled`): its segments then say so and are no tab stop.
+   */
+  disabled: Expr
   /** Whether the field is read-only, for `aria-readonly`, when the member has the prop. */
   readOnly?: Expr
   /** Whether the field's value is invalid, for each segment's `aria-invalid`. */
@@ -205,9 +210,9 @@ export function segmentHandlers(
  * A press on a field that has a calendar, DatePicker's or DateRangePicker's,
  * as the React members take it through React Aria's field press
  * (`date-picker.md`, A11y): `derived` functions over the member's `field`,
- * `panel`, `sheetPanel`, `disabled`, `sheeting` and popover `api`, and the
- * `pressed` state, which says the open calendar was opened by a press on the
- * field.
+ * `panel`, `sheetPanel`, `sheeting` and popover `api`, its form block's
+ * `isDisabled`, and the `pressed` state, which says the open calendar was
+ * opened by a press on the field.
  *
  * A press between or around the segments puts focus in a segment, by the
  * React member's rule (`pressedSegment` in `DatePicker.tsx`), which is React
@@ -226,7 +231,7 @@ export const CALENDAR_PRESS: Readonly<Record<string, Expr>> = {
   pressSegment: [
     '(event: MouseEvent): void => {',
     'const target = event.target as Element;',
-    "if (disabled || event.button !== 0 || target.closest('[data-segment], button') !== null) return;",
+    "if (isDisabled || event.button !== 0 || target.closest('[data-segment], button') !== null) return;",
     'event.preventDefault();',
     "const all = [...(field?.querySelectorAll<HTMLElement>('[data-segment]') ?? [])];",
     'const before = all.filter((segment) => (segment.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).at(-1);',
@@ -240,14 +245,14 @@ export const CALENDAR_PRESS: Readonly<Record<string, Expr>> = {
   ].join(' '),
   pressOpen: [
     '(event: MouseEvent): void => {',
-    "if (disabled || api.open || (event.target as Element).closest('button') !== null) return;",
+    "if (isDisabled || api.open || (event.target as Element).closest('button') !== null) return;",
     'pressed = !sheeting;',
     'api.setOpen(true)',
     '}',
   ].join(' '),
   openCalendar: [
     '(): void => {',
-    'if (disabled) return;',
+    'if (isDisabled) return;',
     'if (!api.open) { api.setOpen(true); return }',
     '(sheetPanel ?? panel)?.querySelector<HTMLElement>(\'[tabindex="0"]\')?.focus()',
     '}',
@@ -347,16 +352,16 @@ export function segmentRow(
                   ...(field.readOnly === undefined
                     ? {}
                     : { 'aria-readonly': when(field.readOnly, lit('true')) }),
-                  'aria-disabled': when('disabled', lit('true')),
+                  'aria-disabled': when(field.disabled, lit('true')),
                   'aria-invalid': when(field.invalid, lit('true')),
                   // Editable text, so a phone shows its keyboard; the handlers write every change.
                   contenteditable: `(${field.editable}) ? 'true' : undefined`,
                   inputmode: "segment.type === 'dayPeriod' ? undefined : 'numeric'",
                   spellcheck: lit('false'),
-                  tabindex: "disabled ? undefined : '0'",
+                  tabindex: `(${field.disabled}) ? undefined : '0'`,
                   'data-segment': 'segment.type',
                   'data-placeholder': flag('segment.placeholder'),
-                  'data-disabled': flag('disabled'),
+                  'data-disabled': flag(field.disabled),
                 },
                 on: {
                   focus: run("typed = ''"),

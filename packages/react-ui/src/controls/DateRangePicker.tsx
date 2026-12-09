@@ -33,6 +33,7 @@ import {
   Icon,
   memberAttr,
   useAgentMember,
+  useFormControl,
 } from '@polymorph/react'
 import { SheetSurface, usePhoneViewport } from '../overlays/sheet'
 import { TriggerAnchor } from '../overlays/trigger-anchor'
@@ -122,6 +123,12 @@ export interface DateRangePickerProps {
   invalid?: boolean
   id?: string
   /**
+   * Posts the range as two values under this one name, the start and then the end, each in
+   * ISO-8601 as DatePicker writes its date (`"2026-06-01"`). A range that is empty or half
+   * entered posts nothing.
+   */
+  name?: string
+  /**
    * Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
    * cannot carry two values.
    */
@@ -177,9 +184,10 @@ function RangeField({
   firstDayOfWeek,
   clearable = false,
   size = 'md',
-  disabled = false,
+  disabled: disabledProp = false,
   invalid = false,
   id,
+  name,
   startName,
   endName,
   defaultOpen,
@@ -194,6 +202,14 @@ function RangeField({
   const groupRef = useRef<HTMLDivElement>(null)
   const weekStart = weekStartName(firstDayOfWeek)
   const panelId = useId()
+
+  /*
+   * Disabled by its prop or by a disabled fieldset around it, read from the field and never from
+   * the popup, which is drawn elsewhere in the document. A form's reset puts back the range the
+   * field was drawn with (`useFormControl`).
+   */
+  const [first] = useState(value ?? defaultValue ?? null)
+  const disabled = useFormControl(groupRef, () => settle(first)) || disabledProp
 
   /**
    * The sheet breakpoint, resolved once (the spec's presentation row, same as DatePicker). Under
@@ -249,6 +265,24 @@ function RangeField({
 
   const committed = state.value?.start != null && state.value?.end != null
   const showClear = clearable && committed && !disabled
+
+  /*
+   * A form's reset: the first range through React Aria's own value, which reports it through
+   * `onChange` as a person's committed range. React Aria reports a range equal to the one it
+   * holds as a change, so that range is left as it is. Emptying an empty range reports nothing
+   * and empties a half-entered one.
+   */
+  function settle(range: DateRange | null): void {
+    if (
+      range !== null &&
+      committed &&
+      String(state.value?.start) === range.start.toString() &&
+      String(state.value?.end) === range.end.toString()
+    ) {
+      return
+    }
+    state.setValue(range)
+  }
 
   /*
    * An agent reads the range as one ISO text, start and end joined by `/`, as the member's value
@@ -384,6 +418,24 @@ function RangeField({
       />
 
       <span className={styles.spacer} />
+
+      {/* Both ends under the one `name`, the start first, while the range is committed. */}
+      {name === undefined || !committed ? null : (
+        <>
+          <input
+            type="hidden"
+            name={name}
+            value={String(state.value?.start)}
+            disabled={disabled || undefined}
+          />
+          <input
+            type="hidden"
+            name={name}
+            value={String(state.value?.end)}
+            disabled={disabled || undefined}
+          />
+        </>
+      )}
 
       {showClear ? (
         <button

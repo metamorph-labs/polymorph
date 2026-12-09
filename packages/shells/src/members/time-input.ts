@@ -32,7 +32,8 @@ const FIELD: SegmentField = {
   keys: 'segmentKeys',
   input: 'segmentInput',
   text: 'segmentText',
-  editable: '!disabled && !readOnly',
+  editable: '!isDisabled && !readOnly',
+  disabled: 'isDisabled',
   readOnly: 'readOnly',
   invalid: 'invalid',
 }
@@ -68,7 +69,11 @@ export default describeMember({
     typed: "''",
     // The value last reported or supplied, as text, so an edit that changes nothing reports nothing.
     reported: `(${SUPPLIED})?.toString() ?? ''`,
+    // What the field was drawn with, which a form's reset puts back.
+    first: 'value ?? defaultValue ?? null',
   },
+  // A form's reset writes the first time through `commit`, which reports it as a person's entry.
+  form: { on: 'field', reset: 'commit(timeDraft(first, fieldOptions))' },
   derived: {
     say: "messages ?? { empty: 'Empty' }",
     language: LANGUAGE,
@@ -89,7 +94,7 @@ export default describeMember({
     on: 'field',
     state: {
       value: "current?.toString() ?? ''",
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
       readonly: 'readOnly',
     },
@@ -132,9 +137,9 @@ export default describeMember({
         'aria-label': 'ariaLabel',
         'aria-labelledby': 'ariaLabelledby',
         'aria-describedby': 'ariaDescribedby',
-        'aria-disabled': when('disabled', lit('true')),
+        'aria-disabled': when('isDisabled', lit('true')),
         'data-size': 'size',
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         'data-invalid': flag('invalid'),
         'data-readonly': flag('readOnly'),
         ...identity('TimeInput'),
@@ -149,7 +154,7 @@ export default describeMember({
             type: lit('hidden'),
             name: 'name',
             value: "current?.toString() ?? ''",
-            disabled: when('disabled', 'true'),
+            disabled: when('isDisabled', 'true'),
           },
         }),
       ]),

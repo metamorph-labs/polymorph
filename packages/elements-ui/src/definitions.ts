@@ -1101,6 +1101,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       maxValue: { temporal: 'date' },
       messages: 'json',
       minValue: { temporal: 'date' },
+      name: 'string',
       presentation: 'string',
       size: 'string',
       startName: 'string',
