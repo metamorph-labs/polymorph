@@ -1373,6 +1373,71 @@
         "the link is not under the label")
     }
 
+    /// Table's list on a phone (`table.md`, adapted as DataTable's list): each
+    /// value after a row's title sits after its column's term, the terms in
+    /// one column; a numeric value sits at its line's end; and a cell that
+    /// draws nothing, or has no content, takes no line and keeps the later
+    /// values under their own columns' terms.
+    func testATablesListNamesEachValueByItsColumn() throws {
+      final class Frames { var all: [String: CGRect] = [:] }
+      let frames = Frames()
+      func probe(_ name: String) -> AnyView {
+        AnyView(
+          Text(name).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+            frames.all[name] = $0
+          })
+      }
+      func row(_ cells: [AnyView?], numeric: Set<Int> = [2]) -> some View {
+        PMTable.Row(
+          props: PMTableRowProps(
+            children: AnyView(
+              ForEach(cells.indices, id: \.self) { index in
+                PMTable.Cell(
+                  props: PMTableCellProps(numeric: numeric.contains(index), children: cells[index]))
+              })))
+      }
+      let scene = Scene(
+        PMTable(
+          props: PMTableProps(
+            caption: "Lines",
+            children: AnyView(
+              VStack(spacing: 0) {
+                PMTable.Row(
+                  props: PMTableRowProps(
+                    children: AnyView(
+                      Group {
+                        PMTable.Header(props: PMTableHeaderProps(children: AnyView(Text("Item"))))
+                        PMTable.Header(props: PMTableHeaderProps(children: AnyView(Text("Note"))))
+                        PMTable.Header(
+                          props: PMTableHeaderProps(numeric: true, children: AnyView(Text("Amount"))))
+                      })))
+                row([probe("Design work"), probe("Two rounds"), probe("1,200.00")])
+                row([probe("Hosting"), AnyView(EmptyView()), probe("40.00")])
+                row([probe("Total"), nil, probe("1,240.00")])
+              }))
+        )
+        .environment(\.pmDataTableLayout, .list)
+        .frame(width: 360),
+        size: CGSize(width: 360, height: 400))
+      defer { scene.close() }
+      scene.settle()
+      let title = try XCTUnwrap(frames.all["Design work"])
+      let note = try XCTUnwrap(frames.all["Two rounds"])
+      let amount = try XCTUnwrap(frames.all["1,200.00"])
+      let small = try XCTUnwrap(frames.all["40.00"])
+      let hosting = try XCTUnwrap(frames.all["Hosting"])
+      XCTAssertGreaterThan(note.minX, title.minX + 40, "the note starts where the title does")
+      XCTAssertEqual(amount.maxX, small.maxX, accuracy: 1, "the amounts do not end at one edge")
+      XCTAssertGreaterThan(amount.maxX, 360 - 40, "the amount is not at its line's end")
+      // The second row has no note: its amount is one line under its title.
+      let full = amount.minY - title.minY
+      let short = small.minY - hosting.minY
+      XCTAssertLessThan(short, full - 10, "an empty cell takes a line")
+      let total = try XCTUnwrap(frames.all["Total"])
+      let sum = try XCTUnwrap(frames.all["1,240.00"])
+      XCTAssertEqual(sum.minY - total.minY, short, accuracy: 0.5, "a cell with no content takes a line")
+    }
+
     /// An Inline at its own width (a PageHeader's actions beside the title)
     /// gives each child its own width: a Select and a Button keep their
     /// labels whole, as each does alone.
