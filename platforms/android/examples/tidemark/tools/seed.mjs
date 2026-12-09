@@ -124,12 +124,19 @@ const stream = {
     size: query.accountsMatching(data, segment.match, segment.rules).size,
   })),
   reports: Object.fromEntries(
-    ['r-funnel', 'r-retention', 'r-channels', 'r-uses', 'r-treemap', 'r-profile', 'r-scatter', 'r-net-mrr'].map(
-      (id) => {
-        const result = reports.run(defOf(id), context)
-        return [id, { empty: result.empty, cells: cells(result) }]
-      },
-    ),
+    [
+      'r-funnel',
+      'r-retention',
+      'r-channels',
+      'r-uses',
+      'r-treemap',
+      'r-profile',
+      'r-scatter',
+      'r-net-mrr',
+    ].map((id) => {
+      const result = reports.run(defOf(id), context)
+      return [id, { empty: result.empty, cells: cells(result) }]
+    }),
   ),
 }
 writeFileSync(

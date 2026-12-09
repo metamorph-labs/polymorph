@@ -111,10 +111,7 @@ class Format(val preferences: Preferences) {
         }
         for ((scale, suffix) in steps) {
             if (size >= scale) {
-                // The figure rounds to one digit after the point, then to whole numbers from 100 up.
-                val scaled = value / scale
-                val text = if (abs(scaled) >= 100) whole.format(scaled) else oneDigit.format(scaled)
-                return text + suffix
+                return oneDigit.format(value / scale) + suffix
             }
         }
         return whole.format(value)
