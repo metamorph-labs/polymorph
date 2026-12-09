@@ -404,6 +404,7 @@ fun SettingsRoute(app: Cairn) {
             loadStatus = PMLoadStatus.Ready,
             title = Words.Settings.TITLE,
             description = Words.Settings.DESCRIPTION,
+            backLabel = Words.More.TITLE,
             words = SettingsWords(),
             name = me.name,
             nameError = nameError,
@@ -419,10 +420,10 @@ fun SettingsRoute(app: Cairn) {
             modeMessages = PMModeSwitchMessages(system = Words.Settings.MODE_SYSTEM, light = Words.Settings.MODE_LIGHT, dark = Words.Settings.MODE_DARK),
             density = prefs.density?.name ?: THEME_DENSITY,
             densityOptions = listOf(
-                PMSegmentedControlOption(value = THEME_DENSITY, label = Words.Settings.DENSITY_THEME),
-                PMSegmentedControlOption(value = Density.Compact.name, label = Words.Settings.DENSITY_COMPACT),
-                PMSegmentedControlOption(value = Density.Standard.name, label = Words.Settings.DENSITY_STANDARD),
-                PMSegmentedControlOption(value = Density.Comfortable.name, label = Words.Settings.DENSITY_COMFORTABLE),
+                option(THEME_DENSITY, Words.Settings.DENSITY_THEME),
+                option(Density.Compact.name, Words.Settings.DENSITY_COMPACT),
+                option(Density.Standard.name, Words.Settings.DENSITY_STANDARD),
+                option(Density.Comfortable.name, Words.Settings.DENSITY_COMFORTABLE),
             ),
             startPage = prefs.startPage.name,
             startPageOptions = listOf(
@@ -440,6 +441,9 @@ fun SettingsRoute(app: Cairn) {
             signOutOpen = signOutOpen,
         ),
         actions = object : SettingsActions {
+            override fun onBack() {
+                app.router.back()
+            }
             override fun onNameCommit(value: String) {
                 if (app.tracker.rename(value)) {
                     nameError = null
@@ -460,7 +464,7 @@ fun SettingsRoute(app: Cairn) {
                     },
                 )
             }
-            override fun onDensityChange(value: String) = app.tracker.setPrefs { it.copy(density = Density.entries.firstOrNull { d -> d.name == value }) }
+            override fun onDensityChange(value: String?) = app.tracker.setPrefs { it.copy(density = Density.entries.firstOrNull { d -> d.name == value }) }
             override fun onStartPageChange(value: String?) {
                 StartPage.entries.firstOrNull { it.name == value }?.let { page -> app.tracker.setPrefs { it.copy(startPage = page) } }
             }

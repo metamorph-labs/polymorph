@@ -33,6 +33,7 @@ data class SettingsModel(
     val loadStatus: PMLoadStatus,
     val title: String,
     val description: String,
+    val backLabel: String,
     /** The screen's words. */
     val words: SettingsWords,
     val name: String,
@@ -46,7 +47,7 @@ data class SettingsModel(
     val mode: PMModePreference,
     val modeMessages: PMModeSwitchMessages,
     val density: String,
-    val densityOptions: List<PMSegmentedControlOption>,
+    val densityOptions: List<PMSelectOptionEntry>,
     val startPage: String,
     val startPageOptions: List<PMSelectOptionEntry>,
     val perPage: String,
@@ -67,10 +68,11 @@ data class SettingsModel(
 
 /** The code the app supplies to `SettingsScreen`, one function per action. */
 interface SettingsActions {
+    fun onBack()
     fun onNameCommit(value: String)
     fun onPairingChange(value: String?)
     fun onModeChange(value: PMModePreference)
-    fun onDensityChange(value: String)
+    fun onDensityChange(value: String?)
     fun onStartPageChange(value: String?)
     fun onPerPageChange(value: String)
     fun onNotifyAssignedChange(next: Boolean)
@@ -95,6 +97,8 @@ fun SettingsScreen(model: SettingsModel, actions: SettingsActions) {
         loadStatus = model.loadStatus,
         title = model.title,
         description = model.description,
+        backLabel = model.backLabel,
+        onBack = actions::onBack,
     ) {
         PMSettingsRowGroup(title = model.words.profile) {
             PMSettingsRow(
@@ -145,11 +149,11 @@ fun SettingsScreen(model: SettingsModel, actions: SettingsActions) {
             PMSettingsRow(
                 label = model.words.density,
                 control = {
-                    PMSegmentedControl(
+                    PMSelect(
                         options = model.densityOptions,
-                        label = model.words.density,
                         value = model.density,
                         onChange = actions::onDensityChange,
+                        ariaLabel = model.words.density,
                     )
                 },
                 description = model.words.densityHelp,
@@ -268,10 +272,11 @@ fun SettingsScreen(model: SettingsModel, actions: SettingsActions) {
  * action that answers returns the empty value of its result.
  */
 object SettingsInert : SettingsActions {
+    override fun onBack() {}
     override fun onNameCommit(value: String) {}
     override fun onPairingChange(value: String?) {}
     override fun onModeChange(value: PMModePreference) {}
-    override fun onDensityChange(value: String) {}
+    override fun onDensityChange(value: String?) {}
     override fun onStartPageChange(value: String?) {}
     override fun onPerPageChange(value: String) {}
     override fun onNotifyAssignedChange(next: Boolean) {}

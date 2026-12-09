@@ -288,6 +288,7 @@ object Words {
         const val OVERDUE = "Overdue"
         const val WEEK = "In the next 7 days"
         const val NO_DUE = "No due date"
+        const val NO_DATE = "None"
         const val CLEAR = "Clear filters"
         const val FOLD = "Filters"
         fun count(shown: Int, total: Int) = if (total == shown) issues(shown) else "$shown of ${issues(total)}"
@@ -448,7 +449,7 @@ object Words {
 
     object Board {
         const val TITLE = "Board"
-        const val DESCRIPTION = "One project's issues by status. Move a card from its menu, or press and hold it."
+        const val DESCRIPTION = "One project's issues by status. Press and hold a card to move it."
         const val PROJECT = "Project"
         fun column(status: String, count: Int) = "$status, ${issues(count)}"
         const val EMPTY = "Nothing here"
@@ -550,7 +551,7 @@ object Words {
         const val TITLE = "Team"
         const val DESCRIPTION = "Twelve people in four teams, and what each is carrying."
         fun load(name: String) = "$name's open points"
-        fun loadText(points: Int, open: Int) = "$points points across ${issues(open)}"
+        fun loadText(points: Int, open: Int) = if (open == 0) "Nothing open" else "$points points across ${issues(open)}"
         fun named(name: String) = "$name (you)"
         const val CLOSE = "Close profile"
         const val ROLE = "Role"

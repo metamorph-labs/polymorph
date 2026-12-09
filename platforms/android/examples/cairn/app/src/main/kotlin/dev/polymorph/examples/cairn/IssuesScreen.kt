@@ -223,21 +223,20 @@ fun IssuesRoute(app: Cairn) {
 private const val NO_VIEW = "all"
 
 private fun columns(state: TrackerState, today: java.time.LocalDate): List<PMDataTableColumn<Issue>> = listOf(
-    PMDataTableColumn(key = SortKey.Id.key, header = Words.Issues.COL_ID, value = { it.id }, sortable = true, width = PMDataTableColumnWidth.Sm),
     PMDataTableColumn(key = SortKey.Title.key, header = Words.Issues.COL_TITLE, value = { it.title }, sortable = true, width = PMDataTableColumnWidth.Fill),
-    PMDataTableColumn(key = SortKey.Status.key, header = Words.Issues.COL_STATUS, value = { Words.status(it.status) }, cell = { StatusBadge(it.status) }, sortable = true),
+    PMDataTableColumn(key = SortKey.Id.key, header = Words.Issues.COL_ID, value = { it.id }, width = PMDataTableColumnWidth.Sm),
+    PMDataTableColumn(key = SortKey.Status.key, header = Words.Issues.COL_STATUS, value = { Words.status(it.status) }, cell = { StatusBadge(it.status) }),
     PMDataTableColumn(key = SortKey.Priority.key, header = Words.Issues.COL_PRIORITY, value = { Words.priority(it.priority) }, cell = { PriorityBadge(it.priority) }, sortable = true, hideOrder = 2.0),
     PMDataTableColumn(
         key = SortKey.Assignee.key,
         header = Words.Issues.COL_ASSIGNEE,
         value = { state.person(it.assigneeId)?.name ?: Words.Person.UNASSIGNED },
-        sortable = true,
         hideOrder = 1.0,
     ),
     PMDataTableColumn(
         key = SortKey.Due.key,
         header = Words.Issues.COL_DUE,
-        value = { issue -> issue.due?.let { Words.day(it, today) } ?: "" },
+        value = { issue -> issue.due?.let { Words.day(it, today) } ?: Words.Issues.NO_DATE },
         sortable = true,
         hideOrder = 3.0,
     ),

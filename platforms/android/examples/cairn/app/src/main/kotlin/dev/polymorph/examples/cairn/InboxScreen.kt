@@ -120,17 +120,12 @@ fun InboxRoute(app: Cairn) {
                             val issue = state.issue(note.issueId)
                             PMListItem(
                                 title = Words.Inbox.line(actor, note.summary),
-                                description = issue?.let { "${it.id}: ${it.title}" } ?: Words.Inbox.GONE,
-                                meta = Words.whenAt(note.at, app.today),
+                                description = "${Words.whenAt(note.at, app.today)} · ${issue?.let { "${it.id}: ${it.title}" } ?: Words.Inbox.GONE}",
                                 current = note.id == shownId,
                                 onSelect = { choose(note) },
                                 leading = { PMAvatar(name = actor, size = PMControlSize.Sm) },
-                                trailing = {
-                                    if (!note.read) {
-                                        PMBadge(children = Words.Inbox.UNREAD, tone = PMBadgeTone.Accent, variant = PMBadgeVariant.Solid)
-                                    } else {
-                                        PMBadge(children = Words.Inbox.kind(note.kind), tone = PMBadgeTone.Neutral, variant = PMBadgeVariant.Outline)
-                                    }
+                                trailing = if (note.read) null else {
+                                    { PMBadge(children = Words.Inbox.UNREAD, tone = PMBadgeTone.Accent, variant = PMBadgeVariant.Solid) }
                                 },
                             )
                         }

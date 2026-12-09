@@ -11,9 +11,7 @@
       "ModePreference",
       "ModeSwitchMessages"
     ],
-    "./words": [
-      "SettingsWords"
-    ]
+    "./words": ["SettingsWords"]
   },
   "inputs": [
     {
@@ -23,6 +21,14 @@
     {
       "name": "description",
       "type": "string"
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
     },
     {
       "name": "words",
@@ -81,11 +87,11 @@
     },
     {
       "name": "densityOptions",
-      "type": "SegmentedControlOption[]"
+      "type": "(SelectOption | SelectOptionGroup)[]"
     },
     {
       "name": "onDensityChange",
-      "type": "(value: string) => void"
+      "type": "(value: string | null) => void"
     },
     {
       "name": "startPage",
@@ -181,6 +187,12 @@
       },
       "description": {
         "$": "description"
+      },
+      "backLabel": {
+        "$": "backLabel"
+      },
+      "onBack": {
+        "$": "onBack"
       }
     },
     "children": [
@@ -326,9 +338,9 @@
                 "$": "words.density"
               },
               "control": {
-                "component": "SegmentedControl",
+                "component": "Select",
                 "props": {
-                  "label": {
+                  "aria-label": {
                     "$": "words.density"
                   },
                   "options": {

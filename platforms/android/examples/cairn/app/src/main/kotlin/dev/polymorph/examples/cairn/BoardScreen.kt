@@ -25,6 +25,7 @@ import dev.polymorph.ui.PMGrid
 import dev.polymorph.ui.PMGridColumns
 import dev.polymorph.ui.PMHeading
 import dev.polymorph.ui.PMHeadingLevel
+import dev.polymorph.ui.PMHeadingSize
 import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMInline
 import dev.polymorph.ui.PMInlineAlign
@@ -95,10 +96,7 @@ fun BoardRoute(app: Cairn, projectId: String) {
                 val shown = if (finished) column.sortedByDescending { it.updatedAt }.take(FINISHED_SHOWN) else column
                 PMStack(gap = PMSpaceStep.S3) {
                     PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center, justify = PMInlineJustify.Between) {
-                        PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center) {
-                            StatusBadge(status)
-                            PMHeading(children = Words.issues(column.size), level = PMHeadingLevel.Level2)
-                        }
+                        PMHeading(children = Words.Board.column(Words.status(status), column.size), level = PMHeadingLevel.Level2, size = PMHeadingSize.Md)
                         if (status.open) {
                             PMButton(
                                 label = Words.Board.addTo(Words.status(status)),
