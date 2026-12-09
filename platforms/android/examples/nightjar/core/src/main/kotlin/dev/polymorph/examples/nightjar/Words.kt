@@ -536,6 +536,9 @@ object Words {
         const val STEP_WAITING = "Waiting"
         fun stepTakes(time: String) = "About $time"
         fun stepsLabel(name: String, version: String) = "Steps of the $name $version deploy"
+        const val MISSING_ACTION = "All deploys"
+        const val FAILED_TITLE = "This deploy’s record did not load"
+        const val WORKING = "Working"
     }
 
     object Incidents {
@@ -586,6 +589,7 @@ object Words {
         const val BACK = "Incidents"
         const val MISSING_TITLE = "No such incident"
         const val MISSING_BODY = "No incident has that number."
+        const val MISSING_ACTION = "All incidents"
         fun meta(commander: String, whenText: String) = "$commander commanding · started $whenText"
         fun lasted(time: String) = "Lasted $time"
         fun openFor(time: String) = "Open for $time"
@@ -667,6 +671,7 @@ object Words {
         const val BACK = "Alert rules"
         const val MISSING_TITLE = "No such rule"
         const val MISSING_BODY = "No alert rule has that address. It may have been deleted."
+        const val MISSING_ACTION = "All alert rules"
         const val NAME = "Name"
         const val NAME_PLACEHOLDER = "Rates error rate"
         const val SERVICE = "Service"
