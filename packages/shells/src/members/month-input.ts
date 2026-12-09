@@ -69,11 +69,10 @@ export default describeMember({
     typed: "''",
     // The value last reported or supplied, so an edit that changes nothing reports nothing.
     reported: `monthFieldValue(monthDraft(${SUPPLIED})) ?? ''`,
-    // What the field was drawn with, which a form's reset puts back.
-    first: 'value ?? defaultValue ?? null',
   },
-  // A form's reset writes the first month through `commit`, which reports it as a person's entry.
-  form: { on: 'field', reset: 'commit(monthDraft(first))' },
+  // A form's reset writes the month the field was drawn with through `commit`, which reports it
+  // as a person's entry.
+  form: { on: 'field', first: 'value ?? defaultValue ?? null', reset: 'commit(monthDraft(first))' },
   derived: {
     say: "messages ?? { empty: 'Empty' }",
     language: LANGUAGE,

@@ -140,9 +140,9 @@ let draft = $state(
 let typed = $state('')
 // svelte-ignore state_referenced_locally
 let reported = $state((value !== undefined ? value : defaultValue)?.toString() ?? '')
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state(value ?? defaultValue ?? null)
-let fieldsetDisabled = $state(false)
 let field = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const say = $derived(messages ?? { empty: 'Empty' })
@@ -309,12 +309,14 @@ onDestroy(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran = followForm(() => field, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      commit(timeDraft(first, fieldOptions))
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => field, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        commit(timeDraft(first, fieldOptions))
+      },
+    }))
   release4 = () => {
     ran()
   }

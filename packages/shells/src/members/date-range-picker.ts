@@ -179,14 +179,13 @@ export default describeMember({
     anchored: 'false',
     // Whether the open calendar was opened by a press on the field, which leaves focus there.
     pressed: 'false',
-    // What the field was drawn with, which a form's reset puts back.
-    first: 'value ?? defaultValue ?? null',
   },
   // A disabled fieldset is read from the field, never from the popup, which is drawn elsewhere
-  // in the document. A form's reset writes the first range through `report`, which reports it
-  // as a person's committed range.
+  // in the document. A form's reset writes the range the field was drawn with through `report`,
+  // which reports it as a person's committed range.
   form: {
     on: 'field',
+    first: 'value ?? defaultValue ?? null',
     reset:
       'report(dateFieldDraft(first?.start, fieldOptions), dateFieldDraft(first?.end, fieldOptions))',
   },

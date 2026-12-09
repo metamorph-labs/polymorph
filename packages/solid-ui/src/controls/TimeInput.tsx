@@ -111,8 +111,8 @@ export default function TimeInput(given: TimeInputProps): JSX.Element {
   const reported = createCell(
     (props.value !== undefined ? props.value : props.defaultValue)?.toString() ?? '',
   )
-  const first = createCell(props.value ?? props.defaultValue ?? null)
   const fieldsetDisabled = createCell(false)
+  const first = createCell(props.value ?? props.defaultValue ?? null)
   const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const say = createDerived(() => props.messages ?? { empty: 'Empty' })
   const language = createDerived(() => props.locale ?? browserLanguage.value ?? 'en-US')
@@ -310,12 +310,14 @@ export default function TimeInput(given: TimeInputProps): JSX.Element {
   let release4: (() => void) | undefined
   const effect4 = () => {
     release4?.()
-    const ran = followForm(() => field.value, {
-      disabled: (held: boolean) => (fieldsetDisabled.value = held),
-      reset: () => {
-        commit.value(timeDraft(first.value, fieldOptions.value))
-      },
-    })
+    const ran =
+      (first.value,
+      followForm(() => field.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          commit.value(timeDraft(first.value, fieldOptions.value))
+        },
+      }))
     release4 = () => {
       ran()
     }

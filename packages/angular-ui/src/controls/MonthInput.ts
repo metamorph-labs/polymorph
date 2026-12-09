@@ -256,8 +256,8 @@ export class MonthInput {
         monthDraft(this.$p.value !== undefined ? this.$p.value : this.$p.defaultValue),
       ) ?? '',
   )
-  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
   protected readonly field = elementRef<HTMLElement>()
   protected readonly isDisabled = derived(
     () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
@@ -671,12 +671,14 @@ export class MonthInput {
 
   private effect4(): void {
     this.release4?.()
-    const ran = followForm(() => this.field.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.commit.value(monthDraft(this.first.value))
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.field.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.commit.value(monthDraft(this.first.value))
+        },
+      }))
     this.release4 = () => {
       ran()
     }

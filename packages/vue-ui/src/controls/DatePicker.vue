@@ -133,8 +133,8 @@ const reported = ref(
   (props.value !== undefined ? props.value : props.defaultValue)?.toString() ?? '',
 )
 const pressed = ref(false)
-const first = ref(props.value ?? props.defaultValue ?? null)
 const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? null)
 const anchor = useTemplateRef<HTMLElement>('anchor')
 const field = useTemplateRef<HTMLElement>('field')
 const panel = useTemplateRef<HTMLElement>('panel')
@@ -463,12 +463,14 @@ onBeforeUnmount(() => release4?.())
 let release5: (() => void) | undefined
 const effect5 = () => {
   release5?.()
-  const ran = followForm(() => field.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      commit.value(dateFieldDraft(first.value, fieldOptions.value))
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => field.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        commit.value(dateFieldDraft(first.value, fieldOptions.value))
+      },
+    }))
   release5 = () => {
     ran()
   }

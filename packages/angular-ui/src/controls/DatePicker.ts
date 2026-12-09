@@ -382,8 +382,8 @@ export class DatePicker<
     () => (this.$p.value !== undefined ? this.$p.value : this.$p.defaultValue)?.toString() ?? '',
   )
   protected readonly pressed = cell(() => false)
-  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
   protected readonly anchor = elementRef<HTMLElement>()
   protected readonly field = elementRef<HTMLElement>()
   protected readonly panel = elementRef<HTMLElement>()
@@ -1164,12 +1164,14 @@ export class DatePicker<
 
   private effect5(): void {
     this.release5?.()
-    const ran = followForm(() => this.field.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.commit.value(dateFieldDraft(this.first.value, this.fieldOptions.value))
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.field.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.commit.value(dateFieldDraft(this.first.value, this.fieldOptions.value))
+        },
+      }))
     this.release5 = () => {
       ran()
     }

@@ -133,13 +133,15 @@ export default describeMember({
     reported: `(${SUPPLIED})?.toString() ?? ''`,
     // Whether the open calendar was opened by a press on the field, which leaves focus there.
     pressed: 'false',
-    // What the field was drawn with, which a form's reset puts back.
-    first: 'value ?? defaultValue ?? null',
   },
   // A disabled fieldset is read from the field, never from the popup, which is drawn elsewhere
-  // in the document. A form's reset writes the first date through `commit`, which reports it as
-  // a person's entry.
-  form: { on: 'field', reset: 'commit(dateFieldDraft(first, fieldOptions))' },
+  // in the document. A form's reset writes the date the field was drawn with through `commit`,
+  // which reports it as a person's entry.
+  form: {
+    on: 'field',
+    first: 'value ?? defaultValue ?? null',
+    reset: 'commit(dateFieldDraft(first, fieldOptions))',
+  },
   derived: {
     // `empty` is optional, so a host's messages written before it keep its English.
     say: "{ empty: 'Empty', ...(messages ?? { previousMonth: 'Previous month', nextMonth: 'Next month', showCalendar: 'Show calendar', clear: 'Clear', chooseDate: 'Choose a date' }) }",

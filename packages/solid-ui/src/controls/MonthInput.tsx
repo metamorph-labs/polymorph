@@ -102,8 +102,8 @@ export default function MonthInput(given: MonthInputProps): JSX.Element {
   const reported = createCell(
     monthFieldValue(monthDraft(props.value !== undefined ? props.value : props.defaultValue)) ?? '',
   )
-  const first = createCell(props.value ?? props.defaultValue ?? null)
   const fieldsetDisabled = createCell(false)
+  const first = createCell(props.value ?? props.defaultValue ?? null)
   const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const say = createDerived(() => props.messages ?? { empty: 'Empty' })
   const language = createDerived(() => props.locale ?? browserLanguage.value ?? 'en-US')
@@ -293,12 +293,14 @@ export default function MonthInput(given: MonthInputProps): JSX.Element {
   let release4: (() => void) | undefined
   const effect4 = () => {
     release4?.()
-    const ran = followForm(() => field.value, {
-      disabled: (held: boolean) => (fieldsetDisabled.value = held),
-      reset: () => {
-        commit.value(monthDraft(first.value))
-      },
-    })
+    const ran =
+      (first.value,
+      followForm(() => field.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          commit.value(monthDraft(first.value))
+        },
+      }))
     release4 = () => {
       ran()
     }

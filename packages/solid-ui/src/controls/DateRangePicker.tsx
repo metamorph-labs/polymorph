@@ -119,8 +119,7 @@ export interface DateRangePickerProps {
   presentation?: 'auto' | 'popover'
   size?: 'sm' | 'md' | 'lg'
   /**
-   * Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
-   * cannot carry two values.
+   * Two hidden inputs serialize ISO-8601, as DatePicker does, each end under its own name.
    */
   startName?: string
   /**
@@ -178,8 +177,8 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
     )
     const anchored = createCell(false)
     const pressed = createCell(false)
-    const first = createCell(props.value ?? props.defaultValue ?? null)
     const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? null)
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const say = createDerived(() => ({
       empty: 'Empty',
@@ -665,15 +664,17 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
     let release5: (() => void) | undefined
     const effect5 = () => {
       release5?.()
-      const ran = followForm(() => field.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          report.value(
-            dateFieldDraft(first.value?.start, fieldOptions.value),
-            dateFieldDraft(first.value?.end, fieldOptions.value),
-          )
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => field.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            report.value(
+              dateFieldDraft(first.value?.start, fieldOptions.value),
+              dateFieldDraft(first.value?.end, fieldOptions.value),
+            )
+          },
+        }))
       release5 = () => {
         ran()
       }

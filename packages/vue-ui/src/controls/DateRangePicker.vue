@@ -106,8 +106,7 @@ export interface DateRangePickerProps {
   presentation?: 'auto' | 'popover'
   size?: 'sm' | 'md' | 'lg'
   /**
-   * Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
-   * cannot carry two values.
+   * Two hidden inputs serialize ISO-8601, as DatePicker does, each end under its own name.
    */
   startName?: string
   /**
@@ -156,8 +155,8 @@ const reported = ref(
 )
 const anchored = ref(false)
 const pressed = ref(false)
-const first = ref(props.value ?? props.defaultValue ?? null)
 const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? null)
 const anchor = useTemplateRef<HTMLElement>('anchor')
 const field = useTemplateRef<HTMLElement>('field')
 const panel = useTemplateRef<HTMLElement>('panel')
@@ -615,15 +614,17 @@ onBeforeUnmount(() => release4?.())
 let release5: (() => void) | undefined
 const effect5 = () => {
   release5?.()
-  const ran = followForm(() => field.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      report.value(
-        dateFieldDraft(first.value?.start, fieldOptions.value),
-        dateFieldDraft(first.value?.end, fieldOptions.value),
-      )
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => field.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        report.value(
+          dateFieldDraft(first.value?.start, fieldOptions.value),
+          dateFieldDraft(first.value?.end, fieldOptions.value),
+        )
+      },
+    }))
   release5 = () => {
     ran()
   }

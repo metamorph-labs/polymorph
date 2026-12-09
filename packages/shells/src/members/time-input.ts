@@ -69,11 +69,14 @@ export default describeMember({
     typed: "''",
     // The value last reported or supplied, as text, so an edit that changes nothing reports nothing.
     reported: `(${SUPPLIED})?.toString() ?? ''`,
-    // What the field was drawn with, which a form's reset puts back.
-    first: 'value ?? defaultValue ?? null',
   },
-  // A form's reset writes the first time through `commit`, which reports it as a person's entry.
-  form: { on: 'field', reset: 'commit(timeDraft(first, fieldOptions))' },
+  // A form's reset writes the time the field was drawn with through `commit`, which reports it
+  // as a person's entry.
+  form: {
+    on: 'field',
+    first: 'value ?? defaultValue ?? null',
+    reset: 'commit(timeDraft(first, fieldOptions))',
+  },
   derived: {
     say: "messages ?? { empty: 'Empty' }",
     language: LANGUAGE,

@@ -54,11 +54,14 @@ export default describeMember({
     typed: "''",
     // The value last reported or supplied: what the hidden field posts and a commit compares with.
     reported: `(${SUPPLIED}) as number | null`,
-    // What the field was drawn with, which a form's reset puts back.
-    first: 'value ?? defaultValue ?? null',
   },
-  // A form's reset commits the first seconds, which reports them as a person's commit.
-  form: { on: 'field', reset: 'commit(durationDraft(first, fieldOptions))' },
+  // A form's reset commits the seconds the field was drawn with, which reports them as a
+  // person's commit.
+  form: {
+    on: 'field',
+    first: 'value ?? defaultValue ?? null',
+    reset: 'commit(durationDraft(first, fieldOptions))',
+  },
   derived: {
     language: LANGUAGE,
     fieldOptions: options('language'),

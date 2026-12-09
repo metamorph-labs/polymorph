@@ -128,8 +128,7 @@ export interface DateRangePickerProps {
   presentation?: 'auto' | 'popover'
   size?: 'sm' | 'md' | 'lg'
   /**
-   * Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
-   * cannot carry two values.
+   * Two hidden inputs serialize ISO-8601, as DatePicker does, each end under its own name.
    */
   startName?: string
   /**
@@ -407,8 +406,7 @@ export class DateRangePicker {
     transform: (value: DateRangePickerProps['size']) => (value === undefined ? 'md' : value),
   })
   /**
-   * Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
-   * cannot carry two values.
+   * Two hidden inputs serialize ISO-8601, as DatePicker does, each end under its own name.
    */
   readonly startName = input<DateRangePickerProps['startName']>(undefined)
   /**
@@ -472,8 +470,8 @@ export class DateRangePicker {
   )
   protected readonly anchored = cell(() => false)
   protected readonly pressed = cell(() => false)
-  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
   protected readonly anchor = elementRef<HTMLElement>()
   protected readonly field = elementRef<HTMLElement>()
   protected readonly panel = elementRef<HTMLElement>()
@@ -1605,15 +1603,17 @@ export class DateRangePicker {
 
   private effect5(): void {
     this.release5?.()
-    const ran = followForm(() => this.field.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.report.value(
-          dateFieldDraft(this.first.value?.start, this.fieldOptions.value),
-          dateFieldDraft(this.first.value?.end, this.fieldOptions.value),
-        )
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.field.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.report.value(
+            dateFieldDraft(this.first.value?.start, this.fieldOptions.value),
+            dateFieldDraft(this.first.value?.end, this.fieldOptions.value),
+          )
+        },
+      }))
     this.release5 = () => {
       ran()
     }

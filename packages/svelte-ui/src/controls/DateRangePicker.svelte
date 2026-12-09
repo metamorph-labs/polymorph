@@ -113,8 +113,7 @@ export interface DateRangePickerProps {
   presentation?: 'auto' | 'popover'
   size?: 'sm' | 'md' | 'lg'
   /**
-   * Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
-   * cannot carry two values.
+   * Two hidden inputs serialize ISO-8601, as DatePicker does, each end under its own name.
    */
   startName?: string
   /**
@@ -206,9 +205,9 @@ let reported = $state(
 )
 let anchored = $state(false)
 let pressed = $state(false)
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state(value ?? defaultValue ?? null)
-let fieldsetDisabled = $state(false)
 let anchor = $state<HTMLElement | null>(null)
 let field = $state<HTMLElement | null>(null)
 let panel = $state<HTMLElement | null>(null)
@@ -613,12 +612,14 @@ onDestroy(() => release4?.())
 let release5: (() => void) | undefined
 const effect5 = () => {
   release5?.()
-  const ran = followForm(() => field, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      report(dateFieldDraft(first?.start, fieldOptions), dateFieldDraft(first?.end, fieldOptions))
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => field, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        report(dateFieldDraft(first?.start, fieldOptions), dateFieldDraft(first?.end, fieldOptions))
+      },
+    }))
   release5 = () => {
     ran()
   }

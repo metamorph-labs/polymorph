@@ -155,8 +155,8 @@ export default function DatePicker(given: DatePickerProps): JSX.Element {
       (props.value !== undefined ? props.value : props.defaultValue)?.toString() ?? '',
     )
     const pressed = createCell(false)
-    const first = createCell(props.value ?? props.defaultValue ?? null)
     const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? null)
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const say = createDerived(() => ({
       empty: 'Empty',
@@ -511,12 +511,14 @@ export default function DatePicker(given: DatePickerProps): JSX.Element {
     let release5: (() => void) | undefined
     const effect5 = () => {
       release5?.()
-      const ran = followForm(() => field.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          commit.value(dateFieldDraft(first.value, fieldOptions.value))
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => field.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            commit.value(dateFieldDraft(first.value, fieldOptions.value))
+          },
+        }))
       release5 = () => {
         ran()
       }

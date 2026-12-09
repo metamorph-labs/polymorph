@@ -91,8 +91,8 @@ const typed = ref('')
 const reported = ref(
   monthFieldValue(monthDraft(props.value !== undefined ? props.value : props.defaultValue)) ?? '',
 )
-const first = ref(props.value ?? props.defaultValue ?? null)
 const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? null)
 const field = useTemplateRef<HTMLElement>('field')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const say = computed(() => props.messages ?? { empty: 'Empty' })
@@ -274,12 +274,14 @@ onBeforeUnmount(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran = followForm(() => field.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      commit.value(monthDraft(first.value))
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => field.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        commit.value(monthDraft(first.value))
+      },
+    }))
   release4 = () => {
     ran()
   }

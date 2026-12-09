@@ -114,8 +114,8 @@ export default function DurationInput(given: DurationInputProps): JSX.Element {
   const reported = createCell(
     (props.value !== undefined ? props.value : (props.defaultValue ?? null)) as number | null,
   )
-  const first = createCell(props.value ?? props.defaultValue ?? null)
   const fieldsetDisabled = createCell(false)
+  const first = createCell(props.value ?? props.defaultValue ?? null)
   const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const language = createDerived(() => props.locale ?? browserLanguage.value ?? 'en-US')
   const fieldOptions = createDerived(() => ({
@@ -273,12 +273,14 @@ export default function DurationInput(given: DurationInputProps): JSX.Element {
   let release4: (() => void) | undefined
   const effect4 = () => {
     release4?.()
-    const ran = followForm(() => field.value, {
-      disabled: (held: boolean) => (fieldsetDisabled.value = held),
-      reset: () => {
-        commit.value(durationDraft(first.value, fieldOptions.value))
-      },
-    })
+    const ran =
+      (first.value,
+      followForm(() => field.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          commit.value(durationDraft(first.value, fieldOptions.value))
+        },
+      }))
     release4 = () => {
       ran()
     }
