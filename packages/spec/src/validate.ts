@@ -642,6 +642,7 @@ export function validateSpec(
       // The grid is the member's. A part has no variant × tone cell of its own.
       if (known.component && known.part === undefined) {
         checkGrid(known.component, props, path, faults)
+        checkPairs(element.component, props, path, faults)
       }
       checkIcons(registry, props, path, faults)
       if (element.children !== undefined && !known.props.has('children')) {
@@ -1813,6 +1814,37 @@ function scalarMatches(part: string, value: unknown): boolean {
 
 /* -------------------------------------------------------------------------- */
 /* The grid                                                                   */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Props a member reads only together. Image's `width` and `height` give the
+ * picture's ratio as a pair, and one without the other is ignored on every
+ * platform (`image.md`), so a spec that gives one would draw a picture at a
+ * size its author did not ask for.
+ */
+const READ_TOGETHER: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
+  Image: [['width', 'height']],
+}
+
+function checkPairs(
+  component: string,
+  props: Record<string, unknown>,
+  path: string,
+  faults: SpecFault[],
+): void {
+  for (const [one, other] of READ_TOGETHER[component] ?? []) {
+    const given = [one, other].filter((name) => name in props)
+    if (given.length !== 1) continue
+    const missing = given[0] === one ? other : one
+    faults.push({
+      path: `${path}.props.${given[0]}`,
+      message:
+        `\`${component}\` reads \`${one}\` and \`${other}\` together and ignores one alone — ` +
+        `give \`${missing}\` too, or neither`,
+    })
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 
 /**

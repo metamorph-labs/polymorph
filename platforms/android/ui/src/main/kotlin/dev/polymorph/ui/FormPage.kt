@@ -84,7 +84,7 @@ object PMFormPage : PMFormPageRendering {
                             .fillMaxWidth()
                             .alpha(if (loading) 0f else 1f)
                             .then(if (loading) Modifier.clearAndSetSemantics {} else Modifier),
-                        verticalArrangement = Arrangement.spacedBy(space.s6),
+                        verticalArrangement = Arrangement.spacedBy(pmPageGutter),
                     ) {
                         CompositionLocalProvider(LocalPMEnabled provides !loading) { props.children() }
                     }

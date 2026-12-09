@@ -350,6 +350,44 @@ class BehaviourTest {
     }
 
     /**
+     * List (`list.md`, "A row wraps"): on a phone, a meta too long to leave the
+     * title its measure beside it goes to a line of its own under the title, at
+     * the row's end, and the title keeps the width of the row beside its leading
+     * mark. A short meta stays beside the title.
+     */
+    @Test
+    fun aListItemsLongMetaMovesUnderItsTitle() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(360.dp)) {
+                    PMList(label = "Reports") {
+                        PMListItem(
+                            href = "#weekly",
+                            leading = { PMIcon(name = PMIconRole.Add) },
+                            meta = "Trend · Product health · Changed Dec 7, 2026",
+                            title = "Weekly active users",
+                        )
+                        PMListItem(href = "#churn", meta = "Dec 7", title = "Churned accounts")
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        fun bounds(text: String) = onNode(hasText(text), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val title = bounds("Weekly active users")
+        val meta = bounds("Trend · Product health · Changed Dec 7, 2026")
+        val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        onNode(hasText("Weekly active users"), useUnmergedTree = true).fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        assertEquals(1, layouts.single().lineCount, "the title is broken over lines beside a long meta")
+        assertTrue(meta.top >= title.bottom, "the long meta is beside the title, not under it")
+        assertTrue(meta.right > 300f, "the long meta's line does not stand at the row's end")
+        val short = bounds("Churned accounts")
+        val date = bounds("Dec 7")
+        assertTrue(date.top < short.bottom && date.left > short.right, "the short meta left the title's line")
+    }
+
+    /**
      * Timeline (`timeline.md`): a press on an event with an `href` runs
      * `onSelect` and then follows the `href`, to `onNavigate` or through the
      * URI handler; an event with `onSelect` alone is a Button, selected while
@@ -2742,6 +2780,64 @@ class BehaviourTest {
         waitForIdle()
         onAllNodes(hasText("TOTAL"), useUnmergedTree = true).assertCountEquals(INVOICES.size)
         onAllNodes(hasText("DUE"), useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    /**
+     * ChatThread (`chat-thread.md`): an empty state taller than the thread scrolls, as the
+     * turns do, so its last action is reached rather than cut off.
+     */
+    @Test
+    fun aChatThreadsTallEmptyStateScrolls() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(360.dp).height(160.dp)) {
+                    PMChatThread(
+                        empty = {
+                            PMEmptyState(
+                                action = { PMButton(label = "Ask about the field notes") },
+                                description = "Fern reads your sources and answers with citations. ".repeat(4),
+                                title = "Ask Fern anything",
+                            )
+                        },
+                        label = "Conversation",
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNode(hasScrollAction()).assertExists("the empty slot does not scroll")
+        onNode(button("Ask about the field notes")).performScrollTo().assertIsDisplayed()
+    }
+
+    /**
+     * A DataTable's list form keeps its text `space.4` from the table's edge, as a table's
+     * cells do, so the text is clear of the panel's rounded corner.
+     */
+    @Test
+    fun aDataTablesListInsetsItsText() = runComposeUiTest {
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalPMDataTableLayout provides PMDataTableLayout.List) {
+                    PMDataTable(
+                        columns = listOf(
+                            PMDataTableColumn<Invoice>("name", "Invoice", { it.name }),
+                            PMDataTableColumn("total", "Total", { it.total }),
+                        ),
+                        data = INVOICES,
+                        emptyState = PMEmptyStateProps(title = "No invoices"),
+                        getRowId = { it.id },
+                        label = "Invoices",
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        val table = onNode(member("DataTable")).fetchSemanticsNode().boundsInRoot
+        val title = onAllNodes(hasText(INVOICES.first().name), useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot
+        val term = onAllNodes(hasText("TOTAL"), useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot
+        val edge = Harness.passes.first().theme.defaultDensity.spacing.s4.value
+        assertEquals(edge, title.left - table.left, "the title's inset")
+        assertEquals(edge, term.left - table.left, "the term's inset")
     }
 
     /**

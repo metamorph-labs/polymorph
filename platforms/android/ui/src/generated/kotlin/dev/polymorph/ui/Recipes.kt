@@ -875,6 +875,12 @@ object PMRecipe {
     const val sliderTrackWidth: Int = 2
 
     /**
+     * The width a List item's text asks for beside its meta and trailing part, never more than
+     * three fifths of the row. In multiples of `space.10`: 2, from `structure/list.module.css`.
+     */
+    const val listItemTextMeasure: Int = 2
+
+    /**
      * The scale a Slider's thumb grows to while it is dragged. 1.12, from
      * `controls/slider.module.css`.
      */

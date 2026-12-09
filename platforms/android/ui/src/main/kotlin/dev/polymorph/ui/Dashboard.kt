@@ -71,7 +71,7 @@ object PMDashboard : PMDashboardRendering {
                     if (stats.isNotEmpty()) {
                         PMGridLayout(
                             ceiling = stats.size,
-                            gap = space.s6,
+                            gap = pmPageGutter,
                             align = PMCrossAlign.Stretch,
                             floor = 2,
                             least = leastTrack(stats),
@@ -83,7 +83,7 @@ object PMDashboard : PMDashboardRendering {
                 }
                 PMLoadStatus.Loading -> {
                     val count = maxOf(stats.size, LEAST_STATS)
-                    PMGridLayout(ceiling = count, gap = space.s6, align = PMCrossAlign.Stretch, floor = 2) {
+                    PMGridLayout(ceiling = count, gap = pmPageGutter, align = PMCrossAlign.Stretch, floor = 2) {
                         repeat(count) {
                             PMCard {
                                 Column(verticalArrangement = Arrangement.spacedBy(space.s2)) {
@@ -129,14 +129,14 @@ object PMDashboard : PMDashboardRendering {
     /** The primary region and the secondary one at 2 to 1, or the primary alone. */
     @Composable
     private fun Regions(primary: PMContent, secondary: PMContent?) {
-        val space = PM.theme.defaultDensity.spacing
+        val gutter = pmPageGutter
         val column: @Composable (PMContent) -> Unit = { content ->
-            Column(verticalArrangement = Arrangement.spacedBy(space.s6)) { content() }
+            Column(verticalArrangement = Arrangement.spacedBy(gutter)) { content() }
         }
         if (secondary == null) {
             column(primary)
         } else {
-            PMPageRegions(gap = space.s6, main = { column(primary) }, side = { column(secondary) }, weights = PRIMARY to SECONDARY)
+            PMPageRegions(gap = gutter, main = { column(primary) }, side = { column(secondary) }, weights = PRIMARY to SECONDARY)
         }
     }
 

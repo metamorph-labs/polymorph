@@ -11,7 +11,8 @@
 // the bottom edge over the control duration, enter only. A thread with no
 // turns draws the app's `empty` slot, centred in the box: `children` is null,
 // or the slot composes no turn, which the column of turns reports as it
-// measures them. This member writes no empty text of its own.
+// measures them. The empty slot scrolls as the turns do, so one taller than
+// the box is read from its start. This member writes no empty text of its own.
 //
 // Follow is two observations, as on the web, with no scheduler: where the
 // reader is against the end, and how far the content reaches. While the reader
@@ -55,6 +56,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -203,7 +205,7 @@ object PMChatThread : PMChatThreadRendering {
         ) {
             val children = props.children
             if (children == null) {
-                Box(Modifier.fillMaxSize().padding(space.s5), contentAlignment = Alignment.Center) { props.empty?.invoke() }
+                EmptySlot(props.empty)
             } else {
                 Column(
                     Modifier
@@ -223,14 +225,32 @@ object PMChatThread : PMChatThreadRendering {
                     }
                 }
                 // A slot that composes no turn draws the app's empty state, as no slot does.
-                if (turns == 0) {
-                    Box(Modifier.fillMaxSize().padding(space.s5), contentAlignment = Alignment.Center) { props.empty?.invoke() }
-                }
+                if (turns == 0) EmptySlot(props.empty)
                 if (detached && overlay == null) Box(Modifier.align(Alignment.BottomCenter)) { jump() }
             }
         }
         // The thread starts at its end.
         LaunchedEffect(Unit) { scroll.scrollTo(scroll.maxValue) }
+    }
+}
+
+/**
+ * The app's empty state, centred in the thread and `space.5` inside it. It
+ * scrolls as the turns do, so an empty state taller than the thread, at a large
+ * font or over the keyboard, is read from its start and its prompts are
+ * reached.
+ */
+@Composable
+private fun EmptySlot(empty: (@Composable () -> Unit)?) {
+    val space = PM.theme.defaultDensity.spacing
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val viewport = if (constraints.hasBoundedHeight) maxHeight else 0.dp
+        Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+            Box(
+                Modifier.fillMaxWidth().heightIn(min = viewport).padding(space.s5),
+                contentAlignment = Alignment.Center,
+            ) { empty?.invoke() }
+        }
     }
 }
 
