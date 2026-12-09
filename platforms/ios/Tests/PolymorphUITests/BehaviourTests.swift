@@ -3327,7 +3327,16 @@
         settle()
       }
 
-      func close() { window.close() }
+      /// Closes the window and takes down what it presents, as an app's
+      /// window going away does, so a member's sheet disappears with it.
+      func close() {
+        if let sheet = window.attachedSheet {
+          window.endSheet(sheet)
+          sheet.close()
+        }
+        window.close()
+        window.contentView = nil
+      }
 
       /// A few turns of the run loop, in which SwiftUI lays out, publishes its
       /// accessibility nodes, runs its tasks and moves focus.
