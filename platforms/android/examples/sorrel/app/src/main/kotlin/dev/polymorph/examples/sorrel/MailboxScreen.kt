@@ -38,6 +38,7 @@ import dev.polymorph.ui.PMInlineJustify
 import dev.polymorph.ui.PMList
 import dev.polymorph.ui.PMListItem
 import dev.polymorph.ui.PMListPage
+import dev.polymorph.ui.PMListPageBody
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMMenu
 import dev.polymorph.ui.PMMenuEntry
@@ -127,6 +128,9 @@ fun MailboxRoute(app: Sorrel, view: View) {
         },
         refreshing = refreshing,
         refreshLabel = Words.Rows.REFRESH,
+        // A bare body: the panel draws its shadow as one picture the size of the list, which a
+        // long mailbox makes larger than a canvas can draw (findings.md).
+        body = PMListPageBody.Bare,
         filters = {
             if (selecting) {
                 SelectionBar(app, selection, conversations.map { it.id }.toSet())
@@ -221,7 +225,7 @@ private fun ConversationRow(
     PMContextMenu(entries = entries) {
         PMListItem(
             title = people,
-            description = listOf(subject, Mailbox.snippet(conversation)).filter(String::isNotBlank).joinToString(" — "),
+            description = clip(listOf(marks.take(2).joinToString(" · "), subject, Mailbox.snippet(conversation)).filter(String::isNotBlank).joinToString(" — ")),
             meta = app.store.whenText.row(Mailbox.latestAt(conversation), now),
             onSelect = { if (selecting) app.store.toggle(conversation.id) else app.openThread(conversation.id) },
             current = ticked,
@@ -236,31 +240,25 @@ private fun ConversationRow(
                     PMAvatar(name = face?.name ?: people, size = PMControlSize.Md)
                 }
             },
+            // The trailing part is measured before the title, so it stays one short row of marks.
             trailing = {
-                PMStack(gap = PMSpaceStep.S1) {
-                    PMInline(gap = PMSpaceStep.S1, align = PMInlineAlign.Center, justify = PMInlineJustify.End) {
-                        if (unread) PMBadge(Words.Rows.UNREAD, tone = PMBadgeTone.Accent, dot = true)
-                        if (conversation.starred) PMIcon(PMIconRole.Favorite, size = PMControlSize.Sm, label = Words.Rows.STARRED)
-                        if (Mailbox.hasAttachments(conversation)) PMIcon(PMIconRole.Attach, size = PMControlSize.Sm, label = Words.Rows.ATTACHMENT)
-                        if (!selecting) {
-                            PMMenu(
-                                trigger = {
-                                    PMButton(
-                                        label = Words.Rows.more(subject),
-                                        icon = PMIconRole.Overflow,
-                                        iconOnly = true,
-                                        size = PMControlSize.Sm,
-                                        appearance = PMButtonAppearance.GhostNeutral,
-                                    )
-                                },
-                                items = entries,
-                            )
-                        }
-                    }
-                    if (marks.isNotEmpty()) {
-                        PMInline(gap = PMSpaceStep.S1, justify = PMInlineJustify.End, wrap = true) {
-                            marks.take(2).forEach { PMBadge(it, tone = PMBadgeTone.Neutral) }
-                        }
+                PMInline(gap = PMSpaceStep.S1, align = PMInlineAlign.Center) {
+                    if (unread) PMBadge(Words.Rows.UNREAD, tone = PMBadgeTone.Accent, dot = true)
+                    if (conversation.starred) PMIcon(PMIconRole.Favorite, size = PMControlSize.Sm, label = Words.Rows.STARRED)
+                    if (Mailbox.hasAttachments(conversation)) PMIcon(PMIconRole.Attach, size = PMControlSize.Sm, label = Words.Rows.ATTACHMENT)
+                    if (!selecting) {
+                        PMMenu(
+                            trigger = {
+                                PMButton(
+                                    label = Words.Rows.more(subject),
+                                    icon = PMIconRole.Overflow,
+                                    iconOnly = true,
+                                    size = PMControlSize.Sm,
+                                    appearance = PMButtonAppearance.GhostNeutral,
+                                )
+                            },
+                            items = entries,
+                        )
                     }
                 }
             },
@@ -286,7 +284,7 @@ private fun DraftRow(app: Sorrel, draft: Draft, now: Long) {
     PMContextMenu(entries = listOf(discard)) {
         PMListItem(
             title = to,
-            description = listOf(subject, draft.text.replace(Regex("\\s+"), " ").trim().take(DRAFT_LINE)).filter(String::isNotBlank).joinToString(" — "),
+            description = clip(listOf(subject, draft.text.replace(Regex("\\s+"), " ").trim()).filter(String::isNotBlank).joinToString(" — ")),
             meta = app.store.whenText.row(draft.savedAt, now),
             onSelect = { app.openDraft(draft.id) },
             leading = { PMAvatar(name = draft.to.firstOrNull()?.name ?: Words.Rows.DRAFT, size = PMControlSize.Md) },
@@ -311,5 +309,9 @@ private fun DraftRow(app: Sorrel, draft: Draft, now: Long) {
     }
 }
 
+/** A row's description at most this long, about two lines on a phone, so a list scans by row. */
+private const val ROW_TEXT = 96
+
+private fun clip(text: String): String = if (text.length <= ROW_TEXT) text else text.take(ROW_TEXT - 1).trimEnd() + "…"
+
 private const val REFRESH_MS = 700L
-private const val DRAFT_LINE = 80
