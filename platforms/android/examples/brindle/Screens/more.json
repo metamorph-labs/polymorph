@@ -76,7 +76,8 @@
             "$": "words.title"
           }
         }
-      }
+      },
+      "body": "bare"
     },
     "children": [
       {

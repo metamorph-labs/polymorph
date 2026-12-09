@@ -11,6 +11,8 @@ import dev.polymorph.ui.PMAvatar
 import dev.polymorph.ui.PMControlSize
 import dev.polymorph.ui.PMEmptyStateProps
 import dev.polymorph.ui.PMFilterBar
+import dev.polymorph.ui.PMFilterBarFold
+import dev.polymorph.ui.PMFilterBarMessages
 import dev.polymorph.ui.PMFilterResultCount
 import dev.polymorph.ui.PMList
 import dev.polymorph.ui.PMListItem
@@ -29,6 +31,8 @@ data class PeopleModel(
     val emptyState: PMEmptyStateProps,
     val isFiltered: Boolean,
     val resultCount: PMFilterResultCount,
+    /** The filter bar's words: its clear control, its fold control and its count. */
+    val filterMessages: PMFilterBarMessages,
     val query: String,
     val team: String,
     val teamOptions: List<PMSelectOptionEntry>,
@@ -75,6 +79,8 @@ fun PeopleScreen(model: PeopleModel, actions: PeopleActions) {
                     )
                 },
                 resultCount = model.resultCount,
+                fold = PMFilterBarFold.Narrow,
+                messages = model.filterMessages,
             ) {
                 PMSelect(
                     options = model.teamOptions,

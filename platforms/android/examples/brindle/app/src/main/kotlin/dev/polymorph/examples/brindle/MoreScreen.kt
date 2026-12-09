@@ -17,6 +17,7 @@ import dev.polymorph.ui.PMInline
 import dev.polymorph.ui.PMList
 import dev.polymorph.ui.PMListItem
 import dev.polymorph.ui.PMListPage
+import dev.polymorph.ui.PMListPageBody
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
@@ -61,6 +62,7 @@ fun MoreScreen(model: MoreModel, actions: MoreActions) {
         title = model.words.title,
         emptyState = PMEmptyStateProps(title = model.words.title),
         description = model.words.description,
+        body = PMListPageBody.Bare,
     ) {
         PMStack(gap = PMSpaceStep.S6) {
             PMList(label = model.words.list) {

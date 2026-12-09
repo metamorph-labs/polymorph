@@ -61,6 +61,12 @@ object Words {
         const val SOMEONE = "Someone who left"
     }
 
+    /** The words of every filter bar: its clear control and the control its filters fold behind. */
+    object Filters {
+        const val CLEAR = "Clear the filters"
+        const val FILTERS = "Filters"
+    }
+
     object Load {
         const val FAILED = "This did not load. That is usually a moment’s trouble, so try once more."
         const val RETRY = "Try again"
@@ -390,6 +396,7 @@ object Words {
         const val NONE_TITLE = "Pick a version"
         const val NONE_BODY = "Choose a version to see what changed in it."
         fun by(name: String, when_: String) = "$name, $when_"
+        fun line(name: String, note: String) = "$name: $note"
         const val COMPARE = "Compare with"
         fun compareOption(number: Int, note: String) = "Version $number: $note"
         const val NOTHING_BEFORE = "Nothing (the whole page)"
@@ -504,6 +511,7 @@ object Words {
         const val ANY_TEAM = "Every team"
         const val LIST = "Everyone"
         fun wrote(count: Int) = if (count == 0) "Has not written a page yet" else "Wrote in ${plural(count, "page")}"
+        fun shown(shown: Int, total: Int) = if (shown == total) plural(total, "person", "people") else "$shown of ${plural(total, "person", "people")}"
         const val EMPTY_TITLE = "Nobody by that name"
         const val EMPTY_BODY = "Try a first name, a role or a team."
         const val MISSING_TITLE = "Nobody here"

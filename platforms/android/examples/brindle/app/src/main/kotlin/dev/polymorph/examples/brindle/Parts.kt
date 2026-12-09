@@ -16,6 +16,7 @@ import dev.polymorph.ui.PMButtonAppearance
 import dev.polymorph.ui.PMCalendarDate
 import dev.polymorph.ui.PMCitationSource
 import dev.polymorph.ui.PMEmptyStateProps
+import dev.polymorph.ui.PMFilterBarMessages
 import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMImageLoader
 import dev.polymorph.ui.PMJSONMember
@@ -73,6 +74,13 @@ fun iconOf(name: String): PMIconRole = PMIconRole.entries.firstOrNull { it.value
 
 /** A source as Citation and SourceList take it. */
 fun Source.citation(): PMCitationSource = PMCitationSource(title = title, domain = origin, snippet = snippet, href = href)
+
+/** A filter bar's words, with the count said in the screen's own words. */
+fun filterWords(count: (shown: Int, total: Int) -> String): PMFilterBarMessages = PMFilterBarMessages(
+    clear = Words.Filters.CLEAR,
+    filters = Words.Filters.FILTERS,
+    resultCount = { count(it.shown.toInt(), (it.total ?: it.shown).toInt()) },
+)
 
 object Options {
     fun spaces(state: WikiState): List<PMSelectOptionEntry> = state.spaces.map { option(it.id, it.name) }

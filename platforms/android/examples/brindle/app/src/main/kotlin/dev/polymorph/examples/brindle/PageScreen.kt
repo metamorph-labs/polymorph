@@ -33,7 +33,6 @@ import dev.polymorph.ui.PMBreadcrumbs
 import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMButtonAppearance
 import dev.polymorph.ui.PMButtonCount
-import dev.polymorph.ui.PMCitation
 import dev.polymorph.ui.PMCollapsible
 import dev.polymorph.ui.PMControlSize
 import dev.polymorph.ui.PMCopyButton
@@ -134,7 +133,8 @@ fun PageRoute(app: Brindle, pageId: String, version: Int?) {
                 PMBreadcrumbs(
                     label = Words.Page.BREADCRUMBS,
                     items = listOfNotNull(space?.let { PMBreadcrumbItem(label = it.name, onSelect = { app.router.open(Destination.SpaceDetail(it.id)) }) }) +
-                        ancestors.map { PMBreadcrumbItem(label = it.title, onSelect = { app.openPage(it.id) }) },
+                        ancestors.map { PMBreadcrumbItem(label = it.title, onSelect = { app.openPage(it.id) }) } +
+                        PMBreadcrumbItem(label = title),
                 )
                 PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center, wrap = true) {
                     if (!page.live) PMBadge(children = Words.Page.ARCHIVED, tone = PMBadgeTone.Warning)
@@ -258,7 +258,6 @@ fun PageRoute(app: Brindle, pageId: String, version: Int?) {
                     state = state,
                     pageId = pageId,
                     body = body,
-                    sources = page.sources,
                     contents = prefs.showContents,
                     size = if (prefs.textSize == TextSize.Smaller) PMRichTextContentSize.Sm else null,
                     annotations = if (shown == null) open.map { it.id }.filter { it in anchors } else emptyList(),
@@ -372,7 +371,6 @@ fun PageBody(
     state: WikiState,
     pageId: String,
     body: kotlinx.serialization.json.JsonObject,
-    sources: List<Source>,
     contents: Boolean,
     size: PMRichTextContentSize? = null,
     annotations: List<String> = emptyList(),
@@ -398,7 +396,7 @@ fun PageBody(
             }
         }
     }
-    val entity: @Composable (PMRichTextEntity) -> Unit = { found -> Entity(app, state, sources, found) }
+    val entity: @Composable (PMRichTextEntity) -> Unit = { found -> Entity(app, state, found) }
     CompositionLocalProvider(LocalUriHandler provides handler) {
         PMStack(gap = PMSpaceStep.S5) {
             if (contents && outline.size >= 3) {
@@ -464,24 +462,15 @@ fun PageBody(
     }
 }
 
-/** A mention opens the person; a citation is its numbered mark with its source. */
+/**
+ * A mention opens the person. A citation is left to the member's token, `[1]`, with the
+ * sources listed under the page: Citation drawn in a line of RichTextContent sits half a touch
+ * target above its sentence, over the line before (findings.md).
+ */
 @Composable
-private fun Entity(app: Brindle, state: WikiState, sources: List<Source>, entity: PMRichTextEntity) {
-    when (entity.kind) {
-        "cite" -> {
-            val index = sources.indexOfFirst { it.id == entity.id }
-            if (index >= 0) {
-                PMCitation(index = (index + 1).toDouble(), source = sources[index].citation(), onNavigate = app::follow)
-            } else {
-                PMText { Text(entity.label) }
-            }
-        }
-        "person" -> if (state.person(entity.id) != null) {
-            PMLink(children = entity.label, href = "/people/${entity.id}", onNavigate = app::follow)
-        } else {
-            PMText { Text(entity.label) }
-        }
-        else -> PMText { Text(entity.label) }
+private fun Entity(app: Brindle, state: WikiState, entity: PMRichTextEntity) {
+    if (entity.kind == "person" && state.person(entity.id) != null) {
+        PMLink(children = entity.label, href = "/people/${entity.id}", onNavigate = app::follow)
     }
 }
 

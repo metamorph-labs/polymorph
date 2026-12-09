@@ -70,12 +70,10 @@ fun HistoryRoute(app: Brindle, pageId: String) {
         list = {
             PMList(label = Words.History.LIST) {
                 page.versions.reversed().forEach { item ->
-                    val (added, removed) = Logic.changesOf(page, item.number)
                     PMListItem(
                         title = Words.History.version(item.number) + if (item.number == page.latest) " · " + Words.History.CURRENT else "",
-                        description = item.note,
-                        meta = Words.History.by(state.nameOf(item.by), Words.ago(item.at, app.now)) +
-                            if (item.number == 1) "" else " · +$added −$removed",
+                        description = Words.History.line(state.nameOf(item.by), item.note),
+                        meta = Words.ago(item.at, app.now),
                         current = item.number == picked,
                         onSelect = { app.versionShown.value = item.number },
                     )

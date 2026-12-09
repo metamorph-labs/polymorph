@@ -15,6 +15,7 @@ import dev.polymorph.ui.PMChoiceValue
 import dev.polymorph.ui.PMControlSize
 import dev.polymorph.ui.PMEmptyStateProps
 import dev.polymorph.ui.PMFilterBar
+import dev.polymorph.ui.PMFilterBarFold
 import dev.polymorph.ui.PMFilterResultCount
 import dev.polymorph.ui.PMHeading
 import dev.polymorph.ui.PMHeadingLevel
@@ -81,6 +82,8 @@ fun SearchRoute(app: Brindle) {
                 isFiltered = query.filtered || query.sort != SortBy.Relevance,
                 onClear = { set(Query(text = query.text)) },
                 resultCount = if (searching) PMFilterResultCount(shown = hits.size.toDouble()) else null,
+                fold = PMFilterBarFold.Narrow,
+                messages = filterWords { shown, _ -> Words.Search.found(shown, query.text.trim()) },
             ) {
                 PMSelect(
                     options = listOf(option(ANY_FILTER, Words.Search.ANY_SPACE)) + state.spaces.map { option(it.id, it.name) },
@@ -123,7 +126,6 @@ fun SearchRoute(app: Brindle) {
             Start(account.recentSearches) { set(Query(text = it)) }
         } else {
             PMStack(gap = PMSpaceStep.S4) {
-                PMText(size = PMTextSize.Sm, tone = PMTextTone.Secondary) { Text(Words.Search.found(hits.size, query.text.trim())) }
                 val terms = Logic.terms(query.text)
                 paged.items.forEach { hit ->
                     val page = hit.page

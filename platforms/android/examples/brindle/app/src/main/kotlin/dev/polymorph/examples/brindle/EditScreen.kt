@@ -185,7 +185,7 @@ fun EditRoute(app: Brindle, pageId: String?) {
                 if (Doc.isEmpty(preview)) {
                     PMText(tone = PMTextTone.Secondary) { Text(Words.Edit.PREVIEW_EMPTY) }
                 } else {
-                    PageBody(app = app, state = state, pageId = pageId ?: NEW_DRAFT, body = preview, sources = sources, contents = false)
+                    PageBody(app = app, state = state, pageId = pageId ?: NEW_DRAFT, body = preview, contents = false)
                 }
             }
         }

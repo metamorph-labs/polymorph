@@ -8,7 +8,8 @@
       "EmptyStateProps",
       "SelectOption",
       "SelectOptionGroup",
-      "FilterResultCount"
+      "FilterResultCount",
+      "FilterBarMessages"
     ],
     "./rows": ["PersonRow", "PeopleWords"]
   },
@@ -45,6 +46,11 @@
     {
       "name": "resultCount",
       "type": "FilterResultCount"
+    },
+    {
+      "name": "filterMessages",
+      "type": "FilterBarMessages",
+      "doc": "The filter bar's words: its clear control, its fold control and its count."
     },
     {
       "name": "query",
@@ -107,6 +113,10 @@
           },
           "resultCount": {
             "$": "resultCount"
+          },
+          "fold": "narrow",
+          "messages": {
+            "$": "filterMessages"
           },
           "search": {
             "component": "SearchInput",
