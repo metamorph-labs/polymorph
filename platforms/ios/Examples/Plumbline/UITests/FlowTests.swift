@@ -65,10 +65,13 @@ final class FlowTests: XCTestCase {
     app.buttons.matching(starting("Fjordline Cargo")).firstMatch.waited().tap()
     let name = app.textFields["Deal name"].firstMatch
     name.tap()
-    name.typeText("Yard pilot")
-    let value = app.textFields["Value"].firstMatch
-    value.tap()
-    value.typeText("25000")
+    name.typeText("Yard pilot\n")
+    sleep(1)
+    dump(app, "new-deal-named")
+    // NumberInput's box takes the tap and focuses its line.
+    app.otherElements.matching(NSPredicate(format: "identifier BEGINSWITH 'member:NumberInput'"))
+      .firstMatch.tap()
+    app.typeText("25000")
     dump(app, "new-deal-filled")
     app.buttons["Create deal"].firstMatch.tap()
     app.staticTexts["Fjordline Cargo: Yard pilot"].firstMatch.waited()
