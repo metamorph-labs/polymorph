@@ -6,6 +6,7 @@
 package dev.polymorph.examples.fernlight
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +58,7 @@ fun AlbumRoute(app: Fernlight, albumId: String) {
     var removing by rememberSaveable { mutableStateOf(false) }
     val pictures = if (heldEmpty(app)) emptyList() else state.picturesIn(album.id)
     val cover = state.coverOf(album)
+    val wide = LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
     PMDetailPage(
         loadStatus = loadStatus(app, "albums"),
         onRetry = { app.loads.retry("albums") },
@@ -65,7 +67,8 @@ fun AlbumRoute(app: Fernlight, albumId: String) {
         onBack = { app.router.back() },
         onRefresh = app::refresh,
         refreshing = refreshing,
-        media = cover?.let { { PMImage(src = Pictures.src(it, full = true), alt = it.alt, aspectRatio = 16.0 / 9.0, fit = PMImageFit.Cover) } },
+        // A window wider than it is tall gets a banner, so the cover leaves the album's name above the fold.
+        media = cover?.let { { PMImage(src = Pictures.src(it, full = true), alt = it.alt, aspectRatio = if (wide) 3.0 else 16.0 / 9.0, fit = PMImageFit.Cover) } },
         meta = {
             PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center, wrap = true) {
                 PMBadge(Words.Albums.count(pictures.size), tone = PMBadgeTone.Neutral)
