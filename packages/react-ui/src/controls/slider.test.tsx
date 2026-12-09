@@ -374,6 +374,42 @@ describe('the form', () => {
     )
     expect([...new FormData(unnamed as HTMLFormElement).keys()]).toEqual([])
   })
+
+  it('puts the first value back on a reset, once, and leaves focus where it is', async () => {
+    const onChange = vi.fn()
+    const onCommit = vi.fn()
+    const form = mount(
+      <form>
+        <button type="button">Elsewhere</button>
+        <Slider
+          defaultValue={40}
+          name="volume"
+          onChange={onChange}
+          onCommit={onCommit}
+          aria-label="Volume"
+        />
+      </form>,
+    ) as HTMLFormElement
+    thumb().focus()
+    await userEvent.keyboard('{ArrowRight}')
+    await vi.waitFor(() => expect(posted(form)).toEqual(['41']))
+    const elsewhere = screen.getByRole('button', { name: 'Elsewhere' })
+    elsewhere.focus()
+    onChange.mockClear()
+    onCommit.mockClear()
+
+    form.reset()
+    await vi.waitFor(() => expect(posted(form)).toEqual(['40']))
+    expect(onChange.mock.calls).toEqual([[40]])
+    expect(onCommit.mock.calls).toEqual([[40]])
+    expect(document.activeElement).toBe(elsewhere)
+
+    // A reset of a slider that holds its first value reports nothing.
+    form.reset()
+    await new Promise((settle) => setTimeout(settle, 50))
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(document.activeElement).toBe(elsewhere)
+  })
 })
 
 describe('an agent', () => {

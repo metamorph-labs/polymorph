@@ -1,7 +1,7 @@
 'use client'
 
 import * as SliderPrimitive from '@radix-ui/react-slider'
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 
 import {
   type ControlKind,
@@ -122,9 +122,25 @@ export function Slider(props: SliderProps) {
   )
   const thumbs = asThumbs(props.value) ?? mirror
 
-  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). Radix puts the
-  // first value back when the form resets, through `onValueChange`.
-  const disabled = useFormControl(rootRef) || disabledProp
+  /*
+   * Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+   * value the slider was drawn with (`useFormControl`): `onChange` and then `onCommit`, as an
+   * agent's set reports, and only when the value differs.
+   *
+   * Radix's own reset is turned off. It reports a change on every reset, whether or not the
+   * value moved, and it moves focus to the thumb. Radix finds its form by the id in `form`, so
+   * an id that names no element leaves it with no form to follow. The slider posts through its
+   * own hidden inputs below, and Radix's take that id and no name, so they post nothing.
+   */
+  const noForm = `${useId()}-no-form`
+  const [first] = useState(thumbs)
+  const disabled =
+    useFormControl(rootRef, () => {
+      if (first.join() === thumbs.join()) return
+      setMirror(first)
+      report(first, 'onChange')
+      report(first, 'onCommit')
+    }) || disabledProp
 
   const [dragging, setDragging] = useState(false)
   /**
@@ -233,6 +249,7 @@ export function Slider(props: SliderProps) {
           report(next, 'onChange')
         }}
         onValueCommit={(next) => report(next, 'onCommit')}
+        form={noForm}
         min={min}
         max={max}
         step={step}
