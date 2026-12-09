@@ -106,6 +106,10 @@ enum Audit {
     Known(
       kind: .hitRegion,
       label: "Value|Final value|Tobias Lindqvist|Amara Nwosu|Caleb Whitford|Hannah Brooks|Jordan Pike|Kenji Watanabe|Liang Zhao|Inês Carvalho"),
+    // A chart with no data draws its empty sentence as one element named by the chart's label,
+    // with no action (`PMChartFrame`); the audit measures it as a control. The forecast's month
+    // chart is the one chart a held empty state leaves on screen with its frame.
+    Known(kind: .hitRegion, label: "The forecast for each month of the quarter"),
   ]
 
   @MainActor

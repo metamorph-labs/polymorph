@@ -133,7 +133,8 @@ private struct DealPage: View {
 
   private var steps: some View {
     let open = deal.isOpen
-    let index = open ? Stage.open.firstIndex(of: deal.stage) ?? 0 : Stage.open.count
+    // A closed deal has every step behind it: Stepper completes each step before `activeIndex`.
+    let index = open ? Stage.open.firstIndex(of: deal.stage) ?? 0 : Stage.open.count + 1
     let select: @MainActor (Double) -> Void = { picked in
       let at = Int(picked)
       if at < Stage.open.count {

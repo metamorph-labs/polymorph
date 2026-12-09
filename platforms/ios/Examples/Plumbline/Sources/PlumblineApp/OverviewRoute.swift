@@ -82,12 +82,14 @@ struct OverviewRoute: View {
     let range = app.range
     let done = Periods.elapsed(range, today: today)
     let before = Periods.previous(range, period.preset)
-    let now = Metrics.headline(state.deals, done)
-    let then = Metrics.headline(state.deals, Periods.matching(range, before: before, today: today))
-    let target = Periods.quota(state.reps.reduce(0) { $0 + $1.quota }, over: range, period.preset)
+    // A held empty state draws the screen as a company with no deals would see it.
     let held = app.forced == .empty
+    let deals = held ? [] : state.deals
+    let now = Metrics.headline(deals, done)
+    let then = Metrics.headline(deals, Periods.matching(range, before: before, today: today))
+    let target = Periods.quota(state.reps.reduce(0) { $0 + $1.quota }, over: range, period.preset)
     let quiet =
-      held || (now.won + now.lost == 0 && !state.deals.contains { range.contains($0.created) })
+      held || (now.won + now.lost == 0 && !deals.contains { range.contains($0.created) })
     let beforeName = Words.Period.before(period.preset)
 
     func stat(_ label: String, _ value: String, _ change: Double?, _ primary: String) -> PMStatProps {
@@ -127,23 +129,23 @@ struct OverviewRoute: View {
     ]
 
     let trend = Metrics.revenueTrend(
-      state.deals, range, before: period.compare ? before : nil, today: today)
+      deals, range, before: period.compare ? before : nil, today: today)
     var series = [PMChartSeries(key: "revenue", label: Words.Overview.trendSeries)]
     if period.compare {
       series.append(PMChartSeries(key: "before", label: Words.Overview.trendBefore, slot: .slot3))
     }
     let gap = abs(target - now.revenue)
 
-    let stages = Metrics.byStage(state.deals.filter(\.isOpen))
-    let conversion = Metrics.conversion(state.deals, done)
+    let stages = Metrics.byStage(deals.filter(\.isOpen))
+    let conversion = Metrics.conversion(deals, done)
     let funnelNames = Stage.open.map(Words.stage) + [Words.stage(.won)]
-    let reps = Metrics.repRows(state.deals, reps: state.reps, done)
+    let reps = Metrics.repRows(deals, reps: state.reps, done)
       .sorted { $0.revenue > $1.revenue }
-    let regions = Metrics.byRegion(state.deals, accounts: state.accounts, done)
+    let regions = Metrics.byRegion(deals, accounts: state.accounts, done)
     let wonTotal = regions.reduce(0) { $0 + $1.1 }
     let needs = Metrics.attention(
-      state.deals, state.activities, today: today, stalledDays: state.settings.stalledDays)
-    let wins = Metrics.won(state.deals, in: done)
+      deals, state.activities, today: today, stalledDays: state.settings.stalledDays)
+    let wins = Metrics.won(deals, in: done)
       .sorted { $0.close != $1.close ? $0.close > $1.close : $0.value > $1.value }
       .prefix(Self.winsShown)
     let passed = min(1, Double(done.days) / Double(max(range.days, 1)))

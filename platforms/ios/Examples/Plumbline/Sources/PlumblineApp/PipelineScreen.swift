@@ -22,7 +22,7 @@ struct PipelineScreen: View {
   var body: some View {
     let state = app.state
     let view = state.pipeline
-    let open = state.deals.filter(\.isOpen)
+    let open = app.forced == .empty ? [] : state.deals.filter(\.isOpen)
     let filtered = app.forced == .empty ? [] : Queries.pipeline(state, today: app.today)
     let sorted = Queries.sorted(filtered, state, by: sort, ascending: ascending)
     PMListPage(
