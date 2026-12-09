@@ -89,17 +89,15 @@ fun PlansRoute(app: Fennel) {
                     )
                 }
             }
-            PMInline {
-                PMSegmentedControl(
-                    label = Words.Plans.PERIOD,
-                    value = period.id,
-                    onChange = { value -> Period.of(value)?.let { period = it } },
-                    options = listOf(
-                        PMSegmentedControlOption(Period.Monthly.id, Words.Plans.MONTHLY),
-                        PMSegmentedControlOption(Period.Yearly.id, Words.Plans.YEARLY),
-                    ),
-                )
-            }
+            PMSegmentedControl(
+                label = Words.Plans.PERIOD,
+                value = period.id,
+                onChange = { value -> Period.of(value)?.let { period = it } },
+                options = listOf(
+                    PMSegmentedControlOption(Period.Monthly.id, Words.Plans.MONTHLY),
+                    PMSegmentedControlOption(Period.Yearly.id, Words.Plans.YEARLY),
+                ),
+            )
             PMPricingTable(
                 label = Words.Welcome.PLANS_LABEL,
                 excludedLabel = Words.Welcome.EXCLUDED,

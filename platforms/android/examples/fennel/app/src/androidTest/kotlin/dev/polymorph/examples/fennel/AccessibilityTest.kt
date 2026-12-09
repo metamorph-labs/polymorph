@@ -6,6 +6,7 @@
 package dev.polymorph.examples.fennel
 
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -160,7 +161,8 @@ class AccessibilityTest {
         fields[0].performTextInput("Ana Lima")
         fields[1].performTextInput("ana@lima.example")
         fields[2].performTextInput("Ferry-Lantern-58")
-        rule.onNode(hasText(Words.SignUp.TERMS), true).performScrollTo().performClick()
+        // The terms box is the last toggle: the password field's show button comes first.
+        rule.onAllNodes(isToggleable(), true).onLast().performScrollTo().performClick()
         rule.onNode(hasText(Words.SignUp.SUBMIT), true).performScrollTo().performClick()
         rule.waitUntil(WAIT_MILLIS) { app.router.entry.value.last() == Entry.Verify }
         val code = app.store.state.value.pending!!.code

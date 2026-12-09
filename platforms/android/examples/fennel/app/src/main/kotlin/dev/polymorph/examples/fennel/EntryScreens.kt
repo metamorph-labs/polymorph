@@ -152,15 +152,12 @@ fun SignUpRoute(app: Fennel) {
             PMInput(value = email, onChange = { email = it }, type = PMInputType.Email, autoComplete = "email", invalid = faults[Store.Field.Email] != null)
         }
         PasswordField(Words.SignUp.PASSWORD, password, { password = it }, faults[Store.Field.Password])
-        PMStack(gap = PMSpaceStep.S2) {
+        PMFormField(label = Words.SignUp.TERMS, description = Words.SignUp.TERMS_NOTE, required = true, error = faults[Store.Field.Terms], id = "signup-terms") {
             PMCheckbox(
-                label = Words.SignUp.TERMS,
                 checked = if (terms) PMCheckedState.Checked else PMCheckedState.Unchecked,
                 onCheckedChange = { terms = it == PMCheckedState.Checked },
                 invalid = faults[Store.Field.Terms] != null,
             )
-            faults[Store.Field.Terms]?.let { PMText(it, size = PMTextSize.Sm) }
-            PMText(Words.SignUp.TERMS_NOTE, size = PMTextSize.Sm, tone = PMTextTone.Secondary)
         }
         PMStack(gap = PMSpaceStep.S3) {
             PMButton(label = Words.SignUp.SUBMIT, appearance = PMButtonAppearance.SolidAccent, type = PMButtonType.Submit, loading = working)

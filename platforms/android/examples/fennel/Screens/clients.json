@@ -4,14 +4,8 @@
   "purpose": "Every client by name, each with what is owed and six months of invoicing, searched by name, contact or city, fifteen to a page.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "EmptyStateProps",
-      "FilterResultCount"
-    ],
-    "./rows": [
-      "ClientRow",
-      "ClientsWords"
-    ]
+    "@polymorph/react-ui": ["EmptyStateProps", "FilterResultCount"],
+    "./rows": ["ClientRow", "ClientsWords"]
   },
   "inputs": [
     {
@@ -196,9 +190,7 @@
                     },
                     "onSelect": {
                       "$": "onOpen",
-                      "with": [
-                        "row.id"
-                      ]
+                      "with": ["row.id"]
                     },
                     "leading": {
                       "component": "Avatar",

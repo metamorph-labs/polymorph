@@ -5,6 +5,7 @@
 
 package dev.polymorph.examples.fennel
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -157,11 +158,22 @@ fun SetupRoute(app: Fennel) {
         app.notify(Words.Toasts.SETUP_LATER)
     }
 
+    // The system Back goes to the step before, as the page's Back does.
+    BackHandler(enabled = step > 0) {
+        submitted = false
+        step -= 1
+    }
+
     PMFormPage(
         loadStatus = PMLoadStatus.Ready,
         title = Words.Setup.TITLE,
         description = Words.Setup.DESCRIPTION,
         onSubmit = submit,
+        backLabel = if (step > 0) Words.Setup.BACK else null,
+        onBack = if (step > 0) ({
+            submitted = false
+            step -= 1
+        }) else null,
         leadingAction = { PMButton(label = Words.Setup.LATER, appearance = PMButtonAppearance.GhostNeutral, onClick = later) },
         actions = {
             PMButton(label = if (step == Store.SETUP_LAST) Words.Setup.FINISH else Words.Setup.NEXT, appearance = PMButtonAppearance.SolidAccent, type = PMButtonType.Submit)
@@ -173,17 +185,6 @@ fun SetupRoute(app: Fennel) {
                         app.store.reachStep(step + 1)
                         submitted = false
                         step += 1
-                    },
-                )
-            }
-            if (step > 0) {
-                PMButton(
-                    label = Words.Setup.BACK,
-                    appearance = PMButtonAppearance.GhostNeutral,
-                    icon = PMIconRole.Back,
-                    onClick = {
-                        submitted = false
-                        step -= 1
                     },
                 )
             }
@@ -303,17 +304,15 @@ fun SetupRoute(app: Fennel) {
                 else -> PMCard(title = Words.Setup.PLAN_TITLE) {
                     PMStack(gap = PMSpaceStep.S5) {
                         PMText(Words.Setup.PLAN_LEDE, tone = PMTextTone.Secondary)
-                        PMInline {
-                            PMSegmentedControl(
-                                label = Words.Setup.PERIOD,
-                                value = period.id,
-                                onChange = { value -> Period.of(value)?.let { period = it } },
-                                options = listOf(
-                                    PMSegmentedControlOption(Period.Monthly.id, Words.Setup.MONTHLY),
-                                    PMSegmentedControlOption(Period.Yearly.id, Words.Setup.YEARLY),
-                                ),
-                            )
-                        }
+                        PMSegmentedControl(
+                            label = Words.Setup.PERIOD,
+                            value = period.id,
+                            onChange = { value -> Period.of(value)?.let { period = it } },
+                            options = listOf(
+                                PMSegmentedControlOption(Period.Monthly.id, Words.Setup.MONTHLY),
+                                PMSegmentedControlOption(Period.Yearly.id, Words.Setup.YEARLY),
+                            ),
+                        )
                         PMChoiceCard(
                             label = Words.Setup.PLAN,
                             value = plan.id,
@@ -417,14 +416,12 @@ fun CheckoutScreen(app: Fennel, plan: PlanId, period: Period, onDone: () -> Unit
                     PMDescriptionListItem(Words.Checkout.RENEWS) { PMText(Dates.day(first)) },
                 ),
             )
-            PMStack(gap = PMSpaceStep.S2) {
+            PMFormField(label = Words.Checkout.AGREE, required = true, error = if (submitted && !agreed) Words.Checkout.AGREE_MISSING else null) {
                 PMCheckbox(
-                    label = Words.Checkout.AGREE,
                     checked = if (agreed) PMCheckedState.Checked else PMCheckedState.Unchecked,
                     onCheckedChange = { agreed = it == PMCheckedState.Checked },
                     invalid = submitted && !agreed,
                 )
-                if (submitted && !agreed) PMText(Words.Checkout.AGREE_MISSING, size = PMTextSize.Sm)
             }
         }
     }

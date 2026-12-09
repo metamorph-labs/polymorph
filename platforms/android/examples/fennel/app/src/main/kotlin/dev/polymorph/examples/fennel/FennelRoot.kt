@@ -107,6 +107,9 @@ private fun Density(density: Density, content: @Composable () -> Unit) {
     if (value == null) content() else PMDensityScope(value = value) { content() }
 }
 
+/** How long a notice with an action stays. */
+private const val UNDO_MILLIS = 8_000.0
+
 /** The notice the app shows once, over the page and above the frame's bar. */
 @Composable
 private fun Notice(app: Fennel) {
@@ -121,6 +124,8 @@ private fun Notice(app: Fennel) {
                     act()
                 }
             },
+            // An undo lasts a few seconds, as the delete dialogs say, rather than staying until dismissed.
+            durationMs = if (it.action != null) UNDO_MILLIS else null,
             onDismiss = app::clearNotice,
         )
     }

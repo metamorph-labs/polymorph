@@ -10,9 +10,7 @@
       "ModePreference",
       "ModeSwitchMessages"
     ],
-    "./rows": [
-      "AccountWords"
-    ]
+    "./rows": ["AccountWords"]
   },
   "inputs": [
     {

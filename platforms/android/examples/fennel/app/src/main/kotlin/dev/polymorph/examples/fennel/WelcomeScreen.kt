@@ -128,17 +128,15 @@ fun WelcomeRoute(app: Fennel) {
             PMStack(gap = PMSpaceStep.S4) {
                 PMHeading(Words.Welcome.PRICES, level = PMHeadingLevel.Level2)
                 PMText(Words.Welcome.PRICES_LEDE, tone = PMTextTone.Secondary)
-                PMInline {
-                    PMSegmentedControl(
-                        label = Words.Welcome.PERIOD,
-                        value = period.id,
-                        onChange = { value -> Period.of(value)?.let(app.store::setPeriod) },
-                        options = listOf(
-                            PMSegmentedControlOption(Period.Monthly.id, Words.Welcome.MONTHLY),
-                            PMSegmentedControlOption(Period.Yearly.id, Words.Welcome.YEARLY),
-                        ),
-                    )
-                }
+                PMSegmentedControl(
+                    label = Words.Welcome.PERIOD,
+                    value = period.id,
+                    onChange = { value -> Period.of(value)?.let(app.store::setPeriod) },
+                    options = listOf(
+                        PMSegmentedControlOption(Period.Monthly.id, Words.Welcome.MONTHLY),
+                        PMSegmentedControlOption(Period.Yearly.id, Words.Welcome.YEARLY),
+                    ),
+                )
                 PMPricingTable(
                     label = Words.Welcome.PLANS_LABEL,
                     excludedLabel = Words.Welcome.EXCLUDED,

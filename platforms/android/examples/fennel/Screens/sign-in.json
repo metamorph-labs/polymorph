@@ -4,9 +4,7 @@
   "purpose": "Fennel's sign-in: an email address and a password, the stand-in Google, Marta's account for a visitor who is just looking, and the way to put the demo back.",
   "platform": "android",
   "types": {
-    "./rows": [
-      "SignInWords"
-    ]
+    "./rows": ["SignInWords"]
   },
   "inputs": [
     {

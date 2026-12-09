@@ -10,10 +10,7 @@
       "SelectOptionGroup",
       "FilterResultCount"
     ],
-    "./rows": [
-      "InvoiceRow",
-      "InvoicesWords"
-    ]
+    "./rows": ["InvoiceRow", "InvoicesWords"]
   },
   "inputs": [
     {
@@ -258,9 +255,7 @@
                     },
                     "onSelect": {
                       "$": "onOpen",
-                      "with": [
-                        "row.id"
-                      ]
+                      "with": ["row.id"]
                     },
                     "trailing": {
                       "component": "Badge",

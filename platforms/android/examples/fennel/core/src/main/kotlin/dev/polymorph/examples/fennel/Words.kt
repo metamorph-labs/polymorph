@@ -60,10 +60,10 @@ object Words {
         const val NUMBERS = "In numbers"
         const val QUOTES = "From people who use it"
         const val PRICES = "Prices"
-        const val PRICES_LEDE = "Start on Starter for nothing. Paid plans begin with 30 days at no charge, and no card."
+        const val PRICES_LEDE = "Start on Starter for nothing. Paid plans begin with 30 days at no charge, and no card. Yearly billing gives two months free."
         const val PERIOD = "Billing period"
         const val MONTHLY = "Monthly"
-        const val YEARLY = "Yearly, two months free"
+        const val YEARLY = "Yearly"
         const val PLANS_LABEL = "Plans"
         const val EXCLUDED = "Not included"
         const val QUESTIONS = "Questions"
@@ -214,7 +214,7 @@ object Words {
         const val NEXT = "Save and continue"
         const val FINISH = "Finish setup"
         const val LATER = "Finish later"
-        const val SKIP = "Skip this step"
+        const val SKIP = "Skip"
         fun summary(count: Int) = "This step cannot be saved yet: ${plural(count, "thing")} to fix"
 
         const val YOU_TITLE = "About you"
@@ -270,11 +270,11 @@ object Words {
         fun seats(name: String, seats: Int) = "$name has ${plural(seats, "seat")}. An accountant’s seat is free and not counted."
 
         const val PLAN_TITLE = "Pick a plan"
-        const val PLAN_LEDE = "Start on any of them. Paid plans begin with 30 days at no charge."
+        const val PLAN_LEDE = "Start on any of them. Paid plans begin with 30 days at no charge, and yearly billing gives two months free."
         const val PLAN = "Plan"
         const val PERIOD = "Billing period"
         const val MONTHLY = "Monthly"
-        const val YEARLY = "Yearly, two months free"
+        const val YEARLY = "Yearly"
         val DESCRIBE = mapOf(
             PlanId.Free to "5 invoices a month, 3 clients. Free for as long as you like.",
             PlanId.Solo to "No limits, reminders, recurring invoices, tax summary.",
