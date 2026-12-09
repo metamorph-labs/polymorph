@@ -9,7 +9,11 @@
   },
   "inputs": [
     { "name": "words", "type": "MoreWords", "doc": "The screen's words, from `Words.More`." },
-    { "name": "pages", "type": "MorePage[]", "doc": "The pages the role may open, each with what it is for." },
+    {
+      "name": "pages",
+      "type": "MorePage[]",
+      "doc": "The pages the role may open, each with what it is for."
+    },
     { "name": "onOpen", "type": "(page: string) => void" }
   ],
   "root": {
