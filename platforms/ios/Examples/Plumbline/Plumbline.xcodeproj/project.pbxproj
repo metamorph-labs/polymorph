@@ -1,0 +1,353 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+		F4A200000000000000000001 /* PolymorphUI in Frameworks */ = {isa = PBXBuildFile; productRef = F4A200000000000000000002 /* PolymorphUI */; };
+		F4A200000000000000000003 /* PolymorphTokens in Frameworks */ = {isa = PBXBuildFile; productRef = F4A200000000000000000004 /* PolymorphTokens */; };
+
+		F4A200000000000000000005 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F4A200000000000000000006 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F4A200000000000000000007;
+			remoteInfo = Plumbline;
+		};
+
+		F4A200000000000000000008 /* Plumbline.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Plumbline.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F4A200000000000000000009 /* PlumblineUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PlumblineUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+
+		F4A20000000000000000000A /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		F4A20000000000000000000B /* Sources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		F4A20000000000000000000C /* Resources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		F4A20000000000000000000D /* UITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+
+		F4A20000000000000000000E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F4A200000000000000000001 /* PolymorphUI in Frameworks */,
+				F4A200000000000000000003 /* PolymorphTokens in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F4A20000000000000000000F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		F4A200000000000000000010 = {
+			isa = PBXGroup;
+			children = (
+				F4A20000000000000000000A /* App */,
+				F4A20000000000000000000B /* Sources */,
+				F4A20000000000000000000C /* Resources */,
+				F4A20000000000000000000D /* UITests */,
+				F4A200000000000000000011 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F4A200000000000000000011 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F4A200000000000000000008 /* Plumbline.app */,
+				F4A200000000000000000009 /* PlumblineUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+
+		F4A200000000000000000007 /* Plumbline */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F4A200000000000000000012;
+			buildPhases = (
+				F4A200000000000000000013 /* Sources */,
+				F4A20000000000000000000E /* Frameworks */,
+				F4A200000000000000000014 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F4A200000000000000000024 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F4A20000000000000000000A /* App */,
+				F4A20000000000000000000B /* Sources */,
+				F4A20000000000000000000C /* Resources */,
+			);
+			name = Plumbline;
+			packageProductDependencies = (
+				F4A200000000000000000002 /* PolymorphUI */,
+				F4A200000000000000000004 /* PolymorphTokens */,
+			);
+			productName = Plumbline;
+			productReference = F4A200000000000000000008 /* Plumbline.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F4A200000000000000000015 /* PlumblineUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F4A200000000000000000016;
+			buildPhases = (
+				F4A200000000000000000017 /* Sources */,
+				F4A20000000000000000000F /* Frameworks */,
+				F4A200000000000000000018 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F4A200000000000000000019 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F4A20000000000000000000D /* UITests */,
+			);
+			name = PlumblineUITests;
+			productName = PlumblineUITests;
+			productReference = F4A200000000000000000009 /* PlumblineUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+
+		F4A200000000000000000006 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2650;
+				TargetAttributes = {
+					F4A200000000000000000015 = {
+						TestTargetID = F4A200000000000000000007;
+					};
+				};
+			};
+			buildConfigurationList = F4A20000000000000000001A;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = F4A200000000000000000010;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F4A20000000000000000001B /* XCLocalSwiftPackageReference "../.." */,
+				F4A200000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F4A200000000000000000011 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F4A200000000000000000007 /* Plumbline */,
+				F4A200000000000000000015 /* PlumblineUITests */,
+			);
+		};
+
+		F4A200000000000000000014 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F4A200000000000000000013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F4A200000000000000000018 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F4A200000000000000000017 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		F4A200000000000000000019 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F4A200000000000000000007 /* Plumbline */;
+			targetProxy = F4A200000000000000000005 /* PBXContainerItemProxy */;
+		};
+		F4A200000000000000000024 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = F4A200000000000000000023 /* plugin:PolymorphLint */;
+		};
+
+		F4A20000000000000000001C /* project:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				ENABLE_TESTABILITY = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+			};
+			name = Debug;
+		};
+		F4A20000000000000000001D /* project:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		F4A20000000000000000001E /* app:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Plumbline;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.plumbline;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		F4A20000000000000000001F /* app:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Plumbline;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.plumbline;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		F4A200000000000000000020 /* uit:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.plumbline.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Plumbline;
+			};
+			name = Debug;
+		};
+		F4A200000000000000000021 /* uit:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.plumbline.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Plumbline;
+			};
+			name = Release;
+		};
+
+		F4A20000000000000000001A /* Build configuration list for PBXProject "Plumbline" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F4A20000000000000000001C /* Debug */,
+				F4A20000000000000000001D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F4A200000000000000000012 /* Build configuration list for PBXNativeTarget "Plumbline" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F4A20000000000000000001E /* Debug */,
+				F4A20000000000000000001F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F4A200000000000000000016 /* Build configuration list for PBXNativeTarget "PlumblineUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F4A200000000000000000020 /* Debug */,
+				F4A200000000000000000021 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		F4A20000000000000000001B /* XCLocalSwiftPackageReference "../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+		F4A200000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Lint;
+		};
+
+		F4A200000000000000000002 /* PolymorphUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F4A20000000000000000001B /* XCLocalSwiftPackageReference "../.." */;
+			productName = PolymorphUI;
+		};
+		F4A200000000000000000004 /* PolymorphTokens */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F4A20000000000000000001B /* XCLocalSwiftPackageReference "../.." */;
+			productName = PolymorphTokens;
+		};
+		F4A200000000000000000023 /* plugin:PolymorphLint */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F4A200000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */;
+			productName = "plugin:PolymorphLint";
+		};
+	};
+	rootObject = F4A200000000000000000006 /* Project object */;
+}
