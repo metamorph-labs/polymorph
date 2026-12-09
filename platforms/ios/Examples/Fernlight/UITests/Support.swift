@@ -107,6 +107,9 @@ enum Audit {
     // NumberInput publishes its text field at the height of its text, inside the 44-point box
     // that takes the press.
     Known(kind: .hitRegion, label: "Episode number"),
+    // The audit reads Toast's one-word message "Starred." as not readable words. It is the
+    // web's message, and VoiceOver reads it as written.
+    Known(kind: .sufficientElementDescription, label: "Starred\\."),
   ]
 
   @MainActor

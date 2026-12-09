@@ -55,11 +55,11 @@ final class FlowTests: XCTestCase {
     app.descendants(matching: .any).matching(starting("6 pictures")).firstMatch.waited()
     Output.shoot("flow-library-sea")
     dump(app, "library-sea")
-    app.buttons.matching(starting("Dune sea, late afternoon")).firstMatch.tap()
-    app.staticTexts["Dune sea, late afternoon"].firstMatch.waited()
+    named(app, "Wave bands").waited().tap()
+    app.staticTexts["Wave bands"].firstMatch.waited()
     Output.shoot("flow-photo")
     dump(app, "photo")
-    app.buttons["Star"].firstMatch.tap()
+    app.switches["Star"].firstMatch.tap()
     app.staticTexts["Starred."].firstMatch.waited()
     Output.shoot("flow-photo-starred")
     Audit.check(app, "flow-photo-starred", in: self)
@@ -172,7 +172,11 @@ final class FlowTests: XCTestCase {
     let app = XCUIApplication.fernlight(.episode, id: "storm-glass", part: "notes")
     app.buttons.matching(NSPredicate(format: "label IN %@", ["Write the notes", "Edit the notes"]))
       .firstMatch.waited(30).tap()
-    let notes = app.textViews.firstMatch.waited()
+    let notes = app.descendants(matching: .any).matching(
+      NSPredicate(
+        format: "label == %@ AND elementType IN %@", "Show notes",
+        [XCUIElement.ElementType.textView.rawValue, XCUIElement.ElementType.textField.rawValue])
+    ).firstMatch.waited()
     notes.tap()
     notes.typeText("Recorded on the **sea wall**.")
     app.buttons["Save the notes"].firstMatch.tap()
@@ -201,11 +205,12 @@ final class FlowTests: XCTestCase {
     let app = XCUIApplication.fernlight(.settings)
     app.staticTexts["Settings"].firstMatch.waited(30)
     dump(app, "settings")
-    reach(app, app.buttons["Sign out"].firstMatch).tap()
+    let signOut = app.buttons["Sign out"].firstMatch
+    for _ in 0..<10 { app.swipeUp() }
+    signOut.waited().coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     sleep(1)
     dump(app, "sign-out-confirm")
-    app.buttons.matching(NSPredicate(format: "label == %@", "Sign out")).allElementsBoundByIndex
-      .last?.tap()
+    app.sheets.buttons["Sign out"].firstMatch.waited().tap()
     app.buttons["Continue"].firstMatch.waited(20)
   }
 }
