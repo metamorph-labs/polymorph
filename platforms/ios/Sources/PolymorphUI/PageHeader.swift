@@ -3,7 +3,10 @@
 // page headers alike. The title is the page's one top-level heading. The
 // actions sit beside the text when both fit on one line, and wrap under it when
 // they do not, as the web's wrapping row does; on a phone that is usually below.
-// No border: the page body separates the header from what follows.
+// No border: the page body separates the header from what follows. A title
+// that wraps keeps its words whole: at a text size where its longest word no
+// longer fits the width, it stops growing (`PMWholeWords`), as the system's
+// large title does.
 //
 // The actions are the app's Buttons in an Inline: at most one solid, the rest
 // outline or ghost (the hierarchy law, held by review).
@@ -53,28 +56,34 @@ public struct PMPageHeader: PMPageHeaderRendering {
     if let actions = props.actions {
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .top, spacing: space.s5) {
-          text.fixedSize(horizontal: true, vertical: false)
+          text(wraps: false).fixedSize(horizontal: true, vertical: false)
           Spacer(minLength: 0)
           row(actions, wrap: false)
         }
         VStack(alignment: .leading, spacing: space.s4) {
-          text
+          text(wraps: true)
           row(actions, wrap: true)
         }
       }
     } else {
-      text
+      text(wraps: true)
     }
   }
 
-  private var text: some View {
+  /// The title and the description; a title that `wraps` keeps its words whole.
+  private func text(wraps: Bool) -> some View {
     let space = theme.defaultDensity.space
+    let title = Text(props.title)
+      .pmTextStyle(theme.text.text2xl)
+      .foregroundStyle(theme.colors.textPrimary.color)
+      .accessibilityAddTraits(.isHeader)
+      .accessibilityHeading(.h1)
     return VStack(alignment: .leading, spacing: space.s2) {
-      Text(props.title)
-        .pmTextStyle(theme.text.text2xl)
-        .foregroundStyle(theme.colors.textPrimary.color)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityHeading(.h1)
+      if wraps {
+        PMWholeWords(text: props.title, style: theme.text.text2xl) { title }
+      } else {
+        title
+      }
       if let description = props.description {
         Text(description)
           .pmTextStyle(theme.text.md)

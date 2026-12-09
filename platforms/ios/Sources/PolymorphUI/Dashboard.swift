@@ -7,7 +7,8 @@
 // The stat row takes data, not views: each `StatProps` is a Stat in a Card,
 // in equal tracks, all of them from 44rem and two below it, because a stat's
 // figure steps down to fit a half-width card, with the page gutter between
-// them rather than a space step. The body is the
+// them rather than a space step; one below it at the accessibility text sizes,
+// where half a phone is narrower than a word of a stat's label. The body is the
 // primary region and the secondary one at 2 to 1 from a 44rem body, stacked
 // below it with the secondary second (`PMPageRegions`); with no secondary the
 // primary takes the width. Each region is a column of the app's panels at the
@@ -36,6 +37,7 @@ import SwiftUI
 
 public struct PMDashboard: PMDashboardRendering {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.dynamicTypeSize) private var typeSize
   private let props: PMDashboardProps
 
   public init(props: PMDashboardProps) {
@@ -89,12 +91,16 @@ public struct PMDashboard: PMDashboardRendering {
 
   /// The stat row: `count` equal tracks from Grid's widest band and two below
   /// it (`dashboard.md`), the page gutter between them. A stat's figure steps
-  /// down to fit a half-width card, so a phone holds two across.
+  /// down to fit a half-width card, so a phone holds two across. A label does
+  /// not step down, and at the accessibility text sizes half a phone is
+  /// narrower than one of its words, so there the row is one track below the
+  /// widest band.
   private func statRow<Content: View>(count: Int, @ViewBuilder content: () -> Content)
     -> some View
   {
     PMGridLayout(
-      ceiling: count, gap: theme.defaultDensity.space.s6, align: .stretch, floor: 2
+      ceiling: count, gap: theme.defaultDensity.space.s6, align: .stretch,
+      floor: typeSize.isAccessibilitySize ? 1 : 2
     ) {
       content()
     }

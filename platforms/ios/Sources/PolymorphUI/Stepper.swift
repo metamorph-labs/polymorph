@@ -18,7 +18,10 @@
 // on a phone, each label sits under its mark in an equal column, inset by
 // half the row's `space.4` step gap on each side so two labels never meet,
 // and the connectors join the marks, so the steps stay in one row and a label
-// wraps rather than the row overflowing. Vertical stacks the steps, the connector
+// wraps rather than the row overflowing. A label wraps between its words only:
+// where a column is narrower than a step's longest word, as at the
+// accessibility text sizes, the steps stack as Vertical draws them. Vertical
+// stacks the steps, the connector
 // running down from under each mark to the next.
 //
 // With `onStepSelect`, a completed step is a button that reports its index,
@@ -53,7 +56,17 @@ public struct PMStepper: PMStepperRendering {
       case .horizontal:
         ViewThatFits(in: .horizontal) {
           inlineRow(steps)
-          stackedRow(steps)
+          // The columns fit while each is as wide as the longest word of any step.
+          PMIdealWidth {
+            HStack(spacing: 0) {
+              ForEach(steps, id: \.index) { _ in
+                longestWords(steps).padding(.horizontal, theme.defaultDensity.space.s2)
+              }
+            }
+          } content: {
+            stackedRow(steps)
+          }
+          column(steps)
         }
       case .vertical:
         column(steps)
@@ -95,6 +108,15 @@ public struct PMStepper: PMStepperRendering {
             .frame(height: space.s6)
         }
       }
+    }
+  }
+
+  /// The longest word of any step's label and description, in its type step.
+  private func longestWords(_ steps: [StepModel]) -> some View {
+    VStack(spacing: 0) {
+      PMLongestWord(text: steps.map(\.step.label).joined(separator: " "), style: theme.text.sm)
+      PMLongestWord(
+        text: steps.compactMap(\.step.description).joined(separator: " "), style: theme.text.xs)
     }
   }
 

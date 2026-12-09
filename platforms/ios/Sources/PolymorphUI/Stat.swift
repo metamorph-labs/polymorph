@@ -53,11 +53,15 @@ public struct PMStat: PMStatRendering {
 
     VStack(alignment: .leading, spacing: space.s2) {
       HStack(spacing: space.s3) {
-        Text(props.label)
-          .textCase(.uppercase)
-          .pmTextStyle(theme.text.xs)
-          .foregroundStyle(colors.textSecondary.color)
-          .accessibilityLabel(Text(props.label))
+        // The label keeps its words whole: it stops growing before a word
+        // would break (`PMWholeWords`), measured in the capitals it is drawn in.
+        PMWholeWords(text: props.label.localizedUppercase, style: theme.text.xs) {
+          Text(props.label)
+            .textCase(.uppercase)
+            .pmTextStyle(theme.text.xs)
+            .foregroundStyle(colors.textSecondary.color)
+            .accessibilityLabel(Text(props.label))
+        }
         Spacer(minLength: 0)
         if props.icon != nil || props.trend != nil {
           // The end never shrinks, so the number, not the trend label, sets the width.

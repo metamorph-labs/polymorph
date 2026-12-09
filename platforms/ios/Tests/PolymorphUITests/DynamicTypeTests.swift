@@ -81,6 +81,101 @@
       XCTAssertEqual(chevron.height, primary.height, accuracy: 0.5, "the halves differ in height")
     }
 
+    /// A title, and a stat's label, keep their words whole: at the largest
+    /// text a title whose longest word does not fit the width stops growing,
+    /// so it takes fewer lines than the same text at that size would, where a
+    /// short title keeps growing.
+    func testATitleStopsGrowingBeforeAWordBreaks() {
+      let style = PMTheme.default.text.text2xl
+      func height(_ title: String, whole: Bool) -> CGFloat {
+        let text = Text(title).pmTextStyle(style).fixedSize(horizontal: false, vertical: true)
+        return whole
+          ? size(PMWholeWords(text: title, style: style) { text }, .accessibility5, width: 340).height
+          : size(text, .accessibility5, width: 340).height
+      }
+      let long = "Rework onboarding so a household can finish without a meter"
+      XCTAssertLessThan(height(long, whole: true), height(long, whole: false) - 1, "the title breaks words")
+      XCTAssertEqual(height("Tickets", whole: true), height("Tickets", whole: false), accuracy: 0.5)
+      XCTAssertEqual(
+        PMWholeWords<EmptyView>.sizes(from: .accessibility2),
+        [.accessibility2, .accessibility1, .xxxLarge, .xxLarge, .xLarge, .large])
+      XCTAssertEqual(PMWholeWords<EmptyView>.sizes(from: .small), [.small])
+    }
+
+    /// At the accessibility text sizes a Dashboard's stats are one track on a
+    /// phone, where two would break their labels inside words; below them two.
+    func testAPhonesStatRowIsOneTrackAtTheAccessibilitySizes() throws {
+      func frames(_ type: DynamicTypeSize) throws -> [CGRect] {
+        let host = Host(
+          PMDashboard(
+            props: PMDashboardProps(
+              loadStatus: .ready, title: "Today", primary: AnyView(Text(verbatim: "Panels")),
+              stats: [
+                PMStatProps(label: "Visits", value: "48"), PMStatProps(label: "In the clinic", value: "6"),
+              ]))
+          // The page's scroll view drawn at rest, so its elements are published
+          // in the test process (`Harness.scene`).
+          .environment(\.pmPageScrolls, false)
+          .dynamicTypeSize(type))
+        defer { host.close() }
+        return try ["Visits", "In the clinic"].map { try XCTUnwrap(host.frame(prefixed: $0), $0) }
+      }
+      let large = try frames(.large)
+      XCTAssertEqual(large[0].minY, large[1].minY, accuracy: 1, "two across at the default size")
+      let largest = try frames(.accessibility3)
+      XCTAssertGreaterThan(largest[1].minY, largest[0].maxY - 1, "two across at the largest size")
+    }
+
+    /// A horizontal Stepper on a phone keeps its labels' words whole: where a
+    /// column is narrower than a word, its steps stack.
+    func testAStepperStacksBeforeALabelBreaksInsideAWord() throws {
+      let names = ["Patient", "Service", "Time", "Confirm"]
+      func frames(_ type: DynamicTypeSize) throws -> [CGRect] {
+        let host = Host(
+          PMStepper(
+            props: PMStepperProps(steps: names.map { PMStep(label: $0) }, activeIndex: 1))
+            .padding(.horizontal, 16)
+            .dynamicTypeSize(type))
+        defer { host.close() }
+        return try names.map { try XCTUnwrap(host.frame(prefixed: $0), $0) }
+      }
+      let large = try frames(.large)
+      XCTAssertEqual(large[0].minY, large[3].minY, accuracy: 1, "one row at the default size")
+      let largest = try frames(.accessibility5)
+      for (above, below) in zip(largest, largest.dropFirst()) {
+        XCTAssertGreaterThan(below.minY, above.minY, "the steps stay in a row at the largest size")
+      }
+    }
+
+    /// An Avatar's initials stay whole at the largest text, smaller to fit
+    /// the circle, never an ellipsis: their ink is as tall as at the default
+    /// size, where an ellipsis is a row of dots.
+    func testAnAvatarsInitialsFitTheCircleAtTheLargestText() throws {
+      func inkHeight(_ type: DynamicTypeSize) throws -> Int {
+        let renderer = ImageRenderer(
+          content: PMAvatar(props: PMAvatarProps(name: "Helen Marsh", size: .lg))
+            .pmTheme(PMTheme.default).environment(\.colorScheme, .light).dynamicTypeSize(type))
+        renderer.scale = 2
+        let image = try XCTUnwrap(renderer.uiImage?.cgImage)
+        let data = try XCTUnwrap(image.dataProvider?.data as Data?)
+        let row = image.bytesPerRow
+        let step = image.bitsPerPixel / 8
+        func luma(_ x: Int, _ y: Int) -> Int {
+          let i = y * row + x * step
+          return Int(data[i]) + Int(data[i + 1]) + Int(data[i + 2])
+        }
+        let fill = luma(image.width / 2, image.height / 8)
+        // Rows inside the circle whose middle pixels differ from its fill.
+        let band = (image.width * 3 / 10)..<(image.width * 7 / 10)
+        let inked = ((image.height / 8)..<(image.height * 7 / 8)).filter { y in
+          band.contains { x in abs(luma(x, y) - fill) > 120 }
+        }
+        return (inked.last ?? 0) - (inked.first ?? 0)
+      }
+      XCTAssertGreaterThanOrEqual(
+        try inkHeight(.accessibility5), try inkHeight(.large) - 2, "the initials are an ellipsis")
+    }
+
     /// A view hosted in a window, and the frames of its accessibility elements.
     @MainActor
     struct Host {
@@ -120,6 +215,11 @@
       /// The frame of the first element named `name`, in the window's points.
       func frame(named name: String) -> CGRect? {
         elements().first { $0.accessibilityLabel == name }?.accessibilityFrame
+      }
+
+      /// The frame of the first element whose name starts with `name`.
+      func frame(prefixed name: String) -> CGRect? {
+        elements().first { $0.accessibilityLabel?.hasPrefix(name) == true }?.accessibilityFrame
       }
     }
   }
