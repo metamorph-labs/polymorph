@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's mark: the web's fennel stalk (`apps/landing/src/art/mark.svg`), scaled into the adaptive icon's safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <group android:pivotX="32" android:pivotY="32" android:scaleX="0.62" android:scaleY="0.62">
+        <path
+            android:strokeColor="#FFFDF9"
+            android:strokeWidth="3.2"
+            android:strokeLineCap="round"
+            android:pathData="M32,52V30M32,30C32,20 24,14 16,13M32,30C32,20 40,14 48,13M32,38C28,30 22,27 15,27M32,38C36,30 42,27 49,27M32,24C32,17 32,13 32,9" />
+    </group>
+</vector>
