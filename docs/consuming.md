@@ -264,6 +264,34 @@ and a recipe does not import the base layer, so the install imports its own copy
 `<dir>/base.css`. An app that does not import that module, because its theme comes from the Vite
 plugin or from a module of its own, imports `<dir>/base.css` once from its entry.
 
+The base layer and every theme sheet put their rules in the cascade layer `polymorph-base`. A rule
+in no layer outweighs every rule in a layer, whatever its specificity and wherever it loads. So
+each member's stylesheet outweighs the base layer, and so do your own stylesheets: in an app that
+moves to Polymorph one screen at a time, the screens not yet moved keep their own rules for `body`,
+headings, paragraphs, lists and `color-scheme`. What those screens leave to the browser's defaults,
+the base layer still sets: border-box sizing, no margin on headings, paragraphs and lists, no
+margin on `body`, the body's type, colours and font smoothing from the theme, and the selection
+colours. A member sets the margins of what it renders, so your rule for a bare `p` or `h2` does
+not reach a member's paragraph or title. Your rules for a bare element's other properties, such as
+`h1 { font-family }` or `a { color }`, reach a member's element where its stylesheet does not set
+that property.
+
+A layer outweighs every layer the page named before it. The page names a layer where a stylesheet
+first mentions it, and a theme sheet that loads before your own stylesheets names `polymorph-base`
+first. If your stylesheets declare layers of their own, Tailwind's among them, name
+`polymorph-base` before them, so the base layer stays under every one whatever loads first:
+
+```css
+/* app/globals.css */
+@layer polymorph-base;
+@import 'tailwindcss';
+```
+
+Without that line, a stylesheet of yours that loads first, as a Next.js root layout's
+`globals.css` does, names its layers first, and the base layer outweighs them: Tailwind's
+`mt-1` on a paragraph loses to the base layer's `margin: 0`. Stylesheets that declare no layer
+need nothing.
+
 Tests and server renders need no configuration. Node cannot import a `.css` file, so a built
 module imports its stylesheet through the package's `imports` map
 (`#stylesheet/controls/button.css`), which resolves by condition. A bundler gets the stylesheet.
