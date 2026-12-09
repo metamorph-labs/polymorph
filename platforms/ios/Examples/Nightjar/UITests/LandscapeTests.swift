@@ -14,7 +14,7 @@ final class LandscapeTests: XCTestCase {
 
   @MainActor
   func testEveryScreenOnItsSide() {
-    for screen in Screen.allCases {
+    for screen in Screen.chosen() {
       let app = XCUIApplication.nightjar(screen)
       XCUIDevice.shared.orientation = .landscapeLeft
       sleep(3)

@@ -19,7 +19,7 @@ final class AuditTests: XCTestCase {
 
   @MainActor
   func testEveryScreen() {
-    for screen in Screen.allCases {
+    for screen in Screen.chosen() {
       let app = XCUIApplication.nightjar(screen)
       sleep(3)
       Output.shoot(screen.rawValue)
@@ -35,7 +35,7 @@ final class AuditTests: XCTestCase {
       .rule, .access, .token, .audit, .event, .settings,
     ]
     for state in ["loading", "empty", "failed"] {
-      for screen in screens {
+      for screen in Screen.chosen(screens) {
         let app = XCUIApplication.nightjar(screen, state: state)
         sleep(3)
         Output.shoot("\(screen.rawValue)-\(state)")

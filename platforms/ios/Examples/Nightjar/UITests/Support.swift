@@ -8,6 +8,16 @@ enum Screen: String, CaseIterable {
   case overview, services, service, instances, config, releases, deploys, deploy, rollback,
     archived, newDeploy, incidents, incident, newIncident, more, logs, stream, rules, rule,
     newRule, access, token, newToken, secret, audit, event, settings, missing
+
+  /// The screens a walk over every screen visits: all of them, or those `NIGHTJAR_ONLY` names,
+  /// comma-separated, for a quick run.
+  static func chosen(_ screens: [Screen] = allCases) -> [Screen] {
+    guard let only = ProcessInfo.processInfo.environment["NIGHTJAR_ONLY"], !only.isEmpty else {
+      return screens
+    }
+    let names = Set(only.split(separator: ",").map(String.init))
+    return screens.filter { names.contains($0.rawValue) }
+  }
 }
 
 extension XCUIApplication {
@@ -111,7 +121,7 @@ enum Audit {
         let label = issue.element?.label ?? ""
         let frame = issue.element?.frame ?? .zero
         let text =
-          "\(issue.compactDescription): '\(label)' at \(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height))"
+          "\(issue.compactDescription) [\(issue.auditType.rawValue)]: '\(label)' at \(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height))"
         all.append(text)
         // Text the audit sees drawn and finds no element for is reported with no element. It is
         // the page under a sheet, a popover or the tab bar's glass.
@@ -120,7 +130,8 @@ enum Audit {
         // publishes a button's words with no frame, which is reported at 0,0.
         let onKeyboard = keyboard.map { frame.isEmpty || $0.intersects(frame) } ?? false
         let listed = unplaced || onKeyboard || known.contains { known in
-          issue.auditType == known.kind
+          // An issue may carry more than one kind.
+          !issue.auditType.intersection(known.kind).isEmpty
             && label.range(of: "(?s)^(\(known.label))$", options: .regularExpression) != nil
         }
         if !listed { unlisted.append(text) }
