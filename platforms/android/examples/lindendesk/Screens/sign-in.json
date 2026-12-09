@@ -9,11 +9,27 @@
   },
   "inputs": [
     { "name": "words", "type": "SignInWords", "doc": "The screen's words, from `Words.SignIn`." },
-    { "name": "picture", "type": "string", "doc": "The desk picture's address, which the app's image loader reads from its assets." },
-    { "name": "accounts", "type": "ChoiceCardOption[]", "doc": "One card for each stand-in account: the name, then the role and the clinic." },
-    { "name": "accountId", "type": "string", "doc": "The account chosen. The first is chosen at the start." },
+    {
+      "name": "picture",
+      "type": "string",
+      "doc": "The desk picture's address, which the app's image loader reads from its assets."
+    },
+    {
+      "name": "accounts",
+      "type": "ChoiceCardOption[]",
+      "doc": "One card for each stand-in account: the name, then the role and the clinic."
+    },
+    {
+      "name": "accountId",
+      "type": "string",
+      "doc": "The account chosen. The first is chosen at the start."
+    },
     { "name": "onAccountChange", "type": "(value: string) => void" },
-    { "name": "submitLabel", "type": "string", "doc": "Continue as the account chosen, by its first name." },
+    {
+      "name": "submitLabel",
+      "type": "string",
+      "doc": "Continue as the account chosen, by its first name."
+    },
     { "name": "onSignIn", "type": "() => void" }
   ],
   "root": {
@@ -24,10 +40,19 @@
       "layout": "illustrated",
       "illustration": {
         "component": "Image",
-        "props": { "src": { "$": "picture" }, "alt": { "$": "words.PICTURE_ALT" }, "aspectRatio": 0.8, "fit": "cover" }
+        "props": {
+          "src": { "$": "picture" },
+          "alt": { "$": "words.PICTURE_ALT" },
+          "aspectRatio": 0.8,
+          "fit": "cover"
+        }
       },
       "onSubmit": { "$": "onSignIn" },
-      "footer": { "component": "Text", "props": { "tone": "secondary" }, "children": [{ "$": "words.FOOTER" }] }
+      "footer": {
+        "component": "Text",
+        "props": { "tone": "secondary" },
+        "children": [{ "$": "words.FOOTER" }]
+      }
     },
     "children": [
       {
@@ -48,7 +73,12 @@
       },
       {
         "component": "Button",
-        "props": { "variant": "solid", "tone": "accent", "label": { "$": "submitLabel" }, "type": "submit" }
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "label": { "$": "submitLabel" },
+          "type": "submit"
+        }
       }
     ]
   }

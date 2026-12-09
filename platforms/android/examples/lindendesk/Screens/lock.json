@@ -9,7 +9,11 @@
   "inputs": [
     { "name": "words", "type": "LockWords", "doc": "The screen's words, from `Words.Lock`." },
     { "name": "title", "type": "string", "doc": "The desk is locked, by the person's first name." },
-    { "name": "name", "type": "string", "doc": "The signed-in person's full name, for their avatar." },
+    {
+      "name": "name",
+      "type": "string",
+      "doc": "The signed-in person's full name, for their avatar."
+    },
     { "name": "hint", "type": "string", "doc": "The PIN a demonstration starts with." },
     { "name": "pin", "type": "string" },
     { "name": "onPinChange", "type": "(value: string) => void" },
@@ -26,13 +30,24 @@
       "onSubmit": { "$": "onUnlock" },
       "cardFooter": {
         "component": "Button",
-        "props": { "variant": "ghost", "tone": "neutral", "label": { "$": "words.SIGN_OUT" }, "icon": "signout", "onClick": { "$": "onSignOut" } }
+        "props": {
+          "variant": "ghost",
+          "tone": "neutral",
+          "label": { "$": "words.SIGN_OUT" },
+          "icon": "signout",
+          "onClick": { "$": "onSignOut" }
+        }
       }
     },
     "children": [
       {
         "component": "FormField",
-        "props": { "label": { "$": "words.PIN" }, "description": { "$": "hint" }, "error": { "$": "pinError" }, "required": true },
+        "props": {
+          "label": { "$": "words.PIN" },
+          "description": { "$": "hint" },
+          "error": { "$": "pinError" },
+          "required": true
+        },
         "children": [
           {
             "component": "PasswordInput",
@@ -47,7 +62,13 @@
       },
       {
         "component": "Button",
-        "props": { "variant": "solid", "tone": "accent", "label": { "$": "words.SUBMIT" }, "type": "submit", "icon": "unlocked" }
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "label": { "$": "words.SUBMIT" },
+          "type": "submit",
+          "icon": "unlocked"
+        }
       }
     ]
   }

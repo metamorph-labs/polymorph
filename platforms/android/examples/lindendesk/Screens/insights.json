@@ -1,0 +1,406 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "InsightsScreen",
+  "purpose": "How full the diary was over the last four or eight weeks, for one clinic or all: time used, no-shows and cancellations against the period before, the busy hours, each practitioner, and who misses most.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "SelectOption",
+      "SelectOptionGroup",
+      "StatProps",
+      "ChartXAxis",
+      "ChartYAxis",
+      "HeatmapYAxis",
+      "HeatmapValue",
+      "ChartSeries"
+    ],
+    "./model": ["MissedRow"],
+    "./words": ["InsightsWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "InsightsWords",
+      "doc": "The screen's words, from `Words.InsightsWords`."
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "The period and the clinic."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "rangeOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "range",
+      "type": "string | null"
+    },
+    {
+      "name": "onRangeChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "clinicOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "clinic",
+      "type": "string | null"
+    },
+    {
+      "name": "onClinicChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "stats",
+      "type": "StatProps[]",
+      "doc": "Time used, visits, no-shows and cancellations, each against the period before."
+    },
+    {
+      "name": "hasHeat",
+      "type": "boolean"
+    },
+    {
+      "name": "heat",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]",
+      "doc": "One row for each weekday and hour that had anyone on the rota."
+    },
+    {
+      "name": "heatX",
+      "type": "ChartXAxis"
+    },
+    {
+      "name": "heatY",
+      "type": "HeatmapYAxis"
+    },
+    {
+      "name": "heatValue",
+      "type": "HeatmapValue"
+    },
+    {
+      "name": "people",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]",
+      "doc": "Kept and missed visits for each practitioner, fullest first."
+    },
+    {
+      "name": "peopleX",
+      "type": "ChartXAxis"
+    },
+    {
+      "name": "peopleSeries",
+      "type": "ChartSeries[]"
+    },
+    {
+      "name": "weeks",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]",
+      "doc": "The share of visits missed in each week."
+    },
+    {
+      "name": "weeksX",
+      "type": "ChartXAxis"
+    },
+    {
+      "name": "weeksSeries",
+      "type": "ChartSeries[]"
+    },
+    {
+      "name": "weeksY",
+      "type": "ChartYAxis"
+    },
+    {
+      "name": "missed",
+      "type": "MissedRow[]",
+      "doc": "The patients who missed most."
+    },
+    {
+      "name": "hasMissed",
+      "type": "boolean"
+    },
+    {
+      "name": "onOpenPatient",
+      "type": "(patientId: string) => void"
+    }
+  ],
+  "root": {
+    "component": "Dashboard",
+    "props": {
+      "title": {
+        "$": "words.TITLE"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "stats": {
+        "$": "stats"
+      },
+      "actions": {
+        "component": "Inline",
+        "props": {
+          "gap": 2,
+          "wrap": true
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.RANGE"
+              },
+              "options": {
+                "$": "rangeOptions"
+              },
+              "value": {
+                "$": "range"
+              },
+              "onChange": {
+                "$": "onRangeChange"
+              },
+              "size": "sm"
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.CLINIC"
+              },
+              "options": {
+                "$": "clinicOptions"
+              },
+              "value": {
+                "$": "clinic"
+              },
+              "onChange": {
+                "$": "onClinicChange"
+              },
+              "size": "sm"
+            }
+          }
+        ]
+      },
+      "primary": {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "Dashboard.Panel",
+            "props": {
+              "title": {
+                "$": "words.HEAT_TITLE"
+              }
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "gap": 3
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "tone": "secondary"
+                    },
+                    "children": [
+                      {
+                        "$": "words.HEAT_HELP"
+                      }
+                    ]
+                  },
+                  {
+                    "$when": "hasHeat",
+                    "cases": {
+                      "true": {
+                        "component": "Heatmap",
+                        "props": {
+                          "data": {
+                            "$": "heat"
+                          },
+                          "x": {
+                            "$": "heatX"
+                          },
+                          "y": {
+                            "$": "heatY"
+                          },
+                          "value": {
+                            "$": "heatValue"
+                          },
+                          "label": {
+                            "$": "words.HEAT_LABEL"
+                          }
+                        }
+                      },
+                      "false": {
+                        "component": "Text",
+                        "props": {
+                          "tone": "secondary"
+                        },
+                        "children": [
+                          {
+                            "$": "words.HEAT_EMPTY"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Dashboard.Panel",
+            "props": {
+              "title": {
+                "$": "words.PEOPLE_TITLE"
+              }
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "gap": 3
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "tone": "secondary"
+                    },
+                    "children": [
+                      {
+                        "$": "words.PEOPLE_HELP"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "BarChart",
+                    "props": {
+                      "data": {
+                        "$": "people"
+                      },
+                      "x": {
+                        "$": "peopleX"
+                      },
+                      "series": {
+                        "$": "peopleSeries"
+                      },
+                      "label": {
+                        "$": "words.PEOPLE_CHART"
+                      },
+                      "orientation": "horizontal",
+                      "mode": "stacked"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "secondary": {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "Dashboard.Panel",
+            "props": {
+              "title": {
+                "$": "words.WEEKS_TITLE"
+              }
+            },
+            "children": [
+              {
+                "component": "BarChart",
+                "props": {
+                  "data": {
+                    "$": "weeks"
+                  },
+                  "x": {
+                    "$": "weeksX"
+                  },
+                  "series": {
+                    "$": "weeksSeries"
+                  },
+                  "y": {
+                    "$": "weeksY"
+                  },
+                  "label": {
+                    "$": "words.WEEKS_LABEL"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Dashboard.Panel",
+            "props": {
+              "title": {
+                "$": "words.MISSED_TITLE"
+              }
+            },
+            "children": [
+              {
+                "$when": "hasMissed",
+                "cases": {
+                  "true": {
+                    "component": "List",
+                    "props": {
+                      "label": {
+                        "$": "words.MISSED_LIST"
+                      }
+                    },
+                    "children": [
+                      {
+                        "$each": "missed",
+                        "as": "row",
+                        "key": "id",
+                        "element": {
+                          "component": "List.Item",
+                          "props": {
+                            "title": {
+                              "$": "row.name"
+                            },
+                            "description": {
+                              "$": "row.detail"
+                            },
+                            "onSelect": {
+                              "$": "onOpenPatient",
+                              "with": ["row.id"]
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "false": {
+                    "component": "Text",
+                    "props": {
+                      "tone": "secondary"
+                    },
+                    "children": [
+                      {
+                        "$": "words.MISSED_NONE"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

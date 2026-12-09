@@ -1,0 +1,1175 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "IntakeScreen",
+  "purpose": "Registering a patient, or editing one: contact details, date of birth, an emergency contact, medical history and the consents, in five sections with what is still missing listed at the top.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "ErrorSummaryError",
+      "CalendarDate",
+      "RadioOption",
+      "SelectOption",
+      "SelectOptionGroup",
+      "CheckboxGroupOption"
+    ],
+    "./words": ["IntakeWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "IntakeWords",
+      "doc": "The screen's words, from `Words.Intake`."
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "backLabel",
+      "type": "string",
+      "doc": "Back to the patients, or to the record being edited."
+    },
+    {
+      "name": "onBack",
+      "type": "() => void",
+      "doc": "Leaves the form; what is typed stays as a draft."
+    },
+    {
+      "name": "restored",
+      "type": "boolean",
+      "doc": "A draft started earlier is shown as it was left."
+    },
+    {
+      "name": "progress",
+      "type": "number",
+      "doc": "The share of sections complete, out of 100."
+    },
+    {
+      "name": "progressText",
+      "type": "string"
+    },
+    {
+      "name": "summaryTitle",
+      "type": "string",
+      "doc": "How many things need fixing."
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]",
+      "doc": "What keeps the form from being saved, once it was tried."
+    },
+    {
+      "name": "submitLabel",
+      "type": "string"
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void"
+    },
+    {
+      "name": "discardOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onDiscardOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onDiscardAsk",
+      "type": "() => void"
+    },
+    {
+      "name": "onDiscard",
+      "type": "() => void"
+    },
+    {
+      "name": "locale",
+      "type": "string"
+    },
+    {
+      "name": "today",
+      "type": "CalendarDate"
+    },
+    {
+      "name": "first",
+      "type": "string"
+    },
+    {
+      "name": "onFirstChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "last",
+      "type": "string"
+    },
+    {
+      "name": "onLastChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "preferred",
+      "type": "string"
+    },
+    {
+      "name": "onPreferredChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "phone",
+      "type": "string"
+    },
+    {
+      "name": "onPhoneChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "email",
+      "type": "string"
+    },
+    {
+      "name": "onEmailChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "address",
+      "type": "string"
+    },
+    {
+      "name": "onAddressChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "postcode",
+      "type": "string"
+    },
+    {
+      "name": "onPostcodeChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "firstError",
+      "type": "string | null"
+    },
+    {
+      "name": "lastError",
+      "type": "string | null"
+    },
+    {
+      "name": "phoneError",
+      "type": "string | null"
+    },
+    {
+      "name": "emailError",
+      "type": "string | null"
+    },
+    {
+      "name": "addressError",
+      "type": "string | null"
+    },
+    {
+      "name": "postcodeError",
+      "type": "string | null"
+    },
+    {
+      "name": "dob",
+      "type": "CalendarDate | null"
+    },
+    {
+      "name": "onDobChange",
+      "type": "(value: CalendarDate | null) => void"
+    },
+    {
+      "name": "dobError",
+      "type": "string | null"
+    },
+    {
+      "name": "ageText",
+      "type": "string",
+      "doc": "How old that makes them, or nothing before a date is chosen."
+    },
+    {
+      "name": "sexOptions",
+      "type": "RadioOption[]"
+    },
+    {
+      "name": "sex",
+      "type": "string | null"
+    },
+    {
+      "name": "onSexChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "sexError",
+      "type": "string | null"
+    },
+    {
+      "name": "emergencyName",
+      "type": "string"
+    },
+    {
+      "name": "onEmergencyNameChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "emergencyNameError",
+      "type": "string | null"
+    },
+    {
+      "name": "relationOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "emergencyRelation",
+      "type": "string | null"
+    },
+    {
+      "name": "onEmergencyRelationChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "emergencyRelationError",
+      "type": "string | null"
+    },
+    {
+      "name": "emergencyPhone",
+      "type": "string"
+    },
+    {
+      "name": "onEmergencyPhoneChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "emergencyPhoneError",
+      "type": "string | null"
+    },
+    {
+      "name": "conditionOptions",
+      "type": "CheckboxGroupOption[]"
+    },
+    {
+      "name": "conditions",
+      "type": "string[]"
+    },
+    {
+      "name": "onConditionsChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "yesNoOptions",
+      "type": "RadioOption[]"
+    },
+    {
+      "name": "hasAllergies",
+      "type": "string | null"
+    },
+    {
+      "name": "onHasAllergiesChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "hasAllergiesError",
+      "type": "string | null"
+    },
+    {
+      "name": "showAllergies",
+      "type": "boolean"
+    },
+    {
+      "name": "allergies",
+      "type": "string"
+    },
+    {
+      "name": "onAllergiesChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "allergiesError",
+      "type": "string | null"
+    },
+    {
+      "name": "medications",
+      "type": "string[]"
+    },
+    {
+      "name": "onMedicationsChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "smokingOptions",
+      "type": "RadioOption[]"
+    },
+    {
+      "name": "smoking",
+      "type": "string | null"
+    },
+    {
+      "name": "onSmokingChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "smokingError",
+      "type": "string | null"
+    },
+    {
+      "name": "clinicOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "clinicId",
+      "type": "string | null"
+    },
+    {
+      "name": "onClinicChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "clinicIdError",
+      "type": "string | null"
+    },
+    {
+      "name": "neededOptions",
+      "type": "CheckboxGroupOption[]",
+      "doc": "The two consents a registration needs."
+    },
+    {
+      "name": "needed",
+      "type": "string[]"
+    },
+    {
+      "name": "onNeededChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "neededError",
+      "type": "string | null"
+    },
+    {
+      "name": "optionalOptions",
+      "type": "CheckboxGroupOption[]"
+    },
+    {
+      "name": "optional",
+      "type": "string[]"
+    },
+    {
+      "name": "onOptionalChange",
+      "type": "(value: string[]) => void"
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "backLabel": {
+        "$": "backLabel"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "actions": {
+        "component": "Inline",
+        "props": {
+          "gap": 2,
+          "justify": "end",
+          "wrap": true
+        },
+        "children": [
+          {
+            "component": "Button",
+            "props": {
+              "variant": "outline",
+              "tone": "neutral",
+              "label": {
+                "$": "words.DISCARD"
+              },
+              "onClick": {
+                "$": "onDiscardAsk"
+              }
+            }
+          },
+          {
+            "component": "Button",
+            "props": {
+              "variant": "solid",
+              "tone": "accent",
+              "label": {
+                "$": "submitLabel"
+              },
+              "type": "submit"
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "$when": "restored",
+        "cases": {
+          "true": {
+            "component": "Alert",
+            "props": {
+              "tone": "info"
+            },
+            "children": [
+              {
+                "$": "words.RESTORED"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "component": "Progress",
+        "props": {
+          "value": {
+            "$": "progress"
+          },
+          "label": {
+            "$": "words.PROGRESS_LABEL"
+          }
+        }
+      },
+      {
+        "component": "Text",
+        "props": {
+          "tone": "secondary"
+        },
+        "children": [
+          {
+            "$": "progressText"
+          }
+        ]
+      },
+      {
+        "component": "ErrorSummary",
+        "props": {
+          "title": {
+            "$": "summaryTitle"
+          },
+          "errors": {
+            "$": "errors"
+          }
+        }
+      },
+      {
+        "component": "Card",
+        "props": {
+          "title": {
+            "$": "words.SECTION_CONTACT"
+          },
+          "headingLevel": 2
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.FIRST"
+                  },
+                  "error": {
+                    "$": "firstError"
+                  },
+                  "required": true,
+                  "id": "intake-first"
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "first"
+                      },
+                      "onChange": {
+                        "$": "onFirstChange"
+                      },
+                      "autoComplete": "given-name"
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.LAST"
+                  },
+                  "error": {
+                    "$": "lastError"
+                  },
+                  "required": true,
+                  "id": "intake-last"
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "last"
+                      },
+                      "onChange": {
+                        "$": "onLastChange"
+                      },
+                      "autoComplete": "family-name"
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.PREFERRED"
+                  },
+                  "description": {
+                    "$": "words.PREFERRED_HELP"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "preferred"
+                      },
+                      "onChange": {
+                        "$": "onPreferredChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.PHONE"
+                  },
+                  "description": {
+                    "$": "words.PHONE_HELP"
+                  },
+                  "error": {
+                    "$": "phoneError"
+                  },
+                  "required": true,
+                  "id": "intake-phone"
+                },
+                "children": [
+                  {
+                    "component": "PhoneInput",
+                    "props": {
+                      "value": {
+                        "$": "phone"
+                      },
+                      "onChange": {
+                        "$": "onPhoneChange"
+                      },
+                      "defaultCountry": "GB"
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.EMAIL"
+                  },
+                  "description": {
+                    "$": "words.EMAIL_HELP"
+                  },
+                  "error": {
+                    "$": "emailError"
+                  },
+                  "id": "intake-email"
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "email"
+                      },
+                      "onChange": {
+                        "$": "onEmailChange"
+                      },
+                      "type": "email",
+                      "autoComplete": "email"
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.ADDRESS"
+                  },
+                  "error": {
+                    "$": "addressError"
+                  },
+                  "required": true,
+                  "id": "intake-address"
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "address"
+                      },
+                      "onChange": {
+                        "$": "onAddressChange"
+                      },
+                      "autoComplete": "street-address"
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.POSTCODE"
+                  },
+                  "error": {
+                    "$": "postcodeError"
+                  },
+                  "required": true,
+                  "id": "intake-postcode"
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "postcode"
+                      },
+                      "onChange": {
+                        "$": "onPostcodeChange"
+                      },
+                      "autoComplete": "postal-code"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "Card",
+        "props": {
+          "title": {
+            "$": "words.SECTION_BIRTH"
+          },
+          "headingLevel": 2
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.DOB"
+                  },
+                  "description": {
+                    "$": "words.DOB_HELP"
+                  },
+                  "error": {
+                    "$": "dobError"
+                  },
+                  "required": true,
+                  "id": "intake-dob"
+                },
+                "children": [
+                  {
+                    "component": "DatePicker",
+                    "props": {
+                      "value": {
+                        "$": "dob"
+                      },
+                      "onChange": {
+                        "$": "onDobChange"
+                      },
+                      "maxValue": {
+                        "$": "today"
+                      },
+                      "locale": {
+                        "$": "locale"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "tone": "secondary"
+                },
+                "children": [
+                  {
+                    "$": "ageText"
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.SEX"
+                  },
+                  "error": {
+                    "$": "sexError"
+                  },
+                  "required": true,
+                  "id": "intake-sex"
+                },
+                "children": [
+                  {
+                    "component": "RadioGroup",
+                    "props": {
+                      "options": {
+                        "$": "sexOptions"
+                      },
+                      "value": {
+                        "$": "sex"
+                      },
+                      "onChange": {
+                        "$": "onSexChange"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "Card",
+        "props": {
+          "title": {
+            "$": "words.SECTION_EMERGENCY"
+          },
+          "headingLevel": 2
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.EMERGENCY_NAME"
+                  },
+                  "error": {
+                    "$": "emergencyNameError"
+                  },
+                  "required": true,
+                  "id": "intake-emergencyName"
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "emergencyName"
+                      },
+                      "onChange": {
+                        "$": "onEmergencyNameChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.EMERGENCY_RELATION"
+                  },
+                  "error": {
+                    "$": "emergencyRelationError"
+                  },
+                  "required": true,
+                  "id": "intake-emergencyRelation"
+                },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "options": {
+                        "$": "relationOptions"
+                      },
+                      "value": {
+                        "$": "emergencyRelation"
+                      },
+                      "onChange": {
+                        "$": "onEmergencyRelationChange"
+                      },
+                      "placeholder": {
+                        "$": "words.EMERGENCY_RELATION_PLACEHOLDER"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.EMERGENCY_PHONE"
+                  },
+                  "description": {
+                    "$": "words.EMERGENCY_PHONE_HELP"
+                  },
+                  "error": {
+                    "$": "emergencyPhoneError"
+                  },
+                  "required": true,
+                  "id": "intake-emergencyPhone"
+                },
+                "children": [
+                  {
+                    "component": "PhoneInput",
+                    "props": {
+                      "value": {
+                        "$": "emergencyPhone"
+                      },
+                      "onChange": {
+                        "$": "onEmergencyPhoneChange"
+                      },
+                      "defaultCountry": "GB"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "Card",
+        "props": {
+          "title": {
+            "$": "words.SECTION_MEDICAL"
+          },
+          "headingLevel": 2
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.CONDITIONS"
+                  },
+                  "description": {
+                    "$": "words.CONDITIONS_HELP"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "CheckboxGroup",
+                    "props": {
+                      "options": {
+                        "$": "conditionOptions"
+                      },
+                      "value": {
+                        "$": "conditions"
+                      },
+                      "onChange": {
+                        "$": "onConditionsChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.HAS_ALLERGIES"
+                  },
+                  "error": {
+                    "$": "hasAllergiesError"
+                  },
+                  "required": true,
+                  "id": "intake-hasAllergies"
+                },
+                "children": [
+                  {
+                    "component": "RadioGroup",
+                    "props": {
+                      "options": {
+                        "$": "yesNoOptions"
+                      },
+                      "value": {
+                        "$": "hasAllergies"
+                      },
+                      "onChange": {
+                        "$": "onHasAllergiesChange"
+                      },
+                      "orientation": "horizontal"
+                    }
+                  }
+                ]
+              },
+              {
+                "$when": "showAllergies",
+                "cases": {
+                  "true": {
+                    "component": "FormField",
+                    "props": {
+                      "label": {
+                        "$": "words.ALLERGIES"
+                      },
+                      "error": {
+                        "$": "allergiesError"
+                      },
+                      "required": true,
+                      "id": "intake-allergies"
+                    },
+                    "children": [
+                      {
+                        "component": "Input",
+                        "props": {
+                          "value": {
+                            "$": "allergies"
+                          },
+                          "onChange": {
+                            "$": "onAllergiesChange"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.MEDICATIONS"
+                  },
+                  "description": {
+                    "$": "words.MEDICATIONS_HELP"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "TagInput",
+                    "props": {
+                      "value": {
+                        "$": "medications"
+                      },
+                      "onChange": {
+                        "$": "onMedicationsChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.SMOKING"
+                  },
+                  "error": {
+                    "$": "smokingError"
+                  },
+                  "required": true,
+                  "id": "intake-smoking"
+                },
+                "children": [
+                  {
+                    "component": "RadioGroup",
+                    "props": {
+                      "options": {
+                        "$": "smokingOptions"
+                      },
+                      "value": {
+                        "$": "smoking"
+                      },
+                      "onChange": {
+                        "$": "onSmokingChange"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "Card",
+        "props": {
+          "title": {
+            "$": "words.SECTION_CONSENTS"
+          },
+          "headingLevel": 2
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.CLINIC"
+                  },
+                  "description": {
+                    "$": "words.CLINIC_HELP"
+                  },
+                  "error": {
+                    "$": "clinicIdError"
+                  },
+                  "required": true,
+                  "id": "intake-clinicId"
+                },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "options": {
+                        "$": "clinicOptions"
+                      },
+                      "value": {
+                        "$": "clinicId"
+                      },
+                      "onChange": {
+                        "$": "onClinicChange"
+                      },
+                      "placeholder": {
+                        "$": "words.CLINIC_PLACEHOLDER"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.NEEDED"
+                  },
+                  "error": {
+                    "$": "neededError"
+                  },
+                  "required": true,
+                  "id": "intake-needed"
+                },
+                "children": [
+                  {
+                    "component": "CheckboxGroup",
+                    "props": {
+                      "options": {
+                        "$": "neededOptions"
+                      },
+                      "value": {
+                        "$": "needed"
+                      },
+                      "onChange": {
+                        "$": "onNeededChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.OPTIONAL"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "CheckboxGroup",
+                    "props": {
+                      "options": {
+                        "$": "optionalOptions"
+                      },
+                      "value": {
+                        "$": "optional"
+                      },
+                      "onChange": {
+                        "$": "onOptionalChange"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": {
+            "$": "discardOpen"
+          },
+          "onOpenChange": {
+            "$": "onDiscardOpenChange"
+          },
+          "title": {
+            "$": "words.DISCARD_TITLE"
+          },
+          "description": {
+            "$": "words.DISCARD_BODY"
+          },
+          "confirmLabel": {
+            "$": "words.DISCARD_CONFIRM"
+          },
+          "cancelLabel": {
+            "$": "words.DISCARD_CANCEL"
+          },
+          "tone": "danger",
+          "onConfirm": {
+            "$": "onDiscard"
+          }
+        }
+      }
+    ]
+  }
+}

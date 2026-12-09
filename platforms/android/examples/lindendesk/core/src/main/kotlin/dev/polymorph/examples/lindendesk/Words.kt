@@ -392,6 +392,20 @@ object Words {
         }
         const val EMPTY_TITLE = "No visit matches"
         const val EMPTY_BODY = "Nobody matches these filters in the diary."
+        const val NAV_TODAY = "Today"
+        const val PREVIOUS_MONTH = "Previous month"
+        const val NEXT_MONTH = "Next month"
+        const val PREVIOUS_WEEK = "Previous week"
+        const val NEXT_WEEK = "Next week"
+        const val PREVIOUS_DAY = "Previous day"
+        const val NEXT_DAY = "Next day"
+        const val VIEW = "View"
+        const val MONTH = "Month"
+        const val WEEK = "Week"
+        const val DAY = "Day"
+        const val ALL_DAY = "All day"
+        fun more(count: Int) = "$count more"
+        const val LOADING = "Loading the visits"
     }
 
     object Book {
@@ -516,12 +530,17 @@ object Words {
         const val PROGRESS_LABEL = "Sections complete"
         const val RESTORED = "You started this form earlier. It is as you left it."
         fun summary(count: Int) = "${plural(count, "thing needs", "things need")} fixing before this can be saved"
+        const val SECTION_CONTACT = "Contact details"
+        const val SECTION_BIRTH = "Date of birth"
+        const val SECTION_EMERGENCY = "Emergency contact"
+        const val SECTION_MEDICAL = "Medical history"
+        const val SECTION_CONSENTS = "Clinic and consents"
         fun section(section: IntakeSection) = when (section) {
-            IntakeSection.Contact -> "Contact details"
-            IntakeSection.Birth -> "Date of birth"
-            IntakeSection.Emergency -> "Emergency contact"
-            IntakeSection.Medical -> "Medical history"
-            IntakeSection.Consents -> "Clinic and consents"
+            IntakeSection.Contact -> SECTION_CONTACT
+            IntakeSection.Birth -> SECTION_BIRTH
+            IntakeSection.Emergency -> SECTION_EMERGENCY
+            IntakeSection.Medical -> SECTION_MEDICAL
+            IntakeSection.Consents -> SECTION_CONSENTS
         }
         const val FIRST = "First name"
         const val LAST = "Last name"
@@ -1003,5 +1022,8 @@ object Words {
         const val RESET_DONE = "The demo data is back as it started"
         const val ACCOUNT = "Account"
         const val SIGN_OUT = "Sign out"
+        const val SIGN_OUT_TITLE = Shell.SIGN_OUT_TITLE
+        const val SIGN_OUT_BODY = Shell.SIGN_OUT_BODY
+        const val SIGN_OUT_CANCEL = Shell.SIGN_OUT_CANCEL
     }
 }
