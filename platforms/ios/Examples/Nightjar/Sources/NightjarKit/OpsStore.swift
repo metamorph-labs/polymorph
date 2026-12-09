@@ -106,8 +106,10 @@ public final class OpsStore {
 
   // MARK: The clock
 
-  /// Moves the clock to now while live, and settles the deploys that have ended.
+  /// Moves the clock to now while live, settles the deploys that have ended, and writes what
+  /// changed since the last tick, so a run of changes is one write.
   public func tick() {
+    flush()
     guard state.live else { return }
     now = clock()
     let ended = state.unsettled(at: now)

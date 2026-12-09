@@ -309,6 +309,9 @@ public struct OverviewWords: Sendable {
   public let trafficMeasure = "Requests a second"
   public let time = "Time"
   public let servicesTitle = "Services"
+  public func serviceLine(_ team: String, _ errors: String, _ p95: String) -> String {
+    "\(team) · \(errors) errors · p95 \(p95)"
+  }
   public func trendLabel(_ name: String, _ direction: String) -> String {
     "\(name) requests, \(direction)"
   }
