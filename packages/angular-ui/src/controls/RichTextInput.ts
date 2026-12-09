@@ -3509,7 +3509,7 @@ export class RichTextInput {
 
   private effect24(): void {
     this.release24?.()
-    const ran = followForm(() => this.root.value, {
+    const ran = followForm(() => this.surface.value, {
       disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
       reset: () => {
         this.reset.value()

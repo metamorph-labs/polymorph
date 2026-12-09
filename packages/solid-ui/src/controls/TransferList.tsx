@@ -350,6 +350,8 @@ export default function TransferList(given: TransferListProps): JSX.Element {
         followForm(() => root.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
+            pickedAvailable.value = []
+            pickedChosen.value = []
             if (
               first.value.length !== chosen.value.length ||
               first.value.some((choice) => !chosen.value.includes(choice))

@@ -1125,8 +1125,10 @@ export function RichTextInput(props: RichTextInputProps) {
     [labelledBy, surfaceRef],
   )
 
-  // A form's reset puts back the document the field was drawn with (`useFormReset`).
-  useFormReset(rootRef, () => latestRef.current?.reset())
+  // A form's reset puts back the document the field was drawn with (`useFormReset`). The form is
+  // found from the surface, not the root: a member the app puts in the toolbar or the footer
+  // resets itself.
+  useFormReset(surfaceRef, () => latestRef.current?.reset())
 
   // Focus entering and leaving the field as a whole (`followFieldFocus`): `onFocus`, `onBlur` and
   // the selection bar's announcement hear these, not each move between the field's own parts,

@@ -198,21 +198,26 @@ for the fieldset and `useFormReset` for the reset where the reset reads state ma
 
 The engine decides what one reset does (`packages/engine/src/conventions/fieldset.ts`):
 
-- A reset a listener cancelled resets no member, as the browser resets no control then.
+- It hears the reset as the event bubbles to the member's document or shadow root. A reset a
+  listener cancelled resets no member, as the browser resets no control then. A library that
+  listens on the form itself has reset its part by then: in React, a member that leaves its reset
+  to Radix or React Aria is reset even when a later listener cancels.
 - Of members drawn inside each other, only the outermost resets. PhoneInput holds the value of
   the Combobox and the Input it draws, so its reset puts all three back and the caller hears one
   change.
-- After a member's reset, what its native fields show becomes their default. The browser resets
-  a form's controls after the event, to the values their attributes hold, and a framework that
-  writes the DOM at once has drawn the first value by then. A password field is left out, so its
-  text is never written to an attribute.
+- What the member drew stays through the browser's own reset. The browser resets a form's
+  controls after the event, to the values their attributes hold, so the engine makes what a
+  native field shows its default once the member's framework has written it: at once for the
+  fields that changed during the reset, and again in a microtask, which a framework that draws in
+  a microtask has run before. Text a person typed is therefore not written to an attribute, and a
+  password field is left out by its type or its `autocomplete`.
 
 The browser already disables the native inputs a disabled fieldset holds and leaves them out of
 what the form posts. The block is for the rest of the member: its look, the parts that are not
 native controls (a slider's thumb, a segment of a date, an option of a list) and what it tells an
 agent. The form law (`packages/conformance/src/form.ts`) runs both cases on every member that
-holds a value, in each shell. It draws the member inside its form, and it counts the changes a
-reset reports, which is one.
+holds a value, in each shell. It draws the member inside its form, resets it once by a pressed
+button and once by `form.reset()`, and counts the changes each reset reports, which is one.
 
 ### List presence
 

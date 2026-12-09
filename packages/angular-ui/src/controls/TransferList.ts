@@ -846,6 +846,8 @@ export class TransferList {
       followForm(() => this.root.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
+          this.pickedAvailable.value = []
+          this.pickedChosen.value = []
           if (
             this.first.value.length !== this.chosen.value.length ||
             this.first.value.some((choice) => !this.chosen.value.includes(choice))

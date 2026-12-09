@@ -1325,7 +1325,7 @@ export default function RichTextInput(given: RichTextInputProps): JSX.Element {
     let release24: (() => void) | undefined
     const effect24 = () => {
       release24?.()
-      const ran = followForm(() => root.value, {
+      const ran = followForm(() => surface.value, {
         disabled: (held: boolean) => (fieldsetDisabled.value = held),
         reset: () => {
           reset.value()

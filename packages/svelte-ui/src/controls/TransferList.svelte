@@ -327,6 +327,8 @@ const effect3 = () => {
     followForm(() => root, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
       reset: () => {
+        pickedAvailable = []
+        pickedChosen = []
         if (first.length !== chosen.length || first.some((choice) => !chosen.includes(choice))) {
           own = [...first]
           onChange?.([...first])

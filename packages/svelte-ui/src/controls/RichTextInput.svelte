@@ -1220,7 +1220,7 @@ onDestroy(() => release23?.())
 let release24: (() => void) | undefined
 const effect24 = () => {
   release24?.()
-  const ran = followForm(() => root, {
+  const ran = followForm(() => surface, {
     disabled: (held: boolean) => (fieldsetDisabled = held),
     reset: () => {
       reset()

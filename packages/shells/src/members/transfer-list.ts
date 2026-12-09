@@ -198,12 +198,14 @@ export default describeMember({
     landing:
       "null as { from: 'available' | 'chosen'; inside: boolean; kept: boolean; at: number; value: string } | null",
   },
-  // The reset reports the values as a move does. Each list puts back its own selection, which is
-  // the list's value and not the member's.
+  // The reset reports the values as a move does. It also clears what is selected in each list:
+  // the member holds the two lists, so their own resets do not run.
   form: {
     on: 'root',
     first: '[...(value ?? defaultValue ?? [])] as string[]',
-    reset: `if (first.length !== chosen.length || first.some((choice) => !chosen.includes(choice))) {
+    reset: `pickedAvailable = []
+      pickedChosen = []
+      if (first.length !== chosen.length || first.some((choice) => !chosen.includes(choice))) {
         own = [...first]
         emit('change', [...first])
       }`,

@@ -493,8 +493,9 @@ export default describeMember({
     barHeard: 'false',
   },
   // A disabled fieldset disables the field, and a form's reset puts back the document the field
-  // was drawn with (`reset`).
-  form: { on: 'root', reset: 'reset()' },
+  // was drawn with (`reset`). The form is found from the surface, not the root: a member the app
+  // puts in the toolbar or the footer resets itself.
+  form: { on: 'surface', reset: 'reset()' },
   derived: {
     // The mounted editor, held outside the framework's reactivity: the field reads it when a
     // control or a callback runs, and the editor's state re-renders the field. Beside it, the

@@ -1399,20 +1399,22 @@ not form-associated (`ElementInternals`), because each member's own input alread
 second value would post twice. An overlay's panel renders at the end of `<body>`, so a form that
 belongs in a Dialog goes inside the Dialog's content.
 
-A member that holds a value takes a `name`. One with several values posts one input per value
-under that name, so the server reads them as it reads a native `<select multiple>`:
+A member that holds a value takes a `name`, and posts under it:
 
 | Member | What it posts under its `name` |
 | --- | --- |
 | A text field, a Select, a Combobox, a DatePicker, a Rating, a SegmentedControl, a single Slider | one value |
 | Checkbox, Switch | its `value`, or `on`, while it is checked |
-| MultiSelect, CheckboxGroup, TagInput, ToggleGroup, a ChoiceCard that takes several | one input for each chosen value, in the options' order |
+| CheckboxGroup, ToggleGroup, a ChoiceCard that takes several | one input for each chosen value, in the options' order |
+| MultiSelect, TagInput | one input, its values joined by commas |
 | A range Slider | the low end, then the high end |
 | DateRangePicker | the start, then the end, each as `YYYY-MM-DD` |
 | SignaturePad | its strokes as JSON text, and an empty string while nothing is drawn |
 
-This holds in every web framework, and the form law (`packages/conformance/src/form.ts`) runs the
-three behaviours below on each member in each one.
+The three behaviours below hold in every web framework. The form law
+(`packages/conformance/src/form.ts`) runs a reset and a disabled fieldset on each member in each
+one, the reset once by a pressed button and once by `form.reset()`, and the required case on
+each member a FormField tells that it is required. No law reads this table against the members.
 
 **A reset.** `form.reset()`, or a `<button type="reset">`, puts back the value each member was
 drawn with: its `value` when the page gave one, else its default, else empty. The member reports
@@ -1420,14 +1422,19 @@ it as one change (`onChange`, or the `change` event of an element), so a page th
 hears the reset and can follow it. A member that already holds its first value reports nothing.
 A RadioGroup, a single ChoiceCard and a single Listbox report a chosen value, so one drawn with
 nothing chosen goes back to nothing chosen and reports nothing. A reset that a listener cancels
-with `preventDefault()` resets no member. A FileUpload holds no value of its own, so a reset
-leaves the files to the page.
+with `preventDefault()` resets no member, with one exception. In React, a Checkbox, a Switch, a
+RadioGroup, a SegmentedControl, a single ChoiceCard, a Select, a NumberInput and a Combobox are
+reset by the library they are built on (Radix or React Aria), which listens on the form and so
+runs before a listener that cancels: those members reset all the same. A FileUpload holds no
+value of its own, so a reset leaves the files to the page.
 
 **A disabled fieldset.** A member inside `<fieldset disabled>` is disabled as if it had its own
 `disabled`: it looks disabled, takes no focus and no press, tells an agent it is disabled, and
 posts nothing. It follows the fieldset when the attribute is set or removed later. A member in the
 fieldset's first `<legend>` stays enabled, as a native control there does. The browser disables
 native controls by this rule, and the member applies it to its parts that are not native controls.
+Outside React, a NumberInput in that legend is the exception: its machine reads the fieldset
+without the legend rule, so its field is disabled there.
 
 **Required.** `required` draws the marker and tells assistive technology the field is required
 (`aria-required`). It does not stop a native submit: no member writes the native `required`
