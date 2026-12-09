@@ -2528,6 +2528,65 @@ class BehaviourTest {
         onAllNodes(hasText("in 6 days"), useUnmergedTree = true).assertCountEquals(INVOICES.size)
     }
 
+    /** A DataTable's list form leaves out the term of a text cell with nothing in it. */
+    @Test
+    fun aDataTablesListDrawsNoTermOverAnEmptyValue() = runComposeUiTest {
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalPMDataTableLayout provides PMDataTableLayout.List) {
+                    PMDataTable(
+                        columns = listOf(
+                            PMDataTableColumn<Invoice>("name", "Invoice", { it.name }),
+                            PMDataTableColumn("total", "Total", { it.total }),
+                            PMDataTableColumn("due", "Due", { if (it.id == "i12") "" else "5 Dec" }),
+                        ),
+                        data = INVOICES,
+                        emptyState = PMEmptyStateProps(title = "No invoices"),
+                        getRowId = { it.id },
+                        label = "Invoices",
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onAllNodes(hasText("TOTAL"), useUnmergedTree = true).assertCountEquals(INVOICES.size)
+        onAllNodes(hasText("DUE"), useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    /**
+     * A DataTable's list form on a phone: when the sort buttons wrap onto a second line, the
+     * select-all Checkbox stays beside the first, not between the two.
+     */
+    @Test
+    fun aDataTablesWrappedSortBarKeepsSelectAllBesideItsFirstLine() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(320.dp)) {
+                    CompositionLocalProvider(LocalPMDataTableLayout provides PMDataTableLayout.List) {
+                        PMDataTable(
+                            columns = listOf("Invoice", "Customer", "Status", "Priority", "Assignee", "Due").map { header ->
+                                PMDataTableColumn<Invoice>(header.lowercase(), header, { it.name }, sortable = true)
+                            },
+                            data = INVOICES,
+                            emptyState = PMEmptyStateProps(title = "No invoices"),
+                            getRowId = { it.id },
+                            label = "Invoices",
+                            onSelectionChange = {},
+                            onSortChange = {},
+                            selection = emptySet(),
+                        )
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val first = onNode(hasContentDescription("Invoice") and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        val last = onNode(hasContentDescription("Due") and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        assertTrue(last.top >= first.bottom, "the sort buttons fit one line, so nothing wraps")
+        val all = onNode(hasContentDescription("Select all")).fetchSemanticsNode().boundsInRoot
+        assertTrue(abs(all.center.y - first.center.y) < 1f, "select-all sits at ${all.center.y}, its first line at ${first.center.y}")
+    }
+
     /** A DataTable in a narrow region of a wide window is a list, as a Table there is. */
     @Test
     fun aDataTableInANarrowRegionOfAWideWindowIsAList() = runComposeUiTest {
