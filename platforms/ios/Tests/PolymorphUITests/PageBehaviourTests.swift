@@ -84,6 +84,36 @@
       XCTAssertNil(wide.element(role: .button, named: "All tickets"), "the split draws a way back")
     }
 
+    /// A detail written `if let x { … }` in the view-builder initialiser is
+    /// absent while `x` is, so a phone draws the list alone and no way back,
+    /// as with the detail left out; with `x` set the detail is drawn alone.
+    func testADetailWrittenAsAnIfIsAbsentWhileItsConditionIsFalse() throws {
+      func page(_ picked: String?) -> some View {
+        PMMasterDetailPage(
+          loadStatus: .ready, title: "Support",
+          list: { Text(verbatim: "Login loop") }, listLabel: "Tickets",
+          emptyState: PMEmptyStateProps(title: "No ticket selected"),
+          backLabel: "All tickets", onBack: {},
+          detail: {
+            if let picked { Text(verbatim: picked) }
+          })
+      }
+      let none = Scene(page(nil), size: CGSize(width: 360, height: 600))
+      defer { none.close() }
+      XCTAssertEqual(layout(none)["pane"], "list")
+      XCTAssertNil(none.element(role: .button, named: "All tickets"), "a way back over no detail")
+
+      let picked = Scene(page("Refund for a duplicate charge"), size: CGSize(width: 360, height: 600))
+      defer { picked.close() }
+      XCTAssertEqual(layout(picked)["pane"], "detail")
+
+      // Every optional slot of a generated initialiser reads its builder the same way.
+      XCTAssertNil(pmSlot { EmptyView() })
+      XCTAssertNil(pmSlot { () -> Text? in nil })
+      XCTAssertNotNil(pmSlot { () -> Text? in Text(verbatim: "Shown") })
+      XCTAssertNotNil(pmSlot { Text(verbatim: "Shown") })
+    }
+
     /// DetailPage draws its back Button only with `backLabel` and `onBack`; a
     /// page pushed onto a navigation stack takes neither, because the bar
     /// draws the system's Back, and then the page draws no second one
