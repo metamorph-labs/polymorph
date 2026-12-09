@@ -185,6 +185,11 @@ The route that mounts the page passes the router's navigation as `onDone`: in Re
   such as a filter's "All". Never `undefined`: a Select given `undefined` holds the choice
   itself, as one given no `value` does, and stops following the form's state.
   Never `''`: no option has it.
+- A `DatePicker`'s `value` is a `CalendarDate` and a `TimeInput`'s a
+  `Time`, never a `new Date()`. Import them from the foundation, `@polymorph/react` or
+  `@polymorph/vue` and so on, and install no date package: a second copy declares a second
+  class, which the member's types refuse. `new CalendarDate(2026, 7, 15)` makes one, and its
+  `toString()` is `2026-07-15`.
 - While the request runs, the submit Button takes `loading`, and a click does
   nothing.
 - A long form also lists its errors above the fields in `ErrorSummary`, whose
