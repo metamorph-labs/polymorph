@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.sqrt
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -276,6 +277,33 @@ class ChartBehaviourTest {
         assertTrue(large.xTicks.size < plain.xTicks.size, "${large.xTicks.size} labels at twice the type, ${plain.xTicks.size} at once")
         assertEquals(plain.xTicks.first().label, large.xTicks.first().label)
         assertEquals(plain.xTicks.last().label, large.xTicks.last().label)
+    }
+
+    /**
+     * A LineChart's value axis on a short plot at twice the type: every tick stays, and the
+     * labels are emptied at an even stride so no two come nearer than a label's line, where
+     * they used to overlap.
+     */
+    @Test
+    fun aLargerFontSpacesTheValueLabels() {
+        val text = PMChartText("en-US", PMSpecDefault.chartMessages)
+        val props = PMLineChartProps(
+            data = (1..6).map { pmRow("day" to "Day $it", "requests" to it * 1300) },
+            label = "Requests by day",
+            series = listOf(PMChartSeries(key = "requests", label = "Requests")),
+            x = PMChartXAxis(key = "day"),
+        )
+        val box = PMChartBox(320.0, 140.0)
+        val pitch = { estimate: Double -> estimate * PMChartGeometry.ROW_LABEL_LINE }
+        val plain = PMLineChartModel(props, emptySet(), text, PMSpecDefault.chartRangeMessages, box, PMChartGeometry.ESTIMATED_TEXT)
+        val large = PMLineChartModel(props, emptySet(), text, PMSpecDefault.chartRangeMessages, box, PMChartGeometry.ESTIMATED_TEXT * 2)
+        assertTrue(plain.yTicks.all { it.label.isNotEmpty() }, "at the default type every value label is drawn")
+        assertEquals(plain.yTicks.size, large.yTicks.size, "every tick stays at twice the type")
+        val drawn = large.yTicks.filter { it.label.isNotEmpty() }
+        assertTrue(drawn.size < large.yTicks.size, "no label gave way at twice the type")
+        for ((a, b) in drawn.zipWithNext()) {
+            assertTrue(abs(a.at - b.at) >= pitch(PMChartGeometry.ESTIMATED_TEXT * 2), "${a.label} and ${b.label} overlap")
+        }
     }
 
     /**
