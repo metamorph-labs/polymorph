@@ -1020,7 +1020,10 @@ const isWords = (param: ShapeParam) =>
  * `children` first and unlabelled, every content slot a view builder, and
  * `children` the trailing one. A slot the props hold as optional defaults to
  * an empty builder, and `pmSlot` hands the props `nil` for a builder that
- * draws nothing: the empty one, or an `if` that is false (`if let x { … }`).
+ * draws nothing: the empty one, an `if` that is false (`if let x { … }`), or a
+ * `ForEach` over nothing. An optional `children` has no default, as it is the
+ * trailing builder, and goes through `pmSlot` too, so a ChatThread whose
+ * builder draws no turn draws its `empty` slot.
  * `words` gives a content `children` as a string instead, drawn as
  * `Text(verbatim:)`, and `bare` leaves an optional content `children` out.
  */
@@ -1052,9 +1055,9 @@ function viewInitSource(
       const generic =
         param.field.name === 'children' ? 'Content' : `${capitalise(param.field.name)}Content`
       generics.push(`${generic}: View`)
-      const optional = param.optional && param.field.name !== 'children'
-      params.push(`@ViewBuilder ${name}: () -> ${generic}${optional ? ' = { EmptyView() }' : ''}`)
-      args.push(optional ? `${label}: pmSlot(${name})` : `${label}: AnyView(${name}())`)
+      const defaulted = param.optional && param.field.name !== 'children'
+      params.push(`@ViewBuilder ${name}: () -> ${generic}${defaulted ? ' = { EmptyView() }' : ''}`)
+      args.push(param.optional ? `${label}: pmSlot(${name})` : `${label}: AnyView(${name}())`)
       continue
     }
     const type = param.isFunction ? `@escaping ${param.type}` : param.type

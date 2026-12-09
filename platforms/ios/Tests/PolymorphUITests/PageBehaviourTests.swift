@@ -150,6 +150,37 @@
       XCTAssertNotNil(pmSlot { Text(verbatim: "Shown") })
     }
 
+    /// A ChatThread from its builder initialiser draws its `empty` slot while
+    /// the builder draws no turn: a `ForEach` over no turns, or an `if` that
+    /// is false. A turn in it draws the turns (`chat-thread.md`, Empty).
+    func testAChatThreadsBuilderWithNoTurnsDrawsItsEmptySlot() throws {
+      func thread(_ turns: [String], guarded: Bool) -> AnyView {
+        let empty = { Text(verbatim: "Ask anything") }
+        if guarded {
+          return AnyView(
+            PMChatThread(label: "Conversation", empty: empty) {
+              if !turns.isEmpty { ForEach(turns, id: \.self) { Text(verbatim: $0) } }
+            })
+        }
+        return AnyView(
+          PMChatThread(label: "Conversation", empty: empty) {
+            ForEach(turns, id: \.self) { Text(verbatim: $0) }
+          })
+      }
+      for guarded in [false, true] {
+        let none = Scene(thread([], guarded: guarded))
+        defer { none.close() }
+        XCTAssertNotNil(
+          none.element(named: "Ask anything"), "no turns drew no empty slot (guarded: \(guarded))")
+
+        let some = Scene(thread(["Hello"], guarded: guarded))
+        defer { some.close() }
+        XCTAssertNotNil(some.element(named: "Hello"))
+        XCTAssertNil(some.element(named: "Ask anything"), "a thread with a turn drew its empty slot")
+      }
+      XCTAssertNil(pmSlot { ForEach([String](), id: \.self) { Text(verbatim: $0) } })
+    }
+
     /// DetailPage draws its back Button only with `backLabel` and `onBack`; a
     /// page pushed onto a navigation stack takes neither, because the bar
     /// draws the system's Back, and then the page draws no second one

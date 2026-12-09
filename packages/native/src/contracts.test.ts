@@ -250,6 +250,12 @@ describe(`the generated contracts (${GENERATED})`, () => {
     expect(file).toMatch(/extension PMStack \{[^}]*@ViewBuilder children: \(\) -> Content\n/)
     expect(file).toContain('@ViewBuilder actions: () -> ActionsContent = { EmptyView() },')
     expect(file).toContain('actions: pmSlot(actions),')
+    // An optional `children` has no default but is absent where its builder draws nothing, so a
+    // thread with no turns draws its empty slot; a required one is always given.
+    const thread = /extension PMChatThread \{([^]*?)\n\}\n/.exec(file)?.[1] ?? ''
+    expect(thread).toContain('@ViewBuilder children: () -> Content\n')
+    expect(thread).toContain('children: pmSlot(children)')
+    expect(file).toMatch(/extension PMBanner \{[^]*?children: AnyView\(children\(\)\)/)
     // Words lead, unlabelled; a paragraph takes its words as a string too.
     expect(file).toMatch(/extension PMHeading \{[^}]*public init\(\n {4}_ children: String,\n/)
     expect(file).toContain('    _ text: String,\n')
