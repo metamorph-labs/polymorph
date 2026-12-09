@@ -62,34 +62,22 @@ private struct Chat: View {
       onRetry: { app.retry("chat:\(conversationId)") },
       title: (conversation?.title).flatMap { $0.isEmpty ? nil : $0 } ?? Words.Chat.newTitle,
       thread: {
+        // The props init, because a thread whose `children` is given draws them and never its empty
+        // slot, and the builder init always gives them.
         PMChatThread(
-          label: Words.Chat.thread,
-          empty: {
-            PMEmptyState(
-              title: Words.Chat.emptyTitle(project.name), icon: .comment,
-              description: sources.isEmpty
-                ? Words.Chat.emptyBodyNone : Words.Chat.emptyBody(sources.count))
-          },
-          streaming: running != nil,
-          messages: PMChatThreadMessages(jumpToLatest: Words.Chat.jump)
-        ) {
-          if let conversation {
-            ForEach(thread) { message in
-              if message.fromPerson {
-                PersonMessage(
-                  conversation: conversation, message: message, archived: archivedAt != nil,
-                  onEdit: {
-                    editText = message.text
-                    editing = message.id
-                  })
-              } else {
-                Reply(
-                  conversation: conversation, message: message, archived: archivedAt != nil,
-                  onSources: { sourcesOf = message.id })
-              }
-            }
-          }
-        }
+          props: PMChatThreadProps(
+            label: Words.Chat.thread,
+            empty: AnyView(
+              PMEmptyState(
+                title: Words.Chat.emptyTitle(project.name), icon: .comment,
+                description: sources.isEmpty
+                  ? Words.Chat.emptyBodyNone : Words.Chat.emptyBody(sources.count))),
+            streaming: running != nil,
+            messages: PMChatThreadMessages(jumpToLatest: Words.Chat.jump),
+            children: conversation.flatMap { conversation in
+              thread.isEmpty
+                ? nil : AnyView(turns(conversation, thread, archived: archivedAt != nil))
+            }))
       },
       composer: {
         if let archivedAt {
@@ -128,6 +116,24 @@ private struct Chat: View {
         sheets(conversation)
       }
     )
+  }
+
+  private func turns(_ conversation: Conversation, _ thread: [Message], archived: Bool) -> some View
+  {
+    ForEach(thread) { message in
+      if message.fromPerson {
+        PersonMessage(
+          conversation: conversation, message: message, archived: archived,
+          onEdit: {
+            editText = message.text
+            editing = message.id
+          })
+      } else {
+        Reply(
+          conversation: conversation, message: message, archived: archived,
+          onSources: { sourcesOf = message.id })
+      }
+    }
   }
 
   // MARK: The composer
