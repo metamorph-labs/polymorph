@@ -1,0 +1,115 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SpacesScreen",
+  "purpose": "The six spaces of the wiki, each with what it holds and how many pages, opening its tree.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./rows": ["SpaceRow"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "listLabel",
+      "type": "string"
+    },
+    {
+      "name": "spaces",
+      "type": "SpaceRow[]",
+      "doc": "Each space with its summary and its count of pages."
+    },
+    {
+      "name": "onOpenSpace",
+      "type": "(spaceId: string) => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "listLabel"
+          }
+        },
+        "children": [
+          {
+            "$each": "spaces",
+            "as": "space",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "space.name"
+                },
+                "description": {
+                  "$": "space.detail"
+                },
+                "meta": {
+                  "$": "space.meta"
+                },
+                "onSelect": {
+                  "$": "onOpenSpace",
+                  "with": ["space.id"]
+                },
+                "leading": {
+                  "component": "Icon",
+                  "props": {
+                    "name": {
+                      "$": "space.icon"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

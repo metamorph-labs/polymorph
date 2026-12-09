@@ -1,0 +1,184 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "TemplatesScreen",
+  "purpose": "The templates a new page can start from, each with what it is for and the headings it starts with.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./rows": ["TemplateRow", "TemplatesWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "TemplatesWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "templates",
+      "type": "TemplateRow[]"
+    },
+    {
+      "name": "onUse",
+      "type": "(templateId: string) => void"
+    },
+    {
+      "name": "onBlank",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "backLabel": {
+        "$": "backLabel"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "body": "bare",
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "outline",
+          "tone": "neutral",
+          "icon": "add",
+          "label": {
+            "$": "words.blank"
+          },
+          "onClick": {
+            "$": "onBlank"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 4
+        },
+        "children": [
+          {
+            "$each": "templates",
+            "as": "template",
+            "key": "id",
+            "element": {
+              "component": "Card",
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": 3
+                  },
+                  "children": [
+                    {
+                      "component": "Inline",
+                      "props": {
+                        "gap": 3,
+                        "align": "center"
+                      },
+                      "children": [
+                        {
+                          "component": "Icon",
+                          "props": {
+                            "name": {
+                              "$": "template.icon"
+                            }
+                          }
+                        },
+                        {
+                          "component": "Heading",
+                          "props": {
+                            "level": 2
+                          },
+                          "children": [
+                            {
+                              "$": "template.name"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {
+                        "tone": "secondary"
+                      },
+                      "children": [
+                        {
+                          "$": "template.summary"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {
+                        "size": "sm",
+                        "tone": "secondary"
+                      },
+                      "children": [
+                        {
+                          "$": "template.outline"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Inline",
+                      "children": [
+                        {
+                          "component": "Button",
+                          "props": {
+                            "variant": "soft",
+                            "tone": "accent",
+                            "label": {
+                              "$": "words.use"
+                            },
+                            "aria-label": {
+                              "$": "template.useLabel"
+                            },
+                            "onClick": {
+                              "$": "onUse",
+                              "with": ["template.id"]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

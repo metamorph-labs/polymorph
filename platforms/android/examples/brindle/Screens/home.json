@@ -1,0 +1,328 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "HomeScreen",
+  "purpose": "Home: the wiki's numbers, what changed lately, the person's drafts, what they follow and star, and the spaces.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["StatProps"],
+    "./rows": ["PageRow", "SpaceRow"]
+  },
+  "inputs": [
+    { "name": "title", "type": "string" },
+    { "name": "description", "type": "string" },
+    { "name": "onRetry", "type": "() => void" },
+    { "name": "refreshing", "type": "boolean" },
+    {
+      "name": "onRefresh",
+      "type": "() => void",
+      "doc": "Reads the wiki again, from a pull or TalkBack's action."
+    },
+    { "name": "newPageLabel", "type": "string" },
+    { "name": "onNewPage", "type": "() => void" },
+    {
+      "name": "stats",
+      "type": "StatProps[]",
+      "doc": "Pages, changes this week, open threads and pages to check."
+    },
+    {
+      "name": "showWelcome",
+      "type": "boolean",
+      "doc": "Whether the account is new and has not hidden the suggestions."
+    },
+    { "name": "welcomeTitle", "type": "string" },
+    { "name": "welcomeBody", "type": "string" },
+    { "name": "welcome", "type": "PageRow[]" },
+    { "name": "welcomeHide", "type": "string" },
+    { "name": "onHideWelcome", "type": "() => void" },
+    { "name": "changedTitle", "type": "string" },
+    {
+      "name": "changed",
+      "type": "PageRow[]",
+      "doc": "The pages that changed last, each with who changed it and how."
+    },
+    { "name": "allChangesLabel", "type": "string" },
+    { "name": "onAllChanges", "type": "() => void" },
+    { "name": "hasDrafts", "type": "boolean" },
+    { "name": "draftsTitle", "type": "string" },
+    { "name": "drafts", "type": "PageRow[]", "doc": "Each row's id is the draft's key." },
+    { "name": "onOpenDraft", "type": "(key: string) => void" },
+    { "name": "followingTitle", "type": "string" },
+    { "name": "hasFollowing", "type": "boolean" },
+    { "name": "following", "type": "PageRow[]" },
+    { "name": "followingEmptyTitle", "type": "string" },
+    { "name": "followingEmptyBody", "type": "string" },
+    { "name": "followingEmptyAction", "type": "string" },
+    { "name": "onBrowseHandbook", "type": "() => void" },
+    { "name": "starredTitle", "type": "string" },
+    { "name": "hasStarred", "type": "boolean" },
+    { "name": "starred", "type": "PageRow[]" },
+    { "name": "starredEmptyTitle", "type": "string" },
+    { "name": "starredEmptyBody", "type": "string" },
+    { "name": "spacesTitle", "type": "string" },
+    { "name": "spaces", "type": "SpaceRow[]" },
+    { "name": "onOpenSpace", "type": "(spaceId: string) => void" },
+    { "name": "onOpenPage", "type": "(pageId: string) => void" }
+  ],
+  "root": {
+    "component": "Dashboard",
+    "props": {
+      "title": { "$": "title" },
+      "description": { "$": "description" },
+      "onRetry": { "$": "onRetry" },
+      "refreshing": { "$": "refreshing" },
+      "onRefresh": { "$": "onRefresh" },
+      "stats": { "$": "stats" },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "icon": "add",
+          "label": { "$": "newPageLabel" },
+          "onClick": { "$": "onNewPage" }
+        }
+      },
+      "primary": [
+        {
+          "$when": "showWelcome",
+          "cases": {
+            "true": {
+              "component": "Dashboard.Panel",
+              "props": { "title": { "$": "welcomeTitle" } },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": { "gap": 3 },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": { "tone": "secondary" },
+                      "children": [{ "$": "welcomeBody" }]
+                    },
+                    {
+                      "component": "List",
+                      "props": { "label": { "$": "welcomeTitle" } },
+                      "children": [
+                        {
+                          "$each": "welcome",
+                          "as": "row",
+                          "key": "id",
+                          "element": {
+                            "component": "List.Item",
+                            "props": {
+                              "title": { "$": "row.title" },
+                              "description": { "$": "row.detail" },
+                              "onSelect": { "$": "onOpenPage", "with": ["row.id"] }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "ghost",
+                        "tone": "neutral",
+                        "label": { "$": "welcomeHide" },
+                        "onClick": { "$": "onHideWelcome" }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": { "$": "changedTitle" } },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "gap": 3 },
+              "children": [
+                {
+                  "component": "List",
+                  "props": { "label": { "$": "changedTitle" } },
+                  "children": [
+                    {
+                      "$each": "changed",
+                      "as": "row",
+                      "key": "id",
+                      "element": {
+                        "component": "List.Item",
+                        "props": {
+                          "title": { "$": "row.title" },
+                          "description": { "$": "row.detail" },
+                          "meta": { "$": "row.meta" },
+                          "onSelect": { "$": "onOpenPage", "with": ["row.id"] }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "component": "Button",
+                  "props": {
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "label": { "$": "allChangesLabel" },
+                    "onClick": { "$": "onAllChanges" }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "$when": "hasDrafts",
+          "cases": {
+            "true": {
+              "component": "Dashboard.Panel",
+              "props": { "title": { "$": "draftsTitle" } },
+              "children": [
+                {
+                  "component": "List",
+                  "props": { "label": { "$": "draftsTitle" } },
+                  "children": [
+                    {
+                      "$each": "drafts",
+                      "as": "row",
+                      "key": "id",
+                      "element": {
+                        "component": "List.Item",
+                        "props": {
+                          "title": { "$": "row.title" },
+                          "description": { "$": "row.detail" },
+                          "onSelect": { "$": "onOpenDraft", "with": ["row.id"] }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "secondary": [
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": { "$": "followingTitle" } },
+          "children": [
+            {
+              "$when": "hasFollowing",
+              "cases": {
+                "true": {
+                  "component": "List",
+                  "props": { "label": { "$": "followingTitle" } },
+                  "children": [
+                    {
+                      "$each": "following",
+                      "as": "row",
+                      "key": "id",
+                      "element": {
+                        "component": "List.Item",
+                        "props": {
+                          "title": { "$": "row.title" },
+                          "description": { "$": "row.detail" },
+                          "onSelect": { "$": "onOpenPage", "with": ["row.id"] }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "false": {
+                  "component": "EmptyState",
+                  "props": {
+                    "title": { "$": "followingEmptyTitle" },
+                    "description": { "$": "followingEmptyBody" },
+                    "icon": "watch",
+                    "headingLevel": 3,
+                    "action": {
+                      "component": "Button",
+                      "props": {
+                        "variant": "soft",
+                        "tone": "accent",
+                        "label": { "$": "followingEmptyAction" },
+                        "onClick": { "$": "onBrowseHandbook" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": { "$": "starredTitle" } },
+          "children": [
+            {
+              "$when": "hasStarred",
+              "cases": {
+                "true": {
+                  "component": "List",
+                  "props": { "label": { "$": "starredTitle" } },
+                  "children": [
+                    {
+                      "$each": "starred",
+                      "as": "row",
+                      "key": "id",
+                      "element": {
+                        "component": "List.Item",
+                        "props": {
+                          "title": { "$": "row.title" },
+                          "description": { "$": "row.detail" },
+                          "onSelect": { "$": "onOpenPage", "with": ["row.id"] }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "false": {
+                  "component": "EmptyState",
+                  "props": {
+                    "title": { "$": "starredEmptyTitle" },
+                    "description": { "$": "starredEmptyBody" },
+                    "icon": "favorite",
+                    "headingLevel": 3
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": { "$": "spacesTitle" } },
+          "children": [
+            {
+              "component": "List",
+              "props": { "label": { "$": "spacesTitle" } },
+              "children": [
+                {
+                  "$each": "spaces",
+                  "as": "space",
+                  "key": "id",
+                  "element": {
+                    "component": "List.Item",
+                    "props": {
+                      "title": { "$": "space.name" },
+                      "description": { "$": "space.detail" },
+                      "onSelect": { "$": "onOpenSpace", "with": ["space.id"] },
+                      "leading": {
+                        "component": "Icon",
+                        "props": { "name": { "$": "space.icon" } }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

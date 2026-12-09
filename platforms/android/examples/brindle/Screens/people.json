@@ -1,0 +1,195 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "PeopleScreen",
+  "purpose": "Everyone at Marlow Transit, found by name, role or team, each opening their profile.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "EmptyStateProps",
+      "SelectOption",
+      "SelectOptionGroup",
+      "FilterResultCount"
+    ],
+    "./rows": ["PersonRow", "PeopleWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "PeopleWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "isFiltered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClearFilters",
+      "type": "() => void"
+    },
+    {
+      "name": "resultCount",
+      "type": "FilterResultCount"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "team",
+      "type": "string"
+    },
+    {
+      "name": "teamOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onTeamChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "people",
+      "type": "PersonRow[]"
+    },
+    {
+      "name": "onOpen",
+      "type": "(personId: string) => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "backLabel": {
+        "$": "backLabel"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": {
+            "$": "isFiltered"
+          },
+          "onClear": {
+            "$": "onClearFilters"
+          },
+          "resultCount": {
+            "$": "resultCount"
+          },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "aria-label": {
+                "$": "words.search"
+              },
+              "placeholder": {
+                "$": "words.searchPlaceholder"
+              },
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.team"
+              },
+              "options": {
+                "$": "teamOptions"
+              },
+              "value": {
+                "$": "team"
+              },
+              "onChange": {
+                "$": "onTeamChange"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "words.list"
+          }
+        },
+        "children": [
+          {
+            "$each": "people",
+            "as": "person",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "person.name"
+                },
+                "description": {
+                  "$": "person.detail"
+                },
+                "meta": {
+                  "$": "person.meta"
+                },
+                "onSelect": {
+                  "$": "onOpen",
+                  "with": ["person.id"]
+                },
+                "leading": {
+                  "component": "Avatar",
+                  "props": {
+                    "name": {
+                      "$": "person.name"
+                    },
+                    "size": "md"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
