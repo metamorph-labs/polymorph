@@ -1341,6 +1341,38 @@
       XCTAssertGreaterThan(end.maxX, 390 / 2, "the actions are not at the row's end")
     }
 
+    /// FormField's `labelEnd` (`form-field.md`): beside the label at the row's
+    /// end while the label's longest word fits beside it, and under the label,
+    /// at the start, where it does not, so no word of the label breaks.
+    func testAFormFieldsLabelEndMovesUnderTheLabelWhereAWordWouldBreak() throws {
+      func frames(width: CGFloat) throws -> (link: CGRect, field: CGRect) {
+        let scene = Scene(
+          PMFormField(
+            props: PMFormFieldProps(
+              label: "Password",
+              labelEnd: AnyView(
+                PMLink(
+                  props: PMLinkProps(
+                    href: "/reset", variant: .standalone, children: "Forgot password?"))),
+              children: AnyView(PMInput(props: PMInputProps(type: .password)))))
+          .frame(width: width),
+          size: CGSize(width: width, height: 300))
+        defer { scene.close() }
+        let link = try XCTUnwrap(scene.element(role: .link, named: "Forgot password?").map(frame))
+        let field = try XCTUnwrap(scene.element(named: "Password").map(frame))
+        return (link, field)
+      }
+      let wide = try frames(width: 320)
+      XCTAssertGreaterThan(wide.link.maxX, 320 - 2, "the link is not at the row's end")
+      let narrow = try frames(width: 170)
+      XCTAssertLessThan(narrow.link.minX, 2, "the link is not at the start under the label")
+      // AppKit's window coordinates grow upwards: the link is a line under the
+      // label, so it is lower beside the field than at the wide width.
+      XCTAssertLessThan(
+        narrow.link.minY - narrow.field.maxY, wide.link.minY - wide.field.maxY + 0.5,
+        "the link is not under the label")
+    }
+
     /// An Inline at its own width (a PageHeader's actions beside the title)
     /// gives each child its own width: a Select and a Button keep their
     /// labels whole, as each does alone.

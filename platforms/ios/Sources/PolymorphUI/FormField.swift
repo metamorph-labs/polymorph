@@ -83,22 +83,49 @@ public struct PMFormField: PMFormFieldRendering {
   }
 
   /// The label and its required marker at the start, `labelEnd` at the end.
-  /// The label is not spoken here: it is the control's name.
+  /// The label is not spoken here: it is the control's name. The label
+  /// shrinks beside `labelEnd` down to its longest word, as the web's flex
+  /// item does; where even that does not fit, as at the largest text sizes,
+  /// `labelEnd` goes under the label at the start, `space.1` below, so no word
+  /// breaks inside itself.
   private func labelRow(required: Bool) -> some View {
     let colors = theme.colors
-    return HStack(alignment: .center, spacing: theme.defaultDensity.space.s3) {
-      PMRowLabel(label: props.label, required: required)
-        .pmTextStyle(theme.text.sm)
-        .foregroundStyle((control.disabled ? colors.textDisabled : colors.textPrimary).color)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityHidden(true)
+    let space = theme.defaultDensity.space
+    let label = PMRowLabel(label: props.label, required: required)
+      .pmTextStyle(theme.text.sm)
+      .foregroundStyle((control.disabled ? colors.textDisabled : colors.textPrimary).color)
+      .accessibilityHidden(true)
+    return Group {
       if let labelEnd = props.labelEnd {
-        labelEnd
+        PMLabelEndRow(gap: space.s3, under: space.s1) {
+          label
+          labelEnd
+            .pmTextStyle(theme.text.sm)
+            .foregroundStyle(colors.textSecondary.color)
+            .fixedSize()
+          // The label's longest word, each on a line of its own: its width is
+          // the least the label takes beside `labelEnd`. Measured, not drawn.
+          VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(words(required: required).enumerated()), id: \.offset) { _, word in
+              Text(word).fixedSize()
+            }
+          }
           .pmTextStyle(theme.text.sm)
-          .foregroundStyle(colors.textSecondary.color)
-          .fixedSize()
+          .hidden()
+          .accessibilityHidden(true)
+        }
+      } else {
+        label.frame(maxWidth: .infinity, alignment: .leading)
       }
     }
+  }
+
+  /// The label's words, the required marker joined to the last, as a line
+  /// break keeps it.
+  private func words(required: Bool) -> [String] {
+    var words = props.label.split(whereSeparator: \.isWhitespace).map(String.init)
+    if required, let last = words.popLast() { words.append(last + " *") }
+    return words
   }
 
   /// The description: `text.xs`, secondary, spoken as the control's hint.
@@ -285,5 +312,63 @@ public struct FormFieldStates: PMStates {
             children: PMContent(PMSwitch(props: PMSwitchProps()))))
       },
     ]
+  }
+}
+
+/// FormField's label row with `labelEnd`: the label, then `labelEnd` at the
+/// row's end, centred on each other, while the label's longest word (the
+/// third subview, measured and not drawn) fits beside `labelEnd`; otherwise
+/// the label across the row and `labelEnd` under it at the start, `under`
+/// below.
+private struct PMLabelEndRow: Layout {
+  let gap: CGFloat
+  let under: CGFloat
+
+  private struct Sizes {
+    let width: CGFloat
+    let label: CGSize
+    let end: CGSize
+    let beside: Bool
+  }
+
+  private func sizes(_ proposal: ProposedViewSize, _ subviews: Subviews) -> Sizes {
+    let end = subviews[1].sizeThatFits(.unspecified)
+    let word = subviews[2].sizeThatFits(.unspecified).width
+    let ideal = subviews[0].sizeThatFits(.unspecified).width
+    let width = proposal.width ?? (ideal + gap + end.width)
+    let beside = word + gap + end.width <= width
+    let room = beside ? max(0, width - gap - end.width) : width
+    let label = subviews[0].sizeThatFits(ProposedViewSize(width: room, height: nil))
+    return Sizes(width: width, label: label, end: end, beside: beside)
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let found = sizes(proposal, subviews)
+    let height =
+      found.beside
+      ? max(found.label.height, found.end.height) : found.label.height + under + found.end.height
+    return CGSize(width: found.width, height: height)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    let found = sizes(ProposedViewSize(width: bounds.width, height: nil), subviews)
+    if found.beside {
+      let height = max(found.label.height, found.end.height)
+      subviews[0].place(
+        at: CGPoint(x: bounds.minX, y: bounds.minY + (height - found.label.height) / 2),
+        proposal: ProposedViewSize(found.label))
+      subviews[1].place(
+        at: CGPoint(
+          x: bounds.maxX - found.end.width, y: bounds.minY + (height - found.end.height) / 2),
+        proposal: ProposedViewSize(found.end))
+    } else {
+      subviews[0].place(at: bounds.origin, proposal: ProposedViewSize(found.label))
+      subviews[1].place(
+        at: CGPoint(x: bounds.minX, y: bounds.minY + found.label.height + under),
+        proposal: ProposedViewSize(found.end))
+    }
+    subviews[2].place(at: bounds.origin, proposal: .unspecified)
   }
 }
