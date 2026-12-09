@@ -1341,6 +1341,47 @@
       XCTAssertGreaterThan(end.maxX, 390 / 2, "the actions are not at the row's end")
     }
 
+    /// An Inline at its own width (a PageHeader's actions beside the title)
+    /// gives each child its own width: a Select and a Button keep their
+    /// labels whole, as each does alone.
+    func testAnInlineAtItsOwnWidthGivesEachChildItsOwnWidth() throws {
+      func select(_ name: String, _ label: String) -> some View {
+        PMSelect(
+          props: PMSelectProps(
+            options: [.option(PMSelectOption(value: "a", label: label))], size: .sm,
+            defaultValue: "a", ariaLabel: name))
+      }
+      let pause = PMButton(
+        props: PMButtonProps(label: "Pause live updates", appearance: .outlineNeutral, size: .sm))
+      func widths(_ view: some View) throws -> [CGFloat] {
+        let scene = Scene(view.fixedSize(), size: CGSize(width: 800, height: 200))
+        defer { scene.close() }
+        return try ["Environment", "Window", "Pause live updates"].compactMap { name in
+          scene.element(named: name).map(frame)?.width
+        }
+      }
+      let together = try widths(
+        PMInline(
+          props: PMInlineProps(
+            gap: .s3,
+            children: AnyView(
+              Group {
+                select("Environment", "Production")
+                select("Window", "1 hour")
+                pause
+              }))))
+      let alone = try widths(
+        HStack(spacing: 40) {
+          select("Environment", "Production").fixedSize()
+          select("Window", "1 hour").fixedSize()
+          pause.fixedSize()
+        })
+      XCTAssertEqual(together.count, 3)
+      for (shared, own) in zip(together, alone) {
+        XCTAssertEqual(shared, own, accuracy: 0.5, "a child is squeezed below its own width")
+      }
+    }
+
     /// A List item's row (`list.md`, A row wraps): the meta stands at the
     /// row's end beside the text while the row holds the text's measure
     /// beside it, and goes to a line of its own under the text, at the end,
