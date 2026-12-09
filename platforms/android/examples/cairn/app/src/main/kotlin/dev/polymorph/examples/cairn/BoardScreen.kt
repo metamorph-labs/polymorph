@@ -154,7 +154,7 @@ private fun BoardCard(app: Cairn, state: TrackerState, issue: Issue, onDelete: (
                 }
                 PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center) {
                     issue.due?.let { PMText(size = PMTextSize.Sm, tone = PMTextTone.Secondary) { Text(Words.due(it, app.today)) } }
-                    PMAvatar(name = assignee?.name ?: Words.Person.UNASSIGNED, size = PMControlSize.Sm)
+                    assignee?.let { PMAvatar(name = it.name, size = PMControlSize.Sm) }
                 }
             }
         }

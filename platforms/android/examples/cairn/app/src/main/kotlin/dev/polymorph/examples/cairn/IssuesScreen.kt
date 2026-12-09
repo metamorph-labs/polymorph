@@ -39,6 +39,7 @@ import dev.polymorph.ui.PMInlineAlign
 import dev.polymorph.ui.PMInlineJustify
 import dev.polymorph.ui.PMInput
 import dev.polymorph.ui.PMListPage
+import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMMenu
 import dev.polymorph.ui.PMMenuEntry
 import dev.polymorph.ui.PMMenuItemEntry
@@ -112,8 +113,9 @@ fun IssuesRoute(app: Cairn) {
         PMButton(label = Words.Issues.CLEAR, appearance = PMButtonAppearance.OutlineNeutral, onClick = { filtersTo(Filters()) })
     }
 
+    val status = loadStatus(app, "issues", empty = state.issues.isEmpty())
     PMListPage(
-        loadStatus = loadStatus(app, "issues", empty = state.issues.isEmpty()),
+        loadStatus = status,
         onRetry = { app.loads.retry("issues") },
         title = view?.name ?: Words.Issues.TITLE,
         description = Words.Issues.description(project?.name),
@@ -167,7 +169,7 @@ fun IssuesRoute(app: Cairn) {
             }
         },
         filters = {
-            IssueFilters(app, state, filters, shown = matching.size, total = state.issues.size, onChange = ::filtersTo)
+            IssueFilters(app, state, filters, shown = matching.size, total = state.issues.size, ready = status == PMLoadStatus.Ready, onChange = ::filtersTo)
         },
     ) {
         PMDataTable(
@@ -244,12 +246,13 @@ private fun columns(state: TrackerState, today: java.time.LocalDate): List<PMDat
 
 /** The filter bar: search, and one choice for each field an issue is filtered by. */
 @Composable
-private fun IssueFilters(app: Cairn, state: TrackerState, filters: Filters, shown: Int, total: Int, onChange: (Filters) -> Unit) {
+private fun IssueFilters(app: Cairn, state: TrackerState, filters: Filters, shown: Int, total: Int, ready: Boolean, onChange: (Filters) -> Unit) {
     PMFilterBar(
         isFiltered = Logic.isFiltered(filters),
         onClear = { onChange(Filters()) },
         fold = PMFilterBarFold.Narrow,
-        resultCount = PMFilterResultCount(shown = shown.toDouble(), total = total.toDouble()),
+        // The count is only true once the list is: not over a skeleton, an empty state or a failure.
+        resultCount = if (ready) PMFilterResultCount(shown = shown.toDouble(), total = total.toDouble()) else null,
         messages = PMFilterBarMessages(
             clear = Words.Issues.CLEAR,
             filters = Words.Issues.FOLD,

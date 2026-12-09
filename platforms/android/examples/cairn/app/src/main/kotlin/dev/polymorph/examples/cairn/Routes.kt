@@ -249,16 +249,20 @@ fun ProjectRoute(app: Cairn, projectId: String) {
     val load = Logic.workload(issues, state.people, today).filter { it.points > 0 }
     val recent = issues.sortedByDescending { it.updatedAt }.take(6)
     val key = "project:$projectId"
+    val status = loadStatus(app, key)
+    // A Dashboard draws an empty load as ready, so the page's own empty state stands for it,
+    // and the numbers of the issues it holds back are left out with them.
+    val empty = issues.isEmpty() || status == PMLoadStatus.Empty
     ProjectScreen(
         model = ProjectModel(
-            loadStatus = loadStatus(app, key),
+            loadStatus = status,
             title = project.name,
             description = project.summary,
             backLabel = Words.Project.BACK,
             refreshing = refreshing,
             boardLabel = Words.Project.BOARD,
             issuesLabel = Words.Project.ISSUES,
-            stats = listOf(
+            stats = if (empty) emptyList() else listOf(
                 PMStatProps(label = Words.Project.OPEN, value = open.size.toString(), numeric = true, description = Words.Project.openDetail(open.sumOf { it.estimate ?: 0 })),
                 PMStatProps(label = Words.Project.DONE, value = doneLately.toString(), numeric = true, description = Words.Project.doneDelta(doneBefore)),
                 PMStatProps(label = Words.Project.LEAD, value = lead?.let(Words.Project::leadValue) ?: Words.Project.LEAD_NONE, description = Words.Project.LEAD_DETAIL),
@@ -302,7 +306,7 @@ fun ProjectRoute(app: Cairn, projectId: String) {
                     detail = { PMText(project.memberIds.mapNotNull { state.person(it)?.name }.joinToString(", ")) },
                 ),
             ),
-            hasIssues = issues.isNotEmpty(),
+            hasIssues = !empty,
             emptyTitle = Words.Project.EMPTY_TITLE,
             emptyBody = Words.Project.EMPTY_BODY,
             emptyAction = Words.Project.EMPTY_ACTION,
