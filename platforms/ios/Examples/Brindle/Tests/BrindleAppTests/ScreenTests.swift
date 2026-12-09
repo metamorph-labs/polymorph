@@ -57,4 +57,17 @@ final class ScreenTests: XCTestCase {
     XCTAssertEqual(clock.ago(clock.now.addingTimeInterval(20)), Words.justNow)
     XCTAssertEqual(clock.ago(clock.now.addingTimeInterval(-2 * 86_400)), "2 days ago")
   }
+
+  func testASecondLaunchOpensTheChosenStartPage() throws {
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("brindle-\(UUID()).json")
+    defer { try? FileManager.default.removeItem(at: url) }
+    let file = SessionFile(url: url)
+    let first = Fixture.app(signedIn: "tomas", file: file)
+    first.setPrefs { $0.startPage = .space }
+    first.saveNow()
+    let second = AppModel(seed: Fixture.seed, file: file, clock: Fixture.clock, pace: .zero)
+    XCTAssertEqual(second.meId, "tomas")
+    XCTAssertEqual(second.router.tab, .spaces)
+    XCTAssertEqual(second.router.stack(.spaces), [.space("support")])
+  }
 }

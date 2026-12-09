@@ -186,4 +186,32 @@ final class FlowTests: XCTestCase {
     sleep(1)
     Output.shoot("flow-settings-terminal")
   }
+
+  // MARK: A second visit
+
+  @MainActor
+  func testTomasWalksEveryTabAndComesBackToHisSpace() {
+    let app = XCUIApplication.brindle(nil)
+    app.buttons.matching(starting("Tomás Okonkwo")).firstMatch.waited(20).tap()
+    app.buttons["Open the wiki"].tap()
+    app.staticTexts.matching(starting("Good")).firstMatch.waited(20)
+    Output.shoot("second-home")
+    for tab in ["Spaces", "Search", "Changes", "More"] {
+      app.buttons[tab].firstMatch.tap()
+      sleep(2)
+      Output.shoot("second-\(tab.lowercased())")
+    }
+    app.buttons.matching(starting("Settings")).firstMatch.tap()
+    app.buttons.matching(starting("After you sign in")).firstMatch.waited().tap()
+    sleep(1)
+    dump(app, "second-start-page")
+    app.buttons["Your space"].firstMatch.waited().tap()
+    app.terminate()
+    // The same phone, opened again: still signed in, on Tomás's space.
+    let again = XCUIApplication.brindle(nil, fresh: false)
+    sleep(4)
+    Output.shoot("second-relaunch")
+    dump(again, "second-relaunch")
+    again.staticTexts["Support notes"].firstMatch.waited(20)
+  }
 }

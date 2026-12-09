@@ -136,6 +136,16 @@ final class AppModel {
     pairing = session.pairing
     mode = session.mode
     welcomeHidden = session.welcomeHidden
+    if me != nil { openStart() }
+  }
+
+  /// The tabs emptied and the page the person chose to land on opened.
+  private func openStart() {
+    router.reset(to: prefs.startPage == .activity ? .changes : .home)
+    if prefs.startPage == .space {
+      router.show(.spaces)
+      router.open(.space(prefs.homeSpace))
+    }
   }
 
   var session: Session {
@@ -291,8 +301,7 @@ final class AppModel {
     me = id
     undoPoint = nil
     flash = nil
-    router.reset(to: prefs.startPage == .activity ? .changes : .home)
-    if prefs.startPage == .space { router.open(.space(prefs.homeSpace)) }
+    openStart()
     save()
   }
 
