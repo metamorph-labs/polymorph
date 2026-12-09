@@ -77,8 +77,8 @@ extension AppModel {
         label: Words.Home.pages, value: String(live.count), numeric: true, icon: .document,
         description: Words.Home.pagesNote(spaces.count)),
       PMStatProps(
+        // No spark: beside one, a Stat in half a phone's width draws no value (findings.md).
         label: Words.Home.week, value: String(week.count), numeric: true, icon: .edit,
-        spark: Events.perDay(all, now: clock.now), sparkLabel: { Words.Home.weekSpark($0) },
         description: Words.Home.weekNote),
       PMStatProps(
         label: Words.Home.comments, value: String(open.count), numeric: true, icon: .comment,
@@ -94,8 +94,8 @@ extension AppModel {
     let name = firstName(event.by)
     switch event.kind {
     case .created: return Words.Home.created(name)
-    case .edited: return Words.Home.edited(name, Events.brief(event.detail))
-    case .commented: return Words.Home.commented(name, Events.brief(event.detail))
+    case .edited: return Words.Home.edited(name, Events.brief(event.detail, 60))
+    case .commented: return Words.Home.commented(name, Events.brief(event.detail, 60))
     case .resolved: return Words.Home.resolved(name)
     }
   }
@@ -234,8 +234,7 @@ struct ChangesRoute: View {
         rows: paged.items.map { event in
           ChangeRow(
             id: event.id, title: app.page(event.pageId)?.title ?? "",
-            description: Words.Activity.line(app.firstName(event.by), event.kind)
-              + (event.detail.isEmpty ? "" : ": " + Events.brief(event.detail, 90)),
+            description: app.eventLine(event),
             meta: app.clock.ago(event.at), person: app.name(event.by))
         },
         page: Double(paged.page), pageCount: Double(paged.pageCount),

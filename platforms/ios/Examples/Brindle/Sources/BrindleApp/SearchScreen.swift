@@ -40,7 +40,7 @@ struct SearchScreen: View {
           : nil),
       description: Words.Search.description,
       onSubmit: { app.searched(query.text) },
-      filters: { filters(query, shown: hits.count) }
+      filters: { filters(query, shown: hits.count, started: started) }
     ) {
       if started {
         PMStack(gap: .s5) {
@@ -75,10 +75,10 @@ struct SearchScreen: View {
   }
 
   @ViewBuilder
-  private func filters(_ query: Query, shown: Int) -> some View {
+  private func filters(_ query: Query, shown: Int, started: Bool) -> some View {
     PMFilterBar(
       isFiltered: query.isFiltered, onClear: clearFilters,
-      resultCount: PMFilterResultCount(shown: Double(shown)), fold: .narrow
+      resultCount: started ? PMFilterResultCount(shown: Double(shown)) : nil, fold: .narrow
     ) {
       PMSelect(
         options: spaceOptions(app, any: Words.Search.anySpace), value: query.spaceId ?? "",

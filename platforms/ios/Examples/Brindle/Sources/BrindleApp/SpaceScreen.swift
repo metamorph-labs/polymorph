@@ -31,11 +31,14 @@ struct SpaceScreen: View {
   private func screen(_ space: Space) -> some View {
     let items = app.forced == .empty ? [] : Tree.items(app.pages, space: space.id)
     let page = app.page(selected).flatMap { $0.isLive && $0.spaceId == space.id ? $0 : nil }
+    // The props carry the detail as optional: the convenience initializer
+    // counts a detail that draws nothing as given (findings.md).
     return PMMasterDetailPage(
+      props: PMMasterDetailPageProps(
       loadStatus: app.shown("space", .ready),
       onRetry: { app.retry() },
       title: space.name,
-      list: {
+      list: PMContent(Group {
         if items.isEmpty {
           PMEmptyState(
             title: Words.Space.emptyTitle, icon: .document, description: Words.Space.emptyBody,
@@ -55,28 +58,25 @@ struct SpaceScreen: View {
             defaultExpanded: Set(Tree.ancestors(app.pages, of: selected ?? "").map(\.id)),
             value: selected, onChange: { selected = $0 })
         }
-      },
+      }),
       listLabel: Words.Space.treeLabel(space.name),
       emptyState: PMEmptyStateProps(
         title: Words.Space.noneTitle, icon: .document, description: Words.Space.noneBody),
       backLabel: Words.Space.back,
       onBack: { selected = nil },
       description: space.summary,
-      actions: {
+      actions: PMContent(
         PMButton(
           label: Words.Space.newPage, appearance: .outlineNeutral, icon: .add,
-          onClick: { app.router.newPage = NewPageRequest(spaceId: space.id, parentId: selected) })
-      },
-      detail: {
-        if let page { detail(page) }
-      },
+          onClick: { app.router.newPage = NewPageRequest(spaceId: space.id, parentId: selected) })),
+      detail: page.map { PMContent(detail($0)) },
       onRefresh: {
         Task {
           refreshing = true
           await app.refresh()
           refreshing = false
         }
-      }, refreshing: refreshing)
+      }, refreshing: refreshing))
   }
 
   private func detail(_ page: Page) -> some View {

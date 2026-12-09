@@ -27,11 +27,14 @@ struct HistoryScreen: View {
   private func screen(_ page: Page) -> some View {
     let versions = page.versions.reversed()
     let chosen = selected.flatMap { number in page.versions.first { $0.number == number } }
+    // The props carry the detail as optional: the convenience initializer
+    // counts a detail that draws nothing as given (findings.md).
     return PMMasterDetailPage(
+      props: PMMasterDetailPageProps(
       loadStatus: app.shown("history", .ready),
       onRetry: { app.retry() },
       title: Words.History.title(page.title),
-      list: {
+      list: PMContent(
         PMList(label: Words.History.listLabel) {
           ForEach(Array(versions), id: \.number) { version in
             PMList.Item(
@@ -47,17 +50,14 @@ struct HistoryScreen: View {
                 }
               })
           }
-        }
-      },
+        }),
       listLabel: Words.History.listLabel,
       emptyState: PMEmptyStateProps(
         title: Words.History.noneTitle, icon: .time, description: Words.History.noneBody),
       backLabel: Words.History.back,
       onBack: { selected = nil },
       description: Words.History.description(page.versions.count),
-      detail: {
-        if let chosen { detail(page, chosen) }
-      })
+      detail: chosen.map { PMContent(detail(page, $0)) }))
   }
 
   private func detail(_ page: Page, _ version: Version) -> some View {
