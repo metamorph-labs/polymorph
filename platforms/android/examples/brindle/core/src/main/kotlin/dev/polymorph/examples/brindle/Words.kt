@@ -102,6 +102,7 @@ object Words {
         fun reviewNote(months: Int) = "Not confirmed in ${Settings.months(months)}"
         const val CHANGED = "Recently changed"
         const val ALL_CHANGES = "See every change"
+        const val CHANGED_EMPTY = "Nothing has changed in the wiki lately."
         fun created(name: String) = "$name wrote this page"
         fun edited(name: String, note: String) = "$name: $note"
         fun commented(name: String, words: String) = "$name commented: $words"

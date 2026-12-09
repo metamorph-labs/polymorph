@@ -16,6 +16,7 @@ import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMButtonAppearance
 import dev.polymorph.ui.PMDescriptionList
 import dev.polymorph.ui.PMDescriptionListItem
+import dev.polymorph.ui.PMEmptyState
 import dev.polymorph.ui.PMEmptyStateProps
 import dev.polymorph.ui.PMHeading
 import dev.polymorph.ui.PMHeadingLevel
@@ -42,7 +43,7 @@ fun SpaceRoute(app: Brindle, spaceId: String) {
         Missing(Words.Space.MISSING_TITLE, Words.Space.MISSING_BODY, Words.Page.BACK) { app.router.back() }
         return
     }
-    val pages = state.livePages.filter { it.spaceId == spaceId }
+    val pages = if (heldEmpty(app)) emptyList() else state.livePages.filter { it.spaceId == spaceId }
     val shown = state.page(shownId)?.takeIf { it.live && it.spaceId == spaceId }
     val branches = Logic.branches(state.pages, spaceId)
     // The tree opens its top level, and the way down to the page picked.
@@ -54,7 +55,7 @@ fun SpaceRoute(app: Brindle, spaceId: String) {
     var deleting by rememberSaveable(spaceId) { mutableStateOf<String?>(null) }
 
     PMMasterDetailPage(
-        loadStatus = loadStatus(app, "space:$spaceId", empty = pages.isEmpty()),
+        loadStatus = loadStatus(app, "space:$spaceId"),
         onRetry = { app.loads.retry("space:$spaceId") },
         title = space.name,
         description = space.summary,
@@ -73,14 +74,13 @@ fun SpaceRoute(app: Brindle, spaceId: String) {
                 app.router.open(Destination.NewPage(spaceId = spaceId, parentId = shown?.id))
             })
         },
-        emptyState = PMEmptyStateProps(
-            title = Words.Space.EMPTY_TITLE,
-            description = Words.Space.EMPTY_BODY,
-            icon = PMIconRole.Folder,
-            action = { PMButton(label = Words.Space.EMPTY_ACTION, icon = PMIconRole.Edit, appearance = PMButtonAppearance.SoftAccent, onClick = { app.router.open(Destination.NewPage(spaceId = spaceId)) }) },
-            secondaryAction = { PMButton(label = Words.Space.EMPTY_TEMPLATES, appearance = PMButtonAppearance.OutlineNeutral, onClick = { app.router.open(Destination.Templates) }) },
-        ),
+        emptyState = PMEmptyStateProps(title = Words.Space.NONE_TITLE, description = Words.Space.NONE_BODY, icon = PMIconRole.Document),
         list = {
+            if (pages.isEmpty()) {
+                val empty = spaceEmpty(app, spaceId)
+                PMEmptyState(title = empty.title, description = empty.description, icon = empty.icon, action = empty.action, secondaryAction = empty.secondaryAction)
+                return@PMMasterDetailPage
+            }
             PMTree(
                 label = Words.Space.treeLabel(space.name),
                 items = Options.tree(state, spaceId),
@@ -99,6 +99,14 @@ fun SpaceRoute(app: Brindle, spaceId: String) {
     MovePage(app, moving, onDone = { moving = null })
     DeletePage(app, deleting, onDone = { deleting = null }, onDeleted = { app.pageShown.value = null })
 }
+
+private fun spaceEmpty(app: Brindle, spaceId: String) = PMEmptyStateProps(
+    title = Words.Space.EMPTY_TITLE,
+    description = Words.Space.EMPTY_BODY,
+    icon = PMIconRole.Folder,
+    action = { PMButton(label = Words.Space.EMPTY_ACTION, icon = PMIconRole.Edit, appearance = PMButtonAppearance.SoftAccent, onClick = { app.router.open(Destination.NewPage(spaceId = spaceId)) }) },
+    secondaryAction = { PMButton(label = Words.Space.EMPTY_TEMPLATES, appearance = PMButtonAppearance.OutlineNeutral, onClick = { app.router.open(Destination.Templates) }) },
+)
 
 private val setSaver = androidx.compose.runtime.saveable.Saver<androidx.compose.runtime.MutableState<Set<String>>, List<String>>(
     save = { it.value.toList() },

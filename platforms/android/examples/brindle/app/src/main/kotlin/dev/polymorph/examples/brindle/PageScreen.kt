@@ -100,7 +100,7 @@ fun PageRoute(app: Brindle, pageId: String, version: Int?) {
     val account = state.account
     val shown = version?.let { number -> page.versions.firstOrNull { it.number == number } }?.takeIf { it.number != page.latest }
     val title = shown?.title ?: page.title
-    val body = shown?.body ?: page.body
+    val body = if (heldEmpty(app)) Doc.EMPTY else shown?.body ?: page.body
     val threads = state.threadsOf(pageId)
     val open = threads.filter { it.open }
     val anchors = Doc.annotations(page.body)

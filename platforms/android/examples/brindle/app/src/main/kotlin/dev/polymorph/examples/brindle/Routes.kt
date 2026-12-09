@@ -94,8 +94,10 @@ fun HomeRoute(app: Brindle) {
     val state by app.wiki.state.collectAsState()
     val refreshing by app.refreshing.collectAsState()
     val welcomeHidden by app.welcomeHidden.collectAsState()
+    val held = heldEmpty(app)
     val me = state.person(state.me) ?: return
-    val account = state.account
+    // Under the empty hold the person has nothing of their own and nothing changed.
+    val account = if (held) state.account.copy(starred = emptyList(), following = emptyList(), drafts = emptyMap()) else state.account
     val now = app.now
     val live = state.livePages
     val liveIds = live.map { it.id }.toSet()
@@ -105,7 +107,7 @@ fun HomeRoute(app: Brindle) {
     val mine = open.count { it.pageId in account.following }
     val months = account.prefs.reviewMonths
     val due = live.count { Logic.isStale(it, now, months) }
-    val recent = all.distinctBy { it.pageId }.take(RECENT)
+    val recent = if (held) emptyList() else all.distinctBy { it.pageId }.take(RECENT)
     fun pagesOf(ids: List<String>) = ids.mapNotNull { state.page(it) }.filter { it.live }
     val followed = pagesOf(account.following).sortedByDescending { it.updatedAt }
     val starred = pagesOf(account.starred)
@@ -143,6 +145,8 @@ fun HomeRoute(app: Brindle) {
             changed = recent.mapNotNull { event ->
                 state.page(event.pageId)?.let { PageRow(id = it.id, title = it.title, detail = eventLine(state, event), meta = Words.ago(event.at, now)) }
             },
+            hasChanged = recent.isNotEmpty(),
+            changedEmpty = Words.Home.CHANGED_EMPTY,
             allChangesLabel = Words.Home.ALL_CHANGES,
             hasDrafts = account.drafts.isNotEmpty(),
             draftsTitle = Words.Home.DRAFTS,

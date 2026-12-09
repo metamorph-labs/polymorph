@@ -51,6 +51,17 @@ fun loadStatus(app: Brindle, key: String, empty: Boolean = false, fails: Boolean
     }
 }
 
+/**
+ * Whether the launch holds data screens empty. The page archetypes (DetailPage, Dashboard,
+ * MasterDetailPage) draw an empty status as ready, so a screen built on one shows its own empty
+ * state, and reads this to show it under the hold.
+ */
+@Composable
+fun heldEmpty(app: Brindle): Boolean {
+    val state by app.loads.state.collectAsState()
+    return state.hold == Hold.Empty
+}
+
 fun LocalDate.calendar(): PMCalendarDate =
     PMCalendarDate(year = year.toDouble(), month = monthValue.toDouble(), day = dayOfMonth.toDouble())
 

@@ -140,7 +140,7 @@ fun PersonRoute(app: Brindle, personId: String) {
         return
     }
     var tab by rememberSaveable(personId) { mutableStateOf(PersonTab.Pages.name) }
-    val live = state.livePages
+    val live = if (heldEmpty(app)) emptyList() else state.livePages
     val wrote = live.filter { page -> page.versions.any { it.by == person.id } }.sortedByDescending { it.updatedAt }
     val events = Logic.events(live, state.threads).filter { it.by == person.id }
     val versions = live.sumOf { page -> page.versions.count { it.by == person.id } }

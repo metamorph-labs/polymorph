@@ -43,6 +43,9 @@ data class HomeModel(
     val changedTitle: String,
     /** The pages that changed last, each with who changed it and how. */
     val changed: List<PageRow>,
+    val hasChanged: Boolean,
+    /** What the panel says when nothing changed. */
+    val changedEmpty: String,
     val allChangesLabel: String,
     val hasDrafts: Boolean,
     val draftsTitle: String,
@@ -119,17 +122,21 @@ fun HomeScreen(model: HomeModel, actions: HomeActions) {
             }
             PMDashboardPanel(title = model.changedTitle) {
                 PMStack(gap = PMSpaceStep.S3) {
-                    PMList(label = model.changedTitle) {
-                        model.changed.forEach { row ->
-                            key(row.id) {
-                                PMListItem(
-                                    title = row.title,
-                                    description = row.detail,
-                                    meta = row.meta,
-                                    onSelect = { actions.onOpenPage(row.id) },
-                                )
+                    if (model.hasChanged) {
+                        PMList(label = model.changedTitle) {
+                            model.changed.forEach { row ->
+                                key(row.id) {
+                                    PMListItem(
+                                        title = row.title,
+                                        description = row.detail,
+                                        meta = row.meta,
+                                        onSelect = { actions.onOpenPage(row.id) },
+                                    )
+                                }
                             }
                         }
+                    } else {
+                        PMText(tone = PMTextTone.Secondary) { Text(model.changedEmpty) }
                     }
                     PMButton(
                         label = model.allChangesLabel,
