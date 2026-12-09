@@ -101,7 +101,7 @@ fun ThreadRoute(app: Sorrel, conversationId: String) {
     }
 
     if (conversation == null) {
-        PMDetailPage(loadStatus = PMLoadStatus.Ready, title = Words.Thread.MISSING_TITLE, backLabel = Words.Thread.BACK, onBack = back) {
+        PMDetailPage(loadStatus = PMLoadStatus.Ready, title = Words.Thread.MISSING_PAGE, backLabel = Words.Thread.BACK, onBack = back) {
             PMEmptyState(
                 title = Words.Thread.MISSING_TITLE,
                 description = Words.Thread.MISSING_BODY,

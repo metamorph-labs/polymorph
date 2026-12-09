@@ -27,7 +27,7 @@ fun loadStatus(app: Sorrel, key: String, empty: Boolean = false): PMLoadStatus {
     LaunchedEffect(key, load) { app.loads.load(key) }
     return when (load) {
         Load.Loading -> PMLoadStatus.Loading
-        Load.Failed -> PMLoadStatus.Failed(Words.Shell.LOAD_FAILED)
+        Load.Failed -> PMLoadStatus.Failed(Words.Shell.loadFailed(key))
         Load.Ready -> if (empty || state.hold == Hold.Empty) PMLoadStatus.Empty else PMLoadStatus.Ready
     }
 }

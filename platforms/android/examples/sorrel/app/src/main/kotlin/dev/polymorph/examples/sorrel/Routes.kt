@@ -49,10 +49,10 @@ private fun option(value: String, label: String) = PMSelectOptionEntry.Option(PM
 
 private fun Words.Empty.props(icon: PMIconRole) = PMEmptyStateProps(title = title, description = description, icon = icon)
 
-/** A record that is not there: what it was, and the way back to its list. */
+/** A record that is not there: the page names its kind, the empty state says what happened to it. */
 @Composable
-private fun Missing(title: String, body: String, back: String, onBack: () -> Unit, action: String, onAction: () -> Unit) {
-    PMDetailPage(loadStatus = PMLoadStatus.Ready, title = title, backLabel = back, onBack = onBack) {
+private fun Missing(page: String, title: String, body: String, back: String, onBack: () -> Unit, action: String, onAction: () -> Unit) {
+    PMDetailPage(loadStatus = PMLoadStatus.Ready, title = page, backLabel = back, onBack = onBack) {
         PMEmptyState(
             title = title,
             description = body,
@@ -115,7 +115,7 @@ fun ComposeRoute(app: Sorrel, draftId: String) {
     }
     BackHandler(onBack = leave)
     if (draft == null) {
-        Missing(Words.Compose.MISSING_TITLE, Words.Compose.MISSING_BODY, Words.Compose.BACK, { app.back() }, Words.Compose.TO_DRAFTS) {
+        Missing(Words.Compose.MISSING_PAGE, Words.Compose.MISSING_TITLE, Words.Compose.MISSING_BODY, Words.Compose.BACK, { app.back() }, Words.Compose.TO_DRAFTS) {
             app.router.show(Root.Mail(View.Of(Folder.Drafts)))
         }
         return
@@ -332,16 +332,19 @@ fun ContactsRoute(app: Sorrel) {
         (show == EVERYONE || contact.favourite) &&
             words.all { word -> listOf(contact.name, contact.company, contact.email).any { it.lowercase().contains(word) } }
     }
+    val status = loadStatus(app, "contacts", empty = shown.isEmpty())
+    // Held empty with no query or filter, the screen is the one a person with no contacts sees.
+    val none = all.isEmpty() || (status == PMLoadStatus.Empty && shown.isNotEmpty())
     ContactsScreen(
         model = ContactsModel(
-            loadStatus = loadStatus(app, "contacts", empty = shown.isEmpty()),
+            loadStatus = status,
             words = Words.People,
-            description = Words.People.description(all.size),
+            description = Words.People.description(if (none) 0 else all.size),
             query = query,
             show = show,
             showOptions = listOf(PMSegmentedControlOption(EVERYONE, Words.People.ALL), PMSegmentedControlOption(FAVOURITES, Words.People.FAVOURITES)),
-            emptyState = (if (all.isEmpty()) Words.People.NONE else Words.People.FILTERED).props(PMIconRole.Team),
-            count = Words.People.count(shown.size, all.size),
+            emptyState = (if (none) Words.People.NONE else Words.People.FILTERED).props(PMIconRole.Team),
+            count = if (none) Words.People.count(0, 0) else Words.People.count(shown.size, all.size),
             contacts = shown.map {
                 ContactRow(
                     id = it.id,
@@ -373,7 +376,7 @@ fun ContactRoute(app: Sorrel, contactId: String) {
     var notes by remember(contactId) { mutableStateOf(contact?.notes.orEmpty()) }
     var deleteOpen by remember(contactId) { mutableStateOf(false) }
     if (contact == null) {
-        Missing(Words.Person.MISSING_TITLE, Words.Person.MISSING_BODY, Words.Person.BACK, { app.back() }, Words.Person.MISSING_ACTION) {
+        Missing(Words.Person.MISSING_PAGE, Words.Person.MISSING_TITLE, Words.Person.MISSING_BODY, Words.Person.BACK, { app.back() }, Words.Person.MISSING_ACTION) {
             app.router.show(Root.Contacts)
         }
         return
@@ -463,7 +466,7 @@ fun ContactFormRoute(app: Sorrel, contactId: String?) {
     var kind by rememberSaveable(contactId) { mutableStateOf(held?.kind?.key ?: ContactKind.Work.key) }
     var tried by rememberSaveable(contactId) { mutableStateOf(false) }
     if (contactId != null && held == null) {
-        Missing(Words.Person.MISSING_TITLE, Words.Person.MISSING_BODY, Words.ContactForm.CANCEL, { app.back() }, Words.Person.MISSING_ACTION) {
+        Missing(Words.Person.MISSING_PAGE, Words.Person.MISSING_TITLE, Words.Person.MISSING_BODY, Words.ContactForm.CANCEL, { app.back() }, Words.Person.MISSING_ACTION) {
             app.router.show(Root.Contacts)
         }
         return

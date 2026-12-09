@@ -22,6 +22,16 @@ object Words {
         const val AWAY_TURN_OFF = "Turn it off"
         const val AWAY_TURNED_OFF = "Out-of-office reply turned off"
         const val LOAD_FAILED = "Your mail did not load. Nothing is lost."
+
+        /** What did not load, by the screen's load key. */
+        fun loadFailed(key: String) = when (key) {
+            "contacts", "contact", "contact-form" -> "Your contacts did not load. Nothing is lost."
+            "search" -> "The search did not run. Nothing is lost."
+            "settings", "replies" -> "Your settings did not load. Nothing is lost."
+            "labels" -> "Your labels did not load. Nothing is lost."
+            "filters" -> "Your filters did not load. Nothing is lost."
+            else -> LOAD_FAILED
+        }
         fun arrived(from: String) = "New mail from $from"
         const val OPEN = "Open"
         const val SENT = "Message sent"
@@ -210,6 +220,7 @@ object Words {
         const val AUTO_REPLY = "Out-of-office reply"
         const val FAIL_TITLE = "This conversation did not load"
         const val FAIL_BODY = "The connection dropped while the messages were on their way. Nothing is lost."
+        const val MISSING_PAGE = "Conversation"
         const val MISSING_TITLE = "This conversation is not here"
         const val MISSING_BODY = "It may have been deleted for good, or the link may be wrong."
         const val TO_INBOX = "Go to the inbox"
@@ -283,6 +294,7 @@ object Words {
             DraftMode.ReplyAll -> "Reply to all"
             DraftMode.Forward -> "Forward"
         }
+        const val MISSING_PAGE = "Draft"
         const val MISSING_TITLE = "This draft is gone"
         const val MISSING_BODY = "It was sent or discarded. Your other drafts are in Drafts."
         const val TO_DRAFTS = "Go to Drafts"
@@ -409,6 +421,7 @@ object Words {
         const val DELETE_CANCEL = "Keep them"
         fun deleted(name: String) = "$name deleted"
         fun restored(name: String) = "$name is back in your contacts"
+        const val MISSING_PAGE = "Contact"
         const val MISSING_TITLE = "There is no one here"
         const val MISSING_BODY = "They may have been deleted. Everyone else is where you left them."
         const val MISSING_ACTION = "See all contacts"
