@@ -7,6 +7,7 @@
 package dev.polymorph.examples.fernlight
 
 import android.content.ContentResolver
+import androidx.compose.runtime.getValue
 import android.content.res.AssetManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -59,19 +60,55 @@ object Pictures {
 
     private const val SWATCH = 24
 
-    fun loader(assets: AssetManager, files: DiskFiles?): PMImageLoader = PMImageLoader.decoding { src ->
-        if (src.startsWith("swatch:")) {
-            val argb = runCatching { android.graphics.Color.parseColor(src.removePrefix("swatch:")) }.getOrNull() ?: return@decoding null
-            return@decoding Bitmap.createBitmap(SWATCH, SWATCH, Bitmap.Config.ARGB_8888).apply { eraseColor(argb) }.asImageBitmap()
+    /**
+     * The app's image loader. It is the app's own rather than `PMImageLoader.decoding`, which
+     * starts a decode inside composition: a decode that finished before that composition was
+     * applied was never drawn, so the first screen's pictures stayed blank (findings.md). This
+     * one decodes in an effect, after the composition is applied, and keeps each picture for
+     * the app's life. A picture it cannot read is `null`, which a member draws as failed.
+     */
+    fun loader(assets: AssetManager, files: DiskFiles?): PMImageLoader {
+        val kept = java.util.concurrent.ConcurrentHashMap<String, ImageBitmap>()
+        val refused = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+        fun read(src: String): ImageBitmap? {
+            if (src.startsWith("swatch:")) {
+                val argb = runCatching { android.graphics.Color.parseColor(src.removePrefix("swatch:")) }.getOrNull() ?: return null
+                return Bitmap.createBitmap(SWATCH, SWATCH, Bitmap.Config.ARGB_8888).apply { eraseColor(argb) }.asImageBitmap()
+            }
+            val full = src.endsWith("@full")
+            val key = src.removeSuffix("@full")
+            val edge = if (full) FULL else THUMB
+            return when {
+                key.startsWith("art:") -> runCatching { assets.open("art/${key.removePrefix("art:")}.webp").use { it.readBytes() } }.getOrNull()
+                key.startsWith("file:") -> files?.read(key.removePrefix("file:"))
+                else -> null
+            }?.let { decode(it, edge) }?.asImageBitmap()
         }
-        val full = src.endsWith("@full")
-        val key = src.removeSuffix("@full")
-        val edge = if (full) FULL else THUMB
-        when {
-            key.startsWith("art:") -> assets.open("art/${key.removePrefix("art:")}.webp").use { it.readBytes() }
-            key.startsWith("file:") -> files?.read(key.removePrefix("file:"))
-            else -> null
-        }?.let { decode(it, edge) }?.asImageBitmap()
+        return PMImageLoader { src ->
+            val picture by androidx.compose.runtime.produceState<ImageBitmap?>(kept[src], src) {
+                if (value == null && src !in refused) {
+                    value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { read(src) }.getOrNull() }
+                        ?.also { kept[src] = it }
+                        ?: run {
+                            refused += src
+                            null
+                        }
+                }
+            }
+            val now = picture
+            when {
+                now != null -> androidx.compose.runtime.remember(now) { androidx.compose.ui.graphics.painter.BitmapPainter(now) }
+                src in refused -> null
+                else -> Unloaded
+            }
+        }
+    }
+
+    /** A picture still being read: a painter with no size, which a member draws as loading. */
+    private object Unloaded : androidx.compose.ui.graphics.painter.Painter() {
+        override val intrinsicSize = androidx.compose.ui.geometry.Size.Unspecified
+
+        override fun androidx.compose.ui.graphics.drawscope.DrawScope.onDraw() {}
     }
 
     /** Decodes a picture no larger than `edge` on its longer side. */

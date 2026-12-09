@@ -220,10 +220,12 @@ fun NotesPart(app: Fernlight, episode: Episode) {
             )
             else -> PMStack(gap = PMSpaceStep.S4) {
                 PMRichTextContent(value = episode.notes.member(), onNavigate = { href -> app.router.follow(href) })
-                PMButton(label = Words.ShowNotes.EDIT, icon = PMIconRole.Edit, appearance = PMButtonAppearance.OutlineNeutral, onClick = {
-                    draft = Notes.toMarkup(episode.notes)
-                    editing = true
-                })
+                PMInline {
+                    PMButton(label = Words.ShowNotes.EDIT, icon = PMIconRole.Edit, appearance = PMButtonAppearance.OutlineNeutral, onClick = {
+                        draft = Notes.toMarkup(episode.notes)
+                        editing = true
+                    })
+                }
             }
         }
         PMCard(title = Words.ShowNotes.FILES, description = Words.ShowNotes.FILES_ABOUT) {
@@ -374,7 +376,19 @@ private fun RecordCard(app: Fernlight, episode: Episode) {
             if (!supported) {
                 PMAlert(Words.Takes.UNSUPPORTED_BODY, tone = PMAlertTone.Info, title = Words.Takes.UNSUPPORTED_TITLE)
             } else {
-                PMInline(gap = PMSpaceStep.S4, align = PMInlineAlign.Center, wrap = true) {
+                // The status comes first and the RecordButton last, at the row's end, so the stop
+                // Button appears where the record Button was pressed while the meter grows before it.
+                PMInline(gap = PMSpaceStep.S4, align = PMInlineAlign.Center, justify = PMInlineJustify.Between) {
+                    PMText(
+                        when (mic) {
+                            Mic.Asking -> Words.Takes.ASKING
+                            Mic.Recording -> Words.Takes.RECORDING
+                            Mic.Limit -> Words.Takes.LIMIT
+                            else -> Words.Takes.IDLE
+                        },
+                        size = PMTextSize.Sm,
+                        tone = PMTextTone.Secondary,
+                    )
                     PMRecordButton(
                         label = Words.Takes.START,
                         stopLabel = Words.Takes.STOP,
@@ -392,16 +406,6 @@ private fun RecordCard(app: Fernlight, episode: Episode) {
                             }
                         },
                         onStop = { finish(limit = false) },
-                    )
-                    PMText(
-                        when (mic) {
-                            Mic.Asking -> Words.Takes.ASKING
-                            Mic.Recording -> Words.Takes.RECORDING
-                            Mic.Limit -> Words.Takes.LIMIT
-                            else -> Words.Takes.IDLE
-                        },
-                        size = PMTextSize.Sm,
-                        tone = PMTextTone.Secondary,
                     )
                 }
                 when (mic) {

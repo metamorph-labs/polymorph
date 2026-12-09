@@ -80,7 +80,7 @@ fun episodeRow(episode: Episode): EpisodeRow {
         state = Words.Episodes.STATE.getValue(episode.state),
         length = if (seconds > 0) Words.clock(seconds) else Words.Episodes.NO_AUDIO,
         release = release,
-        plays = if (episode.state == EpisodeState.Published) Words.number(episode.plays) else "",
+        plays = if (episode.state == EpisodeState.Published) Words.number(episode.plays) else Words.Episodes.NOT_OUT,
         ready = "${Episodes.progressOf(episode)}%",
     )
 }

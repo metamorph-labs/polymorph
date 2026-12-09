@@ -156,9 +156,15 @@ fun EpisodeRoute(app: Fernlight, episodeId: String, asked: String?) {
         meta = {
             PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center, wrap = true) {
                 PMBadge(Words.Episodes.STATE.getValue(episode.state), tone = stateTone(episode.state))
-                PMText(Words.Episode.number(episode.number), size = PMTextSize.Sm, tone = PMTextTone.Secondary)
-                if (total > 0) PMText(Words.Episode.length(Words.clock(total)), size = PMTextSize.Sm, tone = PMTextTone.Secondary)
-                PMText(Words.Episode.updated(Dates.ago(episode.updatedAt, app.now)), size = PMTextSize.Sm, tone = PMTextTone.Secondary)
+                PMText(
+                    listOfNotNull(
+                        Words.Episode.number(episode.number),
+                        Words.Episode.length(Words.clock(total)).takeIf { total > 0 },
+                        Words.Episode.updated(Dates.ago(episode.updatedAt, app.now)),
+                    ).joinToString(" · "),
+                    size = PMTextSize.Sm,
+                    tone = PMTextTone.Secondary,
+                )
             }
         },
         actions = {
@@ -173,7 +179,7 @@ fun EpisodeRoute(app: Fernlight, episodeId: String, asked: String?) {
                 )
             }
             PMMenu(
-                trigger = { PMButton(label = Words.Episode.MORE, icon = PMIconRole.Overflow, iconOnly = true, appearance = PMButtonAppearance.GhostNeutral) },
+                trigger = { PMButton(label = Words.Episode.MORE, icon = PMIconRole.Overflow, appearance = PMButtonAppearance.OutlineNeutral) },
                 items = listOfNotNull(
                     PMMenuEntry.Item(PMMenuItemEntry(label = Words.Episode.DUPLICATE, icon = PMIconRole.Duplicate, onSelect = duplicate)),
                     draftEntry.takeIf { episode.state == EpisodeState.Published },

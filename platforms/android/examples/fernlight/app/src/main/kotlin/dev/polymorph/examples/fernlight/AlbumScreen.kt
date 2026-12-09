@@ -69,8 +69,11 @@ fun AlbumRoute(app: Fernlight, albumId: String) {
         meta = {
             PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center, wrap = true) {
                 PMBadge(Words.Albums.count(pictures.size), tone = PMBadgeTone.Neutral)
-                PMText(Words.Albums.made(state.nameOf(album.createdBy)), size = PMTextSize.Sm, tone = PMTextTone.Secondary)
-                PMText("${Words.Albums.ACCENT} ${album.accent}", size = PMTextSize.Sm, tone = PMTextTone.Secondary)
+                PMText(
+                    "${Words.Albums.made(state.nameOf(album.createdBy))} · ${Words.Albums.ACCENT} ${album.accent}",
+                    size = PMTextSize.Sm,
+                    tone = PMTextTone.Secondary,
+                )
             }
         },
         actions = {

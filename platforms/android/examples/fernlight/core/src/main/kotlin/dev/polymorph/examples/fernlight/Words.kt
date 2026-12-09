@@ -480,6 +480,7 @@ object Words {
         const val COL_WHEN = "Release"
         const val COL_PLAYS = "Plays"
         const val COL_READY = "Ready"
+        const val NOT_OUT = "Not out yet"
         const val NO_AUDIO = "No audio"
         const val NO_DATE = "Not set"
         const val EMPTY_TITLE = "No episode matches"

@@ -133,22 +133,6 @@ fun PhotoRoute(app: Fernlight, pictureId: String) {
         },
         actions = {
             PMButton(
-                label = Words.Photo.PREVIOUS,
-                icon = PMIconRole.Previous,
-                iconOnly = true,
-                appearance = PMButtonAppearance.GhostNeutral,
-                disabled = previous == null,
-                onClick = { previous?.let { app.router.replace(Destination.Photo(it.id)) } },
-            )
-            PMButton(
-                label = Words.Photo.NEXT,
-                icon = PMIconRole.Next,
-                iconOnly = true,
-                appearance = PMButtonAppearance.GhostNeutral,
-                disabled = next == null,
-                onClick = { next?.let { app.router.replace(Destination.Photo(it.id)) } },
-            )
-            PMButton(
                 label = if (picture.starred) Words.Photo.UNSTAR else Words.Photo.STAR,
                 icon = PMIconRole.Favorite,
                 appearance = PMButtonAppearance.OutlineNeutral,
@@ -253,6 +237,22 @@ fun PhotoRoute(app: Fernlight, pictureId: String) {
                 fit = PMImageFit.Contain,
                 onClick = if (lost) null else openLarge,
             )
+            PMInline(gap = PMSpaceStep.S2, justify = PMInlineJustify.Between) {
+                PMButton(
+                    label = Words.Photo.PREVIOUS,
+                    icon = PMIconRole.Previous,
+                    appearance = PMButtonAppearance.GhostNeutral,
+                    disabled = previous == null,
+                    onClick = { previous?.let { app.router.replace(Destination.Photo(it.id)) } },
+                )
+                PMButton(
+                    label = Words.Photo.NEXT,
+                    trailingIcon = PMIconRole.Next,
+                    appearance = PMButtonAppearance.GhostNeutral,
+                    disabled = next == null,
+                    onClick = { next?.let { app.router.replace(Destination.Photo(it.id)) } },
+                )
+            }
             PMTabs(
                 tabs = listOf(
                     PMTabDescriptor("details", Words.Photo.DETAILS),
