@@ -71,10 +71,13 @@ final class FlowTests: XCTestCase {
     let app = XCUIApplication.sorrel(.inbox)
     let row = starting(app.buttons, "Site survey notes").waited(10)
     row.press(forDuration: 1.2)
-    app.buttons["Snooze"].waited()
+    // The menu's own entry, not a button of the same name the page may hold under it.
+    let snooze = app.buttons.matching(
+      NSPredicate(format: "identifier == 'member:Menu part=item' AND label == 'Snooze'")
+    ).firstMatch.waited()
     Output.shoot("flow-row-menu")
     dump(app, "row-menu")
-    app.buttons["Snooze"].tap()
+    snooze.tap()
     app.staticTexts["Snooze until"].waited()
     Output.shoot("flow-snooze-dialog")
     Audit.check(app, "flow-snooze-dialog", in: self)
