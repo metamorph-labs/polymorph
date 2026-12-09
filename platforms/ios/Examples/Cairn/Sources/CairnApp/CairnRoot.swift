@@ -42,7 +42,10 @@ struct CairnRoot: View {
         ForEach(Tab.allCases, id: \.self) { tab in
           PMAppShell.NavItem(
             label: tab.label, icon: tab.icon, current: router.tab == tab,
-            onSelect: { router.select(tab) })
+            onSelect: { router.select(tab) },
+            end: {
+              if tab == .inbox, app.unread > 0 { PMBadge(count: Double(app.unread)) }
+            })
         }
       },
       compactNavigation: .bar,
