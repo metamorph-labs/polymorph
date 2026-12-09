@@ -775,6 +775,10 @@ object Words {
         const val CLI_BODY = "Install the command, then sign in with a token that can do what you need."
         const val CLI_LABEL = "Install and sign in"
         const val CLI_COPY = "Copy the commands"
+        const val SETUP =
+            "brew install parcelwise/tap/nightjar\nnightjar login --token \"\$NIGHTJAR_TOKEN\"\nnightjar services list --env production"
+        fun usage(secret: String) = "export NIGHTJAR_TOKEN=$secret\nnightjar login --token \"\$NIGHTJAR_TOKEN\"\nnightjar whoami"
+        const val SCOPES_LABEL = "Scopes"
     }
 
     object Audit {
