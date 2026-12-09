@@ -249,7 +249,11 @@ export default describeMember({
                 {
                   part: 'trigger',
                   class: ['swatch'],
-                  attrs: { type: lit('button'), disabled: 'isDisabled', 'aria-label': 'pickerLabel' },
+                  attrs: {
+                    type: lit('button'),
+                    disabled: 'isDisabled',
+                    'aria-label': 'pickerLabel',
+                  },
                 },
                 [
                   // The current colour is data, written into the recipe's pattern token.

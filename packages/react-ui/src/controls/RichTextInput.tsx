@@ -20,6 +20,7 @@ import {
   emptyRichText,
   focusOnLabelPress,
   followFieldFocus,
+  followFormReset,
   followSelectionBar,
   holdFieldEscape,
   Icon,
@@ -496,10 +497,11 @@ export function RichTextInput(props: RichTextInputProps) {
   const posted = useMemo(() => (name === undefined ? '' : serializeRichText(doc)), [doc, name])
   const over = maxLength === undefined ? 0 : Math.max(0, length - maxLength)
   const overLimit = over > 0
-  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
-  // document the field was drawn with (`useFormControl`, and `reset` below).
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). A form's reset
+  // is the effect below, because it runs the editor through `latestRef`, which is written after
+  // this call.
   const rootRef = useRef<HTMLDivElement>(null)
-  const disabled = useFormControl(rootRef, () => latestRef.current?.reset()) || disabledProp
+  const disabled = useFormControl(rootRef) || disabledProp
   /** Read-only, pending, or a document of a later format, which this version never writes over. */
   const unwritable = readOnly || pending || newer
   /** Disabled, read-only or pending: nothing edits the text. */
@@ -1122,6 +1124,13 @@ export function RichTextInput(props: RichTextInputProps) {
       ),
     [labelledBy, surfaceRef],
   )
+
+  // A form's reset puts back the document the field was drawn with (`followFormReset`).
+  useEffect(() => {
+    const root = rootRef.current
+    if (root === null) return
+    return followFormReset(root, () => latestRef.current?.reset())
+  }, [])
 
   // Focus entering and leaving the field as a whole (`followFieldFocus`): `onFocus`, `onBlur` and
   // the selection bar's announcement hear these, not each move between the field's own parts,
