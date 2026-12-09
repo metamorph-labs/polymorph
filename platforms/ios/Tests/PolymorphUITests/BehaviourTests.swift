@@ -91,6 +91,58 @@
       XCTAssertEqual(Set(widths).count, 1, "the segments are \(widths) wide")
     }
 
+    /// Four short labels on a phone keep their words: offered less than its
+    /// natural width, a segment's side padding gives way down to `space.3`
+    /// before its label is cut, so "Favourites" keeps the width it needs in a
+    /// quarter of a 370-point row. The track's natural width still counts the
+    /// whole padding.
+    func testPaddingGivesWayBeforeALabelIsCut() throws {
+      let theme = PMTheme.default
+      let metrics = PMControlMetrics(.md, theme)
+      let least = theme.defaultDensity.space.s3
+      let labels = ["Everyone", "Work", "Personal", "Favourites"]
+      func natural(_ label: String) -> CGFloat {
+        let renderer = ImageRenderer(
+          content: Text(label).pmTextStyle(metrics.text).fixedSize().pmTheme(theme))
+        return renderer.cgImage.map { CGFloat($0.width) / renderer.scale } ?? 0
+      }
+      let widest = try XCTUnwrap(labels.map(natural).max())
+      let row: CGFloat = 370
+      let share = row / CGFloat(labels.count)
+      XCTAssertGreaterThan(widest + 2 * metrics.padding, share, "the full padding would cut a label")
+      XCTAssertLessThanOrEqual(widest + 2 * least, share, "the least padding keeps the label")
+
+      let control = PMSegmentedControl(
+        props: PMSegmentedControlProps(
+          options: labels.map { PMSegmentedControlOption(value: $0, label: $0) }, label: "Show"))
+      let alone = Scene(control.fixedSize(), size: CGSize(width: 600, height: 120))
+      let segment = try XCTUnwrap(alone.element(role: .button, named: "Favourites").map(frame))
+      alone.close()
+      XCTAssertEqual(segment.width, widest + 2 * metrics.padding, accuracy: 1, "the natural share")
+
+      let scene = Scene(control.frame(width: row), size: CGSize(width: row, height: 120))
+      defer { scene.close() }
+      let narrow = try XCTUnwrap(scene.element(role: .button, named: "Favourites").map(frame))
+      XCTAssertEqual(narrow.width, share, accuracy: 1)
+      let renderer = ImageRenderer(
+        content: control.frame(width: row).pmTheme(theme).environment(\.colorScheme, .light))
+      renderer.scale = 2
+      // The last segment's ink, from its first to its last drawn column, is
+      // the whole label's width: a cut label ends in an ellipsis short of it.
+      let image = NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage))
+      let track = try XCTUnwrap(image.colorAt(x: image.pixelsWide - 4, y: image.pixelsHigh / 2))
+      let start = Int((share * 3 + 4) * 2)
+      let rows = (image.pixelsHigh / 3)..<(image.pixelsHigh * 2 / 3)
+      let inked = (start..<(image.pixelsWide - 4)).filter { x in
+        rows.contains { y in
+          guard let pixel = image.colorAt(x: x, y: y) else { return false }
+          return abs(pixel.brightnessComponent - track.brightnessComponent) > 0.25
+        }
+      }
+      let ink = CGFloat((inked.last ?? 0) - (inked.first ?? 0)) / 2
+      XCTAssertGreaterThan(ink, widest - 4, "the label is cut: \(ink) of \(widest) points drawn")
+    }
+
     /// Beside a sibling that takes any width, as a search field or a line of
     /// text does, the control keeps its natural width at the default text
     /// size and the sibling gives way.

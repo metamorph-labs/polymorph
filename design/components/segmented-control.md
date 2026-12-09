@@ -87,8 +87,9 @@ CSS cannot both share the room by each label's least width and fall back to cutt
 control whose segments fit at §2's padding draws exactly as it would with that padding alone.
 The recipe holds the rest of §2's padding as a column on each side of the segment's content,
 `minmax(0, rest)`: it counts whole in the control's natural width and gives way to nothing
-before a label loses room. SwiftUI and Compose share the width equally and cut a label at §2's padding: their padding
-does not give way, and their track does not pan.
+before a label loses room. SwiftUI shares the width equally: its padding gives way down to `--pm-space-3`, then a
+label's type shrinks by up to one step (`text.sm` to `text.xs`), as UIKit's segmented control shrinks its titles, and
+only then is a label cut. Compose shares the width equally and cuts a label at §2's padding. Neither track pans.
 
 **Hit target:** the inset is visual only. The chip is drawn *over* the segment's cell, not
 carved out of it by track padding, so each segment's hit area is the full track height and
