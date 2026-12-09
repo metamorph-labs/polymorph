@@ -263,9 +263,12 @@ private struct ProjectLibrary: View {
             let cited = citedIn(app.workspace, source.id)
             PMList.Item(
               title: source.title,
-              description: Words.Library.row(
-                source.kind.label, source.author, source.paragraphs.count),
-              meta: cited > 0 ? Words.Library.cited(cited) : source.published,
+              // The citations go in the description: as meta beside the title they took half the
+              // row's width on a phone and broke the title over four lines.
+              description: [
+                Words.Library.row(source.kind.label, source.author, source.paragraphs.count),
+                cited > 0 ? Words.Library.cited(cited) : source.published,
+              ].joined(separator: " · "),
               onSelect: { app.router.open(.sourceView(sourceId: source.id)) },
               leading: { PMIcon(name: source.kind == .upload ? .upload : .document) })
           }

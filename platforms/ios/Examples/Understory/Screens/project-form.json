@@ -142,7 +142,8 @@
               "onChange": {
                 "$": "onSummaryChange"
               },
-              "rows": 3
+              "rows": 3,
+              "autosize": true
             }
           }
         ]

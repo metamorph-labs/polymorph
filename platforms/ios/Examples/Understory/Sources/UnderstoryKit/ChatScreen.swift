@@ -170,6 +170,7 @@ private struct Chat: View {
       accept: Uploads.accept,
       multiple: true,
       maxSize: Double(Uploads.maxBytes),
+      leading: { ReplyStyle() },
       messages: PMPromptInputMessages(
         send: Words.Chat.send, stop: Words.Chat.stop, attach: Words.Chat.attach,
         remove: Words.Chat.removeFile, uploading: Words.Chat.reading,
@@ -553,6 +554,50 @@ private struct ReplyPart: View {
       }
     } else {
       PMText(Words.Turn.artifactGone, tone: .secondary)
+    }
+  }
+}
+
+/// How Fern replies, from the composer: the tone, the length and whether reasoning shows. The
+/// same preferences as Settings, where the next message reads them.
+private struct ReplyStyle: View {
+  @Environment(AppModel.self) private var app
+
+  var body: some View {
+    let prefs = app.preferences
+    PMPopover(
+      trigger: {
+        PMButton(
+          label: Words.Chat.style, appearance: .ghostNeutral, size: .sm, icon: .settings,
+          iconOnly: true)
+      },
+      label: Words.Chat.styleTitle
+    ) {
+      PMStack(gap: .s4) {
+        PMText(Words.Chat.styleHelp, size: .sm, tone: .secondary)
+        PMFormField(label: Words.Settings.tone) {
+          PMSegmentedControl(
+            options: Tone.allCases.map {
+              PMSegmentedControlOption(
+                value: $0.rawValue, label: Words.Settings.tones[$0] ?? $0.rawValue)
+            },
+            label: Words.Settings.tone, value: prefs.tone.rawValue,
+            onChange: { value in app.store.setPreferences { $0.tone = Tone.of(value) } }, size: .sm)
+        }
+        PMFormField(label: Words.Settings.length) {
+          PMSegmentedControl(
+            options: Length.allCases.map {
+              PMSegmentedControlOption(
+                value: $0.rawValue, label: Words.Settings.lengths[$0] ?? $0.rawValue)
+            },
+            label: Words.Settings.length, value: prefs.length.rawValue,
+            onChange: { value in app.store.setPreferences { $0.length = Length.of(value) } },
+            size: .sm)
+        }
+        PMSwitch(
+          label: Words.Settings.reasoning, checked: prefs.showReasoning,
+          onCheckedChange: { value in app.store.setPreferences { $0.showReasoning = value } })
+      }
     }
   }
 }

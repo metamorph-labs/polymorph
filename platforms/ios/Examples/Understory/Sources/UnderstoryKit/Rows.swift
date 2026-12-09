@@ -112,3 +112,24 @@ struct SettingsWords {
   var resetConfirm = Words.Settings.resetConfirm
   var resetCancel = Words.Settings.resetCancel
 }
+
+/// A row with a meta beside its title. At the accessibility text sizes the meta takes so much of a
+/// phone's width that the title breaks inside its words, so there it joins the description.
+protocol MetaRow {
+  var detail: String { get set }
+  var meta: String { get set }
+}
+
+extension MetaRow {
+  func folded(_ large: Bool) -> Self {
+    guard large, !meta.isEmpty else { return self }
+    var row = self
+    row.detail = detail.isEmpty ? meta : "\(detail) · \(meta)"
+    row.meta = ""
+    return row
+  }
+}
+
+extension ProjectRow: MetaRow {}
+extension ArtifactRow: MetaRow {}
+extension ConversationRow: MetaRow {}

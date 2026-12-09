@@ -55,6 +55,7 @@ struct SignInView: View {
           )
         ),
         description: AnyView(Text(verbatim: model.description)),
+        layout: .illustrated,
         illustration: AnyView(
           PMImage(props: .init(src: model.art, alt: model.artAlt, aspectRatio: 1.3333, fit: .cover))
         ),

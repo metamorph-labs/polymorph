@@ -53,11 +53,13 @@ struct SignInRoute: View {
 
 struct ProjectsRoute: View {
   @Environment(AppModel.self) private var app
+  @Environment(\.dynamicTypeSize) private var size
   @State private var deleting: String?
 
   var body: some View {
     let workspace = app.workspace
     let now = app.now
+    let large = size.isAccessibilitySize
     let doomed = workspace.project(deleting)
     let projects = app.heldEmpty ? [] : workspace.projects
     ProjectsView(
@@ -101,7 +103,7 @@ struct ProjectsRoute: View {
               item(Words.Projects.remove, .delete, danger: true) { deleting = project.id },
             ],
             menuLabel: Words.Projects.more(project.name))
-        },
+        }.map { $0.folded(large) },
         deleteOpen: doomed != nil,
         deleteTitle: doomed.map { Words.Project.deleteTitle($0.name) } ?? ""),
       actions: ProjectsActions(
@@ -191,6 +193,7 @@ struct ProjectFormRoute: View {
 
 struct ArtifactsRoute: View {
   @Environment(AppModel.self) private var app
+  @Environment(\.dynamicTypeSize) private var size
   @State private var kind = any
   @State private var project = any
   @State private var order = "newest"
@@ -198,6 +201,7 @@ struct ArtifactsRoute: View {
   var body: some View {
     let workspace = app.workspace
     let now = app.now
+    let large = size.isAccessibilitySize
     let all = app.heldEmpty ? [] : workspace.artifacts
     let filtered = all.filter {
       (kind == any || $0.kind.rawValue == kind) && (project == any || $0.projectId == project)
@@ -252,7 +256,7 @@ struct ArtifactsRoute: View {
             meta: Words.Artifacts.meta(
               artifact.versions.count, artifact.latest.map { Words.ago($0.at, now) } ?? ""),
             icon: artifact.kind.icon)
-        }),
+        }.map { $0.folded(large) }),
       actions: ArtifactsActions(
         onRetry: { app.retry("artifacts") },
         onRefresh: { Task { await app.refresh() } },
@@ -270,6 +274,7 @@ struct ArtifactsRoute: View {
 
 struct HistoryRoute: View {
   @Environment(AppModel.self) private var app
+  @Environment(\.dynamicTypeSize) private var size
   @State private var query = ""
   @State private var show = "active"
   @State private var project = any
@@ -281,6 +286,7 @@ struct HistoryRoute: View {
   var body: some View {
     let workspace = app.workspace
     let now = app.now
+    let large = size.isAccessibilitySize
     let conversations = app.heldEmpty ? [] : workspace.conversations
     let scoped = conversations.filter { conversation in
       switch show {
@@ -354,7 +360,7 @@ struct HistoryRoute: View {
               },
               onDelete: { deleting = conversation.id }),
             menuLabel: Words.History.more(conversation.title))
-        },
+        }.map { $0.folded(large) },
         renameOpen: renamed != nil,
         renameValue: renameValue,
         renameError: renameTried && renameValue.trimmingCharacters(in: .whitespaces).isEmpty

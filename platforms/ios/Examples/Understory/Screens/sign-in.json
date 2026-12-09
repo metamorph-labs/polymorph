@@ -32,6 +32,7 @@
   "root": {
     "component": "AuthPage",
     "props": {
+      "layout": "illustrated",
       "title": { "$": "title" },
       "description": { "$": "description" },
       "onSubmit": { "$": "onContinue" },

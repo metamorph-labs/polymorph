@@ -300,6 +300,10 @@ enum Words {
     static func removeFile(_ name: String) -> String { "Remove \(name)" }
     static func reading(_ name: String) -> String { "Reading \(name)" }
     static let suggested = "Suggested prompts"
+    static let style = "Reply style"
+    static let styleTitle = "How Fern replies"
+    static let styleHelp =
+      "These are scripted variants of the same answers. They apply from your next message."
     static let hint = "Fern is scripted, and no model is called"
     static let genericPrompts = [
       "Summarise what the sources say", "Draft a brief from these sources",

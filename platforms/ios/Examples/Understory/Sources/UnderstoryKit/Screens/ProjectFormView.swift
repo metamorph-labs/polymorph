@@ -80,7 +80,12 @@ struct ProjectFormView: View {
                 description: model.words.summaryHelp,
                 children: AnyView(
                   PMTextarea(
-                    props: .init(rows: 3, value: model.summary, onChange: actions.onSummaryChange)
+                    props: .init(
+                      rows: 3,
+                      value: model.summary,
+                      onChange: actions.onSummaryChange,
+                      autosize: true
+                    )
                   )
                 )
               )
