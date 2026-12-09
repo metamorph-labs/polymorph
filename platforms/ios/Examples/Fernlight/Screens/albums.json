@@ -1,0 +1,63 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "AlbumsView",
+  "purpose": "Every album of the studio with its cover, what belongs in it and how many pictures it holds, opening the album.",
+  "platform": "ios",
+  "types": { "./albums": ["AlbumRow"], "@polymorph/react-ui": ["EmptyStateProps"] },
+  "inputs": [
+    { "name": "albums", "type": "AlbumRow[]" },
+    { "name": "onOpen", "type": "(id: string) => void", "doc": "Opens an album." },
+    { "name": "onCreate", "type": "() => void", "doc": "Opens the form for a new album." },
+    { "name": "emptyState", "type": "EmptyStateProps" },
+    { "name": "onRetry", "type": "() => void" },
+    { "name": "refreshing", "type": "boolean" },
+    { "name": "onRefresh", "type": "() => void" }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": "Albums",
+      "description": "Pictures that belong together. A picture lives in one album, or in none.",
+      "onRetry": { "$": "onRetry" },
+      "onRefresh": { "$": "onRefresh" },
+      "refreshing": { "$": "refreshing" },
+      "emptyState": { "$": "emptyState" },
+      "actions": {
+        "component": "Button",
+        "props": { "label": "New album", "icon": "add", "onClick": { "$": "onCreate" } }
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": { "label": "Albums" },
+        "children": [
+          {
+            "$each": "albums",
+            "as": "album",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": { "$": "album.name" },
+                "description": { "$": "album.description" },
+                "meta": { "$": "album.count" },
+                "onSelect": { "$": "onOpen", "with": ["album.id"] },
+                "leading": {
+                  "component": "Image",
+                  "props": {
+                    "src": { "$": "album.cover" },
+                    "alt": "",
+                    "width": 56,
+                    "height": 56,
+                    "fit": "cover"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
