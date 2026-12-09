@@ -258,7 +258,10 @@ private fun baselineOf(placeable: Placeable): Int {
  * 44rem, half rounded up from 28rem, one below, never the device, because a
  * Grid in a sheet and a Grid on a page differ in width at the same moment.
  * `floor` is the fewest it draws below 44rem, never more than the ceiling: one
- * for Grid, two for Dashboard's stat row (`dashboard.md`). Children fill
+ * for Grid, two for Dashboard's stat row (`dashboard.md`). `least`, in pixels,
+ * is the narrowest track a cell may take: past the floor, fewer columns are
+ * drawn while a track would be narrower, so a cell whose words need more room
+ * at a large font scale gets a row of its own. Children fill
  * tracks in order; every cell is as wide as its track, and a stretched cell as
  * tall as its row.
  *
@@ -276,14 +279,17 @@ fun PMGridLayout(
     align: PMCrossAlign,
     modifier: Modifier = Modifier,
     floor: Int = 1,
+    least: Int = 0,
     content: @Composable () -> Unit,
 ) {
     Layout(content, modifier) { measurables, constraints ->
         val between = gap.roundToPx()
         val bounded = constraints.hasBoundedWidth
-        val count = if (bounded) gridColumns(ceiling, constraints.maxWidth.toDp(), floor) else ceiling
+        val share = { columns: Int -> max(0, (constraints.maxWidth - between * (columns - 1)) / columns) }
+        var count = if (bounded) gridColumns(ceiling, constraints.maxWidth.toDp(), floor) else ceiling
+        if (bounded) while (count > 1 && share(count) < least) count -= 1
         val track = if (bounded) {
-            max(0, (constraints.maxWidth - between * (count - 1)) / count)
+            share(count)
         } else {
             measurables.maxOfOrNull { intrinsicOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0 } ?: 0
         }

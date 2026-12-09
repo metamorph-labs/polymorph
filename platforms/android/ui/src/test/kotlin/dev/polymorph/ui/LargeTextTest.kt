@@ -5,6 +5,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -14,6 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 
 /**
  * What a member draws at a font scale of 2, Android's largest, where it differs from what its
@@ -71,5 +75,50 @@ class LargeTextTest {
         val primary = onNode(hasContentDescription("Resolve") and hasClickAction()).fetchSemanticsNode().size.height
         val chevron = onNode(hasContentDescription("More resolve options")).fetchSemanticsNode().size.height
         assertEquals(primary, chevron, "the halves are $primary and $chevron px tall")
+    }
+
+    /** The Stat nodes' bounds in a Dashboard 360dp wide at `fontScale`, in order. */
+    private fun statBounds(fontScale: Float): List<androidx.compose.ui.geometry.Rect> {
+        var bounds = emptyList<androidx.compose.ui.geometry.Rect>()
+        runComposeUiTest {
+            setContent {
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                    Harness.Scene(Harness.passes.first()) {
+                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(360.dp)) {
+                            PMDashboard(
+                                loadStatus = PMLoadStatus.Ready,
+                                primary = {},
+                                stats = listOf(
+                                    PMStatProps(label = "In the waiting room", value = "12"),
+                                    PMStatProps(label = "No-shows", value = "3", description = "this week"),
+                                ),
+                                title = "Today",
+                            )
+                        }
+                    }
+                }
+            }
+            waitForIdle()
+            bounds = onAllNodes(identity("Stat")).fetchSemanticsNodes().map { it.boundsInRoot }
+        }
+        return bounds
+    }
+
+    /** The nodes whose identity is `name`. */
+    private fun identity(name: String) = androidx.compose.ui.test.SemanticsMatcher("member $name") { node ->
+        node.config.getOrNull(PMMemberKey)?.name == name
+    }
+
+    /**
+     * Dashboard's stat row on a phone: two stats side by side at a font scale of 1, and one to a
+     * row at 2, where a half-width card would break "WAITING" inside itself.
+     */
+    @Test
+    fun aDashboardsStatRowDropsToOneColumnWhenItsWordsDoNotFit() {
+        val one = statBounds(1f)
+        assertEquals(one[0].top, one[1].top, "at a font scale of 1 the two stats share a row")
+        val two = statBounds(2f)
+        assertTrue(two[1].top >= two[0].bottom, "at a font scale of 2 the second stat shares the first one's row")
     }
 }
