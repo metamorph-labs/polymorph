@@ -50,7 +50,10 @@ errors and so always danger.
   several controls (a date range's segments, a choice group) puts FormField's id on the group
   around them, and a group takes no focus, so its first control takes it.
   `errorSummaryLaw` (`packages/conformance/src/error-summary.ts`) holds this in every web
-  renderer.
+  renderer. **On Android** a composable has no id, so a FormField given `id` registers its
+  control under it while it is drawn, and the link moves focus into that control, which brings
+  it into view. With no such field drawn, the link opens `#fieldId` through the composition's
+  `LocalUriHandler`.
 - A second failed submit updates the list in place, and `role="alert"` announces the new
   content. The member never sorts `errors`. The app passes them in form order, which is the
   tab order (Stat's rule).

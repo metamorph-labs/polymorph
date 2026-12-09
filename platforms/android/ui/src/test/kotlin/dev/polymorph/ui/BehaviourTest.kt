@@ -1539,6 +1539,43 @@ class BehaviourTest {
     }
 
     /**
+     * An ErrorSummary's link moves focus into the control of the FormField drawn with its
+     * `fieldId`, as the web's link focuses the control whose id it names, where it used to open
+     * `#priority` through the URI handler, which Android cannot open, and did nothing.
+     */
+    @Test
+    fun anErrorSummarysLinkFocusesItsField() = runComposeUiTest {
+        var opened = 0
+        val handler = object : UriHandler {
+            override fun openUri(uri: String) {
+                opened += 1
+            }
+        }
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalUriHandler provides handler) {
+                    Column {
+                        PMErrorSummary(
+                            errors = listOf(PMErrorSummaryError("Subject is required", "subject"), PMErrorSummaryError("Add a note", "note")),
+                            title = "The ticket can’t be raised yet",
+                        )
+                        PMFormField(label = "Subject", id = "subject", error = "Subject is required") { PMInput(ariaLabel = "Subject") }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onNode(hasText("Subject is required") and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        onNode(member("Input") and hasSetTextAction()).assertIsFocused()
+        assertEquals(0, opened, "a link to a drawn field opened its fragment")
+        // A field that is not drawn: the link falls back to the fragment.
+        onNode(hasText("Add a note") and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(1, opened, "a link to a field not drawn did not open its fragment")
+    }
+
+    /**
      * Every member's press commits the field being edited before its own
      * action, as Button's does (`docs/native.md`, "A press commits the field
      * being edited"). CopyButton's press is left out: it writes the clipboard.

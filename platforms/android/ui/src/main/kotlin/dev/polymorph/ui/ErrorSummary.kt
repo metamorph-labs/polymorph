@@ -23,13 +23,14 @@
 // It is an assertive live region, as the web's `role="alert"` is: TalkBack
 // reads it when its errors change, and focus does not move.
 //
-// A link opens `#<fieldId>`, the web's anchor, through the composition's
-// `LocalUriHandler`, so an app that provides a handler moves focus to that
-// field, as the web's link focuses the control whose id it names. A field has
-// no id a composable can be found by (FormField's `id` names nothing in
-// Compose), so a handler that cannot open the fragment, as the platform's
-// cannot, leaves the link doing nothing, as a fragment link to a missing id
-// does nothing.
+// A link moves focus into the control of the FormField drawn with `id` equal
+// to its `fieldId`, as the web's link focuses the control whose id it names;
+// the field registers its control under its id (`PMFieldTargets`), and
+// focusing it brings it into view in a scrolling page. With no such field
+// drawn, the link opens `#<fieldId>`, the web's anchor, through the
+// composition's `LocalUriHandler`, so an app that names its fields another way
+// can move focus itself; a handler that cannot open it does nothing, as a
+// fragment link to a missing id does nothing.
 
 package dev.polymorph.ui
 
@@ -109,7 +110,9 @@ object PMErrorSummary : PMErrorSummaryRendering {
                             color = colors.dangerText,
                             activeColor = colors.dangerText,
                             underlined = true,
-                            onClick = { runCatching { uri.openUri("#${error.fieldId}") } },
+                            onClick = {
+                                if (!PMFieldTargets.focus(error.fieldId)) runCatching { uri.openUri("#${error.fieldId}") }
+                            },
                         )
                     }
                 }

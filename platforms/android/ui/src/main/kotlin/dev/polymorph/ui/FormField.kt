@@ -29,8 +29,10 @@
 // toast viewport; Android has no viewport for a field to report to, so the
 // app raises it as a `PMToast`. `required` has no accessibility semantics on
 // Android: the marker is drawn and the control is not told. `id` names nothing
-// in Compose. An invalid field says so to the FormPage around it, which moves
-// focus into the first one after a submit its handler refused.
+// in Compose but an ErrorSummary's link: the field registers its control under
+// it (`PMFieldTargets`), and a link to it moves focus into the control. An
+// invalid field says so to the FormPage around it, which moves focus into the
+// first one after a submit its handler refused.
 
 package dev.polymorph.ui
 
@@ -104,6 +106,14 @@ object PMFormField : PMFormFieldRendering {
         DisposableEffect(invalidFields, invalid, place) {
             if (invalid) invalidFields?.mark(focus, place)
             onDispose { invalidFields?.clear(focus) }
+        }
+        // An ErrorSummary's link to this field's `id` moves focus into its control.
+        val id = props.id
+        if (id != null) {
+            DisposableEffect(id) {
+                PMFieldTargets.register(id, focus)
+                onDispose { PMFieldTargets.unregister(id, focus) }
+            }
         }
 
         Column(

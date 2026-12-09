@@ -1284,6 +1284,32 @@ internal class PMInvalidFields {
 internal val LocalPMInvalidFields = staticCompositionLocalOf<PMInvalidFields?> { null }
 
 /**
+ * The fields an ErrorSummary's links reach, by the `id` each FormField was
+ * given: the web's `#fieldId` fragment finds the control whose id it names, and
+ * a composable has no id, so a FormField with an `id` registers its control's
+ * focus here while it is drawn. The latest field drawn with an id holds it, and
+ * leaving takes only its own entry. One focus moves at a time, so there is one
+ * registry, read and written on the main thread.
+ */
+internal object PMFieldTargets {
+    private val fields = mutableMapOf<String, FocusRequester>()
+
+    fun register(id: String, field: FocusRequester) {
+        fields[id] = field
+    }
+
+    fun unregister(id: String, field: FocusRequester) {
+        if (fields[id] == field) fields.remove(id)
+    }
+
+    /** Moves focus into the field drawn with `id`; false when none is drawn. */
+    fun focus(id: String): Boolean {
+        val field = fields[id] ?: return false
+        return runCatching { field.requestFocus() }.isSuccess
+    }
+}
+
+/**
  * The commits the fields being edited hold back (`docs/native.md`, "A press
  * commits the field being edited"). PhoneInput and NumberInput report a typed
  * value when it commits, not while it is a draft, and their field commits when
