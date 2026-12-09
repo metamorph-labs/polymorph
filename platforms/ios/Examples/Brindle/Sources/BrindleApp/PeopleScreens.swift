@@ -52,6 +52,7 @@ struct PersonScreen: View {
             fact(Words.People.teamFact, person.team),
             fact(Words.People.place, person.place),
             fact(Words.People.joined, app.clock.dayText(person.joined)),
+            fact(Words.People.statComments, String(comments)),
           ])
           if person.id == app.meId {
             PMInline(gap: .s2, wrap: true) {
@@ -114,7 +115,6 @@ struct PersonScreen: View {
       stats: [
         PMStatProps(label: Words.People.statPages, value: String(pages.count), numeric: true),
         PMStatProps(label: Words.People.statEdits, value: String(edits), numeric: true),
-        PMStatProps(label: Words.People.statComments, value: String(comments), numeric: true),
       ])
   }
 }

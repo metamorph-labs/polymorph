@@ -34,7 +34,6 @@
                 "props": {
                   "title": { "$": "name" },
                   "description": { "$": "role" },
-                  "meta": "Your profile",
                   "onSelect": { "$": "onProfile" },
                   "leading": { "component": "Avatar", "props": { "name": { "$": "name" } } }
                 }

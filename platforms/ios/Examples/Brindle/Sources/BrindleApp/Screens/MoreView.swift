@@ -55,7 +55,6 @@ struct MoreView: View {
                           props: .init(
                             title: model.name,
                             description: model.role,
-                            meta: "Your profile",
                             onSelect: actions.onProfile,
                             leading: AnyView(PMAvatar(props: .init(name: model.name)))
                           )

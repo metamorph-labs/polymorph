@@ -506,7 +506,7 @@ enum Words {
       "A page that starts with the right headings gets finished. Pick one and write over it."
     static let use = "Use this template"
     static func startsWith(_ headings: [String]) -> String {
-      "It starts with " + ListFormatter.localizedString(byJoining: headings) + "."
+      "Its headings: " + headings.joined(separator: " · ")
     }
   }
 
