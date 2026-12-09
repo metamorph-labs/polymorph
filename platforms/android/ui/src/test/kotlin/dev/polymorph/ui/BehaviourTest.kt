@@ -2432,6 +2432,101 @@ class BehaviourTest {
         assertEquals("upcoming", attribute("SegmentedControl", "checked"))
     }
 
+    /** A segment, the radio button named `label`. */
+    private fun segment(label: String) =
+        SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton) and hasContentDescription(label)
+
+    /**
+     * A SegmentedControl's segment is never narrower than the hit target, so two short labels at
+     * `sm` still pass the platform's touch target check.
+     */
+    @Test
+    fun aSegmentedControlsShortSegmentsAreAHitTargetWide() = runComposeUiTest {
+        setContent {
+            Scene {
+                PMSegmentedControl(
+                    label = "Window",
+                    options = listOf("1h", "6h", "1d").map { PMSegmentedControlOption(value = it, label = it) },
+                    size = PMSegmentedControlSize.Sm,
+                )
+            }
+        }
+        waitForIdle()
+        val target = with(density) { 48.dp.toPx() }
+        for (label in listOf("1h", "6h", "1d")) {
+            val width = onNode(segment(label)).fetchSemanticsNode().boundsInRoot.width
+            assertTrue(width >= target - 0.5f, "the $label segment is ${width}px wide, under the ${target}px hit target")
+        }
+    }
+
+    /**
+     * ModeSwitch at a font scale of 2 in a phone's settings row: each segment is at least as wide
+     * as its label, so no label is cut; the track pans when the three do not fit.
+     */
+    @Test
+    fun aModeSwitchKeepsEveryLabelWholeAtLargeText() = runComposeUiTest {
+        val needs = mutableMapOf<String, Int>()
+        setContent {
+            Scene {
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, 2f),
+                ) {
+                    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                    for (word in listOf("Light", "Dark", "System")) {
+                        needs[word] = measurer.measure(word, PM.theme.text.sm.textStyle).size.width
+                    }
+                    Box(Modifier.width(280.dp)) {
+                        PMModeSwitch(label = "Appearance", value = PMModePreference.System)
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        for ((word, width) in needs) {
+            val drawn = onNode(segment(word)).fetchSemanticsNode().size.width
+            assertTrue(drawn >= width, "the $word segment is ${drawn}px wide, its label ${width}px")
+        }
+        val shown = onNode(segment("System")).fetchSemanticsNode()
+        assertEquals(shown.size.width.toFloat(), shown.boundsInRoot.width, "the chosen segment is panned into view")
+    }
+
+    /**
+     * SegmentedControl's chip is `bg.raised`: the surface colour in light mode and a step
+     * lighter in dark, where the control shadow does not show on the track.
+     */
+    @Test
+    fun aSegmentedControlsChipStandsOffItsTrackInDark() {
+        val pass = Harness.passes[1]
+        val scene = androidx.compose.ui.ImageComposeScene(240, 60, androidx.compose.ui.unit.Density(1f)) {
+            Harness.Scene(pass) {
+                PMSegmentedControl(
+                    label = "Window",
+                    options = listOf("One", "Two").map { PMSegmentedControlOption(value = it, label = it) },
+                )
+            }
+        }
+        val pixels = try {
+            org.jetbrains.skia.Bitmap.makeFromImage(Harness.settle(scene))
+        } finally {
+            scene.close()
+        }
+        // Inside the chip, clear of its corner and of the label: four dp in, at mid-height.
+        val inside = pixels.getColor(6, 24)
+        val raised = pass.theme.colors.bgRaised.resolve(true)
+        val red = (inside shr 16) and 0xFF
+        assertTrue(abs(red - raised.r) <= 1, "the chip's red is $red, bg.raised's ${raised.r}")
+    }
+
+    /** The widths SegmentedControl's columns take as the room shrinks (`segmented-control.md`). */
+    @Test
+    fun aSegmentedControlsColumnsGiveWayBeforeALabelIsCut() {
+        assertEquals(listOf(100, 100, 100), PMSegmentColumns.widths(listOf(60, 80, 70), 100, 400))
+        assertEquals(listOf(90, 90, 90), PMSegmentColumns.widths(listOf(60, 80, 70), 100, 270))
+        assertEquals(listOf(65, 120, 65), PMSegmentColumns.widths(listOf(60, 120, 50), 140, 250))
+        assertEquals(listOf(60, 120, 90), PMSegmentColumns.widths(listOf(60, 120, 90), 140, 200))
+    }
+
     /**
      * A Grid whose cells hold a pager or a lazy list, which Compose cannot ask for an intrinsic
      * height (a `SubcomposeLayout`): the Grid measures them without asking, so a Carousel or a
