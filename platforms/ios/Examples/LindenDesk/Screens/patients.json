@@ -1,0 +1,169 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "PatientsView",
+  "purpose": "Everyone registered at Linden Row Clinics: searched by name, number, phone or postcode, filtered by home clinic and by what the desk looks for, sorted and paged. A row opens the patient's record.",
+  "platform": "ios",
+  "types": {
+    "./patients": ["PatientsWords", "PatientRow"],
+    "@polymorph/react-ui": [
+      "DataTableColumn",
+      "DataTableSort",
+      "EmptyStateProps",
+      "FilterBarMessages",
+      "FilterResultCount",
+      "PaginationMessages",
+      "SelectOption",
+      "SelectOptionGroup"
+    ]
+  },
+  "inputs": [
+    { "name": "words", "type": "PatientsWords", "doc": "The page's words." },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "How many people are registered, across every clinic."
+    },
+    {
+      "name": "canRegister",
+      "type": "boolean",
+      "doc": "Whether the person signed in registers patients: the desk and the manager do."
+    },
+    { "name": "onRegister", "type": "() => void", "doc": "Opens the form for a new patient." },
+    { "name": "onRetry", "type": "() => void", "doc": "Loads the list again after a failure." },
+    { "name": "query", "type": "string" },
+    { "name": "onQueryChange", "type": "(value: string) => void" },
+    { "name": "clinic", "type": "string | null", "doc": "The home clinic kept, or every clinic." },
+    { "name": "clinicOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onClinicChange", "type": "(value: string | null) => void" },
+    { "name": "show", "type": "string | null", "doc": "What else the list keeps, or everyone." },
+    { "name": "showOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onShowChange", "type": "(value: string | null) => void" },
+    { "name": "isFiltered", "type": "boolean" },
+    {
+      "name": "onClear",
+      "type": "() => void",
+      "doc": "Clears the search and both filters, and goes back to the first page."
+    },
+    { "name": "resultCount", "type": "FilterResultCount" },
+    { "name": "filterMessages", "type": "FilterBarMessages" },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "Nobody matches the search, or nobody is registered yet."
+    },
+    { "name": "rows", "type": "PatientRow[]", "doc": "The page of patients shown, in order." },
+    {
+      "name": "columns",
+      "type": "DataTableColumn<PatientRow>[]",
+      "doc": "The name with the person's Avatar, their birth date and age, phone, home clinic and next visit."
+    },
+    { "name": "getRowId", "type": "(row: PatientRow) => string" },
+    { "name": "getRowName", "type": "(row: PatientRow) => string" },
+    { "name": "onRowClick", "type": "(row: PatientRow) => void", "doc": "Opens the record." },
+    { "name": "sort", "type": "DataTableSort" },
+    { "name": "onSortChange", "type": "(sort: DataTableSort) => void" },
+    {
+      "name": "paged",
+      "type": "boolean",
+      "doc": "Whether the patients kept fill more than one page."
+    },
+    { "name": "page", "type": "number" },
+    { "name": "pageCount", "type": "number" },
+    { "name": "onPageChange", "type": "(page: number) => void" },
+    { "name": "pageMessages", "type": "PaginationMessages" }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": { "$": "words.title" },
+      "description": { "$": "description" },
+      "onRetry": { "$": "onRetry" },
+      "emptyState": { "$": "emptyState" },
+      "actions": {
+        "$when": "canRegister",
+        "cases": {
+          "true": {
+            "component": "Button",
+            "props": {
+              "icon": "add",
+              "label": { "$": "words.register" },
+              "onClick": { "$": "onRegister" }
+            }
+          }
+        }
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": { "$": "isFiltered" },
+          "onClear": { "$": "onClear" },
+          "resultCount": { "$": "resultCount" },
+          "messages": { "$": "filterMessages" },
+          "fold": "narrow",
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "placeholder": { "$": "words.search" },
+              "aria-label": { "$": "words.search" },
+              "value": { "$": "query" },
+              "onChange": { "$": "onQueryChange" }
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": { "$": "words.clinic" },
+              "emptyOption": { "$": "words.allClinics" },
+              "options": { "$": "clinicOptions" },
+              "value": { "$": "clinic" },
+              "onChange": { "$": "onClinicChange" }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": { "$": "words.show" },
+              "emptyOption": { "$": "words.showAll" },
+              "options": { "$": "showOptions" },
+              "value": { "$": "show" },
+              "onChange": { "$": "onShowChange" }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "DataTable",
+        "props": {
+          "label": { "$": "words.table" },
+          "columns": { "$": "columns" },
+          "data": { "$": "rows" },
+          "getRowId": { "$": "getRowId" },
+          "getRowName": { "$": "getRowName" },
+          "onRowClick": { "$": "onRowClick" },
+          "sort": { "$": "sort" },
+          "onSortChange": { "$": "onSortChange" },
+          "emptyState": null,
+          "pagination": {
+            "$when": "paged",
+            "cases": {
+              "true": {
+                "component": "Pagination",
+                "props": {
+                  "label": { "$": "words.pages" },
+                  "page": { "$": "page" },
+                  "pageCount": { "$": "pageCount" },
+                  "onPageChange": { "$": "onPageChange" },
+                  "messages": { "$": "pageMessages" }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

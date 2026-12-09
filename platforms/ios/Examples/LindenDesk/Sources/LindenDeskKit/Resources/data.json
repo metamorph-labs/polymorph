@@ -1,0 +1,1020 @@
+{
+  "clinics": [
+    {
+      "id": "harbour",
+      "name": "Harbour Street",
+      "address": "14 Harbour Street, Lindenbury LR1 4QD",
+      "phone": "+441632960114",
+      "hours": [
+        null,
+        {
+          "open": 480,
+          "close": 1110
+        },
+        {
+          "open": 480,
+          "close": 1110
+        },
+        {
+          "open": 480,
+          "close": 1110
+        },
+        {
+          "open": 480,
+          "close": 1110
+        },
+        {
+          "open": 480,
+          "close": 1110
+        },
+        {
+          "open": 540,
+          "close": 780
+        }
+      ],
+      "rooms": [
+        {
+          "id": "harbour-1",
+          "name": "Room 1"
+        },
+        {
+          "id": "harbour-2",
+          "name": "Room 2"
+        },
+        {
+          "id": "harbour-3",
+          "name": "Room 3"
+        },
+        {
+          "id": "harbour-treatment",
+          "name": "Treatment room"
+        },
+        {
+          "id": "harbour-studio",
+          "name": "Physio studio"
+        }
+      ]
+    },
+    {
+      "id": "mill",
+      "name": "Mill Lane",
+      "address": "2 Mill Lane, Lindenbury LR3 8TB",
+      "phone": "+441632960127",
+      "hours": [
+        null,
+        {
+          "open": 510,
+          "close": 1050
+        },
+        {
+          "open": 510,
+          "close": 1050
+        },
+        {
+          "open": 510,
+          "close": 1050
+        },
+        {
+          "open": 510,
+          "close": 1050
+        },
+        {
+          "open": 510,
+          "close": 960
+        },
+        null
+      ],
+      "rooms": [
+        {
+          "id": "mill-1",
+          "name": "Consulting 1"
+        },
+        {
+          "id": "mill-2",
+          "name": "Consulting 2"
+        },
+        {
+          "id": "mill-nurse",
+          "name": "Nurse room"
+        },
+        {
+          "id": "mill-gym",
+          "name": "Rehab gym"
+        }
+      ]
+    },
+    {
+      "id": "northgate",
+      "name": "Northgate",
+      "address": "61 Northgate, Lindenbury LR2 9HN",
+      "phone": "+441632960139",
+      "hours": [
+        {
+          "open": 600,
+          "close": 840
+        },
+        {
+          "open": 540,
+          "close": 1140
+        },
+        {
+          "open": 540,
+          "close": 1200
+        },
+        {
+          "open": 540,
+          "close": 1140
+        },
+        {
+          "open": 540,
+          "close": 1200
+        },
+        {
+          "open": 540,
+          "close": 1140
+        },
+        {
+          "open": 540,
+          "close": 840
+        }
+      ],
+      "rooms": [
+        {
+          "id": "northgate-a",
+          "name": "Room A"
+        },
+        {
+          "id": "northgate-b",
+          "name": "Room B"
+        },
+        {
+          "id": "northgate-c",
+          "name": "Room C"
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "id": "gp",
+      "name": "GP consultation",
+      "group": "general",
+      "minutes": 15,
+      "price": 4500
+    },
+    {
+      "id": "gp-long",
+      "name": "Extended consultation",
+      "group": "general",
+      "minutes": 30,
+      "price": 8000
+    },
+    {
+      "id": "gp-phone",
+      "name": "Telephone review",
+      "group": "general",
+      "minutes": 10,
+      "price": 2500
+    },
+    {
+      "id": "meds",
+      "name": "Medication review",
+      "group": "general",
+      "minutes": 20,
+      "price": 4000
+    },
+    {
+      "id": "bloods",
+      "name": "Blood test",
+      "group": "nursing",
+      "minutes": 10,
+      "price": 2000
+    },
+    {
+      "id": "vaccine",
+      "name": "Vaccination",
+      "group": "nursing",
+      "minutes": 10,
+      "price": 3000
+    },
+    {
+      "id": "dressing",
+      "name": "Wound dressing",
+      "group": "nursing",
+      "minutes": 20,
+      "price": 3500
+    },
+    {
+      "id": "health-check",
+      "name": "Health check",
+      "group": "nursing",
+      "minutes": 30,
+      "price": 6000
+    },
+    {
+      "id": "physio-new",
+      "name": "Physio assessment",
+      "group": "physio",
+      "minutes": 45,
+      "price": 7000
+    },
+    {
+      "id": "physio",
+      "name": "Physio follow-up",
+      "group": "physio",
+      "minutes": 30,
+      "price": 5000
+    },
+    {
+      "id": "massage",
+      "name": "Sports massage",
+      "group": "physio",
+      "minutes": 45,
+      "price": 5500
+    },
+    {
+      "id": "counselling",
+      "name": "Counselling session",
+      "group": "wellbeing",
+      "minutes": 50,
+      "price": 6500
+    },
+    {
+      "id": "dietitian",
+      "name": "Dietitian consultation",
+      "group": "wellbeing",
+      "minutes": 40,
+      "price": 6000
+    },
+    {
+      "id": "wellbeing",
+      "name": "Wellbeing review",
+      "group": "wellbeing",
+      "minutes": 30,
+      "price": 4500
+    }
+  ],
+  "staff": [
+    {
+      "id": "priya",
+      "name": "Priya Raman",
+      "role": "receptionist",
+      "title": "Receptionist",
+      "clinicIds": ["harbour"],
+      "groups": [],
+      "hours": 37
+    },
+    {
+      "id": "tomas",
+      "name": "Dr Tomas Adeyemi",
+      "role": "practitioner",
+      "title": "GP",
+      "clinicIds": ["harbour", "mill"],
+      "groups": ["general"],
+      "hours": 38
+    },
+    {
+      "id": "helen",
+      "name": "Helen Marsh",
+      "role": "manager",
+      "title": "Practice manager",
+      "clinicIds": ["harbour", "mill", "northgate"],
+      "groups": [],
+      "hours": 40
+    },
+    {
+      "id": "ingrid",
+      "name": "Dr Ingrid Solberg",
+      "role": "practitioner",
+      "title": "GP",
+      "clinicIds": ["harbour"],
+      "groups": ["general"],
+      "hours": 36
+    },
+    {
+      "id": "samir",
+      "name": "Dr Samir Haddad",
+      "role": "practitioner",
+      "title": "GP",
+      "clinicIds": ["northgate", "mill"],
+      "groups": ["general"],
+      "hours": 36
+    },
+    {
+      "id": "maeve",
+      "name": "Maeve Donnelly",
+      "role": "practitioner",
+      "title": "Practice nurse",
+      "clinicIds": ["harbour"],
+      "groups": ["nursing"],
+      "hours": 32
+    },
+    {
+      "id": "kofi",
+      "name": "Kofi Mensah",
+      "role": "practitioner",
+      "title": "Practice nurse",
+      "clinicIds": ["mill", "northgate"],
+      "groups": ["nursing"],
+      "hours": 38
+    },
+    {
+      "id": "lucia",
+      "name": "Lucia Ferrante",
+      "role": "practitioner",
+      "title": "Physiotherapist",
+      "clinicIds": ["harbour", "northgate"],
+      "groups": ["physio"],
+      "hours": 32
+    },
+    {
+      "id": "ben",
+      "name": "Ben Okonjo",
+      "role": "practitioner",
+      "title": "Physiotherapist",
+      "clinicIds": ["mill"],
+      "groups": ["physio"],
+      "hours": 24
+    },
+    {
+      "id": "anneli",
+      "name": "Anneli Virtanen",
+      "role": "practitioner",
+      "title": "Counsellor",
+      "clinicIds": ["harbour", "mill"],
+      "groups": ["wellbeing"],
+      "hours": 24
+    },
+    {
+      "id": "ravi",
+      "name": "Ravi Chandran",
+      "role": "practitioner",
+      "title": "Dietitian",
+      "clinicIds": ["northgate"],
+      "groups": ["wellbeing"],
+      "hours": 20
+    },
+    {
+      "id": "owen",
+      "name": "Owen Castell",
+      "role": "receptionist",
+      "title": "Receptionist",
+      "clinicIds": ["mill", "northgate"],
+      "groups": [],
+      "hours": 37
+    }
+  ],
+  "weeks": {
+    "priya": [
+      {
+        "weekday": 1,
+        "clinicId": "harbour",
+        "start": 480,
+        "end": 990
+      },
+      {
+        "weekday": 2,
+        "clinicId": "harbour",
+        "start": 480,
+        "end": 990
+      },
+      {
+        "weekday": 3,
+        "clinicId": "harbour",
+        "start": 480,
+        "end": 990
+      },
+      {
+        "weekday": 4,
+        "clinicId": "harbour",
+        "start": 480,
+        "end": 990
+      },
+      {
+        "weekday": 5,
+        "clinicId": "harbour",
+        "start": 600,
+        "end": 1110
+      }
+    ],
+    "owen": [
+      {
+        "weekday": 1,
+        "clinicId": "mill",
+        "start": 510,
+        "end": 1050
+      },
+      {
+        "weekday": 2,
+        "clinicId": "northgate",
+        "start": 540,
+        "end": 1020
+      },
+      {
+        "weekday": 3,
+        "clinicId": "mill",
+        "start": 510,
+        "end": 1050
+      },
+      {
+        "weekday": 4,
+        "clinicId": "northgate",
+        "start": 720,
+        "end": 1200
+      },
+      {
+        "weekday": 6,
+        "clinicId": "northgate",
+        "start": 540,
+        "end": 840
+      }
+    ],
+    "helen": [
+      {
+        "weekday": 1,
+        "clinicId": "harbour",
+        "start": 540,
+        "end": 1020
+      },
+      {
+        "weekday": 2,
+        "clinicId": "mill",
+        "start": 540,
+        "end": 1020
+      },
+      {
+        "weekday": 3,
+        "clinicId": "harbour",
+        "start": 540,
+        "end": 1020
+      },
+      {
+        "weekday": 4,
+        "clinicId": "harbour",
+        "start": 540,
+        "end": 1020
+      },
+      {
+        "weekday": 5,
+        "clinicId": "northgate",
+        "start": 540,
+        "end": 1020
+      }
+    ],
+    "tomas": [
+      {
+        "weekday": 1,
+        "clinicId": "harbour",
+        "start": 480,
+        "end": 960
+      },
+      {
+        "weekday": 2,
+        "clinicId": "harbour",
+        "start": 480,
+        "end": 960
+      },
+      {
+        "weekday": 3,
+        "clinicId": "mill",
+        "start": 510,
+        "end": 1050
+      },
+      {
+        "weekday": 4,
+        "clinicId": "harbour",
+        "start": 480,
+        "end": 1080
+      },
+      {
+        "weekday": 5,
+        "clinicId": "mill",
+        "start": 510,
+        "end": 960
+      }
+    ],
+    "ingrid": [
+      {
+        "weekday": 1,
+        "clinicId": "harbour",
+        "start": 630,
+        "end": 1110
+      },
+      {
+        "weekday": 2,
+        "clinicId": "harbour",
+        "start": 630,
+        "end": 1110
+      },
+      {
+        "weekday": 3,
+        "clinicId": "harbour",
+        "start": 480,
+        "end": 960
+      },
+      {
+        "weekday": 4,
+        "clinicId": "harbour",
+        "start": 480,
+        "end": 840
+      },
+      {
+        "weekday": 5,
+        "clinicId": "harbour",
+        "start": 480,
+        "end": 960
+      },
+      {
+        "weekday": 6,
+        "clinicId": "harbour",
+        "start": 540,
+        "end": 780
+      }
+    ],
+    "samir": [
+      {
+        "weekday": 0,
+        "clinicId": "northgate",
+        "start": 600,
+        "end": 840
+      },
+      {
+        "weekday": 1,
+        "clinicId": "northgate",
+        "start": 540,
+        "end": 1020
+      },
+      {
+        "weekday": 2,
+        "clinicId": "mill",
+        "start": 510,
+        "end": 1050
+      },
+      {
+        "weekday": 3,
+        "clinicId": "northgate",
+        "start": 660,
+        "end": 1140
+      },
+      {
+        "weekday": 4,
+        "clinicId": "northgate",
+        "start": 720,
+        "end": 1200
+      }
+    ],
+    "maeve": [
+      {
+        "weekday": 1,
+        "clinicId": "harbour",
+        "start": 480,
+        "end": 900
+      },
+      {
+        "weekday": 2,
+        "clinicId": "harbour",
+        "start": 480,
+        "end": 900
+      },
+      {
+        "weekday": 3,
+        "clinicId": "harbour",
+        "start": 480,
+        "end": 900
+      },
+      {
+        "weekday": 4,
+        "clinicId": "harbour",
+        "start": 480,
+        "end": 900
+      },
+      {
+        "weekday": 6,
+        "clinicId": "harbour",
+        "start": 540,
+        "end": 780
+      }
+    ],
+    "kofi": [
+      {
+        "weekday": 1,
+        "clinicId": "mill",
+        "start": 510,
+        "end": 1050
+      },
+      {
+        "weekday": 2,
+        "clinicId": "northgate",
+        "start": 720,
+        "end": 1200
+      },
+      {
+        "weekday": 4,
+        "clinicId": "mill",
+        "start": 510,
+        "end": 1050
+      },
+      {
+        "weekday": 5,
+        "clinicId": "northgate",
+        "start": 540,
+        "end": 1020
+      },
+      {
+        "weekday": 6,
+        "clinicId": "northgate",
+        "start": 540,
+        "end": 840
+      }
+    ],
+    "lucia": [
+      {
+        "weekday": 1,
+        "clinicId": "harbour",
+        "start": 540,
+        "end": 1020
+      },
+      {
+        "weekday": 3,
+        "clinicId": "harbour",
+        "start": 540,
+        "end": 1020
+      },
+      {
+        "weekday": 4,
+        "clinicId": "northgate",
+        "start": 540,
+        "end": 1020
+      },
+      {
+        "weekday": 5,
+        "clinicId": "harbour",
+        "start": 540,
+        "end": 1020
+      }
+    ],
+    "ben": [
+      {
+        "weekday": 1,
+        "clinicId": "mill",
+        "start": 540,
+        "end": 1020
+      },
+      {
+        "weekday": 3,
+        "clinicId": "mill",
+        "start": 540,
+        "end": 1020
+      },
+      {
+        "weekday": 4,
+        "clinicId": "mill",
+        "start": 540,
+        "end": 1020
+      }
+    ],
+    "anneli": [
+      {
+        "weekday": 2,
+        "clinicId": "harbour",
+        "start": 540,
+        "end": 1020
+      },
+      {
+        "weekday": 3,
+        "clinicId": "mill",
+        "start": 540,
+        "end": 1020
+      },
+      {
+        "weekday": 4,
+        "clinicId": "harbour",
+        "start": 540,
+        "end": 1020
+      }
+    ],
+    "ravi": [
+      {
+        "weekday": 0,
+        "clinicId": "northgate",
+        "start": 600,
+        "end": 840
+      },
+      {
+        "weekday": 2,
+        "clinicId": "northgate",
+        "start": 600,
+        "end": 1080
+      },
+      {
+        "weekday": 5,
+        "clinicId": "northgate",
+        "start": 540,
+        "end": 1020
+      }
+    ]
+  },
+  "leave": [
+    {
+      "staffId": "maeve",
+      "from": -23,
+      "days": 2
+    },
+    {
+      "staffId": "ben",
+      "from": -11,
+      "days": 1
+    },
+    {
+      "staffId": "lucia",
+      "from": 5,
+      "days": 3
+    },
+    {
+      "staffId": "anneli",
+      "from": 12,
+      "days": 1
+    },
+    {
+      "staffId": "tomas",
+      "from": 25,
+      "days": 5
+    },
+    {
+      "staffId": "samir",
+      "from": 39,
+      "days": 4
+    },
+    {
+      "staffId": "kofi",
+      "from": -37,
+      "days": 3
+    }
+  ],
+  "firstNames": [
+    "Amara",
+    "Noah",
+    "Isla",
+    "Mateo",
+    "Freya",
+    "Kwame",
+    "Elin",
+    "Rohan",
+    "Nadia",
+    "Callum",
+    "Yuki",
+    "Sofia",
+    "Idris",
+    "Greta",
+    "Hamza",
+    "Orla",
+    "Luca",
+    "Zainab",
+    "Finn",
+    "Mei",
+    "Jonas",
+    "Aoife",
+    "Darius",
+    "Leila",
+    "Oscar",
+    "Tamsin",
+    "Emeka",
+    "Ruth",
+    "Pablo",
+    "Niamh",
+    "Arjun",
+    "Hattie",
+    "Ivo",
+    "Esme",
+    "Tariq",
+    "Beatrix",
+    "Soren",
+    "Lin",
+    "Marcus",
+    "Edie",
+    "Babajide",
+    "Clara",
+    "Stefan",
+    "Winnie",
+    "Anwar",
+    "Joan",
+    "Dylan",
+    "Maud",
+    "Reuben",
+    "Saoirse",
+    "Hugo",
+    "Ottilie",
+    "Nikhil",
+    "Agnes",
+    "Caleb",
+    "Thea"
+  ],
+  "lastNames": [
+    "Okafor",
+    "Whitlock",
+    "Brennan",
+    "Sandhu",
+    "Marchetti",
+    "Lindqvist",
+    "Ashby",
+    "Nakamura",
+    "Petrov",
+    "Hollis",
+    "Abara",
+    "Greaves",
+    "Farrow",
+    "Iqbal",
+    "Thorne",
+    "Castellanos",
+    "Wynne",
+    "Baptiste",
+    "Kessler",
+    "Mwangi",
+    "Rowntree",
+    "Dalgaard",
+    "Pemberton",
+    "Osei",
+    "Vance",
+    "Halloran",
+    "Szabo",
+    "Quigley",
+    "Tanaka",
+    "Merriweather",
+    "Bose",
+    "Carrow",
+    "Elwood",
+    "Fenwick",
+    "Gallo",
+    "Hartigan",
+    "Ilves",
+    "Jarrah",
+    "Kowalczyk",
+    "Lachance",
+    "Moffat",
+    "Nwosu",
+    "Oyelaran",
+    "Prentice",
+    "Rahimi",
+    "Skelton",
+    "Tindall",
+    "Underhill",
+    "Varga",
+    "Westbrook",
+    "Yardley",
+    "Zielinski",
+    "Ambrose",
+    "Birch",
+    "Colby",
+    "Dunmore",
+    "Easton",
+    "Flint"
+  ],
+  "streets": [
+    "Alder Close",
+    "Brook Road",
+    "Chandlers Row",
+    "Dovecote Lane",
+    "Elm Terrace",
+    "Foundry Street",
+    "Glebe Road",
+    "Hawthorn Way",
+    "Ivy Court",
+    "Kiln Lane",
+    "Larch Avenue",
+    "Mariners Walk",
+    "Orchard Rise",
+    "Quay Street",
+    "Ropewalk",
+    "Saltmarsh Road",
+    "Tannery Yard",
+    "Weavers Row"
+  ],
+  "conditions": [
+    "Asthma",
+    "Diabetes",
+    "High blood pressure",
+    "Heart condition",
+    "Epilepsy",
+    "Arthritis",
+    "Thyroid condition",
+    "Anxiety or depression",
+    "Migraine",
+    "Chronic back pain"
+  ],
+  "medications": [
+    "Salbutamol",
+    "Metformin",
+    "Ramipril",
+    "Atorvastatin",
+    "Levothyroxine",
+    "Sertraline",
+    "Omeprazole",
+    "Amlodipine",
+    "Naproxen",
+    "Vitamin D"
+  ],
+  "allergies": ["Penicillin", "Latex", "Ibuprofen", "Peanuts", "Elastoplast", "Codeine"],
+  "relations": ["Partner", "Mother", "Father", "Daughter", "Son", "Sister", "Brother", "Friend"],
+  "notes": [
+    "Prefers morning appointments before work.",
+    "Uses the step-free entrance. Allow a few extra minutes.",
+    "Asked for a call rather than a text for reminders.",
+    "Brings a carer to appointments. Happy for them to sit in.",
+    "Hard of hearing in the left ear. Speak from the right side.",
+    "Nervous about blood tests. Offer to lie down.",
+    "Often runs ten minutes late from the school run.",
+    "Requested a female practitioner where possible.",
+    "Interpreter booked for longer consultations (Polish).",
+    "Moved house in the autumn. Address confirmed at the desk.",
+    "Paid the outstanding balance at the last visit.",
+    "Would like results posted, not emailed."
+  ],
+  "visitNotes": [
+    "",
+    "",
+    "",
+    "",
+    "Follow-up from last month.",
+    "Bring the current medication list.",
+    "Fasting bloods: nothing to eat from midnight.",
+    "Patient asked for the first slot of the day.",
+    "Needs a fit note.",
+    "Results to discuss.",
+    "Second session of six.",
+    "Referred by the nurse."
+  ],
+  "waitlist": [
+    {
+      "patient": 3,
+      "clinicId": "harbour",
+      "serviceId": "physio",
+      "staffId": "lucia",
+      "parts": ["morning"],
+      "note": "Knee is flaring up again. Any morning this week.",
+      "daysAgo": 2
+    },
+    {
+      "patient": 17,
+      "clinicId": "harbour",
+      "serviceId": "gp",
+      "staffId": null,
+      "parts": ["morning", "afternoon"],
+      "note": "Would like to be seen before the weekend.",
+      "daysAgo": 1
+    },
+    {
+      "patient": 42,
+      "clinicId": "harbour",
+      "serviceId": "counselling",
+      "staffId": "anneli",
+      "parts": ["afternoon"],
+      "note": "Can do Tuesdays and Thursdays after 2.",
+      "daysAgo": 6
+    },
+    {
+      "patient": 58,
+      "clinicId": "mill",
+      "serviceId": "physio-new",
+      "staffId": "ben",
+      "parts": ["morning", "afternoon"],
+      "note": "Shoulder, referred by Dr Adeyemi.",
+      "daysAgo": 4
+    },
+    {
+      "patient": 77,
+      "clinicId": "northgate",
+      "serviceId": "dietitian",
+      "staffId": null,
+      "parts": ["evening"],
+      "note": "Works days. Evenings or Sunday only.",
+      "daysAgo": 9
+    },
+    {
+      "patient": 101,
+      "clinicId": "harbour",
+      "serviceId": "health-check",
+      "staffId": "maeve",
+      "parts": ["morning"],
+      "note": "Needs the check before a new job starts.",
+      "daysAgo": 3
+    },
+    {
+      "patient": 133,
+      "clinicId": "mill",
+      "serviceId": "gp-long",
+      "staffId": "tomas",
+      "parts": ["afternoon"],
+      "note": "Asked for Dr Adeyemi by name.",
+      "daysAgo": 5
+    },
+    {
+      "patient": 164,
+      "clinicId": "northgate",
+      "serviceId": "bloods",
+      "staffId": null,
+      "parts": ["morning"],
+      "note": "Fasting test, so as early as possible.",
+      "daysAgo": 1
+    }
+  ]
+}

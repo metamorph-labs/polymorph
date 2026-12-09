@@ -1,0 +1,331 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+		1D0000000000000000000001 /* LindenDeskKit in Frameworks */ = {isa = PBXBuildFile; productRef = 1D0000000000000000000002 /* LindenDeskKit */; };
+
+		1D0000000000000000000005 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 1D0000000000000000000006 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1D0000000000000000000007;
+			remoteInfo = LindenDesk;
+		};
+
+		1D0000000000000000000008 /* LindenDesk.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LindenDesk.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1D0000000000000000000009 /* LindenDeskUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LindenDeskUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+
+		1D000000000000000000000A /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		1D000000000000000000000D /* UITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+
+		1D000000000000000000000E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1D0000000000000000000001 /* LindenDeskKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1D000000000000000000000F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		1D0000000000000000000010 = {
+			isa = PBXGroup;
+			children = (
+				1D000000000000000000000A /* App */,
+				1D000000000000000000000D /* UITests */,
+				1D0000000000000000000011 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		1D0000000000000000000011 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1D0000000000000000000008 /* LindenDesk.app */,
+				1D0000000000000000000009 /* LindenDeskUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+
+		1D0000000000000000000007 /* LindenDesk */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1D0000000000000000000012;
+			buildPhases = (
+				1D0000000000000000000013 /* Sources */,
+				1D000000000000000000000E /* Frameworks */,
+				1D0000000000000000000014 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1D0000000000000000000024 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				1D000000000000000000000A /* App */,
+			);
+			name = LindenDesk;
+			packageProductDependencies = (
+				1D0000000000000000000002 /* LindenDeskKit */,
+			);
+			productName = LindenDesk;
+			productReference = 1D0000000000000000000008 /* LindenDesk.app */;
+			productType = "com.apple.product-type.application";
+		};
+		1D0000000000000000000015 /* LindenDeskUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1D0000000000000000000016;
+			buildPhases = (
+				1D0000000000000000000017 /* Sources */,
+				1D000000000000000000000F /* Frameworks */,
+				1D0000000000000000000018 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				1D0000000000000000000019 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				1D000000000000000000000D /* UITests */,
+			);
+			name = LindenDeskUITests;
+			productName = LindenDeskUITests;
+			productReference = 1D0000000000000000000009 /* LindenDeskUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+
+		1D0000000000000000000006 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2650;
+				TargetAttributes = {
+					1D0000000000000000000015 = {
+						TestTargetID = 1D0000000000000000000007;
+					};
+				};
+			};
+			buildConfigurationList = 1D000000000000000000001A;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 1D0000000000000000000010;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				1D000000000000000000001B /* XCLocalSwiftPackageReference "." */,
+				1D0000000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 1D0000000000000000000011 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1D0000000000000000000007 /* LindenDesk */,
+				1D0000000000000000000015 /* LindenDeskUITests */,
+			);
+		};
+
+		1D0000000000000000000014 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1D0000000000000000000013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1D0000000000000000000018 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1D0000000000000000000017 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		1D0000000000000000000019 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1D0000000000000000000007 /* LindenDesk */;
+			targetProxy = 1D0000000000000000000005 /* PBXContainerItemProxy */;
+		};
+		1D0000000000000000000024 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 1D0000000000000000000023 /* plugin:PolymorphLint */;
+		};
+
+		1D000000000000000000001C /* project:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				ENABLE_TESTABILITY = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+			};
+			name = Debug;
+		};
+		1D000000000000000000001D /* project:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		1D000000000000000000001E /* app:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Linden Desk";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.lindendesk;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		1D000000000000000000001F /* app:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Linden Desk";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.lindendesk;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		1D0000000000000000000020 /* uit:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.lindendesk.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = LindenDesk;
+			};
+			name = Debug;
+		};
+		1D0000000000000000000021 /* uit:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.lindendesk.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = LindenDesk;
+			};
+			name = Release;
+		};
+
+		1D000000000000000000001A /* Build configuration list for PBXProject "LindenDesk" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1D000000000000000000001C /* Debug */,
+				1D000000000000000000001D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1D0000000000000000000012 /* Build configuration list for PBXNativeTarget "LindenDesk" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1D000000000000000000001E /* Debug */,
+				1D000000000000000000001F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1D0000000000000000000016 /* Build configuration list for PBXNativeTarget "LindenDeskUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1D0000000000000000000020 /* Debug */,
+				1D0000000000000000000021 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		1D000000000000000000001B /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+		1D0000000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Lint;
+		};
+
+		1D0000000000000000000002 /* LindenDeskKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1D000000000000000000001B /* XCLocalSwiftPackageReference "." */;
+			productName = LindenDeskKit;
+		};
+		1D0000000000000000000023 /* plugin:PolymorphLint */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1D0000000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */;
+			productName = "plugin:PolymorphLint";
+		};
+	};
+	rootObject = 1D0000000000000000000006 /* Project object */;
+}

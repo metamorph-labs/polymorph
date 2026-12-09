@@ -1,0 +1,37 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "NotYoursView",
+  "purpose": "What a page the role does not have shows in its place: whose page it is, and the way back to today.",
+  "platform": "ios",
+  "types": {
+    "./words": ["NotYoursWords"]
+  },
+  "inputs": [
+    { "name": "words", "type": "NotYoursWords", "doc": "The page's words." },
+    { "name": "page", "type": "string", "doc": "The page asked for, by its name." },
+    { "name": "body", "type": "string", "doc": "Which roles the page is kept for." },
+    { "name": "onToday", "type": "() => void" }
+  ],
+  "root": {
+    "component": "DetailPage",
+    "props": { "title": { "$": "page" } },
+    "children": [
+      {
+        "component": "EmptyState",
+        "props": {
+          "icon": "locked",
+          "title": { "$": "words.title" },
+          "description": { "$": "body" },
+          "action": {
+            "component": "Button",
+            "props": {
+              "icon": "home",
+              "label": { "$": "words.action" },
+              "onClick": { "$": "onToday" }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "AddWaitView",
+  "purpose": "Adding someone to the waiting list: who, at which clinic, for which service and with whom, the parts of the day they can come, and a note. A second entry for the same service at the same clinic is refused.",
+  "platform": "ios",
+  "types": {
+    "./words": ["AddWaitWords"],
+    "@polymorph/react-ui": [
+      "CheckboxGroupOption",
+      "ComboboxOption",
+      "ErrorSummaryError",
+      "SelectOption",
+      "SelectOptionGroup"
+    ]
+  },
+  "inputs": [
+    { "name": "words", "type": "AddWaitWords", "doc": "The form's words." },
+    { "name": "onRetry", "type": "() => void", "doc": "Loads the form again after a failure." },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]",
+      "doc": "What the last press refused; empty while nothing is refused."
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Adds them to the list, or lists what is refused."
+    },
+    { "name": "onCancel", "type": "() => void", "doc": "Closes the sheet and adds nobody." },
+    {
+      "name": "patientOptions",
+      "type": "ComboboxOption[]",
+      "doc": "Every patient, with their phone."
+    },
+    { "name": "patientId", "type": "string | null" },
+    { "name": "onPatientChange", "type": "(value: string | null) => void" },
+    { "name": "patientError", "type": "string | undefined" },
+    { "name": "clinicOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "clinicId", "type": "string | null" },
+    { "name": "onClinicChange", "type": "(value: string | null) => void" },
+    {
+      "name": "serviceOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]",
+      "doc": "The services under their kind of visit."
+    },
+    { "name": "serviceId", "type": "string | null" },
+    { "name": "onServiceChange", "type": "(value: string | null) => void" },
+    { "name": "serviceError", "type": "string | undefined" },
+    {
+      "name": "hasPeople",
+      "type": "boolean",
+      "doc": "Whether anyone offers the service at the clinic, so there is a practitioner to ask for."
+    },
+    {
+      "name": "staffOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]",
+      "doc": "The practitioners who offer the service at the clinic."
+    },
+    {
+      "name": "staffId",
+      "type": "string | null",
+      "doc": "The practitioner asked for; `null` is anyone."
+    },
+    { "name": "onStaffChange", "type": "(value: string | null) => void" },
+    {
+      "name": "partOptions",
+      "type": "CheckboxGroupOption[]",
+      "doc": "Mornings, afternoons and evenings."
+    },
+    { "name": "parts", "type": "string[]" },
+    { "name": "onPartsChange", "type": "(values: string[]) => void" },
+    { "name": "note", "type": "string" },
+    { "name": "onNoteChange", "type": "(value: string) => void" }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": { "$": "words.title" },
+      "description": { "$": "words.description" },
+      "onRetry": { "$": "onRetry" },
+      "onSubmit": { "$": "onSubmit" },
+      "leadingAction": {
+        "component": "Button",
+        "props": {
+          "variant": "ghost",
+          "tone": "neutral",
+          "label": { "$": "words.cancel" },
+          "onClick": { "$": "onCancel" }
+        }
+      },
+      "actions": {
+        "component": "Button",
+        "props": { "type": "submit", "icon": "add", "label": { "$": "words.confirm" } }
+      }
+    },
+    "children": [
+      {
+        "component": "ErrorSummary",
+        "props": { "title": { "$": "words.errors" }, "errors": { "$": "errors" } }
+      },
+      {
+        "component": "Card",
+        "children": [
+          {
+            "component": "Stack",
+            "props": { "gap": 5 },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "id": "wait-patient",
+                  "label": { "$": "words.patient" },
+                  "required": true,
+                  "error": { "$": "patientError" }
+                },
+                "children": [
+                  {
+                    "component": "Combobox",
+                    "props": {
+                      "clearable": true,
+                      "placeholder": { "$": "words.patientPlaceholder" },
+                      "emptyMessage": { "$": "words.patientNone" },
+                      "options": { "$": "patientOptions" },
+                      "value": { "$": "patientId" },
+                      "onChange": { "$": "onPatientChange" }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": { "id": "wait-clinic", "label": { "$": "words.clinic" } },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "options": { "$": "clinicOptions" },
+                      "value": { "$": "clinicId" },
+                      "onChange": { "$": "onClinicChange" }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "id": "wait-service",
+                  "label": { "$": "words.service" },
+                  "required": true,
+                  "error": { "$": "serviceError" }
+                },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "placeholder": { "$": "words.servicePlaceholder" },
+                      "options": { "$": "serviceOptions" },
+                      "value": { "$": "serviceId" },
+                      "onChange": { "$": "onServiceChange" }
+                    }
+                  }
+                ]
+              },
+              {
+                "$when": "hasPeople",
+                "cases": {
+                  "true": {
+                    "component": "FormField",
+                    "props": { "id": "wait-staff", "label": { "$": "words.staff" } },
+                    "children": [
+                      {
+                        "component": "Select",
+                        "props": {
+                          "emptyOption": { "$": "words.anyone" },
+                          "options": { "$": "staffOptions" },
+                          "value": { "$": "staffId" },
+                          "onChange": { "$": "onStaffChange" }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "id": "wait-parts",
+                  "label": { "$": "words.parts" },
+                  "description": { "$": "words.partsHelp" }
+                },
+                "children": [
+                  {
+                    "component": "CheckboxGroup",
+                    "props": {
+                      "options": { "$": "partOptions" },
+                      "value": { "$": "parts" },
+                      "onChange": { "$": "onPartsChange" }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": { "id": "wait-note", "label": { "$": "words.note" } },
+                "children": [
+                  {
+                    "component": "Textarea",
+                    "props": {
+                      "rows": 2,
+                      "autosize": true,
+                      "placeholder": { "$": "words.notePlaceholder" },
+                      "value": { "$": "note" },
+                      "onChange": { "$": "onNoteChange" }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

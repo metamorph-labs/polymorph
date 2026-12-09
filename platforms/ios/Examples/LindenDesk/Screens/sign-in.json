@@ -1,0 +1,76 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInView",
+  "purpose": "Linden Desk's way in: one of three invented accounts, one for each role, with the notice that everything here is invented.",
+  "platform": "ios",
+  "types": {
+    "./words": ["SignInWords"],
+    "@polymorph/react-ui": ["ChoiceCardOption"]
+  },
+  "inputs": [
+    { "name": "words", "type": "SignInWords", "doc": "The page's words." },
+    {
+      "name": "accounts",
+      "type": "ChoiceCardOption[]",
+      "doc": "The three accounts, each with its role and clinic."
+    },
+    { "name": "chosen", "type": "string", "doc": "The account chosen." },
+    { "name": "onChoose", "type": "(value: string) => void" },
+    { "name": "submitLabel", "type": "string", "doc": "Continue as the chosen person." },
+    { "name": "onSubmit", "type": "() => void", "doc": "Signs in as the chosen account." }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "layout": "illustrated",
+      "illustration": {
+        "component": "Image",
+        "props": { "src": "desk", "alt": { "$": "words.pictureAlt" }, "fit": "cover" }
+      },
+      "brand": {
+        "component": "Badge",
+        "props": { "variant": "solid", "tone": "accent" },
+        "children": [{ "$": "words.product" }]
+      },
+      "title": { "$": "words.title" },
+      "description": { "$": "words.description" },
+      "onSubmit": { "$": "onSubmit" },
+      "footer": {
+        "component": "Text",
+        "props": { "size": "sm", "tone": "secondary" },
+        "children": [{ "$": "words.footer" }]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 5 },
+        "children": [
+          {
+            "component": "Alert",
+            "props": { "tone": "info", "title": { "$": "words.demoTitle" } },
+            "children": [{ "$": "words.demo" }]
+          },
+          {
+            "component": "ChoiceCard",
+            "props": {
+              "label": { "$": "words.accounts" },
+              "mode": "single",
+              "columns": 1,
+              "options": { "$": "accounts" },
+              "value": { "$": "chosen" },
+              "onChange": { "$": "onChoose" }
+            }
+          },
+          {
+            "component": "Button",
+            "props": {
+              "type": "submit",
+              "label": { "$": "submitLabel" }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
