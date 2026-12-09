@@ -205,7 +205,7 @@ private fun FeatureCard(feature: Feature, onPicture: () -> Unit) {
 }
 
 /** The three plans as the pricing table draws them, priced for the period, each starting sign-up or a change. */
-fun pricingPlans(content: Content, period: Period, current: PlanId? = null, action: ((PlanId) -> String)? = null, onChoose: (PlanId) -> Unit): List<PMPricingPlan> =
+fun pricingPlans(content: Content, period: Period, current: PlanId? = null, action: ((PlanId) -> String?)? = null, onChoose: (PlanId) -> Unit): List<PMPricingPlan> =
     content.plans.map { plan ->
         val free = plan.monthly == 0.0
         PMPricingPlan(
@@ -224,7 +224,7 @@ fun pricingPlans(content: Content, period: Period, current: PlanId? = null, acti
                 current == null && plan.id == PlanId.Solo -> Words.Welcome.POPULAR
                 else -> null
             },
-            action = PMPricingAction(label = action?.invoke(plan.id) ?: Words.Welcome.choose(plan.name), onSelect = { onChoose(plan.id) }),
+            action = (if (action == null) Words.Welcome.choose(plan.name) else action(plan.id))?.let { label -> PMPricingAction(label = label, onSelect = { onChoose(plan.id) }) },
         )
     }
 

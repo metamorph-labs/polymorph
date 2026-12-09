@@ -20,6 +20,8 @@ import dev.polymorph.ui.PMEmptyStateProps
 import dev.polymorph.ui.PMFilterResultCount
 import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMLoadStatus
+import dev.polymorph.ui.PMModePreference
+import dev.polymorph.ui.PMModeSwitchMessages
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -329,4 +331,207 @@ fun newClient(app: Fennel) {
         return
     }
     app.router.show(Tab.Clients, Destination.ClientEdit(null))
+}
+
+/* Account ------------------------------------------------------------------- */
+
+@Composable
+fun AccountRoute(app: Fennel) {
+    val state by app.store.state.collectAsState()
+    val account = state.me ?: return
+    val look = state.look
+    val content = app.store.content
+    var nameError by rememberSaveable { mutableStateOf<String?>(null) }
+    var emailError by rememberSaveable { mutableStateOf<String?>(null) }
+    var businessError by rememberSaveable { mutableStateOf<String?>(null) }
+    var exportOpen by rememberSaveable { mutableStateOf(false) }
+    var resetOpen by rememberSaveable { mutableStateOf(false) }
+    var deleteOpen by rememberSaveable { mutableStateOf(false) }
+    val plan = content.plan(account.plan)
+    val locked = account.plan == PlanId.Free
+    val csv = if (exportOpen) Invoices.csv(account, app.store.today) else ""
+    val saved = { app.notify(Words.Account.SAVED) }
+    AccountScreen(
+        model = AccountModel(
+            loadStatus = loadStatus(app, "account"),
+            words = AccountWords(),
+            name = account.name,
+            nameError = nameError,
+            email = account.email,
+            emailError = emailError,
+            role = account.role.ifBlank { Words.Account.NOT_SET },
+            business = account.business.name,
+            businessError = businessError,
+            country = account.business.country,
+            countryOptions = content.countries.map { option(it.code, it.name) },
+            currency = account.business.currency.code,
+            currencyOptions = Currency.entries.map { option(it.code, "${it.code} (${it.symbol})") },
+            terms = account.business.terms.toString(),
+            termsOptions = Words.Setup.TERM_DAYS.map { option(it.toString(), Words.Setup.days(it)) },
+            invites = account.invites,
+            reminders = account.reminders && !locked,
+            remindersLocked = locked,
+            remindersHelp = if (locked) "${Words.Account.REMINDERS_HELP} ${Words.Account.REMINDERS_LOCKED}" else Words.Account.REMINDERS_HELP,
+            weekly = account.weeklySummary,
+            planLabel = Words.Account.on(plan.name),
+            planHelp = if (plan.monthly == 0.0) {
+                Words.Account.FREE
+            } else {
+                Words.Account.price(
+                    Money.price(Billing.chargeFor(plan, account.period)),
+                    if (account.period == Period.Yearly) Words.Account.PER_YEAR else Words.Account.PER_MONTH,
+                )
+            },
+            passwordHelp = if (account.secret == null) Words.Account.PROVIDER_HELP else Words.Account.PASSWORD_HELP,
+            passwordAction = if (account.secret == null) Words.Account.ADD_PASSWORD else Words.Account.CHANGE_PASSWORD,
+            sessionHelp = Words.Account.signedIn(account.email),
+            mode = when (look.mode) {
+                ModeChoice.System -> PMModePreference.System
+                ModeChoice.Light -> PMModePreference.Light
+                ModeChoice.Dark -> PMModePreference.Dark
+            },
+            modeMessages = PMModeSwitchMessages(system = Words.Account.MODE_SYSTEM, light = Words.Account.MODE_LIGHT, dark = Words.Account.MODE_DARK),
+            pairing = look.pairing,
+            pairingOptions = Pairings.options,
+            density = look.density.name,
+            densityOptions = Density.entries.map { option(it.name, Words.Account.DENSITIES.getValue(it)) },
+            exportOpen = exportOpen,
+            csv = csv,
+            csvEmpty = account.invoices.isEmpty(),
+            resetOpen = resetOpen,
+            deleteOpen = deleteOpen,
+            deleteWith = account.email,
+            deleteWithLabel = Words.Account.confirmWith(account.email),
+        ),
+        actions = object : AccountActions {
+            override fun onNameCommit(value: String) {
+                nameError = if (value.isBlank()) Words.Account.NAME_MISSING else null
+                if (nameError == null) {
+                    app.store.patch { it.copy(name = value.trim()) }
+                    saved()
+                }
+            }
+
+            override fun onEmailCommit(value: String) {
+                val email = Checks.normalEmail(value)
+                emailError = when {
+                    !Checks.isEmail(email) -> Words.Account.EMAIL_INVALID
+                    state.byEmail(email)?.let { it.id != account.id } == true -> Words.Account.EMAIL_TAKEN
+                    else -> null
+                }
+                if (emailError == null) {
+                    app.store.patch { it.copy(email = email) }
+                    saved()
+                }
+            }
+
+            override fun onRoleCommit(value: String) {
+                app.store.patch { it.copy(role = value.trim().takeUnless { text -> text == Words.Account.NOT_SET }.orEmpty()) }
+                saved()
+            }
+
+            override fun onBusinessCommit(value: String) {
+                businessError = if (value.isBlank()) Words.Setup.BUSINESS_MISSING else null
+                if (businessError == null) {
+                    app.store.patch { it.copy(business = it.business.copy(name = value.trim())) }
+                    saved()
+                }
+            }
+
+            override fun onCountryChange(value: String?) {
+                value?.let { code -> app.store.patch { it.copy(business = it.business.copy(country = code)) } }
+            }
+
+            override fun onCurrencyChange(value: String?) {
+                Currency.of(value)?.let { currency -> app.store.patch { it.copy(business = it.business.copy(currency = currency)) } }
+            }
+
+            override fun onTermsChange(value: String?) {
+                value?.toIntOrNull()?.let { days -> app.store.patch { it.copy(business = it.business.copy(terms = days)) } }
+            }
+
+            override fun onInvitesChange(value: List<String>) = app.store.saveInvites(value, step = null)
+
+            override fun validateInvite(value: String): String? = Checks.normalEmail(value).takeIf { Checks.isEmail(value) && it != account.email }
+
+            override fun removeInvite(value: String): String = Words.Setup.remove(value)
+
+            override fun onRemindersChange(next: Boolean) {
+                if (!locked) app.store.patch { it.copy(reminders = next) }
+            }
+
+            override fun onWeeklyChange(next: Boolean) = app.store.patch { it.copy(weeklySummary = next) }
+
+            override fun onPlans() = app.router.open(Destination.Plans)
+
+            override fun onPassword() = app.router.open(Destination.Password)
+
+            override fun onSignOut() = app.signOut()
+
+            override fun onModeChange(value: PMModePreference) = app.store.setLook {
+                it.copy(
+                    mode = when (value) {
+                        PMModePreference.System -> ModeChoice.System
+                        PMModePreference.Light -> ModeChoice.Light
+                        PMModePreference.Dark -> ModeChoice.Dark
+                    },
+                )
+            }
+
+            override fun onPairingChange(value: String?) {
+                value?.let { pairing -> app.store.setLook { it.copy(pairing = pairing) } }
+            }
+
+            override fun onDensityChange(value: String?) {
+                Density.entries.firstOrNull { it.name == value }?.let { density -> app.store.setLook { it.copy(density = density) } }
+            }
+
+            override fun onExport() {
+                exportOpen = true
+            }
+
+            override fun onExportOpenChange(open: Boolean) {
+                exportOpen = open
+            }
+
+            override fun onSample() {
+                app.store.loadSample()
+                app.notify(Words.Home.SAMPLE_DONE)
+            }
+
+            override fun onTour() {
+                app.router.reset(Tab.Home)
+                app.tourOpen.value = true
+            }
+
+            override fun onResetAsk() {
+                resetOpen = true
+            }
+
+            override fun onResetOpenChange(open: Boolean) {
+                resetOpen = open
+            }
+
+            override fun onReset() {
+                resetOpen = false
+                app.resetDemo(Words.SignIn.RESET_DONE)
+            }
+
+            override fun onDeleteAsk() {
+                deleteOpen = true
+            }
+
+            override fun onDeleteOpenChange(open: Boolean) {
+                deleteOpen = open
+            }
+
+            override fun onDelete() {
+                deleteOpen = false
+                app.store.deleteAccount()
+                app.router.reset(Tab.Home)
+                app.router.resetEntry()
+                app.notify(Words.Account.DELETED)
+            }
+        },
+    )
 }

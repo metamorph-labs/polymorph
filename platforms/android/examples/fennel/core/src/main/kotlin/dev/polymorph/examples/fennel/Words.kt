@@ -17,6 +17,15 @@ object Words {
     /** A count with its noun: `1 invoice`, `12 invoices`. */
     fun plural(value: Int, one: String, many: String = "${one}s"): String = "${count(value)} ${if (value == 1) one else many}"
 
+    /** A quantity as an invoice line shows it: whole numbers without a point. */
+    fun quantity(value: Double): String = if (value == Math.floor(value)) count(value.toInt()) else value.toString()
+
+    object Dates {
+        const val PREVIOUS_MONTH = "Previous month"
+        const val NEXT_MONTH = "Next month"
+        const val CLEAR = "Clear the date"
+    }
+
     object Shell {
         const val HOME = "Home"
         const val INVOICES = "Invoices"
