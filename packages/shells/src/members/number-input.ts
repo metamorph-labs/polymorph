@@ -85,8 +85,8 @@ export default describeMember({
   },
   // A form's reset commits the first number as an agent's number is committed: the machine holds
   // it and the member reports it unless it is the number last reported. The machine's own reset,
-  // which runs after this one for a field drawn inside its form, puts back the same number, and
-  // the member reports nothing for it.
+  // which also runs for a field drawn inside its form, puts back the same number, so the two
+  // report one change between them.
   form: {
     on: 'control',
     first: 'value ?? defaultValue ?? null',

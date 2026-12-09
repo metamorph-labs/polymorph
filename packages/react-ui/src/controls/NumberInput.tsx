@@ -265,8 +265,8 @@ export function NumberInput({
   /*
    * A form's reset commits the first number through the substrate's setter, as an agent's number
    * is committed, so `onChange` is called in either form. The setter does nothing for the number it
-   * holds, so React Aria's own reset, which runs after this one for a field drawn inside its form,
-   * calls nothing a second time.
+   * holds, so React Aria's own reset, which also runs for a field drawn inside its form, and this
+   * one report one change between them.
    */
   useLayoutEffect(() => {
     putBack.current = () => state.setNumberValue(first ?? NaN)
