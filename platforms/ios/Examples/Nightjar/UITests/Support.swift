@@ -1,0 +1,135 @@
+// What every UI test shares: a launch on a named screen, and where a test
+// writes what it saw. `NIGHTJAR_SHOTS` names a folder on the host for
+// screenshots and reports; without it a test writes none.
+
+import XCTest
+
+enum Screen: String, CaseIterable {
+  case overview, services, service, instances, config, releases, deploys, deploy, rollback,
+    archived, newDeploy, incidents, incident, newIncident, more, logs, stream, rules, rule,
+    newRule, access, token, newToken, secret, audit, event, settings, missing
+}
+
+extension XCUIApplication {
+  /// Launches from the seed, signed in on a screen under a pairing and a mode, or signed out
+  /// with no screen. `state` holds every data screen in one load state.
+  static func nightjar(
+    _ screen: Screen?, pairing: String? = nil, mode: String? = nil, state: String? = nil,
+    fresh: Bool = true, extra: [String] = []
+  ) -> XCUIApplication {
+    let app = XCUIApplication()
+    var arguments = ["-nightjar.fresh", fresh ? "YES" : "NO"]
+    if let screen { arguments += ["-nightjar.screen", screen.rawValue] }
+    if let pairing { arguments += ["-nightjar.pairing", pairing] }
+    if let mode { arguments += ["-nightjar.mode", mode] }
+    if let state { arguments += ["-nightjar.state", state] }
+    app.launchArguments = arguments + extra
+    app.launch()
+    return app
+  }
+}
+
+enum Output {
+  static var folder: URL? {
+    ProcessInfo.processInfo.environment["NIGHTJAR_SHOTS"].map { URL(fileURLWithPath: $0) }
+  }
+
+  static func write(_ text: String, to name: String) {
+    guard let folder else { return }
+    try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    try? text.write(to: folder.appendingPathComponent(name), atomically: true, encoding: .utf8)
+  }
+
+  static func shoot(_ name: String) {
+    guard let folder else { return }
+    try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let image = XCUIScreen.main.screenshot().pngRepresentation
+    try? image.write(to: folder.appendingPathComponent("\(name).png"))
+  }
+}
+
+extension XCUIElement {
+  @discardableResult
+  func waited(_ seconds: TimeInterval = 15, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+    if !waitForExistence(timeout: seconds) {
+      // What was on the screen instead, for reading after the run.
+      Output.shoot("missed-line\(line)")
+      Output.write(XCUIApplication().debugDescription, to: "missed-line\(line).txt")
+      XCTFail("\(self) did not appear", file: file, line: line)
+    }
+    return self
+  }
+}
+
+/// Xcode's accessibility audit of what the app shows, held to a list.
+///
+/// The audit reads the screen as drawn, so it reports what a member draws as
+/// well as what the app composes. `known` lists what it reports that the app
+/// does not cause, by the kind of issue and the element's label. An issue
+/// outside the list fails the test. Every issue is written to
+/// `audit-<name>.txt`, listed or not, when `NIGHTJAR_SHOTS` names a folder.
+enum Audit {
+  struct Known {
+    let kind: XCUIAccessibilityAuditType
+    /// A regular expression the whole label matches.
+    let label: String
+  }
+
+  static let known: [Known] = [
+    // A member that scales a system font at a fixed size by `ScaledMetric`, which the audit
+    // reads as partial Dynamic Type.
+    Known(kind: .dynamicType, label: ".*"),
+    // A label the member holds to one line (Button, List's description, SearchInput) and
+    // RelativeTime, whose name is longer than the words it draws.
+    Known(kind: .textClipped, label: ".*"),
+    // Contrast is measured on the pixels drawn: under the tab bar's glass the audit reads the
+    // glass, and elsewhere the members' muted and status colours, which the package holds to
+    // APCA and the audit holds to its own measure.
+    Known(kind: .contrast, label: ".*"),
+    // PasswordInput read-only draws its value as selectable text one line high, which the audit
+    // reads as a control smaller than the least hit area (findings.md).
+    Known(kind: .hitRegion, label: "Secret"),
+  ]
+
+  @MainActor
+  static func check(
+    _ app: XCUIApplication, _ name: String, in test: XCTestCase,
+    file: StaticString = #filePath, line: UInt = #line
+  ) {
+    var all: [String] = []
+    var unlisted: [String] = []
+    let board = app.keyboards.firstMatch
+    // The bar above the keys is part of the keyboard and outside its frame.
+    let keyboard = board.exists ? board.frame.insetBy(dx: 0, dy: -60) : nil
+    do {
+      try app.performAccessibilityAudit { issue in
+        let label = issue.element?.label ?? ""
+        let frame = issue.element?.frame ?? .zero
+        let text =
+          "\(issue.compactDescription): '\(label)' at \(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height))"
+        all.append(text)
+        // Text the audit sees drawn and finds no element for is reported with no element. It is
+        // the page under a sheet, a popover or the tab bar's glass.
+        let unplaced = issue.auditType == .elementDetection && issue.element == nil
+        // The keyboard is the system's, and its own keys are not the app's to name. Its bar
+        // publishes a button's words with no frame, which is reported at 0,0.
+        let onKeyboard = keyboard.map { frame.isEmpty || $0.intersects(frame) } ?? false
+        let listed = unplaced || onKeyboard || known.contains { known in
+          issue.auditType == known.kind
+            && label.range(of: "^(\(known.label))$", options: .regularExpression) != nil
+        }
+        if !listed { unlisted.append(text) }
+        return true
+      }
+    } catch {
+      unlisted.append("the audit threw: \(error)")
+    }
+    Output.write(all.joined(separator: "\n") + "\n", to: "audit-\(name).txt")
+    // An issue fails the test and leaves the walk to go on.
+    let before = test.continueAfterFailure
+    test.continueAfterFailure = true
+    XCTAssertEqual(
+      unlisted, [], "the audit of \(name) reports an issue outside the list", file: file, line: line)
+    test.continueAfterFailure = before
+  }
+}
