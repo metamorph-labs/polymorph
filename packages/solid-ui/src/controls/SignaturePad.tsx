@@ -16,6 +16,7 @@ import {
   createDerived,
   drawSignatureStroke,
   elementRef,
+  followForm,
   scope,
   signatureAspect,
   signatureStrokePath,
@@ -62,6 +63,11 @@ export interface SignaturePadProps {
    */
   messages?: SignaturePadMessages
   /**
+   * Posts the strokes under this name as JSON text, in the form `value` takes them. An empty pad
+   * posts an empty string, and a disabled pad posts nothing.
+   */
+  name?: string
+  /**
    * Called when a stroke ends, and on Undo and Clear, with every stroke the pad then holds.
    */
   onChange?: (strokes: SignatureStroke[]) => void
@@ -102,8 +108,11 @@ export default function SignaturePad(given: SignaturePadProps): JSX.Element {
     const root = elementRef<HTMLElement>()
     const surface = elementRef<HTMLElement>()
     const mirror = createCell((props.defaultValue ?? []) as SignatureStroke[])
+    const first = createCell((props.value ?? props.defaultValue ?? []) as SignatureStroke[])
     const draft = createCell(null as SignatureDraft | null)
     const pointer = createCell(null as number | null)
+    const fieldsetDisabled = createCell(false)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const strokes = createDerived(() => props.value ?? mirror.value)
     const signed = createDerived(() => strokes.value.length > 0)
     const drawn = createDerived(() =>
@@ -121,7 +130,7 @@ export default function SignaturePad(given: SignaturePadProps): JSX.Element {
     const press = createDerived(() => (event: PointerEvent) => {
       const box = inkBox.value()
       if (
-        props.disabled ||
+        isDisabled.value ||
         props.readOnly ||
         pointer.value !== null ||
         event.button !== 0 ||
@@ -169,7 +178,7 @@ export default function SignaturePad(given: SignaturePadProps): JSX.Element {
         element: () => surface.value,
         state: () => ({
           signed: signed.value,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           readonly: props.readOnly,
           invalid: props.invalid,
         }),
@@ -188,11 +197,27 @@ export default function SignaturePad(given: SignaturePadProps): JSX.Element {
     }
     onMount(effect1)
     onCleanup(() => release1?.())
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
+      const ran = followForm(() => root.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          if (JSON.stringify(strokes.value) !== JSON.stringify(first.value))
+            change.value(first.value)
+        },
+      })
+      release2 = () => {
+        ran()
+      }
+    }
+    onMount(effect2)
+    onCleanup(() => release2?.())
     return (
       <div
         class={styles.root}
         data-size={props.size}
-        data-disabled={props.disabled ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
         data-invalid={props.invalid ? '' : undefined}
         data-signed={signed.value ? '' : undefined}
         data-readonly={props.readOnly ? '' : undefined}
@@ -206,12 +231,12 @@ export default function SignaturePad(given: SignaturePadProps): JSX.Element {
           id={props.id}
           data-signature-pad-part="surface"
           role="img"
-          tabindex={!props.disabled ? '0' : undefined}
+          tabindex={!isDisabled.value ? '0' : undefined}
           aria-label={props['aria-labelledby'] === undefined ? props.label : undefined}
           aria-labelledby={props['aria-labelledby']}
           aria-describedby={[statusId.value, props['aria-describedby']].filter(Boolean).join(' ')}
           aria-invalid={props.invalid ? 'true' : undefined}
-          aria-disabled={props.disabled ? 'true' : undefined}
+          aria-disabled={isDisabled.value ? 'true' : undefined}
           data-drawing={draft.value !== null ? '' : undefined}
           onpointerdown={($event: PointerEvent) => press.value($event)}
           onpointermove={($event: PointerEvent) => move.value($event)}
@@ -250,7 +275,7 @@ export default function SignaturePad(given: SignaturePadProps): JSX.Element {
               tone="neutral"
               size="sm"
               label={props.messages.undo}
-              disabled={props.disabled || !signed.value}
+              disabled={isDisabled.value || !signed.value}
               onClick={() => undo.value()}
             />
             <Button
@@ -258,10 +283,18 @@ export default function SignaturePad(given: SignaturePadProps): JSX.Element {
               tone="neutral"
               size="sm"
               label={props.messages.clear}
-              disabled={props.disabled || !signed.value}
+              disabled={isDisabled.value || !signed.value}
               onClick={() => clear.value()}
             />
           </div>
+        ) : null}
+        {props.name !== undefined ? (
+          <input
+            type="hidden"
+            name={props.name}
+            value={signed.value ? JSON.stringify(strokes.value) : ''}
+            disabled={isDisabled.value}
+          />
         ) : null}
       </div>
     )

@@ -106,7 +106,7 @@ export const FORM_FIELDS: readonly FormField[] = [
     step: { action: 'fill', value: 'Ada' },
   },
   { member: 'PromptInput', state: 'empty', reads: 'value', step: { action: 'fill', value: 'Ada' } },
-  { member: 'Slider', state: 'rest', reads: 'value', step: { action: 'set', value: 80 }, unnamed: true },
+  { member: 'Slider', state: 'rest', reads: 'value', step: { action: 'set', value: 80 } },
   {
     member: 'DateRangePicker',
     state: 'empty',
@@ -135,7 +135,7 @@ export const FORM_FIELDS: readonly FormField[] = [
     step: { action: 'choose', picks: true },
     unnamed: true,
   },
-  { member: 'SignaturePad', state: 'signed', reads: 'signed', step: { action: 'clear' }, unnamed: true },
+  { member: 'SignaturePad', state: 'signed', reads: 'signed', step: { action: 'clear' } },
   { member: 'FileUpload', state: 'idle' },
 ]
 

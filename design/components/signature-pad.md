@@ -56,6 +56,7 @@ interface SignaturePadProps {
   disabled?: boolean // takes no ink, is no tab stop, and its Buttons are disabled
   readOnly?: boolean // shows the signature it holds, which cannot be changed; no Undo or Clear
   invalid?: boolean // set by FormField when its error shows
+  name?: string // posts the strokes as JSON text, in the form value takes them; an empty pad posts an empty string
   messages?: SignaturePadMessages // the localization seam: every key, or none
   id?: string // the surface's id; set by FormField, so an error summary can move focus to it
 }
@@ -80,11 +81,12 @@ are the engine's, re-exported by `@polymorph/react-ui` and by every foundation.
 
 **`onChange` runs when a stroke ends**, and on Undo and Clear: never during a stroke. A stroke
 half drawn is not a value anyone stores, so there is no `onCommit` beside it. An agent's clear
-calls it too.
+calls it too, and so does a form's reset that puts back the strokes the pad was drawn with.
 
-**No `name`.** A form post of the value would post JSON a server must then draw, and a product
-that posts a form wants the picture, which it makes with `signaturePng` before it sends. A
-product that does post the strokes writes them into its own hidden field from `onChange`.
+**The form.** With `name`, a hidden input posts the strokes as JSON text, in the form `value`
+takes them, and an empty pad posts an empty string. A server that stores the picture makes it
+from the posted strokes with `signatureSvg`, or the product makes it with `signaturePng` before
+it sends. A disabled pad posts nothing.
 
 **No colour, width or pen choice.** The ink is the text colour on screen, and its width is a
 fixed share of the pad's height (Recipes, below). A signature is a mark, not a drawing.
@@ -132,7 +134,8 @@ platform reports it. The surface takes the drag and the page around it does not 
 stroke is drawn. Undo and Clear are the platform's Buttons. VoiceOver and TalkBack read the
 surface as one element, its label and its status, and offer no way to draw, as on the web.
 `id`, `aria-labelledby` and `aria-describedby` have no phone form: a phone field names its
-control itself.
+control itself. `name` has none either, because a phone screen posts no form and the app sends
+the strokes itself.
 
 ## Recipes (exact tokens)
 

@@ -35,8 +35,8 @@
 // is announced. It offers no way to draw, as on the web: a person who cannot
 // draw clears the pad with Clear, and the product offers another way to sign.
 // It takes keyboard focus unless disabled, and Undo or Clear that empties the
-// pad moves keyboard focus to it. `id` and the `aria-*by` ids have no SwiftUI
-// counterpart.
+// pad moves keyboard focus to it. `name`, `id` and the `aria-*by` ids have no
+// SwiftUI counterpart.
 
 import PolymorphTokens
 import SwiftUI
