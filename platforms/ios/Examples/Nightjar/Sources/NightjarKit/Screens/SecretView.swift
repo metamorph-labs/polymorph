@@ -56,21 +56,32 @@ struct SecretView: View {
                     props: .init(
                       label: model.words.field,
                       children: AnyView(
-                        PMPasswordInput(
+                        PMInline(
                           props: .init(
-                            toggleLabel: model.words.toggle,
-                            value: model.secret,
-                            readOnly: true
+                            gap: .s2,
+                            align: .center,
+                            children: AnyView(
+                              Group {
+                                PMPasswordInput(
+                                  props: .init(
+                                    toggleLabel: model.words.toggle,
+                                    value: model.secret,
+                                    readOnly: true,
+                                    ariaLabel: model.words.field
+                                  )
+                                )
+                                PMCopyButton(
+                                  props: .init(
+                                    value: model.secret,
+                                    label: model.words.copySecret,
+                                    copiedLabel: model.copied
+                                  )
+                                )
+                              }
+                            )
                           )
                         )
                       )
-                    )
-                  )
-                  PMCopyButton(
-                    props: .init(
-                      value: model.secret,
-                      label: model.words.copySecret,
-                      copiedLabel: model.copied
                     )
                   )
                   PMStack(

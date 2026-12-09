@@ -128,7 +128,7 @@ struct RuleFormRoute: View {
       state: current.map { words.ruleState($0.state) } ?? "",
       stateTone: current.map { ruleTone($0.state) } ?? .neutral,
       stateLine: current.map { held in
-        rw.state + ": " + aw.now(words.value(held.value, rule?.metric ?? .errorRate))
+        aw.now(words.value(held.value, rule?.metric ?? .errorRate))
       } ?? "",
       hasErrors: app.ruleTried && !faults.isEmpty,
       errors: fieldOrder.compactMap { field in
