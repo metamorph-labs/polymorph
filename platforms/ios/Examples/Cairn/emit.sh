@@ -11,3 +11,4 @@ emit() {
 }
 emit sign-in SignInView
 emit my-work MyWorkView
+emit issues IssuesView

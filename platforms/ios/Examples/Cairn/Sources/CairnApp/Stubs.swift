@@ -10,8 +10,6 @@ private struct Stub: View {
   }
 }
 
-struct MyWorkRoute: View { var body: some View { Stub(title: "My work") } }
-struct IssuesRoute: View { var body: some View { Stub(title: "Issues") } }
 struct InboxRoute: View { var body: some View { Stub(title: "Inbox") } }
 struct ProjectsRoute: View { var body: some View { Stub(title: "Projects") } }
 struct SettingsRoute: View { var body: some View { Stub(title: "Settings") } }

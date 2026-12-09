@@ -361,6 +361,7 @@ enum Words {
     static let assignee = "Assignee"
     static let labels = "Labels"
     static let labelsPlaceholder = "Add a label"
+    static let labelsHint = "Press return after each label. Labels are lower case, with dashes for spaces."
     static let estimate = "Estimate"
     static let due = "Due date"
     static let cycle = "Cycle"
