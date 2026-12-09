@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { useRef, useState } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { useFormControl } from './form'
+import { useFormControl, useFormReset } from './form'
 
 /**
  * Tests `useFormControl` in isolation, on a control of its own. The form law
@@ -138,5 +138,70 @@ describe('a form reset', () => {
     own.reset()
     own.remove()
     expect(onReset).not.toHaveBeenCalled()
+  })
+
+  it('leaves the reset to the field a wrapper draws, when the wrapper gives none', () => {
+    const inner = vi.fn()
+    function Field() {
+      const ref = useRef<HTMLSpanElement>(null)
+      useFormControl(ref, inner)
+      return <span ref={ref} />
+    }
+    function Wrapper({ reset }: { reset?: () => void }) {
+      const ref = useRef<HTMLDivElement>(null)
+      useFormControl(ref, reset)
+      return (
+        <div ref={ref}>
+          <Field />
+        </div>
+      )
+    }
+    const outer = vi.fn()
+    const { container, rerender } = render(
+      <form>
+        <Wrapper />
+      </form>,
+    )
+    const form = container.querySelector('form') as HTMLFormElement
+    form.reset()
+    expect(inner).toHaveBeenCalledTimes(1)
+    // A wrapper that resets holds its field's value, so its reset is the only one run.
+    rerender(
+      <form>
+        <Wrapper reset={outer} />
+      </form>,
+    )
+    form.reset()
+    expect(outer).toHaveBeenCalledTimes(1)
+    expect(inner).toHaveBeenCalledTimes(1)
+  })
+
+  it('runs the reset given to useFormReset, read at its last draw', async () => {
+    const onReset = vi.fn()
+    function Late() {
+      const ref = useRef<HTMLButtonElement>(null)
+      const disabled = useFormControl(ref)
+      const [count, setCount] = useState(0)
+      useFormReset(ref, () => {
+        onReset(count)
+        setCount(0)
+      })
+      return (
+        <button ref={ref} type="button" disabled={disabled} onClick={() => setCount(count + 1)}>
+          Pressed {count}
+        </button>
+      )
+    }
+    const { container } = render(
+      <form>
+        <Late />
+      </form>,
+    )
+    const button = screen.getByRole('button')
+    button.click()
+    await vi.waitFor(() => expect(button.textContent).toBe('Pressed 1'))
+    ;(container.querySelector('form') as HTMLFormElement).reset()
+    expect(onReset.mock.calls).toEqual([[1]])
+    await vi.waitFor(() => expect(button.textContent).toBe('Pressed 0'))
   })
 })

@@ -31,6 +31,7 @@ import {
   typeTextIntoDuration,
   useAgentMember,
   useFormControl,
+  useFormReset,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/duration-input.module.css'
 
@@ -173,9 +174,9 @@ export function DurationInput({
     live.current.onChange?.(result.value)
   }
 
-  // A form's reset commits the seconds the field was drawn with (`useFormControl`).
+  // A form's reset commits the seconds the field was drawn with (`useFormReset`).
   const [first] = useState(value ?? defaultValue ?? null)
-  useFormControl(groupRef, () => commit(durationDraft(first, live.current.options)))
+  useFormReset(groupRef, () => commit(durationDraft(first, live.current.options)))
 
   const act = (action: DurationKeyResult, from: HTMLElement) => {
     switch (action.kind) {

@@ -24,6 +24,7 @@ import {
   memberAttr,
   useAgentMember,
   useFormControl,
+  useFormReset,
 } from '@polymorph/react'
 import { SheetSurface, usePhoneViewport } from '../overlays/sheet'
 import { TriggerAnchor } from '../overlays/trigger-anchor'
@@ -247,7 +248,7 @@ function DateField({
     state.setValue(date)
   }
   const [first] = useState(value ?? defaultValue ?? null)
-  useFormControl(groupRef, () => settle(first))
+  useFormReset(groupRef, () => settle(first))
 
   /*
    * An agent reads the value as ISO text at the granularity and sets it through React Aria's own

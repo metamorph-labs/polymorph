@@ -32,3 +32,17 @@ export function useFormControl(root: RefObject<Element | null>, reset?: () => vo
   )
   return held
 }
+
+/**
+ * The reset half of `useFormControl` alone, for a member whose reset reads something made after
+ * the member needs its `disabled`: a substrate's state takes `disabled` and holds the setter the
+ * reset calls. Such a member calls `useFormControl(root)` first and this hook once that state
+ * exists.
+ */
+export function useFormReset(root: RefObject<Element | null>, reset: () => void): void {
+  const latest = useRef(reset)
+  useLayoutEffect(() => {
+    latest.current = reset
+  })
+  useLayoutEffect(() => followForm(() => root.current, { reset: () => latest.current() }), [root])
+}

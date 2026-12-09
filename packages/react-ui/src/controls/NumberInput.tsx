@@ -1,6 +1,6 @@
 'use client'
 
-import { useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type MouseEvent } from 'react'
+import { useMemo, useRef, useState, type FocusEvent, type MouseEvent } from 'react'
 import { useButton, useLocale, useNumberField } from 'react-aria'
 import { useNumberFieldState } from 'react-stately'
 
@@ -13,6 +13,7 @@ import {
   readsAsFigure,
   useAgentMember,
   useFormControl,
+  useFormReset,
   type ValueFormat,
   withoutOtherCurrency,
 } from '@polymorph/react'
@@ -169,12 +170,9 @@ export function NumberInput({
   const incrementRef = useRef<HTMLButtonElement>(null)
   const decrementRef = useRef<HTMLButtonElement>(null)
 
-  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
-  // number the field was drawn with (`useFormControl`). The reset goes through the substrate's
-  // state, which reads `disabled`, so it is kept in `putBack` once the state exists.
-  const [first] = useState(value ?? defaultValue ?? null)
-  const putBack = useRef<() => void>(undefined)
-  const disabled = useFormControl(inputRef, () => putBack.current?.()) || disabledProp
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). The substrate's
+  // state below reads it, and the reset runs through that state.
+  const disabled = useFormControl(inputRef) || disabledProp
 
   const formatOptions = useMemo(() => intlOptions(format), [format])
 
@@ -268,9 +266,8 @@ export function NumberInput({
    * holds, so React Aria's own reset, which also runs for a field drawn inside its form, and this
    * one report one change between them.
    */
-  useLayoutEffect(() => {
-    putBack.current = () => state.setNumberValue(first ?? NaN)
-  })
+  const [first] = useState(value ?? defaultValue ?? null)
+  useFormReset(inputRef, () => state.setNumberValue(first ?? NaN))
 
   /*
    * An agent commits a number as a typed commit does: held within `min` and `max`, and reported

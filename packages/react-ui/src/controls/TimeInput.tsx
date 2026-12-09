@@ -13,6 +13,7 @@ import {
   memberAttr,
   useAgentMember,
   useFormControl,
+  useFormReset,
 } from '@polymorph/react'
 import { Segment, type SegmentStyles, useSegmentText } from './date-segments'
 import styles from '@polymorph/recipes/controls/time-input.module.css'
@@ -165,7 +166,7 @@ function TimeField({
     state.setValue(time === null ? null : toCalendarDateTime(today(getLocalTimeZone()), time))
   }
   const [first] = useState(value ?? defaultValue ?? null)
-  useFormControl(fieldRef, () => settle(first))
+  useFormReset(fieldRef, () => settle(first))
 
   /*
    * An agent reads the time in `Time`'s own form and sets or clears it through React Aria's own

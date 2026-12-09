@@ -34,6 +34,7 @@ import {
   memberAttr,
   useAgentMember,
   useFormControl,
+  useFormReset,
 } from '@polymorph/react'
 import { SheetSurface, usePhoneViewport } from '../overlays/sheet'
 import { TriggerAnchor } from '../overlays/trigger-anchor'
@@ -280,7 +281,7 @@ function RangeField({
     state.setValue(range)
   }
   const [first] = useState(value ?? defaultValue ?? null)
-  useFormControl(groupRef, () => settle(first))
+  useFormReset(groupRef, () => settle(first))
 
   /*
    * An agent reads the range as one ISO text, start and end joined by `/`, as the member's value
