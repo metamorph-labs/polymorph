@@ -12,7 +12,8 @@
       "MenuEntry",
       "EmptyStateProps",
       "FilterResultCount",
-      "FilterBarMessages"
+      "FilterBarMessages",
+      "IconName"
     ],
     "./model": ["ReportRow"],
     "./words": ["LibraryWords"]
@@ -394,16 +395,13 @@
                       "with": ["row.id"]
                     },
                     "leading": {
-                      "$when": "row.pinned",
-                      "cases": {
-                        "true": {
-                          "component": "Icon",
-                          "props": {
-                            "name": "pinned",
-                            "label": {
-                              "$": "words.PINNED"
-                            }
-                          }
+                      "component": "Icon",
+                      "props": {
+                        "name": {
+                          "$": "row.icon"
+                        },
+                        "label": {
+                          "$": "row.kind"
                         }
                       }
                     },

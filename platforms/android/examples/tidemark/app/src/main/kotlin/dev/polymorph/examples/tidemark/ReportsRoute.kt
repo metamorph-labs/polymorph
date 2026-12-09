@@ -30,11 +30,13 @@ import kotlinx.coroutines.launch
 data class ReportRow(
     val id: String,
     val name: String,
-    /** Its kind, its folder, and whether it has unsaved changes. */
+    /** Its kind, its folder, whether it is pinned and whether it has unsaved changes. */
     val description: String,
     /** The day it last changed. */
     val meta: String,
-    val pinned: Boolean,
+    /** Its kind, which the icon says. Every row has one, so the names line up. */
+    val kind: String,
+    val icon: PMIconRole,
     val menuLabel: String,
     val menu: List<PMMenuEntry>,
 )
@@ -108,9 +110,15 @@ fun ReportsRoute(store: TidemarkStore, session: Session) {
         ReportRow(
             id = report.id,
             name = report.name,
-            description = listOfNotNull(Words.kindLabel(report.def.kind), folder, words.UNSAVED.takeIf { report.id in state.drafts }).joinToString(" · "),
+            description = listOfNotNull(
+                Words.kindLabel(report.def.kind),
+                folder,
+                words.PINNED_ONLY.takeIf { report.id in pinned },
+                words.UNSAVED.takeIf { report.id in state.drafts },
+            ).joinToString(" · "),
             meta = format.shortDay(Time.dayOfMs(report.updatedAt)),
-            pinned = report.id in pinned,
+            kind = Words.kindLabel(report.def.kind),
+            icon = kindIcon(report.def.kind),
             menuLabel = words.actionsFor(report.name),
             menu = listOf(
                 PMMenuEntry.Item(PMMenuItemEntry(label = words.OPEN, icon = PMIconRole.Forward) { open(report.id) }),

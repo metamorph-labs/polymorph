@@ -194,11 +194,7 @@ fun ReportsScreen(model: ReportsModel, actions: ReportsActions) {
                             description = row.description,
                             meta = row.meta,
                             onSelect = { actions.onOpen(row.id) },
-                            leading = if (row.pinned) {
-                                { PMIcon(name = PMIconRole.Pinned, label = model.words.PINNED) }
-                            } else {
-                                null
-                            },
+                            leading = { PMIcon(name = row.icon, label = row.kind) },
                             trailing = {
                                 PMMenu(
                                     trigger = {
