@@ -8,7 +8,8 @@
 //   `PMGeometry.compactWidth`, as in a narrow column of a tablet's window):
 //   one row per record. The first column is the row's title; every other
 //   column follows under it as a term and its value, so no column is dropped
-//   on a narrow screen ("never hidden data"). Sortable columns are a bar of
+//   on a narrow screen ("never hidden data"). A row's text starts `space.4`
+//   from the table's edge, as a table's cells do. Sortable columns are a bar of
 //   header buttons above the rows, each acting as the table's header does.
 // - **The table** (a medium or expanded window): a header row, then one row
 //   per record, the columns sharing the width equally. Numeric columns take
@@ -359,6 +360,11 @@ object PMDataTable : PMDataTableRendering {
             // Checkbox toggles it rather than opening the row.
             val mark = theme.defaultDensity.hitTarget.dp
             val sortable = props.columns.filter { it.sortable == true }
+            // A row's text starts `space.4` in, as a table's cells and a List's items do, so it
+            // stays clear of the panel's rounded corner. After a Checkbox's or a disclosure's
+            // column, whose hit target already holds it off the edge, it keeps the cells' `space.2`.
+            val marked = props.selection != null || props.rowDetail != null
+            val textStart = if (marked) space.s2 else space.s4
             Column {
                 if (sortable.isNotEmpty() || props.selection != null) {
                     // The header's Checkbox over the rows' Checkboxes, and the
@@ -383,7 +389,7 @@ object PMDataTable : PMDataTableRendering {
                 if (loading) {
                     for (index in 0 until SKELETON_ROWS) {
                         Row(
-                            Modifier.fillMaxWidth().padding(vertical = space.s3),
+                            Modifier.fillMaxWidth().padding(start = if (marked) space.s0 else space.s4, end = space.s4, top = space.s3, bottom = space.s3),
                             horizontalArrangement = Arrangement.spacedBy(space.s3),
                         ) {
                             if (props.selection != null) {
@@ -424,7 +430,7 @@ object PMDataTable : PMDataTableRendering {
                                     if (props.rowDetail != null) Disclosure(row, ids[index], disclosure)
                                     Opens(row, selected, Modifier.weight(1f)) {
                                         Row(
-                                            Modifier.fillMaxWidth().padding(horizontal = space.s2, vertical = space.s3),
+                                            Modifier.fillMaxWidth().padding(start = textStart, end = space.s4, top = space.s3, bottom = space.s3),
                                             horizontalArrangement = Arrangement.spacedBy(space.s3),
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {

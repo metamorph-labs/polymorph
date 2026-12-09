@@ -2783,6 +2783,37 @@ class BehaviourTest {
     }
 
     /**
+     * A DataTable's list form keeps its text `space.4` from the table's edge, as a table's
+     * cells do, so the text is clear of the panel's rounded corner.
+     */
+    @Test
+    fun aDataTablesListInsetsItsText() = runComposeUiTest {
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalPMDataTableLayout provides PMDataTableLayout.List) {
+                    PMDataTable(
+                        columns = listOf(
+                            PMDataTableColumn<Invoice>("name", "Invoice", { it.name }),
+                            PMDataTableColumn("total", "Total", { it.total }),
+                        ),
+                        data = INVOICES,
+                        emptyState = PMEmptyStateProps(title = "No invoices"),
+                        getRowId = { it.id },
+                        label = "Invoices",
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        val table = onNode(member("DataTable")).fetchSemanticsNode().boundsInRoot
+        val title = onAllNodes(hasText(INVOICES.first().name), useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot
+        val term = onAllNodes(hasText("TOTAL"), useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot
+        val edge = Harness.passes.first().theme.defaultDensity.spacing.s4.value
+        assertEquals(edge, title.left - table.left, "the title's inset")
+        assertEquals(edge, term.left - table.left, "the term's inset")
+    }
+
+    /**
      * A DataTable's list form on a phone: when the sort buttons wrap onto a second line, the
      * select-all Checkbox stays beside the first, not between the two.
      */
