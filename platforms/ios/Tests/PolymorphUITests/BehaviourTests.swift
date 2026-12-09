@@ -1293,6 +1293,39 @@
       XCTAssertEqual(submitted, 1, "Return in an Input does not submit the form")
     }
 
+    /// FormPage's actions row with a leading action wraps (`form-page.md`):
+    /// both on one line while they fit, and the actions on a line of their own
+    /// under the leading action when they do not.
+    func testAFormPagesActionsRowWrapsUnderItsLeadingAction() throws {
+      func frames(_ labels: [String], width: CGFloat) throws -> (CGRect, CGRect) {
+        let scene = Scene(
+          PMFormPage(
+            props: PMFormPageProps(
+              loadStatus: .ready, title: "Edit the visit",
+              actions: AnyView(
+                PMInline(
+                  props: PMInlineProps(
+                    gap: .s3,
+                    children: AnyView(
+                      ForEach(labels, id: \.self) { PMButton(props: PMButtonProps(label: $0)) })))),
+              leadingAction: AnyView(
+                PMButton(props: PMButtonProps(label: "Delete", appearance: .ghostDanger))),
+              children: AnyView(Text(verbatim: "Fields")))),
+          size: CGSize(width: width, height: 600))
+        defer { scene.close() }
+        let delete = try XCTUnwrap(scene.element(role: .button, named: "Delete").map(frame))
+        let last = try XCTUnwrap(scene.element(role: .button, named: labels.last ?? "").map(frame))
+        return (delete, last)
+      }
+      let (delete, save) = try frames(["Save"], width: 390)
+      XCTAssertEqual(delete.midY, save.midY, accuracy: 1, "one line while both fit")
+      XCTAssertGreaterThan(save.midX, delete.midX)
+      let (wide, end) = try frames(["Cancel the changes", "Save and send the reminder"], width: 390)
+      // AppKit's window coordinates grow upwards.
+      XCTAssertLessThanOrEqual(end.maxY, wide.minY + 0.5, "the actions are not under the leading action")
+      XCTAssertGreaterThan(end.maxX, 390 / 2, "the actions are not at the row's end")
+    }
+
     /// A `submit` Button with an `onClick` runs it and then submits its form,
     /// once each, as the web's submit button runs its click handler before the
     /// form submits (`button.md`).
