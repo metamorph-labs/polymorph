@@ -68,9 +68,9 @@ public struct PMNumberInput: PMNumberInputRendering {
         Text(current.map(formatted) ?? "")
           .lineLimit(1)
           .textSelection(.enabled)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .accessibilityLabel(Text(name ?? ""))
-          .accessibilityValue(Text(current.map(formatted) ?? ""))
+          .modifier(
+            PMReadOnlyValue(
+              name: name ?? "", value: current.map(formatted) ?? "", height: metrics.height))
       } else {
         PMNumberField(name: name ?? "", text: text, placeholder: props.placeholder)
           .focused($focused)

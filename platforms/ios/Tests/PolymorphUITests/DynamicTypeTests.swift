@@ -145,6 +145,29 @@
       XCTAssertLessThanOrEqual(title.maxX, 390, "the title runs off the trailing edge")
     }
 
+    /// A read-only field's element is its box grown to the hit target, as a
+    /// system text field publishes its box: a read-only PasswordInput's,
+    /// NumberInput's and Input's value is not one line of text.
+    func testAReadOnlyFieldsElementIsItsBox() throws {
+      let host = Host(
+        VStack {
+          PMPasswordInput(
+            props: PMPasswordInputProps(
+              toggleLabel: "Show the secret", value: "s3cret-token", readOnly: true,
+              ariaLabel: "Secret"))
+          PMNumberInput(
+            props: PMNumberInputProps(defaultValue: 0.5, readOnly: true, ariaLabel: "Threshold"))
+          PMInput(props: PMInputProps(readOnly: true, value: "Imani", ariaLabel: "Owner"))
+        }
+        .padding())
+      defer { host.close() }
+      let least = PMTheme.default.defaultDensity.hitTarget
+      for name in ["Secret", "Threshold", "Owner"] {
+        let frame = try XCTUnwrap(host.frame(named: name), name)
+        XCTAssertGreaterThanOrEqual(frame.height, least - 0.5, "\(name) is one line high: \(frame)")
+      }
+    }
+
     /// At the accessibility text sizes a Dashboard's stats are one track on a
     /// phone, where two would break their labels inside words; below them two.
     func testAPhonesStatRowIsOneTrackAtTheAccessibilitySizes() throws {

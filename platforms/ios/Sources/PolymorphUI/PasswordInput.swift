@@ -55,8 +55,7 @@ public struct PMPasswordInput: PMPasswordInputRendering {
           Text(revealed ? text.wrappedValue : String(repeating: "•", count: text.wrappedValue.count))
             .lineLimit(1)
             .textSelection(.enabled)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityLabel(Text(name ?? ""))
+            .modifier(PMReadOnlyValue(name: name ?? "", height: metrics.height))
         } else {
           SecureField(name ?? "", text: text, prompt: prompt)
             .focused($focus, equals: .masked)
