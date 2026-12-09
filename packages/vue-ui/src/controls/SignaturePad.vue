@@ -12,6 +12,7 @@ import {
   Icon,
   agentMember,
   drawSignatureStroke,
+  followForm,
   signatureAspect,
   signatureStrokePath,
   signatureView,
@@ -56,6 +57,11 @@ export interface SignaturePadProps {
    */
   messages?: SignaturePadMessages
   /**
+   * Posts the strokes under this name as JSON text, in the form `value` takes them. An empty pad
+   * posts an empty string, and a disabled pad posts nothing.
+   */
+  name?: string
+  /**
    * Shows the signature it holds, which cannot be changed. Undo and Clear are not drawn.
    */
   readOnly?: boolean
@@ -89,8 +95,11 @@ const uid = useId()
 const mirror = ref((props.defaultValue ?? []) as SignatureStroke[])
 const draft = ref(null as SignatureDraft | null)
 const pointer = ref(null as number | null)
+const fieldsetDisabled = ref(false)
+const first = ref((props.value ?? props.defaultValue ?? []) as SignatureStroke[])
 const root = useTemplateRef<HTMLElement>('root')
 const surface = useTemplateRef<HTMLElement>('surface')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const strokes = computed(() => props.value ?? mirror.value)
 const signed = computed(() => strokes.value.length > 0)
 const drawn = computed(() =>
@@ -108,7 +117,7 @@ const inkBox = computed(
 const press = computed(() => (event: PointerEvent) => {
   const box = inkBox.value()
   if (
-    props.disabled ||
+    isDisabled.value ||
     props.readOnly ||
     pointer.value !== null ||
     event.button !== 0 ||
@@ -156,7 +165,7 @@ const effect1 = () => {
     element: () => surface.value,
     state: () => ({
       signed: signed.value,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       readonly: props.readOnly,
       invalid: props.invalid,
     }),
@@ -175,6 +184,23 @@ const effect1 = () => {
 }
 onMounted(effect1)
 onBeforeUnmount(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran =
+    (first.value,
+    followForm(() => root.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (JSON.stringify(strokes.value) !== JSON.stringify(first.value)) change.value(first.value)
+      },
+    }))
+  release2 = () => {
+    ran()
+  }
+}
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
@@ -182,7 +208,7 @@ onBeforeUnmount(() => release1?.())
     ref="root"
     :class="styles.root"
     :data-size="size"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-signed="signed ? '' : undefined"
     :data-readonly="readOnly ? '' : undefined"
@@ -196,12 +222,12 @@ onBeforeUnmount(() => release1?.())
       :id="id"
       data-signature-pad-part="surface"
       role="img"
-      :tabindex="!disabled ? '0' : undefined"
+      :tabindex="!isDisabled ? '0' : undefined"
       :aria-label="ariaLabelledby === undefined ? label : undefined"
       :aria-labelledby="ariaLabelledby"
       :aria-describedby="[statusId, ariaDescribedby].filter(Boolean).join(' ')"
       :aria-invalid="invalid ? 'true' : undefined"
-      :aria-disabled="disabled ? 'true' : undefined"
+      :aria-disabled="isDisabled ? 'true' : undefined"
       :data-drawing="draft !== null ? '' : undefined"
       @pointerdown="press($event)"
       @pointermove="move($event)"
@@ -240,7 +266,7 @@ onBeforeUnmount(() => release1?.())
         tone="neutral"
         size="sm"
         :label="messages.undo"
-        :disabled="disabled || !signed"
+        :disabled="isDisabled || !signed"
         @click="undo()"
       />
       <Button
@@ -248,9 +274,16 @@ onBeforeUnmount(() => release1?.())
         tone="neutral"
         size="sm"
         :label="messages.clear"
-        :disabled="disabled || !signed"
+        :disabled="isDisabled || !signed"
         @click="clear()"
       />
     </div>
+    <input
+      v-if="name !== undefined"
+      type="hidden"
+      :name="name"
+      :value="signed ? JSON.stringify(strokes) : ''"
+      :disabled="isDisabled"
+    />
   </div>
 </template>

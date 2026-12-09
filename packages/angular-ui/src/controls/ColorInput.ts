@@ -21,6 +21,7 @@ import {
   derived,
   elementRef,
   fieldValue,
+  followForm,
   handBack,
   lend,
   mergeParts,
@@ -308,8 +309,13 @@ export class ColorInput {
   protected readonly uid = uniqueId()
   protected readonly mirror = cell(() => null as string | null)
   protected readonly draft = cell(() => null as string | null)
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? COLOR_INPUT_REST)
   protected readonly hexField = elementRef<HTMLElement>()
   protected readonly root = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly say = derived(() => ({
     plane: 'saturation and brightness',
     planeValue: (saturation: number, brightness: number) =>
@@ -383,7 +389,7 @@ export class ColorInput {
           value: this.color.value,
           format: 'hsba' as const,
           inline: true,
-          disabled: this.$p.disabled,
+          disabled: this.isDisabled.value,
           onValueChange: (details) => {
             this.setColor.value(details.value)
           },
@@ -413,10 +419,13 @@ export class ColorInput {
       this.api.value.setChannelValue(channel, Number((event.target as HTMLInputElement).value)),
   )
   private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1() {
@@ -428,7 +437,7 @@ export class ColorInput {
   }
 
   protected e3() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e4() {
@@ -452,7 +461,7 @@ export class ColorInput {
   }
 
   protected e9() {
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   protected e10() {
@@ -676,7 +685,7 @@ export class ColorInput {
 
   protected e47() {
     if (!this.$p.alpha) return undefined as never
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   protected e48() {
@@ -713,7 +722,7 @@ export class ColorInput {
   }
 
   protected e53(): InputProps['disabled'] {
-    return this.$p.disabled
+    return this.isDisabled.value
   }
 
   protected e54(): InputProps['invalid'] {
@@ -769,7 +778,7 @@ export class ColorInput {
       element: () => this.hexField.value?.querySelector('input'),
       state: () => ({
         value: this.hex.value,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
       }),
       actions: {
@@ -787,6 +796,25 @@ export class ColorInput {
       withholds: () => [this.root.value, this.borrowed.element?.()],
     })
     this.release1 = () => {
+      ran()
+    }
+  }
+
+  private effect2(): void {
+    this.release2?.()
+    const ran =
+      (this.first.value,
+      followForm(() => this.root.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.draft.value = null
+          const next =
+            this.parseHex.value(this.first.value) ?? this.parseHex.value(COLOR_INPUT_REST)
+          if (next !== null && this.formatHex.value(next) !== this.hex.value)
+            this.setColor.value(next)
+        },
+      }))
+    this.release2 = () => {
       ran()
     }
   }

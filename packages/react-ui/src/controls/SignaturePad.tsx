@@ -15,6 +15,7 @@ import {
   signatureSvg,
   signatureView,
   useAgentMember,
+  useFormControl,
   type SignatureDraft,
   type SignaturePoint,
   type SignatureStroke,
@@ -76,6 +77,11 @@ export interface SignaturePadProps {
   /** Shows the signature it holds, which cannot be changed. Undo and Clear are not drawn. */
   readOnly?: boolean
   invalid?: boolean
+  /**
+   * Posts the strokes under this name as JSON text, in the form `value` takes them. An empty pad
+   * posts an empty string, and a disabled pad posts nothing.
+   */
+  name?: string
   /** Omit for the English defaults; a localized product passes its own. */
   messages?: SignaturePadMessages
   /** The surface's id: FormField's, so an error summary can move focus to it. */
@@ -93,9 +99,10 @@ export function SignaturePad({
   defaultValue,
   onChange,
   size = 'md',
-  disabled = false,
+  disabled: disabledProp = false,
   readOnly = false,
   invalid = false,
+  name,
   messages = DEFAULT_MESSAGES,
   id,
   'aria-labelledby': labelledBy,
@@ -121,14 +128,23 @@ export function SignaturePad({
   const [draft, setDraft] = useState<SignatureDraft | null>(null)
   const drawing = useRef<{ pointer: number; draft: SignatureDraft | null } | null>(null)
 
-  const drawn = draft === null ? strokes : [...strokes, draft.stroke]
-  const view = signatureView(drawn, size)
-  const locked = disabled || readOnly
-
   function change(next: SignatureStroke[]) {
     setMirror(next)
     onChange?.(next)
   }
+
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // strokes the pad was drawn with (`useFormControl`). The strokes are compared as JSON text, so
+  // a caller that holds an equal copy hears no change.
+  const [first] = useState(() => value ?? defaultValue ?? NO_STROKES)
+  const disabled =
+    useFormControl(rootRef, () => {
+      if (JSON.stringify(strokes) !== JSON.stringify(first)) change(first)
+    }) || disabledProp
+
+  const drawn = draft === null ? strokes : [...strokes, draft.stroke]
+  const view = signatureView(drawn, size)
+  const locked = disabled || readOnly
 
   /**
    * The first pointer draws and any other is ignored, so a palm or a second finger leaves no
@@ -274,6 +290,15 @@ export function SignaturePad({
             onClick={clear}
           />
         </div>
+      )}
+      {/* The posted value. A disabled pad posts nothing, as a disabled field does. */}
+      {name === undefined ? null : (
+        <input
+          type="hidden"
+          name={name}
+          value={signed ? JSON.stringify(strokes) : ''}
+          disabled={disabled}
+        />
       )}
     </div>
   )

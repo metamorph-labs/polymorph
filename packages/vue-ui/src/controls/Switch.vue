@@ -47,8 +47,8 @@ const props = withDefaults(defineProps<SwitchProps>(), {
 })
 const emit = defineEmits<{ checkedChange: [checked: boolean] }>()
 const uid = useId()
-const first = ref(props.checked ?? props.defaultChecked ?? false)
 const fieldsetDisabled = ref(false)
+const first = ref(props.checked ?? props.defaultChecked ?? false)
 const thumb = useTemplateRef<HTMLElement>('thumb')
 const track = useTemplateRef<HTMLElement>('track')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
@@ -103,12 +103,14 @@ onBeforeUnmount(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran = followForm(() => track.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      api.value.setChecked(first.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => track.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        api.value.setChecked(first.value)
+      },
+    }))
   release3 = () => {
     ran()
   }

@@ -14,6 +14,7 @@ import {
   memberAttr,
   type PressedRemoval,
   useAgentMember,
+  useFormControl,
 } from '@polymorph/react'
 import { MotionPresence, MotionSurface } from '@polymorph/react/motion'
 import { Progress } from '../structure/Progress'
@@ -144,7 +145,7 @@ export function FileUpload({
   maxSize,
   title = 'Drop files or click to browse',
   hint,
-  disabled = false,
+  disabled: disabledProp = false,
   invalid = false,
   name,
   'aria-label': ariaLabel,
@@ -154,6 +155,11 @@ export function FileUpload({
 }: FileUploadProps) {
   const pickerRef = useRef<HTMLInputElement>(null)
   const [dragover, setDragover] = useState(false)
+
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). A form's reset
+  // puts nothing back: the files are the application's, and it lists them in `files`.
+  const rootRef = useRef<HTMLDivElement>(null)
+  const disabled = useFormControl(rootRef) || disabledProp
 
   /** The picker and drops both end here, so the same three rules apply to both. */
   function add(list: FileList | null): void {
@@ -177,7 +183,6 @@ export function FileUpload({
    * the zone opens the person's picker. The rows' Buttons are the member's own parts, so it
    * withholds them.
    */
-  const rootRef = useRef<HTMLDivElement>(null)
   const zoneRef = useRef<HTMLButtonElement>(null)
   useAgentMember({
     member: 'FileUpload',

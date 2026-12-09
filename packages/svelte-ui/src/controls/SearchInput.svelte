@@ -8,7 +8,7 @@
  */
 import { onDestroy } from 'svelte'
 
-import { agentFill, agentMember, joinSlot, watchEffect } from '@polymorph/svelte'
+import { agentFill, agentMember, followForm, joinSlot, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/controls/search-input.module.css'
 import Input from './Input.svelte'
 import Kbd from '../structure/Kbd.svelte'
@@ -77,17 +77,19 @@ const id = $derived(
 let focused = $state(false)
 // svelte-ignore state_referenced_locally
 let mirror = $state(defaultValue ?? '')
+let fieldsetDisabled = $state(false)
 let frame = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const current = $derived(value ?? mirror)
-const holdsShortcut = $derived(shortcut !== undefined && current === '' && !disabled)
-const showShortcut = $derived(shortcut !== undefined && current === '' && !focused && !disabled)
+const holdsShortcut = $derived(shortcut !== undefined && current === '' && !isDisabled)
+const showShortcut = $derived(shortcut !== undefined && current === '' && !focused && !isDisabled)
 let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
   const ran = agentMember({
     member: 'SearchInput',
     element: () => frame?.querySelector('input'),
-    state: () => ({ value: current, disabled: disabled }),
+    state: () => ({ value: current, disabled: isDisabled }),
     actions: {
       fill: { argument: 'text', run: (value) => agentFill(frame?.querySelector('input'), value) },
       clear: () => agentFill(frame?.querySelector('input'), ''),
@@ -100,6 +102,16 @@ const effect1 = () => {
 }
 watchEffect(effect1)
 onDestroy(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran = followForm(() => frame, { disabled: (held: boolean) => (fieldsetDisabled = held) })
+  release2 = () => {
+    ran()
+  }
+}
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -120,7 +132,7 @@ onDestroy(() => release1?.())
       clearable={true}
       {clearLabel}
       {size}
-      {disabled}
+      disabled={isDisabled}
       {value}
       {defaultValue}
       {placeholder}

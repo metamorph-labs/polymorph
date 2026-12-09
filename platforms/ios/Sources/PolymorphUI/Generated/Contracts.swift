@@ -8885,6 +8885,9 @@ public struct PMSignaturePadProps {
   /// Shows the signature it holds, which cannot be changed. Undo and Clear are not drawn.
   public var readOnly: Bool?
   public var invalid: Bool?
+  /// Posts the strokes under this name as JSON text, in the form `value` takes them. An empty pad
+  /// posts an empty string, and a disabled pad posts nothing.
+  public var name: String?
   /// Omit for the English defaults; a localized product passes its own.
   public var messages: PMSignaturePadMessages?
   /// The surface's id: FormField's, so an error summary can move focus to it.
@@ -8902,6 +8905,7 @@ public struct PMSignaturePadProps {
     disabled: Bool? = nil,
     readOnly: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     messages: PMSignaturePadMessages? = nil,
     id: String? = nil,
     ariaDescribedby: String? = nil,
@@ -8915,6 +8919,7 @@ public struct PMSignaturePadProps {
     self.disabled = disabled
     self.readOnly = readOnly
     self.invalid = invalid
+    self.name = name
     self.messages = messages
     self.id = id
     self.ariaDescribedby = ariaDescribedby
@@ -9030,6 +9035,9 @@ public struct PMSliderProps {
   public var formatValue: (@MainActor (Double) -> String)?
   public var disabled: Bool?
   public var invalid: Bool?
+  /// Posts the number under this name. Under `range` it posts two values under the name, the low
+  /// end and then the high end. A disabled slider posts nothing.
+  public var name: String?
   public var ariaDescribedby: String?
   /// Wired by FormField; set directly only when there is no visible label.
   public var ariaLabel: String?
@@ -9048,6 +9056,7 @@ public struct PMSliderProps {
     formatValue: (@MainActor (Double) -> String)? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -9069,6 +9078,7 @@ public struct PMSliderProps {
     self.formatValue = formatValue
     self.disabled = disabled
     self.invalid = invalid
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
@@ -9089,6 +9099,7 @@ public struct PMSliderProps {
     formatValue: (@MainActor (Double) -> String)? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -9110,6 +9121,7 @@ public struct PMSliderProps {
     self.formatValue = formatValue
     self.disabled = disabled
     self.invalid = invalid
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
@@ -9129,6 +9141,7 @@ public struct PMSliderProps {
     formatValue: (@MainActor (Double) -> String)? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -9150,6 +9163,7 @@ public struct PMSliderProps {
     self.formatValue = formatValue
     self.disabled = disabled
     self.invalid = invalid
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
@@ -9170,6 +9184,7 @@ public struct PMSliderProps {
     formatValue: (@MainActor (Double) -> String)? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
+    name: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
@@ -9191,6 +9206,7 @@ public struct PMSliderProps {
     self.formatValue = formatValue
     self.disabled = disabled
     self.invalid = invalid
+    self.name = name
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby

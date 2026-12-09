@@ -32,7 +32,7 @@ export default describeMember({
       min: 'min',
       max: 'max',
       step: 'step',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
       // Each thumb announces its formatted value, from the formatter the readout uses.
       getAriaValueText: '(details) => formatValue(details.value)',
@@ -41,6 +41,14 @@ export default describeMember({
       onValueChange: { emit: 'change', payload: reported },
       onValueChangeEnd: { emit: 'commit', payload: reported },
     },
+  },
+  // What the slider was drawn with, both ends under `range`, which a form's reset puts back. The
+  // machine resets nothing itself: it finds its form from the element with its root's id, and
+  // the control's id replaces that id here.
+  form: {
+    on: 'root',
+    first: `${thumbs('value')} ?? ${thumbs('defaultValue')} ?? (range ? [min, min] : [min])`,
+    reset: 'if (api.value.join() !== first.join()) api.setValue(first)',
   },
   derived: { spoken: 'api.value.map((value) => formatValue(value))' },
   // The spec's `agent` fence. An agent moves a thumb through the machine, which snaps the
@@ -52,7 +60,7 @@ export default describeMember({
     state: {
       value: 'api.value[0] ?? min',
       high: 'range ? (api.value[1] ?? min) : null',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
     },
     actions: {
@@ -73,7 +81,7 @@ export default describeMember({
       ref: 'root',
       class: ['root'],
       attrs: {
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         'data-invalid': flag('invalid'),
         // Horizontal only; the attribute lets the recipe branch if a vertical slider is specified.
         'data-orientation': lit('horizontal'),
@@ -124,6 +132,26 @@ export default describeMember({
           ),
         ],
       ),
+      // The posted value: one input per thumb, the low end first. Zag names a range's inputs
+      // `name[]`, so the member writes its own. A disabled slider posts nothing.
+      cond('name !== undefined', [
+        each(
+          'api.value',
+          'thumb',
+          'index',
+          [
+            el('input', {
+              attrs: {
+                type: lit('hidden'),
+                name: 'name',
+                value: 'String(thumb)',
+                disabled: 'isDisabled',
+              },
+            }),
+          ],
+          'index',
+        ),
+      ]),
     ],
   ),
   states: [

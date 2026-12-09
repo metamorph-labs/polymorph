@@ -78,8 +78,8 @@ const props = withDefaults(defineProps<RatingProps>(), {
 })
 const emit = defineEmits<{ change: [value: number | null] }>()
 const mirror = ref(props.defaultValue ?? null)
-const first = ref(props.value ?? props.defaultValue ?? null)
 const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? null)
 const root = useTemplateRef<HTMLElement>('root')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const model = computed(() =>
@@ -139,12 +139,14 @@ onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => root.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      settle.value(first.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => root.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        settle.value(first.value)
+      },
+    }))
   release2 = () => {
     ran()
   }

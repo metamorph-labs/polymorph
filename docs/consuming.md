@@ -1399,6 +1399,41 @@ not form-associated (`ElementInternals`), because each member's own input alread
 second value would post twice. An overlay's panel renders at the end of `<body>`, so a form that
 belongs in a Dialog goes inside the Dialog's content.
 
+A member that holds a value takes a `name`. One with several values posts one input per value
+under that name, so the server reads them as it reads a native `<select multiple>`:
+
+| Member | What it posts under its `name` |
+| --- | --- |
+| A text field, a Select, a Combobox, a DatePicker, a Rating, a SegmentedControl, a single Slider | one value |
+| Checkbox, Switch | its `value`, or `on`, while it is checked |
+| MultiSelect, CheckboxGroup, TagInput, ToggleGroup, a ChoiceCard that takes several | one input for each chosen value, in the options' order |
+| A range Slider | the low end, then the high end |
+| DateRangePicker | the start, then the end, each as `YYYY-MM-DD` |
+| SignaturePad | its strokes as JSON text, and an empty string while nothing is drawn |
+
+This holds in every web framework, and the form law (`packages/conformance/src/form.ts`) runs the
+three behaviours below on each member in each one.
+
+**A reset.** `form.reset()`, or a `<button type="reset">`, puts back the value each member was
+drawn with: its `value` when the page gave one, else its default, else empty. The member reports
+it as one change (`onChange`, or the `change` event of an element), so a page that holds the value
+hears the reset and can follow it. A member that already holds its first value reports nothing. A
+reset that a listener cancels with `preventDefault()` resets no member. A FileUpload holds no value
+of its own, so a reset leaves the files to the page.
+
+**A disabled fieldset.** A member inside `<fieldset disabled>` is disabled as if it had its own
+`disabled`: it looks disabled, takes no focus and no press, tells an agent it is disabled, and
+posts nothing. It follows the fieldset when the attribute is set or removed later. A member in the
+fieldset's first `<legend>` stays enabled, as a native control there does. The browser disables
+native controls by this rule, and the member applies it to its parts that are not native controls.
+
+**Required.** `required` draws the marker and tells assistive technology the field is required
+(`aria-required`). It does not stop a native submit: no member writes the native `required`
+attribute, so the browser shows no message of its own and `form.checkValidity()` is true. The page
+or its server decides what is missing and gives the field its `error`, which draws the message
+where the design puts it and names it for a screen reader. A page that wants the browser to stop
+the submit checks its fields in a `submit` listener and calls `preventDefault()`.
+
 ### Content the page changes
 
 An element observes its own children. A node the page adds before or after the member's rendering

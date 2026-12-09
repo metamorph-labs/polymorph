@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 
-import { agentMember } from '@polymorph/vue'
+import { agentMember, followForm } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/otp-input.module.css'
 
 export type OTPLength = NonNullable<OTPInputProps['length']>
@@ -53,7 +53,12 @@ const props = withDefaults(defineProps<OTPInputProps>(), {
 const emit = defineEmits<{ change: [value: string]; complete: [code: string] }>()
 const uncontrolled = ref((props.defaultValue ?? '').replace(/\D/g, '').slice(0, props.length))
 const focused = ref(false)
+const fieldsetDisabled = ref(false)
+const first = ref(
+  (props.value ?? props.defaultValue ?? '').replace(/\D/g, '').slice(0, props.length),
+)
 const field = useTemplateRef<HTMLElement>('field')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const code = computed(() =>
   (props.value ?? uncontrolled.value).replace(/\D/g, '').slice(0, props.length),
 )
@@ -108,7 +113,7 @@ const effect1 = () => {
   const ran = agentMember({
     member: 'OTPInput',
     element: () => field.value,
-    state: () => ({ value: code.value, disabled: props.disabled, invalid: props.invalid }),
+    state: () => ({ value: code.value, disabled: isDisabled.value, invalid: props.invalid }),
     actions: {},
     secret: ['value'],
   })
@@ -118,13 +123,33 @@ const effect1 = () => {
 }
 onMounted(effect1)
 onBeforeUnmount(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const ran =
+    (first.value,
+    followForm(() => field.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (first.value !== code.value) {
+          uncontrolled.value = first.value
+          emit('change', first.value)
+        }
+      },
+    }))
+  release2 = () => {
+    ran()
+  }
+}
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
   <div
     :class="styles.root"
     :data-invalid="invalid ? '' : undefined"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     data-member="otp-input"
   >
     <!-- field -->
@@ -133,7 +158,7 @@ onBeforeUnmount(() => release1?.())
       :class="styles.input"
       type="text"
       :value="code"
-      :disabled="disabled"
+      :disabled="isDisabled"
       :name="name"
       :id="id"
       inputmode="numeric"

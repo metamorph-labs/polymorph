@@ -79,12 +79,9 @@ export default describeMember({
   defaults: { readOnly: 'false', disabled: 'false', invalid: 'false', size: lit('md') },
   statics: { controlKind: lit('group') },
   // What the rating holds while the caller does not hold it.
-  state: {
-    mirror: 'defaultValue ?? null',
-    // What the rating was drawn with, which a form's reset puts back.
-    first: 'value ?? defaultValue ?? null',
-  },
-  form: { on: 'root', reset: 'settle(first)' },
+  state: { mirror: 'defaultValue ?? null' },
+  // A form's reset puts back what the rating was drawn with.
+  form: { on: 'root', first: 'value ?? defaultValue ?? null', reset: 'settle(first)' },
   derived: {
     model:
       'ratingModel({ value: value === undefined ? mirror : value, label, max, readOnly, locale, messages })',

@@ -10,6 +10,7 @@ type Override = string | number | boolean | readonly unknown[] | ((...args: neve
 interface MountProps {
   state: string
   overrides?: Readonly<Record<string, Override>>
+  within?: HTMLElement
 }
 interface Mounted {
   root: HTMLElement
@@ -30,12 +31,12 @@ interface MountAdapter {
  * (`onClick` for `click`).
  */
 export const vueAdapter: MountAdapter = {
-  async mount(member, { state, overrides }) {
+  async mount(member, { state, overrides, within }) {
     const entry = GALLERIES.find((gallery) => gallery.component === member)?.entries.find(
       (candidate) => candidate.name === state,
     )
     if (entry === undefined) throw new Error(`conformance: ${member} has no entry "${state}"`)
-    const { host, unmount } = await mount(() => entry.render(overrides ?? {}))
+    const { host, unmount } = await mount(() => entry.render(overrides ?? {}), within)
     return { root: host, unmount }
   },
 }

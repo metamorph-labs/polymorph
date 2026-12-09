@@ -33,6 +33,9 @@ export default describeMember({
     revealed: 'false',
     held: "{ start: null as number | null, end: null as number | null, direction: 'none' as 'forward' | 'backward' | 'none' }",
   },
+  // Disabled by its prop or by a disabled fieldset around it. The Input inside holds the value
+  // and puts back the first one when the form resets.
+  form: { on: 'frame' },
   derived: { field: "frame?.querySelector('input') ?? null" },
   // The spec's `agent` fence. The password is read from the field only so the bridge keeps it
   // out of every output: it is secret. No action writes it, and the toggle is not an agent's.
@@ -43,7 +46,7 @@ export default describeMember({
     state: {
       value: "frame?.querySelector('input')?.value ?? ''",
       revealed: 'revealed',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
       readonly: 'readOnly',
     },
@@ -67,7 +70,7 @@ export default describeMember({
       ref: 'frame',
       attrs: {
         'data-size': 'size',
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         'data-invalid': flag('invalid'),
         'data-readonly': flag('readOnly'),
         'data-state': "revealed ? 'visible' : 'hidden'",
@@ -83,7 +86,7 @@ export default describeMember({
           defaultValue: 'defaultValue',
           placeholder: 'placeholder',
           size: 'size',
-          disabled: 'disabled',
+          disabled: 'isDisabled',
           readOnly: 'readOnly',
           invalid: 'invalid',
           autoComplete: 'autoComplete',
@@ -108,7 +111,7 @@ export default describeMember({
                   class: ['toggle'],
                   attrs: {
                     type: lit('button'),
-                    disabled: 'disabled',
+                    disabled: 'isDisabled',
                     'aria-pressed': 'revealed',
                     'aria-label': 'toggleLabel',
                   },

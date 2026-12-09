@@ -18,7 +18,7 @@ import {
   enterToolbar,
   focusOnLabelPress,
   followFieldFocus,
-  followFormReset,
+  followForm,
   followSelectionBar,
   holdToolbarEscape,
   idPart,
@@ -367,7 +367,7 @@ const slots = {
 // svelte-ignore state_referenced_locally
 let own = $state(defaultValue ?? emptyRichText())
 // svelte-ignore state_referenced_locally
-let initial = $state(defaultValue ?? emptyRichText())
+let initial = $state(value ?? defaultValue ?? emptyRichText())
 let editorState = $state(null as RichTextEditorState | null)
 let said = $state({ text: '', at: 0 })
 let highlight = $state({ key: '', index: 0 })
@@ -386,6 +386,7 @@ let barFocus = $state(false)
 let selecting = $state(false)
 let barDismissed = $state(null as string | null)
 let barHeard = $state(false)
+let fieldsetDisabled = $state(false)
 let actions = $state<HTMLElement | null>(null)
 let bar = $state<HTMLElement | null>(null)
 let controls = $state<HTMLElement | null>(null)
@@ -394,6 +395,7 @@ let panel = $state<HTMLElement | null>(null)
 let root = $state<HTMLElement | null>(null)
 let surface = $state<HTMLDivElement | null>(null)
 let toolbarRow = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const held = $derived({
   editor: null as RichTextEditor | null,
   handle: null as RichTextInputEditor | null,
@@ -454,7 +456,7 @@ const over = $derived(maxLength === undefined ? 0 : Math.max(0, length - maxLeng
 const overLimit = $derived(over > 0)
 const newer = $derived(isRichTextNewer(doc))
 const unwritable = $derived(readOnly || pending || newer)
-const locked = $derived(disabled || unwritable)
+const locked = $derived(isDisabled || unwritable)
 const editable = $derived(!locked)
 const allowed = $derived(
   RICH_TEXT_FORMATS.filter((format) => (formats ?? RICH_TEXT_FORMATS).includes(format)),
@@ -682,7 +684,7 @@ const handle = $derived(
   }),
 )
 const submit = $derived(() => {
-  if (!listening.submit || disabled) return
+  if (!listening.submit || isDisabled) return
   if (pending) return announce(say.submitPending)
   if (empty) return announce(say.submitEmpty)
   if (overLimit) return announce(say.submitOverLimit(over))
@@ -762,7 +764,7 @@ const headingClosed = $derived(() => {
   if (headingByPointer) afterPopup(() => held.editor?.focus())
 })
 const formatsInBar = $derived(toolbarPlacement === 'selection' && editable && allowed.length > 0)
-const actionsInBar = $derived(!!slots.selectionActions && !disabled)
+const actionsInBar = $derived(!!slots.selectionActions && !isDisabled)
 const rangeKey = $derived(`${selection.range.start}:${selection.range.end}`)
 const barPopup = $derived(formatsInBar && (linkOpen || headingOpen))
 const barOpen = $derived(
@@ -837,9 +839,9 @@ const attributes = $derived({
   'aria-describedby': describedByAll,
   'aria-required': ariaRequired === true ? 'true' : undefined,
   'aria-invalid': invalid || overLimit ? 'true' : undefined,
-  'aria-disabled': disabled ? 'true' : undefined,
-  'aria-readonly': !disabled && unwritable ? 'true' : undefined,
-  tabindex: disabled ? undefined : '0',
+  'aria-disabled': isDisabled ? 'true' : undefined,
+  'aria-readonly': !isDisabled && unwritable ? 'true' : undefined,
+  tabindex: isDisabled ? undefined : '0',
   'aria-autocomplete': suggesting ? 'list' : undefined,
   'aria-haspopup': suggesting ? 'listbox' : undefined,
   'aria-controls': open && shown.length > 0 ? listId : undefined,
@@ -853,7 +855,7 @@ const options = $derived(
     allowed,
     kinds,
     editable,
-    !disabled && unwritable,
+    !isDisabled && unwritable,
     attributes,
     placeholder ?? null,
     annotations ?? null,
@@ -866,7 +868,7 @@ const editorUpdate = $derived(() => ({
   formats: allowed,
   entities: kinds,
   editable,
-  readOnly: !disabled && unwritable,
+  readOnly: !isDisabled && unwritable,
   attributes,
   placeholder,
   annotations,
@@ -899,7 +901,7 @@ const mountEditor = $derived((element: HTMLElement) => {
       unknown: styles.unknown ?? '',
     },
     editable,
-    readOnly: !disabled && unwritable,
+    readOnly: !isDisabled && unwritable,
     attributes,
     placeholder,
     annotations,
@@ -943,7 +945,7 @@ const surfaceClick = $derived((event: MouseEvent) => {
   const target = event.target instanceof Element ? event.target : null
   const annotation = target?.closest('[data-annotation-id]')?.getAttribute('data-annotation-id')
   if (annotation === null || annotation === undefined || !drawn(annotation)) return
-  if (held.editor?.getState().collapsed === false || disabled) return
+  if (held.editor?.getState().collapsed === false || isDisabled) return
   caretAnnotation = annotation
   if (pressed?.entered !== annotation) onAnnotationSelect?.(annotation)
 })
@@ -1004,82 +1006,72 @@ onDestroy(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran = root ? followFormReset(root, () => reset()) : () => {}
-  release3 = () => {
-    ran()
-  }
-}
-watchEffect(effect3)
-onDestroy(() => release3?.())
-let release4: (() => void) | undefined
-const effect4 = () => {
-  release4?.()
   const ran = surface
     ? focusOnLabelPress(
         surface,
         () => held.editor?.focus(),
-        () => !disabled,
+        () => !isDisabled,
       )
     : () => {}
-  release4 = () => {
+  release3 = () => {
     ran()
   }
 }
-watchEffect(effect4, { watch: () => ariaLabelledby })
-onDestroy(() => release4?.())
-const effect5 = () => {
+watchEffect(effect3, { watch: () => ariaLabelledby })
+onDestroy(() => release3?.())
+const effect4 = () => {
   followValue()
 }
-watchEffect(effect5, { watch: () => value })
-const effect6 = () => {
+watchEffect(effect4, { watch: () => value })
+const effect5 = () => {
   held.editor?.update(editorUpdate())
 }
-watchEffect(effect6, { watch: () => options, mount: false })
-const effect7 = () => {
+watchEffect(effect5, { watch: () => options, mount: false })
+const effect6 = () => {
   value === undefined || held.editor?.setValue(value)
 }
-watchEffect(effect7, { watch: () => [value, own], mount: false })
-const effect8 = () => {
+watchEffect(effect6, { watch: () => [value, own], mount: false })
+const effect7 = () => {
   listStatus === null || announce(listStatus)
 }
-watchEffect(effect8, { watch: () => listStatus })
-const effect9 = () => {
+watchEffect(effect7, { watch: () => listStatus })
+const effect8 = () => {
   placeList()
 }
-watchEffect(effect9, { watch: () => [suggestion, shown.length, loading, failed] })
+watchEffect(effect8, { watch: () => [suggestion, shown.length, loading, failed] })
+let release9: (() => void) | undefined
+const effect9 = () => {
+  release9?.()
+  const ran = open && panel ? followSelectionBar(panel, placeList) : () => {}
+  release9 = () => {
+    ran()
+  }
+}
+watchEffect(effect9, { watch: () => open })
+onDestroy(() => release9?.())
 let release10: (() => void) | undefined
 const effect10 = () => {
   release10?.()
-  const ran = open && panel ? followSelectionBar(panel, placeList) : () => {}
+  const ran = holding && surface ? holdSurfaceEscape(surface) : () => {}
   release10 = () => {
     ran()
   }
 }
-watchEffect(effect10, { watch: () => open })
+watchEffect(effect10, { watch: () => holding })
 onDestroy(() => release10?.())
 let release11: (() => void) | undefined
 const effect11 = () => {
   release11?.()
-  const ran = holding && surface ? holdSurfaceEscape(surface) : () => {}
+  const ran = selecting && root ? releaseSelecting(root) : () => {}
   release11 = () => {
     ran()
   }
 }
-watchEffect(effect11, { watch: () => holding })
+watchEffect(effect11, { watch: () => selecting })
 onDestroy(() => release11?.())
 let release12: (() => void) | undefined
 const effect12 = () => {
   release12?.()
-  const ran = selecting && root ? releaseSelecting(root) : () => {}
-  release12 = () => {
-    ran()
-  }
-}
-watchEffect(effect12, { watch: () => selecting })
-onDestroy(() => release12?.())
-let release13: (() => void) | undefined
-const effect13 = () => {
-  release13?.()
   const run = () => {
     syncToolbarStop(toolbarRow, toolbarStops)
   }
@@ -1092,26 +1084,26 @@ const effect13 = () => {
         subtree: true,
         attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'inert'],
       })
-  release13 = () => {
+  release12 = () => {
     mutation?.disconnect()
   }
   run()
+}
+watchEffect(effect12, { watch: () => toolbarDrawn })
+onDestroy(() => release12?.())
+let release13: (() => void) | undefined
+const effect13 = () => {
+  release13?.()
+  const ran = toolbarDrawn && toolbarRow ? holdEscapeIn(toolbarRow, () => toolbarRow) : () => {}
+  release13 = () => {
+    ran()
+  }
 }
 watchEffect(effect13, { watch: () => toolbarDrawn })
 onDestroy(() => release13?.())
 let release14: (() => void) | undefined
 const effect14 = () => {
   release14?.()
-  const ran = toolbarDrawn && toolbarRow ? holdEscapeIn(toolbarRow, () => toolbarRow) : () => {}
-  release14 = () => {
-    ran()
-  }
-}
-watchEffect(effect14, { watch: () => toolbarDrawn })
-onDestroy(() => release14?.())
-let release15: (() => void) | undefined
-const effect15 = () => {
-  release15?.()
   const run = () => {
     syncToolbarStop(bar, barStops)
   }
@@ -1124,66 +1116,66 @@ const effect15 = () => {
         subtree: true,
         attributeFilter: ['disabled', 'aria-disabled', 'hidden', 'inert'],
       })
-  release15 = () => {
+  release14 = () => {
     mutation?.disconnect()
   }
   run()
 }
+watchEffect(effect14, { watch: () => barPresent.current })
+onDestroy(() => release14?.())
+let release15: (() => void) | undefined
+const effect15 = () => {
+  release15?.()
+  const ran = barPresent.current && bar ? holdEscapeIn(bar, () => bar) : () => {}
+  release15 = () => {
+    ran()
+  }
+}
 watchEffect(effect15, { watch: () => barPresent.current })
 onDestroy(() => release15?.())
-let release16: (() => void) | undefined
 const effect16 = () => {
-  release16?.()
-  const ran = barPresent.current && bar ? holdEscapeIn(bar, () => bar) : () => {}
-  release16 = () => {
-    ran()
-  }
-}
-watchEffect(effect16, { watch: () => barPresent.current })
-onDestroy(() => release16?.())
-const effect17 = () => {
   barOpen && placeBar()
 }
-watchEffect(effect17, { watch: () => [barOpen, editorState] })
-let release18: (() => void) | undefined
-const effect18 = () => {
-  release18?.()
+watchEffect(effect16, { watch: () => [barOpen, editorState] })
+let release17: (() => void) | undefined
+const effect17 = () => {
+  release17?.()
   const ran = barOpen && bar ? followSelectionBar(bar, placeBar) : () => {}
-  release18 = () => {
+  release17 = () => {
     ran()
   }
 }
-watchEffect(effect18, { watch: () => barOpen })
-onDestroy(() => release18?.())
-const effect19 = () => {
+watchEffect(effect17, { watch: () => barOpen })
+onDestroy(() => release17?.())
+const effect18 = () => {
   barOpen || barLeft()
 }
-watchEffect(effect19, { watch: () => barOpen, mount: false })
-const effect20 = () => {
+watchEffect(effect18, { watch: () => barOpen, mount: false })
+const effect19 = () => {
   barOpen && !barHeard && ((barHeard = true), held.saidNow || announce(say.selectionBarReady))
 }
-watchEffect(effect20, { watch: () => barOpen })
-const effect21 = () => {
+watchEffect(effect19, { watch: () => barOpen })
+const effect20 = () => {
   barDismissed !== null && (selection.empty || barDismissed !== rangeKey) && (barDismissed = null)
 }
-watchEffect(effect21, { watch: () => [rangeKey, selection.empty], mount: false })
-const effect22 = () => {
+watchEffect(effect20, { watch: () => [rangeKey, selection.empty], mount: false })
+const effect21 = () => {
   linkOpen || linkClosed()
 }
-watchEffect(effect22, { watch: () => linkOpen, mount: false })
-const effect23 = () => {
+watchEffect(effect21, { watch: () => linkOpen, mount: false })
+const effect22 = () => {
   headingOpen || headingClosed()
 }
-watchEffect(effect23, { watch: () => headingOpen, mount: false })
-let release24: (() => void) | undefined
-const effect24 = () => {
-  release24?.()
+watchEffect(effect22, { watch: () => headingOpen, mount: false })
+let release23: (() => void) | undefined
+const effect23 = () => {
+  release23?.()
   const ran = agentMember({
     member: 'RichTextInput',
     element: () => surface,
     state: () => ({
       value: richTextPlainText(doc),
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid || overLimit,
       readonly: unwritable,
       empty: empty,
@@ -1219,6 +1211,21 @@ const effect24 = () => {
     },
     withholds: () => [controls, actions, bar, linkForm?.closest('[data-member="popover"]') ?? null],
   })
+  release23 = () => {
+    ran()
+  }
+}
+watchEffect(effect23)
+onDestroy(() => release23?.())
+let release24: (() => void) | undefined
+const effect24 = () => {
+  release24?.()
+  const ran = followForm(() => root, {
+    disabled: (held: boolean) => (fieldsetDisabled = held),
+    reset: () => {
+      reset()
+    },
+  })
   release24 = () => {
     ran()
   }
@@ -1235,8 +1242,8 @@ onDestroy(() => release24?.())
     data-min-rows={String(minRows)}
     data-max-rows={String(maxRows)}
     data-empty={(empty) ? '' : undefined}
-    data-disabled={(disabled) ? '' : undefined}
-    data-readonly={(!disabled && unwritable) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
+    data-readonly={(!isDisabled && unwritable) ? '' : undefined}
     data-invalid={(invalid || overLimit) ? '' : undefined}
     data-member="rich-text-input"
     ><div class={styles.frame}
@@ -1403,9 +1410,9 @@ onDestroy(() => release24?.())
           aria-describedby={describedByAll}
           aria-required={(ariaRequired === true) ? 'true' : undefined}
           aria-invalid={(invalid || overLimit) ? 'true' : undefined}
-          aria-disabled={(disabled) ? 'true' : undefined}
-          aria-readonly={(!disabled && unwritable) ? 'true' : undefined}
-          tabindex={((!disabled) ? '0' : undefined) as never}
+          aria-disabled={(isDisabled) ? 'true' : undefined}
+          aria-readonly={(!isDisabled && unwritable) ? 'true' : undefined}
+          tabindex={((!isDisabled) ? '0' : undefined) as never}
           aria-autocomplete={(suggesting) ? 'list' : undefined}
           aria-haspopup={(suggesting) ? 'listbox' : undefined}
           aria-controls={attributes['aria-controls']}
@@ -1563,7 +1570,7 @@ onDestroy(() => release24?.())
                   tone="neutral"
                   size="sm"
                   label={cancelLabel}
-                  {disabled}
+                  disabled={isDisabled}
                   onClick={() => { onCancel?.() }}
               />{/if
               }<Button
@@ -1571,7 +1578,7 @@ onDestroy(() => release24?.())
                 tone="accent"
                 size="sm"
                 label={submitLabel ?? ''}
-                disabled={disabled || empty || overLimit}
+                disabled={isDisabled || empty || overLimit}
                 loading={pending}
                 onClick={() => { submit() }}
             /></div
@@ -1637,7 +1644,7 @@ onDestroy(() => release24?.())
       >{#if said.text !== ''}{#key said.at}<span>{said.text}</span>{/key}{/if
     }</div
     >{#if name !== undefined
-      }<input type="hidden" {name} value={serializeRichText(doc)} {disabled}
+      }<input type="hidden" {name} value={serializeRichText(doc)} disabled={isDisabled}
     />{/if
   }</div
 >{/if

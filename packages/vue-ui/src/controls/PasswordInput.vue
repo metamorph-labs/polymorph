@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
-import { Icon, agentMember } from '@polymorph/vue'
+import { Icon, agentMember, followForm } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/password-input.module.css'
 import Input from './Input.vue'
 
@@ -58,7 +58,9 @@ const held = ref({
   end: null as number | null,
   direction: 'none' as 'forward' | 'backward' | 'none',
 })
+const fieldsetDisabled = ref(false)
 const frame = useTemplateRef<HTMLElement>('frame')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const field = computed(() => frame.value?.querySelector('input') ?? null)
 const effect1 = () => {
   ;(field.value?.setAttribute('spellcheck', 'false'),
@@ -84,7 +86,7 @@ const effect3 = () => {
     state: () => ({
       value: frame.value?.querySelector('input')?.value ?? '',
       revealed: revealed.value,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
       readonly: props.readOnly,
     }),
@@ -97,6 +99,18 @@ const effect3 = () => {
 }
 onMounted(effect3)
 onBeforeUnmount(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = followForm(() => frame.value, {
+    disabled: (held: boolean) => (fieldsetDisabled.value = held),
+  })
+  release4 = () => {
+    ran()
+  }
+}
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
@@ -104,7 +118,7 @@ onBeforeUnmount(() => release3?.())
     ref="frame"
     :class="styles.password"
     :data-size="size"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     :data-readonly="readOnly ? '' : undefined"
     :data-state="revealed ? 'visible' : 'hidden'"
@@ -116,7 +130,7 @@ onBeforeUnmount(() => release3?.())
       :defaultValue="defaultValue"
       :placeholder="placeholder"
       :size="size"
-      :disabled="disabled"
+      :disabled="isDisabled"
       :readOnly="readOnly"
       :invalid="invalid"
       :autoComplete="autoComplete"
@@ -133,7 +147,7 @@ onBeforeUnmount(() => release3?.())
         <button
           :class="styles.toggle"
           type="button"
-          :disabled="disabled"
+          :disabled="isDisabled"
           :aria-pressed="revealed"
           :aria-label="toggleLabel"
           @click="

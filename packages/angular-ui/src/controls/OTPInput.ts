@@ -15,6 +15,7 @@ import {
   derived,
   elementRef,
   fieldValue,
+  followForm,
   mountEffect,
   presence,
   useMember,
@@ -180,7 +181,14 @@ export class OTPInput {
     (this.$p.defaultValue ?? '').replace(/\D/g, '').slice(0, this.$p.length),
   )
   protected readonly focused = cell(() => false)
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() =>
+    (this.$p.value ?? this.$p.defaultValue ?? '').replace(/\D/g, '').slice(0, this.$p.length),
+  )
   protected readonly field = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly code = derived(() =>
     (this.$p.value ?? this.uncontrolled.value).replace(/\D/g, '').slice(0, this.$p.length),
   )
@@ -235,10 +243,13 @@ export class OTPInput {
       ),
   )
   private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1() {
@@ -250,7 +261,7 @@ export class OTPInput {
   }
 
   protected e3() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e4() {
@@ -262,7 +273,7 @@ export class OTPInput {
   }
 
   protected e6() {
-    return presence(this.$p.disabled)
+    return presence(this.isDisabled.value)
   }
 
   protected e7() {
@@ -376,13 +387,31 @@ export class OTPInput {
       element: () => this.field.value,
       state: () => ({
         value: this.code.value,
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
       }),
       actions: {},
       secret: ['value'],
     })
     this.release1 = () => {
+      ran()
+    }
+  }
+
+  private effect2(): void {
+    this.release2?.()
+    const ran =
+      (this.first.value,
+      followForm(() => this.field.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (this.first.value !== this.code.value) {
+            this.uncontrolled.value = this.first.value
+            this.$.emit(this.onChange, 'onChange', this.first.value)
+          }
+        },
+      }))
+    this.release2 = () => {
       ran()
     }
   }

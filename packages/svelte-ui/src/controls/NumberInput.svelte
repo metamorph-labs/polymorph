@@ -15,6 +15,7 @@ import {
   Icon,
   agentMember,
   attributes,
+  followForm,
   joinSlot,
   mergeParts,
   normalizeProps,
@@ -152,7 +153,11 @@ let browserLanguage = $state(undefined as string | undefined)
 // svelte-ignore state_referenced_locally
 let committed = $state(value === undefined ? (defaultValue ?? null) : value)
 let draft = $state('')
+let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? null)
 let control = $state<HTMLElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const say = $derived({ increment: 'increment value', decrement: 'decrease value', ...messages })
 const language = $derived(browserLanguage ?? 'en-US')
 const formatting = $derived(format ?? {})
@@ -189,7 +194,7 @@ const service = useMachine(
       step: step,
       locale: language,
       formatOptions: formatting,
-      disabled: disabled,
+      disabled: isDisabled,
       readOnly: readOnly,
       invalid: invalid,
       required: ariaRequired,
@@ -243,7 +248,7 @@ const effect3 = () => {
   const ran = agentMember({
     member: 'NumberInput',
     element: () => control,
-    state: () => ({ value: committed, disabled: disabled, invalid: invalid, readonly: readOnly }),
+    state: () => ({ value: committed, disabled: isDisabled, invalid: invalid, readonly: readOnly }),
     actions: {
       set: {
         argument: 'number',
@@ -273,6 +278,27 @@ const effect3 = () => {
 }
 watchEffect(effect3)
 onDestroy(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran =
+    (first,
+    followForm(() => control, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (first === null) api.clearValue()
+        else api.setValue(first)
+        ;((next) => next === committed || ((committed = next), onChange?.(next)))(
+          Number.isNaN(first ?? NaN) ? null : (first ?? NaN),
+        )
+      },
+    }))
+  release4 = () => {
+    ran()
+  }
+}
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -281,7 +307,7 @@ onDestroy(() => release3?.())
     {...attributes(mergeParts(api.getRootProps(), { onMousedown: (event: MouseEvent) => { if (!(event.composedPath().some((node) => 'nodeName' in node && ['BUTTON', 'A', 'INPUT', 'SELECT', 'TEXTAREA'].includes(String(node.nodeName))))) (event.preventDefault(), api.focus()) } }))}
     class={styles.field}
     data-size={size}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
     data-readonly={(readOnly) ? '' : undefined}
     data-member="number-input"
@@ -314,7 +340,7 @@ onDestroy(() => release3?.())
       ></div
     >{/if
     }{#if name !== undefined
-      }<input type="hidden" {name} value={committed ?? ''} disabled={disabled || undefined}
+      }<input type="hidden" {name} value={committed ?? ''} disabled={isDisabled || undefined}
     />{/if
   }</div
 >{/if

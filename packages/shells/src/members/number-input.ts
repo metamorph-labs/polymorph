@@ -83,6 +83,15 @@ export default describeMember({
     // The text typed since the last commit, so a commit can tell empty from unparseable.
     draft: "''",
   },
+  // A form's reset commits the first number as an agent's number is committed: the machine holds
+  // it and the member reports it unless it is the number last reported. The machine's own reset,
+  // which also runs for a field drawn inside its form, puts back the same number, so the two
+  // report one change between them.
+  form: {
+    on: 'control',
+    first: 'value ?? defaultValue ?? null',
+    reset: `if (first === null) api.clearValue(); else api.setValue(first); ${report('(first ?? NaN)')}`,
+  },
   machine: {
     of: 'number-input',
     context: {
@@ -92,7 +101,7 @@ export default describeMember({
       step: 'step',
       locale: 'language',
       formatOptions: 'formatting',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       readOnly: 'readOnly',
       invalid: 'invalid',
       required: 'ariaRequired',
@@ -127,7 +136,7 @@ export default describeMember({
     on: 'control',
     state: {
       value: 'committed',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
       readonly: 'readOnly',
     },
@@ -166,7 +175,7 @@ export default describeMember({
       spread: ['api.getRootProps()'],
       attrs: {
         'data-size': 'size',
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         'data-invalid': flag('invalid'),
         'data-readonly': flag('readOnly'),
         ...identity('NumberInput'),
@@ -224,7 +233,7 @@ export default describeMember({
             type: lit('hidden'),
             name: 'name',
             value: "committed ?? ''",
-            disabled: 'disabled || undefined',
+            disabled: 'isDisabled || undefined',
           },
         }),
       ]),

@@ -3154,12 +3154,13 @@ fun PMSignaturePad(
     disabled: Boolean? = null,
     readOnly: Boolean? = null,
     invalid: Boolean? = null,
+    name: String? = null,
     messages: PMSignaturePadMessages? = null,
     id: String? = null,
     ariaDescribedby: String? = null,
     ariaLabelledby: String? = null,
 ) {
-    PMSignaturePad.Render(PMSignaturePadProps(label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled, readOnly = readOnly, invalid = invalid, messages = messages, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby))
+    PMSignaturePad.Render(PMSignaturePadProps(label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled, readOnly = readOnly, invalid = invalid, name = name, messages = messages, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby))
 }
 
 /**
@@ -3194,12 +3195,13 @@ fun PMSlider(
     formatValue: ((Double) -> String)? = null,
     disabled: Boolean? = null,
     invalid: Boolean? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMSlider.Render(PMSliderProps(value = null, defaultValue = defaultValue?.let { PMSliderValue.Single(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, range = false, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMSlider.Render(PMSliderProps(value = null, defaultValue = defaultValue?.let { PMSliderValue.Single(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, range = false, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, name = name, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -3219,12 +3221,13 @@ fun PMSlider(
     formatValue: ((Double) -> String)? = null,
     disabled: Boolean? = null,
     invalid: Boolean? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMSlider.Render(PMSliderProps(value = PMSliderValue.Single(value), defaultValue = defaultValue?.let { PMSliderValue.Single(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, range = false, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMSlider.Render(PMSliderProps(value = PMSliderValue.Single(value), defaultValue = defaultValue?.let { PMSliderValue.Single(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, range = false, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, name = name, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -3244,12 +3247,13 @@ fun PMSlider(
     formatValue: ((Double) -> String)? = null,
     disabled: Boolean? = null,
     invalid: Boolean? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMSlider.Render(PMSliderProps(value = null, defaultValue = PMSliderValue.Range(defaultValue), onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, range = true, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMSlider.Render(PMSliderProps(value = null, defaultValue = PMSliderValue.Range(defaultValue), onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, range = true, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, name = name, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -3270,12 +3274,13 @@ fun PMSlider(
     formatValue: ((Double) -> String)? = null,
     disabled: Boolean? = null,
     invalid: Boolean? = null,
+    name: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
 ) {
-    PMSlider.Render(PMSliderProps(value = PMSliderValue.Range(value), defaultValue = defaultValue?.let { PMSliderValue.Range(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, range = true, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+    PMSlider.Render(PMSliderProps(value = PMSliderValue.Range(value), defaultValue = defaultValue?.let { PMSliderValue.Range(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, range = true, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, name = name, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**

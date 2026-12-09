@@ -79,6 +79,13 @@ export default describeMember({
     // Whether the member has mounted: only a chip that joins after it plays its enter.
     settled: 'false',
   },
+  // A form's reset also drops the text not yet committed.
+  form: {
+    on: 'field',
+    first: '[...(value ?? defaultValue ?? [])]',
+    reset:
+      "draft = ''; if (first.length !== values.length || first.some((tag, at) => tag !== values[at])) commit([...first])",
+  },
   derived: {
     values: 'value ?? uncontrolled',
     atMax: 'max !== undefined && values.length >= max',
@@ -193,7 +200,7 @@ export default describeMember({
   // text a person's comma or line break would split. `clear` removes every chip at once.
   agent: {
     on: 'field',
-    state: { value: 'values', disabled: 'disabled', invalid: 'invalid' },
+    state: { value: 'values', disabled: 'isDisabled', invalid: 'invalid' },
     actions: {
       add: {
         argument: 'text',
@@ -228,7 +235,7 @@ export default describeMember({
       attrs: {
         'data-size': 'size',
         'data-state': when('atMax', lit('at-max')),
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         'data-invalid': flag('invalid'),
         // The refusal flash: the danger border without `data-invalid`, which is the
         // field's steady state.
@@ -253,7 +260,7 @@ export default describeMember({
               open: 'chip.open',
               appear: 'settled',
               flash: 'flashing === chip.item',
-              disabled: 'disabled',
+              disabled: 'isDisabled',
               removeLabel: 'removeLabel(chip.item)',
             },
             {
@@ -279,7 +286,7 @@ export default describeMember({
           value: 'draft',
           placeholder: 'values.length === 0 ? placeholder : undefined',
           readonly: 'atMax',
-          disabled: 'disabled',
+          disabled: 'isDisabled',
           id: 'id',
           'aria-label': 'ariaLabel',
           'aria-labelledby': 'ariaLabelledby',
@@ -311,7 +318,7 @@ export default describeMember({
             type: lit('hidden'),
             name: 'name',
             value: "values.join(',')",
-            disabled: 'disabled',
+            disabled: 'isDisabled',
           },
         }),
       ]),
