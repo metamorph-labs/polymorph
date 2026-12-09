@@ -174,15 +174,18 @@ private fun Frame(app: Sorrel) {
                 onSelect = { app.router.show(Root.Settings) },
             )
         },
+        // The search screen has its own field, so the topbar's Search button is not drawn over it.
         topbar = PMAppShellTopbar(
-            trailing = {
-                PMButton(
-                    label = Words.Shell.SEARCH,
-                    icon = PMIconRole.Search,
-                    iconOnly = true,
-                    appearance = PMButtonAppearance.GhostNeutral,
-                    onClick = { if (spot.top != Destination.Search) app.router.open(Destination.Search) },
-                )
+            trailing = if (spot.top == Destination.Search) null else {
+                {
+                    PMButton(
+                        label = Words.Shell.SEARCH,
+                        icon = PMIconRole.Search,
+                        iconOnly = true,
+                        appearance = PMButtonAppearance.GhostNeutral,
+                        onClick = { app.router.open(Destination.Search) },
+                    )
+                }
             },
         ),
         banner = state.preferences?.outOfOffice?.takeIf { it.on && !it.end.isBefore(app.store.whenText.date(now)) }?.let { away ->

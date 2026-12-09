@@ -234,10 +234,11 @@ private fun ConversationRow(
             onSelect = { if (selecting) app.store.toggle(conversation.id) else app.openThread(conversation.id) },
             current = ticked,
             // A leading part is a mark, not a control (`list.md`): a ticked row shows the tick, and a
-            // press anywhere on the row ticks or unticks it.
+            // press anywhere on the row ticks or unticks it. The tick has no name of its own, because
+            // the row is drawn current and TalkBack already says it is selected.
             leading = {
                 if (ticked) {
-                    PMIcon(PMIconRole.Confirm, size = PMControlSize.Md, label = Words.Rows.TICKED)
+                    PMIcon(PMIconRole.Confirm, size = PMControlSize.Md)
                 } else {
                     PMAvatar(name = face?.name ?: people, size = PMControlSize.Md)
                 }

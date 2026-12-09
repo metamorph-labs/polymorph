@@ -92,7 +92,6 @@ object Words {
         const val TO_NOBODY = "No recipient yet"
         fun people(people: String, count: Int) = if (count > 1) "$people ($count)" else people
         fun select(subject: String) = "Select “$subject”"
-        const val TICKED = "Selected"
         fun more(subject: String) = "More for “$subject”"
         const val MORE = "Show more"
         fun position(shown: Int, total: Int) = "Showing $shown of $total"
@@ -119,7 +118,7 @@ object Words {
 
     object Bar {
         fun selected(count: Int) = if (count == 1) "1 selected" else "$count selected"
-        const val LABEL = "Selected conversations"
+        const val LABEL = "Actions for the ticked conversations"
         const val CLEAR = "Clear the selection"
         const val ALL = "Select all"
     }
