@@ -329,8 +329,8 @@ object Words {
         const val PROGRESS = "Stage"
         const val CLOSED_STEP = "Closed"
 
-        /** The phone's hint under the stage steps, which move the deal when pressed. */
-        const val STEPS_HINT = "Press a stage to move the deal there."
+        /** The hint under the stage steps: a done step moves the deal back, the menu moves it on. */
+        const val STEPS_HINT = "Press an earlier stage to move the deal back. More actions moves it on."
 
         object NextStep {
             const val TITLE = "Next step"

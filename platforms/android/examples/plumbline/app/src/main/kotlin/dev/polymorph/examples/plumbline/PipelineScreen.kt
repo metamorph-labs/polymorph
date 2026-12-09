@@ -330,6 +330,8 @@ private fun DealCard(store: PlumblineStore, state: AppState, deal: Deal, today: 
         size = PMCardSize.Sm,
         title = deal.name,
         href = "deal:${deal.id}",
+        // The covering link has no text of its own: the deal's name says where it goes.
+        label = deal.name,
         onNavigate = { openDeal() },
         trailing = {
             PMMenu(

@@ -114,7 +114,7 @@ fun stageTimelineTone(stage: Stage): PMTimelineTone = when (stage) {
 /**
  * What a deal's menu offers, the same on a board card, a list row and the deal's own page. An open
  * deal moves, wins or loses; a closed one reopens. A page that draws win, lose and reopen as
- * buttons passes `brief` and keeps them out of its menu.
+ * buttons passes `brief` and keeps them out of its menu; an open deal's move stays in it.
  */
 fun dealEntries(store: PlumblineStore, deal: Deal, open: (() -> Unit)? = null, brief: Boolean = false): List<PMMenuEntry> {
     val lead = if (open == null) emptyList() else listOf(PMMenuEntry.Item(PMMenuItemEntry(label = Words.Pipeline.OPEN, icon = PMIconRole.Forward, onSelect = open)))
@@ -127,11 +127,12 @@ fun dealEntries(store: PlumblineStore, deal: Deal, open: (() -> Unit)? = null, b
             },
         ),
     )
-    if (brief) return lead + edit + remove
     if (!deal.isOpen) {
+        if (brief) return lead + edit + remove
         val reopen = PMMenuEntry.Item(PMMenuItemEntry(label = Words.Deal.REOPEN, icon = PMIconRole.Undo) { moveDeals(store, setOf(deal.id), Stage.Negotiation) })
         return lead + edit + reopen + remove
     }
+    // The stage steps on a deal's page move a deal back only, so its menu keeps the move.
     val move = PMMenuEntry.Submenu(
         PMMenuSubmenuEntry(
             label = Words.Pipeline.MOVE,
@@ -141,6 +142,7 @@ fun dealEntries(store: PlumblineStore, deal: Deal, open: (() -> Unit)? = null, b
             },
         ),
     )
+    if (brief) return lead + edit + move + remove
     return lead + edit + move + listOf(
         PMMenuEntry.Separator,
         PMMenuEntry.Item(PMMenuItemEntry(label = Words.Pipeline.WIN, icon = PMIconRole.Confirm) { store.openOverlay(Overlay.Win(deal.id)) }),
