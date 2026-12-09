@@ -110,7 +110,8 @@ npm install -D ${alias('@polymorph/rules')}
 
 - the font packages the reference app's \`package.json\` lists, which its system names: ${fonts}
   for \`${DEFAULT_SYSTEM}\`;
-- ${lint} as dev dependencies, if the app has neither;
+- ${lint} as dev dependencies, each one the app lacks: the ESLint fragment loads \`stylelint\` as
+  well, so an app that lints only with ESLint needs both;
 - the parser the red rules read the framework's files with, as a dev dependency: ${lintTools(VUE_TOOLING)} for Vue,
   ${lintTools(SVELTE_TOOLING)} for Svelte, ${lintTools(ANGULAR_TOOLING)} for Angular, and none for
   React and Solid.

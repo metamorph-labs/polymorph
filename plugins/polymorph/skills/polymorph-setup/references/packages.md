@@ -41,7 +41,8 @@ npm install -D @polymorph/rules@npm:@metamorph-labs/polymorph-rules@^1.0.21
 
 - the font packages the reference app's `package.json` lists, which its system names: `@fontsource-variable/geist` and `@fontsource-variable/geist-mono`
   for `plain`;
-- `eslint@^10.8.0` and `stylelint@^17.14.1` as dev dependencies, if the app has neither;
+- `eslint@^10.8.0` and `stylelint@^17.14.1` as dev dependencies, each one the app lacks: the ESLint fragment loads `stylelint` as
+  well, so an app that lints only with ESLint needs both;
 - the parser the red rules read the framework's files with, as a dev dependency: `vue-eslint-parser@^10.4.1` for Vue,
   `svelte-eslint-parser@^1.9.0` for Svelte, `@angular-eslint/eslint-plugin-template@^22.6.0`, `@angular-eslint/template-parser@^22.6.0` for Angular, and none for
   React and Solid.

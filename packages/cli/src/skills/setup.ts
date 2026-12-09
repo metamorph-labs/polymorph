@@ -1,6 +1,7 @@
 import { FRAMEWORKS, type Registry } from '@polymorph/registry'
 
 import { DEFAULT_SYSTEM } from '../plan'
+import { movedReference } from './setup-moved'
 import { packagesReference } from './setup-packages'
 import { commands, either, skill, type SkillFile } from './facts'
 
@@ -24,6 +25,7 @@ name: the unscoped \`polymorph\` package on npm is someone else's.
 | \`@polymorph/*\` packages in \`package.json\`, often as npm aliases of \`@metamorph-labs/polymorph-*\` | Packages: the app installs the vocabulary |
 | \`polymorph.json\` with \`files\`, and member source under its \`dir\` (\`src/polymorph/\`) | Vendoring: the members are copied into the repository as source the team owns |
 | \`polymorph.json\` with \`"framework": "elements"\` | A page with no build: the elements are copied into a static directory |
+| \`polymorph.json\` with \`"moved"\` | An app moving a screen at a time, on one of the routes above: [references/moved.md](references/moved.md) |
 | An app with none of these | An existing app without polymorph: packages or vendoring, by the table below |
 | \`Package.swift\` or an Xcode project with PolymorphUI, a Gradle build with \`dev.polymorph\` or \`com.github.metamorph-labs.polymorph\`, or a \`pubspec.yaml\` that names polymorph_tokens | A native app: the \`polymorph-native\` skill |
 
@@ -83,6 +85,15 @@ The packages route installs \`@polymorph/engine\`, the framework's foundation an
 [references/packages.md](references/packages.md) has each step with the exact lines. \`init\` writes
 the same files for a new app, so an app it wrote is a working example.
 
+## An existing app, a screen at a time
+
+An app too large to move at once sets polymorph up by its route, then lists the files that have
+moved in \`"moved"\` in \`polymorph.json\`. The red rules, the lint and \`check\` hold only those
+files, and every other screen keeps its own styles until it moves.
+[references/moved.md](references/moved.md) has the procedure: the list, the old screens, the base
+styles side by side, the old shell around a moved page, one light and dark choice, and what to
+remove when the app has wholly moved.
+
 ## The agent's files
 
 ${commands(run, 'agents', 'agents --harness claude,codex', 'agents --dry-run')}
@@ -122,8 +133,9 @@ members. In a packages project, raise the ranges of the \`@polymorph/*\` aliases
 
 ${commands(run, 'check src', 'card --framework <framework>')}
 
-\`check\` runs the red rules over a directory with no lint config and exits 1 on any violation. The
-card should list the members the app uses.
+\`check\` runs the red rules over directories and files with no lint config and exits 1 on any
+violation; where \`polymorph.json\` has a moved list it reads only those files. The card should
+list the members the app uses.
 `
   return [
     {
@@ -132,13 +144,15 @@ card should list the members the app uses.
         'polymorph-setup',
         'Add the polymorph design system to a project, or set up the files a coding agent reads ' +
           'to work with it. Use when asked to start a new app with polymorph, add polymorph to an ' +
-          'existing React, Vue, Svelte, Solid or Angular app or to an HTML page, vendor polymorph ' +
-          'components into a repository, move to a newer polymorph release, or write the ' +
+          'existing React, Vue, Svelte, Solid or Angular app or to an HTML page, move an existing ' +
+          'app to polymorph a screen at a time, vendor polymorph components into a repository, ' +
+          'move to a newer polymorph release, or write the ' +
           'AGENTS.md block, skills and MCP configuration for Claude Code, Codex, Cursor or another ' +
           'agent. It tells a new app, the packages route and the vendoring route apart.',
         body,
       ),
     },
     { path: 'polymorph-setup/references/packages.md', contents: packagesReference(registry, run) },
+    { path: 'polymorph-setup/references/moved.md', contents: movedReference(registry, run) },
   ]
 }
