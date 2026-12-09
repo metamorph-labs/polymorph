@@ -1,9 +1,7 @@
 import SwiftUI
-struct ServicesRoute: View { var body: some View { EmptyView() } }
 struct DeploysRoute: View { var body: some View { EmptyView() } }
 struct IncidentsRoute: View { var body: some View { EmptyView() } }
 struct MoreRoute: View { var body: some View { EmptyView() } }
-struct ServiceScreen: View { let id: String; var body: some View { EmptyView() } }
 struct DeployRoute: View { let id: String; var body: some View { EmptyView() } }
 struct IncidentRoute: View { let id: String; var body: some View { EmptyView() } }
 struct LogsRoute: View { let initial: String; var body: some View { EmptyView() } }

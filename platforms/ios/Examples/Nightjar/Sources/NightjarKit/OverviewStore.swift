@@ -45,6 +45,25 @@ func direction(_ values: [Double]) -> String {
   return change > 0.04 ? words.rising : change < -0.04 ? words.falling : words.steady
 }
 
+/// A service's row: its health, its numbers now and its recent traffic.
+@MainActor
+func serviceRow(
+  _ service: Service, _ sample: Sample, _ health: Health, env: Env, at beat: Double,
+  store: OpsStore
+) -> ServiceRow {
+  let words = Words.shared
+  let effects = store.effects
+  let spark = Metrics.recent(beat) { Metrics.sample(service, env, $0, effects).rps }
+  return ServiceRow(
+    id: service.id, name: service.name,
+    line: words.overview.serviceLine(
+      service.team, Format.percent(sample.errorRate), Format.millis(sample.p95)),
+    meta: Format.rate(sample.rps), health: words.health(health),
+    healthy: health == .healthy, degraded: health == .degraded, down: health == .down,
+    spark: spark,
+    sparkLabel: words.overview.trendLabel(service.name, direction(spark)))
+}
+
 /// The services of an environment, each with its sample and health now, the unwell first.
 @MainActor
 func serviceHealth(_ store: OpsStore, at beat: Double) -> [(Service, Sample, Health)] {
@@ -161,17 +180,7 @@ struct OverviewRoute: View {
       traffic: traffic,
       teams: teams.map { PMChartSeries(key: $0, label: $0) },
       trafficLabel: words.overview.trafficLabel(words.windowSentence(window)),
-      services: rows.map { service, sample, health in
-        let spark = Metrics.recent(beat) { Metrics.sample(service, env, $0, effects).rps }
-        return ServiceRow(
-          id: service.id, name: service.name,
-          line: words.overview.serviceLine(
-            service.team, Format.percent(sample.errorRate), Format.millis(sample.p95)),
-          meta: Format.rate(sample.rps), health: words.health(health),
-          healthy: health == .healthy, degraded: health == .degraded, down: health == .down,
-          spark: spark,
-          sparkLabel: words.overview.trendLabel(service.name, direction(spark)))
-      },
+      services: rows.map { serviceRow($0.0, $0.1, $0.2, env: env, at: beat, store: store) },
       grid: grid,
       rollouts: rollouts,
       hasRollouts: !rollouts.isEmpty,

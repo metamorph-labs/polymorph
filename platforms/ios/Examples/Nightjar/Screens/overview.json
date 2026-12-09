@@ -25,7 +25,11 @@
     { "name": "onWindowChange", "type": "(value: string | null) => void" },
     { "name": "liveLabel", "type": "string", "doc": "Pause or resume live data." },
     { "name": "onToggleLive", "type": "() => void" },
-    { "name": "stats", "type": "StatProps[]", "doc": "Healthy services, requests, error rate, slowest p95." },
+    {
+      "name": "stats",
+      "type": "StatProps[]",
+      "doc": "Healthy services, requests, error rate, slowest p95."
+    },
     {
       "name": "traffic",
       "type": "readonly Readonly<Record<string, string | number | null>>[]",

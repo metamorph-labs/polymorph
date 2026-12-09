@@ -399,6 +399,7 @@ public struct ServiceWords: Sendable {
   }
   public let distributionNote = "A sample of the last 400 requests, drawn again every ten seconds."
   public let distributionAxis = "Latency (ms)"
+  public let requests = "Requests"
   public let time = "Time"
   public let about = "About"
   public let team = "Team"

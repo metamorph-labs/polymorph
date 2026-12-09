@@ -1,0 +1,286 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ServicesView",
+  "purpose": "Every service in the environment shown, found by a name, a team or a language and narrowed by team and health.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["SelectOptionEntry", "EmptyStateProps"],
+    "./Words": ["ServicesWords"],
+    "./OverviewStore": ["ServiceRow"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "ServicesWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "team",
+      "type": "string | null"
+    },
+    {
+      "name": "teams",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onTeamChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "health",
+      "type": "string | null"
+    },
+    {
+      "name": "healths",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onHealthChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "rows",
+      "type": "ServiceRow[]"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "onDeploy",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the screen again after it failed."
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "icon": "delivery",
+          "label": {
+            "$": "words.deploy"
+          },
+          "onClick": {
+            "$": "onDeploy"
+          }
+        }
+      },
+      "filters": {
+        "component": "Stack",
+        "props": {
+          "gap": 3
+        },
+        "children": [
+          {
+            "component": "SearchInput",
+            "props": {
+              "aria-label": {
+                "$": "words.search"
+              },
+              "placeholder": {
+                "$": "words.searchPlaceholder"
+              },
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              }
+            }
+          },
+          {
+            "component": "Inline",
+            "props": {
+              "gap": 3,
+              "align": "center",
+              "wrap": true
+            },
+            "children": [
+              {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.team"
+                  },
+                  "options": {
+                    "$": "teams"
+                  },
+                  "value": {
+                    "$": "team"
+                  },
+                  "onChange": {
+                    "$": "onTeamChange"
+                  },
+                  "placeholder": {
+                    "$": "words.anyTeam"
+                  },
+                  "emptyOption": {
+                    "$": "words.anyTeam"
+                  }
+                }
+              },
+              {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.health"
+                  },
+                  "options": {
+                    "$": "healths"
+                  },
+                  "value": {
+                    "$": "health"
+                  },
+                  "onChange": {
+                    "$": "onHealthChange"
+                  },
+                  "placeholder": {
+                    "$": "words.anyHealth"
+                  },
+                  "emptyOption": {
+                    "$": "words.anyHealth"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "words.list"
+          }
+        },
+        "children": [
+          {
+            "$each": "rows",
+            "as": "row",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "row.name"
+                },
+                "description": {
+                  "$": "row.line"
+                },
+                "meta": {
+                  "$": "row.meta"
+                },
+                "leading": [
+                  {
+                    "$when": "row.down",
+                    "cases": {
+                      "true": {
+                        "component": "Badge",
+                        "props": {
+                          "tone": "danger"
+                        },
+                        "children": [
+                          {
+                            "$": "row.health"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "$when": "row.degraded",
+                    "cases": {
+                      "true": {
+                        "component": "Badge",
+                        "props": {
+                          "tone": "warning"
+                        },
+                        "children": [
+                          {
+                            "$": "row.health"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "$when": "row.healthy",
+                    "cases": {
+                      "true": {
+                        "component": "Badge",
+                        "props": {
+                          "tone": "success"
+                        },
+                        "children": [
+                          {
+                            "$": "row.health"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "onSelect": {
+                  "$": "onOpen",
+                  "with": ["row.id"]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
