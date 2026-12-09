@@ -77,6 +77,12 @@ a rule in a layer declared later wins over one in a layer declared earlier. So:
   @layer polymorph-base;
   \`\`\`
 
+- Where an old screen sets nothing itself, the base stylesheet still decides: border-box sizing,
+  no margin on headings, paragraphs and lists, and the body's type and colours. An old screen
+  that relied on the browser's defaults, or that takes its type from \`html\` as Tailwind's reset
+  gives it, keeps them with a rule in the old global stylesheet, such as
+  \`body { font: inherit; letter-spacing: inherit; }\`.
+
 ## 4. Old rules that reach members
 
 A member draws real elements: \`<h1>\`, \`<button>\`, \`<a>\`, \`<table>\`, \`<input>\`. An old rule on a
