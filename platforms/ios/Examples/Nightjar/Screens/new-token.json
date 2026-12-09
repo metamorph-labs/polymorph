@@ -1,0 +1,233 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "NewTokenView",
+  "purpose": "The form that makes an API token: a name, its scopes and when it expires.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["ErrorSummaryError", "CheckboxGroupOption", "RadioOption"],
+    "./Words": ["AccessWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "AccessWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "hasErrors",
+      "type": "boolean"
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "onNameChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "nameError",
+      "type": "string | null"
+    },
+    {
+      "name": "scopes",
+      "type": "string[]"
+    },
+    {
+      "name": "scopeOptions",
+      "type": "CheckboxGroupOption[]"
+    },
+    {
+      "name": "onScopesChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "scopesError",
+      "type": "string | null"
+    },
+    {
+      "name": "expiry",
+      "type": "string"
+    },
+    {
+      "name": "expiries",
+      "type": "RadioOption[]"
+    },
+    {
+      "name": "onExpiryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "cancel",
+      "type": "string"
+    },
+    {
+      "name": "onCancel",
+      "type": "() => void"
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Creates the token, or shows what is missing."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "words.formTitle"
+      },
+      "description": {
+        "$": "words.formDescription"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "leadingAction": {
+        "component": "Button",
+        "props": {
+          "variant": "ghost",
+          "tone": "neutral",
+          "label": {
+            "$": "cancel"
+          },
+          "onClick": {
+            "$": "onCancel"
+          }
+        }
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "type": "submit",
+          "icon": "key",
+          "label": {
+            "$": "words.submit"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "$when": "hasErrors",
+            "cases": {
+              "true": {
+                "component": "ErrorSummary",
+                "props": {
+                  "title": {
+                    "$": "words.errorsTitle"
+                  },
+                  "errors": {
+                    "$": "errors"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.formName"
+              },
+              "id": "token-name",
+              "description": {
+                "$": "words.formNameHelp"
+              },
+              "required": true,
+              "error": {
+                "$": "nameError"
+              }
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "value": {
+                    "$": "name"
+                  },
+                  "onChange": {
+                    "$": "onNameChange"
+                  },
+                  "placeholder": {
+                    "$": "words.formNamePlaceholder"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.formScopes"
+              },
+              "id": "token-scopes",
+              "required": true,
+              "error": {
+                "$": "scopesError"
+              }
+            },
+            "children": [
+              {
+                "component": "CheckboxGroup",
+                "props": {
+                  "options": {
+                    "$": "scopeOptions"
+                  },
+                  "value": {
+                    "$": "scopes"
+                  },
+                  "onChange": {
+                    "$": "onScopesChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.formExpiry"
+              }
+            },
+            "children": [
+              {
+                "component": "RadioGroup",
+                "props": {
+                  "options": {
+                    "$": "expiries"
+                  },
+                  "value": {
+                    "$": "expiry"
+                  },
+                  "onChange": {
+                    "$": "onExpiryChange"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

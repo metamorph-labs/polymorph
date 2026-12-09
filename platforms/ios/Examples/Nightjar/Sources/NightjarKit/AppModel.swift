@@ -198,7 +198,7 @@ public final class AppModel {
   /// The rule the open form edits, or nil for a new one.
   public var editing: String?
   public var tokenName = ""
-  public var tokenScopes: [String] = ["metrics:read"]
+  public var tokenScopes: [String] = ["deploys:read"]
   public var tokenExpiry = "90"
   public var tokenTried = false
 
@@ -366,7 +366,7 @@ public final class AppModel {
 
   public func newToken() {
     tokenName = ""
-    tokenScopes = ["metrics:read"]
+    tokenScopes = ["deploys:read"]
     tokenExpiry = "90"
     tokenTried = false
     router.sheet = .newToken
