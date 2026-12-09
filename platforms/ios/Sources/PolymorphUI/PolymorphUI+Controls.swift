@@ -532,3 +532,28 @@ struct PMFieldErrorRow: View {
     .accessibilityHidden(true)
   }
 }
+
+/// A read-only field's value: selectable text the height of the field's box,
+/// published as one element named `name` over the field's hit area (the box
+/// grown to `hitTarget`), as a system text field publishes its box and not its
+/// line of text.
+struct PMReadOnlyValue: ViewModifier {
+  @Environment(\.pmTheme) private var theme
+  let name: String
+  var value: String?
+  let height: CGFloat
+
+  func body(content: Content) -> some View {
+    content
+      .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
+      .accessibilityHidden(true)
+      .overlay {
+        Color.clear
+          .frame(height: max(height, theme.defaultDensity.hitTarget))
+          .accessibilityElement()
+          .accessibilityAddTraits(.isStaticText)
+          .accessibilityLabel(Text(name))
+          .accessibilityValue(Text(value ?? ""))
+      }
+  }
+}

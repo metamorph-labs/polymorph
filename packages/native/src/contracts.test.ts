@@ -249,9 +249,7 @@ describe(`the generated contracts (${GENERATED})`, () => {
     // Content is a view builder, `children` the trailing one; an optional slot defaults to none.
     expect(file).toMatch(/extension PMStack \{[^}]*@ViewBuilder children: \(\) -> Content\n/)
     expect(file).toContain('@ViewBuilder actions: () -> ActionsContent = { EmptyView() },')
-    expect(file).toContain(
-      'actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),',
-    )
+    expect(file).toContain('actions: pmSlot(actions),')
     // Words lead, unlabelled; a paragraph takes its words as a string too.
     expect(file).toMatch(/extension PMHeading \{[^}]*public init\(\n {4}_ children: String,\n/)
     expect(file).toContain('    _ text: String,\n')

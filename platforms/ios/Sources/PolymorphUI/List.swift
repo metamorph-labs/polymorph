@@ -14,7 +14,11 @@
 // `space.1` under it, both wrapping and never clipped), then `meta` in
 // `text.xs` `text.secondary` on one line, then `trailing`. It is `space.3`
 // and `space.4` inside and at least the large control height tall. The
-// leading mark, the meta and the trailing part never shrink.
+// leading mark, the meta and the trailing part never shrink. The text asks
+// for `space.10 × 2`, never more than three fifths of the row; where the row
+// cannot hold that beside the leading mark and the meta, the meta goes to a
+// line of its own at the row's end (`list.md`, A row wraps). The trailing
+// part stays beside the row, outside the element that takes its press.
 //
 // One element takes an interactive item's press, and it covers the row up to
 // the trailing part: with an `href`, a SwiftUI `Link`, opened through the
@@ -185,10 +189,11 @@ extension PMList {
       let colors = theme.colors
       let least = interactive ? max(density.controlHeight.lg, density.hitTarget) : density.controlHeight.lg
 
-      return HStack(spacing: space.s3) {
+      return PMListItemRow(gap: space.s3, measure: space.s10 * 2) {
         if let leading = props.leading {
           leading.fixedSize()
             .environment(\.pmIconBesideText, true)
+            .layoutValue(key: PMListItemPart.self, value: .leading)
         }
         VStack(alignment: .leading, spacing: space.s1) {
           Text(props.title)
@@ -202,13 +207,12 @@ extension PMList {
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
         if let meta = props.meta {
           Text(meta)
             .pmTextStyle(theme.text.xs)
             .foregroundStyle(colors.textSecondary.color)
             .lineLimit(1)
-            .fixedSize()
+            .layoutValue(key: PMListItemPart.self, value: .meta)
         }
       }
       .padding(.vertical, space.s3)
@@ -223,6 +227,110 @@ extension PMList {
       if interactive { found["interactive"] = "true" }
       if current { found["current"] = "true" }
       return found
+    }
+  }
+}
+
+/// Which part of an item's row a child is; the text column is the default.
+enum PMListItemPart: LayoutValueKey {
+  static let defaultValue = Kind.text
+
+  enum Kind {
+    case leading, text, meta
+  }
+}
+
+/// An item's row (`list.md`, A row wraps): the leading mark, the text column
+/// and the meta, `gap` apart and centred on one line. The text asks for
+/// `measure`, never more than three fifths of the row. Where the row holds it
+/// beside the leading mark and the meta, the meta stands at the row's end and
+/// the text takes what is left. Where it does not, as at the largest text
+/// sizes, the meta goes to a line of its own at the row's end, `gap` under the
+/// first, and the text takes the whole first line beside the leading mark, so
+/// a title never breaks inside a word to make room for the meta. The leading
+/// mark never shrinks; a meta wider than the row ends in an ellipsis.
+struct PMListItemRow: Layout {
+  let gap: CGFloat
+  let measure: CGFloat
+
+  private struct Arrangement {
+    var leading: (index: Int, size: CGSize)?
+    var text: (index: Int, size: CGSize)?
+    var meta: (index: Int, size: CGSize)?
+    var wrapped = false
+    var width: CGFloat = 0
+    var firstLine: CGFloat = 0
+    var height: CGFloat = 0
+  }
+
+  private func arrange(_ subviews: Subviews, width offered: CGFloat?) -> Arrangement {
+    var found = Arrangement()
+    var textIndex: Int?
+    var metaIndex: Int?
+    for index in subviews.indices {
+      switch subviews[index][PMListItemPart.self] {
+      case .leading: found.leading = (index, subviews[index].sizeThatFits(.unspecified))
+      case .text: textIndex = index
+      case .meta: metaIndex = index
+      }
+    }
+    let lead = found.leading.map { $0.size.width + gap } ?? 0
+    let metaIdeal = metaIndex.map { subviews[$0].sizeThatFits(.unspecified) }
+    let textIdeal = textIndex.map { subviews[$0].sizeThatFits(.unspecified) } ?? .zero
+    let end = metaIdeal.map { $0.width + gap } ?? 0
+    let width = offered ?? (lead + textIdeal.width + end)
+    found.width = width
+    found.wrapped = metaIdeal != nil && lead + min(measure, width * 0.6) + end > width
+    let textWidth = max(0, width - lead - (found.wrapped ? 0 : end))
+    if let textIndex {
+      found.text = (
+        textIndex, subviews[textIndex].sizeThatFits(ProposedViewSize(width: textWidth, height: nil))
+      )
+    }
+    if let metaIndex, let metaIdeal {
+      let across = min(metaIdeal.width, width)
+      found.meta = (
+        metaIndex, subviews[metaIndex].sizeThatFits(ProposedViewSize(width: across, height: nil))
+      )
+    }
+    let onFirst = [
+      found.leading?.size.height, found.text?.size.height,
+      found.wrapped ? nil : found.meta?.size.height,
+    ]
+    found.firstLine = onFirst.compactMap { $0 }.max() ?? 0
+    found.height = found.firstLine + (found.wrapped ? gap + (found.meta?.size.height ?? 0) : 0)
+    return found
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let found = arrange(subviews, width: proposal.width.flatMap { $0.isFinite ? $0 : nil })
+    return CGSize(width: found.width, height: found.height)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    let found = arrange(subviews, width: bounds.width)
+    // The row's lines are centred in the box, which a minimum height can make taller.
+    let top = bounds.minY + max(0, (bounds.height - found.height) / 2)
+    func place(
+      _ part: (index: Int, size: CGSize)?, x: CGFloat, line: CGFloat, lineHeight: CGFloat
+    ) {
+      guard let part else { return }
+      subviews[part.index].place(
+        at: CGPoint(x: x, y: line + (lineHeight - part.size.height) / 2), anchor: .topLeading,
+        proposal: ProposedViewSize(part.size))
+    }
+    place(found.leading, x: bounds.minX, line: top, lineHeight: found.firstLine)
+    let textX = bounds.minX + (found.leading.map { $0.size.width + gap } ?? 0)
+    place(found.text, x: textX, line: top, lineHeight: found.firstLine)
+    if let meta = found.meta {
+      let x = max(bounds.minX, bounds.maxX - meta.size.width)
+      if found.wrapped {
+        place(meta, x: x, line: top + found.firstLine + gap, lineHeight: meta.size.height)
+      } else {
+        place(meta, x: x, line: top, lineHeight: found.firstLine)
+      }
     }
   }
 }

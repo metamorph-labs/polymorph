@@ -1341,6 +1341,104 @@
       XCTAssertGreaterThan(end.maxX, 390 / 2, "the actions are not at the row's end")
     }
 
+    /// An Inline at its own width (a PageHeader's actions beside the title)
+    /// gives each child its own width: a Select and a Button keep their
+    /// labels whole, as each does alone.
+    func testAnInlineAtItsOwnWidthGivesEachChildItsOwnWidth() throws {
+      func select(_ name: String, _ label: String) -> some View {
+        PMSelect(
+          props: PMSelectProps(
+            options: [.option(PMSelectOption(value: "a", label: label))], size: .sm,
+            defaultValue: "a", ariaLabel: name))
+      }
+      let pause = PMButton(
+        props: PMButtonProps(label: "Pause live updates", appearance: .outlineNeutral, size: .sm))
+      func widths(_ view: some View) throws -> [CGFloat] {
+        let scene = Scene(view.fixedSize(), size: CGSize(width: 800, height: 200))
+        defer { scene.close() }
+        return try ["Environment", "Window", "Pause live updates"].compactMap { name in
+          scene.element(named: name).map(frame)?.width
+        }
+      }
+      let together = try widths(
+        PMInline(
+          props: PMInlineProps(
+            gap: .s3,
+            children: AnyView(
+              Group {
+                select("Environment", "Production")
+                select("Window", "1 hour")
+                pause
+              }))))
+      let alone = try widths(
+        HStack(spacing: 40) {
+          select("Environment", "Production").fixedSize()
+          select("Window", "1 hour").fixedSize()
+          pause.fixedSize()
+        })
+      XCTAssertEqual(together.count, 3)
+      for (shared, own) in zip(together, alone) {
+        XCTAssertEqual(shared, own, accuracy: 0.5, "a child is squeezed below its own width")
+      }
+    }
+
+    /// A List item's row (`list.md`, A row wraps): the meta stands at the
+    /// row's end beside the text while the row holds the text's measure
+    /// beside it, and goes to a line of its own under the text, at the end,
+    /// where it does not, so the title keeps the whole first line.
+    func testAListItemsMetaGoesUnderTheTextWhereTheRowCannotHoldBoth() throws {
+      func frames(width: CGFloat) throws -> (title: CGRect, meta: CGRect) {
+        let scene = Scene(
+          PMListItemRow(gap: 12, measure: 160) {
+            Text(verbatim: "Ramana Iyer")
+            Text(verbatim: "Wrote in 12 pages").lineLimit(1)
+              .layoutValue(key: PMListItemPart.self, value: .meta)
+          }
+          .frame(width: width),
+          size: CGSize(width: width, height: 200))
+        defer { scene.close() }
+        return (
+          try XCTUnwrap(scene.element(named: "Ramana Iyer").map(frame)),
+          try XCTUnwrap(scene.element(named: "Wrote in 12 pages").map(frame))
+        )
+      }
+      let wide = try frames(width: 400)
+      XCTAssertEqual(wide.title.midY, wide.meta.midY, accuracy: 1, "the meta left the title's line")
+      XCTAssertEqual(wide.meta.maxX, 400, accuracy: 1, "the meta is not at the row's end")
+
+      let narrow = try frames(width: 200)
+      // AppKit's window coordinates grow upwards.
+      XCTAssertLessThanOrEqual(narrow.meta.maxY, narrow.title.minY + 0.5, "the meta is beside the title")
+      XCTAssertEqual(narrow.meta.maxX, 200, accuracy: 1, "the meta is not at the row's end")
+      XCTAssertEqual(narrow.title.height, wide.title.height, accuracy: 0.5, "the title broke")
+    }
+
+    /// EmptyState's two actions (`empty-state.md`) sit on one line while both
+    /// fit, and the second goes under the first, whole, where they do not.
+    func testAnEmptyStatesActionsWrapWhereTheyDoNotFit() throws {
+      func frames(width: CGFloat) throws -> (CGRect, CGRect) {
+        let scene = Scene(
+          PMEmptyState(
+            props: PMEmptyStateProps(
+              title: "No pages yet",
+              action: AnyView(PMButton(props: PMButtonProps(label: "Write the first page"))),
+              secondaryAction: AnyView(
+                PMButton(props: PMButtonProps(label: "Import pages", appearance: .ghostNeutral))))),
+          size: CGSize(width: width, height: 400))
+        defer { scene.close() }
+        let first = try XCTUnwrap(scene.element(role: .button, named: "Write the first page").map(frame))
+        let second = try XCTUnwrap(scene.element(role: .button, named: "Import pages").map(frame))
+        return (first, second)
+      }
+      let (first, second) = try frames(width: 600)
+      XCTAssertEqual(first.midY, second.midY, accuracy: 1, "one line while both fit")
+      let (wide, under) = try frames(width: 240)
+      // AppKit's window coordinates grow upwards.
+      XCTAssertLessThanOrEqual(under.maxY, wide.minY + 0.5, "the second action is not under the first")
+      XCTAssertEqual(wide.width, first.width, accuracy: 0.5, "the first action is cut")
+      XCTAssertEqual(under.width, second.width, accuracy: 0.5, "the second action is cut")
+    }
+
     /// A `submit` Button with an `onClick` runs it and then submits its form,
     /// once each, as the web's submit button runs its click handler before the
     /// form submits (`button.md`).
@@ -1830,6 +1928,36 @@
     private func settles(_ scene: Scene, _ condition: () -> Bool) -> Bool {
       for _ in 0..<20 where !condition() { scene.settle() }
       return condition()
+    }
+
+    /// While a sheet a member presents is up, the toast is drawn in it, over
+    /// the sheet (`toast.md`), and not under it; a press there dismisses the
+    /// toast once, and when the sheet closes nothing is drawn again.
+    func testAToastIsDrawnOverTheSheetAMemberPresents() throws {
+      var dismissed = 0
+      let screen = Scene(
+        PMToast(
+          props: PMToastProps(
+            title: "Comment added", durationMs: .infinity, onDismiss: { dismissed += 1 })))
+      defer { screen.close() }
+      XCTAssertNotNil(screen.element(named: "Comment added"), "the toast is not drawn")
+
+      // A member's sheet is a view in a window of its own, as a sheet is.
+      let presenter = ToastOwner()
+      let sheet = Scene(SheetLayer(owner: presenter))
+      defer { sheet.close() }
+      screen.settle()
+      XCTAssertNotNil(sheet.element(named: "Comment added"), "the sheet does not draw the toast")
+      XCTAssertNil(screen.element(named: "Comment added"), "the toast is drawn under the sheet")
+
+      press(try XCTUnwrap(sheet.element(role: .button, named: PMStrings.dismiss)))
+      screen.settle()
+      XCTAssertEqual(dismissed, 1, "the dismissal is not reported once")
+      presenter.shown = false
+      sheet.settle()
+      screen.settle()
+      XCTAssertTrue(PMToastLayers.shared.sheets.isEmpty, "the closed sheet's layer stays")
+      XCTAssertNil(screen.element(named: "Comment added"), "a dismissed toast is drawn again")
     }
 
     func testAToastReportsItsDismissalOnceAndItsRemovalNever() throws {
@@ -3199,7 +3327,16 @@
         settle()
       }
 
-      func close() { window.close() }
+      /// Closes the window and takes down what it presents, as an app's
+      /// window going away does, so a member's sheet disappears with it.
+      func close() {
+        if let sheet = window.attachedSheet {
+          window.endSheet(sheet)
+          sheet.close()
+        }
+        window.close()
+        window.contentView = nil
+      }
 
       /// A few turns of the run loop, in which SwiftUI lays out, publishes its
       /// accessibility nodes, runs its tasks and moves focus.
@@ -3375,6 +3512,17 @@
     @Published var generation = 0
     @Published var shown = true
     var reported: [Int] = []
+  }
+
+  /// A sheet's content while `owner.shown`, as a member presents it.
+  private struct SheetLayer: View {
+    @ObservedObject var owner: ToastOwner
+
+    var body: some View {
+      if owner.shown {
+        Color.clear.frame(width: 360, height: 400).pmToastLayer()
+      }
+    }
   }
 
   /// The owner's toast, with a time shorter than the tests wait.

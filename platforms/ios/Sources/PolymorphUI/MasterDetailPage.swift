@@ -68,11 +68,19 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
       let width = min(proxy.size.width, maxWidth)
       let single = width < PMRecipe.masterDetailOnePaneBelow
       let stepped = PMPageColumn.isNarrow(width)
+      let inset = stepped ? space.s6 : space.s7
+      // The column inside the insets. The header and the panes are given its
+      // width exactly, so content wider than the column (a row that cannot
+      // shrink at the largest text sizes) runs past the pane's end and never
+      // widens the page, which would push the title off the leading edge.
+      let column = max(0, width - inset * 2)
       VStack(alignment: .leading, spacing: space.s5) {
         PMPageHeader(
           props: PMPageHeaderProps(
             title: props.title, backLabel: props.pageBackLabel, onBack: props.onPageBack,
-            description: props.description, actions: props.actions))
+            description: props.description, actions: props.actions)
+        )
+        .frame(width: column, alignment: .leading)
         Group {
           if single {
             pane
@@ -80,9 +88,10 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
             split
           }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(width: column, alignment: .topLeading)
+        .frame(maxHeight: .infinity, alignment: .topLeading)
       }
-      .padding(.horizontal, stepped ? space.s6 : space.s7)
+      .padding(.horizontal, inset)
       .padding(.vertical, stepped ? space.s5 : space.s6)
       .frame(width: width, height: proxy.size.height, alignment: .top)
       .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
@@ -142,7 +151,7 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
           PMPageBack(label: props.backLabel, onBack: props.onBack)
             .modifier(PMMasterDetailSpoken(spoken: $backSpoken))
             .padding(.bottom, theme.defaultDensity.space.s3)
-          scrolling(detail)
+          scrolling(detail, viewport: true)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(theme.colors.bgApp.color)
@@ -176,7 +185,7 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
   @ViewBuilder
   private var detailPane: some View {
     if let detail = props.detail {
-      scrolling(detail)
+      scrolling(detail, viewport: true)
     } else {
       PMEmptyState(props: props.emptyState)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -187,13 +196,23 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
   /// refresh, or at rest where the harness draws no scroll view: from its
   /// top, cut at the pane's end, as the scroll view shows it before it
   /// scrolls.
+  ///
+  /// The detail's scroll view gives a member in it that fills its box, a
+  /// LogView, its own height (`pmScrollViewport`), as the web's detail gives
+  /// a child its block size, so the log scrolls itself and opens at its end.
   @ViewBuilder
-  private func scrolling(_ content: PMContent) -> some View {
+  private func scrolling(_ content: PMContent, viewport: Bool = false) -> some View {
     let column = VStack(alignment: .leading, spacing: 0) { content }
       .frame(maxWidth: .infinity, alignment: .topLeading)
     if scrolls {
-      ScrollView { column.pmPageScrollContent() }
+      GeometryReader { proxy in
+        ScrollView {
+          column
+            .environment(\.pmScrollViewport, viewport ? proxy.size.height : nil)
+            .pmPageScrollContent()
+        }
         .modifier(PMPageRefreshable(refresh: refresh))
+      }
     } else {
       column
         .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)

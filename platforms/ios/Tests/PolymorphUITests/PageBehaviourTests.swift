@@ -84,6 +84,72 @@
       XCTAssertNil(wide.element(role: .button, named: "All tickets"), "the split draws a way back")
     }
 
+    /// On a phone the detail scrolls, and it gives a LogView in it the
+    /// detail's height (`log-view.md`), so the log is a box that scrolls
+    /// itself rather than growing with its lines.
+    func testANarrowPagesLogDetailTakesTheDetailsHeight() throws {
+      let lines = (0..<300).map { PMLogLine(id: "\($0)", text: "Line \($0)") }
+      let scene = Scene(
+        PMMasterDetailPage(
+          props: PMMasterDetailPageProps(
+            loadStatus: .ready, title: "Logs", list: AnyView(Text(verbatim: "Streams")),
+            listLabel: "Streams", emptyState: PMEmptyStateProps(title: "Nothing picked"),
+            backLabel: "All streams", onBack: {},
+            detail: AnyView(PMLogView(props: PMLogViewProps(label: "api", lines: lines))))),
+        size: CGSize(width: 360, height: 600))
+      defer { scene.close() }
+      let log = try XCTUnwrap(scene.element(named: "api").map(frame))
+      XCTAssertGreaterThan(log.height, 200, "the log has no height")
+      XCTAssertLessThan(log.height, 600, "the log grows with its lines")
+    }
+
+    /// A list wider than the page column does not widen the page: the title
+    /// keeps the column's leading inset.
+    func testAListWiderThanTheColumnLeavesTheTitleInPlace() throws {
+      let scene = Scene(
+        PMMasterDetailPage(
+          props: PMMasterDetailPageProps(
+            loadStatus: .ready, title: "History",
+            list: AnyView(Color.clear.frame(width: 600, height: 40)), listLabel: "Changes",
+            emptyState: PMEmptyStateProps(title: "Nothing picked"), backLabel: "All changes",
+            onBack: {})),
+        size: CGSize(width: 360, height: 600))
+      defer { scene.close() }
+      let title = try XCTUnwrap(scene.element(named: "History").map(frame))
+      let inset = PMTheme.default.defaultDensity.space.s6
+      XCTAssertEqual(title.minX - scene.window.frame.minX, inset, accuracy: 1, "the title moved")
+    }
+
+    /// A detail written `if let x { … }` in the view-builder initialiser is
+    /// absent while `x` is, so a phone draws the list alone and no way back,
+    /// as with the detail left out; with `x` set the detail is drawn alone.
+    func testADetailWrittenAsAnIfIsAbsentWhileItsConditionIsFalse() throws {
+      func page(_ picked: String?) -> some View {
+        PMMasterDetailPage(
+          loadStatus: .ready, title: "Support",
+          list: { Text(verbatim: "Login loop") }, listLabel: "Tickets",
+          emptyState: PMEmptyStateProps(title: "No ticket selected"),
+          backLabel: "All tickets", onBack: {},
+          detail: {
+            if let picked { Text(verbatim: picked) }
+          })
+      }
+      let none = Scene(page(nil), size: CGSize(width: 360, height: 600))
+      defer { none.close() }
+      XCTAssertEqual(layout(none)["pane"], "list")
+      XCTAssertNil(none.element(role: .button, named: "All tickets"), "a way back over no detail")
+
+      let picked = Scene(page("Refund for a duplicate charge"), size: CGSize(width: 360, height: 600))
+      defer { picked.close() }
+      XCTAssertEqual(layout(picked)["pane"], "detail")
+
+      // Every optional slot of a generated initialiser reads its builder the same way.
+      XCTAssertNil(pmSlot { EmptyView() })
+      XCTAssertNil(pmSlot { () -> Text? in nil })
+      XCTAssertNotNil(pmSlot { () -> Text? in Text(verbatim: "Shown") })
+      XCTAssertNotNil(pmSlot { Text(verbatim: "Shown") })
+    }
+
     /// DetailPage draws its back Button only with `backLabel` and `onBack`; a
     /// page pushed onto a navigation stack takes neither, because the bar
     /// draws the system's Back, and then the page draws no second one
@@ -572,6 +638,11 @@
     private func press(_ element: NSObject) {
       _ = element.perform(NSSelectorFromString("accessibilityPerformPress"))
       RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+    }
+
+    /// An element's frame, in screen coordinates.
+    private func frame(_ element: NSObject) -> CGRect {
+      (element.value(forKey: "accessibilityFrame") as? NSValue)?.rectValue ?? .zero
     }
 
     /// An attribute by its accessor's name. SwiftUI's nodes implement the

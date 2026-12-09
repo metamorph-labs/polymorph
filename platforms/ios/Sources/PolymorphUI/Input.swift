@@ -150,9 +150,10 @@ struct PMInputCore: View {
       Text(value)
         .lineLimit(1)
         .textSelection(.enabled)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityLabel(Text(name ?? value))
-        .accessibilityValue(Text(value))
+        .modifier(
+          PMReadOnlyValue(
+            name: name ?? value, value: value,
+            height: PMControlMetrics(props.size ?? .md, theme).height))
         .pmFieldHint(invalid: invalid, field?.hint)
     } else {
       // A prompt is always given, so the field's name is never drawn as one.

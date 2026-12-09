@@ -1019,9 +1019,10 @@ const isWords = (param: ShapeParam) =>
  * One view initialiser for a shape: the shape's parameters, a `String`
  * `children` first and unlabelled, every content slot a view builder, and
  * `children` the trailing one. A slot the props hold as optional defaults to
- * an empty builder, which hands the props `nil`. `words` gives a content
- * `children` as a string instead, drawn as `Text(verbatim:)`, and `bare`
- * leaves an optional content `children` out.
+ * an empty builder, and `pmSlot` hands the props `nil` for a builder that
+ * draws nothing: the empty one, or an `if` that is false (`if let x { … }`).
+ * `words` gives a content `children` as a string instead, drawn as
+ * `Text(verbatim:)`, and `bare` leaves an optional content `children` out.
  */
 function viewInitSource(
   struct: StructModel,
@@ -1053,11 +1054,7 @@ function viewInitSource(
       generics.push(`${generic}: View`)
       const optional = param.optional && param.field.name !== 'children'
       params.push(`@ViewBuilder ${name}: () -> ${generic}${optional ? ' = { EmptyView() }' : ''}`)
-      args.push(
-        optional
-          ? `${label}: ${generic}.self == EmptyView.self ? nil : AnyView(${name}())`
-          : `${label}: AnyView(${name}())`,
-      )
+      args.push(optional ? `${label}: pmSlot(${name})` : `${label}: AnyView(${name}())`)
       continue
     }
     const type = param.isFunction ? `@escaping ${param.type}` : param.type

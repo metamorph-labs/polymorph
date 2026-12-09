@@ -27,6 +27,34 @@ import SwiftUI
 /// A renderable child: what the web types as `ReactNode` or an element.
 public typealias PMContent = AnyView
 
+/// A view that may draw nothing: the empty view, and an `if` with no `else`
+/// whose condition is false, which a view builder makes an `Optional`.
+protocol PMAbsentContent {
+  var pmIsAbsent: Bool { get }
+}
+
+extension EmptyView: PMAbsentContent {
+  var pmIsAbsent: Bool { true }
+}
+
+extension Optional: PMAbsentContent where Wrapped: View {
+  var pmIsAbsent: Bool {
+    switch self {
+    case .none: true
+    case .some(let content): (content as? PMAbsentContent)?.pmIsAbsent ?? false
+    }
+  }
+}
+
+/// An optional slot from a view builder, as the generated initialisers take
+/// it (`Members.swift`): `nil` when the builder draws nothing, so a slot
+/// written `if let x { … }` is absent while `x` is, as an omitted one is.
+func pmSlot<Content: View>(_ build: () -> Content) -> PMContent? {
+  let content = build()
+  if let absent = content as? PMAbsentContent, absent.pmIsAbsent { return nil }
+  return AnyView(content)
+}
+
 // MARK: - Held values
 
 /// Who holds a member's controlled value that may be empty, as Select's `value`: the app, which
@@ -1677,11 +1705,7 @@ struct PMFigure: View {
     let steps = Self.steps(ladder)
     ViewThatFits(in: .horizontal) {
       ForEach(Array(steps.dropLast().enumerated()), id: \.offset) { _, step in
-        Text(verbatim: text)
-          .pmTextStyle(step)
-          .pmTabularFigures(tabular)
-          .lineLimit(1)
-          .fixedSize(horizontal: true, vertical: false)
+        Self.step(text, step, tabular: tabular)
       }
       if let last = steps.last {
         Text(verbatim: text)
@@ -1692,6 +1716,15 @@ struct PMFigure: View {
           .frame(minHeight: lineBox)
       }
     }
+  }
+
+  /// `text` at one of the ladder's steps (`steps`), on one line at its own width.
+  static func step(_ text: String, _ step: PMTextStyle, tabular: Bool) -> some View {
+    Text(verbatim: text)
+      .pmTextStyle(step)
+      .pmTabularFigures(tabular)
+      .lineLimit(1)
+      .fixedSize(horizontal: true, vertical: false)
   }
 
   /// The ladder's steps as drawn: each one's size and tracking, in the first

@@ -19,7 +19,8 @@
 // number, sitting on the value's baseline; the row's two ends hold the two, so
 // the number comes first and the spark never squashes. `sparkLabel` names it
 // from the stat's label, "Revenue, recent trend" by default, and it reads as
-// part of the one statement.
+// part of the one statement. When the value does not fit beside the spark
+// even at `text.lg`, the spark gives way and is not drawn, as on the web.
 //
 // The value is a figure (`PMFigure`): one line that never breaks inside
 // itself, at the first of `text.3xl`, `text.2xl`, `text.xl` and `text.lg` at
@@ -87,38 +88,22 @@ public struct PMStat: PMStatRendering {
         }
       }
 
-      HStack(alignment: .firstTextBaseline, spacing: space.s3) {
-        if loading {
+      if loading {
+        HStack(alignment: .firstTextBaseline, spacing: space.s3) {
           // The value's line box, and the one placeholder VoiceOver reads.
           PMSkeleton(
             props: PMSkeletonProps(
               textStep: .textStep3xl, width: .width10,
               label: props.loadingLabel ?? PMStrings.loading))
-        } else {
-          // A figure: one line, stepped down the ladder to fit (`stat.md`, The value's fit).
-          PMFigure(
-            text: props.value,
-            ladder: [theme.text.text3xl, theme.text.text2xl, theme.text.xl, theme.text.lg],
-            tabular: numeric && theme.numeric.tabular
-          )
-          .foregroundStyle(colors.textPrimary.color)
-          .layoutPriority(1)
-        }
-        if let spark = props.spark {
-          Spacer(minLength: 0)
-          if loading {
+          if props.spark != nil {
+            Spacer(minLength: 0)
             // Shorter than the value's line box, so the row keeps its height.
             PMSkeleton(props: PMSkeletonProps(shape: .rect, width: .width9, size: .s6))
               .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
-          } else {
-            PMSparkline(
-              props: PMSparklineProps(
-                data: spark,
-                label: props.sparkLabel?(props.label) ?? PMSpecDefault.sparkLabel(props.label)))
-            .fixedSize()
-            .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
           }
         }
+      } else {
+        valueRow(numeric: numeric)
       }
 
       if props.delta != nil, loading {
@@ -176,6 +161,40 @@ public struct PMStat: PMStatRendering {
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .combine)
     .pmMember("Stat", attributes(positive: positive, loading: loading))
+  }
+
+  /// The value, and the spark at the row's end (`stat.md`, The value's fit):
+  /// the value at the first step of its ladder at which it fits beside the
+  /// spark; when even `text.lg` does not, the spark gives way and the value
+  /// takes the first step at which it fits the whole row, and `text.lg`
+  /// scaled down to the row when none does.
+  @ViewBuilder
+  private func valueRow(numeric: Bool) -> some View {
+    let ladder = [theme.text.text3xl, theme.text.text2xl, theme.text.xl, theme.text.lg]
+    let tabular = numeric && theme.numeric.tabular
+    let alone = PMFigure(text: props.value, ladder: ladder, tabular: tabular)
+      .foregroundStyle(theme.colors.textPrimary.color)
+    if let spark = props.spark {
+      ViewThatFits(in: .horizontal) {
+        ForEach(Array(PMFigure.steps(ladder).enumerated()), id: \.offset) { _, step in
+          HStack(alignment: .firstTextBaseline, spacing: theme.defaultDensity.space.s3) {
+            PMFigure.step(props.value, step, tabular: tabular)
+              .foregroundStyle(theme.colors.textPrimary.color)
+            Spacer(minLength: 0)
+            PMSparkline(
+              props: PMSparklineProps(
+                data: spark,
+                label: props.sparkLabel?(props.label) ?? PMSpecDefault.sparkLabel(props.label)))
+            .fixedSize()
+            .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+          }
+        }
+        // The spark gives way: the delta or the trend chip says the movement in words.
+        alone
+      }
+    } else {
+      alone
+    }
   }
 
   /// The delta's spoken sentence: the app's, from `deltaLabel`, or the string

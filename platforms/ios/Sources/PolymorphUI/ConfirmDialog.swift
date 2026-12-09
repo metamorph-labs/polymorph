@@ -92,6 +92,7 @@ public struct PMConfirmDialog: PMConfirmDialogRendering {
               contentHeight = $0
             }
           }
+          .pmToastLayer()
           .modifier(PMSheetWidth(width: PMDialog.width(.sm, theme)))
           .presentationDetents([.custom(PMContentSheetDetent.self)])
           .presentationBackground(theme.colors.bgOverlay.color)

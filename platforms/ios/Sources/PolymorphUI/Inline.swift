@@ -5,7 +5,8 @@
 // further lines, and the gap between lines equals the gap between children.
 //
 // A custom `Layout` places the children. Without `wrap` it shares the width as
-// an `HStack` does (the least flexible child is offered its share first), and
+// an `HStack` does (the least flexible child is offered its share first, and
+// no child less than its own width while the row holds them all at theirs), and
 // `justify` spreads what is left; with `wrap` each child keeps its own width
 // and a line ends where the next child would not fit. A row whose children
 // cannot shrink to its width, as at the largest text sizes, wraps as a `wrap`
@@ -163,8 +164,17 @@ struct PMInlineLayout: Layout {
     var remaining = width - gap * CGFloat(max(0, subviews.count - 1))
     var sizes = [CGSize](repeating: .zero, count: subviews.count)
     let order = subviews.indices.sorted { flexibility[$0] < flexibility[$1] }
+    // Where the line holds every child at its own width, no child is offered
+    // less than its own: an equal share would cut a long label beside a
+    // short one, at the very width the row measured as its own.
+    let ideals = subviews.indices.map { subviews[$0].sizeThatFits(.unspecified).width }
+    let roomy = ideals.reduce(0, +) <= remaining + PMGeometry.layoutTolerance
     for (position, index) in order.enumerated() {
-      let share = max(0, remaining / CGFloat(order.count - position))
+      var share = max(0, remaining / CGFloat(order.count - position))
+      if roomy {
+        let rest = order[(position + 1)...].map { ideals[$0] }.reduce(0, +)
+        share = min(max(share, ideals[index]), max(0, remaining - rest))
+      }
       let size = subviews[index].sizeThatFits(ProposedViewSize(width: share, height: nil))
       sizes[index] = size
       remaining -= size.width
