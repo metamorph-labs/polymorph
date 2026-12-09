@@ -1,0 +1,221 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ProjectsView",
+  "purpose": "Every project as a card: what it is, who leads it and how much of it is done, with the way to the team and the cycles.",
+  "platform": "ios",
+  "types": {
+    "./projects": ["ProjectRow"],
+    "@polymorph/react-ui": ["EmptyStateProps"]
+  },
+  "inputs": [
+    {
+      "name": "projects",
+      "type": "ProjectRow[]",
+      "doc": "Every project, with its lead and how far along it is."
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string, href: string) => void",
+      "doc": "Opens the project with this id."
+    },
+    {
+      "name": "onTeam",
+      "type": "() => void",
+      "doc": "Opens the team."
+    },
+    {
+      "name": "onCycles",
+      "type": "() => void",
+      "doc": "Opens the cycles."
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": "Projects",
+      "description": "What Fernhill is building.",
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "body": "bare",
+      "actions": {
+        "component": "Inline",
+        "props": {
+          "gap": 3,
+          "wrap": true
+        },
+        "children": [
+          {
+            "component": "Button",
+            "props": {
+              "variant": "outline",
+              "tone": "neutral",
+              "icon": "calendar",
+              "label": "Cycles",
+              "onClick": {
+                "$": "onCycles"
+              }
+            }
+          },
+          {
+            "component": "Button",
+            "props": {
+              "variant": "outline",
+              "tone": "neutral",
+              "icon": "team",
+              "label": "Team",
+              "onClick": {
+                "$": "onTeam"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "$each": "projects",
+            "as": "project",
+            "key": "id",
+            "element": {
+              "component": "Card",
+              "props": {
+                "href": {
+                  "$": "project.href"
+                },
+                "label": {
+                  "$": "project.name"
+                },
+                "onNavigate": {
+                  "$": "onOpen",
+                  "with": ["project.id"]
+                }
+              },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": 3
+                  },
+                  "children": [
+                    {
+                      "component": "Inline",
+                      "props": {
+                        "gap": 3,
+                        "align": "center",
+                        "justify": "between",
+                        "wrap": true
+                      },
+                      "children": [
+                        {
+                          "component": "Heading",
+                          "props": {
+                            "level": 3
+                          },
+                          "children": [
+                            {
+                              "$": "project.name"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Badge",
+                          "props": {
+                            "variant": "outline",
+                            "tone": "neutral"
+                          },
+                          "children": [
+                            {
+                              "$": "project.key"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {
+                        "size": "sm",
+                        "tone": "secondary"
+                      },
+                      "children": [
+                        {
+                          "$": "project.summary"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {
+                        "size": "sm"
+                      },
+                      "children": [
+                        {
+                          "$": "project.lead"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Progress",
+                      "props": {
+                        "label": {
+                          "$": "project.progressLabel"
+                        },
+                        "value": {
+                          "$": "project.progress"
+                        }
+                      }
+                    },
+                    {
+                      "component": "Text",
+                      "props": {
+                        "size": "sm",
+                        "tone": "secondary"
+                      },
+                      "children": [
+                        {
+                          "$": "project.counts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,665 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "IssuesView",
+  "purpose": "Every issue: search, filters in a sheet, a saved view, the list with its sort, selection and bulk changes, and its pages.",
+  "platform": "ios",
+  "types": {
+    "./issue-rows": ["IssueRow"],
+    "@polymorph/react-ui": [
+      "DataTableColumn",
+      "DataTableSort",
+      "EmptyStateProps",
+      "FilterBarMessages",
+      "FilterResultCount",
+      "MenuEntry",
+      "SelectOption",
+      "SelectOptionGroup"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "Which project the list shows, or every project."
+    },
+    {
+      "name": "viewLabel",
+      "type": "string",
+      "doc": "The View menu's words: the saved view shown, or View."
+    },
+    {
+      "name": "viewEntries",
+      "type": "MenuEntry[]",
+      "doc": "The saved views to apply, then save, update, rename and delete."
+    },
+    {
+      "name": "onNewIssue",
+      "type": "() => void"
+    },
+    {
+      "name": "newIssueEntries",
+      "type": "MenuEntry[]"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "isFiltered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClearFilters",
+      "type": "() => void"
+    },
+    {
+      "name": "resultCount",
+      "type": "FilterResultCount"
+    },
+    {
+      "name": "filterMessages",
+      "type": "FilterBarMessages",
+      "doc": "The count's and the fold's words."
+    },
+    {
+      "name": "project",
+      "type": "string | null"
+    },
+    {
+      "name": "projectOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onProjectChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "status",
+      "type": "string | null"
+    },
+    {
+      "name": "statusOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onStatusChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "priority",
+      "type": "string | null"
+    },
+    {
+      "name": "priorityOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onPriorityChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "assignee",
+      "type": "string | null"
+    },
+    {
+      "name": "assigneeOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onAssigneeChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "label",
+      "type": "string | null"
+    },
+    {
+      "name": "labelOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onLabelChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "cycle",
+      "type": "string | null"
+    },
+    {
+      "name": "cycleOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onCycleChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "due",
+      "type": "string | null"
+    },
+    {
+      "name": "dueOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onDueChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "rows",
+      "type": "IssueRow[]",
+      "doc": "The page of issues shown, filtered and sorted."
+    },
+    {
+      "name": "columns",
+      "type": "DataTableColumn<IssueRow>[]"
+    },
+    {
+      "name": "sort",
+      "type": "DataTableSort"
+    },
+    {
+      "name": "onSortChange",
+      "type": "(sort: DataTableSort) => void"
+    },
+    {
+      "name": "selection",
+      "type": "ReadonlySet<string>",
+      "doc": "The keys of the issues ticked."
+    },
+    {
+      "name": "onSelectionChange",
+      "type": "(selection: ReadonlySet<string>) => void"
+    },
+    {
+      "name": "getRowId",
+      "type": "(row: IssueRow) => string"
+    },
+    {
+      "name": "getRowName",
+      "type": "(row: IssueRow) => string"
+    },
+    {
+      "name": "getRowLabel",
+      "type": "(row: IssueRow) => string"
+    },
+    {
+      "name": "onOpenIssue",
+      "type": "(row: IssueRow) => void"
+    },
+    {
+      "name": "statusEntries",
+      "type": "MenuEntry[]",
+      "doc": "Moves the selected issues to a status."
+    },
+    {
+      "name": "priorityEntries",
+      "type": "MenuEntry[]"
+    },
+    {
+      "name": "assignEntries",
+      "type": "MenuEntry[]"
+    },
+    {
+      "name": "cycleEntries",
+      "type": "MenuEntry[]"
+    },
+    {
+      "name": "onAddLabels",
+      "type": "() => void",
+      "doc": "Opens the dialog that adds labels to the selected issues."
+    },
+    {
+      "name": "deleteTitle",
+      "type": "string"
+    },
+    {
+      "name": "deleteBody",
+      "type": "string"
+    },
+    {
+      "name": "deleteConfirm",
+      "type": "string"
+    },
+    {
+      "name": "deleting",
+      "type": "boolean",
+      "doc": "Whether the delete confirmation is open."
+    },
+    {
+      "name": "onDeletingChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onDelete",
+      "type": "() => void"
+    },
+    {
+      "name": "onConfirmDelete",
+      "type": "() => void"
+    },
+    {
+      "name": "page",
+      "type": "number"
+    },
+    {
+      "name": "pageCount",
+      "type": "number"
+    },
+    {
+      "name": "onPageChange",
+      "type": "(page: number) => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "No issue at all, or none the filters keep."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": "Issues",
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Inline",
+        "props": {
+          "gap": 3,
+          "wrap": true,
+          "align": "center"
+        },
+        "children": [
+          {
+            "component": "SplitButton",
+            "props": {
+              "label": "New issue",
+              "icon": "add",
+              "menuLabel": "More ways to start an issue",
+              "entries": {
+                "$": "newIssueEntries"
+              },
+              "onClick": {
+                "$": "onNewIssue"
+              }
+            }
+          },
+          {
+            "component": "Menu",
+            "props": {
+              "items": {
+                "$": "viewEntries"
+              },
+              "trigger": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "icon": "filter",
+                  "label": {
+                    "$": "viewLabel"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": {
+            "$": "isFiltered"
+          },
+          "onClear": {
+            "$": "onClearFilters"
+          },
+          "resultCount": {
+            "$": "resultCount"
+          },
+          "fold": "narrow",
+          "messages": {
+            "$": "filterMessages"
+          },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "aria-label": "Search issues",
+              "placeholder": "Search by key, title or label",
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": "Project",
+              "options": {
+                "$": "projectOptions"
+              },
+              "value": {
+                "$": "project"
+              },
+              "onChange": {
+                "$": "onProjectChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": "Status",
+              "options": {
+                "$": "statusOptions"
+              },
+              "value": {
+                "$": "status"
+              },
+              "onChange": {
+                "$": "onStatusChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": "Priority",
+              "options": {
+                "$": "priorityOptions"
+              },
+              "value": {
+                "$": "priority"
+              },
+              "onChange": {
+                "$": "onPriorityChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": "Assignee",
+              "options": {
+                "$": "assigneeOptions"
+              },
+              "value": {
+                "$": "assignee"
+              },
+              "onChange": {
+                "$": "onAssigneeChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": "Label",
+              "options": {
+                "$": "labelOptions"
+              },
+              "value": {
+                "$": "label"
+              },
+              "onChange": {
+                "$": "onLabelChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": "Cycle",
+              "options": {
+                "$": "cycleOptions"
+              },
+              "value": {
+                "$": "cycle"
+              },
+              "onChange": {
+                "$": "onCycleChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": "Due",
+              "options": {
+                "$": "dueOptions"
+              },
+              "value": {
+                "$": "due"
+              },
+              "onChange": {
+                "$": "onDueChange"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "DataTable",
+        "props": {
+          "label": "Issues",
+          "columns": {
+            "$": "columns"
+          },
+          "data": {
+            "$": "rows"
+          },
+          "sort": {
+            "$": "sort"
+          },
+          "onSortChange": {
+            "$": "onSortChange"
+          },
+          "selection": {
+            "$": "selection"
+          },
+          "onSelectionChange": {
+            "$": "onSelectionChange"
+          },
+          "getRowId": {
+            "$": "getRowId"
+          },
+          "getRowName": {
+            "$": "getRowName"
+          },
+          "getRowLabel": {
+            "$": "getRowLabel"
+          },
+          "onRowClick": {
+            "$": "onOpenIssue"
+          },
+          "emptyState": {
+            "$": "emptyState"
+          },
+          "bulkActions": {
+            "component": "Inline",
+            "props": {
+              "gap": 2,
+              "wrap": true
+            },
+            "children": [
+              {
+                "component": "Menu",
+                "props": {
+                  "items": {
+                    "$": "statusEntries"
+                  },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "neutral",
+                      "size": "sm",
+                      "icon": "run",
+                      "label": "Status"
+                    }
+                  }
+                }
+              },
+              {
+                "component": "Menu",
+                "props": {
+                  "items": {
+                    "$": "priorityEntries"
+                  },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "neutral",
+                      "size": "sm",
+                      "icon": "warning",
+                      "label": "Priority"
+                    }
+                  }
+                }
+              },
+              {
+                "component": "Menu",
+                "props": {
+                  "items": {
+                    "$": "assignEntries"
+                  },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "neutral",
+                      "size": "sm",
+                      "icon": "user",
+                      "label": "Assign"
+                    }
+                  }
+                }
+              },
+              {
+                "component": "Menu",
+                "props": {
+                  "items": {
+                    "$": "cycleEntries"
+                  },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "neutral",
+                      "size": "sm",
+                      "icon": "calendar",
+                      "label": "Cycle"
+                    }
+                  }
+                }
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "size": "sm",
+                  "icon": "tag",
+                  "label": "Labels",
+                  "onClick": {
+                    "$": "onAddLabels"
+                  }
+                }
+              },
+              {
+                "component": "ConfirmDialog",
+                "props": {
+                  "open": {
+                    "$": "deleting"
+                  },
+                  "onOpenChange": {
+                    "$": "onDeletingChange"
+                  },
+                  "title": {
+                    "$": "deleteTitle"
+                  },
+                  "description": {
+                    "$": "deleteBody"
+                  },
+                  "confirmLabel": {
+                    "$": "deleteConfirm"
+                  },
+                  "cancelLabel": "Keep",
+                  "tone": "danger",
+                  "onConfirm": {
+                    "$": "onConfirmDelete"
+                  },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "danger",
+                      "size": "sm",
+                      "icon": "delete",
+                      "label": "Delete",
+                      "onClick": {
+                        "$": "onDelete"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "pagination": {
+            "component": "Pagination",
+            "props": {
+              "label": "Pages of issues",
+              "page": {
+                "$": "page"
+              },
+              "pageCount": {
+                "$": "pageCount"
+              },
+              "onPageChange": {
+                "$": "onPageChange"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

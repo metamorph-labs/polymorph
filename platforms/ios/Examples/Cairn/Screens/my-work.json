@@ -1,0 +1,145 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "MyWorkView",
+  "purpose": "Cairn's home: the signed-in person's numbers, their open issues most pressing first, the cycle, and what changed on their issues.",
+  "platform": "ios",
+  "types": {
+    "./my-work": ["IssueRow"],
+    "@polymorph/react-ui": [
+      "DataTableColumn",
+      "EmptyStateProps",
+      "MenuEntry",
+      "StatProps",
+      "TimelineEvent"
+    ]
+  },
+  "inputs": [
+    { "name": "title", "type": "string", "doc": "The greeting, with the person's first name." },
+    { "name": "description", "type": "string", "doc": "How long the cycle has left." },
+    { "name": "stats", "type": "StatProps[]", "doc": "Assigned, due this week, in review, done." },
+    { "name": "onNewIssue", "type": "() => void", "doc": "Opens the new-issue form." },
+    {
+      "name": "newIssueEntries",
+      "type": "MenuEntry[]",
+      "doc": "The other ways to start an issue: a bug report, a feature request."
+    },
+    { "name": "mine", "type": "IssueRow[]", "doc": "The first of their open issues." },
+    { "name": "columns", "type": "DataTableColumn<IssueRow>[]" },
+    { "name": "getRowId", "type": "(row: IssueRow) => string" },
+    { "name": "getRowName", "type": "(row: IssueRow) => string" },
+    { "name": "onOpenIssue", "type": "(row: IssueRow) => void" },
+    {
+      "name": "mineEmpty",
+      "type": "EmptyStateProps",
+      "doc": "What the list says when nothing is assigned to them."
+    },
+    { "name": "seeAllLabel", "type": "string", "doc": "The way to the rest, with their count." },
+    { "name": "onSeeAll", "type": "() => void", "doc": "Opens Issues filtered to theirs." },
+    { "name": "cycleTitle", "type": "string", "doc": "The current cycle's name." },
+    { "name": "cycleProgress", "type": "number", "doc": "The share of its issues done." },
+    { "name": "cycleSummary", "type": "string" },
+    { "name": "onOpenCycle", "type": "() => void" },
+    { "name": "activity", "type": "TimelineEvent[]", "doc": "The latest changes on their issues." },
+    { "name": "onRetry", "type": "() => void" },
+    { "name": "refreshing", "type": "boolean" },
+    { "name": "onRefresh", "type": "() => void" }
+  ],
+  "root": {
+    "component": "Dashboard",
+    "props": {
+      "title": { "$": "title" },
+      "description": { "$": "description" },
+      "onRetry": { "$": "onRetry" },
+      "onRefresh": { "$": "onRefresh" },
+      "refreshing": { "$": "refreshing" },
+      "stats": { "$": "stats" },
+      "actions": {
+        "component": "SplitButton",
+        "props": {
+          "label": "New issue",
+          "icon": "add",
+          "menuLabel": "More ways to start an issue",
+          "entries": { "$": "newIssueEntries" },
+          "onClick": { "$": "onNewIssue" }
+        }
+      },
+      "primary": [
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": "Your open issues" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "gap": 4 },
+              "children": [
+                {
+                  "component": "DataTable",
+                  "props": {
+                    "label": "Your open issues, most pressing first",
+                    "columns": { "$": "columns" },
+                    "data": { "$": "mine" },
+                    "getRowId": { "$": "getRowId" },
+                    "getRowName": { "$": "getRowName" },
+                    "onRowClick": { "$": "onOpenIssue" },
+                    "emptyState": { "$": "mineEmpty" }
+                  }
+                },
+                {
+                  "component": "Button",
+                  "props": {
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "trailingIcon": "next",
+                    "label": { "$": "seeAllLabel" },
+                    "onClick": { "$": "onSeeAll" }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": "This cycle" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "gap": 3 },
+              "children": [
+                {
+                  "component": "Heading",
+                  "props": { "level": 3 },
+                  "children": [{ "$": "cycleTitle" }]
+                },
+                {
+                  "component": "Progress",
+                  "props": { "label": { "$": "cycleSummary" }, "value": { "$": "cycleProgress" } }
+                },
+                {
+                  "component": "Button",
+                  "props": {
+                    "variant": "outline",
+                    "tone": "neutral",
+                    "trailingIcon": "next",
+                    "label": "Open the cycle",
+                    "onClick": { "$": "onOpenCycle" }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "secondary": {
+        "component": "Dashboard.Panel",
+        "props": { "title": "Recent activity on your issues" },
+        "children": [
+          {
+            "component": "Timeline",
+            "props": { "label": "Recent activity on your issues", "events": { "$": "activity" } }
+          }
+        ]
+      }
+    }
+  }
+}
