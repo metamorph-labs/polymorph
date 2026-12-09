@@ -84,7 +84,7 @@ fun serviceRow(app: Nightjar, service: Service, live: Live, state: ConsoleState)
     return ServiceRow(
         id = service.id,
         name = service.name,
-        detail = Words.Services.row(version, Format.rate(sample.rps), Words.metricValue(Metric.ErrorRate, sample.errorRate), Format.millis(sample.p95)),
+        detail = Words.Services.row(version, Format.rate(sample.rps), Format.percent(sample.errorRate), Format.millis(sample.p95)),
         team = service.team,
         health = Words.health(health),
         healthTone = healthLook(health).first,

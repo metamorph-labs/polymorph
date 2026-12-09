@@ -220,6 +220,13 @@ object Words {
         const val ALERTS_NONE = "No rule is firing."
         const val ACTIVITY = "Latest activity"
         const val ACTIVITY_ALL = "Open the audit trail"
+        const val LOADING = "Loading the fleet"
+        const val DELTA_HOUR = "in an hour"
+        const val SERVICES_ALL = "All services"
+        const val ROLLOUTS_ALL = "All deploys"
+        const val INCIDENTS_ALL = "All incidents"
+        const val ALERTS_ALL = "All alert rules"
+        fun errorsDelta(points: String) = "$points pts $DELTA_HOUR"
     }
 
     private val AUDIT_ACTION = mapOf(
