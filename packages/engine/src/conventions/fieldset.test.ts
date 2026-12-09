@@ -234,4 +234,63 @@ describe('followForm', () => {
     // With neither tie there is nothing to end, and the call still returns a function.
     expect(() => followForm(field, {})()).not.toThrow()
   })
+
+  it('resets nothing when a listener cancels the reset', () => {
+    const field = page('<form><span id="field"></span></form>')
+    const form = field.parentElement as HTMLFormElement
+    const reset = vi.fn()
+    const stop = followForm(field, { reset })
+    const stopOld = followFormReset(field, reset)
+    form.addEventListener('reset', (event) => event.preventDefault())
+    form.reset()
+    expect(reset).not.toHaveBeenCalled()
+    stop()
+    stopOld()
+  })
+
+  it('runs the outermost member only, of members drawn in each other', () => {
+    const inner = page(
+      '<form><div id="outer"><span id="field"></span></div><span id="beside"></span></form>',
+    )
+    const outer = document.getElementById('outer') as HTMLElement
+    const beside = document.getElementById('beside') as HTMLElement
+    const ran: string[] = []
+    const stops = [
+      followForm(inner, { reset: () => ran.push('inner') }),
+      followForm(outer, { reset: () => ran.push('outer') }),
+      followForm(beside, { reset: () => ran.push('beside') }),
+    ]
+    ;(outer.parentElement as HTMLFormElement).reset()
+    expect(ran).toEqual(['outer', 'beside'])
+    for (const stop of stops) stop()
+  })
+
+  it('keeps what a member wrote in its native fields through the reset of the browser', () => {
+    const field = page(
+      '<form><div id="field"><input id="text" /><input id="box" type="checkbox" />' +
+        '<textarea id="area"></textarea><input id="secret" type="password" /></div>' +
+        '<input id="free" /></form>',
+    )
+    const form = field.parentElement as HTMLFormElement
+    const input = (id: string) => document.getElementById(id) as HTMLInputElement
+    input('free').value = 'typed'
+    // The member writes its first value as the event is heard, as Solid does.
+    const stop = followForm(field, {
+      reset: () => {
+        input('text').value = '42'
+        input('box').checked = true
+        input('area').value = 'first'
+        input('secret').value = 'first'
+      },
+    })
+    form.reset()
+    expect(input('text').value).toBe('42')
+    expect(input('box').checked).toBe(true)
+    expect(input('area').value).toBe('first')
+    // A field of no member is the browser's to reset.
+    expect(input('free').value).toBe('')
+    // A password is never written to an attribute, so the browser empties it.
+    expect(input('secret').getAttribute('value')).toBeNull()
+    stop()
+  })
 })

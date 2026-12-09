@@ -176,8 +176,8 @@ export class Switch {
   })
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
-  protected readonly first = cell(() => this.$p.checked ?? this.$p.defaultChecked ?? false)
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.checked ?? this.$p.defaultChecked ?? false)
   protected readonly thumb = elementRef<HTMLElement>()
   protected readonly track = elementRef<HTMLElement>()
   protected readonly isDisabled = derived(
@@ -427,12 +427,14 @@ export class Switch {
 
   private effect3(): void {
     this.release3?.()
-    const ran = followForm(() => this.track.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.api.value.setChecked(this.first.value)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.track.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.api.value.setChecked(this.first.value)
+        },
+      }))
     this.release3 = () => {
       ran()
     }

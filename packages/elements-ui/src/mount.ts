@@ -96,6 +96,7 @@ function selectOnce(selector: string, text: string): () => void {
 export async function mount(
   entry: StateEntry,
   overrides: Readonly<Record<string, unknown>> = {},
+  within: HTMLElement = document.body,
 ): Promise<{ host: HTMLElement; unmount(): void }> {
   const host = document.createElement('div')
   // An id, so a pointer harness that addresses an element by a selector built
@@ -114,7 +115,7 @@ export async function mount(
     if (element === undefined) throw new Error(`mount: "${entry.name}" has no ${tag} #${index}`)
     return element as unknown as FixtureElement
   }
-  document.body.append(host)
+  within.append(host)
   entry.setup?.(find)
   const subject = entry.subject === undefined ? undefined : written.get(entry.subject)?.[0]
   if (subject !== undefined) {

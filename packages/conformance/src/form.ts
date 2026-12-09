@@ -46,6 +46,8 @@ interface FormField {
   readonly types?: string
   /** The member takes no `name`, so the law does not read what it posts. */
   readonly unnamed?: true
+  /** The handler that hears a change of the value: `onChange` when absent. */
+  readonly hears?: string
 }
 
 export const FORM_FIELDS: readonly FormField[] = [
@@ -68,8 +70,20 @@ export const FORM_FIELDS: readonly FormField[] = [
     reads: 'value',
     step: { action: 'set', value: '#ff0000' },
   },
-  { member: 'Checkbox', state: 'unchecked', reads: 'checked', step: { action: 'check' } },
-  { member: 'Switch', state: 'off', reads: 'checked', step: { action: 'check' } },
+  {
+    member: 'Checkbox',
+    state: 'unchecked',
+    reads: 'checked',
+    step: { action: 'check' },
+    hears: 'onCheckedChange',
+  },
+  {
+    member: 'Switch',
+    state: 'off',
+    reads: 'checked',
+    step: { action: 'check' },
+    hears: 'onCheckedChange',
+  },
   {
     member: 'CheckboxGroup',
     state: 'none checked',
@@ -214,6 +228,8 @@ interface Placed {
   readonly form: HTMLFormElement
   readonly fieldset: HTMLFieldSetElement
   readonly host: HTMLElement
+  /** The spy in the member's change handler. */
+  readonly heard: ReturnType<typeof vi.fn>
   read(): AgentSnapshotMember
   act(step: AgentStep): Promise<void>
   posted(): string[]
@@ -236,15 +252,21 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
   }
 
   const place = async (field: FormField): Promise<Placed> => {
-    const mounted = await adapter.mount(field.member, {
-      state: entryOf(field),
-      overrides: field.unnamed ? {} : { name: NAME },
-    })
+    // The member is drawn inside the form, as on a page: a machine that follows its form's reset
+    // finds the form when the member mounts.
     const form = document.createElement('form')
     const fieldset = document.createElement('fieldset')
     form.append(fieldset)
-    mounted.root.before(form)
-    fieldset.append(mounted.root)
+    document.body.append(form)
+    const heard = vi.fn()
+    const mounted = await adapter.mount(field.member, {
+      state: entryOf(field),
+      overrides: {
+        ...(field.unnamed ? {} : { name: NAME }),
+        [field.hears ?? 'onChange']: heard,
+      },
+      within: fieldset,
+    })
     const bridge = createAgentBridge({})
     const read = (): AgentSnapshotMember => {
       const member = bridge
@@ -258,6 +280,7 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
       form,
       fieldset,
       host: mounted.root,
+      heard,
       read,
       act: async (step) => {
         const { results } = await bridge.act([{ ...step, id: read().id }])
@@ -322,9 +345,13 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
           const firstPosted = placed.posted()
           await change(field, placed)
           await vi.waitFor(() => expect(valueOf(field, placed)).not.toEqual(first))
+          placed.heard.mockClear()
           placed.form.reset()
           await vi.waitFor(() => expect(valueOf(field, placed)).toEqual(first))
           if (!field.unnamed) await vi.waitFor(() => expect(placed.posted()).toEqual(firstPosted))
+          // The caller hears the reset as one change: a member and the machine or the member it
+          // draws do not each report it.
+          expect(placed.heard).toHaveBeenCalledTimes(1)
         } finally {
           placed.leave()
         }
@@ -366,10 +393,12 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
   describe(`a required field leaves a native submit to the page — the ${shell} shell`, () => {
     for (const [member, state] of REQUIRED) {
       it(member, { timeout: 60_000 }, async () => {
-        const mounted = await adapter.mount(member, { state: entryOf({ member, state }) })
         const form = document.createElement('form')
-        mounted.root.before(form)
-        form.append(mounted.root)
+        document.body.append(form)
+        const mounted = await adapter.mount(member, {
+          state: entryOf({ member, state }),
+          within: form,
+        })
         const submitted: Event[] = []
         form.addEventListener('submit', (event) => {
           event.preventDefault()

@@ -17,6 +17,7 @@ type Override = string | number | boolean | readonly unknown[] | ((...args: neve
 interface MountProps {
   state: string
   overrides?: Readonly<Record<string, Override>>
+  within?: HTMLElement
 }
 interface Mounted {
   root: HTMLElement
@@ -80,7 +81,7 @@ function withProps(
 let mounts = 0
 
 export const reactAdapter: MountAdapter = {
-  async mount(member: string, { state, overrides }: MountProps): Promise<Mounted> {
+  async mount(member: string, { state, overrides, within }: MountProps): Promise<Mounted> {
     const entry = GALLERIES.find((gallery) => gallery.component === member)?.entries.find(
       (candidate) => candidate.name === state,
     )
@@ -103,7 +104,7 @@ export const reactAdapter: MountAdapter = {
     // built from its ancestors finds the host however portals come and go
     // beside it in the body.
     host.id = `conformance-mount-${++mounts}`
-    document.body.append(host)
+    ;(within ?? document.body).append(host)
     const root = createRoot(host)
     flushSync(() => root.render(tree))
     return {
