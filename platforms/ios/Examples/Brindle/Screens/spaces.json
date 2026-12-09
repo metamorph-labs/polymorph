@@ -1,0 +1,54 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SpacesView",
+  "purpose": "Every space of the wiki, with what it is for and how many pages it holds, opening its tree.",
+  "platform": "ios",
+  "types": { "./spaces": ["SpaceRow"], "@polymorph/react-ui": ["EmptyStateProps"] },
+  "inputs": [
+    { "name": "spaces", "type": "SpaceRow[]" },
+    { "name": "onOpen", "type": "(id: string) => void", "doc": "Opens a space's tree." },
+    { "name": "onNewPage", "type": "() => void" },
+    { "name": "emptyState", "type": "EmptyStateProps" },
+    { "name": "onRetry", "type": "() => void" },
+    { "name": "refreshing", "type": "boolean" },
+    { "name": "onRefresh", "type": "() => void" }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": "Spaces",
+      "description": "Each space holds one subject's pages, in one tree.",
+      "onRetry": { "$": "onRetry" },
+      "onRefresh": { "$": "onRefresh" },
+      "refreshing": { "$": "refreshing" },
+      "emptyState": { "$": "emptyState" },
+      "actions": {
+        "component": "Button",
+        "props": { "label": "New page", "icon": "add", "onClick": { "$": "onNewPage" } }
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": { "label": "Spaces" },
+        "children": [
+          {
+            "$each": "spaces",
+            "as": "space",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": { "$": "space.name" },
+                "description": { "$": "space.summary" },
+                "meta": { "$": "space.count" },
+                "onSelect": { "$": "onOpen", "with": ["space.id"] },
+                "leading": { "component": "Icon", "props": { "name": { "$": "space.icon" } } }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

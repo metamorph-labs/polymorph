@@ -1,0 +1,133 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ChangesView",
+  "purpose": "Every page written, edited and commented on, newest first, narrowed by kind, space and person, a page of changes at a time.",
+  "platform": "ios",
+  "types": {
+    "./changes": ["ChangeRow"],
+    "@polymorph/react-ui": [
+      "EmptyStateProps",
+      "FilterResultCount",
+      "SelectOption",
+      "SelectOptionGroup"
+    ]
+  },
+  "inputs": [
+    { "name": "kind", "type": "string | null", "doc": "The kind of change shown, or every kind." },
+    { "name": "kindOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onKindChange", "type": "(value: string | null) => void" },
+    { "name": "space", "type": "string | null" },
+    { "name": "spaceOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onSpaceChange", "type": "(value: string | null) => void" },
+    { "name": "person", "type": "string | null" },
+    { "name": "personOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onPersonChange", "type": "(value: string | null) => void" },
+    { "name": "isFiltered", "type": "boolean" },
+    { "name": "onClearFilters", "type": "() => void" },
+    { "name": "resultCount", "type": "FilterResultCount" },
+    { "name": "rows", "type": "ChangeRow[]", "doc": "One page of changes." },
+    {
+      "name": "onOpen",
+      "type": "(id: string) => void",
+      "doc": "Opens the change: the page, or the version an edit published."
+    },
+    { "name": "page", "type": "number" },
+    { "name": "pageCount", "type": "number" },
+    { "name": "onPageChange", "type": "(page: number) => void" },
+    { "name": "emptyState", "type": "EmptyStateProps" },
+    { "name": "onRetry", "type": "() => void" },
+    { "name": "refreshing", "type": "boolean" },
+    { "name": "onRefresh", "type": "() => void" }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": "Recent changes",
+      "description": "Every page written, edited and commented on, newest first.",
+      "onRetry": { "$": "onRetry" },
+      "onRefresh": { "$": "onRefresh" },
+      "refreshing": { "$": "refreshing" },
+      "refreshLabel": "Check for changes",
+      "emptyState": { "$": "emptyState" },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": { "$": "isFiltered" },
+          "onClear": { "$": "onClearFilters" },
+          "resultCount": { "$": "resultCount" },
+          "fold": "narrow"
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": "Kind of change",
+              "options": { "$": "kindOptions" },
+              "value": { "$": "kind" },
+              "onChange": { "$": "onKindChange" }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": "Space",
+              "options": { "$": "spaceOptions" },
+              "value": { "$": "space" },
+              "onChange": { "$": "onSpaceChange" }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": "Person",
+              "options": { "$": "personOptions" },
+              "value": { "$": "person" },
+              "onChange": { "$": "onPersonChange" }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 5 },
+        "children": [
+          {
+            "component": "List",
+            "props": { "label": "What changed in the wiki" },
+            "children": [
+              {
+                "$each": "rows",
+                "as": "row",
+                "key": "id",
+                "element": {
+                  "component": "List.Item",
+                  "props": {
+                    "title": { "$": "row.title" },
+                    "description": { "$": "row.description" },
+                    "meta": { "$": "row.meta" },
+                    "onSelect": { "$": "onOpen", "with": ["row.id"] },
+                    "leading": {
+                      "component": "Avatar",
+                      "props": { "name": { "$": "row.person" }, "size": "sm" }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Pagination",
+            "props": {
+              "label": "Pages of changes",
+              "page": { "$": "page" },
+              "pageCount": { "$": "pageCount" },
+              "onPageChange": { "$": "onPageChange" }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
