@@ -97,7 +97,8 @@ final class FlowTests: XCTestCase {
   func testACommentWithAMentionSaysWhoIsTold() {
     let app = XCUIApplication.cairn(.issue)
     app.staticTexts["Description"].waited()
-    let field = app.textViews["Add a comment"]
+    // Textarea with `autosize` is a vertical-axis text field.
+    let field = app.textFields["Add a comment"]
     for _ in 0..<8 where !field.exists || !field.isHittable { app.swipeUp() }
     field.tap()
     field.typeText("Looks right to me, @Tomasz")
@@ -157,7 +158,11 @@ final class FlowTests: XCTestCase {
     // The row sits just above the tab bar, where XCUITest reports it not hittable; the press
     // goes to its middle.
     signOut.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-    app.alerts.buttons["Sign out"].waited().tap()
+    app.staticTexts["Sign out of Cairn?"].waited()
+    Output.shoot("flow-sign-out-confirm")
+    // The dialog's confirm is the system's button, not the row's member.
+    app.buttons.matching(NSPredicate(format: "label == 'Sign out' AND NOT (identifier BEGINSWITH 'member:')"))
+      .firstMatch.tap()
     app.staticTexts["Welcome to Cairn"].waited()
   }
 

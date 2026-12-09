@@ -89,9 +89,9 @@ enum Audit {
     // Stat's loading Skeleton, the one placeholder a Dashboard's loading stat names, is measured
     // as a control.
     Known(kind: .hitRegion, label: "Loading"),
-    // Progress inside a Card with `href`: the system ProgressView the bar publishes is measured as
+    // Progress and Meter inside a Card with `href`: each bar is measured as
     // a control of its own inside the card's pressable layer.
-    Known(kind: .hitRegion, label: ".*: share of issues done|Progress of .*"),
+    Known(kind: .hitRegion, label: ".*: share of issues done|Progress of .*|.*’s open points"),
   ]
 
   @MainActor

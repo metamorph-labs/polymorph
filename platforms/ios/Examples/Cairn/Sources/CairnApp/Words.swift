@@ -636,10 +636,6 @@ enum Words {
     static let account = "Account"
     static let signOut = "Sign out"
     static func signOutHelp(_ name: String) -> String { "Signed in as \(name)." }
-    static let signOutTitle = "Sign out of Cairn?"
-    static let signOutBody = "Your changes stay on this phone."
-    static let signOutConfirm = "Sign out"
-    static let signOutCancel = "Stay"
   }
 
   /// The failed state's words when a launch holds every screen failed.
