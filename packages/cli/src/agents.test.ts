@@ -766,6 +766,41 @@ describe('the always-loaded text', () => {
     expect(none).toContain(check)
   })
 
+  it('says which files the red rules hold in an app that moves a screen at a time', () => {
+    for (const framework of FRAMEWORKS) {
+      const lint = framework === 'elements' ? null : RULES_LINT
+      const block = (moving: boolean) =>
+        planAgents(registry, { ...options(framework, 'published', lint), moving }).steps.find(
+          (step) => step.path === 'AGENTS.md',
+        )?.piece ?? ''
+      const moving = block(true)
+      expect(moving.split('\n').length, framework).toBeLessThanOrEqual(45)
+      // The red rules do not read a page with no build, so it names no list.
+      if (framework === 'elements') {
+        expect(moving).toBe(block(false))
+        continue
+      }
+      expect(moving.replace(/\s+/g, ' '), framework).toContain(
+        'The red rules, the lint and `check` hold only the files `moved` in `polymorph.json` lists;',
+      )
+      expect(block(false), framework).not.toContain('`moved`')
+    }
+  })
+
+  it('reads a moved list in the project, and a removed one, when agents runs', () => {
+    const root = project({
+      'package.json': '{ "dependencies": { "react": "19.0.0" } }\n',
+      'polymorph.json': '{ "moved": [] }\n',
+    })
+    const said = () => readFileSync(resolve(root, 'AGENTS.md'), 'utf8').includes('`moved` in')
+    expect(agents(root).code).toBe(0)
+    expect(said()).toBe(true)
+    // Wholly moved: the list is gone, and the next run says nothing of one.
+    writeFileSync(resolve(root, 'polymorph.json'), '{}\n')
+    expect(agents(root).code).toBe(0)
+    expect(said()).toBe(false)
+  })
+
   it('names the project’s typecheck, lint and build as the checks a change passes', () => {
     const text = (checks?: AgentOptions['checks'], lint: ProjectLint | null = RULES_LINT) =>
       (

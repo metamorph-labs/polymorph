@@ -118,6 +118,7 @@ describe('what check reads', () => {
     expect(report).toEqual({
       ok: true,
       dir: '.',
+      moved: null,
       checked: 1,
       files: [],
       notes: ['src/polymorph is the vendored vocabulary and is not read as application code'],
@@ -129,7 +130,7 @@ describe('what check reads', () => {
       'polymorph.json': JSON.stringify({ version: '1.0.5', dir: 'src/polymorph', files: {} }),
       'src/polymorph/themes/theme.css': "[data-system='plain'] {\n  --pm-accent-bg: red;\n}\n",
     })
-    const report = await check(root, registry, verify, { dir: 'src/polymorph/themes' })
+    const report = await check(root, registry, verify, { paths: ['src/polymorph/themes'] })
     expect(report.ok).toBe(true)
     expect(report.checked).toBe(0)
     expect(report.notes[0]).toContain('the vendored vocabulary')
@@ -137,9 +138,24 @@ describe('what check reads', () => {
 
   it('checks one file when the argument names one', async () => {
     const root = app({ 'src/register.css': REGISTER, 'src/other.css': REGISTER })
-    const report = await check(root, registry, verify, { dir: 'src/register.css' })
+    const report = await check(root, registry, verify, { paths: ['src/register.css'] })
     expect(report.checked).toBe(1)
     expect(report.files.map((file) => file.path)).toEqual(['src/register.css'])
+  })
+
+  it('checks every directory and file it is named, each file once', async () => {
+    const root = app({
+      'src/register.css': REGISTER,
+      'src/other.css': REGISTER,
+      'lib/Home.tsx': LAWFUL_SCREEN,
+      'lib/more.css': REGISTER,
+    })
+    const report = await check(root, registry, verify, {
+      paths: ['src/register.css', 'lib', 'src/register.css'],
+    })
+    expect(report.dir).toBe('src/register.css lib src/register.css')
+    expect(report.checked).toBe(3)
+    expect(report.files.map((file) => file.path)).toEqual(['lib/more.css', 'src/register.css'])
   })
 
   it('lists a file it cannot parse, which fails the check', async () => {
@@ -148,6 +164,72 @@ describe('what check reads', () => {
     expect(report.ok).toBe(false)
     expect(report.files[0]?.fatal).toMatch(/line \d/)
     expect(checkLines(registry, report).join('\n')).toContain('1 file not read.')
+  })
+})
+
+describe('an app that moves to polymorph a screen at a time', () => {
+  /** The old app's screen, which breaks the red rules and is not moved yet. */
+  const OLD_SCREEN = 'export const Old = () => <div className="p-4 text-red-600" />\n'
+
+  it('reads only the files the moved list holds, and says how many it left', async () => {
+    const root = app({
+      'package.json': REACT,
+      'polymorph.json': JSON.stringify({ moved: ['src/settings/**', './src/Home.tsx'] }),
+      'src/Home.tsx': LAWFUL_SCREEN,
+      'src/settings/Form.tsx': 'export const Form = () => <div style={{ padding: 12 }} />\n',
+      'src/Old.tsx': OLD_SCREEN,
+      'src/globals.css': REGISTER,
+    })
+    const report = await check(root, registry, verify)
+    expect(report.moved).toEqual(['src/settings/**', 'src/Home.tsx'])
+    expect(report.checked).toBe(2)
+    expect(report.files.map((file) => file.path)).toEqual(['src/settings/Form.tsx'])
+    expect(report.notes).toContain(
+      '`moved` in polymorph.json holds the red rules to the files moved to polymorph: 2 files ' +
+        'here are not in it, and were not read',
+    )
+
+    // A file named on the command line is held to the list as well.
+    const named = await check(root, registry, verify, { paths: ['src/Old.tsx', 'src/Home.tsx'] })
+    expect(named.checked).toBe(1)
+    expect(named.ok).toBe(true)
+  })
+
+  it('holds no file while the list is empty, and says why none was read', async () => {
+    const root = app({
+      'package.json': REACT,
+      'polymorph.json': JSON.stringify({ moved: [] }),
+      'src/Old.tsx': OLD_SCREEN,
+    })
+    const report = await check(root, registry, verify)
+    expect(report).toMatchObject({ ok: true, checked: 0, moved: [] })
+    expect(checkLines(registry, report).at(-1)).toBe(
+      'No file read: no file here is in the moved list, so none is held yet.',
+    )
+  })
+
+  it('reads the list beside an install, and leaves the vendored directory out still', async () => {
+    const root = app({
+      'package.json': REACT,
+      'polymorph.json': JSON.stringify({
+        version: '1.0.5',
+        dir: 'src/polymorph',
+        files: {},
+        moved: ['src/**'],
+      }),
+      'src/polymorph/themes/theme.css': "[data-system='plain'] {\n  --pm-accent-bg: #0b7a75;\n}\n",
+      'src/Old.tsx': OLD_SCREEN,
+    })
+    const report = await check(root, registry, verify)
+    expect(report.checked).toBe(1)
+    expect(rulesIn(report, 'src/Old.tsx')).toEqual(['polymorph/no-raw-styles'])
+  })
+
+  it('refuses a moved list it cannot read', async () => {
+    const root = app({ 'polymorph.json': JSON.stringify({ moved: 'src' }), 'src/a.css': '' })
+    await expect(check(root, registry, verify)).rejects.toThrow(
+      'polymorph check: the moved list cannot be read',
+    )
   })
 })
 
@@ -224,7 +306,7 @@ describe('which framework a file is read in', () => {
       '2 .html files were not read: they are elements pages, and the red rules do not read HTML',
     )
     // The framework a caller names still wins: asked for Angular, the page is a template.
-    const forced = await check(root, registry, verify, { framework: 'angular', dir: 'public' })
+    const forced = await check(root, registry, verify, { framework: 'angular', paths: ['public'] })
     expect(rulesIn(forced, 'public/index.html')).toEqual(['polymorph/no-raw-interactive'])
   })
 
@@ -259,14 +341,14 @@ describe('what check refuses', () => {
   const root = app({ 'src/a.css': '.a {\n  color: var(--pm-text-primary);\n}\n', 'README.md': '' })
 
   it('refuses a directory outside the repository', async () => {
-    await expect(check(root, registry, verify, { dir: '../elsewhere' })).rejects.toThrow(
+    await expect(check(root, registry, verify, { paths: ['../elsewhere'] })).rejects.toThrow(
       EscapingDirError,
     )
   })
 
   it('refuses a directory that does not exist, and a file the rules do not read', async () => {
-    await expect(check(root, registry, verify, { dir: 'lib' })).rejects.toThrow(CheckError)
-    await expect(check(root, registry, verify, { dir: 'README.md' })).rejects.toThrow(
+    await expect(check(root, registry, verify, { paths: ['lib'] })).rejects.toThrow(CheckError)
+    await expect(check(root, registry, verify, { paths: ['README.md'] })).rejects.toThrow(
       'they read .ts, .tsx, .vue, .svelte, .html and .css files',
     )
   })
@@ -278,7 +360,7 @@ describe('what check refuses', () => {
   })
 
   it('reads an absolute path inside the repository as the relative one', async () => {
-    const report = await check(root, registry, verify, { dir: resolve(root, 'src') })
+    const report = await check(root, registry, verify, { paths: [resolve(root, 'src')] })
     expect(report).toMatchObject({ ok: true, dir: 'src', checked: 1 })
   })
 
@@ -383,7 +465,6 @@ describe('the command', () => {
     expect((await polymorph(root, ['--framework', 'ember'])).text).toContain(
       'there is no framework called "ember"',
     )
-    expect((await polymorph(root, ['a', 'b'])).text).toContain('name one directory or file')
   })
 
   it('answers every other command through `run`, which says check needs `main`', async () => {
@@ -391,7 +472,7 @@ describe('the command', () => {
     const lines: string[] = []
     const cli = { root, source: ROOT, registry, out: (line: string) => lines.push(line) }
     expect((await main(cli, ['help'])).code).toBe(0)
-    expect(lines.join('\n')).toContain('polymorph check [dir]')
+    expect(lines.join('\n')).toContain('polymorph check [path...]')
     expect(run(cli, ['check']).code).toBe(1)
   })
 })

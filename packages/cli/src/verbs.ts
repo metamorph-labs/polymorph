@@ -346,8 +346,8 @@ export const VERBS: readonly Verb[] = [
   {
     name: 'check',
     group: 'check',
-    summary: 'Run the red rules over a directory, with no lint config.',
-    usage: 'polymorph check [dir] [--framework <name>] [--json]',
+    summary: 'Run the red rules over directories and files, with no lint config.',
+    usage: 'polymorph check [path...] [--framework <name>] [--json]',
     flags: [
       {
         name: 'framework',
@@ -596,7 +596,7 @@ export function verbNamed(command: string | undefined, next: string | undefined)
   )
 }
 
-/** The usage up to its first flag: `polymorph check [dir]`. */
+/** The usage up to its first flag: `polymorph check [path...]`. */
 export const synopsis = (verb: Verb): string => verb.usage.split(/ \[?--/)[0] as string
 
 /** A verb's own help: its usage, what it does, its flags, and the tools of the same job. */

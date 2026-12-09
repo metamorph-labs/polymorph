@@ -314,7 +314,7 @@ Look up
 
 Check
   polymorph validate <file...|->      Check code against the red rules, or a screen spec against the vocabulary.
-  polymorph check [dir]               Run the red rules over a directory, with no lint config.
+  polymorph check [path...]           Run the red rules over directories and files, with no lint config.
   polymorph render <spec.json>        Draw a screen spec in a browser, and report its layout faults beside the pictures.
   polymorph diff                      List what you have changed in an install, and what has changed upstream.
 
@@ -768,17 +768,18 @@ tool, so no tool does its job.
 
 ### `check`
 
-Runs the red rules over a directory of another repository, with no ESLint or Stylelint config
-there. Run it from that repository's root; the directory defaults to the root, and a file may be
-named instead.
+Runs the red rules over directories and files of another repository, with no ESLint or
+Stylelint config there. Run it from that repository's root; with no path it reads the root, and it
+takes several paths, each a directory or a file.
 
 ```sh
 node ../polymorph/packages/cli/bin/polymorph.js check src           # exit 1 on any violation
 node ../polymorph/packages/cli/bin/polymorph.js check src --json    # the report as data
+node ../polymorph/packages/cli/bin/polymorph.js check src/views/Settings.vue src/settings
 ```
 
-It reads every `.ts`, `.tsx`, `.vue`, `.svelte`, `.html` and `.css` file below the directory as
-application code, through `verify` from `@polymorph/rules/verify`, the function the MCP server's
+It reads each `.ts`, `.tsx`, `.vue`, `.svelte`, `.html` and `.css` file it is named, and every one
+below each directory it is named, as application code, through `verify` from `@polymorph/rules/verify`, the function the MCP server's
 `validate` calls, so it reports what the rules report in an installed config. It writes nothing.
 
 - **What it leaves out.** Dot-directories, `node_modules`, `dist`, `build`, `coverage` and `out`,
@@ -787,6 +788,11 @@ application code, through `verify` from `@polymorph/rules/verify`, the function 
   it is read only in a project that uses the Angular vocabulary or with `--framework angular`;
   the report counts the ones it left. In a project that uses the elements a `.html` file is a
   page, which the red rules do not read, and the report counts those too.
+- **An app that moves a screen at a time.** Where `polymorph.json` has a `moved` list, the files
+  that have moved, as paths or globs from the root, `check` reads only the files in it, as the
+  lint fragments hold only those, and a note counts the ones it left. A file named on the command
+  line is held to the list too. An empty list holds no file. The setup skill's partly-moved
+  reference has the procedure.
 - **Which framework a file is in** is read as the MCP server reads it for `fix_file`: a `.vue` or
   `.svelte` file by its extension, a `.html` file as an elements page where the project uses the
   elements and not Angular and as an Angular template otherwise, a `.ts` module as an Angular
@@ -801,12 +807,14 @@ application code, through `verify` from `@polymorph/rules/verify`, the function 
   listed as not read. The last line counts the violations, then the warnings. When no file was
   read, the last line says so and does not say there are no violations: a directory of Swift or
   Kotlin holds nothing the red rules read.
-- **`--json`** prints `{ ok, dir, checked, files, notes }`. Each file has its `path`, the
+- **`--json`** prints `{ ok, dir, moved, checked, files, notes }`: `dir` is the paths named,
+  joined by a space, and `moved` the moved list, or `null` where there is none. Each file has its `path`, the
   `framework` it was read in, `fatal`, `violations` and `warnings`; each is a `verify` diagnostic
   (`rule`, `message`, `line`, `column`, `fix`, `alternatives`, `severity`) with the rule's
   `rungs`.
 - **Exit code.** 1 on any violation or unread file, and on a usage error (a directory outside the
-  repository or missing, an unknown framework, an unreadable `polymorph.json`); 0 otherwise. A
+  repository or missing, an unknown framework, an unreadable `polymorph.json` or moved list); 0
+  otherwise. A
   warning does not change it, as it does not change ESLint's.
 
 ### The verbs that ask the MCP tools

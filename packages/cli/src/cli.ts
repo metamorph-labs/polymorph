@@ -1,4 +1,5 @@
 import { FRAMEWORKS, type Framework, type Registry } from '@polymorph/registry'
+import { movedFiles } from '@polymorph/rules/moved'
 
 import {
   AGENT_RECORD,
@@ -155,10 +156,12 @@ same engine, the same laws, no catalogue: \`validate\` is the report,
 \`emit\` the sheet (--out file.css), \`schema\` the editor contract. \`hue\`
 reads a colour such as "#1F4FD8" in OKLCH, for a palette's accentHue.
 
-\`polymorph check\` reads every .ts, .tsx, .vue, .svelte, .html and .css file
-below the directory (default: here) as application code, outside the vendored
-directory, and prints each violation with the rungs that answer it. It exits 1
-on any violation and writes nothing.
+\`polymorph check\` reads each .ts, .tsx, .vue, .svelte, .html and .css file it
+is named, and every one below each directory it is named (default: here), as
+application code, outside the vendored directory, and prints each violation
+with the rungs that answer it. Where polymorph.json has a \`moved\` list, the
+files of an app that moves to polymorph a screen at a time, it reads only
+those. It exits 1 on any violation and writes nothing.
 
 \`polymorph init\` writes a new app into an empty directory: the packages as
 npm aliases, the Vite theme plugin with a catalogue system, the red rules, an
@@ -509,13 +512,9 @@ async function checkCommand(
   flags: Flags,
   verify?: Verify,
 ): Promise<Outcome> {
-  if (items.length > 1) {
-    cli.out('polymorph check: name one directory or file, or none for this one\n\n' + USAGE)
-    return { code: 1 }
-  }
   const lint = verify ?? (await import('@polymorph/rules/verify')).verify
   const report = await check(cli.root, cli.registry, lint, {
-    ...(items[0] === undefined ? {} : { dir: items[0] }),
+    ...(items.length === 0 ? {} : { paths: items }),
     ...(flags.framework === undefined ? {} : { framework: flags.framework }),
   })
   if (flags.json) cli.out(JSON.stringify(report, null, 2))
@@ -617,6 +616,7 @@ function agents(cli: Cli, items: string[], flags: Flags): Outcome {
     mcp: cli.programs.mcp,
     lint: projectLint(cli.root, packageManagerOf(process.env, origin)),
     checks: projectChecks(cli.root, packageManagerOf(process.env, origin)),
+    moving: movesScreenByScreen(cli.root),
   })
   const result = applyAgents(cli.root, cli.registry, plan, previous, {
     force: flags.force,
@@ -635,6 +635,18 @@ function agents(cli: Cli, items: string[], flags: Flags): Outcome {
     cli.out('  The parts kept as yours are replaced with polymorph’s by `--force`.')
   }
   return { code: result.outcomes.some((outcome) => outcome.action === 'refused') ? 1 : 0 }
+}
+
+/**
+ * Whether the project has a moved list. A list that cannot be read still says the project is
+ * moving; the lint and `check` name what is wrong with it.
+ */
+function movesScreenByScreen(root: string): boolean {
+  try {
+    return movedFiles(root) !== null
+  } catch {
+    return true
+  }
 }
 
 const AGENTS_USAGE =

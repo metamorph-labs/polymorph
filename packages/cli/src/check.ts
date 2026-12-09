@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { dirname, isAbsolute, posix, relative, resolve, sep } from 'node:path'
+import { dirname, isAbsolute, matchesGlob, posix, relative, resolve, sep } from 'node:path'
 
 import {
   codeFrameworkOf,
@@ -8,6 +8,7 @@ import {
   type Framework,
   type Registry,
 } from '@polymorph/registry'
+import { movedFiles, movedGlobs } from '@polymorph/rules/moved'
 import type { Diagnostic, VerifyOptions, VerifyResult } from '@polymorph/rules/verify'
 
 import { MANIFEST_FILE, readManifest } from './manifest'
@@ -16,7 +17,8 @@ import { applicationFiles } from './reach'
 import { UnknownFrameworkError } from './vue'
 
 /**
- * `polymorph check <dir>`: the red rules over a directory, with no config.
+ * `polymorph check [path...]`: the red rules over directories and files, with
+ * no config.
  *
  * A repository that installs the packages and never set up ESLint or
  * Stylelint has no red rule running at all, and its stylesheets can re-make
@@ -31,7 +33,8 @@ import { UnknownFrameworkError } from './vue'
  * violations and unread files make `check` exit 1, as ESLint exits.
  *
  * **What it reads.** Every `.ts`, `.tsx`, `.vue`, `.svelte`, `.html` and
- * `.css` file below the directory, as application code, outside
+ * `.css` file named, and every one below each directory named, as application
+ * code, outside
  * dot-directories, `node_modules`, `dist`, `build`, `coverage` and `out` (the
  * directories `update` also leaves out). The vendored directory that
  * `polymorph.json` records is the vocabulary, which the rules hold to other
@@ -39,6 +42,12 @@ import { UnknownFrameworkError } from './vue'
  * it is read only where the project uses the Angular vocabulary. In a project
  * that uses the elements a `.html` file is a page, which the red rules do not
  * read, so it is not read either, and the notes say so.
+ *
+ * **A partly moved app.** Where `polymorph.json` has a `moved` list
+ * (`@polymorph/rules/moved`), only the files it lists are read, as the lint
+ * fragments hold only those, and the notes say how many were left out. A file
+ * named on the command line is held to the list too: the list is the one
+ * answer to which files the red rules hold.
  *
  * **Which framework a file is in** is answered by the function the MCP server
  * answers it with for `fix_file` (`codeFrameworkOf` in `@polymorph/registry`):
@@ -67,8 +76,8 @@ export class CheckError extends Error {
 export type Verify = (source: string, options: VerifyOptions) => Promise<VerifyResult>
 
 export interface CheckOptions {
-  /** The directory or file to check, relative to the root. Default: the root. */
-  dir?: string
+  /** The directories and files to check, relative to the root. Default: the root. */
+  paths?: readonly string[]
   /** The framework every file is read in, instead of the one inferred. */
   framework?: string
 }
@@ -94,8 +103,10 @@ export interface CheckedFile {
 export interface CheckReport {
   /** No violation and no file left unread. A warning does not make it false. */
   ok: boolean
-  /** What was checked, relative to the root: `.` for the root. */
+  /** What was checked, relative to the root: `.` for the root, the paths named joined by a space. */
   dir: string
+  /** The moved list that held the check, or `null` where the project has none and every file is held. */
+  moved: string[] | null
   /** How many files were read. */
   checked: number
   /** The files with a violation, a warning or a fatal error, in path order. */
@@ -220,10 +231,25 @@ export async function check(
     throw new UnknownFrameworkError(options.framework)
   }
   const asked = options.framework as Framework | undefined
-  const from = within(root, options.dir ?? '.')
-  const shown = from === '' ? '.' : from
-  if (!existsSync(resolve(root, from))) {
-    throw new CheckError(`polymorph check: there is no "${shown}" in ${root}`)
+  const named = (options.paths?.length ? options.paths : ['.']).map((path) => {
+    const from = within(root, path)
+    const shown = from === '' ? '.' : from
+    if (!existsSync(resolve(root, from))) {
+      throw new CheckError(`polymorph check: there is no "${shown}" in ${root}`)
+    }
+    return { from, shown }
+  })
+  const dir = named.map(({ shown }) => shown).join(' ')
+
+  let moved: string[] | null
+  let globs: string[] | null
+  try {
+    moved = movedFiles(root)
+    globs = movedGlobs(root)
+  } catch (error) {
+    throw new CheckError(
+      `polymorph check: the moved list cannot be read — ${error instanceof Error ? error.message : String(error)}`,
+    )
   }
 
   let manifest: ReturnType<typeof readManifest>
@@ -240,28 +266,43 @@ export async function check(
   const project = new Project(root, manifest?.framework)
   const notes: string[] = []
 
-  if (vendored !== null && from !== '' && inside(from, vendored)) {
-    notes.push(
-      `${shown} is in ${vendored}, the vendored vocabulary, which ` +
-        'polymorph.eslint.js and polymorph.stylelint.js hold to its own rules',
-    )
-    return { ok: true, dir: shown, checked: 0, files: [], notes }
-  }
-
-  let paths: string[]
-  if (statSync(resolve(root, from)).isFile()) {
-    if (!CHECKED.test(from)) {
-      throw new CheckError(
-        `polymorph check: ${shown} is not a file the red rules read — they read .ts, .tsx, ` +
-          '.vue, .svelte, .html and .css files',
+  const found = new Set<string>()
+  for (const { from, shown } of named) {
+    if (vendored !== null && from !== '' && inside(from, vendored)) {
+      notes.push(
+        `${shown} is in ${vendored}, the vendored vocabulary, which ` +
+          'polymorph.eslint.js and polymorph.stylelint.js hold to its own rules',
       )
+      continue
     }
-    paths = [from]
-  } else {
-    paths = applicationFiles(root, vendored, CHECKED, from).sort()
-    if (vendored !== null && (from === '' || inside(vendored, from))) {
-      notes.push(`${vendored} is the vendored vocabulary and is not read as application code`)
+    if (statSync(resolve(root, from)).isFile()) {
+      if (!CHECKED.test(from)) {
+        throw new CheckError(
+          `polymorph check: ${shown} is not a file the red rules read — they read .ts, .tsx, ` +
+            '.vue, .svelte, .html and .css files',
+        )
+      }
+      found.add(from)
+    } else {
+      for (const path of applicationFiles(root, vendored, CHECKED, from)) found.add(path)
+      const note = `${vendored} is the vendored vocabulary and is not read as application code`
+      if (vendored !== null && (from === '' || inside(vendored, from)) && !notes.includes(note)) {
+        notes.push(note)
+      }
     }
+  }
+  let paths = [...found].sort()
+
+  if (globs !== null) {
+    const held = paths.filter((path) => globs.some((glob) => matchesGlob(path, glob)))
+    const left = paths.length - held.length
+    notes.push(
+      '`moved` in polymorph.json holds the red rules to the files moved to polymorph: ' +
+        (left === 0
+          ? 'every file here is in it'
+          : `${left} file${left === 1 ? ' here is' : 's here are'} not in it, and ${left === 1 ? 'was' : 'were'} not read`),
+    )
+    paths = held
   }
 
   const climb = new Map(registry.laws.map((law) => [law.name, law.climb]))
@@ -321,7 +362,7 @@ export async function check(
   }
 
   const ok = files.every((file) => file.fatal === null && file.violations.length === 0)
-  return { ok, dir: shown, checked, files, notes }
+  return { ok, dir, moved, checked, files, notes }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -386,8 +427,10 @@ export function checkLines(registry: Registry, report: CheckReport): string[] {
   // over no file reads as a pass.
   if (report.checked === 0) {
     lines.push(
-      'No file read: the red rules read .ts, .tsx, .vue, .svelte, .html and .css files, and ' +
-        'none was read here.',
+      report.moved === null
+        ? 'No file read: the red rules read .ts, .tsx, .vue, .svelte, .html and .css files, and ' +
+            'none was read here.'
+        : 'No file read: no file here is in the moved list, so none is held yet.',
     )
     return lines
   }
