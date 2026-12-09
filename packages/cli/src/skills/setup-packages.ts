@@ -110,7 +110,8 @@ npm install -D ${alias('@polymorph/rules')}
 
 - the font packages the reference app's \`package.json\` lists, which its system names: ${fonts}
   for \`${DEFAULT_SYSTEM}\`;
-- ${lint} as dev dependencies, if the app has neither;
+- ${lint} as dev dependencies, each one the app lacks: the ESLint fragment loads \`stylelint\` as
+  well, so an app that lints only with ESLint needs both;
 - the parser the red rules read the framework's files with, as a dev dependency: ${lintTools(VUE_TOOLING)} for Vue,
   ${lintTools(SVELTE_TOOLING)} for Svelte, ${lintTools(ANGULAR_TOOLING)} for Angular, and none for
   React and Solid.
@@ -214,10 +215,12 @@ which a report names the nearest token by. They read every file the lint is give
 app's source: the reference app's \`lint\` script is \`eslint src && stylelint "src/**/*.css"
 --allow-empty-input\`. Never turn a polymorph rule off in a config.
 
-The token values in \`polymorph.eslint.js\` are those of \`${DEFAULT_SYSTEM}\` with \`${palette}\`, the
-reference app's theme. They choose only which token a report names as nearest a raw value, never what a rule refuses. No
-command rewrites them in this route, so after a rebrand a report can name a colour, radius, size or
-duration token that is not the nearest in the app's theme.
+The token values in \`polymorph.eslint.js\` and \`polymorph.stylelint.js\` are those of
+\`${DEFAULT_SYSTEM}\` with \`${palette}\`, the reference app's theme. They choose only which token a
+report names as nearest a raw value, never what a rule refuses. After the app's theme changes
+(step 9), write its values into both fragments, from the project's root:
+
+${commands(run, 'theme emit src/theme/<system>.json src/theme/<palette>.json --lint')}
 
 ## 7. Write the agent files
 
@@ -242,10 +245,16 @@ The \`polymorph-theme\` skill changes the look. In this route:
   \`defaultPalette\` is not among \`palettes\`.
 - \`${run} theme validate src/theme/<system>.json src/theme/<palette>.json\` names the font packages
   the system needs. Install them, and remove the font packages no document names any more.
+- \`${run} theme emit src/theme/<system>.json src/theme/<palette>.json --lint\` writes the theme's
+  token values into the lint fragments (step 6).
 
 In an app whose theme \`add\` compiled (Next.js, or React on another bundler), the documents are
-under \`src/polymorph/themes/\`. Edit them in place and run \`${run} update\`, which compiles the sheet
-again and rewrites the lint fragments' values from it.
+under \`src/polymorph/themes/\`, in \`systems/\` and \`palettes/\`. Edit them in place, or save the
+app's own system and palette beside them under their own names, each file named by its document's
+\`name\`. Then run \`${run} update\`: it compiles the sheets from them, opens the app in its own
+system, rewrites the lint fragments' values from it, and never writes or removes a document the
+app named itself. Name the pairing in the root layout's \`data-system\` and \`data-palette\`, and
+install the font packages \`update\` names.
 
 ## Next.js
 

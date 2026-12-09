@@ -7,7 +7,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { createAgentBridge } from '@polymorph/engine/agent'
 
-import { assertGoverned } from '@polymorph/react'
+import { assertGoverned, CalendarDate as FoundationDate } from '@polymorph/react'
 import { agentRegistrations, installTestTheme } from '@polymorph/engine/testing'
 import { Calendar, type CalendarProps } from './Calendar'
 import { DatePicker, type DatePickerProps } from './DatePicker'
@@ -416,6 +416,27 @@ describe('DatePicker — the field', () => {
     expect(new FormData(container.firstElementChild as HTMLFormElement).get('due')).toBe(
       '2026-07-15',
     )
+  })
+
+  it('takes and reports the CalendarDate the foundation exports, so an app adds no date package', async () => {
+    // The system card names `@polymorph/react` as where an app gets the class. It is the class
+    // the member's types name, so the value type-checks and the reported one is an instance.
+    const onChange = vi.fn<(value: FoundationDate | null) => void>()
+    const field = mount(
+      <DatePicker
+        locale="en-US"
+        defaultValue={new FoundationDate(2026, 7, 15)}
+        onChange={onChange}
+        aria-label="Due"
+      />,
+    )
+    const day = field.querySelector('[data-segment="day"]') as HTMLElement
+    day.focus()
+    await userEvent.keyboard('{ArrowUp}')
+    expect(onChange).toHaveBeenCalled()
+    const reported = onChange.mock.lastCall?.[0]
+    expect(reported).toBeInstanceOf(FoundationDate)
+    expect(reported?.toString()).toBe('2026-07-16')
   })
 })
 

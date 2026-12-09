@@ -18,53 +18,68 @@
  *
  * It does not size headings. That is a typographic decision, no spec assigns
  * one to a bare `<h1>`, and the base layer makes no visual choices. Titles
- * belong to Heading, PageHeader and Card. */
+ * belong to Heading, PageHeader and Card.
+ *
+ * Every rule is in the cascade layer `polymorph-base`, which the theme sheets
+ * also name. A rule in no layer outweighs every rule in a layer, whatever its
+ * specificity and wherever it loads. So every recipe outweighs the base layer,
+ * and so does an application's own stylesheet: in an application that is
+ * moving to the vocabulary one screen at a time, the screens not yet moved keep
+ * their own rules for `body`, headings and paragraphs. A layer the page names
+ * after `polymorph-base` outweighs it too. An application with layers of its
+ * own, Tailwind's among them, names `polymorph-base` first, before its own
+ * order (`@layer polymorph-base;` above `@import "tailwindcss";`), so the base
+ * stays the lowest. A member does not depend on the base layer for the margins
+ * of what it renders: its recipe sets them, so an application's rule for a bare
+ * `p` or `h2` does not reach a member's paragraph or title. */
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@layer polymorph-base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-}
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
 
-body {
-  font-family: var(--pm-text-md-family);
-  font-size: var(--pm-text-md-size);
-  font-weight: var(--pm-text-md-weight);
-  line-height: var(--pm-text-md-line-height);
-  letter-spacing: var(--pm-text-md-tracking);
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-app);
-  -webkit-font-smoothing: antialiased;
-}
+  body {
+    font-family: var(--pm-text-md-family);
+    font-size: var(--pm-text-md-size);
+    font-weight: var(--pm-text-md-weight);
+    line-height: var(--pm-text-md-line-height);
+    letter-spacing: var(--pm-text-md-tracking);
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-app);
+    -webkit-font-smoothing: antialiased;
+  }
 
-/* Flow content has no margin of its own. Spacing between siblings comes from
-   the parent's `gap`, which is always a token step. */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-figure,
-blockquote,
-dl,
-dd,
-pre,
-ul,
-ol {
-  margin: 0;
-}
+  /* Flow content has no margin of its own. Spacing between siblings comes from
+     the parent's `gap`, which is always a token step. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  figure,
+  blockquote,
+  dl,
+  dd,
+  pre,
+  ul,
+  ol {
+    margin: 0;
+  }
 
-/* Both colours. Without `color` the selected text keeps its own, and a system
-   may draw the selection fill as its ink, the colour of primary text. */
-::selection {
-  color: var(--pm-selection-text);
-  background: var(--pm-selection-bg);
+  /* Both colours. Without `color` the selected text keeps its own, and a system
+     may draw the selection fill as its ink, the colour of primary text. */
+  ::selection {
+    color: var(--pm-selection-text);
+    background: var(--pm-selection-bg);
+  }
 }

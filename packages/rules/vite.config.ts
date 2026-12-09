@@ -10,7 +10,8 @@ const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url))
  * One entry per JS entry in the package's `exports` map. The root and `eslint`
  * are the ESLint plugin, `stylelint` and `stylelint-emitted` the Stylelint side,
  * and the rest are the tools built on the rules: the ladder, the containment
- * paths, the inventory, the spec audit and `verify`. Every one of them runs in
+ * paths, the inventory, the spec audit, `verify`, and `moved`, which reads the
+ * moved list of an app that moves a screen at a time. Every one of them runs in
  * node, inside a linter, a script or a server. `usage` is the usage rules'
  * data, which the screen spec's validator also reads; it imports nothing, so
  * it runs in a browser too.
@@ -50,6 +51,7 @@ export default defineConfig({
         inventory: entry('./src/inventory.js'),
         'spec-api': entry('./src/spec-api.ts'),
         verify: entry('./src/verify.ts'),
+        moved: entry('./src/moved.js'),
       },
       formats: ['es'],
     },

@@ -68,8 +68,8 @@ const NO_STYLESHEET = 'no-stylesheet.js'
  * that imported it would have a side effect, and a bundler that keeps an entry
  * point for its side effects keeps every member the entry re-exports. An entry
  * point here only re-exports, so a bundler follows a name to its module and
- * loads nothing else. The base layer's selectors are elements and the
- * universal selector, which any recipe's class outweighs, so where a bundler
+ * loads nothing else. The base layer's rules are in the cascade layer
+ * `polymorph-base`, which every recipe's rule outweighs, so where a bundler
  * places it among the recipes changes nothing.
  */
 function stylesheetImports(): Plugin {

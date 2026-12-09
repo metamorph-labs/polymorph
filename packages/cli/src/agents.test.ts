@@ -23,6 +23,7 @@ import {
   HARNESSES,
   planAgents,
   projectChecks,
+  projectFramework,
   projectLint,
   readAgentRecord,
   type AgentOptions,
@@ -172,6 +173,8 @@ function faults(command: string): string[] {
       continue
     }
     if (placeholder(value)) continue
+    // A flag that takes a file as well as a name takes the app's own document by its path.
+    if (flag.value.includes('file') && value.endsWith('.json')) continue
     if (flag.name === 'system' && !registry.theme.systems.some((system) => system.name === value)) {
       problems.push(`no system "${value}"`)
     }
@@ -765,6 +768,41 @@ describe('the always-loaded text', () => {
     expect(none).toContain(check)
   })
 
+  it('says which files the red rules hold in an app that moves a screen at a time', () => {
+    for (const framework of FRAMEWORKS) {
+      const lint = framework === 'elements' ? null : RULES_LINT
+      const block = (moving: boolean) =>
+        planAgents(registry, { ...options(framework, 'published', lint), moving }).steps.find(
+          (step) => step.path === 'AGENTS.md',
+        )?.piece ?? ''
+      const moving = block(true)
+      expect(moving.split('\n').length, framework).toBeLessThanOrEqual(45)
+      // The red rules do not read a page with no build, so it names no list.
+      if (framework === 'elements') {
+        expect(moving).toBe(block(false))
+        continue
+      }
+      expect(moving.replace(/\s+/g, ' '), framework).toContain(
+        'The red rules, the lint and `check` hold only the files `moved` in `polymorph.json` lists;',
+      )
+      expect(block(false), framework).not.toContain('`moved`')
+    }
+  })
+
+  it('reads a moved list in the project, and a removed one, when agents runs', () => {
+    const root = project({
+      'package.json': '{ "dependencies": { "react": "19.0.0" } }\n',
+      'polymorph.json': '{ "moved": [] }\n',
+    })
+    const said = () => readFileSync(resolve(root, 'AGENTS.md'), 'utf8').includes('`moved` in')
+    expect(agents(root).code).toBe(0)
+    expect(said()).toBe(true)
+    // Wholly moved: the list is gone, and the next run says nothing of one.
+    writeFileSync(resolve(root, 'polymorph.json'), '{}\n')
+    expect(agents(root).code).toBe(0)
+    expect(said()).toBe(false)
+  })
+
   it('names the project’s typecheck, lint and build as the checks a change passes', () => {
     const text = (checks?: AgentOptions['checks'], lint: ProjectLint | null = RULES_LINT) =>
       (
@@ -1173,6 +1211,28 @@ describe('polymorph agents', () => {
     expect(agents(dir).code).toBe(0)
     expect(read(dir, 'AGENTS.md')).toContain('card --framework svelte')
     expect(readAgentRecord(dir)?.framework).toBe('svelte')
+  })
+
+  it('reads the app’s own framework when it has no polymorph package yet', () => {
+    const apps: [Record<string, Record<string, string>>, Framework][] = [
+      [{ dependencies: { vue: '^3.5.0', 'vue-router': '^5.0.0' } }, 'vue'],
+      [{ devDependencies: { svelte: '^5.0.0', '@sveltejs/kit': '^2.0.0' } }, 'svelte'],
+      [{ dependencies: { '@angular/core': '^21.0.0', rxjs: '^7.8.0' } }, 'angular'],
+      [{ dependencies: { 'solid-js': '^1.9.0' } }, 'solid'],
+      [{ dependencies: { next: '^16.0.0', react: '^19.0.0' } }, 'react'],
+      [{ dependencies: { lodash: '^4.0.0' } }, 'react'],
+      // A polymorph vocabulary decides over the app's own framework.
+      [{ dependencies: { react: '^19.0.0', '@polymorph/vue-ui': '^1.0.0' } }, 'vue'],
+    ]
+    for (const [manifest, framework] of apps) {
+      expect(
+        projectFramework(project({ 'package.json': JSON.stringify(manifest) })),
+        framework,
+      ).toBe(framework)
+    }
+    const dir = project({ 'package.json': JSON.stringify(apps[0]?.[0]) })
+    expect(agents(dir).code).toBe(0)
+    expect(read(dir, 'AGENTS.md')).toContain('card --framework vue')
   })
 })
 

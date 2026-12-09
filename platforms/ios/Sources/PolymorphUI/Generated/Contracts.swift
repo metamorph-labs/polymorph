@@ -9588,7 +9588,8 @@ public struct PMStackProps {
   public var py: PMSpaceStep?
   public var align: PMStackAlign?
   public var justify: PMStackJustify?
-  /// List and form semantics without a wrapper element.
+  /// List and form semantics without a wrapper element. Stack takes no submit handler, so a form
+  /// the app handles is FormPage's `onSubmit`, or the app's own `<form>` around the Stack.
   public var `as`: PMStackAs?
   public var patch: PMLayoutPatch?
   public var children: PMContent?

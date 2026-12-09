@@ -124,6 +124,13 @@ export interface AgentOptions {
    * neither, the texts name no check beyond the lint and the red rules.
    */
   checks?: ProjectChecks
+  /**
+   * The project moves to polymorph a screen at a time: its `polymorph.json` has a `moved` list
+   * (`@polymorph/rules/moved`), and the red rules hold only the files in it. Absent or `false`,
+   * every file is held, and the texts say nothing of a list. A page with no build is not read by
+   * the red rules, so its text says nothing of one either.
+   */
+  moving?: boolean
 }
 
 /**
@@ -480,13 +487,21 @@ function agentsText(
         `takes the theme as ${notes.themeValues}. A rule is never silenced with \`eslint-disable\`.`,
     ),
   ]
+  // A page with no build is not read by the red rules, so its block names no list.
+  if (options.moving === true && options.framework !== 'elements') {
+    lines.push(
+      bullet(
+        'This app moves to polymorph a screen at a time. The red rules, the lint and `check` hold ' +
+          'only the files `moved` in `polymorph.json` lists; leave every other file as it is.',
+      ),
+    )
+  }
   for (const extra of notes.extra) lines.push(bullet(extra))
   if (notes.specs) {
     lines.push(
       bullet(
-        'A screen may be a spec, a `polymorph-screen/1` JSON document, that `emit` compiles into ' +
-          'a component with no state, rendered by a hand-written container. Change an emitted ' +
-          'screen through its spec.',
+        'A screen may be a `polymorph-screen/1` spec, which `emit` compiles into a component with ' +
+          'no state under a hand-written container. Change an emitted screen through its spec.',
       ),
     )
   }
@@ -497,8 +512,9 @@ function agentsText(
         ? ` \`${options.lint.command}\` runs the same red rules, through the project's ESLint config.`
         : ` \`${options.lint.command}\` is the project's own lint, and its ESLint config loads no ` +
           'polymorph rules, so `check` is the check for them.'
+  // The moved list's bullet says what `check` holds in an app that moves a screen at a time.
   const check =
-    options.framework === 'elements'
+    options.framework === 'elements' || options.moving === true
       ? ''
       : ' `check` runs the red rules over a directory whatever the lint config holds.'
   const typecheck = options.checks?.typecheck ?? null
@@ -1055,9 +1071,23 @@ function packageManifest(root: string): Record<string, unknown> | null {
 }
 
 /**
+ * The packages that say which framework an app is written in before it has any
+ * of polymorph's: the framework itself, or Next.js, which is React.
+ */
+const APP_FRAMEWORKS: readonly [Framework, readonly string[]][] = [
+  ['vue', ['vue']],
+  ['svelte', ['svelte']],
+  ['angular', ['@angular/core']],
+  ['solid', ['solid-js']],
+  ['react', ['react', 'next']],
+]
+
+/**
  * The framework a project's texts and card are for: the one its install
  * manifest records, else the first whose vocabulary or foundation its
- * `package.json` depends on, else React.
+ * `package.json` depends on, else the first framework it depends on itself,
+ * else React. An app that has no polymorph yet is answered by its own
+ * framework, so `agents` run before the install writes its texts for that one.
  */
 export function projectFramework(root: string): Framework {
   try {
@@ -1079,7 +1109,9 @@ export function projectFramework(root: string): Framework {
       (framework) =>
         declared.has(FRAMEWORK_VOCABULARY[framework]) ||
         declared.has(FRAMEWORK_FOUNDATION[framework]),
-    ) ?? 'react'
+    ) ??
+    APP_FRAMEWORKS.find(([, names]) => names.some((name) => declared.has(name)))?.[0] ??
+    'react'
   )
 }
 

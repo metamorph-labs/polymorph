@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { MAPPED_FRAMEWORKS, type MappedFramework } from '@polymorph/registry'
+import { MOVED_FIELD } from '@polymorph/rules/moved'
 
 import { DEFAULT_DIR, escapes, EscapingDirError } from './plan'
 
@@ -23,6 +24,13 @@ import { DEFAULT_DIR, escapes, EscapingDirError } from './plan'
  * The file lives in the consumer's repository and is meant to be committed. The
  * registry is different: it is generated at publish time and never committed.
  * This file is committed because it records a decision somebody made.
+ *
+ * It also holds the project's own `moved` list, in an app that moves to
+ * polymorph a screen at a time (`@polymorph/rules/moved`), on any route. An app
+ * on the packages route has no install to record, so its `polymorph.json` may
+ * hold that list and nothing else: such a file records no install, and
+ * `readManifest` reads it as none. Every write keeps the list as the file has
+ * it, because the project owns it and no command decides it.
  */
 
 export const MANIFEST_FILE = 'polymorph.json'
@@ -113,7 +121,14 @@ export function readManifest(root: string): Manifest | null {
   const path = manifestPath(root)
   if (!existsSync(path)) return null
 
-  const parsed = JSON.parse(readFileSync(path, 'utf8')) as Partial<Manifest>
+  const parsed = JSON.parse(readFileSync(path, 'utf8')) as Partial<Manifest> & {
+    [MOVED_FIELD]?: unknown
+  }
+  // A file with a moved list and neither install field records no install: it holds the
+  // project's moved list alone. Any other file without them is not a manifest.
+  if (parsed[MOVED_FIELD] !== undefined && parsed.dir === undefined && parsed.files === undefined) {
+    return null
+  }
   if (typeof parsed.dir !== 'string' || typeof parsed.files !== 'object') {
     throw new Error(`polymorph: ${MANIFEST_FILE} is not a polymorph manifest`)
   }
@@ -140,11 +155,16 @@ export function readManifest(root: string): Manifest | null {
   }
 }
 
-/** Sorts keys before writing, so a second install does not produce a key-order diff. */
+/**
+ * Sorts keys before writing, so a second install does not produce a key-order
+ * diff. The project's `moved` list is kept as the file on disk has it.
+ */
 export function writeManifest(root: string, manifest: Manifest): void {
-  const ordered: Manifest = {
+  const moved = movedAsWritten(root)
+  const ordered: Manifest & { [MOVED_FIELD]?: unknown } = {
     version: manifest.version,
     dir: manifest.dir,
+    ...(moved === undefined ? {} : { [MOVED_FIELD]: moved }),
     components: [...manifest.components].sort(),
     systems: [...manifest.systems].sort(),
     palettes: [...manifest.palettes].sort(),
@@ -155,4 +175,19 @@ export function writeManifest(root: string, manifest: Manifest): void {
     ...(manifest.appInstallsThemes === true ? { appInstallsThemes: true } : {}),
   }
   writeFileSync(manifestPath(root), `${JSON.stringify(ordered, null, 2)}\n`)
+}
+
+/**
+ * The moved list as the project wrote it, or `undefined`: a write carries it
+ * over unchanged, and the linters and `check` judge it when they read it.
+ */
+function movedAsWritten(root: string): unknown {
+  try {
+    const parsed = JSON.parse(readFileSync(manifestPath(root), 'utf8')) as unknown
+    return parsed !== null && typeof parsed === 'object'
+      ? (parsed as Record<string, unknown>)[MOVED_FIELD]
+      : undefined
+  } catch {
+    return undefined
+  }
 }

@@ -556,7 +556,9 @@ export const TOOLS: readonly ToolEntry[] = [
       'scrolls to it), `no-gap` (a member touching another member with no space between ' +
       'them, or its border against the inside of a box’s border) and `unseen-focus` (a ' +
       'control whose keyboard focus mark is missing, under 2px, under 3:1 against what it ' +
-      'is drawn on, or cut). Each names the element and the numbers. A spec holds no data, ' +
+      'is drawn on, or cut). Each names the element and the numbers. The system and the ' +
+      'palette are shipped ones by name, or the project’s own documents, which are drawn ' +
+      'when the theme’s laws admit them. A spec holds no data, ' +
       'so pass `data` to see the screen populated and `empty` to see it with nothing in it; with ' +
       'neither, each input is sampled from its type (a string is its own name, a list is ' +
       'empty) and the answer says how every input was filled. Callbacks are always stubs. ' +
@@ -568,12 +570,22 @@ export const TOOLS: readonly ToolEntry[] = [
         'A web screen spec, as an object or as JSON text: what `validate` accepts.',
       ),
       system: z
-        .string()
-        .describe('A shipped system, as `get_theme_axes` lists them: `plain`, `journal`, …'),
+        .union([z.string(), z.record(z.string(), z.unknown())])
+        .describe(
+          'A shipped system, as `get_theme_axes` lists them: `plain`, `journal`, …; or the ' +
+            'project’s own system document, its JSON as an object.',
+        ),
       palette: z
-        .string()
+        .union([z.string(), z.record(z.string(), z.unknown())])
         .optional()
-        .describe('A shipped palette. Omitted, the palette the system declares.'),
+        .describe(
+          'A shipped palette, or the project’s own palette document. Omitted, the palette the ' +
+            'system declares, which must then be a shipped one.',
+        ),
+      moreContrast: z
+        .record(z.string(), z.unknown())
+        .optional()
+        .describe('The palette document an own palette’s `moreContrast` names, when it names one.'),
       mode: z
         .enum(['light', 'dark'])
         .optional()

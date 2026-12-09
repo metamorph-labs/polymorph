@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
@@ -186,6 +186,48 @@ describe('a command line a verb cannot read', () => {
     expect(code).toBe(2)
     expect(out).toContain('data.json is not a screen spec')
     expect(calls).toEqual([])
+  })
+
+  it('sends `render` the app’s own system and palette as documents, with the partner beside it', async () => {
+    const theme = resolve(PROJECT, 'theme')
+    mkdirSync(theme, { recursive: true })
+    const system = { name: 'ledgerly', defaultPalette: 'ledgerly-violet' }
+    const palette = { name: 'ledgerly-violet', accentHue: 293, moreContrast: 'ledgerly-strong' }
+    const partner = { name: 'ledgerly-strong', accentHue: 293 }
+    writeFileSync(resolve(theme, 'ledgerly.json'), JSON.stringify(system))
+    writeFileSync(resolve(theme, 'ledgerly-violet.json'), JSON.stringify(palette))
+    writeFileSync(resolve(theme, 'ledgerly-strong.json'), JSON.stringify(partner))
+    writeFileSync(resolve(PROJECT, 'screen.json'), JSON.stringify({ spec: 'polymorph-screen/1' }))
+
+    const { calls, tools } = recording()
+    await polymorph(
+      [
+        'render',
+        'screen.json',
+        '--system',
+        'theme/ledgerly.json',
+        '--palette',
+        'theme/ledgerly-violet.json',
+        '--mode',
+        'dark',
+      ],
+      { tools },
+    )
+    expect(calls).toHaveLength(1)
+    expect(calls[0]?.args).toMatchObject({
+      system,
+      palette,
+      moreContrast: partner,
+      mode: 'dark',
+    })
+
+    // A shipped name is sent as the name.
+    const shipped = recording()
+    await polymorph(['render', 'screen.json', '--system', 'plain', '--palette', 'azure'], {
+      tools: shipped.tools,
+    })
+    expect(shipped.calls[0]?.args).toMatchObject({ system: 'plain', palette: 'azure' })
+    expect(shipped.calls[0]?.args).not.toHaveProperty('moreContrast')
   })
 
   it('prints a usage rule’s warning from `validate`, marked as one, apart from the violations', async () => {

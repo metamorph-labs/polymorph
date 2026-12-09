@@ -511,7 +511,9 @@ describe('the lint fragments', () => {
     const installed = written(plan, 'polymorph.eslint.js')
     expect(installed).not.toContain('vendorable-imports')
     expect(installed).not.toContain(DEFAULT_DIR)
-    expect(installed).not.toContain('ignores')
+    expect(installed).not.toContain('VENDORED')
+    // What it leaves out is only the files an app that moves a screen at a time has not moved.
+    expect(installed.match(/ignores: .*/g)).toEqual(['ignores: NOT_MOVED,'])
   })
 
   it('read every system the way `polymorph add` reads its compiled sheet', () => {

@@ -12,7 +12,13 @@ import {
 
 import type { Framework } from '@polymorph/registry'
 
-import { DEFAULT_SYSTEM, type InstallPlan, type PaletteInstall, type SystemInstall } from './plan'
+import {
+  DEFAULT_SYSTEM,
+  installOrder,
+  type InstallPlan,
+  type PaletteInstall,
+  type SystemInstall,
+} from './plan'
 
 /**
  * The files `polymorph add` generates instead of copying.
@@ -146,8 +152,8 @@ export function themeModule(
    */
   modes: Readonly<Record<string, ModePreference>> = {},
 ): string {
-  const orderedSystems = [...systems].sort((a, b) => a.name.localeCompare(b.name))
-  const orderedPalettes = [...palettes].sort((a, b) => a.name.localeCompare(b.name))
+  const orderedSystems = [...systems].sort(installOrder)
+  const orderedPalettes = [...palettes].sort(installOrder)
 
   const fonts = [
     ...new Set(orderedSystems.flatMap((system) => system.fonts.map((font) => font.package))),
@@ -311,7 +317,7 @@ export function tokenValuesIn(sheet: string): TokenValues {
 const quoted = (text: string) => `'${text.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
 
 /** `values` as an object literal, one token per line, for a generated config. */
-function valuesLiteral(values: TokenValues): string {
+export function valuesLiteral(values: TokenValues): string {
   const families = Object.entries(values).filter(
     (entry): entry is [string, Record<string, string>] =>
       entry[1] !== undefined && Object.keys(entry[1]).length > 0,
@@ -330,6 +336,12 @@ function valuesLiteral(values: TokenValues): string {
   return lines.join('\n')
 }
 
+/**
+ * The `VALUES` declaration in a fragment, up to the blank line after it, which
+ * `polymorph theme emit --lint` replaces.
+ */
+export const VALUES_DECLARATION = /^const VALUES = [\s\S]*?\n\n/m
+
 /** The comment above `VALUES` in every fragment, whichever command wrote it. */
 const VALUES_DOC = `/**
  * What each token is worth in your installed theme, by family: what a rule
@@ -341,13 +353,30 @@ const VALUES_DOC = `/**
  * before any scope attribute applies. \`polymorph add\` and \`polymorph update\`
  * read them from the theme sheet they compile. \`polymorph init\` writes the
  * registry's values for the same pairing, because its app compiles the theme
- * at build time. An install with no system of its own, such as an app that
+ * at build time: after a change to that theme, \`polymorph theme emit
+ * <system.json> <palette.json> --lint\` writes its values here. An install with no system of its own, such as an app that
  * builds its theme at run time, gets the registry's values for
  * \`${DEFAULT_SYSTEM}\` with its own palette: a report names the token nearest
  * the raw value there, which for anything but a space step can differ from the
  * token nearest it in your theme. Empty only when there was nothing to read:
  * the reports then name the family.
  */`
+
+/** The line every ESLint fragment imports the moved list's reader with. */
+const MOVED_IMPORT = "import { notMoved } from '@polymorph/rules/moved'"
+
+/**
+ * The files an ESLint fragment's application blocks leave alone, read from the
+ * project's `polymorph.json` each time the lint runs (`@polymorph/rules/moved`).
+ */
+const NOT_MOVED = `/**
+ * The files the rules leave alone. In an app that moves to polymorph a screen at
+ * a time, \`moved\` in polymorph.json lists the files that have moved, and every
+ * other file is left alone. Without that list this is empty and every file is
+ * held. It is read each time the lint runs, so a change to the list needs no
+ * command.
+ */
+const NOT_MOVED = notMoved(new URL('.', import.meta.url))`
 
 /** The first block of both ESLint fragments: the plugin, and a parser that reads TSX. */
 const PLUGIN_BLOCK = `  {
@@ -425,11 +454,13 @@ const RULES = {
  * template to the second block as a file of its own,
  * `<file>.ts/inline-template-<name>-<n>.component.html`. The second block
  * reads that template, and any `templateUrl` file, with Angular's template
- * parser, so the same rules govern a template as govern TypeScript. `ignores`
- * is the vendored tree's, when there is one.
+ * parser, so the same rules govern a template as govern TypeScript. Both leave
+ * alone the files not moved yet, and `ignores` is the vendored tree's, when
+ * there is one.
  */
 function angularBlocks(ignores: { code: string; templates: string } | null): string {
-  const skip = (glob: string | undefined) => (glob === undefined ? '' : `\n    ignores: [${glob}],`)
+  const skip = (glob: string | undefined) =>
+    `\n    ignores: ${glob === undefined ? 'NOT_MOVED' : `[...NOT_MOVED, ${glob}]`},`
   return `  {
     // Application code: composition and content bindings, nothing else. Every
     // module is read as Angular, and each component's inline template goes to
@@ -484,6 +515,10 @@ const VALUED_RULES = `      // The two rules that report a raw colour or length 
  * and nothing else.
  *
  * These two globs implement "open code, closed usage".
+ *
+ * In an app that moves to polymorph a screen at a time, the application block
+ * holds only the files `moved` in its `polymorph.json` lists (`NOT_MOVED`),
+ * read each time the lint runs. Every other file is the old app's.
  */
 export function eslintFragment(
   dir: string,
@@ -506,9 +541,12 @@ export function eslintFragment(
   const markupBlock = vue ? `\n${VUE_BLOCK}` : svelte ? `\n${SVELTE_BLOCK}` : ''
   return `${BANNER('the red rules, travelling with the install', 'put your own rules in your config, not here')}
 import plugin, { ${imports} } from '@polymorph/rules/eslint'
+${MOVED_IMPORT}
 ${markupParser}
 /** Yours to edit, and still not allowed to reach past the install boundary. */
 const VENDORED = '${dir}/**/*.${extensions}'
+
+${NOT_MOVED}
 
 ${VALUES_DOC}
 const VALUES = ${valuesLiteral(values)}
@@ -519,7 +557,7 @@ ${PLUGIN_BLOCK}${markupBlock}
   {
     // Application code: composition and content bindings, nothing else.
     files: ['**/*.${extensions}'],
-    ignores: [VENDORED],${solid ? `\n${SOLID_SETTINGS}` : ''}
+    ignores: [...NOT_MOVED, VENDORED],${solid ? `\n${SOLID_SETTINGS}` : ''}
     rules: {
       ...allRules,
 ${VALUED_RULES}
@@ -544,9 +582,12 @@ ${VALUED_RULES}
 function vendoringAngularEslintFragment(dir: string, values: TokenValues): string {
   return `${BANNER('the red rules, travelling with the install', 'put your own rules in your config, not here')}
 import plugin, { allRules, angularSettings, parser, PLUGIN_NAME } from '@polymorph/rules/eslint'
+${MOVED_IMPORT}
 ${ANGULAR_IMPORTS}
 /** Yours to edit, and still not allowed to reach past the install boundary. */
 const VENDORED = '${dir}/**/*.ts'
+
+${NOT_MOVED}
 
 ${VALUES_DOC}
 const VALUES = ${valuesLiteral(values)}
@@ -576,7 +617,9 @@ ${angularBlocks({ code: 'VENDORED', templates: `'${dir}/**'` })}
  * is imported from \`@polymorph/react-ui\`. \`eslint --fix\` can then rewrite a
  * text-only \`<button>\` as \`Button\` and import it from there. The vendoring
  * fragment cannot, because a vendored app imports its members by path. It also
- * has no block for a vendored tree, because the app has none.
+ * has no block for a vendored tree, because the app has none. Its application
+ * block holds only the moved files where the app lists them, as the vendoring
+ * fragment's does.
  */
 export function installedEslintFragment(
   values: TokenValues = {},
@@ -590,6 +633,9 @@ export function installedEslintFragment(
  * Put your own rules in your config, not here. */
 
 import plugin, { allRules, fixableRawControls, parser, PLUGIN_NAME } from '@polymorph/rules/eslint'
+${MOVED_IMPORT}
+
+${NOT_MOVED}
 
 ${VALUES_DOC}
 const VALUES = ${valuesLiteral(values)}
@@ -602,6 +648,7 @@ ${PLUGIN_BLOCK}
     // members come from \`@polymorph/react-ui\`, so \`eslint --fix\` rewrites a
     // raw control that has one lawful member as that member, imported from there.
     files: ['**/*.{ts,tsx}'],
+    ignores: NOT_MOVED,
     rules: {
       ...allRules,
       ...fixableRawControls,
@@ -627,7 +674,10 @@ function installedVueEslintFragment(values: TokenValues): string {
  * Put your own rules in your config, not here. */
 
 import plugin, { allRules, parser, PLUGIN_NAME } from '@polymorph/rules/eslint'
+${MOVED_IMPORT}
 import vueParser from 'vue-eslint-parser'
+
+${NOT_MOVED}
 
 ${VALUES_DOC}
 const VALUES = ${valuesLiteral(values)}
@@ -641,6 +691,7 @@ ${VUE_BLOCK}
     // composition and content bindings, nothing else. Its members come from
     // \`@polymorph/vue-ui\`, and the rules read their templates.
     files: ['**/*.{ts,tsx,vue}'],
+    ignores: NOT_MOVED,
     rules: {
       ...allRules,
 ${VALUED_RULES}
@@ -664,7 +715,10 @@ function installedSvelteEslintFragment(values: TokenValues): string {
  * Put your own rules in your config, not here. */
 
 import plugin, { allRules, parser, PLUGIN_NAME } from '@polymorph/rules/eslint'
+${MOVED_IMPORT}
 import svelteParser from 'svelte-eslint-parser'
+
+${NOT_MOVED}
 
 ${VALUES_DOC}
 const VALUES = ${valuesLiteral(values)}
@@ -678,6 +732,7 @@ ${SVELTE_BLOCK}
     // and content bindings, nothing else. Its members come from
     // \`@polymorph/svelte-ui\`, and the rules read their markup.
     files: ['**/*.{ts,tsx,svelte}'],
+    ignores: NOT_MOVED,
     rules: {
       ...allRules,
 ${VALUED_RULES}
@@ -707,6 +762,9 @@ import plugin, {
   PLUGIN_NAME,
   solidSettings,
 } from '@polymorph/rules/eslint'
+${MOVED_IMPORT}
+
+${NOT_MOVED}
 
 ${VALUES_DOC}
 const VALUES = ${valuesLiteral(values)}
@@ -719,6 +777,7 @@ ${PLUGIN_BLOCK}
     // members come from \`@polymorph/solid-ui\`, so \`eslint --fix\` rewrites a
     // raw control that has one lawful member as that member, imported from there.
     files: ['**/*.{ts,tsx}'],
+    ignores: NOT_MOVED,
 ${SOLID_SETTINGS}
     rules: {
       ...allRules,
@@ -744,7 +803,10 @@ function installedAngularEslintFragment(values: TokenValues): string {
  * Put your own rules in your config, not here. */
 
 import plugin, { allRules, angularSettings, parser, PLUGIN_NAME } from '@polymorph/rules/eslint'
+${MOVED_IMPORT}
 ${ANGULAR_IMPORTS}
+${NOT_MOVED}
+
 ${VALUES_DOC}
 const VALUES = ${valuesLiteral(values)}
 
@@ -794,8 +856,9 @@ function tokenList(tokens: string[], indent: string): string {
  * The Stylelint half.
  *
  * Override order is the mechanism. The application half is turned on for
- * every stylesheet and then turned *off* for the vendored tree, because a
- * later override wins. The vendored tree is the vocabulary and its compiled
+ * every stylesheet, or in an app that moves to polymorph a screen at a time
+ * for the stylesheets its `moved` list holds, and then turned *off* for the
+ * vendored tree, because a later override wins. The vendored tree is the vocabulary and its compiled
  * theme now: a component declares transitions, and the theme sheet declares
  * every `--pm-*` token under `[data-system]` and `[data-palette]` selectors and
  * writes the system's `[data-member]` exceptions. Application CSS still may
@@ -808,10 +871,12 @@ function tokenList(tokens: string[], indent: string): string {
  * negation. Two overrides depend only on "the last one wins", which is
  * documented, and the scratch app checks both halves.
  *
- * The ghost-token rule is the only law here that governs *both* halves. It is
- * declared once, in the first override, because Stylelint merges an override's
- * rules over the rules already in force instead of replacing them. Both halves
- * need it, for different reasons. The vendored tree is recipes that read
+ * The ghost-token rule is the only law here that governs *both* halves, and
+ * every stylesheet of an app that is partly moved. It is declared once, in a
+ * first override of its own that matches every stylesheet, because Stylelint
+ * merges an override's rules over the rules already in force instead of
+ * replacing them, and the application half may match only the moved files.
+ * Both halves need it, for different reasons. The vendored tree is recipes that read
  * tokens. Any other stylesheet in the consumer's repository that reads a
  * `--pm-*` token reads one the install owns. Misremembered names occur there,
  * and the dropped declaration looks like a broken component. (A `<Bespoke>`
@@ -828,7 +893,17 @@ export function stylelintFragment(
   values: TokenValues = {},
 ): string {
   return `${BANNER('the red rules, travelling with the install', 'put your own rules in your config, not here')}
+import { movedGlobs } from '@polymorph/rules/moved'
 import polymorph, { RULE_NAMES } from '@polymorph/rules/stylelint'
+
+/**
+ * The stylesheets of an app that moves to polymorph a screen at a time: \`moved\`
+ * in polymorph.json lists the files that have moved, and only those are held to
+ * the application rules. Without that list it is \`null\` and every stylesheet
+ * is held. It is read each time the lint runs, so a change to the list needs no
+ * command.
+ */
+const MOVED = movedGlobs(new URL('.', import.meta.url))
 
 /**
  * Every custom property your installed themes emit — what \`no-ghost-tokens\`
@@ -854,21 +929,26 @@ export default {
   rules: {},
   overrides: [
     {
+      // Every stylesheet, moved or not, the vendored tree too: each \`--pm-*\`
+      // read here must be one something declares. CSS answers an unresolvable
+      // custom property by dropping the whole declaration, so a single
+      // misremembered name takes a rule's other values with it, silently.
+      files: ['**/*.css'],
+      rules: {
+        [RULE_NAMES.noGhostTokens]: [true, { tokens: TOKENS }],
+      },
+    },
+    {
       // Application CSS. Motion binds to component state and is not its to
       // declare. A token's value, a branch on the theme, a member's look and
       // the root's font size are the theme's decisions, not its own.
-      files: ['**/*.css'],
+      files: MOVED ?? ['**/*.css'],
       rules: {
         [RULE_NAMES.noMotionOutsideVocabulary]: true,
         [RULE_NAMES.noTokenDeclarations]: true,
         [RULE_NAMES.noAppThemeSelectors]: true,
         [RULE_NAMES.noAppMemberSelectors]: true,
         [RULE_NAMES.noRootFontSize]: true,
-        // Every \`--pm-*\` read here must be one something declares. CSS answers
-        // an unresolvable custom property by dropping the whole declaration, so
-        // a single misremembered name takes a rule's other values with it,
-        // silently. Applies to the vendored tree as well — overrides merge.
-        [RULE_NAMES.noGhostTokens]: [true, { tokens: TOKENS }],
       },
     },
     {

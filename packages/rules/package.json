@@ -14,6 +14,7 @@
     "./inventory": "./src/inventory.js",
     "./spec-api": "./src/spec-api.ts",
     "./verify": "./src/verify.ts",
+    "./moved": "./src/moved.js",
     "./scoped-token-owners.json": "./scoped-token-owners.json"
   },
   "dependencies": {
@@ -125,6 +126,10 @@
       "./verify": {
         "types": "./dist/types/verify.d.ts",
         "import": "./dist/verify.js"
+      },
+      "./moved": {
+        "types": "./dist/types/moved.d.ts",
+        "import": "./dist/moved.js"
       },
       "./scoped-token-owners.json": "./scoped-token-owners.json"
     }

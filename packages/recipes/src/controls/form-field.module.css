@@ -67,6 +67,7 @@
 }
 
 .description {
+  margin: 0;
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);
   font-weight: var(--pm-text-xs-weight);
@@ -88,6 +89,7 @@
      `flex-start` alone, the icon sits at the top of the line box, above the cap height of text one
      size step smaller. */
   align-items: flex-start;
+  margin: 0;
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);
   font-weight: var(--pm-text-xs-weight);

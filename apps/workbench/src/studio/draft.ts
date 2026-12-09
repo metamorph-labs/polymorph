@@ -281,14 +281,18 @@ export function diffDraftTokens(draft: Draft): TokenAmendment[] {
  *
  * The blocks to remove are found by their opening selector rather than by the private attribute
  * `appendThemeCSS` writes. The runtime does not publish that attribute, and building the scope
- * from `DATA_ATTRS` stays correct if it changes. No other block can start with the reserved pair's
+ * from `DATA_ATTRS` stays correct if it changes. A theme sheet's rules sit in a cascade layer, so the
+ * selector is read after the layer's opening. No other block can start with the reserved pair's
  * selector, because no file may be named `pm-draft`.
  */
 let revision = 0
 
+/** The cascade layer a theme sheet opens with (`emitThemeCSS`), which comes before its first selector. */
+const LAYER_OPENING = /^@layer [\w-]+\s*\{\s*/
+
 function draftBlocks(): HTMLStyleElement[] {
   return [...document.querySelectorAll('style')].filter((style) =>
-    (style.textContent ?? '').startsWith(DRAFT_SELECTOR),
+    (style.textContent ?? '').replace(LAYER_OPENING, '').startsWith(DRAFT_SELECTOR),
   )
 }
 

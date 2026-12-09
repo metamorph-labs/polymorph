@@ -575,6 +575,10 @@ describe('the published build', () => {
     it('hold the base layer, every recipe through the reach-through, Icon’s, the host rule and the rules for an element not rendered', () => {
       const css = cdn('polymorph.css')
       expect(css).toContain('::selection')
+      // The base layer is in the cascade layer the theme sheets name, so a page's own rules
+      // outweigh it, and every recipe's rule after it is in no layer.
+      expect(css).toMatch(/^@layer polymorph-base\s*\{/)
+      expect(css.match(/@layer\b/g)).toHaveLength(1)
       expect(css).toContain('--pm-icon-size')
       expect(css).toContain(':state(poly-host):not([hidden])')
       expect(css).toMatch(/poly-dialog:not\(:state\(poly-host\)\)>:not\(\[slot\]\)/)

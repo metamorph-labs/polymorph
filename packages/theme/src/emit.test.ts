@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
 import { DENSITIES, MOTION_TEMPERAMENTS } from './axes'
@@ -32,12 +35,23 @@ describe('emitThemeCSS', () => {
 
   it('scopes everything on the pairing and never emits data-theme', () => {
     for (const line of css.split('\n')) {
-      if (!line.includes('{')) continue
+      if (!line.includes('{') || line === '@layer polymorph-base {') continue
       expect(line.includes(pair(quiet)) || line.trim() === '', line).toBe(true)
     }
     expect(css).not.toContain(':root')
     // A single `data-theme` would be a second way to say the same thing.
     expect(css).not.toContain('data-theme')
+  })
+
+  it('puts the whole sheet in the cascade layer of the base stylesheet', () => {
+    // A rule in no layer outweighs a layered one, so an application's own
+    // `color-scheme` on `<html>` outweighs the sheet's, and every recipe does too.
+    const base = readFileSync(resolve(import.meta.dirname, '../../recipes/src/base.css'), 'utf8')
+    const layer = /^@layer ([\w-]+) \{$/m.exec(base)?.[1]
+    expect(layer).toBe('polymorph-base')
+    expect(css.startsWith(`@layer ${layer} {\n`)).toBe(true)
+    expect(css.endsWith('}\n}\n')).toBe(true)
+    expect(css.match(/@layer/g)).toHaveLength(1)
   })
 
   it('emits every colour role in both modes', () => {
@@ -425,7 +439,8 @@ describe('the more-contrast block', () => {
   const inside = sheet.slice(sheet.indexOf(query))
 
   it('adds one media block after the pairing’s own blocks, and changes nothing before it', () => {
-    expect(sheet.startsWith(css.replace(/\n$/, ''))).toBe(true)
+    // The sheet without the close of its layer, which the media block is inside.
+    expect(sheet.startsWith(css.replace(/\n\}\n$/, ''))).toBe(true)
     expect(sheet.split(query)).toHaveLength(2)
   })
 

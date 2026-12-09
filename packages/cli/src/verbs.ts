@@ -346,8 +346,8 @@ export const VERBS: readonly Verb[] = [
   {
     name: 'check',
     group: 'check',
-    summary: 'Run the red rules over a directory, with no lint config.',
-    usage: 'polymorph check [dir] [--framework <name>] [--json]',
+    summary: 'Run the red rules over directories and files, with no lint config.',
+    usage: 'polymorph check [path...] [--framework <name>] [--json]',
     flags: [
       {
         name: 'framework',
@@ -364,11 +364,19 @@ export const VERBS: readonly Verb[] = [
     group: 'check',
     summary: 'Draw a screen spec in a browser, and report its layout faults beside the pictures.',
     usage:
-      'polymorph render <spec.json> --system <name> [--palette <name>] [--mode <mode>] ' +
+      'polymorph render <spec.json> --system <name|file> [--palette <name|file>] [--mode <mode>] ' +
       '[--data <file>] [--empty <file>] [--viewports <list>] [--out <dir>] [--json]',
     flags: [
-      { name: 'system', value: 'name', summary: 'a shipped system: `plain`, `journal`, …' },
-      { name: 'palette', value: 'name', summary: 'a shipped palette; omitted, the system’s own' },
+      {
+        name: 'system',
+        value: 'name|file',
+        summary: 'a shipped system (`plain`, `journal`, …), or the path of the app’s own',
+      },
+      {
+        name: 'palette',
+        value: 'name|file',
+        summary: 'a shipped palette, or the path of the app’s own; omitted, the system’s',
+      },
       { name: 'mode', value: 'mode', summary: '`light` or `dark`; omitted, the system’s default' },
       {
         name: 'data',
@@ -503,8 +511,16 @@ export const VERBS: readonly Verb[] = [
     name: 'theme emit',
     group: 'themes',
     summary: 'Print the stylesheet a system and a palette you wrote emit, for handoff.',
-    usage: 'polymorph theme emit <system.json> <palette.json> [partner.json] [--out <file>]',
-    flags: [{ name: 'out', value: 'file', summary: 'write the sheet to a file' }],
+    usage:
+      'polymorph theme emit <system.json> <palette.json> [partner.json] [--out <file>] [--lint]',
+    flags: [
+      { name: 'out', value: 'file', summary: 'write the sheet to a file' },
+      {
+        name: 'lint',
+        summary:
+          'write the theme’s token values into polymorph.eslint.js and polymorph.stylelint.js',
+      },
+    ],
     tools: [],
     needs: null,
   },
@@ -596,7 +612,7 @@ export function verbNamed(command: string | undefined, next: string | undefined)
   )
 }
 
-/** The usage up to its first flag: `polymorph check [dir]`. */
+/** The usage up to its first flag: `polymorph check [path...]`. */
 export const synopsis = (verb: Verb): string => verb.usage.split(/ \[?--/)[0] as string
 
 /** A verb's own help: its usage, what it does, its flags, and the tools of the same job. */

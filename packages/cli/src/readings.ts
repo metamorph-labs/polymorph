@@ -415,6 +415,7 @@ export interface RenderReading {
   fatal: string | null
   specFaults?: Fault[]
   pairing?: { system: string; palette: string; mode: string }
+  notes?: string[]
   states?: {
     state: string
     inputs: { name: string; from: string; value?: string }[]
@@ -453,6 +454,7 @@ export function renderLines(
     const { system, palette, mode } = answer.pairing
     lines.push(`${system} + ${palette}, ${mode}`)
   }
+  for (const note of answer.notes ?? []) lines.push(`  note  ${note}`)
 
   for (const state of answer.states ?? []) {
     const fills = state.inputs.map(

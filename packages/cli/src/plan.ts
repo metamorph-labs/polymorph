@@ -55,12 +55,31 @@ export interface SystemInstall {
   /** The palette it declares. Always among the plan's `palettes`. */
   defaultPalette: string
   fonts: { family: string; package: string }[]
+  /**
+   * The project's own document, which the catalogue does not ship (`own-themes.ts`). Its `file`
+   * is the project's copy at both ends: an install reads it and never writes or removes it.
+   */
+  own?: true
 }
 
 /** The colour half of a pairing, on its own. A palette never carries fonts. */
 export interface PaletteInstall {
   name: string
   file: PlanFile
+  /** The project's own document, as a system's `own` is. */
+  own?: true
+}
+
+/**
+ * The order an install lists its systems and palettes in: the project's own first, then by
+ * name. The first system is the one the pre-paint script opens in and whose values the lint
+ * fragments name the nearest token by, so a project that wrote its own theme gets its own.
+ */
+export function installOrder(
+  a: { name: string; own?: true },
+  b: { name: string; own?: true },
+): number {
+  return Number(b.own === true) - Number(a.own === true) || a.name.localeCompare(b.name)
 }
 
 export interface InstallPlan {

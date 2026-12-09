@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 
 import { validateSpec, type ScreenSpec, type SpecFault } from '@polymorph/spec'
+import { admitTheme } from '@polymorph/theme'
 import type { Browser, BrowserContext, Page } from 'playwright'
 
 import type { ToolContext } from './tools'
@@ -67,13 +68,21 @@ const WINDOWS: Record<Viewport, { width: number; height: number; deviceScaleFact
  */
 const PICTURED_WINDOWS = 3
 
+/** A system or palette document of the project's own: its JSON, as an object. */
+export type ThemeDocument = Record<string, unknown>
+
 export interface RenderScreenArgs {
   /** A screen spec, the document or its JSON text: what `validate` accepts. */
   spec: SubmittedSpec
-  /** A shipped system. */
-  system: string
-  /** A shipped palette. The system's own when omitted. */
-  palette?: string
+  /** A shipped system by name, or a system document of the project's own. */
+  system: string | ThemeDocument
+  /**
+   * A shipped palette by name, or a palette document of the project's own. When omitted, the
+   * palette the system names, which must then be a shipped one.
+   */
+  palette?: string | ThemeDocument
+  /** The palette an own palette's `moreContrast` names, when it names one. */
+  moreContrast?: ThemeDocument
   /** The system's default mode when omitted. */
   mode?: 'light' | 'dark'
   /** A JSON value for each input the screen should be drawn with, by input name. */
@@ -153,6 +162,11 @@ export interface RenderScreenAnswer {
   blocked?: string[]
   /** Errors the page threw outside any element. */
   errors?: string[]
+  /**
+   * What the pictures differ in from the app, when the theme is the project's own: a font
+   * family the page does not carry is drawn in its fallback stack.
+   */
+  notes?: string[]
 }
 
 export interface RenderedScreen {
@@ -500,6 +514,111 @@ const refused = (fatal: string): RenderedScreen => ({
 /** The quoted names of a list, for a sentence that says what exists. */
 const named = (names: readonly string[]): string => names.map((name) => `\`${name}\``).join(', ')
 
+/** The pairing a screen is drawn in, and the sheet the page wears when it is not shipped. */
+interface Pairing {
+  system: string
+  palette: string
+  mode: 'light' | 'dark'
+  /** The compiled block of a pairing with a half of the project's own; `null` for a shipped one. */
+  css: string | null
+  /** The font families the page loads: the own system's, `null` for a shipped one. */
+  fonts: string[] | null
+  notes: string[]
+}
+
+const isDocument = (value: unknown): value is ThemeDocument =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/**
+ * The pairing `args` names. A shipped half is found in the registry, and its document read
+ * from the file the registry names. A half of the project's own is the document itself. A
+ * pairing with an own half is admitted under the theme's laws, as `polymorph theme validate`
+ * admits one, and drawn in the sheet admission compiles; an unlawful one is not drawn.
+ */
+function pairingOf(context: ToolContext, args: RenderScreenArgs): Pairing | { fatal: string } {
+  const { systems, palettes } = context.registry.theme
+  const systemNames = named(systems.map((candidate) => candidate.name))
+  const paletteNames = named(palettes.map((candidate) => candidate.name))
+  const shippedSystem = (name: string) => systems.find((candidate) => candidate.name === name)
+  const shippedPalette = (name: string) => palettes.find((candidate) => candidate.name === name)
+
+  const ownSystem = isDocument(args.system) ? args.system : null
+  const systemName = ownSystem === null ? args.system : ownSystem.name
+  if (typeof systemName !== 'string' || systemName === '') {
+    return { fatal: 'the system document has no `name`.' }
+  }
+  const system = ownSystem === null ? shippedSystem(systemName) : undefined
+  if (ownSystem === null && system === undefined) {
+    return {
+      fatal:
+        `no shipped system is called \`${systemName}\`. The systems are ${systemNames}, or ` +
+        'pass the project’s own system document.',
+    }
+  }
+  const declared = ownSystem === null ? system?.defaultPalette : ownSystem.defaultPalette
+  const ownPalette = isDocument(args.palette) ? args.palette : null
+  const paletteName = ownPalette === null ? (args.palette ?? declared) : ownPalette.name
+  if (typeof paletteName !== 'string' || paletteName === '') {
+    return {
+      fatal:
+        ownPalette === null
+          ? 'the system document names no `defaultPalette`, so pass the palette.'
+          : 'the palette document has no `name`.',
+    }
+  }
+  const palette = ownPalette === null ? shippedPalette(paletteName) : undefined
+  if (ownPalette === null && palette === undefined) {
+    return {
+      fatal:
+        args.palette === undefined
+          ? `the system’s palette \`${paletteName}\` is not a shipped one, so pass it as ` +
+            '`palette`: the project’s own palette document.'
+          : `no shipped palette is called \`${paletteName}\`. The palettes are ${paletteNames}, ` +
+            'or pass the project’s own palette document.',
+    }
+  }
+  const defaultMode = ownSystem === null ? system?.defaultMode : ownSystem.defaultMode
+  const mode = args.mode ?? (defaultMode === 'dark' ? 'dark' : 'light')
+
+  if (ownSystem === null && ownPalette === null) {
+    return { system: systemName, palette: paletteName, mode, css: null, fonts: null, notes: [] }
+  }
+
+  const shipped = (file: string): unknown =>
+    JSON.parse(readFileSync(resolve(context.root, file), 'utf8')) as unknown
+  const paletteDocument = ownPalette ?? shipped(palette?.file ?? '')
+  const partnerName = (paletteDocument as { moreContrast?: unknown }).moreContrast
+  const shippedPartner =
+    typeof partnerName === 'string' ? shippedPalette(partnerName)?.file : undefined
+  const admission = admitTheme({
+    system: ownSystem ?? shipped(system?.file ?? ''),
+    palette: paletteDocument,
+    moreContrast:
+      args.moreContrast ??
+      (ownPalette === null && shippedPartner !== undefined ? shipped(shippedPartner) : undefined),
+  })
+  if (admission.faults.length > 0 || admission.css === undefined) {
+    return {
+      fatal:
+        `the theme is not lawful, so nothing was drawn: ` +
+        `${admission.faults.map((fault) => `${fault.law}: ${fault.message}`).join('; ')}. ` +
+        '`polymorph theme validate` has the report.',
+    }
+  }
+
+  // The page carries the families the shipped systems use. Another family is not there to load.
+  const carried = new Set(systems.flatMap((entry) => entry.fonts.map((font) => font.family)))
+  const fonts = [...new Set((admission.fonts ?? []).map((font) => font.family))]
+  const notes = fonts
+    .filter((family) => !carried.has(family))
+    .map(
+      (family) =>
+        `${family} is not a family the page carries, so its text is drawn in the fallback ` +
+        'stack, and its widths can differ from the app’s.',
+    )
+  return { system: systemName, palette: paletteName, mode, css: admission.css, fonts, notes }
+}
+
 /**
  * The keys of `data` or `empty` that cannot fill anything, each with the reason. A key that
  * names no input would be dropped without a word, and the picture would then show a sampled
@@ -562,22 +681,9 @@ export async function renderScreen(
   }
   const spec = document as ScreenSpec
 
-  const { systems, palettes } = context.registry.theme
-  const system = systems.find((candidate) => candidate.name === args.system)
-  if (system === undefined) {
-    return refused(
-      `no shipped system is called \`${args.system}\`. The systems are ` +
-        `${named(systems.map((candidate) => candidate.name))}.`,
-    )
-  }
-  const palette = args.palette ?? system.defaultPalette
-  if (!palettes.some((candidate) => candidate.name === palette)) {
-    return refused(
-      `no shipped palette is called \`${palette}\`. The palettes are ` +
-        `${named(palettes.map((candidate) => candidate.name))}.`,
-    )
-  }
-  const mode = args.mode ?? (system.defaultMode === 'dark' ? 'dark' : 'light')
+  const pairing = pairingOf(context, args)
+  if ('fatal' in pairing) return refused(pairing.fatal)
+  const { system, palette, mode } = pairing
 
   const unusableKeys = [
     ...unusable('data', args.data, spec),
@@ -628,6 +734,9 @@ export async function renderScreen(
       viewports.map(async (viewport) => {
         const browserContext = await openContext(browser, files, viewport, mode, blocked)
         const page = await openPage(browserContext, errors)
+        // A pairing with a half of the project's own is not among the page's blocks, so the
+        // page wears the sheet admission compiled for it.
+        if (pairing.css !== null) await page.addStyleTag({ content: pairing.css })
 
         const results: Drawn[] = []
         for (const { data } of states) {
@@ -635,10 +744,11 @@ export async function renderScreen(
             await drawState(page, viewport, {
               spec,
               members,
-              system: system.name,
+              system,
               palette,
               mode,
               data,
+              ...(pairing.fonts === null ? {} : { fonts: pairing.fonts }),
             }),
           )
         }
@@ -675,10 +785,11 @@ export async function renderScreen(
     answer: {
       ok: clean && errors.size === 0,
       fatal: null,
-      pairing: { system: system.name, palette, mode },
+      pairing: { system, palette, mode },
       states: answered,
       ...(blocked.size === 0 ? {} : { blocked: [...blocked] }),
       ...(errors.size === 0 ? {} : { errors: [...errors] }),
+      ...(pairing.notes.length === 0 ? {} : { notes: pairing.notes }),
     },
     images,
   }

@@ -168,6 +168,7 @@
 }
 
 .title {
+  margin: 0;
   font-family: var(--pm-text-xl-family);
   font-size: var(--pm-text-xl-size);
   font-weight: var(--pm-text-xl-weight);
@@ -177,6 +178,7 @@
 }
 
 .description {
+  margin: 0;
   margin-block-start: var(--pm-space-2);
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
@@ -252,8 +253,14 @@ const card = renderSystemCard(registry)
  * It also includes `name` on Slider, DateRangePicker, SegmentedControl,
  * ToggleGroup, ChoiceCard and SignaturePad (36 characters), without which a
  * `<form>` posts nothing for them.
+ *
+ * It also includes one sentence naming the values a date or time prop takes and the package an
+ * app imports them from, 112 characters. A model not told that `@polymorph/react` exports
+ * `CalendarDate` installs `@internationalized/date` itself, because the member's types name that
+ * package's class, and a second copy of the package declares a second class, which a DatePicker's
+ * types refuse.
  */
-const BUDGET_CHARS = 45_272
+const BUDGET_CHARS = 45_384
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the
@@ -320,6 +327,35 @@ describe('it is the whole vocabulary, compressed', () => {
     for (const platform of ['ios', 'android'] as const) {
       expect(renderSystemCard(registry, { platform })).not.toContain('useThemeValues')
     }
+  })
+
+  it('names the date and time values, from the foundation that exports them', () => {
+    const flat = (text: string) => text.replace(/\s+/g, ' ')
+    // The engine re-exports the three classes, and each foundation re-exports the engine whole,
+    // so the package the card names is one the app already installs.
+    const engine = readFileSync(resolve(ROOT, 'packages/engine/src/index.ts'), 'utf8')
+    expect(engine).toMatch(
+      /export \{ CalendarDate, CalendarDateTime, Time \} from '@internationalized\/date'/,
+    )
+    for (const framework of ['react', 'vue', 'svelte', 'solid', 'angular'] as const) {
+      const foundation = readFileSync(resolve(ROOT, `packages/${framework}/src/index.ts`), 'utf8')
+      expect(foundation, framework).toContain("export * from '@polymorph/engine'")
+      expect(flat(renderSystemCard(registry, { framework })), framework).toContain(
+        'A date or time prop takes `CalendarDate`, `CalendarDateTime` or `Time` from ' +
+          `\`@polymorph/${framework}\`, never a \`Date\`.`,
+      )
+    }
+    expect(flat(renderSystemCard(registry, { framework: 'elements' }))).toContain(
+      'A date or a time is an ISO 8601 attribute',
+    )
+  })
+
+  it('says a Vue member drops a listener it does not declare, as it drops `class`', () => {
+    // The Vue renderer declares every member with `inheritAttrs: false`, so `@submit` on a
+    // member with no `submit` event binds nothing, and vue-tsc does not report it.
+    const vue = renderSystemCard(registry, { framework: 'vue' }).replace(/\s+/g, ' ')
+    expect(vue).toContain('inherits no attribute or listener it does not declare')
+    expect(vue).toContain('an undeclared `@submit` on a member does nothing')
   })
 
   it('states the destructive order in the words the rule and the specs use', () => {

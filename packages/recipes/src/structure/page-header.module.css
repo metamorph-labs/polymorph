@@ -37,6 +37,7 @@
 }
 
 .title {
+  margin: 0;
   font-family: var(--pm-text-2xl-family);
   font-size: var(--pm-text-2xl-size);
   font-weight: var(--pm-text-2xl-weight);
@@ -155,6 +156,7 @@
   inline-size: 0;
   min-inline-size: min(100%, calc(var(--pm-space-10) * 6));
   max-inline-size: calc(var(--pm-space-10) * 6);
+  margin: 0;
   margin-block-start: var(--pm-space-2);
   font-family: var(--pm-text-md-family);
   font-size: var(--pm-text-md-size);

@@ -165,6 +165,7 @@ comment for a polymorph rule. Run `validate` again until it exits 0.
 ```sh
 npx -y @metamorph-labs/polymorph@1.0.21 render src/screens/inbox.json --system plain
 npx -y @metamorph-labs/polymorph@1.0.21 render src/screens/inbox.json --system plain --data src/screens/inbox.data.json
+npx -y @metamorph-labs/polymorph@1.0.21 render src/screens/inbox.json --system src/theme/<system>.json --palette src/theme/<palette>.json
 ```
 
 `render` draws a spec in a browser at a phone width (375 by 812) and a desktop width (1440 by
@@ -181,12 +182,13 @@ The `--data` file is sample data for the pictures, which the app never reads: a 
 by input name, kept beside the spec (`src/screens/inbox.data.json`). A callback input takes no
 value there, because the page stubs it.
 
-`render` draws with the shipped themes only. `--system` names a shipped system, `--palette` a
-shipped palette (the system's own when left out) and `--mode` `light` or `dark` (the system's
-default when left out); `axes` lists them. It reads no theme document of the app's and not
-`vite.config`. Name the shipped pair the app's theme started from: `init` copies them into
-`src/theme/` under their shipped names. A change the app made to its theme does not reach the
-pictures.
+`--system` names a shipped system or the path of the app's own system document, `--palette` a
+shipped palette or the path of the app's own (the system's when left out) and `--mode` `light`
+or `dark` (the system's default when left out); `axes` lists the shipped ones. It reads no
+`vite.config`, so name the documents the app wears: `src/theme/<system>.json` and
+`src/theme/<palette>.json` in an app `init` wrote, the files under `src/polymorph/themes/` in a
+vendoring project. An own document is drawn when the theme's laws admit it. A font family no
+shipped system uses is drawn in its fallback stack, and the reading notes it.
 
 Open the pictures and look at them, then read the faults:
 
