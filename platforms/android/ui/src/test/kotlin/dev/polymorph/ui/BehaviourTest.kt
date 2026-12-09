@@ -1104,6 +1104,49 @@ class BehaviourTest {
     }
 
     /**
+     * MultiSelect's placeholder sits where Input's does: at Input's inset and on the field's
+     * centre line, so a MultiSelect in a column of fields reads as one of them.
+     */
+    @Test
+    fun aMultiSelectsPlaceholderSitsWhereAnInputsDoes() = runComposeUiTest {
+        setContent {
+            Scene {
+                Column(Modifier.width(360.dp)) {
+                    PMInput(placeholder = "What is it about?")
+                    PMMultiSelect(
+                        options = listOf(PMMultiSelectOption(value = "ana", label = "Ana Ruiz")),
+                        placeholder = "Type a name",
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        val fields = listOf("Input", "MultiSelect").map { onNode(member(it)).fetchSemanticsNode().boundsInRoot }
+        val nodes = listOf("What is it about?", "Type a name").map { onAllNodes(hasText(it), useUnmergedTree = true).fetchSemanticsNodes().last() }
+        val words = nodes.map { it.boundsInRoot }
+        // The drawn line's centre: a text node can be taller than its line.
+        val lines = nodes.map { node ->
+            val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+            node.boundsInRoot.top + (layouts.single().getLineTop(0) + layouts.single().getLineBottom(0)) / 2f
+        }
+        for ((field, line) in fields.zip(lines)) {
+            assertEquals(field.center.y, line, 1.5f, "a placeholder is off its field's centre line")
+        }
+        assertEquals(words[0].left - fields[0].left, words[1].left - fields[1].left, 1.5f, "the placeholders start at different insets")
+    }
+
+    /** MultiSelect: the list's search field takes focus as the list opens, so typing filters at once. */
+    @Test
+    fun aMultiSelectsListFocusesItsSearch() = runComposeUiTest {
+        val team = listOf(PMMultiSelectOption(value = "ana", label = "Ana Ruiz"), PMMultiSelectOption(value = "ben", label = "Ben Okafor"))
+        setContent { Scene { PMMultiSelect(ariaLabel = "Assignees", options = team) } }
+        onNode(member("MultiSelect")).performClick()
+        waitForIdle()
+        onAllNodes(hasSetTextAction()).onFirst().assertIsFocused()
+    }
+
+    /**
      * The open list says how many options it shows through a polite live
      * region, as the web's status does (`multi-select.md`), in the app's words,
      * `messages.options`, and in `PMStrings`' words when the app passes none.
