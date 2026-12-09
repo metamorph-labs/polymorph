@@ -99,6 +99,9 @@ enum Audit {
     // Progress's and Meter's bars are published as the system's ProgressView, which the audit
     // measures at the bar's height (the password's strength, first tasks, the month's invoices).
     Known(kind: .hitRegion, label: "Password strength.*|.*first tasks done|Invoices used this month.*"),
+    // NumberInput publishes its editable line, one text line high, inside the 44-point box that
+    // takes the tap (the editor's quantity and rate).
+    Known(kind: .hitRegion, label: "Quantity|Rate"),
     // Stat's loading Skeleton is one text line high and published as an element named "Loading".
     Known(kind: .hitRegion, label: "Loading"),
   ]

@@ -734,7 +734,7 @@ public struct AccountWords: Sendable {
     "Every account made on this phone is removed, yours included, and you are signed out. This cannot be undone."
   public let resetDone = "The demo is back to how it started"
   public let session = "This phone"
-  public func signedIn(_ email: String) -> String { "Signed in as \(email)." }
+  public func signedIn(_ email: String) -> String { "Signed in as \(email)" }
   public let signOut = "Sign out"
   public let danger = "Delete"
   public let delete = "Delete this account"

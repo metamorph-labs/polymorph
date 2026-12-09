@@ -19,7 +19,6 @@ struct SetupScreen: View {
   @State private var business = ""
   @State private var kind = BusinessKind.freelancer
   @State private var country: String? = "PT"
-  @State private var countryText = "Portugal"
   @State private var currency = Currency.EUR
   @State private var terms = 30
   // First invoice
@@ -167,11 +166,9 @@ struct SetupScreen: View {
           onChange: { code in
             country = code
             if let code, let found = app.store.catalog.country(code) {
-              countryText = found.name
               currency = found.currency
             }
           },
-          inputValue: countryText, onInputChange: { countryText = $0 },
           emptyMessage: words.countryEmpty, placeholder: words.countryPlaceholder,
           invalid: fault("country") != nil)
       }
@@ -285,7 +282,6 @@ struct SetupScreen: View {
     business = account.business.name.isEmpty ? account.name : account.business.name
     kind = account.business.kind
     country = account.business.country
-    countryText = app.store.catalog.country(account.business.country)?.name ?? ""
     currency = account.business.currency
     terms = account.business.terms
     invites = account.invites

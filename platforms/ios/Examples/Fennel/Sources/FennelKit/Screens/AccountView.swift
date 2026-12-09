@@ -497,7 +497,7 @@ struct AccountView: View {
                 children: AnyView(
                   PMSettingsRow(
                     props: .init(
-                      label: model.words.signOut,
+                      label: model.signedInAs,
                       control: AnyView(
                         PMButton(
                           props: .init(
@@ -508,8 +508,7 @@ struct AccountView: View {
                             onClick: actions.onSignOut
                           )
                         )
-                      ),
-                      description: model.signedInAs
+                      )
                     )
                   )
                 )

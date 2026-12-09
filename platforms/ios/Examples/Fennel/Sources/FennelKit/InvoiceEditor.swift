@@ -30,6 +30,7 @@ struct InvoiceEditor: View {
   let client: String?
   @State private var clientId: String?
   @State private var clientText = ""
+  @State private var search = ""
   @State private var issued: String?
   @State private var due: String?
   @State private var lines: [DraftLine] = [DraftLine()]
@@ -109,12 +110,18 @@ struct InvoiceEditor: View {
             value: clientId,
             onChange: { picked in
               clientId = picked
-              if let picked, let found = account?.client(picked) { clientText = found.name }
+              if let picked, let found = account?.client(picked) {
+                clientText = found.name
+              } else {
+                clientText = search
+              }
             },
-            inputValue: clientText,
+            // The search text is the list's own. With no client chosen it is the name of a new
+            // client: the text kept by Return, or nothing once the list closes.
+            inputValue: search,
             onInputChange: { text in
-              clientText = text
-              if let clientId, account?.client(clientId)?.name != text { self.clientId = nil }
+              search = text
+              if clientId == nil { clientText = text }
             },
             allowsCustomValue: true, emptyMessage: words.clientEmpty,
             placeholder: words.clientPlaceholder, invalid: fault("client") != nil)

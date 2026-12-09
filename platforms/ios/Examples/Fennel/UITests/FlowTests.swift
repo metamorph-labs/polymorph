@@ -112,8 +112,10 @@ final class FlowTests: XCTestCase {
     app.buttons["Delete draft"].waited().tap()
     let confirm = app.buttons.matching(NSPredicate(format: "label == 'Delete draft'")).element(
       boundBy: 0)
+    confirm.waited()
+    sleep(1)
     Output.shoot("flow-delete-confirm")
-    confirm.waited().tap()
+    confirm.tap()
     text(app, containing: "deleted").waited()
     app.buttons["Undo"].waited().tap()
     Output.shoot("flow-undo")
@@ -127,10 +129,13 @@ final class FlowTests: XCTestCase {
     text(app, containing: "cannot be saved yet").waited()
     Output.shoot("flow-editor-faults")
     Audit.check(app, "flow-editor-faults", in: self)
-    app.swipeDown()
-    let client = app.textFields["Client"].waited()
-    type("Quince", into: client)
-    app.buttons["Quince Magazine"].firstMatch.waited().tap()
+    // Combobox is a button that opens its list with the field to type in.
+    let client = app.buttons.matching(NSPredicate(format: "label == 'Client' AND NOT (identifier BEGINSWITH 'member:Select')")
+    ).firstMatch
+    client.tap()
+    sleep(1)
+    app.typeText("Quince")
+    starting(app.buttons, "Quince Magazine").waited().tap()
     type("Spot illustrations", into: app.textFields["Description"].firstMatch)
     let rate = app.textFields["Rate"].firstMatch
     reach(rate, in: app)
@@ -166,7 +171,10 @@ final class FlowTests: XCTestCase {
   @MainActor
   func testAccountSignsOutAndResetsTheDemo() {
     let app = XCUIApplication.fennel(.account)
-    reach(app.buttons["Sign out"], in: app).tap()
+    let signOut = app.buttons.matching(
+      NSPredicate(format: "label == 'Sign out' AND identifier BEGINSWITH 'member:Button'")
+    ).firstMatch
+    reach(signOut, in: app).tap()
     app.buttons["Start free"].firstMatch.waited()
     app.buttons["Sign in"].firstMatch.tap()
     reach(app.buttons["Reset the demo"], in: app).tap()
