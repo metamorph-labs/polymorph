@@ -351,8 +351,8 @@ the same job. `polymorph <verb> --help` prints one verb's usage and flags.
 | `--registry <name>` | `init` | Where the app installs the packages from: `npmjs` (no `.npmrc`, no token) or `github` (GitHub Packages, with a token). Default `npmjs` from the published package and `github` from a checkout |
 | `--platform <name>` | `init` | `web` (default), `ios` or `android`: a native app written from the platform's starter, which names Polymorph at the CLI's release and installs nothing ([`init`](#init)) |
 | `--name <name>`, `--id <id>`, `--package <name>` | `init --platform ios\|android` | The app's name (default the directory's name as `MyApp`), its bundle identifier or application id (default `com.example.<name>`), and on Android its Kotlin package (default the application id) |
-| `--system <name>` | `render` | The shipped system the screen is drawn in. Required |
-| `--palette <name>`, `--mode <mode>` | `render` | A shipped palette, and `light` or `dark`. Default the system's own |
+| `--system <name\|file>` | `render` | The system the screen is drawn in: a shipped one by name, or the path of the app's own system document. Required |
+| `--palette <name\|file>`, `--mode <mode>` | `render` | A shipped palette or the path of the app's own, and `light` or `dark`. Default the system's own |
 | `--data <file>`, `--empty <file>` | `render` | A JSON file of input values: the populated screen, and a second drawing laid over it |
 | `--viewports <list>` | `render` | `phone`, `desktop` or `phone,desktop`. Default both |
 | `--framework <name>` | `init`, `add`, `check` | `react` (default), `vue`, `svelte`, `solid` or `angular`: an app in that framework, or that vocabulary's components ([frameworks.md](frameworks.md)). Once an install has a manifest, `add` plans in the framework it records and refuses a different one. `check` reads every file in it instead of inferring each file's |
@@ -924,8 +924,10 @@ pictures are written with `--json` too, so a reader of the JSON answer finds eac
 by its `state` and `viewport`. The red rules, `check` and Prettier read no PNG, and this
 repository's `.gitignore` leaves out `*.render/`. The reading lists the pairing, how each input was
 filled, and each view with its picture's path and its faults under it. `--data` and `--empty` take
-a JSON file each. It exits 1 when a view has a fault or a failed element, and when the spec is not
-lawful.
+a JSON file each. `--system` and `--palette` take a shipped name, or a path ending in `.json` to
+the app's own document; a palette's `moreContrast` partner is read from the file named for it
+beside the palette. It exits 1 when a view has a fault or a failed element, and when the spec is
+not lawful.
 
 ### Writing: `fix` and `emit`
 
@@ -1046,8 +1048,9 @@ It takes:
 | Argument | Meaning |
 | --- | --- |
 | `spec` | A web screen spec, as an object or as JSON text, as `validate` takes it. It is checked the same way first, and an unlawful spec is answered with its faults (`specFaults`) and not drawn. A spec for `ios` or `android` is refused, because a browser does not draw its members. |
-| `system` | A shipped system, by name. |
-| `palette`, `mode` | A shipped palette and `light` or `dark`. Omitted, they are the palette and the mode the system declares. |
+| `system` | A shipped system by name, or a system document of the project's own, its JSON as an object. |
+| `palette`, `mode` | A shipped palette by name or a palette document of the project's own, and `light` or `dark`. Omitted, they are the palette and the mode the system declares; an omitted palette must then be a shipped one. |
+| `moreContrast` | The palette document an own palette's `moreContrast` names, when it names one. |
 | `data` | The populated screen: a JSON value for each input, by input name. |
 | `empty` | The empty screen: values laid over `data` for a second drawing, such as `{"tickets": []}`. |
 | `viewports` | `phone`, `desktop` or both. Omitted, both. |
@@ -1061,6 +1064,12 @@ and the elements that threw while they rendered (`failed`). `ok` is true when no
 or a failed element. A picture is of the whole page from its top, up to three windows of height,
 and `imageHeight` says how much of the page it shows. The phone is drawn at two device pixels a
 point, so its text can be read.
+
+A system or palette of the project's own is admitted under the theme's laws, as
+`polymorph theme validate` admits it, and the page wears the sheet admission compiles; a theme the
+laws refuse is not drawn, and `fatal` names the law. The page carries the font families the
+shipped systems use. A family of an own system that is not among them is drawn in its fallback
+stack, and `notes` says so, because text in another face has other widths.
 
 **The faults** are measured in the page (`packages/engine/src/testing/measure.ts`), over the whole
 document and not only the part in the picture. Each names its element as an author would

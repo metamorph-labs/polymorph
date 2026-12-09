@@ -40,3 +40,10 @@ font it names that `package.json` lacks is named in a note.
 On the packages route, `polymorph theme emit <system.json> <palette.json> --lint` writes the
 theme's token values into `polymorph.eslint.js` and `polymorph.stylelint.js`, so after a rebrand a
 report names the token nearest a raw value in the app's own theme.
+
+`polymorph render --system` and `--palette` take the path of the app's own system or palette
+document as well as a shipped name, and `render_screen` takes the documents themselves (with
+`moreContrast`, the partner an own palette names). A theme with an own half is admitted under the
+theme's laws and drawn in the sheet admission compiles; an unlawful one is not drawn, and the
+answer names the law. A font family no shipped system uses is drawn in its fallback stack, and
+the answer's `notes` say so.

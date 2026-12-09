@@ -58,6 +58,11 @@ export interface DrawRequest {
   mode: 'light' | 'dark'
   /** JSON values by input name. An input with none is sampled from its type. */
   data: Record<string, unknown>
+  /**
+   * The font families to load, for a system that is not shipped: the tool installs its block
+   * before the first drawing, and the page knows its fonts only from here.
+   */
+  fonts?: string[]
 }
 
 export interface DrawReport {
@@ -97,12 +102,14 @@ const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => r
 /**
  * Loads the `@font-face` rules of a system's families and waits for them. `fonts.ts` starts the
  * same loads from the `data-system` attribute and does not wait, which is right for an app and
- * wrong for a picture: text measured in a fallback face has a different width.
+ * wrong for a picture: text measured in a fallback face has a different width. A system that is
+ * not shipped has its families `named` by the request.
  */
-async function loadFonts(systemName: string): Promise<void> {
+async function loadFonts(systemName: string, named?: string[]): Promise<void> {
   const system = SYSTEMS.find((candidate) => candidate.name === systemName)
-  if (system === undefined) return
-  const families = new Set(FONT_ROLES.map((role) => fontSlot(system.fonts, role).family))
+  const families = new Set(
+    named ?? (system ? FONT_ROLES.map((role) => fontSlot(system.fonts, role).family) : []),
+  )
   // A family that fails to load leaves its fallback stack, and the failed request is reported
   // by the tool, which sees every request the page makes.
   await Promise.all([...families].map((family) => FAMILY_LOADERS[family]?.().catch(() => {})))
@@ -121,7 +128,7 @@ async function settled(): Promise<void> {
 }
 
 async function draw(request: DrawRequest): Promise<DrawReport> {
-  const { spec, members, system, palette, mode, data } = request
+  const { spec, members, system, palette, mode, data, fonts } = request
 
   // A fresh root for each drawing, so no member keeps state from the one before.
   root?.unmount()
@@ -136,7 +143,7 @@ async function draw(request: DrawRequest): Promise<DrawReport> {
   // A picture is one frame. With motion off, that frame is the settled state and not a member
   // halfway through its entrance.
   setMotionTemperament('none')
-  await loadFonts(system)
+  await loadFonts(system, fonts)
 
   memberNames = Object.fromEntries(members.map((member) => [gallerySlug(member.name), member.name]))
 

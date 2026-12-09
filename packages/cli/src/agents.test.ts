@@ -173,6 +173,8 @@ function faults(command: string): string[] {
       continue
     }
     if (placeholder(value)) continue
+    // A flag that takes a file as well as a name takes the app's own document by its path.
+    if (flag.value.includes('file') && value.endsWith('.json')) continue
     if (flag.name === 'system' && !registry.theme.systems.some((system) => system.name === value)) {
       problems.push(`no system "${value}"`)
     }

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
@@ -105,6 +105,21 @@ const WIDE = {
   },
 }
 
+/** A document of the catalogue's, as the project would hold its own copy. */
+const designDocument = (path: string): Record<string, unknown> =>
+  JSON.parse(readFileSync(resolve(ROOT, path), 'utf8')) as Record<string, unknown>
+
+/**
+ * A system and palette of the project's own: `plain` and `amethyst` under names the catalogue
+ * does not ship, so drawn in them they are the same pictures as the shipped pairing.
+ */
+const OWN_SYSTEM: Record<string, unknown> = {
+  ...designDocument('design/systems/plain.json'),
+  name: 'ledgerly',
+  defaultPalette: 'ledgerly-violet',
+}
+const OWN_PALETTE = { ...designDocument('design/palettes/amethyst.json'), name: 'ledgerly-violet' }
+
 const render = (spec: unknown, args: Partial<RenderScreenArgs> = {}, tools = context) =>
   renderScreen(tools, { spec: JSON.stringify(spec), system: 'plain', ...args })
 
@@ -160,6 +175,26 @@ describe('a request that cannot be drawn', () => {
 
     expect(answer.fatal).toContain('no shipped palette is called `mauve`')
     expect(answer.fatal).toContain('`neutral`')
+  })
+
+  it('asks for the palette of the project’s own system when it is not a shipped one', async () => {
+    const { answer, images } = await render(WIDE, { system: OWN_SYSTEM })
+
+    expect(answer.fatal).toContain(
+      'the system’s palette `ledgerly-violet` is not a shipped one, so pass it as `palette`',
+    )
+    expect(images).toEqual([])
+  })
+
+  it('refuses a theme of the project’s own that the theme’s laws refuse, and names the law', async () => {
+    const { answer, images } = await render(WIDE, {
+      system: OWN_SYSTEM,
+      palette: { ...OWN_PALETTE, neutralTint: 9 },
+    })
+
+    expect(answer.fatal).toContain('the theme is not lawful, so nothing was drawn: schema: ')
+    expect(answer.fatal).toContain('neutralTint')
+    expect(images).toEqual([])
   })
 
   it('refuses data for an input the spec does not declare, so no key is dropped unseen', async () => {
@@ -449,6 +484,65 @@ describe('a lawful spec, drawn', () => {
       // A dark page and a light one are not the same bytes.
       const light = await render(WIDE, { system: 'journal', mode: 'light', viewports: ['desktop'] })
       expect((asked.images[0] as Buffer).equals(light.images[0] as Buffer)).toBe(false)
+    },
+    SLOW,
+  )
+
+  it(
+    'draws in the project’s own system and palette, compiled from their documents',
+    async () => {
+      const own = await render(TICKETS, {
+        system: OWN_SYSTEM,
+        palette: OWN_PALETTE,
+        data: DATA,
+        viewports: ['desktop'],
+      })
+      expect(own.answer.ok, JSON.stringify(own.answer, null, 2)).toBe(true)
+      expect(own.answer.pairing).toEqual({
+        system: 'ledgerly',
+        palette: 'ledgerly-violet',
+        mode: 'light',
+      })
+      // `plain`'s families are the page's own, so nothing is drawn in a fallback face.
+      expect(own.answer.notes).toBeUndefined()
+
+      // The documents are the shipped pairing's under other names, so the picture is its picture.
+      const shipped = await render(TICKETS, {
+        system: 'plain',
+        palette: 'amethyst',
+        data: DATA,
+        viewports: ['desktop'],
+      })
+      expect((own.images[0] as Buffer).equals(shipped.images[0] as Buffer)).toBe(true)
+
+      // A family the page does not carry is named, as the fallback stack the text is drawn in.
+      const unfamiliar = await render(TICKETS, {
+        system: {
+          ...OWN_SYSTEM,
+          fonts: { ...(OWN_SYSTEM.fonts as object), body: { family: 'Atkinson Hyperlegible' } },
+        },
+        palette: OWN_PALETTE,
+        mode: 'dark',
+        data: DATA,
+        viewports: ['desktop'],
+      })
+      expect(unfamiliar.answer.pairing?.mode).toBe('dark')
+      expect(unfamiliar.answer.notes).toEqual([
+        'Atkinson Hyperlegible is not a family the page carries, so its text is drawn in the ' +
+          'fallback stack, and its widths can differ from the app’s.',
+      ])
+      // A shipped system wears an own palette.
+      const worn = await render(TICKETS, {
+        palette: OWN_PALETTE,
+        data: DATA,
+        viewports: ['desktop'],
+      })
+      expect(worn.answer.pairing).toEqual({
+        system: 'plain',
+        palette: 'ledgerly-violet',
+        mode: 'light',
+      })
+      expect((worn.images[0] as Buffer).equals(shipped.images[0] as Buffer)).toBe(true)
     },
     SLOW,
   )

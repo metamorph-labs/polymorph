@@ -364,11 +364,19 @@ export const VERBS: readonly Verb[] = [
     group: 'check',
     summary: 'Draw a screen spec in a browser, and report its layout faults beside the pictures.',
     usage:
-      'polymorph render <spec.json> --system <name> [--palette <name>] [--mode <mode>] ' +
+      'polymorph render <spec.json> --system <name|file> [--palette <name|file>] [--mode <mode>] ' +
       '[--data <file>] [--empty <file>] [--viewports <list>] [--out <dir>] [--json]',
     flags: [
-      { name: 'system', value: 'name', summary: 'a shipped system: `plain`, `journal`, …' },
-      { name: 'palette', value: 'name', summary: 'a shipped palette; omitted, the system’s own' },
+      {
+        name: 'system',
+        value: 'name|file',
+        summary: 'a shipped system (`plain`, `journal`, …), or the path of the app’s own',
+      },
+      {
+        name: 'palette',
+        value: 'name|file',
+        summary: 'a shipped palette, or the path of the app’s own; omitted, the system’s',
+      },
       { name: 'mode', value: 'mode', summary: '`light` or `dark`; omitted, the system’s default' },
       {
         name: 'data',

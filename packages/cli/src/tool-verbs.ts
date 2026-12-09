@@ -511,10 +511,18 @@ async function render(verb: Verb, asked: Asked): Promise<Outcome> {
   const empty = args.values.get('empty')
   const viewports = args.values.get('viewports')
 
+  const palette = args.values.get('palette')
+  const ownPalette =
+    palette?.endsWith('.json') === true ? readJson(verb, cli, 'palette', palette) : null
+  const partner =
+    ownPalette === null ? undefined : partnerBeside(cli, palette as string, ownPalette)
+
   const answer = await ask('render_screen', {
     spec,
-    system,
-    ...passed(args, 'palette', 'mode'),
+    system: system.endsWith('.json') ? readJson(verb, cli, 'system', system) : system,
+    ...(palette === undefined ? {} : { palette: ownPalette ?? palette }),
+    ...(partner === undefined ? {} : { moreContrast: readJson(verb, cli, 'palette', partner) }),
+    ...passed(args, 'mode'),
     ...(data === undefined ? {} : { data: readJson(verb, cli, 'data', data) }),
     ...(empty === undefined ? {} : { empty: readJson(verb, cli, 'empty', empty) }),
     ...(viewports === undefined
@@ -561,6 +569,18 @@ async function render(verb: Verb, asked: Asked): Promise<Outcome> {
   if (value.fatal === null)
     cli.out(found === 0 ? 'No layout faults.' : `${plural(found, 'fault')}.`)
   return { code: value.ok ? 0 : 1 }
+}
+
+/**
+ * The file of the palette an own palette's `moreContrast` names: `<name>.json` beside it, as
+ * `polymorph theme validate` finds it. Absent when it names none or the file is not there, and
+ * then the theme's laws refuse the palette and say so.
+ */
+function partnerBeside(cli: Cli, palettePath: string, palette: unknown): string | undefined {
+  const named = (palette as { moreContrast?: unknown } | null)?.moreContrast
+  if (typeof named !== 'string') return undefined
+  const beside = join(dirname(palettePath), `${named}.json`)
+  return existsSync(resolve(cli.root, beside)) ? beside : undefined
 }
 
 /**

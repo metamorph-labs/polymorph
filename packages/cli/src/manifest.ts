@@ -121,9 +121,14 @@ export function readManifest(root: string): Manifest | null {
   const path = manifestPath(root)
   if (!existsSync(path)) return null
 
-  const parsed = JSON.parse(readFileSync(path, 'utf8')) as Partial<Manifest>
-  // A file with neither field records no install: it holds the project's moved list alone.
-  if (parsed.dir === undefined && parsed.files === undefined) return null
+  const parsed = JSON.parse(readFileSync(path, 'utf8')) as Partial<Manifest> & {
+    [MOVED_FIELD]?: unknown
+  }
+  // A file with a moved list and neither install field records no install: it holds the
+  // project's moved list alone. Any other file without them is not a manifest.
+  if (parsed[MOVED_FIELD] !== undefined && parsed.dir === undefined && parsed.files === undefined) {
+    return null
+  }
   if (typeof parsed.dir !== 'string' || typeof parsed.files !== 'object') {
     throw new Error(`polymorph: ${MANIFEST_FILE} is not a polymorph manifest`)
   }
