@@ -40,6 +40,9 @@ struct ServicesRoute: View {
       healths: Health.allCases.map {
         .option(PMSelectOption(value: $0.rawValue, label: words.health($0)))
       },
+      filtered: filtered,
+      resultCount: PMFilterResultCount(
+        shown: Double(rows.count), total: Double(store.catalog.services.count)),
       rows: rows.map { serviceRow($0.0, $0.1, $0.2, env: store.env, at: beat, store: store) },
       emptyState: PMEmptyStateProps(
         title: words.services.emptyTitle, icon: .search, description: words.services.emptyBody,
@@ -57,6 +60,8 @@ struct ServicesRoute: View {
       onQueryChange: { app.servicesFilter.query = $0 },
       onTeamChange: { app.servicesFilter.team = $0 },
       onHealthChange: { app.servicesFilter.health = $0 },
+      onClear: { app.servicesFilter = ServicesFilter() },
+      results: { app.words.services.results(Int($0.shown), Int($0.total ?? $0.shown)) },
       onOpen: { app.router.open(.service($0)) },
       onDeploy: { app.startDeploy() },
       onRefresh: {

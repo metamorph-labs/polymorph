@@ -4,7 +4,7 @@
   "purpose": "Every service in the environment shown, found by a name, a team or a language and narrowed by team and health.",
   "platform": "ios",
   "types": {
-    "@polymorph/react-ui": ["SelectOptionEntry", "EmptyStateProps"],
+    "@polymorph/react-ui": ["SelectOptionEntry", "EmptyStateProps", "FilterResultCount"],
     "./Words": ["ServicesWords"],
     "./OverviewStore": ["ServiceRow"]
   },
@@ -49,6 +49,23 @@
     {
       "name": "onHealthChange",
       "type": "(value: string | null) => void"
+    },
+    {
+      "name": "filtered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void"
+    },
+    {
+      "name": "resultCount",
+      "type": "FilterResultCount"
+    },
+    {
+      "name": "results",
+      "type": "(count: FilterResultCount) => string",
+      "doc": "How many services the filters leave, in words."
     },
     {
       "name": "rows",
@@ -116,14 +133,31 @@
         }
       },
       "filters": {
-        "component": "Stack",
+        "component": "FilterBar",
         "props": {
-          "gap": 3
-        },
-        "children": [
-          {
+          "isFiltered": {
+            "$": "filtered"
+          },
+          "onClear": {
+            "$": "onClear"
+          },
+          "resultCount": {
+            "$": "resultCount"
+          },
+          "messages": {
+            "$object": {
+              "clear": {
+                "$": "words.clear"
+              },
+              "resultCount": {
+                "$": "results"
+              }
+            }
+          },
+          "search": {
             "component": "SearchInput",
             "props": {
+              "size": "sm",
               "aria-label": {
                 "$": "words.search"
               },
@@ -137,62 +171,50 @@
                 "$": "onQueryChange"
               }
             }
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "size": "sm",
+              "aria-label": {
+                "$": "words.team"
+              },
+              "emptyOption": {
+                "$": "words.anyTeam"
+              },
+              "options": {
+                "$": "teams"
+              },
+              "value": {
+                "$": "team"
+              },
+              "onChange": {
+                "$": "onTeamChange"
+              }
+            }
           },
           {
-            "component": "Inline",
+            "component": "Select",
             "props": {
-              "gap": 3,
-              "align": "center",
-              "wrap": true
-            },
-            "children": [
-              {
-                "component": "Select",
-                "props": {
-                  "aria-label": {
-                    "$": "words.team"
-                  },
-                  "options": {
-                    "$": "teams"
-                  },
-                  "value": {
-                    "$": "team"
-                  },
-                  "onChange": {
-                    "$": "onTeamChange"
-                  },
-                  "placeholder": {
-                    "$": "words.anyTeam"
-                  },
-                  "emptyOption": {
-                    "$": "words.anyTeam"
-                  }
-                }
+              "size": "sm",
+              "aria-label": {
+                "$": "words.health"
               },
-              {
-                "component": "Select",
-                "props": {
-                  "aria-label": {
-                    "$": "words.health"
-                  },
-                  "options": {
-                    "$": "healths"
-                  },
-                  "value": {
-                    "$": "health"
-                  },
-                  "onChange": {
-                    "$": "onHealthChange"
-                  },
-                  "placeholder": {
-                    "$": "words.anyHealth"
-                  },
-                  "emptyOption": {
-                    "$": "words.anyHealth"
-                  }
-                }
+              "emptyOption": {
+                "$": "words.anyHealth"
+              },
+              "options": {
+                "$": "healths"
+              },
+              "value": {
+                "$": "health"
+              },
+              "onChange": {
+                "$": "onHealthChange"
               }
-            ]
+            }
           }
         ]
       }
@@ -219,10 +241,11 @@
                 "description": {
                   "$": "row.line"
                 },
-                "meta": {
-                  "$": "row.meta"
+                "onSelect": {
+                  "$": "onOpen",
+                  "with": ["row.id"]
                 },
-                "leading": [
+                "trailing": [
                   {
                     "$when": "row.down",
                     "cases": {
@@ -271,11 +294,7 @@
                       }
                     }
                   }
-                ],
-                "onSelect": {
-                  "$": "onOpen",
-                  "with": ["row.id"]
-                }
+                ]
               }
             }
           }

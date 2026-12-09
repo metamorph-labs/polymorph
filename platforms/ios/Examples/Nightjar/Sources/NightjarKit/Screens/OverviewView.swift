@@ -105,9 +105,13 @@ struct OverviewView: View {
                             props: .init(
                               title: row.name,
                               description: row.line,
-                              meta: row.meta,
                               onSelect: { actions.onOpenService(row.id) },
                               leading: AnyView(
+                                PMSparkline(
+                                  props: .init(data: row.spark, label: row.sparkLabel, size: .sm)
+                                )
+                              ),
+                              trailing: AnyView(
                                 Group {
                                   if row.down {
                                     PMBadge(props: .init(tone: .danger, children: row.health))
@@ -119,11 +123,6 @@ struct OverviewView: View {
                                     PMBadge(props: .init(tone: .success, children: row.health))
                                   }
                                 }
-                              ),
-                              trailing: AnyView(
-                                PMSparkline(
-                                  props: .init(data: row.spark, label: row.sparkLabel, size: .sm)
-                                )
                               )
                             )
                           )

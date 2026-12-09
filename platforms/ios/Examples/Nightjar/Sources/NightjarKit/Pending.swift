@@ -1,5 +1,4 @@
 import SwiftUI
-struct DeploysRoute: View { var body: some View { EmptyView() } }
 struct IncidentsRoute: View { var body: some View { EmptyView() } }
 struct MoreRoute: View { var body: some View { EmptyView() } }
 struct DeployRoute: View { let id: String; var body: some View { EmptyView() } }

@@ -17,6 +17,8 @@ struct ServicesModel {
   var teams: [PMSelectOptionEntry]
   var health: String?
   var healths: [PMSelectOptionEntry]
+  var filtered: Bool
+  var resultCount: PMFilterResultCount
   var rows: [ServiceRow]
   var emptyState: PMEmptyStateProps
   var refreshing: Bool
@@ -27,6 +29,9 @@ struct ServicesActions {
   let onQueryChange: @MainActor (String) -> Void
   let onTeamChange: @MainActor (String?) -> Void
   let onHealthChange: @MainActor (String?) -> Void
+  let onClear: @MainActor () -> Void
+  /// How many services the filters leave, in words.
+  let results: @MainActor (PMFilterResultCount) -> String
   let onOpen: @MainActor (String) -> Void
   let onDeploy: @MainActor () -> Void
   let onRefresh: @MainActor () -> Void
@@ -62,48 +67,43 @@ struct ServicesView: View {
         onRefresh: actions.onRefresh,
         refreshing: model.refreshing,
         filters: AnyView(
-          PMStack(
+          PMFilterBar(
             props: .init(
-              gap: .s3,
+              isFiltered: model.filtered,
+              onClear: actions.onClear,
+              search: AnyView(
+                PMSearchInput(
+                  props: .init(
+                    value: model.query,
+                    onChange: actions.onQueryChange,
+                    placeholder: model.words.searchPlaceholder,
+                    size: .sm,
+                    ariaLabel: model.words.search
+                  )
+                )
+              ),
+              resultCount: model.resultCount,
+              messages: PMFilterBarMessages(clear: model.words.clear, resultCount: actions.results),
               children: AnyView(
                 Group {
-                  PMSearchInput(
+                  PMSelect(
                     props: .init(
-                      value: model.query,
-                      onChange: actions.onQueryChange,
-                      placeholder: model.words.searchPlaceholder,
-                      ariaLabel: model.words.search
+                      options: model.teams,
+                      size: .sm,
+                      emptyOption: model.words.anyTeam,
+                      value: model.team,
+                      onChange: actions.onTeamChange,
+                      ariaLabel: model.words.team
                     )
                   )
-                  PMInline(
+                  PMSelect(
                     props: .init(
-                      gap: .s3,
-                      align: .center,
-                      wrap: true,
-                      children: AnyView(
-                        Group {
-                          PMSelect(
-                            props: .init(
-                              options: model.teams,
-                              placeholder: model.words.anyTeam,
-                              emptyOption: model.words.anyTeam,
-                              value: model.team,
-                              onChange: actions.onTeamChange,
-                              ariaLabel: model.words.team
-                            )
-                          )
-                          PMSelect(
-                            props: .init(
-                              options: model.healths,
-                              placeholder: model.words.anyHealth,
-                              emptyOption: model.words.anyHealth,
-                              value: model.health,
-                              onChange: actions.onHealthChange,
-                              ariaLabel: model.words.health
-                            )
-                          )
-                        }
-                      )
+                      options: model.healths,
+                      size: .sm,
+                      emptyOption: model.words.anyHealth,
+                      value: model.health,
+                      onChange: actions.onHealthChange,
+                      ariaLabel: model.words.health
                     )
                   )
                 }
@@ -121,9 +121,8 @@ struct ServicesView: View {
                     props: .init(
                       title: row.name,
                       description: row.line,
-                      meta: row.meta,
                       onSelect: { actions.onOpen(row.id) },
-                      leading: AnyView(
+                      trailing: AnyView(
                         Group {
                           if row.down {
                             PMBadge(props: .init(tone: .danger, children: row.health))
@@ -155,6 +154,8 @@ extension ServicesActions {
     onQueryChange: { _ in },
     onTeamChange: { _ in },
     onHealthChange: { _ in },
+    onClear: {},
+    results: { _ in "" },
     onOpen: { _ in },
     onDeploy: {},
     onRefresh: {},

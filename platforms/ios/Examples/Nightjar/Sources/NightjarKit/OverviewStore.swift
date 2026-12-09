@@ -10,7 +10,6 @@ struct ServiceRow {
   var id: String
   var name: String
   var line: String
-  var meta: String
   var health: String
   var healthy: Bool
   var degraded: Bool
@@ -57,8 +56,9 @@ func serviceRow(
   return ServiceRow(
     id: service.id, name: service.name,
     line: words.overview.serviceLine(
-      service.team, Format.percent(sample.errorRate), Format.millis(sample.p95)),
-    meta: Format.rate(sample.rps), health: words.health(health),
+      service.team, Format.percent(sample.errorRate), Format.millis(sample.p95),
+      Format.rate(sample.rps)),
+    health: words.health(health),
     healthy: health == .healthy, degraded: health == .degraded, down: health == .down,
     spark: spark,
     sparkLabel: words.overview.trendLabel(service.name, direction(spark)))

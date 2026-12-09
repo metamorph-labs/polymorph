@@ -309,8 +309,10 @@ public struct OverviewWords: Sendable {
   public let trafficMeasure = "Requests a second"
   public let time = "Time"
   public let servicesTitle = "Services"
-  public func serviceLine(_ team: String, _ errors: String, _ p95: String) -> String {
-    "\(team) · \(errors) errors · p95 \(p95)"
+  public func serviceLine(_ team: String, _ errors: String, _ p95: String, _ rate: String)
+    -> String
+  {
+    "\(team) · \(rate) · \(errors) errors · p95 \(p95)"
   }
   public func trendLabel(_ name: String, _ direction: String) -> String {
     "\(name) requests, \(direction)"
@@ -356,6 +358,9 @@ public struct ServicesWords: Sendable {
   public let emptyTitle = "No services match"
   public let emptyBody = "No service has that name, team or health in this environment."
   public let clear = "Clear filters"
+  public func results(_ shown: Int, _ total: Int) -> String {
+    "\(shown) of \(plural(total, "service"))"
+  }
 }
 
 public struct ServiceWords: Sendable {
@@ -487,13 +492,19 @@ public struct DeploysWords: Sendable {
   public let status = "Status"
   public let anyStatus = "Any status"
   public let list = "Deploys"
-  public func line(_ status: String, _ strategy: String, _ by: String) -> String {
-    "\(status) · \(strategy) · \(by)"
+  public func line(_ id: String, _ strategy: String, _ by: String, _ ago: String) -> String {
+    "\(id) · \(strategy) · \(by) · \(ago)"
+  }
+  public func progress(_ name: String, _ version: String) -> String {
+    "How far \(name) \(version) has rolled out"
   }
   public let emptyTitle = "No deploys match"
   public let emptyBody = "No deploy to this environment has that service, status or text."
   public let clear = "Clear filters"
   public let pages = "Pages of deploys"
+  public func results(_ shown: Int, _ total: Int) -> String {
+    "\(shown) of \(plural(total, "deploy"))"
+  }
 }
 
 public struct NewDeployWords: Sendable {

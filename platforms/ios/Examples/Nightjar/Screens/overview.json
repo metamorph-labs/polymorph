@@ -15,16 +15,49 @@
     "./OverviewStore": ["ServiceRow", "LinkRow", "RolloutRow"]
   },
   "inputs": [
-    { "name": "words", "type": "OverviewWords", "doc": "The screen's words." },
-    { "name": "description", "type": "string", "doc": "The environment and the window." },
-    { "name": "env", "type": "string | null" },
-    { "name": "envs", "type": "SelectOptionEntry[]" },
-    { "name": "onEnvChange", "type": "(value: string | null) => void" },
-    { "name": "window", "type": "string | null" },
-    { "name": "windows", "type": "SelectOptionEntry[]" },
-    { "name": "onWindowChange", "type": "(value: string | null) => void" },
-    { "name": "liveLabel", "type": "string", "doc": "Pause or resume live data." },
-    { "name": "onToggleLive", "type": "() => void" },
+    {
+      "name": "words",
+      "type": "OverviewWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "The environment and the window."
+    },
+    {
+      "name": "env",
+      "type": "string | null"
+    },
+    {
+      "name": "envs",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onEnvChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "window",
+      "type": "string | null"
+    },
+    {
+      "name": "windows",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onWindowChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "liveLabel",
+      "type": "string",
+      "doc": "Pause or resume live data."
+    },
+    {
+      "name": "onToggleLive",
+      "type": "() => void"
+    },
     {
       "name": "stats",
       "type": "StatProps[]",
@@ -35,59 +68,146 @@
       "type": "readonly Readonly<Record<string, string | number | null>>[]",
       "doc": "Requests a second by team at each step: `t`, the step's time, and a key per team."
     },
-    { "name": "teams", "type": "ChartSeries[]" },
-    { "name": "trafficLabel", "type": "string" },
-    { "name": "services", "type": "ServiceRow[]", "doc": "Every service, the unwell first." },
-    { "name": "onOpenService", "type": "(id: string) => void" },
+    {
+      "name": "teams",
+      "type": "ChartSeries[]"
+    },
+    {
+      "name": "trafficLabel",
+      "type": "string"
+    },
+    {
+      "name": "services",
+      "type": "ServiceRow[]",
+      "doc": "Every service, the unwell first."
+    },
+    {
+      "name": "onOpenService",
+      "type": "(id: string) => void"
+    },
     {
       "name": "grid",
       "type": "readonly Readonly<Record<string, string | number | null>>[]",
       "doc": "Each service's error rate in each of the last twelve hours: `service`, `hour`, `errors`."
     },
-    { "name": "onCellSelect", "type": "(selection: HeatmapSelection) => void" },
-    { "name": "rollouts", "type": "RolloutRow[]" },
-    { "name": "hasRollouts", "type": "boolean" },
-    { "name": "onOpenDeploy", "type": "(id: string) => void" },
-    { "name": "incidents", "type": "LinkRow[]" },
-    { "name": "hasIncidents", "type": "boolean" },
-    { "name": "noIncidents", "type": "string" },
-    { "name": "onOpenIncident", "type": "(id: string) => void" },
-    { "name": "alerts", "type": "LinkRow[]" },
-    { "name": "hasAlerts", "type": "boolean" },
-    { "name": "onOpenRule", "type": "(id: string) => void" },
-    { "name": "activity", "type": "TimelineEvent[]" },
-    { "name": "refreshing", "type": "boolean" },
-    { "name": "onRefresh", "type": "() => void" },
-    { "name": "onRetry", "type": "() => void", "doc": "Loads the screen again after it failed." }
+    {
+      "name": "onCellSelect",
+      "type": "(selection: HeatmapSelection) => void"
+    },
+    {
+      "name": "rollouts",
+      "type": "RolloutRow[]"
+    },
+    {
+      "name": "hasRollouts",
+      "type": "boolean"
+    },
+    {
+      "name": "onOpenDeploy",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "incidents",
+      "type": "LinkRow[]"
+    },
+    {
+      "name": "hasIncidents",
+      "type": "boolean"
+    },
+    {
+      "name": "noIncidents",
+      "type": "string"
+    },
+    {
+      "name": "onOpenIncident",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "alerts",
+      "type": "LinkRow[]"
+    },
+    {
+      "name": "hasAlerts",
+      "type": "boolean"
+    },
+    {
+      "name": "onOpenRule",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "activity",
+      "type": "TimelineEvent[]"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the screen again after it failed."
+    }
   ],
   "root": {
     "component": "Dashboard",
     "props": {
-      "title": { "$": "words.title" },
-      "description": { "$": "description" },
-      "onRetry": { "$": "onRetry" },
-      "onRefresh": { "$": "onRefresh" },
-      "refreshing": { "$": "refreshing" },
-      "stats": { "$": "stats" },
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "stats": {
+        "$": "stats"
+      },
       "actions": [
         {
           "component": "Select",
           "props": {
-            "aria-label": { "$": "words.environment" },
+            "aria-label": {
+              "$": "words.environment"
+            },
             "size": "sm",
-            "options": { "$": "envs" },
-            "value": { "$": "env" },
-            "onChange": { "$": "onEnvChange" }
+            "options": {
+              "$": "envs"
+            },
+            "value": {
+              "$": "env"
+            },
+            "onChange": {
+              "$": "onEnvChange"
+            }
           }
         },
         {
           "component": "Select",
           "props": {
-            "aria-label": { "$": "words.window" },
+            "aria-label": {
+              "$": "words.window"
+            },
             "size": "sm",
-            "options": { "$": "windows" },
-            "value": { "$": "window" },
-            "onChange": { "$": "onWindowChange" }
+            "options": {
+              "$": "windows"
+            },
+            "value": {
+              "$": "window"
+            },
+            "onChange": {
+              "$": "onWindowChange"
+            }
           }
         },
         {
@@ -97,28 +217,55 @@
             "tone": "neutral",
             "size": "sm",
             "icon": "pause",
-            "label": { "$": "liveLabel" },
-            "onClick": { "$": "onToggleLive" }
+            "label": {
+              "$": "liveLabel"
+            },
+            "onClick": {
+              "$": "onToggleLive"
+            }
           }
         }
       ],
       "primary": [
         {
           "component": "Dashboard.Panel",
-          "props": { "title": { "$": "words.traffic" } },
+          "props": {
+            "title": {
+              "$": "words.traffic"
+            }
+          },
           "children": [
             {
               "component": "AreaChart",
               "props": {
-                "label": { "$": "trafficLabel" },
+                "label": {
+                  "$": "trafficLabel"
+                },
                 "variant": "stacked",
-                "data": { "$": "traffic" },
-                "series": { "$": "teams" },
-                "x": { "$object": { "key": "t", "label": { "$": "words.time" } } },
+                "data": {
+                  "$": "traffic"
+                },
+                "series": {
+                  "$": "teams"
+                },
+                "x": {
+                  "$object": {
+                    "key": "t",
+                    "label": {
+                      "$": "words.time"
+                    }
+                  }
+                },
                 "y": {
                   "$object": {
-                    "label": { "$": "words.trafficMeasure" },
-                    "format": { "$object": { "style": "compact" } }
+                    "label": {
+                      "$": "words.trafficMeasure"
+                    },
+                    "format": {
+                      "$object": {
+                        "style": "compact"
+                      }
+                    }
                   }
                 },
                 "locale": "en-GB"
@@ -128,11 +275,19 @@
         },
         {
           "component": "Dashboard.Panel",
-          "props": { "title": { "$": "words.servicesTitle" } },
+          "props": {
+            "title": {
+              "$": "words.servicesTitle"
+            }
+          },
           "children": [
             {
               "component": "List",
-              "props": { "label": { "$": "words.servicesTitle" } },
+              "props": {
+                "label": {
+                  "$": "words.servicesTitle"
+                }
+              },
               "children": [
                 {
                   "$each": "services",
@@ -141,17 +296,42 @@
                   "element": {
                     "component": "List.Item",
                     "props": {
-                      "title": { "$": "row.name" },
-                      "description": { "$": "row.line" },
-                      "meta": { "$": "row.meta" },
-                      "leading": [
+                      "title": {
+                        "$": "row.name"
+                      },
+                      "description": {
+                        "$": "row.line"
+                      },
+                      "onSelect": {
+                        "$": "onOpenService",
+                        "with": ["row.id"]
+                      },
+                      "leading": {
+                        "component": "Sparkline",
+                        "props": {
+                          "data": {
+                            "$": "row.spark"
+                          },
+                          "label": {
+                            "$": "row.sparkLabel"
+                          },
+                          "size": "sm"
+                        }
+                      },
+                      "trailing": [
                         {
                           "$when": "row.down",
                           "cases": {
                             "true": {
                               "component": "Badge",
-                              "props": { "tone": "danger" },
-                              "children": [{ "$": "row.health" }]
+                              "props": {
+                                "tone": "danger"
+                              },
+                              "children": [
+                                {
+                                  "$": "row.health"
+                                }
+                              ]
                             }
                           }
                         },
@@ -160,8 +340,14 @@
                           "cases": {
                             "true": {
                               "component": "Badge",
-                              "props": { "tone": "warning" },
-                              "children": [{ "$": "row.health" }]
+                              "props": {
+                                "tone": "warning"
+                              },
+                              "children": [
+                                {
+                                  "$": "row.health"
+                                }
+                              ]
                             }
                           }
                         },
@@ -170,21 +356,18 @@
                           "cases": {
                             "true": {
                               "component": "Badge",
-                              "props": { "tone": "success" },
-                              "children": [{ "$": "row.health" }]
+                              "props": {
+                                "tone": "success"
+                              },
+                              "children": [
+                                {
+                                  "$": "row.health"
+                                }
+                              ]
                             }
                           }
                         }
-                      ],
-                      "trailing": {
-                        "component": "Sparkline",
-                        "props": {
-                          "data": { "$": "row.spark" },
-                          "label": { "$": "row.sparkLabel" },
-                          "size": "sm"
-                        }
-                      },
-                      "onSelect": { "$": "onOpenService", "with": ["row.id"] }
+                      ]
                     }
                   }
                 }
@@ -194,33 +377,71 @@
         },
         {
           "component": "Dashboard.Panel",
-          "props": { "title": { "$": "words.errorsTitle" } },
+          "props": {
+            "title": {
+              "$": "words.errorsTitle"
+            }
+          },
           "children": [
             {
               "component": "Stack",
-              "props": { "gap": 2 },
+              "props": {
+                "gap": 2
+              },
               "children": [
                 {
                   "component": "Heatmap",
                   "props": {
-                    "label": { "$": "words.errorsLabel" },
-                    "data": { "$": "grid" },
-                    "x": { "$object": { "key": "hour", "label": { "$": "words.hour" } } },
-                    "y": { "$object": { "key": "service", "label": { "$": "words.service" } } },
+                    "label": {
+                      "$": "words.errorsLabel"
+                    },
+                    "data": {
+                      "$": "grid"
+                    },
+                    "x": {
+                      "$object": {
+                        "key": "hour",
+                        "label": {
+                          "$": "words.hour"
+                        }
+                      }
+                    },
+                    "y": {
+                      "$object": {
+                        "key": "service",
+                        "label": {
+                          "$": "words.service"
+                        }
+                      }
+                    },
                     "value": {
                       "$object": {
                         "key": "errors",
-                        "format": { "$object": { "style": "percent", "maximumFractionDigits": 2 } }
+                        "format": {
+                          "$object": {
+                            "style": "percent",
+                            "maximumFractionDigits": 2
+                          }
+                        }
                       }
                     },
                     "locale": "en-GB",
-                    "onSelect": { "$": "onCellSelect" }
+                    "onSelect": {
+                      "$": "onCellSelect"
+                    }
                   }
                 },
                 {
                   "component": "Text",
-                  "props": { "size": "sm", "tone": "secondary" },
-                  "children": [{ "$": "words.errorsHint" }]
+                  "props": {
+                    "size": "sm",
+                    "tone": "secondary"
+                  },
+                  "children": [
+                    {
+                      "$": "words.errorsHint"
+                    }
+                  ]
                 }
               ]
             }
@@ -230,14 +451,22 @@
       "secondary": [
         {
           "component": "Dashboard.Panel",
-          "props": { "title": { "$": "words.rollouts" } },
+          "props": {
+            "title": {
+              "$": "words.rollouts"
+            }
+          },
           "children": [
             {
               "$when": "hasRollouts",
               "cases": {
                 "true": {
                   "component": "List",
-                  "props": { "label": { "$": "words.rollouts" } },
+                  "props": {
+                    "label": {
+                      "$": "words.rollouts"
+                    }
+                  },
                   "children": [
                     {
                       "$each": "rollouts",
@@ -246,17 +475,28 @@
                       "element": {
                         "component": "List.Item",
                         "props": {
-                          "title": { "$": "rollout.title" },
-                          "description": { "$": "rollout.line" },
+                          "title": {
+                            "$": "rollout.title"
+                          },
+                          "description": {
+                            "$": "rollout.line"
+                          },
                           "trailing": {
                             "component": "Progress",
                             "props": {
                               "shape": "ring",
-                              "value": { "$": "rollout.percent" },
-                              "label": { "$": "rollout.label" }
+                              "value": {
+                                "$": "rollout.percent"
+                              },
+                              "label": {
+                                "$": "rollout.label"
+                              }
                             }
                           },
-                          "onSelect": { "$": "onOpenDeploy", "with": ["rollout.id"] }
+                          "onSelect": {
+                            "$": "onOpenDeploy",
+                            "with": ["rollout.id"]
+                          }
                         }
                       }
                     }
@@ -264,8 +504,14 @@
                 },
                 "false": {
                   "component": "Text",
-                  "props": { "tone": "secondary" },
-                  "children": [{ "$": "words.noRollouts" }]
+                  "props": {
+                    "tone": "secondary"
+                  },
+                  "children": [
+                    {
+                      "$": "words.noRollouts"
+                    }
+                  ]
                 }
               }
             }
@@ -273,14 +519,22 @@
         },
         {
           "component": "Dashboard.Panel",
-          "props": { "title": { "$": "words.incidents" } },
+          "props": {
+            "title": {
+              "$": "words.incidents"
+            }
+          },
           "children": [
             {
               "$when": "hasIncidents",
               "cases": {
                 "true": {
                   "component": "List",
-                  "props": { "label": { "$": "words.incidents" } },
+                  "props": {
+                    "label": {
+                      "$": "words.incidents"
+                    }
+                  },
                   "children": [
                     {
                       "$each": "incidents",
@@ -289,9 +543,16 @@
                       "element": {
                         "component": "List.Item",
                         "props": {
-                          "title": { "$": "incident.title" },
-                          "description": { "$": "incident.line" },
-                          "onSelect": { "$": "onOpenIncident", "with": ["incident.id"] }
+                          "title": {
+                            "$": "incident.title"
+                          },
+                          "description": {
+                            "$": "incident.line"
+                          },
+                          "onSelect": {
+                            "$": "onOpenIncident",
+                            "with": ["incident.id"]
+                          }
                         }
                       }
                     }
@@ -299,8 +560,14 @@
                 },
                 "false": {
                   "component": "Text",
-                  "props": { "tone": "secondary" },
-                  "children": [{ "$": "noIncidents" }]
+                  "props": {
+                    "tone": "secondary"
+                  },
+                  "children": [
+                    {
+                      "$": "noIncidents"
+                    }
+                  ]
                 }
               }
             }
@@ -308,14 +575,22 @@
         },
         {
           "component": "Dashboard.Panel",
-          "props": { "title": { "$": "words.alerts" } },
+          "props": {
+            "title": {
+              "$": "words.alerts"
+            }
+          },
           "children": [
             {
               "$when": "hasAlerts",
               "cases": {
                 "true": {
                   "component": "List",
-                  "props": { "label": { "$": "words.alerts" } },
+                  "props": {
+                    "label": {
+                      "$": "words.alerts"
+                    }
+                  },
                   "children": [
                     {
                       "$each": "alerts",
@@ -324,14 +599,28 @@
                       "element": {
                         "component": "List.Item",
                         "props": {
-                          "title": { "$": "alert.title" },
-                          "description": { "$": "alert.line" },
+                          "title": {
+                            "$": "alert.title"
+                          },
+                          "description": {
+                            "$": "alert.line"
+                          },
                           "leading": {
                             "component": "Badge",
-                            "props": { "tone": "danger", "icon": "notification" },
-                            "children": [{ "$": "alert.mark" }]
+                            "props": {
+                              "tone": "danger",
+                              "icon": "notification"
+                            },
+                            "children": [
+                              {
+                                "$": "alert.mark"
+                              }
+                            ]
                           },
-                          "onSelect": { "$": "onOpenRule", "with": ["alert.id"] }
+                          "onSelect": {
+                            "$": "onOpenRule",
+                            "with": ["alert.id"]
+                          }
                         }
                       }
                     }
@@ -339,8 +628,14 @@
                 },
                 "false": {
                   "component": "Text",
-                  "props": { "tone": "secondary" },
-                  "children": [{ "$": "words.noAlerts" }]
+                  "props": {
+                    "tone": "secondary"
+                  },
+                  "children": [
+                    {
+                      "$": "words.noAlerts"
+                    }
+                  ]
                 }
               }
             }
@@ -348,11 +643,22 @@
         },
         {
           "component": "Dashboard.Panel",
-          "props": { "title": { "$": "words.activity" } },
+          "props": {
+            "title": {
+              "$": "words.activity"
+            }
+          },
           "children": [
             {
               "component": "Timeline",
-              "props": { "label": { "$": "words.activity" }, "events": { "$": "activity" } }
+              "props": {
+                "label": {
+                  "$": "words.activity"
+                },
+                "events": {
+                  "$": "activity"
+                }
+              }
             }
           ]
         }
