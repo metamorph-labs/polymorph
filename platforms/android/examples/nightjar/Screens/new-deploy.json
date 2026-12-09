@@ -1,0 +1,411 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "NewDeployScreen",
+  "purpose": "Start a deploy: the service, the environment, the release, the strategy and a canary's watch, and a note.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "SelectOption",
+      "SelectOptionGroup",
+      "ErrorSummaryError",
+      "RadioOption"
+    ],
+    "./rows": ["NewDeployWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "NewDeployWords"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void",
+      "doc": "Leaves the form without saving."
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Checks the form and, when it holds, saves it."
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]",
+      "doc": "What stops the form, after a submit that failed."
+    },
+    {
+      "name": "serviceId",
+      "type": "string | null"
+    },
+    {
+      "name": "serviceOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "serviceError",
+      "type": "string | null"
+    },
+    {
+      "name": "onServiceChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "env",
+      "type": "string"
+    },
+    {
+      "name": "envOptions",
+      "type": "RadioOption[]"
+    },
+    {
+      "name": "onEnvChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "version",
+      "type": "string | null"
+    },
+    {
+      "name": "versionOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "versionError",
+      "type": "string | null"
+    },
+    {
+      "name": "versionHelp",
+      "type": "string"
+    },
+    {
+      "name": "onVersionChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "strategy",
+      "type": "string"
+    },
+    {
+      "name": "strategyOptions",
+      "type": "RadioOption[]"
+    },
+    {
+      "name": "onStrategyChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "canary",
+      "type": "boolean",
+      "doc": "Whether the strategy is canary, which asks how long to watch."
+    },
+    {
+      "name": "bakeSeconds",
+      "type": "number | null"
+    },
+    {
+      "name": "bakeError",
+      "type": "string | null"
+    },
+    {
+      "name": "onBakeChange",
+      "type": "(value: number | null) => void"
+    },
+    {
+      "name": "note",
+      "type": "string"
+    },
+    {
+      "name": "onNoteChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "hasSummary",
+      "type": "boolean"
+    },
+    {
+      "name": "summary",
+      "type": "string",
+      "doc": "What the deploy will do, once a service and a release are chosen."
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "backLabel": {
+        "$": "words.back"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "actions": [
+        {
+          "component": "Button",
+          "props": {
+            "variant": "outline",
+            "tone": "neutral",
+            "label": {
+              "$": "words.cancel"
+            },
+            "onClick": {
+              "$": "onBack"
+            }
+          }
+        },
+        {
+          "component": "Button",
+          "props": {
+            "variant": "solid",
+            "tone": "accent",
+            "type": "submit",
+            "label": {
+              "$": "words.submit"
+            }
+          }
+        }
+      ]
+    },
+    "children": [
+      {
+        "component": "ErrorSummary",
+        "props": {
+          "title": {
+            "$": "words.errorsTitle"
+          },
+          "errors": {
+            "$": "errors"
+          }
+        }
+      },
+      {
+        "component": "Card",
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.service"
+                  },
+                  "error": {
+                    "$": "serviceError"
+                  },
+                  "required": true,
+                  "id": "service"
+                },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "options": {
+                        "$": "serviceOptions"
+                      },
+                      "value": {
+                        "$": "serviceId"
+                      },
+                      "onChange": {
+                        "$": "onServiceChange"
+                      },
+                      "placeholder": {
+                        "$": "words.servicePlaceholder"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.environment"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "RadioGroup",
+                    "props": {
+                      "options": {
+                        "$": "envOptions"
+                      },
+                      "value": {
+                        "$": "env"
+                      },
+                      "onChange": {
+                        "$": "onEnvChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.version"
+                  },
+                  "description": {
+                    "$": "versionHelp"
+                  },
+                  "error": {
+                    "$": "versionError"
+                  },
+                  "required": true,
+                  "id": "version"
+                },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "options": {
+                        "$": "versionOptions"
+                      },
+                      "value": {
+                        "$": "version"
+                      },
+                      "onChange": {
+                        "$": "onVersionChange"
+                      },
+                      "placeholder": {
+                        "$": "words.versionPlaceholder"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "Card",
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.strategy"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "RadioGroup",
+                    "props": {
+                      "options": {
+                        "$": "strategyOptions"
+                      },
+                      "value": {
+                        "$": "strategy"
+                      },
+                      "onChange": {
+                        "$": "onStrategyChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "$when": "canary",
+                "cases": {
+                  "true": {
+                    "component": "FormField",
+                    "props": {
+                      "label": {
+                        "$": "words.bake"
+                      },
+                      "description": {
+                        "$": "words.bakeHelp"
+                      },
+                      "error": {
+                        "$": "bakeError"
+                      },
+                      "id": "bake"
+                    },
+                    "children": [
+                      {
+                        "component": "DurationInput",
+                        "props": {
+                          "value": {
+                            "$": "bakeSeconds"
+                          },
+                          "onChange": {
+                            "$": "onBakeChange"
+                          },
+                          "units": ["minutes", "seconds"],
+                          "min": 10,
+                          "max": 1800
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.note"
+                  },
+                  "description": {
+                    "$": "words.noteHelp"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Textarea",
+                    "props": {
+                      "value": {
+                        "$": "note"
+                      },
+                      "onChange": {
+                        "$": "onNoteChange"
+                      },
+                      "placeholder": {
+                        "$": "words.notePlaceholder"
+                      },
+                      "rows": 3,
+                      "autosize": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "$when": "hasSummary",
+        "cases": {
+          "true": {
+            "component": "Alert",
+            "props": {
+              "tone": "info"
+            },
+            "children": [
+              {
+                "$": "summary"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

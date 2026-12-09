@@ -1,0 +1,271 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ServicesScreen",
+  "purpose": "The services of the chosen environment, searched and filtered, each with its health, version and numbers, which opens it.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "EmptyStateProps",
+      "SelectOption",
+      "SelectOptionGroup",
+      "FilterResultCount"
+    ],
+    "./rows": ["ServiceRow", "ServicesWords"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "No record matches the filters, or none exists."
+    },
+    {
+      "name": "words",
+      "type": "ServicesWords"
+    },
+    {
+      "name": "isFiltered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void",
+      "doc": "Clears the search and every filter."
+    },
+    {
+      "name": "resultCount",
+      "type": "FilterResultCount"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "team",
+      "type": "string | null"
+    },
+    {
+      "name": "teamOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onTeamChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "health",
+      "type": "string | null"
+    },
+    {
+      "name": "healthOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onHealthChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "tier",
+      "type": "string | null"
+    },
+    {
+      "name": "tierOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onTierChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "services",
+      "type": "ServiceRow[]",
+      "doc": "Each service already written in words, the least healthy first."
+    },
+    {
+      "name": "onOpen",
+      "type": "(serviceId: string) => void",
+      "doc": "Opens a service."
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": {
+            "$": "isFiltered"
+          },
+          "onClear": {
+            "$": "onClear"
+          },
+          "resultCount": {
+            "$": "resultCount"
+          },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "aria-label": {
+                "$": "words.search"
+              },
+              "placeholder": {
+                "$": "words.searchPlaceholder"
+              },
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.team"
+              },
+              "options": {
+                "$": "teamOptions"
+              },
+              "value": {
+                "$": "team"
+              },
+              "onChange": {
+                "$": "onTeamChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.health"
+              },
+              "options": {
+                "$": "healthOptions"
+              },
+              "value": {
+                "$": "health"
+              },
+              "onChange": {
+                "$": "onHealthChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.tier"
+              },
+              "options": {
+                "$": "tierOptions"
+              },
+              "value": {
+                "$": "tier"
+              },
+              "onChange": {
+                "$": "onTierChange"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "words.list"
+          }
+        },
+        "children": [
+          {
+            "$each": "services",
+            "as": "row",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "row.name"
+                },
+                "description": {
+                  "$": "row.detail"
+                },
+                "meta": {
+                  "$": "row.team"
+                },
+                "onSelect": {
+                  "$": "onOpen",
+                  "with": ["row.id"]
+                },
+                "trailing": {
+                  "component": "Badge",
+                  "props": {
+                    "tone": {
+                      "$": "row.healthTone"
+                    },
+                    "variant": {
+                      "$": "row.healthVariant"
+                    }
+                  },
+                  "children": [
+                    {
+                      "$": "row.health"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

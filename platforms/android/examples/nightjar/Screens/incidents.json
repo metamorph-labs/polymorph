@@ -1,0 +1,263 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "IncidentsScreen",
+  "purpose": "Open and past incidents, the open ones first, searched and filtered by state and severity, each opening its timeline.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "EmptyStateProps",
+      "SelectOption",
+      "SelectOptionGroup",
+      "FilterResultCount",
+      "SegmentedControlOption"
+    ],
+    "./rows": ["IncidentRow", "IncidentsWords"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "No record matches the filters, or none exists."
+    },
+    {
+      "name": "words",
+      "type": "IncidentsWords"
+    },
+    {
+      "name": "onDeclare",
+      "type": "() => void",
+      "doc": "Opens the form that declares an incident."
+    },
+    {
+      "name": "isFiltered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void",
+      "doc": "Clears the search and every filter."
+    },
+    {
+      "name": "resultCount",
+      "type": "FilterResultCount"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "severity",
+      "type": "string | null"
+    },
+    {
+      "name": "severityOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onSeverityChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "show",
+      "type": "string",
+      "doc": "All, open or resolved."
+    },
+    {
+      "name": "showOptions",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onShowChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "incidents",
+      "type": "IncidentRow[]",
+      "doc": "Each incident already written in words."
+    },
+    {
+      "name": "onOpen",
+      "type": "(incidentId: string) => void",
+      "doc": "Opens an incident."
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "danger",
+          "icon": "warning",
+          "label": {
+            "$": "words.declare"
+          },
+          "onClick": {
+            "$": "onDeclare"
+          }
+        }
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": {
+            "$": "isFiltered"
+          },
+          "onClear": {
+            "$": "onClear"
+          },
+          "resultCount": {
+            "$": "resultCount"
+          },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "aria-label": {
+                "$": "words.search"
+              },
+              "placeholder": {
+                "$": "words.searchPlaceholder"
+              },
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "SegmentedControl",
+            "props": {
+              "label": {
+                "$": "words.show"
+              },
+              "options": {
+                "$": "showOptions"
+              },
+              "value": {
+                "$": "show"
+              },
+              "onChange": {
+                "$": "onShowChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.severity"
+              },
+              "options": {
+                "$": "severityOptions"
+              },
+              "value": {
+                "$": "severity"
+              },
+              "onChange": {
+                "$": "onSeverityChange"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "words.list"
+          }
+        },
+        "children": [
+          {
+            "$each": "incidents",
+            "as": "row",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "row.title"
+                },
+                "description": {
+                  "$": "row.detail"
+                },
+                "meta": {
+                  "$": "row.status"
+                },
+                "onSelect": {
+                  "$": "onOpen",
+                  "with": ["row.id"]
+                },
+                "trailing": {
+                  "component": "Badge",
+                  "props": {
+                    "tone": {
+                      "$": "row.severityTone"
+                    },
+                    "variant": {
+                      "$": "row.severityVariant"
+                    }
+                  },
+                  "children": [
+                    {
+                      "$": "row.severity"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

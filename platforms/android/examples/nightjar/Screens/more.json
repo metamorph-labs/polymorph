@@ -1,0 +1,92 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "MoreScreen",
+  "purpose": "Everything the bar has no room for: Logs, Alerts, Access, the audit trail and Settings.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./rows": ["MoreRow"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "placesLabel",
+      "type": "string"
+    },
+    {
+      "name": "places",
+      "type": "MoreRow[]",
+      "doc": "Each place with what it holds."
+    },
+    {
+      "name": "onPlace",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "body": "bare"
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "placesLabel"
+          }
+        },
+        "children": [
+          {
+            "$each": "places",
+            "as": "row",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "row.title"
+                },
+                "description": {
+                  "$": "row.detail"
+                },
+                "onSelect": {
+                  "$": "onPlace",
+                  "with": ["row.id"]
+                },
+                "leading": {
+                  "component": "Icon",
+                  "props": {
+                    "name": {
+                      "$": "row.icon"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
