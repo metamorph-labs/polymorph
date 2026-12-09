@@ -99,6 +99,39 @@
       XCTAssertEqual(attribute(inbox, "isAccessibilitySelected"), "1", "the current item is not selected")
     }
 
+    /// The dock floats over every page of a phone's stack, a page pushed over
+    /// the root included, in the bar's tab and in the stack. (AppKit's split
+    /// view hosts a page pushed in its detail column apart from the column's
+    /// stack, so the split view is not read here.)
+    func testTheDockReachesAPagePushedOverTheRoot() throws {
+      for (label, compact) in [
+        ("the bar", PMAppShellCompactNavigation.bar), ("the stack", nil),
+      ] as [(String, PMAppShellCompactNavigation?)] {
+        let view = PMAppShell(
+          props: PMAppShellProps(
+            sidebar: AnyView(
+              ForEach(Array(Self.labels.prefix(3).enumerated()), id: \.offset) { index, item in
+                PMAppShell.NavItem(
+                  props: PMAppShellNavItemProps(label: item, icon: .inbox, current: index == 0))
+              }),
+            compactNavigation: compact,
+            dock: AnyView(PMButton(props: PMButtonProps(label: "Archive the selection"))),
+            children: AnyView(
+              Text(verbatim: "Every folder")
+                .navigationDestination(isPresented: .constant(true)) {
+                  Text(verbatim: "One folder")
+                }))
+        )
+        .environment(\.pmShellLayout, .stack)
+        let scene = Scene(view, size: CGSize(width: 390, height: 700))
+        defer { scene.close() }
+        XCTAssertNotNil(scene.element(named: "One folder"), "\(label): the page is not pushed")
+        XCTAssertNotNil(
+          scene.element(role: .button, named: "Archive the selection"),
+          "\(label): the pushed page has no dock")
+      }
+    }
+
     // MARK: Helpers
 
     private func press(_ element: NSObject) {
