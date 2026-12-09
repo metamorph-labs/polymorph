@@ -71,6 +71,7 @@ import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import dev.polymorph.tokens.PMThemes
 import kotlin.math.abs
 import kotlin.test.Test
@@ -2974,6 +2975,47 @@ class BehaviourTest {
                     val top = onNode(hasText(text)).fetchSemanticsNode().boundsInRoot.top
                     assertTrue(top >= banner.bottom, "$width: \"$text\" starts above the banner's foot")
                 }
+            }
+        }
+    }
+
+    /**
+     * The bar on a phone puts a NavItem's count at its glyph's top, past the glyph's centre, as
+     * the recipe does, and keeps it inside the bar at a font scale of 2, where Material's
+     * `BadgedBox` raised a Badge past the bar's top edge.
+     */
+    @Test
+    fun aBarItemsCountSitsPastItsGlyphAndInsideTheBar() {
+        for (scale in listOf(1f, 2f)) {
+            runDesktopComposeUiTest(PHONE_WIDTH, PHONE_HEIGHT) {
+                setContent {
+                    Scene {
+                        val density = androidx.compose.ui.platform.LocalDensity.current
+                        CompositionLocalProvider(
+                            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, scale),
+                        ) {
+                            PMAppShell(
+                                compactNavigation = PMAppShellCompactNavigation.Bar,
+                                sidebar = {
+                                    PMAppShellNavItem(
+                                        current = true,
+                                        end = { Box(Modifier.testTag("count")) { PMBadge(count = 6.0, tone = PMBadgeTone.Accent) } },
+                                        icon = PMIconRole.Inbox,
+                                        label = "Inbox",
+                                        onSelect = {},
+                                    )
+                                    PMAppShellNavItem(icon = PMIconRole.Archive, label = "Archive", onSelect = {})
+                                },
+                            ) { Text("Every ticket") }
+                        }
+                    }
+                }
+                waitForIdle()
+                val item = onNode(member("AppShell", "part" to "navItem", "current" to "true")).fetchSemanticsNode().boundsInRoot
+                val count = onNode(hasTestTag("count"), useUnmergedTree = true).fetchSemanticsNode()
+                val drawn = androidx.compose.ui.geometry.Rect(count.positionInRoot, count.size.toSize())
+                assertTrue(drawn.left >= item.center.x, "at $scale the count starts at ${drawn.left}, over the glyph's centre ${item.center.x}")
+                assertTrue(drawn.top >= item.top, "at $scale the count's top ${drawn.top} is above the bar item's ${item.top}")
             }
         }
     }
