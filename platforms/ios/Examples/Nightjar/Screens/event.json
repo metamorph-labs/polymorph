@@ -1,0 +1,138 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "EventView",
+  "purpose": "One audit entry: who did what to what, through what, from where, and the record as stored.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["DescriptionListItem"],
+    "./Words": ["AuditWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "AuditWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "sentence",
+      "type": "string"
+    },
+    {
+      "name": "facts",
+      "type": "DescriptionListItem[]"
+    },
+    {
+      "name": "hasTarget",
+      "type": "boolean",
+      "doc": "Whether what it was done to has a page."
+    },
+    {
+      "name": "onOpenTarget",
+      "type": "() => void"
+    },
+    {
+      "name": "record",
+      "type": "unknown",
+      "doc": "The entry as stored."
+    },
+    {
+      "name": "recordLabel",
+      "type": "string"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the screen again after it failed."
+    }
+  ],
+  "root": {
+    "component": "DetailPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "meta": {
+        "component": "Text",
+        "props": {
+          "tone": "secondary"
+        },
+        "children": [
+          {
+            "$": "sentence"
+          }
+        ]
+      },
+      "actions": {
+        "$when": "hasTarget",
+        "cases": {
+          "true": {
+            "component": "Button",
+            "props": {
+              "variant": "outline",
+              "tone": "neutral",
+              "label": {
+                "$": "words.openTarget"
+              },
+              "onClick": {
+                "$": "onOpenTarget"
+              },
+              "icon": "forward"
+            }
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "Card",
+            "children": [
+              {
+                "component": "DescriptionList",
+                "props": {
+                  "items": {
+                    "$": "facts"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Card",
+            "props": {
+              "title": {
+                "$": "words.record"
+              }
+            },
+            "children": [
+              {
+                "component": "JsonTree",
+                "props": {
+                  "data": {
+                    "$": "record"
+                  },
+                  "label": {
+                    "$": "recordLabel"
+                  },
+                  "defaultDepth": 2
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,304 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "AuditView",
+  "purpose": "The audit trail, a window of twenty entries at a time, asked for by cursor as a growing list is.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["SelectOptionEntry", "EmptyStateProps", "CursorPaginationMessages"],
+    "./Words": ["AuditWords"],
+    "./AuditStore": ["AuditRow"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "AuditWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "actor",
+      "type": "string | null"
+    },
+    {
+      "name": "actors",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onActorChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "kind",
+      "type": "string | null"
+    },
+    {
+      "name": "kinds",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onKindChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "filtered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void"
+    },
+    {
+      "name": "summary",
+      "type": "string",
+      "doc": "How many entries match, while a filter is set; empty otherwise."
+    },
+    {
+      "name": "events",
+      "type": "AuditRow[]",
+      "doc": "The window of entries shown, newest first."
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "hasPrevious",
+      "type": "boolean"
+    },
+    {
+      "name": "hasNext",
+      "type": "boolean"
+    },
+    {
+      "name": "onPrevious",
+      "type": "() => void"
+    },
+    {
+      "name": "onNext",
+      "type": "() => void"
+    },
+    {
+      "name": "pending",
+      "type": "boolean",
+      "doc": "Whether the next window is on its way."
+    },
+    {
+      "name": "position",
+      "type": "string | null"
+    },
+    {
+      "name": "pageMessages",
+      "type": "CursorPaginationMessages"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the screen again after it failed."
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "summary": {
+        "$when": "filtered",
+        "cases": {
+          "true": {
+            "component": "Text",
+            "props": {
+              "tone": "secondary",
+              "size": "sm"
+            },
+            "children": [
+              {
+                "$": "summary"
+              }
+            ]
+          }
+        }
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": {
+            "$": "filtered"
+          },
+          "onClear": {
+            "$": "onClear"
+          },
+          "messages": {
+            "$object": {
+              "clear": {
+                "$": "words.clear"
+              }
+            }
+          },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "size": "sm",
+              "aria-label": {
+                "$": "words.search"
+              },
+              "placeholder": {
+                "$": "words.searchPlaceholder"
+              },
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "size": "sm",
+              "aria-label": {
+                "$": "words.actor"
+              },
+              "emptyOption": {
+                "$": "words.anyActor"
+              },
+              "options": {
+                "$": "actors"
+              },
+              "value": {
+                "$": "actor"
+              },
+              "onChange": {
+                "$": "onActorChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "size": "sm",
+              "aria-label": {
+                "$": "words.kind"
+              },
+              "emptyOption": {
+                "$": "words.anyKind"
+              },
+              "options": {
+                "$": "kinds"
+              },
+              "value": {
+                "$": "kind"
+              },
+              "onChange": {
+                "$": "onKindChange"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 4
+        },
+        "children": [
+          {
+            "component": "List",
+            "props": {
+              "label": {
+                "$": "words.list"
+              }
+            },
+            "children": [
+              {
+                "$each": "events",
+                "as": "event",
+                "key": "id",
+                "element": {
+                  "component": "List.Item",
+                  "props": {
+                    "title": {
+                      "$": "event.title"
+                    },
+                    "description": {
+                      "$": "event.line"
+                    },
+                    "trailing": {
+                      "component": "Badge",
+                      "props": {
+                        "variant": "outline"
+                      },
+                      "children": [
+                        {
+                          "$": "event.source"
+                        }
+                      ]
+                    },
+                    "onSelect": {
+                      "$": "onOpen",
+                      "with": ["event.id"]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "CursorPagination",
+            "props": {
+              "hasPrevious": {
+                "$": "hasPrevious"
+              },
+              "hasNext": {
+                "$": "hasNext"
+              },
+              "onPrevious": {
+                "$": "onPrevious"
+              },
+              "onNext": {
+                "$": "onNext"
+              },
+              "pending": {
+                "$": "pending"
+              },
+              "position": {
+                "$": "position"
+              },
+              "label": {
+                "$": "words.pages"
+              },
+              "messages": {
+                "$": "pageMessages"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,753 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "RuleView",
+  "purpose": "An alert rule, new or edited, with the last hour of its metric drawn against the threshold.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": [
+      "MenuEntry",
+      "BadgeTone",
+      "ErrorSummaryError",
+      "SelectOptionEntry",
+      "SegmentedControlOption",
+      "ChartSeries",
+      "ChartBaseline",
+      "RadioOption",
+      "CheckboxGroupOption"
+    ],
+    "./Words": ["RuleWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "RuleWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "editing",
+      "type": "boolean",
+      "doc": "Whether an existing rule is edited, so its actions and state are offered."
+    },
+    {
+      "name": "menu",
+      "type": "MenuEntry[]",
+      "doc": "Duplicate, mute, switch off and delete."
+    },
+    {
+      "name": "menuLabel",
+      "type": "string"
+    },
+    {
+      "name": "state",
+      "type": "string"
+    },
+    {
+      "name": "stateTone",
+      "type": "BadgeTone"
+    },
+    {
+      "name": "stateLine",
+      "type": "string"
+    },
+    {
+      "name": "hasErrors",
+      "type": "boolean"
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "onNameChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "nameError",
+      "type": "string | null"
+    },
+    {
+      "name": "service",
+      "type": "string | null"
+    },
+    {
+      "name": "services",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onServiceChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "serviceError",
+      "type": "string | null"
+    },
+    {
+      "name": "metric",
+      "type": "string | null"
+    },
+    {
+      "name": "metrics",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onMetricChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "comparison",
+      "type": "string"
+    },
+    {
+      "name": "comparisons",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onComparisonChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "threshold",
+      "type": "number | null"
+    },
+    {
+      "name": "onThresholdChange",
+      "type": "(value: number | null) => void"
+    },
+    {
+      "name": "thresholdError",
+      "type": "string | null"
+    },
+    {
+      "name": "unit",
+      "type": "string"
+    },
+    {
+      "name": "forSeconds",
+      "type": "number | null"
+    },
+    {
+      "name": "onForSecondsChange",
+      "type": "(value: number | null) => void"
+    },
+    {
+      "name": "forSecondsError",
+      "type": "string | null"
+    },
+    {
+      "name": "hasPreview",
+      "type": "boolean",
+      "doc": "Whether a service is chosen, so the last hour can be drawn."
+    },
+    {
+      "name": "preview",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]",
+      "doc": "The metric at each minute of the last hour: `t` and `value`."
+    },
+    {
+      "name": "previewSeries",
+      "type": "ChartSeries[]"
+    },
+    {
+      "name": "previewMeasure",
+      "type": "string"
+    },
+    {
+      "name": "previewLabel",
+      "type": "string"
+    },
+    {
+      "name": "baseline",
+      "type": "ChartBaseline | null",
+      "doc": "The threshold, drawn across the preview."
+    },
+    {
+      "name": "hasReading",
+      "type": "boolean"
+    },
+    {
+      "name": "previewNow",
+      "type": "string"
+    },
+    {
+      "name": "severity",
+      "type": "string"
+    },
+    {
+      "name": "severities",
+      "type": "RadioOption[]"
+    },
+    {
+      "name": "onSeverityChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "channels",
+      "type": "string[]"
+    },
+    {
+      "name": "channelOptions",
+      "type": "CheckboxGroupOption[]"
+    },
+    {
+      "name": "onChannelsChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "channelsError",
+      "type": "string | null"
+    },
+    {
+      "name": "notes",
+      "type": "string"
+    },
+    {
+      "name": "onNotesChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "submitLabel",
+      "type": "string"
+    },
+    {
+      "name": "onCancel",
+      "type": "() => void"
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Saves the rule, or shows what is missing."
+    },
+    {
+      "name": "deleting",
+      "type": "boolean"
+    },
+    {
+      "name": "onDeletingChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "deleteTitle",
+      "type": "string"
+    },
+    {
+      "name": "deleteBody",
+      "type": "string"
+    },
+    {
+      "name": "deleteConfirm",
+      "type": "string"
+    },
+    {
+      "name": "cancel",
+      "type": "string"
+    },
+    {
+      "name": "onConfirmDelete",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the rule again after it failed."
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "leadingAction": {
+        "$when": "editing",
+        "cases": {
+          "true": {
+            "component": "Menu",
+            "props": {
+              "align": "start",
+              "items": {
+                "$": "menu"
+              },
+              "trigger": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "icon": "overflow",
+                  "label": {
+                    "$": "menuLabel"
+                  }
+                }
+              }
+            }
+          },
+          "false": {
+            "component": "Button",
+            "props": {
+              "variant": "ghost",
+              "tone": "neutral",
+              "label": {
+                "$": "words.cancel"
+              },
+              "onClick": {
+                "$": "onCancel"
+              }
+            }
+          }
+        }
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "type": "submit",
+          "icon": "confirm",
+          "label": {
+            "$": "submitLabel"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "$when": "editing",
+            "cases": {
+              "true": {
+                "component": "Inline",
+                "props": {
+                  "gap": 2,
+                  "align": "center",
+                  "wrap": true
+                },
+                "children": [
+                  {
+                    "component": "Badge",
+                    "props": {
+                      "tone": {
+                        "$": "stateTone"
+                      }
+                    },
+                    "children": [
+                      {
+                        "$": "state"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Text",
+                    "props": {
+                      "tone": "secondary",
+                      "size": "sm"
+                    },
+                    "children": [
+                      {
+                        "$": "stateLine"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "$when": "hasErrors",
+            "cases": {
+              "true": {
+                "component": "ErrorSummary",
+                "props": {
+                  "title": {
+                    "$": "words.errorsTitle"
+                  },
+                  "errors": {
+                    "$": "errors"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.name"
+              },
+              "id": "name",
+              "required": true,
+              "error": {
+                "$": "nameError"
+              }
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "value": {
+                    "$": "name"
+                  },
+                  "onChange": {
+                    "$": "onNameChange"
+                  },
+                  "placeholder": {
+                    "$": "words.namePlaceholder"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.service"
+              },
+              "id": "serviceId",
+              "required": true,
+              "error": {
+                "$": "serviceError"
+              }
+            },
+            "children": [
+              {
+                "component": "Select",
+                "props": {
+                  "placeholder": {
+                    "$": "words.servicePlaceholder"
+                  },
+                  "options": {
+                    "$": "services"
+                  },
+                  "value": {
+                    "$": "service"
+                  },
+                  "onChange": {
+                    "$": "onServiceChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.metric"
+              }
+            },
+            "children": [
+              {
+                "component": "Select",
+                "props": {
+                  "options": {
+                    "$": "metrics"
+                  },
+                  "value": {
+                    "$": "metric"
+                  },
+                  "onChange": {
+                    "$": "onMetricChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "SegmentedControl",
+            "props": {
+              "label": {
+                "$": "words.comparison"
+              },
+              "options": {
+                "$": "comparisons"
+              },
+              "value": {
+                "$": "comparison"
+              },
+              "onChange": {
+                "$": "onComparisonChange"
+              }
+            }
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.threshold"
+              },
+              "id": "threshold",
+              "required": true,
+              "error": {
+                "$": "thresholdError"
+              }
+            },
+            "children": [
+              {
+                "component": "NumberInput",
+                "props": {
+                  "value": {
+                    "$": "threshold"
+                  },
+                  "onChange": {
+                    "$": "onThresholdChange"
+                  },
+                  "min": 0,
+                  "suffix": {
+                    "$": "unit"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.duration"
+              },
+              "id": "forSeconds",
+              "description": {
+                "$": "words.durationHelp"
+              },
+              "required": true,
+              "error": {
+                "$": "forSecondsError"
+              }
+            },
+            "children": [
+              {
+                "component": "DurationInput",
+                "props": {
+                  "value": {
+                    "$": "forSeconds"
+                  },
+                  "onChange": {
+                    "$": "onForSecondsChange"
+                  },
+                  "units": ["hours", "minutes", "seconds"]
+                }
+              }
+            ]
+          },
+          {
+            "component": "Card",
+            "props": {
+              "title": {
+                "$": "words.preview"
+              }
+            },
+            "children": [
+              {
+                "$when": "hasPreview",
+                "cases": {
+                  "true": {
+                    "component": "Stack",
+                    "props": {
+                      "gap": 3
+                    },
+                    "children": [
+                      {
+                        "component": "LineChart",
+                        "props": {
+                          "data": {
+                            "$": "preview"
+                          },
+                          "series": {
+                            "$": "previewSeries"
+                          },
+                          "x": {
+                            "$object": {
+                              "key": "t",
+                              "label": {
+                                "$": "words.time"
+                              }
+                            }
+                          },
+                          "y": {
+                            "$object": {
+                              "label": {
+                                "$": "previewMeasure"
+                              },
+                              "domain": "zero"
+                            }
+                          },
+                          "baseline": {
+                            "$": "baseline"
+                          },
+                          "size": "sm",
+                          "label": {
+                            "$": "previewLabel"
+                          },
+                          "locale": "en-GB"
+                        }
+                      },
+                      {
+                        "$when": "hasReading",
+                        "cases": {
+                          "true": {
+                            "component": "Text",
+                            "props": {
+                              "tone": "secondary",
+                              "size": "sm"
+                            },
+                            "children": [
+                              {
+                                "$": "previewNow"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "false": {
+                    "component": "Text",
+                    "props": {
+                      "tone": "secondary"
+                    },
+                    "children": [
+                      {
+                        "$": "words.previewEmpty"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.severity"
+              }
+            },
+            "children": [
+              {
+                "component": "RadioGroup",
+                "props": {
+                  "options": {
+                    "$": "severities"
+                  },
+                  "value": {
+                    "$": "severity"
+                  },
+                  "onChange": {
+                    "$": "onSeverityChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.channels"
+              },
+              "id": "channels",
+              "required": true,
+              "error": {
+                "$": "channelsError"
+              }
+            },
+            "children": [
+              {
+                "component": "CheckboxGroup",
+                "props": {
+                  "options": {
+                    "$": "channelOptions"
+                  },
+                  "value": {
+                    "$": "channels"
+                  },
+                  "onChange": {
+                    "$": "onChannelsChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.notes"
+              },
+              "description": {
+                "$": "words.notesHelp"
+              }
+            },
+            "children": [
+              {
+                "component": "Textarea",
+                "props": {
+                  "value": {
+                    "$": "notes"
+                  },
+                  "onChange": {
+                    "$": "onNotesChange"
+                  },
+                  "placeholder": {
+                    "$": "words.notesPlaceholder"
+                  },
+                  "rows": 3
+                }
+              }
+            ]
+          },
+          {
+            "component": "ConfirmDialog",
+            "props": {
+              "open": {
+                "$": "deleting"
+              },
+              "onOpenChange": {
+                "$": "onDeletingChange"
+              },
+              "tone": "danger",
+              "title": {
+                "$": "deleteTitle"
+              },
+              "description": {
+                "$": "deleteBody"
+              },
+              "confirmLabel": {
+                "$": "deleteConfirm"
+              },
+              "cancelLabel": {
+                "$": "cancel"
+              },
+              "onConfirm": {
+                "$": "onConfirmDelete"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

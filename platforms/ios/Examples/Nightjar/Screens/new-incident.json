@@ -1,0 +1,319 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "NewIncidentView",
+  "purpose": "The form that declares an incident. It asks for little, because it is used in a hurry.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": [
+      "ErrorSummaryError",
+      "SelectOptionEntry",
+      "RadioOption",
+      "MultiSelectOption"
+    ],
+    "./Words": ["NewIncidentWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "NewIncidentWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "hasErrors",
+      "type": "boolean"
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]"
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "onTitleChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "titleError",
+      "type": "string | null"
+    },
+    {
+      "name": "severity",
+      "type": "string"
+    },
+    {
+      "name": "severities",
+      "type": "RadioOption[]"
+    },
+    {
+      "name": "onSeverityChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "env",
+      "type": "string | null"
+    },
+    {
+      "name": "envs",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onEnvChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "services",
+      "type": "string[]"
+    },
+    {
+      "name": "serviceOptions",
+      "type": "MultiSelectOption[]"
+    },
+    {
+      "name": "onServicesChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "servicesError",
+      "type": "string | null"
+    },
+    {
+      "name": "summary",
+      "type": "string"
+    },
+    {
+      "name": "onSummaryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "summaryError",
+      "type": "string | null"
+    },
+    {
+      "name": "onCancel",
+      "type": "() => void"
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Declares the incident, or shows what is missing."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "leadingAction": {
+        "component": "Button",
+        "props": {
+          "variant": "ghost",
+          "tone": "neutral",
+          "label": {
+            "$": "words.cancel"
+          },
+          "onClick": {
+            "$": "onCancel"
+          }
+        }
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "type": "submit",
+          "icon": "warning",
+          "label": {
+            "$": "words.submit"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "$when": "hasErrors",
+            "cases": {
+              "true": {
+                "component": "ErrorSummary",
+                "props": {
+                  "title": {
+                    "$": "words.errorsTitle"
+                  },
+                  "errors": {
+                    "$": "errors"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.name"
+              },
+              "id": "incident-title",
+              "description": {
+                "$": "words.nameHelp"
+              },
+              "required": true,
+              "error": {
+                "$": "titleError"
+              }
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "value": {
+                    "$": "title"
+                  },
+                  "onChange": {
+                    "$": "onTitleChange"
+                  },
+                  "placeholder": {
+                    "$": "words.namePlaceholder"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.severity"
+              }
+            },
+            "children": [
+              {
+                "component": "RadioGroup",
+                "props": {
+                  "options": {
+                    "$": "severities"
+                  },
+                  "value": {
+                    "$": "severity"
+                  },
+                  "onChange": {
+                    "$": "onSeverityChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.environment"
+              },
+              "required": true
+            },
+            "children": [
+              {
+                "component": "Select",
+                "props": {
+                  "options": {
+                    "$": "envs"
+                  },
+                  "value": {
+                    "$": "env"
+                  },
+                  "onChange": {
+                    "$": "onEnvChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.services"
+              },
+              "id": "incident-services",
+              "required": true,
+              "error": {
+                "$": "servicesError"
+              }
+            },
+            "children": [
+              {
+                "component": "MultiSelect",
+                "props": {
+                  "placeholder": {
+                    "$": "words.servicesPlaceholder"
+                  },
+                  "options": {
+                    "$": "serviceOptions"
+                  },
+                  "value": {
+                    "$": "services"
+                  },
+                  "onChange": {
+                    "$": "onServicesChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.summary"
+              },
+              "id": "incident-summary",
+              "description": {
+                "$": "words.summaryHelp"
+              },
+              "required": true,
+              "error": {
+                "$": "summaryError"
+              }
+            },
+            "children": [
+              {
+                "component": "Textarea",
+                "props": {
+                  "value": {
+                    "$": "summary"
+                  },
+                  "onChange": {
+                    "$": "onSummaryChange"
+                  },
+                  "placeholder": {
+                    "$": "words.summaryPlaceholder"
+                  },
+                  "rows": 4
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
