@@ -39,6 +39,11 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
+import androidx.compose.material3.Text
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.polymorph.tokens.PMShadow
 
@@ -209,4 +214,25 @@ private fun Modifier.pmHitHeight(): Modifier {
         val height = maxOf(placeable.height, target.roundToPx().coerceAtMost(constraints.maxHeight))
         layout(placeable.width, height) { placeable.placeRelative(0, (height - placeable.height) / 2) }
     }
+}
+
+/**
+ * A Button's label in its row (Button, ProviderButton): one line cut with an
+ * ellipsis, as on the web, except at a large font scale
+ * (`PMGeometry.largeFontScale`), where it wraps, centred, and the part grows
+ * to hold it, as Material's Button does, so no word of it is lost. It gives
+ * way to the glyphs beside it, so a trailing icon keeps its size. SplitButton's
+ * primary half keeps one line: its chevron half is one line tall.
+ */
+@Composable
+fun RowScope.PMButtonLabel(label: String, style: TextStyle, color: Color) {
+    val wraps = LocalDensity.current.fontScale >= PMGeometry.largeFontScale
+    Text(
+        text = label,
+        style = if (wraps) style.copy(textAlign = TextAlign.Center) else style,
+        color = color,
+        maxLines = if (wraps) Int.MAX_VALUE else 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f, fill = false),
+    )
 }

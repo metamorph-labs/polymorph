@@ -609,6 +609,14 @@ object PMGeometry {
     val popoverOffset: Dp = 4.dp
 
     /**
+     * The least font scale a member treats as large text, where a Button's
+     * label wraps rather than being cut: past 1.3, the largest step Android
+     * offered before it added larger sizes for accessibility, as iOS's
+     * accessibility text sizes lie past its largest standard size.
+     */
+    const val largeFontScale: Float = 1.5f
+
+    /**
      * A rem in dp (`platforms/android/README.md`, "Names and units"): the unit
      * the specs write breakpoints in. A breakpoint is geometry, not theme: one
      * that moved with density would change a layout for a person who only

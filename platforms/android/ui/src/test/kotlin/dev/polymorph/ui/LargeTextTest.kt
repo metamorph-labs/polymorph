@@ -226,6 +226,41 @@ class LargeTextTest {
     }
 
     /**
+     * At a font scale of 2 a ProviderButton's and a Button's long label wraps and the button grows
+     * to hold it, as Material's Button does, where it used to be cut to "Continue with Goo…": each
+     * is taller than a one-word button beside it. At a scale of 1 both keep one line.
+     */
+    @Test
+    fun aButtonsLabelWrapsAtLargeText() {
+        for (scale in listOf(1f, 2f)) {
+            runComposeUiTest {
+                setContent {
+                    val density = LocalDensity.current
+                    CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
+                        Harness.Scene(Harness.passes.first()) {
+                            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.width(300.dp)) {
+                                PMProviderButton(label = "Continue with Google", provider = PMProviderButtonProvider.Google)
+                                PMButton(label = "Load sample invoices for the year")
+                                PMButton(label = "Go")
+                            }
+                        }
+                    }
+                }
+                waitForIdle()
+                val height = { name: String -> onNode(hasContentDescription(name)).fetchSemanticsNode().size.height }
+                val one = height("Go")
+                for (name in listOf("Continue with Google", "Load sample invoices for the year")) {
+                    if (scale > 1f) {
+                        assertTrue(height(name) > one, "at a font scale of $scale \"$name\" is ${height(name)} px tall, a one-line button $one")
+                    } else {
+                        assertEquals(one, height(name), "at a font scale of 1 \"$name\" is not one line")
+                    }
+                }
+            }
+        }
+    }
+
+    /**
      * Breadcrumbs at a font scale of 2 on a phone: the crumb between the first and the current
      * page narrows to `space.6` and no further, where it used to give up its whole width and
      * leave two separators side by side.
