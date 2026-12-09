@@ -10,12 +10,8 @@
       "ModePreference",
       "ModeSwitchMessages"
     ],
-    "./words": [
-      "SettingsWords"
-    ],
-    "./rows": [
-      "AddressRow"
-    ]
+    "./words": ["SettingsWords"],
+    "./rows": ["AddressRow"]
   },
   "inputs": [
     {
@@ -228,9 +224,7 @@
                     "tone": "neutral",
                     "onClick": {
                       "$": "onCopy",
-                      "with": [
-                        "address.email"
-                      ]
+                      "with": ["address.email"]
                     }
                   }
                 }

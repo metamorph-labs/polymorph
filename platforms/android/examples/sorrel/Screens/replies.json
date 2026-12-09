@@ -4,16 +4,9 @@
   "purpose": "Signatures for each address, and the out-of-office reply: whether it is on, its dates and what it says.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "DateRange",
-      "CalendarDate"
-    ],
-    "./words": [
-      "RepliesWords"
-    ],
-    "./rows": [
-      "SignatureRow"
-    ]
+    "@polymorph/react-ui": ["DateRange", "CalendarDate"],
+    "./words": ["RepliesWords"],
+    "./rows": ["SignatureRow"]
   },
   "inputs": [
     {
@@ -198,9 +191,7 @@
                     "tone": "neutral",
                     "onClick": {
                       "$": "onSignatureEdit",
-                      "with": [
-                        "line.account"
-                      ]
+                      "with": ["line.account"]
                     }
                   }
                 }

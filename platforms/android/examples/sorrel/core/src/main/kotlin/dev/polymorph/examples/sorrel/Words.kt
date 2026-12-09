@@ -40,12 +40,6 @@ object Words {
         Folder.All -> "All mail"
     }
 
-    fun place(place: Place): String = when (place) {
-        Place.Inbox -> "Inbox"
-        Place.Archive -> "Archive"
-        Place.Trash -> "Trash"
-    }
-
     object SignIn {
         const val TITLE = "Sign in to Sorrel"
         const val DESCRIPTION =
@@ -88,6 +82,7 @@ object Words {
         const val TO_NOBODY = "No recipient yet"
         fun people(people: String, count: Int) = if (count > 1) "$people ($count)" else people
         fun select(subject: String) = "Select “$subject”"
+        const val TICKED = "Selected"
         fun more(subject: String) = "More for “$subject”"
         const val MORE = "Show more"
         fun position(shown: Int, total: Int) = "Showing $shown of $total"
@@ -132,7 +127,6 @@ object Words {
         const val SNOOZE = "Snooze"
         const val UNSNOOZE = "End snooze"
         const val LABEL = "Label"
-        const val MOVE = "Move to"
         const val MORE = "More"
         const val REPLY = "Reply"
         const val REPLY_ALL = "Reply to all"
@@ -196,7 +190,6 @@ object Words {
         const val NONE = "No labels yet. Make one in Settings."
         fun of(subject: String) = "Labels on “$subject”"
         const val DONE = "Done"
-        const val MOVE_TITLE = "Move to"
     }
 
     object Thread {

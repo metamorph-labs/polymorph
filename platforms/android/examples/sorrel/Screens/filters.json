@@ -4,17 +4,9 @@
   "purpose": "The rules that sort new mail: each one on or off, a sheet to make or change one, running them on the inbox, and deleting one after a question.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "EmptyStateProps",
-      "SelectOption",
-      "SelectOptionGroup"
-    ],
-    "./words": [
-      "FilterSettingsWords"
-    ],
-    "./rows": [
-      "FilterRow"
-    ]
+    "@polymorph/react-ui": ["EmptyStateProps", "SelectOption", "SelectOptionGroup"],
+    "./words": ["FilterSettingsWords"],
+    "./rows": ["FilterRow"]
   },
   "inputs": [
     {
@@ -257,9 +249,7 @@
                     },
                     "onCheckedChange": {
                       "$": "onEnabledChange",
-                      "with": [
-                        "filter.id"
-                      ]
+                      "with": ["filter.id"]
                     }
                   }
                 },

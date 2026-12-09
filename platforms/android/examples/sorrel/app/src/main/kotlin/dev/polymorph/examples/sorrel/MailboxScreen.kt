@@ -18,13 +18,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import dev.polymorph.ui.PMAvatar
 import dev.polymorph.ui.PMBadge
 import dev.polymorph.ui.PMBadgeTone
 import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMButtonAppearance
-import dev.polymorph.ui.PMCheckbox
-import dev.polymorph.ui.PMCheckedState
 import dev.polymorph.ui.PMContextMenu
 import dev.polymorph.ui.PMControlSize
 import dev.polymorph.ui.PMCursorPagination
@@ -74,7 +73,9 @@ fun MailboxRoute(app: Sorrel, view: View) {
     LaunchedEffect(status) { if (status == PMLoadStatus.Ready || status == PMLoadStatus.Empty) app.store.markLoaded() }
     val label = (view as? View.Labelled)?.let { labelled -> state.labels.firstOrNull { it.id == labelled.labelId } }
     val title = folder?.let(Words::folder) ?: label?.name ?: Words.EMPTY_LABEL.title
-    val description = when (folder) {
+    // A screen held empty says it is empty, whatever the mailbox holds.
+    val description = when (if (status == PMLoadStatus.Empty) null else folder) {
+        null -> if (status == PMLoadStatus.Empty) Words.Rows.count(0) else Words.Rows.count(total)
         Folder.Inbox -> Words.Rows.inbox(conversations.count(Mailbox::isUnread), total)
         Folder.Drafts -> Words.Rows.drafts(total)
         else -> Words.Rows.count(total)
@@ -222,20 +223,21 @@ private fun ConversationRow(
         if (conversation.returned) add(Words.Rows.RETURNED)
         addAll(names)
     }
+    val time = app.store.whenText.row(Mailbox.latestAt(conversation), now)
+    // At a large text size the time leads the description, so the text keeps the row's width.
+    val large = LocalDensity.current.fontScale >= LARGE_TEXT
     PMContextMenu(entries = entries) {
         PMListItem(
             title = people,
-            description = clip(listOf(marks.take(2).joinToString(" · "), subject, Mailbox.snippet(conversation)).filter(String::isNotBlank).joinToString(" — ")),
-            meta = app.store.whenText.row(Mailbox.latestAt(conversation), now),
+            description = clip(listOf(if (large) time else "", marks.take(2).joinToString(" · "), subject, Mailbox.snippet(conversation)).filter(String::isNotBlank).joinToString(" — ")),
+            meta = if (large) null else time,
             onSelect = { if (selecting) app.store.toggle(conversation.id) else app.openThread(conversation.id) },
             current = ticked,
+            // A leading part is a mark, not a control (`list.md`): a ticked row shows the tick, and a
+            // press anywhere on the row ticks or unticks it.
             leading = {
-                if (selecting) {
-                    PMCheckbox(
-                        checked = if (ticked) PMCheckedState.Checked else PMCheckedState.Unchecked,
-                        onCheckedChange = { app.store.toggle(conversation.id) },
-                        ariaLabel = Words.Rows.select(subject),
-                    )
+                if (ticked) {
+                    PMIcon(PMIconRole.Confirm, size = PMControlSize.Md, label = Words.Rows.TICKED)
                 } else {
                     PMAvatar(name = face?.name ?: people, size = PMControlSize.Md)
                 }
@@ -315,3 +317,6 @@ private const val ROW_TEXT = 96
 private fun clip(text: String): String = if (text.length <= ROW_TEXT) text else text.take(ROW_TEXT - 1).trimEnd() + "…"
 
 private const val REFRESH_MS = 700L
+
+/** The font scale from which a row folds its time into its description. */
+private const val LARGE_TEXT = 1.5f

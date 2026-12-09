@@ -4,12 +4,8 @@
   "purpose": "Adding a contact or changing one: name, address, company, role, phone and whether they are work or personal.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "SegmentedControlOption"
-    ],
-    "./words": [
-      "ContactFormWords"
-    ]
+    "@polymorph/react-ui": ["SegmentedControlOption"],
+    "./words": ["ContactFormWords"]
   },
   "inputs": [
     {

@@ -4,15 +4,9 @@
   "purpose": "One contact: how to reach them, notes of the person's own, the mail they share, and write, favourite, edit and delete.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "MenuEntry"
-    ],
-    "./words": [
-      "PersonWords"
-    ],
-    "./rows": [
-      "ThreadRow"
-    ]
+    "@polymorph/react-ui": ["MenuEntry"],
+    "./words": ["PersonWords"],
+    "./rows": ["ThreadRow"]
   },
   "inputs": [
     {
@@ -413,9 +407,7 @@
                             },
                             "onSelect": {
                               "$": "onOpenThread",
-                              "with": [
-                                "thread.id"
-                              ]
+                              "with": ["thread.id"]
                             }
                           }
                         }

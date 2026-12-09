@@ -4,17 +4,9 @@
   "purpose": "The person's labels: each with its colour and how much mail it carries, a sheet to make or change one, and deleting one after a question.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "EmptyStateProps",
-      "RadioOption",
-      "BadgeTone"
-    ],
-    "./words": [
-      "LabelSettingsWords"
-    ],
-    "./rows": [
-      "LabelRow"
-    ]
+    "@polymorph/react-ui": ["EmptyStateProps", "RadioOption", "BadgeTone"],
+    "./words": ["LabelSettingsWords"],
+    "./rows": ["LabelRow"]
   },
   "inputs": [
     {

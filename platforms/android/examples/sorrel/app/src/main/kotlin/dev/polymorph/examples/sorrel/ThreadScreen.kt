@@ -86,7 +86,8 @@ fun ThreadRoute(app: Sorrel, conversationId: String) {
 
     // Archiving or deleting moves on, as the person's setting says: to the next conversation, the
     // previous one, or the list.
-    val view = (app.router.spot.value.root as? Root.Mail)?.view ?: View.Inbox
+    val spot by app.router.spot.collectAsState()
+    val view = (spot.root as? Root.Mail)?.view ?: View.Inbox
     val order = remember(conversationId) { Mailbox.conversationsIn(state.conversations, view, state.now, state.account).map { it.id } }
     app.acts.onLeave = { left ->
         if (conversationId in left) {
@@ -117,6 +118,7 @@ fun ThreadRoute(app: Sorrel, conversationId: String) {
     val labels = conversation.labels.mapNotNull { id -> state.labels.firstOrNull { it.id == id } }
     PMDetailPage(
         loadStatus = when {
+            status is PMLoadStatus.Failed -> PMLoadStatus.Failed(Words.Thread.FAIL_BODY)
             conversation.fails && status != PMLoadStatus.Loading -> PMLoadStatus.Failed(Words.Thread.FAIL_BODY)
             else -> status
         },
@@ -153,12 +155,12 @@ fun ThreadRoute(app: Sorrel, conversationId: String) {
             if (folded.isNotEmpty()) {
                 PMCollapsible(label = Words.Thread.earlier(folded.size)) {
                     PMStack(gap = PMSpaceStep.S4) {
-                        folded.forEach { message -> key(message.id) { MessageCard(app, conversation, message, pictures) { picture = it } } }
+                        folded.forEach { message -> key(message.id) { MessageCard(app, conversation, message, state.contacts, pictures) { picture = it } } }
                     }
                 }
             }
             messages.drop(folded.size).forEach { message ->
-                key(message.id) { MessageCard(app, conversation, message, pictures) { picture = it } }
+                key(message.id) { MessageCard(app, conversation, message, state.contacts, pictures) { picture = it } }
             }
             if (conversation.place != Place.Trash) {
                 PMInline(gap = PMSpaceStep.S2, wrap = true) {
@@ -196,13 +198,13 @@ fun LabelTone.badge(): PMBadgeTone = when (this) {
 }
 
 @Composable
-private fun MessageCard(app: Sorrel, conversation: Conversation, message: Message, pictures: List<Attachment>, onPicture: (Int) -> Unit) {
+private fun MessageCard(app: Sorrel, conversation: Conversation, message: Message, contacts: List<Contact>, pictures: List<Attachment>, onPicture: (Int) -> Unit) {
     val whenText = app.store.whenText
     val mine = Mailbox.isMine(message)
     val me = Words.Thread.ME
     val to = message.to.joinToString(", ") { if (it.email in app.store.myAddresses()) me else it.name }
     val cc = message.cc.joinToString(", ") { if (it.email in app.store.myAddresses()) me else it.name }
-    val contact = app.store.state.value.contacts.firstOrNull { it.email.equals(message.from.email, ignoreCase = true) }
+    val contact = contacts.firstOrNull { it.email.equals(message.from.email, ignoreCase = true) }
     val menu = buildList {
         if (!mine) add(PMMenuEntry.Item(PMMenuItemEntry(label = Words.Act.REPLY, icon = PMIconRole.Back, onSelect = { answer(app, conversation.id, DraftMode.Reply, message.id) })))
         add(PMMenuEntry.Item(PMMenuItemEntry(label = Words.Act.FORWARD, icon = PMIconRole.Forward, onSelect = { answer(app, conversation.id, DraftMode.Forward, message.id) })))

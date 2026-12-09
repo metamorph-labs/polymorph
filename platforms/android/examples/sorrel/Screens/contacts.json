@@ -4,16 +4,9 @@
   "purpose": "Everyone the person writes to: a search, everyone or the favourites, and a row each that opens the contact.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "SegmentedControlOption",
-      "EmptyStateProps"
-    ],
-    "./words": [
-      "PeopleWords"
-    ],
-    "./rows": [
-      "ContactRow"
-    ]
+    "@polymorph/react-ui": ["SegmentedControlOption", "EmptyStateProps"],
+    "./words": ["PeopleWords"],
+    "./rows": ["ContactRow"]
   },
   "inputs": [
     {
@@ -179,9 +172,7 @@
                 },
                 "onSelect": {
                   "$": "onOpen",
-                  "with": [
-                    "contact.id"
-                  ]
+                  "with": ["contact.id"]
                 },
                 "leading": {
                   "component": "Avatar",

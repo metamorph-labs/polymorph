@@ -27,8 +27,6 @@ import dev.polymorph.ui.PMInlineJustify
 import dev.polymorph.ui.PMMenuEntry
 import dev.polymorph.ui.PMMenuItemEntry
 import dev.polymorph.ui.PMMenuItemEntryTone
-import dev.polymorph.ui.PMMenuLeafEntry
-import dev.polymorph.ui.PMMenuSubmenuEntry
 import dev.polymorph.ui.PMSeparator
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
@@ -128,10 +126,10 @@ class Acts(private val app: Sorrel) {
         val snoozed = held.all { Mailbox.isSnoozed(it, now) }
         fun item(label: String, icon: PMIconRole, tone: PMMenuItemEntryTone? = null, act: () -> Unit) =
             PMMenuEntry.Item(PMMenuItemEntry(label = label, icon = icon, tone = tone, onSelect = act))
-        fun leaf(label: String, act: () -> Unit) = PMMenuLeafEntry.Item(PMMenuItemEntry(label = label, onSelect = act))
         return buildList {
             select?.let { add(item(Words.Rows.SELECT, PMIconRole.Confirm, act = it)) }
-            if (held.any { it.place == Place.Inbox } && !allTrash) add(item(Words.Act.ARCHIVE, PMIconRole.Archive) { archive(ids) })
+            // Archive, To inbox and Delete together reach every place, so the menu has no Move submenu.
+            if (held.any { it.place != Place.Archive }) add(item(Words.Act.ARCHIVE, PMIconRole.Archive) { archive(ids) })
             if (held.any { it.place != Place.Inbox }) add(item(if (allTrash) Words.Act.RESTORE else Words.Act.TO_INBOX, PMIconRole.Inbox) { toInbox(ids) })
             add(item(if (unread) Words.Act.READ else Words.Act.UNREAD, PMIconRole.Mail) { read(ids, unread) })
             add(item(if (starred) Words.Act.UNSTAR else Words.Act.STAR, PMIconRole.Favorite) { star(ids, !starred) })
@@ -142,23 +140,6 @@ class Acts(private val app: Sorrel) {
                 )
                 add(item(Words.Act.LABEL, PMIconRole.Tag) { ask(Sheet.Labels(ids)) })
             }
-            add(
-                PMMenuEntry.Submenu(
-                    PMMenuSubmenuEntry(
-                        label = Words.Act.MOVE,
-                        icon = PMIconRole.Folder,
-                        items = Place.entries.filter { place -> held.any { it.place != place } }.map { place ->
-                            leaf(Words.place(place)) {
-                                when (place) {
-                                    Place.Inbox -> toInbox(ids)
-                                    Place.Archive -> archive(ids)
-                                    Place.Trash -> trash(ids)
-                                }
-                            }
-                        },
-                    ),
-                ),
-            )
             add(PMMenuEntry.Separator)
             if (allTrash) {
                 add(item(Words.Act.FOREVER, PMIconRole.Delete, PMMenuItemEntryTone.Danger) { ask(Sheet.Forever(ids)) })

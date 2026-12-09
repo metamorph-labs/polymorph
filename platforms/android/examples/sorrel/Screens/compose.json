@@ -13,9 +13,7 @@
       "FileRejection",
       "FileUploadMessages"
     ],
-    "./words": [
-      "ComposeWords"
-    ]
+    "./words": ["ComposeWords"]
   },
   "inputs": [
     {
