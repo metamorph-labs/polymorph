@@ -248,9 +248,11 @@ export function ChoiceCard(props: ChoiceCardProps) {
         data-columns={String(columns)}
         value={current ?? null}
         defaultValue={props.defaultValue}
-        onValueChange={(next) => {
-          setSingleMirror(next)
-          props.onChange?.(next)
+        // Radix reports no value when a form's reset puts back cards drawn with nothing chosen.
+        // The member holds that, and reports only a chosen value, because `onChange` takes one.
+        onValueChange={(next: string | null) => {
+          setSingleMirror(next || undefined)
+          if (next) props.onChange?.(next)
         }}
         disabled={disabled}
         // Radix sets `data-disabled` on the root itself, as in RadioGroup.

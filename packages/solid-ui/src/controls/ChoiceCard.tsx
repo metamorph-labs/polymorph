@@ -122,9 +122,8 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
       () => (next: string | undefined) =>
         next !== chosen.value &&
         ((singleMirror.value = next),
-        (props.onChange as unknown as ((...args: unknown[]) => unknown) | undefined)?.(
-          (next ?? null) as string,
-        ),
+        next !== undefined &&
+          (props.onChange as unknown as ((...args: unknown[]) => unknown) | undefined)?.(next),
         true),
     )
     const commit = createDerived(

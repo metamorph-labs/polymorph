@@ -71,7 +71,7 @@ const service = useMachine(
     name: props.name,
     orientation: props.orientation,
     onValueChange: (details) => {
-      emit('change', details.value ?? '')
+      details.value !== null && emit('change', details.value)
     },
   })),
 )

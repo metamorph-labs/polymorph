@@ -40,7 +40,11 @@ export default describeMember({
       name: 'name',
       orientation: 'orientation',
     },
-    events: { onValueChange: { emit: 'change', payload: "details.value ?? ''" } },
+    // A form's reset to nothing chosen clears the machine, which reports no value. The member
+    // reports only a chosen value, because `change` carries one.
+    events: {
+      onValueChange: { run: "details.value !== null && emit('change', details.value)" },
+    },
   },
   // A form's reset puts back what the group was drawn with: a value, or `null` for nothing chosen
   // yet.

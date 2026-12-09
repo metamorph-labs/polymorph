@@ -117,7 +117,7 @@ const service = useMachine(
       name: name,
       orientation: orientation,
       onValueChange: (details) => {
-        onChange?.(details.value ?? '')
+        details.value !== null && onChange?.(details.value)
       },
     }) as Partial<zag.Props>,
 )

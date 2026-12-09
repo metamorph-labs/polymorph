@@ -85,7 +85,7 @@ export default function RadioGroup(given: RadioGroupProps): JSX.Element {
         name: props.name,
         orientation: props.orientation,
         onValueChange: (details) => {
-          props.onChange?.(details.value ?? '')
+          void (details.value !== null && props.onChange?.(details.value))
         },
       }) as Partial<zag.Props>,
   )

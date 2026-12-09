@@ -102,7 +102,7 @@ const stop = computed(
 const select = computed(
   () => (next: string | undefined) =>
     next !== chosen.value &&
-    ((singleMirror.value = next), emit('change', (next ?? null) as string), true),
+    ((singleMirror.value = next), next !== undefined && emit('change', next), true),
 )
 const commit = computed(
   () => (next: string[]) =>

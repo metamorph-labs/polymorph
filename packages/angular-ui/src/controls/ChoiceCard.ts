@@ -335,7 +335,7 @@ export class ChoiceCard {
     () => (next: string | undefined) =>
       next !== this.chosen.value &&
       ((this.singleMirror.value = next),
-      this.$.emit(this.onChange, 'onChange', (next ?? null) as string),
+      next !== undefined && this.$.emit(this.onChange, 'onChange', next),
       true),
   )
   protected readonly commit = derived(

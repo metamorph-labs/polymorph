@@ -204,7 +204,7 @@ export class RadioGroup {
           name: this.$p.name,
           orientation: this.$p.orientation,
           onValueChange: (details) => {
-            this.$.emit(this.onChange, 'onChange', details.value ?? '')
+            void (details.value !== null && this.$.emit(this.onChange, 'onChange', details.value))
           },
         }) as Partial<zag.Props>,
     ),

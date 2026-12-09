@@ -92,7 +92,8 @@ export const FORM_FIELDS: readonly FormField[] = [
   },
   {
     member: 'RadioGroup',
-    state: 'nothing chosen yet',
+    // A group of one choice reports a chosen value, so a reset to nothing chosen reports nothing.
+    state: 'one chosen',
     reads: 'value',
     step: { action: 'choose', pick: true },
   },
@@ -122,7 +123,6 @@ export const FORM_FIELDS: readonly FormField[] = [
   },
   {
     member: 'Listbox',
-    // A list of one choice reports a chosen value, so a reset to nothing chosen reports nothing.
     state: 'one choice — an option chosen',
     reads: 'value',
     step: { action: 'choose', pick: true },

@@ -82,10 +82,13 @@ export function RadioGroup({
   // choice, and `onChange` reports both the same way.
   const [own, setOwn] = useState<string | null>(defaultValue ?? null)
   const current = value === undefined ? own : value
-  const change = (next: string) => {
-    if (next === current) return
-    if (value === undefined) setOwn(next)
-    onChange?.(next)
+  // Radix reports no value when a form's reset puts back a group drawn with nothing chosen. The
+  // member holds that, and reports only a chosen value, because `onChange` takes one.
+  const change = (next: string | null) => {
+    const chosen = next === '' ? null : next
+    if (chosen === current) return
+    if (value === undefined) setOwn(chosen)
+    if (chosen !== null) onChange?.(chosen)
   }
 
   useAgentMember({

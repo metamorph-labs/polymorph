@@ -145,7 +145,7 @@ const select = $derived(
   (next: string | undefined) =>
     next !== chosen &&
     ((singleMirror = next),
-    (onChange as ((...args: any[]) => unknown) | undefined)?.((next ?? null) as string),
+    next !== undefined && (onChange as ((...args: any[]) => unknown) | undefined)?.(next),
     true),
 )
 const commit = $derived((next: string[]) =>
