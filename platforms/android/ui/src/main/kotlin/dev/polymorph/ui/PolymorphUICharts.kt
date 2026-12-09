@@ -56,6 +56,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -321,8 +322,7 @@ internal fun PMChartFrame(
             }
             PMAnnouncement(announcement)
         }
-        legend?.invoke()
-        PMChartTwinView(label, twin, messages)
+        PMChartTwinView(label, twin, messages, legend)
     }
 }
 
@@ -481,25 +481,35 @@ internal data class PMChartAnchor(val x: Double, val y: Double, val opensStart: 
  * every value, so nothing is reachable only by touch or sight. The chart owns
  * whether it is open, because that is the reader's choice. An absent value
  * shows an em dash, never a blank.
+ *
+ * The button stands at the end of the legend's first line, and the legend
+ * takes the rest of the line. Each is a hit target tall, so on lines of their
+ * own the two targets and the gap between them left a band with nothing in it
+ * under the legend.
  */
 @Composable
-private fun PMChartTwinView(label: String, twin: PMChartTwin, messages: PMChartMessages) {
+private fun PMChartTwinView(label: String, twin: PMChartTwin, messages: PMChartMessages, legend: (@Composable () -> Unit)?) {
     val theme = PM.theme
     var open by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(theme.defaultDensity.spacing.s3),
     ) {
-        PMButton(
-            appearance = PMButtonAppearance.GhostNeutral,
-            expanded = open,
-            icon = PMIconRole.Table,
-            iconOnly = true,
-            label = if (open) messages.hideTable(label) else messages.showTable(label),
-            onClick = { open = !open },
-            size = PMControlSize.Sm,
-        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(theme.defaultDensity.spacing.s3)) {
+            // A legend a line tall is centred on the button's line.
+            Box(Modifier.weight(1f).heightIn(min = theme.defaultDensity.hitTarget.dp), contentAlignment = Alignment.CenterStart) {
+                legend?.invoke()
+            }
+            PMButton(
+                appearance = PMButtonAppearance.GhostNeutral,
+                expanded = open,
+                icon = PMIconRole.Table,
+                iconOnly = true,
+                label = if (open) messages.hideTable(label) else messages.showTable(label),
+                onClick = { open = !open },
+                size = PMControlSize.Sm,
+            )
+        }
         if (open) {
             Box(Modifier.fillMaxWidth()) {
                 PMTable(caption = messages.tableLabel(label), label = messages.tableLabel(label)) {

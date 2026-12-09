@@ -205,6 +205,23 @@ class ChartBehaviourTest {
         onAllNodes(hasText("40")).fetchSemanticsNodes().let { assertTrue(it.isNotEmpty(), "the twin keeps the hidden series' values") }
     }
 
+    /**
+     * The twin's toggle stands at the end of the legend's line, so the frame
+     * leaves no band of two stacked hit targets under the legend.
+     */
+    @Test
+    fun aChartsTableToggleSharesTheLegendsLine() = runComposeUiTest {
+        setContent {
+            Scene { PMBarChart(data = weekdays, label = "Opened and resolved", series = pair, x = PMChartXAxis(key = "day")) }
+        }
+        val key = onNode(hasText("Resolved") and SemanticsMatcher("a checkbox") { it.config.getOrNull(SemanticsProperties.Role) == Role.Checkbox })
+            .fetchSemanticsNode().boundsInRoot
+        val toggle = onNode(member("Button") and hasContentDescription(PMSpecDefault.chartMessages.showTable("Opened and resolved")))
+            .fetchSemanticsNode().boundsInRoot
+        assertTrue(toggle.top < key.center.y && key.center.y < toggle.bottom, "the table toggle is on a line under the legend")
+        assertTrue(toggle.left > key.right, "the table toggle is not at the legend's end")
+    }
+
     /** Every band is a node of its own, named by what the reading says there, which TalkBack reaches. */
     @Test
     fun aBarChartGivesTalkBackANodeForEveryBand() = runComposeUiTest {
