@@ -1,0 +1,393 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "LabelsScreen",
+  "purpose": "The person's labels: each with its colour and how much mail it carries, a sheet to make or change one, and deleting one after a question.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps", "RadioOption", "BadgeTone"],
+    "./words": ["LabelSettingsWords"],
+    "./rows": ["LabelRow"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "LabelSettingsWords"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "labels",
+      "type": "LabelRow[]"
+    },
+    {
+      "name": "onAdd",
+      "type": "() => void"
+    },
+    {
+      "name": "editOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onEditOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "editTitle",
+      "type": "string"
+    },
+    {
+      "name": "editDescription",
+      "type": "string"
+    },
+    {
+      "name": "saveLabel",
+      "type": "string"
+    },
+    {
+      "name": "onCancel",
+      "type": "() => void"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "onNameChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "nameError",
+      "type": "string | null"
+    },
+    {
+      "name": "tone",
+      "type": "string"
+    },
+    {
+      "name": "toneOptions",
+      "type": "RadioOption[]"
+    },
+    {
+      "name": "onToneChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "preview",
+      "type": "string"
+    },
+    {
+      "name": "previewTone",
+      "type": "BadgeTone"
+    },
+    {
+      "name": "onSave",
+      "type": "() => void"
+    },
+    {
+      "name": "deleteOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onDeleteOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "deleteTitle",
+      "type": "string"
+    },
+    {
+      "name": "deleteBody",
+      "type": "string"
+    },
+    {
+      "name": "onDelete",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.TITLE"
+      },
+      "description": {
+        "$": "words.DESCRIPTION"
+      },
+      "backLabel": {
+        "$": "backLabel"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "label": {
+            "$": "words.ADD"
+          },
+          "icon": "add",
+          "onClick": {
+            "$": "onAdd"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "words.LIST"
+          }
+        },
+        "children": [
+          {
+            "$each": "labels",
+            "as": "label",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "label.name"
+                },
+                "description": {
+                  "$": "label.count"
+                },
+                "leading": {
+                  "component": "Badge",
+                  "props": {
+                    "tone": {
+                      "$": "label.tone"
+                    },
+                    "dot": true
+                  },
+                  "children": [
+                    {
+                      "$": "label.toneName"
+                    }
+                  ]
+                },
+                "trailing": {
+                  "component": "Menu",
+                  "props": {
+                    "items": {
+                      "$": "label.menu"
+                    },
+                    "trigger": {
+                      "component": "Button",
+                      "props": {
+                        "label": {
+                          "$": "label.menuLabel"
+                        },
+                        "icon": "overflow",
+                        "iconOnly": true,
+                        "variant": "ghost",
+                        "tone": "neutral",
+                        "size": "sm"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "Drawer",
+        "props": {
+          "open": {
+            "$": "editOpen"
+          },
+          "onOpenChange": {
+            "$": "onEditOpenChange"
+          },
+          "title": {
+            "$": "editTitle"
+          },
+          "description": {
+            "$": "editDescription"
+          },
+          "side": "bottom",
+          "footer": {
+            "component": "Inline",
+            "props": {
+              "gap": 3,
+              "justify": "end"
+            },
+            "children": [
+              {
+                "component": "Button",
+                "props": {
+                  "label": {
+                    "$": "words.CANCEL"
+                  },
+                  "variant": "ghost",
+                  "tone": "neutral",
+                  "onClick": {
+                    "$": "onCancel"
+                  }
+                }
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "label": {
+                    "$": "saveLabel"
+                  },
+                  "onClick": {
+                    "$": "onSave"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 4
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.NAME"
+                  },
+                  "error": {
+                    "$": "nameError"
+                  },
+                  "required": true
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "name"
+                      },
+                      "onChange": {
+                        "$": "onNameChange"
+                      },
+                      "placeholder": {
+                        "$": "words.NAME_PLACEHOLDER"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.COLOUR"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "RadioGroup",
+                    "props": {
+                      "options": {
+                        "$": "toneOptions"
+                      },
+                      "value": {
+                        "$": "tone"
+                      },
+                      "onChange": {
+                        "$": "onToneChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "Inline",
+                "props": {
+                  "gap": 2,
+                  "align": "center"
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "size": "sm",
+                      "tone": "secondary"
+                    },
+                    "children": [
+                      {
+                        "$": "words.PREVIEW"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Badge",
+                    "props": {
+                      "tone": {
+                        "$": "previewTone"
+                      }
+                    },
+                    "children": [
+                      {
+                        "$": "preview"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": {
+            "$": "deleteOpen"
+          },
+          "onOpenChange": {
+            "$": "onDeleteOpenChange"
+          },
+          "title": {
+            "$": "deleteTitle"
+          },
+          "description": {
+            "$": "deleteBody"
+          },
+          "confirmLabel": {
+            "$": "words.DELETE_CONFIRM"
+          },
+          "cancelLabel": {
+            "$": "words.DELETE_CANCEL"
+          },
+          "tone": "danger",
+          "onConfirm": {
+            "$": "onDelete"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInScreen",
+  "purpose": "Sorrel's way in: the two stand-in mailboxes as a choice, and the button that opens the chosen one.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["ChoiceCardOption"],
+    "./words": ["SignInWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "SignInWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "personas",
+      "type": "ChoiceCardOption[]",
+      "doc": "The stand-in mailboxes, each with the person's role and what the mailbox holds."
+    },
+    {
+      "name": "persona",
+      "type": "string",
+      "doc": "The mailbox chosen."
+    },
+    {
+      "name": "onPersonaChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onContinue",
+      "type": "() => void",
+      "doc": "Opens the chosen mailbox."
+    }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": {
+        "$": "words.TITLE"
+      },
+      "description": {
+        "component": "Text",
+        "props": {
+          "tone": "secondary"
+        },
+        "children": [
+          {
+            "$": "words.DESCRIPTION"
+          }
+        ]
+      },
+      "onSubmit": {
+        "$": "onContinue"
+      },
+      "footer": {
+        "component": "Text",
+        "props": {
+          "tone": "secondary",
+          "size": "sm"
+        },
+        "children": [
+          {
+            "$": "words.FOOTER"
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "ChoiceCard",
+        "props": {
+          "label": {
+            "$": "words.CHOOSE"
+          },
+          "options": {
+            "$": "personas"
+          },
+          "value": {
+            "$": "persona"
+          },
+          "onChange": {
+            "$": "onPersonaChange"
+          },
+          "columns": 1,
+          "mode": "single"
+        }
+      },
+      {
+        "component": "Button",
+        "props": {
+          "label": {
+            "$": "words.CONTINUE"
+          },
+          "type": "submit",
+          "icon": "signin"
+        }
+      }
+    ]
+  }
+}

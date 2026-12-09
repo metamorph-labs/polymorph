@@ -1,0 +1,450 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ComposeScreen",
+  "purpose": "Writing a message: who it is from and to, the subject, the words and the files, then Send, Send later or Discard.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "SelectOption",
+      "SelectOptionGroup",
+      "MultiSelectOption",
+      "MenuEntry",
+      "FileUploadItem",
+      "FileRejection",
+      "FileUploadMessages"
+    ],
+    "./words": ["ComposeWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "ComposeWords"
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "Which conversation it answers, and when it was last saved."
+    },
+    {
+      "name": "onBack",
+      "type": "() => void",
+      "doc": "Leaves the draft saved and goes back."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "from",
+      "type": "string | null",
+      "doc": "The address it is sent from, as an account key."
+    },
+    {
+      "name": "fromOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onFromChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "contacts",
+      "type": "MultiSelectOption[]",
+      "doc": "Every contact, and every address already on the draft, by address."
+    },
+    {
+      "name": "to",
+      "type": "string[]"
+    },
+    {
+      "name": "onToChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "toError",
+      "type": "string | null"
+    },
+    {
+      "name": "cc",
+      "type": "string[]"
+    },
+    {
+      "name": "onCcChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "subject",
+      "type": "string"
+    },
+    {
+      "name": "onSubjectChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "subjectError",
+      "type": "string | null"
+    },
+    {
+      "name": "body",
+      "type": "string"
+    },
+    {
+      "name": "onBodyChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "files",
+      "type": "FileUploadItem[]"
+    },
+    {
+      "name": "fileMessages",
+      "type": "FileUploadMessages"
+    },
+    {
+      "name": "maxSize",
+      "type": "number"
+    },
+    {
+      "name": "onFilesAdd",
+      "type": "(files: File[]) => void"
+    },
+    {
+      "name": "onFilesReject",
+      "type": "(rejections: FileRejection[]) => void"
+    },
+    {
+      "name": "onFileRemove",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "sendEntries",
+      "type": "MenuEntry[]",
+      "doc": "Send later, under the Send button."
+    },
+    {
+      "name": "onSend",
+      "type": "() => void"
+    },
+    {
+      "name": "onDiscardAsk",
+      "type": "() => void"
+    },
+    {
+      "name": "discardOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onDiscardOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onDiscard",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "backLabel": {
+        "$": "words.BACK"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onSubmit": {
+        "$": "onSend"
+      },
+      "actions": {
+        "component": "Inline",
+        "props": {
+          "gap": 3,
+          "justify": "end",
+          "align": "center",
+          "wrap": true
+        },
+        "children": [
+          {
+            "component": "Button",
+            "props": {
+              "label": {
+                "$": "words.DISCARD"
+              },
+              "variant": "ghost",
+              "tone": "danger",
+              "icon": "delete",
+              "onClick": {
+                "$": "onDiscardAsk"
+              }
+            }
+          },
+          {
+            "component": "SplitButton",
+            "props": {
+              "label": {
+                "$": "words.SEND"
+              },
+              "icon": "send",
+              "menuLabel": {
+                "$": "words.SEND_MENU"
+              },
+              "entries": {
+                "$": "sendEntries"
+              },
+              "onClick": {
+                "$": "onSend"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Card",
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 4
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.FROM"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "aria-label": {
+                        "$": "words.FROM"
+                      },
+                      "options": {
+                        "$": "fromOptions"
+                      },
+                      "value": {
+                        "$": "from"
+                      },
+                      "onChange": {
+                        "$": "onFromChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.TO"
+                  },
+                  "error": {
+                    "$": "toError"
+                  },
+                  "required": true
+                },
+                "children": [
+                  {
+                    "component": "MultiSelect",
+                    "props": {
+                      "aria-label": {
+                        "$": "words.TO"
+                      },
+                      "options": {
+                        "$": "contacts"
+                      },
+                      "value": {
+                        "$": "to"
+                      },
+                      "onChange": {
+                        "$": "onToChange"
+                      },
+                      "allowCustom": true,
+                      "placeholder": {
+                        "$": "words.RECIPIENT_PLACEHOLDER"
+                      },
+                      "emptyMessage": {
+                        "$": "words.NO_MATCH"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.CC"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "MultiSelect",
+                    "props": {
+                      "aria-label": {
+                        "$": "words.CC"
+                      },
+                      "options": {
+                        "$": "contacts"
+                      },
+                      "value": {
+                        "$": "cc"
+                      },
+                      "onChange": {
+                        "$": "onCcChange"
+                      },
+                      "allowCustom": true,
+                      "placeholder": {
+                        "$": "words.RECIPIENT_PLACEHOLDER"
+                      },
+                      "emptyMessage": {
+                        "$": "words.NO_MATCH"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.SUBJECT"
+                  },
+                  "error": {
+                    "$": "subjectError"
+                  },
+                  "required": true
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "subject"
+                      },
+                      "onChange": {
+                        "$": "onSubjectChange"
+                      },
+                      "placeholder": {
+                        "$": "words.SUBJECT_PLACEHOLDER"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.BODY"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Textarea",
+                    "props": {
+                      "value": {
+                        "$": "body"
+                      },
+                      "onChange": {
+                        "$": "onBodyChange"
+                      },
+                      "placeholder": {
+                        "$": "words.BODY_PLACEHOLDER"
+                      },
+                      "rows": 10,
+                      "autosize": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "Card",
+        "props": {
+          "title": {
+            "$": "words.ATTACHMENTS"
+          }
+        },
+        "children": [
+          {
+            "component": "FileUpload",
+            "props": {
+              "title": {
+                "$": "words.ATTACH"
+              },
+              "hint": {
+                "$": "words.ATTACH_HINT"
+              },
+              "files": {
+                "$": "files"
+              },
+              "messages": {
+                "$": "fileMessages"
+              },
+              "maxSize": {
+                "$": "maxSize"
+              },
+              "multiple": true,
+              "onFilesAdd": {
+                "$": "onFilesAdd"
+              },
+              "onReject": {
+                "$": "onFilesReject"
+              },
+              "onRemove": {
+                "$": "onFileRemove"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": {
+            "$": "discardOpen"
+          },
+          "onOpenChange": {
+            "$": "onDiscardOpenChange"
+          },
+          "title": {
+            "$": "words.DISCARD_TITLE"
+          },
+          "description": {
+            "$": "words.DISCARD_BODY"
+          },
+          "confirmLabel": {
+            "$": "words.DISCARD_CONFIRM"
+          },
+          "cancelLabel": {
+            "$": "words.DISCARD_CANCEL"
+          },
+          "tone": "danger",
+          "onConfirm": {
+            "$": "onDiscard"
+          }
+        }
+      }
+    ]
+  }
+}
