@@ -121,4 +121,41 @@ class LargeTextTest {
         val two = statBounds(2f)
         assertTrue(two[1].top >= two[0].bottom, "at a font scale of 2 the second stat shares the first one's row")
     }
+
+    /** The bounds of a five-step Stepper's labels, 360dp wide at `fontScale`, in order. */
+    private fun stepBounds(fontScale: Float): List<androidx.compose.ui.geometry.Rect> {
+        val labels = listOf("Patient", "Service", "Doctor", "Time", "Confirm")
+        var bounds = emptyList<androidx.compose.ui.geometry.Rect>()
+        runComposeUiTest {
+            setContent {
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                    Harness.Scene(Harness.passes.first()) {
+                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(360.dp)) {
+                            PMStepper(activeIndex = 1.0, steps = labels.map { PMStep(it) })
+                        }
+                    }
+                }
+            }
+            waitForIdle()
+            bounds = labels.map { label ->
+                // The row's inline form is composed to be measured and never placed: the drawn label is the placed one.
+                onAllNodes(hasContentDescription("$label,", substring = true), useUnmergedTree = true)
+                    .fetchSemanticsNodes().map { it.boundsInRoot }.first { it.width > 0f }
+            }
+        }
+        return bounds
+    }
+
+    /**
+     * Stepper on a phone: five steps in one row at a font scale of 1, and stacked one to a row
+     * at 2, where a fifth of the width would break "Service" inside itself.
+     */
+    @Test
+    fun aSteppersStepsStackWhenAWordWouldBreak() {
+        val one = stepBounds(1f)
+        assertTrue(one.all { it.top == one[0].top }, "at a font scale of 1 the steps share a row")
+        val two = stepBounds(2f)
+        assertTrue(two.zipWithNext().all { (a, b) -> b.top >= a.bottom }, "at a font scale of 2 a step shares a row")
+    }
 }

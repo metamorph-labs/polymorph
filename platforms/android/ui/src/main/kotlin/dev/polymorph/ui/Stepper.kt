@@ -18,7 +18,9 @@
 // connector of at least `space.6` between steps (`space.4` either side of it),
 // when the row fits; when it does not, as on a phone, each label sits under
 // its mark in an equal column and the connectors join the marks, so the steps
-// stay in one row and a label wraps rather than the row overflowing. Vertical
+// stay in one row and a label wraps rather than the row overflowing; where a
+// column is narrower than a step's longest word, as at a large font scale on a
+// phone, the steps stack as the vertical form does, so no word breaks. Vertical
 // stacks the steps, the connector running down from under each mark to the
 // next, `space.2` clear of both.
 //
@@ -68,6 +70,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -126,17 +129,35 @@ object PMStepper : PMStepperRendering {
      */
     @Composable
     private fun Row(models: List<Model>, props: PMStepperProps) {
+        val widest = widestWord(models)
         SubcomposeLayout { constraints ->
             val inline = subcompose(INLINE) { InlineRow(models, props) }.first()
             val natural = inline.maxIntrinsicWidth(constraints.maxHeight)
-            val chosen = if (!constraints.hasBoundedWidth || natural <= constraints.maxWidth) {
-                inline
-            } else {
-                subcompose(STACKED) { StackedRow(models, props) }.first()
+            val chosen = when {
+                !constraints.hasBoundedWidth || natural <= constraints.maxWidth -> inline
+                // A column narrower than a word would break it inside itself, as a large font
+                // scale does on a phone: the steps stack, one to a row, as the vertical form.
+                constraints.maxWidth / models.size.coerceAtLeast(1) < widest ->
+                    subcompose(DOWN) { Column { for (model in models) Down(model, props) } }.first()
+                else -> subcompose(STACKED) { StackedRow(models, props) }.first()
             }
             val placeable = chosen.measure(constraints.copy(minHeight = 0))
             layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
         }
+    }
+
+    /** The widest word of any step's label or description, in pixels, at the reader's font scale. */
+    @Composable
+    private fun widestWord(models: List<Model>): Int {
+        val theme = PM.theme
+        val measurer = rememberTextMeasurer()
+        val words = models.flatMap { model ->
+            model.step.label.split(' ').map { it to theme.text.sm } +
+                (model.step.description?.split(' ')?.map { it to theme.text.xs } ?: emptyList())
+        }
+        return words.filter { it.first.isNotEmpty() }.maxOfOrNull { (word, step) ->
+            measurer.measure(word, step.textStyle, maxLines = 1).size.width
+        } ?: 0
     }
 
     /** The web's row: the label beside each mark, a connector growing between steps. */
@@ -362,6 +383,7 @@ object PMStepper : PMStepperRendering {
 
     private const val INLINE = "inline"
     private const val STACKED = "stacked"
+    private const val DOWN = "down"
 }
 
 /** Stepper's states, from the spec's States table. */
