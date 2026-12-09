@@ -1,0 +1,995 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "AccountView",
+  "purpose": "The account: who the person is, their business and team, reminders, the plan, the password, how Fennel looks, their data, resetting the demo, signing out and deleting the account.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["SelectOptionEntry", "SegmentedControlOption"],
+    "./Words": ["AccountWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "AccountWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "onNameCommit",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "nameError",
+      "type": "string | null"
+    },
+    {
+      "name": "email",
+      "type": "string"
+    },
+    {
+      "name": "onEmailCommit",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "emailError",
+      "type": "string | null"
+    },
+    {
+      "name": "role",
+      "type": "string"
+    },
+    {
+      "name": "onRoleCommit",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "businessName",
+      "type": "string"
+    },
+    {
+      "name": "onBusinessNameCommit",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "country",
+      "type": "string | null"
+    },
+    {
+      "name": "countries",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onCountryChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "currency",
+      "type": "string | null"
+    },
+    {
+      "name": "currencies",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onCurrencyChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "terms",
+      "type": "string | null"
+    },
+    {
+      "name": "termsOptions",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onTermsChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "invites",
+      "type": "string[]"
+    },
+    {
+      "name": "onInvitesChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "validateInvite",
+      "type": "(text: string) => string | null",
+      "doc": "Why an address cannot be invited, or nothing."
+    },
+    {
+      "name": "removeInvite",
+      "type": "(email: string) => string",
+      "doc": "The name of the button that removes an address."
+    },
+    {
+      "name": "reminders",
+      "type": "boolean"
+    },
+    {
+      "name": "remindersLocked",
+      "type": "boolean",
+      "doc": "Starter has no automatic reminders."
+    },
+    {
+      "name": "remindersDescription",
+      "type": "string"
+    },
+    {
+      "name": "onRemindersChange",
+      "type": "(on: boolean) => void"
+    },
+    {
+      "name": "weekly",
+      "type": "boolean"
+    },
+    {
+      "name": "onWeeklyChange",
+      "type": "(on: boolean) => void"
+    },
+    {
+      "name": "planLine",
+      "type": "string",
+      "doc": "The plan the account is on, in words."
+    },
+    {
+      "name": "onPlan",
+      "type": "() => void"
+    },
+    {
+      "name": "passwordDescription",
+      "type": "string"
+    },
+    {
+      "name": "passwordAction",
+      "type": "string"
+    },
+    {
+      "name": "onPassword",
+      "type": "() => void"
+    },
+    {
+      "name": "mode",
+      "type": "string"
+    },
+    {
+      "name": "modes",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onModeChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "pairing",
+      "type": "string | null"
+    },
+    {
+      "name": "pairings",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onPairingChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "density",
+      "type": "string | null"
+    },
+    {
+      "name": "densities",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onDensityChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "onTour",
+      "type": "() => void"
+    },
+    {
+      "name": "onExport",
+      "type": "() => void"
+    },
+    {
+      "name": "onSample",
+      "type": "() => void"
+    },
+    {
+      "name": "resetting",
+      "type": "boolean"
+    },
+    {
+      "name": "onResettingChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onReset",
+      "type": "() => void"
+    },
+    {
+      "name": "signedInAs",
+      "type": "string"
+    },
+    {
+      "name": "onSignOut",
+      "type": "() => void"
+    },
+    {
+      "name": "deleting",
+      "type": "boolean"
+    },
+    {
+      "name": "onDeletingChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "confirmWith",
+      "type": "string",
+      "doc": "The address to type."
+    },
+    {
+      "name": "confirmWithLabel",
+      "type": "string"
+    },
+    {
+      "name": "onDelete",
+      "type": "() => void"
+    },
+    {
+      "name": "cancel",
+      "type": "string"
+    }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      }
+    },
+    "children": [
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.you"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.name"
+              },
+              "control": {
+                "component": "InlineEdit",
+                "props": {
+                  "label": {
+                    "$": "words.name"
+                  },
+                  "value": {
+                    "$": "name"
+                  },
+                  "onCommit": {
+                    "$": "onNameCommit"
+                  },
+                  "error": {
+                    "$": "nameError"
+                  },
+                  "required": true
+                }
+              },
+              "description": {
+                "$": "words.nameDescription"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.email"
+              },
+              "control": {
+                "component": "InlineEdit",
+                "props": {
+                  "label": {
+                    "$": "words.email"
+                  },
+                  "value": {
+                    "$": "email"
+                  },
+                  "onCommit": {
+                    "$": "onEmailCommit"
+                  },
+                  "error": {
+                    "$": "emailError"
+                  },
+                  "required": true
+                }
+              },
+              "description": {
+                "$": "words.emailDescription"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.role"
+              },
+              "control": {
+                "component": "InlineEdit",
+                "props": {
+                  "label": {
+                    "$": "words.role"
+                  },
+                  "value": {
+                    "$": "role"
+                  },
+                  "onCommit": {
+                    "$": "onRoleCommit"
+                  },
+                  "placeholder": {
+                    "$": "words.notSet"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.roleDescription"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.business"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.businessName"
+              },
+              "control": {
+                "component": "InlineEdit",
+                "props": {
+                  "label": {
+                    "$": "words.businessName"
+                  },
+                  "value": {
+                    "$": "businessName"
+                  },
+                  "onCommit": {
+                    "$": "onBusinessNameCommit"
+                  },
+                  "placeholder": {
+                    "$": "words.notSet"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.businessNameDescription"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.country"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "size": "sm",
+                  "aria-label": {
+                    "$": "words.country"
+                  },
+                  "value": {
+                    "$": "country"
+                  },
+                  "options": {
+                    "$": "countries"
+                  },
+                  "onChange": {
+                    "$": "onCountryChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.countryDescription"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.currency"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "size": "sm",
+                  "aria-label": {
+                    "$": "words.currency"
+                  },
+                  "value": {
+                    "$": "currency"
+                  },
+                  "options": {
+                    "$": "currencies"
+                  },
+                  "onChange": {
+                    "$": "onCurrencyChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.currencyDescription"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.terms"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "size": "sm",
+                  "aria-label": {
+                    "$": "words.terms"
+                  },
+                  "value": {
+                    "$": "terms"
+                  },
+                  "options": {
+                    "$": "termsOptions"
+                  },
+                  "onChange": {
+                    "$": "onTermsChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.termsDescription"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.team"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.invites"
+              },
+              "control": {
+                "component": "TagInput",
+                "props": {
+                  "size": "sm",
+                  "aria-label": {
+                    "$": "words.invites"
+                  },
+                  "placeholder": {
+                    "$": "words.invitesPlaceholder"
+                  },
+                  "value": {
+                    "$": "invites"
+                  },
+                  "onChange": {
+                    "$": "onInvitesChange"
+                  },
+                  "validate": {
+                    "$": "validateInvite"
+                  },
+                  "removeLabel": {
+                    "$": "removeInvite"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.invitesDescription"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.reminders"
+              },
+              "description": {
+                "$": "remindersDescription"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": {
+                    "$": "words.reminders"
+                  },
+                  "checked": {
+                    "$": "reminders"
+                  },
+                  "onCheckedChange": {
+                    "$": "onRemindersChange"
+                  },
+                  "disabled": {
+                    "$": "remindersLocked"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.weekly"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": {
+                    "$": "words.weekly"
+                  },
+                  "checked": {
+                    "$": "weekly"
+                  },
+                  "onCheckedChange": {
+                    "$": "onWeeklyChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.weeklyDescription"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.plan"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "planLine"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "size": "sm",
+                  "label": {
+                    "$": "words.manage"
+                  },
+                  "onClick": {
+                    "$": "onPlan"
+                  },
+                  "icon": "next"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.security"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.password"
+              },
+              "description": {
+                "$": "passwordDescription"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "size": "sm",
+                  "label": {
+                    "$": "passwordAction"
+                  },
+                  "onClick": {
+                    "$": "onPassword"
+                  },
+                  "icon": "key"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.look"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.mode"
+              },
+              "control": {
+                "component": "SegmentedControl",
+                "props": {
+                  "size": "sm",
+                  "label": {
+                    "$": "words.mode"
+                  },
+                  "options": {
+                    "$": "modes"
+                  },
+                  "value": {
+                    "$": "mode"
+                  },
+                  "onChange": {
+                    "$": "onModeChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.modeDescription"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.pairing"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "size": "sm",
+                  "aria-label": {
+                    "$": "words.pairing"
+                  },
+                  "value": {
+                    "$": "pairing"
+                  },
+                  "options": {
+                    "$": "pairings"
+                  },
+                  "onChange": {
+                    "$": "onPairingChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.pairingDescription"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.density"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "size": "sm",
+                  "aria-label": {
+                    "$": "words.density"
+                  },
+                  "value": {
+                    "$": "density"
+                  },
+                  "options": {
+                    "$": "densities"
+                  },
+                  "onChange": {
+                    "$": "onDensityChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.densityDescription"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.tour"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "size": "sm",
+                  "label": {
+                    "$": "words.tourAction"
+                  },
+                  "onClick": {
+                    "$": "onTour"
+                  },
+                  "icon": "help"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.data"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.export"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "size": "sm",
+                  "label": {
+                    "$": "words.exportAction"
+                  },
+                  "onClick": {
+                    "$": "onExport"
+                  },
+                  "icon": "download"
+                }
+              },
+              "description": {
+                "$": "words.exportDescription"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.sample"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "size": "sm",
+                  "label": {
+                    "$": "words.sampleAction"
+                  },
+                  "onClick": {
+                    "$": "onSample"
+                  },
+                  "icon": "add"
+                }
+              },
+              "description": {
+                "$": "words.sampleDescription"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.demo"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.reset"
+              },
+              "control": {
+                "component": "ConfirmDialog",
+                "props": {
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "neutral",
+                      "size": "sm",
+                      "icon": "refresh",
+                      "label": {
+                        "$": "words.resetAction"
+                      }
+                    }
+                  },
+                  "open": {
+                    "$": "resetting"
+                  },
+                  "onOpenChange": {
+                    "$": "onResettingChange"
+                  },
+                  "tone": "danger",
+                  "title": {
+                    "$": "words.resetTitle"
+                  },
+                  "description": {
+                    "$": "words.resetBody"
+                  },
+                  "confirmLabel": {
+                    "$": "words.reset"
+                  },
+                  "cancelLabel": {
+                    "$": "cancel"
+                  },
+                  "onConfirm": {
+                    "$": "onReset"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.resetDescription"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.session"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "signedInAs"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "size": "sm",
+                  "label": {
+                    "$": "words.signOut"
+                  },
+                  "onClick": {
+                    "$": "onSignOut"
+                  },
+                  "icon": "signout"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.danger"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.delete"
+              },
+              "control": {
+                "component": "ConfirmDialog",
+                "props": {
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "danger",
+                      "size": "sm",
+                      "icon": "delete",
+                      "label": {
+                        "$": "words.deleteAction"
+                      }
+                    }
+                  },
+                  "open": {
+                    "$": "deleting"
+                  },
+                  "onOpenChange": {
+                    "$": "onDeletingChange"
+                  },
+                  "tone": "danger",
+                  "title": {
+                    "$": "words.deleteTitle"
+                  },
+                  "description": {
+                    "$": "words.deleteBody"
+                  },
+                  "confirmLabel": {
+                    "$": "words.deleteAction"
+                  },
+                  "cancelLabel": {
+                    "$": "cancel"
+                  },
+                  "confirmWith": {
+                    "$": "confirmWith"
+                  },
+                  "confirmWithLabel": {
+                    "$": "confirmWithLabel"
+                  },
+                  "confirmWithError": {
+                    "$": "words.mismatch"
+                  },
+                  "onConfirm": {
+                    "$": "onDelete"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.deleteDescription"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
