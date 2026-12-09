@@ -49,7 +49,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -87,10 +86,12 @@ fun interface PMImageLoader {
          */
         fun decoding(decode: (String) -> ImageBitmap?): PMImageLoader {
             // One decode for each `src`, in the loader's own scope, so a member that leaves
-            // before its picture arrives leaves it to the next one that asks.
-            val decodes = ConcurrentHashMap<String, Deferred<ImageBitmap?>>()
+            // before its picture arrives leaves it to the next one that asks. Both maps are
+            // read and written only from compositions and their effects, on the main thread;
+            // the decode itself runs on the loader's scope and only its result comes back.
+            val decodes = HashMap<String, Deferred<ImageBitmap?>>()
             // The pictures already decoded, which a member that asks again draws at once.
-            val done = ConcurrentHashMap<String, ImageBitmap>()
+            val done = HashMap<String, ImageBitmap>()
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
             return PMImageLoader { src ->
                 // The member's own state, set from its composition's effect, so the picture
@@ -99,9 +100,13 @@ fun interface PMImageLoader {
                 val initial = remember(src) { done[src]?.let { Decoded.Picture(BitmapPainter(it)) } ?: Decoded.Pending }
                 val decoded by produceState(initial, src) {
                     if (value is Decoded.Picture) return@produceState
-                    val job = decodes.computeIfAbsent(src) { scope.async { runCatching { decode(src) }.getOrNull() } }
+                    val job = decodes.getOrPut(src) { scope.async { runCatching { decode(src) }.getOrNull() } }
                     val bitmap = job.await()
-                    if (bitmap == null) decodes.remove(src, job) else done[src] = bitmap
+                    if (bitmap == null) {
+                        if (decodes[src] === job) decodes.remove(src)
+                    } else {
+                        done[src] = bitmap
+                    }
                     value = bitmap?.let { Decoded.Picture(BitmapPainter(it)) } ?: Decoded.Failed
                 }
                 when (val now = decoded) {

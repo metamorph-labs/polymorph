@@ -242,7 +242,7 @@ object PMList : PMListRendering {
                     trailing = props.trailing,
                     edge = space.s4,
                     gap = space.s3,
-                    measure = space.s10 * 2,
+                    measure = space.s10 * PMRecipe.listItemTextMeasure,
                 )
             }
         }
