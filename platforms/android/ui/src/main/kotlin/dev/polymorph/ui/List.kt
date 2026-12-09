@@ -14,8 +14,11 @@
 // `space.1` under it, both wrapping and never clipped), then `meta` in
 // `text.xs` `text.secondary` on one line, then `trailing`. It is `space.3`
 // and `space.4` inside and at least the large control height tall. The
-// leading mark, the meta and the trailing part never shrink. Right to left,
-// the row mirrors.
+// leading mark, the meta and the trailing part never shrink. The text asks
+// for `space.10 × 2`, never more than three fifths of the row; where the row
+// cannot hold that beside the meta and the trailing part, those two go to a
+// line of their own at the row's end (`list.md`, "A row wraps"). Right to
+// left, the row mirrors.
 //
 // One node takes an interactive item's press, and it covers the whole row,
 // the trailing part included, as a Material ListItem's does, at least the hit
@@ -64,7 +67,6 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -89,6 +91,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /** Whether a List item draws the rule above it: inside a List, where items are separated. */
@@ -212,30 +219,113 @@ object PMList : PMListRendering {
                     )
                     Box(Modifier.matchParentSize().padding(ring).pmFocusRing(focused, 0.dp))
                 }
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Row(
-                        Modifier.weight(1f).padding(
-                            start = space.s4,
-                            end = if (props.trailing == null) space.s4 else space.s3,
-                            top = space.s3,
-                            bottom = space.s3,
-                        ),
-                        horizontalArrangement = Arrangement.spacedBy(space.s3),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        props.leading?.invoke()
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(space.s1)) {
+                PMListItemRow(
+                    leading = props.leading,
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(space.s1)) {
                             Text(props.title, style = theme.text.sm.textStyle, color = colors.textPrimary.color)
                             props.description?.let { Text(it, style = theme.text.xs.textStyle, color = colors.textSecondary.color) }
                         }
-                        props.meta?.let {
-                            Text(it, style = theme.text.xs.textStyle, color = colors.textSecondary.color, maxLines = 1, softWrap = false)
+                    },
+                    meta = props.meta?.let { meta ->
+                        {
+                            Text(
+                                meta,
+                                style = theme.text.xs.textStyle,
+                                color = colors.textSecondary.color,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
-                    }
-                    props.trailing?.let { trailing ->
-                        Box(Modifier.padding(end = space.s4), contentAlignment = Alignment.Center) { trailing() }
-                    }
-                }
+                    },
+                    trailing = props.trailing,
+                    edge = space.s4,
+                    gap = space.s3,
+                    measure = space.s10 * 2,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * An item's row: the leading mark, the text column, and the end, which is the
+ * meta and the trailing part `gap` apart (`list.md`, "A row wraps"). The text
+ * column asks for `measure`, and never more than three fifths of the row. Where
+ * the row holds it beside the end, the end stands at the row's end and the text
+ * takes what the others leave. Where it does not, the end goes to a line of its
+ * own at the row's end and the text takes the whole first line beside the
+ * leading mark, so a long meta never leaves the title a letter a line. The
+ * leading mark and the end never shrink; a meta wider than the row ends in an
+ * ellipsis. The text, the leading mark and the meta are `gap` from the row's top
+ * and bottom and `edge` from its sides; the trailing part is `edge` from the
+ * side only, so a trailing control as tall as the row does not grow it.
+ */
+@Composable
+private fun PMListItemRow(
+    leading: (@Composable () -> Unit)?,
+    text: @Composable () -> Unit,
+    meta: (@Composable () -> Unit)?,
+    trailing: (@Composable () -> Unit)?,
+    edge: Dp,
+    gap: Dp,
+    measure: Dp,
+) {
+    Layout(
+        content = {
+            Box(Modifier.layoutId("leading")) { leading?.invoke() }
+            Box(Modifier.layoutId("text")) { text() }
+            Box(Modifier.layoutId("meta")) { meta?.invoke() }
+            Box(Modifier.layoutId("trailing"), contentAlignment = Alignment.Center) { trailing?.invoke() }
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        val edgePx = edge.roundToPx()
+        val gapPx = gap.roundToPx()
+        fun part(id: String) = measurables.first { it.layoutId == id }
+        val bounded = constraints.hasBoundedWidth
+        val inner = if (bounded) maxOf(0, constraints.maxWidth - 2 * edgePx) else Constraints.Infinity
+        val loose = Constraints(maxWidth = inner)
+        val lead = if (leading != null) part("leading").measure(loose) else null
+        val metaP = if (meta != null) part("meta").measure(loose) else null
+        val trail = if (trailing != null) part("trailing").measure(loose) else null
+        val endWidth = listOfNotNull(metaP, trail).let { ends -> ends.sumOf { it.width } + gapPx * maxOf(0, ends.size - 1) }
+        val hasEnd = metaP != null || trail != null
+        val textItem = part("text")
+        val leadSpan = lead?.let { it.width + gapPx } ?: 0
+        // With no width to fill, the text takes its own width and the end stands beside it.
+        val room = if (bounded) inner - leadSpan else textItem.maxIntrinsicWidth(Constraints.Infinity) + if (hasEnd) endWidth + gapPx else 0
+        val least = minOf(measure.roundToPx(), (inner * 0.6f).toInt())
+        val beside = !hasEnd || !bounded || room - endWidth - gapPx >= least
+        val textWidth = maxOf(0, if (beside && hasEnd) room - endWidth - gapPx else room)
+        val textP = textItem.measure(Constraints.fixedWidth(textWidth))
+        val padded = listOfNotNull(lead?.height, textP.height, if (beside) metaP?.height else null).max() + 2 * gapPx
+        val first = if (beside) maxOf(padded, trail?.height ?: 0) else padded
+        val second = if (beside) 0 else maxOf(metaP?.height ?: 0, trail?.height ?: 0) + gapPx
+        val width = if (bounded) constraints.maxWidth else 2 * edgePx + leadSpan + room
+        val height = maxOf(constraints.minHeight, first + second)
+        layout(width, height) {
+            val top = (height - first - second) / 2
+            fun centre(placeable: Placeable, line: Int, lineTop: Int) = lineTop + (line - placeable.height) / 2
+            var x = edgePx
+            lead?.let {
+                it.placeRelative(x, centre(it, first, top))
+                x += it.width + gapPx
+            }
+            textP.placeRelative(x, centre(textP, first, top))
+            // The end stands at the row's end, on the first line or on its own.
+            var end = width - edgePx
+            val endTop = if (beside) top else top + first
+            val endLine = if (beside) first else second - gapPx
+            trail?.let {
+                end -= it.width
+                it.placeRelative(end, centre(it, endLine, endTop))
+                end -= gapPx
+            }
+            metaP?.let {
+                end -= it.width
+                it.placeRelative(end, centre(it, endLine, endTop))
             }
         }
     }
