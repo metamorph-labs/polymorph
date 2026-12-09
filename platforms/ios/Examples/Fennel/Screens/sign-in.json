@@ -1,0 +1,219 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInView",
+  "purpose": "Sign in to Fennel with an email and a password, with the stand-in provider, or as Marta, the made-up illustrator; and put the demo back as it started.",
+  "platform": "ios",
+  "types": {
+    "./Words": ["SignInWords", "ProviderWords"]
+  },
+  "inputs": [
+    { "name": "words", "type": "SignInWords", "doc": "The screen's words." },
+    { "name": "provider", "type": "ProviderWords", "doc": "The stand-in provider's words." },
+    { "name": "email", "type": "string" },
+    { "name": "onEmailChange", "type": "(value: string) => void" },
+    { "name": "emailError", "type": "string | null" },
+    { "name": "password", "type": "string" },
+    { "name": "onPasswordChange", "type": "(value: string) => void" },
+    { "name": "passwordError", "type": "string | null" },
+    {
+      "name": "refusal",
+      "type": "'none' | 'wrong' | 'provider'",
+      "doc": "Why the last try did not sign in."
+    },
+    { "name": "onSubmit", "type": "() => void", "doc": "Signs in with the email and password." },
+    { "name": "onForgot", "type": "() => void" },
+    { "name": "onSignUp", "type": "() => void" },
+    { "name": "onDemo", "type": "() => void", "doc": "Signs in as Marta." },
+    { "name": "onProvider", "type": "() => void", "doc": "Opens the stand-in for the provider." },
+    { "name": "onCloseProvider", "type": "() => void" },
+    { "name": "providing", "type": "boolean" },
+    { "name": "onProvidingChange", "type": "(open: boolean) => void" },
+    { "name": "continueAs", "type": "string", "doc": "The stand-in's button, with the person." },
+    { "name": "onContinue", "type": "() => void", "doc": "Signs in as the stand-in's person." },
+    { "name": "resetting", "type": "boolean" },
+    { "name": "onResettingChange", "type": "(open: boolean) => void" },
+    { "name": "onReset", "type": "() => void", "doc": "Puts the demo back as it started." }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "brand": {
+        "component": "Badge",
+        "props": { "variant": "solid", "tone": "accent", "icon": "ledger" },
+        "children": ["Fennel"]
+      },
+      "title": { "$": "words.title" },
+      "description": { "$": "words.description" },
+      "onSubmit": { "$": "onSubmit" },
+      "cardFooter": {
+        "component": "Inline",
+        "props": { "gap": 2, "align": "center", "wrap": true },
+        "children": [
+          {
+            "component": "Text",
+            "props": { "size": "sm", "tone": "secondary" },
+            "children": [{ "$": "words.none" }]
+          },
+          {
+            "component": "Button",
+            "props": {
+              "variant": "ghost",
+              "tone": "accent",
+              "size": "sm",
+              "label": { "$": "words.signUp" },
+              "onClick": { "$": "onSignUp" }
+            }
+          }
+        ]
+      },
+      "footer": {
+        "component": "ConfirmDialog",
+        "props": {
+          "trigger": {
+            "component": "Button",
+            "props": {
+              "variant": "ghost",
+              "tone": "neutral",
+              "size": "sm",
+              "icon": "refresh",
+              "label": { "$": "words.resetTrigger" }
+            }
+          },
+          "open": { "$": "resetting" },
+          "onOpenChange": { "$": "onResettingChange" },
+          "tone": "danger",
+          "title": { "$": "words.resetTitle" },
+          "description": { "$": "words.resetDescription" },
+          "confirmLabel": { "$": "words.resetConfirm" },
+          "onConfirm": { "$": "onReset" }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 4 },
+        "children": [
+          {
+            "$when": "refusal",
+            "cases": {
+              "wrong": {
+                "component": "Alert",
+                "props": { "tone": "danger", "title": { "$": "words.wrongTitle" } },
+                "children": [{ "$": "words.wrongBody" }]
+              },
+              "provider": {
+                "component": "Alert",
+                "props": { "tone": "info", "title": { "$": "words.providerTitle" } },
+                "children": [{ "$": "words.providerBody" }]
+              }
+            }
+          },
+          {
+            "component": "FormField",
+            "props": { "label": { "$": "words.email" }, "error": { "$": "emailError" } },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "type": "email",
+                  "autoComplete": "email",
+                  "value": { "$": "email" },
+                  "onChange": { "$": "onEmailChange" }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": { "$": "words.password" },
+              "error": { "$": "passwordError" },
+              "labelEnd": {
+                "component": "Button",
+                "props": {
+                  "variant": "ghost",
+                  "tone": "accent",
+                  "size": "sm",
+                  "label": { "$": "words.forgot" },
+                  "onClick": { "$": "onForgot" }
+                }
+              }
+            },
+            "children": [
+              {
+                "component": "PasswordInput",
+                "props": {
+                  "toggleLabel": "Show the password",
+                  "autoComplete": "current-password",
+                  "value": { "$": "password" },
+                  "onChange": { "$": "onPasswordChange" }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Button",
+            "props": { "type": "submit", "icon": "signin", "label": { "$": "words.submit" } }
+          },
+          { "component": "Separator", "props": { "label": { "$": "provider.or" } } },
+          {
+            "component": "ProviderButton",
+            "props": {
+              "provider": "google",
+              "label": { "$": "provider.google" },
+              "onClick": { "$": "onProvider" }
+            }
+          },
+          {
+            "component": "Card",
+            "props": {
+              "title": { "$": "words.demoTitle" },
+              "description": { "$": "words.demoBody" }
+            },
+            "children": [
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "icon": "user",
+                  "label": { "$": "words.demoAction" },
+                  "onClick": { "$": "onDemo" }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Dialog",
+            "props": {
+              "open": { "$": "providing" },
+              "onOpenChange": { "$": "onProvidingChange" },
+              "title": { "$": "provider.title" },
+              "description": { "$": "provider.description" },
+              "footer": {
+                "component": "Inline",
+                "props": { "gap": 2, "justify": "end", "wrap": true },
+                "children": [
+                  {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "neutral",
+                      "label": { "$": "provider.cancel" },
+                      "onClick": { "$": "onCloseProvider" }
+                    }
+                  },
+                  {
+                    "component": "Button",
+                    "props": { "label": { "$": "continueAs" }, "onClick": { "$": "onContinue" } }
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
