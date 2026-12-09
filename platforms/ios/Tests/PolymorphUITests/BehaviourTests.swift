@@ -2950,6 +2950,36 @@
       }
     }
 
+    /// DataTable: in a row whose elements stay apart (a column draws its own
+    /// cell), the button that opens the row is named by the row's name and
+    /// then each other column's header and value, so the press says whose row
+    /// it opens.
+    func testARowsOpeningButtonCarriesTheRowsName() throws {
+      for layout in [PMDataTableLayout.list, .table] {
+        var opened: [String] = []
+        let scene = Scene(
+          PMDataTable(
+            props: PMDataTableProps(
+              columns: [
+                PMDataTableColumn(key: "name", header: "Patient", value: { $0.name }),
+                PMDataTableColumn(
+                  key: "born", header: "Born", value: { _ in "2 Aug 1983" },
+                  cell: { _ in AnyView(PMBadge(props: PMBadgeProps(children: "2 Aug 1983"))) }),
+              ],
+              data: [Invoice(id: "p1", name: "Beatrix Okafor")],
+              getRowId: { $0.id }, emptyState: PMEmptyStateProps(title: "No patients"),
+              label: "Patients", getRowName: { $0.name }, onRowClick: { opened.append($0.id) }))
+          .environment(\.pmDataTableLayout, layout),
+          size: CGSize(width: 390, height: 300))
+        defer { scene.close() }
+        let button = try XCTUnwrap(
+          scene.element(role: .button, named: "Beatrix Okafor, Born: 2 Aug 1983"),
+          "\(layout): the row's button is not named by the row")
+        press(button)
+        XCTAssertEqual(opened, ["p1"], "\(layout): the button opens the row")
+      }
+    }
+
     /// DataTable without `getRowName`: a row keeps the name it had before the
     /// prop existed. It is `getRowLabel` when the app gives one, and each
     /// column's header and value when it does not.

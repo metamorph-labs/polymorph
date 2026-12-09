@@ -448,6 +448,7 @@ public struct PMDataTable<Row>: PMDataTableRendering {
         content().pmHitTarget()
       }
       .buttonStyle(PMDataTableRowPress(selected: selected))
+      .modifier(PMRowOpenerName(name: openerName(row)))
     } else {
       content()
     }
@@ -574,6 +575,19 @@ public struct PMDataTable<Row>: PMDataTableRendering {
       open: opener(row), select: selector(id), selectName: selectName(row, messages))
   }
 
+  /// The name of the button that opens a row whose elements stay apart (a
+  /// column draws its own cell, or the row has a disclosure): the row's name,
+  /// `getRowName`, else its first column's value, then each other column's
+  /// header and value, so the press says whose row it opens. A combined row
+  /// is the one element, named by the row, and its button is not read.
+  private func openerName(_ row: Row) -> String? {
+    let combined = !props.columns.contains { $0.cell != nil } && !expands(row)
+    guard !combined, let first = props.columns.first else { return nil }
+    let name = props.getRowName?(row) ?? first.value(row)
+    let rest = props.columns.dropFirst().map { "\($0.header): \($0.value(row))" }
+    return ([name] + rest).joined(separator: ", ")
+  }
+
   /// The name of a row's Checkbox and of the row's select action:
   /// `getRowLabel`, else `selectRow`.
   private func selectName(_ row: Row, _ messages: PMDataTableMessages) -> String {
@@ -666,6 +680,19 @@ private struct PMDataTableRowAccessibility: ViewModifier {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(label))
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+  }
+}
+
+/// The opening button's name, when the row gives it one (`openerName`).
+private struct PMRowOpenerName: ViewModifier {
+  let name: String?
+
+  func body(content: Content) -> some View {
+    if let name {
+      content.accessibilityLabel(Text(name))
+    } else {
+      content
     }
   }
 }
