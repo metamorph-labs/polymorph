@@ -94,6 +94,18 @@ struct Frame: View {
     ) {
       Pages.first(router.area)
         .pushing(0, on: router.area, app: app)
+        .background {
+          // Held by the tab's first screen, not by the bar: a dialog held by a bar item is not
+          // presented after the menu's sheet closes.
+          PMConfirmDialog(
+            title: AppWords.signOutTitle, confirmLabel: Words.Shell.signOut,
+            onConfirm: {
+              signingOut = false
+              app.signOut()
+            },
+            description: AppWords.signOutBody, tone: .danger, cancelLabel: Words.Settings.cancel,
+            open: signingOut, onOpenChange: { signingOut = $0 })
+        }
     }
     .sheet(item: $router.sheet) { sheet in
       Pages.sheet(sheet)
@@ -102,16 +114,6 @@ struct Frame: View {
         .preferredColorScheme(app.colorScheme)
         .densityChosen(app.state?.settings.density ?? .system)
         .noticed(by: app)
-    }
-    .overlay {
-      PMConfirmDialog(
-        title: AppWords.signOutTitle, confirmLabel: Words.Shell.signOut,
-        onConfirm: {
-          signingOut = false
-          app.signOut()
-        },
-        description: AppWords.signOutBody, tone: .danger, cancelLabel: Words.Settings.cancel,
-        open: signingOut, onOpenChange: { signingOut = $0 })
     }
   }
 }
@@ -135,7 +137,14 @@ struct TopbarActions: View {
             PMMenuItemEntry(
               label: Words.Shell.Nav.settings, icon: .settings, onSelect: { app.router.open(.settings) })),
           .separator,
-          .item(PMMenuItemEntry(label: Words.Shell.signOut, icon: .signout, onSelect: { signingOut = true })),
+          .item(PMMenuItemEntry(label: Words.Shell.signOut, icon: .signout, onSelect: {
+                // The question opens once the menu's sheet has gone: asked while the sheet held by
+                // the bar is still closing, the system presents nothing.
+                Task {
+                  try? await Task.sleep(for: .milliseconds(500))
+                  signingOut = true
+                }
+              })),
         ])
     }
   }

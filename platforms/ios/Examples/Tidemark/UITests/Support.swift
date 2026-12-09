@@ -70,6 +70,13 @@ extension XCUIApplication {
     staticTexts.matching(NSPredicate(format: "label ==[c] %@", words)).firstMatch
   }
 
+  /// Closes the keyboard's own first-use tip, which the simulator shows over the keyboard
+  /// once, when it is there.
+  func keyboardTipDismissed() {
+    let tip = buttons["Continue"]
+    if tip.waitForExistence(timeout: 2) { tip.tap() }
+  }
+
   /// Scrolls until the element can be pressed: down the page, then back up it.
   func reach(_ element: XCUIElement, swipes: Int = 12) {
     var left = swipes

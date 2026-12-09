@@ -95,7 +95,9 @@ final class Router {
 
   /// Replaces the screen in front with another, as saving a new report does.
   func replaceTop(with destination: Destination) {
-    if stack(area).isEmpty { open(destination) } else { stacks[area]?[stack(area).count - 1] = destination }
+    var stack = stack(area)
+    if stack.isEmpty { stack.append(destination) } else { stack[stack.count - 1] = destination }
+    stacks[area] = stack
   }
 
   /// A tab's first screen.
