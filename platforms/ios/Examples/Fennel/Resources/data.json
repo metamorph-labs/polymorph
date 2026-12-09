@@ -1,0 +1,4258 @@
+{
+  "demo": {
+    "email": "marta@osei.studio",
+    "password": "fig-Harbour-27",
+    "account": {
+      "id": "acct-marta",
+      "name": "Marta Osei",
+      "email": "marta@osei.studio",
+      "role": "Illustrator",
+      "secret": "0b25af2d6e994b33",
+      "provider": null,
+      "verified": true,
+      "createdAtAgo": 789165,
+      "business": {
+        "name": "Osei Studio",
+        "kind": "freelancer",
+        "country": "PT",
+        "currency": "EUR",
+        "terms": 30
+      },
+      "setup": {
+        "step": 4,
+        "finished": true,
+        "pendingPlan": null
+      },
+      "plan": "solo",
+      "period": "monthly",
+      "receipts": [
+        {
+          "id": "rc-2025-11-08",
+          "atAgo": 570585,
+          "plan": "solo",
+          "period": "monthly",
+          "amount": 12
+        },
+        {
+          "id": "rc-2025-12-08",
+          "atAgo": 527385,
+          "plan": "solo",
+          "period": "monthly",
+          "amount": 12
+        },
+        {
+          "id": "rc-2026-01-07",
+          "atAgo": 484185,
+          "plan": "solo",
+          "period": "monthly",
+          "amount": 12
+        },
+        {
+          "id": "rc-2026-02-06",
+          "atAgo": 440985,
+          "plan": "solo",
+          "period": "monthly",
+          "amount": 12
+        },
+        {
+          "id": "rc-2026-03-08",
+          "atAgo": 397785,
+          "plan": "solo",
+          "period": "monthly",
+          "amount": 12
+        },
+        {
+          "id": "rc-2026-04-07",
+          "atAgo": 354585,
+          "plan": "solo",
+          "period": "monthly",
+          "amount": 12
+        },
+        {
+          "id": "rc-2026-05-07",
+          "atAgo": 311385,
+          "plan": "solo",
+          "period": "monthly",
+          "amount": 12
+        },
+        {
+          "id": "rc-2026-06-06",
+          "atAgo": 268185,
+          "plan": "solo",
+          "period": "monthly",
+          "amount": 12
+        },
+        {
+          "id": "rc-2026-07-06",
+          "atAgo": 224985,
+          "plan": "solo",
+          "period": "monthly",
+          "amount": 12
+        },
+        {
+          "id": "rc-2026-08-05",
+          "atAgo": 181785,
+          "plan": "solo",
+          "period": "monthly",
+          "amount": 12
+        },
+        {
+          "id": "rc-2026-09-04",
+          "atAgo": 138585,
+          "plan": "solo",
+          "period": "monthly",
+          "amount": 12
+        },
+        {
+          "id": "rc-2026-10-04",
+          "atAgo": 95385,
+          "plan": "solo",
+          "period": "monthly",
+          "amount": 12
+        },
+        {
+          "id": "rc-2026-11-03",
+          "atAgo": 52185,
+          "plan": "solo",
+          "period": "monthly",
+          "amount": 12
+        },
+        {
+          "id": "rc-2026-12-03",
+          "atAgo": 8985,
+          "plan": "solo",
+          "period": "monthly",
+          "amount": 12
+        }
+      ],
+      "invites": [
+        "rui@osei.studio"
+      ],
+      "tour": "new",
+      "preferences": {
+        "system": null,
+        "density": null,
+        "reminders": true,
+        "weeklySummary": true
+      },
+      "clients": [
+        {
+          "id": "cl-alder",
+          "name": "Alder & Finch Books",
+          "contact": "Rosalind Achterberg",
+          "email": "rosalind@alderfinch.example",
+          "city": "Amsterdam"
+        },
+        {
+          "id": "cl-tidewater",
+          "name": "Tidewater Coffee",
+          "contact": "Jonas Lindqvist",
+          "email": "jonas@tidewater.example",
+          "city": "Gothenburg"
+        },
+        {
+          "id": "cl-quince",
+          "name": "Quince Magazine",
+          "contact": "Amara Nwosu",
+          "email": "amara@quincemag.example",
+          "city": "London"
+        },
+        {
+          "id": "cl-saltmarsh",
+          "name": "Saltmarsh Brewing",
+          "contact": "Callum Reyes",
+          "email": "callum@saltmarsh.example",
+          "city": "Bristol"
+        },
+        {
+          "id": "cl-estrela",
+          "name": "Museu da Estrela",
+          "contact": "Inês Carvalho",
+          "email": "ines@museuestrela.example",
+          "city": "Lisbon"
+        },
+        {
+          "id": "cl-northlight",
+          "name": "Northlight Theatre",
+          "contact": "Sigrid Halvorsen",
+          "email": "sigrid@northlight.example",
+          "city": "Oslo"
+        },
+        {
+          "id": "cl-pomelo",
+          "name": "Pomelo Kids",
+          "contact": "Daniela Russo",
+          "email": "daniela@pomelokids.example",
+          "city": "Milan"
+        },
+        {
+          "id": "cl-wren",
+          "name": "Wren Street Bakery",
+          "contact": "Tobias Meier",
+          "email": "tobias@wrenstreet.example",
+          "city": "Berlin"
+        },
+        {
+          "id": "cl-harbour",
+          "name": "Harbour Records",
+          "contact": "Niamh Gallagher",
+          "email": "niamh@harbourrecords.example",
+          "city": "Dublin"
+        },
+        {
+          "id": "cl-oakfield",
+          "name": "Oakfield School",
+          "contact": "Priyanka Rao",
+          "email": "priyanka@oakfield.example",
+          "city": "Manchester"
+        },
+        {
+          "id": "cl-lumen",
+          "name": "Lumen Editions",
+          "contact": "Étienne Morel",
+          "email": "etienne@lumen-editions.example",
+          "city": "Lyon"
+        },
+        {
+          "id": "cl-fern",
+          "name": "Fern & Field",
+          "contact": "Hanna Kowalska",
+          "email": "hanna@fernfield.example",
+          "city": "Kraków"
+        },
+        {
+          "id": "cl-atlas",
+          "name": "Atlas Cycles",
+          "contact": "Mateo Fernández",
+          "email": "mateo@atlascycles.example",
+          "city": "Valencia"
+        },
+        {
+          "id": "cl-juniper",
+          "name": "Juniper Health",
+          "contact": "Leila Haddad",
+          "email": "leila@juniperhealth.example",
+          "city": "Brussels"
+        }
+      ],
+      "invoices": [
+        {
+          "id": "inv-2025-001",
+          "number": "2025-001",
+          "clientId": "cl-quince",
+          "issuedDaysAgo": 516,
+          "dueDaysAgo": 486,
+          "lines": [
+            {
+              "description": "Revisions, per hour",
+              "quantity": 6,
+              "rate": 65
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 743145,
+          "paidAtAgo": 701145,
+          "events": [
+            {
+              "atAgo": 743205,
+              "kind": "created"
+            },
+            {
+              "atAgo": 743145,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 701145,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-002",
+          "number": "2025-002",
+          "clientId": "cl-harbour",
+          "issuedDaysAgo": 508,
+          "dueDaysAgo": 478,
+          "lines": [
+            {
+              "description": "Cover illustration",
+              "quantity": 1,
+              "rate": 950
+            },
+            {
+              "description": "Mural sketch and scale drawing",
+              "quantity": 1,
+              "rate": 1150
+            },
+            {
+              "description": "Lettering",
+              "quantity": 3,
+              "rate": 260
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 731625,
+          "paidAtAgo": 716985,
+          "events": [
+            {
+              "atAgo": 731685,
+              "kind": "created"
+            },
+            {
+              "atAgo": 731625,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 716985,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-003",
+          "number": "2025-003",
+          "clientId": "cl-pomelo",
+          "issuedDaysAgo": 508,
+          "dueDaysAgo": 478,
+          "lines": [
+            {
+              "description": "Licence, one year, print and web",
+              "quantity": 1,
+              "rate": 350
+            },
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 731625,
+          "paidAtAgo": 695385,
+          "events": [
+            {
+              "atAgo": 731685,
+              "kind": "created"
+            },
+            {
+              "atAgo": 731625,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 695385,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-004",
+          "number": "2025-004",
+          "clientId": "cl-pomelo",
+          "issuedDaysAgo": 501,
+          "dueDaysAgo": 471,
+          "lines": [
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 3,
+              "rate": 480
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 721545,
+          "paidAtAgo": 682425,
+          "events": [
+            {
+              "atAgo": 721605,
+              "kind": "created"
+            },
+            {
+              "atAgo": 721545,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 682425,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-005",
+          "number": "2025-005",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 489,
+          "dueDaysAgo": 459,
+          "lines": [
+            {
+              "description": "Cover illustration",
+              "quantity": 1,
+              "rate": 950
+            },
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 704265,
+          "paidAtAgo": 665145,
+          "events": [
+            {
+              "atAgo": 704325,
+              "kind": "created"
+            },
+            {
+              "atAgo": 704265,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 665145,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-006",
+          "number": "2025-006",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 484,
+          "dueDaysAgo": 454,
+          "lines": [
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 697065,
+          "paidAtAgo": 659385,
+          "events": [
+            {
+              "atAgo": 697125,
+              "kind": "created"
+            },
+            {
+              "atAgo": 697065,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 659385,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-007",
+          "number": "2025-007",
+          "clientId": "cl-fern",
+          "issuedDaysAgo": 478,
+          "dueDaysAgo": 448,
+          "lines": [
+            {
+              "description": "Workshop, half day",
+              "quantity": 1,
+              "rate": 540
+            },
+            {
+              "description": "Spot illustrations",
+              "quantity": 6,
+              "rate": 140
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 688425,
+          "paidAtAgo": 663705,
+          "events": [
+            {
+              "atAgo": 688485,
+              "kind": "created"
+            },
+            {
+              "atAgo": 688425,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 663705,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-008",
+          "number": "2025-008",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 471,
+          "dueDaysAgo": 441,
+          "lines": [
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 1,
+              "rate": 480
+            },
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            },
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 678345,
+          "paidAtAgo": 642105,
+          "events": [
+            {
+              "atAgo": 678405,
+              "kind": "created"
+            },
+            {
+              "atAgo": 678345,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 642105,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-009",
+          "number": "2025-009",
+          "clientId": "cl-saltmarsh",
+          "issuedDaysAgo": 459,
+          "dueDaysAgo": 429,
+          "lines": [
+            {
+              "description": "Spot illustrations",
+              "quantity": 1,
+              "rate": 140
+            },
+            {
+              "description": "Lettering",
+              "quantity": 2,
+              "rate": 260
+            },
+            {
+              "description": "Workshop, half day",
+              "quantity": 2,
+              "rate": 540
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 661065,
+          "paidAtAgo": 640665,
+          "events": [
+            {
+              "atAgo": 661125,
+              "kind": "created"
+            },
+            {
+              "atAgo": 661065,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 640665,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-010",
+          "number": "2025-010",
+          "clientId": "cl-oakfield",
+          "issuedDaysAgo": 455,
+          "dueDaysAgo": 425,
+          "lines": [
+            {
+              "description": "Revisions, per hour",
+              "quantity": 2,
+              "rate": 65
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 655305,
+          "paidAtAgo": 619065,
+          "events": [
+            {
+              "atAgo": 655365,
+              "kind": "created"
+            },
+            {
+              "atAgo": 655305,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 619065,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-011",
+          "number": "2025-011",
+          "clientId": "cl-saltmarsh",
+          "issuedDaysAgo": 451,
+          "dueDaysAgo": 421,
+          "lines": [
+            {
+              "description": "Revisions, per hour",
+              "quantity": 6,
+              "rate": 65
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 649545,
+          "paidAtAgo": 608985,
+          "events": [
+            {
+              "atAgo": 649605,
+              "kind": "created"
+            },
+            {
+              "atAgo": 649545,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 608985,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-012",
+          "number": "2025-012",
+          "clientId": "cl-saltmarsh",
+          "issuedDaysAgo": 450,
+          "dueDaysAgo": 420,
+          "lines": [
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Revisions, per hour",
+              "quantity": 2,
+              "rate": 65
+            },
+            {
+              "description": "Mural sketch and scale drawing",
+              "quantity": 1,
+              "rate": 1150
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 648105,
+          "paidAtAgo": 610425,
+          "events": [
+            {
+              "atAgo": 648165,
+              "kind": "created"
+            },
+            {
+              "atAgo": 648105,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 610425,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-013",
+          "number": "2025-013",
+          "clientId": "cl-quince",
+          "issuedDaysAgo": 448,
+          "dueDaysAgo": 418,
+          "lines": [
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 3,
+              "rate": 480
+            },
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            },
+            {
+              "description": "Revisions, per hour",
+              "quantity": 6,
+              "rate": 65
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 645225,
+          "paidAtAgo": 604665,
+          "events": [
+            {
+              "atAgo": 645285,
+              "kind": "created"
+            },
+            {
+              "atAgo": 645225,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 604665,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-014",
+          "number": "2025-014",
+          "clientId": "cl-northlight",
+          "issuedDaysAgo": 423,
+          "dueDaysAgo": 393,
+          "lines": [
+            {
+              "description": "Revisions, per hour",
+              "quantity": 6,
+              "rate": 65
+            },
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 609225,
+          "paidAtAgo": 598905,
+          "events": [
+            {
+              "atAgo": 609285,
+              "kind": "created"
+            },
+            {
+              "atAgo": 609225,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 598905,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-015",
+          "number": "2025-015",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 420,
+          "dueDaysAgo": 390,
+          "lines": [
+            {
+              "description": "Workshop, half day",
+              "quantity": 2,
+              "rate": 540
+            },
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 1,
+              "rate": 480
+            },
+            {
+              "description": "Cover illustration",
+              "quantity": 1,
+              "rate": 950
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 604905,
+          "paidAtAgo": 570105,
+          "events": [
+            {
+              "atAgo": 604965,
+              "kind": "created"
+            },
+            {
+              "atAgo": 604905,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 570105,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-016",
+          "number": "2025-016",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 417,
+          "dueDaysAgo": 387,
+          "lines": [
+            {
+              "description": "Spot illustrations",
+              "quantity": 1,
+              "rate": 140
+            },
+            {
+              "description": "Cover illustration",
+              "quantity": 1,
+              "rate": 950
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 600585,
+          "paidAtAgo": 547065,
+          "events": [
+            {
+              "atAgo": 600645,
+              "kind": "created"
+            },
+            {
+              "atAgo": 600585,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 556065,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 547065,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-017",
+          "number": "2025-017",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 413,
+          "dueDaysAgo": 383,
+          "lines": [
+            {
+              "description": "Cover illustration",
+              "quantity": 1,
+              "rate": 950
+            },
+            {
+              "description": "Licence, one year, print and web",
+              "quantity": 1,
+              "rate": 350
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 594825,
+          "paidAtAgo": 570105,
+          "events": [
+            {
+              "atAgo": 594885,
+              "kind": "created"
+            },
+            {
+              "atAgo": 594825,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 570105,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-018",
+          "number": "2025-018",
+          "clientId": "cl-quince",
+          "issuedDaysAgo": 411,
+          "dueDaysAgo": 381,
+          "lines": [
+            {
+              "description": "Cover illustration",
+              "quantity": 1,
+              "rate": 950
+            },
+            {
+              "description": "Editorial illustration, full page",
+              "quantity": 2,
+              "rate": 620
+            },
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 1,
+              "rate": 480
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 591945,
+          "paidAtAgo": 560025,
+          "events": [
+            {
+              "atAgo": 592005,
+              "kind": "created"
+            },
+            {
+              "atAgo": 591945,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 560025,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-019",
+          "number": "2025-019",
+          "clientId": "cl-northlight",
+          "issuedDaysAgo": 409,
+          "dueDaysAgo": 379,
+          "lines": [
+            {
+              "description": "Cover illustration",
+              "quantity": 1,
+              "rate": 950
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 589065,
+          "paidAtAgo": 558585,
+          "events": [
+            {
+              "atAgo": 589125,
+              "kind": "created"
+            },
+            {
+              "atAgo": 589065,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 558585,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-020",
+          "number": "2025-020",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 401,
+          "dueDaysAgo": 371,
+          "lines": [
+            {
+              "description": "Licence, one year, print and web",
+              "quantity": 1,
+              "rate": 350
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 577545,
+          "paidAtAgo": 521145,
+          "events": [
+            {
+              "atAgo": 577605,
+              "kind": "created"
+            },
+            {
+              "atAgo": 577545,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 533025,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 521145,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-021",
+          "number": "2025-021",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 400,
+          "dueDaysAgo": 370,
+          "lines": [
+            {
+              "description": "Mural sketch and scale drawing",
+              "quantity": 1,
+              "rate": 1150
+            },
+            {
+              "description": "Spot illustrations",
+              "quantity": 6,
+              "rate": 140
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 576105,
+          "paidAtAgo": 536985,
+          "events": [
+            {
+              "atAgo": 576165,
+              "kind": "created"
+            },
+            {
+              "atAgo": 576105,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 536985,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-022",
+          "number": "2025-022",
+          "clientId": "cl-saltmarsh",
+          "issuedDaysAgo": 397,
+          "dueDaysAgo": 367,
+          "lines": [
+            {
+              "description": "Spot illustrations",
+              "quantity": 5,
+              "rate": 140
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 571785,
+          "paidAtAgo": 557145,
+          "events": [
+            {
+              "atAgo": 571845,
+              "kind": "created"
+            },
+            {
+              "atAgo": 571785,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 557145,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-023",
+          "number": "2025-023",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 386,
+          "dueDaysAgo": 356,
+          "lines": [
+            {
+              "description": "Licence, one year, print and web",
+              "quantity": 1,
+              "rate": 350
+            },
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 2,
+              "rate": 480
+            },
+            {
+              "description": "Mural sketch and scale drawing",
+              "quantity": 1,
+              "rate": 1150
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 555945,
+          "paidAtAgo": 512505,
+          "events": [
+            {
+              "atAgo": 556005,
+              "kind": "created"
+            },
+            {
+              "atAgo": 555945,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 512505,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-024",
+          "number": "2025-024",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 378,
+          "dueDaysAgo": 348,
+          "lines": [
+            {
+              "description": "Spot illustrations",
+              "quantity": 6,
+              "rate": 140
+            },
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 544425,
+          "paidAtAgo": 518265,
+          "events": [
+            {
+              "atAgo": 544485,
+              "kind": "created"
+            },
+            {
+              "atAgo": 544425,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 518265,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-025",
+          "number": "2025-025",
+          "clientId": "cl-northlight",
+          "issuedDaysAgo": 378,
+          "dueDaysAgo": 348,
+          "lines": [
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            },
+            {
+              "description": "Lettering",
+              "quantity": 2,
+              "rate": 260
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 544425,
+          "paidAtAgo": 492345,
+          "events": [
+            {
+              "atAgo": 544485,
+              "kind": "created"
+            },
+            {
+              "atAgo": 544425,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 499905,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 492345,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-026",
+          "number": "2025-026",
+          "clientId": "cl-pomelo",
+          "issuedDaysAgo": 364,
+          "dueDaysAgo": 334,
+          "lines": [
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            },
+            {
+              "description": "Mural sketch and scale drawing",
+              "quantity": 1,
+              "rate": 1150
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 524265,
+          "paidAtAgo": 493785,
+          "events": [
+            {
+              "atAgo": 524325,
+              "kind": "created"
+            },
+            {
+              "atAgo": 524265,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 493785,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-027",
+          "number": "2025-027",
+          "clientId": "cl-quince",
+          "issuedDaysAgo": 364,
+          "dueDaysAgo": 334,
+          "lines": [
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 524265,
+          "paidAtAgo": 492345,
+          "events": [
+            {
+              "atAgo": 524325,
+              "kind": "created"
+            },
+            {
+              "atAgo": 524265,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 492345,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-028",
+          "number": "2025-028",
+          "clientId": "cl-wren",
+          "issuedDaysAgo": 362,
+          "dueDaysAgo": 332,
+          "lines": [
+            {
+              "description": "Licence, one year, print and web",
+              "quantity": 1,
+              "rate": 350
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 521385,
+          "paidAtAgo": 464985,
+          "events": [
+            {
+              "atAgo": 521445,
+              "kind": "created"
+            },
+            {
+              "atAgo": 521385,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 476865,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 464985,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-029",
+          "number": "2025-029",
+          "clientId": "cl-northlight",
+          "issuedDaysAgo": 361,
+          "dueDaysAgo": 331,
+          "lines": [
+            {
+              "description": "Lettering",
+              "quantity": 2,
+              "rate": 260
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 519945,
+          "paidAtAgo": 499545,
+          "events": [
+            {
+              "atAgo": 520005,
+              "kind": "created"
+            },
+            {
+              "atAgo": 519945,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 499545,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-030",
+          "number": "2025-030",
+          "clientId": "cl-harbour",
+          "issuedDaysAgo": 360,
+          "dueDaysAgo": 330,
+          "lines": [
+            {
+              "description": "Lettering",
+              "quantity": 1,
+              "rate": 260
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 518505,
+          "paidAtAgo": 477945,
+          "events": [
+            {
+              "atAgo": 518565,
+              "kind": "created"
+            },
+            {
+              "atAgo": 518505,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 477945,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2025-031",
+          "number": "2025-031",
+          "clientId": "cl-quince",
+          "issuedDaysAgo": 348,
+          "dueDaysAgo": 318,
+          "lines": [
+            {
+              "description": "Licence, one year, print and web",
+              "quantity": 1,
+              "rate": 350
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 501225,
+          "paidAtAgo": 460665,
+          "events": [
+            {
+              "atAgo": 501285,
+              "kind": "created"
+            },
+            {
+              "atAgo": 501225,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 460665,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-001",
+          "number": "2026-001",
+          "clientId": "cl-northlight",
+          "issuedDaysAgo": 342,
+          "dueDaysAgo": 312,
+          "lines": [
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            },
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Editorial illustration, full page",
+              "quantity": 1,
+              "rate": 620
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 492585,
+          "paidAtAgo": 463545,
+          "events": [
+            {
+              "atAgo": 492645,
+              "kind": "created"
+            },
+            {
+              "atAgo": 492585,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 463545,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-002",
+          "number": "2026-002",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 341,
+          "dueDaysAgo": 311,
+          "lines": [
+            {
+              "description": "Lettering",
+              "quantity": 1,
+              "rate": 260
+            },
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            },
+            {
+              "description": "Editorial illustration, full page",
+              "quantity": 1,
+              "rate": 620
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 491145,
+          "paidAtAgo": 443385,
+          "events": [
+            {
+              "atAgo": 491205,
+              "kind": "created"
+            },
+            {
+              "atAgo": 491145,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 446625,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 443385,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-003",
+          "number": "2026-003",
+          "clientId": "cl-estrela",
+          "issuedDaysAgo": 325,
+          "dueDaysAgo": 295,
+          "lines": [
+            {
+              "description": "Lettering",
+              "quantity": 1,
+              "rate": 260
+            },
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 1,
+              "rate": 480
+            }
+          ],
+          "note": "Licence terms are on the second page of the quote.",
+          "status": "paid",
+          "sentAtAgo": 468105,
+          "paidAtAgo": 436185,
+          "events": [
+            {
+              "atAgo": 468165,
+              "kind": "created"
+            },
+            {
+              "atAgo": 468105,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 436185,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-004",
+          "number": "2026-004",
+          "clientId": "cl-quince",
+          "issuedDaysAgo": 323,
+          "dueDaysAgo": 293,
+          "lines": [
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 1,
+              "rate": 480
+            },
+            {
+              "description": "Licence, one year, print and web",
+              "quantity": 1,
+              "rate": 350
+            },
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 465225,
+          "paidAtAgo": 454905,
+          "events": [
+            {
+              "atAgo": 465285,
+              "kind": "created"
+            },
+            {
+              "atAgo": 465225,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 454905,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-005",
+          "number": "2026-005",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 323,
+          "dueDaysAgo": 293,
+          "lines": [
+            {
+              "description": "Editorial illustration, full page",
+              "quantity": 1,
+              "rate": 620
+            },
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            },
+            {
+              "description": "Lettering",
+              "quantity": 3,
+              "rate": 260
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 465225,
+          "paidAtAgo": 414585,
+          "events": [
+            {
+              "atAgo": 465285,
+              "kind": "created"
+            },
+            {
+              "atAgo": 465225,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 420705,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 414585,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-006",
+          "number": "2026-006",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 309,
+          "dueDaysAgo": 279,
+          "lines": [
+            {
+              "description": "Lettering",
+              "quantity": 2,
+              "rate": 260
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 445065,
+          "paidAtAgo": 436185,
+          "events": [
+            {
+              "atAgo": 445125,
+              "kind": "created"
+            },
+            {
+              "atAgo": 445065,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 436185,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-007",
+          "number": "2026-007",
+          "clientId": "cl-northlight",
+          "issuedDaysAgo": 307,
+          "dueDaysAgo": 277,
+          "lines": [
+            {
+              "description": "Revisions, per hour",
+              "quantity": 3,
+              "rate": 65
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 442185,
+          "paidAtAgo": 405945,
+          "events": [
+            {
+              "atAgo": 442245,
+              "kind": "created"
+            },
+            {
+              "atAgo": 442185,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 405945,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-008",
+          "number": "2026-008",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 307,
+          "dueDaysAgo": 277,
+          "lines": [
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            },
+            {
+              "description": "Mural sketch and scale drawing",
+              "quantity": 1,
+              "rate": 1150
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 442185,
+          "paidAtAgo": 403065,
+          "events": [
+            {
+              "atAgo": 442245,
+              "kind": "created"
+            },
+            {
+              "atAgo": 442185,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 403065,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-009",
+          "number": "2026-009",
+          "clientId": "cl-saltmarsh",
+          "issuedDaysAgo": 303,
+          "dueDaysAgo": 273,
+          "lines": [
+            {
+              "description": "Workshop, half day",
+              "quantity": 1,
+              "rate": 540
+            },
+            {
+              "description": "Revisions, per hour",
+              "quantity": 3,
+              "rate": 65
+            },
+            {
+              "description": "Editorial illustration, full page",
+              "quantity": 1,
+              "rate": 620
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 436425,
+          "paidAtAgo": 421785,
+          "events": [
+            {
+              "atAgo": 436485,
+              "kind": "created"
+            },
+            {
+              "atAgo": 436425,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 421785,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-010",
+          "number": "2026-010",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 293,
+          "dueDaysAgo": 263,
+          "lines": [
+            {
+              "description": "Mural sketch and scale drawing",
+              "quantity": 1,
+              "rate": 1150
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 422025,
+          "paidAtAgo": 368505,
+          "events": [
+            {
+              "atAgo": 422085,
+              "kind": "created"
+            },
+            {
+              "atAgo": 422025,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 377505,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 368505,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-011",
+          "number": "2026-011",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 286,
+          "dueDaysAgo": 256,
+          "lines": [
+            {
+              "description": "Editorial illustration, full page",
+              "quantity": 2,
+              "rate": 620
+            },
+            {
+              "description": "Workshop, half day",
+              "quantity": 1,
+              "rate": 540
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 411945,
+          "paidAtAgo": 368505,
+          "events": [
+            {
+              "atAgo": 412005,
+              "kind": "created"
+            },
+            {
+              "atAgo": 411945,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 368505,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-012",
+          "number": "2026-012",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 277,
+          "dueDaysAgo": 247,
+          "lines": [
+            {
+              "description": "Workshop, half day",
+              "quantity": 1,
+              "rate": 540
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 398985,
+          "paidAtAgo": 362745,
+          "events": [
+            {
+              "atAgo": 399045,
+              "kind": "created"
+            },
+            {
+              "atAgo": 398985,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 362745,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-013",
+          "number": "2026-013",
+          "clientId": "cl-saltmarsh",
+          "issuedDaysAgo": 270,
+          "dueDaysAgo": 240,
+          "lines": [
+            {
+              "description": "Cover illustration",
+              "quantity": 1,
+              "rate": 950
+            },
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 2,
+              "rate": 480
+            },
+            {
+              "description": "Spot illustrations",
+              "quantity": 2,
+              "rate": 140
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 388905,
+          "paidAtAgo": 339705,
+          "events": [
+            {
+              "atAgo": 388965,
+              "kind": "created"
+            },
+            {
+              "atAgo": 388905,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 344385,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 339705,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-014",
+          "number": "2026-014",
+          "clientId": "cl-northlight",
+          "issuedDaysAgo": 266,
+          "dueDaysAgo": 236,
+          "lines": [
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            },
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            }
+          ],
+          "note": "Licence terms are on the second page of the quote.",
+          "status": "paid",
+          "sentAtAgo": 383145,
+          "paidAtAgo": 332505,
+          "events": [
+            {
+              "atAgo": 383205,
+              "kind": "created"
+            },
+            {
+              "atAgo": 383145,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 338625,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 332505,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-015",
+          "number": "2026-015",
+          "clientId": "cl-atlas",
+          "issuedDaysAgo": 263,
+          "dueDaysAgo": 233,
+          "lines": [
+            {
+              "description": "Lettering",
+              "quantity": 1,
+              "rate": 260
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 378825,
+          "paidAtAgo": 336825,
+          "events": [
+            {
+              "atAgo": 378885,
+              "kind": "created"
+            },
+            {
+              "atAgo": 378825,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 336825,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-016",
+          "number": "2026-016",
+          "clientId": "cl-atlas",
+          "issuedDaysAgo": 259,
+          "dueDaysAgo": 229,
+          "lines": [
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 3,
+              "rate": 480
+            },
+            {
+              "description": "Workshop, half day",
+              "quantity": 2,
+              "rate": 540
+            }
+          ],
+          "note": "Licence terms are on the second page of the quote.",
+          "status": "paid",
+          "sentAtAgo": 373065,
+          "paidAtAgo": 328185,
+          "events": [
+            {
+              "atAgo": 373125,
+              "kind": "created"
+            },
+            {
+              "atAgo": 373065,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 328545,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 328185,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-017",
+          "number": "2026-017",
+          "clientId": "cl-quince",
+          "issuedDaysAgo": 252,
+          "dueDaysAgo": 222,
+          "lines": [
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Mural sketch and scale drawing",
+              "quantity": 1,
+              "rate": 1150
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 362985,
+          "paidAtAgo": 325305,
+          "events": [
+            {
+              "atAgo": 363045,
+              "kind": "created"
+            },
+            {
+              "atAgo": 362985,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 325305,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-018",
+          "number": "2026-018",
+          "clientId": "cl-quince",
+          "issuedDaysAgo": 251,
+          "dueDaysAgo": 221,
+          "lines": [
+            {
+              "description": "Lettering",
+              "quantity": 1,
+              "rate": 260
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 361545,
+          "paidAtAgo": 315225,
+          "events": [
+            {
+              "atAgo": 361605,
+              "kind": "created"
+            },
+            {
+              "atAgo": 361545,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 317025,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 315225,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-019",
+          "number": "2026-019",
+          "clientId": "cl-saltmarsh",
+          "issuedDaysAgo": 250,
+          "dueDaysAgo": 220,
+          "lines": [
+            {
+              "description": "Workshop, half day",
+              "quantity": 1,
+              "rate": 540
+            },
+            {
+              "description": "Licence, one year, print and web",
+              "quantity": 1,
+              "rate": 350
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 360105,
+          "paidAtAgo": 344025,
+          "events": [
+            {
+              "atAgo": 360165,
+              "kind": "created"
+            },
+            {
+              "atAgo": 360105,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 344025,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-020",
+          "number": "2026-020",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 243,
+          "dueDaysAgo": 213,
+          "lines": [
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            },
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Licence, one year, print and web",
+              "quantity": 1,
+              "rate": 350
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 350025,
+          "paidAtAgo": 310905,
+          "events": [
+            {
+              "atAgo": 350085,
+              "kind": "created"
+            },
+            {
+              "atAgo": 350025,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 310905,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-021",
+          "number": "2026-021",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 242,
+          "dueDaysAgo": 212,
+          "lines": [
+            {
+              "description": "Editorial illustration, full page",
+              "quantity": 2,
+              "rate": 620
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 348585,
+          "paidAtAgo": 305145,
+          "events": [
+            {
+              "atAgo": 348645,
+              "kind": "created"
+            },
+            {
+              "atAgo": 348585,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 305145,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-022",
+          "number": "2026-022",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 228,
+          "dueDaysAgo": 198,
+          "lines": [
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 328425,
+          "paidAtAgo": 295065,
+          "events": [
+            {
+              "atAgo": 328485,
+              "kind": "created"
+            },
+            {
+              "atAgo": 328425,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 295065,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-023",
+          "number": "2026-023",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 222,
+          "dueDaysAgo": 192,
+          "lines": [
+            {
+              "description": "Revisions, per hour",
+              "quantity": 2,
+              "rate": 65
+            },
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 3,
+              "rate": 480
+            },
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 319785,
+          "paidAtAgo": 303705,
+          "events": [
+            {
+              "atAgo": 319845,
+              "kind": "created"
+            },
+            {
+              "atAgo": 319785,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 303705,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-024",
+          "number": "2026-024",
+          "clientId": "cl-harbour",
+          "issuedDaysAgo": 216,
+          "dueDaysAgo": 186,
+          "lines": [
+            {
+              "description": "Workshop, half day",
+              "quantity": 1,
+              "rate": 540
+            },
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 311145,
+          "paidAtAgo": 273465,
+          "events": [
+            {
+              "atAgo": 311205,
+              "kind": "created"
+            },
+            {
+              "atAgo": 311145,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 273465,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-025",
+          "number": "2026-025",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 208,
+          "dueDaysAgo": 178,
+          "lines": [
+            {
+              "description": "Mural sketch and scale drawing",
+              "quantity": 1,
+              "rate": 1150
+            },
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            }
+          ],
+          "note": "Licence terms are on the second page of the quote.",
+          "status": "paid",
+          "sentAtAgo": 299625,
+          "paidAtAgo": 284985,
+          "events": [
+            {
+              "atAgo": 299685,
+              "kind": "created"
+            },
+            {
+              "atAgo": 299625,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 284985,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-026",
+          "number": "2026-026",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 206,
+          "dueDaysAgo": 176,
+          "lines": [
+            {
+              "description": "Lettering",
+              "quantity": 3,
+              "rate": 260
+            },
+            {
+              "description": "Cover illustration",
+              "quantity": 1,
+              "rate": 950
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 296745,
+          "paidAtAgo": 266265,
+          "events": [
+            {
+              "atAgo": 296805,
+              "kind": "created"
+            },
+            {
+              "atAgo": 296745,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 266265,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-027",
+          "number": "2026-027",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 205,
+          "dueDaysAgo": 175,
+          "lines": [
+            {
+              "description": "Workshop, half day",
+              "quantity": 1,
+              "rate": 540
+            },
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            },
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 295305,
+          "paidAtAgo": 238905,
+          "events": [
+            {
+              "atAgo": 295365,
+              "kind": "created"
+            },
+            {
+              "atAgo": 295305,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 250785,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 238905,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-028",
+          "number": "2026-028",
+          "clientId": "cl-oakfield",
+          "issuedDaysAgo": 205,
+          "dueDaysAgo": 175,
+          "lines": [
+            {
+              "description": "Lettering",
+              "quantity": 2,
+              "rate": 260
+            },
+            {
+              "description": "Spot illustrations",
+              "quantity": 1,
+              "rate": 140
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 295305,
+          "paidAtAgo": 264825,
+          "events": [
+            {
+              "atAgo": 295365,
+              "kind": "created"
+            },
+            {
+              "atAgo": 295305,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 264825,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-029",
+          "number": "2026-029",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 188,
+          "dueDaysAgo": 158,
+          "lines": [
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Spot illustrations",
+              "quantity": 4,
+              "rate": 140
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 270825,
+          "paidAtAgo": 244665,
+          "events": [
+            {
+              "atAgo": 270885,
+              "kind": "created"
+            },
+            {
+              "atAgo": 270825,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 244665,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-030",
+          "number": "2026-030",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 188,
+          "dueDaysAgo": 158,
+          "lines": [
+            {
+              "description": "Licence, one year, print and web",
+              "quantity": 1,
+              "rate": 350
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 270825,
+          "paidAtAgo": 251865,
+          "events": [
+            {
+              "atAgo": 270885,
+              "kind": "created"
+            },
+            {
+              "atAgo": 270825,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 251865,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-031",
+          "number": "2026-031",
+          "clientId": "cl-quince",
+          "issuedDaysAgo": 187,
+          "dueDaysAgo": 157,
+          "lines": [
+            {
+              "description": "Cover illustration",
+              "quantity": 1,
+              "rate": 950
+            },
+            {
+              "description": "Licence, one year, print and web",
+              "quantity": 1,
+              "rate": 350
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 269385,
+          "paidAtAgo": 221625,
+          "events": [
+            {
+              "atAgo": 269445,
+              "kind": "created"
+            },
+            {
+              "atAgo": 269385,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 224865,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 221625,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-032",
+          "number": "2026-032",
+          "clientId": "cl-pomelo",
+          "issuedDaysAgo": 184,
+          "dueDaysAgo": 154,
+          "lines": [
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Workshop, half day",
+              "quantity": 2,
+              "rate": 540
+            },
+            {
+              "description": "Spot illustrations",
+              "quantity": 5,
+              "rate": 140
+            }
+          ],
+          "note": "Licence terms are on the second page of the quote.",
+          "status": "paid",
+          "sentAtAgo": 265065,
+          "paidAtAgo": 234585,
+          "events": [
+            {
+              "atAgo": 265125,
+              "kind": "created"
+            },
+            {
+              "atAgo": 265065,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 234585,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-033",
+          "number": "2026-033",
+          "clientId": "cl-quince",
+          "issuedDaysAgo": 181,
+          "dueDaysAgo": 151,
+          "lines": [
+            {
+              "description": "Spot illustrations",
+              "quantity": 6,
+              "rate": 140
+            },
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Cover illustration",
+              "quantity": 1,
+              "rate": 950
+            }
+          ],
+          "note": "Licence terms are on the second page of the quote.",
+          "status": "paid",
+          "sentAtAgo": 260745,
+          "paidAtAgo": 205785,
+          "events": [
+            {
+              "atAgo": 260805,
+              "kind": "created"
+            },
+            {
+              "atAgo": 260745,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 216225,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 205785,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-034",
+          "number": "2026-034",
+          "clientId": "cl-lumen",
+          "issuedDaysAgo": 174,
+          "dueDaysAgo": 144,
+          "lines": [
+            {
+              "description": "Licence, one year, print and web",
+              "quantity": 1,
+              "rate": 350
+            },
+            {
+              "description": "Revisions, per hour",
+              "quantity": 6,
+              "rate": 65
+            },
+            {
+              "description": "Workshop, half day",
+              "quantity": 2,
+              "rate": 540
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 250665,
+          "paidAtAgo": 233145,
+          "events": [
+            {
+              "atAgo": 250725,
+              "kind": "created"
+            },
+            {
+              "atAgo": 250665,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 233145,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-035",
+          "number": "2026-035",
+          "clientId": "cl-northlight",
+          "issuedDaysAgo": 155,
+          "dueDaysAgo": 125,
+          "lines": [
+            {
+              "description": "Editorial illustration, full page",
+              "quantity": 1,
+              "rate": 620
+            },
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Lettering",
+              "quantity": 2,
+              "rate": 260
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 223305,
+          "paidAtAgo": 202905,
+          "events": [
+            {
+              "atAgo": 223365,
+              "kind": "created"
+            },
+            {
+              "atAgo": 223305,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 202905,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-036",
+          "number": "2026-036",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 155,
+          "dueDaysAgo": 125,
+          "lines": [
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Workshop, half day",
+              "quantity": 2,
+              "rate": 540
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 223305,
+          "paidAtAgo": 187065,
+          "events": [
+            {
+              "atAgo": 223365,
+              "kind": "created"
+            },
+            {
+              "atAgo": 223305,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 187065,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-037",
+          "number": "2026-037",
+          "clientId": "cl-saltmarsh",
+          "issuedDaysAgo": 151,
+          "dueDaysAgo": 121,
+          "lines": [
+            {
+              "description": "Licence, one year, print and web",
+              "quantity": 1,
+              "rate": 350
+            },
+            {
+              "description": "Spot illustrations",
+              "quantity": 6,
+              "rate": 140
+            },
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 1,
+              "rate": 480
+            }
+          ],
+          "note": "Licence terms are on the second page of the quote.",
+          "status": "paid",
+          "sentAtAgo": 217545,
+          "paidAtAgo": 207225,
+          "events": [
+            {
+              "atAgo": 217605,
+              "kind": "created"
+            },
+            {
+              "atAgo": 217545,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 207225,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-038",
+          "number": "2026-038",
+          "clientId": "cl-northlight",
+          "issuedDaysAgo": 137,
+          "dueDaysAgo": 107,
+          "lines": [
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Editorial illustration, full page",
+              "quantity": 2,
+              "rate": 620
+            },
+            {
+              "description": "Revisions, per hour",
+              "quantity": 5,
+              "rate": 65
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 197385,
+          "paidAtAgo": 145305,
+          "events": [
+            {
+              "atAgo": 197445,
+              "kind": "created"
+            },
+            {
+              "atAgo": 197385,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 152865,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 145305,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-039",
+          "number": "2026-039",
+          "clientId": "cl-quince",
+          "issuedDaysAgo": 129,
+          "dueDaysAgo": 99,
+          "lines": [
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 185865,
+          "paidAtAgo": 158265,
+          "events": [
+            {
+              "atAgo": 185925,
+              "kind": "created"
+            },
+            {
+              "atAgo": 185865,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 158265,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-040",
+          "number": "2026-040",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 121,
+          "dueDaysAgo": 91,
+          "lines": [
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            },
+            {
+              "description": "Editorial illustration, full page",
+              "quantity": 2,
+              "rate": 620
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 174345,
+          "paidAtAgo": 120825,
+          "events": [
+            {
+              "atAgo": 174405,
+              "kind": "created"
+            },
+            {
+              "atAgo": 174345,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 129825,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 120825,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-041",
+          "number": "2026-041",
+          "clientId": "cl-quince",
+          "issuedDaysAgo": 112,
+          "dueDaysAgo": 82,
+          "lines": [
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            },
+            {
+              "description": "Editorial illustration, full page",
+              "quantity": 2,
+              "rate": 620
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 161385,
+          "paidAtAgo": 129465,
+          "events": [
+            {
+              "atAgo": 161445,
+              "kind": "created"
+            },
+            {
+              "atAgo": 161385,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 129465,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-042",
+          "number": "2026-042",
+          "clientId": "cl-quince",
+          "issuedDaysAgo": 111,
+          "dueDaysAgo": 81,
+          "lines": [
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Spot illustrations",
+              "quantity": 1,
+              "rate": 140
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 159945,
+          "paidAtAgo": 116505,
+          "events": [
+            {
+              "atAgo": 160005,
+              "kind": "created"
+            },
+            {
+              "atAgo": 159945,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 116505,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-043",
+          "number": "2026-043",
+          "clientId": "cl-saltmarsh",
+          "issuedDaysAgo": 109,
+          "dueDaysAgo": 79,
+          "lines": [
+            {
+              "description": "Spot illustrations",
+              "quantity": 2,
+              "rate": 140
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 157065,
+          "paidAtAgo": 102105,
+          "events": [
+            {
+              "atAgo": 157125,
+              "kind": "created"
+            },
+            {
+              "atAgo": 157065,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 112545,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 102105,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-044",
+          "number": "2026-044",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 99,
+          "dueDaysAgo": 69,
+          "lines": [
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 3,
+              "rate": 480
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 142665,
+          "paidAtAgo": 119385,
+          "events": [
+            {
+              "atAgo": 142725,
+              "kind": "created"
+            },
+            {
+              "atAgo": 142665,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 119385,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-045",
+          "number": "2026-045",
+          "clientId": "cl-saltmarsh",
+          "issuedDaysAgo": 97,
+          "dueDaysAgo": 67,
+          "lines": [
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 3,
+              "rate": 480
+            },
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Workshop, half day",
+              "quantity": 2,
+              "rate": 540
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 139785,
+          "paidAtAgo": 110745,
+          "events": [
+            {
+              "atAgo": 139845,
+              "kind": "created"
+            },
+            {
+              "atAgo": 139785,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 110745,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-046",
+          "number": "2026-046",
+          "clientId": "cl-estrela",
+          "issuedDaysAgo": 92,
+          "dueDaysAgo": 62,
+          "lines": [
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            }
+          ],
+          "note": "Licence terms are on the second page of the quote.",
+          "status": "paid",
+          "sentAtAgo": 132585,
+          "paidAtAgo": 90585,
+          "events": [
+            {
+              "atAgo": 132645,
+              "kind": "created"
+            },
+            {
+              "atAgo": 132585,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 90585,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-047",
+          "number": "2026-047",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 79,
+          "dueDaysAgo": 49,
+          "lines": [
+            {
+              "description": "Spot illustrations",
+              "quantity": 6,
+              "rate": 140
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 113865,
+          "paidAtAgo": 64665,
+          "events": [
+            {
+              "atAgo": 113925,
+              "kind": "created"
+            },
+            {
+              "atAgo": 113865,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 69345,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 64665,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-048",
+          "number": "2026-048",
+          "clientId": "cl-fern",
+          "issuedDaysAgo": 65,
+          "dueDaysAgo": 35,
+          "lines": [
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            }
+          ],
+          "note": "",
+          "status": "sent",
+          "sentAtAgo": 93705,
+          "paidAtAgo": null,
+          "events": [
+            {
+              "atAgo": 93765,
+              "kind": "created"
+            },
+            {
+              "atAgo": 93705,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 49185,
+              "kind": "reminded"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-049",
+          "number": "2026-049",
+          "clientId": "cl-northlight",
+          "issuedDaysAgo": 63,
+          "dueDaysAgo": 33,
+          "lines": [
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            },
+            {
+              "description": "Lettering",
+              "quantity": 1,
+              "rate": 260
+            },
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            }
+          ],
+          "note": "Thank you. Files are in the shared folder.",
+          "status": "paid",
+          "sentAtAgo": 90825,
+          "paidAtAgo": 37305,
+          "events": [
+            {
+              "atAgo": 90885,
+              "kind": "created"
+            },
+            {
+              "atAgo": 90825,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 46305,
+              "kind": "reminded"
+            },
+            {
+              "atAgo": 37305,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-050",
+          "number": "2026-050",
+          "clientId": "cl-northlight",
+          "issuedDaysAgo": 60,
+          "dueDaysAgo": 30,
+          "lines": [
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 86505,
+          "paidAtAgo": 53145,
+          "events": [
+            {
+              "atAgo": 86565,
+              "kind": "created"
+            },
+            {
+              "atAgo": 86505,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 53145,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-051",
+          "number": "2026-051",
+          "clientId": "cl-wren",
+          "issuedDaysAgo": 53,
+          "dueDaysAgo": 23,
+          "lines": [
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            },
+            {
+              "description": "Editorial illustration, full page",
+              "quantity": 2,
+              "rate": 620
+            }
+          ],
+          "note": "",
+          "status": "paid",
+          "sentAtAgo": 76425,
+          "paidAtAgo": 57465,
+          "events": [
+            {
+              "atAgo": 76485,
+              "kind": "created"
+            },
+            {
+              "atAgo": 76425,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 57465,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-052",
+          "number": "2026-052",
+          "clientId": "cl-northlight",
+          "issuedDaysAgo": 49,
+          "dueDaysAgo": 19,
+          "lines": [
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            },
+            {
+              "description": "Mural sketch and scale drawing",
+              "quantity": 1,
+              "rate": 1150
+            },
+            {
+              "description": "Pattern for print, repeat",
+              "quantity": 2,
+              "rate": 480
+            }
+          ],
+          "note": "",
+          "status": "sent",
+          "sentAtAgo": 70665,
+          "paidAtAgo": null,
+          "events": [
+            {
+              "atAgo": 70725,
+              "kind": "created"
+            },
+            {
+              "atAgo": 70665,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 26145,
+              "kind": "reminded"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-053",
+          "number": "2026-053",
+          "clientId": "cl-quince",
+          "issuedDaysAgo": 49,
+          "dueDaysAgo": 19,
+          "lines": [
+            {
+              "description": "Map illustration",
+              "quantity": 1,
+              "rate": 890
+            },
+            {
+              "description": "Revisions, per hour",
+              "quantity": 5,
+              "rate": 65
+            },
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 70665,
+          "paidAtAgo": 32985,
+          "events": [
+            {
+              "atAgo": 70725,
+              "kind": "created"
+            },
+            {
+              "atAgo": 70665,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 32985,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-054",
+          "number": "2026-054",
+          "clientId": "cl-estrela",
+          "issuedDaysAgo": 38,
+          "dueDaysAgo": 8,
+          "lines": [
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            },
+            {
+              "description": "Cover illustration",
+              "quantity": 1,
+              "rate": 950
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 54825,
+          "paidAtAgo": 43065,
+          "events": [
+            {
+              "atAgo": 54885,
+              "kind": "created"
+            },
+            {
+              "atAgo": 54825,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 43065,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-055",
+          "number": "2026-055",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 35,
+          "dueDaysAgo": 5,
+          "lines": [
+            {
+              "description": "Spot illustrations",
+              "quantity": 6,
+              "rate": 140
+            }
+          ],
+          "note": "Licence terms are on the second page of the quote.",
+          "status": "paid",
+          "sentAtAgo": 50505,
+          "paidAtAgo": 15705,
+          "events": [
+            {
+              "atAgo": 50565,
+              "kind": "created"
+            },
+            {
+              "atAgo": 50505,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 15705,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-056",
+          "number": "2026-056",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 27,
+          "dueDaysAgo": -3,
+          "lines": [
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            }
+          ],
+          "note": "",
+          "status": "sent",
+          "sentAtAgo": 38985,
+          "paidAtAgo": null,
+          "events": [
+            {
+              "atAgo": 39045,
+              "kind": "created"
+            },
+            {
+              "atAgo": 38985,
+              "kind": "sent"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-057",
+          "number": "2026-057",
+          "clientId": "cl-juniper",
+          "issuedDaysAgo": 19,
+          "dueDaysAgo": -11,
+          "lines": [
+            {
+              "description": "Packaging artwork",
+              "quantity": 1,
+              "rate": 1400
+            },
+            {
+              "description": "Poster design",
+              "quantity": 1,
+              "rate": 780
+            }
+          ],
+          "note": "Print files as agreed, with 3 mm bleed.",
+          "status": "paid",
+          "sentAtAgo": 27465,
+          "paidAtAgo": 1305,
+          "events": [
+            {
+              "atAgo": 27525,
+              "kind": "created"
+            },
+            {
+              "atAgo": 27465,
+              "kind": "sent"
+            },
+            {
+              "atAgo": 1305,
+              "kind": "paid"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-058",
+          "number": "2026-058",
+          "clientId": "cl-alder",
+          "issuedDaysAgo": 18,
+          "dueDaysAgo": -12,
+          "lines": [
+            {
+              "description": "Revisions, per hour",
+              "quantity": 3,
+              "rate": 65
+            }
+          ],
+          "note": "Licence terms are on the second page of the quote.",
+          "status": "sent",
+          "sentAtAgo": 26025,
+          "paidAtAgo": null,
+          "events": [
+            {
+              "atAgo": 26085,
+              "kind": "created"
+            },
+            {
+              "atAgo": 26025,
+              "kind": "sent"
+            }
+          ]
+        },
+        {
+          "id": "inv-2026-059",
+          "number": "2026-059",
+          "clientId": "cl-tidewater",
+          "issuedDaysAgo": 1,
+          "dueDaysAgo": -29,
+          "lines": [
+            {
+              "description": "Lettering",
+              "quantity": 2,
+              "rate": 260
+            },
+            {
+              "description": "Workshop, half day",
+              "quantity": 2,
+              "rate": 540
+            },
+            {
+              "description": "Mural sketch and scale drawing",
+              "quantity": 1,
+              "rate": 1150
+            }
+          ],
+          "note": "",
+          "status": "draft",
+          "sentAtAgo": null,
+          "paidAtAgo": null,
+          "events": [
+            {
+              "atAgo": 1605,
+              "kind": "created"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "plans": [
+    {
+      "id": "free",
+      "name": "Starter",
+      "monthly": 0,
+      "yearly": 0,
+      "invoiceLimit": 5,
+      "seats": 1
+    },
+    {
+      "id": "solo",
+      "name": "Solo",
+      "monthly": 12,
+      "yearly": 10,
+      "invoiceLimit": null,
+      "seats": 1
+    },
+    {
+      "id": "studio",
+      "name": "Studio",
+      "monthly": 29,
+      "yearly": 24,
+      "invoiceLimit": null,
+      "seats": 10
+    }
+  ],
+  "comparison": [
+    {
+      "title": "Invoicing",
+      "rows": [
+        {
+          "feature": "Invoices a month",
+          "cells": {
+            "free": "5",
+            "solo": "No limit",
+            "studio": "No limit"
+          }
+        },
+        {
+          "feature": "Clients",
+          "cells": {
+            "free": "3",
+            "solo": "No limit",
+            "studio": "No limit"
+          }
+        },
+        {
+          "feature": "Quotes that become invoices",
+          "cells": {
+            "free": true,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Recurring invoices",
+          "about": "A retainer or a subscription is drawn up and sent on the day you choose.",
+          "cells": {
+            "free": false,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Your logo and colours",
+          "cells": {
+            "free": false,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Invoice in 28 currencies",
+          "cells": {
+            "free": false,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Credit notes",
+          "about": "The document that corrects an invoice you have already sent.",
+          "cells": {
+            "free": false,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Line items from a saved list",
+          "cells": {
+            "free": true,
+            "solo": true,
+            "studio": true
+          }
+        }
+      ]
+    },
+    {
+      "title": "Getting paid",
+      "rows": [
+        {
+          "feature": "Pay by card or bank transfer",
+          "cells": {
+            "free": true,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Card fee",
+          "about": "What the payment partner keeps of a card payment. A bank transfer has no fee.",
+          "cells": {
+            "free": "1.9%",
+            "solo": "1.4%",
+            "studio": "1.2%"
+          }
+        },
+        {
+          "feature": "Automatic reminders",
+          "about": "A polite note three days before the due day, on it, and a week after.",
+          "cells": {
+            "free": false,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Late fees",
+          "cells": {
+            "free": false,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Part payments and deposits",
+          "cells": {
+            "free": false,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Client page",
+          "about": "One address where a client sees every invoice you sent them and pays any of them.",
+          "cells": {
+            "free": false,
+            "solo": false,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Payout to your bank",
+          "cells": {
+            "free": "5 days",
+            "solo": "2 days",
+            "studio": "Next day"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Time and expenses",
+      "rows": [
+        {
+          "feature": "Timer and timesheets",
+          "cells": {
+            "free": false,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Bill hours to an invoice",
+          "cells": {
+            "free": false,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Expenses with receipts",
+          "cells": {
+            "free": false,
+            "solo": "50 a month",
+            "studio": "50 a month"
+          }
+        },
+        {
+          "feature": "Mileage",
+          "cells": {
+            "free": false,
+            "solo": false,
+            "studio": true
+          }
+        }
+      ]
+    },
+    {
+      "title": "Tax and reports",
+      "rows": [
+        {
+          "feature": "VAT and sales tax on each line",
+          "cells": {
+            "free": true,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Income by month and by client",
+          "cells": {
+            "free": true,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Quarterly tax summary",
+          "about": "What you invoiced, what you were paid and the tax in each, for the return.",
+          "cells": {
+            "free": false,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Export for your accountant",
+          "cells": {
+            "free": "CSV",
+            "solo": "CSV, PDF",
+            "studio": "CSV, PDF, API"
+          }
+        },
+        {
+          "feature": "Accountant seat, free",
+          "cells": {
+            "free": false,
+            "solo": true,
+            "studio": true
+          }
+        }
+      ]
+    },
+    {
+      "title": "Team",
+      "rows": [
+        {
+          "feature": "Seats",
+          "cells": {
+            "free": "1",
+            "solo": "1",
+            "studio": "Up to 10"
+          }
+        },
+        {
+          "feature": "Roles: owner, member, read only",
+          "cells": {
+            "free": false,
+            "solo": false,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Approval before an invoice is sent",
+          "cells": {
+            "free": false,
+            "solo": false,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Activity log",
+          "cells": {
+            "free": false,
+            "solo": "90 days",
+            "studio": "Forever"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Support",
+      "rows": [
+        {
+          "feature": "Help centre",
+          "cells": {
+            "free": true,
+            "solo": true,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Email support",
+          "cells": {
+            "free": "In 2 working days",
+            "solo": "In 1 working day",
+            "studio": "In 4 hours"
+          }
+        },
+        {
+          "feature": "Help moving from another tool",
+          "cells": {
+            "free": false,
+            "solo": false,
+            "studio": true
+          }
+        },
+        {
+          "feature": "Uptime promise",
+          "cells": {
+            "free": false,
+            "solo": false,
+            "studio": "99.9%"
+          }
+        }
+      ]
+    }
+  ],
+  "countries": [
+    {
+      "code": "AT",
+      "name": "Austria",
+      "currency": "EUR"
+    },
+    {
+      "code": "AU",
+      "name": "Australia",
+      "currency": "USD"
+    },
+    {
+      "code": "BE",
+      "name": "Belgium",
+      "currency": "EUR"
+    },
+    {
+      "code": "CA",
+      "name": "Canada",
+      "currency": "USD"
+    },
+    {
+      "code": "CH",
+      "name": "Switzerland",
+      "currency": "EUR"
+    },
+    {
+      "code": "CZ",
+      "name": "Czechia",
+      "currency": "EUR"
+    },
+    {
+      "code": "DE",
+      "name": "Germany",
+      "currency": "EUR"
+    },
+    {
+      "code": "DK",
+      "name": "Denmark",
+      "currency": "EUR"
+    },
+    {
+      "code": "EE",
+      "name": "Estonia",
+      "currency": "EUR"
+    },
+    {
+      "code": "ES",
+      "name": "Spain",
+      "currency": "EUR"
+    },
+    {
+      "code": "FI",
+      "name": "Finland",
+      "currency": "EUR"
+    },
+    {
+      "code": "FR",
+      "name": "France",
+      "currency": "EUR"
+    },
+    {
+      "code": "GB",
+      "name": "United Kingdom",
+      "currency": "GBP"
+    },
+    {
+      "code": "GR",
+      "name": "Greece",
+      "currency": "EUR"
+    },
+    {
+      "code": "IE",
+      "name": "Ireland",
+      "currency": "EUR"
+    },
+    {
+      "code": "IT",
+      "name": "Italy",
+      "currency": "EUR"
+    },
+    {
+      "code": "LT",
+      "name": "Lithuania",
+      "currency": "EUR"
+    },
+    {
+      "code": "LU",
+      "name": "Luxembourg",
+      "currency": "EUR"
+    },
+    {
+      "code": "LV",
+      "name": "Latvia",
+      "currency": "EUR"
+    },
+    {
+      "code": "NL",
+      "name": "Netherlands",
+      "currency": "EUR"
+    },
+    {
+      "code": "NO",
+      "name": "Norway",
+      "currency": "EUR"
+    },
+    {
+      "code": "NZ",
+      "name": "New Zealand",
+      "currency": "USD"
+    },
+    {
+      "code": "PL",
+      "name": "Poland",
+      "currency": "EUR"
+    },
+    {
+      "code": "PT",
+      "name": "Portugal",
+      "currency": "EUR"
+    },
+    {
+      "code": "SE",
+      "name": "Sweden",
+      "currency": "EUR"
+    },
+    {
+      "code": "SI",
+      "name": "Slovenia",
+      "currency": "EUR"
+    },
+    {
+      "code": "US",
+      "name": "United States",
+      "currency": "USD"
+    }
+  ],
+  "features": [
+    {
+      "id": "invoices",
+      "name": "Invoices",
+      "title": "An invoice in the time it takes to describe the job",
+      "body": "Pick the client, list what you did, press send. Fennel numbers it, adds the right tax for where you both are and keeps your details on it so you never retype an IBAN.",
+      "points": [
+        "Numbered in order with no gaps, as the tax office expects",
+        "VAT, reverse charge and sales tax worked out per line",
+        "Quotes that turn into invoices, whole or in parts",
+        "Recurring invoices for retainers"
+      ],
+      "picture": "invoice-editor"
+    },
+    {
+      "id": "payments",
+      "name": "Getting paid",
+      "title": "A pay button on every invoice",
+      "body": "Your client opens the email and pays by card or bank transfer, on their phone, without making an account. You see when they opened it and when they paid.",
+      "points": [
+        "Card and bank transfer, in 28 currencies",
+        "Money in your bank in two working days on Solo",
+        "Part payments and deposits",
+        "No monthly minimum and no fee on transfers"
+      ],
+      "picture": "pay-page"
+    },
+    {
+      "id": "reminders",
+      "name": "Reminders",
+      "title": "The awkward email, sent for you",
+      "body": "Three polite reminders go out around the due day, in words you have approved, and stop the moment the invoice is paid. Nobody has to write \"just checking in\" again.",
+      "points": [
+        "Before, on and after the due day",
+        "Reword them once, in your own voice",
+        "Switch them off for the client who always pays on the 25th",
+        "Late fees, where your country allows them"
+      ],
+      "picture": "reminders"
+    },
+    {
+      "id": "time",
+      "name": "Time",
+      "title": "Hours that reach an invoice",
+      "body": "Run a timer or fill in the week on Friday. Hours sit against a project until they are billed, and an hour nobody has billed for a month shows up on your dashboard.",
+      "points": [
+        "A timer in the top bar that follows you",
+        "Bill a project’s hours to an invoice in one step",
+        "Expenses with a photo of the receipt",
+        "A weekly view for the whole studio"
+      ],
+      "picture": "time"
+    },
+    {
+      "id": "reports",
+      "name": "Tax and reports",
+      "title": "The quarter, added up",
+      "body": "What you invoiced, what you were paid and the tax in each, ready on the first day of the next quarter. Your accountant gets a seat of their own, free, and stops emailing you for spreadsheets.",
+      "points": [
+        "Quarterly tax summary as PDF and CSV",
+        "Income by month and by client",
+        "A free seat for your accountant",
+        "Close a period so nothing in it changes"
+      ],
+      "picture": "tax-summary"
+    }
+  ],
+  "quotes": [
+    {
+      "id": "marta",
+      "text": "I used to write the reminder, delete it, write it again more politely, and then not send it. Now it just goes, and it sounds like me.",
+      "person": "Marta Osei",
+      "role": "Illustrator, Lisbon"
+    },
+    {
+      "id": "tobias",
+      "text": "We found eleven thousand euros of work we had done and never billed. That paid for Fennel for about thirty years.",
+      "person": "Tobias Meier",
+      "role": "Founder of Wren & Co, Berlin"
+    },
+    {
+      "id": "niamh",
+      "text": "A band can love you and still not pay you. The deposit means we both turn up on the day.",
+      "person": "Niamh Gallagher",
+      "role": "Sound engineer, Dublin"
+    },
+    {
+      "id": "kofi",
+      "text": "My accountant asked what I had changed. The answer was that she could finally read my invoices.",
+      "person": "Kofi Asante",
+      "role": "Translator, Rotterdam"
+    },
+    {
+      "id": "helene",
+      "text": "I sent my first invoice from the tram, eleven minutes after signing up. It was paid before I got home.",
+      "person": "Hélène Marchetti",
+      "role": "Photographer, Marseille"
+    },
+    {
+      "id": "yusuf",
+      "text": "It does one job. I have tried the ones that do forty, and I spent my evenings configuring them.",
+      "person": "Yusuf Demir",
+      "role": "Web developer, Hamburg"
+    }
+  ],
+  "faqs": [
+    {
+      "id": "free",
+      "question": "Is Starter really free, or is it a trial?",
+      "answer": "It is free for as long as you like: five invoices a month to three clients, with card and transfer payments. Nothing switches off after 14 days and we never ask for a card to start it."
+    },
+    {
+      "id": "card",
+      "question": "Do I need a card to try a paid plan?",
+      "answer": "No. Solo and Studio start with 30 days at no charge and no card. On day 30 we ask whether you want to keep the plan; if you do nothing, the account moves to Starter and keeps all its data."
+    },
+    {
+      "id": "yearly",
+      "question": "What do I save by paying yearly?",
+      "answer": "Two months. A year of Solo is €120 where twelve monthly payments are €144, and a year of Studio is €288 where monthly comes to €348. A yearly plan can be refunded in full for the first 30 days."
+    },
+    {
+      "id": "fees",
+      "question": "Are there fees on top of the plan?",
+      "answer": "Only on card payments: 1.9% on Starter, 1.4% on Solo and 1.2% on Studio, with no fixed part. A bank transfer costs nothing. There is no setup fee, no payout fee and no charge per invoice."
+    },
+    {
+      "id": "switch",
+      "question": "Can I change plan later?",
+      "answer": "At any time, from Account → Plan. Moving up starts at once and you pay for the days left in the period. Moving down takes effect when the period you paid for ends, and nothing is deleted."
+    },
+    {
+      "id": "seats",
+      "question": "What counts as a seat?",
+      "answer": "A person who signs in. Solo has one. Studio has up to ten for the one price. Your accountant’s seat is free on both and is not counted."
+    },
+    {
+      "id": "legal",
+      "question": "Are the invoices valid where I live?",
+      "answer": "Fennel writes invoices that meet the rules of the 27 EU countries, the United Kingdom, Norway and Switzerland: sequential numbers, your tax number, tax shown per rate. For anywhere else it gives you the fields and you decide what is needed."
+    },
+    {
+      "id": "move",
+      "question": "Can I bring my old invoices?",
+      "answer": "Yes, from a CSV file. The import shows what it understood before it saves anything, keeps your old numbers and continues the run from the highest one. On Studio a person from our team does it with you."
+    },
+    {
+      "id": "cancel",
+      "question": "What happens to my data if I leave?",
+      "answer": "You can export everything first: a CSV for each kind of record and a PDF of every invoice. A deleted account can be restored for 30 days, and after that it is gone, except the invoice records the law makes us keep for ten years."
+    },
+    {
+      "id": "made-up",
+      "question": "Is Fennel a real product?",
+      "answer": "No. Fennel and Fennel Works are made up, and so is everyone quoted on this site. The site, the sign-up and the app behind it are a demonstration of the Polymorph design system, and nothing you type leaves your browser."
+    }
+  ],
+  "numbers": [
+    {
+      "label": "Median time to be paid",
+      "value": "9 days",
+      "description": "Across every invoice sent last quarter. The usual terms are 30."
+    },
+    {
+      "label": "Invoices paid on time",
+      "value": "91%",
+      "description": "Where reminders are on. It is 68% where they are off."
+    },
+    {
+      "label": "People using Fennel",
+      "value": "31,400",
+      "description": "In 34 countries, most of them working alone."
+    },
+    {
+      "label": "Time to a first invoice",
+      "value": "11 min",
+      "description": "From making an account to pressing Send, at the median."
+    }
+  ]
+}
