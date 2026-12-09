@@ -1,9 +1,11 @@
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 import { Linter } from 'eslint'
 import * as rulesEntry from '@polymorph/rules/eslint'
+import * as movedEntry from '@polymorph/rules/moved'
 import {
   buildRegistry,
   FRAMEWORK_FOUNDATION,
@@ -44,6 +46,11 @@ import { installFramework, UnshippedMemberError } from './vue'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
+
+/** Where a fragment evaluated here reads its moved list from: a directory with no polymorph.json. */
+const NO_PROJECT = pathToFileURL(
+  resolve(import.meta.dirname, 'no-project/polymorph.eslint.js'),
+).href
 const registry: Registry = buildRegistry(ROOT)
 /** The checkout's programs, as its bin names them. */
 const programs = {
@@ -92,15 +99,20 @@ afterAll(() => {
 function fragmentConfig(text: string): Linter.Config[] {
   const modules: Record<string, unknown> = {
     '@polymorph/rules/eslint': rulesEntry,
+    '@polymorph/rules/moved': movedEntry,
     'svelte-eslint-parser': svelteParser,
   }
   const body = text
     .replace(
-      /^import (\w+)(?:, \{([^}]*)\})? from '([^']+)'$/gm,
-      (_, name: string, named: string | undefined, from: string) =>
-        `const ${name} = modules[${JSON.stringify(from)}].default ?? modules[${JSON.stringify(from)}]` +
+      /^import (?:(\w+)(?:, )?)?(?:\{([^}]*)\})? from '([^']+)'$/gm,
+      (_, name: string | undefined, named: string | undefined, from: string) =>
+        (name === undefined
+          ? ''
+          : `const ${name} = modules[${JSON.stringify(from)}].default ?? modules[${JSON.stringify(from)}]`) +
         (named === undefined ? '' : `\nconst {${named}} = modules[${JSON.stringify(from)}]`),
     )
+    // The fragment reads the moved list beside it; here, a directory that has none.
+    .replaceAll('import.meta.url', JSON.stringify(NO_PROJECT))
     .replace(/^export default /m, 'return ')
   return (new Function('modules', body) as (modules: unknown) => Linter.Config[])(modules)
 }

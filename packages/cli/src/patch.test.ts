@@ -370,7 +370,8 @@ describe('the generated files', () => {
     // rule, because it is the vocabulary now, and a component that could not
     // write a colour would be useless.
     expect(eslint).toContain('...allRules')
-    expect(eslint).toContain('ignores: [VENDORED]')
+    // It also leaves out every file an app that moves a screen at a time has not moved.
+    expect(eslint).toContain('ignores: [...NOT_MOVED, VENDORED]')
     expect(eslint).toContain("vendorable-imports`]: ['error', { root: 'src/polymorph' }]")
 
     const stylelint = stylelintFragment('src/polymorph')
@@ -394,6 +395,9 @@ describe('the generated files', () => {
     const text = stylelintFragment('src/polymorph', ['--pm-accent-bg', '--pm-text-sm-size'])
     const body = text
       .replace(/^import polymorph, \{ RULE_NAMES \} from '@polymorph\/rules\/stylelint'$/m, '')
+      // An app with no moved list: every stylesheet is held.
+      .replace(/^import \{ movedGlobs \} from '@polymorph\/rules\/moved'$/m, '')
+      .replace("movedGlobs(new URL('.', import.meta.url))", 'null')
       .replace('export default', 'return')
     const config = new Function('polymorph', 'RULE_NAMES', body)(
       stylelintPlugins,

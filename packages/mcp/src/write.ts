@@ -685,7 +685,18 @@ export function vocabularyFor(
   if (path !== undefined) return declares(project, path, vocabulary) === true ? vocabulary : null
 
   if (declares(project, 'package.json', vocabulary) === true) return vocabulary
-  return existsSync(resolve(project, MANIFEST_FILE)) ? null : vocabulary
+  // A `polymorph.json` that holds only a moved list records no install, and no vendoring.
+  return recordsInstall(project) ? null : vocabulary
+}
+
+/** Whether the project's install manifest records an install: one that cannot be read counts. */
+function recordsInstall(project: string): boolean {
+  if (!existsSync(resolve(project, MANIFEST_FILE))) return false
+  try {
+    return readManifest(project) !== null
+  } catch {
+    return true
+  }
 }
 
 /**

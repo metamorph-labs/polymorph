@@ -1,9 +1,11 @@
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 import { Linter } from 'eslint'
 import { allRules, parser, plugin, PLUGIN_NAME } from '@polymorph/rules/eslint'
+import * as movedEntry from '@polymorph/rules/moved'
 import {
   buildRegistry,
   PUBLISHED_NAMES,
@@ -38,6 +40,11 @@ import { FrameworkMismatchError, installFramework, UnshippedMemberError } from '
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
+
+/** Where a fragment evaluated here reads its moved list from: a directory with no polymorph.json. */
+const NO_PROJECT = pathToFileURL(
+  resolve(import.meta.dirname, 'no-project/polymorph.eslint.js'),
+).href
 const registry: Registry = buildRegistry(ROOT)
 /** The checkout's programs, as its bin names them. */
 const programs = {
@@ -76,12 +83,23 @@ function fragmentConfig(text: string): Linter.Config[] {
       'const { plugin, allRules, parser, PLUGIN_NAME, fixableRawControls } = rules',
     )
     .replace(/^import vueParser from 'vue-eslint-parser'$/m, 'const vueParser = vue')
+    .replace(
+      /^import \{ notMoved \} from '@polymorph\/rules\/moved'$/m,
+      'const { notMoved } = moved',
+    )
+    // The fragment reads the moved list beside it; here, a directory that has none.
+    .replaceAll('import.meta.url', JSON.stringify(NO_PROJECT))
     .replace(/^export default /m, 'return ')
-  const make = new Function('rules', 'vue', body) as (
+  const make = new Function('rules', 'vue', 'moved', body) as (
     rules: unknown,
     vue: unknown,
+    moved: unknown,
   ) => Linter.Config[]
-  return make({ plugin, allRules, parser, PLUGIN_NAME, fixableRawControls: {} }, vueParser)
+  return make(
+    { plugin, allRules, parser, PLUGIN_NAME, fixableRawControls: {} },
+    vueParser,
+    movedEntry,
+  )
 }
 
 /** The rules each file breaks under a config, by rule name. */

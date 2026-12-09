@@ -40,6 +40,11 @@ import { importedBy } from './reach'
  * byte-for-byte what was installed. A file the consumer has edited is kept.
  */
 
+/** What `diff` and `update` say where `polymorph.json` is absent or records only a moved list. */
+const NOTHING_INSTALLED =
+  'polymorph: nothing has been installed here — there is no polymorph.json, or it holds only a ' +
+  'moved list'
+
 export type FileState =
   'clean' | 'edited' | 'upstream' | 'diverged' | 'missing' | 'removed' | 'generated'
 
@@ -60,7 +65,7 @@ export interface DiffReport {
 export function diffInstall(root: string, source: string, registry: Registry): DiffReport {
   const manifest = readManifest(root)
   if (!manifest) {
-    throw new Error('polymorph: no polymorph.json here — nothing has been installed')
+    throw new Error(NOTHING_INSTALLED)
   }
 
   const files = Object.entries(manifest.files)
@@ -127,7 +132,7 @@ export function updateInstall(
 ): UpdateResult {
   const manifest = readManifest(root)
   if (!manifest) {
-    throw new Error('polymorph: no polymorph.json here — nothing has been installed')
+    throw new Error(NOTHING_INSTALLED)
   }
 
   // Systems and palettes, each in its own item form. A system re-adds the
