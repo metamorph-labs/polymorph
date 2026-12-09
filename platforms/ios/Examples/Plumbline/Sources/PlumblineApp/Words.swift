@@ -146,6 +146,7 @@ enum Words {
     static let pages = "Pages"
     static let deals = "Open deals"
     static let accounts = "Accounts"
+    static let actions = "Start something"
     /// What the screen says before anything is typed; the web's palette lists its pages.
     static let start = "Type to find a deal or an account."
     static let startBody = "Open deals by name or account, and accounts by name or city."
@@ -498,6 +499,9 @@ enum Words {
 
     static let repsTitle = "By rep"
     static let repsLabel = "Each rep’s forecast against quota"
+    static let rep = "Rep"
+    static let quota = "Quota"
+    static let attainment = "Commit against quota"
     static func repLine(_ commit: String, _ quota: String) -> String { "\(commit) committed of \(quota)" }
     static func attainmentLabel(_ name: String) -> String { "\(name), commit against quota" }
 
@@ -656,6 +660,10 @@ enum Words {
     /// The web chooses the system and the palette apart; iOS carries fixed pairings.
     static let theme = "Theme"
     static let themeHelp = "The shape, depth, type and colours of every page."
+    /// A pairing by its system and palette: "Harbor, ember".
+    static func pairing(system: String, palette: String) -> String {
+      "\(system.prefix(1).uppercased())\(system.dropFirst()), \(palette)"
+    }
     static let density = "Density"
     static let densityHelp = "How much room rows and controls take."
     static func density(_ density: Density) -> String {

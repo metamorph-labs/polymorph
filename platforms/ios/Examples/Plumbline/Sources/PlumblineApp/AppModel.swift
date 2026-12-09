@@ -86,6 +86,8 @@ final class AppModel {
   var overlay: Overlay?
   /// Whether Team's quota dialog is open.
   var editingQuotas = false
+  /// Whether the sign-out confirmation is open, from the account menu or Settings.
+  var signingOut = false
   /// What Search holds, kept while the screen is left and come back to.
   var searchQuery = ""
   /// A load state every data screen shows in place of its own. A launch sets

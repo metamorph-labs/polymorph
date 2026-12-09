@@ -1,0 +1,546 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ForecastView",
+  "purpose": "What Corvane's team will close this quarter or next: closed, commit, best case and the whole pipeline against quota, month by month, the deals closing in the quarter with their category to change, each rep's forecast, and how the open pipeline moved over twelve weeks.",
+  "platform": "ios",
+  "types": {
+    "./forecast": ["ForecastWords", "ForecastDealRow", "RepForecastRow", "QuotaLine"],
+    "@polymorph/react-ui": [
+      "StatProps",
+      "SegmentedControlOption",
+      "ChartSeries",
+      "DataTableColumn",
+      "EmptyStateProps"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "ForecastWords",
+      "doc": "The screen's words, from `Words.ForecastPage`."
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "The quarter's name and its days."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the forecast again after a failure."
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "quarters",
+      "type": "SegmentedControlOption[]",
+      "doc": "This quarter and next."
+    },
+    {
+      "name": "quarter",
+      "type": "string"
+    },
+    {
+      "name": "onQuarterChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "stats",
+      "type": "StatProps[]",
+      "doc": "Closed, commit, best case and the whole pipeline."
+    },
+    {
+      "name": "months",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]",
+      "doc": "Each month of the quarter: `month`, its first day, and what is `closed`, in `commit`, `best` and `pipeline`."
+    },
+    {
+      "name": "monthsSeries",
+      "type": "ChartSeries[]"
+    },
+    {
+      "name": "monthQuota",
+      "type": "number",
+      "doc": "A month's share of the team quota."
+    },
+    {
+      "name": "monthsLoading",
+      "type": "boolean"
+    },
+    {
+      "name": "monthsNote",
+      "type": "string"
+    },
+    {
+      "name": "deals",
+      "type": "ForecastDealRow[]",
+      "doc": "This page of the open deals closing in the quarter."
+    },
+    {
+      "name": "dealColumns",
+      "type": "DataTableColumn<ForecastDealRow>[]"
+    },
+    {
+      "name": "getDealId",
+      "type": "(row: ForecastDealRow) => string"
+    },
+    {
+      "name": "getDealName",
+      "type": "(row: ForecastDealRow) => string"
+    },
+    {
+      "name": "onOpenDeal",
+      "type": "(row: ForecastDealRow) => void"
+    },
+    {
+      "name": "dealsEmpty",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "hasPages",
+      "type": "boolean"
+    },
+    {
+      "name": "page",
+      "type": "number"
+    },
+    {
+      "name": "pageCount",
+      "type": "number"
+    },
+    {
+      "name": "onPageChange",
+      "type": "(page: number) => void"
+    },
+    {
+      "name": "reps",
+      "type": "RepForecastRow[]",
+      "doc": "Each rep's forecast against quota."
+    },
+    {
+      "name": "repColumns",
+      "type": "DataTableColumn<RepForecastRow>[]"
+    },
+    {
+      "name": "getRepId",
+      "type": "(row: RepForecastRow) => string"
+    },
+    {
+      "name": "getRepName",
+      "type": "(row: RepForecastRow) => string"
+    },
+    {
+      "name": "repsEmpty",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "quota",
+      "type": "QuotaLine[]",
+      "doc": "Closed, commit and best case, each against the team quota."
+    },
+    {
+      "name": "quotaNote",
+      "type": "string",
+      "doc": "The gap to quota and the pipeline's coverage of it."
+    },
+    {
+      "name": "history",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]",
+      "doc": "Each of the last 12 weeks: `date`, its last day, and what was open in each stage."
+    },
+    {
+      "name": "historySeries",
+      "type": "ChartSeries[]"
+    }
+  ],
+  "root": {
+    "component": "Dashboard",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "stats": {
+        "$": "stats"
+      },
+      "actions": {
+        "component": "SegmentedControl",
+        "props": {
+          "label": {
+            "$": "words.quarter"
+          },
+          "options": {
+            "$": "quarters"
+          },
+          "value": {
+            "$": "quarter"
+          },
+          "onChange": {
+            "$": "onQuarterChange"
+          },
+          "size": "sm"
+        }
+      },
+      "primary": [
+        {
+          "component": "Stack",
+          "props": {
+            "gap": 6
+          },
+          "children": [
+            {
+              "component": "Dashboard.Panel",
+              "props": {
+                "title": {
+                  "$": "words.monthsTitle"
+                }
+              },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": 3
+                  },
+                  "children": [
+                    {
+                      "component": "BarChart",
+                      "props": {
+                        "label": {
+                          "$": "words.monthsLabel"
+                        },
+                        "data": {
+                          "$": "months"
+                        },
+                        "series": {
+                          "$": "monthsSeries"
+                        },
+                        "mode": "stacked",
+                        "loading": {
+                          "$": "monthsLoading"
+                        },
+                        "x": {
+                          "$object": {
+                            "key": "month",
+                            "label": {
+                              "$": "words.monthsX"
+                            },
+                            "format": {
+                              "$object": {
+                                "style": "date",
+                                "granularity": "month"
+                              }
+                            }
+                          }
+                        },
+                        "y": {
+                          "$object": {
+                            "label": {
+                              "$": "words.monthsMeasure"
+                            },
+                            "format": {
+                              "$object": {
+                                "style": "currency",
+                                "currency": "USD",
+                                "currencyDisplay": "narrowSymbol",
+                                "maximumFractionDigits": 0
+                              }
+                            }
+                          }
+                        },
+                        "baseline": {
+                          "$object": {
+                            "value": {
+                              "$": "monthQuota"
+                            },
+                            "label": {
+                              "$": "words.monthsQuota"
+                            }
+                          }
+                        },
+                        "size": "md",
+                        "locale": "en-US"
+                      }
+                    },
+                    {
+                      "component": "Text",
+                      "props": {
+                        "size": "sm",
+                        "tone": "secondary"
+                      },
+                      "children": [
+                        {
+                          "$": "monthsNote"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "component": "Dashboard.Panel",
+              "props": {
+                "title": {
+                  "$": "words.dealsTitle"
+                }
+              },
+              "children": [
+                {
+                  "component": "DataTable",
+                  "props": {
+                    "label": {
+                      "$": "words.dealsLabel"
+                    },
+                    "columns": {
+                      "$": "dealColumns"
+                    },
+                    "data": {
+                      "$": "deals"
+                    },
+                    "getRowId": {
+                      "$": "getDealId"
+                    },
+                    "getRowName": {
+                      "$": "getDealName"
+                    },
+                    "onRowClick": {
+                      "$": "onOpenDeal"
+                    },
+                    "emptyState": {
+                      "$": "dealsEmpty"
+                    },
+                    "pagination": {
+                      "$when": "hasPages",
+                      "cases": {
+                        "true": {
+                          "component": "Pagination",
+                          "props": {
+                            "label": {
+                              "$": "words.pages"
+                            },
+                            "page": {
+                              "$": "page"
+                            },
+                            "pageCount": {
+                              "$": "pageCount"
+                            },
+                            "onPageChange": {
+                              "$": "onPageChange"
+                            }
+                          }
+                        },
+                        "false": null
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "component": "Dashboard.Panel",
+              "props": {
+                "title": {
+                  "$": "words.repsTitle"
+                }
+              },
+              "children": [
+                {
+                  "component": "DataTable",
+                  "props": {
+                    "label": {
+                      "$": "words.repsLabel"
+                    },
+                    "columns": {
+                      "$": "repColumns"
+                    },
+                    "data": {
+                      "$": "reps"
+                    },
+                    "getRowId": {
+                      "$": "getRepId"
+                    },
+                    "getRowName": {
+                      "$": "getRepName"
+                    },
+                    "emptyState": {
+                      "$": "repsEmpty"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "secondary": [
+        {
+          "component": "Stack",
+          "props": {
+            "gap": 6
+          },
+          "children": [
+            {
+              "component": "Dashboard.Panel",
+              "props": {
+                "title": {
+                  "$": "words.quotaTitle"
+                }
+              },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": 4
+                  },
+                  "children": [
+                    {
+                      "$each": "quota",
+                      "as": "line",
+                      "key": "key",
+                      "element": {
+                        "component": "Stack",
+                        "props": {
+                          "gap": 2
+                        },
+                        "children": [
+                          {
+                            "component": "Inline",
+                            "props": {
+                              "justify": "between",
+                              "align": "baseline",
+                              "gap": 2,
+                              "wrap": true
+                            },
+                            "children": [
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "size": "sm"
+                                },
+                                "children": [
+                                  {
+                                    "$": "line.label"
+                                  }
+                                ]
+                              },
+                              {
+                                "component": "Text",
+                                "props": {
+                                  "size": "sm",
+                                  "tone": "secondary"
+                                },
+                                "children": [
+                                  {
+                                    "$": "line.text"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "component": "Meter",
+                            "props": {
+                              "label": {
+                                "$": "line.meterLabel"
+                              },
+                              "value": {
+                                "$": "line.value"
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "component": "Text",
+                      "props": {
+                        "size": "sm",
+                        "tone": "secondary"
+                      },
+                      "children": [
+                        {
+                          "$": "quotaNote"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "component": "Dashboard.Panel",
+              "props": {
+                "title": {
+                  "$": "words.historyTitle"
+                }
+              },
+              "children": [
+                {
+                  "component": "AreaChart",
+                  "props": {
+                    "label": {
+                      "$": "words.historyLabel"
+                    },
+                    "data": {
+                      "$": "history"
+                    },
+                    "series": {
+                      "$": "historySeries"
+                    },
+                    "loading": {
+                      "$": "monthsLoading"
+                    },
+                    "x": {
+                      "$object": {
+                        "key": "date",
+                        "scale": "time",
+                        "label": {
+                          "$": "words.historyX"
+                        },
+                        "ticks": 4
+                      }
+                    },
+                    "y": {
+                      "$object": {
+                        "label": {
+                          "$": "words.historyMeasure"
+                        },
+                        "format": {
+                          "$object": {
+                            "style": "currency",
+                            "currency": "USD",
+                            "currencyDisplay": "narrowSymbol",
+                            "maximumFractionDigits": 0
+                          }
+                        }
+                      }
+                    },
+                    "size": "sm",
+                    "locale": "en-US"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

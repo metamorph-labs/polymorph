@@ -10,7 +10,6 @@ import SwiftUI
 
 struct PlumblineRoot: View {
   @State private var app: AppModel
-  @State private var signingOut = false
   @Environment(\.scenePhase) private var phase
 
   init(app: AppModel) {
@@ -49,10 +48,10 @@ struct PlumblineRoot: View {
       PMConfirmDialog(
         title: Words.SettingsPage.signOutTitle, confirmLabel: Words.Shell.signOut,
         onConfirm: {
-          signingOut = false
+          app.signingOut = false
           app.signOut()
         }, description: Words.SettingsPage.signOutBody, cancelLabel: Words.Common.cancel,
-        open: signingOut, onOpenChange: { signingOut = $0 })
+        open: app.signingOut, onOpenChange: { app.signingOut = $0 })
     }
   }
 
@@ -97,7 +96,7 @@ struct PlumblineRoot: View {
           .separator,
           .item(
             PMMenuItemEntry(
-              label: Words.Shell.signOut, icon: .signout, onSelect: { signingOut = true })),
+              label: Words.Shell.signOut, icon: .signout, onSelect: { app.signingOut = true })),
         ])
     }
   }
