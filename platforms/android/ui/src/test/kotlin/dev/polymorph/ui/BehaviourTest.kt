@@ -1523,6 +1523,22 @@ class BehaviourTest {
     }
 
     /**
+     * A Card's `href` needs its `label` (`card.md`): given an address and no name, the card
+     * refuses it when it is drawn, where it used to name its link by the address, which TalkBack
+     * read out.
+     */
+    @Test
+    fun aLinkedCardWithoutALabelIsRefused() {
+        val refused = assertFailsWith<IllegalArgumentException> {
+            runComposeUiTest {
+                setContent { Scene { PMCard(href = "deal:d-1004", title = "Ostrander Mills") { Text("Ports and drayage") } } }
+                waitForIdle()
+            }
+        }
+        assertTrue(refused.message.orEmpty().contains("label"), "the refusal does not name label: ${refused.message}")
+    }
+
+    /**
      * Every member's press commits the field being edited before its own
      * action, as Button's does (`docs/native.md`, "A press commits the field
      * being edited"). CopyButton's press is left out: it writes the clipboard.
