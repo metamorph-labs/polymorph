@@ -10,10 +10,7 @@
       "SelectOptionGroup",
       "FilterResultCount"
     ],
-    "./rows": [
-      "DeployRow",
-      "DeploysWords"
-    ]
+    "./rows": ["DeployRow", "DeploysWords"]
   },
   "inputs": [
     {
@@ -259,9 +256,7 @@
                     },
                     "onSelect": {
                       "$": "onOpen",
-                      "with": [
-                        "row.id"
-                      ]
+                      "with": ["row.id"]
                     },
                     "trailing": {
                       "component": "Badge",

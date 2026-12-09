@@ -4,9 +4,7 @@
   "purpose": "Nightjar's sign-in: choose one of the three stand-in accounts and continue as that person.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "ChoiceCardOption"
-    ]
+    "@polymorph/react-ui": ["ChoiceCardOption"]
   },
   "inputs": [
     {

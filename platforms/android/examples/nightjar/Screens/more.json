@@ -4,12 +4,8 @@
   "purpose": "Everything the bar has no room for: Logs, Alerts, Access, the audit trail and Settings.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "EmptyStateProps"
-    ],
-    "./rows": [
-      "MoreRow"
-    ]
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./rows": ["MoreRow"]
   },
   "inputs": [
     {
@@ -76,9 +72,7 @@
                 },
                 "onSelect": {
                   "$": "onPlace",
-                  "with": [
-                    "row.id"
-                  ]
+                  "with": ["row.id"]
                 },
                 "leading": {
                   "component": "Icon",

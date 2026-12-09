@@ -11,10 +11,7 @@
       "FilterResultCount",
       "SegmentedControlOption"
     ],
-    "./rows": [
-      "IncidentRow",
-      "IncidentsWords"
-    ]
+    "./rows": ["IncidentRow", "IncidentsWords"]
   },
   "inputs": [
     {
@@ -238,9 +235,7 @@
                 },
                 "onSelect": {
                   "$": "onOpen",
-                  "with": [
-                    "row.id"
-                  ]
+                  "with": ["row.id"]
                 },
                 "trailing": {
                   "component": "Badge",

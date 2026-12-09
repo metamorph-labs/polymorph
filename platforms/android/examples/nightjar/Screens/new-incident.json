@@ -11,9 +11,7 @@
       "RadioOption",
       "MultiSelectOption"
     ],
-    "./rows": [
-      "NewIncidentWords"
-    ]
+    "./rows": ["NewIncidentWords"]
   },
   "inputs": [
     {

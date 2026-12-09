@@ -10,9 +10,7 @@
       "ErrorSummaryError",
       "RadioOption"
     ],
-    "./rows": [
-      "NewDeployWords"
-    ]
+    "./rows": ["NewDeployWords"]
   },
   "inputs": [
     {
@@ -350,10 +348,7 @@
                           "onChange": {
                             "$": "onBakeChange"
                           },
-                          "units": [
-                            "minutes",
-                            "seconds"
-                          ],
+                          "units": ["minutes", "seconds"],
                           "min": 10,
                           "max": 1800
                         }

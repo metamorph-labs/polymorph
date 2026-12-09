@@ -4,14 +4,8 @@
   "purpose": "Create an API token: its name, the scopes it may use and when it expires.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "ErrorSummaryError",
-      "RadioOption",
-      "CheckboxGroupOption"
-    ],
-    "./rows": [
-      "NewTokenWords"
-    ]
+    "@polymorph/react-ui": ["ErrorSummaryError", "RadioOption", "CheckboxGroupOption"],
+    "./rows": ["NewTokenWords"]
   },
   "inputs": [
     {
