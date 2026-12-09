@@ -34,7 +34,8 @@ class AccessibilityTest {
         .setThrowExceptionFor(null)
         .addCheckListener { _, results ->
             for (result in results) {
-                val line = "$screen: ${result.sourceCheckClass.simpleName}: ${result.message}"
+                val bounds = result.element?.boundsInScreen
+                val line = "$screen: ${result.sourceCheckClass.simpleName}: ${result.message} at $bounds"
                 when (result.type) {
                     AccessibilityCheckResultType.ERROR -> errors += line
                     AccessibilityCheckResultType.WARNING -> warnings += line
