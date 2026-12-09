@@ -1,0 +1,104 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ClientsView",
+  "purpose": "Every client of the account with what they have been invoiced and still owe, and a search; a row opens the client.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps", "FilterResultCount"],
+    "./Words": ["ClientsWords"],
+    "./ClientsRoute": ["ClientRow"]
+  },
+  "inputs": [
+    { "name": "words", "type": "ClientsWords", "doc": "The screen's words." },
+    { "name": "description", "type": "string" },
+    { "name": "query", "type": "string" },
+    { "name": "onQueryChange", "type": "(value: string) => void" },
+    { "name": "filtered", "type": "boolean" },
+    { "name": "onClear", "type": "() => void" },
+    { "name": "resultCount", "type": "FilterResultCount" },
+    {
+      "name": "results",
+      "type": "(count: FilterResultCount) => string",
+      "doc": "How many clients the search leaves, in words."
+    },
+    { "name": "rows", "type": "ClientRow[]" },
+    { "name": "emptyState", "type": "EmptyStateProps" },
+    { "name": "onOpen", "type": "(id: string) => void" },
+    { "name": "onNew", "type": "() => void" },
+    { "name": "refreshing", "type": "boolean" },
+    { "name": "onRefresh", "type": "() => void" },
+    { "name": "onRetry", "type": "() => void", "doc": "Loads the screen again after it failed." }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": { "$": "words.title" },
+      "description": { "$": "description" },
+      "emptyState": { "$": "emptyState" },
+      "onRetry": { "$": "onRetry" },
+      "onRefresh": { "$": "onRefresh" },
+      "refreshing": { "$": "refreshing" },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "icon": "add",
+          "label": { "$": "words.new" },
+          "onClick": { "$": "onNew" }
+        }
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": { "$": "filtered" },
+          "onClear": { "$": "onClear" },
+          "resultCount": { "$": "resultCount" },
+          "messages": {
+            "$object": { "clear": { "$": "words.clear" }, "resultCount": { "$": "results" } }
+          },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "size": "sm",
+              "aria-label": { "$": "words.search" },
+              "placeholder": { "$": "words.searchPlaceholder" },
+              "value": { "$": "query" },
+              "onChange": { "$": "onQueryChange" }
+            }
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": { "label": { "$": "words.list" } },
+        "children": [
+          {
+            "$each": "rows",
+            "as": "row",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": { "$": "row.name" },
+                "description": { "$": "row.line" },
+                "meta": { "$": "row.invoiced" },
+                "leading": {
+                  "component": "Avatar",
+                  "props": { "name": { "$": "row.name" }, "size": "sm" }
+                },
+                "trailing": {
+                  "component": "Sparkline",
+                  "props": { "data": { "$": "row.trend" }, "label": { "$": "row.trendLabel" } }
+                },
+                "onSelect": { "$": "onOpen", "with": ["row.id"] }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

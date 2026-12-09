@@ -432,6 +432,8 @@ public struct HomeWords: Sendable {
   public let allowanceLabel = "Invoices used this month"
   public func allowance(_ used: Int, _ limit: Int) -> String { "\(used) of \(limit) invoices" }
   public let allowanceNote = "Starter allows five invoices a month."
+  public let nearlyUsed = "Nearly used"
+  public let allUsed = "All used"
   public let seePlans = "See the plans"
   public func unlimited(_ plan: String) -> String { "\(plan) has no limit on invoices." }
   public func renews(_ day: String) -> String { "Renews on \(day)." }

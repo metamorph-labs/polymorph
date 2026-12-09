@@ -1,0 +1,209 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ClientView",
+  "purpose": "A client's details, new or held: the name, the contact person, the address invoices go to and the city. A held client opens their invoices, and one with none can be deleted.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["ErrorSummaryError", "DescriptionListItem"],
+    "./Words": ["ClientWords"]
+  },
+  "inputs": [
+    { "name": "words", "type": "ClientWords", "doc": "The screen's words." },
+    { "name": "title", "type": "string" },
+    { "name": "name", "type": "string" },
+    { "name": "onNameChange", "type": "(value: string) => void" },
+    { "name": "nameError", "type": "string | null" },
+    { "name": "contact", "type": "string" },
+    { "name": "onContactChange", "type": "(value: string) => void" },
+    { "name": "email", "type": "string" },
+    { "name": "onEmailChange", "type": "(value: string) => void" },
+    { "name": "emailError", "type": "string | null" },
+    { "name": "city", "type": "string" },
+    { "name": "onCityChange", "type": "(value: string) => void" },
+    { "name": "faulty", "type": "boolean", "doc": "A save was tried and something is wrong." },
+    { "name": "summary", "type": "string" },
+    { "name": "errors", "type": "ErrorSummaryError[]" },
+    { "name": "held", "type": "boolean", "doc": "The client exists, so it has totals." },
+    { "name": "totals", "type": "DescriptionListItem[]" },
+    { "name": "seeInvoices", "type": "string" },
+    { "name": "onSeeInvoices", "type": "() => void" },
+    {
+      "name": "locked",
+      "type": "boolean",
+      "doc": "The client has invoices, which name them, so it cannot be deleted."
+    },
+    { "name": "deleteTitle", "type": "string" },
+    { "name": "deleting", "type": "boolean" },
+    { "name": "onDeletingChange", "type": "(open: boolean) => void" },
+    { "name": "onDelete", "type": "() => void" },
+    { "name": "onCancel", "type": "() => void" },
+    { "name": "onSave", "type": "() => void" }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": { "$": "title" },
+      "description": { "$": "words.description" },
+      "onSubmit": { "$": "onSave" },
+      "actions": {
+        "component": "Inline",
+        "props": { "gap": 2, "justify": "end", "wrap": true },
+        "children": [
+          {
+            "component": "Button",
+            "props": {
+              "variant": "outline",
+              "tone": "neutral",
+              "label": { "$": "words.cancel" },
+              "onClick": { "$": "onCancel" }
+            }
+          },
+          {
+            "component": "Button",
+            "props": { "type": "submit", "label": { "$": "words.save" } }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 5 },
+        "children": [
+          {
+            "$when": "faulty",
+            "cases": {
+              "true": {
+                "component": "ErrorSummary",
+                "props": { "title": { "$": "summary" }, "errors": { "$": "errors" } }
+              }
+            }
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": { "$": "words.name" },
+              "error": { "$": "nameError" },
+              "required": true,
+              "id": "name"
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "autoComplete": "organization",
+                  "value": { "$": "name" },
+                  "onChange": { "$": "onNameChange" }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": { "label": { "$": "words.contact" } },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "autoComplete": "name",
+                  "value": { "$": "contact" },
+                  "onChange": { "$": "onContactChange" }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": { "$": "words.email" },
+              "description": { "$": "words.emailDescription" },
+              "error": { "$": "emailError" },
+              "id": "email"
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "type": "email",
+                  "autoComplete": "email",
+                  "value": { "$": "email" },
+                  "onChange": { "$": "onEmailChange" }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": { "label": { "$": "words.city" } },
+            "children": [
+              {
+                "component": "Input",
+                "props": { "value": { "$": "city" }, "onChange": { "$": "onCityChange" } }
+              }
+            ]
+          },
+          {
+            "$when": "held",
+            "cases": {
+              "true": {
+                "component": "Card",
+                "props": { "title": { "$": "words.totals" } },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": { "gap": 4 },
+                    "children": [
+                      { "component": "DescriptionList", "props": { "items": { "$": "totals" } } },
+                      {
+                        "component": "Button",
+                        "props": {
+                          "variant": "outline",
+                          "tone": "neutral",
+                          "icon": "document",
+                          "label": { "$": "seeInvoices" },
+                          "onClick": { "$": "onSeeInvoices" }
+                        }
+                      },
+                      {
+                        "$when": "locked",
+                        "cases": {
+                          "true": {
+                            "component": "Text",
+                            "props": { "size": "sm", "tone": "secondary" },
+                            "children": [{ "$": "words.locked" }]
+                          },
+                          "false": {
+                            "component": "ConfirmDialog",
+                            "props": {
+                              "trigger": {
+                                "component": "Button",
+                                "props": {
+                                  "variant": "outline",
+                                  "tone": "danger",
+                                  "icon": "delete",
+                                  "label": { "$": "words.delete" }
+                                }
+                              },
+                              "open": { "$": "deleting" },
+                              "onOpenChange": { "$": "onDeletingChange" },
+                              "tone": "danger",
+                              "title": { "$": "deleteTitle" },
+                              "description": { "$": "words.deleteBody" },
+                              "confirmLabel": { "$": "words.delete" },
+                              "cancelLabel": { "$": "words.cancel" },
+                              "onConfirm": { "$": "onDelete" }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
