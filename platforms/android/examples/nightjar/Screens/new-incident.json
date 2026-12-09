@@ -1,0 +1,329 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "NewIncidentScreen",
+  "purpose": "Declare an incident: what is happening, its severity, the environment, the services it touches and what is known so far.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "SelectOption",
+      "SelectOptionGroup",
+      "ErrorSummaryError",
+      "RadioOption",
+      "MultiSelectOption"
+    ],
+    "./rows": [
+      "NewIncidentWords"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "NewIncidentWords"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void",
+      "doc": "Leaves the form without saving."
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Checks the form and, when it holds, saves it."
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]",
+      "doc": "What stops the form, after a submit that failed."
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "nameError",
+      "type": "string | null"
+    },
+    {
+      "name": "onNameChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "severity",
+      "type": "string"
+    },
+    {
+      "name": "severityOptions",
+      "type": "RadioOption[]"
+    },
+    {
+      "name": "severityHelp",
+      "type": "string"
+    },
+    {
+      "name": "onSeverityChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "env",
+      "type": "string | null"
+    },
+    {
+      "name": "envOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onEnvChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "services",
+      "type": "string[]"
+    },
+    {
+      "name": "serviceOptions",
+      "type": "MultiSelectOption[]"
+    },
+    {
+      "name": "servicesError",
+      "type": "string | null"
+    },
+    {
+      "name": "onServicesChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "summary",
+      "type": "string"
+    },
+    {
+      "name": "summaryError",
+      "type": "string | null"
+    },
+    {
+      "name": "onSummaryChange",
+      "type": "(value: string) => void"
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "backLabel": {
+        "$": "words.back"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "actions": [
+        {
+          "component": "Button",
+          "props": {
+            "variant": "outline",
+            "tone": "neutral",
+            "label": {
+              "$": "words.cancel"
+            },
+            "onClick": {
+              "$": "onBack"
+            }
+          }
+        },
+        {
+          "component": "Button",
+          "props": {
+            "variant": "solid",
+            "tone": "danger",
+            "type": "submit",
+            "label": {
+              "$": "words.submit"
+            }
+          }
+        }
+      ]
+    },
+    "children": [
+      {
+        "component": "ErrorSummary",
+        "props": {
+          "title": {
+            "$": "words.errorsTitle"
+          },
+          "errors": {
+            "$": "errors"
+          }
+        }
+      },
+      {
+        "component": "Card",
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.name"
+                  },
+                  "description": {
+                    "$": "words.nameHelp"
+                  },
+                  "error": {
+                    "$": "nameError"
+                  },
+                  "required": true,
+                  "id": "name"
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "name"
+                      },
+                      "onChange": {
+                        "$": "onNameChange"
+                      },
+                      "placeholder": {
+                        "$": "words.namePlaceholder"
+                      },
+                      "maxLength": 140
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.severity"
+                  },
+                  "description": {
+                    "$": "severityHelp"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "RadioGroup",
+                    "props": {
+                      "options": {
+                        "$": "severityOptions"
+                      },
+                      "value": {
+                        "$": "severity"
+                      },
+                      "onChange": {
+                        "$": "onSeverityChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.environment"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "options": {
+                        "$": "envOptions"
+                      },
+                      "value": {
+                        "$": "env"
+                      },
+                      "onChange": {
+                        "$": "onEnvChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.services"
+                  },
+                  "error": {
+                    "$": "servicesError"
+                  },
+                  "required": true,
+                  "id": "services"
+                },
+                "children": [
+                  {
+                    "component": "MultiSelect",
+                    "props": {
+                      "options": {
+                        "$": "serviceOptions"
+                      },
+                      "value": {
+                        "$": "services"
+                      },
+                      "onChange": {
+                        "$": "onServicesChange"
+                      },
+                      "placeholder": {
+                        "$": "words.servicesPlaceholder"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.summary"
+                  },
+                  "description": {
+                    "$": "words.summaryHelp"
+                  },
+                  "error": {
+                    "$": "summaryError"
+                  },
+                  "required": true,
+                  "id": "summary"
+                },
+                "children": [
+                  {
+                    "component": "Textarea",
+                    "props": {
+                      "value": {
+                        "$": "summary"
+                      },
+                      "onChange": {
+                        "$": "onSummaryChange"
+                      },
+                      "placeholder": {
+                        "$": "words.summaryPlaceholder"
+                      },
+                      "rows": 4,
+                      "autosize": true
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

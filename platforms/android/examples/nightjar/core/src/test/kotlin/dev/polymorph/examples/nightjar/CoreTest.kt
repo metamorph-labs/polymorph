@@ -298,3 +298,66 @@ class CoreTest {
         assertEquals(Load.Ready, LoadsStore.status(loads.state.value, "services"))
     }
 }
+
+class ListsTest {
+    private val seed = Seed.bundled()
+    private val now = 1_765_292_400_000L
+    private val history = seed.history(now)
+
+    @Test
+    fun servicesFilterAndPutTheUnhealthyFirst() {
+        val effects = Deploys.effects(history.deploys, now)
+        val health = { service: Service -> Metrics.healthOf(service, Metrics.sampleAt(service, Env.Production, now, effects)) }
+        val all = Lists.services(seed.catalog.services, health, ServiceFilter())
+        assertEquals("rates", all.first().id)
+        assertEquals(listOf("gateway", "scheduler"), Lists.services(seed.catalog.services, health, ServiceFilter(team = "Platform")).map { it.id }.sorted())
+        assertEquals(listOf("rates"), Lists.services(seed.catalog.services, health, ServiceFilter(health = Health.Degraded)).map { it.id })
+        assertEquals(2, Lists.services(seed.catalog.services, health, ServiceFilter(query = "rust")).size)
+    }
+
+    @Test
+    fun deploysPageByFifteenNewestFirst() {
+        val production = Lists.deploys(history.deploys, Env.Production, now, { it }, DeployFilter())
+        assertEquals("labels", production.first().serviceId)
+        assertEquals(15, Lists.page(production, 1).size)
+        assertEquals(Lists.pageCount(production.size), (production.size + 14) / 15)
+        val running = Lists.deploys(history.deploys, Env.Production, now, { it }, DeployFilter(status = DeployStatus.Running))
+        assertEquals(1, running.size)
+    }
+
+    @Test
+    fun incidentsFilterByStateSeverityAndService() {
+        val resolved = Lists.incidents(history.incidents, { it }, IncidentFilter(show = IncidentShow.Resolved))
+        assertEquals(5, resolved.size)
+        assertEquals(0, Lists.incidents(history.incidents, { it }, IncidentFilter(show = IncidentShow.Open)).size)
+        assertEquals(listOf("INC-138"), Lists.incidents(history.incidents, { it }, IncidentFilter(severity = Severity.Sev1)).map { it.id })
+        assertEquals(1, Lists.incidents(history.incidents, { it }, IncidentFilter(query = "webhooks")).size)
+    }
+}
+
+class FormsTest {
+    private val seed = Seed.bundled()
+    private val now = 1_765_292_400_000L
+    private val history = seed.history(now)
+
+    @Test
+    fun aDeployNeedsAServiceAReleaseAndAFreeEnvironment() {
+        assertEquals(setOf("service", "version"), Forms.deployFaults(DeployDraft(), history.deploys, now).keys)
+        val running = Deploys.current(history.deploys, "rates", Env.Production, now)!!
+        val same = Forms.deployFaults(DeployDraft(serviceId = "rates", version = running.version), history.deploys, now)
+        assertEquals(Words.NewDeploy.errorSame(running.version), same["version"])
+        val busy = Forms.deployFaults(DeployDraft(serviceId = "labels", version = "x"), history.deploys, now)
+        assertEquals(Words.NewDeploy.ERROR_BUSY, busy["service"])
+        val bake = Forms.deployFaults(DeployDraft(serviceId = "rates", version = "x", strategy = Strategy.Canary, bakeSeconds = 5), history.deploys, now)
+        assertEquals(setOf("bake"), bake.keys)
+    }
+
+    @Test
+    fun anIncidentAndATokenSayWhatIsMissing() {
+        assertEquals(listOf("name", "services", "summary"), Forms.incidentFaults(IncidentDraft()).keys.toList())
+        assertEquals(emptyMap(), Forms.incidentFaults(IncidentDraft("t", serviceIds = listOf("rates"), summary = "s")))
+        assertEquals(listOf("name"), Forms.tokenFaults(TokenDraft()).keys.toList())
+        assertEquals(listOf("name", "scopes"), Forms.tokenFaults(TokenDraft(scopes = emptyList())).keys.toList())
+        assertEquals(Words.Rule.ERROR_NAME, Forms.ruleFaults(RuleDraft())["name"])
+    }
+}

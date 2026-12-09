@@ -1,0 +1,313 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "DeploysScreen",
+  "purpose": "Every deploy to the chosen environment, newest first, filtered and paged by fifteen, a running one with its progress.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "EmptyStateProps",
+      "SelectOption",
+      "SelectOptionGroup",
+      "FilterResultCount"
+    ],
+    "./rows": [
+      "DeployRow",
+      "DeploysWords"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "No record matches the filters, or none exists."
+    },
+    {
+      "name": "words",
+      "type": "DeploysWords"
+    },
+    {
+      "name": "onStart",
+      "type": "() => void",
+      "doc": "Opens the form that starts a deploy."
+    },
+    {
+      "name": "isFiltered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void",
+      "doc": "Clears the search and every filter."
+    },
+    {
+      "name": "resultCount",
+      "type": "FilterResultCount"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "service",
+      "type": "string | null"
+    },
+    {
+      "name": "serviceOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onServiceChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "status",
+      "type": "string | null"
+    },
+    {
+      "name": "statusOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onStatusChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "deploys",
+      "type": "DeployRow[]",
+      "doc": "The page of deploys, each already written in words."
+    },
+    {
+      "name": "onOpen",
+      "type": "(deployId: string) => void",
+      "doc": "Opens a deploy."
+    },
+    {
+      "name": "page",
+      "type": "number"
+    },
+    {
+      "name": "pageCount",
+      "type": "number"
+    },
+    {
+      "name": "paged",
+      "type": "boolean",
+      "doc": "Whether there is more than one page."
+    },
+    {
+      "name": "onPageChange",
+      "type": "(page: number) => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "icon": "add",
+          "label": {
+            "$": "words.start"
+          },
+          "onClick": {
+            "$": "onStart"
+          }
+        }
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": {
+            "$": "isFiltered"
+          },
+          "onClear": {
+            "$": "onClear"
+          },
+          "resultCount": {
+            "$": "resultCount"
+          },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "aria-label": {
+                "$": "words.search"
+              },
+              "placeholder": {
+                "$": "words.searchPlaceholder"
+              },
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.service"
+              },
+              "options": {
+                "$": "serviceOptions"
+              },
+              "value": {
+                "$": "service"
+              },
+              "onChange": {
+                "$": "onServiceChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.status"
+              },
+              "options": {
+                "$": "statusOptions"
+              },
+              "value": {
+                "$": "status"
+              },
+              "onChange": {
+                "$": "onStatusChange"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "List",
+            "props": {
+              "label": {
+                "$": "words.list"
+              }
+            },
+            "children": [
+              {
+                "$each": "deploys",
+                "as": "row",
+                "key": "id",
+                "element": {
+                  "component": "List.Item",
+                  "props": {
+                    "title": {
+                      "$": "row.title"
+                    },
+                    "description": {
+                      "$": "row.detail"
+                    },
+                    "meta": {
+                      "$": "row.id"
+                    },
+                    "onSelect": {
+                      "$": "onOpen",
+                      "with": [
+                        "row.id"
+                      ]
+                    },
+                    "trailing": {
+                      "component": "Badge",
+                      "props": {
+                        "tone": {
+                          "$": "row.statusTone"
+                        },
+                        "variant": {
+                          "$": "row.statusVariant"
+                        }
+                      },
+                      "children": [
+                        {
+                          "$": "row.status"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "$when": "paged",
+            "cases": {
+              "true": {
+                "component": "Pagination",
+                "props": {
+                  "label": {
+                    "$": "words.pages"
+                  },
+                  "page": {
+                    "$": "page"
+                  },
+                  "pageCount": {
+                    "$": "pageCount"
+                  },
+                  "onPageChange": {
+                    "$": "onPageChange"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

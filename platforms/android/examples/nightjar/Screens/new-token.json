@@ -1,0 +1,235 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "NewTokenScreen",
+  "purpose": "Create an API token: its name, the scopes it may use and when it expires.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "ErrorSummaryError",
+      "RadioOption",
+      "CheckboxGroupOption"
+    ],
+    "./rows": [
+      "NewTokenWords"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "NewTokenWords"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void",
+      "doc": "Leaves the form without saving."
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Checks the form and, when it holds, saves it."
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]",
+      "doc": "What stops the form, after a submit that failed."
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "nameError",
+      "type": "string | null"
+    },
+    {
+      "name": "onNameChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "scopes",
+      "type": "string[]"
+    },
+    {
+      "name": "scopeOptions",
+      "type": "CheckboxGroupOption[]"
+    },
+    {
+      "name": "scopesError",
+      "type": "string | null"
+    },
+    {
+      "name": "onScopesChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "expiry",
+      "type": "string"
+    },
+    {
+      "name": "expiryOptions",
+      "type": "RadioOption[]"
+    },
+    {
+      "name": "onExpiryChange",
+      "type": "(value: string) => void"
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "backLabel": {
+        "$": "words.back"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "actions": [
+        {
+          "component": "Button",
+          "props": {
+            "variant": "outline",
+            "tone": "neutral",
+            "label": {
+              "$": "words.cancel"
+            },
+            "onClick": {
+              "$": "onBack"
+            }
+          }
+        },
+        {
+          "component": "Button",
+          "props": {
+            "variant": "solid",
+            "tone": "accent",
+            "type": "submit",
+            "label": {
+              "$": "words.submit"
+            }
+          }
+        }
+      ]
+    },
+    "children": [
+      {
+        "component": "ErrorSummary",
+        "props": {
+          "title": {
+            "$": "words.errorsTitle"
+          },
+          "errors": {
+            "$": "errors"
+          }
+        }
+      },
+      {
+        "component": "Card",
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.name"
+                  },
+                  "description": {
+                    "$": "words.nameHelp"
+                  },
+                  "error": {
+                    "$": "nameError"
+                  },
+                  "required": true,
+                  "id": "name"
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": {
+                        "$": "name"
+                      },
+                      "onChange": {
+                        "$": "onNameChange"
+                      },
+                      "placeholder": {
+                        "$": "words.namePlaceholder"
+                      },
+                      "maxLength": 80
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.scopes"
+                  },
+                  "error": {
+                    "$": "scopesError"
+                  },
+                  "required": true,
+                  "id": "scopes"
+                },
+                "children": [
+                  {
+                    "component": "CheckboxGroup",
+                    "props": {
+                      "options": {
+                        "$": "scopeOptions"
+                      },
+                      "value": {
+                        "$": "scopes"
+                      },
+                      "onChange": {
+                        "$": "onScopesChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.expiry"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "RadioGroup",
+                    "props": {
+                      "options": {
+                        "$": "expiryOptions"
+                      },
+                      "value": {
+                        "$": "expiry"
+                      },
+                      "onChange": {
+                        "$": "onExpiryChange"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
