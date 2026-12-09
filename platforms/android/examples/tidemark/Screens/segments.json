@@ -4,15 +4,9 @@
   "purpose": "Every segment, how many accounts each holds now, and from each one its rules, its accounts, a trend over it and deleting it after a question.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "EmptyStateProps"
-    ],
-    "./model": [
-      "SegmentRow"
-    ],
-    "./words": [
-      "SegmentsWords"
-    ]
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./model": ["SegmentRow"],
+    "./words": ["SegmentsWords"]
   },
   "inputs": [
     {
@@ -134,9 +128,7 @@
                 },
                 "onSelect": {
                   "$": "onOpen",
-                  "with": [
-                    "row.id"
-                  ]
+                  "with": ["row.id"]
                 },
                 "trailing": {
                   "component": "Menu",

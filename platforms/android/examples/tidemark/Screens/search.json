@@ -4,16 +4,9 @@
   "purpose": "The phone's way to the web's command palette: find a report, a segment, an account or a page by name, or start something new.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "EmptyStateProps"
-    ],
-    "./model": [
-      "SearchGroup"
-    ],
-    "./words": [
-      "CommandWords",
-      "PhoneWords"
-    ]
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./model": ["SearchGroup"],
+    "./words": ["CommandWords", "PhoneWords"]
   },
   "inputs": [
     {
@@ -151,9 +144,7 @@
                           },
                           "onSelect": {
                             "$": "onOpen",
-                            "with": [
-                              "hit.id"
-                            ]
+                            "with": ["hit.id"]
                           }
                         }
                       }

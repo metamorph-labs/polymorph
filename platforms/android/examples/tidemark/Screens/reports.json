@@ -14,12 +14,8 @@
       "FilterResultCount",
       "FilterBarMessages"
     ],
-    "./model": [
-      "ReportRow"
-    ],
-    "./words": [
-      "LibraryWords"
-    ]
+    "./model": ["ReportRow"],
+    "./words": ["LibraryWords"]
   },
   "inputs": [
     {
@@ -395,9 +391,7 @@
                     },
                     "onSelect": {
                       "$": "onOpen",
-                      "with": [
-                        "row.id"
-                      ]
+                      "with": ["row.id"]
                     },
                     "leading": {
                       "$when": "row.pinned",

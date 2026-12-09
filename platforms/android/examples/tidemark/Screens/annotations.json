@@ -12,12 +12,8 @@
       "FilterBarMessages",
       "IconName"
     ],
-    "./model": [
-      "AnnotationRow"
-    ],
-    "./words": [
-      "AnnotationsWords"
-    ]
+    "./model": ["AnnotationRow"],
+    "./words": ["AnnotationsWords"]
   },
   "inputs": [
     {
@@ -199,9 +195,7 @@
                 },
                 "onSelect": {
                   "$": "onEdit",
-                  "with": [
-                    "row.id"
-                  ]
+                  "with": ["row.id"]
                 },
                 "leading": {
                   "component": "Icon",

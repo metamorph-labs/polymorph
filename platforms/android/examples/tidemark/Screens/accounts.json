@@ -11,12 +11,8 @@
       "FilterResultCount",
       "FilterBarMessages"
     ],
-    "./model": [
-      "AccountRow"
-    ],
-    "./words": [
-      "AccountsWords"
-    ]
+    "./model": ["AccountRow"],
+    "./words": ["AccountsWords"]
   },
   "inputs": [
     {
@@ -336,9 +332,7 @@
                     },
                     "onSelect": {
                       "$": "onOpen",
-                      "with": [
-                        "row.id"
-                      ]
+                      "with": ["row.id"]
                     }
                   }
                 }
