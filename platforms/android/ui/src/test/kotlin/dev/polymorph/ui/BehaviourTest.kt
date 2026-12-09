@@ -3349,6 +3349,28 @@ class BehaviourTest {
         }
     }
 
+    /**
+     * A brand wider than the room beside the rail's collapse toggle takes a line of its own in
+     * the rail's head, the toggle under it, so it is drawn whole, where it used to be cut to the
+     * room ("PLUMBLINE" read "PLUN").
+     */
+    @Test
+    fun aRailsWideBrandIsDrawnWhole() = runDesktopComposeUiTest(TABLET_WIDTH, PHONE_HEIGHT) {
+        setContent {
+            Scene {
+                PMAppShell(
+                    brand = { Box(Modifier.width(150.dp).height(24.dp).testTag("brand")) },
+                    sidebar = { PMAppShellNavItem(icon = PMIconRole.Inbox, label = "Inbox", onSelect = {}) },
+                ) { Text("Every ticket") }
+            }
+        }
+        waitForIdle()
+        val brand = onNode(hasTestTag("brand"), useUnmergedTree = true).fetchSemanticsNode()
+        assertEquals(150f, brand.size.width / density.density, 0.5f, "the brand is cut to ${brand.size.width / density.density}dp")
+        val toggle = onNode(hasContentDescription("Collapse sidebar")).fetchSemanticsNode().boundsInRoot
+        assertTrue(toggle.top >= brand.boundsInRoot.bottom, "the toggle at $toggle overlaps the brand at ${brand.boundsInRoot}")
+    }
+
     /** A shell without a banner draws no row for one. */
     @Test
     fun aShellWithoutABannerDrawsNoRegionForOne() = runDesktopComposeUiTest(PHONE_WIDTH, PHONE_HEIGHT) {
