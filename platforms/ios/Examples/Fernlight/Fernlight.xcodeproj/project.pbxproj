@@ -1,0 +1,355 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+		F3E100000000000000000001 /* PolymorphUI in Frameworks */ = {isa = PBXBuildFile; productRef = F3E100000000000000000002 /* PolymorphUI */; };
+		F3E100000000000000000003 /* PolymorphTokens in Frameworks */ = {isa = PBXBuildFile; productRef = F3E100000000000000000004 /* PolymorphTokens */; };
+
+		F3E100000000000000000005 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F3E100000000000000000006 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F3E100000000000000000007;
+			remoteInfo = Fernlight;
+		};
+
+		F3E100000000000000000008 /* Fernlight.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Fernlight.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F3E100000000000000000009 /* FernlightUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = FernlightUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+
+		F3E10000000000000000000A /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		F3E10000000000000000000B /* Sources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		F3E10000000000000000000C /* Resources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		F3E10000000000000000000D /* UITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+
+		F3E10000000000000000000E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F3E100000000000000000001 /* PolymorphUI in Frameworks */,
+				F3E100000000000000000003 /* PolymorphTokens in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F3E10000000000000000000F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		F3E100000000000000000010 = {
+			isa = PBXGroup;
+			children = (
+				F3E10000000000000000000A /* App */,
+				F3E10000000000000000000B /* Sources */,
+				F3E10000000000000000000C /* Resources */,
+				F3E10000000000000000000D /* UITests */,
+				F3E100000000000000000011 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F3E100000000000000000011 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F3E100000000000000000008 /* Fernlight.app */,
+				F3E100000000000000000009 /* FernlightUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+
+		F3E100000000000000000007 /* Fernlight */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F3E100000000000000000012;
+			buildPhases = (
+				F3E100000000000000000013 /* Sources */,
+				F3E10000000000000000000E /* Frameworks */,
+				F3E100000000000000000014 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F3E100000000000000000024 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F3E10000000000000000000A /* App */,
+				F3E10000000000000000000B /* Sources */,
+				F3E10000000000000000000C /* Resources */,
+			);
+			name = Fernlight;
+			packageProductDependencies = (
+				F3E100000000000000000002 /* PolymorphUI */,
+				F3E100000000000000000004 /* PolymorphTokens */,
+			);
+			productName = Fernlight;
+			productReference = F3E100000000000000000008 /* Fernlight.app */;
+			productType = "com.apple.product-type.application";
+		};
+		F3E100000000000000000015 /* FernlightUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F3E100000000000000000016;
+			buildPhases = (
+				F3E100000000000000000017 /* Sources */,
+				F3E10000000000000000000F /* Frameworks */,
+				F3E100000000000000000018 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F3E100000000000000000019 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F3E10000000000000000000D /* UITests */,
+			);
+			name = FernlightUITests;
+			productName = FernlightUITests;
+			productReference = F3E100000000000000000009 /* FernlightUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+
+		F3E100000000000000000006 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2650;
+				TargetAttributes = {
+					F3E100000000000000000015 = {
+						TestTargetID = F3E100000000000000000007;
+					};
+				};
+			};
+			buildConfigurationList = F3E10000000000000000001A;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = F3E100000000000000000010;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F3E10000000000000000001B /* XCLocalSwiftPackageReference "../.." */,
+				F3E100000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F3E100000000000000000011 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F3E100000000000000000007 /* Fernlight */,
+				F3E100000000000000000015 /* FernlightUITests */,
+			);
+		};
+
+		F3E100000000000000000014 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F3E100000000000000000013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F3E100000000000000000018 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F3E100000000000000000017 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		F3E100000000000000000019 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F3E100000000000000000007 /* Fernlight */;
+			targetProxy = F3E100000000000000000005 /* PBXContainerItemProxy */;
+		};
+		F3E100000000000000000024 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = F3E100000000000000000023 /* plugin:PolymorphLint */;
+		};
+
+		F3E10000000000000000001C /* project:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				ENABLE_TESTABILITY = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+			};
+			name = Debug;
+		};
+		F3E10000000000000000001D /* project:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		F3E10000000000000000001E /* app:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Fernlight;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Fernlight records a take with the microphone when you press record. The recording stays on this phone.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.fernlight;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		F3E10000000000000000001F /* app:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Fernlight;
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Fernlight records a take with the microphone when you press record. The recording stays on this phone.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.fernlight;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		F3E100000000000000000020 /* uit:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.fernlight.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Fernlight;
+			};
+			name = Debug;
+		};
+		F3E100000000000000000021 /* uit:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.fernlight.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Fernlight;
+			};
+			name = Release;
+		};
+
+		F3E10000000000000000001A /* Build configuration list for PBXProject "Fernlight" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F3E10000000000000000001C /* Debug */,
+				F3E10000000000000000001D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F3E100000000000000000012 /* Build configuration list for PBXNativeTarget "Fernlight" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F3E10000000000000000001E /* Debug */,
+				F3E10000000000000000001F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F3E100000000000000000016 /* Build configuration list for PBXNativeTarget "FernlightUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F3E100000000000000000020 /* Debug */,
+				F3E100000000000000000021 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		F3E10000000000000000001B /* XCLocalSwiftPackageReference "../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+		F3E100000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Lint;
+		};
+
+		F3E100000000000000000002 /* PolymorphUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F3E10000000000000000001B /* XCLocalSwiftPackageReference "../.." */;
+			productName = PolymorphUI;
+		};
+		F3E100000000000000000004 /* PolymorphTokens */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F3E10000000000000000001B /* XCLocalSwiftPackageReference "../.." */;
+			productName = PolymorphTokens;
+		};
+		F3E100000000000000000023 /* plugin:PolymorphLint */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F3E100000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */;
+			productName = "plugin:PolymorphLint";
+		};
+	};
+	rootObject = F3E100000000000000000006 /* Project object */;
+}

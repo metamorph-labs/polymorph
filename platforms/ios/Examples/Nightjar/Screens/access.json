@@ -1,0 +1,170 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "AccessView",
+  "purpose": "The API tokens: who made each and what it can do, and how to set up the command line.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./Words": ["AccessWords"],
+    "./AccessStore": ["TokenRow"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "AccessWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "tokens",
+      "type": "TokenRow[]"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "onCreate",
+      "type": "() => void"
+    },
+    {
+      "name": "setup",
+      "type": "string",
+      "doc": "The commands that install the CLI and sign in."
+    },
+    {
+      "name": "copied",
+      "type": "string"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the screen again after it failed."
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "icon": "add",
+          "label": {
+            "$": "words.create"
+          },
+          "onClick": {
+            "$": "onCreate"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "List",
+            "props": {
+              "label": {
+                "$": "words.list"
+              }
+            },
+            "children": [
+              {
+                "$each": "tokens",
+                "as": "token",
+                "key": "id",
+                "element": {
+                  "component": "List.Item",
+                  "props": {
+                    "title": {
+                      "$": "token.title"
+                    },
+                    "description": {
+                      "$": "token.line"
+                    },
+                    "meta": {
+                      "$": "token.meta"
+                    },
+                    "onSelect": {
+                      "$": "onOpen",
+                      "with": ["token.id"]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Card",
+            "props": {
+              "title": {
+                "$": "words.cliTitle"
+              }
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "gap": 3
+                },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": {
+                      "tone": "secondary"
+                    },
+                    "children": [
+                      {
+                        "$": "words.cliBody"
+                      }
+                    ]
+                  },
+                  {
+                    "component": "CodeBlock",
+                    "props": {
+                      "label": {
+                        "$": "words.cliLabel"
+                      },
+                      "copyLabel": {
+                        "$": "words.cliLabel"
+                      },
+                      "copiedLabel": {
+                        "$": "copied"
+                      }
+                    },
+                    "children": [
+                      {
+                        "$": "setup"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -79,7 +79,7 @@ object PMSearchPage : PMSearchPageRendering {
                     props.filters?.let { filters -> PMInline(gap = PMSpaceStep.S3, wrap = true) { filters() } }
                 }
             }
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(space.s6)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(pmPageGutter)) {
                 when (status) {
                     PMLoadStatus.Ready -> props.children?.invoke()
                     // The last results stay while a search runs; with none, the rows every

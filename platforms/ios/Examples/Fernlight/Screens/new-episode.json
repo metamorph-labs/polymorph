@@ -1,0 +1,198 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "NewEpisodeView",
+  "purpose": "Starts an episode of Tideline Postcards: its title and number, a summary, who is on it and its cover. Everything else waits until there is something to hear.",
+  "platform": "ios",
+  "types": {
+    "./new-episode": ["NewEpisodeErrors"],
+    "@polymorph/react-ui": ["ComboboxOption", "ErrorSummaryError"]
+  },
+  "inputs": [
+    { "name": "title", "type": "string" },
+    { "name": "onTitleChange", "type": "(value: string) => void" },
+    { "name": "number", "type": "number | null" },
+    { "name": "onNumberChange", "type": "(value: number | null) => void" },
+    { "name": "summary", "type": "string" },
+    { "name": "onSummaryChange", "type": "(value: string) => void" },
+    { "name": "host", "type": "string | null", "doc": "The host, one of the team, by id." },
+    { "name": "hostOptions", "type": "ComboboxOption[]" },
+    { "name": "onHostChange", "type": "(value: string | null) => void" },
+    { "name": "guests", "type": "string[]", "doc": "Guests by name; anyone may be named." },
+    { "name": "onGuestsChange", "type": "(value: string[]) => void" },
+    { "name": "cover", "type": "string | null", "doc": "A picture of the library, by id." },
+    { "name": "coverOptions", "type": "ComboboxOption[]" },
+    { "name": "onCoverChange", "type": "(value: string | null) => void" },
+    {
+      "name": "errors",
+      "type": "NewEpisodeErrors",
+      "doc": "Each field's fault after a refused start."
+    },
+    { "name": "summaryErrors", "type": "ErrorSummaryError[]" },
+    { "name": "refused", "type": "boolean", "doc": "Whether the last start was refused." },
+    { "name": "onSubmit", "type": "() => void", "doc": "Starts the episode as a draft." },
+    { "name": "onCancel", "type": "() => void" }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": "New episode",
+      "description": "Start with a title. Everything else can wait until there is something to hear.",
+      "onSubmit": { "$": "onSubmit" },
+      "actions": {
+        "component": "Inline",
+        "props": { "gap": 3, "wrap": true },
+        "children": [
+          {
+            "component": "Button",
+            "props": { "type": "submit", "icon": "add", "label": "Start the episode" }
+          },
+          {
+            "component": "Button",
+            "props": {
+              "variant": "ghost",
+              "tone": "neutral",
+              "label": "Cancel",
+              "onClick": { "$": "onCancel" }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 5 },
+        "children": [
+          {
+            "$when": "refused",
+            "cases": {
+              "true": {
+                "component": "ErrorSummary",
+                "props": {
+                  "title": "The episode cannot be started yet",
+                  "errors": { "$": "summaryErrors" }
+                }
+              }
+            }
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "id": "title",
+              "label": "Title",
+              "required": true,
+              "error": { "$": "errors.title" }
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "placeholder": "Where is this postcard from?",
+                  "value": { "$": "title" },
+                  "onChange": { "$": "onTitleChange" }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "id": "number",
+              "label": "Episode number",
+              "error": { "$": "errors.number" }
+            },
+            "children": [
+              {
+                "component": "NumberInput",
+                "props": {
+                  "min": 1,
+                  "step": 1,
+                  "value": { "$": "number" },
+                  "onChange": { "$": "onNumberChange" }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "id": "summary",
+              "label": "Summary",
+              "description": "One sentence a listener reads before pressing play."
+            },
+            "children": [
+              {
+                "component": "Textarea",
+                "props": {
+                  "rows": 3,
+                  "value": { "$": "summary" },
+                  "onChange": { "$": "onSummaryChange" }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "id": "host",
+              "label": "Host",
+              "required": true,
+              "error": { "$": "errors.host" }
+            },
+            "children": [
+              {
+                "component": "Combobox",
+                "props": {
+                  "placeholder": "Pick a host",
+                  "emptyMessage": "Nobody on the team has that name.",
+                  "options": { "$": "hostOptions" },
+                  "value": { "$": "host" },
+                  "onChange": { "$": "onHostChange" }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "id": "guests",
+              "label": "Guests",
+              "description": "Press Return after each name."
+            },
+            "children": [
+              {
+                "component": "TagInput",
+                "props": {
+                  "placeholder": "Add a guest",
+                  "value": { "$": "guests" },
+                  "onChange": { "$": "onGuestsChange" }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "id": "cover",
+              "label": "Cover picture",
+              "description": "Any picture from the library. You can change it later."
+            },
+            "children": [
+              {
+                "component": "Combobox",
+                "props": {
+                  "placeholder": "No cover yet",
+                  "emptyMessage": "No picture has that name.",
+                  "clearable": true,
+                  "options": { "$": "coverOptions" },
+                  "value": { "$": "cover" },
+                  "onChange": { "$": "onCoverChange" }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

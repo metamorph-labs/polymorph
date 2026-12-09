@@ -1,0 +1,195 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "MoreScreen",
+  "purpose": "Everything the bar has no room for: Cycles, Team, Settings and the saved views.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./rows": ["MoreRow"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "placesLabel",
+      "type": "string"
+    },
+    {
+      "name": "places",
+      "type": "MoreRow[]",
+      "doc": "Cycles, Team and Settings, each with what it holds."
+    },
+    {
+      "name": "onPlace",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "viewsTitle",
+      "type": "string"
+    },
+    {
+      "name": "views",
+      "type": "MoreRow[]",
+      "doc": "The saved views, each with what it filters."
+    },
+    {
+      "name": "hasViews",
+      "type": "boolean"
+    },
+    {
+      "name": "noViews",
+      "type": "string"
+    },
+    {
+      "name": "onView",
+      "type": "(id: string) => void",
+      "doc": "Opens Issues with the view's filters and sort."
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "body": "bare"
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 6
+        },
+        "children": [
+          {
+            "component": "List",
+            "props": {
+              "label": {
+                "$": "placesLabel"
+              }
+            },
+            "children": [
+              {
+                "$each": "places",
+                "as": "row",
+                "key": "id",
+                "element": {
+                  "component": "List.Item",
+                  "props": {
+                    "title": {
+                      "$": "row.title"
+                    },
+                    "description": {
+                      "$": "row.detail"
+                    },
+                    "onSelect": {
+                      "$": "onPlace",
+                      "with": ["row.id"]
+                    },
+                    "leading": {
+                      "component": "Icon",
+                      "props": {
+                        "name": {
+                          "$": "row.icon"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 3
+            },
+            "children": [
+              {
+                "component": "Heading",
+                "props": {
+                  "level": 2
+                },
+                "children": [
+                  {
+                    "$": "viewsTitle"
+                  }
+                ]
+              },
+              {
+                "$when": "hasViews",
+                "cases": {
+                  "true": {
+                    "component": "List",
+                    "props": {
+                      "label": {
+                        "$": "viewsTitle"
+                      }
+                    },
+                    "children": [
+                      {
+                        "$each": "views",
+                        "as": "row",
+                        "key": "id",
+                        "element": {
+                          "component": "List.Item",
+                          "props": {
+                            "title": {
+                              "$": "row.title"
+                            },
+                            "description": {
+                              "$": "row.detail"
+                            },
+                            "onSelect": {
+                              "$": "onView",
+                              "with": ["row.id"]
+                            },
+                            "leading": {
+                              "component": "Icon",
+                              "props": {
+                                "name": {
+                                  "$": "row.icon"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "false": {
+                    "component": "Text",
+                    "props": {
+                      "tone": "secondary"
+                    },
+                    "children": [
+                      {
+                        "$": "noViews"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

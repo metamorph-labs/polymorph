@@ -68,6 +68,7 @@ public struct PMLightbox: PMLightboxRendering {
           #if os(iOS)
             .fullScreenCover(isPresented: binding) {
               PMLightboxCover(props: props, index: index, travel: travel) { setOpen(false) }
+                .pmToastLayer()
                 .presentationBackground(.clear)
             }
             // The panel fades itself in; the cover's own rise is not drawn.
@@ -75,6 +76,7 @@ public struct PMLightbox: PMLightboxRendering {
           #else
             .sheet(isPresented: binding) {
               PMLightboxCover(props: props, index: index, travel: travel) { setOpen(false) }
+                .pmToastLayer()
             }
           #endif
       }

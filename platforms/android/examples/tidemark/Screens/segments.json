@@ -1,0 +1,186 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SegmentsScreen",
+  "purpose": "Every segment, how many accounts each holds now, and from each one its rules, its accounts, a trend over it and deleting it after a question.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./model": ["SegmentRow"],
+    "./words": ["SegmentsWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "SegmentsWords",
+      "doc": "The screen's words, from `Words.Segments`."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "onNew",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "No segments yet, with the way to make one."
+    },
+    {
+      "name": "rows",
+      "type": "SegmentRow[]"
+    },
+    {
+      "name": "onOpen",
+      "type": "(segmentId: string) => void"
+    },
+    {
+      "name": "deleteOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onDeleteOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "deleteTitle",
+      "type": "string"
+    },
+    {
+      "name": "deleteBody",
+      "type": "string",
+      "doc": "Whether saved reports use it, and what they count once it is gone."
+    },
+    {
+      "name": "onDelete",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.TITLE"
+      },
+      "description": {
+        "$": "words.DESCRIPTION"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "label": {
+            "$": "words.NEW"
+          },
+          "icon": "add",
+          "size": "sm",
+          "onClick": {
+            "$": "onNew"
+          }
+        }
+      },
+      "body": "bare"
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "words.TABLE"
+          }
+        },
+        "children": [
+          {
+            "$each": "rows",
+            "as": "row",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "row.name"
+                },
+                "description": {
+                  "$": "row.detail"
+                },
+                "meta": {
+                  "$": "row.size"
+                },
+                "onSelect": {
+                  "$": "onOpen",
+                  "with": ["row.id"]
+                },
+                "trailing": {
+                  "component": "Menu",
+                  "props": {
+                    "items": {
+                      "$": "row.menu"
+                    },
+                    "align": "end",
+                    "trigger": {
+                      "component": "Button",
+                      "props": {
+                        "label": {
+                          "$": "row.menuLabel"
+                        },
+                        "icon": "overflow",
+                        "iconOnly": true,
+                        "variant": "ghost",
+                        "tone": "neutral",
+                        "size": "sm"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": {
+            "$": "deleteOpen"
+          },
+          "onOpenChange": {
+            "$": "onDeleteOpenChange"
+          },
+          "tone": "danger",
+          "title": {
+            "$": "deleteTitle"
+          },
+          "description": {
+            "$": "deleteBody"
+          },
+          "confirmLabel": {
+            "$": "words.DELETE_CONFIRM"
+          },
+          "onConfirm": {
+            "$": "onDelete"
+          }
+        }
+      }
+    ]
+  }
+}

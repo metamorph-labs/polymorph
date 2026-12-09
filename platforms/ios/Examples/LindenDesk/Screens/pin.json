@@ -1,0 +1,128 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "PinView",
+  "purpose": "Changing the desk PIN, a sheet over Settings: the current PIN, the new one and the new one again, each refused at its field.",
+  "platform": "ios",
+  "types": {
+    "./words": ["PinWords"]
+  },
+  "inputs": [
+    { "name": "words", "type": "PinWords", "doc": "The sheet's words." },
+    {
+      "name": "hint",
+      "type": "string | null",
+      "doc": "The PIN every account starts with, while the person still holds it."
+    },
+    { "name": "current", "type": "string" },
+    { "name": "onCurrentChange", "type": "(value: string) => void" },
+    { "name": "currentError", "type": "string | null" },
+    { "name": "next", "type": "string" },
+    { "name": "onNextChange", "type": "(value: string) => void" },
+    { "name": "nextError", "type": "string | null" },
+    { "name": "again", "type": "string" },
+    { "name": "onAgainChange", "type": "(value: string) => void" },
+    { "name": "againError", "type": "string | null" },
+    { "name": "onCancel", "type": "() => void" },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Changes the PIN, or shows what each field refuses."
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": { "$": "words.title" },
+      "description": { "$": "hint" },
+      "onSubmit": { "$": "onSubmit" },
+      "actions": [
+        {
+          "component": "Button",
+          "props": {
+            "variant": "ghost",
+            "tone": "neutral",
+            "label": { "$": "words.cancel" },
+            "onClick": { "$": "onCancel" }
+          }
+        },
+        {
+          "component": "Button",
+          "props": { "type": "submit", "icon": "key", "label": { "$": "words.save" } }
+        }
+      ]
+    },
+    "children": [
+      {
+        "component": "Card",
+        "children": [
+          {
+            "component": "Stack",
+            "props": { "gap": 5 },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": { "$": "words.current" },
+                  "required": true,
+                  "error": { "$": "currentError" },
+                  "id": "current"
+                },
+                "children": [
+                  {
+                    "component": "PasswordInput",
+                    "props": {
+                      "toggleLabel": { "$": "words.show" },
+                      "autoComplete": "current-password",
+                      "value": { "$": "current" },
+                      "onChange": { "$": "onCurrentChange" }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": { "$": "words.next" },
+                  "required": true,
+                  "error": { "$": "nextError" },
+                  "id": "next"
+                },
+                "children": [
+                  {
+                    "component": "PasswordInput",
+                    "props": {
+                      "toggleLabel": { "$": "words.show" },
+                      "autoComplete": "new-password",
+                      "value": { "$": "next" },
+                      "onChange": { "$": "onNextChange" }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": { "$": "words.again" },
+                  "required": true,
+                  "error": { "$": "againError" },
+                  "id": "again"
+                },
+                "children": [
+                  {
+                    "component": "PasswordInput",
+                    "props": {
+                      "toggleLabel": { "$": "words.show" },
+                      "autoComplete": "new-password",
+                      "value": { "$": "again" },
+                      "onChange": { "$": "onAgainChange" }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

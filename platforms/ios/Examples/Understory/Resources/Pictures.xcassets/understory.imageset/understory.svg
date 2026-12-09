@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" role="img" aria-label="A drawing of tall trunks with ferns and three sheets of paper on the forest floor between them.">
+  <rect width="800" height="600" fill="#E9F0F7"/>
+  <rect y="430" width="800" height="170" fill="#D5E2EF"/>
+  <g fill="#C3D4E6">
+    <rect x="70" y="0" width="54" height="470" rx="8"/>
+    <rect x="250" y="0" width="38" height="450" rx="8"/>
+    <rect x="520" y="0" width="46" height="460" rx="8"/>
+    <rect x="690" y="0" width="60" height="480" rx="8"/>
+  </g>
+  <g fill="#AFC5DC">
+    <rect x="160" y="0" width="30" height="440" rx="6"/>
+    <rect x="400" y="0" width="26" height="436" rx="6"/>
+    <rect x="620" y="0" width="28" height="442" rx="6"/>
+  </g>
+  <g transform="rotate(-7 300 380)">
+    <rect x="212" y="270" width="176" height="228" rx="10" fill="#B8CCE1"/>
+    <rect x="204" y="262" width="176" height="228" rx="10" fill="#FFFFFF" stroke="#5B7FA6" stroke-width="3"/>
+    <path d="M228 300h92" stroke="#2F5F94" stroke-width="9" stroke-linecap="round"/>
+    <g stroke="#A9BED5" stroke-width="6" stroke-linecap="round">
+      <path d="M228 336h128"/><path d="M228 358h116"/><path d="M228 380h124"/><path d="M228 402h70"/>
+    </g>
+    <rect x="228" y="424" width="128" height="40" rx="6" fill="#DCE8F5"/>
+    <path d="M240 452l22-14 20 8 26-18 36 12" fill="none" stroke="#2F6FD0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g transform="rotate(5 520 400)">
+    <rect x="448" y="300" width="164" height="204" rx="10" fill="#B8CCE1"/>
+    <rect x="440" y="292" width="164" height="204" rx="10" fill="#FFFFFF" stroke="#5B7FA6" stroke-width="3"/>
+    <g stroke="#A9BED5" stroke-width="6" stroke-linecap="round">
+      <path d="M464 326h112"/><path d="M464 348h96"/>
+    </g>
+    <rect x="464" y="370" width="52" height="16" rx="8" fill="#2F6FD0"/>
+    <g stroke="#A9BED5" stroke-width="6" stroke-linecap="round">
+      <path d="M528 378h44"/><path d="M464 408h108"/><path d="M464 430h84"/>
+    </g>
+    <rect x="464" y="452" width="34" height="16" rx="8" fill="#DCE8F5" stroke="#5B7FA6" stroke-width="2"/>
+  </g>
+  <g fill="none" stroke="#2E8B6A" stroke-width="5" stroke-linecap="round">
+    <path d="M96 560c10-70 40-120 96-150"/>
+    <path d="M110 500l-26-14M124 470l-24-18M142 444l-20-22M162 424l-14-24M120 508l30 2M136 478l30-2M154 452l28-8"/>
+    <path d="M690 566c-6-74-34-128-92-162"/>
+    <path d="M680 504l26-12M668 472l26-16M650 444l22-20M628 422l16-24M672 512l-30 0M656 482l-30-4M638 454l-28-8"/>
+    <path d="M400 580c0-48 10-84 34-112"/>
+    <path d="M404 540l-22-10M410 510l-20-14M420 486l-16-18M410 546l24-4M418 516l24-8"/>
+  </g>
+  <g fill="#2E8B6A">
+    <circle cx="192" cy="410" r="5"/><circle cx="598" cy="404" r="5"/><circle cx="434" cy="468" r="4"/>
+  </g>
+</svg>

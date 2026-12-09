@@ -14,7 +14,6 @@ package dev.polymorph.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -73,11 +72,15 @@ object PMEmptyState : PMEmptyStateRendering {
                 )
             }
             if (props.action != null || props.secondaryAction != null) {
-                Row(
+                // The web's `<Inline gap={3} wrap justify="center">`: two actions that do not
+                // fit side by side take a line each, centred.
+                PMRowLayout(
+                    gap = space.s3,
+                    align = PMCrossAlign.Center,
+                    justify = PMMainJustify.Center,
+                    wrap = true,
                     // One space step beyond the gap, to set the actions apart from the text.
                     modifier = Modifier.padding(top = space.s2),
-                    horizontalArrangement = Arrangement.spacedBy(space.s3),
-                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     props.action?.invoke()
                     props.secondaryAction?.invoke()

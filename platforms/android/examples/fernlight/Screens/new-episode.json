@@ -1,0 +1,267 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "NewEpisodeScreen",
+  "purpose": "Starts an episode of Tideline Postcards as a draft: its title, number, summary, host and guests.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["ComboboxOption"],
+    "./rows": ["NewEpisodeWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "NewEpisodeWords"
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "titleError",
+      "type": "string | null"
+    },
+    {
+      "name": "onTitleChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "number",
+      "type": "number | null"
+    },
+    {
+      "name": "numberError",
+      "type": "string | null"
+    },
+    {
+      "name": "onNumberChange",
+      "type": "(value: number | null) => void"
+    },
+    {
+      "name": "summary",
+      "type": "string"
+    },
+    {
+      "name": "onSummaryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "hostOptions",
+      "type": "ComboboxOption[]",
+      "doc": "The team, each a host."
+    },
+    {
+      "name": "host",
+      "type": "string | null"
+    },
+    {
+      "name": "hostError",
+      "type": "string | null"
+    },
+    {
+      "name": "onHostChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "guests",
+      "type": "string[]"
+    },
+    {
+      "name": "onGuestsChange",
+      "type": "(value: string[]) => void"
+    },
+    {
+      "name": "removeGuestLabel",
+      "type": "(guest: string) => string"
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Starts the episode when every field is lawful, and opens it."
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "backLabel": {
+        "$": "backLabel"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "type": "submit",
+          "label": {
+            "$": "words.submit"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "words.name"
+          },
+          "error": {
+            "$": "titleError"
+          },
+          "required": true
+        },
+        "children": [
+          {
+            "component": "Input",
+            "props": {
+              "value": {
+                "$": "title"
+              },
+              "onChange": {
+                "$": "onTitleChange"
+              },
+              "placeholder": {
+                "$": "words.namePlaceholder"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "words.number"
+          },
+          "error": {
+            "$": "numberError"
+          },
+          "required": true
+        },
+        "children": [
+          {
+            "component": "NumberInput",
+            "props": {
+              "value": {
+                "$": "number"
+              },
+              "onChange": {
+                "$": "onNumberChange"
+              },
+              "min": 1,
+              "step": 1
+            }
+          }
+        ]
+      },
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "words.summary"
+          },
+          "description": {
+            "$": "words.summaryHelp"
+          }
+        },
+        "children": [
+          {
+            "component": "Textarea",
+            "props": {
+              "value": {
+                "$": "summary"
+              },
+              "onChange": {
+                "$": "onSummaryChange"
+              },
+              "rows": 3
+            }
+          }
+        ]
+      },
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "words.host"
+          },
+          "error": {
+            "$": "hostError"
+          },
+          "required": true
+        },
+        "children": [
+          {
+            "component": "Combobox",
+            "props": {
+              "options": {
+                "$": "hostOptions"
+              },
+              "value": {
+                "$": "host"
+              },
+              "onChange": {
+                "$": "onHostChange"
+              },
+              "placeholder": {
+                "$": "words.hostPlaceholder"
+              },
+              "emptyMessage": {
+                "$": "words.hostEmpty"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "words.guests"
+          },
+          "description": {
+            "$": "words.guestsHelp"
+          }
+        },
+        "children": [
+          {
+            "component": "TagInput",
+            "props": {
+              "value": {
+                "$": "guests"
+              },
+              "onChange": {
+                "$": "onGuestsChange"
+              },
+              "placeholder": {
+                "$": "words.guestPlaceholder"
+              },
+              "removeLabel": {
+                "$": "removeGuestLabel"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

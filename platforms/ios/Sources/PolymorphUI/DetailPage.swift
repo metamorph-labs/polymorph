@@ -105,29 +105,35 @@ public struct PMDetailPage: PMDetailPageRendering {
     if let actions = props.actions {
       ViewThatFits(in: .horizontal) {
         HStack(alignment: .top, spacing: space.s6) {
-          identity.fixedSize(horizontal: true, vertical: false)
+          identity(wraps: false).fixedSize(horizontal: true, vertical: false)
           Spacer(minLength: 0)
           actionRow(actions, wrap: false)
         }
         VStack(alignment: .leading, spacing: space.s4) {
-          identity
+          identity(wraps: true)
           actionRow(actions, wrap: true)
         }
       }
     } else {
-      identity
+      identity(wraps: true)
     }
   }
 
-  /// The title and the meta row under it.
-  private var identity: some View {
+  /// The title and the meta row under it. A title that `wraps` keeps its
+  /// words whole: it stops growing before a word would break (`PMWholeWords`).
+  private func identity(wraps: Bool) -> some View {
     let space = theme.defaultDensity.space
+    let title = Text(props.title)
+      .pmTextStyle(theme.text.text2xl)
+      .foregroundStyle(theme.colors.textPrimary.color)
+      .accessibilityAddTraits(.isHeader)
+      .accessibilityHeading(.h1)
     return VStack(alignment: .leading, spacing: space.s2) {
-      Text(props.title)
-        .pmTextStyle(theme.text.text2xl)
-        .foregroundStyle(theme.colors.textPrimary.color)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityHeading(.h1)
+      if wraps {
+        PMWholeWords(text: props.title, style: theme.text.text2xl) { title }
+      } else {
+        title
+      }
       if let meta = props.meta {
         PMInline(props: PMInlineProps(gap: .s3, align: .center, wrap: true, children: meta))
           .pmTextStyle(theme.text.sm)

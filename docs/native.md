@@ -423,7 +423,10 @@ for each way its props are written, which takes them as arguments:
 - each content slot is a view builder, and `children` is the trailing one:
   `PMStack(gap: .s4) { PMText("Two replies") }`, `PMSettingsRow(label: "Digest") { PMSwitch(…) }`;
 - a slot the props hold as optional defaults to an empty builder, which hands the member `nil`,
-  and a member whose `children` are optional has a second initialiser without them;
+  as does a builder that draws nothing, such as `detail: { if let ticket { … } }` while `ticket`
+  is `nil` or a `ForEach` over an empty list; optional `children` are read the same way, so
+  `PMChatThread(label:empty:) { ForEach(turns) { … } }` draws its `empty` slot while there are no
+  turns, and a member whose `children` are optional has a second initialiser without them;
 - Text, Alert, Banner and Collapsible, whose content the web draws in their own text recipe when it
   is bare words, also take their words as a string: `PMText("Drafts are kept", tone: .secondary)`,
   drawn as `Text(verbatim:)`.

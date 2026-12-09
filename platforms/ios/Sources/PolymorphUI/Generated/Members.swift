@@ -107,12 +107,12 @@ extension PMAlert {
     self.init(props: PMAlertProps(
       tone: tone,
       title: title,
-      action: ActionContent.self == EmptyView.self ? nil : AnyView(action()),
-      secondaryAction: SecondaryActionContent.self == EmptyView.self ? nil : AnyView(secondaryAction()),
+      action: pmSlot(action),
+      secondaryAction: pmSlot(secondaryAction),
       onDismiss: onDismiss,
       dismissLabel: dismissLabel,
       icon: icon,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -130,8 +130,8 @@ extension PMAlert {
     self.init(props: PMAlertProps(
       tone: tone,
       title: title,
-      action: ActionContent.self == EmptyView.self ? nil : AnyView(action()),
-      secondaryAction: SecondaryActionContent.self == EmptyView.self ? nil : AnyView(secondaryAction()),
+      action: pmSlot(action),
+      secondaryAction: pmSlot(secondaryAction),
       onDismiss: onDismiss,
       dismissLabel: dismissLabel,
       icon: icon,
@@ -165,11 +165,11 @@ extension PMAppShell {
       sidebar: AnyView(sidebar()),
       navigation: navigation,
       compactNavigation: compactNavigation,
-      brand: BrandContent.self == EmptyView.self ? nil : AnyView(brand()),
-      sidebarFooter: SidebarFooterContent.self == EmptyView.self ? nil : AnyView(sidebarFooter()),
+      brand: pmSlot(brand),
+      sidebarFooter: pmSlot(sidebarFooter),
       topbar: topbar,
-      banner: BannerContent.self == EmptyView.self ? nil : AnyView(banner()),
-      dock: DockContent.self == EmptyView.self ? nil : AnyView(dock()),
+      banner: pmSlot(banner),
+      dock: pmSlot(dock),
       collapsed: collapsed,
       defaultCollapsed: defaultCollapsed,
       onCollapsedChange: onCollapsedChange,
@@ -201,7 +201,7 @@ extension PMAppShell.NavItem {
       href: href,
       onNavigate: onNavigate,
       onSelect: onSelect,
-      end: EndContent.self == EmptyView.self ? nil : AnyView(end())
+      end: pmSlot(end)
     ))
   }
 }
@@ -233,7 +233,7 @@ extension PMApprovalCard {
       approveLabel: approveLabel,
       denyLabel: denyLabel,
       messages: messages,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -333,7 +333,7 @@ extension PMArtifactPane {
       meta: meta,
       streaming: streaming,
       streamingLabel: streamingLabel,
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
+      actions: pmSlot(actions),
       onClose: onClose,
       closeLabel: closeLabel,
       views: views,
@@ -341,7 +341,7 @@ extension PMArtifactPane {
       view: view,
       defaultView: defaultView,
       onViewChange: onViewChange,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -419,16 +419,16 @@ extension PMAuthPage {
       loadStatus: loadStatus,
       onRetry: onRetry,
       title: title,
-      brand: BrandContent.self == EmptyView.self ? nil : AnyView(brand()),
-      backAction: BackActionContent.self == EmptyView.self ? nil : AnyView(backAction()),
+      brand: pmSlot(brand),
+      backAction: pmSlot(backAction),
       onSubmit: onSubmit,
-      cardFooter: CardFooterContent.self == EmptyView.self ? nil : AnyView(cardFooter()),
-      footer: FooterContent.self == EmptyView.self ? nil : AnyView(footer()),
-      description: DescriptionContent.self == EmptyView.self ? nil : AnyView(description()),
+      cardFooter: pmSlot(cardFooter),
+      footer: pmSlot(footer),
+      description: pmSlot(description),
       transitionKey: transitionKey,
       layout: layout,
-      illustration: IllustrationContent.self == EmptyView.self ? nil : AnyView(illustration()),
-      children: AnyView(children())
+      illustration: pmSlot(illustration),
+      children: pmSlot(children)
     ))
   }
 }
@@ -519,7 +519,7 @@ extension PMBanner {
   ) {
     self.init(props: PMBannerProps(
       tone: tone,
-      action: ActionContent.self == EmptyView.self ? nil : AnyView(action()),
+      action: pmSlot(action),
       onDismiss: onDismiss,
       dismissLabel: dismissLabel,
       children: AnyView(children())
@@ -536,7 +536,7 @@ extension PMBanner {
   ) {
     self.init(props: PMBannerProps(
       tone: tone,
-      action: ActionContent.self == EmptyView.self ? nil : AnyView(action()),
+      action: pmSlot(action),
       onDismiss: onDismiss,
       dismissLabel: dismissLabel,
       children: AnyView(Text(verbatim: text))
@@ -593,7 +593,7 @@ extension PMBespoke {
     reason: String,
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMBespokeProps(reason: reason, children: AnyView(children())))
+    self.init(props: PMBespokeProps(reason: reason, children: pmSlot(children)))
   }
 
   /// Bespoke from its props, and no content: the fields of `PMBespokeProps`.
@@ -764,16 +764,16 @@ extension PMCard {
       title: title,
       headingLevel: headingLevel,
       description: description,
-      leading: LeadingContent.self == EmptyView.self ? nil : AnyView(leading()),
-      trailing: TrailingContent.self == EmptyView.self ? nil : AnyView(trailing()),
+      leading: pmSlot(leading),
+      trailing: pmSlot(trailing),
       size: size,
       patch: patch,
       as: `as`,
       href: href,
       label: label,
       onNavigate: onNavigate,
-      media: MediaContent.self == EmptyView.self ? nil : AnyView(media()),
-      children: AnyView(children())
+      media: pmSlot(media),
+      children: pmSlot(children)
     ))
   }
 }
@@ -825,7 +825,7 @@ extension PMChatMessage {
       time: time,
       status: status,
       statusMessage: statusMessage,
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
+      actions: pmSlot(actions),
       children: AnyView(children())
     ))
   }
@@ -843,10 +843,10 @@ extension PMChatThread {
   ) {
     self.init(props: PMChatThreadProps(
       label: label,
-      empty: EmptyContent.self == EmptyView.self ? nil : AnyView(empty()),
+      empty: pmSlot(empty),
       streaming: streaming,
       messages: messages,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -1303,7 +1303,7 @@ extension PMCommentThread {
     self.init(props: PMCommentThreadProps(
       label: label,
       messages: messages,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -1331,13 +1331,13 @@ extension PMCommentThread.Comment {
   ) {
     self.init(props: PMCommentThreadCommentProps(
       author: author,
-      avatar: AvatarContent.self == EmptyView.self ? nil : AnyView(avatar()),
-      time: TimeContent.self == EmptyView.self ? nil : AnyView(time()),
+      avatar: pmSlot(avatar),
+      time: pmSlot(time),
       edited: edited,
-      meta: MetaContent.self == EmptyView.self ? nil : AnyView(meta()),
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
-      replies: RepliesContent.self == EmptyView.self ? nil : AnyView(replies()),
-      children: AnyView(children())
+      meta: pmSlot(meta),
+      actions: pmSlot(actions),
+      replies: pmSlot(replies),
+      children: pmSlot(children)
     ))
   }
 }
@@ -1367,7 +1367,7 @@ extension PMConfirmDialog {
       description: description,
       tone: tone,
       cancelLabel: cancelLabel,
-      trigger: TriggerContent.self == EmptyView.self ? nil : AnyView(trigger()),
+      trigger: pmSlot(trigger),
       open: open,
       onOpenChange: onOpenChange,
       presentation: presentation,
@@ -1421,8 +1421,8 @@ extension PMConversationPage {
       thread: AnyView(thread()),
       composer: AnyView(composer()),
       description: description,
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
-      aside: AsideContent.self == EmptyView.self ? nil : AnyView(aside()),
+      actions: pmSlot(actions),
+      aside: pmSlot(aside),
       asideLabel: asideLabel,
       backLabel: backLabel,
       onBack: onBack,
@@ -1535,15 +1535,15 @@ extension PMDashboard {
       title: title,
       primary: AnyView(primary()),
       description: description,
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
-      titleEdit: TitleEditContent.self == EmptyView.self ? nil : AnyView(titleEdit()),
+      actions: pmSlot(actions),
+      titleEdit: pmSlot(titleEdit),
       backLabel: backLabel,
       onBack: onBack,
       onRefresh: onRefresh,
       refreshing: refreshing,
       refreshLabel: refreshLabel,
       stats: stats,
-      secondary: SecondaryContent.self == EmptyView.self ? nil : AnyView(secondary())
+      secondary: pmSlot(secondary)
     ))
   }
 }
@@ -1606,9 +1606,9 @@ extension PMDataTable {
       defaultExpanded: defaultExpanded,
       isRowExpandable: isRowExpandable,
       onExpandedChange: onExpandedChange,
-      bulkActions: BulkActionsContent.self == EmptyView.self ? nil : AnyView(bulkActions()),
+      bulkActions: pmSlot(bulkActions),
       loading: loading,
-      pagination: PaginationContent.self == EmptyView.self ? nil : AnyView(pagination()),
+      pagination: pmSlot(pagination),
       stickyHeader: stickyHeader,
       overflow: overflow,
       columnWidths: columnWidths,
@@ -1836,7 +1836,7 @@ extension PMDensityScope {
     `as`: PMDensityScopeAs? = nil,
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMDensityScopeProps(value: value, as: `as`, children: AnyView(children())))
+    self.init(props: PMDensityScopeProps(value: value, as: `as`, children: pmSlot(children)))
   }
 
   /// DensityScope from its props, and no content: the fields of `PMDensityScopeProps`.
@@ -1885,17 +1885,17 @@ extension PMDetailPage {
       title: title,
       backLabel: backLabel,
       onBack: onBack,
-      media: MediaContent.self == EmptyView.self ? nil : AnyView(media()),
-      titleEdit: TitleEditContent.self == EmptyView.self ? nil : AnyView(titleEdit()),
-      meta: MetaContent.self == EmptyView.self ? nil : AnyView(meta()),
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
-      tabs: TabsContent.self == EmptyView.self ? nil : AnyView(tabs()),
-      aside: AsideContent.self == EmptyView.self ? nil : AnyView(aside()),
+      media: pmSlot(media),
+      titleEdit: pmSlot(titleEdit),
+      meta: pmSlot(meta),
+      actions: pmSlot(actions),
+      tabs: pmSlot(tabs),
+      aside: pmSlot(aside),
       stickyAside: stickyAside,
       onRefresh: onRefresh,
       refreshing: refreshing,
       refreshLabel: refreshLabel,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -1923,16 +1923,16 @@ extension PMDialog {
       open: open,
       defaultOpen: defaultOpen,
       onOpenChange: onOpenChange,
-      trigger: TriggerContent.self == EmptyView.self ? nil : AnyView(trigger()),
+      trigger: pmSlot(trigger),
       description: description,
       size: size,
-      footer: FooterContent.self == EmptyView.self ? nil : AnyView(footer()),
+      footer: pmSlot(footer),
       dismissible: dismissible,
       initialFocus: initialFocus,
       alert: alert,
       presentation: presentation,
       closeLabel: closeLabel,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -2013,11 +2013,11 @@ extension PMDrawer {
       defaultOpen: defaultOpen,
       onOpenChange: onOpenChange,
       description: description,
-      footer: FooterContent.self == EmptyView.self ? nil : AnyView(footer()),
+      footer: pmSlot(footer),
       dismissible: dismissible,
       initialFocus: initialFocus,
       closeLabel: closeLabel,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -2143,8 +2143,8 @@ extension PMEmptyState {
       icon: icon,
       headingLevel: headingLevel,
       description: description,
-      action: ActionContent.self == EmptyView.self ? nil : AnyView(action()),
-      secondaryAction: SecondaryActionContent.self == EmptyView.self ? nil : AnyView(secondaryAction())
+      action: pmSlot(action),
+      secondaryAction: pmSlot(secondaryAction)
     ))
   }
 }
@@ -2273,11 +2273,11 @@ extension PMFilterBar {
     self.init(props: PMFilterBarProps(
       isFiltered: isFiltered,
       onClear: onClear,
-      search: SearchContent.self == EmptyView.self ? nil : AnyView(search()),
+      search: pmSlot(search),
       resultCount: resultCount,
       fold: fold,
       messages: messages,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -2297,7 +2297,7 @@ extension PMFormField {
   ) {
     self.init(props: PMFormFieldProps(
       label: label,
-      labelEnd: LabelEndContent.self == EmptyView.self ? nil : AnyView(labelEnd()),
+      labelEnd: pmSlot(labelEnd),
       description: description,
       error: error,
       errorPresentation: errorPresentation,
@@ -2331,7 +2331,7 @@ extension PMFormPage {
       description: description,
       backLabel: backLabel,
       onBack: onBack,
-      leadingAction: LeadingActionContent.self == EmptyView.self ? nil : AnyView(leadingAction()),
+      leadingAction: pmSlot(leadingAction),
       onSubmit: onSubmit,
       stepFocus: stepFocus,
       children: AnyView(children())
@@ -2388,7 +2388,7 @@ extension PMGrid {
       patch: patch,
       as: `as`,
       align: align,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -2467,12 +2467,7 @@ extension PMHero {
     @ViewBuilder actions: () -> ActionsContent = { EmptyView() },
     align: PMHeroAlign? = nil
   ) {
-    self.init(props: PMHeroProps(
-      title: title,
-      lede: lede,
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
-      align: align
-    ))
+    self.init(props: PMHeroProps(title: title, lede: lede, actions: pmSlot(actions), align: align))
   }
 }
 
@@ -2624,7 +2619,7 @@ extension PMInline {
       align: align,
       justify: justify,
       wrap: wrap,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -2740,7 +2735,7 @@ extension PMInput {
       icon: icon,
       clearable: clearable,
       clearLabel: clearLabel,
-      trailing: TrailingContent.self == EmptyView.self ? nil : AnyView(trailing()),
+      trailing: pmSlot(trailing),
       invalid: invalid,
       disabled: disabled,
       readOnly: readOnly,
@@ -2817,7 +2812,7 @@ extension PMLightbox {
       open: open,
       defaultOpen: defaultOpen,
       onOpenChange: onOpenChange,
-      trigger: TriggerContent.self == EmptyView.self ? nil : AnyView(trigger()),
+      trigger: pmSlot(trigger),
       messages: messages
     ))
   }
@@ -2905,7 +2900,7 @@ extension PMList {
     label: String,
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMListProps(label: label, children: AnyView(children())))
+    self.init(props: PMListProps(label: label, children: pmSlot(children)))
   }
 
   /// List from its props, and no content: the fields of `PMListProps`.
@@ -2937,8 +2932,8 @@ extension PMList.Item {
       onNavigate: onNavigate,
       onSelect: onSelect,
       current: current,
-      leading: LeadingContent.self == EmptyView.self ? nil : AnyView(leading()),
-      trailing: TrailingContent.self == EmptyView.self ? nil : AnyView(trailing())
+      leading: pmSlot(leading),
+      trailing: pmSlot(trailing)
     ))
   }
 }
@@ -2968,14 +2963,14 @@ extension PMListPage {
       title: title,
       emptyState: emptyState,
       description: description,
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
+      actions: pmSlot(actions),
       backLabel: backLabel,
       onBack: onBack,
       onRefresh: onRefresh,
       refreshing: refreshing,
       refreshLabel: refreshLabel,
-      summary: SummaryContent.self == EmptyView.self ? nil : AnyView(summary()),
-      filters: FiltersContent.self == EmptyView.self ? nil : AnyView(filters()),
+      summary: pmSlot(summary),
+      filters: pmSlot(filters),
       body: body,
       children: AnyView(children())
     ))
@@ -3127,10 +3122,10 @@ extension PMMasterDetailPage {
       backLabel: backLabel,
       onBack: onBack,
       description: description,
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
+      actions: pmSlot(actions),
       defaultRatio: defaultRatio,
       onCommit: onCommit,
-      detail: DetailContent.self == EmptyView.self ? nil : AnyView(detail()),
+      detail: pmSlot(detail),
       pageBackLabel: pageBackLabel,
       onPageBack: onPageBack,
       onRefresh: onRefresh,
@@ -3533,9 +3528,9 @@ extension PMPageHeader {
       title: title,
       backLabel: backLabel,
       onBack: onBack,
-      titleEdit: TitleEditContent.self == EmptyView.self ? nil : AnyView(titleEdit()),
+      titleEdit: pmSlot(titleEdit),
       description: description,
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions())
+      actions: pmSlot(actions)
     ))
   }
 }
@@ -3775,8 +3770,8 @@ extension PMPromptInput {
       accept: accept,
       multiple: multiple,
       maxSize: maxSize,
-      leading: LeadingContent.self == EmptyView.self ? nil : AnyView(leading()),
-      trailing: TrailingContent.self == EmptyView.self ? nil : AnyView(trailing()),
+      leading: pmSlot(leading),
+      trailing: pmSlot(trailing),
       hint: hint,
       messages: messages,
       autoFocus: autoFocus,
@@ -4215,16 +4210,16 @@ extension PMSearchPage {
       searchLabel: searchLabel,
       emptyState: emptyState,
       description: description,
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
+      actions: pmSlot(actions),
       backLabel: backLabel,
       onBack: onBack,
       onRefresh: onRefresh,
       refreshing: refreshing,
       refreshLabel: refreshLabel,
       onSubmit: onSubmit,
-      filters: FiltersContent.self == EmptyView.self ? nil : AnyView(filters()),
+      filters: pmSlot(filters),
       stickySearch: stickySearch,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 }
@@ -4722,7 +4717,7 @@ extension PMSplitPane {
     self.init(props: PMSplitPaneProps(
       start: AnyView(start()),
       label: label,
-      end: EndContent.self == EmptyView.self ? nil : AnyView(end()),
+      end: pmSlot(end),
       orientation: orientation,
       ratio: ratio,
       defaultRatio: defaultRatio,
@@ -4756,7 +4751,7 @@ extension PMStack {
       justify: justify,
       as: `as`,
       patch: patch,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -4900,7 +4895,7 @@ extension PMTable {
       grid: grid,
       label: label,
       multiselectable: multiselectable,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -4930,7 +4925,7 @@ extension PMTable.Head {
   public init<Content: View>(
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMTableHeadProps(children: AnyView(children())))
+    self.init(props: PMTableHeadProps(children: pmSlot(children)))
   }
 
   /// Table.Head from its props, and no content: the fields of `PMTableHeadProps`.
@@ -4945,7 +4940,7 @@ extension PMTableBody {
   public init<Content: View>(
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMTableBodyProps(children: AnyView(children())))
+    self.init(props: PMTableBodyProps(children: pmSlot(children)))
   }
 
   /// TableBody from its props, and no content: the fields of `PMTableBodyProps`.
@@ -4960,7 +4955,7 @@ extension PMTable.Foot {
   public init<Content: View>(
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMTableFootProps(children: AnyView(children())))
+    self.init(props: PMTableFootProps(children: pmSlot(children)))
   }
 
   /// Table.Foot from its props, and no content: the fields of `PMTableFootProps`.
@@ -4985,8 +4980,8 @@ extension PMTable.Header {
       sortDirection: sortDirection,
       onSort: onSort,
       numeric: numeric,
-      end: EndContent.self == EmptyView.self ? nil : AnyView(end()),
-      children: AnyView(children())
+      end: pmSlot(end),
+      children: pmSlot(children)
     ))
   }
 }
@@ -5004,7 +4999,7 @@ extension PMTable.Row {
       interactive: interactive,
       selected: selected,
       onClick: onClick,
-      children: AnyView(children())
+      children: pmSlot(children)
     ))
   }
 
@@ -5029,7 +5024,7 @@ extension PMTable.Cell {
     numeric: Bool? = nil,
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMTableCellProps(numeric: numeric, children: AnyView(children())))
+    self.init(props: PMTableCellProps(numeric: numeric, children: pmSlot(children)))
   }
 
   /// Table.Cell from its props, and no content: the fields of `PMTableCellProps`.
@@ -5366,7 +5361,7 @@ extension PMToast {
       tone: tone,
       action: action,
       durationMs: durationMs,
-      content: ContentContent.self == EmptyView.self ? nil : AnyView(content()),
+      content: pmSlot(content),
       dismissible: dismissible,
       retained: retained,
       id: id,
@@ -5406,7 +5401,7 @@ extension PMToneScope {
     `as`: PMToneScopeAs? = nil,
     @ViewBuilder children: () -> Content
   ) {
-    self.init(props: PMToneScopeProps(value: value, as: `as`, children: AnyView(children())))
+    self.init(props: PMToneScopeProps(value: value, as: `as`, children: pmSlot(children)))
   }
 
   /// ToneScope from its props, and no content: the fields of `PMToneScopeProps`.
@@ -5441,7 +5436,7 @@ extension PMToolCall {
       summary: summary,
       input: input,
       inputLanguage: inputLanguage,
-      output: OutputContent.self == EmptyView.self ? nil : AnyView(output()),
+      output: pmSlot(output),
       message: message,
       icon: icon,
       duration: duration,

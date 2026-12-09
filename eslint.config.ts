@@ -101,7 +101,8 @@ export default tseslint.config(
      * Scripts that node runs as programs rather than as modules: the inventory
      * CLI, the churn harness behind `pnpm proof` (`docs/verification.md`), the
      * agent eval behind `pnpm eval`, and the root `scripts/` runners behind
-     * `pnpm typecheck` and `pnpm lint`.
+     * `pnpm typecheck` and `pnpm lint`, and the example apps' scripts that
+     * write their seed data and artwork.
      * Their globals are declared here rather than by adding a globals package
      * for a handful of names.
      *
@@ -115,10 +116,13 @@ export default tseslint.config(
       'proof/**/*.mjs',
       'eval/**/*.mjs',
       'scripts/**/*.mjs',
+      'platforms/ios/Examples/**/*.mjs',
+      'platforms/android/examples/**/*.mjs',
     ],
     languageOptions: {
       globals: {
         process: 'readonly',
+        Buffer: 'readonly',
         console: 'readonly',
         fetch: 'readonly',
         setTimeout: 'readonly',

@@ -245,22 +245,33 @@ object PMToast : PMToastRendering {
                 horizontalArrangement = Arrangement.spacedBy(space.s3),
                 verticalAlignment = Alignment.Top,
             ) {
-                glyph?.let { (role, color) ->
-                    Box(Modifier.heightIn(min = theme.text.sm.lineBox.dp), contentAlignment = Alignment.Center) {
-                        PMIconView(role, PMControlSize.Md, tint = color.color)
-                    }
-                }
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(space.s1)) {
-                    Text(text = props.title, style = theme.text.sm.textStyle, color = colors.textPrimary.color)
-                    props.description?.let {
-                        Text(text = it, style = theme.text.sm.textStyle, color = colors.textSecondary.color)
-                    }
-                    props.content?.let { content ->
-                        Box(Modifier.padding(top = space.s1)) {
-                            CompositionLocalProvider(
-                                LocalTextStyle provides theme.text.sm.textStyle,
-                                LocalContentColor provides colors.textSecondary.color,
-                            ) { content() }
+                // The glyph and the words, centred on the buttons' line while they are shorter
+                // than the buttons' hit target, and from the top once they are taller, so a
+                // one-line toast leaves no band under its title.
+                val buttons = props.action != null || dismissible
+                Box(
+                    Modifier.weight(1f).heightIn(min = if (buttons) density.hitTarget.dp else 0.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(space.s3), verticalAlignment = Alignment.Top) {
+                        glyph?.let { (role, color) ->
+                            Box(Modifier.heightIn(min = theme.text.sm.lineBox.dp), contentAlignment = Alignment.Center) {
+                                PMIconView(role, PMControlSize.Md, tint = color.color)
+                            }
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(space.s1)) {
+                            Text(text = props.title, style = theme.text.sm.textStyle, color = colors.textPrimary.color)
+                            props.description?.let {
+                                Text(text = it, style = theme.text.sm.textStyle, color = colors.textSecondary.color)
+                            }
+                            props.content?.let { content ->
+                                Box(Modifier.padding(top = space.s1)) {
+                                    CompositionLocalProvider(
+                                        LocalTextStyle provides theme.text.sm.textStyle,
+                                        LocalContentColor provides colors.textSecondary.color,
+                                    ) { content() }
+                                }
+                            }
                         }
                     }
                 }

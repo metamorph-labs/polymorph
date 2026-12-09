@@ -1,0 +1,269 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "MoreScreen",
+  "purpose": "The rest of Brindle: the person's profile, everyone, the templates, the archive, help, settings and signing out.",
+  "platform": "android",
+  "types": {
+    "./rows": ["MoreWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "MoreWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "signedInAs",
+      "type": "string"
+    },
+    {
+      "name": "archiveNote",
+      "type": "string"
+    },
+    {
+      "name": "onProfile",
+      "type": "() => void"
+    },
+    {
+      "name": "onPeople",
+      "type": "() => void"
+    },
+    {
+      "name": "onTemplates",
+      "type": "() => void"
+    },
+    {
+      "name": "onArchive",
+      "type": "() => void"
+    },
+    {
+      "name": "onHelp",
+      "type": "() => void"
+    },
+    {
+      "name": "onSettings",
+      "type": "() => void"
+    },
+    {
+      "name": "signOutOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onSignOutAsk",
+      "type": "() => void"
+    },
+    {
+      "name": "onSignOutOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onSignOut",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "emptyState": {
+        "$object": {
+          "title": {
+            "$": "words.title"
+          }
+        }
+      },
+      "body": "bare"
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 6
+        },
+        "children": [
+          {
+            "component": "List",
+            "props": {
+              "label": {
+                "$": "words.list"
+              }
+            },
+            "children": [
+              {
+                "component": "List.Item",
+                "props": {
+                  "title": {
+                    "$": "words.profile"
+                  },
+                  "description": {
+                    "$": "signedInAs"
+                  },
+                  "onSelect": {
+                    "$": "onProfile"
+                  },
+                  "leading": {
+                    "component": "Icon",
+                    "props": {
+                      "name": "user"
+                    }
+                  }
+                }
+              },
+              {
+                "component": "List.Item",
+                "props": {
+                  "title": {
+                    "$": "words.people"
+                  },
+                  "description": {
+                    "$": "words.peopleNote"
+                  },
+                  "onSelect": {
+                    "$": "onPeople"
+                  },
+                  "leading": {
+                    "component": "Icon",
+                    "props": {
+                      "name": "team"
+                    }
+                  }
+                }
+              },
+              {
+                "component": "List.Item",
+                "props": {
+                  "title": {
+                    "$": "words.templates"
+                  },
+                  "description": {
+                    "$": "words.templatesNote"
+                  },
+                  "onSelect": {
+                    "$": "onTemplates"
+                  },
+                  "leading": {
+                    "component": "Icon",
+                    "props": {
+                      "name": "duplicate"
+                    }
+                  }
+                }
+              },
+              {
+                "component": "List.Item",
+                "props": {
+                  "title": {
+                    "$": "words.archive"
+                  },
+                  "description": {
+                    "$": "archiveNote"
+                  },
+                  "onSelect": {
+                    "$": "onArchive"
+                  },
+                  "leading": {
+                    "component": "Icon",
+                    "props": {
+                      "name": "archive"
+                    }
+                  }
+                }
+              },
+              {
+                "component": "List.Item",
+                "props": {
+                  "title": {
+                    "$": "words.help"
+                  },
+                  "description": {
+                    "$": "words.helpNote"
+                  },
+                  "onSelect": {
+                    "$": "onHelp"
+                  },
+                  "leading": {
+                    "component": "Icon",
+                    "props": {
+                      "name": "help"
+                    }
+                  }
+                }
+              },
+              {
+                "component": "List.Item",
+                "props": {
+                  "title": {
+                    "$": "words.settings"
+                  },
+                  "description": {
+                    "$": "words.settingsNote"
+                  },
+                  "onSelect": {
+                    "$": "onSettings"
+                  },
+                  "leading": {
+                    "component": "Icon",
+                    "props": {
+                      "name": "settings"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Inline",
+            "children": [
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "icon": "signout",
+                  "label": {
+                    "$": "words.signOut"
+                  },
+                  "onClick": {
+                    "$": "onSignOutAsk"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "ConfirmDialog",
+            "props": {
+              "title": {
+                "$": "words.signOutTitle"
+              },
+              "description": {
+                "$": "words.signOutBody"
+              },
+              "confirmLabel": {
+                "$": "words.signOut"
+              },
+              "cancelLabel": {
+                "$": "words.signOutCancel"
+              },
+              "tone": "accent",
+              "open": {
+                "$": "signOutOpen"
+              },
+              "onOpenChange": {
+                "$": "onSignOutOpenChange"
+              },
+              "onConfirm": {
+                "$": "onSignOut"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

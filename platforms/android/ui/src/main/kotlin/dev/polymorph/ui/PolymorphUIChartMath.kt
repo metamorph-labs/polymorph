@@ -1068,6 +1068,29 @@ internal object PMChartCartesian {
     }
 
     /**
+     * On an axis that runs down the plot, labels are emptied at an even stride (`thin`) where
+     * two neighbours' centres would come nearer than `pitch`, a label's line, the first and the
+     * last kept; every tick stays. At a large font scale on a short plot the value axis's labels
+     * would otherwise overlap. The engine's web axis keeps every label: its estimate does not
+     * follow a font scale.
+     */
+    fun spaceRows(ticks: List<PMChartAxisTick>, pitch: Double): List<PMChartAxisTick> {
+        fun clear(kept: List<Int>): Boolean = kept.zipWithNext().all { (before, index) -> abs(ticks[index].at - ticks[before].at) >= pitch }
+        val every = ticks.indices.toList()
+        if (ticks.size < 3 || clear(every)) return ticks
+        var kept = listOf(0)
+        for (most in ticks.size - 1 downTo 2) {
+            val strided = PMChartScales.thin(every, most)
+            if (clear(strided)) {
+                kept = strided
+                break
+            }
+        }
+        val labelled = kept.toSet()
+        return ticks.mapIndexed { index, tick -> if (index in labelled) tick else tick.copy(label = "") }
+    }
+
+    /**
      * `anchorAtEnds`: a label that centred would leave the plot is anchored at that end, and the
      * label beside an anchored one gives way when the two come nearer than `gap`: dropped, or
      * emptied when `keepTicks` keeps the scale's ticks, whose labels are spaced first
@@ -1219,7 +1242,9 @@ internal object PMChartCartesian {
             } else {
                 estimate * PMChartGeometry.LABEL_LINE
             }
-            val fits = PMChartGeometry.labelCapacity(bandLength, each, PMChartGeometry.LABEL_GAP)
+            // Names stacked down a horizontal chart's side keep no gap, because a line box holds
+            // its own leading; names side by side along x keep the label gap.
+            val fits = PMChartGeometry.labelCapacity(bandLength, each, if (vertical) PMChartGeometry.LABEL_GAP else 0.0)
             val kept = PMChartScales.thin(labels, fits).toSet()
             categoryTicks = labels.filter { it in kept }.map { entry ->
                 PMChartAxisTick(entry, scale.center(entry) ?: 0.0, categories.getOrNull(labels.indexOf(entry)) ?: entry)
@@ -1232,7 +1257,11 @@ internal object PMChartCartesian {
             value = value,
             band = band,
             positions = positions,
-            valueTicks = if (vertical) valueTicks else anchorAtEnds(valueTicks, valueLength, estimate, PMChartGeometry.LABEL_GAP, keepTicks = true),
+            valueTicks = if (vertical) {
+                spaceRows(valueTicks, estimate * PMChartGeometry.ROW_LABEL_LINE)
+            } else {
+                anchorAtEnds(valueTicks, valueLength, estimate, PMChartGeometry.LABEL_GAP, keepTicks = true)
+            },
             categoryTicks = if (vertical) {
                 anchorAtEnds(categoryTicks, bandLength, estimate, PMChartGeometry.LABEL_GAP, keepTicks = band == null)
             } else {

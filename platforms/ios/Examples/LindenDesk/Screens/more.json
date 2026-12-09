@@ -1,0 +1,60 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "MoreView",
+  "purpose": "The More tab: who is signed in, then the places past the tab bar that the role has, each pushed on the tab.",
+  "platform": "ios",
+  "types": {
+    "./words": ["MoreWords"],
+    "./more": ["MoreItem"]
+  },
+  "inputs": [
+    { "name": "words", "type": "MoreWords", "doc": "The page's words." },
+    { "name": "name", "type": "string", "doc": "The person signed in." },
+    {
+      "name": "avatarName",
+      "type": "string",
+      "doc": "Their name without a title, which the Avatar draws initials from."
+    },
+    { "name": "detail", "type": "string", "doc": "Their role and their clinics." },
+    { "name": "items", "type": "MoreItem[]", "doc": "The places the role has, in order." },
+    { "name": "onOpen", "type": "(id: string) => void", "doc": "Pushes the place an item names." }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": { "$": "words.title" },
+      "emptyState": { "$object": { "title": { "$": "words.emptyTitle" } } },
+      "summary": {
+        "component": "Card",
+        "props": {
+          "title": { "$": "name" },
+          "description": { "$": "detail" },
+          "leading": { "component": "Avatar", "props": { "name": { "$": "avatarName" } } }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": { "label": { "$": "words.list" } },
+        "children": [
+          {
+            "$each": "items",
+            "as": "item",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": { "$": "item.title" },
+                "description": { "$": "item.description" },
+                "onSelect": { "$": "onOpen", "with": ["item.id"] },
+                "leading": { "component": "Icon", "props": { "name": { "$": "item.icon" } } },
+                "trailing": { "component": "Icon", "props": { "name": "next" } }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

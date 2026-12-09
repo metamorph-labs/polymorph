@@ -8,7 +8,9 @@
 // The mark is `PMMarkDisc`: completed is the accent fill with the `confirm`
 // check, lit; active is the accent wash with an accent border and the number;
 // upcoming is a border with the muted number; error is the danger wash and
-// border with the `error` glyph. The number is `text.xs` with tabular figures.
+// border with the `error` glyph. The number is `text.xs` with tabular figures,
+// at a font scale of 1, as the glyphs are: the disc does not grow with the
+// reader's text, and the step's name speaks its place.
 // The label is `text.sm`, primary on a visited step and secondary on one to
 // come; the description is `text.xs`, muted, `2dp` under it. The connector
 // after a completed step is `accent.bg` and the rest `border.default`, so the
@@ -18,7 +20,9 @@
 // connector of at least `space.6` between steps (`space.4` either side of it),
 // when the row fits; when it does not, as on a phone, each label sits under
 // its mark in an equal column and the connectors join the marks, so the steps
-// stay in one row and a label wraps rather than the row overflowing. Vertical
+// stay in one row and a label wraps rather than the row overflowing; where a
+// column is narrower than a step's longest word, as at a large font scale on a
+// phone, the steps stack as the vertical form does, so no word breaks. Vertical
 // stacks the steps, the connector running down from under each mark to the
 // next, `space.2` clear of both.
 //
@@ -68,6 +72,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -75,6 +81,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 
 object PMStepper : PMStepperRendering {
@@ -126,17 +133,35 @@ object PMStepper : PMStepperRendering {
      */
     @Composable
     private fun Row(models: List<Model>, props: PMStepperProps) {
+        val widest = widestWord(models)
         SubcomposeLayout { constraints ->
             val inline = subcompose(INLINE) { InlineRow(models, props) }.first()
             val natural = inline.maxIntrinsicWidth(constraints.maxHeight)
-            val chosen = if (!constraints.hasBoundedWidth || natural <= constraints.maxWidth) {
-                inline
-            } else {
-                subcompose(STACKED) { StackedRow(models, props) }.first()
+            val chosen = when {
+                !constraints.hasBoundedWidth || natural <= constraints.maxWidth -> inline
+                // A column narrower than a word would break it inside itself, as a large font
+                // scale does on a phone: the steps stack, one to a row, as the vertical form.
+                constraints.maxWidth / models.size.coerceAtLeast(1) < widest ->
+                    subcompose(DOWN) { Column { for (model in models) Down(model, props) } }.first()
+                else -> subcompose(STACKED) { StackedRow(models, props) }.first()
             }
             val placeable = chosen.measure(constraints.copy(minHeight = 0))
             layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
         }
+    }
+
+    /** The widest word of any step's label or description, in pixels, at the reader's font scale. */
+    @Composable
+    private fun widestWord(models: List<Model>): Int {
+        val theme = PM.theme
+        val measurer = rememberTextMeasurer()
+        val words = models.flatMap { model ->
+            model.step.label.split(' ').map { it to theme.text.sm } +
+                (model.step.description?.split(' ')?.map { it to theme.text.xs } ?: emptyList())
+        }
+        return words.filter { it.first.isNotEmpty() }.maxOfOrNull { (word, step) ->
+            measurer.measure(word, step.textStyle, maxLines = 1).size.width
+        } ?: 0
     }
 
     /** The web's row: the label beside each mark, a connector growing between steps. */
@@ -330,12 +355,22 @@ object PMStepper : PMStepperRendering {
                 when (shown) {
                     PMStepperSpokenState.Completed -> PMIconView(PMIconRole.Confirm, PMControlSize.Sm, tint = foreground.color)
                     PMStepperSpokenState.Error -> PMIconView(PMIconRole.Error, PMControlSize.Sm, tint = foreground.color)
-                    else -> Text(
-                        text = number.toString(),
-                        style = theme.text.xs.textStyle.tabular(theme),
-                        color = foreground.color,
-                        maxLines = 1,
-                    )
+                    // The number is a picture of the step's place, sized with the mark as the check
+                    // and the error glyph are: the reader's font scale would grow it past a disc that
+                    // does not grow, and the step's node speaks its place in words. It keeps the text
+                    // step at a scale of 1.
+                    else -> {
+                        val density = LocalDensity.current
+                        CompositionLocalProvider(LocalDensity provides Density(density.density, 1f)) {
+                            Text(
+                                text = number.toString(),
+                                style = theme.text.xs.textStyle.tabular(theme),
+                                color = foreground.color,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -362,6 +397,7 @@ object PMStepper : PMStepperRendering {
 
     private const val INLINE = "inline"
     private const val STACKED = "stacked"
+    private const val DOWN = "down"
 }
 
 /** Stepper's states, from the spec's States table. */

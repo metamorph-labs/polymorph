@@ -28,7 +28,8 @@
 //   rail. A NavItem's `end` is not drawn in the bar: the system's badge is a
 //   number or a word, and `end` is a view. The root page's navigation bar is
 //   hidden when the topbar holds no slot, because the page draws its own
-//   title and the bar would hold nothing.
+//   title and the bar would hold nothing; the status bar's band is then
+//   `bg.app`, so what the page scrolls up passes under it.
 //
 // `PMAppShell.NavItem` is a row of the rail, the web's `AppShell.NavItem`:
 // start-aligned, a `Link` with an `href` (routed through `onNavigate`, or the
@@ -47,7 +48,8 @@
 // width, and folds through the system's sidebar button. The
 // content region carries the app background; `contentLayout: .page` puts the
 // children in a bounded, centred reading column. `dock` floats over the
-// content's foot and the content leaves room for it. `pending` draws the
+// content's foot and the content leaves room for it, on the root page and on
+// every page pushed over it. `pending` draws the
 // page-transitions convention's ribbon along the top and a new
 // `transitionKey` its arrival, which fades the content in without replacing
 // it: the parts every page shares (`PMPageRibbon`, `PMPageArrival`).
@@ -142,7 +144,9 @@ public struct PMAppShell: PMAppShellRendering {
       .background { collector }
       .overlayPreferenceValue(PMShellDestinationsKey.self) { destinations in
         if (1...PMRecipe.appShellBarMost).contains(destinations.count) {
-          PMShellTabs(destinations: destinations, identity: attributes(bar: true)) {
+          PMShellTabs(
+            destinations: destinations, identity: attributes(bar: true), dock: props.dock
+          ) {
             content(bar: true)
               .toolbar { bar(menu: false) }
               .modifier(PMShellBarSurface())
@@ -171,6 +175,7 @@ public struct PMAppShell: PMAppShellRendering {
         .toolbar { bar(menu: true) }
         .modifier(PMShellBarSurface())
     }
+    .modifier(PMShellDock(dock: props.dock))
     .sheet(isPresented: $drawer) {
       rail
         .presentationDragIndicator(.visible)
@@ -188,6 +193,7 @@ public struct PMAppShell: PMAppShellRendering {
           .toolbar { bar(menu: false) }
           .modifier(PMShellBarSurface())
       }
+      .modifier(PMShellDock(dock: props.dock))
     }
   }
 
@@ -240,10 +246,11 @@ public struct PMAppShell: PMAppShellRendering {
   }
 
   /// The content region: the children (in a reading column for `.page`), the
-  /// pending ribbon, the dock, and the arrival fade.
+  /// pending ribbon and the arrival fade. The dock is not in it: it is inset
+  /// on the navigation stack around it (`PMShellDock`), so a page pushed on
+  /// the stack has it too.
   private func content(bar: Bool) -> some View {
-    let space = theme.defaultDensity.space
-    return PMPageArrival(transitionKey: props.transitionKey) {
+    PMPageArrival(transitionKey: props.transitionKey) {
       if props.contentLayout == .page {
         PMShellReadingColumn { props.children }
       } else {
@@ -255,13 +262,6 @@ public struct PMAppShell: PMAppShellRendering {
     .overlay(alignment: .top) {
       if props.pending == true {
         PMPageRibbon()
-      }
-    }
-    .safeAreaInset(edge: .bottom) {
-      if let dock = props.dock {
-        dock
-          .padding(.horizontal, space.s6)
-          .padding(.bottom, space.s5)
       }
     }
     // The member's identity is on the content region, the web's `<main>`:
@@ -558,6 +558,8 @@ private struct PMShellTabs<Page: View>: View {
   /// The shell's identity, which the tab bar's container carries as the
   /// content region does, so the frame is found from either.
   let identity: [String: String]
+  /// The shell's dock, over the current tab's stack.
+  let dock: PMContent?
   @ViewBuilder let page: () -> Page
   /// The tab the reader chose last, which is selected while the app marks no
   /// destination current.
@@ -584,6 +586,7 @@ private struct PMShellTabs<Page: View>: View {
         NavigationStack {
           if index == live { here } else { shown.page(at: index) }
         }
+        .modifier(PMShellDock(dock: index == live ? dock : nil))
         .modifier(PMShellTabBarSurface())
         .tabItem { tab(destinations[index]) }
         .tag(index)
@@ -598,6 +601,31 @@ private struct PMShellTabs<Page: View>: View {
       Text(destination.label)
     } icon: {
       if let icon = destination.icon { Image.pmIcon(icon) }
+    }
+  }
+}
+
+/// The dock over the foot of a navigation stack: every page on the stack, its
+/// root and each page pushed onto it, leaves room for it and has it in front,
+/// as the web's dock floats over the content cell whatever page the router
+/// shows (`app-shell.md`, dock). The dock is a region of the shell's own,
+/// named as its part, as the banner is: outside the navigation stack, its
+/// control can come before the content region in the order UIKit publishes,
+/// and would otherwise be the first element the shell exposes.
+private struct PMShellDock: ViewModifier {
+  @Environment(\.pmTheme) private var theme
+  let dock: PMContent?
+
+  func body(content: Content) -> some View {
+    let space = theme.defaultDensity.space
+    content.safeAreaInset(edge: .bottom) {
+      if let dock {
+        dock
+          .padding(.horizontal, space.s6)
+          .padding(.bottom, space.s5)
+          .accessibilityElement(children: .contain)
+          .pmMember("AppShell", ["part": "dock"])
+      }
     }
   }
 }
@@ -618,12 +646,33 @@ private struct PMShellTabBarSurface: ViewModifier {
 /// A navigation bar that would hold nothing is not drawn: the page draws its
 /// own title, and the tab bar's root page has no menu button. A page pushed
 /// onto the tab's stack draws its own bar, with Back.
+///
+/// Without the bar, the status bar's band is the shell's `bg.app`, as a
+/// large-title page's bar is clear over the page at rest and covers what
+/// scrolls under it: the band matches the page at rest, and a page's content
+/// that scrolls up passes under it and not under the clock.
 private struct PMShellBarShown: ViewModifier {
+  @Environment(\.pmTheme) private var theme
   let shown: Bool
 
   func body(content: Content) -> some View {
     #if os(iOS)
-      content.toolbar(shown ? .automatic : .hidden, for: .navigationBar)
+      if shown {
+        content.toolbar(.automatic, for: .navigationBar)
+      } else {
+        content
+          .toolbar(.hidden, for: .navigationBar)
+          .overlay(alignment: .top) {
+            GeometryReader { proxy in
+              let band = proxy.safeAreaInsets.top
+              theme.colors.bgApp.color
+                .frame(width: proxy.size.width, height: band)
+                .offset(y: -band)
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+          }
+      }
     #else
       content
     #endif

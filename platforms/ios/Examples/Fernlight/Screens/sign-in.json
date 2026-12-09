@@ -1,0 +1,75 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInView",
+  "purpose": "Fernlight's sign-in: one of the five stand-in accounts of Saltmarsh Collective, beside a picture of the cove.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["ChoiceCardOption"]
+  },
+  "inputs": [
+    {
+      "name": "accounts",
+      "type": "ChoiceCardOption[]",
+      "doc": "The stand-in accounts: each person's name, and what they do in the studio."
+    },
+    { "name": "account", "type": "string", "doc": "The account chosen, by its person's id." },
+    { "name": "onAccountChange", "type": "(value: string) => void" },
+    { "name": "onSubmit", "type": "() => void", "doc": "Signs in as the account chosen." },
+    {
+      "name": "picture",
+      "type": "string",
+      "doc": "The cove, by its name in the asset catalog."
+    }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": "Open the studio",
+      "description": "Fernlight is where Saltmarsh Collective keeps its pictures and makes Tideline Postcards. Nothing here is a real account, so pick who you want to be.",
+      "layout": "illustrated",
+      "illustration": {
+        "component": "Image",
+        "props": {
+          "src": { "$": "picture" },
+          "alt": "A cove seen from the coast path, with kelp dark under clear water",
+          "aspectRatio": 1.6,
+          "fit": "cover"
+        }
+      },
+      "onSubmit": { "$": "onSubmit" },
+      "footer": {
+        "component": "Text",
+        "props": { "size": "sm", "tone": "secondary" },
+        "children": [
+          "A demo. Everything you add stays on this phone and nothing is uploaded. Reset it in Settings whenever you like."
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 5 },
+        "children": [
+          {
+            "component": "ChoiceCard",
+            "props": {
+              "label": "Who are you today?",
+              "mode": "single",
+              "options": { "$": "accounts" },
+              "value": { "$": "account" },
+              "onChange": { "$": "onAccountChange" }
+            }
+          },
+          {
+            "component": "Button",
+            "props": {
+              "type": "submit",
+              "icon": "signin",
+              "label": "Continue"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

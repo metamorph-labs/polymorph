@@ -83,7 +83,7 @@ object PMDetailPage : PMDetailPageRendering {
                     val aside = props.aside
                     if (aside != null) {
                         PMPageRegions(
-                            gap = space.s6,
+                            gap = pmPageGutter,
                             main = { props.children?.invoke() },
                             side = { Column(verticalArrangement = Arrangement.spacedBy(space.s4)) { aside() } },
                             sideWidth = space.s10 * PMRecipe.detailAsideWidth,

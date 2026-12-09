@@ -184,7 +184,7 @@ strategy):
 | Part | Tokens |
 | --- | --- |
 | toast | bg `--pm-bg-raised` · border `1px solid --pm-border-default` · radius `--pm-radius-lg` · shadow `--pm-shadow-overlay` |
-| title | `text.sm` quartet · `--pm-text-primary` |
+| title | `text.sm` quartet · `--pm-text-primary` · Compose, whose buttons take their hit target in the row: the icon and the words are centred on the buttons' line while they are shorter than it, and start at its top once taller |
 | description | `text.sm` · `--pm-text-secondary` · top gap `--pm-space-1` |
 | tone icon | size `md`, top-aligned to title line: `success→--pm-success-text` · `danger→--pm-danger-text` · `warning→--pm-warning-text` · `info→--pm-info-text` · neutral: no icon |
 | action | Tertiary Button `ghost/accent/sm` (`ghost/danger/sm` when `tone="danger"`) |
@@ -281,7 +281,11 @@ surface stays hidden. There, Escape on a toast or on one of its own controls is 
 the surface stays open; an Escape from the toast's content is the content's. When the surface
 closes, the viewport returns to the end of the page. The rule is the engine's
 (`openToastLayer`, `packages/engine/src/toast/layer.ts`), and
-`packages/conformance/src/toast-modal.ts` holds it in every web framework.
+`packages/conformance/src/toast-modal.ts` holds it in every web framework. On iOS a sheet a
+member presents (Drawer, Dialog, ConfirmDialog's typed confirmation, Lightbox) covers the screen
+the Toast is placed over, so while one is up the topmost draws the card at its own foot, and the
+Toast draws nothing in its place; it keeps its time and its dismissal, and the card returns over
+the screen when the sheet closes.
 
 When a toast that holds focus leaves, by its close control, its action, Escape, a call to
 `toast.dismiss`, its owner's removal or a newer toast's eviction, focus moves to the next toast,

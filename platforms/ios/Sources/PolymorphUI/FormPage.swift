@@ -4,7 +4,9 @@
 // are hard to scan. The actions row is anchored: a rule above it connects the
 // commit to the column it commits, under every theme. A leading action
 // (`leadingAction`), such as a destructive tertiary "Delete…", is a group of
-// its own at the row's start, and the actions stay together at its end.
+// its own at the row's start, and the actions stay together at its end; where
+// both do not fit on one line, the actions wrap to a line of their own under
+// it, still at the end.
 //
 // The load status (`design/native/screen-contract.md`): `loading` draws
 // Skeletons over the cards and disables the actions row; `failed` puts a
@@ -75,16 +77,39 @@ public struct PMFormPage: PMFormPageRendering {
           }
         }
       }
-      HStack(spacing: space.s3) {
-        // Absent, it draws nothing and takes no spacing, so the row is the actions alone.
-        props.leadingAction
-        Spacer(minLength: 0)
-        props.actions
-          .environment(\.pmSubmitAction, props.onSubmit.map { _ in submit })
-      }
+      actionsRow
       .padding(.top, space.s5)
       .overlay(alignment: .top) { PMRule(theme.colors.borderSubtle) }
       .disabled(loading)
+    }
+  }
+
+  /// The committing row: the actions at its end. With `leadingAction` it is a
+  /// wrapping row (`form-page.md`): the leading action at the start and the
+  /// actions at the end of one line while both fit, and the actions at the
+  /// end of a line of their own under it when they do not.
+  @ViewBuilder
+  private var actionsRow: some View {
+    let space = theme.defaultDensity.space
+    let actions = props.actions
+      .environment(\.pmSubmitAction, props.onSubmit.map { _ in submit })
+    if let leading = props.leadingAction {
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: space.s3) {
+          leading
+          Spacer(minLength: 0)
+          actions
+        }
+        VStack(alignment: .leading, spacing: space.s3) {
+          leading
+          actions.frame(maxWidth: .infinity, alignment: .trailing)
+        }
+      }
+    } else {
+      HStack(spacing: space.s3) {
+        Spacer(minLength: 0)
+        actions
+      }
     }
   }
 

@@ -208,6 +208,33 @@
         "a reply to a reply is not at the second level")
     }
 
+    // MARK: PricingTable
+
+    /// `pricing-table.md`: a plan's line is text, one element read as text, as
+    /// the plan's other words are, and a line the plan lacks says so first. A
+    /// line published with no role is read by Xcode's audit as something to
+    /// press, and held to the hit region.
+    func testAPlansLinesAreText() throws {
+      let scene = Scene(
+        PMPricingTable(
+          props: PMPricingTableProps(
+            plans: [
+              PMPricingPlan(
+                id: "solo", name: "Solo", price: "€12",
+                features: [
+                  PMPricingFeature(label: "5 invoices a month"),
+                  PMPricingFeature(label: "Income reports", included: false),
+                ])
+            ], label: "Plans")),
+        size: CGSize(width: 360, height: 640))
+      defer { scene.close() }
+      XCTAssertNotNil(
+        scene.element(role: .staticText, named: "5 invoices a month"), "a line is not text")
+      XCTAssertNotNil(
+        scene.element(role: .staticText, named: "Not included, Income reports"),
+        "a lacking line is not text that says so")
+    }
+
     // MARK: Tour
 
     /// The step's index is clamped to the steps (`tour.md`, API).
@@ -513,6 +540,29 @@
       let short = rendered(PMStat(props: PMStatProps(label: "Spent", value: "42")), width: 140)
       let long = rendered(PMStat(props: PMStatProps(label: "Spent", value: "¥1,158,460")), width: 140)
       XCTAssertEqual(long.height, short.height, accuracy: 0.5, "the value broke")
+    }
+
+    /// A spark gives way to the value (`stat.md`, The value's fit): in a
+    /// stat too narrow for the value at `text.lg` beside its spark, the stat
+    /// draws what it draws without a spark, so the value keeps a size a
+    /// person can read; with room, the spark is drawn.
+    func testASparkGivesWayWhereTheValueWouldNotFitBesideIt() throws {
+      func pixels(_ view: some View, width: CGFloat) throws -> Data {
+        let renderer = ImageRenderer(
+          content: view.frame(width: width).fixedSize(horizontal: false, vertical: true)
+            .background(Color.white).pmTheme(EnvironmentValues().pmTheme))
+        renderer.scale = 2
+        let image = try XCTUnwrap(renderer.nsImage?.tiffRepresentation)
+        return image
+      }
+      let spark: [Double] = [180, 195, 190, 210, 220, 216, 240, 251, 248, 262, 270, 284]
+      let sparked = PMStat(props: PMStatProps(label: "Requests", value: "4.2k/s", spark: spark))
+      let bare = PMStat(props: PMStatProps(label: "Requests", value: "4.2k/s"))
+      XCTAssertEqual(
+        try pixels(sparked, width: 110), try pixels(bare, width: 110),
+        "the spark squeezes the value in a narrow stat")
+      XCTAssertNotEqual(
+        try pixels(sparked, width: 360), try pixels(bare, width: 360), "the spark is not drawn")
     }
 
     /// A figure that fits is drawn at the ladder's first step, and one that

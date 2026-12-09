@@ -1,0 +1,167 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "CyclesView",
+  "purpose": "Every cycle as a card: its dates, whether it is finished, current or next, and how much of it is done.",
+  "platform": "ios",
+  "types": {
+    "./cycles": ["CycleRow"],
+    "@polymorph/react-ui": ["EmptyStateProps"]
+  },
+  "inputs": [
+    {
+      "name": "cycles",
+      "type": "CycleRow[]",
+      "doc": "Every cycle, the next first."
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string, href: string) => void",
+      "doc": "Opens the cycle with this id."
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": "Cycles",
+      "description": "Two weeks at a time, across every project.",
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "body": "bare"
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "$each": "cycles",
+            "as": "cycle",
+            "key": "id",
+            "element": {
+              "component": "Card",
+              "props": {
+                "href": {
+                  "$": "cycle.href"
+                },
+                "label": {
+                  "$": "cycle.name"
+                },
+                "onNavigate": {
+                  "$": "onOpen",
+                  "with": ["cycle.id"]
+                }
+              },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": 3
+                  },
+                  "children": [
+                    {
+                      "component": "Inline",
+                      "props": {
+                        "gap": 3,
+                        "align": "center",
+                        "justify": "between",
+                        "wrap": true
+                      },
+                      "children": [
+                        {
+                          "component": "Heading",
+                          "props": {
+                            "level": 3
+                          },
+                          "children": [
+                            {
+                              "$": "cycle.name"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Badge",
+                          "props": {
+                            "tone": {
+                              "$": "cycle.tone"
+                            }
+                          },
+                          "children": [
+                            {
+                              "$": "cycle.phase"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "props": {
+                        "size": "sm",
+                        "tone": "secondary"
+                      },
+                      "children": [
+                        {
+                          "$": "cycle.dates"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Progress",
+                      "props": {
+                        "label": {
+                          "$": "cycle.progressLabel"
+                        },
+                        "value": {
+                          "$": "cycle.progress"
+                        }
+                      }
+                    },
+                    {
+                      "component": "Text",
+                      "props": {
+                        "size": "sm"
+                      },
+                      "children": [
+                        {
+                          "$": "cycle.summary"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

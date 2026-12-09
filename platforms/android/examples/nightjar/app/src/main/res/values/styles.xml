@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window before Compose draws. Dark in either system mode, because Nightjar's default pairing opens dark: a light window would flash before it. -->
+    <style name="Nightjar" parent="android:Theme.Material.NoActionBar" />
+</resources>

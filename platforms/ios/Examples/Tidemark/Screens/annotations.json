@@ -1,0 +1,139 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "AnnotationsView",
+  "purpose": "The dates the team has annotated, newest first and narrowed by kind, each with its kind's icon, its words and its date. A row opens it to change it; its menu also opens a daily trend of the sixty days around it, or deletes it after a question.",
+  "platform": "ios",
+  "types": {
+    "./words": ["AnnotationsWords"],
+    "./model": ["AnnotationRow"],
+    "@polymorph/react-ui": [
+      "EmptyStateProps",
+      "FilterBarMessages",
+      "FilterResultCount",
+      "SelectOption",
+      "SelectOptionGroup"
+    ]
+  },
+  "inputs": [
+    { "name": "words", "type": "AnnotationsWords", "doc": "The page's words." },
+    { "name": "onRetry", "type": "() => void", "doc": "Loads the page again after a failure." },
+    { "name": "onNew", "type": "() => void", "doc": "Presents the sheet for a new annotation." },
+    { "name": "kindOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "kind", "type": "string | null", "doc": "The kind kept, or every kind." },
+    { "name": "onKindChange", "type": "(value: string | null) => void" },
+    { "name": "isFiltered", "type": "boolean" },
+    { "name": "onClear", "type": "() => void" },
+    { "name": "resultCount", "type": "FilterResultCount" },
+    { "name": "filterMessages", "type": "FilterBarMessages" },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "No date is annotated, or none of the kind kept."
+    },
+    { "name": "rows", "type": "AnnotationRow[]", "doc": "The annotations kept, newest first." },
+    {
+      "name": "onEdit",
+      "type": "(annotationId: string) => void",
+      "doc": "Presents the annotation to change it."
+    },
+    { "name": "deleteOpen", "type": "boolean" },
+    { "name": "onDeleteOpenChange", "type": "(open: boolean) => void" },
+    { "name": "deleteTitle", "type": "string", "doc": "Names the annotation about to be deleted." },
+    { "name": "onDelete", "type": "() => void", "doc": "Deletes it, with Undo." }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": { "$": "words.title" },
+      "description": { "$": "words.description" },
+      "onRetry": { "$": "onRetry" },
+      "emptyState": { "$": "emptyState" },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "label": { "$": "words.new" },
+          "icon": "add",
+          "onClick": { "$": "onNew" }
+        }
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": { "$": "isFiltered" },
+          "onClear": { "$": "onClear" },
+          "resultCount": { "$": "resultCount" },
+          "messages": { "$": "filterMessages" }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": { "$": "words.kind" },
+              "emptyOption": { "$": "words.anyKind" },
+              "options": { "$": "kindOptions" },
+              "value": { "$": "kind" },
+              "onChange": { "$": "onKindChange" }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": { "label": { "$": "words.table" } },
+        "children": [
+          {
+            "$each": "rows",
+            "as": "row",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": { "$": "row.label" },
+                "description": { "$": "row.date" },
+                "meta": { "$": "row.kind" },
+                "onSelect": { "$": "onEdit", "with": ["row.id"] },
+                "leading": {
+                  "component": "Icon",
+                  "props": { "name": { "$": "row.icon" } }
+                },
+                "trailing": {
+                  "component": "Menu",
+                  "props": {
+                    "items": { "$": "row.menu" },
+                    "align": "end",
+                    "trigger": {
+                      "component": "Button",
+                      "props": {
+                        "label": { "$": "row.menuLabel" },
+                        "icon": "overflow",
+                        "iconOnly": true,
+                        "variant": "ghost",
+                        "tone": "neutral",
+                        "size": "sm"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": { "$": "deleteOpen" },
+          "onOpenChange": { "$": "onDeleteOpenChange" },
+          "tone": "danger",
+          "title": { "$": "deleteTitle" },
+          "description": { "$": "words.deleteBody" },
+          "confirmLabel": { "$": "words.deleteConfirm" },
+          "cancelLabel": { "$": "words.cancel" },
+          "onConfirm": { "$": "onDelete" }
+        }
+      }
+    ]
+  }
+}

@@ -92,8 +92,8 @@ by design; below it, a value beside a spark in a narrow card is scaled until it 
 The spark is not moved to a line of its own, because the value row would grow and the stat would
 no longer be as tall as its neighbours. A spark that gives way is out of the accessibility tree
 with its name; a delta or a trend chip, where the stat has one, says the movement in words. While
-loading, the spark's placeholder is drawn. On iOS and Android the spark does not give way: the
-value beside it is scaled down at the last step.
+loading, the spark's placeholder is drawn. SwiftUI's Stat gives way by the same rule. On Android
+the spark does not give way: the value beside it is scaled down at the last step.
 
 A value that fits is drawn at `text.3xl`, as before. A step keeps `text.3xl`'s family, weight and
 line box, so a stepped stat is as tall as its neighbours in a Dashboard's row, and its delta and

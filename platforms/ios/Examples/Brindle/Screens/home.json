@@ -1,0 +1,309 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "HomeView",
+  "purpose": "Brindle's home: the wiki's numbers, what changed lately, the person's drafts, and the pages they follow and star.",
+  "platform": "ios",
+  "types": {
+    "./home": ["PageRow"],
+    "@polymorph/react-ui": ["StatProps"]
+  },
+  "inputs": [
+    { "name": "title", "type": "string", "doc": "The greeting, with the person's first name." },
+    {
+      "name": "stats",
+      "type": "StatProps[]",
+      "doc": "Pages, changes this week, open threads, pages to check."
+    },
+    { "name": "onNewPage", "type": "() => void", "doc": "Opens the new-page form." },
+    {
+      "name": "showWelcome",
+      "type": "boolean",
+      "doc": "Whether the first steps show: for an account that follows and stars nothing."
+    },
+    {
+      "name": "welcome",
+      "type": "PageRow[]",
+      "doc": "Three pages most people read in their first week."
+    },
+    { "name": "onHideWelcome", "type": "() => void" },
+    { "name": "hasDrafts", "type": "boolean" },
+    { "name": "drafts", "type": "PageRow[]", "doc": "The pages the person is still writing." },
+    {
+      "name": "onOpenDraft",
+      "type": "(id: string) => void",
+      "doc": "Opens the editor on a draft."
+    },
+    { "name": "recent", "type": "PageRow[]", "doc": "Each page's latest change, newest first." },
+    { "name": "onOpenPage", "type": "(id: string) => void" },
+    { "name": "onSeeAll", "type": "() => void", "doc": "Opens every change." },
+    { "name": "hasFollowing", "type": "boolean" },
+    {
+      "name": "following",
+      "type": "PageRow[]",
+      "doc": "The pages the person follows, last changed first."
+    },
+    { "name": "onBrowse", "type": "() => void", "doc": "Opens the person's space." },
+    { "name": "hasStarred", "type": "boolean" },
+    { "name": "starred", "type": "PageRow[]" },
+    { "name": "onRetry", "type": "() => void" },
+    { "name": "refreshing", "type": "boolean" },
+    { "name": "onRefresh", "type": "() => void" }
+  ],
+  "root": {
+    "component": "Dashboard",
+    "props": {
+      "title": { "$": "title" },
+      "description": "What changed while you were away, and the pages you keep close.",
+      "onRetry": { "$": "onRetry" },
+      "onRefresh": { "$": "onRefresh" },
+      "refreshing": { "$": "refreshing" },
+      "refreshLabel": "Check for changes",
+      "stats": { "$": "stats" },
+      "actions": {
+        "component": "Button",
+        "props": { "label": "New page", "icon": "add", "onClick": { "$": "onNewPage" } }
+      },
+      "primary": [
+        {
+          "$when": "showWelcome",
+          "cases": {
+            "true": {
+              "component": "Dashboard.Panel",
+              "props": { "title": "New here? Start with these" },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": { "gap": 4 },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": { "tone": "secondary" },
+                      "children": ["Three pages most people read in their first week."]
+                    },
+                    {
+                      "component": "List",
+                      "props": { "label": "Pages to start with" },
+                      "children": [
+                        {
+                          "$each": "welcome",
+                          "as": "row",
+                          "key": "id",
+                          "element": {
+                            "component": "List.Item",
+                            "props": {
+                              "title": { "$": "row.title" },
+                              "description": { "$": "row.description" },
+                              "onSelect": { "$": "onOpenPage", "with": ["row.id"] }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Inline",
+                      "children": [
+                        {
+                          "component": "Button",
+                          "props": {
+                            "variant": "ghost",
+                            "tone": "neutral",
+                            "label": "Hide these",
+                            "onClick": { "$": "onHideWelcome" }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "$when": "hasDrafts",
+          "cases": {
+            "true": {
+              "component": "Dashboard.Panel",
+              "props": { "title": "Your drafts" },
+              "children": [
+                {
+                  "component": "List",
+                  "props": { "label": "Pages you are still writing" },
+                  "children": [
+                    {
+                      "$each": "drafts",
+                      "as": "row",
+                      "key": "id",
+                      "element": {
+                        "component": "List.Item",
+                        "props": {
+                          "title": { "$": "row.title" },
+                          "description": { "$": "row.description" },
+                          "onSelect": { "$": "onOpenDraft", "with": ["row.id"] },
+                          "leading": {
+                            "component": "Badge",
+                            "props": { "tone": "warning" },
+                            "children": ["Draft"]
+                          },
+                          "trailing": {
+                            "component": "RelativeTime",
+                            "props": { "value": { "$": "row.at" } }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": "Recently changed" },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "gap": 4 },
+              "children": [
+                {
+                  "component": "List",
+                  "props": { "label": "Pages that changed recently" },
+                  "children": [
+                    {
+                      "$each": "recent",
+                      "as": "row",
+                      "key": "id",
+                      "element": {
+                        "component": "List.Item",
+                        "props": {
+                          "title": { "$": "row.title" },
+                          "description": { "$": "row.description" },
+                          "onSelect": { "$": "onOpenPage", "with": ["row.id"] },
+                          "leading": {
+                            "component": "Avatar",
+                            "props": { "name": { "$": "row.person" }, "size": "sm" }
+                          },
+                          "trailing": {
+                            "component": "RelativeTime",
+                            "props": { "value": { "$": "row.at" } }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "component": "Inline",
+                  "children": [
+                    {
+                      "component": "Button",
+                      "props": {
+                        "variant": "outline",
+                        "tone": "neutral",
+                        "trailingIcon": "next",
+                        "label": "See every change",
+                        "onClick": { "$": "onSeeAll" }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "secondary": [
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": "Following" },
+          "children": [
+            {
+              "$when": "hasFollowing",
+              "cases": {
+                "true": {
+                  "component": "List",
+                  "props": { "label": "Pages you follow" },
+                  "children": [
+                    {
+                      "$each": "following",
+                      "as": "row",
+                      "key": "id",
+                      "element": {
+                        "component": "List.Item",
+                        "props": {
+                          "title": { "$": "row.title" },
+                          "description": { "$": "row.description" },
+                          "onSelect": { "$": "onOpenPage", "with": ["row.id"] },
+                          "trailing": {
+                            "component": "RelativeTime",
+                            "props": { "value": { "$": "row.at" } }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "false": {
+                  "component": "EmptyState",
+                  "props": {
+                    "title": "You follow nothing yet",
+                    "icon": "notification",
+                    "description": "Follow a page and its changes are listed here. Start with the page you would be lost without.",
+                    "action": {
+                      "component": "Button",
+                      "props": {
+                        "variant": "outline",
+                        "tone": "neutral",
+                        "label": "Browse your space",
+                        "onClick": { "$": "onBrowse" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": "Starred" },
+          "children": [
+            {
+              "$when": "hasStarred",
+              "cases": {
+                "true": {
+                  "component": "List",
+                  "props": { "label": "Pages you starred" },
+                  "children": [
+                    {
+                      "$each": "starred",
+                      "as": "row",
+                      "key": "id",
+                      "element": {
+                        "component": "List.Item",
+                        "props": {
+                          "title": { "$": "row.title" },
+                          "description": { "$": "row.description" },
+                          "onSelect": { "$": "onOpenPage", "with": ["row.id"] }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "false": {
+                  "component": "EmptyState",
+                  "props": {
+                    "title": "No starred pages",
+                    "icon": "favorite",
+                    "description": "Star a page to keep it one tap away."
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

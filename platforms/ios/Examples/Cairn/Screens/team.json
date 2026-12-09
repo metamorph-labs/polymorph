@@ -1,0 +1,203 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "TeamView",
+  "purpose": "Everyone at Fernhill by team, each with their role and the open points they carry, opening their profile.",
+  "platform": "ios",
+  "types": {
+    "./team": ["PersonRow"],
+    "@polymorph/react-ui": ["EmptyStateProps", "SelectOption", "SelectOptionGroup"]
+  },
+  "inputs": [
+    {
+      "name": "team",
+      "type": "string | null",
+      "doc": "The team shown, or `all`."
+    },
+    {
+      "name": "teamOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onTeamChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "people",
+      "type": "PersonRow[]",
+      "doc": "The people the team keeps, most loaded first."
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string, href: string) => void",
+      "doc": "Opens the person's profile."
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": "Team",
+      "description": "Twelve people in four teams, and what each is carrying.",
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "body": "bare",
+      "filters": {
+        "component": "Select",
+        "props": {
+          "aria-label": "Team",
+          "options": {
+            "$": "teamOptions"
+          },
+          "value": {
+            "$": "team"
+          },
+          "onChange": {
+            "$": "onTeamChange"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "$each": "people",
+            "as": "person",
+            "key": "id",
+            "element": {
+              "component": "Card",
+              "props": {
+                "href": {
+                  "$": "person.href"
+                },
+                "label": {
+                  "$": "person.profile"
+                },
+                "onNavigate": {
+                  "$": "onOpen",
+                  "with": ["person.id"]
+                }
+              },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": 3
+                  },
+                  "children": [
+                    {
+                      "component": "Inline",
+                      "props": {
+                        "gap": 3,
+                        "align": "center"
+                      },
+                      "children": [
+                        {
+                          "component": "Avatar",
+                          "props": {
+                            "name": {
+                              "$": "person.name"
+                            }
+                          }
+                        },
+                        {
+                          "component": "Stack",
+                          "props": {
+                            "gap": 1
+                          },
+                          "children": [
+                            {
+                              "component": "Heading",
+                              "props": {
+                                "level": 3
+                              },
+                              "children": [
+                                {
+                                  "$": "person.title"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "size": "sm",
+                                "tone": "secondary"
+                              },
+                              "children": [
+                                {
+                                  "$": "person.role"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Meter",
+                      "props": {
+                        "label": {
+                          "$": "person.loadLabel"
+                        },
+                        "value": {
+                          "$": "person.points"
+                        },
+                        "max": 60,
+                        "warning": 32,
+                        "danger": 48,
+                        "valueText": {
+                          "$": "person.loadText"
+                        }
+                      }
+                    },
+                    {
+                      "component": "Text",
+                      "props": {
+                        "size": "sm",
+                        "tone": "secondary"
+                      },
+                      "children": [
+                        {
+                          "$": "person.counts"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

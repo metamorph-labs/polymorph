@@ -1,0 +1,114 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "MoreView",
+  "purpose": "The rest of Brindle: the person's profile, people, templates, the archive, help, settings, and signing out.",
+  "platform": "ios",
+  "types": { "@polymorph/react-ui": ["EmptyStateProps"] },
+  "inputs": [
+    { "name": "name", "type": "string", "doc": "The signed-in person's name." },
+    { "name": "role", "type": "string" },
+    { "name": "archived", "type": "string", "doc": "How many pages wait in the archive." },
+    { "name": "onProfile", "type": "() => void" },
+    { "name": "onPeople", "type": "() => void" },
+    { "name": "onTemplates", "type": "() => void" },
+    { "name": "onArchive", "type": "() => void" },
+    { "name": "onHelp", "type": "() => void" },
+    { "name": "onSettings", "type": "() => void" },
+    { "name": "onSignOut", "type": "() => void" },
+    { "name": "emptyState", "type": "EmptyStateProps" }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": { "title": "More", "emptyState": { "$": "emptyState" } },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 6 },
+        "children": [
+          {
+            "component": "List",
+            "props": { "label": "You" },
+            "children": [
+              {
+                "component": "List.Item",
+                "props": {
+                  "title": { "$": "name" },
+                  "description": { "$": "role" },
+                  "onSelect": { "$": "onProfile" },
+                  "leading": { "component": "Avatar", "props": { "name": { "$": "name" } } }
+                }
+              }
+            ]
+          },
+          {
+            "component": "List",
+            "props": { "label": "The wiki" },
+            "children": [
+              {
+                "component": "List.Item",
+                "props": {
+                  "title": "People",
+                  "description": "Everyone at Marlow Transit",
+                  "onSelect": { "$": "onPeople" },
+                  "leading": { "component": "Icon", "props": { "name": "team" } }
+                }
+              },
+              {
+                "component": "List.Item",
+                "props": {
+                  "title": "Templates",
+                  "description": "Start a page with the right headings",
+                  "onSelect": { "$": "onTemplates" },
+                  "leading": { "component": "Icon", "props": { "name": "document" } }
+                }
+              },
+              {
+                "component": "List.Item",
+                "props": {
+                  "title": "Archive",
+                  "description": "Pages taken out of their spaces",
+                  "meta": { "$": "archived" },
+                  "onSelect": { "$": "onArchive" },
+                  "leading": { "component": "Icon", "props": { "name": "archive" } }
+                }
+              },
+              {
+                "component": "List.Item",
+                "props": {
+                  "title": "Help",
+                  "description": "How Brindle works",
+                  "onSelect": { "$": "onHelp" },
+                  "leading": { "component": "Icon", "props": { "name": "help" } }
+                }
+              },
+              {
+                "component": "List.Item",
+                "props": {
+                  "title": "Settings",
+                  "description": "Theme, reading, following and your data",
+                  "onSelect": { "$": "onSettings" },
+                  "leading": { "component": "Icon", "props": { "name": "settings" } }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Inline",
+            "children": [
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "icon": "signout",
+                  "label": "Sign out",
+                  "onClick": { "$": "onSignOut" }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

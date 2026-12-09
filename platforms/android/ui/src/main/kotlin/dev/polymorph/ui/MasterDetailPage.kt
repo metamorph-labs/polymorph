@@ -214,11 +214,20 @@ object PMMasterDetailPage : PMMasterDetailPageRendering {
         }
     }
 
-    /** The detail, scrolling on its own, taking the page's pull to refresh. */
+    /**
+     * The detail, scrolling on its own, taking the page's pull to refresh. A member in it that
+     * fills the box it is given, a LogView, takes the detail's height (`LocalPMScrollViewport`),
+     * as the web's detail gives a child its block size, and scrolls itself.
+     */
     @Composable
     private fun DetailScroll(refresh: PMPageRefresh?, modifier: Modifier, detail: PMContent) {
         PMPageRefreshBox(refresh, modifier) {
-            Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { detail() }
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val viewport = if (constraints.hasBoundedHeight) maxHeight else null
+                Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+                    CompositionLocalProvider(LocalPMScrollViewport provides viewport) { detail() }
+                }
+            }
         }
     }
 

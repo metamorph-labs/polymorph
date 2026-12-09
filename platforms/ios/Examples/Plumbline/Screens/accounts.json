@@ -1,0 +1,350 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "AccountsView",
+  "purpose": "Every account Corvane sells to, with what is open and what has been won, found by name or city and narrowed by region, industry and owner, a page at a time.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": [
+      "SelectOption",
+      "SelectOptionGroup",
+      "EmptyStateProps",
+      "FilterResultCount",
+      "FilterBarMessages"
+    ],
+    "./accounts": ["AccountItem", "AccountsWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "AccountsWords",
+      "doc": "The screen's words, from `Words.Accounts`."
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "How many accounts there are."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "regionOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "region",
+      "type": "string | null"
+    },
+    {
+      "name": "onRegionChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "industryOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "industry",
+      "type": "string | null"
+    },
+    {
+      "name": "onIndustryChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "ownerOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "owner",
+      "type": "string | null"
+    },
+    {
+      "name": "onOwnerChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "sortOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "sort",
+      "type": "string"
+    },
+    {
+      "name": "onSortChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "isFiltered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void"
+    },
+    {
+      "name": "resultCount",
+      "type": "FilterResultCount"
+    },
+    {
+      "name": "filterMessages",
+      "type": "FilterBarMessages"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "Nothing matches, with a way to clear the filters."
+    },
+    {
+      "name": "rows",
+      "type": "AccountItem[]",
+      "doc": "The page of accounts shown."
+    },
+    {
+      "name": "onOpen",
+      "type": "(accountId: string) => void"
+    },
+    {
+      "name": "page",
+      "type": "number"
+    },
+    {
+      "name": "pageCount",
+      "type": "number"
+    },
+    {
+      "name": "hasPages",
+      "type": "boolean"
+    },
+    {
+      "name": "onPageChange",
+      "type": "(page: number) => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "fold": "always",
+          "isFiltered": {
+            "$": "isFiltered"
+          },
+          "onClear": {
+            "$": "onClear"
+          },
+          "resultCount": {
+            "$": "resultCount"
+          },
+          "messages": {
+            "$": "filterMessages"
+          },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              },
+              "placeholder": {
+                "$": "words.searchPlaceholder"
+              },
+              "aria-label": {
+                "$": "words.search"
+              },
+              "size": "sm"
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.region"
+              },
+              "options": {
+                "$": "regionOptions"
+              },
+              "value": {
+                "$": "region"
+              },
+              "onChange": {
+                "$": "onRegionChange"
+              },
+              "size": "sm",
+              "emptyOption": {
+                "$": "words.anyRegion"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.industry"
+              },
+              "options": {
+                "$": "industryOptions"
+              },
+              "value": {
+                "$": "industry"
+              },
+              "onChange": {
+                "$": "onIndustryChange"
+              },
+              "size": "sm",
+              "emptyOption": {
+                "$": "words.anyIndustry"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.owner"
+              },
+              "options": {
+                "$": "ownerOptions"
+              },
+              "value": {
+                "$": "owner"
+              },
+              "onChange": {
+                "$": "onOwnerChange"
+              },
+              "size": "sm",
+              "emptyOption": {
+                "$": "words.anyOwner"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.sort"
+              },
+              "options": {
+                "$": "sortOptions"
+              },
+              "value": {
+                "$": "sort"
+              },
+              "onChange": {
+                "$": "onSortChange"
+              },
+              "size": "sm"
+            }
+          }
+        ]
+      },
+      "body": "bare"
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "List",
+            "props": {
+              "label": {
+                "$": "words.list"
+              }
+            },
+            "children": [
+              {
+                "$each": "rows",
+                "as": "row",
+                "key": "id",
+                "element": {
+                  "component": "List.Item",
+                  "props": {
+                    "title": {
+                      "$": "row.name"
+                    },
+                    "description": {
+                      "$": "row.detail"
+                    },
+                    "onSelect": {
+                      "$": "onOpen",
+                      "with": ["row.id"]
+                    },
+                    "meta": {
+                      "$": "row.pipeline"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "$when": "hasPages",
+            "cases": {
+              "true": {
+                "component": "Pagination",
+                "props": {
+                  "page": {
+                    "$": "page"
+                  },
+                  "pageCount": {
+                    "$": "pageCount"
+                  },
+                  "onPageChange": {
+                    "$": "onPageChange"
+                  },
+                  "label": {
+                    "$": "words.pages"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

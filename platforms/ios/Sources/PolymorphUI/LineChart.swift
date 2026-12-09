@@ -574,6 +574,8 @@ struct PMRangePlot: View {
   /// The plot's measured size, without the axes: the height the end labels'
   /// collisions are measured on, as the engine measures them on the plot.
   @State private var plotSize: CGSize? = nil
+  /// The text size, which the value axis's labels are spaced by.
+  var textScale = PMTextScale()
 
   var body: some View {
     Group {
@@ -701,7 +703,9 @@ struct PMRangePlot: View {
     .chartLegend(.hidden)
     .chartYScale(domain: model.domain.range)
     .chartYAxis {
-      PMChartAxes.value(model.domain, theme.chart.grid) { model.text.number($0, model.format) }
+      PMChartAxes.value(
+        model.domain, theme.chart.grid, length: plotSize?.height, scale: textScale.factor
+      ) { model.text.number($0, model.format) }
     }
     .modifier(PMRangeXAxis(model: model, xs: xs, width: plotSize?.width))
     .modifier(PMRangeBrushSelection(xs: xs, kind: model.xs.kind, on: brushable, range: $touchRange))

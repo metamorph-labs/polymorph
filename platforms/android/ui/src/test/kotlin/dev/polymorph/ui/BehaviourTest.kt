@@ -71,6 +71,7 @@ import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import dev.polymorph.tokens.PMThemes
 import kotlin.math.abs
 import kotlin.test.Test
@@ -346,6 +347,44 @@ class BehaviourTest {
         onNode(button("Resend")).performClick()
         waitForIdle()
         assertEquals(listOf("picked Bao", "resent"), did)
+    }
+
+    /**
+     * List (`list.md`, "A row wraps"): on a phone, a meta too long to leave the
+     * title its measure beside it goes to a line of its own under the title, at
+     * the row's end, and the title keeps the width of the row beside its leading
+     * mark. A short meta stays beside the title.
+     */
+    @Test
+    fun aListItemsLongMetaMovesUnderItsTitle() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(360.dp)) {
+                    PMList(label = "Reports") {
+                        PMListItem(
+                            href = "#weekly",
+                            leading = { PMIcon(name = PMIconRole.Add) },
+                            meta = "Trend · Product health · Changed Dec 7, 2026",
+                            title = "Weekly active users",
+                        )
+                        PMListItem(href = "#churn", meta = "Dec 7", title = "Churned accounts")
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        fun bounds(text: String) = onNode(hasText(text), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val title = bounds("Weekly active users")
+        val meta = bounds("Trend · Product health · Changed Dec 7, 2026")
+        val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        onNode(hasText("Weekly active users"), useUnmergedTree = true).fetchSemanticsNode()
+            .config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        assertEquals(1, layouts.single().lineCount, "the title is broken over lines beside a long meta")
+        assertTrue(meta.top >= title.bottom, "the long meta is beside the title, not under it")
+        assertTrue(meta.right > 300f, "the long meta's line does not stand at the row's end")
+        val short = bounds("Churned accounts")
+        val date = bounds("Dec 7")
+        assertTrue(date.top < short.bottom && date.left > short.right, "the short meta left the title's line")
     }
 
     /**
@@ -1103,6 +1142,49 @@ class BehaviourTest {
     }
 
     /**
+     * MultiSelect's placeholder sits where Input's does: at Input's inset and on the field's
+     * centre line, so a MultiSelect in a column of fields reads as one of them.
+     */
+    @Test
+    fun aMultiSelectsPlaceholderSitsWhereAnInputsDoes() = runComposeUiTest {
+        setContent {
+            Scene {
+                Column(Modifier.width(360.dp)) {
+                    PMInput(placeholder = "What is it about?")
+                    PMMultiSelect(
+                        options = listOf(PMMultiSelectOption(value = "ana", label = "Ana Ruiz")),
+                        placeholder = "Type a name",
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        val fields = listOf("Input", "MultiSelect").map { onNode(member(it)).fetchSemanticsNode().boundsInRoot }
+        val nodes = listOf("What is it about?", "Type a name").map { onAllNodes(hasText(it), useUnmergedTree = true).fetchSemanticsNodes().last() }
+        val words = nodes.map { it.boundsInRoot }
+        // The drawn line's centre: a text node can be taller than its line.
+        val lines = nodes.map { node ->
+            val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+            node.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+            node.boundsInRoot.top + (layouts.single().getLineTop(0) + layouts.single().getLineBottom(0)) / 2f
+        }
+        for ((field, line) in fields.zip(lines)) {
+            assertEquals(field.center.y, line, 1.5f, "a placeholder is off its field's centre line")
+        }
+        assertEquals(words[0].left - fields[0].left, words[1].left - fields[1].left, 1.5f, "the placeholders start at different insets")
+    }
+
+    /** MultiSelect: the list's search field takes focus as the list opens, so typing filters at once. */
+    @Test
+    fun aMultiSelectsListFocusesItsSearch() = runComposeUiTest {
+        val team = listOf(PMMultiSelectOption(value = "ana", label = "Ana Ruiz"), PMMultiSelectOption(value = "ben", label = "Ben Okafor"))
+        setContent { Scene { PMMultiSelect(ariaLabel = "Assignees", options = team) } }
+        onNode(member("MultiSelect")).performClick()
+        waitForIdle()
+        onAllNodes(hasSetTextAction()).onFirst().assertIsFocused()
+    }
+
+    /**
      * The open list says how many options it shows through a polite live
      * region, as the web's status does (`multi-select.md`), in the app's words,
      * `messages.options`, and in `PMStrings`' words when the app passes none.
@@ -1327,6 +1409,170 @@ class BehaviourTest {
                 "the row's label \"$label\" describes the control",
             )
         }
+    }
+
+    /**
+     * A SettingsRow asks its control for its own width with no bound on it. A
+     * TagInput and a MultiSelect, whose chips flow onto lines, answer with one
+     * line of chips where the flow used to measure its entry at an unbounded
+     * width and throw. The wide field then moves under the row's label.
+     */
+    @Test
+    fun aSettingsRowTakesAFieldWhoseChipsFlow() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(360.dp)) {
+                    Column {
+                        PMSettingsRow(
+                            label = "Invites",
+                            control = { PMTagInput(defaultValue = listOf("marta@example.com", "robin@example.com"), placeholder = "Add an address") },
+                        )
+                        PMSettingsRow(
+                            label = "Channels",
+                            control = {
+                                PMMultiSelect(
+                                    options = listOf(PMMultiSelectOption("email", "Email"), PMMultiSelectOption("push", "Push")),
+                                    defaultValue = listOf("email", "push"),
+                                )
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val label = onNode(hasText("Invites")).fetchSemanticsNode().boundsInRoot
+        val field = onNode(member("TagInput")).fetchSemanticsNode().boundsInRoot
+        assertTrue(field.top >= label.bottom, "the TagInput at $field is beside its label at $label")
+        onNode(member("MultiSelect")).assertExists()
+    }
+
+    /**
+     * EmptyState's two actions wrap as the web's `Inline` does: on a phone,
+     * where they do not fit side by side, the second takes a line of its own,
+     * centred, at its whole width, where a single row used to cut its label.
+     */
+    @Test
+    fun anEmptyStatesActionsWrapOnAPhone() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(320.dp)) {
+                    PMEmptyState(
+                        title = "No invoices yet",
+                        action = { PMButton(icon = PMIconRole.Add, label = "New invoice", appearance = PMButtonAppearance.SoftAccent) },
+                        secondaryAction = { PMButton(label = "Load sample invoices", appearance = PMButtonAppearance.GhostNeutral) },
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        val first = onNode(button("New invoice")).fetchSemanticsNode().boundsInRoot
+        val second = onNode(button("Load sample invoices")).fetchSemanticsNode().boundsInRoot
+        assertTrue(second.top >= first.bottom, "the second action at $second shares a line with the first at $first")
+        val middle = onNode(member("EmptyState")).fetchSemanticsNode().boundsInRoot.center.x
+        assertEquals(middle, second.center.x, 1f, "the second action's line is not centred")
+    }
+
+    /**
+     * Table's list, on a phone: each value after a row's title sits after its
+     * column's term, the terms in one column; a numeric value sits at the end
+     * of its line; and a cell that draws nothing takes no line.
+     */
+    @Test
+    fun aTablesListNamesEachValueByItsColumn() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(360.dp)) {
+                    CompositionLocalProvider(LocalPMTableLayout provides PMTableLayout.List) {
+                        PMTable(caption = "Lines") {
+                            PMTableRow {
+                                PMTableHeader { Text("Item") }
+                                PMTableHeader { Text("Note") }
+                                PMTableHeader(numeric = true) { Text("Amount") }
+                            }
+                            PMTableRow {
+                                PMTableCell { Text("Design work") }
+                                PMTableCell { Text("Two rounds") }
+                                PMTableCell(numeric = true) { Text("1,200.00") }
+                            }
+                            PMTableRow {
+                                PMTableCell { Text("Hosting") }
+                                PMTableCell {}
+                                PMTableCell(numeric = true) { Text("40.00") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val table = onNode(member("Table", "layout" to "list")).fetchSemanticsNode().boundsInRoot
+        val rows = onAllNodes(member("Table", "part" to "row")).fetchSemanticsNodes().map { it.boundsInRoot }
+        assertEquals(3, rows.size)
+        val note = onNode(hasText("Two rounds"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val amount = onNode(hasText("1,200.00"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val small = onNode(hasText("40.00"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val title = onNode(hasText("Design work"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        // The values sit after a column of terms, not at the title's start.
+        assertTrue(note.left > title.left + 40f, "the note at $note starts where the title at $title does")
+        // Figures end at one edge.
+        assertEquals(amount.right, small.right, 1f, "the amounts end at ${amount.right} and ${small.right}")
+        assertTrue(amount.right > table.right - 40f, "the amount at $amount is not at the line's end in $table")
+        // The row with an empty note is a line shorter.
+        assertTrue(rows[2].height < rows[1].height - 10f, "the row with an empty cell is ${rows[2].height} tall, the full one ${rows[1].height}")
+    }
+
+    /**
+     * A Card's `href` needs its `label` (`card.md`): given an address and no name, the card
+     * refuses it when it is drawn, where it used to name its link by the address, which TalkBack
+     * read out.
+     */
+    @Test
+    fun aLinkedCardWithoutALabelIsRefused() {
+        val refused = assertFailsWith<IllegalArgumentException> {
+            runComposeUiTest {
+                setContent { Scene { PMCard(href = "deal:d-1004", title = "Ostrander Mills") { Text("Ports and drayage") } } }
+                waitForIdle()
+            }
+        }
+        assertTrue(refused.message.orEmpty().contains("label"), "the refusal does not name label: ${refused.message}")
+    }
+
+    /**
+     * An ErrorSummary's link moves focus into the control of the FormField drawn with its
+     * `fieldId`, as the web's link focuses the control whose id it names, where it used to open
+     * `#priority` through the URI handler, which Android cannot open, and did nothing.
+     */
+    @Test
+    fun anErrorSummarysLinkFocusesItsField() = runComposeUiTest {
+        var opened = 0
+        val handler = object : UriHandler {
+            override fun openUri(uri: String) {
+                opened += 1
+            }
+        }
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalUriHandler provides handler) {
+                    Column {
+                        PMErrorSummary(
+                            errors = listOf(PMErrorSummaryError("Subject is required", "subject"), PMErrorSummaryError("Add a note", "note")),
+                            title = "The ticket can’t be raised yet",
+                        )
+                        PMFormField(label = "Subject", id = "subject", error = "Subject is required") { PMInput(ariaLabel = "Subject") }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onNode(hasText("Subject is required") and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        onNode(member("Input") and hasSetTextAction()).assertIsFocused()
+        assertEquals(0, opened, "a link to a drawn field opened its fragment")
+        // A field that is not drawn: the link falls back to the fragment.
+        onNode(hasText("Add a note") and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(1, opened, "a link to a field not drawn did not open its fragment")
     }
 
     /**
@@ -1742,6 +1988,29 @@ class BehaviourTest {
                 if (focused) onNode(button("Undo")).requestFocus()
                 mainClock.advanceTimeBy(9_000)
                 onAllNodes(member("Toast")).assertCountEquals(if (focused) 1 else 0)
+            }
+        }
+    }
+
+    /**
+     * Toast: a one-line title, its action and the dismiss share a centre line, so the card
+     * leaves no band under the title; a title taller than the buttons starts at their top.
+     */
+    @Test
+    fun aOneLineToastCentresItsTitleOnItsButtons() {
+        for (title in listOf("Ticket archived", "Ticket archived. ".repeat(8).trim())) {
+            runComposeUiTest {
+                setContent {
+                    Scene { PMToast(action = PMToastAction(label = "Undo", onClick = {}), durationMs = Double.POSITIVE_INFINITY, title = title, tone = PMToastTone.Success) }
+                }
+                waitForIdle()
+                val words = onNode(hasText(title), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+                val undo = onNode(button("Undo")).fetchSemanticsNode().boundsInRoot
+                if (words.height < undo.height) {
+                    assertEquals(undo.center.y, words.center.y, 1.5f, "the one-line title is off its buttons' centre line")
+                } else {
+                    assertEquals(undo.top, words.top, 1.5f, "a long title does not start at its buttons' top")
+                }
             }
         }
     }
@@ -2325,6 +2594,35 @@ class BehaviourTest {
     }
 
     /**
+     * Select's menu is at least its trigger's width and widens to its longest option
+     * (`select.md`, panel), so a small trigger beside others does not cut its options short.
+     */
+    @Test
+    fun aSelectsMenuIsAsWideAsItsLongestOption() = runComposeUiTest {
+        setContent {
+            Scene {
+                androidx.compose.foundation.layout.Box(Modifier.width(96.dp)) {
+                    PMSelect(
+                        defaultOpen = true,
+                        options = listOf("Production deploys", "Staging").map { PMSelectOptionEntry.Option(PMSelectOption(value = it, label = it)) },
+                        placeholder = "Env",
+                        size = PMControlSize.Sm,
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        val trigger = onNode(member("Select")).fetchSemanticsNode().boundsInRoot
+        val label = onAllNodes(hasText("Production deploys"), useUnmergedTree = true).fetchSemanticsNodes().first()
+        val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        label.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        assertFalse(layouts.single().hasVisualOverflow, "the option's label is cut")
+        val staging = onAllNodes(hasText("Staging"), useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot
+        assertTrue(label.boundsInRoot.width > trigger.width, "the menu is no wider than its trigger")
+        assertTrue(staging.left >= 0f, "the menu starts on the screen")
+    }
+
+    /**
      * A Slider whose parent asks for its intrinsic width, as a row sized to its content does of
      * each item: the track is measured with no width to fill, and the slider takes the
      * `space-10 × 2` it asks for (`slider.md`, Recipes), in a FormField too, not the label's width.
@@ -2432,6 +2730,101 @@ class BehaviourTest {
         assertEquals("upcoming", attribute("SegmentedControl", "checked"))
     }
 
+    /** A segment, the radio button named `label`. */
+    private fun segment(label: String) =
+        SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton) and hasContentDescription(label)
+
+    /**
+     * A SegmentedControl's segment is never narrower than the hit target, so two short labels at
+     * `sm` still pass the platform's touch target check.
+     */
+    @Test
+    fun aSegmentedControlsShortSegmentsAreAHitTargetWide() = runComposeUiTest {
+        setContent {
+            Scene {
+                PMSegmentedControl(
+                    label = "Window",
+                    options = listOf("1h", "6h", "1d").map { PMSegmentedControlOption(value = it, label = it) },
+                    size = PMSegmentedControlSize.Sm,
+                )
+            }
+        }
+        waitForIdle()
+        val target = with(density) { 48.dp.toPx() }
+        for (label in listOf("1h", "6h", "1d")) {
+            val width = onNode(segment(label)).fetchSemanticsNode().boundsInRoot.width
+            assertTrue(width >= target - 0.5f, "the $label segment is ${width}px wide, under the ${target}px hit target")
+        }
+    }
+
+    /**
+     * ModeSwitch at a font scale of 2 in a phone's settings row: each segment is at least as wide
+     * as its label, so no label is cut; the track pans when the three do not fit.
+     */
+    @Test
+    fun aModeSwitchKeepsEveryLabelWholeAtLargeText() = runComposeUiTest {
+        val needs = mutableMapOf<String, Int>()
+        setContent {
+            Scene {
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, 2f),
+                ) {
+                    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                    for (word in listOf("Light", "Dark", "System")) {
+                        needs[word] = measurer.measure(word, PM.theme.text.sm.textStyle).size.width
+                    }
+                    Box(Modifier.width(280.dp)) {
+                        PMModeSwitch(label = "Appearance", value = PMModePreference.System)
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        for ((word, width) in needs) {
+            val drawn = onNode(segment(word)).fetchSemanticsNode().size.width
+            assertTrue(drawn >= width, "the $word segment is ${drawn}px wide, its label ${width}px")
+        }
+        val shown = onNode(segment("System")).fetchSemanticsNode()
+        assertEquals(shown.size.width.toFloat(), shown.boundsInRoot.width, "the chosen segment is panned into view")
+    }
+
+    /**
+     * SegmentedControl's chip is `bg.raised`: the surface colour in light mode and a step
+     * lighter in dark, where the control shadow does not show on the track.
+     */
+    @Test
+    fun aSegmentedControlsChipStandsOffItsTrackInDark() {
+        val pass = Harness.passes[1]
+        val scene = androidx.compose.ui.ImageComposeScene(240, 60, androidx.compose.ui.unit.Density(1f)) {
+            Harness.Scene(pass) {
+                PMSegmentedControl(
+                    label = "Window",
+                    options = listOf("One", "Two").map { PMSegmentedControlOption(value = it, label = it) },
+                )
+            }
+        }
+        val pixels = try {
+            org.jetbrains.skia.Bitmap.makeFromImage(Harness.settle(scene))
+        } finally {
+            scene.close()
+        }
+        // Inside the chip, clear of its corner and of the label: four dp in, at mid-height.
+        val inside = pixels.getColor(6, 24)
+        val raised = pass.theme.colors.bgRaised.resolve(true)
+        val red = (inside shr 16) and 0xFF
+        assertTrue(abs(red - raised.r) <= 1, "the chip's red is $red, bg.raised's ${raised.r}")
+    }
+
+    /** The widths SegmentedControl's columns take as the room shrinks (`segmented-control.md`). */
+    @Test
+    fun aSegmentedControlsColumnsGiveWayBeforeALabelIsCut() {
+        assertEquals(listOf(100, 100, 100), PMSegmentColumns.widths(listOf(60, 80, 70), 100, 400))
+        assertEquals(listOf(90, 90, 90), PMSegmentColumns.widths(listOf(60, 80, 70), 100, 270))
+        assertEquals(listOf(65, 120, 65), PMSegmentColumns.widths(listOf(60, 120, 50), 140, 250))
+        assertEquals(listOf(60, 120, 90), PMSegmentColumns.widths(listOf(60, 120, 90), 140, 200))
+    }
+
     /**
      * A Grid whose cells hold a pager or a lazy list, which Compose cannot ask for an intrinsic
      * height (a `SubcomposeLayout`): the Grid measures them without asking, so a Carousel or a
@@ -2526,6 +2919,132 @@ class BehaviourTest {
         onAllNodes(hasContentDescription("2026-12-05", substring = true), useUnmergedTree = true).assertCountEquals(0)
         onAllNodes(hasContentDescription("Invoice: Invoice 12", substring = true), useUnmergedTree = true).assertCountEquals(1)
         onAllNodes(hasText("in 6 days"), useUnmergedTree = true).assertCountEquals(INVOICES.size)
+    }
+
+    /** A DataTable's list form leaves out the term of a text cell with nothing in it. */
+    @Test
+    fun aDataTablesListDrawsNoTermOverAnEmptyValue() = runComposeUiTest {
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalPMDataTableLayout provides PMDataTableLayout.List) {
+                    PMDataTable(
+                        columns = listOf(
+                            PMDataTableColumn<Invoice>("name", "Invoice", { it.name }),
+                            PMDataTableColumn("total", "Total", { it.total }),
+                            PMDataTableColumn("due", "Due", { if (it.id == "i12") "" else "5 Dec" }),
+                        ),
+                        data = INVOICES,
+                        emptyState = PMEmptyStateProps(title = "No invoices"),
+                        getRowId = { it.id },
+                        label = "Invoices",
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onAllNodes(hasText("TOTAL"), useUnmergedTree = true).assertCountEquals(INVOICES.size)
+        onAllNodes(hasText("DUE"), useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    /**
+     * ChatThread (`chat-thread.md`): an empty state taller than the thread scrolls, as the
+     * turns do, so its last action is reached rather than cut off.
+     */
+    @Test
+    fun aChatThreadsTallEmptyStateScrolls() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(360.dp).height(160.dp)) {
+                    PMChatThread(
+                        empty = {
+                            PMEmptyState(
+                                action = { PMButton(label = "Ask about the field notes") },
+                                description = "Fern reads your sources and answers with citations. ".repeat(4),
+                                title = "Ask Fern anything",
+                            )
+                        },
+                        label = "Conversation",
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNode(hasScrollAction()).assertExists("the empty slot does not scroll")
+        onNode(button("Ask about the field notes")).performScrollTo().assertIsDisplayed()
+    }
+
+    /**
+     * A DataTable's list form keeps its text `space.4` from the table's edge, as a table's
+     * cells do, so the text is clear of the panel's rounded corner.
+     */
+    @Test
+    fun aDataTablesListInsetsItsText() = runComposeUiTest {
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalPMDataTableLayout provides PMDataTableLayout.List) {
+                    PMDataTable(
+                        columns = listOf(
+                            PMDataTableColumn<Invoice>("name", "Invoice", { it.name }),
+                            PMDataTableColumn("total", "Total", { it.total }),
+                        ),
+                        data = INVOICES,
+                        emptyState = PMEmptyStateProps(title = "No invoices"),
+                        getRowId = { it.id },
+                        label = "Invoices",
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        val table = onNode(member("DataTable")).fetchSemanticsNode().boundsInRoot
+        val title = onAllNodes(hasText(INVOICES.first().name), useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot
+        val term = onAllNodes(hasText("TOTAL"), useUnmergedTree = true).fetchSemanticsNodes().first().boundsInRoot
+        val edge = Harness.passes.first().theme.defaultDensity.spacing.s4.value
+        assertEquals(edge, title.left - table.left, "the title's inset")
+        assertEquals(edge, term.left - table.left, "the term's inset")
+    }
+
+    /**
+     * A DataTable's list form on a phone: the sort buttons are one line, a hit target tall, with
+     * the select-all Checkbox beside it, and the line scrolls sideways to a button past its end,
+     * where wrapped lines of buttons took a third of the screen before the first record.
+     */
+    @Test
+    fun aDataTablesSortBarIsOneLineThatScrolls() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(320.dp)) {
+                    CompositionLocalProvider(LocalPMDataTableLayout provides PMDataTableLayout.List) {
+                        PMDataTable(
+                            columns = listOf("Invoice", "Customer", "Status", "Priority", "Assignee", "Due").map { header ->
+                                PMDataTableColumn<Invoice>(header.lowercase(), header, { it.name }, sortable = true)
+                            },
+                            data = INVOICES,
+                            emptyState = PMEmptyStateProps(title = "No invoices"),
+                            getRowId = { it.id },
+                            label = "Invoices",
+                            onSelectionChange = {},
+                            onSortChange = {},
+                            selection = emptySet(),
+                        )
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val first = onNode(hasContentDescription("Invoice") and hasClickAction()).fetchSemanticsNode().boundsInRoot
+        val all = onNode(hasContentDescription("Select all")).fetchSemanticsNode().boundsInRoot
+        assertTrue(abs(all.center.y - first.center.y) < 1f, "select-all sits at ${all.center.y}, the sort line at ${first.center.y}")
+        val target = Harness.passes.first().theme.defaultDensity.hitTarget
+        val title = onAllNodes(hasText(INVOICES.first().name), useUnmergedTree = true).fetchSemanticsNodes()
+            .map { it.boundsInRoot }.filter { it.top > first.bottom }.minOf { it.top }
+        assertTrue(title - first.top < target * 2, "the first record starts ${title - first.top} under the sort bar's top")
+        val due = onNode(hasContentDescription("Due") and hasClickAction())
+        due.performScrollTo()
+        waitForIdle()
+        val last = due.fetchSemanticsNode().boundsInRoot
+        assertTrue(abs(last.center.y - first.center.y) < 1f, "the last sort button is on a line of its own")
+        assertTrue(last.right <= 320f + 0.5f, "the last sort button scrolls into view")
     }
 
     /** A DataTable in a narrow region of a wide window is a list, as a Table there is. */
@@ -2766,6 +3285,33 @@ class BehaviourTest {
     }
 
     /**
+     * Citation drawn by an app in RichTextContent: the line centres the mark's touch slot on its
+     * words, and the mark is drawn at the slot's centre, so it sits on its sentence's line and
+     * not half a hit target above it.
+     */
+    @Test
+    fun aCitationInRichTextSitsOnItsLine() = runDesktopComposeUiTest(PHONE_WIDTH, PHONE_HEIGHT) {
+        setContent {
+            Scene {
+                PMRichTextContent(
+                    entity = { entity ->
+                        if (entity.kind == "user") PMCitation(index = 1.0, source = PMCitationSource(title = entity.label, href = "https://docs.example.com"))
+                    },
+                    value = RichTextContentStates.entities,
+                )
+            }
+        }
+        waitForIdle()
+        val slot = onNode(member("Citation")).fetchSemanticsNode()
+        val pixels = captureToImage(slot).toPixelMap()
+        val fill = pixels[0, 0]
+        val rows = (0 until pixels.height).filter { y -> (0 until pixels.width).any { x -> pixels[x, y] != fill } }
+        assertTrue(rows.isNotEmpty(), "no mark is drawn")
+        val centre = (rows.first() + rows.last() + 1) / 2f
+        assertEquals(pixels.height / 2f, centre, 1.5f, "the mark is not on its line")
+    }
+
+    /**
      * A Switch that is off draws its track's edge in `border.field` at rest (`switch.md`), as
      * Checkbox's box and Radio's circle draw theirs and as the web and SwiftUI draw the track: the
      * control edge the contrast law holds at 3:1. `border.strong` is the edge under a press.
@@ -2822,6 +3368,69 @@ class BehaviourTest {
                 }
             }
         }
+    }
+
+    /**
+     * The bar on a phone puts a NavItem's count at its glyph's top, past the glyph's centre, as
+     * the recipe does, and keeps it inside the bar at a font scale of 2, where Material's
+     * `BadgedBox` raised a Badge past the bar's top edge.
+     */
+    @Test
+    fun aBarItemsCountSitsPastItsGlyphAndInsideTheBar() {
+        for (scale in listOf(1f, 2f)) {
+            runDesktopComposeUiTest(PHONE_WIDTH, PHONE_HEIGHT) {
+                setContent {
+                    Scene {
+                        val density = androidx.compose.ui.platform.LocalDensity.current
+                        CompositionLocalProvider(
+                            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, scale),
+                        ) {
+                            PMAppShell(
+                                compactNavigation = PMAppShellCompactNavigation.Bar,
+                                sidebar = {
+                                    PMAppShellNavItem(
+                                        current = true,
+                                        end = { Box(Modifier.testTag("count")) { PMBadge(count = 6.0, tone = PMBadgeTone.Accent) } },
+                                        icon = PMIconRole.Inbox,
+                                        label = "Inbox",
+                                        onSelect = {},
+                                    )
+                                    PMAppShellNavItem(icon = PMIconRole.Archive, label = "Archive", onSelect = {})
+                                },
+                            ) { Text("Every ticket") }
+                        }
+                    }
+                }
+                waitForIdle()
+                val item = onNode(member("AppShell", "part" to "navItem", "current" to "true")).fetchSemanticsNode().boundsInRoot
+                val count = onNode(hasTestTag("count"), useUnmergedTree = true).fetchSemanticsNode()
+                val drawn = androidx.compose.ui.geometry.Rect(count.positionInRoot, count.size.toSize())
+                assertTrue(drawn.left >= item.center.x, "at $scale the count starts at ${drawn.left}, over the glyph's centre ${item.center.x}")
+                assertTrue(drawn.top >= item.top, "at $scale the count's top ${drawn.top} is above the bar item's ${item.top}")
+            }
+        }
+    }
+
+    /**
+     * A brand wider than the room beside the rail's collapse toggle takes a line of its own in
+     * the rail's head, the toggle under it, so it is drawn whole, where it used to be cut to the
+     * room ("PLUMBLINE" read "PLUN").
+     */
+    @Test
+    fun aRailsWideBrandIsDrawnWhole() = runDesktopComposeUiTest(TABLET_WIDTH, PHONE_HEIGHT) {
+        setContent {
+            Scene {
+                PMAppShell(
+                    brand = { Box(Modifier.width(150.dp).height(24.dp).testTag("brand")) },
+                    sidebar = { PMAppShellNavItem(icon = PMIconRole.Inbox, label = "Inbox", onSelect = {}) },
+                ) { Text("Every ticket") }
+            }
+        }
+        waitForIdle()
+        val brand = onNode(hasTestTag("brand"), useUnmergedTree = true).fetchSemanticsNode()
+        assertEquals(150f, brand.size.width / density.density, 0.5f, "the brand is cut to ${brand.size.width / density.density}dp")
+        val toggle = onNode(hasContentDescription("Collapse sidebar")).fetchSemanticsNode().boundsInRoot
+        assertTrue(toggle.top >= brand.boundsInRoot.bottom, "the toggle at $toggle overlaps the brand at ${brand.boundsInRoot}")
     }
 
     /** A shell without a banner draws no row for one. */

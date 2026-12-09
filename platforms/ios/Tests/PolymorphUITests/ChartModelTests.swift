@@ -95,6 +95,66 @@ final class ChartModelTests: XCTestCase {
     XCTAssertEqual(PMChartAxes.thinned(bands, length: 90, across: false) { $0 }, ["Agent 1", "Agent 5", "Agent 10"])
   }
 
+  /// A value axis's labels give way where they would collide, every tick
+  /// and gridline kept: along the bottom by their estimated widths, the
+  /// anchored last label taking its neighbour's place, and up the side where
+  /// two labels' centres come nearer than a label's line at the text size.
+  func testValueLabelsThatWouldCollideGiveWay() {
+    let money = { (value: Double) in "$" + Int(value).formatted(.number.locale(Locale(identifier: "en_US"))) }
+    let across = stride(from: 0.0, through: 250_000, by: 50_000).map { $0 }
+    let quiet = PMChartAxes.crowded(across, span: 0...250_000, length: 300, label: money)
+    XCTAssertFalse(quiet.isEmpty, "six figures of up to eight characters in 300 points all drawn")
+    XCTAssertFalse(quiet.contains(0))
+    XCTAssertFalse(quiet.contains(across.count - 1))
+    XCTAssertTrue(quiet.contains(across.count - 2), "the last two figures are both drawn")
+    XCTAssertEqual(PMChartAxes.crowded(across, span: 0...250_000, length: 900, label: money), [])
+
+    let up = stride(from: 0.0, through: 400_000, by: 100_000).map { $0 }
+    XCTAssertEqual(PMChartAxes.stacked(up, span: 0...400_000, length: 120, scale: 1), [])
+    // At the largest accessibility size a label's line is about 56 points, so every second one is drawn.
+    XCTAssertEqual(PMChartAxes.stacked(up, span: 0...400_000, length: 120, scale: 3.1), [1, 3])
+    XCTAssertEqual(PMChartAxes.stacked(up, span: 0...400_000, length: nil, scale: 3.1), [])
+  }
+
+  /// A horizontal BarChart sets its names in a gutter before the plot, as the
+  /// web's y axis does, never inside it where a band's first bar is drawn
+  /// over its name: a longer name moves where the bars start.
+  func testAHorizontalBarChartsNamesSitBeforeItsBars() throws {
+    func start(_ name: String) throws -> Int {
+      let chart = PMBarChart(
+        props: PMBarChartProps(
+          data: [["rep": .text(name), "won": .number(100)], ["rep": .text("B"), "won": .number(40)]],
+          series: [PMChartSeries(key: "won", label: "Won")], x: PMChartXAxis(key: "rep"),
+          label: "Wins by rep", orientation: .horizontal))
+      let renderer = ImageRenderer(content: chart.frame(width: 340).pmTheme(theme))
+      renderer.scale = 1
+      let image = try XCTUnwrap(renderer.cgImage)
+      let data = try XCTUnwrap(image.dataProvider?.data as Data?)
+      let row = image.bytesPerRow
+      let step = image.bitsPerPixel / 8
+      // The longest run of one colour across any row is the first bar; it starts where the bars do.
+      var best = (length: 0, start: 0)
+      for y in 0..<image.height {
+        var x = 0
+        while x < image.width {
+          let at = y * row + x * step
+          let pixel = data[at..<(at + 3)]
+          var end = x + 1
+          while end < image.width, data[(y * row + end * step)..<(y * row + end * step + 3)] == pixel {
+            end += 1
+          }
+          let isPaper = pixel.allSatisfy { $0 > 235 } || data[at + 3] == 0
+          if !isPaper, end - x > best.length { best = (end - x, x) }
+          x = end
+        }
+      }
+      return best.start
+    }
+    let short = try start("A")
+    let long = try start("Hannah Abernathy")
+    XCTAssertGreaterThan(long, short + 40, "the bars start at \(long) with a long name and \(short) with a short one")
+  }
+
   // MARK: DonutChart
 
   func testADonutsShareIsWrittenToOneDecimalPlace() {

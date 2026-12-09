@@ -1,0 +1,146 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "FiltersView",
+  "purpose": "Every filter, what it looks for and what it does; a filter opens to be changed, turned off or deleted, and all of them can sort the inbox now.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./Words": ["FiltersWords"],
+    "./OrganiseStore": ["FilterRow"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "FiltersWords"
+    },
+    {
+      "name": "rows",
+      "type": "FilterRow[]"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "hasFilters",
+      "type": "boolean"
+    },
+    {
+      "name": "onOpen",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "onAdd",
+      "type": "() => void"
+    },
+    {
+      "name": "onRun",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the screen again after it failed."
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Inline",
+        "props": {
+          "gap": 2,
+          "wrap": true
+        },
+        "children": [
+          {
+            "component": "Button",
+            "props": {
+              "variant": "solid",
+              "tone": "accent",
+              "icon": "add",
+              "label": {
+                "$": "words.add"
+              },
+              "onClick": {
+                "$": "onAdd"
+              }
+            }
+          },
+          {
+            "$when": "hasFilters",
+            "cases": {
+              "true": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "icon": "run",
+                  "label": {
+                    "$": "words.run"
+                  },
+                  "onClick": {
+                    "$": "onRun"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "onRetry": {
+        "$": "onRetry"
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "words.list"
+          }
+        },
+        "children": [
+          {
+            "$each": "rows",
+            "as": "row",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "row.name"
+                },
+                "description": {
+                  "$": "row.line"
+                },
+                "meta": {
+                  "$": "row.state"
+                },
+                "leading": {
+                  "component": "Icon",
+                  "props": {
+                    "name": "filter"
+                  }
+                },
+                "onSelect": {
+                  "$": "onOpen",
+                  "with": ["row.id"]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

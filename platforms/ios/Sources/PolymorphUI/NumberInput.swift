@@ -68,9 +68,9 @@ public struct PMNumberInput: PMNumberInputRendering {
         Text(current.map(formatted) ?? "")
           .lineLimit(1)
           .textSelection(.enabled)
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .accessibilityLabel(Text(name ?? ""))
-          .accessibilityValue(Text(current.map(formatted) ?? ""))
+          .modifier(
+            PMReadOnlyValue(
+              name: name ?? "", value: current.map(formatted) ?? "", height: metrics.height))
       } else {
         PMNumberField(name: name ?? "", text: text, placeholder: props.placeholder)
           .focused($focused)
@@ -86,6 +86,12 @@ public struct PMNumberInput: PMNumberInputRendering {
             @unknown default: break
             }
           }
+          // The field's element is its part of the box, grown to the hit
+          // target, as Input's is, and not its one line of text: UIKit takes
+          // the frame of the container that holds the field alone.
+          .frame(maxWidth: .infinity, minHeight: metrics.height)
+          .pmHitTargetOutset()
+          .accessibilityElement(children: .contain)
       }
       if let suffix = props.suffix { affix(suffix, disabled: disabled) }
       if !readOnly {

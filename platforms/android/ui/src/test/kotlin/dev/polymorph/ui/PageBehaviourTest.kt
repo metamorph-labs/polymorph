@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsFocused
@@ -34,6 +35,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
@@ -410,6 +412,32 @@ class PageBehaviourTest {
     }
 
     /**
+     * MasterDetailPage on a phone with a LogView as the detail: the log takes the detail's
+     * height and scrolls itself, so it opens at its newest line, as the web's does, where it
+     * used to grow with its lines and open at the oldest.
+     */
+    @Test
+    fun aNarrowPagesLogDetailOpensAtItsNewestLine() = runComposeUiTest {
+        setContent {
+            Phone {
+                PMMasterDetailPage(
+                    loadStatus = PMLoadStatus.Ready,
+                    backLabel = "All streams",
+                    detail = { PMLogView(label = "Gateway log", lines = List(300) { PMLogLine(id = "l$it", text = "line $it") }) },
+                    emptyState = PMEmptyStateProps(title = "No stream selected"),
+                    list = { Text("The streams.") },
+                    listLabel = "Streams",
+                    onBack = {},
+                    title = "Logs",
+                )
+            }
+        }
+        waitForIdle()
+        onNode(hasText("line 299")).assertIsDisplayed()
+        assertTrue(onAllNodes(hasText("line 0")).fetchSemanticsNodes().isEmpty(), "the log opens at its oldest line")
+    }
+
+    /**
      * MasterDetailPage on a phone with the detail drawn alone draws both ways back: the page's
      * above the title, to the page it was reached from, and the list's above the detail. Each
      * calls its own action.
@@ -644,5 +672,78 @@ class PageBehaviourTest {
         status = PMLoadStatus.Ready
         waitForIdle()
         onNode(hasSetTextAction()).assert(hasText("webhook"))
+    }
+
+    /**
+     * A ListPage on a phone takes the narrow steps (`list-page.md`, "In a narrow region";
+     * `page-header.md`): the room under its header and the gutter before its filters are each
+     * `space.5`, so the header's actions and the filter row are not a band apart.
+     */
+    @Test
+    fun aPhonesListPageKeepsItsFiltersNearItsHeader() = runComposeUiTest {
+        setContent {
+            Phone {
+                PMListPage(
+                    actions = { PMButton(label = "New report", size = PMControlSize.Sm) },
+                    emptyState = PMEmptyStateProps(title = "No reports"),
+                    filters = { PMFilterBar(isFiltered = false, onClear = {}, resultCount = PMFilterResultCount(28.0)) {} },
+                    loadStatus = PMLoadStatus.Ready,
+                    title = "Reports",
+                ) { PMText { Text("Weekly active accounts") } }
+            }
+        }
+        waitForIdle()
+        val header = onNode(member("PageHeader")).fetchSemanticsNode().boundsInRoot
+        val actions = onNode(button("New report")).fetchSemanticsNode().boundsInRoot
+        val filters = onNode(member("FilterBar")).fetchSemanticsNode().boundsInRoot
+        val step = Harness.passes.first().theme.defaultDensity.spacing.s5.value
+        assertEquals(step, header.bottom - actions.bottom, "the room under the header")
+        assertEquals(step, filters.top - header.bottom, "the gutter between the header and the filters")
+    }
+
+    /** A conversation of two turns with a title, a description, a way back and a composer. */
+    @Composable
+    private fun Conversation() {
+        Harness.Scene(Harness.passes.first()) {
+            PMConversationPage(
+                backLabel = "Back",
+                composer = { PMPromptInput(label = "Message Fern", onSubmit = {}, placeholder = "Ask about the sources") },
+                description = "Ask about deliveries, keys and backoff.",
+                loadStatus = PMLoadStatus.Ready,
+                onBack = {},
+                thread = {
+                    PMChatThread(label = "Conversation") {
+                        PMChatMessage(author = "Rowan Ellis", role = PMChatMessageRole.User) { Text("Why did the webhook retry twice?") }
+                        PMChatMessage(author = "Fern", role = PMChatMessageRole.Assistant) { Text("The receiver answered with a 429.") }
+                    }
+                },
+                title = "Brief for the council",
+            )
+        }
+    }
+
+    /**
+     * ConversationPage in a window of compact height, a phone held sideways: the page opens with
+     * its header folded, so the turns have the room, and a drag toward older turns unfolds it.
+     * In a window of regular height the header stays.
+     */
+    @Test
+    fun aShortConversationPageFoldsItsHeaderForTheThread() {
+        runDesktopComposeUiTest(800, 400) {
+            setContent { Conversation() }
+            waitForIdle()
+            val title = onNode(hasText("Brief for the council") and isHeading(), useUnmergedTree = true)
+            assertEquals(0f, title.fetchSemanticsNode().boundsInRoot.height, "the header is drawn at a short height")
+            onNode(hasText("The receiver answered with a 429."), useUnmergedTree = true).assertIsDisplayed()
+            onNode(member("ChatThread")).performTouchInput { swipeDown() }
+            waitForIdle()
+            assertTrue(title.fetchSemanticsNode().boundsInRoot.height > 0f, "a drag toward older turns leaves the header folded")
+        }
+        runDesktopComposeUiTest(800, 900) {
+            setContent { Conversation() }
+            waitForIdle()
+            val title = onNode(hasText("Brief for the council") and isHeading(), useUnmergedTree = true)
+            assertTrue(title.fetchSemanticsNode().boundsInRoot.height > 0f, "the header folds in a window of regular height")
+        }
     }
 }

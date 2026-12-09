@@ -1,0 +1,267 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ChangesScreen",
+  "purpose": "Recent changes: every page written, edited and commented on, newest first, narrowed by kind, space and person, a page at a time.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "EmptyStateProps",
+      "SelectOption",
+      "SelectOptionGroup",
+      "FilterResultCount",
+      "FilterBarMessages"
+    ],
+    "./rows": ["PageRow", "ChangesWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "ChangesWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "isFiltered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClearFilters",
+      "type": "() => void"
+    },
+    {
+      "name": "resultCount",
+      "type": "FilterResultCount"
+    },
+    {
+      "name": "filterMessages",
+      "type": "FilterBarMessages",
+      "doc": "The filter bar's words: its clear control, its fold control and its count."
+    },
+    {
+      "name": "kind",
+      "type": "string"
+    },
+    {
+      "name": "kindOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onKindChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "space",
+      "type": "string"
+    },
+    {
+      "name": "spaceOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onSpaceChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "person",
+      "type": "string"
+    },
+    {
+      "name": "personOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onPersonChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "changes",
+      "type": "PageRow[]",
+      "doc": "The changes on this page of the list. A row's id is the change's; its page is `pageId`."
+    },
+    {
+      "name": "onOpen",
+      "type": "(rowId: string) => void"
+    },
+    {
+      "name": "page",
+      "type": "number"
+    },
+    {
+      "name": "pageCount",
+      "type": "number"
+    },
+    {
+      "name": "onPageChange",
+      "type": "(page: number) => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": {
+            "$": "isFiltered"
+          },
+          "onClear": {
+            "$": "onClearFilters"
+          },
+          "resultCount": {
+            "$": "resultCount"
+          },
+          "fold": "narrow",
+          "messages": {
+            "$": "filterMessages"
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.kind"
+              },
+              "options": {
+                "$": "kindOptions"
+              },
+              "value": {
+                "$": "kind"
+              },
+              "onChange": {
+                "$": "onKindChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.space"
+              },
+              "options": {
+                "$": "spaceOptions"
+              },
+              "value": {
+                "$": "space"
+              },
+              "onChange": {
+                "$": "onSpaceChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.person"
+              },
+              "options": {
+                "$": "personOptions"
+              },
+              "value": {
+                "$": "person"
+              },
+              "onChange": {
+                "$": "onPersonChange"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 4
+        },
+        "children": [
+          {
+            "component": "List",
+            "props": {
+              "label": {
+                "$": "words.list"
+              }
+            },
+            "children": [
+              {
+                "$each": "changes",
+                "as": "row",
+                "key": "id",
+                "element": {
+                  "component": "List.Item",
+                  "props": {
+                    "title": {
+                      "$": "row.title"
+                    },
+                    "description": {
+                      "$": "row.detail"
+                    },
+                    "meta": {
+                      "$": "row.meta"
+                    },
+                    "onSelect": {
+                      "$": "onOpen",
+                      "with": ["row.id"]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Pagination",
+            "props": {
+              "page": {
+                "$": "page"
+              },
+              "pageCount": {
+                "$": "pageCount"
+              },
+              "onPageChange": {
+                "$": "onPageChange"
+              },
+              "label": {
+                "$": "words.pages"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

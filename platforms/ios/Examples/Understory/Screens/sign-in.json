@@ -1,0 +1,81 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInView",
+  "purpose": "The way in: one of the three stand-in accounts, the note that Fern follows a script, and Continue.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["ChoiceCardOption"]
+  },
+  "inputs": [
+    { "name": "title", "type": "string" },
+    { "name": "description", "type": "string" },
+    { "name": "accountsLabel", "type": "string" },
+    {
+      "name": "accounts",
+      "type": "ChoiceCardOption[]",
+      "doc": "The stand-in accounts, each with how Fern answers that person."
+    },
+    {
+      "name": "account",
+      "type": "string",
+      "doc": "The account chosen, the first until another is."
+    },
+    { "name": "onAccountChange", "type": "(value: string) => void" },
+    { "name": "scriptedTitle", "type": "string" },
+    { "name": "scripted", "type": "string" },
+    { "name": "continueLabel", "type": "string" },
+    { "name": "onContinue", "type": "() => void", "doc": "Signs in as the chosen account." },
+    { "name": "footer", "type": "string" },
+    { "name": "art", "type": "string", "doc": "The address of the picture of the forest floor." },
+    { "name": "artAlt", "type": "string" }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "layout": "illustrated",
+      "title": { "$": "title" },
+      "description": { "$": "description" },
+      "onSubmit": { "$": "onContinue" },
+      "illustration": {
+        "component": "Image",
+        "props": {
+          "src": { "$": "art" },
+          "alt": { "$": "artAlt" },
+          "aspectRatio": 1.3333,
+          "fit": "cover"
+        }
+      },
+      "footer": {
+        "component": "Text",
+        "props": { "size": "sm", "tone": "secondary" },
+        "children": [{ "$": "footer" }]
+      }
+    },
+    "children": [
+      {
+        "component": "ChoiceCard",
+        "props": {
+          "mode": "single",
+          "label": { "$": "accountsLabel" },
+          "options": { "$": "accounts" },
+          "value": { "$": "account" },
+          "onChange": { "$": "onAccountChange" }
+        }
+      },
+      {
+        "component": "Alert",
+        "props": { "tone": "info", "title": { "$": "scriptedTitle" } },
+        "children": [{ "$": "scripted" }]
+      },
+      {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "type": "submit",
+          "label": { "$": "continueLabel" }
+        }
+      }
+    ]
+  }
+}

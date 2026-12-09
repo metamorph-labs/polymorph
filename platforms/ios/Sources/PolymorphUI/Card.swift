@@ -8,8 +8,11 @@
 // URL through the environment's `openURL`, so the app decides where it goes.
 // Given `onNavigate`, a press calls it with `href` in place of opening it, as
 // Link does (`link.md` §Routing), so an app's router takes the card. The
-// card's own content stays readable element by element beside it, as the web
-// keeps it out of the link's name. Pressing it raises the shadow one step and
+// layer and the body under it are one element, as a system list row that
+// navigates is: `label` first, then what the body reads, with the link trait.
+// Nothing under the layer is an element of its own, because the layer takes
+// every press there; a Progress in the body is read in the card's element, not
+// published as a bar a person could try to press. Pressing it raises the shadow one step and
 // strengthens the border, the web's hover; on a flat system the border is the
 // whole change.
 //
@@ -103,6 +106,7 @@ public struct PMCard: PMCardRendering {
       .padding(.horizontal, horizontal)
       .padding(.vertical, vertical)
       .overlay { cover(link, shape: shape) }
+      .modifier(PMCardLinkElement(linked: link != nil))
     if let media = props.media {
       VStack(alignment: .leading, spacing: 0) {
         media
@@ -130,6 +134,8 @@ public struct PMCard: PMCardRendering {
         }
       }
       .buttonStyle(PMCardPress(pressed: $pressed))
+      // First in the body's element (`PMCardLinkElement`): the name, then the content.
+      .accessibilitySortPriority(1)
       .accessibilityLabel(Text(props.label ?? props.href ?? ""))
       .accessibilityRemoveTraits(.isButton)
       .accessibilityAddTraits(.isLink)
@@ -258,6 +264,26 @@ private struct PMCardMediaPress: ViewModifier {
       content
         .contentShape(.rect)
         .onTapGesture { press() }
+    } else {
+      content
+    }
+  }
+}
+
+/// A linked card's body is one element, as a system list row that navigates
+/// is: the pressable layer's name, its link trait and its press, then what the
+/// body reads, in order. Nothing under the layer is an element of its own,
+/// because the layer takes every press on it.
+private struct PMCardLinkElement: ViewModifier {
+  let linked: Bool
+
+  func body(content: Content) -> some View {
+    if linked {
+      // The combined element takes its traits from every part: it is a link,
+      // as the layer is, and not a button or a value that updates.
+      content.accessibilityElement(children: .combine)
+        .accessibilityRemoveTraits([.isButton, .updatesFrequently])
+        .accessibilityAddTraits(.isLink)
     } else {
       content
     }

@@ -280,6 +280,21 @@ describe('a spec is checked against the vocabulary, not only against a shape', (
     expect(first?.message).toContain('accent, danger')
   })
 
+  it('refuses an Image width without its height', () => {
+    // Image reads the two as the picture's ratio and ignores one alone, so the screen
+    // would draw the picture at its own size, not the width its author gave.
+    const [first] = fault((spec) => {
+      spec.root.children = [{ component: 'Image', props: { src: 'cover.png', alt: '', width: 56 } }]
+    })
+    expect(first?.path).toBe('$.root.children[0].props.width')
+    expect(first?.message).toContain('give `height` too, or neither')
+    const paired = base()
+    paired.root.children = [
+      { component: 'Image', props: { src: 'cover.png', alt: '', width: 56, height: 56 } },
+    ]
+    expect(validateSpec(registry, paired)).toEqual({ ok: true, faults: [] })
+  })
+
   it('refuses a binding to an input the screen does not declare', () => {
     const [first] = fault((spec) => {
       spec.root.children = [

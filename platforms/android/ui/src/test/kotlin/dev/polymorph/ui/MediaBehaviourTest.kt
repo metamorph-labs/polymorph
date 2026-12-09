@@ -54,7 +54,8 @@ class MediaBehaviourTest {
     /**
      * `image.md`, Where the picture comes from: `PMImageLoader.decoding` runs
      * the app's decode off the main thread, once for each `src`, and the
-     * member draws the picture once it has decoded.
+     * member draws the picture once it has decoded, and its failed state for a
+     * picture the decode cannot read.
      */
     @Test
     fun theDecodingLoaderDecodesOffTheMainThreadOncePerPicture() = runComposeUiTest {
@@ -80,10 +81,12 @@ class MediaBehaviourTest {
                 it.config.getOrNull(PMMemberKey)?.attributes?.containsKey("state") == false
             }
         }
-        waitUntil(timeoutMillis = 5_000) {
-            loaded("A harbour") && loaded("The same harbour") && synchronized(threads) { threads.size == 2 }
+        val failed = { name: String ->
+            onAllNodes(member("Image", "state" to "failed") and hasContentDescription(name)).fetchSemanticsNodes().isNotEmpty()
         }
-        assertTrue(!loaded("A ridge"), "a src the decode cannot read stays loading")
+        waitUntil(timeoutMillis = 5_000) {
+            loaded("A harbour") && loaded("The same harbour") && failed("A ridge") && synchronized(threads) { threads.size == 2 }
+        }
         synchronized(threads) {
             assertEquals(2, threads.size, "each src is decoded once")
             assertTrue(threads.none { it == main }, "the decode runs off the main thread")

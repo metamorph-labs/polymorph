@@ -32,7 +32,10 @@
 // when there is one, and text otherwise. A run has no corner radius, padding
 // or pointer state, so the washes are square, a narrow no-break space stands
 // for the padding on either side, and a link does not change under the
-// pointer; strong, emphasis and strikethrough are the type's own.
+// pointer; strong, emphasis and strikethrough are the type's own. A run is
+// named by its characters, so a paragraph with a citation mark says itself
+// with each mark as Citation's name, "{index}. {title}", and offers each of
+// its links as an action, the system's links rotor given up with its text.
 //
 // It is safe and tolerant by construction, as on the web: raw HTML is its own
 // text, a link whose target is not `http`, `https`, `mailto` or relative is its
@@ -459,6 +462,7 @@ private struct PMMarkdownParagraph: View {
 
   var body: some View {
     let runs = PMMarkdownRuns(theme: theme, scale: scale.factor, step: context.step)
+    let cited = runs.citations(text, sources: context.sources)
     PMCaretText(
       content: runs.text(text, sources: context.sources), step: context.step,
       showing: caret
@@ -469,7 +473,33 @@ private struct PMMarkdownParagraph: View {
     .multilineTextAlignment(.leading)
     .fixedSize(horizontal: false, vertical: true)
     .frame(maxWidth: .infinity, alignment: .leading)
+    .modifier(PMCitedParagraph(cited: cited))
     .accessibilityAddTraits(caret ? .updatesFrequently : [])
+  }
+}
+
+/// A paragraph with citation marks, to assistive technology: it says each
+/// mark by Citation's name, "{index}. {title}", where a run of attributed
+/// text is named by its characters, the number alone. A label of its own
+/// takes the links out of the text's links rotor, so each link, a mark by
+/// its name, is an action of the paragraph that opens it as a press does. A
+/// paragraph with no mark is left as it is.
+private struct PMCitedParagraph: ViewModifier {
+  @Environment(\.openURL) private var openURL
+  let cited: (spoken: String, links: [(name: String, url: URL)])?
+
+  func body(content: Content) -> some View {
+    if let cited {
+      content
+        .accessibilityLabel(Text(verbatim: cited.spoken))
+        .accessibilityActions {
+          ForEach(Array(cited.links.enumerated()), id: \.offset) { _, link in
+            Button(link.name) { openURL(link.url) }
+          }
+        }
+    } else {
+      content
+    }
   }
 }
 
@@ -494,6 +524,46 @@ private struct PMMarkdownRuns {
         + Text.pmIcon(.openExternal).foregroundStyle(theme.colors.accentText.color) + Text(part)
     }
     return joined
+  }
+
+  /// What a paragraph with a citation mark says, and its links: each mark
+  /// named as Citation is, "{index}. {title}" (`citation.md`), in place of
+  /// its number, which is all a run of attributed text can be named by; and
+  /// every link in it, a mark by that name and any other by its words. `nil`
+  /// for a paragraph with no mark, which says its text and offers its links
+  /// as text does.
+  func citations(_ text: AttributedString, sources: [PMCitationSource])
+    -> (spoken: String, links: [(name: String, url: URL)])?
+  {
+    var spoken = ""
+    var links: [(name: String, url: URL)] = []
+    var marked = false
+    // The words of the link being read, which runs of one link add to.
+    var open: (words: String, url: URL)?
+    func close() {
+      if let link = open { links.append((link.words, link.url)) }
+      open = nil
+    }
+    for part in segments(text, sources: sources) {
+      for run in part.runs {
+        let words = String(part[run.range].characters)
+        if let name = run[PMCitationNameKey.self] {
+          close()
+          marked = true
+          spoken += " \(name) "
+          if let url = run.link { links.append((name, url)) }
+          continue
+        }
+        spoken += words
+        if let url = run.link {
+          if open?.url == url { open?.words += words } else { close(); open = (words, url) }
+        } else {
+          close()
+        }
+      }
+      close()
+    }
+    return marked ? (spoken, links) : nil
   }
 
   /// The styled runs, split after each external link, where its glyph goes.
@@ -606,8 +676,16 @@ private struct PMMarkdownRuns {
       PMFontMetrics.ascender(step, size: step.size * scale)
       - PMFontMetrics.ascender(xs, size: xs.size * scale)
     if let href = source.href, let url = URL(string: href) { mark.link = url }
+    mark[PMCitationNameKey.self] = "\(number). \(source.title)"
     return mark
   }
+}
+
+/// The name of a citation mark's run, "{index}. {title}", which the
+/// paragraph gives the mark's Text when it joins the runs.
+private enum PMCitationNameKey: AttributedStringKey {
+  typealias Value = String
+  static let name = "PMCitationName"
 }
 
 /// A list: its items `space-2` apart, each its marker in a `space-6` column

@@ -1,0 +1,734 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SettingsScreen",
+  "purpose": "Fernlight's settings: the look, the library, the editor and the show for the person signed in, the team, what this phone keeps with the way to start again, and signing out.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "SelectOption",
+      "SelectOptionGroup",
+      "ModePreference",
+      "ModeSwitchMessages"
+    ],
+    "./rows": ["SettingsWords", "TeamRow"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "SettingsWords"
+    },
+    {
+      "name": "pairing",
+      "type": "string"
+    },
+    {
+      "name": "pairingOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onPairingChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "mode",
+      "type": "ModePreference"
+    },
+    {
+      "name": "modeMessages",
+      "type": "ModeSwitchMessages"
+    },
+    {
+      "name": "onModeChange",
+      "type": "(value: ModePreference) => void"
+    },
+    {
+      "name": "density",
+      "type": "string"
+    },
+    {
+      "name": "densityOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onDensityChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "pageSize",
+      "type": "string"
+    },
+    {
+      "name": "pageSizeOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onPageSizeChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "maxSize",
+      "type": "string"
+    },
+    {
+      "name": "maxSizeOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onMaxSizeChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "confirmDelete",
+      "type": "boolean"
+    },
+    {
+      "name": "onConfirmDeleteChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "ratio",
+      "type": "string"
+    },
+    {
+      "name": "ratioOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onRatioChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "exportSize",
+      "type": "string"
+    },
+    {
+      "name": "exportSizeOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onExportSizeChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "follow",
+      "type": "boolean"
+    },
+    {
+      "name": "onFollowChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "team",
+      "type": "TeamRow[]",
+      "doc": "The five people of Saltmarsh Collective, the person signed in first."
+    },
+    {
+      "name": "storageUsed",
+      "type": "number",
+      "doc": "Megabytes the files added on this phone take."
+    },
+    {
+      "name": "storageRoom",
+      "type": "number",
+      "doc": "The demo's allowance, in megabytes."
+    },
+    {
+      "name": "storageText",
+      "type": "string"
+    },
+    {
+      "name": "nothingAdded",
+      "type": "boolean"
+    },
+    {
+      "name": "clearOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onClearAsk",
+      "type": "() => void"
+    },
+    {
+      "name": "onClearOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void"
+    },
+    {
+      "name": "resetOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onResetAsk",
+      "type": "() => void"
+    },
+    {
+      "name": "onResetOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onReset",
+      "type": "() => void"
+    },
+    {
+      "name": "signOutHelp",
+      "type": "string"
+    },
+    {
+      "name": "signOutOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onSignOutAsk",
+      "type": "() => void"
+    },
+    {
+      "name": "onSignOutOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onSignOut",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      }
+    },
+    "children": [
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.look"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.theme"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.theme"
+                  },
+                  "options": {
+                    "$": "pairingOptions"
+                  },
+                  "value": {
+                    "$": "pairing"
+                  },
+                  "onChange": {
+                    "$": "onPairingChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.themeHelp"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.mode"
+              },
+              "control": {
+                "component": "ModeSwitch",
+                "props": {
+                  "label": {
+                    "$": "words.mode"
+                  },
+                  "messages": {
+                    "$": "modeMessages"
+                  },
+                  "value": {
+                    "$": "mode"
+                  },
+                  "onChange": {
+                    "$": "onModeChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.density"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.density"
+                  },
+                  "options": {
+                    "$": "densityOptions"
+                  },
+                  "value": {
+                    "$": "density"
+                  },
+                  "onChange": {
+                    "$": "onDensityChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.densityHelp"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.library"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.pageSize"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.pageSize"
+                  },
+                  "options": {
+                    "$": "pageSizeOptions"
+                  },
+                  "value": {
+                    "$": "pageSize"
+                  },
+                  "onChange": {
+                    "$": "onPageSizeChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.pageSizeHelp"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.maxSize"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.maxSize"
+                  },
+                  "options": {
+                    "$": "maxSizeOptions"
+                  },
+                  "value": {
+                    "$": "maxSize"
+                  },
+                  "onChange": {
+                    "$": "onMaxSizeChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.maxSizeHelp"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.confirmDelete"
+              },
+              "description": {
+                "$": "words.confirmDeleteHelp"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": {
+                    "$": "words.confirmDelete"
+                  },
+                  "checked": {
+                    "$": "confirmDelete"
+                  },
+                  "onCheckedChange": {
+                    "$": "onConfirmDeleteChange"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.editor"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.ratio"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.ratio"
+                  },
+                  "options": {
+                    "$": "ratioOptions"
+                  },
+                  "value": {
+                    "$": "ratio"
+                  },
+                  "onChange": {
+                    "$": "onRatioChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.ratioHelp"
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.exportSize"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.exportSize"
+                  },
+                  "options": {
+                    "$": "exportSizeOptions"
+                  },
+                  "value": {
+                    "$": "exportSize"
+                  },
+                  "onChange": {
+                    "$": "onExportSizeChange"
+                  }
+                }
+              },
+              "description": {
+                "$": "words.exportSizeHelp"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.show"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.follow"
+              },
+              "description": {
+                "$": "words.followHelp"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": {
+                    "$": "words.follow"
+                  },
+                  "checked": {
+                    "$": "follow"
+                  },
+                  "onCheckedChange": {
+                    "$": "onFollowChange"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.team"
+          }
+        },
+        "children": [
+          {
+            "$each": "team",
+            "as": "person",
+            "key": "id",
+            "element": {
+              "component": "SettingsRow",
+              "props": {
+                "label": {
+                  "$": "person.name"
+                },
+                "description": {
+                  "$": "person.detail"
+                },
+                "control": {
+                  "component": "Avatar",
+                  "props": {
+                    "name": {
+                      "$": "person.name"
+                    },
+                    "size": "md"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.data"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.storage"
+              },
+              "description": {
+                "$": "words.storageAbout"
+              },
+              "control": {
+                "component": "Meter",
+                "props": {
+                  "label": {
+                    "$": "words.storageLabel"
+                  },
+                  "value": {
+                    "$": "storageUsed"
+                  },
+                  "max": {
+                    "$": "storageRoom"
+                  },
+                  "warning": 35,
+                  "danger": 45,
+                  "valueText": {
+                    "$": "storageText"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.clear"
+              },
+              "description": {
+                "$": "words.clearHelp"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "danger",
+                  "label": {
+                    "$": "words.clearButton"
+                  },
+                  "onClick": {
+                    "$": "onClearAsk"
+                  },
+                  "disabled": {
+                    "$": "nothingAdded"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.reset"
+              },
+              "description": {
+                "$": "words.resetHelp"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "danger",
+                  "label": {
+                    "$": "words.resetButton"
+                  },
+                  "onClick": {
+                    "$": "onResetAsk"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.account"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.signOut"
+              },
+              "description": {
+                "$": "signOutHelp"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "label": {
+                    "$": "words.signOut"
+                  },
+                  "onClick": {
+                    "$": "onSignOutAsk"
+                  },
+                  "icon": "signout"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "title": {
+            "$": "words.clearTitle"
+          },
+          "description": {
+            "$": "words.clearBody"
+          },
+          "confirmLabel": {
+            "$": "words.clearButton"
+          },
+          "cancelLabel": {
+            "$": "words.resetCancel"
+          },
+          "tone": "danger",
+          "open": {
+            "$": "clearOpen"
+          },
+          "onOpenChange": {
+            "$": "onClearOpenChange"
+          },
+          "onConfirm": {
+            "$": "onClear"
+          }
+        }
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "title": {
+            "$": "words.resetTitle"
+          },
+          "description": {
+            "$": "words.resetBody"
+          },
+          "confirmLabel": {
+            "$": "words.resetConfirm"
+          },
+          "cancelLabel": {
+            "$": "words.resetCancel"
+          },
+          "tone": "danger",
+          "open": {
+            "$": "resetOpen"
+          },
+          "onOpenChange": {
+            "$": "onResetOpenChange"
+          },
+          "onConfirm": {
+            "$": "onReset"
+          }
+        }
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "title": {
+            "$": "words.signOutTitle"
+          },
+          "description": {
+            "$": "words.signOutBody"
+          },
+          "confirmLabel": {
+            "$": "words.signOut"
+          },
+          "cancelLabel": {
+            "$": "words.signOutKeep"
+          },
+          "tone": "accent",
+          "open": {
+            "$": "signOutOpen"
+          },
+          "onOpenChange": {
+            "$": "onSignOutOpenChange"
+          },
+          "onConfirm": {
+            "$": "onSignOut"
+          }
+        }
+      }
+    ]
+  }
+}

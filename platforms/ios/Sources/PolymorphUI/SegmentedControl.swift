@@ -9,10 +9,14 @@
 // keeps that size and the Large Content Viewer shows a segment's whole label,
 // as UIKit's own segmented control does, because a track that kept growing
 // would cut every label. Offered less than its width all the same, the track
-// takes the width it is offered and the labels truncate, with the Large Content
-// Viewer for the whole label. A segment is its icon and its label at the size's
+// takes the width it is offered and the segments share it equally: each
+// segment's side padding gives way first, down to `space.3`, as the web's does,
+// then the label's type shrinks by up to one step of the type scale (`text.sm`
+// to `text.xs`), as UIKit's segmented control shrinks its titles, and only then
+// does a label truncate, with the Large Content Viewer for the whole label. A
+// segment is its icon and its label at the size's
 // type step and padding, `text.secondary`, `text.primary` under the pointer;
-// the chosen one is a raised chip, `bg.surface` with the control shadow and
+// the chosen one is a raised chip, `bg.raised` with the control shadow and
 // `radius.sm`, inset half `space-2` on every side, its text `text.primary`. The
 // chip is the selection's second channel, so no accent is needed. A disabled
 // segment is `text.disabled`; a chosen disabled one keeps its chip, without the
@@ -50,7 +54,10 @@ public struct PMSegmentedControl: PMSegmentedControlRendering {
     let current = props.value ?? draft
     let motion = theme.defaultMotion
 
-    PMEqualSegments {
+    // What of each segment's side padding gives way before a label is cut:
+    // the size's padding down to `space.3`, on both sides.
+    let least = min(metrics.padding, theme.defaultDensity.space.s3)
+    PMEqualSegments(giving: 2 * (metrics.padding - least)) {
       ForEach(props.options, id: \.value) { option in
         let checked = option.value == current
         Button {
@@ -59,6 +66,7 @@ public struct PMSegmentedControl: PMSegmentedControlRendering {
           HStack(spacing: metrics.gap) {
             if let icon = option.icon { PMIconView(icon, size: size, scalesWithText: true) }
             Text(option.label).lineLimit(1)
+              .minimumScaleFactor(Self.leastScale(theme))
           }
         }
         .buttonStyle(
@@ -84,6 +92,13 @@ public struct PMSegmentedControl: PMSegmentedControlRendering {
     .layoutPriority(1)
   }
 
+  /// How far a label's type shrinks before it truncates: one step of the type
+  /// scale, `text.xs` from `text.sm`.
+  static func leastScale(_ theme: PMTheme) -> CGFloat {
+    let step = theme.text.sm.size
+    return step > 0 ? min(1, theme.text.xs.size / step) : 1
+  }
+
   private func select(_ value: String) {
     guard value != (props.value ?? draft) else { return }
     draft = value
@@ -102,14 +117,19 @@ public struct PMSegmentedControl: PMSegmentedControlRendering {
 
 /// The segments side by side, each as wide as the widest one's label and
 /// padding, so they divide the track equally: the track is that width times
-/// the count, and as tall as the tallest segment. Offered less, the track
-/// takes what it is offered and the segments share it equally, their labels
-/// truncated, as UIKit's segmented control does; the Large Content Viewer
-/// shows a segment's whole label.
+/// the count, and as tall as the tallest segment. A segment draws its label
+/// at the least padding and centres it in its share; `giving` is the rest of
+/// the padding, which counts in the natural width and is the first to give
+/// way. Offered less, the track takes what it is offered and the segments
+/// share it equally, their labels shrunk and then truncated, as UIKit's
+/// segmented control does; the Large Content Viewer shows a segment's whole
+/// label.
 struct PMEqualSegments: Layout {
+  var giving: CGFloat = 0
+
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
-    let natural = (sizes.map(\.width).max() ?? 0) * CGFloat(subviews.count)
+    let natural = ((sizes.map(\.width).max() ?? 0) + giving) * CGFloat(subviews.count)
     let width = proposal.width.map { $0.isFinite ? Swift.min(natural, $0) : natural } ?? natural
     return CGSize(width: width, height: sizes.map(\.height).max() ?? 0)
   }
@@ -168,12 +188,14 @@ private struct PMSegment<Label: View>: View {
     label()
       .pmTextStyle(metrics.text)
       .foregroundStyle(text.color)
-      .padding(.horizontal, metrics.padding)
+      // The least padding; the rest is room the layout gives the segment
+      // (`PMEqualSegments.giving`), and the label is centred in it.
+      .padding(.horizontal, min(metrics.padding, theme.defaultDensity.space.s3))
       // The segment is the track's full height, so the chip inset in it is too.
       .frame(maxWidth: .infinity, minHeight: metrics.height)
       .background {
         if checked {
-          chip.fill(colors.bgSurface.color)
+          chip.fill(colors.bgRaised.color)
             .pmShadow(enabled ? theme.shadows.control : PMShadow(layers: []))
             .padding(inset)
             .matchedGeometryEffect(id: "chip", in: chipNamespace)

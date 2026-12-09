@@ -1,0 +1,353 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+		7A3D52000000000000000001 /* PolymorphUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7A3D52000000000000000002 /* PolymorphUI */; };
+		7A3D52000000000000000003 /* PolymorphTokens in Frameworks */ = {isa = PBXBuildFile; productRef = 7A3D52000000000000000004 /* PolymorphTokens */; };
+
+		7A3D52000000000000000005 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7A3D52000000000000000006 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7A3D52000000000000000007;
+			remoteInfo = Nightjar;
+		};
+
+		7A3D52000000000000000008 /* Nightjar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Nightjar.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7A3D52000000000000000009 /* NightjarUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NightjarUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+
+		7A3D5200000000000000000A /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		7A3D5200000000000000000B /* Sources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		7A3D5200000000000000000C /* Resources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		7A3D5200000000000000000D /* UITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+
+		7A3D5200000000000000000E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A3D52000000000000000001 /* PolymorphUI in Frameworks */,
+				7A3D52000000000000000003 /* PolymorphTokens in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A3D5200000000000000000F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		7A3D52000000000000000010 = {
+			isa = PBXGroup;
+			children = (
+				7A3D5200000000000000000A /* App */,
+				7A3D5200000000000000000B /* Sources */,
+				7A3D5200000000000000000C /* Resources */,
+				7A3D5200000000000000000D /* UITests */,
+				7A3D52000000000000000011 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7A3D52000000000000000011 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7A3D52000000000000000008 /* Nightjar.app */,
+				7A3D52000000000000000009 /* NightjarUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+
+		7A3D52000000000000000007 /* Nightjar */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7A3D52000000000000000012;
+			buildPhases = (
+				7A3D52000000000000000013 /* Sources */,
+				7A3D5200000000000000000E /* Frameworks */,
+				7A3D52000000000000000014 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7A3D52000000000000000024 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7A3D5200000000000000000A /* App */,
+				7A3D5200000000000000000B /* Sources */,
+				7A3D5200000000000000000C /* Resources */,
+			);
+			name = Nightjar;
+			packageProductDependencies = (
+				7A3D52000000000000000002 /* PolymorphUI */,
+				7A3D52000000000000000004 /* PolymorphTokens */,
+			);
+			productName = Nightjar;
+			productReference = 7A3D52000000000000000008 /* Nightjar.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7A3D52000000000000000015 /* NightjarUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7A3D52000000000000000016;
+			buildPhases = (
+				7A3D52000000000000000017 /* Sources */,
+				7A3D5200000000000000000F /* Frameworks */,
+				7A3D52000000000000000018 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7A3D52000000000000000019 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7A3D5200000000000000000D /* UITests */,
+			);
+			name = NightjarUITests;
+			productName = NightjarUITests;
+			productReference = 7A3D52000000000000000009 /* NightjarUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+
+		7A3D52000000000000000006 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2650;
+				TargetAttributes = {
+					7A3D52000000000000000015 = {
+						TestTargetID = 7A3D52000000000000000007;
+					};
+				};
+			};
+			buildConfigurationList = 7A3D5200000000000000001A;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 7A3D52000000000000000010;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7A3D5200000000000000001B /* XCLocalSwiftPackageReference "../.." */,
+				7A3D52000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 7A3D52000000000000000011 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7A3D52000000000000000007 /* Nightjar */,
+				7A3D52000000000000000015 /* NightjarUITests */,
+			);
+		};
+
+		7A3D52000000000000000014 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A3D52000000000000000013 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A3D52000000000000000018 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7A3D52000000000000000017 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		7A3D52000000000000000019 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7A3D52000000000000000007 /* Nightjar */;
+			targetProxy = 7A3D52000000000000000005 /* PBXContainerItemProxy */;
+		};
+		7A3D52000000000000000024 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			productRef = 7A3D52000000000000000023 /* plugin:PolymorphLint */;
+		};
+
+		7A3D5200000000000000001C /* project:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				ENABLE_TESTABILITY = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+			};
+			name = Debug;
+		};
+		7A3D5200000000000000001D /* project:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				MARKETING_VERSION = 1.0;
+				CURRENT_PROJECT_VERSION = 1;
+				CODE_SIGN_STYLE = Automatic;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			};
+			name = Release;
+		};
+		7A3D5200000000000000001E /* app:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Nightjar;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.nightjar;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		7A3D5200000000000000001F /* app:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Nightjar;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.nightjar;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+		7A3D52000000000000000020 /* uit:Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.nightjar.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Nightjar;
+			};
+			name = Debug;
+		};
+		7A3D52000000000000000021 /* uit:Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = dev.polymorph.examples.nightjar.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = Nightjar;
+			};
+			name = Release;
+		};
+
+		7A3D5200000000000000001A /* Build configuration list for PBXProject "Nightjar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A3D5200000000000000001C /* Debug */,
+				7A3D5200000000000000001D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7A3D52000000000000000012 /* Build configuration list for PBXNativeTarget "Nightjar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A3D5200000000000000001E /* Debug */,
+				7A3D5200000000000000001F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7A3D52000000000000000016 /* Build configuration list for PBXNativeTarget "NightjarUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7A3D52000000000000000020 /* Debug */,
+				7A3D52000000000000000021 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		7A3D5200000000000000001B /* XCLocalSwiftPackageReference "../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+		7A3D52000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../Lint;
+		};
+
+		7A3D52000000000000000002 /* PolymorphUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7A3D5200000000000000001B /* XCLocalSwiftPackageReference "../.." */;
+			productName = PolymorphUI;
+		};
+		7A3D52000000000000000004 /* PolymorphTokens */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7A3D5200000000000000001B /* XCLocalSwiftPackageReference "../.." */;
+			productName = PolymorphTokens;
+		};
+		7A3D52000000000000000023 /* plugin:PolymorphLint */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 7A3D52000000000000000022 /* XCLocalSwiftPackageReference "../../Lint" */;
+			productName = "plugin:PolymorphLint";
+		};
+	};
+	rootObject = 7A3D52000000000000000006 /* Project object */;
+}

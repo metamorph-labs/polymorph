@@ -1195,6 +1195,13 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     doc: "The width a Slider's track asks for, which a row that sizes its items to their content gives it.",
   },
   {
+    name: 'listItemTextMeasure',
+    recipes: ['structure/list.module.css'],
+    pattern: new RegExp(String.raw`\.text \{[^}]*?flex: 1 1 min\(${spaceTen}`),
+    unit: 'space10',
+    doc: "The width a List item's text asks for beside its meta and trailing part, never more than three fifths of the row.",
+  },
+  {
     name: 'sliderGrabScale',
     recipes: ['controls/slider.module.css'],
     pattern: /\.thumb\[data-state='dragging'\] \{[^}]*?transform: scale\((\d*\.?\d+)\)/,

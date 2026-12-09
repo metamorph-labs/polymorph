@@ -1,0 +1,303 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "InsightsView",
+  "purpose": "The practice manager's figures over the last four or eight weeks, at one clinic or all: how much rota time was booked, by weekday and hour and by practitioner, how many visits were missed week by week, and the patients who miss most.",
+  "platform": "ios",
+  "types": {
+    "./insights": ["InsightsWords", "PractitionerLine", "MissRow"],
+    "@polymorph/react-ui": [
+      "DataTableColumn",
+      "SegmentedControlOption",
+      "SelectOption",
+      "SelectOptionGroup",
+      "StatProps"
+    ]
+  },
+  "inputs": [
+    { "name": "words", "type": "InsightsWords", "doc": "The page's words." },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "The days counted and the clinic they are counted at."
+    },
+    { "name": "onRetry", "type": "() => void", "doc": "Loads the figures again after a failure." },
+    {
+      "name": "stats",
+      "type": "StatProps[]",
+      "doc": "Time used, visits, no-shows and cancellations, each against the period before."
+    },
+    { "name": "ranges", "type": "SegmentedControlOption[]", "doc": "Four weeks or eight." },
+    { "name": "range", "type": "string" },
+    { "name": "onRangeChange", "type": "(value: string) => void" },
+    { "name": "clinic", "type": "string | null", "doc": "The clinic counted, or every clinic." },
+    { "name": "clinicOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onClinicChange", "type": "(value: string | null) => void" },
+    {
+      "name": "hasHeat",
+      "type": "boolean",
+      "doc": "Whether anybody was on the rota in the period."
+    },
+    {
+      "name": "heat",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]",
+      "doc": "Each hour of each weekday somebody was on the rota: `weekday`, `hour` and `used`, a share."
+    },
+    {
+      "name": "weeks",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]",
+      "doc": "Each week's share of visits missed: `week`, its first day, and `rate`."
+    },
+    {
+      "name": "visitsByPerson",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]",
+      "doc": "Each practitioner's visits: `name`, `kept` and `missed`."
+    },
+    {
+      "name": "hasPeople",
+      "type": "boolean",
+      "doc": "Whether any practitioner had a visit in the period."
+    },
+    {
+      "name": "people",
+      "type": "PractitionerLine[]",
+      "doc": "Each practitioner's share of rota time booked, fullest first."
+    },
+    { "name": "hasMissed", "type": "boolean", "doc": "Whether anybody missed a visit." },
+    {
+      "name": "missed",
+      "type": "MissRow[]",
+      "doc": "The patients who missed most, most first."
+    },
+    {
+      "name": "columns",
+      "type": "DataTableColumn<MissRow>[]",
+      "doc": "The patient, how many visits they missed of how many, and their phone."
+    },
+    { "name": "getRowId", "type": "(row: MissRow) => string" },
+    { "name": "onRowClick", "type": "(row: MissRow) => void", "doc": "Opens the patient's record." }
+  ],
+  "root": {
+    "component": "Dashboard",
+    "props": {
+      "title": { "$": "words.title" },
+      "description": { "$": "description" },
+      "onRetry": { "$": "onRetry" },
+      "stats": { "$": "stats" },
+      "actions": {
+        "component": "Inline",
+        "props": { "gap": 3, "align": "center", "wrap": true },
+        "children": [
+          {
+            "component": "SegmentedControl",
+            "props": {
+              "label": { "$": "words.range" },
+              "options": { "$": "ranges" },
+              "value": { "$": "range" },
+              "onChange": { "$": "onRangeChange" }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": { "$": "words.clinic" },
+              "emptyOption": { "$": "words.allClinics" },
+              "options": { "$": "clinicOptions" },
+              "value": { "$": "clinic" },
+              "onChange": { "$": "onClinicChange" }
+            }
+          }
+        ]
+      },
+      "primary": [
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": { "$": "words.heatTitle" } },
+          "children": [
+            {
+              "component": "Stack",
+              "props": { "gap": 3 },
+              "children": [
+                {
+                  "$when": "hasHeat",
+                  "cases": {
+                    "true": {
+                      "component": "Heatmap",
+                      "props": {
+                        "label": { "$": "words.heatLabel" },
+                        "data": { "$": "heat" },
+                        "x": { "$object": { "key": "hour", "label": { "$": "words.heatHour" } } },
+                        "y": {
+                          "$object": { "key": "weekday", "label": { "$": "words.heatWeekday" } }
+                        },
+                        "value": {
+                          "$object": {
+                            "key": "used",
+                            "format": {
+                              "$object": { "style": "percent", "maximumFractionDigits": 0 }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "false": {
+                      "component": "Text",
+                      "props": { "tone": "secondary" },
+                      "children": [{ "$": "words.heatEmpty" }]
+                    }
+                  }
+                },
+                {
+                  "component": "Text",
+                  "props": { "size": "sm", "tone": "secondary" },
+                  "children": [{ "$": "words.heatHelp" }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": { "$": "words.weeksTitle" } },
+          "children": [
+            {
+              "component": "LineChart",
+              "props": {
+                "label": { "$": "words.weeksLabel" },
+                "data": { "$": "weeks" },
+                "series": [
+                  {
+                    "$object": {
+                      "key": "rate",
+                      "label": { "$": "words.weeksSeries" },
+                      "tone": "danger"
+                    }
+                  }
+                ],
+                "x": {
+                  "$object": { "key": "week", "scale": "time", "label": { "$": "words.weeksWeek" } }
+                },
+                "y": {
+                  "$object": {
+                    "label": { "$": "words.weeksAxis" },
+                    "domain": "zero",
+                    "format": { "$object": { "style": "percent", "maximumFractionDigits": 1 } }
+                  }
+                },
+                "baseline": {
+                  "$object": { "value": 0.05, "label": { "$": "words.weeksTarget" } }
+                },
+                "size": "md"
+              }
+            }
+          ]
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": { "$": "words.peopleChart" } },
+          "children": [
+            {
+              "component": "BarChart",
+              "props": {
+                "label": { "$": "words.peopleChart" },
+                "data": { "$": "visitsByPerson" },
+                "mode": "stacked",
+                "orientation": "horizontal",
+                "series": [
+                  { "$object": { "key": "kept", "label": { "$": "words.peopleKept" } } },
+                  {
+                    "$object": {
+                      "key": "missed",
+                      "label": { "$": "words.peopleMissed" },
+                      "tone": "danger"
+                    }
+                  }
+                ],
+                "x": { "$object": { "key": "name", "label": { "$": "words.peopleName" } } },
+                "y": { "$object": { "label": { "$": "words.peopleAxis" } } },
+                "size": "lg"
+              }
+            }
+          ]
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": { "$": "words.missedTitle" } },
+          "children": [
+            {
+              "$when": "hasMissed",
+              "cases": {
+                "true": {
+                  "component": "DataTable",
+                  "props": {
+                    "label": { "$": "words.missedTable" },
+                    "columns": { "$": "columns" },
+                    "data": { "$": "missed" },
+                    "getRowId": { "$": "getRowId" },
+                    "onRowClick": { "$": "onRowClick" },
+                    "emptyState": null
+                  }
+                },
+                "false": {
+                  "component": "Text",
+                  "props": { "tone": "secondary" },
+                  "children": [{ "$": "words.missedNone" }]
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "secondary": {
+        "component": "Dashboard.Panel",
+        "props": { "title": { "$": "words.peopleTitle" } },
+        "children": [
+          {
+            "$when": "hasPeople",
+            "cases": {
+              "true": {
+                "component": "Stack",
+                "props": { "gap": 4 },
+                "children": [
+                  {
+                    "component": "Text",
+                    "props": { "size": "sm", "tone": "secondary" },
+                    "children": [{ "$": "words.peopleHelp" }]
+                  },
+                  {
+                    "$each": "people",
+                    "as": "line",
+                    "key": "id",
+                    "element": {
+                      "component": "Stack",
+                      "props": { "gap": 2 },
+                      "children": [
+                        {
+                          "component": "Text",
+                          "props": { "size": "sm" },
+                          "children": [{ "$": "line.name" }]
+                        },
+                        {
+                          "component": "Meter",
+                          "props": {
+                            "label": { "$": "line.name" },
+                            "value": { "$": "line.value" },
+                            "valueText": { "$": "line.text" }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              },
+              "false": {
+                "component": "Text",
+                "props": { "tone": "secondary" },
+                "children": [{ "$": "words.peopleNone" }]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

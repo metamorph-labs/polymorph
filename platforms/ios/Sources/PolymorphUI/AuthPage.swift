@@ -215,13 +215,17 @@ public struct PMAuthPage: PMAuthPageRendering {
   @ViewBuilder
   private func titleRow(centred: Bool) -> some View {
     let space = theme.defaultDensity.space
-    let title = Text(props.title)
-      .pmTextStyle(theme.text.text2xl)
-      .foregroundStyle(theme.colors.textPrimary.color)
-      .multilineTextAlignment(centred ? .center : .leading)
-      .fixedSize(horizontal: false, vertical: true)
-      .accessibilityAddTraits(.isHeader)
-      .accessibilityHeading(.h1)
+    // The title keeps its words whole: it stops growing before a word would
+    // break (`PMWholeWords`).
+    let title = PMWholeWords(text: props.title, style: theme.text.text2xl) {
+      Text(props.title)
+        .pmTextStyle(theme.text.text2xl)
+        .foregroundStyle(theme.colors.textPrimary.color)
+        .multilineTextAlignment(centred ? .center : .leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityHeading(.h1)
+    }
     if let back = props.backAction {
       // The way back on its own line above the title, at the card's start
       // edge, as DetailPage draws its back, so a labelled back never narrows it.

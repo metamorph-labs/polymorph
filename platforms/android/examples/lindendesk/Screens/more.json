@@ -1,0 +1,44 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "MoreScreen",
+  "purpose": "The pages that do not fit the desk's bar: the rota, the clinics, insights for the practice manager, and settings.",
+  "platform": "android",
+  "types": {
+    "./model": ["MorePage"],
+    "./words": ["MoreWords"]
+  },
+  "inputs": [
+    { "name": "words", "type": "MoreWords", "doc": "The screen's words, from `Words.More`." },
+    {
+      "name": "pages",
+      "type": "MorePage[]",
+      "doc": "The pages the role may open, each with what it is for."
+    },
+    { "name": "onOpen", "type": "(page: string) => void" }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": { "title": { "$": "words.TITLE" }, "description": { "$": "words.DESCRIPTION" } },
+    "children": [
+      {
+        "component": "List",
+        "props": { "label": { "$": "words.PAGES" } },
+        "children": [
+          {
+            "$each": "pages",
+            "as": "page",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": { "$": "page.label" },
+                "description": { "$": "page.help" },
+                "onSelect": { "$": "onOpen", "with": ["page.id"] }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

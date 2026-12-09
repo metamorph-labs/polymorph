@@ -1,0 +1,82 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "WaitlistView",
+  "purpose": "The people waiting for an earlier time than the diary has, the longest waiting first, at one clinic or every clinic. Each opens what they asked for and the times that fit it.",
+  "platform": "ios",
+  "types": {
+    "./words": ["WaitlistWords", "WaitRow"],
+    "@polymorph/react-ui": ["EmptyStateProps", "SelectOption", "SelectOptionGroup"]
+  },
+  "inputs": [
+    { "name": "words", "type": "WaitlistWords", "doc": "The page's words." },
+    { "name": "onRetry", "type": "() => void", "doc": "Loads the list again after a failure." },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "How many people are waiting, at every clinic."
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "What the list says when nobody is waiting, or nobody at the clinic chosen."
+    },
+    { "name": "clinicOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    {
+      "name": "clinicId",
+      "type": "string | null",
+      "doc": "The clinic shown; `null` is every clinic."
+    },
+    { "name": "onClinicChange", "type": "(value: string | null) => void" },
+    { "name": "onAdd", "type": "() => void", "doc": "Adds someone to the list." },
+    { "name": "entries", "type": "WaitRow[]", "doc": "The people the filter keeps, in order." },
+    { "name": "onOpen", "type": "(id: string) => void", "doc": "Opens the entry with this id." }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": { "$": "words.title" },
+      "description": { "$": "description" },
+      "onRetry": { "$": "onRetry" },
+      "emptyState": { "$": "emptyState" },
+      "actions": {
+        "component": "Button",
+        "props": { "icon": "add", "label": { "$": "words.add" }, "onClick": { "$": "onAdd" } }
+      },
+      "filters": {
+        "component": "Select",
+        "props": {
+          "aria-label": { "$": "words.clinic" },
+          "emptyOption": { "$": "words.allClinics" },
+          "options": { "$": "clinicOptions" },
+          "value": { "$": "clinicId" },
+          "onChange": { "$": "onClinicChange" }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": { "label": { "$": "words.list" } },
+        "children": [
+          {
+            "$each": "entries",
+            "as": "entry",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": { "$": "entry.name" },
+                "description": { "$": "entry.detail" },
+                "onSelect": { "$": "onOpen", "with": ["entry.id"] },
+                "leading": {
+                  "component": "Avatar",
+                  "props": { "name": { "$": "entry.name" }, "size": "sm" }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

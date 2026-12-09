@@ -1,0 +1,839 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "OverviewView",
+  "purpose": "The morning's read of Corvane's sales over a period: revenue against target, the open pipeline by stage, how far closed deals came, wins by rep against quota, revenue by region, the deals that need someone today, the team's quota and the latest wins.",
+  "platform": "ios",
+  "types": {
+    "./overview": ["OverviewWords", "AttentionRow"],
+    "@polymorph/react-ui": [
+      "StatProps",
+      "SegmentedControlOption",
+      "DateRange",
+      "ChartSeries",
+      "FunnelStage",
+      "DonutSegment",
+      "DonutCenter",
+      "TimelineEvent"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "OverviewWords",
+      "doc": "The screen's words, from `Words.Overview`."
+    },
+    {
+      "name": "title",
+      "type": "string",
+      "doc": "A greeting by the first name of the person signed in."
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "The company and the days the period covers."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the figures again after a failure."
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "periods",
+      "type": "SegmentedControlOption[]",
+      "doc": "Month, quarter, year or custom."
+    },
+    {
+      "name": "period",
+      "type": "string"
+    },
+    {
+      "name": "onPeriodChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "isCustom",
+      "type": "boolean",
+      "doc": "Whether the period is days a person picked."
+    },
+    {
+      "name": "range",
+      "type": "DateRange | null",
+      "doc": "The days a custom period covers."
+    },
+    {
+      "name": "onRangeChange",
+      "type": "(value: DateRange | null) => void"
+    },
+    {
+      "name": "compare",
+      "type": "boolean",
+      "doc": "Whether figures are set against the period before."
+    },
+    {
+      "name": "onCompareChange",
+      "type": "(checked: boolean) => void"
+    },
+    {
+      "name": "stats",
+      "type": "StatProps[]",
+      "doc": "Revenue against target, open pipeline, win rate and the average deal."
+    },
+    {
+      "name": "isEmpty",
+      "type": "boolean",
+      "doc": "Whether nothing was created or closed in the period."
+    },
+    {
+      "name": "onShowQuarter",
+      "type": "() => void",
+      "doc": "Sets the period back to this quarter."
+    },
+    {
+      "name": "trend",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]",
+      "doc": "Each bucket of the period: `day`, its first day, `revenue` won so far and `before`, the same distance into the period before."
+    },
+    {
+      "name": "trendSeries",
+      "type": "ChartSeries[]",
+      "doc": "This period, and the period before while comparing."
+    },
+    {
+      "name": "target",
+      "type": "number",
+      "doc": "The team's quota over the period."
+    },
+    {
+      "name": "trendNote",
+      "type": "string",
+      "doc": "What has closed and how far it is from the target."
+    },
+    {
+      "name": "stages",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]",
+      "doc": "Each open stage: `stage`, its name, and `value`, what is open in it."
+    },
+    {
+      "name": "onOpenPipeline",
+      "type": "() => void",
+      "doc": "Opens the pipeline."
+    },
+    {
+      "name": "funnel",
+      "type": "FunnelStage[]",
+      "doc": "Of the deals closed in the period, how many reached each stage, then how many were won."
+    },
+    {
+      "name": "funnelNote",
+      "type": "string"
+    },
+    {
+      "name": "reps",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]",
+      "doc": "Each rep: `name`, `won` over the period and `quota` over the period."
+    },
+    {
+      "name": "onOpenTeam",
+      "type": "() => void",
+      "doc": "Opens the leaderboard."
+    },
+    {
+      "name": "hasRegions",
+      "type": "boolean",
+      "doc": "Whether anything was won in the period."
+    },
+    {
+      "name": "regions",
+      "type": "DonutSegment[]",
+      "doc": "Won revenue by the region of the account."
+    },
+    {
+      "name": "regionsCenter",
+      "type": "DonutCenter",
+      "doc": "Everything won, in the donut's middle."
+    },
+    {
+      "name": "hasAttention",
+      "type": "boolean"
+    },
+    {
+      "name": "attention",
+      "type": "AttentionRow[]",
+      "doc": "The open deals that need someone today, largest first, at most six."
+    },
+    {
+      "name": "onOpenDeal",
+      "type": "(id: string) => void",
+      "doc": "Opens a deal's page."
+    },
+    {
+      "name": "attentionAll",
+      "type": "string",
+      "doc": "Shows every deal that needs attention in the pipeline."
+    },
+    {
+      "name": "onOpenAttention",
+      "type": "() => void"
+    },
+    {
+      "name": "quotaValue",
+      "type": "number",
+      "doc": "Won revenue over the period."
+    },
+    {
+      "name": "quotaMax",
+      "type": "number",
+      "doc": "The team's quota over the period."
+    },
+    {
+      "name": "quotaText",
+      "type": "string"
+    },
+    {
+      "name": "quotaPace",
+      "type": "string",
+      "doc": "How much of the period has passed."
+    },
+    {
+      "name": "hasWins",
+      "type": "boolean"
+    },
+    {
+      "name": "wins",
+      "type": "TimelineEvent[]",
+      "doc": "The latest won deals, newest first, each opening its deal."
+    }
+  ],
+  "root": {
+    "component": "Dashboard",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "stats": {
+        "$": "stats"
+      },
+      "actions": {
+        "component": "Stack",
+        "props": {
+          "gap": 3
+        },
+        "children": [
+          {
+            "component": "SegmentedControl",
+            "props": {
+              "label": {
+                "$": "words.period"
+              },
+              "options": {
+                "$": "periods"
+              },
+              "value": {
+                "$": "period"
+              },
+              "onChange": {
+                "$": "onPeriodChange"
+              }
+            }
+          },
+          {
+            "$when": "isCustom",
+            "cases": {
+              "true": {
+                "component": "DateRangePicker",
+                "props": {
+                  "aria-label": {
+                    "$": "words.range"
+                  },
+                  "value": {
+                    "$": "range"
+                  },
+                  "onChange": {
+                    "$": "onRangeChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "Switch",
+            "props": {
+              "label": {
+                "$": "words.compare"
+              },
+              "checked": {
+                "$": "compare"
+              },
+              "onCheckedChange": {
+                "$": "onCompareChange"
+              }
+            }
+          }
+        ]
+      },
+      "primary": {
+        "$when": "isEmpty",
+        "cases": {
+          "true": {
+            "component": "Dashboard.Panel",
+            "children": [
+              {
+                "component": "EmptyState",
+                "props": {
+                  "title": {
+                    "$": "words.emptyTitle"
+                  },
+                  "description": {
+                    "$": "words.emptyBody"
+                  },
+                  "icon": "calendar",
+                  "action": {
+                    "component": "Button",
+                    "props": {
+                      "label": {
+                        "$": "words.emptyAction"
+                      },
+                      "variant": "outline",
+                      "tone": "neutral",
+                      "onClick": {
+                        "$": "onShowQuarter"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "false": {
+            "component": "Stack",
+            "props": {
+              "gap": 6
+            },
+            "children": [
+              {
+                "component": "Dashboard.Panel",
+                "props": {
+                  "title": {
+                    "$": "words.trendTitle"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "gap": 3
+                    },
+                    "children": [
+                      {
+                        "component": "LineChart",
+                        "props": {
+                          "label": {
+                            "$": "words.trendLabel"
+                          },
+                          "data": {
+                            "$": "trend"
+                          },
+                          "series": {
+                            "$": "trendSeries"
+                          },
+                          "x": {
+                            "$object": {
+                              "key": "day",
+                              "scale": "time",
+                              "label": {
+                                "$": "words.trendX"
+                              }
+                            }
+                          },
+                          "y": {
+                            "$object": {
+                              "label": {
+                                "$": "words.trendMeasure"
+                              },
+                              "domain": "zero",
+                              "format": {
+                                "$object": {
+                                  "style": "currency",
+                                  "currency": "USD",
+                                  "currencyDisplay": "narrowSymbol",
+                                  "maximumFractionDigits": 0
+                                }
+                              }
+                            }
+                          },
+                          "baseline": {
+                            "$object": {
+                              "value": {
+                                "$": "target"
+                              },
+                              "label": {
+                                "$": "words.trendTarget"
+                              }
+                            }
+                          },
+                          "size": "md",
+                          "locale": "en-US"
+                        }
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "size": "sm",
+                          "tone": "secondary"
+                        },
+                        "children": [
+                          {
+                            "$": "trendNote"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Dashboard.Panel",
+                "props": {
+                  "title": {
+                    "$": "words.stagesTitle"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "gap": 3
+                    },
+                    "children": [
+                      {
+                        "component": "BarChart",
+                        "props": {
+                          "label": {
+                            "$": "words.stagesLabel"
+                          },
+                          "data": {
+                            "$": "stages"
+                          },
+                          "series": [
+                            {
+                              "$object": {
+                                "key": "value",
+                                "label": {
+                                  "$": "words.stagesSeries"
+                                }
+                              }
+                            }
+                          ],
+                          "x": {
+                            "$object": {
+                              "key": "stage",
+                              "label": {
+                                "$": "words.stagesX"
+                              }
+                            }
+                          },
+                          "y": {
+                            "$object": {
+                              "format": {
+                                "$object": {
+                                  "style": "currency",
+                                  "currency": "USD",
+                                  "currencyDisplay": "narrowSymbol",
+                                  "maximumFractionDigits": 0
+                                }
+                              }
+                            }
+                          },
+                          "size": "md",
+                          "locale": "en-US"
+                        }
+                      },
+                      {
+                        "component": "Button",
+                        "props": {
+                          "label": {
+                            "$": "words.stagesOpen"
+                          },
+                          "variant": "ghost",
+                          "tone": "neutral",
+                          "trailingIcon": "next",
+                          "onClick": {
+                            "$": "onOpenPipeline"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Dashboard.Panel",
+                "props": {
+                  "title": {
+                    "$": "words.funnelTitle"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "gap": 3
+                    },
+                    "children": [
+                      {
+                        "component": "FunnelChart",
+                        "props": {
+                          "label": {
+                            "$": "words.funnelLabel"
+                          },
+                          "stages": {
+                            "$": "funnel"
+                          },
+                          "size": "md",
+                          "locale": "en-US"
+                        }
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "size": "sm",
+                          "tone": "secondary"
+                        },
+                        "children": [
+                          {
+                            "$": "funnelNote"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Dashboard.Panel",
+                "props": {
+                  "title": {
+                    "$": "words.repsTitle"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "gap": 3
+                    },
+                    "children": [
+                      {
+                        "component": "BarChart",
+                        "props": {
+                          "label": {
+                            "$": "words.repsLabel"
+                          },
+                          "data": {
+                            "$": "reps"
+                          },
+                          "series": [
+                            {
+                              "$object": {
+                                "key": "won",
+                                "label": {
+                                  "$": "words.repsSeries"
+                                }
+                              }
+                            },
+                            {
+                              "$object": {
+                                "key": "quota",
+                                "label": {
+                                  "$": "words.repsQuota"
+                                }
+                              }
+                            }
+                          ],
+                          "x": {
+                            "$object": {
+                              "key": "name",
+                              "label": {
+                                "$": "words.repsX"
+                              }
+                            }
+                          },
+                          "y": {
+                            "$object": {
+                              "format": {
+                                "$object": {
+                                  "style": "currency",
+                                  "currency": "USD",
+                                  "currencyDisplay": "narrowSymbol",
+                                  "maximumFractionDigits": 0
+                                }
+                              }
+                            }
+                          },
+                          "orientation": "horizontal",
+                          "size": "lg",
+                          "locale": "en-US"
+                        }
+                      },
+                      {
+                        "component": "Button",
+                        "props": {
+                          "label": {
+                            "$": "words.repsAll"
+                          },
+                          "variant": "ghost",
+                          "tone": "neutral",
+                          "trailingIcon": "next",
+                          "onClick": {
+                            "$": "onOpenTeam"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Dashboard.Panel",
+                "props": {
+                  "title": {
+                    "$": "words.regionsTitle"
+                  }
+                },
+                "children": [
+                  {
+                    "$when": "hasRegions",
+                    "cases": {
+                      "true": {
+                        "component": "DonutChart",
+                        "props": {
+                          "label": {
+                            "$": "words.regionsLabel"
+                          },
+                          "segments": {
+                            "$": "regions"
+                          },
+                          "center": {
+                            "$": "regionsCenter"
+                          },
+                          "format": {
+                            "$object": {
+                              "style": "currency",
+                              "currency": "USD",
+                              "currencyDisplay": "narrowSymbol",
+                              "maximumFractionDigits": 0
+                            }
+                          },
+                          "size": "md",
+                          "locale": "en-US"
+                        }
+                      },
+                      "false": {
+                        "component": "Text",
+                        "props": {
+                          "tone": "secondary"
+                        },
+                        "children": [
+                          {
+                            "$": "words.regionsEmpty"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "secondary": [
+        {
+          "component": "Dashboard.Panel",
+          "props": {
+            "title": {
+              "$": "words.attentionTitle"
+            }
+          },
+          "children": [
+            {
+              "$when": "hasAttention",
+              "cases": {
+                "true": {
+                  "component": "Stack",
+                  "props": {
+                    "gap": 3
+                  },
+                  "children": [
+                    {
+                      "component": "List",
+                      "props": {
+                        "label": {
+                          "$": "words.attentionLabel"
+                        }
+                      },
+                      "children": [
+                        {
+                          "$each": "attention",
+                          "as": "row",
+                          "key": "id",
+                          "element": {
+                            "component": "List.Item",
+                            "props": {
+                              "title": {
+                                "$": "row.title"
+                              },
+                              "description": {
+                                "$": "row.description"
+                              },
+                              "meta": {
+                                "$": "row.meta"
+                              },
+                              "onSelect": {
+                                "$": "onOpenDeal",
+                                "with": ["row.id"]
+                              }
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Button",
+                      "props": {
+                        "label": {
+                          "$": "attentionAll"
+                        },
+                        "variant": "ghost",
+                        "tone": "neutral",
+                        "trailingIcon": "next",
+                        "onClick": {
+                          "$": "onOpenAttention"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "false": {
+                  "component": "Text",
+                  "props": {
+                    "tone": "secondary"
+                  },
+                  "children": [
+                    {
+                      "$": "words.attentionNone"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": {
+            "title": {
+              "$": "words.quotaTitle"
+            }
+          },
+          "children": [
+            {
+              "component": "Stack",
+              "props": {
+                "gap": 2
+              },
+              "children": [
+                {
+                  "component": "Meter",
+                  "props": {
+                    "label": {
+                      "$": "words.quotaLabel"
+                    },
+                    "value": {
+                      "$": "quotaValue"
+                    },
+                    "max": {
+                      "$": "quotaMax"
+                    },
+                    "valueText": {
+                      "$": "quotaText"
+                    }
+                  }
+                },
+                {
+                  "component": "Text",
+                  "props": {
+                    "size": "sm",
+                    "tone": "secondary"
+                  },
+                  "children": [
+                    {
+                      "$": "quotaPace"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": {
+            "title": {
+              "$": "words.winsTitle"
+            }
+          },
+          "children": [
+            {
+              "$when": "hasWins",
+              "cases": {
+                "true": {
+                  "component": "Timeline",
+                  "props": {
+                    "label": {
+                      "$": "words.winsLabel"
+                    },
+                    "events": {
+                      "$": "wins"
+                    }
+                  }
+                },
+                "false": {
+                  "component": "Text",
+                  "props": {
+                    "tone": "secondary"
+                  },
+                  "children": [
+                    {
+                      "$": "words.winsNone"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

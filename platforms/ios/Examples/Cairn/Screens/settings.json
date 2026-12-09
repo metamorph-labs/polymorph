@@ -1,0 +1,506 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SettingsView",
+  "purpose": "Cairn's settings: the person's name, the theme, mode and density, where the app opens and how long a page is, the notification switches, resetting the demo data and signing out.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["SegmentedControlOption", "SelectOption", "SelectOptionGroup"]
+  },
+  "inputs": [
+    {
+      "name": "name",
+      "type": "string",
+      "doc": "The person's name, edited in place."
+    },
+    {
+      "name": "onNameCommit",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "role",
+      "type": "string"
+    },
+    {
+      "name": "email",
+      "type": "string"
+    },
+    {
+      "name": "pairing",
+      "type": "string | null",
+      "doc": "The pairing the app wears, as `system_palette`."
+    },
+    {
+      "name": "pairingOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onPairingChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "mode",
+      "type": "string",
+      "doc": "`system`, `light` or `dark`."
+    },
+    {
+      "name": "modeOptions",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onModeChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "density",
+      "type": "string | null",
+      "doc": "`theme`, `compact`, `standard` or `comfortable`."
+    },
+    {
+      "name": "densityOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onDensityChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "startPage",
+      "type": "string | null"
+    },
+    {
+      "name": "startPageOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onStartPageChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "perPage",
+      "type": "string | null"
+    },
+    {
+      "name": "perPageOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onPerPageChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "notifyAssigned",
+      "type": "boolean"
+    },
+    {
+      "name": "onNotifyAssignedChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "notifyMentions",
+      "type": "boolean"
+    },
+    {
+      "name": "onNotifyMentionsChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "notifyStatus",
+      "type": "boolean"
+    },
+    {
+      "name": "onNotifyStatusChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "resetting",
+      "type": "boolean",
+      "doc": "Whether the reset confirmation is open."
+    },
+    {
+      "name": "onResettingChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onReset",
+      "type": "() => void"
+    },
+    {
+      "name": "onConfirmReset",
+      "type": "() => void"
+    },
+    {
+      "name": "signingOut",
+      "type": "boolean",
+      "doc": "Whether the sign-out confirmation is open."
+    },
+    {
+      "name": "onSigningOutChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onSignOut",
+      "type": "() => void"
+    },
+    {
+      "name": "onConfirmSignOut",
+      "type": "() => void"
+    },
+    {
+      "name": "signedInAs",
+      "type": "string",
+      "doc": "Who is signed in, under the sign-out row."
+    }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": "Settings",
+      "description": "Each change applies at once."
+    },
+    "children": [
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Profile"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Name",
+              "control": {
+                "component": "InlineEdit",
+                "props": {
+                  "label": "Name",
+                  "required": true,
+                  "maxLength": 60,
+                  "value": {
+                    "$": "name"
+                  },
+                  "onCommit": {
+                    "$": "onNameCommit"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Role",
+              "control": {
+                "component": "Text",
+                "props": {
+                  "tone": "secondary"
+                },
+                "children": [
+                  {
+                    "$": "role"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Email",
+              "control": {
+                "component": "Text",
+                "props": {
+                  "tone": "secondary"
+                },
+                "children": [
+                  {
+                    "$": "email"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Appearance"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Theme",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Theme",
+                  "options": {
+                    "$": "pairingOptions"
+                  },
+                  "value": {
+                    "$": "pairing"
+                  },
+                  "onChange": {
+                    "$": "onPairingChange"
+                  }
+                }
+              },
+              "description": "Each theme brings its own colour, type and shape."
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Mode",
+              "control": {
+                "component": "SegmentedControl",
+                "props": {
+                  "label": "Mode",
+                  "options": {
+                    "$": "modeOptions"
+                  },
+                  "value": {
+                    "$": "mode"
+                  },
+                  "onChange": {
+                    "$": "onModeChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Density",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Density",
+                  "options": {
+                    "$": "densityOptions"
+                  },
+                  "value": {
+                    "$": "density"
+                  },
+                  "onChange": {
+                    "$": "onDensityChange"
+                  }
+                }
+              },
+              "description": "How much room rows and controls take."
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Preferences"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Start page",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Start page",
+                  "options": {
+                    "$": "startPageOptions"
+                  },
+                  "value": {
+                    "$": "startPage"
+                  },
+                  "onChange": {
+                    "$": "onStartPageChange"
+                  }
+                }
+              },
+              "description": "Where Cairn opens after you sign in."
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Rows on a page",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Rows on a page",
+                  "options": {
+                    "$": "perPageOptions"
+                  },
+                  "value": {
+                    "$": "perPage"
+                  },
+                  "onChange": {
+                    "$": "onPerPageChange"
+                  }
+                }
+              },
+              "description": "How many issues a page of a list holds."
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Notifications"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "When an issue is assigned to me",
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": "When an issue is assigned to me",
+                  "checked": {
+                    "$": "notifyAssigned"
+                  },
+                  "onCheckedChange": {
+                    "$": "onNotifyAssignedChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "When someone mentions me",
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": "When someone mentions me",
+                  "checked": {
+                    "$": "notifyMentions"
+                  },
+                  "onCheckedChange": {
+                    "$": "onNotifyMentionsChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "When one of my issues changes status",
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": "When one of my issues changes status",
+                  "checked": {
+                    "$": "notifyStatus"
+                  },
+                  "onCheckedChange": {
+                    "$": "onNotifyStatusChange"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Demo data"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Reset the demo data",
+              "control": {
+                "component": "ConfirmDialog",
+                "props": {
+                  "open": {
+                    "$": "resetting"
+                  },
+                  "onOpenChange": {
+                    "$": "onResettingChange"
+                  },
+                  "title": "Reset the demo data?",
+                  "description": "Everything you created, changed or deleted goes back to the seeded state.",
+                  "confirmLabel": "Reset everything",
+                  "cancelLabel": "Keep my changes",
+                  "tone": "danger",
+                  "onConfirm": {
+                    "$": "onConfirmReset"
+                  },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "danger",
+                      "icon": "refresh",
+                      "label": "Reset",
+                      "onClick": {
+                        "$": "onReset"
+                      }
+                    }
+                  }
+                }
+              },
+              "description": "Puts every issue, view and notification back to how it started."
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Account"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Sign out",
+              "description": {
+                "$": "signedInAs"
+              },
+              "control": {
+                "component": "ConfirmDialog",
+                "props": {
+                  "open": {
+                    "$": "signingOut"
+                  },
+                  "onOpenChange": {
+                    "$": "onSigningOutChange"
+                  },
+                  "title": "Sign out of Cairn?",
+                  "description": "Your changes stay on this phone.",
+                  "confirmLabel": "Sign out",
+                  "cancelLabel": "Stay",
+                  "tone": "danger",
+                  "onConfirm": {
+                    "$": "onConfirmSignOut"
+                  },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "neutral",
+                      "icon": "signout",
+                      "label": "Sign out",
+                      "onClick": {
+                        "$": "onSignOut"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

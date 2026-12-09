@@ -58,11 +58,12 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.dropShadow
-import androidx.compose.ui.draw.innerShadow
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -70,7 +71,12 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.LinearGradientShader
 import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.ShaderBrush
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.shadow.DropShadowPainter
+import androidx.compose.ui.graphics.shadow.InnerShadowPainter
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
@@ -91,9 +97,11 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -106,6 +114,7 @@ import dev.polymorph.tokens.PMFont
 import dev.polymorph.tokens.PMGradient
 import dev.polymorph.tokens.PMRgba
 import dev.polymorph.tokens.PMShadow
+import dev.polymorph.tokens.PMShadowLayer
 import dev.polymorph.tokens.PMSpring
 import dev.polymorph.tokens.PMTextStyle
 import dev.polymorph.tokens.PMTheme
@@ -423,36 +432,139 @@ fun PMTheme.rounded(radius: Float): RoundedCornerShape = RoundedCornerShape(radi
  * A shadow's outer layers, as the stylesheet's `box-shadow` draws them: each
  * layer's offset, blur and spread, in its colour, the first layer on top. The
  * inset layers are `pmInsetShadow`'s, which sits above the fill.
+ *
+ * Each layer is drawn by `pmShadowLayers` in slices, so a surface as tall as
+ * a long list never asks the canvas for a bitmap its own size.
  */
 fun Modifier.pmShadow(shadow: PMShadow, shape: Shape): Modifier =
-    shadow.layers.filter { !it.inset }.asReversed().fold(this) { modifier, layer ->
-        modifier.dropShadow(
-            shape,
-            Shadow(
-                radius = layer.blur.dp,
-                color = layer.color.color,
-                spread = layer.spread.dp,
-                offset = DpOffset(layer.x.dp, layer.y.dp),
-            ),
-        )
-    }
+    pmShadowLayers(shadow.layers.filter { !it.inset }, shape) { layerShape, layer -> DropShadowPainter(layerShape, layer) }
 
 /**
  * A shadow's inset layers, inside `shape` and above the fill under it: the lit
  * fill's top light, which every pairing writes with no blur and no spread.
  */
 fun Modifier.pmInsetShadow(shadow: PMShadow, shape: Shape): Modifier =
-    shadow.layers.filter { it.inset }.asReversed().fold(this) { modifier, layer ->
-        modifier.innerShadow(
-            shape,
-            Shadow(
-                radius = layer.blur.dp,
-                color = layer.color.color,
-                spread = layer.spread.dp,
-                offset = DpOffset(layer.x.dp, layer.y.dp),
-            ),
-        )
+    pmShadowLayers(shadow.layers.filter { it.inset }, shape) { layerShape, layer -> InnerShadowPainter(layerShape, layer) }
+
+/**
+ * Draws `layers` behind the content, the first on top, each through the
+ * painter `painter` makes. Compose's shadow painters render a layer into one
+ * bitmap the size of the shape and its blur, and Android refuses to draw a
+ * bitmap past about 100 MB, so a panel around thirty list rows closed the app
+ * on its first frame. Along an axis longer than `PMGeometry.shadowSlice` the
+ * layer is drawn at a reference length instead: the two ends as they are, and
+ * a band from the reference's middle, where the shadow no longer changes along
+ * that axis, stretched across the rest. The result is the same picture; a
+ * shorter surface is drawn whole, as before.
+ */
+private fun Modifier.pmShadowLayers(
+    layers: List<PMShadowLayer>,
+    shape: Shape,
+    painter: (Shape, Shadow) -> Painter,
+): Modifier =
+    if (layers.isEmpty()) {
+        this
+    } else {
+        drawWithCache {
+            val outline = shape.createOutline(size, layoutDirection, this)
+            val corner = when (outline) {
+                is Outline.Rounded -> outline.roundRect.let { r ->
+                    maxOf(
+                        maxOf(r.topLeftCornerRadius.x, r.topLeftCornerRadius.y, r.topRightCornerRadius.x),
+                        maxOf(r.topRightCornerRadius.y, r.bottomLeftCornerRadius.x, r.bottomLeftCornerRadius.y),
+                        maxOf(r.bottomRightCornerRadius.x, r.bottomRightCornerRadius.y),
+                    )
+                }
+                else -> 0f
+            }
+            val drawings = layers.asReversed().map { layer ->
+                val shadow = Shadow(
+                    radius = layer.blur.dp,
+                    color = layer.color.color,
+                    spread = layer.spread.dp,
+                    offset = DpOffset(layer.x.dp, layer.y.dp),
+                )
+                // How far from an end the layer still changes: the corner, the
+                // spread, the offset and the blur, and a pixel for rounding.
+                val reach = corner + abs(layer.spread.dp.toPx()) + layer.blur.dp.toPx() + 2f
+                val limit = PMGeometry.shadowSlice.toPx()
+                val sliceable = outline !is Outline.Generic
+                val across = PMShadowAxis.of(size.width, reach + abs(layer.x.dp.toPx()), limit, sliceable)
+                val down = PMShadowAxis.of(size.height, reach + abs(layer.y.dp.toPx()), limit, sliceable)
+                val reference = Size(across.reference, down.reference)
+                val drawn = painter(if (across.sliced || down.sliced) PMReferenceShape(outline, reference) else shape, shadow)
+                Triple(drawn, reference, across to down)
+            }
+            onDrawWithContent {
+                for ((drawn, reference, axes) in drawings) {
+                    val (across, down) = axes
+                    for (x in across.segments) {
+                        for (y in down.segments) {
+                            withTransform({
+                                clipRect(x.from, y.from, x.to, y.to)
+                                translate(x.shift, y.shift)
+                                scale(x.stretch, y.stretch, Offset.Zero)
+                            }) {
+                                with(drawn) { draw(reference) }
+                            }
+                        }
+                    }
+                }
+                drawContent()
+            }
+        }
     }
+
+/**
+ * One axis of a sliced shadow: the length a layer is drawn at, and the pieces
+ * it is laid out in. A piece covers `from` to `to` on the surface and maps the
+ * reference onto it as `surface = reference * stretch + shift`.
+ */
+internal class PMShadowAxis(val reference: Float, val segments: List<Segment>) {
+    class Segment(val from: Float, val to: Float, val stretch: Float, val shift: Float)
+
+    val sliced: Boolean get() = segments.size > 1
+
+    companion object {
+        /** Past any shadow: the pieces at the ends reach this far out. */
+        private const val FAR = 1_000_000f
+
+        fun of(length: Float, reach: Float, limit: Float, sliceable: Boolean): PMShadowAxis {
+            val reference = reach * 2f + 2f
+            if (!sliceable || length <= limit || length <= reference + 2f) {
+                return PMShadowAxis(length, listOf(Segment(-FAR, FAR, 1f, 0f)))
+            }
+            val stretch = (length - reach * 2f) / 2f
+            return PMShadowAxis(
+                reference,
+                listOf(
+                    Segment(-FAR, reach, 1f, 0f),
+                    Segment(reach, length - reach, stretch, reach - reach * stretch),
+                    Segment(length - reach, FAR, 1f, length - reference),
+                ),
+            )
+        }
+    }
+}
+
+/** A surface's outline at the reference size, its corners kept at the size they are on the surface. */
+private class PMReferenceShape(private val outline: Outline, private val reference: Size) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
+        when (outline) {
+            is Outline.Rounded -> outline.roundRect.let { r ->
+                Outline.Rounded(
+                    RoundRect(
+                        Rect(Offset.Zero, reference),
+                        r.topLeftCornerRadius,
+                        r.topRightCornerRadius,
+                        r.bottomRightCornerRadius,
+                        r.bottomLeftCornerRadius,
+                    ),
+                )
+            }
+            else -> Outline.Rectangle(Rect(Offset.Zero, reference))
+        }
+}
 
 /** Lengths that are geometry rather than design decisions, so no theme holds them. */
 object PMGeometry {
@@ -468,6 +580,13 @@ object PMGeometry {
      * border here is.
      */
     val hairline: Dp = 1.dp
+
+    /**
+     * The longest side a shadow layer is drawn whole along (`pmShadow`): past
+     * it the layer is drawn in slices, so no shadow bitmap outgrows what the
+     * canvas draws or what a GPU texture holds.
+     */
+    val shadowSlice: Dp = 1024.dp
 
     /**
      * The recipes' `text-underline-offset: 2px` (`link.md`): the gap between a
@@ -488,6 +607,14 @@ object PMGeometry {
      * trigger than a list, because it is a surface with content of its own.
      */
     val popoverOffset: Dp = 4.dp
+
+    /**
+     * The least font scale a member treats as large text, where a Button's
+     * label wraps rather than being cut: past 1.3, the largest step Android
+     * offered before it added larger sizes for accessibility, as iOS's
+     * accessibility text sizes lie past its largest standard size.
+     */
+    const val largeFontScale: Float = 1.5f
 
     /**
      * A rem in dp (`platforms/android/README.md`, "Names and units"): the unit
@@ -1155,6 +1282,32 @@ internal class PMInvalidFields {
 
 /** The FormPage's invalid fields, or `null` outside a FormPage. */
 internal val LocalPMInvalidFields = staticCompositionLocalOf<PMInvalidFields?> { null }
+
+/**
+ * The fields an ErrorSummary's links reach, by the `id` each FormField was
+ * given: the web's `#fieldId` fragment finds the control whose id it names, and
+ * a composable has no id, so a FormField with an `id` registers its control's
+ * focus here while it is drawn. The latest field drawn with an id holds it, and
+ * leaving takes only its own entry. One focus moves at a time, so there is one
+ * registry, read and written on the main thread.
+ */
+internal object PMFieldTargets {
+    private val fields = mutableMapOf<String, FocusRequester>()
+
+    fun register(id: String, field: FocusRequester) {
+        fields[id] = field
+    }
+
+    fun unregister(id: String, field: FocusRequester) {
+        if (fields[id] == field) fields.remove(id)
+    }
+
+    /** Moves focus into the field drawn with `id`; false when none is drawn. */
+    fun focus(id: String): Boolean {
+        val field = fields[id] ?: return false
+        return runCatching { field.requestFocus() }.isSuccess
+    }
+}
 
 /**
  * The commits the fields being edited hold back (`docs/native.md`, "A press

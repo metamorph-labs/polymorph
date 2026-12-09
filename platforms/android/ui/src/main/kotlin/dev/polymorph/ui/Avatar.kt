@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -54,6 +55,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -61,6 +63,7 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.toUpperCase
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import dev.polymorph.tokens.PMColors
@@ -120,13 +123,19 @@ object PMAvatar : PMAvatarRendering {
                 if (initials.isEmpty()) {
                     PMIconView(PMIconRole.User, size, tint = text.color)
                 } else {
-                    Text(
-                        text = initials,
-                        style = step.textStyle,
-                        color = text.color,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
+                    // The initials are a picture of the name, sized with the circle: the reader's
+                    // font scale would grow them past a circle that does not grow, and the name
+                    // they stand for is read whole, so they keep the text step at a scale of 1.
+                    val density = LocalDensity.current
+                    CompositionLocalProvider(LocalDensity provides Density(density.density, 1f)) {
+                        Text(
+                            text = initials,
+                            style = step.textStyle,
+                            color = text.color,
+                            maxLines = 1,
+                            softWrap = false,
+                        )
+                    }
                 }
                 props.src?.let { PMRemoteImage(it, Modifier.matchParentSize(), frame = shape) }
             }

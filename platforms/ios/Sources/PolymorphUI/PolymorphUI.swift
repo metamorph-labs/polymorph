@@ -27,6 +27,40 @@ import SwiftUI
 /// A renderable child: what the web types as `ReactNode` or an element.
 public typealias PMContent = AnyView
 
+/// A view that may draw nothing: the empty view, an `if` with no `else`
+/// whose condition is false, which a view builder makes an `Optional`, and a
+/// `ForEach` over no data.
+protocol PMAbsentContent {
+  var pmIsAbsent: Bool { get }
+}
+
+extension EmptyView: PMAbsentContent {
+  var pmIsAbsent: Bool { true }
+}
+
+extension ForEach: PMAbsentContent where Content: View {
+  var pmIsAbsent: Bool { data.isEmpty }
+}
+
+extension Optional: PMAbsentContent where Wrapped: View {
+  var pmIsAbsent: Bool {
+    switch self {
+    case .none: true
+    case .some(let content): (content as? PMAbsentContent)?.pmIsAbsent ?? false
+    }
+  }
+}
+
+/// An optional slot from a view builder, as the generated initialisers take
+/// it (`Members.swift`): `nil` when the builder draws nothing, so a slot
+/// written `if let x { … }` is absent while `x` is, as an omitted one is, and
+/// a `ForEach` over an empty list is absent as the web's empty array is.
+func pmSlot<Content: View>(_ build: () -> Content) -> PMContent? {
+  let content = build()
+  if let absent = content as? PMAbsentContent, absent.pmIsAbsent { return nil }
+  return AnyView(content)
+}
+
 // MARK: - Held values
 
 /// Who holds a member's controlled value that may be empty, as Select's `value`: the app, which
@@ -454,22 +488,38 @@ public struct PMIconView: View {
   /// Whether the icon grows with Dynamic Type as the label beside it does, as
   /// a symbol in a system control's label grows. An icon that stands alone in
   /// a control keeps its size, and the control's Large Content Viewer shows it.
-  public let scalesWithText: Bool
+  /// `nil` leaves it to the slot the icon is drawn in (`\.pmIconBesideText`).
+  public let scalesWithText: Bool?
+  @Environment(\.pmIconBesideText) private var besideText
 
-  public init(_ role: PMIconRole, size: PMControlSize = .md, scalesWithText: Bool = false) {
+  public init(_ role: PMIconRole, size: PMControlSize = .md, scalesWithText: Bool? = nil) {
     self.role = role
     self.size = size
     self.scalesWithText = scalesWithText
   }
 
   public var body: some View {
-    let box = theme.icon.size[size] * (scalesWithText ? textScale : 1)
+    let box = theme.icon.size[size] * (scalesWithText ?? besideText ? textScale : 1)
     Image(systemName: role.systemName)
       .resizable()
       .scaledToFit()
       .padding(box * PMGeometry.iconClearance)
       .frame(width: box, height: box)
       .accessibilityHidden(true)
+  }
+}
+
+private struct PMIconBesideTextKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  /// Whether an icon drawn here sits beside a label, so it grows with Dynamic
+  /// Type as the label does: a slot beside a row's text (List.Item's leading
+  /// and trailing marks) sets it, as a symbol in a system list row grows.
+  var pmIconBesideText: Bool {
+    get { self[PMIconBesideTextKey.self] }
+    set { self[PMIconBesideTextKey.self] = newValue }
   }
 }
 
@@ -1368,33 +1418,84 @@ extension EnvironmentValues {
   }
 }
 
+/// The fields whose controls are drawn, by the `id` of their FormField, and
+/// the requests an ErrorSummary link makes to focus one. A view has no id a
+/// link can find it by, so a control registers its field's `id` while it is
+/// drawn, and a link that names a registered id asks that control for focus
+/// wherever the two are drawn: on a FormPage, an AuthPage, in a Dialog or in
+/// the app's own stack.
+@MainActor
+final class PMFieldFocusBus {
+  static let shared = PMFieldFocusBus()
+  /// The notification a request posts, with the field's id as its object.
+  static let request = Notification.Name("PMFieldFocusBus.request")
+  private var drawn: [String: Int] = [:]
+
+  func draw(_ id: String) { drawn[id, default: 0] += 1 }
+
+  func remove(_ id: String) {
+    let count = drawn[id, default: 0]
+    drawn[id] = count > 1 ? count - 1 : nil
+  }
+
+  /// Asks the control of the field drawn with `id` for focus. `false` when no
+  /// such field is drawn, so the link goes on to the app's `openURL`.
+  func focus(_ id: String) -> Bool {
+    guard drawn[id, default: 0] > 0 else { return false }
+    NotificationCenter.default.post(name: Self.request, object: id)
+    return true
+  }
+}
+
 /// A governed control's side of a focus request: when one names its field, a
 /// control that takes text takes keyboard focus through `focused`, which
 /// VoiceOver follows, and any other control takes VoiceOver's focus. Only the
 /// named control carries the accessibility focus binding: `ImageRenderer`
 /// draws nothing of a view that carries one, and the states fixtures and the
-/// example's renders are drawn with it.
+/// example's renders are drawn with it. A FormPage's request comes through
+/// the environment; an ErrorSummary link's through `PMFieldFocusBus`, under
+/// which the control registers its field's `id` while it is drawn.
 private struct PMNamedFocus: ViewModifier {
   @Environment(\.pmField) private var field
   @Environment(\.pmFieldFocusRequest) private var request
   @AccessibilityFocusState private var spoken: Bool
+  /// A link named this control's field, so it carries the focus binding.
+  @State private var linked = false
   let focused: FocusState<Bool>.Binding?
 
   func body(content: Content) -> some View {
-    if let focused {
-      content.onChange(of: request) { _, request in
-        if names(request) { focused.wrappedValue = true }
-      }
-    } else {
-      Group {
-        if names(request) {
-          content.accessibilityFocused($spoken)
-        } else {
-          content
+    Group {
+      if let focused {
+        content.onChange(of: request) { _, request in
+          if names(request) { focused.wrappedValue = true }
+        }
+      } else {
+        Group {
+          if names(request) || linked {
+            content.accessibilityFocused($spoken)
+          } else {
+            content
+          }
+        }
+        .onChange(of: request) { _, request in
+          if names(request) { spoken = true }
         }
       }
-      .onChange(of: request) { _, request in
-        if names(request) { spoken = true }
+    }
+    .onAppear { if let id = field?.id { PMFieldFocusBus.shared.draw(id) } }
+    .onDisappear { if let id = field?.id { PMFieldFocusBus.shared.remove(id) } }
+    .onChange(of: field?.id) { old, new in
+      if let old { PMFieldFocusBus.shared.remove(old) }
+      if let new { PMFieldFocusBus.shared.draw(new) }
+    }
+    .onReceive(NotificationCenter.default.publisher(for: PMFieldFocusBus.request)) { note in
+      guard let id = note.object as? String, id == field?.id else { return }
+      if let focused {
+        focused.wrappedValue = true
+      } else {
+        linked = true
+        // The binding is applied on the next draw, then set.
+        DispatchQueue.main.async { spoken = true }
       }
     }
   }
@@ -1450,6 +1551,17 @@ struct PMFieldControlKey: PreferenceKey {
 /// CopyButton, AvatarButton) reports its required `label`, which says what
 /// its press does. SplitButton is two controls and reports as a field control
 /// does (`SplitButton.swift`).
+/// Whether a SettingsRow's control is words to read and not a control: a
+/// Text in the control slot ("Version", "1.4.2"). The row reads it as the
+/// system reads a labelled value: the row's label, then the words.
+struct PMStaticWordsKey: PreferenceKey {
+  static let defaultValue = false
+
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = value || nextValue()
+  }
+}
+
 struct PMOwnNameKey: PreferenceKey {
   static let defaultValue: String? = nil
 
@@ -1650,11 +1762,7 @@ struct PMFigure: View {
     let steps = Self.steps(ladder)
     ViewThatFits(in: .horizontal) {
       ForEach(Array(steps.dropLast().enumerated()), id: \.offset) { _, step in
-        Text(verbatim: text)
-          .pmTextStyle(step)
-          .pmTabularFigures(tabular)
-          .lineLimit(1)
-          .fixedSize(horizontal: true, vertical: false)
+        Self.step(text, step, tabular: tabular)
       }
       if let last = steps.last {
         Text(verbatim: text)
@@ -1665,6 +1773,15 @@ struct PMFigure: View {
           .frame(minHeight: lineBox)
       }
     }
+  }
+
+  /// `text` at one of the ladder's steps (`steps`), on one line at its own width.
+  static func step(_ text: String, _ step: PMTextStyle, tabular: Bool) -> some View {
+    Text(verbatim: text)
+      .pmTextStyle(step)
+      .pmTabularFigures(tabular)
+      .lineLimit(1)
+      .fixedSize(horizontal: true, vertical: false)
   }
 
   /// The ladder's steps as drawn: each one's size and tracking, in the first

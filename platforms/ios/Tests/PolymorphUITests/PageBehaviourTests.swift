@@ -63,6 +63,47 @@
       XCTAssertEqual(PMGridLayout.columns(ceiling: 1, width: phone, floor: 2), 1)
     }
 
+    /// A Dashboard's stat cards in one row are one height, as the web's grid
+    /// stretches them: a card whose label wraps does not stand taller than
+    /// the card beside it (`dashboard.md`, the stat row).
+    func testADashboardsStatCardsInARowAreOneHeight() throws {
+      let scene = Scene(
+        PMDashboard(
+          props: PMDashboardProps(
+            loadStatus: .ready, title: "Team", primary: AnyView(Text(verbatim: "Leaderboard")),
+            stats: [
+              PMStatProps(label: "Attainment", value: "76%"),
+              PMStatProps(
+                label: "Sales cycle", value: "66 days", description: "Created to won, on average"),
+            ])),
+        size: CGSize(width: 360, height: 700))
+      defer { scene.close() }
+      let cards = Scene.elements(in: scene.host).filter {
+        PMMember.parse(attribute($0, "accessibilityIdentifier") ?? "")?.name == "Card"
+      }.map { frame($0) }
+      XCTAssertEqual(cards.count, 2)
+      // AppKit's frames are from the screen's bottom, so a row's tops are its maxY.
+      XCTAssertEqual(cards[0].maxY, cards[1].maxY, accuracy: 0.5, "the stats are not in one row")
+      XCTAssertEqual(cards[0].height, cards[1].height, accuracy: 0.5, "the cards are \(cards)")
+    }
+
+    /// ConversationPage decides its form by the room the thread is left: with
+    /// the keyboard down by the page's height, and with it up by the room the
+    /// keyboard leaves, so a keyboard that leaves the thread under the largest
+    /// space step turns the page to its scrolling form, the header going up
+    /// past the top and the thread filling the room (`conversation-page.md`).
+    func testAConversationPageTheKeyboardSqueezesScrollsItsHeaderAway() {
+      let space = PMTheme.default.defaultDensity.space
+      // A phone's page with the keyboard down: the thread has room.
+      XCTAssertFalse(PMConversationPage.cramped(room: 700, besides: 400, measured: true, space: space))
+      // The keyboard up leaves the region above the composer 300 points, and
+      // the header 220 of them: the thread would get 80, under the step.
+      XCTAssertTrue(PMConversationPage.cramped(room: 300, besides: 220, measured: true, space: space))
+      XCTAssertFalse(PMConversationPage.cramped(room: 300, besides: 100, measured: true, space: space))
+      // Nothing is decided before the header is measured.
+      XCTAssertFalse(PMConversationPage.cramped(room: 300, besides: 220, measured: false, space: space))
+    }
+
     /// Below 48rem the detail is drawn alone under the way back, which calls
     /// `onBack` once, and the list is out of the tree meanwhile; from 48rem
     /// the list and the detail are SplitPane's two panes, with no way back.
@@ -82,6 +123,103 @@
       XCTAssertNotNil(wide.element(named: "Login loop"), "the split draws no list")
       XCTAssertNotNil(wide.element(named: "Refund for a duplicate charge"), "the split draws no detail")
       XCTAssertNil(wide.element(role: .button, named: "All tickets"), "the split draws a way back")
+    }
+
+    /// On a phone the detail scrolls, and it gives a LogView in it the
+    /// detail's height (`log-view.md`), so the log is a box that scrolls
+    /// itself rather than growing with its lines.
+    func testANarrowPagesLogDetailTakesTheDetailsHeight() throws {
+      let lines = (0..<300).map { PMLogLine(id: "\($0)", text: "Line \($0)") }
+      let scene = Scene(
+        PMMasterDetailPage(
+          props: PMMasterDetailPageProps(
+            loadStatus: .ready, title: "Logs", list: AnyView(Text(verbatim: "Streams")),
+            listLabel: "Streams", emptyState: PMEmptyStateProps(title: "Nothing picked"),
+            backLabel: "All streams", onBack: {},
+            detail: AnyView(PMLogView(props: PMLogViewProps(label: "api", lines: lines))))),
+        size: CGSize(width: 360, height: 600))
+      defer { scene.close() }
+      let log = try XCTUnwrap(scene.element(named: "api").map(frame))
+      XCTAssertGreaterThan(log.height, 200, "the log has no height")
+      XCTAssertLessThan(log.height, 600, "the log grows with its lines")
+    }
+
+    /// A list wider than the page column does not widen the page: the title
+    /// keeps the column's leading inset.
+    func testAListWiderThanTheColumnLeavesTheTitleInPlace() throws {
+      let scene = Scene(
+        PMMasterDetailPage(
+          props: PMMasterDetailPageProps(
+            loadStatus: .ready, title: "History",
+            list: AnyView(Color.clear.frame(width: 600, height: 40)), listLabel: "Changes",
+            emptyState: PMEmptyStateProps(title: "Nothing picked"), backLabel: "All changes",
+            onBack: {})),
+        size: CGSize(width: 360, height: 600))
+      defer { scene.close() }
+      let title = try XCTUnwrap(scene.element(named: "History").map(frame))
+      let inset = PMTheme.default.defaultDensity.space.s6
+      XCTAssertEqual(title.minX - scene.window.frame.minX, inset, accuracy: 1, "the title moved")
+    }
+
+    /// A detail written `if let x { … }` in the view-builder initialiser is
+    /// absent while `x` is, so a phone draws the list alone and no way back,
+    /// as with the detail left out; with `x` set the detail is drawn alone.
+    func testADetailWrittenAsAnIfIsAbsentWhileItsConditionIsFalse() throws {
+      func page(_ picked: String?) -> some View {
+        PMMasterDetailPage(
+          loadStatus: .ready, title: "Support",
+          list: { Text(verbatim: "Login loop") }, listLabel: "Tickets",
+          emptyState: PMEmptyStateProps(title: "No ticket selected"),
+          backLabel: "All tickets", onBack: {},
+          detail: {
+            if let picked { Text(verbatim: picked) }
+          })
+      }
+      let none = Scene(page(nil), size: CGSize(width: 360, height: 600))
+      defer { none.close() }
+      XCTAssertEqual(layout(none)["pane"], "list")
+      XCTAssertNil(none.element(role: .button, named: "All tickets"), "a way back over no detail")
+
+      let picked = Scene(page("Refund for a duplicate charge"), size: CGSize(width: 360, height: 600))
+      defer { picked.close() }
+      XCTAssertEqual(layout(picked)["pane"], "detail")
+
+      // Every optional slot of a generated initialiser reads its builder the same way.
+      XCTAssertNil(pmSlot { EmptyView() })
+      XCTAssertNil(pmSlot { () -> Text? in nil })
+      XCTAssertNotNil(pmSlot { () -> Text? in Text(verbatim: "Shown") })
+      XCTAssertNotNil(pmSlot { Text(verbatim: "Shown") })
+    }
+
+    /// A ChatThread from its builder initialiser draws its `empty` slot while
+    /// the builder draws no turn: a `ForEach` over no turns, or an `if` that
+    /// is false. A turn in it draws the turns (`chat-thread.md`, Empty).
+    func testAChatThreadsBuilderWithNoTurnsDrawsItsEmptySlot() throws {
+      func thread(_ turns: [String], guarded: Bool) -> AnyView {
+        let empty = { Text(verbatim: "Ask anything") }
+        if guarded {
+          return AnyView(
+            PMChatThread(label: "Conversation", empty: empty) {
+              if !turns.isEmpty { ForEach(turns, id: \.self) { Text(verbatim: $0) } }
+            })
+        }
+        return AnyView(
+          PMChatThread(label: "Conversation", empty: empty) {
+            ForEach(turns, id: \.self) { Text(verbatim: $0) }
+          })
+      }
+      for guarded in [false, true] {
+        let none = Scene(thread([], guarded: guarded))
+        defer { none.close() }
+        XCTAssertNotNil(
+          none.element(named: "Ask anything"), "no turns drew no empty slot (guarded: \(guarded))")
+
+        let some = Scene(thread(["Hello"], guarded: guarded))
+        defer { some.close() }
+        XCTAssertNotNil(some.element(named: "Hello"))
+        XCTAssertNil(some.element(named: "Ask anything"), "a thread with a turn drew its empty slot")
+      }
+      XCTAssertNil(pmSlot { ForEach([String](), id: \.self) { Text(verbatim: $0) } })
     }
 
     /// DetailPage draws its back Button only with `backLabel` and `onBack`; a
@@ -572,6 +710,11 @@
     private func press(_ element: NSObject) {
       _ = element.perform(NSSelectorFromString("accessibilityPerformPress"))
       RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+    }
+
+    /// An element's frame, in screen coordinates.
+    private func frame(_ element: NSObject) -> CGRect {
+      (element.value(forKey: "accessibilityFrame") as? NSValue)?.rectValue ?? .zero
     }
 
     /// An attribute by its accessor's name. SwiftUI's nodes implement the

@@ -102,7 +102,7 @@ from merging into a double-thickness seam. Item-aligned mode is never used.
 
 | Part | Tokens |
 | --- | --- |
-| panel | bg `--pm-bg-overlay` · border `1px solid --pm-border-subtle` · radius `--pm-radius-lg` · shadow `--pm-shadow-overlay` · padding `--pm-space-2` · min-width: trigger width (Radix var) |
+| panel | bg `--pm-bg-overlay` · border `1px solid --pm-border-subtle` · radius `--pm-radius-lg` · shadow `--pm-shadow-overlay` · padding `--pm-space-2` · min-width: trigger width (Radix var), and as wide as its longest option · Compose: the same, through the exposed dropdown menu sized to its content |
 | item | height `--pm-control-height-sm` · padding-x `--pm-space-3` · radius `--pm-radius-sm` · text step per trigger size (§2) · text `--pm-text-primary` · check column width `--pm-icon-size-sm` + gap `--pm-space-2` |
 | item highlighted | bg `--pm-accent-subtle` · text `--pm-accent-text` |
 | item selected | check icon `confirm` visible, `--pm-accent-text`; label stays `--pm-text-primary` |

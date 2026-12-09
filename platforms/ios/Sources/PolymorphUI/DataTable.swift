@@ -8,7 +8,8 @@
 //   is the row's title; every other column follows under it as a term and its
 //   value, so no column is dropped on a narrow screen ("never hidden data").
 //   Sortable columns are a bar of header buttons above the rows, each acting as
-//   the table's header does.
+//   the table's header does, on one line that scrolls sideways when they do
+//   not fit.
 // - **The table** (a regular width class, and macOS): a header row, then one
 //   row per record, the columns sharing the width equally. Numeric columns
 //   take tabular figures, at the side of the column the system chooses
@@ -73,6 +74,7 @@ import SwiftUI
 public struct PMDataTable<Row>: PMDataTableRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.pmDataTableLayout) private var forced
+  @Environment(\.pmPageScrolls) private var scrolls
   #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
   #endif
@@ -335,7 +337,11 @@ public struct PMDataTable<Row>: PMDataTableRendering {
     VStack(spacing: 0) {
       if !sortable.isEmpty || props.selection != nil {
         // The header's Checkbox over the rows' Checkboxes, and the sort bar
-        // over the rows' text.
+        // over the rows' text. The bar is one line a hit target tall, which
+        // scrolls sideways when its buttons do not fit, as the web's header
+        // row pans with a table wider than its region: lines of buttons
+        // wrapped under it took a third of a phone's screen before the
+        // first record.
         HStack(spacing: space.s3) {
           if props.selection != nil {
             selectAll(messages).frame(width: markColumn)
@@ -344,8 +350,7 @@ public struct PMDataTable<Row>: PMDataTableRendering {
             Spacer(minLength: 0).frame(width: disclosureColumn)
           }
           if !sortable.isEmpty {
-            PMInline(props: PMInlineProps(gap: .s4, wrap: true, children: sortBar(sortable)))
-              .padding(.horizontal, space.s2)
+            sortLine(sortable)
           }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -448,6 +453,7 @@ public struct PMDataTable<Row>: PMDataTableRendering {
         content().pmHitTarget()
       }
       .buttonStyle(PMDataTableRowPress(selected: selected))
+      .modifier(PMRowOpenerName(name: openerName(row)))
     } else {
       content()
     }
@@ -465,12 +471,27 @@ public struct PMDataTable<Row>: PMDataTableRendering {
         ariaLabel: selectName(row, messages)))
   }
 
-  /// The list's sortable headers, each with the table header's behaviour.
-  private func sortBar(_ columns: [PMDataTableColumn<Row>]) -> PMContent {
-    AnyView(
+  /// The list's sortable headers, each with the table header's behaviour, on
+  /// one line `space.4` apart: in place where they fit, else in a scroll view
+  /// of the bar's width; with scroll views off, the line's start.
+  private func sortLine(_ columns: [PMDataTableColumn<Row>]) -> some View {
+    let space = theme.defaultDensity.space
+    let line = HStack(spacing: space.s4) {
       ForEach(Array(columns.enumerated()), id: \.offset) { _, column in
-        header(column).pmHitTarget()
-      })
+        header(column).pmHitTarget().fixedSize()
+      }
+    }
+    .padding(.horizontal, space.s2)
+    return ViewThatFits(in: .horizontal) {
+      line
+      if scrolls {
+        ScrollView(.horizontal) { line }
+          .scrollIndicators(.hidden)
+      } else {
+        PMScrollAtRest { line }.clipped()
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   /// A cell: the column's view, or its text in the body cell's recipe. A
@@ -574,6 +595,19 @@ public struct PMDataTable<Row>: PMDataTableRendering {
       open: opener(row), select: selector(id), selectName: selectName(row, messages))
   }
 
+  /// The name of the button that opens a row whose elements stay apart (a
+  /// column draws its own cell, or the row has a disclosure): the row's name,
+  /// `getRowName`, else its first column's value, then each other column's
+  /// header and value, so the press says whose row it opens. A combined row
+  /// is the one element, named by the row, and its button is not read.
+  private func openerName(_ row: Row) -> String? {
+    let combined = !props.columns.contains { $0.cell != nil } && !expands(row)
+    guard !combined, let first = props.columns.first else { return nil }
+    let name = props.getRowName?(row) ?? first.value(row)
+    let rest = props.columns.dropFirst().map { "\($0.header): \($0.value(row))" }
+    return ([name] + rest).joined(separator: ", ")
+  }
+
   /// The name of a row's Checkbox and of the row's select action:
   /// `getRowLabel`, else `selectRow`.
   private func selectName(_ row: Row, _ messages: PMDataTableMessages) -> String {
@@ -666,6 +700,19 @@ private struct PMDataTableRowAccessibility: ViewModifier {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(label))
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+  }
+}
+
+/// The opening button's name, when the row gives it one (`openerName`).
+private struct PMRowOpenerName: ViewModifier {
+  let name: String?
+
+  func body(content: Content) -> some View {
+    if let name {
+      content.accessibilityLabel(Text(name))
+    } else {
+      content
     }
   }
 }

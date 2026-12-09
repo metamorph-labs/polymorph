@@ -14,8 +14,8 @@
 // list is open, or the spinning `loading` glyph while the list loads. A press
 // on the field opens the list.
 //
-// The list is a search field at its top that filters the options as the
-// person types (`filter: false` when the app has filtered), then Select's rows
+// The list is a search field at its top, which takes focus as the list
+// opens, that filters the options as the person types (`filter: false` when the app has filtered), then Select's rows
 // with the check column: the `confirm` glyph in `accent.text` on each chosen
 // option, a description as a row's second line, three Skeleton rows while
 // loading (below the rows when more are loading), and the empty row,
@@ -82,6 +82,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -244,10 +246,10 @@ object PMMultiSelect : PMMultiSelectRendering {
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                         // The field's name already carries it when nothing else names the field.
+                                        // Its own line's height, which the flow centres in the field.
                                         modifier = Modifier
                                             .semantics { hideFromAccessibility() }
-                                            .padding(horizontal = space.s2)
-                                            .heightIn(min = theme.defaultDensity.controlHeight.sm.dp - space.s2),
+                                            .padding(horizontal = space.s2),
                                     )
                                 }
                             }
@@ -412,10 +414,14 @@ object PMMultiSelect : PMMultiSelectRendering {
         val metrics = PMControlMetrics(PMControlSize.Md, theme)
         val interaction = remember { MutableInteractionSource() }
         val focused by interaction.collectIsFocusedAsState()
+        // The field takes focus as the list opens, so the person types at once, as the web's
+        // input holds focus while its list is open.
+        val focus = remember { FocusRequester() }
+        LaunchedEffect(Unit) { focus.requestFocus() }
         BasicTextField(
             value = query,
             onValueChange = search,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().focusRequester(focus),
             singleLine = true,
             textStyle = metrics.text.textStyle.copy(color = colors.textPrimary.color),
             cursorBrush = SolidColor(colors.accentText.color),

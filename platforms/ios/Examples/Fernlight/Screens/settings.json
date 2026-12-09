@@ -1,0 +1,625 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SettingsView",
+  "purpose": "Fernlight's settings: how it looks, how the library, the editor and the show behave, the team, the data kept on the phone, and signing out.",
+  "platform": "ios",
+  "types": {
+    "./settings": ["TeamRow"],
+    "@polymorph/react-ui": ["SegmentedControlOption", "SelectOption", "SelectOptionGroup"]
+  },
+  "inputs": [
+    {
+      "name": "theme",
+      "type": "string | null"
+    },
+    {
+      "name": "themeOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onThemeChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "density",
+      "type": "string | null"
+    },
+    {
+      "name": "densityOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onDensityChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "pageSize",
+      "type": "string | null"
+    },
+    {
+      "name": "pageSizeOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onPageSizeChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "maxSize",
+      "type": "string | null"
+    },
+    {
+      "name": "maxSizeOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onMaxSizeChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "ratio",
+      "type": "string | null"
+    },
+    {
+      "name": "ratioOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onRatioChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "exportSize",
+      "type": "string | null"
+    },
+    {
+      "name": "exportSizeOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onExportSizeChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "mode",
+      "type": "string"
+    },
+    {
+      "name": "modeOptions",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onModeChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "confirmDelete",
+      "type": "boolean"
+    },
+    {
+      "name": "onConfirmDeleteChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "follow",
+      "type": "boolean"
+    },
+    {
+      "name": "onFollowChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "team",
+      "type": "TeamRow[]",
+      "doc": "The five people of Saltmarsh Collective, the person signed in marked."
+    },
+    {
+      "name": "kept",
+      "type": "string",
+      "doc": "What the studio holds, in words."
+    },
+    {
+      "name": "held",
+      "type": "number",
+      "doc": "The bytes the added files take."
+    },
+    {
+      "name": "allowance",
+      "type": "number",
+      "doc": "The room the demo allows them."
+    },
+    {
+      "name": "heldText",
+      "type": "string",
+      "doc": "The bytes held of the room, in words."
+    },
+    {
+      "name": "nothingAdded",
+      "type": "boolean"
+    },
+    {
+      "name": "clearing",
+      "type": "boolean"
+    },
+    {
+      "name": "onClearingChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void"
+    },
+    {
+      "name": "onConfirmClear",
+      "type": "() => void"
+    },
+    {
+      "name": "resetting",
+      "type": "boolean"
+    },
+    {
+      "name": "onResettingChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onReset",
+      "type": "() => void"
+    },
+    {
+      "name": "onConfirmReset",
+      "type": "() => void"
+    },
+    {
+      "name": "signedInAs",
+      "type": "string",
+      "doc": "Who is signed in, in words."
+    },
+    {
+      "name": "signingOut",
+      "type": "boolean"
+    },
+    {
+      "name": "onSigningOutChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onSignOut",
+      "type": "() => void"
+    },
+    {
+      "name": "onConfirmSignOut",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": "Settings",
+      "description": "How Fernlight looks and behaves for you. Each change applies as you make it.",
+      "onRetry": {
+        "$": "onRetry"
+      }
+    },
+    "children": [
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Appearance"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Theme",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Theme",
+                  "options": {
+                    "$": "themeOptions"
+                  },
+                  "value": {
+                    "$": "theme"
+                  },
+                  "onChange": {
+                    "$": "onThemeChange"
+                  }
+                }
+              },
+              "description": "Each theme is a whole look: its shapes, its type and its colours."
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Mode",
+              "control": {
+                "component": "SegmentedControl",
+                "props": {
+                  "label": "Mode",
+                  "options": {
+                    "$": "modeOptions"
+                  },
+                  "value": {
+                    "$": "mode"
+                  },
+                  "onChange": {
+                    "$": "onModeChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Spacing",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Spacing",
+                  "options": {
+                    "$": "densityOptions"
+                  },
+                  "value": {
+                    "$": "density"
+                  },
+                  "onChange": {
+                    "$": "onDensityChange"
+                  }
+                }
+              },
+              "description": "How much room controls and rows take."
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Library"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Pictures on a page",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Pictures on a page",
+                  "options": {
+                    "$": "pageSizeOptions"
+                  },
+                  "value": {
+                    "$": "pageSize"
+                  },
+                  "onChange": {
+                    "$": "onPageSizeChange"
+                  }
+                }
+              },
+              "description": "How many pictures the library shows before the next page."
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Largest file",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Largest file",
+                  "options": {
+                    "$": "maxSizeOptions"
+                  },
+                  "value": {
+                    "$": "maxSize"
+                  },
+                  "onChange": {
+                    "$": "onMaxSizeChange"
+                  }
+                }
+              },
+              "description": "A picture over this size is refused when you add it."
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Ask before deleting",
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": "Ask before deleting",
+                  "checked": {
+                    "$": "confirmDelete"
+                  },
+                  "onCheckedChange": {
+                    "$": "onConfirmDeleteChange"
+                  }
+                }
+              },
+              "description": "Deleted pictures go to Recently deleted and can be put back, so asking is off to begin with."
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Editor"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Crop to start with",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Crop to start with",
+                  "options": {
+                    "$": "ratioOptions"
+                  },
+                  "value": {
+                    "$": "ratio"
+                  },
+                  "onChange": {
+                    "$": "onRatioChange"
+                  }
+                }
+              },
+              "description": "The shape the editor opens with. You can change it for each picture."
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Longest edge of an edit",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Longest edge of an edit",
+                  "options": {
+                    "$": "exportSizeOptions"
+                  },
+                  "value": {
+                    "$": "exportSize"
+                  },
+                  "onChange": {
+                    "$": "onExportSizeChange"
+                  }
+                }
+              },
+              "description": "An edited picture is saved no larger than this."
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "The show"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Follow the spoken line",
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": "Follow the spoken line",
+                  "checked": {
+                    "$": "follow"
+                  },
+                  "onCheckedChange": {
+                    "$": "onFollowChange"
+                  }
+                }
+              },
+              "description": "While an episode plays, its transcript marks the line being spoken."
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Team"
+        },
+        "children": [
+          {
+            "$each": "team",
+            "as": "person",
+            "key": "id",
+            "element": {
+              "component": "SettingsRow",
+              "props": {
+                "label": {
+                  "$": "person.label"
+                },
+                "description": {
+                  "$": "person.about"
+                },
+                "control": {
+                  "component": "Avatar",
+                  "props": {
+                    "name": {
+                      "$": "person.name"
+                    },
+                    "size": "sm"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Your data"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "What Fernlight keeps here",
+              "description": {
+                "$": "kept"
+              },
+              "control": {
+                "component": "Meter",
+                "props": {
+                  "label": "Room used by added files",
+                  "value": {
+                    "$": "held"
+                  },
+                  "max": {
+                    "$": "allowance"
+                  },
+                  "valueText": {
+                    "$": "heldText"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Clear added files",
+              "description": "Removes the pictures, edits and takes you added on this phone. The seeded studio stays.",
+              "control": {
+                "component": "ConfirmDialog",
+                "props": {
+                  "open": {
+                    "$": "clearing"
+                  },
+                  "onOpenChange": {
+                    "$": "onClearingChange"
+                  },
+                  "title": "Clear the added files?",
+                  "description": "Every picture you added, every edit you saved and every take you recorded is removed. This cannot be undone.",
+                  "confirmLabel": "Clear them",
+                  "cancelLabel": "Keep them",
+                  "tone": "danger",
+                  "onConfirm": {
+                    "$": "onConfirmClear"
+                  },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "neutral",
+                      "icon": "delete",
+                      "label": "Clear them",
+                      "disabled": {
+                        "$": "nothingAdded"
+                      },
+                      "onClick": {
+                        "$": "onClear"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Reset the demo data",
+              "description": "Puts the library, the albums and the show back as they were, and removes every file you added.",
+              "control": {
+                "component": "ConfirmDialog",
+                "props": {
+                  "open": {
+                    "$": "resetting"
+                  },
+                  "onOpenChange": {
+                    "$": "onResettingChange"
+                  },
+                  "title": "Reset the demo data?",
+                  "description": "Everything you added, edited, recorded and scheduled is removed. The look you chose stays.",
+                  "confirmLabel": "Reset",
+                  "cancelLabel": "Keep my changes",
+                  "tone": "danger",
+                  "onConfirm": {
+                    "$": "onConfirmReset"
+                  },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "danger",
+                      "icon": "refresh",
+                      "label": "Reset the demo data",
+                      "onClick": {
+                        "$": "onReset"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Account"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Sign out",
+              "description": {
+                "$": "signedInAs"
+              },
+              "control": {
+                "component": "ConfirmDialog",
+                "props": {
+                  "open": {
+                    "$": "signingOut"
+                  },
+                  "onOpenChange": {
+                    "$": "onSigningOutChange"
+                  },
+                  "title": "Sign out of Fernlight?",
+                  "description": "The studio stays as you left it on this phone. Pick any account to come back.",
+                  "confirmLabel": "Sign out",
+                  "cancelLabel": "Stay",
+                  "tone": "danger",
+                  "onConfirm": {
+                    "$": "onConfirmSignOut"
+                  },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "neutral",
+                      "icon": "signout",
+                      "label": "Sign out",
+                      "onClick": {
+                        "$": "onSignOut"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

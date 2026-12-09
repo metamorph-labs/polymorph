@@ -7,6 +7,14 @@
 // (one step smaller below 40rem) and `space.5` between the header and the
 // body.
 //
+// In a window of Material's compact height, under 30rem (a phone held
+// sideways), a header and a composer at full height leave the thread no line.
+// There the header and the room under it fold away as the thread scrolls, as
+// Material's top app bar does with its enter-always behaviour: a drag toward
+// newer turns folds it before the thread moves, a drag toward older ones
+// unfolds it first, and focus that moves into it unfolds it. The page opens
+// with it folded. In a window of regular height the header stays at the top.
+//
 // The conversation is the thread over the composer, `space.4` apart; the
 // composer is ChatThread's column measure, eight of the largest space step
 // (`PMRecipe.conversationComposerMeasure`), centred under the turns. The aside
@@ -64,6 +72,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 object PMConversationPage : PMConversationPageRendering {
     @Composable
@@ -97,35 +120,59 @@ object PMConversationPage : PMConversationPageRendering {
                 put("status", status.kind)
                 if (aside != null) put("aside", if (split) "split" else "drawer")
             }
+            // A window of Material's compact height (a phone held sideways): the header folds
+            // away as the thread scrolls, and the page opens with it folded.
+            val density = LocalDensity.current
+            val short = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }.let { it > 0.dp && it < PMGeometry.rem * 30 }
+            val fold = remember { PMHeaderFold() }
+            fold.enabled = short
             Column(
                 Modifier
                     .pmMember("ConversationPage", attributes)
                     .align(Alignment.TopCenter)
                     .widthIn(max = space.s10 * PMRecipe.conversationPageMeasure)
                     .fillMaxSize()
-                    .padding(horizontal = if (narrow) space.s6 else space.s7, vertical = if (narrow) space.s5 else space.s6),
-                verticalArrangement = Arrangement.spacedBy(space.s5),
+                    .padding(horizontal = if (narrow) space.s6 else space.s7, vertical = if (narrow) space.s5 else space.s6)
+                    .nestedScroll(fold),
             ) {
                 val actions = props.actions
                 val toggle = aside != null && !split
-                PMPageHeader(
-                    actions = if (actions != null || toggle) ({
-                        actions?.invoke()
-                        if (toggle) {
-                            PMButton(
-                                icon = PMIconRole.Artifact,
-                                label = name,
-                                onClick = { drawer = true },
-                                size = PMControlSize.Sm,
-                                appearance = PMButtonAppearance.OutlineNeutral,
-                            )
-                        }
-                    }) else null,
-                    backLabel = props.backLabel,
-                    description = props.description,
-                    onBack = props.onBack,
-                    title = props.title,
-                )
+                Box(
+                    Modifier
+                        .clipToBounds()
+                        .layout { measurable, constraints ->
+                            val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+                            val shown = (placeable.height - fold.hidden).roundToInt().coerceIn(0, placeable.height)
+                            layout(placeable.width, shown) { placeable.placeRelative(0, shown - placeable.height) }
+                        },
+                ) {
+                    // Focus that moves into a folded header, the way back or an action, unfolds it.
+                    Box(
+                        Modifier
+                            .onFocusChanged { if (it.hasFocus) fold.unfold() }
+                            .onSizeChanged { fold.measured(it.height) }
+                            .padding(bottom = space.s5),
+                    ) {
+                        PMPageHeader(
+                            actions = if (actions != null || toggle) ({
+                                actions?.invoke()
+                                if (toggle) {
+                                    PMButton(
+                                        icon = PMIconRole.Artifact,
+                                        label = name,
+                                        onClick = { drawer = true },
+                                        size = PMControlSize.Sm,
+                                        appearance = PMButtonAppearance.OutlineNeutral,
+                                    )
+                                }
+                            }) else null,
+                            backLabel = props.backLabel,
+                            description = props.description,
+                            onBack = props.onBack,
+                            title = props.title,
+                        )
+                    }
+                }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     if (split) {
                         CompositionLocalProvider(LocalPMSplitPaneLayout provides PMSplitPaneLayout.Split) {
@@ -209,6 +256,46 @@ object PMConversationPage : PMConversationPageRendering {
 
     /** How many turns the loading thread draws. */
     private const val TURNS = 3
+}
+
+/**
+ * How much of ConversationPage's header is folded away, in pixels: none in a
+ * window of regular height. In one of compact height the header, with the
+ * room under it, folds as the thread scrolls, as Material's top app bar does
+ * with its enter-always behaviour: a drag toward newer turns folds it before
+ * the thread moves, and a drag toward older ones unfolds it first. The page
+ * opens with it folded, because a header and a composer at full height leave
+ * the thread no line; a drag toward older turns brings it back.
+ */
+private class PMHeaderFold : NestedScrollConnection {
+    var enabled by mutableStateOf(false)
+    private var height by mutableIntStateOf(0)
+    private var folded by mutableFloatStateOf(0f)
+    private var opened = false
+
+    /** The pixels folded away now: none unless the window is short. */
+    val hidden: Float get() = if (enabled) folded.coerceIn(0f, height.toFloat()) else 0f
+
+    /** The header's height with its room; the first one a short page measures opens it folded. */
+    fun measured(value: Int) {
+        height = value
+        if (!opened && enabled && value > 0) {
+            opened = true
+            folded = value.toFloat()
+        }
+    }
+
+    /** Shows the whole header. */
+    fun unfold() {
+        folded = 0f
+    }
+
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        if (!enabled || height == 0) return Offset.Zero
+        val before = folded.coerceIn(0f, height.toFloat())
+        folded = (before - available.y).coerceIn(0f, height.toFloat())
+        return Offset(0f, before - folded)
+    }
 }
 
 /**

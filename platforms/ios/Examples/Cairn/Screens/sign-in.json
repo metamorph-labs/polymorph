@@ -1,0 +1,73 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInView",
+  "purpose": "Cairn's sign-in: one of three stand-in accounts, beside the cairn picture.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["ChoiceCardOption"]
+  },
+  "inputs": [
+    {
+      "name": "accounts",
+      "type": "ChoiceCardOption[]",
+      "doc": "The stand-in accounts: each person's name and role."
+    },
+    { "name": "account", "type": "string", "doc": "The account chosen, by its person's id." },
+    { "name": "onAccountChange", "type": "(value: string) => void" },
+    { "name": "onSubmit", "type": "() => void", "doc": "Signs in as the account chosen." },
+    {
+      "name": "picture",
+      "type": "string",
+      "doc": "The cairn picture, by its name in the asset catalog."
+    }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": "Welcome to Cairn",
+      "description": "Choose who to be. These are stand-in accounts: nothing is sent anywhere.",
+      "layout": "illustrated",
+      "illustration": {
+        "component": "Image",
+        "props": {
+          "src": { "$": "picture" },
+          "alt": "A cairn of five flat stones beside a path that climbs a hill",
+          "fit": "cover"
+        }
+      },
+      "onSubmit": { "$": "onSubmit" },
+      "footer": {
+        "component": "Text",
+        "props": { "size": "sm", "tone": "secondary" },
+        "children": ["Fernhill Labs is a made-up company. Its issues are not."]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 5 },
+        "children": [
+          {
+            "component": "ChoiceCard",
+            "props": {
+              "label": "Account",
+              "mode": "single",
+              "options": { "$": "accounts" },
+              "value": { "$": "account" },
+              "onChange": { "$": "onAccountChange" }
+            }
+          },
+          {
+            "component": "Button",
+            "props": {
+              "type": "submit",
+              "icon": "signin",
+              "label": "Sign in",
+              "onClick": { "$": "onSubmit" }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

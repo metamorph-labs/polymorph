@@ -17,10 +17,12 @@
 //
 // While the picture loads the box is the `bg.subtle` fill, still, as the
 // platform's own image views draw a still placeholder. A Compose `Painter`
-// reports a size and nothing about a failure, so a URL that fails stays in
-// that state. The failed fallback, the same fill with the `error` glyph in
-// `text.muted`, is drawn for an empty `src` and where the app provides no
-// loader; with no box given it is `space.8` square.
+// reports a size and nothing about a failure, so a loader that keeps giving a
+// painter for a URL that fails keeps it in that state. The failed fallback,
+// the same fill with the `error` glyph in `text.muted`, is drawn for an empty
+// `src`, where the app provides no loader, and where the loader gives no
+// painter, as the decoding loader does for a picture it cannot decode; with no
+// box given it is `space.8` square.
 //
 // A picture with an `alt` is one image named by it, in every state, so the
 // name is the same before and after a failure. An empty `alt` declares the

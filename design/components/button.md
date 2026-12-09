@@ -89,6 +89,11 @@ run the commit those fields hold before `onClick`, the overlay a trigger opens a
 `submit` button submits (`docs/native.md`, "A press commits the field being edited").
 ProviderButton does the same.
 
+**A `submit` Button with an `onClick` runs both, on every platform.** The web's click handler
+runs and then the form submits, so `onClick` is for what goes with the press, and the form's
+`onSubmit` is the submit. SwiftUI and Compose run `onClick` and then the form's submit, once
+each. A screen that saves in `onSubmit` passes no `onClick` that saves too.
+
 No `className`/`style`/`css` (red rules). Attributes: `data-variant`, `data-tone`,
 `data-size`, `data-state="loading|on|off"?`, `data-disabled?`, `data-icon-only?`,
 `data-leading-icon?` (an `icon` beside the label, on a Button that is not `iconOnly`).
@@ -249,7 +254,9 @@ icon per the size table. A folded Button takes the same width and padding (Folde
 Label text never wraps. Overflow is a caller bug, made visible by ellipsis
 (`text-overflow: ellipsis`). On iOS, at the accessibility text sizes, the label
 wraps and the button grows to hold it, as the system's buttons do, because a label that large
-cut to one line loses most of its words.
+cut to one line loses most of its words. On Android the same holds from a font scale of 1.5,
+past the largest step Android offered before its accessibility sizes: the label wraps, centred,
+as Material's Button does.
 
 ## Recipes (exact tokens)
 

@@ -12,7 +12,12 @@
 // - **The list** (a compact window, or a table whose own width is narrower than
 //   `PMGeometry.compactWidth`, as in a narrow column of a tablet's window):
 //   a body row's cells stack, the first as the row's title, `space.1` apart and
-//   `space.2` above and below, so a narrow screen drops no column; the header
+//   `space.2` above and below, so a narrow screen drops no column. Each later
+//   value is named by its column: the header's content, `text.xs` secondary,
+//   drawn before it in one aligned column of terms, as DataTable's list does,
+//   and on the value's first baseline. A numeric value sits at its line's end
+//   (the system's side of the column), and a cell that draws nothing takes no
+//   line. The terms are drawn only: the row is read cell by cell. The header
 //   row becomes a wrapping row of its headers, where the sortable ones stay
 //   buttons.
 //
@@ -57,6 +62,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +74,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.AlignmentLine
+import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.layout.onSizeChanged
@@ -101,8 +109,30 @@ val LocalPMTableLayout = compositionLocalOf<PMTableLayout?> { null }
 /** The form the enclosing Table draws in, for its rows and cells. */
 private val LocalTableForm = compositionLocalOf { PMTableLayout.Table }
 
-/** The layout id of a header cell, which the list lays out as a header. */
-private object HeaderCell
+/**
+ * A column's header as the list names a value with it: the header's content,
+ * which the header keeps current. The header row's layout writes the terms in
+ * column order to the table's `TableTerms`.
+ */
+private class HeaderTerm {
+    var content: (@Composable () -> Unit)? by mutableStateOf(null)
+}
+
+/** The layout id of a header cell, which the list lays out as a header, with its term. */
+private class HeaderCell(val term: HeaderTerm)
+
+/** The layout id of a body cell: whether its figures sit at the end of their line in the list. */
+private class BodyCell(val numeric: Boolean)
+
+/** The layout id of a column's term, drawn before the value of the `column`th cell of a body row in the list. */
+private class TermSlot(val column: Int)
+
+/** The columns' terms of the enclosing Table, in column order, as its header row lays them out. */
+private class TableTerms {
+    var columns: List<HeaderTerm> by mutableStateOf(emptyList())
+}
+
+private val LocalTableTerms = compositionLocalOf<TableTerms?> { null }
 
 object PMTable : PMTableRendering {
     @Composable
@@ -143,7 +173,8 @@ object PMTable : PMTableRendering {
                     modifier = Modifier.padding(bottom = theme.defaultDensity.spacing.s3).semantics { hideFromAccessibility() },
                 )
             }
-            CompositionLocalProvider(LocalTableForm provides form) { props.children?.invoke() }
+            val terms = remember { TableTerms() }
+            CompositionLocalProvider(LocalTableForm provides form, LocalTableTerms provides terms) { props.children?.invoke() }
         }
     }
 
@@ -222,22 +253,46 @@ object PMTable : PMTableRendering {
             if (open != null) {
                 PMPressLayer(interaction, (if (selected) theme.colors.selectionSurfaceHover else theme.colors.bgSubtle).color, Modifier.matchParentSize())
             }
-            Cells(list, Modifier.padding(vertical = if (list) space.s2 else 0.dp)) { props.children?.invoke() }
+            val terms = LocalTableTerms.current
+            Cells(list, terms, Modifier.padding(vertical = if (list) space.s2 else 0.dp)) {
+                props.children?.invoke()
+                // In the list, each column's term, which names the value of a body row's cell.
+                if (list && terms != null) {
+                    terms.columns.forEachIndexed { column, term ->
+                        val content = term.content ?: return@forEachIndexed
+                        // Drawn only: the row is read cell by cell, as the table's rows are.
+                        Box(Modifier.layoutId(TermSlot(column)).clearAndSetSemantics {}.padding(start = space.s4)) {
+                            CompositionLocalProvider(
+                                LocalTextStyle provides theme.text.xs.textStyle,
+                                LocalContentColor provides theme.colors.textSecondary.color,
+                            ) { content() }
+                        }
+                    }
+                }
+            }
         }
     }
 
     /**
      * A row's cells. In the table, equal columns as tall as the tallest cell;
-     * in the list, a header row wraps its headers and a body row stacks its
-     * cells.
+     * in the list, a header row wraps its headers, and a body row stacks its
+     * cells: the first as the row's title, each other on a line of its own
+     * after its column's term, the terms in one aligned column, a numeric
+     * value at the line's end unless the system puts figures at the start. A cell that draws nothing takes no line. A
+     * header row writes its columns' terms to the table, in order.
      */
     @Composable
-    private fun Cells(list: Boolean, modifier: Modifier, content: @Composable () -> Unit) {
+    private fun Cells(list: Boolean, terms: TableTerms?, modifier: Modifier, content: @Composable () -> Unit) {
         val gap = PM.theme.defaultDensity.spacing.s1
-        Layout(content, modifier.fillMaxWidth()) { measurables, constraints ->
+        // Figures sit at the side of the column the system chooses, in the list as in the table.
+        val atEnd = PM.theme.numericAtEnd
+        Layout(content, modifier.fillMaxWidth()) { all, constraints ->
+            val measurables = all.filter { it.layoutId !is TermSlot }
             val width = if (constraints.hasBoundedWidth) constraints.maxWidth else measurables.sumOf { it.maxIntrinsicWidth(Constraints.Infinity) }
             val between = gap.roundToPx()
             if (measurables.isEmpty()) return@Layout layout(width, 0) {}
+            val headers = measurables.mapNotNull { (it.layoutId as? HeaderCell)?.term }
+            if (terms != null && headers.size == measurables.size && terms.columns != headers) terms.columns = headers
             if (!list) {
                 val column = width / measurables.size
                 val tallest = measurables.maxOf { it.maxIntrinsicHeight(column) }
@@ -246,7 +301,7 @@ object PMTable : PMTableRendering {
                     placeables.forEachIndexed { index, placeable -> placeable.placeRelative(index * column, 0) }
                 }
             }
-            if (measurables.all { it.layoutId == HeaderCell }) {
+            if (headers.size == measurables.size) {
                 val placeables = measurables.map { it.measure(Constraints(maxWidth = width)) }
                 var x = 0
                 var y = 0
@@ -266,13 +321,45 @@ object PMTable : PMTableRendering {
                     placeables.forEachIndexed { index, placeable -> placeable.placeRelative(spots[index].first, spots[index].second) }
                 }
             }
-            val placeables = measurables.map { it.measure(Constraints(minWidth = width, maxWidth = width)) }
-            val height = placeables.sumOf { it.height } + between * max(0, placeables.size - 1)
+            // The terms of the columns after the first, at most half the row wide.
+            val termsAt = all.mapNotNull { measurable -> (measurable.layoutId as? TermSlot)?.let { it.column to measurable } }
+                .filter { it.first in 1 until measurables.size }
+                .associate { (column, measurable) -> column to measurable.measure(Constraints(maxWidth = width / 2)) }
+            val termWidth = termsAt.values.maxOfOrNull { it.width } ?: 0
+            val title = measurables.first().measure(Constraints(minWidth = width, maxWidth = width))
+            // Each later cell beside its term's column, as wide as what is left: the cell's own
+            // start padding is the gap after the term.
+            val rest = measurables.drop(1).mapIndexed { at, measurable ->
+                val column = at + 1
+                val numeric = atEnd && (measurable.layoutId as? BodyCell)?.numeric == true
+                val room = width - termWidth
+                val value = measurable.measure(Constraints(minWidth = if (numeric) 0 else room, maxWidth = room))
+                Triple(termsAt[column], value, numeric)
+            }.filter { (_, value, _) -> value.height > 0 }
+            // A term sits on its value's first baseline, or centred on a value with no text.
+            val drops = rest.map { (term, value, _) ->
+                if (term == null) return@map 0 to 0
+                val termLine = term[FirstBaseline]
+                val valueLine = value[FirstBaseline]
+                val shift = if (termLine != AlignmentLine.Unspecified && valueLine != AlignmentLine.Unspecified) {
+                    valueLine - termLine
+                } else {
+                    (value.height - term.height) / 2
+                }
+                max(0, shift) to max(0, -shift)
+            }
+            val heights = rest.mapIndexed { index, (term, value, _) ->
+                max((term?.height ?: 0) + drops[index].first, value.height + drops[index].second)
+            }
+            val lines = (if (title.height > 0) 1 else 0) + rest.size
+            val height = title.height + heights.sum() + between * max(0, lines - 1)
             layout(width, height) {
-                var y = 0
-                for (placeable in placeables) {
-                    placeable.placeRelative(0, y)
-                    y += placeable.height + between
+                title.placeRelative(0, 0)
+                var y = if (title.height > 0) title.height + between else 0
+                rest.forEachIndexed { index, (term, value, numeric) ->
+                    term?.placeRelative(0, y + drops[index].first)
+                    value.placeRelative(if (numeric) width - value.width else termWidth, y + drops[index].second)
+                    y += heights[index] + between
                 }
             }
         }
@@ -291,10 +378,14 @@ object PMTable : PMTableRendering {
         val rule = colors.borderDefault.color
         val sort = props.onSort
         val style = theme.text.xs.textStyle.tabular(theme, numeric).copy(textAlign = if (end) TextAlign.End else TextAlign.Start)
+        // The header's content names its column's values in the list.
+        val term = remember { HeaderTerm() }
+        val content = props.children
+        SideEffect { term.content = content }
 
         Box(
             Modifier
-                .layoutId(HeaderCell)
+                .layoutId(HeaderCell(term))
                 .semantics { heading() }
                 .then(if (list) Modifier.heightIn(min = theme.defaultDensity.hitTarget.dp) else Modifier)
                 .drawBehind {
@@ -351,7 +442,9 @@ object PMTable : PMTableRendering {
         val end = props.numeric == true && !list && theme.numericAtEnd
         val style = theme.text.sm.textStyle.tabular(theme, props.numeric == true).copy(textAlign = if (end) TextAlign.End else TextAlign.Start)
         Box(
-            Modifier.padding(horizontal = space.s4, vertical = if (list) 0.dp else space.s3),
+            Modifier
+                .layoutId(BodyCell(props.numeric == true))
+                .padding(horizontal = space.s4, vertical = if (list) 0.dp else space.s3),
             contentAlignment = if (end) Alignment.TopEnd else Alignment.TopStart,
         ) {
             CompositionLocalProvider(

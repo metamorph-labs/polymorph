@@ -1,0 +1,229 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "InboxView",
+  "purpose": "What happened to the person's issues: assignments, mentions, comments and status changes, newest first, to open, mark read or archive.",
+  "platform": "ios",
+  "types": {
+    "./inbox": ["NoticeRow"],
+    "@polymorph/react-ui": ["DataTableColumn", "EmptyStateProps", "SegmentedControlOption"]
+  },
+  "inputs": [
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "How many are unread."
+    },
+    {
+      "name": "onMarkAllRead",
+      "type": "() => void"
+    },
+    {
+      "name": "allRead",
+      "type": "boolean",
+      "doc": "Whether nothing is unread, which turns Mark all read off."
+    },
+    {
+      "name": "show",
+      "type": "string",
+      "doc": "`all` or `unread`."
+    },
+    {
+      "name": "showOptions",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onShowChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "rows",
+      "type": "NoticeRow[]",
+      "doc": "The notifications shown, newest first."
+    },
+    {
+      "name": "columns",
+      "type": "DataTableColumn<NoticeRow>[]"
+    },
+    {
+      "name": "selection",
+      "type": "ReadonlySet<string>"
+    },
+    {
+      "name": "onSelectionChange",
+      "type": "(selection: ReadonlySet<string>) => void"
+    },
+    {
+      "name": "getRowId",
+      "type": "(row: NoticeRow) => string"
+    },
+    {
+      "name": "getRowName",
+      "type": "(row: NoticeRow) => string"
+    },
+    {
+      "name": "onOpen",
+      "type": "(row: NoticeRow) => void",
+      "doc": "Opens the issue and marks the notification read."
+    },
+    {
+      "name": "onMarkRead",
+      "type": "() => void"
+    },
+    {
+      "name": "onMarkUnread",
+      "type": "() => void"
+    },
+    {
+      "name": "onArchive",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "Inbox zero, or nothing unread."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": "Inbox",
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "outline",
+          "tone": "neutral",
+          "icon": "confirm",
+          "label": "Mark all read",
+          "disabled": {
+            "$": "allRead"
+          },
+          "onClick": {
+            "$": "onMarkAllRead"
+          }
+        }
+      },
+      "filters": {
+        "component": "SegmentedControl",
+        "props": {
+          "label": "Show",
+          "options": {
+            "$": "showOptions"
+          },
+          "value": {
+            "$": "show"
+          },
+          "onChange": {
+            "$": "onShowChange"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "DataTable",
+        "props": {
+          "label": "Notifications",
+          "columns": {
+            "$": "columns"
+          },
+          "data": {
+            "$": "rows"
+          },
+          "selection": {
+            "$": "selection"
+          },
+          "onSelectionChange": {
+            "$": "onSelectionChange"
+          },
+          "getRowId": {
+            "$": "getRowId"
+          },
+          "getRowName": {
+            "$": "getRowName"
+          },
+          "onRowClick": {
+            "$": "onOpen"
+          },
+          "emptyState": {
+            "$": "emptyState"
+          },
+          "bulkActions": {
+            "component": "Inline",
+            "props": {
+              "gap": 2,
+              "wrap": true
+            },
+            "children": [
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "size": "sm",
+                  "icon": "confirm",
+                  "label": "Mark read",
+                  "onClick": {
+                    "$": "onMarkRead"
+                  }
+                }
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "size": "sm",
+                  "icon": "notification",
+                  "label": "Mark unread",
+                  "onClick": {
+                    "$": "onMarkUnread"
+                  }
+                }
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "size": "sm",
+                  "icon": "archive",
+                  "label": "Archive",
+                  "onClick": {
+                    "$": "onArchive"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

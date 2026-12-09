@@ -61,6 +61,7 @@ public struct PMDrawer: PMDrawerRendering {
             laidOut = $0
           }
           .onPreferenceChange(PMPanelOverflowKey.self) { overflow = $0 }
+          .pmToastLayer()
           .presentationDetents([detent])
           .presentationDragIndicator(dismissible ? .visible : .hidden)
           .presentationBackground(theme.colors.bgOverlay.color)
@@ -70,13 +71,12 @@ public struct PMDrawer: PMDrawerRendering {
       #if os(iOS)
         .fullScreenCover(isPresented: sheeted ? .constant(false) : binding) {
           PMDrawerSideSheet(props: props) { setOpen(false) }
+            .pmToastLayer()
             .presentationBackground(.clear)
         }
         // The side panel slides itself in; the cover's own rise is not drawn.
         .transaction { $0.disablesAnimations = !sheeted }
       #endif
-      .environment(\.pmSheetContentHeight, max(0, laidOut + overflow))
-      .environment(\.pmSheetShare, DrawerStates.bottomFraction(props.size ?? .md))
       .pmMember("Drawer", DrawerStates.attributes(open: open, props: props))
       .accessibilityHidden(!open)
   }
@@ -93,7 +93,10 @@ public struct PMDrawer: PMDrawerRendering {
   /// A bottom drawer as tall as its content, up to its size's share of the
   /// screen; a side drawer's full height.
   private var detent: PresentationDetent {
-    props.side == .bottom ? .custom(PMContentSheetDetent.self) : .large
+    props.side == .bottom
+      ? PMContentSheet.detent(
+        max(0, laidOut + overflow), share: DrawerStates.bottomFraction(props.size ?? .md))
+      : .large
   }
 
   private func setOpen(_ open: Bool) {

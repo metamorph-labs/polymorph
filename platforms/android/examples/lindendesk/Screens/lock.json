@@ -1,0 +1,75 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "LockScreen",
+  "purpose": "The locked desk: the person's work kept as it was, behind their desk PIN, with signing out as the way past it.",
+  "platform": "android",
+  "types": {
+    "./words": ["LockWords"]
+  },
+  "inputs": [
+    { "name": "words", "type": "LockWords", "doc": "The screen's words, from `Words.Lock`." },
+    { "name": "title", "type": "string", "doc": "The desk is locked, by the person's first name." },
+    {
+      "name": "name",
+      "type": "string",
+      "doc": "The signed-in person's full name, for their avatar."
+    },
+    { "name": "hint", "type": "string", "doc": "The PIN a demonstration starts with." },
+    { "name": "pin", "type": "string" },
+    { "name": "onPinChange", "type": "(value: string) => void" },
+    { "name": "pinError", "type": "string | null", "doc": "Why the PIN was refused, or null." },
+    { "name": "onUnlock", "type": "() => void" },
+    { "name": "onSignOut", "type": "() => void" }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": { "$": "title" },
+      "description": { "$": "words.DESCRIPTION" },
+      "brand": { "component": "Avatar", "props": { "name": { "$": "name" }, "size": "lg" } },
+      "onSubmit": { "$": "onUnlock" },
+      "cardFooter": {
+        "component": "Button",
+        "props": {
+          "variant": "ghost",
+          "tone": "neutral",
+          "label": { "$": "words.SIGN_OUT" },
+          "icon": "signout",
+          "onClick": { "$": "onSignOut" }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "FormField",
+        "props": {
+          "label": { "$": "words.PIN" },
+          "description": { "$": "hint" },
+          "error": { "$": "pinError" },
+          "required": true
+        },
+        "children": [
+          {
+            "component": "PasswordInput",
+            "props": {
+              "toggleLabel": { "$": "words.SHOW" },
+              "value": { "$": "pin" },
+              "onChange": { "$": "onPinChange" },
+              "autoComplete": "current-password"
+            }
+          }
+        ]
+      },
+      {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "label": { "$": "words.SUBMIT" },
+          "type": "submit",
+          "icon": "unlocked"
+        }
+      }
+    ]
+  }
+}

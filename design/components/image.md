@@ -215,7 +215,8 @@ are named and have no address. A `src` it does not hold, or no loader, is a URL 
 fetches. On Android the app's loader (`LocalPMImageLoader`) gives the painter for a `src`, and
 `PMImageLoader.decoding` makes one from a function that reads and decodes a picture, such as a
 file in the app's `assets`: it runs the function off the main thread, once for each `src` while
-the loader lives, and the member draws its loading state until the picture is decoded. Avatar,
+the loader lives, and the member draws its loading state until the picture is decoded and its
+failed state for a picture the function cannot decode. Avatar,
 and AvatarButton through it, asks the same loader for its picture on both platforms.
 
 **The fit is the same on every platform.** `fit` is `contain` unless the app asks for `cover`, so a
@@ -239,8 +240,9 @@ carries no referrer. The view requests the `src` and picks no file from a set.
 
 **On Android** the image gateway fades the picture in over the control duration, as it does for
 Avatar. A Compose `Painter` reports a picture's size and nothing about a failure, so a URL that
-fails stays in the loading state. The failed fallback is drawn for an empty `src` and where the
-app provides no image loader.
+fails stays in the loading state while the app's loader keeps giving a painter for it. The failed
+fallback is drawn for an empty `src`, where the app provides no image loader, and where the loader
+gives no painter, as `PMImageLoader.decoding` does for a picture it cannot decode.
 
 ## A11y
 

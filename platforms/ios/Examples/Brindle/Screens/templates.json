@@ -1,0 +1,87 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "TemplatesView",
+  "purpose": "The templates a page can start from, each with the headings it starts with, and the way to start a page from one.",
+  "platform": "ios",
+  "types": { "./templates": ["TemplateRow"], "@polymorph/react-ui": ["EmptyStateProps"] },
+  "inputs": [
+    { "name": "templates", "type": "TemplateRow[]" },
+    {
+      "name": "onUse",
+      "type": "(id: string) => void",
+      "doc": "Opens the new-page form on a template."
+    },
+    { "name": "onBlank", "type": "() => void", "doc": "Opens the new-page form on a blank page." },
+    { "name": "emptyState", "type": "EmptyStateProps" },
+    { "name": "onRetry", "type": "() => void" }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": "Templates",
+      "description": "A page that starts with the right headings gets finished. Pick one and write over it.",
+      "onRetry": { "$": "onRetry" },
+      "emptyState": { "$": "emptyState" },
+      "body": "bare",
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "outline",
+          "tone": "neutral",
+          "icon": "add",
+          "label": "Start from a blank page",
+          "onClick": { "$": "onBlank" }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 5 },
+        "children": [
+          {
+            "$each": "templates",
+            "as": "template",
+            "key": "id",
+            "element": {
+              "component": "Card",
+              "props": {
+                "title": { "$": "template.name" },
+                "description": { "$": "template.summary" },
+                "leading": { "component": "Icon", "props": { "name": { "$": "template.icon" } } }
+              },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": { "gap": 4 },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": { "size": "sm", "tone": "secondary" },
+                      "children": [{ "$": "template.outline" }]
+                    },
+                    {
+                      "component": "Inline",
+                      "children": [
+                        {
+                          "component": "Button",
+                          "props": {
+                            "variant": "outline",
+                            "tone": "accent",
+                            "label": "Use this template",
+                            "trailingIcon": "next",
+                            "onClick": { "$": "onUse", "with": ["template.id"] }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

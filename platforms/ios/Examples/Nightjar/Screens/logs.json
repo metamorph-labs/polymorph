@@ -1,0 +1,343 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "LogsView",
+  "purpose": "The live tail: the streams, each service or all of them, beside the lines of the one picked, filtered by text and level.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": [
+      "SegmentedControlOption",
+      "LogLine",
+      "LogViewMessages",
+      "EmptyStateProps"
+    ],
+    "./Words": ["LogsWords"],
+    "./LogsStore": ["StreamRow"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "LogsWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "level",
+      "type": "string"
+    },
+    {
+      "name": "levels",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onLevelChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "wrap",
+      "type": "boolean"
+    },
+    {
+      "name": "onWrapChange",
+      "type": "(value: boolean) => void"
+    },
+    {
+      "name": "streams",
+      "type": "StreamRow[]",
+      "doc": "Every service and all of them together, with the lines each holds."
+    },
+    {
+      "name": "onOpenStream",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "hasStream",
+      "type": "boolean",
+      "doc": "Whether a stream is picked, so the detail shows."
+    },
+    {
+      "name": "noneMatch",
+      "type": "boolean",
+      "doc": "Whether the filter leaves the picked stream no lines."
+    },
+    {
+      "name": "noneBody",
+      "type": "string"
+    },
+    {
+      "name": "onClearFilter",
+      "type": "() => void"
+    },
+    {
+      "name": "logLabel",
+      "type": "string"
+    },
+    {
+      "name": "lines",
+      "type": "LogLine[]"
+    },
+    {
+      "name": "streaming",
+      "type": "boolean"
+    },
+    {
+      "name": "logMessages",
+      "type": "LogViewMessages"
+    },
+    {
+      "name": "paused",
+      "type": "boolean",
+      "doc": "Whether the tail is paused."
+    },
+    {
+      "name": "onToggleTail",
+      "type": "() => void"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "MasterDetailPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "listLabel": {
+        "$": "words.streams"
+      },
+      "backLabel": {
+        "$": "words.back"
+      },
+      "onBack": {
+        "$": "onBack"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "$when": "paused",
+        "cases": {
+          "true": {
+            "component": "Button",
+            "props": {
+              "variant": "outline",
+              "tone": "neutral",
+              "label": {
+                "$": "words.resume"
+              },
+              "onClick": {
+                "$": "onToggleTail"
+              },
+              "icon": "run"
+            }
+          },
+          "false": {
+            "component": "Button",
+            "props": {
+              "variant": "outline",
+              "tone": "neutral",
+              "label": {
+                "$": "words.pause"
+              },
+              "onClick": {
+                "$": "onToggleTail"
+              },
+              "icon": "pause"
+            }
+          }
+        }
+      },
+      "list": {
+        "component": "Stack",
+        "props": {
+          "gap": 4,
+          "p": 4
+        },
+        "children": [
+          {
+            "component": "SearchInput",
+            "props": {
+              "size": "sm",
+              "aria-label": {
+                "$": "words.search"
+              },
+              "placeholder": {
+                "$": "words.searchPlaceholder"
+              },
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              }
+            }
+          },
+          {
+            "component": "SegmentedControl",
+            "props": {
+              "size": "sm",
+              "label": {
+                "$": "words.level"
+              },
+              "options": {
+                "$": "levels"
+              },
+              "value": {
+                "$": "level"
+              },
+              "onChange": {
+                "$": "onLevelChange"
+              }
+            }
+          },
+          {
+            "component": "Switch",
+            "props": {
+              "label": {
+                "$": "words.wrap"
+              },
+              "checked": {
+                "$": "wrap"
+              },
+              "onCheckedChange": {
+                "$": "onWrapChange"
+              }
+            }
+          },
+          {
+            "component": "List",
+            "props": {
+              "label": {
+                "$": "words.streams"
+              }
+            },
+            "children": [
+              {
+                "$each": "streams",
+                "as": "stream",
+                "key": "id",
+                "element": {
+                  "component": "List.Item",
+                  "props": {
+                    "title": {
+                      "$": "stream.title"
+                    },
+                    "description": {
+                      "$": "stream.line"
+                    },
+                    "current": {
+                      "$": "stream.current"
+                    },
+                    "trailing": [
+                      {
+                        "$when": "stream.hasErrors",
+                        "cases": {
+                          "true": {
+                            "component": "Badge",
+                            "props": {
+                              "tone": "danger"
+                            },
+                            "children": [
+                              {
+                                "$": "stream.errors"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ],
+                    "onSelect": {
+                      "$": "onOpenStream",
+                      "with": ["stream.id"]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "detail": {
+        "$when": "hasStream",
+        "cases": {
+          "true": {
+            "$when": "noneMatch",
+            "cases": {
+              "true": {
+                "component": "EmptyState",
+                "props": {
+                  "icon": "filter",
+                  "title": {
+                    "$": "words.noneTitle"
+                  },
+                  "description": {
+                    "$": "noneBody"
+                  },
+                  "action": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "soft",
+                      "tone": "accent",
+                      "label": {
+                        "$": "words.clear"
+                      },
+                      "onClick": {
+                        "$": "onClearFilter"
+                      }
+                    }
+                  }
+                }
+              },
+              "false": {
+                "component": "LogView",
+                "props": {
+                  "label": {
+                    "$": "logLabel"
+                  },
+                  "lines": {
+                    "$": "lines"
+                  },
+                  "streaming": {
+                    "$": "streaming"
+                  },
+                  "wrap": {
+                    "$": "wrap"
+                  },
+                  "messages": {
+                    "$": "logMessages"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

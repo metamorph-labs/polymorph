@@ -13,7 +13,9 @@ text is a line of a LogView. It is not ChatThread, which follows a conversation'
 LogView owns a scroll region for ChatThread's reason (`chat-thread.md`): output outgrows any
 box and is read from the end while it grows. It fills the box it is given (ScrollArea's
 contract), and the application provides the box: a panel, a pane or a page region. In a
-container with no block size of its own, it grows with its lines and the page scrolls.
+container with no block size of its own, it grows with its lines and the page scrolls. On SwiftUI
+and Compose, MasterDetailPage's detail gives a LogView in it the detail's height, because the
+detail scrolls and would otherwise leave the log with none.
 
 **The reader controls follow.** The log follows the newest line only while the reader is at
 the end. When they scroll up, it stops where they put it and offers one control, jump to

@@ -1,0 +1,139 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "AnnotationFormView",
+  "purpose": "An annotation, new or changed, in a sheet: the day it marks, a few words drawn on every trend that covers it, and its kind, over Cancel and Save.",
+  "platform": "ios",
+  "types": {
+    "./words": ["AnnotationFormWords"],
+    "@polymorph/react-ui": ["CalendarDate", "FirstDayOfWeek", "RadioOption"]
+  },
+  "inputs": [
+    { "name": "words", "type": "AnnotationFormWords", "doc": "The sheet's words." },
+    { "name": "title", "type": "string", "doc": "Annotate a date, or change the annotation." },
+    {
+      "name": "submitLabel",
+      "type": "string",
+      "doc": "Add a new annotation, or save a changed one."
+    },
+    {
+      "name": "day",
+      "type": "CalendarDate | null",
+      "doc": "The day it marks; empty once the date is cleared."
+    },
+    { "name": "onDayChange", "type": "(value: CalendarDate | null) => void" },
+    { "name": "dateError", "type": "string | null", "doc": "Shown after the first refused save." },
+    { "name": "firstDay", "type": "CalendarDate", "doc": "The first day of data." },
+    {
+      "name": "lastDay",
+      "type": "CalendarDate",
+      "doc": "The day the demo data was made, the day after the last day of data."
+    },
+    {
+      "name": "firstDayOfWeek",
+      "type": "FirstDayOfWeek",
+      "doc": "The day Settings says a week starts on."
+    },
+    { "name": "locale", "type": "string", "doc": "The number format Settings names." },
+    { "name": "label", "type": "string" },
+    { "name": "onLabelChange", "type": "(value: string) => void" },
+    { "name": "labelError", "type": "string | null", "doc": "Shown after the first refused save." },
+    { "name": "kind", "type": "string" },
+    { "name": "kindOptions", "type": "RadioOption[]" },
+    { "name": "onKindChange", "type": "(value: string) => void" },
+    { "name": "onCancel", "type": "() => void", "doc": "Closes the sheet and keeps nothing." },
+    { "name": "onSubmit", "type": "() => void", "doc": "Saves it, or marks what is missing." }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": { "$": "title" },
+      "description": { "$": "words.description" },
+      "onSubmit": { "$": "onSubmit" },
+      "actions": [
+        {
+          "component": "Button",
+          "props": {
+            "label": { "$": "words.cancel" },
+            "variant": "ghost",
+            "tone": "neutral",
+            "onClick": { "$": "onCancel" }
+          }
+        },
+        {
+          "component": "Button",
+          "props": { "label": { "$": "submitLabel" }, "type": "submit" }
+        }
+      ]
+    },
+    "children": [
+      {
+        "component": "Card",
+        "children": [
+          {
+            "component": "Stack",
+            "props": { "gap": 5 },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": { "$": "words.date" },
+                  "error": { "$": "dateError" },
+                  "required": true,
+                  "id": "annotation-date"
+                },
+                "children": [
+                  {
+                    "component": "DatePicker",
+                    "props": {
+                      "value": { "$": "day" },
+                      "onChange": { "$": "onDayChange" },
+                      "minValue": { "$": "firstDay" },
+                      "maxValue": { "$": "lastDay" },
+                      "firstDayOfWeek": { "$": "firstDayOfWeek" },
+                      "locale": { "$": "locale" }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": { "$": "words.label" },
+                  "description": { "$": "words.labelHelp" },
+                  "error": { "$": "labelError" },
+                  "required": true,
+                  "id": "annotation-label"
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "value": { "$": "label" },
+                      "onChange": { "$": "onLabelChange" },
+                      "placeholder": { "$": "words.labelPlaceholder" },
+                      "maxLength": 28
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": { "label": { "$": "words.kind" } },
+                "children": [
+                  {
+                    "component": "RadioGroup",
+                    "props": {
+                      "options": { "$": "kindOptions" },
+                      "value": { "$": "kind" },
+                      "onChange": { "$": "onKindChange" }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

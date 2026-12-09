@@ -156,7 +156,9 @@ The stretched link routes as Link does (`link.md` §Routing). An app with a rout
 `onNavigate`, and the card hands it the clicks that would navigate this tab, with the browser's
 navigation stopped. On iOS and Android a press on the card calls `onNavigate` with `href` in
 place of the environment's link opener (`openURL`, `LocalUriHandler`); without it, the opener
-opens `href`.
+opens `href`. **On Android** Kotlin cannot pair two optional parameters, so a Card given `href`
+without `label` throws `IllegalArgumentException` when it is first drawn, as Compose refuses an
+argument out of its range, where the web's types refuse it at compile time.
 
 ## The media
 
@@ -291,7 +293,9 @@ makes a section a region landmark; a titled `div` is not named, because a generi
 takes no name. Card never traps or manages focus. The stretched link is a real `<a href>` named
 by `label`: one tab stop and one announced name. The card's visible content reads
 normally and is never the link's content, because reading a whole card out as one link
-name is noise.
+name is noise. On iOS a linked card's body is one element, as a list row that navigates is:
+its `label` first, then what the body reads, with the link trait. The pressable layer takes
+every press on the body, so nothing under it is an element of its own.
 
 ## Agent
 

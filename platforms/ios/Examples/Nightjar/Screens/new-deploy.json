@@ -1,0 +1,399 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "NewDeployView",
+  "purpose": "The form that starts a deploy: what, where, how, and a note for the trail.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["ErrorSummaryError", "SelectOptionEntry", "RadioOption"],
+    "./Words": ["NewDeployWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "NewDeployWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "hasErrors",
+      "type": "boolean"
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]"
+    },
+    {
+      "name": "service",
+      "type": "string | null"
+    },
+    {
+      "name": "services",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onServiceChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "serviceError",
+      "type": "string | null"
+    },
+    {
+      "name": "env",
+      "type": "string | null"
+    },
+    {
+      "name": "envs",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onEnvChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "version",
+      "type": "string | null"
+    },
+    {
+      "name": "versions",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onVersionChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "versionError",
+      "type": "string | null"
+    },
+    {
+      "name": "versionHelp",
+      "type": "string | null"
+    },
+    {
+      "name": "noService",
+      "type": "boolean"
+    },
+    {
+      "name": "strategy",
+      "type": "string"
+    },
+    {
+      "name": "strategies",
+      "type": "RadioOption[]"
+    },
+    {
+      "name": "onStrategyChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "canary",
+      "type": "boolean",
+      "doc": "Whether the canary's watch is asked for."
+    },
+    {
+      "name": "bake",
+      "type": "number | null",
+      "doc": "How long to watch the canary, in seconds."
+    },
+    {
+      "name": "onBakeChange",
+      "type": "(value: number | null) => void"
+    },
+    {
+      "name": "bakeError",
+      "type": "string | null"
+    },
+    {
+      "name": "note",
+      "type": "string"
+    },
+    {
+      "name": "onNoteChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "hasSummary",
+      "type": "boolean"
+    },
+    {
+      "name": "summary",
+      "type": "string"
+    },
+    {
+      "name": "onCancel",
+      "type": "() => void"
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Starts the deploy, or shows what is missing."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "leadingAction": {
+        "component": "Button",
+        "props": {
+          "variant": "ghost",
+          "tone": "neutral",
+          "label": {
+            "$": "words.cancel"
+          },
+          "onClick": {
+            "$": "onCancel"
+          }
+        }
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "type": "submit",
+          "icon": "delivery",
+          "label": {
+            "$": "words.submit"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "$when": "hasErrors",
+            "cases": {
+              "true": {
+                "component": "ErrorSummary",
+                "props": {
+                  "title": {
+                    "$": "words.errorsTitle"
+                  },
+                  "errors": {
+                    "$": "errors"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.service"
+              },
+              "id": "deploy-service",
+              "required": true,
+              "error": {
+                "$": "serviceError"
+              }
+            },
+            "children": [
+              {
+                "component": "Select",
+                "props": {
+                  "placeholder": {
+                    "$": "words.servicePlaceholder"
+                  },
+                  "options": {
+                    "$": "services"
+                  },
+                  "value": {
+                    "$": "service"
+                  },
+                  "onChange": {
+                    "$": "onServiceChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.environment"
+              },
+              "required": true
+            },
+            "children": [
+              {
+                "component": "Select",
+                "props": {
+                  "options": {
+                    "$": "envs"
+                  },
+                  "value": {
+                    "$": "env"
+                  },
+                  "onChange": {
+                    "$": "onEnvChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.version"
+              },
+              "id": "deploy-version",
+              "required": true,
+              "description": {
+                "$": "versionHelp"
+              },
+              "error": {
+                "$": "versionError"
+              }
+            },
+            "children": [
+              {
+                "component": "Select",
+                "props": {
+                  "placeholder": {
+                    "$": "words.versionPlaceholder"
+                  },
+                  "disabled": {
+                    "$": "noService"
+                  },
+                  "options": {
+                    "$": "versions"
+                  },
+                  "value": {
+                    "$": "version"
+                  },
+                  "onChange": {
+                    "$": "onVersionChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.strategy"
+              }
+            },
+            "children": [
+              {
+                "component": "RadioGroup",
+                "props": {
+                  "options": {
+                    "$": "strategies"
+                  },
+                  "value": {
+                    "$": "strategy"
+                  },
+                  "onChange": {
+                    "$": "onStrategyChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "$when": "canary",
+            "cases": {
+              "true": {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.bake"
+                  },
+                  "id": "deploy-bake",
+                  "description": {
+                    "$": "words.bakeHelp"
+                  },
+                  "error": {
+                    "$": "bakeError"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "DurationInput",
+                    "props": {
+                      "value": {
+                        "$": "bake"
+                      },
+                      "onChange": {
+                        "$": "onBakeChange"
+                      },
+                      "units": ["minutes", "seconds"]
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.note"
+              },
+              "description": {
+                "$": "words.noteHelp"
+              }
+            },
+            "children": [
+              {
+                "component": "Textarea",
+                "props": {
+                  "value": {
+                    "$": "note"
+                  },
+                  "onChange": {
+                    "$": "onNoteChange"
+                  },
+                  "placeholder": {
+                    "$": "words.notePlaceholder"
+                  },
+                  "rows": 3
+                }
+              }
+            ]
+          },
+          {
+            "$when": "hasSummary",
+            "cases": {
+              "true": {
+                "component": "Text",
+                "props": {
+                  "tone": "secondary"
+                },
+                "children": [
+                  {
+                    "$": "summary"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

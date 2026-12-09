@@ -56,6 +56,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -109,6 +110,7 @@ import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -276,10 +278,18 @@ internal fun PMChartFrame(
     messages: PMChartMessages,
     announcement: String?,
     legend: (@Composable () -> Unit)? = null,
+    rows: Int = 0,
     plot: @Composable () -> Unit,
 ) {
     val theme = PM.theme
     val space = theme.defaultDensity.spacing
+    // A horizontal chart's frame follows its rows: the size's height at least, and past it a
+    // row per category (`--pm-chart-height-row`, a `text.xs` line and `space.4`) and the x
+    // axis's band, so every bar keeps a line for its name.
+    val tall = with(LocalDensity.current) {
+        val line = theme.text.xs.lineBox.sp.toDp()
+        maxOf(PMChartMetrics.height(size, space), (line + space.s4) * rows + line + space.s1)
+    }
     val motion = theme.defaultMotion
     val enter = remember { Animatable(0f) }
     LaunchedEffect(Unit) { enter.animateTo(1f, motion.easing.enter.tween(motion.duration.surface)) }
@@ -297,7 +307,7 @@ internal fun PMChartFrame(
             .graphicsLayer { alpha = enter.value },
         verticalArrangement = Arrangement.spacedBy(space.s4),
     ) {
-        Box(Modifier.fillMaxWidth().height(PMChartMetrics.height(size, space))) {
+        Box(Modifier.fillMaxWidth().height(tall)) {
             when (state) {
                 PMChartState.Empty -> Text(
                     text = empty,
@@ -312,8 +322,7 @@ internal fun PMChartFrame(
             }
             PMAnnouncement(announcement)
         }
-        legend?.invoke()
-        PMChartTwinView(label, twin, messages)
+        PMChartTwinView(label, twin, messages, legend)
     }
 }
 
@@ -472,25 +481,35 @@ internal data class PMChartAnchor(val x: Double, val y: Double, val opensStart: 
  * every value, so nothing is reachable only by touch or sight. The chart owns
  * whether it is open, because that is the reader's choice. An absent value
  * shows an em dash, never a blank.
+ *
+ * The button stands at the end of the legend's first line, and the legend
+ * takes the rest of the line. Each is a hit target tall, so on lines of their
+ * own the two targets and the gap between them left a band with nothing in it
+ * under the legend.
  */
 @Composable
-private fun PMChartTwinView(label: String, twin: PMChartTwin, messages: PMChartMessages) {
+private fun PMChartTwinView(label: String, twin: PMChartTwin, messages: PMChartMessages, legend: (@Composable () -> Unit)?) {
     val theme = PM.theme
     var open by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(theme.defaultDensity.spacing.s3),
     ) {
-        PMButton(
-            appearance = PMButtonAppearance.GhostNeutral,
-            expanded = open,
-            icon = PMIconRole.Table,
-            iconOnly = true,
-            label = if (open) messages.hideTable(label) else messages.showTable(label),
-            onClick = { open = !open },
-            size = PMControlSize.Sm,
-        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(theme.defaultDensity.spacing.s3)) {
+            // A legend a line tall is centred on the button's line.
+            Box(Modifier.weight(1f).heightIn(min = theme.defaultDensity.hitTarget.dp), contentAlignment = Alignment.CenterStart) {
+                legend?.invoke()
+            }
+            PMButton(
+                appearance = PMButtonAppearance.GhostNeutral,
+                expanded = open,
+                icon = PMIconRole.Table,
+                iconOnly = true,
+                label = if (open) messages.hideTable(label) else messages.showTable(label),
+                onClick = { open = !open },
+                size = PMControlSize.Sm,
+            )
+        }
         if (open) {
             Box(Modifier.fillMaxWidth()) {
                 PMTable(caption = messages.tableLabel(label), label = messages.tableLabel(label)) {
@@ -602,6 +621,7 @@ internal fun rememberPMChartMeasured(): PMChartMeasured = remember { PMChartMeas
 private class PMChartPlotHolder {
     var geometry: PMChartPlotGeometry? = null
     var originX = 0f
+    var originY = 0f
     var gutterX = 0f
     var gutter = 0f
     var plotWidth = 0f
@@ -658,9 +678,15 @@ internal fun PMChartPlot(
                 val height = if (constraints.hasBoundedHeight) constraints.maxHeight else constraints.minHeight
                 val gap = space.s2.toPx()
                 val row = if (xAxis) ink.measurer.measure("0", ink.tick).size.height + space.s1.toPx() else 0f
-                val plotHeight = max(0f, height - row)
-                val provisional = geometry(PMChartBox(max(0f, width - gap).toDp().value.toDouble(), plotHeight.toDp().value.toDouble()), estimate)
+                val provisional = geometry(PMChartBox(max(0f, width - gap).toDp().value.toDouble(), max(0f, height - row).toDp().value.toDouble()), estimate)
                 val gutter = provisional?.yTicks?.maxOfOrNull { ink.measurer.measure(it.label, ink.tick).size.width }?.toFloat() ?: 0f
+                // A y label is centred on its tick, so one on a tick at the plot's top reaches half
+                // a line above it: the plot starts that far down, inside the frame, where the web's
+                // label overflows the frame and a parent here would cut it.
+                val half = ink.measurer.measure("0", ink.tick).size.height / 2f
+                val top = provisional?.yTicks?.filter { it.label.isNotEmpty() }
+                    ?.minOfOrNull { (it.at * density).toFloat() }?.let { max(0f, half - it) } ?: 0f
+                val plotHeight = max(0f, height - row - top)
                 val plotWidth = max(0f, width - gutter - gap)
                 val plotBox = PMChartBox(plotWidth.toDp().value.toDouble(), plotHeight.toDp().value.toDouble())
                 val found = geometry(plotBox, estimate)
@@ -671,6 +697,7 @@ internal fun PMChartPlot(
                 holder.plotWidth = plotWidth
                 holder.plotHeight = plotHeight
                 holder.originX = if (rtl) 0f else gutter + gap
+                holder.originY = top
                 holder.gutterX = if (rtl) plotWidth + gap else 0f
                 val nodes = measurables.size - (if (tipped) 1 else 0) - (if (overlay != null) 1 else 0)
                 val placed = (0 until nodes).map { index ->
@@ -681,7 +708,7 @@ internal fun PMChartPlot(
                         val w = max(1, (hit.width * density).roundToInt())
                         val h = max(1, (hit.height * density).roundToInt())
                         measurables[index].measure(Constraints.fixed(w, h)) to
-                            IntOffset((holder.originX + hit.x * density).roundToInt(), (hit.y * density).roundToInt())
+                            IntOffset((holder.originX + hit.x * density).roundToInt(), (holder.originY + hit.y * density).roundToInt())
                     }
                 }
                 // The overlay at its box's width, centred on its point; nothing where the geometry has no box.
@@ -693,7 +720,7 @@ internal fun PMChartPlot(
                     val placeable = measurables[nodes].measure(Constraints(minWidth = side, maxWidth = side, maxHeight = max(0, height)))
                     placeable to IntOffset(
                         ((box?.let { holder.originX + it.x.toFloat() * density } ?: 0f) - placeable.width / 2f).roundToInt(),
-                        ((box?.let { it.y.toFloat() * density } ?: 0f) - placeable.height / 2f).roundToInt(),
+                        ((box?.let { holder.originY + it.y.toFloat() * density } ?: 0f) - placeable.height / 2f).roundToInt(),
                     )
                 }
                 val tip = if (tipped) {
@@ -701,7 +728,7 @@ internal fun PMChartPlot(
                     val placeable = measurables.last().measure(Constraints(maxWidth = max(0, width), maxHeight = max(0, height)))
                     anchor?.let {
                         val x = holder.originX + it.x.toFloat() * density
-                        val y = it.y.toFloat() * density
+                        val y = holder.originY + it.y.toFloat() * density
                         val offset = space.s3.toPx()
                         val left = if (it.opensStart) x - offset - placeable.width else x + offset
                         val top = y - placeable.height / 2f
@@ -790,7 +817,7 @@ internal fun PMChartPlot(
                         val plot = holder.geometry ?: continue
                         val at = plot.indexAt(
                             ((change.position.x - holder.originX) / density).toDouble(),
-                            (change.position.y / density).toDouble(),
+                            ((change.position.y - holder.originY) / density).toDouble(),
                         ).takeIf { it >= 0 }
                         when (event.type) {
                             PointerEventType.Press -> {
@@ -841,7 +868,7 @@ internal fun PMChartPlot(
             .drawBehind {
                 val plot = holder.geometry ?: return@drawBehind
                 drawAxes(plot, ink, holder, space.s1.toPx(), layoutDirection == LayoutDirection.Rtl)
-                translate(holder.originX, 0f) { with(plot) { marks(ink) } }
+                translate(holder.originX, holder.originY) { with(plot) { marks(ink) } }
             },
         measurePolicy = policy,
     )
@@ -853,7 +880,7 @@ private fun DrawScope.drawAxes(plot: PMChartPlotGeometry, ink: PMChartInk, holde
         if (tick.label.isEmpty()) continue
         val text = ink.measurer.measure(tick.label, ink.tick)
         val x = if (rtl) holder.gutterX else holder.gutterX + holder.gutter - text.size.width
-        val y = (tick.at * density).toFloat() - text.size.height / 2f
+        val y = holder.originY + (tick.at * density).toFloat() - text.size.height / 2f
         drawText(text, topLeft = Offset(x, y))
     }
     for (tick in plot.xTicks) {
@@ -865,7 +892,7 @@ private fun DrawScope.drawAxes(plot: PMChartPlotGeometry, ink: PMChartInk, holde
             PMChartAlign.End -> at - text.size.width
             null -> at - text.size.width / 2f
         }
-        drawText(text, topLeft = Offset(x, holder.plotHeight + below))
+        drawText(text, topLeft = Offset(x, holder.originY + holder.plotHeight + below))
     }
 }
 

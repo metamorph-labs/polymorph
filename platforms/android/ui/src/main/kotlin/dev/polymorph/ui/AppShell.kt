@@ -15,10 +15,10 @@
 //   `NavigationBar` at the frame's foot, in place of the drawer, inside the
 //   pairing's Material bridge, on `shell.topbar.bg` with the topbar's border
 //   along its top edge. The shell composes `sidebar` in the bar's row, where
-//   each NavItem is a `NavigationBarItem`: its glyph in a `BadgedBox` with its
-//   `end` as the badge, its label in `text.xs` on one line, Material's
-//   indicator in `selection.bg` behind the current glyph, `Role.Tab` with its
-//   selected state. The NavItems count themselves as they are composed: a
+//   each NavItem is a `NavigationBarItem`: its glyph with its `end` at the
+//   glyph's top, past its centre, as the recipe places a count, its label in
+//   `text.xs` on one line, Material's indicator in `selection.bg` behind the
+//   current glyph, `Role.Tab` with its selected state. The NavItems count themselves as they are composed: a
 //   rail of more than five (`PMRecipe.appShellBarMost`), or one with a
 //   `sidebarFooter`, is the drawer, so a phone loses no destination.
 //
@@ -123,7 +123,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
@@ -147,6 +146,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -156,6 +156,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -421,7 +422,7 @@ object PMAppShell : PMAppShellRendering {
                 icon = {
                     val end = props.end
                     if (end != null) {
-                        BadgedBox(badge = { end() }) { props.icon?.let { PMIconView(it) } }
+                        PMBarGlyph(props.icon, end)
                     } else {
                         props.icon?.let { PMIconView(it) }
                     }
@@ -438,6 +439,32 @@ object PMAppShell : PMAppShellRendering {
                     unselectedTextColor = colors.textSecondary.color,
                 ),
             )
+        }
+    }
+
+    /**
+     * A bar item's glyph and its `end`, where the recipe puts a count or a dot: the end's top
+     * at the glyph's top, its start `space.1` past the glyph's centre, growing toward the end
+     * edge and down. Material's `BadgedBox` centres a badge on the glyph's top end corner, which
+     * suits its own small badge; a Badge is taller, covered most of the glyph and, at a large
+     * font scale, rose past the bar's top edge. The glyph alone sets the size, as in a
+     * `BadgedBox`, so the item's indicator and label do not move.
+     */
+    @Composable
+    private fun PMBarGlyph(icon: PMIconRole?, end: PMContent) {
+        val step = PM.theme.defaultDensity.spacing.s1
+        Layout(
+            content = {
+                Box { icon?.let { PMIconView(it) } }
+                Box { end() }
+            },
+        ) { measurables, constraints ->
+            val glyph = measurables[0].measure(constraints.copy(minWidth = 0, minHeight = 0))
+            val badge = measurables[1].measure(Constraints())
+            layout(glyph.width, glyph.height) {
+                glyph.placeRelative(0, 0)
+                badge.placeRelative(glyph.width / 2 + step.roundToPx(), 0)
+            }
         }
     }
 
@@ -616,13 +643,9 @@ object PMAppShell : PMAppShellRendering {
                 .padding(horizontal = if (collapsed) space.s2 else space.s4, vertical = space.s4),
             verticalArrangement = Arrangement.spacedBy(space.s2),
         ) {
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = space.s7 + space.s6),
-                horizontalArrangement = Arrangement.spacedBy(space.s2),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Head {
                 props.brand?.let { brand ->
-                    if (!collapsed) Box(Modifier.weight(1f).padding(horizontal = space.s3)) { brand() }
+                    if (!collapsed) Box(Modifier.layoutId(BrandSlot).padding(horizontal = space.s3)) { brand() }
                 }
                 toggle?.let {
                     PMButton(
@@ -641,6 +664,43 @@ object PMAppShell : PMAppShellRendering {
                     verticalArrangement = Arrangement.spacedBy(space.s2),
                 ) { props.sidebar() }
                 props.sidebarFooter?.invoke()
+            }
+        }
+    }
+
+    /** The layout id of the brand in the rail's head. */
+    private object BrandSlot
+
+    /**
+     * The rail's head: the brand, taking the room beside the collapse toggle,
+     * and the toggle at the end (at the start with no brand), centred on a
+     * line at least the topbar's height. A brand wider than that room (a long wordmark, a large font
+     * scale) takes a line of its own, the toggle at the end of the line under
+     * it, as a folded head stacks its mark over the toggle, so the brand is
+     * drawn whole rather than cut.
+     */
+    @Composable
+    private fun Head(content: @Composable () -> Unit) {
+        val space = PM.theme.defaultDensity.spacing
+        Layout(content, Modifier.fillMaxWidth()) { measurables, constraints ->
+            val width = constraints.maxWidth
+            val line = (space.s7 + space.s6).roundToPx()
+            val gap = space.s2.roundToPx()
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val brand = measurables.firstOrNull { it.layoutId == BrandSlot }
+            val toggle = measurables.firstOrNull { it.layoutId != BrandSlot }?.measure(loose)
+            val room = width - (toggle?.let { it.width + gap } ?: 0)
+            val beside = brand == null || toggle == null || brand.maxIntrinsicWidth(Constraints.Infinity) <= room
+            val brandPlaced = brand?.measure(loose.copy(minWidth = if (beside) room.coerceAtLeast(0) else 0, maxWidth = if (beside) room.coerceAtLeast(0) else width))
+            val first = maxOf(line, brandPlaced?.height ?: 0, if (beside) toggle?.height ?: 0 else 0)
+            val height = if (beside) first else first + gap + toggle.height
+            layout(width, height) {
+                brandPlaced?.placeRelative(0, (first - brandPlaced.height) / 2)
+                toggle?.let {
+                    // With no brand beside it (a folded rail, a rail with no brand) the toggle starts the head.
+                    val x = if (brandPlaced == null) 0 else width - it.width
+                    it.placeRelative(x, if (beside) (first - it.height) / 2 else first + gap)
+                }
             }
         }
     }

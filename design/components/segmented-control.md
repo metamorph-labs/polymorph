@@ -57,16 +57,18 @@ options is a RadioGroup.
 | track | height `--pm-control-height-sm\|md` (§2) · bg `--pm-bg-subtle` · radius `--pm-radius-md` (control class, §3) · columns `minmax(min-content, 1fr)` · at most its container's width: offered less than its natural width, each segment's side padding gives way first, and a column is never narrower than its label at the least padding, so short labels give room to a long one and no label is cut · where the labels do not fit at the least padding, `overflow-x: auto` with no scroll bar drawn: the track pans sideways, every label whole *(the track's least width is otherwise its widest label times the count, and it runs past a phone's settings row)* |
 | segment | full-height cell, transparent · `text.xs\|sm` quartet per §2 · color `--pm-text-secondary` · padding-x per §2, which gives way down to `--pm-space-3`, and the label is never cut (below) · icon per §2's size and gap columns, decorative, never smaller · `cursor: pointer` |
 | segment hover (unchecked) | color `--pm-text-primary` (as Tabs' trigger hover). §11's ghost wash would be invisible on the track's `--pm-bg-subtle`, and §11 only requires that hover never preview the selected treatment |
-| **segment checked** | chip surface bg `--pm-bg-surface` · shadow `--pm-shadow-control` · text `--pm-text-primary` · the chip is inset `calc(var(--pm-space-2) / 2)` (2, the same as Switch's thumb inset) on every side · chip radius the track's radius less that inset, so the chip's corner and the track's share a centre at every control radius |
+| **segment checked** | chip surface bg `--pm-bg-raised` · shadow `--pm-shadow-control` · text `--pm-text-primary` · the chip is inset `calc(var(--pm-space-2) / 2)` (2, the same as Switch's thumb inset) on every side · chip radius the track's radius less that inset, so the chip's corner and the track's share a centre at every control radius |
 | segment checked hover | nothing changes (§11: the segment is already selected) |
 | segment disabled | text `--pm-text-disabled` · no hover · `cursor: not-allowed` |
-| checked + disabled | chip keeps `--pm-bg-surface` so the position stays legible (as Switch does when disabled and on), shadow `none`, text `--pm-text-disabled` |
+| checked + disabled | chip keeps `--pm-bg-raised` so the position stays legible (as Switch does when disabled and on), shadow `none`, text `--pm-text-disabled` |
 | focus | the shared focus ring on the focused **segment** (§4) |
 
 **The selected segment uses no accent by default, because of §11.** The selection
 recipe's second channel is structural. This anatomy has no room for a `confirm` glyph
-beside a short label, so the structural channel is the raised chip: the surface colour
-plus the `--pm-shadow-control` seat on a subtle track, as on iOS. The chip marks the
+beside a short label, so the structural channel is the raised chip: the raised colour
+plus the `--pm-shadow-control` seat on a subtle track, as on iOS. `--pm-bg-raised` is the
+surface colour in light mode and a step lighter in dark, where elevation is lightness and a
+shadow on a dark track does not show. The chip marks the
 selection on its own. Hover changes only the text colour, so it cannot be mistaken for
 selection, and the accent wash and border pair is not needed. Under `depth: flat` the seat
 resolves to `none`, and the chip is a one-step surface lift plus the text step. Every flat
@@ -87,8 +89,11 @@ CSS cannot both share the room by each label's least width and fall back to cutt
 control whose segments fit at §2's padding draws exactly as it would with that padding alone.
 The recipe holds the rest of §2's padding as a column on each side of the segment's content,
 `minmax(0, rest)`: it counts whole in the control's natural width and gives way to nothing
-before a label loses room. SwiftUI and Compose share the width equally and cut a label at §2's padding: their padding
-does not give way, and their track does not pan.
+before a label loses room. Compose lays its columns out the same way and pans its track
+where the labels do not fit, and keeps every column at least the platform's hit target wide.
+SwiftUI shares the width equally: its padding gives way down to `--pm-space-3`, then a label's
+type shrinks by up to one step (`text.sm` to `text.xs`), as UIKit's segmented control shrinks its
+titles, and only then is a label cut. Its track does not pan.
 
 **Hit target:** the inset is visual only. The chip is drawn *over* the segment's cell, not
 carved out of it by track padding, so each segment's hit area is the full track height and

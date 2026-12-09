@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -50,9 +50,10 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
 
 /* Images ------------------------------------------------------------------- */
 
@@ -76,28 +77,53 @@ fun interface PMImageLoader {
          * picture a `src` names (Android's `BitmapFactory`, for one). It runs
          * off the main thread, once for each `src` while the loader lives, so a
          * picture several members draw is decoded once. Until it has decoded,
-         * the painter has no size and the member draws its loading state; a
-         * `src` it cannot decode (`null`, or what it throws) stays in that
-         * state, as a URL that fails does. Create it once, around the app's
-         * root, so its pictures are kept for the app's life.
+         * the painter has no size and the member draws its loading state. A
+         * `src` it cannot decode (`null`, or what it throws) gives no painter,
+         * so the member draws its failed state, as for a URL that fails; a
+         * member that asks for that `src` later asks `decode` again. Create it
+         * once, around the app's root, so its pictures are kept for the app's
+         * life.
          */
         fun decoding(decode: (String) -> ImageBitmap?): PMImageLoader {
-            // Written from the decoding threads, read in composition: snapshot
-            // state, so a member that draws a `src` is composed again when its
-            // picture arrives. The scope is the loader's own, so a member that
-            // leaves before its picture arrives leaves it to the next.
-            val decoded = mutableStateMapOf<String, ImageBitmap>()
-            val asked = HashSet<String>()
+            // One decode for each `src`, in the loader's own scope, so a member that leaves
+            // before its picture arrives leaves it to the next one that asks. Both maps are
+            // read and written only from compositions and their effects, on the main thread;
+            // the decode itself runs on the loader's scope and only its result comes back.
+            val decodes = HashMap<String, Deferred<ImageBitmap?>>()
+            // The pictures already decoded, which a member that asks again draws at once.
+            val done = HashMap<String, ImageBitmap>()
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
             return PMImageLoader { src ->
-                remember(src) {
-                    if (asked.add(src)) scope.launch { runCatching { decode(src) }.getOrNull()?.let { decoded[src] = it } }
+                // The member's own state, set from its composition's effect, so the picture
+                // that arrives is drawn by the frame after, whether or not it arrived while the
+                // first screen was still being composed.
+                val initial = remember(src) { done[src]?.let { Decoded.Picture(BitmapPainter(it)) } ?: Decoded.Pending }
+                val decoded by produceState(initial, src) {
+                    if (value is Decoded.Picture) return@produceState
+                    val job = decodes.getOrPut(src) { scope.async { runCatching { decode(src) }.getOrNull() } }
+                    val bitmap = job.await()
+                    if (bitmap == null) {
+                        if (decodes[src] === job) decodes.remove(src)
+                    } else {
+                        done[src] = bitmap
+                    }
+                    value = bitmap?.let { Decoded.Picture(BitmapPainter(it)) } ?: Decoded.Failed
                 }
-                val bitmap = decoded[src]
-                remember(bitmap) { bitmap?.let { BitmapPainter(it) } ?: PMUndecodedPicture }
+                when (val now = decoded) {
+                    Decoded.Pending -> PMUndecodedPicture
+                    Decoded.Failed -> null
+                    is Decoded.Picture -> now.painter
+                }
             }
         }
     }
+}
+
+/** Where a decoding loader's picture is: on its way, drawn, or not decodable. */
+private sealed interface Decoded {
+    data object Pending : Decoded
+    data object Failed : Decoded
+    class Picture(val painter: Painter) : Decoded
 }
 
 /** A picture that has not been decoded: a painter with no size, which a member draws as loading. */

@@ -1,0 +1,571 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SettingsView",
+  "purpose": "Brindle's settings: how it looks and where it opens, how pages read, what the person follows, their data, and signing out.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["SegmentedControlOption", "SelectOption", "SelectOptionGroup"]
+  },
+  "inputs": [
+    {
+      "name": "theme",
+      "type": "string | null"
+    },
+    {
+      "name": "themeOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onThemeChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "density",
+      "type": "string | null"
+    },
+    {
+      "name": "densityOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onDensityChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "mode",
+      "type": "string"
+    },
+    {
+      "name": "modeOptions",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onModeChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "startPage",
+      "type": "string | null"
+    },
+    {
+      "name": "startPageOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onStartPageChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "homeSpace",
+      "type": "string | null"
+    },
+    {
+      "name": "homeSpaceOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onHomeSpaceChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "textSize",
+      "type": "string | null"
+    },
+    {
+      "name": "textSizeOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onTextSizeChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "showContents",
+      "type": "boolean"
+    },
+    {
+      "name": "onShowContentsChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "review",
+      "type": "string | null"
+    },
+    {
+      "name": "reviewOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onReviewChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "showResolved",
+      "type": "boolean"
+    },
+    {
+      "name": "onShowResolvedChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "followEdit",
+      "type": "boolean"
+    },
+    {
+      "name": "onFollowEditChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "followComment",
+      "type": "boolean"
+    },
+    {
+      "name": "onFollowCommentChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "searchesHelp",
+      "type": "string",
+      "doc": "How many recent searches are kept."
+    },
+    {
+      "name": "noSearches",
+      "type": "boolean"
+    },
+    {
+      "name": "onClearSearches",
+      "type": "() => void"
+    },
+    {
+      "name": "resetting",
+      "type": "boolean"
+    },
+    {
+      "name": "onResettingChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onReset",
+      "type": "() => void"
+    },
+    {
+      "name": "onConfirmReset",
+      "type": "() => void"
+    },
+    {
+      "name": "signedInAs",
+      "type": "string",
+      "doc": "Who is signed in, in words."
+    },
+    {
+      "name": "signingOut",
+      "type": "boolean"
+    },
+    {
+      "name": "onSigningOutChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onSignOut",
+      "type": "() => void"
+    },
+    {
+      "name": "onConfirmSignOut",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": "Settings",
+      "description": "How Brindle looks and reads. Each change applies as you make it.",
+      "onRetry": {
+        "$": "onRetry"
+      }
+    },
+    "children": [
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Appearance"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Theme",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Theme",
+                  "options": {
+                    "$": "themeOptions"
+                  },
+                  "value": {
+                    "$": "theme"
+                  },
+                  "onChange": {
+                    "$": "onThemeChange"
+                  }
+                }
+              },
+              "description": "The typeface, the shapes and the colour of the whole wiki."
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Mode",
+              "control": {
+                "component": "SegmentedControl",
+                "props": {
+                  "label": "Mode",
+                  "options": {
+                    "$": "modeOptions"
+                  },
+                  "value": {
+                    "$": "mode"
+                  },
+                  "onChange": {
+                    "$": "onModeChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Density",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Density",
+                  "options": {
+                    "$": "densityOptions"
+                  },
+                  "value": {
+                    "$": "density"
+                  },
+                  "onChange": {
+                    "$": "onDensityChange"
+                  }
+                }
+              },
+              "description": "How much room each row and control takes."
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Where Brindle opens"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "After you sign in",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "After you sign in",
+                  "options": {
+                    "$": "startPageOptions"
+                  },
+                  "value": {
+                    "$": "startPage"
+                  },
+                  "onChange": {
+                    "$": "onStartPageChange"
+                  }
+                }
+              },
+              "description": "The page you land on."
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Your space",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Your space",
+                  "options": {
+                    "$": "homeSpaceOptions"
+                  },
+                  "value": {
+                    "$": "homeSpace"
+                  },
+                  "onChange": {
+                    "$": "onHomeSpaceChange"
+                  }
+                }
+              },
+              "description": "The space new pages start in, and the one Brindle can open on."
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Reading"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Text size",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Text size",
+                  "options": {
+                    "$": "textSizeOptions"
+                  },
+                  "value": {
+                    "$": "textSize"
+                  },
+                  "onChange": {
+                    "$": "onTextSizeChange"
+                  }
+                }
+              },
+              "description": "The size of a page’s words."
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Show the table of contents",
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": "Show the table of contents",
+                  "checked": {
+                    "$": "showContents"
+                  },
+                  "onCheckedChange": {
+                    "$": "onShowContentsChange"
+                  }
+                }
+              },
+              "description": "Above a page with two headings or more."
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Ask whether a page is still right after",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": "Ask whether a page is still right after",
+                  "options": {
+                    "$": "reviewOptions"
+                  },
+                  "value": {
+                    "$": "review"
+                  },
+                  "onChange": {
+                    "$": "onReviewChange"
+                  }
+                }
+              },
+              "description": "A page nobody has confirmed for this long shows a notice."
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Comments and following"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Open resolved threads",
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": "Open resolved threads",
+                  "checked": {
+                    "$": "showResolved"
+                  },
+                  "onCheckedChange": {
+                    "$": "onShowResolvedChange"
+                  }
+                }
+              },
+              "description": "Show resolved threads unfolded in a page’s comments."
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Follow pages you edit",
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": "Follow pages you edit",
+                  "checked": {
+                    "$": "followEdit"
+                  },
+                  "onCheckedChange": {
+                    "$": "onFollowEditChange"
+                  }
+                }
+              },
+              "description": "Publishing a page adds it to the pages you follow."
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Follow pages you comment on",
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": "Follow pages you comment on",
+                  "checked": {
+                    "$": "followComment"
+                  },
+                  "onCheckedChange": {
+                    "$": "onFollowCommentChange"
+                  }
+                }
+              },
+              "description": "Commenting on a page adds it to the pages you follow."
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Your data"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Recent searches",
+              "description": {
+                "$": "searchesHelp"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "label": "Clear them",
+                  "disabled": {
+                    "$": "noSearches"
+                  },
+                  "onClick": {
+                    "$": "onClearSearches"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Reset the demo data",
+              "description": "Puts every page, comment, draft and setting back as the demo started. The theme and the mode stay, and you stay signed in.",
+              "control": {
+                "component": "ConfirmDialog",
+                "props": {
+                  "open": {
+                    "$": "resetting"
+                  },
+                  "onOpenChange": {
+                    "$": "onResettingChange"
+                  },
+                  "title": "Reset the demo data?",
+                  "description": "Everything you wrote, moved, archived or changed here is replaced by the pages the demo started with.",
+                  "confirmLabel": "Reset everything",
+                  "cancelLabel": "Cancel",
+                  "tone": "danger",
+                  "onConfirm": {
+                    "$": "onConfirmReset"
+                  },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "danger",
+                      "icon": "refresh",
+                      "label": "Reset the demo data",
+                      "onClick": {
+                        "$": "onReset"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": "Account"
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Sign out",
+              "description": {
+                "$": "signedInAs"
+              },
+              "control": {
+                "component": "ConfirmDialog",
+                "props": {
+                  "open": {
+                    "$": "signingOut"
+                  },
+                  "onOpenChange": {
+                    "$": "onSigningOutChange"
+                  },
+                  "title": "Sign out of Brindle?",
+                  "description": "Your pages, drafts and settings stay on this phone.",
+                  "confirmLabel": "Sign out",
+                  "cancelLabel": "Stay",
+                  "tone": "danger",
+                  "onConfirm": {
+                    "$": "onConfirmSignOut"
+                  },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "neutral",
+                      "icon": "signout",
+                      "label": "Sign out",
+                      "onClick": {
+                        "$": "onSignOut"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
