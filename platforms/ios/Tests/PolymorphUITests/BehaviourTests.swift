@@ -3168,6 +3168,44 @@
       XCTAssertNotNil(held.element(named: "Lines of Invoice 12"), "and the app decides")
     }
 
+    /// DataTable's list on a phone: the sort buttons are one line a hit target
+    /// tall, with the select-all Checkbox beside it, where wrapped lines of
+    /// buttons stood a third of the screen tall before the first record.
+    func testADataTablesSortBarIsOneLine() throws {
+      struct Deal { let id, name, stage, owner, value, close: String }
+      let column = { (key: String, header: String, value: @escaping (Deal) -> String) in
+        PMDataTableColumn<Deal>(key: key, header: header, value: value, sortable: true)
+      }
+      let scene = Scene(
+        PMDataTable(
+          props: PMDataTableProps(
+            columns: [
+              column("name", "Deal") { $0.name }, column("stage", "Stage") { $0.stage },
+              column("owner", "Owner") { $0.owner }, column("value", "Value") { $0.value },
+              column("close", "Close date") { $0.close },
+            ],
+            data: [
+              Deal(
+                id: "d1", name: "Fleet rollout", stage: "Proposal", owner: "Amara", value: "$40,000",
+                close: "Dec 12")
+            ],
+            getRowId: { $0.id }, emptyState: nil, label: "Deals", sort: PMDataTableSort(key: "value", direction: .desc),
+            onSortChange: { _ in }, selection: [], onSelectionChange: { _ in })
+        )
+        .environment(\.pmDataTableLayout, .list),
+        size: CGSize(width: 340, height: 480))
+      defer { scene.close() }
+      let target = PMTheme.default.defaultDensity.hitTarget
+      let deal = frame(try XCTUnwrap(scene.element(role: .button, named: "Deal")))
+      let all = frame(try XCTUnwrap(scene.element(named: "Select all")))
+      XCTAssertEqual(deal.height, target, accuracy: 0.5)
+      XCTAssertEqual(all.midY, deal.midY, accuracy: 1, "select-all sits apart from the sort line")
+      for name in ["Stage", "Owner", "Value", "Close date"] {
+        let other = frame(try XCTUnwrap(scene.element(role: .button, named: name)))
+        XCTAssertEqual(other.midY, deal.midY, accuracy: 0.5, "\(name) is on a line of its own")
+      }
+    }
+
     /// A DataTable of two invoices. A row's detail is a line that names the
     /// row and a button that calls `close`; `onDetail` is handed what each
     /// detail is drawn with. `labelled` gives each row's Checkbox its whole
