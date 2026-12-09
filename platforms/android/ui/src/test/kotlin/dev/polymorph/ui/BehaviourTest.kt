@@ -1448,6 +1448,32 @@ class BehaviourTest {
     }
 
     /**
+     * EmptyState's two actions wrap as the web's `Inline` does: on a phone,
+     * where they do not fit side by side, the second takes a line of its own,
+     * centred, at its whole width, where a single row used to cut its label.
+     */
+    @Test
+    fun anEmptyStatesActionsWrapOnAPhone() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(320.dp)) {
+                    PMEmptyState(
+                        title = "No invoices yet",
+                        action = { PMButton(icon = PMIconRole.Add, label = "New invoice", appearance = PMButtonAppearance.SoftAccent) },
+                        secondaryAction = { PMButton(label = "Load sample invoices", appearance = PMButtonAppearance.GhostNeutral) },
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        val first = onNode(button("New invoice")).fetchSemanticsNode().boundsInRoot
+        val second = onNode(button("Load sample invoices")).fetchSemanticsNode().boundsInRoot
+        assertTrue(second.top >= first.bottom, "the second action at $second shares a line with the first at $first")
+        val middle = onNode(member("EmptyState")).fetchSemanticsNode().boundsInRoot.center.x
+        assertEquals(middle, second.center.x, 1f, "the second action's line is not centred")
+    }
+
+    /**
      * Every member's press commits the field being edited before its own
      * action, as Button's does (`docs/native.md`, "A press commits the field
      * being edited"). CopyButton's press is left out: it writes the clipboard.
