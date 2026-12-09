@@ -277,6 +277,13 @@ object Words {
         fun lines(count: String) = "$count lines"
         fun errors(count: Int) = plural(count, "error")
         const val PAUSE = "Pause tail"
+        const val RESUME = "Resume tail"
+        const val VIEW = "View options"
+        const val TIMES = "Show times"
+        const val JUMP = "Jump to latest"
+        const val INFO = "info"
+        const val WARNING = "warning"
+        const val ERROR = "error"
         const val WRAP = "Wrap long lines"
         fun logLabel(name: String) = "$name log"
         const val EMPTY_TITLE = "Pick a stream"

@@ -134,7 +134,7 @@ fun ServiceRoute(app: Nightjar, serviceId: String) {
                 items = listOf(
                     PMMenuEntry.Item(
                         PMMenuItemEntry(label = Words.Service.VIEW_LOGS, icon = PMIconRole.Terminal) {
-                            app.logFilter.value = LogFilter(serviceId = service.id)
+                            app.logStream.value = service.id
                             app.router.show(Tab.More, Destination.Logs)
                         },
                     ),
@@ -369,7 +369,7 @@ private fun Instances(app: Nightjar, service: Service, env: Env, running: Deploy
                             PMMenuEntry.Item(PMMenuItemEntry(label = Words.Service.DETAILS, icon = PMIconRole.Info) { openSlot = instance.slot }),
                             PMMenuEntry.Item(
                                 PMMenuItemEntry(label = Words.Service.VIEW_LOGS, icon = PMIconRole.Terminal) {
-                                    app.logFilter.value = LogFilter(serviceId = service.id)
+                                    app.logStream.value = service.id
                                     app.router.show(Tab.More, Destination.Logs)
                                 },
                             ),

@@ -142,7 +142,7 @@ fun LogLevel?.member(): PMLogLineLevel? = when (this) {
     null -> null
 }
 
-val logMessages = PMLogViewMessages(jumpToLatest = "Jump to the newest line", info = "Info", warning = "Warning", error = "Error")
+val logMessages = PMLogViewMessages(jumpToLatest = Words.Logs.JUMP, info = Words.Logs.INFO, warning = Words.Logs.WARNING, error = Words.Logs.ERROR)
 
 /** A deploy's output as LogView's lines. */
 fun outputLines(lines: List<OutputLine>): List<PMLogLine> =

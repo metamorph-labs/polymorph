@@ -93,6 +93,9 @@ class Nightjar(storage: Storage?, val scope: CoroutineScope, clock: () -> Long =
     val auditCursor = MutableStateFlow<Cursor?>(null)
     val logFilter = MutableStateFlow(LogFilter())
 
+    /** The log stream Logs shows: every service (`all`), one service by id, or none chosen yet. */
+    val logStream = MutableStateFlow<String?>(null)
+
     // The forms held while they are filled in, so a rotation or a look at another tab keeps them.
     val deployDraft = MutableStateFlow(Held(DeployDraft()))
     val incidentDraft = MutableStateFlow(Held(IncidentDraft()))

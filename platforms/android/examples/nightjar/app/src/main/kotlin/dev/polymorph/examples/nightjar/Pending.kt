@@ -2,7 +2,6 @@ package dev.polymorph.examples.nightjar
 
 import androidx.compose.runtime.Composable
 
-@Composable fun LogsRoute(app: Nightjar) = Missing("Logs", "", "Back") { app.router.back() }
 @Composable fun AlertsRoute(app: Nightjar) = Missing("Alerts", "", "Back") { app.router.back() }
 @Composable fun RuleRoute(app: Nightjar, d: Destination.RuleForm) = Missing("Rule", "", "Back") { app.router.back() }
 @Composable fun AccessRoute(app: Nightjar) = Missing("Access", "", "Back") { app.router.back() }
