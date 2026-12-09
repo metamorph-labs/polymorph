@@ -191,14 +191,16 @@ struct PMButtonLabel: View {
       if loading {
         PMSpinGlyph(controlSize: controlSize)
       } else if let icon {
-        PMIconView(icon, size: controlSize)
+        // Beside a label an icon grows with it, as a symbol in a system
+        // button's label does; alone it keeps its size (`PMIconView`).
+        PMIconView(icon, size: controlSize, scalesWithText: !iconOnly)
       }
       if !iconOnly {
         Text(label)
           .pmButtonLine(wraps: typeSize.isAccessibilitySize)
       }
       if let trailingIcon, !iconOnly {
-        PMIconView(trailingIcon, size: controlSize)
+        PMIconView(trailingIcon, size: controlSize, scalesWithText: true)
       }
       if let count {
         PMButtonCountBadge(value: count, disabled: disabled)
@@ -232,6 +234,10 @@ struct PMButtonStyle: ButtonStyle {
   /// a half of SplitButton's group, whose inner corners are square. `round`
   /// rounds all of them at the pill radius, for AvatarButton's round box.
   var corners: PMButtonCorners = .all
+
+  /// Whether this is a half of SplitButton's group: the corners on one side
+  /// rounded and the other side's at the seam.
+  var split: Bool { corners == .leading || corners == .trailing }
 
   func makeBody(configuration: Configuration) -> some View {
     PMButtonChrome(style: self, pressed: configuration.isPressed) { configuration.label }
@@ -273,8 +279,11 @@ private struct PMButtonChrome<Label: View>: View {
       .foregroundStyle(cell.text.color)
       .padding(.horizontal, style.iconOnly ? 0 : metrics.padding)
       // The density's height, and square when icon-only. Larger text grows
-      // the button rather than clipping its label.
-      .frame(minWidth: style.iconOnly ? height : nil, minHeight: height)
+      // the button rather than clipping its label. A split half takes the
+      // height its group gives it, so both halves are as tall as the taller.
+      .frame(
+        minWidth: style.iconOnly ? height : nil, minHeight: height,
+        maxHeight: style.split ? .infinity : nil)
       .background {
         shape
           .fill(cell.fill?.color ?? .clear)
@@ -314,15 +323,16 @@ private struct PMButtonChrome<Label: View>: View {
 }
 
 /// A Button's hit area: the hit target around the drawn control. A split
-/// half's icon-only chevron keeps its drawn square in the layout and reaches
-/// past it, so the two halves meet at the seam.
+/// half keeps its drawn box in the layout and reaches past it, so the two
+/// halves meet at the seam, the seam is as tall as the drawn box, and each
+/// half is as tall as the other; the chevron's box is at least square.
 private struct PMButtonHitArea: ViewModifier {
   let style: PMButtonStyle
   let height: CGFloat
 
   func body(content: Content) -> some View {
-    if style.iconOnly && (style.corners == .leading || style.corners == .trailing) {
-      content.pmHitTarget(drawn: CGSize(width: height, height: height))
+    if style.split {
+      content.pmHitRegion(width: style.iconOnly ? height : nil, height: height)
     } else {
       content.pmHitTarget()
     }

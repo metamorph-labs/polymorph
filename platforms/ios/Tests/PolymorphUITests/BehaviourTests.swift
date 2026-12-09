@@ -760,6 +760,27 @@
       }
     }
 
+    /// SplitButton's seam between its halves stays inside the drawn box,
+    /// never in the hit target's room above and below it.
+    func testSplitButtonsSeamKeepsToTheDrawnBox() throws {
+      let split = PMSplitButton(
+        props: PMSplitButtonProps(
+          label: "New issue", entries: [.item(PMMenuItemEntry(label: "From a template", onSelect: {}))],
+          menuLabel: "More ways to add", icon: .add))
+      let renderer = ImageRenderer(
+        content: split.fixedSize().pmTheme(PMTheme.default).environment(\.colorScheme, .light))
+      renderer.scale = 2
+      let image = NSBitmapImageRep(cgImage: try XCTUnwrap(renderer.cgImage))
+      let drawn = PMControlMetrics(.md, PMTheme.default).height * 2
+      let room = (CGFloat(image.pixelsHigh) - drawn) / 2
+      XCTAssertGreaterThan(room, 2, "the group keeps no room above its drawn box")
+      // The rows above the drawn box: nothing is drawn there.
+      let above = (0..<Int(room) - 1).flatMap { y in
+        (0..<image.pixelsWide).compactMap { x in image.colorAt(x: x, y: y)?.alphaComponent }
+      }
+      XCTAssertLessThan(above.max() ?? 0, 0.2, "something is drawn above the box: the seam")
+    }
+
     /// A Button fills the column of a Stack that stretches its children, as
     /// the web's flex column stretches it, and is its label's width in a
     /// Stack aligned to the start, in an Inline and inside another member

@@ -454,22 +454,38 @@ public struct PMIconView: View {
   /// Whether the icon grows with Dynamic Type as the label beside it does, as
   /// a symbol in a system control's label grows. An icon that stands alone in
   /// a control keeps its size, and the control's Large Content Viewer shows it.
-  public let scalesWithText: Bool
+  /// `nil` leaves it to the slot the icon is drawn in (`\.pmIconBesideText`).
+  public let scalesWithText: Bool?
+  @Environment(\.pmIconBesideText) private var besideText
 
-  public init(_ role: PMIconRole, size: PMControlSize = .md, scalesWithText: Bool = false) {
+  public init(_ role: PMIconRole, size: PMControlSize = .md, scalesWithText: Bool? = nil) {
     self.role = role
     self.size = size
     self.scalesWithText = scalesWithText
   }
 
   public var body: some View {
-    let box = theme.icon.size[size] * (scalesWithText ? textScale : 1)
+    let box = theme.icon.size[size] * (scalesWithText ?? besideText ? textScale : 1)
     Image(systemName: role.systemName)
       .resizable()
       .scaledToFit()
       .padding(box * PMGeometry.iconClearance)
       .frame(width: box, height: box)
       .accessibilityHidden(true)
+  }
+}
+
+private struct PMIconBesideTextKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  /// Whether an icon drawn here sits beside a label, so it grows with Dynamic
+  /// Type as the label does: a slot beside a row's text (List.Item's leading
+  /// and trailing marks) sets it, as a symbol in a system list row grows.
+  var pmIconBesideText: Bool {
+    get { self[PMIconBesideTextKey.self] }
+    set { self[PMIconBesideTextKey.self] = newValue }
   }
 }
 
