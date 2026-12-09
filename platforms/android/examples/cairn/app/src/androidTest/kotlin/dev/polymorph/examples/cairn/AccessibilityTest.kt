@@ -9,6 +9,9 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -116,5 +119,22 @@ class AccessibilityTest {
 
         println("Accessibility warnings (${warnings.size}):\n" + warnings.distinct().joinToString("\n"))
         assertEquals("The framework's errors:\n" + errors.distinct().joinToString("\n"), 0, errors.size)
+    }
+
+    // A submit Button inside a FormPage runs the page's onSubmit after its own onClick, so a
+    // press that both carry creates the issue twice. One press makes one issue.
+    @Test
+    fun oneCreatePressMakesOneIssue() {
+        val before = rule.runOnUiThread {
+            app.signOut()
+            app.tracker.reset()
+            app.signIn(app.seed.accountIds.first())
+            startIssue(app, projectId = app.seed.projects.first().id)
+            app.tracker.setDraft(app.tracker.state.value.draft!!.copy(title = "One press, one issue"))
+            app.tracker.state.value.issues.size
+        }
+        rule.onNodeWithText(Words.Create.SUBMIT).performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals(before + 1, app.tracker.state.value.issues.size)
     }
 }

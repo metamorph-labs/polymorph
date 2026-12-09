@@ -109,7 +109,6 @@
                             "props": {
                               "title": { "$": "row.title" },
                               "description": { "$": "row.detail" },
-                              "meta": { "$": "row.id" },
                               "onSelect": { "$": "onOpenIssue", "with": ["row.id"] },
                               "trailing": {
                                 "component": "Badge",

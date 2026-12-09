@@ -125,7 +125,7 @@ fun MyWorkRoute(app: Cairn) {
             ),
             mineTitle = Words.MyWork.MINE,
             mine = sorted.take(MINE_SHOWN).map { issue ->
-                issueRow(issue, listOfNotNull(Words.status(issue.status), issue.due?.let { Words.due(it, today) }).joinToString(" · "))
+                issueRow(issue, listOfNotNull(issue.id, Words.status(issue.status), issue.due?.let { Words.due(it, today) }).joinToString(" · "))
             },
             hasMine = mine.isNotEmpty(),
             mineEmptyTitle = Words.MyWork.MINE_EMPTY_TITLE,

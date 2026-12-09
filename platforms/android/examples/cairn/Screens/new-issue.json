@@ -12,9 +12,7 @@
       "CalendarDate",
       "TreeItem"
     ],
-    "./words": [
-      "NewIssueWords"
-    ]
+    "./words": ["NewIssueWords"]
   },
   "inputs": [
     {
@@ -242,9 +240,6 @@
             "type": "submit",
             "label": {
               "$": "words.submit"
-            },
-            "onClick": {
-              "$": "onSubmit"
             }
           }
         }

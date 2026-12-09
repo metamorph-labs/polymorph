@@ -103,7 +103,6 @@ fun MyWorkScreen(model: MyWorkModel, actions: MyWorkActions) {
                                     PMListItem(
                                         title = row.title,
                                         description = row.detail,
-                                        meta = row.id,
                                         onSelect = { actions.onOpenIssue(row.id) },
                                         trailing = {
                                             PMBadge(

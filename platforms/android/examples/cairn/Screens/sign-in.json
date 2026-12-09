@@ -7,9 +7,18 @@
     "@polymorph/react-ui": ["ChoiceCardOption"]
   },
   "inputs": [
-    { "name": "title", "type": "string" },
-    { "name": "description", "type": "string" },
-    { "name": "accountsLabel", "type": "string" },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "accountsLabel",
+      "type": "string"
+    },
     {
       "name": "accounts",
       "type": "ChoiceCardOption[]",
@@ -20,32 +29,70 @@
       "type": "string",
       "doc": "The account chosen, the first until another is."
     },
-    { "name": "onAccountChange", "type": "(value: string) => void" },
-    { "name": "continueLabel", "type": "string", "doc": "Continue as the chosen person, by name." },
-    { "name": "onContinue", "type": "() => void", "doc": "Signs in as the chosen account." },
-    { "name": "footer", "type": "string" },
-    { "name": "art", "type": "string", "doc": "The address of the cairn picture." },
-    { "name": "artAlt", "type": "string" }
+    {
+      "name": "onAccountChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "continueLabel",
+      "type": "string",
+      "doc": "Continue as the chosen person, by name."
+    },
+    {
+      "name": "onContinue",
+      "type": "() => void",
+      "doc": "Signs in as the chosen account."
+    },
+    {
+      "name": "footer",
+      "type": "string"
+    },
+    {
+      "name": "art",
+      "type": "string",
+      "doc": "The address of the cairn picture."
+    },
+    {
+      "name": "artAlt",
+      "type": "string"
+    }
   ],
   "root": {
     "component": "AuthPage",
     "props": {
-      "title": { "$": "title" },
-      "description": { "$": "description" },
-      "onSubmit": { "$": "onContinue" },
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onSubmit": {
+        "$": "onContinue"
+      },
       "illustration": {
         "component": "Image",
         "props": {
-          "src": { "$": "art" },
-          "alt": { "$": "artAlt" },
+          "src": {
+            "$": "art"
+          },
+          "alt": {
+            "$": "artAlt"
+          },
           "aspectRatio": 0.8,
           "fit": "cover"
         }
       },
       "footer": {
         "component": "Text",
-        "props": { "size": "sm", "tone": "secondary" },
-        "children": [{ "$": "footer" }]
+        "props": {
+          "size": "sm",
+          "tone": "secondary"
+        },
+        "children": [
+          {
+            "$": "footer"
+          }
+        ]
       }
     },
     "children": [
@@ -53,10 +100,18 @@
         "component": "ChoiceCard",
         "props": {
           "mode": "single",
-          "label": { "$": "accountsLabel" },
-          "options": { "$": "accounts" },
-          "value": { "$": "account" },
-          "onChange": { "$": "onAccountChange" }
+          "label": {
+            "$": "accountsLabel"
+          },
+          "options": {
+            "$": "accounts"
+          },
+          "value": {
+            "$": "account"
+          },
+          "onChange": {
+            "$": "onAccountChange"
+          }
         }
       },
       {
@@ -65,8 +120,9 @@
           "variant": "solid",
           "tone": "accent",
           "type": "submit",
-          "label": { "$": "continueLabel" },
-          "onClick": { "$": "onContinue" }
+          "label": {
+            "$": "continueLabel"
+          }
         }
       }
     ]

@@ -76,7 +76,6 @@ fun SignInScreen(model: SignInModel, actions: SignInActions) {
             label = model.continueLabel,
             appearance = PMButtonAppearance.SolidAccent,
             type = PMButtonType.Submit,
-            onClick = actions::onContinue,
         )
     }
 }

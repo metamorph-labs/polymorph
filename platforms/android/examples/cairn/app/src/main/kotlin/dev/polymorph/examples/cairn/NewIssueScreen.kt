@@ -125,7 +125,6 @@ fun NewIssueScreen(model: NewIssueModel, actions: NewIssueActions) {
                 label = model.words.submit,
                 appearance = PMButtonAppearance.SolidAccent,
                 type = PMButtonType.Submit,
-                onClick = actions::onSubmit,
             )
         },
         description = model.description,

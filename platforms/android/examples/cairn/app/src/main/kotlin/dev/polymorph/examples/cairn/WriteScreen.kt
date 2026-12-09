@@ -65,7 +65,6 @@ fun WriteScreen(model: WriteModel, actions: WriteActions) {
                 label = model.saveLabel,
                 appearance = PMButtonAppearance.SolidAccent,
                 type = PMButtonType.Submit,
-                onClick = actions::onSave,
             )
         },
         description = model.description,
