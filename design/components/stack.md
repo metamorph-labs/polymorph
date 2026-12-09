@@ -18,7 +18,7 @@ CSS.
 | `p` / `px` / `py` | `SpaceStep` | — | padding; `px`/`py` override `p` per axis |
 | `align` | `'stretch' \| 'start' \| 'center' \| 'end'` | `'stretch'` | cross axis. `stretch` widens each child to the column on every platform, a Button included (`button.md`, Width) |
 | `justify` | `'start' \| 'center' \| 'end' \| 'between'` | `'start'` | main axis |
-| `as` | `'div' \| 'section' \| 'ul' \| 'ol' \| 'form'` | `'div'` | list/form semantics without wrappers |
+| `as` | `'div' \| 'section' \| 'ul' \| 'ol' \| 'form'` | `'div'` | list/form semantics without wrappers. Stack takes no submit handler, so a form the app handles is FormPage's `onSubmit`, or the app's own `<form>` around the Stack |
 | `patch` | `{ gap?, p?, px?, py? }` | — | the patchable set (instance patch, rung 3): the same keys, recorded in the inventory |
 | `children` | vocabulary content | — | |
 

@@ -76,7 +76,9 @@ disagree about a prop.
   the viewport is `<pm-toast-viewport>`.
 - **A member inherits no attributes.** A Vue member is declared with `inheritAttrs: false` and
   takes no `class` or `style`, so `class` on a member does nothing, as `className` does nothing on
-  a React member. `no-raw-styles` removes it in both.
+  a React member. `no-raw-styles` removes it in both. A listener for an event the member does not
+  declare is dropped the same way, and vue-tsc does not report it: `@submit` on a Stack drawn as a
+  form is never called, as `onSubmit` is no prop of the React Stack.
 
 ## From React to Svelte
 

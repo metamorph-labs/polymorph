@@ -100,6 +100,23 @@ const INSTALLS: Record<Framework, string[]> = {
 }
 
 /**
+ * Where an app gets the values a date or time prop takes. They are `@internationalized/date`'s
+ * classes, which the engine re-exports and every foundation re-exports whole from the engine, so
+ * an app imports them from the foundation it installs and adds no date package of its own. A page
+ * with no build writes them as ISO 8601 text (`docs/frameworks.md`).
+ */
+function dateLines(framework: Framework): string[] {
+  if (framework === 'elements') {
+    return wrapped('A date or a time is an ISO 8601 attribute (`2026-07-15`, `09:30`).', 80)
+  }
+  return wrapped(
+    'A date or time prop takes `CalendarDate`, `CalendarDateTime` or `Time` from ' +
+      `\`@polymorph/${framework}\`, never a \`Date\`.`,
+    80,
+  )
+}
+
+/**
  * The ten usage rules a designer set for Button and icons, each marked by what
  * holds it: the system (held), a red rule that the validation of a screen
  * spec repeats (checked), or nothing (guidance). An agent reads the card
@@ -183,9 +200,10 @@ const MEMBER_CONTRACT: Record<Framework, string[]> = {
     'handler must carry the directive, and a purely static one must not.',
   ],
   vue: [
-    'A member declares no `class` or `style` and inherits no attributes, so either on',
-    'a member does nothing. State surfaces as `data-*` attributes for CSS and tests,',
-    'never as class names. Rest state is the *absence* of `data-state`.',
+    'A member declares no `class` or `style` and inherits no attribute or listener it does',
+    'not declare, so `class`, `style` or an undeclared `@submit` on a member does nothing.',
+    'State surfaces as `data-*` attributes for CSS and tests, never as class names. Rest',
+    'state is the *absence* of `data-state`.',
   ],
   svelte: [
     'A member declares no `class` or `style` and ignores a prop it does not declare, so',
@@ -429,6 +447,7 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
     `the registry (\`${registry.schema}\`).`,
     '',
     ...INSTALLS[framework],
+    ...dateLines(framework),
     '',
     ...wrapped(
       'One vocabulary, rendered for every framework and platform. A web app picks the ' +

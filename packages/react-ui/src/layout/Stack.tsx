@@ -22,7 +22,10 @@ export type StackElement = 'div' | 'section' | 'ul' | 'ol' | 'form'
 export interface StackProps extends SpacingProps, LayoutChildren {
   align?: StackAlign
   justify?: StackJustify
-  /** List and form semantics without a wrapper element. */
+  /**
+   * List and form semantics without a wrapper element. Stack takes no submit handler, so a form
+   * the app handles is FormPage's `onSubmit`, or the app's own `<form>` around the Stack.
+   */
   as?: StackElement
 }
 
