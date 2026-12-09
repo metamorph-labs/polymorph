@@ -63,13 +63,29 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.LayoutDirection
 import kotlin.math.max
 import kotlin.math.min
 
 /**
+ * The page's content gutter (`--pm-content-gutter`), which the page column sets
+ * for the archetype drawn in it: `space.6`, and `space.5` below the page's
+ * narrow line. An archetype spaces its own regions by it, so they step with the
+ * page. Null outside a page column, where an archetype reads `space.6`.
+ */
+internal val LocalPMPageGutter = compositionLocalOf<Dp?> { null }
+
+/** The gutter of the page column around, or `space.6` outside one. */
+internal val pmPageGutter: Dp
+    @Composable get() = LocalPMPageGutter.current ?: PM.theme.defaultDensity.spacing.s6
+
+/**
  * The column every page archetype draws: its regions in order with the
- * content gutter between them, inside the page insets, no wider than
+ * content gutter between them, one step smaller below the page's narrow line, inside the page insets, no wider than
  * `measure` of the largest space step, in a scroll container, on the app
  * background. The scroll container ends at the keyboard, so a focused field
  * and a form's actions scroll into view above it in an app drawn edge to edge,
@@ -117,10 +133,17 @@ private fun PMPageScroll(
         put("status", status.kind)
         refresh?.let { put("refresh", it.attribute) }
     }
+    // The gutter steps down with the insets below the same line (`list-page.md`, "In a narrow
+    // region"): the page's own width once laid out, the window's before.
+    val density = LocalDensity.current
+    val window = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
+    var width by remember { mutableStateOf<Dp?>(null) }
+    val gutter = if ((width ?: window) < PMRecipe.pageNarrowBelow && (width ?: window) > 0.dp) space.s5 else space.s6
     Box(
         Modifier
             .pmMember(member, attributes)
             .fillMaxSize()
+            .onSizeChanged { width = with(density) { it.width.toDp() } }
             .background(theme.colors.bgApp.color)
             .imePadding()
             .verticalScroll(rememberScrollState()),
@@ -131,7 +154,9 @@ private fun PMPageScroll(
             maxWidth = space.s10 * measure,
             breakpoint = PMRecipe.pageNarrowBelow,
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(space.s6), content = content)
+            CompositionLocalProvider(LocalPMPageGutter provides gutter) {
+                Column(verticalArrangement = Arrangement.spacedBy(gutter), content = content)
+            }
         }
     }
 }

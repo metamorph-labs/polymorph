@@ -672,4 +672,31 @@ class PageBehaviourTest {
         waitForIdle()
         onNode(hasSetTextAction()).assert(hasText("webhook"))
     }
+
+    /**
+     * A ListPage on a phone takes the narrow steps (`list-page.md`, "In a narrow region";
+     * `page-header.md`): the room under its header and the gutter before its filters are each
+     * `space.5`, so the header's actions and the filter row are not a band apart.
+     */
+    @Test
+    fun aPhonesListPageKeepsItsFiltersNearItsHeader() = runComposeUiTest {
+        setContent {
+            Phone {
+                PMListPage(
+                    actions = { PMButton(label = "New report", size = PMControlSize.Sm) },
+                    emptyState = PMEmptyStateProps(title = "No reports"),
+                    filters = { PMFilterBar(isFiltered = false, onClear = {}, resultCount = PMFilterResultCount(28.0)) {} },
+                    loadStatus = PMLoadStatus.Ready,
+                    title = "Reports",
+                ) { PMText { Text("Weekly active accounts") } }
+            }
+        }
+        waitForIdle()
+        val header = onNode(member("PageHeader")).fetchSemanticsNode().boundsInRoot
+        val actions = onNode(button("New report")).fetchSemanticsNode().boundsInRoot
+        val filters = onNode(member("FilterBar")).fetchSemanticsNode().boundsInRoot
+        val step = Harness.passes.first().theme.defaultDensity.spacing.s5.value
+        assertEquals(step, header.bottom - actions.bottom, "the room under the header")
+        assertEquals(step, filters.top - header.bottom, "the gutter between the header and the filters")
+    }
 }

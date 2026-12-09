@@ -25,12 +25,12 @@ package dev.polymorph.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
@@ -76,7 +76,14 @@ object PMPageHeader : PMPageHeaderRendering {
             modifier = Modifier
                 .pmMember("PageHeader", if (actions == null) emptyMap() else mapOf("actions" to "true"))
                 .fillMaxWidth()
-                .padding(bottom = space.s6),
+                // The room under the header, one step smaller in a header narrower than the
+                // phone register's line (`page-header.md`, the root's padding).
+                .layout { measurable, constraints ->
+                    val narrow = constraints.hasBoundedWidth && constraints.maxWidth < (PMGeometry.rem * 30).roundToPx()
+                    val room = (if (narrow) space.s5 else space.s6).roundToPx()
+                    val placeable = measurable.measure(constraints.offset(vertical = -room))
+                    layout(placeable.width, placeable.height + room) { placeable.placeRelative(0, 0) }
+                },
         ) { measurables, constraints ->
             // Offered no width to fill (a parent asking for an intrinsic width, a horizontal
             // scroll), the header is as wide as its text and its actions side by side, and
