@@ -586,6 +586,8 @@ enum Words {
     }
     static func line(_ actor: String, _ summary: String) -> String { "\(actor) \(summary)" }
     static let unread = "Unread"
+    static let kindColumn = "Kind"
+    static let whenColumn = "When"
   }
 
   enum Settings {

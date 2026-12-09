@@ -12,3 +12,7 @@ emit() {
 emit sign-in SignInView
 emit my-work MyWorkView
 emit issues IssuesView
+emit settings SettingsView
+emit inbox InboxView
+emit projects ProjectsView
+emit cycles CyclesView

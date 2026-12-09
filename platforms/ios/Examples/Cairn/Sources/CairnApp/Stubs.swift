@@ -10,12 +10,7 @@ private struct Stub: View {
   }
 }
 
-struct InboxRoute: View { var body: some View { Stub(title: "Inbox") } }
-struct ProjectsRoute: View { var body: some View { Stub(title: "Projects") } }
-struct SettingsRoute: View { var body: some View { Stub(title: "Settings") } }
-struct CyclesRoute: View { var body: some View { Stub(title: "Cycles") } }
 struct TeamRoute: View { var body: some View { Stub(title: "Team") } }
-struct IssueScreen: View { let id: String; var body: some View { Stub(title: id) } }
 struct ProjectScreen: View { let id: String; var body: some View { Stub(title: id) } }
 struct BoardScreen: View { let projectId: String; var body: some View { Stub(title: projectId) } }
 struct CycleScreen: View { let id: String; var body: some View { Stub(title: id) } }

@@ -73,7 +73,7 @@ extension AppModel {
         PMDataTableColumn(
           key: "updated", header: Words.IssueList.updatedColumn,
           value: { $0.updated.formatted(.relative(presentation: .named)) },
-          cell: { row in AnyView(PMText { PMRelativeTime(value: Clock.iso(row.updated)) }) },
+          cell: { row in AnyView(PMText(size: .sm) { PMRelativeTime(value: Clock.iso(row.updated)) }) },
           sortable: sortable ? true : nil))
     }
     return columns
