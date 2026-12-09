@@ -1,0 +1,759 @@
+{
+  "folders": [
+    {
+      "id": "f-growth",
+      "name": "Growth",
+      "parentId": null
+    },
+    {
+      "id": "f-acquisition",
+      "name": "Acquisition",
+      "parentId": "f-growth"
+    },
+    {
+      "id": "f-activation",
+      "name": "Activation",
+      "parentId": "f-growth"
+    },
+    {
+      "id": "f-retention",
+      "name": "Retention",
+      "parentId": "f-growth"
+    },
+    {
+      "id": "f-revenue",
+      "name": "Revenue",
+      "parentId": null
+    },
+    {
+      "id": "f-product",
+      "name": "Product",
+      "parentId": null
+    },
+    {
+      "id": "f-features",
+      "name": "Feature adoption",
+      "parentId": "f-product"
+    },
+    {
+      "id": "f-board",
+      "name": "Board pack",
+      "parentId": null
+    }
+  ],
+  "segments": [
+    {
+      "id": "s-paying",
+      "name": "Paying customers",
+      "description": "Every account on a paid plan that has not cancelled.",
+      "match": "all",
+      "rules": [
+        {
+          "field": "plan",
+          "op": "isNot",
+          "value": "free"
+        },
+        {
+          "field": "churned",
+          "op": "is",
+          "value": "no"
+        }
+      ]
+    },
+    {
+      "id": "s-large",
+      "name": "Large teams",
+      "description": "Twenty seats or more. The accounts sales wants to hear about.",
+      "match": "all",
+      "rules": [
+        {
+          "field": "seats",
+          "op": "atLeast",
+          "value": "20"
+        }
+      ]
+    },
+    {
+      "id": "s-launch",
+      "name": "Launch week sign-ups",
+      "description": "Everyone who arrived through the launch.",
+      "match": "all",
+      "rules": [
+        {
+          "field": "channel",
+          "op": "is",
+          "value": "launch"
+        }
+      ]
+    },
+    {
+      "id": "s-automators",
+      "name": "Automation users",
+      "description": "Accounts that have used Automations or the API at least once.",
+      "match": "any",
+      "rules": [
+        {
+          "field": "feature",
+          "op": "is",
+          "value": "automations"
+        },
+        {
+          "field": "feature",
+          "op": "is",
+          "value": "api"
+        }
+      ]
+    },
+    {
+      "id": "s-stalled",
+      "name": "Stalled free accounts",
+      "description": "On Free for more than two months and never set up. Lifecycle emails go here.",
+      "match": "all",
+      "rules": [
+        {
+          "field": "plan",
+          "op": "is",
+          "value": "free"
+        },
+        {
+          "field": "activated",
+          "op": "is",
+          "value": "no"
+        },
+        {
+          "field": "tenure",
+          "op": "atLeast",
+          "value": "60"
+        }
+      ]
+    },
+    {
+      "id": "s-vincent",
+      "name": "Business plan in Saint Vincent",
+      "description": "A segment that matches nobody yet, kept to watch the first one arrive.",
+      "match": "all",
+      "rules": [
+        {
+          "field": "plan",
+          "op": "is",
+          "value": "business"
+        },
+        {
+          "field": "country",
+          "op": "is",
+          "value": "vc"
+        }
+      ]
+    }
+  ],
+  "specs": [
+    {
+      "id": "r-signups",
+      "name": "Sign-ups against last quarter",
+      "description": "The weekly sign-up line the growth stand-up opens with.",
+      "folderId": "f-acquisition",
+      "tags": ["weekly", "stand-up"],
+      "owner": "noor",
+      "made": 340,
+      "changed": 6,
+      "kind": "trend",
+      "over": {
+        "measure": "signups",
+        "range": {
+          "preset": "180d"
+        },
+        "grain": "week",
+        "compare": true
+      }
+    },
+    {
+      "id": "r-funnel",
+      "name": "Sign-up to paid funnel",
+      "description": "Signed up, set up, upgraded, within thirty days.",
+      "folderId": "f-activation",
+      "tags": ["weekly", "conversion"],
+      "owner": "noor",
+      "made": 300,
+      "changed": 12,
+      "kind": "funnel",
+      "over": {}
+    },
+    {
+      "id": "r-retention",
+      "name": "Monthly retention by cohort",
+      "description": "Which sign-up months are still using Ferrule.",
+      "folderId": "f-retention",
+      "tags": ["monthly", "board"],
+      "owner": "tobias",
+      "made": 280,
+      "changed": 20,
+      "kind": "retention",
+      "over": {}
+    },
+    {
+      "id": "r-channels",
+      "name": "Sign-ups by channel",
+      "description": "Where the last quarter came from.",
+      "folderId": "f-acquisition",
+      "tags": ["weekly"],
+      "owner": "amara",
+      "made": 250,
+      "changed": 3,
+      "kind": "breakdown",
+      "over": {
+        "measure": "signups",
+        "dim": "channel"
+      }
+    },
+    {
+      "id": "r-mrr",
+      "name": "MRR by plan",
+      "description": "Monthly recurring revenue, stacked by plan.",
+      "folderId": "f-revenue",
+      "tags": ["board", "monthly"],
+      "owner": "noor",
+      "made": 330,
+      "changed": 9,
+      "kind": "trend",
+      "over": {
+        "measure": "mrr",
+        "range": {
+          "preset": "12m"
+        },
+        "grain": "month",
+        "dim": "plan",
+        "compare": false,
+        "display": "area"
+      }
+    },
+    {
+      "id": "r-net-mrr",
+      "name": "Net new MRR by week",
+      "description": "Weeks below zero lost more revenue than they won. The outage is the deep one.",
+      "folderId": "f-revenue",
+      "tags": ["weekly"],
+      "owner": "tobias",
+      "made": 200,
+      "changed": 30,
+      "kind": "trend",
+      "over": {
+        "measure": "netMrr",
+        "range": {
+          "preset": "180d"
+        },
+        "grain": "week",
+        "compare": false,
+        "display": "bar"
+      }
+    },
+    {
+      "id": "r-treemap",
+      "name": "Where the revenue sits",
+      "description": "MRR by plan, then by country.",
+      "folderId": "f-revenue",
+      "tags": ["board"],
+      "owner": "tobias",
+      "made": 120,
+      "changed": 14,
+      "kind": "breakdown",
+      "over": {
+        "measure": "mrr",
+        "dim": "plan",
+        "then": "country",
+        "display": "treemap"
+      }
+    },
+    {
+      "id": "r-uses",
+      "name": "How much do accounts use Ferrule?",
+      "description": "Feature uses per account over the quarter. Most accounts are light users.",
+      "folderId": "f-features",
+      "tags": ["engagement"],
+      "owner": "tobias",
+      "made": 150,
+      "changed": 40,
+      "kind": "distribution",
+      "over": {}
+    },
+    {
+      "id": "r-scatter",
+      "name": "Seats against use",
+      "description": "Do bigger teams use Ferrule more? One point an account.",
+      "folderId": "f-features",
+      "tags": ["engagement"],
+      "owner": "tobias",
+      "made": 90,
+      "changed": 22,
+      "kind": "scatter",
+      "over": {}
+    },
+    {
+      "id": "r-profile",
+      "name": "Plans on five measures",
+      "description": "How Free, Starter and Team differ on the things we care about.",
+      "folderId": "f-board",
+      "tags": ["board", "quarterly"],
+      "owner": "noor",
+      "made": 80,
+      "changed": 18,
+      "kind": "profile",
+      "over": {}
+    },
+    {
+      "id": "r-activation",
+      "name": "Activation rate by channel",
+      "description": "Which channels send people who finish setting up.",
+      "folderId": "f-activation",
+      "tags": ["weekly", "conversion"],
+      "owner": "amara",
+      "made": 220,
+      "changed": 5,
+      "kind": "trend",
+      "over": {
+        "measure": "activationRate",
+        "range": {
+          "preset": "180d"
+        },
+        "grain": "month",
+        "dim": "channel",
+        "compare": false
+      }
+    },
+    {
+      "id": "r-active",
+      "name": "Weekly active accounts",
+      "description": "Accounts that used any feature, by week.",
+      "folderId": "f-features",
+      "tags": ["weekly", "engagement"],
+      "owner": "tobias",
+      "made": 310,
+      "changed": 2,
+      "kind": "trend",
+      "over": {
+        "measure": "activeAccounts",
+        "range": {
+          "preset": "180d"
+        },
+        "grain": "week",
+        "compare": true,
+        "display": "area"
+      }
+    },
+    {
+      "id": "r-features",
+      "name": "Feature uses by feature",
+      "description": "Boards and Docs carry the product. Automations is catching up.",
+      "folderId": "f-features",
+      "tags": ["monthly"],
+      "owner": "tobias",
+      "made": 190,
+      "changed": 33,
+      "kind": "trend",
+      "over": {
+        "measure": "featureUses",
+        "range": {
+          "preset": "12m"
+        },
+        "grain": "month",
+        "dim": "feature",
+        "compare": false,
+        "display": "area"
+      }
+    },
+    {
+      "id": "r-countries",
+      "name": "Sign-ups by country",
+      "description": "Fourteen countries, largest first.",
+      "folderId": "f-acquisition",
+      "tags": ["monthly"],
+      "owner": "amara",
+      "made": 170,
+      "changed": 51,
+      "kind": "breakdown",
+      "over": {
+        "measure": "signups",
+        "dim": "country",
+        "range": {
+          "preset": "12m"
+        }
+      }
+    },
+    {
+      "id": "r-churn",
+      "name": "Cancellations by plan",
+      "description": "Paying accounts that left, each month.",
+      "folderId": "f-retention",
+      "tags": ["monthly", "board"],
+      "owner": "noor",
+      "made": 260,
+      "changed": 16,
+      "kind": "trend",
+      "over": {
+        "measure": "churned",
+        "range": {
+          "preset": "12m"
+        },
+        "grain": "month",
+        "dim": "plan",
+        "compare": false,
+        "display": "bar"
+      }
+    },
+    {
+      "id": "r-launch-funnel",
+      "name": "Did launch week sign-ups stick?",
+      "description": "The funnel for the launch segment only.",
+      "folderId": "f-activation",
+      "tags": ["launch"],
+      "owner": "amara",
+      "made": 140,
+      "changed": 120,
+      "kind": "funnel",
+      "over": {
+        "segmentId": "s-launch",
+        "range": {
+          "preset": "180d"
+        },
+        "steps": [
+          {
+            "type": "signup",
+            "feature": null
+          },
+          {
+            "type": "activate",
+            "feature": null
+          },
+          {
+            "type": "feature",
+            "feature": "boards"
+          },
+          {
+            "type": "upgrade",
+            "feature": null
+          }
+        ],
+        "windowDays": 60
+      }
+    },
+    {
+      "id": "r-weekly-retention",
+      "name": "Weekly retention, last twelve weeks",
+      "description": "The short view, for the lifecycle emails.",
+      "folderId": "f-retention",
+      "tags": ["weekly"],
+      "owner": "amara",
+      "made": 70,
+      "changed": 7,
+      "kind": "retention",
+      "over": {
+        "every": "week",
+        "cohorts": 12,
+        "from": ""
+      }
+    },
+    {
+      "id": "r-automation-funnel",
+      "name": "From first board to first automation",
+      "description": "How many accounts that use Boards go on to automate something.",
+      "folderId": "f-features",
+      "tags": ["engagement", "conversion"],
+      "owner": "tobias",
+      "made": 60,
+      "changed": 25,
+      "kind": "funnel",
+      "over": {
+        "steps": [
+          {
+            "type": "feature",
+            "feature": "boards"
+          },
+          {
+            "type": "feature",
+            "feature": "docs"
+          },
+          {
+            "type": "feature",
+            "feature": "automations"
+          }
+        ],
+        "windowDays": 90,
+        "dim": "plan"
+      }
+    },
+    {
+      "id": "r-devices",
+      "name": "Feature uses by device",
+      "description": "Desktop, mobile and tablet over the year.",
+      "folderId": "f-product",
+      "tags": ["monthly"],
+      "owner": "tobias",
+      "made": 210,
+      "changed": 61,
+      "kind": "trend",
+      "over": {
+        "measure": "featureUses",
+        "range": {
+          "preset": "12m"
+        },
+        "grain": "month",
+        "dim": "device",
+        "compare": false
+      }
+    },
+    {
+      "id": "r-activate-days",
+      "name": "Days from sign-up to set-up",
+      "description": "Most accounts that activate do it in the first two days.",
+      "folderId": "f-activation",
+      "tags": ["conversion"],
+      "owner": "amara",
+      "made": 130,
+      "changed": 44,
+      "kind": "distribution",
+      "over": {
+        "metric": "daysToActivate",
+        "range": {
+          "preset": "12m"
+        }
+      }
+    },
+    {
+      "id": "r-mrr-seats",
+      "name": "MRR against seats, paying accounts",
+      "description": "Sized by feature uses.",
+      "folderId": "f-revenue",
+      "tags": ["quarterly"],
+      "owner": "noor",
+      "made": 55,
+      "changed": 27,
+      "kind": "scatter",
+      "over": {
+        "x": "seats",
+        "y": "mrr",
+        "size": "uses",
+        "group": "device",
+        "segmentId": "s-paying"
+      }
+    },
+    {
+      "id": "r-segments-profile",
+      "name": "Large teams against launch sign-ups",
+      "description": "Two segments on the same five measures.",
+      "folderId": "f-board",
+      "tags": ["quarterly", "launch"],
+      "owner": "noor",
+      "made": 45,
+      "changed": 11,
+      "kind": "profile",
+      "over": {
+        "by": "segment",
+        "groups": ["s-large", "s-launch", "s-automators"],
+        "axes": ["activated", "paying", "multiFeature", "retained", "weeklyActive"]
+      }
+    },
+    {
+      "id": "r-upgrades",
+      "name": "Upgrades by week",
+      "description": "Moves to a larger plan.",
+      "folderId": "f-revenue",
+      "tags": ["weekly"],
+      "owner": "noor",
+      "made": 180,
+      "changed": 8,
+      "kind": "trend",
+      "over": {
+        "measure": "upgrades",
+        "range": {
+          "preset": "90d"
+        },
+        "grain": "week",
+        "compare": true
+      }
+    },
+    {
+      "id": "r-depth",
+      "name": "Uses per active account",
+      "description": "Depth of use, not reach. It falls a little when a launch brings new accounts in.",
+      "folderId": "f-features",
+      "tags": ["engagement"],
+      "owner": "tobias",
+      "made": 100,
+      "changed": 36,
+      "kind": "trend",
+      "over": {
+        "measure": "usesPerActive",
+        "range": {
+          "preset": "180d"
+        },
+        "grain": "week",
+        "compare": false
+      }
+    },
+    {
+      "id": "r-paid-search",
+      "name": "Paid search sign-ups, Germany and France",
+      "description": "The campaign Amara ran in the autumn.",
+      "folderId": "f-acquisition",
+      "tags": ["campaign"],
+      "owner": "amara",
+      "made": 50,
+      "changed": 29,
+      "kind": "trend",
+      "over": {
+        "measure": "signups",
+        "range": {
+          "preset": "90d"
+        },
+        "grain": "week",
+        "compare": true,
+        "filters": [
+          {
+            "dim": "channel",
+            "values": ["paid"]
+          },
+          {
+            "dim": "country",
+            "values": ["de", "fr"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "r-api",
+      "name": "API uses on Free",
+      "description": "Free accounts rarely reach the API, and some weeks nobody does.",
+      "folderId": null,
+      "tags": [],
+      "owner": "tobias",
+      "made": 20,
+      "changed": 19,
+      "kind": "trend",
+      "over": {
+        "measure": "featureUses",
+        "range": {
+          "preset": "30d"
+        },
+        "grain": "day",
+        "compare": false,
+        "filters": [
+          {
+            "dim": "feature",
+            "values": ["api"]
+          },
+          {
+            "dim": "plan",
+            "values": ["free"]
+          },
+          {
+            "dim": "device",
+            "values": ["tablet"]
+          }
+        ]
+      }
+    },
+    {
+      "id": "r-channel-tree",
+      "name": "Sign-ups by channel and device",
+      "description": "A treemap for the acquisition review.",
+      "folderId": "f-acquisition",
+      "tags": ["quarterly"],
+      "owner": "amara",
+      "made": 35,
+      "changed": 13,
+      "kind": "breakdown",
+      "over": {
+        "measure": "signups",
+        "dim": "channel",
+        "then": "device",
+        "display": "treemap",
+        "range": {
+          "preset": "12m"
+        }
+      }
+    },
+    {
+      "id": "r-broken",
+      "name": "Page views by referrer",
+      "description": "Made before page views were retired as a measure.",
+      "folderId": null,
+      "tags": ["old"],
+      "owner": "amara",
+      "made": 400,
+      "changed": 380,
+      "kind": "trend",
+      "over": {
+        "measure": "pageviews",
+        "range": {
+          "preset": "90d"
+        }
+      }
+    }
+  ],
+  "pins": [
+    {
+      "reportId": "r-signups",
+      "wide": true
+    },
+    {
+      "reportId": "r-mrr",
+      "wide": false
+    },
+    {
+      "reportId": "r-funnel",
+      "wide": false
+    },
+    {
+      "reportId": "r-channels",
+      "wide": false
+    },
+    {
+      "reportId": "r-retention",
+      "wide": true
+    },
+    {
+      "reportId": "r-net-mrr",
+      "wide": false
+    }
+  ],
+  "annotations": [
+    {
+      "id": "n-launch",
+      "ago": 150,
+      "label": "Launch week",
+      "kind": "launch"
+    },
+    {
+      "id": "n-outage",
+      "ago": 60,
+      "label": "Sync outage",
+      "kind": "incident"
+    },
+    {
+      "id": "n-pricing",
+      "ago": 236,
+      "label": "Starter price change",
+      "kind": "note"
+    },
+    {
+      "id": "n-campaign",
+      "ago": 88,
+      "label": "Autumn paid search",
+      "kind": "campaign"
+    },
+    {
+      "id": "n-api",
+      "ago": 311,
+      "label": "API opened to Team",
+      "kind": "launch"
+    }
+  ],
+  "home": {
+    "range": "30d",
+    "segmentId": null
+  },
+  "goals": {
+    "signups": 420,
+    "activationRate": 0.7
+  },
+  "serial": 100
+}
