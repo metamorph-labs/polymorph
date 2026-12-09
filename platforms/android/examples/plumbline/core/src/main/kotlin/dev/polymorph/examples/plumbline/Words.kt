@@ -132,6 +132,7 @@ object Words {
 
     object Command {
         const val TITLE = "Search"
+        const val DESCRIPTION = "Deals, accounts and pages, by name."
         const val LABEL = "Search Plumbline"
         const val PLACEHOLDER = "Find a deal, an account or a page"
         const val EMPTY = "Nothing matches that."
