@@ -119,9 +119,10 @@ export function hasPairingCSS(pairId: string): boolean {
  * id is a no-op either way.
  *
  * The block goes directly after the eager sheet, not at the end of `<head>`.
- * The eager sheet is prepended so application CSS overrides it. Appended after
- * application styles, a pairing would override them instead, depending on when
- * it was chosen.
+ * Every block is in the cascade layer `polymorph-base`, so application CSS
+ * outweighs it wherever it goes. The eager sheet is prepended so it names that
+ * layer before any layer an application's stylesheet names, and a pairing kept
+ * beside it stays in the order the blocks were written for.
  */
 export function appendThemeCSS(css: string, pairId: string): void {
   if (typeof document === 'undefined') return

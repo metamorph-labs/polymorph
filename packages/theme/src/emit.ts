@@ -39,6 +39,18 @@ import {
 const INDENT = '  '
 
 /**
+ * The cascade layer every block of the sheet is in, the layer of the base
+ * stylesheet (`packages/recipes/src/base.css`). A rule in no layer outweighs a
+ * layered one, so an application's own rules win over the sheet's
+ * `color-scheme` on `<html>`, the one declaration in it that a page outside
+ * the vocabulary sees. A sheet that loads before the application's own
+ * stylesheets also names the layer before any layer they name, which keeps it
+ * the lowest. The blocks inside it are not indented, because the size budget
+ * counts every byte of the sheet.
+ */
+const BASE_LAYER = 'polymorph-base'
+
+/**
  * The pairing's selector: both names together. A document with only one
  * matches no block, because half a pairing is not a theme.
  */
@@ -373,7 +385,7 @@ export function emitThemeCSS(theme: ResolvedTheme, options: EmitThemeOptions = {
   const fallbackMode: Mode = theme.defaultMode === 'dark' ? 'dark' : 'light'
   const texturePerMode = theme.tokens.texture.page.light !== theme.tokens.texture.page.dark
 
-  const base = [
+  const declarations = [
     // Axis flags first, because recipes' style queries read them.
     ...EXPOSED_AXES.map((axis) => declare(`axis.${axis}`, theme.axes[axis])),
     // A display or heading stack equal to the body stack is written as a
@@ -445,8 +457,8 @@ export function emitThemeCSS(theme: ResolvedTheme, options: EmitThemeOptions = {
     scheme(fallbackMode),
   ]
 
-  return [
-    block([selector], base),
+  const blocks = [
+    block([selector], declarations),
     referenceBlock(theme),
     ...DENSITIES.map((density) =>
       block(scoped(theme, DATA_ATTRS.density, density), densityDeclarations(theme, density)),
@@ -480,6 +492,7 @@ export function emitThemeCSS(theme: ResolvedTheme, options: EmitThemeOptions = {
   ]
     .filter(Boolean)
     .join('\n')
+  return `@layer ${BASE_LAYER} {\n${blocks}}\n`
 }
 
 /** One stylesheet for every registered theme, in the order given. */

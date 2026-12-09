@@ -1,7 +1,8 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`emitThemeCSS > matches its snapshot 1`] = `
-"[data-system="example-quiet"][data-palette="example-violet"] {
+"@layer polymorph-base {
+[data-system="example-quiet"][data-palette="example-violet"] {
   --pm-axis-depth: elevated;
   --pm-axis-geometry: soft;
   --pm-axis-ornament: minimal;
@@ -816,6 +817,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-chart-axis: #d4d8dd;
   color-scheme: light;
 }
+}
 "
 `;
 
@@ -832,6 +834,7 @@ exports[`the exceptions seam > matches its snapshot 1`] = `
     --pm-inset-surface: var(--pm-space-7);
     --pm-inset-surface-narrow: var(--pm-space-6);
   }
+}
 }
 "
 `;

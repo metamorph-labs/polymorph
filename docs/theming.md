@@ -728,6 +728,11 @@ Every scoped rule is written twice: once for the element that carries the pairin
 `:where(pairing) [data-…]` for any descendant. The second form lets nested scopes work by attribute
 alone. Components read `var(--pm-*)` and know nothing about axes, ramps or modes.
 
+Every rule is inside one `@layer polymorph-base { … }`, the cascade layer of the base stylesheet
+(`@polymorph/recipes/base.css`). A rule in no layer outweighs a rule in a layer, so a page's own
+rule for `color-scheme` outweighs the sheet's, and a sheet that loads first names the layer before
+any layer the page's own stylesheets name ([consuming.md](consuming.md#3-bundler-and-styles)).
+
 ### Installing
 
 A pairing's CSS reaches a page in one of two ways. Both split it the same way. An **eager** sheet
@@ -747,8 +752,8 @@ theme engine's derivation code (no zod, no culori). See [consuming.md](consuming
 
 **Admitted at run time.** This is for a theme that no build can know, such as one per tenant:
 
-- `installThemeCSS(css)` puts the sheet in a single `<style id="pm-themes">`, prepended to `<head>` so
-  application CSS outranks it. Calling it again replaces the content.
+- `installThemeCSS(css)` puts the sheet in a single `<style id="pm-themes">`, prepended to `<head>`,
+  so it is the first sheet to name the layer `polymorph-base`. Calling it again replaces the content.
 - `appendThemeCSS(css, pairId)` adds one more pairing's block, once per id, directly after that
   sheet. `hasPairingCSS(pairId)` checks whether it is already there.
 

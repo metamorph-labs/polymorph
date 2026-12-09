@@ -46,6 +46,7 @@
 /* Hierarchy comes from colour, not a heavier weight. This is Toast's rule, for
    the same reason: title and body differ by one step of importance, not two. */
 .title {
+  margin: 0;
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);
   font-weight: var(--pm-text-sm-weight);
