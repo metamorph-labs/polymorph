@@ -214,7 +214,7 @@ fun AccountRoute(store: TidemarkStore, session: Session, accountId: String) {
     var all by rememberSaveable(accountId) { mutableStateOf(false) }
     val status = loadStatus(store, session, "account")
     if (account == null) {
-        PMDetailPage(loadStatus = PMLoadStatus.Ready, title = Words.Accounts.Missing.TITLE, backLabel = Words.Accounts.BACK, onBack = back) {
+        PMDetailPage(loadStatus = PMLoadStatus.Ready, title = Words.Accounts.Missing.TITLE, backLabel = AppWords.backTo(Words.Accounts.BACK), onBack = back) {
             PMEmptyState(
                 icon = PMIconRole.Warning,
                 title = Words.Accounts.Missing.TITLE,
@@ -264,7 +264,7 @@ fun AccountRoute(store: TidemarkStore, session: Session, accountId: String) {
         loadStatus = if (status == PMLoadStatus.Ready && history == null) PMLoadStatus.Loading else status,
         onRetry = { store.loads.retry("account") },
         title = account.name,
-        backLabel = Words.Accounts.BACK,
+        backLabel = AppWords.backTo(Words.Accounts.BACK),
         onBack = back,
         meta = {
             PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center, wrap = true) {

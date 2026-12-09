@@ -17,6 +17,9 @@ object AppWords {
     const val SEARCH_NONE = "Nothing found"
     const val ACCOUNT_MENU = "Account and settings"
     const val BACK = "Back"
+
+    /** A page's way back, named apart from the tab of the same name, which a screen reader would read alike. */
+    fun backTo(place: String) = "Back to ${place.lowercase()}"
     const val LOAD_FAILED = "This page could not load. Nothing you saved is lost."
     const val SHARE_CSV = "Share as CSV"
     const val SHARE_TITLE = "Share the table"

@@ -111,7 +111,7 @@ fun ReportRoute(store: TidemarkStore, session: Session, reportId: String?, kind:
 
     val saved = reportId?.let(state::report)
     if (reportId != null && saved == null) {
-        PMDetailPage(loadStatus = PMLoadStatus.Ready, title = Words.ReportPage.Missing.TITLE, backLabel = words.BACK, onBack = back) {
+        PMDetailPage(loadStatus = PMLoadStatus.Ready, title = Words.ReportPage.Missing.TITLE, backLabel = AppWords.backTo(words.BACK), onBack = back) {
             PMEmptyState(
                 icon = PMIconRole.Document,
                 title = Words.ReportPage.Missing.TITLE,
@@ -194,7 +194,7 @@ fun ReportRoute(store: TidemarkStore, session: Session, reportId: String?, kind:
         loadStatus = if (status is PMLoadStatus.Failed) status else PMLoadStatus.Ready,
         onRetry = { store.loads.retry(KEY) },
         title = title,
-        backLabel = words.BACK,
+        backLabel = AppWords.backTo(words.BACK),
         onBack = back,
         titleEdit = saved?.let { report ->
             {
@@ -400,9 +400,10 @@ private fun Outcome(
         PMCard(title = words.CHART) { PMText(text = words.LOADING, size = PMTextSize.Sm) }
         return
     }
-    PMGrid(columns = PMGridColumns.Columns2, gap = PMSpaceStep.S3) {
-        result.headlines.forEach { headline ->
-            PMCard {
+    // One card holds every headline: a card each would push the chart a screen down on a phone.
+    PMCard {
+        PMGrid(columns = PMGridColumns.Columns2, gap = PMSpaceStep.S4) {
+            result.headlines.forEach { headline ->
                 PMStat(
                     label = headline.label,
                     value = if (headline.unit == ValueUnit.Text) headline.text ?: "" else format.short(headline.value, headline.unit),

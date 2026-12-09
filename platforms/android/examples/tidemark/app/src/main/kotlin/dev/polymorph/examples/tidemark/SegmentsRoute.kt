@@ -172,7 +172,7 @@ fun SegmentFormRoute(store: TidemarkStore, session: Session, segmentId: String?)
     val existing = segmentId?.let(state::segment)
     val back = { store.router.back(); Unit }
     if (segmentId != null && existing == null) {
-        PMDetailPage(loadStatus = PMLoadStatus.Ready, title = Words.Segment.Missing.TITLE, backLabel = words.BACK, onBack = back) {
+        PMDetailPage(loadStatus = PMLoadStatus.Ready, title = Words.Segment.Missing.TITLE, backLabel = AppWords.backTo(words.BACK), onBack = back) {
             PMEmptyState(
                 icon = PMIconRole.Filter,
                 title = Words.Segment.Missing.TITLE,
@@ -216,7 +216,7 @@ fun SegmentFormRoute(store: TidemarkStore, session: Session, segmentId: String?)
         loadStatus = PMLoadStatus.Ready,
         title = existing?.let { words.editTitle(it.name) } ?: words.NEW_TITLE,
         description = words.DESCRIPTION,
-        backLabel = words.BACK,
+        backLabel = AppWords.backTo(words.BACK),
         onBack = back,
         onSubmit = save,
         actions = {

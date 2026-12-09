@@ -11,6 +11,7 @@ import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.createBitmap
 import dev.polymorph.tokens.PMDynamicColor
 import dev.polymorph.tokens.PMTheme
 import dev.polymorph.ui.PMImageLoader
@@ -44,7 +45,7 @@ object TidePicture {
         val colors = theme.colors
         fun argb(color: PMDynamicColor): Int = color.resolve(dark).argb.toInt()
         val sky = argb(colors.bgSubtle)
-        val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(WIDTH, HEIGHT)
         val canvas = Canvas(bitmap)
         canvas.drawColor(sky)
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
