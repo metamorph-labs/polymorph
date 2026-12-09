@@ -63,7 +63,7 @@ public struct PMDashboard: PMDashboardRendering {
         if !stats.isEmpty {
           statRow(count: stats.count) {
             ForEach(Array(stats.enumerated()), id: \.offset) { _, stat in
-              PMCard(props: PMCardProps(children: AnyView(PMStat(props: stat))))
+              PMCard(props: PMCardProps(children: AnyView(PMStat(props: stat).pmFillsRow())))
             }
           }
         }
@@ -74,7 +74,8 @@ public struct PMDashboard: PMDashboardRendering {
           statRow(count: count) {
             ForEach(0..<count, id: \.self) { index in
               PMCard(
-                props: PMCardProps(children: AnyView(PMDashboardStatSkeleton(first: index == 0))))
+                props: PMCardProps(
+                  children: AnyView(PMDashboardStatSkeleton(first: index == 0).pmFillsRow())))
             }
           }
         }
@@ -123,6 +124,16 @@ public struct PMDashboard: PMDashboardRendering {
   /// The fewest stats a row holds, which a loading row shows while the app
   /// has none yet.
   static let fewestStats = 2
+}
+
+extension View {
+  /// A stat card's content takes the height the row offers it, its own at the
+  /// top, so the cards of a row are one height, as the web's grid stretches
+  /// its items: a Card is as high as its content, and the row's `stretch`
+  /// offers the row's height, which only a content that takes it fills.
+  fileprivate func pmFillsRow() -> some View {
+    frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+  }
 }
 
 extension PMDashboard {

@@ -63,6 +63,30 @@
       XCTAssertEqual(PMGridLayout.columns(ceiling: 1, width: phone, floor: 2), 1)
     }
 
+    /// A Dashboard's stat cards in one row are one height, as the web's grid
+    /// stretches them: a card whose label wraps does not stand taller than
+    /// the card beside it (`dashboard.md`, the stat row).
+    func testADashboardsStatCardsInARowAreOneHeight() throws {
+      let scene = Scene(
+        PMDashboard(
+          props: PMDashboardProps(
+            loadStatus: .ready, title: "Team", primary: AnyView(Text(verbatim: "Leaderboard")),
+            stats: [
+              PMStatProps(label: "Attainment", value: "76%"),
+              PMStatProps(
+                label: "Sales cycle", value: "66 days", description: "Created to won, on average"),
+            ])),
+        size: CGSize(width: 360, height: 700))
+      defer { scene.close() }
+      let cards = Scene.elements(in: scene.host).filter {
+        PMMember.parse(attribute($0, "accessibilityIdentifier") ?? "")?.name == "Card"
+      }.map { frame($0) }
+      XCTAssertEqual(cards.count, 2)
+      // AppKit's frames are from the screen's bottom, so a row's tops are its maxY.
+      XCTAssertEqual(cards[0].maxY, cards[1].maxY, accuracy: 0.5, "the stats are not in one row")
+      XCTAssertEqual(cards[0].height, cards[1].height, accuracy: 0.5, "the cards are \(cards)")
+    }
+
     /// Below 48rem the detail is drawn alone under the way back, which calls
     /// `onBack` once, and the list is out of the tree meanwhile; from 48rem
     /// the list and the detail are SplitPane's two panes, with no way back.
