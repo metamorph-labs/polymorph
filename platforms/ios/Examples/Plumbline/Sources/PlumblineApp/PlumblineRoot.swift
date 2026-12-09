@@ -28,6 +28,9 @@ struct PlumblineRoot: View {
     // A change is felt as well as shown, as the system's own confirmations are.
     .sensoryFeedback(.success, trigger: app.flash?.id)
     .pmTheme(app.theme)
+    // Corvane sells in US dollars, so numbers and dates are written as in the United States, as
+    // the web's formats are, whatever the phone's region.
+    .environment(\.locale, Locale(identifier: "en_US"))
     .environment(\.pmImageLoader, .assets())
     .preferredColorScheme(app.colorScheme)
     .environment(app)
