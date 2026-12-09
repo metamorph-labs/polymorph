@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher icon's mark: a cairn of four flat stones, inside the adaptive icon's safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#8E98B0" android:pathData="M34,72 Q34,64 46,64 L62,64 Q74,64 74,72 Q74,78 62,78 L46,78 Q34,78 34,72 Z" />
+    <path android:fillColor="#B4BCCF" android:pathData="M39,58 Q39,52 48,52 L60,52 Q69,52 69,58 Q69,63 60,63 L48,63 Q39,63 39,58 Z" />
+    <path android:fillColor="#D9DEE9" android:pathData="M43,46 Q43,41 50,41 L58,41 Q65,41 65,46 Q65,51 58,51 L50,51 Q43,51 43,46 Z" />
+    <path android:fillColor="#F6C390" android:pathData="M47,35 Q47,30 53,30 L56,30 Q61,30 61,35 Q61,40 56,40 L53,40 Q47,40 47,35 Z" />
+</vector>
