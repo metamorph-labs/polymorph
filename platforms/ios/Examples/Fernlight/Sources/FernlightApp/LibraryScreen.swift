@@ -96,8 +96,10 @@ struct LibraryScreen: View {
           placeholder: words.search, ariaLabel: words.searchLabel)
       },
       resultCount: PMFilterResultCount(shown: Double(found.count), total: Double(total)),
+      fold: .narrow,
       messages: PMFilterBarMessages(
-        clear: words.Empty.clear, resultCount: { words.results(Int($0.shown)) })
+        clear: words.Empty.clear, resultCount: { words.results(Int($0.shown)) },
+        filters: words.filters)
     ) {
       PMSegmentedControl(
         options: LibraryView.allCases.map {

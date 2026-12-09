@@ -38,18 +38,14 @@ struct AlbumScreen: View {
           if !album.description.isEmpty {
             PMText(album.description, tone: .secondary)
           }
-          PMInline(gap: .s4, align: .center, wrap: true) {
-            PMInline(gap: .s2, align: .center) {
-              PMText(words.accent, size: .sm, tone: .secondary)
-              PMImage(src: Media.swatch(album.accent), alt: "", width: 20, height: 20)
-              PMCode(album.accent)
-            }
-            PMText(words.count(pictures.count), size: .sm, tone: .secondary)
-            PMText(
-              "\(words.made(app.name(album.createdBy))) · \(Format.day(album.createdAt))",
-              size: .sm,
-              tone: .secondary)
+          PMInline(gap: .s2, align: .center) {
+            PMText(words.accent, size: .sm, tone: .secondary)
+            PMImage(src: Media.swatch(album.accent), alt: "", width: 20, height: 20)
+            PMCode(album.accent)
           }
+          PMText(
+            "\(words.count(pictures.count)) · \(words.made(app.name(album.createdBy))) · \(Format.day(album.createdAt))",
+            size: .sm, tone: .secondary)
         }
       },
       actions: {

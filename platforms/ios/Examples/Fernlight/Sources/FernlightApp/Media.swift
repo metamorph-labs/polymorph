@@ -108,9 +108,8 @@ struct Media: Sendable {
     private static func swatchPicture(_ hex: String) -> UIImage? {
       guard let rgb = Palette.rgb(hex) else { return nil }
       let side = 8
-      let pixels = (0..<(side * side)).flatMap { _ in
-        [UInt8(rgb.0), UInt8(rgb.1), UInt8(rgb.2), 255]
-      }
+      let pixel: [UInt8] = [UInt8(rgb.0), UInt8(rgb.1), UInt8(rgb.2), 255]
+      let pixels = [[UInt8]](repeating: pixel, count: side * side).flatMap { $0 }
       guard let provider = CGDataProvider(data: Data(pixels) as CFData),
         let image = CGImage(
           width: side, height: side, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: side * 4,

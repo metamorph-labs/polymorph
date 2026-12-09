@@ -139,8 +139,8 @@ struct AlbumRow: Hashable, Identifiable {
   var name: String
   var description: String
   var count: String
-  /// The cover's `src`, or empty for an album with none.
-  var cover: String
+  /// The album's accent as a swatch's `src`.
+  var swatch: String
 }
 
 struct AlbumsRoute: View {
@@ -153,7 +153,7 @@ struct AlbumsRoute: View {
       AlbumRow(
         id: album.id, name: album.name, description: album.description,
         count: Words.Albums.count(app.pictures(in: album.id).count),
-        cover: app.src(app.picture(album.coverId)))
+        swatch: Media.swatch(album.accent))
     }
     AlbumsView(
       model: AlbumsModel(
@@ -275,10 +275,8 @@ struct EpisodesRoute: View {
         loadStatus: app.shown("episodes", shown.isEmpty ? .empty : .ready),
         description: "\(app.seed.show.tagline) \(published) of \(held.count) are out.",
         refreshing: refresh, query: app.episodeText, state: app.episodeState,
-        stateOptions: [PMSegmentedControlOption(value: "all", label: words.all)]
-          + EpisodeState.allCases.map {
-            PMSegmentedControlOption(value: $0.rawValue, label: words.states[$0] ?? $0.rawValue)
-          },
+        stateOptions: [option("all", words.all)]
+          + EpisodeState.allCases.map { option($0.rawValue, words.states[$0] ?? $0.rawValue) },
         sort: app.episodeSort,
         sortOptions: ["newest", "oldest", "title", "plays"].map {
           option($0, words.sorts[$0] ?? $0)
@@ -286,7 +284,8 @@ struct EpisodesRoute: View {
         isFiltered: filtered,
         resultCount: PMFilterResultCount(shown: Double(shown.count), total: Double(held.count)),
         filterMessages: PMFilterBarMessages(
-          clear: words.clear, resultCount: { words.results(Int($0.shown)) }),
+          clear: words.clear, resultCount: { words.results(Int($0.shown)) },
+          filters: Words.Library.filters),
         emptyState: held.isEmpty
           ? PMEmptyStateProps(
             title: words.noneTitle, icon: .record, description: words.noneBody,
@@ -304,7 +303,7 @@ struct EpisodesRoute: View {
         onRetry: { app.retry() },
         onRefresh: { refreshing($refresh, app) },
         onQueryChange: { app.episodeText = $0 },
-        onStateChange: { app.episodeState = $0 },
+        onStateChange: { app.episodeState = $0 ?? "all" },
         onSortChange: { app.episodeSort = $0 ?? "newest" },
         onClear: clear,
         getRowId: { $0.id },

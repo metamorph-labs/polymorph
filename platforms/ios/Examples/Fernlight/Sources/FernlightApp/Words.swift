@@ -125,6 +125,7 @@ enum Words {
     static let anyTag = "Any tag"
     static let noTag = "No tag matches that."
     static let sort = "Sort"
+    static let filters = "Filters"
     static let sorts: [LibrarySort: String] = [
       .newest: "Newest first", .oldest: "Oldest first", .name: "Name, A to Z",
       .largest: "Largest first",

@@ -13,8 +13,8 @@ struct EpisodesModel {
   var description: String
   var refreshing: Bool
   var query: String
-  var state: String
-  var stateOptions: [PMSegmentedControlOption]
+  var state: String?
+  var stateOptions: [PMSelectOptionEntry]
   var sort: String?
   var sortOptions: [PMSelectOptionEntry]
   var isFiltered: Bool
@@ -33,7 +33,7 @@ struct EpisodesActions {
   let onRetry: @MainActor () -> Void
   let onRefresh: @MainActor () -> Void
   let onQueryChange: @MainActor (String) -> Void
-  let onStateChange: @MainActor (String) -> Void
+  let onStateChange: @MainActor (String?) -> Void
   let onSortChange: @MainActor (String?) -> Void
   let onClear: @MainActor () -> Void
   let getRowId: @MainActor (EpisodeRow) -> String
@@ -78,15 +78,16 @@ struct EpisodesView: View {
                 )
               ),
               resultCount: model.resultCount,
+              fold: .narrow,
               messages: model.filterMessages,
               children: AnyView(
                 Group {
-                  PMSegmentedControl(
+                  PMSelect(
                     props: .init(
                       options: model.stateOptions,
-                      label: "State",
                       value: model.state,
-                      onChange: actions.onStateChange
+                      onChange: actions.onStateChange,
+                      ariaLabel: "State"
                     )
                   )
                   PMSelect(

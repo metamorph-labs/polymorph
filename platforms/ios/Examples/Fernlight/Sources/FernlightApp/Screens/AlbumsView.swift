@@ -57,15 +57,7 @@ struct AlbumsView: View {
                       meta: album.count,
                       onSelect: { actions.onOpen(album.id) },
                       leading: AnyView(
-                        PMImage(
-                          props: .init(
-                            src: album.cover,
-                            alt: "",
-                            width: 56,
-                            height: 56,
-                            fit: .cover
-                          )
-                        )
+                        PMImage(props: .init(src: album.swatch, alt: "", width: 24, height: 24))
                       )
                     )
                   )

@@ -4,14 +4,8 @@
   "purpose": "Fernlight's settings: how it looks, how the library, the editor and the show behave, the team, the data kept on the phone, and signing out.",
   "platform": "ios",
   "types": {
-    "./settings": [
-      "TeamRow"
-    ],
-    "@polymorph/react-ui": [
-      "SegmentedControlOption",
-      "SelectOption",
-      "SelectOptionGroup"
-    ]
+    "./settings": ["TeamRow"],
+    "@polymorph/react-ui": ["SegmentedControlOption", "SelectOption", "SelectOptionGroup"]
   },
   "inputs": [
     {

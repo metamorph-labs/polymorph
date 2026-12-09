@@ -22,7 +22,11 @@
     { "name": "cover", "type": "string | null", "doc": "A picture of the library, by id." },
     { "name": "coverOptions", "type": "ComboboxOption[]" },
     { "name": "onCoverChange", "type": "(value: string | null) => void" },
-    { "name": "errors", "type": "NewEpisodeErrors", "doc": "Each field's fault after a refused start." },
+    {
+      "name": "errors",
+      "type": "NewEpisodeErrors",
+      "doc": "Each field's fault after a refused start."
+    },
     { "name": "summaryErrors", "type": "ErrorSummaryError[]" },
     { "name": "refused", "type": "boolean", "doc": "Whether the last start was refused." },
     { "name": "onSubmit", "type": "() => void", "doc": "Starts the episode as a draft." },
@@ -73,7 +77,12 @@
           },
           {
             "component": "FormField",
-            "props": { "id": "title", "label": "Title", "required": true, "error": { "$": "errors.title" } },
+            "props": {
+              "id": "title",
+              "label": "Title",
+              "required": true,
+              "error": { "$": "errors.title" }
+            },
             "children": [
               {
                 "component": "Input",
@@ -87,7 +96,11 @@
           },
           {
             "component": "FormField",
-            "props": { "id": "number", "label": "Episode number", "error": { "$": "errors.number" } },
+            "props": {
+              "id": "number",
+              "label": "Episode number",
+              "error": { "$": "errors.number" }
+            },
             "children": [
               {
                 "component": "NumberInput",
@@ -110,13 +123,22 @@
             "children": [
               {
                 "component": "Textarea",
-                "props": { "rows": 3, "value": { "$": "summary" }, "onChange": { "$": "onSummaryChange" } }
+                "props": {
+                  "rows": 3,
+                  "value": { "$": "summary" },
+                  "onChange": { "$": "onSummaryChange" }
+                }
               }
             ]
           },
           {
             "component": "FormField",
-            "props": { "id": "host", "label": "Host", "required": true, "error": { "$": "errors.host" } },
+            "props": {
+              "id": "host",
+              "label": "Host",
+              "required": true,
+              "error": { "$": "errors.host" }
+            },
             "children": [
               {
                 "component": "Combobox",
@@ -132,7 +154,11 @@
           },
           {
             "component": "FormField",
-            "props": { "id": "guests", "label": "Guests", "description": "Press Return after each name." },
+            "props": {
+              "id": "guests",
+              "label": "Guests",
+              "description": "Press Return after each name."
+            },
             "children": [
               {
                 "component": "TagInput",

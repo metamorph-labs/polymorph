@@ -16,81 +16,191 @@
     ]
   },
   "inputs": [
-    { "name": "description", "type": "string", "doc": "The show's line and how many episodes are out." },
-    { "name": "onCreate", "type": "() => void", "doc": "Opens the form for a new episode." },
-    { "name": "onRetry", "type": "() => void" },
-    { "name": "refreshing", "type": "boolean" },
-    { "name": "onRefresh", "type": "() => void" },
-    { "name": "query", "type": "string" },
-    { "name": "onQueryChange", "type": "(value: string) => void" },
-    { "name": "state", "type": "string" },
-    { "name": "stateOptions", "type": "SegmentedControlOption[]" },
-    { "name": "onStateChange", "type": "(value: string) => void" },
-    { "name": "sort", "type": "string | null" },
-    { "name": "sortOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
-    { "name": "onSortChange", "type": "(value: string | null) => void" },
-    { "name": "isFiltered", "type": "boolean" },
-    { "name": "onClear", "type": "() => void" },
-    { "name": "resultCount", "type": "FilterResultCount" },
-    { "name": "filterMessages", "type": "FilterBarMessages" },
-    { "name": "emptyState", "type": "EmptyStateProps" },
-    { "name": "rows", "type": "EpisodeRow[]" },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "The show's line and how many episodes are out."
+    },
+    {
+      "name": "onCreate",
+      "type": "() => void",
+      "doc": "Opens the form for a new episode."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "state",
+      "type": "string | null"
+    },
+    {
+      "name": "stateOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onStateChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "sort",
+      "type": "string | null"
+    },
+    {
+      "name": "sortOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onSortChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "isFiltered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void"
+    },
+    {
+      "name": "resultCount",
+      "type": "FilterResultCount"
+    },
+    {
+      "name": "filterMessages",
+      "type": "FilterBarMessages"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "rows",
+      "type": "EpisodeRow[]"
+    },
     {
       "name": "columns",
       "type": "DataTableColumn<EpisodeRow>[]",
       "doc": "The number and title, the state, the length, the release and the plays."
     },
-    { "name": "getRowId", "type": "(row: EpisodeRow) => string" },
-    { "name": "getRowName", "type": "(row: EpisodeRow) => string" },
-    { "name": "onRowClick", "type": "(row: EpisodeRow) => void", "doc": "Opens the episode." }
+    {
+      "name": "getRowId",
+      "type": "(row: EpisodeRow) => string"
+    },
+    {
+      "name": "getRowName",
+      "type": "(row: EpisodeRow) => string"
+    },
+    {
+      "name": "onRowClick",
+      "type": "(row: EpisodeRow) => void",
+      "doc": "Opens the episode."
+    }
   ],
   "root": {
     "component": "ListPage",
     "props": {
       "title": "Episodes",
-      "description": { "$": "description" },
-      "onRetry": { "$": "onRetry" },
-      "onRefresh": { "$": "onRefresh" },
-      "refreshing": { "$": "refreshing" },
-      "emptyState": { "$": "emptyState" },
+      "description": {
+        "$": "description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
       "actions": {
         "component": "Button",
-        "props": { "icon": "add", "label": "New episode", "onClick": { "$": "onCreate" } }
+        "props": {
+          "icon": "add",
+          "label": "New episode",
+          "onClick": {
+            "$": "onCreate"
+          }
+        }
       },
       "filters": {
         "component": "FilterBar",
         "props": {
-          "isFiltered": { "$": "isFiltered" },
-          "onClear": { "$": "onClear" },
-          "resultCount": { "$": "resultCount" },
-          "messages": { "$": "filterMessages" },
+          "isFiltered": {
+            "$": "isFiltered"
+          },
+          "onClear": {
+            "$": "onClear"
+          },
+          "resultCount": {
+            "$": "resultCount"
+          },
+          "messages": {
+            "$": "filterMessages"
+          },
           "search": {
             "component": "SearchInput",
             "props": {
               "placeholder": "Search titles, summaries and guests",
               "aria-label": "Search the episodes",
-              "value": { "$": "query" },
-              "onChange": { "$": "onQueryChange" }
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              }
             }
-          }
+          },
+          "fold": "narrow"
         },
         "children": [
           {
-            "component": "SegmentedControl",
+            "component": "Select",
             "props": {
-              "label": "State",
-              "options": { "$": "stateOptions" },
-              "value": { "$": "state" },
-              "onChange": { "$": "onStateChange" }
+              "aria-label": "State",
+              "options": {
+                "$": "stateOptions"
+              },
+              "value": {
+                "$": "state"
+              },
+              "onChange": {
+                "$": "onStateChange"
+              }
             }
           },
           {
             "component": "Select",
             "props": {
               "aria-label": "Sort",
-              "options": { "$": "sortOptions" },
-              "value": { "$": "sort" },
-              "onChange": { "$": "onSortChange" }
+              "options": {
+                "$": "sortOptions"
+              },
+              "value": {
+                "$": "sort"
+              },
+              "onChange": {
+                "$": "onSortChange"
+              }
             }
           }
         ]
@@ -101,11 +211,21 @@
         "component": "DataTable",
         "props": {
           "label": "Episodes",
-          "columns": { "$": "columns" },
-          "data": { "$": "rows" },
-          "getRowId": { "$": "getRowId" },
-          "getRowName": { "$": "getRowName" },
-          "onRowClick": { "$": "onRowClick" },
+          "columns": {
+            "$": "columns"
+          },
+          "data": {
+            "$": "rows"
+          },
+          "getRowId": {
+            "$": "getRowId"
+          },
+          "getRowName": {
+            "$": "getRowName"
+          },
+          "onRowClick": {
+            "$": "onRowClick"
+          },
           "emptyState": null
         }
       }

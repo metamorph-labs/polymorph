@@ -48,16 +48,17 @@ struct PhotoScreen: View {
             edit: words.renameEdit, save: words.renameSave, cancel: words.cancel))
       },
       meta: { meta(picture) },
-      actions: { actions(picture, around: around, openLarge: openLarge) },
+      actions: { actions(picture, openLarge: openLarge) },
       aside: { aside(picture) }
     ) {
-      main(picture, shown: shown, openLarge: openLarge)
+      main(picture, shown: shown, around: around, openLarge: openLarge)
     }
   }
 
-  private func main(_ picture: Picture, shown: [Picture], openLarge: @escaping () -> Void)
-    -> some View
-  {
+  private func main(
+    _ picture: Picture, shown: [Picture],
+    around: (previous: Picture?, next: Picture?, index: Int?), openLarge: @escaping () -> Void
+  ) -> some View {
     let words = Words.Photo.self
     let version = picture.current
     let click: (() -> Void)? = picture.isLost ? nil : openLarge
@@ -67,6 +68,19 @@ struct PhotoScreen: View {
         src: app.src(picture), alt: picture.alt.isEmpty ? picture.name : picture.alt,
         aspectRatio: max(4.0 / 3, Double(version.width) / Double(max(1, version.height))),
         fit: .contain, onClick: click)
+      // A phone has no J and K, so the pictures beside this one are a row under it.
+      PMInline(gap: .s2, align: .center, justify: .between) {
+        PMButton(
+          label: words.previous, appearance: .ghostNeutral, size: .sm, icon: .previous,
+          disabled: around.previous == nil,
+          onClick: {
+            if let previous = around.previous { app.router.replace(with: .photo(previous.id)) }
+          })
+        PMButton(
+          label: words.next, appearance: .ghostNeutral, size: .sm, trailingIcon: .next,
+          disabled: around.next == nil,
+          onClick: { if let next = around.next { app.router.replace(with: .photo(next.id)) } })
+      }
       PMTabs(
         tabs: [
           PMTabDescriptor(value: "details", label: words.details),
@@ -92,23 +106,12 @@ struct PhotoScreen: View {
   }
 
   private func actions(
-    _ picture: Picture, around: (previous: Picture?, next: Picture?, index: Int?),
-    openLarge: @escaping () -> Void
+    _ picture: Picture, openLarge: @escaping () -> Void
   ) -> some View {
     let words = Words.Photo.self
     let live = !picture.isDeleted
     let lost = picture.isLost
     return PMInline(gap: .s2, align: .center, wrap: true) {
-      PMButton(
-        label: words.previous, appearance: .ghostNeutral, icon: .previous, iconOnly: true,
-        disabled: around.previous == nil,
-        onClick: {
-          if let previous = around.previous { app.router.replace(with: .photo(previous.id)) }
-        })
-      PMButton(
-        label: words.next, appearance: .ghostNeutral, icon: .next, iconOnly: true,
-        disabled: around.next == nil,
-        onClick: { if let next = around.next { app.router.replace(with: .photo(next.id)) } })
       PMButton(
         label: picture.starred ? words.unstar : words.star, appearance: .outlineNeutral,
         icon: .favorite, disabled: !live,
