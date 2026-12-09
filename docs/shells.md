@@ -171,6 +171,35 @@ argument type outside the list; and a secret that names no declared state. A sta
 may share a name (`open`), as the spec's fence lets them, because the handle keeps them in two
 objects.
 
+### The form block
+
+A member that holds a value does what a native control does inside a `<form>`: it is disabled
+while a `<fieldset disabled>` holds it, and a reset of the form puts back the value it was drawn
+with ([consuming.md](consuming.md#forms)). The `form` block declares both:
+
+| Field | What it holds |
+| --- | --- |
+| `on` | the ref of an element of the member that is always drawn, from which its form and its fieldsets are found. A member with a panel drawn elsewhere in the document names its trigger or its root, never the panel |
+| `reset` | statements a reset of the form runs. They put the first value back through the member's own change, so a caller that controls the value hears it as a person's change. A member whose machine already resets, and one with no value to put back (FileUpload), gives none |
+
+A description with the block reads `isDisabled` wherever it would read its `disabled` prop: in an
+attribute, in the machine's context, in a handler, in the agent block's `state` and in what it
+hands a member it composes. `isDisabled` is the prop or a disabled fieldset around the member,
+and `fieldsetDisabled` is the fieldset's half alone. The first value is state the description
+declares itself, read once (`first: 'value ?? defaultValue ?? null'`).
+
+No renderer knows the block. `withForm` (`packages/shells/src/common.ts`) writes it out as what
+every renderer already draws: the state `fieldsetDisabled`, the derived value `isDisabled` ahead
+of the description's own, and one effect that calls the engine's `followForm` on mount and the
+function it returned on unmount. `pnpm shells` refuses a description that declares either name
+itself. The React member calls the foundation's `useFormControl` for the same two things.
+
+The browser already disables the native inputs a disabled fieldset holds and leaves them out of
+what the form posts. The block is for the rest of the member: its look, the parts that are not
+native controls (a slider's thumb, a segment of a date, an option of a list) and what it tells an
+agent. The form law (`packages/conformance/src/form.ts`) runs both cases on every member that
+holds a value, in each shell.
+
 ### List presence
 
 A presence (`presence`) keeps one element through its exit. A list whose items leave it needs one
@@ -1390,8 +1419,9 @@ The base class does what makes a page's markup a member:
 - **`PolyElement.observe`** reports each element's member as it renders and as it is disposed.
 
 There is no `ElementInternals` form association: each member's own `<input>` or hidden input
-posts, and a value set with `setFormValue` would post a second one. Rendering is client-only: no
-member is rendered on a server.
+posts, and a value set with `setFormValue` would post a second one. An element follows its form's
+reset and a disabled fieldset through its member's form block, as every shell's member does.
+Rendering is client-only: no member is rendered on a server.
 
 ## The elements laws
 
