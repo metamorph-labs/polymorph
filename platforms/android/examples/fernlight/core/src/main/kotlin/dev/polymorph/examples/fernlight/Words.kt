@@ -101,6 +101,7 @@ object Words {
         const val ACTIVITY = "Lately in the studio"
         const val ACTIVITY_LABEL = "What the team did, newest first"
         const val ACTIVITY_MORE = "Show earlier"
+        const val ACTIVITY_END = "That is everything the team did."
         const val ACTIVITY_PREVIOUS = "Later"
         const val ACTIVITY_NEXT = "Earlier"
         const val ACTIVITY_PAGES = "More activity"
@@ -246,6 +247,8 @@ object Words {
         const val WAIT = "Wait for the files to finish reading."
         fun added(count: Int) = if (count == 1) "1 picture added to the library." else "$count pictures added to the library."
         const val VIEW = "View"
+        fun reading(name: String) = "Reading $name"
+        fun announce(name: String, failed: Boolean, message: String?) = if (failed) "$name was not added. ${message ?: ""}".trim() else "$name is ready to add."
     }
 
     object Photo {
@@ -298,6 +301,7 @@ object Words {
         const val PALETTE_ABOUT = "The five colours that cover most of the picture."
         const val NO_PALETTE = "There is no file to measure colours from."
         fun copyColour(colour: String) = "Copy $colour"
+        fun swatch(colour: String) = "The colour $colour"
         const val COVER_OF = "Used as a cover"
         fun episode(number: Int, title: String) = "$number. $title"
         const val COMPARE = "Compare"
@@ -324,6 +328,26 @@ object Words {
         const val MISSING_BODY = "This picture is not in the library. It may have been deleted for good."
         const val MISSING_ACTION = "Open the library"
         fun copyName(name: String) = "$name, copy"
+        const val PREVIOUS = "Previous picture"
+        const val NEXT = "Next picture"
+        fun added(ago: String) = "Added $ago"
+        const val ASIDE = "This picture"
+        const val SHAPE = "Shape"
+        fun shape(width: Int, height: Int): String {
+            if (width <= 0 || height <= 0) return "Unknown"
+            fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)
+            val g = gcd(width, height)
+            val (w, h) = width / g to height / g
+            return if (w <= 32 && h <= 32) "$w:$h" else String.format(java.util.Locale.ENGLISH, "%.2f:1", width.toDouble() / height)
+        }
+        fun dimensions(width: Int, height: Int) = "$width × $height"
+        const val USED_BY = "Cover of"
+        const val RESTORE_PICTURE = "Restore"
+        const val PURGE = "Delete for good"
+        const val LOST_ADD = "Add the file again"
+        const val BOTH = "Both"
+        fun versionDetail(note: String, by: String, ago: String, size: String) = "$note. $by, $ago. $size."
+        fun versionsCount(count: Int) = if (count == 1) "1 version" else "$count versions"
     }
 
     object Editor {
@@ -366,6 +390,11 @@ object Words {
         const val DELETED_TITLE = "Restore the picture to edit it"
         const val DELETED_BODY = "A picture in Recently deleted cannot be edited."
         const val TO_PICTURE = "Back to the picture"
+        const val BACK = "Picture"
+        const val SIZE = "Longest edge"
+        const val SIZE_HELP = "The saved picture is no larger than this."
+        fun sizes(pixels: Int) = "${Words.number(pixels)} pixels"
+        const val SAVING = "Saving the picture"
     }
 
     object Albums {
@@ -514,6 +543,29 @@ object Words {
         const val COVER_PICK = "Cover picture"
         const val COVER_NONE = "No cover"
         const val COVER_HELP = "Any picture from the library."
+        fun updated(ago: String) = "Changed $ago"
+        const val DUPLICATE = "Duplicate"
+        fun copyOf(title: String) = "$title, copy"
+        fun duplicated(title: String) = "“$title” made as a draft."
+        const val AUDIO = "Listen"
+        const val PEOPLE = "Who is on it"
+        const val PEOPLE_CHANGE = "Change who is on it"
+        const val PEOPLE_TITLE = "Who is on the episode"
+        const val PEOPLE_ABOUT = "The host is one of the team. Guests are named as listeners hear them."
+        const val HOST_EMPTY = "Nobody on the team matches."
+        const val GUESTS_HELP = "Up to six."
+        const val GUEST_PLACEHOLDER = "Add a guest"
+        fun removeGuest(name: String) = "Remove $name"
+        const val PEOPLE_SAVE = "Save"
+        const val COVER_CHOOSE = "Choose a cover"
+        const val COVER_CHANGE = "Change the cover"
+        const val COVER_REMOVE = "Remove the cover"
+        const val COVER_TITLE = "The episode’s cover"
+        const val COVER_ABOUT = "Shown wherever the episode is listed."
+        const val COVER_PLACEHOLDER = "Find a picture by name"
+        const val COVER_EMPTY = "No picture has that name."
+        const val COVER_SAVE = "Use this picture"
+        const val CHANGED = "Saved."
     }
 
     object Audio {
@@ -568,6 +620,9 @@ object Words {
         const val ADD_CONFIRM = "Add the chapter"
         const val CANCEL = "Cancel"
         const val CLOSE = "Close"
+        const val EMPTY = "Not set"
+        const val LIST = "Chapters in the order they are heard"
+        fun saved(title: String) = "“$title” saved."
         val FAULTS = mapOf(
             dev.polymorph.examples.fernlight.Episodes.ChapterFault.Title to "Give the chapter a title.",
             dev.polymorph.examples.fernlight.Episodes.ChapterFault.Length to "A chapter is at least one second long.",
@@ -625,6 +680,8 @@ object Words {
         const val FAILED_TITLE = "The recording stopped unexpectedly"
         const val FAILED_BODY = "Nothing was saved. Press record to try again."
         const val DISMISS = "Dismiss"
+        const val STATUS = "Recorder"
+        fun elapsed(at: String) = "Recording, $at"
         const val LIST = "Takes"
         const val EMPTY_TITLE = "No takes yet"
         const val EMPTY_BODY = "Record one above. It will appear here, ready to trim."
@@ -647,6 +704,7 @@ object Words {
         fun kept(length: String) = "Keeps $length."
         const val TRIM_SAVE = "Save the trim"
         const val TRIM_RESET = "Keep all of it"
+        const val END = "Ends at"
         const val CANCEL = "Cancel"
         fun trimSaved(length: String) = "Trimmed to $length."
         const val TRIM_WAS_RESET = "The whole take is kept again."
@@ -679,6 +737,15 @@ object Words {
         fun scheduled(whenText: String) = "Scheduled for $whenText."
         const val PUBLISHED = "Published. It is out in the world."
         const val DRAFTED = "Back to a draft."
+        const val CARD = "Release"
+        const val IN = "In"
+        const val SHOW_CALENDAR = "Show the calendar"
+        const val CLEAR = "Clear the date"
+        const val CHOOSE_DATE = "Choose a date"
+        const val PREVIOUS_MONTH = "Previous month"
+        const val NEXT_MONTH = "Next month"
+        const val UNDO = "Undo"
+        const val UNDONE = "The release is as it was."
         const val CHECKLIST = "Production"
         const val PROGRESS = "Production checklist"
         fun done(done: Int, total: Int) = "$done of $total done"

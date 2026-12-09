@@ -1,0 +1,253 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "EpisodesScreen",
+  "purpose": "Tideline Postcards' episodes, filtered by state and words, sorted, each opening its page; and the way to start a new one.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "EmptyStateProps",
+      "SelectOption",
+      "SelectOptionGroup",
+      "SegmentedControlOption",
+      "FilterResultCount",
+      "FilterBarMessages",
+      "DataTableColumn"
+    ],
+    "./rows": ["EpisodeRow", "EpisodesWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "EpisodesWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void",
+      "doc": "Pull to refresh: reads the show again."
+    },
+    {
+      "name": "onNew",
+      "type": "() => void",
+      "doc": "Opens the form that starts an episode."
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "isFiltered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClearFilters",
+      "type": "() => void"
+    },
+    {
+      "name": "resultCount",
+      "type": "FilterResultCount"
+    },
+    {
+      "name": "filterMessages",
+      "type": "FilterBarMessages"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "state",
+      "type": "string",
+      "doc": "The state shown: all, draft, scheduled or published."
+    },
+    {
+      "name": "stateOptions",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onStateChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "sort",
+      "type": "string"
+    },
+    {
+      "name": "sortOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onSortChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "columns",
+      "type": "DataTableColumn<EpisodeRow>[]"
+    },
+    {
+      "name": "rows",
+      "type": "EpisodeRow[]",
+      "doc": "Already filtered and sorted."
+    },
+    {
+      "name": "getRowId",
+      "type": "(row: EpisodeRow) => string"
+    },
+    {
+      "name": "getRowLabel",
+      "type": "(row: EpisodeRow) => string"
+    },
+    {
+      "name": "onRowClick",
+      "type": "(row: EpisodeRow) => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "icon": "add",
+          "label": {
+            "$": "words.new"
+          },
+          "onClick": {
+            "$": "onNew"
+          }
+        }
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": {
+            "$": "isFiltered"
+          },
+          "onClear": {
+            "$": "onClearFilters"
+          },
+          "resultCount": {
+            "$": "resultCount"
+          },
+          "fold": "narrow",
+          "messages": {
+            "$": "filterMessages"
+          },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "aria-label": {
+                "$": "words.searchLabel"
+              },
+              "placeholder": {
+                "$": "words.search"
+              },
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              }
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "SegmentedControl",
+            "props": {
+              "label": {
+                "$": "words.state"
+              },
+              "options": {
+                "$": "stateOptions"
+              },
+              "value": {
+                "$": "state"
+              },
+              "onChange": {
+                "$": "onStateChange"
+              }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": {
+                "$": "words.sort"
+              },
+              "options": {
+                "$": "sortOptions"
+              },
+              "value": {
+                "$": "sort"
+              },
+              "onChange": {
+                "$": "onSortChange"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "DataTable",
+        "props": {
+          "label": {
+            "$": "words.table"
+          },
+          "columns": {
+            "$": "columns"
+          },
+          "data": {
+            "$": "rows"
+          },
+          "getRowId": {
+            "$": "getRowId"
+          },
+          "getRowLabel": {
+            "$": "getRowLabel"
+          },
+          "onRowClick": {
+            "$": "onRowClick"
+          },
+          "emptyState": {
+            "$": "emptyState"
+          }
+        }
+      }
+    ]
+  }
+}

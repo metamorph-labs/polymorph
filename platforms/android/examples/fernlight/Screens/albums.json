@@ -1,0 +1,132 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "AlbumsScreen",
+  "purpose": "The studio's albums, each with its cover, its accent and how many pictures it holds, each opening the album; and the way to make one.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["EmptyStateProps"],
+    "./rows": ["AlbumRow", "AlbumsWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "AlbumsWords"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "onNew",
+      "type": "() => void",
+      "doc": "Opens the dialog that makes an album."
+    },
+    {
+      "name": "albums",
+      "type": "AlbumRow[]"
+    },
+    {
+      "name": "onOpen",
+      "type": "(albumId: string) => void"
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.description"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "solid",
+          "tone": "accent",
+          "icon": "add",
+          "label": {
+            "$": "words.new"
+          },
+          "onClick": {
+            "$": "onNew"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": {
+          "label": {
+            "$": "words.list"
+          }
+        },
+        "children": [
+          {
+            "$each": "albums",
+            "as": "album",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": {
+                  "$": "album.name"
+                },
+                "description": {
+                  "$": "album.description"
+                },
+                "meta": {
+                  "$": "album.count"
+                },
+                "onSelect": {
+                  "$": "onOpen",
+                  "with": ["album.id"]
+                },
+                "leading": {
+                  "component": "Image",
+                  "props": {
+                    "src": {
+                      "$": "album.cover"
+                    },
+                    "alt": {
+                      "$": "album.coverAlt"
+                    },
+                    "width": 56,
+                    "height": 56,
+                    "aspectRatio": 1,
+                    "fit": "cover"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
