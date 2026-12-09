@@ -25,8 +25,8 @@
 // Each date is named by `ariaLabel` or the FormField's label and then its
 // end's word, `messages.start` or `messages.end` ("Start date", "End date"),
 // as the web names each half's segments, with its date as its value, and says
-// "Invalid" first in its hint while invalid. `startName`, `endName`, `id` and
-// the `aria-*by` ids have no SwiftUI counterpart.
+// "Invalid" first in its hint while invalid. `name`, `startName`, `endName`,
+// `id` and the `aria-*by` ids have no SwiftUI counterpart.
 
 import PolymorphTokens
 import SwiftUI

@@ -44,8 +44,8 @@
 // language, and the dialog's pane is named "Choose a date range". Not
 // honoured: `messages.previousMonth` and `messages.nextMonth`,
 // because Material's range picker scrolls its months and has no month
-// buttons; `startName`, `endName`, `id`, `ariaRequired` and the `aria-*by`
-// ids, which have no Compose counterpart.
+// buttons; `name`, `startName`, `endName`, `id`, `ariaRequired` and the
+// `aria-*by` ids, which have no Compose counterpart.
 
 package dev.polymorph.ui
 

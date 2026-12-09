@@ -3539,8 +3539,11 @@ public struct PMDateRangePickerProps {
   public var disabled: Bool?
   public var invalid: Bool?
   public var id: String?
-  /// Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
-  /// cannot carry two values.
+  /// Posts the range as two values under this one name, the start and then the end, each in
+  /// ISO-8601 as DatePicker writes its date (`"2026-06-01"`). A range that is empty or half entered
+  /// posts nothing.
+  public var name: String?
+  /// Two hidden inputs serialize ISO-8601, as DatePicker does, each end under its own name.
   public var startName: String?
   public var endName: String?
   /// Same as DatePicker (`date-picker.md`, the conventions' sheet presentation). `'auto'` shows the
@@ -3572,6 +3575,7 @@ public struct PMDateRangePickerProps {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     startName: String? = nil,
     endName: String? = nil,
     presentation: PMDateRangePickerPresentation? = nil,
@@ -3595,6 +3599,7 @@ public struct PMDateRangePickerProps {
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
+    self.name = name
     self.startName = startName
     self.endName = endName
     self.presentation = presentation
@@ -3622,6 +3627,7 @@ public struct PMDateRangePickerProps {
     disabled: Bool? = nil,
     invalid: Bool? = nil,
     id: String? = nil,
+    name: String? = nil,
     startName: String? = nil,
     endName: String? = nil,
     presentation: PMDateRangePickerPresentation? = nil,
@@ -3645,6 +3651,7 @@ public struct PMDateRangePickerProps {
     self.disabled = disabled
     self.invalid = invalid
     self.id = id
+    self.name = name
     self.startName = startName
     self.endName = endName
     self.presentation = presentation

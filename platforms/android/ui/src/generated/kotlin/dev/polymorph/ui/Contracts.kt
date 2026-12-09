@@ -2471,9 +2471,12 @@ data class PMDateRangePickerProps(
     val invalid: Boolean? = null,
     val id: String? = null,
     /**
-     * Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
-     * cannot carry two values.
+     * Posts the range as two values under this one name, the start and then the end, each in
+     * ISO-8601 as DatePicker writes its date (`"2026-06-01"`). A range that is empty or half
+     * entered posts nothing.
      */
+    val name: String? = null,
+    /** Two hidden inputs serialize ISO-8601, as DatePicker does, each end under its own name. */
     val startName: String? = null,
     val endName: String? = null,
     /**
