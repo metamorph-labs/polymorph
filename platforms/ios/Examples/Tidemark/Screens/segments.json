@@ -1,0 +1,137 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SegmentsView",
+  "purpose": "Every segment, with what it is for and its share of all accounts as a Meter. A row opens its rules; its menu opens its accounts, starts a trend over it, or deletes it after a question.",
+  "platform": "ios",
+  "types": {
+    "./words": ["SegmentsWords"],
+    "./model": ["SegmentRow"],
+    "@polymorph/react-ui": ["EmptyStateProps"]
+  },
+  "inputs": [
+    { "name": "words", "type": "SegmentsWords", "doc": "The page's words." },
+    { "name": "onRetry", "type": "() => void", "doc": "Loads the page again after a failure." },
+    { "name": "onNew", "type": "() => void", "doc": "Presents the form for a new segment." },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "No segments yet, with the way to make one."
+    },
+    { "name": "rows", "type": "SegmentRow[]", "doc": "Every segment, in the order they were made." },
+    { "name": "onOpen", "type": "(segmentId: string) => void", "doc": "Presents the segment's rules." },
+    { "name": "deleteOpen", "type": "boolean" },
+    { "name": "onDeleteOpenChange", "type": "(open: boolean) => void" },
+    { "name": "deleteTitle", "type": "string", "doc": "Names the segment about to be deleted." },
+    {
+      "name": "deleteBody",
+      "type": "string",
+      "doc": "Whether saved reports use it, and what they count once it is gone."
+    },
+    { "name": "onDelete", "type": "() => void", "doc": "Deletes it, with Undo." }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": { "$": "words.title" },
+      "description": { "$": "words.description" },
+      "onRetry": { "$": "onRetry" },
+      "emptyState": { "$": "emptyState" },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "label": { "$": "words.new" },
+          "icon": "add",
+          "onClick": { "$": "onNew" }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": { "label": { "$": "words.table" } },
+        "children": [
+          {
+            "$each": "rows",
+            "as": "row",
+            "key": "id",
+            "element": {
+              "component": "Stack",
+              "props": { "gap": 0 },
+              "children": [
+                {
+                  "component": "List.Item",
+                  "props": {
+                    "title": { "$": "row.name" },
+                    "description": { "$": "row.detail" },
+                    "onSelect": { "$": "onOpen", "with": ["row.id"] },
+                    "trailing": {
+                      "component": "Menu",
+                      "props": {
+                        "items": { "$": "row.menu" },
+                        "align": "end",
+                        "trigger": {
+                          "component": "Button",
+                          "props": {
+                            "label": { "$": "row.menuLabel" },
+                            "icon": "overflow",
+                            "iconOnly": true,
+                            "variant": "ghost",
+                            "tone": "neutral",
+                            "size": "sm"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "component": "Stack",
+                  "props": { "px": 4, "py": 2 },
+                  "children": [
+                    {
+                      "$when": "row.matches",
+                      "cases": {
+                        "true": {
+                          "component": "Meter",
+                          "props": {
+                            "label": { "$": "row.shareLabel" },
+                            "value": { "$": "row.size" },
+                            "max": { "$": "row.total" },
+                            "valueText": { "$": "row.shareText" }
+                          }
+                        },
+                        "false": {
+                          "component": "Inline",
+                          "children": [
+                            {
+                              "component": "Badge",
+                              "props": { "tone": "warning", "icon": "warning" },
+                              "children": [{ "$": "words.nobody" }]
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": { "$": "deleteOpen" },
+          "onOpenChange": { "$": "onDeleteOpenChange" },
+          "tone": "danger",
+          "title": { "$": "deleteTitle" },
+          "description": { "$": "deleteBody" },
+          "confirmLabel": { "$": "words.deleteConfirm" },
+          "cancelLabel": { "$": "words.cancel" },
+          "onConfirm": { "$": "onDelete" }
+        }
+      }
+    ]
+  }
+}

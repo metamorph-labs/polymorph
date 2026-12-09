@@ -1,0 +1,39 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "GoneView",
+  "purpose": "What a sheet shows for a segment or an annotation that no longer exists: what happened, and the way back to the list.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["IconRole"]
+  },
+  "inputs": [
+    { "name": "title", "type": "string", "doc": "That the record is gone." },
+    { "name": "message", "type": "string", "doc": "Why, and what follows from it." },
+    { "name": "icon", "type": "IconRole", "doc": "The icon of the list it was in." },
+    { "name": "action", "type": "string", "doc": "Back to the list." },
+    { "name": "onClose", "type": "() => void", "doc": "Closes the sheet." }
+  ],
+  "root": {
+    "component": "DetailPage",
+    "props": { "title": { "$": "title" } },
+    "children": [
+      {
+        "component": "EmptyState",
+        "props": {
+          "icon": { "$": "icon" },
+          "title": { "$": "title" },
+          "description": { "$": "message" },
+          "action": {
+            "component": "Button",
+            "props": {
+              "label": { "$": "action" },
+              "variant": "soft",
+              "tone": "accent",
+              "onClick": { "$": "onClose" }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "DescribeReportView",
+  "purpose": "A saved report's details in a sheet: its name, the line about what it answers, its folder and its tags. A folder can be added here, inside the one chosen.",
+  "platform": "ios",
+  "types": {
+    "./details": ["DescribeReportWords"],
+    "@polymorph/react-ui": ["TreeItem"]
+  },
+  "inputs": [
+    { "name": "words", "type": "DescribeReportWords", "doc": "The sheet's words." },
+    { "name": "title", "type": "string", "doc": "What the sheet does." },
+    { "name": "submitLabel", "type": "string", "doc": "What saving says." },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Saves the details, or shows why the name cannot be saved. Return in the new folder's name adds the folder."
+    },
+    { "name": "onCancel", "type": "() => void", "doc": "Closes the sheet and saves nothing." },
+    { "name": "name", "type": "string" },
+    { "name": "onNameChange", "type": "(value: string) => void" },
+    {
+      "name": "nameError",
+      "type": "string | undefined",
+      "doc": "Why the name cannot be saved, once a save has been tried."
+    },
+    { "name": "about", "type": "string", "doc": "The line about what the report answers." },
+    { "name": "onAboutChange", "type": "(value: string) => void" },
+    { "name": "folders", "type": "TreeItem[]", "doc": "The folders as a tree, each level in name order." },
+    { "name": "folder", "type": "string | null", "doc": "The report's folder, or none." },
+    { "name": "folderName", "type": "string | undefined", "doc": "The chosen folder's path." },
+    { "name": "onFolderChange", "type": "(value: string | null) => void" },
+    {
+      "name": "adding",
+      "type": "boolean",
+      "doc": "Whether the new folder's name is being written."
+    },
+    { "name": "onStartFolder", "type": "() => void", "doc": "Opens the new folder's name." },
+    { "name": "newFolder", "type": "string", "doc": "The new folder's name as written." },
+    { "name": "onNewFolderChange", "type": "(value: string) => void" },
+    {
+      "name": "newFolderHelp",
+      "type": "string",
+      "doc": "Where the new folder goes: inside the one chosen, or at the top level."
+    },
+    { "name": "cannotAddFolder", "type": "boolean", "doc": "Whether the new folder has no name yet." },
+    {
+      "name": "onAddFolder",
+      "type": "() => void",
+      "doc": "Adds the folder and moves the report into it."
+    },
+    { "name": "onCancelFolder", "type": "() => void", "doc": "Closes the new folder's name." },
+    { "name": "tags", "type": "string[]" },
+    { "name": "onTagsChange", "type": "(value: string[]) => void" },
+    { "name": "removeTag", "type": "(tag: string) => string", "doc": "Names a tag's remove button." }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": { "$": "title" },
+      "description": { "$": "words.description" },
+      "onSubmit": { "$": "onSubmit" },
+      "leadingAction": {
+        "component": "Button",
+        "props": {
+          "variant": "ghost",
+          "tone": "neutral",
+          "label": { "$": "words.cancel" },
+          "onClick": { "$": "onCancel" }
+        }
+      },
+      "actions": {
+        "component": "Button",
+        "props": { "type": "submit", "icon": "confirm", "label": { "$": "submitLabel" } }
+      }
+    },
+    "children": [
+      {
+        "component": "Card",
+        "children": [
+          {
+            "component": "Stack",
+            "props": { "gap": 5 },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "id": "details-name",
+                  "label": { "$": "words.name" },
+                  "required": true,
+                  "error": { "$": "nameError" }
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "placeholder": { "$": "words.namePlaceholder" },
+                      "maxLength": 80,
+                      "value": { "$": "name" },
+                      "onChange": { "$": "onNameChange" }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": { "id": "details-about", "label": { "$": "words.about" } },
+                "children": [
+                  {
+                    "component": "Textarea",
+                    "props": {
+                      "rows": 2,
+                      "autosize": true,
+                      "placeholder": { "$": "words.aboutPlaceholder" },
+                      "maxLength": 200,
+                      "value": { "$": "about" },
+                      "onChange": { "$": "onAboutChange" }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "id": "details-folder",
+                  "label": { "$": "words.folder" },
+                  "labelEnd": {
+                    "$when": "adding",
+                    "cases": {
+                      "false": {
+                        "component": "Button",
+                        "props": {
+                          "variant": "ghost",
+                          "tone": "accent",
+                          "size": "sm",
+                          "icon": "add",
+                          "label": { "$": "words.newFolder" },
+                          "onClick": { "$": "onStartFolder" }
+                        }
+                      }
+                    }
+                  }
+                },
+                "children": [
+                  {
+                    "component": "TreeSelect",
+                    "props": {
+                      "label": { "$": "words.folder" },
+                      "emptyOption": { "$": "words.noFolder" },
+                      "items": { "$": "folders" },
+                      "value": { "$": "folder" },
+                      "valueLabel": { "$": "folderName" },
+                      "onChange": { "$": "onFolderChange" }
+                    }
+                  }
+                ]
+              },
+              {
+                "$when": "adding",
+                "cases": {
+                  "true": {
+                    "component": "Stack",
+                    "props": { "gap": 3 },
+                    "children": [
+                      {
+                        "component": "FormField",
+                        "props": {
+                          "id": "details-new-folder",
+                          "label": { "$": "words.newFolderName" },
+                          "description": { "$": "newFolderHelp" }
+                        },
+                        "children": [
+                          {
+                            "component": "Input",
+                            "props": {
+                              "maxLength": 40,
+                              "autoFocus": true,
+                              "value": { "$": "newFolder" },
+                              "onChange": { "$": "onNewFolderChange" }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Inline",
+                        "props": { "gap": 2, "justify": "end" },
+                        "children": [
+                          {
+                            "component": "Button",
+                            "props": {
+                              "variant": "ghost",
+                              "tone": "neutral",
+                              "size": "sm",
+                              "label": { "$": "words.cancel" },
+                              "onClick": { "$": "onCancelFolder" }
+                            }
+                          },
+                          {
+                            "component": "Button",
+                            "props": {
+                              "variant": "soft",
+                              "tone": "accent",
+                              "size": "sm",
+                              "icon": "folder",
+                              "label": { "$": "words.addFolder" },
+                              "disabled": { "$": "cannotAddFolder" },
+                              "onClick": { "$": "onAddFolder" }
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "id": "details-tags",
+                  "label": { "$": "words.tags" },
+                  "description": { "$": "words.tagsHelp" }
+                },
+                "children": [
+                  {
+                    "component": "TagInput",
+                    "props": {
+                      "max": 6,
+                      "value": { "$": "tags" },
+                      "onChange": { "$": "onTagsChange" },
+                      "removeLabel": { "$": "removeTag" }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

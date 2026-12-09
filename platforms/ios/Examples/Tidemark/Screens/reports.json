@@ -1,0 +1,204 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "LibraryView",
+  "purpose": "The library: every saved report, found by name, kind, folder or tag, newest change first, a page at a time. A row opens the report; its menu renames and moves it, duplicates it, pins it and deletes it.",
+  "platform": "ios",
+  "types": {
+    "./library": ["LibraryWords", "LibraryRow"],
+    "@polymorph/react-ui": [
+      "DataTableColumn",
+      "DataTableSort",
+      "EmptyStateProps",
+      "FilterBarMessages",
+      "FilterResultCount",
+      "MultiSelectOption",
+      "SelectOption",
+      "SelectOptionGroup",
+      "TreeItem"
+    ]
+  },
+  "inputs": [
+    { "name": "words", "type": "LibraryWords", "doc": "The page's words." },
+    { "name": "onRetry", "type": "() => void", "doc": "Loads the library again after a failure." },
+    { "name": "onNew", "type": "() => void", "doc": "Asks which kind of report to start." },
+    { "name": "query", "type": "string" },
+    { "name": "onQueryChange", "type": "(value: string) => void" },
+    { "name": "kindOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "kind", "type": "string | null", "doc": "The kind kept, or every kind." },
+    { "name": "onKindChange", "type": "(value: string | null) => void" },
+    { "name": "folders", "type": "TreeItem[]", "doc": "The folders as a tree, each level in name order." },
+    {
+      "name": "folder",
+      "type": "string | null",
+      "doc": "The folder kept, with the folders inside it, or every folder."
+    },
+    { "name": "folderName", "type": "string | undefined", "doc": "The chosen folder's path." },
+    { "name": "onFolderChange", "type": "(value: string | null) => void" },
+    { "name": "tagOptions", "type": "MultiSelectOption[]", "doc": "Every tag a report wears." },
+    { "name": "tags", "type": "string[]", "doc": "The tags a report must all wear to be kept." },
+    { "name": "onTagsChange", "type": "(value: string[]) => void" },
+    { "name": "pinnedOnly", "type": "boolean" },
+    { "name": "onPinnedOnlyChange", "type": "(value: boolean) => void" },
+    { "name": "isFiltered", "type": "boolean" },
+    {
+      "name": "onClear",
+      "type": "() => void",
+      "doc": "Clears the search and every filter, and goes back to the first page."
+    },
+    { "name": "resultCount", "type": "FilterResultCount" },
+    { "name": "filterMessages", "type": "FilterBarMessages" },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "No report yet, with the way to start one, or none that the filters keep, with the way to clear them."
+    },
+    { "name": "rows", "type": "LibraryRow[]", "doc": "The page of reports shown, in order." },
+    {
+      "name": "columns",
+      "type": "DataTableColumn<LibraryRow>[]",
+      "doc": "The name with what it answers, the kind, the folder, the tags, when it changed, and the row's menu."
+    },
+    { "name": "getRowId", "type": "(row: LibraryRow) => string" },
+    { "name": "getRowName", "type": "(row: LibraryRow) => string" },
+    { "name": "onRowClick", "type": "(row: LibraryRow) => void", "doc": "Opens the report." },
+    { "name": "sort", "type": "DataTableSort" },
+    { "name": "onSortChange", "type": "(sort: DataTableSort) => void" },
+    { "name": "paged", "type": "boolean", "doc": "Whether the reports kept fill more than one page." },
+    { "name": "page", "type": "number" },
+    { "name": "pageCount", "type": "number" },
+    { "name": "onPageChange", "type": "(page: number) => void" },
+    { "name": "deleting", "type": "boolean", "doc": "Whether the delete confirmation is open." },
+    { "name": "onDeletingChange", "type": "(open: boolean) => void" },
+    { "name": "deleteTitle", "type": "string", "doc": "Names the report the confirmation deletes." },
+    {
+      "name": "onDelete",
+      "type": "() => void",
+      "doc": "Deletes the report, unpins it, and offers Undo."
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": { "$": "words.title" },
+      "description": { "$": "words.description" },
+      "onRetry": { "$": "onRetry" },
+      "emptyState": { "$": "emptyState" },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "icon": "add",
+          "label": { "$": "words.new" },
+          "onClick": { "$": "onNew" }
+        }
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "fold": "narrow",
+          "isFiltered": { "$": "isFiltered" },
+          "onClear": { "$": "onClear" },
+          "resultCount": { "$": "resultCount" },
+          "messages": { "$": "filterMessages" },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "size": "sm",
+              "aria-label": { "$": "words.search" },
+              "placeholder": { "$": "words.searchPlaceholder" },
+              "value": { "$": "query" },
+              "onChange": { "$": "onQueryChange" }
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "size": "sm",
+              "aria-label": { "$": "words.kind" },
+              "emptyOption": { "$": "words.anyKind" },
+              "options": { "$": "kindOptions" },
+              "value": { "$": "kind" },
+              "onChange": { "$": "onKindChange" }
+            }
+          },
+          {
+            "component": "TreeSelect",
+            "props": {
+              "size": "sm",
+              "label": { "$": "words.folderLabel" },
+              "aria-label": { "$": "words.folder" },
+              "emptyOption": { "$": "words.anyFolder" },
+              "items": { "$": "folders" },
+              "value": { "$": "folder" },
+              "valueLabel": { "$": "folderName" },
+              "onChange": { "$": "onFolderChange" }
+            }
+          },
+          {
+            "component": "MultiSelect",
+            "props": {
+              "size": "sm",
+              "aria-label": { "$": "words.tags" },
+              "placeholder": { "$": "words.anyTag" },
+              "options": { "$": "tagOptions" },
+              "value": { "$": "tags" },
+              "onChange": { "$": "onTagsChange" }
+            }
+          },
+          {
+            "component": "Switch",
+            "props": {
+              "label": { "$": "words.pinnedOnly" },
+              "checked": { "$": "pinnedOnly" },
+              "onCheckedChange": { "$": "onPinnedOnlyChange" }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "DataTable",
+        "props": {
+          "label": { "$": "words.table" },
+          "columns": { "$": "columns" },
+          "data": { "$": "rows" },
+          "getRowId": { "$": "getRowId" },
+          "getRowName": { "$": "getRowName" },
+          "onRowClick": { "$": "onRowClick" },
+          "sort": { "$": "sort" },
+          "onSortChange": { "$": "onSortChange" },
+          "emptyState": null,
+          "pagination": {
+            "$when": "paged",
+            "cases": {
+              "true": {
+                "component": "Pagination",
+                "props": {
+                  "label": { "$": "words.pages" },
+                  "page": { "$": "page" },
+                  "pageCount": { "$": "pageCount" },
+                  "onPageChange": { "$": "onPageChange" }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": { "$": "deleting" },
+          "onOpenChange": { "$": "onDeletingChange" },
+          "tone": "danger",
+          "title": { "$": "deleteTitle" },
+          "description": { "$": "words.deleteBody" },
+          "confirmLabel": { "$": "words.deleteConfirm" },
+          "cancelLabel": { "$": "words.cancel" },
+          "onConfirm": { "$": "onDelete" }
+        }
+      }
+    ]
+  }
+}
