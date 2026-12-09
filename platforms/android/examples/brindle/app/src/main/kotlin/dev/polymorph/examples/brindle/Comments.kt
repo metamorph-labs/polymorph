@@ -30,16 +30,11 @@ import dev.polymorph.ui.PMDrawerSide
 import dev.polymorph.ui.PMEmptyState
 import dev.polymorph.ui.PMEmptyStateHeadingLevel
 import dev.polymorph.ui.PMFormField
-import dev.polymorph.ui.PMIcon
 import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMInline
 import dev.polymorph.ui.PMInlineAlign
 import dev.polymorph.ui.PMInlineJustify
 import dev.polymorph.ui.PMLink
-import dev.polymorph.ui.PMMenu
-import dev.polymorph.ui.PMMenuEntry
-import dev.polymorph.ui.PMMenuItemEntry
-import dev.polymorph.ui.PMMenuItemEntryTone
 import dev.polymorph.ui.PMRichTextContent
 import dev.polymorph.ui.PMRichTextContentSize
 import dev.polymorph.ui.PMSelect
@@ -90,12 +85,12 @@ fun CommentsDrawer(app: Brindle, page: Page, open: Boolean, onOpenChange: (Boole
                 PMEmptyState(title = Words.Comments.EMPTY_TITLE, description = Words.Comments.EMPTY_BODY, icon = PMIconRole.Comment, headingLevel = PMEmptyStateHeadingLevel.HeadingLevel3)
             }
             ordered.forEach { thread ->
-                ThreadCard(app, state, page, thread, lost = thread.id !in anchors, active = thread.id == active, onEdit = { editing = it }, onActive = onActive)
+                ThreadCard(app, state, page, thread, lost = thread.id !in anchors, onEdit = { editing = it }, onActive = onActive)
             }
             if (resolved.isNotEmpty() && state.prefs.showResolved) {
                 PMCollapsible(label = Words.Comments.showResolved(resolved.size)) {
                     PMStack(gap = PMSpaceStep.S4) {
-                        resolved.forEach { thread -> ThreadCard(app, state, page, thread, lost = false, active = false, onEdit = { editing = it }, onActive = onActive) }
+                        resolved.forEach { thread -> ThreadCard(app, state, page, thread, lost = false, onEdit = { editing = it }, onActive = onActive) }
                     }
                 }
             }
@@ -118,7 +113,7 @@ private fun NewThread(app: Brindle, page: Page, onDone: (String?) -> Unit) {
                 PMSelect(
                     options = sentences.map { option(it, it) },
                     value = quote,
-                    placeholder = Words.Comments.ON,
+                    placeholder = Words.Comments.ON_PLACEHOLDER,
                     onChange = {
                         quote = it
                         quoteError = null
@@ -158,7 +153,7 @@ private fun NewThread(app: Brindle, page: Page, onDone: (String?) -> Unit) {
 }
 
 @Composable
-private fun ThreadCard(app: Brindle, state: WikiState, page: Page, thread: Thread, lost: Boolean, active: Boolean, onEdit: (String) -> Unit, onActive: (String?) -> Unit) {
+private fun ThreadCard(app: Brindle, state: WikiState, page: Page, thread: Thread, lost: Boolean, onEdit: (String) -> Unit, onActive: (String?) -> Unit) {
     var replying by rememberSaveable(thread.id) { mutableStateOf(false) }
     var reply by rememberSaveable(thread.id) { mutableStateOf("") }
     var replyError by rememberSaveable(thread.id) { mutableStateOf<String?>(null) }
@@ -173,18 +168,13 @@ private fun ThreadCard(app: Brindle, state: WikiState, page: Page, thread: Threa
             edited = comment.edited,
             actions = if (comment.by == state.me) {
                 {
-                    PMMenu(
-                        trigger = { PMButton(label = Words.Comments.actions(name), icon = PMIconRole.Overflow, iconOnly = true, appearance = PMButtonAppearance.GhostNeutral, size = PMControlSize.Sm) },
-                        items = listOf(
-                            PMMenuEntry.Item(PMMenuItemEntry(label = Words.Comments.EDIT, icon = PMIconRole.Edit, onSelect = { onEdit("${thread.id}/${comment.id}") })),
-                            PMMenuEntry.Item(
-                                PMMenuItemEntry(label = Words.Comments.DELETE, icon = PMIconRole.Delete, tone = PMMenuItemEntryTone.Danger, onSelect = {
-                                    app.wiki.deleteComment(thread.id, comment.id, Words.Comments.DELETED)
-                                    app.changed(Words.Comments.DELETED)
-                                }),
-                            ),
-                        ),
-                    )
+                    PMButton(label = Words.Comments.EDIT, icon = PMIconRole.Edit, appearance = PMButtonAppearance.GhostNeutral, size = PMControlSize.Sm, onClick = {
+                        onEdit("${thread.id}/${comment.id}")
+                    })
+                    PMButton(label = Words.Comments.DELETE, icon = PMIconRole.Delete, appearance = PMButtonAppearance.GhostNeutral, size = PMControlSize.Sm, onClick = {
+                        app.wiki.deleteComment(thread.id, comment.id, Words.Comments.DELETED)
+                        app.changed(Words.Comments.DELETED)
+                    })
                 }
             } else {
                 null
@@ -202,10 +192,7 @@ private fun ThreadCard(app: Brindle, state: WikiState, page: Page, thread: Threa
 
     PMCard {
         PMStack(gap = PMSpaceStep.S3) {
-            PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center, wrap = true) {
-                PMIcon(name = PMIconRole.Quote)
-                PMText(size = PMTextSize.Sm, tone = PMTextTone.Secondary, lines = 3.0) { Text("“${thread.quote}”") }
-            }
+            PMText(size = PMTextSize.Sm, tone = PMTextTone.Secondary, lines = 3.0) { Text(Words.Comments.quote(thread.quote)) }
             if (lost) PMText(size = PMTextSize.Sm, tone = PMTextTone.Secondary) { Text(Words.Comments.LOST) }
             if (!thread.open) PMBadge(children = Words.Comments.resolvedBy(state.nameOf(thread.resolvedBy)), tone = PMBadgeTone.Success, icon = PMIconRole.Success)
             PMCommentThread(label = Words.Comments.threadLabel(thread.quote), messages = PMCommentThreadMessages(edited = Words.Comments.EDITED, replies = Words.Comments.REPLIES)) {

@@ -385,7 +385,7 @@ fun PeopleRoute(app: Brindle) {
             teamOptions = listOf(option(ANY, Words.People.ANY_TEAM)) + state.people.map { it.team }.distinct().sorted().map { option(it, it) },
             people = shown.map { person ->
                 val wrote = state.pages.count { page -> page.live && page.versions.any { it.by == person.id } }
-                PersonRow(id = person.id, name = person.name, detail = "${person.role} · ${person.team}", meta = Words.People.wrote(wrote))
+                PersonRow(id = person.id, name = person.name, detail = Words.People.about(person.role, person.team), meta = Words.People.wrote(wrote))
             },
         ),
         actions = object : PeopleActions {

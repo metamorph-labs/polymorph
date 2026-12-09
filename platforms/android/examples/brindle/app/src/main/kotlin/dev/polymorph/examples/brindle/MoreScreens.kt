@@ -29,8 +29,6 @@ import dev.polymorph.ui.PMDetailPage
 import dev.polymorph.ui.PMEmptyState
 import dev.polymorph.ui.PMEmptyStateHeadingLevel
 import dev.polymorph.ui.PMEmptyStateProps
-import dev.polymorph.ui.PMGrid
-import dev.polymorph.ui.PMGridColumns
 import dev.polymorph.ui.PMHeading
 import dev.polymorph.ui.PMHeadingLevel
 import dev.polymorph.ui.PMIconRole
@@ -45,7 +43,6 @@ import dev.polymorph.ui.PMMenuItemEntry
 import dev.polymorph.ui.PMMenuItemEntryTone
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
-import dev.polymorph.ui.PMStat
 import dev.polymorph.ui.PMTabDescriptor
 import dev.polymorph.ui.PMTable
 import dev.polymorph.ui.PMTableBody
@@ -157,7 +154,7 @@ fun PersonRoute(app: Brindle, personId: String) {
         media = { PMAvatar(name = person.name, size = PMControlSize.Lg) },
         meta = {
             PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center, wrap = true) {
-                PMText(tone = PMTextTone.Secondary) { Text("${person.role} · ${person.team}") }
+                PMText(tone = PMTextTone.Secondary) { Text(Words.People.about(person.role, person.team)) }
                 if (person.id == state.me) PMBadge(children = Words.People.YOU, tone = PMBadgeTone.Accent)
             }
         },
@@ -188,13 +185,11 @@ fun PersonRoute(app: Brindle, personId: String) {
                     PMDescriptionListItem(Words.People.TEAM_FACT) { Text(person.team) },
                     PMDescriptionListItem(Words.People.PLACE) { Text(person.place) },
                     PMDescriptionListItem(Words.People.JOINED) { Text(Words.day(person.joined)) },
+                    PMDescriptionListItem(Words.People.STAT_PAGES) { Text(Words.count(wrote.size)) },
+                    PMDescriptionListItem(Words.People.STAT_EDITS) { Text(Words.count(versions)) },
+                    PMDescriptionListItem(Words.People.STAT_COMMENTS) { Text(Words.count(comments)) },
                 ),
             )
-            PMGrid(columns = PMGridColumns.Columns3, gap = PMSpaceStep.S4) {
-                PMStat(label = Words.People.STAT_PAGES, value = Words.count(wrote.size), numeric = true)
-                PMStat(label = Words.People.STAT_EDITS, value = Words.count(versions), numeric = true)
-                PMStat(label = Words.People.STAT_COMMENTS, value = Words.count(comments), numeric = true)
-            }
             PMTabs(
                 tabs = listOf(
                     PMTabDescriptor(value = PersonTab.Pages.name, label = Words.People.PAGES_TAB, count = wrote.size.toDouble()),

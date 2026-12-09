@@ -104,7 +104,7 @@ fun EditRoute(app: Brindle, pageId: String?) {
 
     val where = if (page == null) {
         val space = state.space(saved?.spaceId)?.name ?: ""
-        state.page(saved?.parentId)?.title?.let { "“$it”, $space" } ?: space
+        state.page(saved?.parentId)?.title?.let { Words.Edit.under(it, space) } ?: space
     } else {
         ""
     }
@@ -273,7 +273,7 @@ private fun Sources(sources: List<Source>, onRemove: (Source) -> Unit, onAdd: ()
             PMList(label = Words.Edit.SOURCES) {
                 sources.forEachIndexed { index, source ->
                     PMListItem(
-                        title = "[${index + 1}] ${source.title}",
+                        title = Words.Edit.sourceRow(index + 1, source.title),
                         description = source.origin,
                         trailing = {
                             PMButton(label = Words.Edit.sourceRemove(source.title), icon = PMIconRole.Delete, iconOnly = true, appearance = PMButtonAppearance.GhostNeutral, onClick = { onRemove(source) })

@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import kotlinx.coroutines.launch
@@ -78,6 +79,8 @@ import dev.polymorph.ui.PMText
 import dev.polymorph.ui.PMTextSize
 import dev.polymorph.ui.PMTextTone
 import dev.polymorph.ui.PMTreeSelect
+
+private const val TALLER_THAN_A_SCREEN = 100_000f
 
 /* The page ------------------------------------------------------------------ */
 
@@ -388,7 +391,8 @@ fun PageBody(
                 when {
                     uri.startsWith("#") -> {
                         val requester = requesters[uri.removePrefix("#")] ?: throw IllegalArgumentException(uri)
-                        scope.launch { requester.bringIntoView() }
+                        // A rect taller than any screen brings the heading to the top, not just into view.
+                        scope.launch { requester.bringIntoView(Rect(0f, 0f, 1f, TALLER_THAN_A_SCREEN)) }
                     }
                     uri.startsWith("/") -> app.follow(uri)
                     else -> outer.openUri(uri)
@@ -400,7 +404,7 @@ fun PageBody(
     CompositionLocalProvider(LocalUriHandler provides handler) {
         PMStack(gap = PMSpaceStep.S5) {
             if (contents && outline.size >= 3) {
-                PMCollapsible(label = Words.Page.CONTENTS) {
+                PMCollapsible(label = Words.Page.CONTENTS_OPEN) {
                     PMTableOfContents(
                         label = Words.Page.CONTENTS,
                         items = outline.map {
@@ -495,7 +499,7 @@ fun MovePage(app: Brindle, pageId: String?, onDone: () -> Unit) {
                 PMButton(label = Words.Move.CANCEL, appearance = PMButtonAppearance.OutlineNeutral, onClick = onDone)
                 PMButton(label = Words.Move.CONFIRM, appearance = PMButtonAppearance.SolidAccent, disabled = same, onClick = {
                     if (page == null) return@PMButton
-                    val where = state.page(parent)?.title?.let { "“$it”" } ?: (state.space(space)?.name ?: "")
+                    val where = state.page(parent)?.title?.let(Words.Move::page) ?: (state.space(space)?.name ?: "")
                     val label = Words.Move.done(page.title, where)
                     app.wiki.move(page.id, space, parent, label)
                     onDone()

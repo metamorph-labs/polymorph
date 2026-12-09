@@ -1,5 +1,6 @@
-// The pairings Settings offers: the seven systems the web app offers, each with
-// its own palette, desktop with azure first and the default.
+// The pairings Settings offers: every pairing the tokens ship, each system with
+// its own palette, desktop with azure first and the default. The web offers a
+// system and a palette as two choices; a phone offers the pairings whole.
 
 package dev.polymorph.examples.brindle
 
@@ -20,11 +21,7 @@ object Pairings {
     private fun label(theme: PMTheme): String =
         "${theme.pairing.system.replaceFirstChar(Char::uppercase)}, ${theme.pairing.palette}"
 
-    private val offered = listOf("desktop", "plain", "pebble", "pastel", "press", "dew", "terminal")
-
-    val options: List<PMSelectOptionEntry> = offered.mapNotNull { system ->
-        PMThemes.catalogue.firstOrNull { it.pairing.system == system }
-    }.map {
+    val options: List<PMSelectOptionEntry> = PMThemes.catalogue.sortedBy { if (it == PMThemes.desktop_azure) 0 else 1 }.map {
         PMSelectOptionEntry.Option(PMSelectOption(value = id(it), label = label(it)))
     }
 }

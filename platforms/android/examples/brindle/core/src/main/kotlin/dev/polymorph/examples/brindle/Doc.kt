@@ -71,7 +71,8 @@ object Doc {
     /** A block's words, on one line. */
     fun blockText(block: JsonObject): String = when (block.type()) {
         "paragraph", "heading" -> inlineText(block.list("content"))
-        "codeBlock" -> block.str("text") ?: ""
+        // A table's cells read as words, without the bars that separate them.
+        "codeBlock" -> (block.str("text") ?: "").let { if (block.str("language") == "table") it.replace(Regex("\\s*\\|\\s*"), " ").trim() else it }
         "blockquote" -> block.list("content").joinToString(" ") { blockText(it) }
         "list" -> block.list("items").joinToString(" ") { item -> item.list("content").joinToString(" ") { blockText(it) } }
         else -> ""
