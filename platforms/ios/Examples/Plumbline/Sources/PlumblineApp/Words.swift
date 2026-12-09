@@ -501,7 +501,7 @@ enum Words {
     static let repsLabel = "Each rep’s forecast against quota"
     static let rep = "Rep"
     static let quota = "Quota"
-    static let attainment = "Commit against quota"
+    static let attainment = "Commit share"
     static func repLine(_ commit: String, _ quota: String) -> String { "\(commit) committed of \(quota)" }
     static func attainmentLabel(_ name: String) -> String { "\(name), commit against quota" }
 

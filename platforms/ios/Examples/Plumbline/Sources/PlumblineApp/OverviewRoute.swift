@@ -198,7 +198,7 @@ struct OverviewRoute: View {
       attention: needs.prefix(Self.attentionShown).map { item in
         AttentionRow(
           id: item.deal.id, title: item.deal.name,
-          description: "\(Words.Overview.badge(item.reason)) · \(Words.Overview.reason(item.reason, item.days))",
+          description: Words.Overview.reason(item.reason, item.days),
           meta: Format.short(item.deal.value))
       },
       attentionAll: Words.Overview.attentionAll(needs.count),
