@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalDensity
@@ -234,7 +235,11 @@ class ChartBehaviourTest {
         val email = onNode(hasContentDescription("Email: Tickets 214")).fetchSemanticsNode().boundsInRoot
         val social = onNode(hasContentDescription("Social: Tickets 18")).fetchSemanticsNode().boundsInRoot
         assertTrue(email.left < social.left, "the bands run left to right")
-        assertTrue(email.height > email.width, "a vertical band's node is the plot's height")
+        // A band's node spans the plot's height whatever its bar's value: Email's tall bar and
+        // Social's short one have nodes of one height, more than half the plot's.
+        val plot = onNode(plot("Tickets by channel")).fetchSemanticsNode().boundsInRoot
+        assertEquals(email.height, social.height, "a vertical band's node is its bar's height")
+        assertTrue(email.height > plot.height / 2, "a vertical band's node is not the plot's height: $email in $plot")
     }
 
     /**
@@ -636,5 +641,38 @@ class ChartBehaviourTest {
         plot.performKeyInput { pressKey(Key.DirectionRight) }
         plot.performKeyInput { pressKey(Key.DirectionDown) }
         assertEquals("PM, Tue: ${PMSpecDefault.chartGridMessages.noData}", spoken("Volume"))
+    }
+
+    /**
+     * A small BarChart draws its top y label inside its own bounds: the plot starts half a line
+     * down, so a label centred on the top tick is whole, where it used to reach above the frame
+     * and be cut by a parent that clips. The chart draws the same with and without a clip.
+     */
+    @Test
+    fun aSmallChartsTopValueLabelIsInsideItsFrame() {
+        val drawn = { clip: Boolean ->
+            val scene = androidx.compose.ui.ImageComposeScene(Harness.px(Harness.WIDTH), Harness.px(240), Density(Harness.SCALE)) {
+                Harness.Scene(Harness.passes.first()) {
+                    Column {
+                        Spacer(Modifier.height(40.dp))
+                        Box(if (clip) Modifier.clipToBounds() else Modifier) {
+                            PMBarChart(
+                                data = channels,
+                                label = "Tickets by channel",
+                                series = listOf(PMChartSeries(key = "tickets", label = "Tickets")),
+                                size = PMControlSize.Sm,
+                                x = PMChartXAxis(key = "channel"),
+                            )
+                        }
+                    }
+                }
+            }
+            try {
+                org.jetbrains.skia.Bitmap.makeFromImage(Harness.settle(scene)).readPixels()!!
+            } finally {
+                scene.close()
+            }
+        }
+        assertTrue(drawn(true).contentEquals(drawn(false)), "the chart draws outside its bounds")
     }
 }
