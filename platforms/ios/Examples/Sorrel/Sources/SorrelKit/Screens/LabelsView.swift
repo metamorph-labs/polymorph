@@ -18,6 +18,8 @@ struct LabelsModel {
 struct LabelsActions {
   let onOpen: @MainActor (String) -> Void
   let onAdd: @MainActor () -> Void
+  /// Loads the screen again after it failed.
+  let onRetry: @MainActor () -> Void
 }
 
 /// Every label, with how many conversations carry it; a label opens to be renamed, recoloured or
@@ -31,6 +33,7 @@ struct LabelsView: View {
     PMListPage(
       props: .init(
         loadStatus: model.loadStatus,
+        onRetry: actions.onRetry,
         title: model.words.title,
         emptyState: model.emptyState,
         description: model.words.description,
@@ -74,6 +77,7 @@ extension LabelsActions {
   /// action that answers returns the empty value of its result.
   @MainActor static let inert: Self = Self(
     onOpen: { _ in },
-    onAdd: {}
+    onAdd: {},
+    onRetry: {}
   )
 }

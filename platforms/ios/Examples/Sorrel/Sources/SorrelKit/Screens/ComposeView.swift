@@ -57,6 +57,8 @@ struct ComposeActions {
   let onDiscardingChange: @MainActor (Bool) -> Void
   let onDiscard: @MainActor () -> Void
   let onConfirmDiscard: @MainActor () -> Void
+  /// Loads the screen again after it failed.
+  let onRetry: @MainActor () -> Void
 }
 
 /// Writing a message, as a sheet: the address it goes from, the people it goes to, the subject, the
@@ -70,6 +72,7 @@ struct ComposeView: View {
     PMFormPage(
       props: .init(
         loadStatus: model.loadStatus,
+        onRetry: actions.onRetry,
         title: model.title,
         actions: AnyView(
           PMInline(
@@ -297,6 +300,7 @@ extension ComposeActions {
     onClose: {},
     onDiscardingChange: { _ in },
     onDiscard: {},
-    onConfirmDiscard: {}
+    onConfirmDiscard: {},
+    onRetry: {}
   )
 }

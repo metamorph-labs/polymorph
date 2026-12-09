@@ -27,6 +27,8 @@ struct RepliesActions {
   let onAwayChange: @MainActor (Bool) -> Void
   let onDatesChange: @MainActor (PMDateRange?) -> Void
   let onEditReply: @MainActor () -> Void
+  /// Loads the screen again after it failed.
+  let onRetry: @MainActor () -> Void
 }
 
 /// What Sorrel adds to mail the person sends: a signature for each address, and the out-of-office
@@ -40,6 +42,7 @@ struct RepliesView: View {
     PMSettingsPage(
       props: .init(
         loadStatus: model.loadStatus,
+        onRetry: actions.onRetry,
         title: model.words.title,
         description: model.words.description,
         children: AnyView(
@@ -155,6 +158,7 @@ extension RepliesActions {
     onEditPersonal: {},
     onAwayChange: { _ in },
     onDatesChange: { _ in },
-    onEditReply: {}
+    onEditReply: {},
+    onRetry: {}
   )
 }

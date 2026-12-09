@@ -29,6 +29,8 @@ struct ContactsActions {
   let onCompanyChange: @MainActor (String?) -> Void
   let onOpen: @MainActor (String) -> Void
   let onAdd: @MainActor () -> Void
+  /// Loads the screen again after it failed.
+  let onRetry: @MainActor () -> Void
 }
 
 /// The people the person writes to, by name, found by a name or a company and narrowed to
@@ -42,6 +44,7 @@ struct ContactsView: View {
     PMListPage(
       props: .init(
         loadStatus: model.loadStatus,
+        onRetry: actions.onRetry,
         title: model.words.title,
         emptyState: model.emptyState,
         description: model.description,
@@ -143,6 +146,7 @@ extension ContactsActions {
     onShowChange: { _ in },
     onCompanyChange: { _ in },
     onOpen: { _ in },
-    onAdd: {}
+    onAdd: {},
+    onRetry: {}
   )
 }

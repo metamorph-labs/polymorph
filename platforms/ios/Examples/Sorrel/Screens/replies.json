@@ -57,6 +57,11 @@
     {
       "name": "onEditReply",
       "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the screen again after it failed."
     }
   ],
   "root": {
@@ -67,6 +72,9 @@
       },
       "description": {
         "$": "words.description"
+      },
+      "onRetry": {
+        "$": "onRetry"
       }
     },
     "children": [

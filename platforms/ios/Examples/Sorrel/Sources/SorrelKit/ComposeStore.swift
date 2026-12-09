@@ -94,7 +94,8 @@ struct ComposeRoute: View {
       froms: AccountId.allCases.compactMap { id in
         persona.map {
           let account = $0.account(id)
-          return .option(PMSelectOption(value: id.rawValue, label: "\(account.label) · \(account.email)"))
+          return .option(
+            PMSelectOption(value: id.rawValue, label: "\(account.label) · \(account.email)"))
         }
       },
       people: people + strangers,
@@ -155,7 +156,7 @@ struct ComposeRoute: View {
         store.discard(id)
         app.router.sheet = nil
         app.announce(words.discarded, seconds: 3)
-      })
+      }, onRetry: { app.retry() })
   }
 
   private func send(_ draft: Draft, at: Date?) {

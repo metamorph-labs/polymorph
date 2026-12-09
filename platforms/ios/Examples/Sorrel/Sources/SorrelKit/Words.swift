@@ -160,7 +160,6 @@ public struct MailWords: Sendable {
   public let snooze = "Snooze"
   public let unsnooze = "End snooze"
   public let label = "Label"
-  public let moveTo = "Move to"
   public let moreActions = "More"
   public let reply = "Reply"
   public let replyAll = "Reply to all"

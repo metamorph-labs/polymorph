@@ -51,7 +51,9 @@ struct LabelsRoute: View {
           action: AnyView(
             PMButton(
               label: words.add, appearance: .softAccent, icon: .add, onClick: { editing = "" })))),
-      actions: LabelsActions(onOpen: { editing = $0 }, onAdd: { editing = "" }))
+      actions: LabelsActions(
+        onOpen: { editing = $0 }, onAdd: { editing = "" }, onRetry: { app.retry() })
+    )
     .task { store.load() }
     .background {
       LabelDialog(
@@ -60,7 +62,8 @@ struct LabelsRoute: View {
         onDelete: { label in
           editing = nil
           deleting = label
-        })
+        }
+      )
       .id(editing ?? "closed")
     }
     .background {
@@ -212,7 +215,8 @@ struct FiltersRoute: View {
                 app.announce(words.undone, seconds: 2.5)
               }, seconds: 8)
           }
-        }))
+        }, onRetry: { app.retry() })
+    )
     .task { store.load() }
     .background {
       FilterDialog(
@@ -221,7 +225,8 @@ struct FiltersRoute: View {
         onDelete: { filter in
           editing = nil
           deleting = filter
-        })
+        }
+      )
       .id(editing ?? "closed")
     }
     .background {
@@ -276,7 +281,8 @@ struct FilterDialog: View {
         labelId: store.labels.first?.id, enabled: true)
     let nameError = tried && current.name.trimmingCharacters(in: .whitespaces).isEmpty
     let textError = tried && current.contains.trimmingCharacters(in: .whitespaces).isEmpty
-    let labelError = tried && current.action == .label && current.labelId.flatMap(store.label) == nil
+    let labelError =
+      tried && current.action == .label && current.labelId.flatMap(store.label) == nil
     let edit = { (change: (inout MailFilter) -> Void) in
       var next = current
       change(&next)
@@ -408,7 +414,8 @@ struct RepliesRoute: View {
         away: away.on,
         awayLine: away.on
           ? words.awayOn(clock.longDay(away.start), clock.longDay(away.end)) : words.awayOff,
-        dates: PMDateRange(start: clock.calendarDate(away.start), end: clock.calendarDate(away.end)),
+        dates: PMDateRange(
+          start: clock.calendarDate(away.start), end: clock.calendarDate(away.end)),
         replyLine: away.subject),
       actions: RepliesActions(
         onEditWork: { signature = .work },
@@ -428,7 +435,8 @@ struct RepliesRoute: View {
           }
           app.announce(words.datesChanged(clock.longDay(start), clock.longDay(end)), seconds: 3)
         },
-        onEditReply: { reply = true }))
+        onEditReply: { reply = true }, onRetry: { app.retry() })
+    )
     .task { store.load() }
     .background {
       SignatureDialog(account: signature, onClose: { signature = nil })

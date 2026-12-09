@@ -105,6 +105,6 @@ struct SettingsRoute: View {
       onConfirmSignOut: {
         signingOut = false
         app.signOut()
-      })
+      }, onRetry: { app.retry() })
   }
 }

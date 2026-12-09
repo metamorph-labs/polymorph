@@ -131,6 +131,6 @@ struct SearchRoute: View {
         store.searched(app.search.query)
         app.router.open(.thread(id))
       },
-      onMore: { app.search.windows += 1 })
+      onMore: { app.search.windows += 1 }, onRetry: { app.retry() })
   }
 }

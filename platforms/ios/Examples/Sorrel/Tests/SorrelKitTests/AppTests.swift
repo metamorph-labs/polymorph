@@ -22,6 +22,27 @@ final class AppTests: XCTestCase {
     XCTAssertEqual(router.stack(.mail), [], "the system's Back to the first screen pops them all")
   }
 
+  func testARowsMenuNamesEachPlaceOnce() throws {
+    let store = MailStore(file: Fixture.file, clock: Fixture.clock, storage: nil, pace: .none)
+    store.signIn("maya")
+    let app = AppModel(store: store)
+    let words = app.words.mail
+    func labels(_ place: Place) throws -> [String] {
+      let held = try XCTUnwrap(store.conversations.first { $0.place == place })
+      return app.triageEntries([held]).compactMap {
+        if case .item(let item) = $0 { return item.label }
+        return nil
+      }
+    }
+    let inInbox = try labels(.inbox)
+    XCTAssertEqual(inInbox.filter { $0 == words.archive }.count, 1)
+    XCTAssertFalse(inInbox.contains(words.toInbox))
+    let inTrash = try labels(.trash)
+    XCTAssertTrue(inTrash.contains(words.toInbox))
+    XCTAssertTrue(inTrash.contains(words.archive))
+    XCTAssertTrue(inTrash.contains(words.forever))
+  }
+
   func testALaunchOpensANamedScreenSignedIn() {
     let store = MailStore(file: Fixture.file, clock: Fixture.clock, storage: nil, pace: .none)
     let app = AppModel(store: store)

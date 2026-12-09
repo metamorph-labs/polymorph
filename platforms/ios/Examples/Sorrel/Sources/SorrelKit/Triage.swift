@@ -21,14 +21,17 @@ extension AppModel {
       self.triage(ids, change)
       leaving?()
     }
-    let place = conversations.count == 1 ? conversations[0].place : nil
+    // The folder they share, or none when they come from more than one.
+    let place = Set(conversations.map(\.place)).count == 1 ? conversations[0].place : nil
     let unread = conversations.contains(where: Mailbox.isUnread)
     let starred = conversations.allSatisfy(\.starred)
     let snoozed = conversations.contains { Mailbox.isSnoozed($0, now: now) }
     var entries: [PMMenuEntry] = []
-    if place == .archive || place == .trash {
+    // Every place a conversation can go is one entry, so the menu needs no "Move to".
+    if place != .inbox {
       entries.append(item(words.toInbox, .inbox) { leave(.move(.inbox)) })
-    } else {
+    }
+    if place != .archive {
       entries.append(item(words.archive, .archive) { leave(.move(.archive)) })
     }
     entries.append(item(unread ? words.read : words.markUnread, .mail) {
@@ -43,16 +46,6 @@ extension AppModel {
       entries.append(item(words.snooze, .time) { self.snoozing = ids })
     }
     entries.append(item(words.label, .tag) { self.labelling = ids })
-    entries.append(
-      .submenu(
-        PMMenuSubmenuEntry(
-          label: words.moveTo, icon: .folder,
-          items: Place.allCases.filter { $0 != place }.map { target in
-            .item(
-              PMMenuItemEntry(label: words.places[target] ?? target.rawValue) {
-                leave(.move(target))
-              })
-          })))
     entries.append(.separator)
     if place == .trash {
       entries.append(

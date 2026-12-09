@@ -47,6 +47,8 @@ struct SearchActions {
   let onClearRecent: @MainActor () -> Void
   let onOpen: @MainActor (String) -> Void
   let onMore: @MainActor () -> Void
+  /// Loads the screen again after it failed.
+  let onRetry: @MainActor () -> Void
 }
 
 /// Search over every conversation but the trash: the words, then who it is from, its label, its
@@ -60,6 +62,7 @@ struct SearchView: View {
     PMSearchPage(
       props: .init(
         loadStatus: model.loadStatus,
+        onRetry: actions.onRetry,
         title: model.words.title,
         search: AnyView(
           PMSearchInput(
@@ -357,6 +360,7 @@ extension SearchActions {
     onRecent: { _ in },
     onClearRecent: {},
     onOpen: { _ in },
-    onMore: {}
+    onMore: {},
+    onRetry: {}
   )
 }

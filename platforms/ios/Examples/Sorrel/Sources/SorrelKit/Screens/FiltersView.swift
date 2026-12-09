@@ -20,6 +20,8 @@ struct FiltersActions {
   let onOpen: @MainActor (String) -> Void
   let onAdd: @MainActor () -> Void
   let onRun: @MainActor () -> Void
+  /// Loads the screen again after it failed.
+  let onRetry: @MainActor () -> Void
 }
 
 /// Every filter, what it looks for and what it does; a filter opens to be changed, turned off or
@@ -33,6 +35,7 @@ struct FiltersView: View {
     PMListPage(
       props: .init(
         loadStatus: model.loadStatus,
+        onRetry: actions.onRetry,
         title: model.words.title,
         emptyState: model.emptyState,
         description: model.words.description,
@@ -97,6 +100,7 @@ extension FiltersActions {
   @MainActor static let inert: Self = Self(
     onOpen: { _ in },
     onAdd: {},
-    onRun: {}
+    onRun: {},
+    onRetry: {}
   )
 }

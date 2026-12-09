@@ -55,6 +55,8 @@ struct SettingsActions {
   let onSigningOutChange: @MainActor (Bool) -> Void
   let onSignOut: @MainActor () -> Void
   let onConfirmSignOut: @MainActor () -> Void
+  /// Loads the screen again after it failed.
+  let onRetry: @MainActor () -> Void
 }
 
 /// Sorrel's settings: the profile, the theme, mode and density, how mail behaves, the pages that
@@ -68,6 +70,7 @@ struct SettingsView: View {
     PMSettingsPage(
       props: .init(
         loadStatus: model.loadStatus,
+        onRetry: actions.onRetry,
         title: model.words.title,
         description: model.words.description,
         children: AnyView(
@@ -414,6 +417,7 @@ extension SettingsActions {
     onConfirmReset: {},
     onSigningOutChange: { _ in },
     onSignOut: {},
-    onConfirmSignOut: {}
+    onConfirmSignOut: {},
+    onRetry: {}
   )
 }

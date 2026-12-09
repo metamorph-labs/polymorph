@@ -66,6 +66,11 @@
     {
       "name": "onAdd",
       "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the screen again after it failed."
     }
   ],
   "root": {
@@ -168,6 +173,9 @@
             ]
           }
         ]
+      },
+      "onRetry": {
+        "$": "onRetry"
       }
     },
     "children": [

@@ -123,7 +123,7 @@ struct ContactsRoute: View {
       onShowChange: { app.contactsShow = $0 ?? "all" },
       onCompanyChange: { app.contactsCompany = $0 },
       onOpen: { app.router.open(.contact($0)) },
-      onAdd: { app.router.sheet = .newContact })
+      onAdd: { app.router.sheet = .newContact }, onRetry: { app.retry() })
   }
 }
 
@@ -185,13 +185,16 @@ struct ContactRoute: View {
       details: [
         PMDescriptionListItem(term: words.termEmail, detail: detail(contact.email)),
         PMDescriptionListItem(
-          term: words.termPhone, detail: detail(contact.phone.isEmpty ? words.noPhone : contact.phone)),
+          term: words.termPhone,
+          detail: detail(contact.phone.isEmpty ? words.noPhone : contact.phone)),
         PMDescriptionListItem(
           term: words.termCompany,
           detail: detail(contact.company.isEmpty ? words.notGiven : contact.company)),
         PMDescriptionListItem(
-          term: words.termRole, detail: detail(contact.role.isEmpty ? words.notGiven : contact.role)),
-        PMDescriptionListItem(term: words.termKind, detail: detail(words.kinds[contact.kind] ?? "")),
+          term: words.termRole, detail: detail(contact.role.isEmpty ? words.notGiven : contact.role)
+        ),
+        PMDescriptionListItem(
+          term: words.termKind, detail: detail(words.kinds[contact.kind] ?? "")),
         PMDescriptionListItem(
           term: words.termLastHeard,
           detail: detail(heard.map { store.clock.fullTime($0) } ?? words.never)),
@@ -240,7 +243,7 @@ struct ContactRoute: View {
             store.undo()
             app.announce(words.restored(contact.name), tone: .success)
           }, seconds: 8)
-      })
+      }, onRetry: { app.retry() })
   }
 }
 
@@ -281,7 +284,9 @@ struct ContactFormRoute: View {
     // A clash with another contact shows as it is typed; a missing field once Save is pressed.
     let nameError = tried ? found.name : nil
     let email = contact.email.trimmingCharacters(in: .whitespaces).lowercased()
-    let clash = app.store.contacts.contains { $0.id != contact.id && $0.email.lowercased() == email }
+    let clash = app.store.contacts.contains {
+      $0.id != contact.id && $0.email.lowercased() == email
+    }
     let emailError = tried || clash ? found.email : nil
     let errors = [
       nameError.map { PMErrorSummaryError(label: $0, fieldId: "name") },
@@ -338,6 +343,6 @@ struct ContactFormRoute: View {
           app.announce(words.saved(next.name), tone: .success)
         }
       },
-      onCancel: { app.router.sheet = nil })
+      onCancel: { app.router.sheet = nil }, onRetry: { app.retry() })
   }
 }

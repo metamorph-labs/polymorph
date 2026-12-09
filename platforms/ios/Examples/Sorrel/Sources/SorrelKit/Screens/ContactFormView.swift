@@ -36,6 +36,8 @@ struct ContactFormActions {
   let onKindChange: @MainActor (String) -> Void
   let onSubmit: @MainActor () -> Void
   let onCancel: @MainActor () -> Void
+  /// Loads the screen again after it failed.
+  let onRetry: @MainActor () -> Void
 }
 
 /// A new contact, or changes to one, as a sheet: their name, address, company, role, phone and
@@ -49,6 +51,7 @@ struct ContactFormView: View {
     PMFormPage(
       props: .init(
         loadStatus: model.loadStatus,
+        onRetry: actions.onRetry,
         title: model.title,
         actions: AnyView(
           PMButton(props: .init(label: model.submitLabel, icon: .confirm, type: .submit))
@@ -198,6 +201,7 @@ extension ContactFormActions {
     onPhoneChange: { _ in },
     onKindChange: { _ in },
     onSubmit: {},
-    onCancel: {}
+    onCancel: {},
+    onRetry: {}
   )
 }

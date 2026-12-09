@@ -99,6 +99,11 @@
     {
       "name": "onCancel",
       "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the screen again after it failed."
     }
   ],
   "root": {
@@ -135,6 +140,9 @@
             "$": "submitLabel"
           }
         }
+      },
+      "onRetry": {
+        "$": "onRetry"
       }
     },
     "children": [

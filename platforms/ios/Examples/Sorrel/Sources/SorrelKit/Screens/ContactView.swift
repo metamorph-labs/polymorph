@@ -38,6 +38,8 @@ struct ContactActions {
   let onOpenThread: @MainActor (String) -> Void
   let onDeletingChange: @MainActor (Bool) -> Void
   let onConfirmDelete: @MainActor () -> Void
+  /// Loads the screen again after it failed.
+  let onRetry: @MainActor () -> Void
 }
 
 /// One contact: how to reach them, notes about them, and the mail shared with them, with writing to
@@ -51,6 +53,7 @@ struct ContactView: View {
     PMDetailPage(
       props: .init(
         loadStatus: model.loadStatus,
+        onRetry: actions.onRetry,
         title: model.name,
         meta: AnyView(
           PMInline(
@@ -248,6 +251,7 @@ extension ContactActions {
     onSaveNotes: {},
     onOpenThread: { _ in },
     onDeletingChange: { _ in },
-    onConfirmDelete: {}
+    onConfirmDelete: {},
+    onRetry: {}
   )
 }
