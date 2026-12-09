@@ -20,6 +20,7 @@ import {
   createCell,
   createDerived,
   elementRef,
+  followForm,
   mergeParts,
   provide,
   scope,
@@ -102,6 +103,9 @@ export default function ColorInput(given: ColorInputProps): JSX.Element {
     const root = elementRef<HTMLElement>()
     const mirror = createCell(null as string | null)
     const draft = createCell(null as string | null)
+    const first = createCell(props.value ?? props.defaultValue ?? COLOR_INPUT_REST)
+    const fieldsetDisabled = createCell(false)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const say = createDerived(() => ({
       plane: 'saturation and brightness',
       planeValue: (saturation: number, brightness: number) =>
@@ -173,7 +177,7 @@ export default function ColorInput(given: ColorInputProps): JSX.Element {
           value: color.value,
           format: 'hsba' as const,
           inline: true,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           onValueChange: (details) => {
             setColor.value(details.value)
           },
@@ -203,7 +207,7 @@ export default function ColorInput(given: ColorInputProps): JSX.Element {
       const ran = agentMember({
         member: 'ColorInput',
         element: () => hexField.value?.querySelector('input'),
-        state: () => ({ value: hex.value, disabled: props.disabled, invalid: props.invalid }),
+        state: () => ({ value: hex.value, disabled: isDisabled.value, invalid: props.invalid }),
         actions: {
           set: {
             argument: 'text',
@@ -224,11 +228,28 @@ export default function ColorInput(given: ColorInputProps): JSX.Element {
     }
     onMount(effect1)
     onCleanup(() => release1?.())
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
+      const ran = followForm(() => root.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          draft.value = null
+          const next = parseHex.value(first.value) ?? parseHex.value(COLOR_INPUT_REST)
+          if (next !== null && formatHex.value(next) !== hex.value) setColor.value(next)
+        },
+      })
+      release2 = () => {
+        ran()
+      }
+    }
+    onMount(effect2)
+    onCleanup(() => release2?.())
     return (
       <span
         class={styles.root}
         data-size={props.size}
-        data-disabled={props.disabled ? '' : undefined}
+        data-disabled={isDisabled.value ? '' : undefined}
         data-invalid={props.invalid ? '' : undefined}
         data-alpha={props.alpha ? '' : undefined}
         data-member="color-input"
@@ -242,7 +263,7 @@ export default function ColorInput(given: ColorInputProps): JSX.Element {
             <button
               class={styles.swatch}
               type="button"
-              disabled={props.disabled}
+              disabled={isDisabled.value}
               aria-label={props.pickerLabel}
             >
               <span
@@ -283,7 +304,7 @@ export default function ColorInput(given: ColorInputProps): JSX.Element {
                   max={color.value.getChannelRange('saturation').maxValue}
                   step={color.value.getChannelRange('saturation').step}
                   value={color.value.getChannelValue('saturation')}
-                  disabled={props.disabled}
+                  disabled={isDisabled.value}
                   aria-label={say.value.plane}
                   aria-valuetext={say.value.planeValue(
                     color.value.getChannelValue('saturation'),
@@ -298,7 +319,7 @@ export default function ColorInput(given: ColorInputProps): JSX.Element {
                   max={color.value.getChannelRange('brightness').maxValue}
                   step={color.value.getChannelRange('brightness').step}
                   value={color.value.getChannelValue('brightness')}
-                  disabled={props.disabled}
+                  disabled={isDisabled.value}
                   tabindex="-1"
                   aria-hidden="true"
                   oninput={($event: InputEvent) => fromRange.value('brightness', $event)}
@@ -340,7 +361,7 @@ export default function ColorInput(given: ColorInputProps): JSX.Element {
                   max={color.value.getChannelRange('hue').maxValue}
                   step={color.value.getChannelRange('hue').step}
                   value={color.value.getChannelValue('hue')}
-                  disabled={props.disabled}
+                  disabled={isDisabled.value}
                   aria-label={say.value.hue}
                   aria-valuetext={say.value.railValue(
                     say.value.hue,
@@ -385,7 +406,7 @@ export default function ColorInput(given: ColorInputProps): JSX.Element {
                     max={color.value.getChannelRange('alpha').maxValue}
                     step={color.value.getChannelRange('alpha').step}
                     value={color.value.getChannelValue('alpha')}
-                    disabled={props.disabled}
+                    disabled={isDisabled.value}
                     aria-label={say.value.alpha}
                     aria-valuetext={say.value.railValue(
                       say.value.alpha,
@@ -409,7 +430,7 @@ export default function ColorInput(given: ColorInputProps): JSX.Element {
             value={draft.value ?? hex.value.replace(/^#/, '')}
             prefix="#"
             size={props.size}
-            disabled={props.disabled}
+            disabled={isDisabled.value}
             invalid={props.invalid}
             id={props.id}
             autoComplete="off"

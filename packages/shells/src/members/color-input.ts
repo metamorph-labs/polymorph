@@ -54,7 +54,7 @@ const rail = (channel: 'hue' | 'alpha'): Node =>
               max: `color.getChannelRange('${channel}').maxValue`,
               step: `color.getChannelRange('${channel}').step`,
               value: `color.getChannelValue('${channel}')`,
-              disabled: 'disabled',
+              disabled: 'isDisabled',
               'aria-label': `say.${channel}`,
               'aria-valuetext': `say.railValue(say.${channel}, color.getChannelValue('${channel}'))`,
             },
@@ -97,7 +97,7 @@ const plane: Node = el(
             max: "color.getChannelRange('saturation').maxValue",
             step: "color.getChannelRange('saturation').step",
             value: "color.getChannelValue('saturation')",
-            disabled: 'disabled',
+            disabled: 'isDisabled',
             // No role description: React Aria's "2D slider" is said in the page's locale, and a
             // fixed English one could not be, so the plane is heard as the slider it is.
             'aria-label': 'say.plane',
@@ -114,7 +114,7 @@ const plane: Node = el(
             max: "color.getChannelRange('brightness').maxValue",
             step: "color.getChannelRange('brightness').step",
             value: "color.getChannelValue('brightness')",
-            disabled: 'disabled',
+            disabled: 'isDisabled',
             tabindex: lit('-1'),
             'aria-hidden': lit('true'),
           },
@@ -155,6 +155,14 @@ export default describeMember({
     mirror: 'null as string | null',
     // Hex digits typed and not yet committed.
     draft: 'null as string | null',
+    // The colour the field was drawn with, which a form's reset puts back.
+    first: 'value ?? defaultValue ?? COLOR_INPUT_REST',
+  },
+  // A form's reset also drops the hex not yet committed.
+  form: {
+    on: 'root',
+    reset:
+      'draft = null; const next = parseHex(first) ?? parseHex(COLOR_INPUT_REST); if (next !== null && formatHex(next) !== hex) setColor(next)',
   },
   derived: {
     // The sliders' names and value texts, the machine's own English words by default.
@@ -188,7 +196,7 @@ export default describeMember({
       value: 'color',
       format: "'hsba' as const",
       inline: 'true',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
     },
     events: { onValueChange: { run: 'setColor(details.value)' } },
   },
@@ -201,7 +209,7 @@ export default describeMember({
   agent: {
     on: 'hexField',
     element: "hexField?.querySelector('input')",
-    state: { value: 'hex', disabled: 'disabled', invalid: 'invalid' },
+    state: { value: 'hex', disabled: 'isDisabled', invalid: 'invalid' },
     actions: {
       set: {
         argument: 'text',
@@ -223,7 +231,7 @@ export default describeMember({
       class: ['root'],
       attrs: {
         'data-size': 'size',
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         'data-invalid': flag('invalid'),
         'data-alpha': flag('alpha'),
         ...identity('ColorInput'),
@@ -241,7 +249,7 @@ export default describeMember({
                 {
                   part: 'trigger',
                   class: ['swatch'],
-                  attrs: { type: lit('button'), disabled: 'disabled', 'aria-label': 'pickerLabel' },
+                  attrs: { type: lit('button'), disabled: 'isDisabled', 'aria-label': 'pickerLabel' },
                 },
                 [
                   // The current colour is data, written into the recipe's pattern token.
@@ -278,7 +286,7 @@ export default describeMember({
               value: "draft ?? hex.replace(/^#/, '')",
               prefix: lit('#'),
               size: 'size',
-              disabled: 'disabled',
+              disabled: 'isDisabled',
               invalid: 'invalid',
               id: 'id',
               autoComplete: lit('off'),

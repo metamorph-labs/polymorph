@@ -9,7 +9,14 @@ import {
   type SyntheticEvent,
 } from 'react'
 
-import { type ControlKind, dataAttrs, dataFlag, memberAttr, useAgentMember } from '@polymorph/react'
+import {
+  type ControlKind,
+  dataAttrs,
+  dataFlag,
+  memberAttr,
+  useAgentMember,
+  useFormControl,
+} from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/otp-input.module.css'
 
 /**
@@ -87,7 +94,7 @@ export function OTPInput({
   onChange,
   onComplete,
   invalid = false,
-  disabled = false,
+  disabled: disabledProp = false,
   name,
   id,
   'aria-label': ariaLabel,
@@ -99,6 +106,16 @@ export function OTPInput({
   const [uncontrolled, setUncontrolled] = useState(() => sanitize(defaultValue ?? '', length))
   const [focused, setFocused] = useState(false)
   const code = sanitize(value ?? uncontrolled, length)
+
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // code the field was drawn with (`useFormControl`). A reset reports the change and never
+  // `onComplete`: it is not a code a person finished typing, and an app may verify from there.
+  const [first] = useState(() => sanitize(value ?? defaultValue ?? '', length))
+  const disabled =
+    useFormControl(inputRef, () => {
+      setUncontrolled(first)
+      if (first !== code) onChange?.(first)
+    }) || disabledProp
 
   /**
    * The caret cell is at index `value.length`. When full it is the LAST cell, because a

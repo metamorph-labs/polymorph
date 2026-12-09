@@ -12,6 +12,7 @@ import {
   Icon,
   agentMember,
   focusAfterListRemoval,
+  followForm,
   formatBytes,
   gateFiles,
   useListening,
@@ -110,10 +111,12 @@ const listening = useListening()
 const dragover = ref(false)
 const pressed = ref(null as { id: string; at: number } | null)
 const settled = ref(false)
+const fieldsetDisabled = ref(false)
 const picker = useTemplateRef<HTMLElement>('picker')
 const root = useTemplateRef<HTMLElement>('root')
 const rowList = useTemplateRef<HTMLElement>('rowList')
 const zone = useTemplateRef<HTMLElement>('zone')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const zoneState = computed(() => (dragover.value ? 'dragover' : 'idle'))
 const rowOf = computed(
   () => (id: string | undefined) =>
@@ -127,7 +130,7 @@ const removeControl = computed(
 )
 const add = computed(
   () => (list: FileList | null | undefined) =>
-    !props.disabled &&
+    !isDisabled.value &&
     list != null &&
     list.length > 0 &&
     ((gate) => (
@@ -196,7 +199,7 @@ const effect3 = () => {
     state: () => ({
       files: props.files.map((file) => ({ ...file })),
       rows: props.files.map((file) => ({ id: file.id, label: file.name })),
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
     }),
     actions: {
@@ -221,6 +224,18 @@ const effect3 = () => {
 }
 onMounted(effect3)
 onBeforeUnmount(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = followForm(() => root.value, {
+    disabled: (held: boolean) => (fieldsetDisabled.value = held),
+  })
+  release4 = () => {
+    ran()
+  }
+}
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
@@ -228,7 +243,7 @@ onBeforeUnmount(() => release3?.())
     ref="root"
     :class="styles.root"
     :data-state="zoneState"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
     data-member="file-upload"
   >
@@ -237,9 +252,9 @@ onBeforeUnmount(() => release3?.())
       ref="zone"
       :class="styles.zone"
       type="button"
-      :disabled="disabled"
+      :disabled="isDisabled"
       :data-state="zoneState"
-      :data-disabled="disabled ? '' : undefined"
+      :data-disabled="isDisabled ? '' : undefined"
       :data-invalid="invalid ? '' : undefined"
       :aria-label="ariaLabel"
       :aria-labelledby="ariaLabelledby"
@@ -247,7 +262,7 @@ onBeforeUnmount(() => release3?.())
       :aria-required="ariaRequired"
       :aria-invalid="invalid ? true : undefined"
       @click="picker?.click()"
-      @dragover="($event.preventDefault(), !disabled && (dragover = true))"
+      @dragover="($event.preventDefault(), !isDisabled && (dragover = true))"
       @dragleave="
         !($event.currentTarget as HTMLElement).contains($event.relatedTarget as Node | null) &&
         (dragover = false)
@@ -272,7 +287,7 @@ onBeforeUnmount(() => release3?.())
       :accept="accept"
       :multiple="multiple"
       :name="name"
-      :disabled="disabled"
+      :disabled="isDisabled"
       tabindex="-1"
       @change="
         (add(($event.target as HTMLInputElement).files),
@@ -288,7 +303,7 @@ onBeforeUnmount(() => release3?.())
           :appear="settled"
           :size="row.item.size === undefined ? undefined : messages.formatSize(row.item.size)"
           :retryable="listening.retry === true"
-          :disabled="disabled"
+          :disabled="isDisabled"
           :retryLabel="messages.retry"
           :removeLabel="messages.remove(row.item.name)"
           :progressLabel="messages.progress(row.item.name)"

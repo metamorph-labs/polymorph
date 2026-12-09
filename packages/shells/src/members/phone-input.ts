@@ -41,6 +41,16 @@ export default describeMember({
     draft: 'null as string | null',
     // The text the reader typed in the country's field, and the country it was typed under.
     typed: 'null as { text: string; under: string } | null',
+    // The number and the country the field was drawn with, which a form's reset puts back.
+    first:
+      "{ value: value ?? defaultValue ?? '', country: readPhone(value ?? defaultValue ?? '', { country: phoneDefaultCountry(defaultCountry, countries), countries }).country }",
+  },
+  // A form's reset also drops the text not yet committed. The value is put back as it was drawn,
+  // not read again as typed text.
+  form: {
+    on: 'root',
+    reset:
+      "chosen = first.country; draft = null; typed = null; if (first.value !== current) { kept = first.value; emit('change', first.value) }",
   },
   derived: {
     language: LANGUAGE,
@@ -94,7 +104,7 @@ export default describeMember({
     state: {
       value: 'current',
       country: 'country',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
       readonly: 'readOnly',
     },
@@ -128,7 +138,7 @@ export default describeMember({
         'aria-labelledby': 'ariaLabelledby',
         'aria-describedby': 'ariaDescribedby',
         'data-size': 'size',
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         'data-invalid': flag('invalid'),
         'data-readonly': flag('readOnly'),
         ...identity('PhoneInput'),
@@ -145,7 +155,7 @@ export default describeMember({
               readOnly: 'true',
               size: 'size',
               invalid: 'invalid',
-              disabled: 'disabled',
+              disabled: 'isDisabled',
               id: 'countryId',
               'aria-label': 'say.country',
               'aria-labelledby': 'countryLabelledby',
@@ -161,7 +171,7 @@ export default describeMember({
                 inputValue: 'countryText',
                 size: 'size',
                 invalid: 'invalid',
-                disabled: 'disabled',
+                disabled: 'isDisabled',
                 id: 'countryId',
                 // The list of countries is named by the word that names their field.
                 messages:
@@ -202,7 +212,7 @@ export default describeMember({
               value: 'national',
               size: 'size',
               invalid: 'invalid',
-              disabled: 'disabled',
+              disabled: 'isDisabled',
               readOnly: 'readOnly',
               id: 'id',
               autoComplete: lit('tel-national'),
@@ -227,7 +237,7 @@ export default describeMember({
             type: lit('hidden'),
             name: 'name',
             value: 'current',
-            disabled: 'disabled || undefined',
+            disabled: 'isDisabled || undefined',
           },
         }),
       ]),

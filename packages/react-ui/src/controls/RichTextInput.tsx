@@ -20,7 +20,6 @@ import {
   emptyRichText,
   focusOnLabelPress,
   followFieldFocus,
-  followFormReset,
   followSelectionBar,
   holdFieldEscape,
   Icon,
@@ -46,6 +45,7 @@ import {
   serializeRichText,
   useAgentMember,
   useControlRef,
+  useFormControl,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/rich-text-input.module.css'
 
@@ -437,7 +437,7 @@ export function RichTextInput(props: RichTextInputProps) {
     maxRows = 12,
     maxLength,
     invalid = false,
-    disabled = false,
+    disabled: disabledProp = false,
     readOnly = false,
     autoFocus = false,
     onSubmit,
@@ -468,9 +468,9 @@ export function RichTextInput(props: RichTextInputProps) {
 
   /* The document --------------------------------------------------------- */
 
-  /** The first document, which a form's reset puts back. */
-  const [initial] = useState<RichTextDocument>(() => defaultValue ?? emptyRichText())
-  const [own, setOwn] = useState<RichTextDocument>(initial)
+  /** The document the field was drawn with, which a form's reset puts back. */
+  const [initial] = useState<RichTextDocument>(() => value ?? defaultValue ?? emptyRichText())
+  const [own, setOwn] = useState<RichTextDocument>(() => defaultValue ?? emptyRichText())
   /** The editor, for the callbacks the editor and the toolbars run. */
   const editorRef = useRef<RichTextEditor | null>(null)
   // A field that stops being controlled keeps the document the editor holds, so the count, the
@@ -496,6 +496,10 @@ export function RichTextInput(props: RichTextInputProps) {
   const posted = useMemo(() => (name === undefined ? '' : serializeRichText(doc)), [doc, name])
   const over = maxLength === undefined ? 0 : Math.max(0, length - maxLength)
   const overLimit = over > 0
+  // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
+  // document the field was drawn with (`useFormControl`, and `reset` below).
+  const rootRef = useRef<HTMLDivElement>(null)
+  const disabled = useFormControl(rootRef, () => latestRef.current?.reset()) || disabledProp
   /** Read-only, pending, or a document of a later format, which this version never writes over. */
   const unwritable = readOnly || pending || newer
   /** Disabled, read-only or pending: nothing edits the text. */
@@ -516,7 +520,6 @@ export function RichTextInput(props: RichTextInputProps) {
   const [surfaceRef, attachSurface] = useControlRef(controlRef)
   /** The same editor, for the handle the app's slots are drawn with. */
   const [mounted, setMounted] = useState<RichTextEditor | null>(null)
-  const rootRef = useRef<HTMLDivElement>(null)
   const toolbarRef = useRef<HTMLDivElement>(null)
   const controlsRef = useRef<HTMLDivElement>(null)
   const actionsRef = useRef<HTMLDivElement>(null)
@@ -1119,13 +1122,6 @@ export function RichTextInput(props: RichTextInputProps) {
       ),
     [labelledBy, surfaceRef],
   )
-
-  // A form's reset puts the first document back (`followFormReset`).
-  useEffect(() => {
-    const root = rootRef.current
-    if (root === null) return
-    return followFormReset(root, () => latestRef.current?.reset())
-  }, [])
 
   // Focus entering and leaving the field as a whole (`followFieldFocus`): `onFocus`, `onBlur` and
   // the selection bar's announcement hear these, not each move between the field's own parts,
