@@ -443,6 +443,7 @@ export class NumberInput {
       'aria-valuemax': undefined,
       'aria-valuenow': undefined,
       'aria-valuetext': undefined,
+      required: undefined,
       'aria-label': this.$p['aria-label'],
       'aria-labelledby': this.$p['aria-labelledby'],
       'aria-describedby': this.$p['aria-describedby'],

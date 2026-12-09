@@ -328,6 +328,7 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
             'aria-valuemax': undefined,
             'aria-valuenow': undefined,
             'aria-valuetext': undefined,
+            required: undefined,
             'aria-label': props['aria-label'],
             'aria-labelledby': props['aria-labelledby'],
             'aria-describedby': props['aria-describedby'],

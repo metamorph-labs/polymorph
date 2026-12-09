@@ -10,9 +10,6 @@
  * while one of them is, as its own inputs already are.
  */
 
-const listeners = new Set<() => void>()
-let observer: MutationObserver | null = null
-
 /**
  * Whether a disabled `<fieldset>` holds the element, as the browser reads it for a native
  * control: any ancestor fieldset with `disabled` counts, except one whose first `<legend>` holds
@@ -34,12 +31,51 @@ export type FormPlace = Element | (() => Element | null | undefined)
 export const placed = (place: FormPlace): Element | null =>
   (typeof place === 'function' ? place() : place) ?? null
 
+/** A member that puts its first value back when its form resets. */
+interface Resetting {
+  readonly root: FormPlace
+  readonly reset: () => void
+}
+
+/**
+ * What one document, or one shadow root, holds for the members in it: a `reset` event and a
+ * change to an attribute are heard only inside the tree they happen in.
+ */
+interface Home {
+  /** The members that follow a fieldset, and the one observer they share. */
+  readonly fieldsets: Set<() => void>
+  observer: MutationObserver | null
+  /** The members that reset, and whether the one listener they share is on. */
+  readonly resetting: Set<Resetting>
+}
+
+const homes = new Map<Node, Home>()
+
+/** The document or the shadow root the place is in now: the page's for a place not drawn yet. */
+function treeOf(place: FormPlace): Node {
+  const element = placed(place)
+  const top = element?.getRootNode()
+  // A document or a shadow root. An element that is in neither has its own top node.
+  if (top !== undefined && (top.nodeType === 9 || top.nodeType === 11)) return top
+  return element?.ownerDocument ?? document
+}
+
+function homeOf(tree: Node): Home {
+  let home = homes.get(tree)
+  if (home === undefined) {
+    home = { fieldsets: new Set(), observer: null, resetting: new Set() }
+    homes.set(tree, home)
+  }
+  return home
+}
+
 /**
  * Calls `heard` with whether a disabled `<fieldset>` holds `root` (`inDisabledFieldset`): once
  * at the call, and again each time the answer changes because a fieldset's `disabled` did. The
  * fieldsets are read at each change, so a member moved into a fieldset after it was drawn
- * follows that fieldset from its next change. Every caller shares one observer, which is
- * released with the last of them. Returns the function that stops listening.
+ * follows that fieldset from its next change. The members of one document or shadow root share
+ * one observer, which is released with the last of them. Returns the function that stops
+ * listening.
  */
 export function followFieldset(root: FormPlace, heard: (disabled: boolean) => void): () => void {
   const read = () => {
@@ -55,62 +91,92 @@ export function followFieldset(root: FormPlace, heard: (disabled: boolean) => vo
     last = next
     heard(next)
   }
-  listeners.add(listener)
-  if (observer === null) {
-    observer = new MutationObserver((records) => {
+  const tree = treeOf(root)
+  const home = homeOf(tree)
+  home.fieldsets.add(listener)
+  if (home.observer === null) {
+    home.observer = new MutationObserver((records) => {
       if (!records.some((record) => (record.target as Element).tagName === 'FIELDSET')) return
-      for (const each of [...listeners]) each()
+      for (const each of [...home.fieldsets]) each()
     })
-    observer.observe((placed(root)?.ownerDocument ?? document).documentElement, {
-      attributes: true,
-      attributeFilter: ['disabled'],
-      subtree: true,
-    })
+    home.observer.observe(tree, { attributes: true, attributeFilter: ['disabled'], subtree: true })
   }
   return () => {
-    listeners.delete(listener)
-    if (listeners.size > 0) return
-    observer?.disconnect()
-    observer = null
+    home.fieldsets.delete(listener)
+    if (home.fieldsets.size > 0) return
+    home.observer?.disconnect()
+    home.observer = null
   }
 }
-
-/** A member that puts its first value back when its form resets. */
-interface Resetting {
-  readonly root: FormPlace
-  readonly reset: () => void
-}
-
-const resetting = new Set<Resetting>()
 
 const NATIVE_FIELDS = 'input, textarea, select'
 
+/** The native fields a member's place holds. The place may be one itself: an Input's `<input>`. */
+const nativeFields = (root: Element): Element[] =>
+  root.matches(NATIVE_FIELDS) ? [root] : Array.from(root.querySelectorAll(NATIVE_FIELDS))
+
+/** What a native field shows, as text, so two readings can be compared. */
+function shown(field: Element): string {
+  if (field instanceof HTMLSelectElement) {
+    return Array.from(field.selectedOptions, (option) => option.index).join()
+  }
+  const input = field as HTMLInputElement | HTMLTextAreaElement
+  return input.type === 'checkbox' || input.type === 'radio'
+    ? String((input as HTMLInputElement).checked)
+    : input.value
+}
+
 /**
- * Makes what each native field under `root` shows its default, so the browser's own reset leaves
- * it as it is. The browser resets a form's controls after the `reset` event, to the values their
- * attributes hold. A member whose framework writes the DOM at once (Solid, and so the elements)
- * has drawn its first value by then, and the browser's reset would undo it: a text field drawn
- * with `42` would show and post nothing while the member still held `42`. A framework that
- * writes later draws the first value over whatever the browser left.
- *
- * A password field is left out, so what a person typed is never written to an attribute. A
- * hidden input has no value of its own to reset, and a file input's choice cannot be given back.
+ * Makes what each of the fields shows its default, so the browser's own reset leaves it as it
+ * is. A hidden input has no value of its own to reset, and a file input's choice cannot be given
+ * back. A password field is left out, by its type or its `autocomplete`, so a password is never
+ * written to an attribute.
  */
-function holdNativeFields(root: Element): void {
-  // The place may be the field itself: an Input follows its form from its `<input>`.
-  const fields = root.matches(NATIVE_FIELDS)
-    ? [root]
-    : Array.from(root.querySelectorAll(NATIVE_FIELDS))
+function holdNativeFields(fields: readonly Element[]): void {
   for (const field of fields) {
     if (field instanceof HTMLTextAreaElement) field.defaultValue = field.value
     else if (field instanceof HTMLSelectElement) {
       for (const option of Array.from(field.options)) option.defaultSelected = option.selected
     } else if (field instanceof HTMLInputElement) {
       if (field.type === 'checkbox' || field.type === 'radio') field.defaultChecked = field.checked
-      else if (!['hidden', 'file', 'password'].includes(field.type))
+      else if (
+        !['hidden', 'file', 'password'].includes(field.type) &&
+        !field.autocomplete.includes('password')
+      ) {
         field.defaultValue = field.value
+      }
     }
   }
+}
+
+/**
+ * Runs one member's reset and keeps what it drew through the browser's own reset.
+ *
+ * The browser resets a form's controls after the `reset` event, to the values their attributes
+ * hold, and a member's framework writes its fields from its state. Whichever of the two is last
+ * wins, and the order is not one order:
+ *
+ * - Solid, and so the elements, writes as the member's state is set. The fields that changed
+ *   during the reset are held at once.
+ * - Vue, Svelte and React write in a microtask. For a reset a script starts, the browser has
+ *   reset the controls by then, and the framework draws over what it left. For a reset a person
+ *   starts, the browser runs microtasks before it resets the controls, so the framework has
+ *   drawn first. A microtask queued here runs after the framework's, and holds every field then.
+ * - Angular writes in a later task, over what the browser left.
+ *
+ * Without the hold, a text field drawn with `42` would show and post nothing after a reset while
+ * its member still held `42`. Only fields that already show the first value are held, so text a
+ * person typed is not written to an attribute.
+ */
+function resetMember(member: Resetting, element: Element): void {
+  const fields = nativeFields(element)
+  const before = fields.map(shown)
+  member.reset()
+  holdNativeFields(fields.filter((field, at) => shown(field) !== before[at]))
+  queueMicrotask(() => {
+    const now = placed(member.root)
+    if (now !== null) holdNativeFields(nativeFields(now))
+  })
 }
 
 /**
@@ -122,9 +188,10 @@ function holdNativeFields(root: Element): void {
  */
 function resetMembers(event: Event): void {
   const form = event.target as Element | null
-  if (event.defaultPrevented || form?.tagName !== 'FORM') return
+  const home = event.currentTarget === null ? undefined : homes.get(event.currentTarget as Node)
+  if (home === undefined || event.defaultPrevented || form?.tagName !== 'FORM') return
   const inside: { member: Resetting; element: Element }[] = []
-  for (const member of resetting) {
+  for (const member of home.resetting) {
     const element = placed(member.root)
     if (element !== null && form.contains(element)) inside.push({ member, element })
   }
@@ -132,18 +199,16 @@ function resetMembers(event: Event): void {
     const held = inside.some(
       (other) => other.element !== element && other.element.contains(element),
     )
-    if (held) continue
-    member.reset()
-    holdNativeFields(element)
+    if (!held) resetMember(member, element)
   }
 }
 
 /**
  * A member's two ties to the form it is in, as one call. `disabled` hears `followFieldset`.
- * `reset` runs when the form resets, as the event bubbles to the document, unless a listener
- * cancelled it or another member that resets holds this one (`resetMembers`). After it runs,
- * the member's native fields are kept as they are (`holdNativeFields`), so what the member
- * wrote is what stays. Returns the function that ends both.
+ * `reset` runs when the form resets, as the event bubbles to the member's document or shadow
+ * root, unless a listener cancelled it or another member that resets holds this one
+ * (`resetMembers`). What the member drew is kept through the browser's own reset
+ * (`resetMember`). Returns the function that ends both.
  */
 export function followForm(
   root: FormPlace,
@@ -152,11 +217,13 @@ export function followForm(
   const stopFieldset = ties.disabled === undefined ? undefined : followFieldset(root, ties.disabled)
   if (ties.reset === undefined || typeof document === 'undefined') return () => stopFieldset?.()
   const member: Resetting = { root, reset: ties.reset }
-  if (resetting.size === 0) document.addEventListener('reset', resetMembers)
-  resetting.add(member)
+  const tree = treeOf(root)
+  const home = homeOf(tree)
+  if (home.resetting.size === 0) tree.addEventListener('reset', resetMembers)
+  home.resetting.add(member)
   return () => {
     stopFieldset?.()
-    resetting.delete(member)
-    if (resetting.size === 0) document.removeEventListener('reset', resetMembers)
+    home.resetting.delete(member)
+    if (home.resetting.size === 0) tree.removeEventListener('reset', resetMembers)
   }
 }

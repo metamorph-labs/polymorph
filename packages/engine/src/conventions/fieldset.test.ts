@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import { followFormReset } from './field-focus'
 import { followFieldset, followForm, inDisabledFieldset } from './fieldset'
@@ -298,5 +299,49 @@ describe('followForm', () => {
     // A password is never written to an attribute, so the browser empties it.
     expect(input('secret').getAttribute('value')).toBeNull()
     stop()
+  })
+
+  it('keeps what a member draws in a microtask, for a reset a person presses', async () => {
+    const field = page(
+      '<form><div id="field"><input id="text" /></div><button type="reset">Reset</button></form>',
+    )
+    const form = field.parentElement as HTMLFormElement
+    const text = document.getElementById('text') as HTMLInputElement
+    // The member writes its first value in a microtask, as Vue, Svelte and React do. For a
+    // press, the browser runs that microtask before it resets the form's controls.
+    const stop = followForm(field, {
+      reset: () => queueMicrotask(() => (text.value = '42')),
+    })
+    await userEvent.type(text, 'typed')
+    await userEvent.click(form.querySelector('button') as HTMLButtonElement)
+    expect(text.value).toBe('42')
+    // What the person typed was never the field's default.
+    text.value = 'typed again'
+    form.reset()
+    await Promise.resolve()
+    expect(text.value).toBe('42')
+    expect(text.getAttribute('value')).toBe('42')
+    stop()
+  })
+
+  it('follows a form and a fieldset inside a shadow root', async () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const shadow = host.attachShadow({ mode: 'open' })
+    shadow.innerHTML = '<form><fieldset><span id="field"></span></fieldset></form>'
+    const field = shadow.getElementById('field') as HTMLElement
+    const fieldset = field.parentElement as HTMLFieldSetElement
+    const disabled = vi.fn()
+    const reset = vi.fn()
+    const stop = followForm(field, { disabled, reset })
+    const stopOld = followFormReset(field, reset)
+
+    fieldset.disabled = true
+    await heard()
+    expect(disabled.mock.calls).toEqual([[false], [true]])
+    ;(fieldset.parentElement as HTMLFormElement).reset()
+    expect(reset).toHaveBeenCalledTimes(2)
+    stop()
+    stopOld()
   })
 })

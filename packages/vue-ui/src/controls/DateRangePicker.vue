@@ -156,16 +156,12 @@ const reported = ref(
 const anchored = ref(false)
 const pressed = ref(false)
 const fieldsetDisabled = ref(false)
-const first = ref({
-  start: dateFieldDraft((props.value ?? props.defaultValue)?.start, {
-    locale: props.locale ?? browserLanguage.value ?? 'en-US',
-    parts: ['year', 'month', 'day'] as const,
-  }),
-  end: dateFieldDraft((props.value ?? props.defaultValue)?.end, {
-    locale: props.locale ?? browserLanguage.value ?? 'en-US',
-    parts: ['year', 'month', 'day'] as const,
-  }),
-})
+const first = ref(
+  (() => {
+    const held = props.value ?? props.defaultValue ?? null
+    return () => held
+  })(),
+)
 const anchor = useTemplateRef<HTMLElement>('anchor')
 const field = useTemplateRef<HTMLElement>('field')
 const panel = useTemplateRef<HTMLElement>('panel')
@@ -627,7 +623,10 @@ const effect5 = () => {
     followForm(() => field.value, {
       disabled: (held: boolean) => (fieldsetDisabled.value = held),
       reset: () => {
-        report.value(first.value.start, first.value.end)
+        report.value(
+          dateFieldDraft(first.value()?.start, fieldOptions.value),
+          dateFieldDraft(first.value()?.end, fieldOptions.value),
+        )
       },
     }))(first.value)
   release5 = () => {

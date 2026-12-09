@@ -384,15 +384,10 @@ export class DatePicker<
   protected readonly pressed = cell(() => false)
   protected readonly fieldsetDisabled = cell(() => false)
   protected readonly first = cell(() =>
-    dateFieldDraft(this.$p.value ?? this.$p.defaultValue ?? null, {
-      locale: this.$p.locale ?? this.browserLanguage.value ?? 'en-US',
-      parts:
-        this.$p.granularity === 'minute'
-          ? (['year', 'month', 'day', 'hour', 'minute'] as const)
-          : this.$p.granularity === 'hour'
-            ? (['year', 'month', 'day', 'hour'] as const)
-            : (['year', 'month', 'day'] as const),
-    }),
+    (() => {
+      const held = this.$p.value ?? this.$p.defaultValue ?? null
+      return () => held
+    })(),
   )
   protected readonly anchor = elementRef<HTMLElement>()
   protected readonly field = elementRef<HTMLElement>()
@@ -1178,7 +1173,7 @@ export class DatePicker<
       followForm(() => this.field.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
-          this.commit.value(this.first.value)
+          this.commit.value(dateFieldDraft(this.first.value(), this.fieldOptions.value))
         },
       }))(this.first.value)
     this.release5 = () => {

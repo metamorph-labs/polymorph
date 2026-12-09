@@ -199,6 +199,9 @@ export default describeMember({
           'aria-valuemax': 'undefined',
           'aria-valuenow': 'undefined',
           'aria-valuetext': 'undefined',
+          // The requirement is announced, not enforced: the machine would write the native
+          // attribute, and the browser would then stop a submit the page is meant to check.
+          required: 'undefined',
           'aria-label': 'ariaLabel',
           'aria-labelledby': 'ariaLabelledby',
           'aria-describedby': 'ariaDescribedby',

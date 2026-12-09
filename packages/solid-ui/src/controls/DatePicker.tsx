@@ -157,15 +157,10 @@ export default function DatePicker(given: DatePickerProps): JSX.Element {
     const pressed = createCell(false)
     const fieldsetDisabled = createCell(false)
     const first = createCell(
-      dateFieldDraft(props.value ?? props.defaultValue ?? null, {
-        locale: props.locale ?? browserLanguage.value ?? 'en-US',
-        parts:
-          props.granularity === 'minute'
-            ? (['year', 'month', 'day', 'hour', 'minute'] as const)
-            : props.granularity === 'hour'
-              ? (['year', 'month', 'day', 'hour'] as const)
-              : (['year', 'month', 'day'] as const),
-      }),
+      (() => {
+        const held = props.value ?? props.defaultValue ?? null
+        return () => held
+      })(),
     )
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const say = createDerived(() => ({
@@ -525,7 +520,7 @@ export default function DatePicker(given: DatePickerProps): JSX.Element {
         followForm(() => field.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
           reset: () => {
-            commit.value(first.value)
+            commit.value(dateFieldDraft(first.value(), fieldOptions.value))
           },
         }))(first.value)
       release5 = () => {

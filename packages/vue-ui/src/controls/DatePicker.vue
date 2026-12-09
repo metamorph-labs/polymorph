@@ -135,15 +135,10 @@ const reported = ref(
 const pressed = ref(false)
 const fieldsetDisabled = ref(false)
 const first = ref(
-  dateFieldDraft(props.value ?? props.defaultValue ?? null, {
-    locale: props.locale ?? browserLanguage.value ?? 'en-US',
-    parts:
-      props.granularity === 'minute'
-        ? (['year', 'month', 'day', 'hour', 'minute'] as const)
-        : props.granularity === 'hour'
-          ? (['year', 'month', 'day', 'hour'] as const)
-          : (['year', 'month', 'day'] as const),
-  }),
+  (() => {
+    const held = props.value ?? props.defaultValue ?? null
+    return () => held
+  })(),
 )
 const anchor = useTemplateRef<HTMLElement>('anchor')
 const field = useTemplateRef<HTMLElement>('field')
@@ -477,7 +472,7 @@ const effect5 = () => {
     followForm(() => field.value, {
       disabled: (held: boolean) => (fieldsetDisabled.value = held),
       reset: () => {
-        commit.value(first.value)
+        commit.value(dateFieldDraft(first.value(), fieldOptions.value))
       },
     }))(first.value)
   release5 = () => {

@@ -207,16 +207,12 @@ let anchored = $state(false)
 let pressed = $state(false)
 let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
-let first = $state({
-  start: dateFieldDraft((value ?? defaultValue)?.start, {
-    locale: locale ?? browserLanguage ?? 'en-US',
-    parts: ['year', 'month', 'day'] as const,
-  }),
-  end: dateFieldDraft((value ?? defaultValue)?.end, {
-    locale: locale ?? browserLanguage ?? 'en-US',
-    parts: ['year', 'month', 'day'] as const,
-  }),
-})
+let first = $state(
+  (() => {
+    const held = value ?? defaultValue ?? null
+    return () => held
+  })(),
+)
 let anchor = $state<HTMLElement | null>(null)
 let field = $state<HTMLElement | null>(null)
 let panel = $state<HTMLElement | null>(null)
@@ -625,7 +621,10 @@ const effect5 = () => {
     followForm(() => field, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
       reset: () => {
-        report(first.start, first.end)
+        report(
+          dateFieldDraft(first()?.start, fieldOptions),
+          dateFieldDraft(first()?.end, fieldOptions),
+        )
       },
     }))(first)
   release5 = () => {

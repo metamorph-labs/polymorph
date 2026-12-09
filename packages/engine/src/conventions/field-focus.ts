@@ -104,8 +104,13 @@ export function followFormReset(
 ): () => void {
   if (typeof document === 'undefined') return () => {}
   const read = () => (typeof root === 'function' ? root() : root) ?? null
-  // The document the field is in when the call is made, which is the page's for a field not drawn yet.
-  const owner = read()?.ownerDocument ?? document
+  // The document or the shadow root the field is in when the call is made, where its form's
+  // reset is heard. A field not drawn yet takes the page's.
+  const top = read()?.getRootNode()
+  const owner =
+    top !== undefined && (top.nodeType === 9 || top.nodeType === 11)
+      ? top
+      : (read()?.ownerDocument ?? document)
   const heard = (event: Event) => {
     const form = event.target as Element | null
     const field = read()

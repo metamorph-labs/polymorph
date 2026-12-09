@@ -323,6 +323,7 @@ onDestroy(() => release4?.())
       aria-valuemax={undefined}
       aria-valuenow={undefined}
       aria-valuetext={undefined}
+      required={undefined}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-describedby={ariaDescribedby}

@@ -471,16 +471,12 @@ export class DateRangePicker {
   protected readonly anchored = cell(() => false)
   protected readonly pressed = cell(() => false)
   protected readonly fieldsetDisabled = cell(() => false)
-  protected readonly first = cell(() => ({
-    start: dateFieldDraft((this.$p.value ?? this.$p.defaultValue)?.start, {
-      locale: this.$p.locale ?? this.browserLanguage.value ?? 'en-US',
-      parts: ['year', 'month', 'day'] as const,
-    }),
-    end: dateFieldDraft((this.$p.value ?? this.$p.defaultValue)?.end, {
-      locale: this.$p.locale ?? this.browserLanguage.value ?? 'en-US',
-      parts: ['year', 'month', 'day'] as const,
-    }),
-  }))
+  protected readonly first = cell(() =>
+    (() => {
+      const held = this.$p.value ?? this.$p.defaultValue ?? null
+      return () => held
+    })(),
+  )
   protected readonly anchor = elementRef<HTMLElement>()
   protected readonly field = elementRef<HTMLElement>()
   protected readonly panel = elementRef<HTMLElement>()
@@ -1616,7 +1612,10 @@ export class DateRangePicker {
       followForm(() => this.field.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
         reset: () => {
-          this.report.value(this.first.value.start, this.first.value.end)
+          this.report.value(
+            dateFieldDraft(this.first.value()?.start, this.fieldOptions.value),
+            dateFieldDraft(this.first.value()?.end, this.fieldOptions.value),
+          )
         },
       }))(this.first.value)
     this.release5 = () => {

@@ -213,6 +213,8 @@ interface Placed {
   readonly form: HTMLFormElement
   readonly fieldset: HTMLFieldSetElement
   readonly host: HTMLElement
+  /** The form's reset button. */
+  readonly button: HTMLButtonElement
   /** The spy in the member's change handler. */
   readonly heard: ReturnType<typeof vi.fn>
   read(): AgentSnapshotMember
@@ -241,7 +243,11 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
     // finds the form when the member mounts.
     const form = document.createElement('form')
     const fieldset = document.createElement('fieldset')
-    form.append(fieldset)
+    // The button a person resets the form with. It sits outside the fieldset, so it stays enabled.
+    const button = document.createElement('button')
+    button.type = 'reset'
+    button.textContent = 'Reset'
+    form.append(fieldset, button)
     document.body.append(form)
     const heard = vi.fn()
     const mounted = await adapter.mount(field.member, {
@@ -265,6 +271,7 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
       form,
       fieldset,
       host: mounted.root,
+      button,
       heard,
       read,
       act: async (step) => {
@@ -328,15 +335,25 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
         try {
           const first = valueOf(field, placed)
           const firstPosted = placed.posted()
-          await change(field, placed)
-          await vi.waitFor(() => expect(valueOf(field, placed)).not.toEqual(first))
-          placed.heard.mockClear()
-          placed.form.reset()
-          await vi.waitFor(() => expect(valueOf(field, placed)).toEqual(first))
-          if (!field.unnamed) await vi.waitFor(() => expect(placed.posted()).toEqual(firstPosted))
-          // The caller hears the reset as one change: a member and the machine or the member it
-          // draws do not each report it.
-          expect(placed.heard).toHaveBeenCalledTimes(1)
+          // A press and a script reach the browser's own reset in different orders: the browser
+          // runs microtasks before it resets the controls for a press, and after for a script.
+          const resets = [() => userEvent.click(placed.button), () => placed.form.reset()]
+          for (const reset of resets) {
+            await change(field, placed)
+            await vi.waitFor(() => expect(valueOf(field, placed)).not.toEqual(first))
+            placed.heard.mockClear()
+            await reset()
+            await vi.waitFor(() => expect(valueOf(field, placed)).toEqual(first))
+            if (!field.unnamed) await vi.waitFor(() => expect(placed.posted()).toEqual(firstPosted))
+            // The caller hears the reset as one change: a member and the machine or the member
+            // it draws do not each report it.
+            expect(placed.heard).toHaveBeenCalledTimes(1)
+            // The fields show the first value once the browser and the framework have both
+            // written, and it stays.
+            await new Promise((settle) => setTimeout(settle, 50))
+            expect(valueOf(field, placed)).toEqual(first)
+            if (!field.unnamed) expect(placed.posted()).toEqual(firstPosted)
+          }
         } finally {
           placed.leave()
         }
@@ -375,13 +392,50 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
     ['Switch', 'required'],
   ]
 
+  /**
+   * The members a FormField tells that they are required, through `aria-required`. The law gives
+   * each one the attribute as the field would, on the entry its other cases start from.
+   */
+  const TOLD_REQUIRED = new Set([
+    'Input',
+    'Textarea',
+    'PasswordInput',
+    'NumberInput',
+    'PhoneInput',
+    'OTPInput',
+    'TagInput',
+    'ColorInput',
+    'CheckboxGroup',
+    'RadioGroup',
+    'Select',
+    'MultiSelect',
+    'Combobox',
+    'TreeSelect',
+    'Listbox',
+    'TransferList',
+    'DurationInput',
+    'Rating',
+    'RichTextInput',
+    'Slider',
+    'ChoiceCard',
+  ])
+
   describe(`a required field leaves a native submit to the page — the ${shell} shell`, () => {
-    for (const [member, state] of REQUIRED) {
-      it(member, { timeout: 60_000 }, async () => {
+    const cases = [
+      ...REQUIRED.map(([member, state]) => ({ member, state, told: false })),
+      ...FORM_FIELDS.filter((field) => TOLD_REQUIRED.has(field.member)).map((field) => ({
+        member: field.member,
+        state: field.state,
+        told: true,
+      })),
+    ]
+    for (const { member, state, told } of cases) {
+      it(told ? `${member}, told by its field` : member, { timeout: 60_000 }, async () => {
         const form = document.createElement('form')
         document.body.append(form)
         const mounted = await adapter.mount(member, {
           state: entryOf({ member, state }),
+          ...(told ? { overrides: { 'aria-required': true } } : {}),
           within: form,
         })
         const submitted: Event[] = []
@@ -390,9 +444,17 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
           submitted.push(event)
         })
         try {
-          await vi.waitFor(() =>
-            expect(mounted.root.querySelector('[aria-required="true"]')).not.toBeNull(),
-          )
+          // A group takes no `aria-required`, so CheckboxGroup mirrors it as `data-required`. An
+          // entry that draws its member in a FormField of its own takes the requirement from
+          // that field, which is not required, so only the native attribute is read there.
+          const fielded = mounted.root.querySelector('[data-member="form-field"]') !== null
+          if (!told || !fielded) {
+            await vi.waitFor(() =>
+              expect(
+                mounted.root.querySelector('[aria-required="true"], [data-required]'),
+              ).not.toBeNull(),
+            )
+          }
           // A native control with `required` is what the browser validates. An element's own
           // `required` attribute is the page's markup for the prop.
           expect(mounted.root.querySelector(':is(input, select, textarea)[required]')).toBeNull()
