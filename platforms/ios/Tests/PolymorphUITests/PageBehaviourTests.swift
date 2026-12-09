@@ -87,6 +87,23 @@
       XCTAssertEqual(cards[0].height, cards[1].height, accuracy: 0.5, "the cards are \(cards)")
     }
 
+    /// ConversationPage decides its form by the room the thread is left: with
+    /// the keyboard down by the page's height, and with it up by the room the
+    /// keyboard leaves, so a keyboard that leaves the thread under the largest
+    /// space step turns the page to its scrolling form, the header going up
+    /// past the top and the thread filling the room (`conversation-page.md`).
+    func testAConversationPageTheKeyboardSqueezesScrollsItsHeaderAway() {
+      let space = PMTheme.default.defaultDensity.space
+      // A phone's page with the keyboard down: the thread has room.
+      XCTAssertFalse(PMConversationPage.cramped(room: 700, besides: 400, measured: true, space: space))
+      // The keyboard up leaves the region above the composer 300 points, and
+      // the header 220 of them: the thread would get 80, under the step.
+      XCTAssertTrue(PMConversationPage.cramped(room: 300, besides: 220, measured: true, space: space))
+      XCTAssertFalse(PMConversationPage.cramped(room: 300, besides: 100, measured: true, space: space))
+      // Nothing is decided before the header is measured.
+      XCTAssertFalse(PMConversationPage.cramped(room: 300, besides: 220, measured: false, space: space))
+    }
+
     /// Below 48rem the detail is drawn alone under the way back, which calls
     /// `onBack` once, and the list is out of the tree meanwhile; from 48rem
     /// the list and the detail are SplitPane's two panes, with no way back.

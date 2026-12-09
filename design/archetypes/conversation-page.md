@@ -90,6 +90,12 @@ moves, and a drag toward older turns, or focus that moves into the header, unfol
 opens with the header folded, because a header and a composer at their full height leave such a
 window no room for a turn. In a window of regular height the header stays at the top.
 
+**On iOS**, where the keyboard leaves the thread less than `space-10` of the room above the
+composer, the page scrolls as a whole, as it does at the largest text sizes, and rests at its end:
+the header goes up past the top and the thread fills the room above the composer, so a reply
+arriving while a person types is in view, as in the platform's own conversation screens. A drag
+toward the top brings the header back, and the page returns to its form when the keyboard goes.
+
 The body is always SplitPane, and the aside is its end pane only while it sits
 beside the thread; otherwise the split draws the conversation alone
 (`split-pane.md`). The conversation is therefore the same element in every
