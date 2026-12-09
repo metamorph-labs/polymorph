@@ -353,9 +353,10 @@ private struct QuotasDialog: View {
                 uniqueKeysWithValues: reps.map { ($0.id, (quotas[$0.id] ?? $0.quota) ?? 0) })
               refused = Set(values.filter { $0.value <= 0 }.map(\.key))
               guard refused.isEmpty else { return }
+              // The dialog closes first, so the Toast is drawn over the page and not under the sheet.
+              onClose()
               app.dispatch(.quotas(values))
               app.say(Words.Team.quotasSaved)
-              onClose()
             })
         }
       }, closeLabel: Words.Common.close

@@ -216,6 +216,8 @@ private struct DealForm: View {
       name: clean, accountId: accountId, ownerId: ownerId, value: value, stage: stage,
       forecast: forecast, close: closeDay, source: source,
       nextStep: nextStep.trimmingCharacters(in: .whitespaces), nextStepDay: nextStepDay)
+    // The drawer closes first, so the Toast is drawn over the page and not under the sheet.
+    onClose()
     if let deal {
       app.change(.edit(deal.id, draft, today: app.today), said: Words.Deal.saved(draft.name))
     } else {
@@ -223,7 +225,6 @@ private struct DealForm: View {
       app.change(.create(draft, today: app.today), said: Words.Deal.created(draft.name))
       app.router.open(.deal(id))
     }
-    onClose()
   }
 }
 
