@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue'
 
-import { agentFill, agentMember, fitTextarea, useControlRef } from '@polymorph/vue'
+import { agentFill, agentMember, fitTextarea, followForm, useControlRef } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/textarea.module.css'
 
 export type TextareaResize = NonNullable<TextareaProps['resize']>
@@ -81,7 +81,10 @@ const emit = defineEmits<{
   select: [event: Event]
 }>()
 const draft = ref(props.defaultValue ?? '')
+const first = ref(props.value ?? props.defaultValue ?? '')
+const fieldsetDisabled = ref(false)
 const [control, attachControl] = useControlRef(() => props.controlRef)
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const resizing = computed(() => props.resize ?? (props.autosize ? 'none' : 'vertical'))
 const effect1 = () => {
   props.autosize && control.value && fitTextarea(control.value)
@@ -100,7 +103,7 @@ const effect3 = () => {
     element: () => control.value,
     state: () => ({
       value: props.value ?? draft.value,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: props.invalid,
       readonly: props.readOnly,
     }),
@@ -126,6 +129,22 @@ const effect3 = () => {
 }
 onMounted(effect3)
 onBeforeUnmount(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = followForm(() => control.value, {
+    disabled: (held: boolean) => (fieldsetDisabled.value = held),
+    reset: () => {
+      if (control.value) control.value.defaultValue = first.value
+      if ((props.value ?? draft.value) !== first.value) agentFill(control.value, first.value)
+    },
+  })
+  release4 = () => {
+    ran()
+  }
+}
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
@@ -138,7 +157,7 @@ onBeforeUnmount(() => release3?.())
     :placeholder="placeholder"
     :name="name"
     :maxlength="maxLength"
-    :disabled="disabled"
+    :disabled="isDisabled"
     :readonly="readOnly"
     :aria-label="ariaLabel"
     :aria-labelledby="ariaLabelledby"
@@ -148,7 +167,7 @@ onBeforeUnmount(() => release3?.())
     :data-resize="resizing"
     :data-autosize="autosize ? '' : undefined"
     :data-invalid="invalid ? '' : undefined"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-readonly="readOnly ? '' : undefined"
     data-member="textarea"
     @input="

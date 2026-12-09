@@ -41,7 +41,20 @@ export default describeMember({
     readOnly: 'false',
     autoFocus: 'false',
   },
-  state: { draft: "defaultValue ?? ''" },
+  state: {
+    draft: "defaultValue ?? ''",
+    // What the field was drawn with, which a form's reset puts back.
+    first: "value ?? defaultValue ?? ''",
+  },
+  // A form's reset puts the first value back through the field, as typing does, so the draft
+  // follows, the box fits its text and `change` is emitted. The browser then resets the field to
+  // its default value, which the member sets to the first value here: the member writes the
+  // field's value and never its default.
+  form: {
+    on: 'control',
+    reset:
+      'if (control) control.defaultValue = first; if ((value ?? draft) !== first) agentFill(control, first)',
+  },
   derived: {
     // A box that resizes itself and can also be dragged would have two owners for one height.
     resizing: "resize ?? (autosize ? 'none' : 'vertical')",
@@ -62,7 +75,7 @@ export default describeMember({
     on: 'control',
     state: {
       value: 'value ?? draft',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
       readonly: 'readOnly',
     },
@@ -90,7 +103,7 @@ export default describeMember({
       placeholder: 'placeholder',
       name: 'name',
       maxlength: 'maxLength',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       readonly: 'readOnly',
       'aria-label': 'ariaLabel',
       'aria-labelledby': 'ariaLabelledby',
@@ -100,7 +113,7 @@ export default describeMember({
       'data-resize': 'resizing',
       'data-autosize': flag('autosize'),
       'data-invalid': flag('invalid'),
-      'data-disabled': flag('disabled'),
+      'data-disabled': flag('isDisabled'),
       'data-readonly': flag('readOnly'),
       ...identity('Textarea'),
     },

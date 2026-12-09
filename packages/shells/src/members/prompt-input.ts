@@ -134,6 +134,8 @@ export default describeMember({
   },
   state: {
     uncontrolled: "defaultValue ?? ''",
+    // What the composer was drawn with, which a form's reset puts back.
+    first: "value ?? defaultValue ?? ''",
     dragover: 'false',
     // The caret while the field has focus and no range is selected; not read while an input
     // method composes.
@@ -150,15 +152,23 @@ export default describeMember({
     // The chip whose remove control was pressed, until the app has removed its attachment.
     pressed: 'null as { id: string; at: number } | null',
   },
+  // A form's reset puts the first prompt back as a person's change does, so `change` is emitted.
+  // The browser then resets the field to its default value, which the member sets to the first
+  // prompt here: the member writes the field's value and never its default.
+  form: {
+    on: 'root',
+    reset:
+      'if (field) (field as HTMLTextAreaElement).defaultValue = first; if (text !== first) setText(first)',
+  },
   derived: {
     text: 'value ?? uncontrolled',
     // Whitespace is empty; a chip is content.
     empty: "text.trim() === '' && attachments.length === 0",
-    attachable: 'listening.attach && !disabled',
+    attachable: 'listening.attach && !isDisabled',
     setText: "(next: string) => ((uncontrolled = next), emit('change', next))",
     // Nothing is sent while a reply arrives, and a sent prompt leaves an uncontrolled field empty.
     submit:
-      "() => !disabled && !streaming && !empty && (emit('submit', text), value === undefined && (uncontrolled = ''))",
+      "() => !isDisabled && !streaming && !empty && (emit('submit', text), value === undefined && (uncontrolled = ''))",
     // The suggested prompts are offered while the field holds no words, so a press never writes
     // over the reader's own.
     offering: "suggestedPrompts.length > 0 && text.trim() === ''",
@@ -166,7 +176,7 @@ export default describeMember({
     // leaves with the Button that had focus; the caret goes after the last word once the text has
     // rendered. Nothing is sent.
     suggest: `(prompt: string) => {
-      if (disabled || streaming || text.trim() !== '') return
+      if (isDisabled || streaming || text.trim() !== '') return
       setText(prompt)
       const element = field as HTMLTextAreaElement | null
       element?.focus()
@@ -177,7 +187,7 @@ export default describeMember({
 
     // The suggestion list.
     suggesting: 'triggers.length > 0',
-    token: 'disabled ? null : promptToken(text, caret, triggers)',
+    token: 'isDisabled ? null : promptToken(text, caret, triggers)',
     trigger: 'token === null ? undefined : triggers[token.trigger]',
     open: 'token !== null && trigger !== undefined && token.start !== dismissed',
     query: "token?.query ?? ''",
@@ -210,7 +220,7 @@ export default describeMember({
         element.ownerDocument.activeElement === element && element.selectionStart === element.selectionEnd
           ? element.selectionStart
           : null
-      const found = disabled ? null : promptToken(nextText, next, triggers)
+      const found = isDisabled ? null : promptToken(nextText, next, triggers)
       const closed = found !== null && found.start === dismissed ? dismissed : null
       caret = next
       dismissed = closed
@@ -315,9 +325,9 @@ export default describeMember({
     state: {
       value: 'text',
       attachments:
-        'attachments.map((attachment) => ({ id: attachment.id, label: attachment.name, ...(listening.removeAttachment && !disabled ? {} : { disabled: true }) }))',
+        'attachments.map((attachment) => ({ id: attachment.id, label: attachment.name, ...(listening.removeAttachment && !isDisabled ? {} : { disabled: true }) }))',
       streaming: 'streaming',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
     },
     actions: {
       fill: { argument: 'text', run: 'agentFill(field, value)' },
@@ -344,7 +354,7 @@ export default describeMember({
       class: ['root'],
       attrs: {
         'data-state': "streaming ? 'streaming' : dragover ? 'dragover' : undefined",
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         'data-empty': flag('empty'),
         'data-max-rows': 'String(maxRows)',
         ...identity('PromptInput'),
@@ -379,7 +389,7 @@ export default describeMember({
                     tone: lit('neutral'),
                     size: lit('sm'),
                     label: 'prompt',
-                    disabled: 'disabled || streaming',
+                    disabled: 'isDisabled || streaming',
                   },
                   { on: { click: run('suggest(prompt)') } },
                 ),
@@ -411,7 +421,7 @@ export default describeMember({
           cond('attachments.length > 0', [
             el('div', { part: 'attachments', ref: 'chips', class: ['attachments'] }, [
               each('attachments', 'attachment', 'attachment.id', [
-                cond('listening.removeAttachment && !disabled', [chip(true)], [chip(false)]),
+                cond('listening.removeAttachment && !isDisabled', [chip(true)], [chip(false)]),
               ]),
             ]),
           ]),
@@ -425,7 +435,7 @@ export default describeMember({
               rows: '1',
               value: 'text',
               placeholder: 'placeholder',
-              disabled: 'disabled',
+              disabled: 'isDisabled',
               'aria-label': 'label',
               // The ARIA combobox pattern, on a textbox: it offers a list, names the open one and
               // its active option. `aria-expanded` is not a textbox's.
@@ -472,7 +482,7 @@ export default describeMember({
                   ...control('ghost', 'neutral'),
                   icon: lit('attach'),
                   label: 'messages.attach',
-                  disabled: 'disabled',
+                  disabled: 'isDisabled',
                 },
                 { on: { click: run('picker?.click()') } },
               ),
@@ -497,7 +507,7 @@ export default describeMember({
                       ...control('solid', 'accent'),
                       icon: lit('send'),
                       label: 'messages.send',
-                      disabled: 'disabled || empty',
+                      disabled: 'isDisabled || empty',
                     },
                     { on: { click: run('submit()') } },
                   ),
@@ -515,7 +525,7 @@ export default describeMember({
                 type: lit('file'),
                 accept: 'accept',
                 multiple: 'multiple',
-                disabled: 'disabled',
+                disabled: 'isDisabled',
                 tabindex: lit('-1'),
               },
               on: {

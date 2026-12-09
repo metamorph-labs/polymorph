@@ -12,6 +12,7 @@ import {
   agentFill,
   agentMember,
   fitTextarea,
+  followForm,
   joinSlot,
   useControlRef,
   watchEffect,
@@ -144,7 +145,11 @@ const invalid = $derived(
 )
 // svelte-ignore state_referenced_locally
 let draft = $state(defaultValue ?? '')
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? '')
+let fieldsetDisabled = $state(false)
 let control = $state<HTMLTextAreaElement | null>(null)
+const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const resizing = $derived(resize ?? (autosize ? 'none' : 'vertical'))
 useControlRef(
   () => controlRef,
@@ -166,7 +171,7 @@ const effect3 = () => {
     element: () => control,
     state: () => ({
       value: value ?? draft,
-      disabled: disabled,
+      disabled: isDisabled,
       invalid: invalid,
       readonly: readOnly,
     }),
@@ -192,6 +197,22 @@ const effect3 = () => {
 }
 watchEffect(effect3)
 onDestroy(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
+  const ran = followForm(() => control, {
+    disabled: (held: boolean) => (fieldsetDisabled = held),
+    reset: () => {
+      if (control) control.defaultValue = first
+      if ((value ?? draft) !== first) agentFill(control, first)
+    },
+  })
+  release4 = () => {
+    ran()
+  }
+}
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
@@ -205,7 +226,7 @@ onDestroy(() => release3?.())
     {placeholder}
     {name}
     maxlength={maxLength}
-    {disabled}
+    disabled={isDisabled}
     readonly={readOnly}
     aria-label={ariaLabel}
     aria-labelledby={ariaLabelledby}
@@ -215,7 +236,7 @@ onDestroy(() => release3?.())
     data-resize={resizing}
     data-autosize={(autosize) ? '' : undefined}
     data-invalid={(invalid) ? '' : undefined}
-    data-disabled={(disabled) ? '' : undefined}
+    data-disabled={(isDisabled) ? '' : undefined}
     data-readonly={(readOnly) ? '' : undefined}
     data-member="textarea"
     oninput={(event) => { (draft = control?.value ?? '', autosize && control && fitTextarea(control), onChange?.(draft, event)) }}

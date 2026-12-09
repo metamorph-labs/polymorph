@@ -82,6 +82,18 @@ export default describeMember({
     committed: 'value === undefined ? (defaultValue ?? null) : value',
     // The text typed since the last commit, so a commit can tell empty from unparseable.
     draft: "''",
+    // What the field was drawn with, which a form's reset puts back.
+    first: 'value ?? defaultValue ?? null',
+  },
+  // A form's reset commits the first number as an agent's number is committed: the machine holds
+  // it and the member reports it unless it is the number last reported. The browser then resets
+  // the field to its default value, which the member sets to the machine's text here: the machine
+  // writes the field's value and never its default. The machine's own reset, which runs after
+  // this one for a field drawn inside its form, puts back the same number, and the member reports
+  // nothing for it.
+  form: {
+    on: 'control',
+    reset: `if (first === null) api.clearValue(); else api.setValue(first); ${report('(first ?? NaN)')}; if (control) (control as HTMLInputElement).defaultValue = api.value`,
   },
   machine: {
     of: 'number-input',
@@ -92,7 +104,7 @@ export default describeMember({
       step: 'step',
       locale: 'language',
       formatOptions: 'formatting',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       readOnly: 'readOnly',
       invalid: 'invalid',
       required: 'ariaRequired',
@@ -127,7 +139,7 @@ export default describeMember({
     on: 'control',
     state: {
       value: 'committed',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'invalid',
       readonly: 'readOnly',
     },
@@ -166,7 +178,7 @@ export default describeMember({
       spread: ['api.getRootProps()'],
       attrs: {
         'data-size': 'size',
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         'data-invalid': flag('invalid'),
         'data-readonly': flag('readOnly'),
         ...identity('NumberInput'),
@@ -224,7 +236,7 @@ export default describeMember({
             type: lit('hidden'),
             name: 'name',
             value: "committed ?? ''",
-            disabled: 'disabled || undefined',
+            disabled: 'isDisabled || undefined',
           },
         }),
       ]),
