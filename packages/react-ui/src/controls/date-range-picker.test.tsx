@@ -157,6 +157,27 @@ describe('DateRangePicker — the field', () => {
     expect(data.get('to')).toBe('2026-06-14')
   })
 
+  it('posts the range under name as two values, the start first, and nothing while it is not whole', async () => {
+    const { container } = render(
+      <form>
+        <DateRangePicker name="report" defaultValue={REPORT} aria-label="Report range" />
+        <DateRangePicker name="next" locale="en-US" aria-label="Next range" />
+      </form>,
+    )
+    const form = container.firstElementChild as HTMLFormElement
+    expect(new FormData(form).getAll('report')).toEqual(['2026-06-01', '2026-06-14'])
+    expect(new FormData(form).getAll('next')).toEqual([])
+
+    // The start alone is a half-entered range, which posts nothing.
+    const next = form.querySelectorAll<HTMLElement>('[data-member="date-range-picker"]')[1]
+    ;(next?.querySelector('[data-segment="month"]') as HTMLElement).focus()
+    await userEvent.keyboard('06012026')
+    await vi.waitFor(() =>
+      expect(next?.querySelectorAll('[data-segment][data-placeholder]').length).toBe(3),
+    )
+    expect(new FormData(form).getAll('next')).toEqual([])
+  })
+
   it('clears both groups to placeholders and reports null', async () => {
     const onChange = vi.fn()
     const field = mount(

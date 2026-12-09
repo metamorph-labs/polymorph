@@ -19,6 +19,7 @@ import {
   durationKey,
   durationSegments,
   elementRef,
+  followForm,
   insertedText,
   isSegmentText,
   itemOf,
@@ -113,6 +114,9 @@ export default function DurationInput(given: DurationInputProps): JSX.Element {
   const reported = createCell(
     (props.value !== undefined ? props.value : (props.defaultValue ?? null)) as number | null,
   )
+  const fieldsetDisabled = createCell(false)
+  const first = createCell(props.value ?? props.defaultValue ?? null)
+  const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const language = createDerived(() => props.locale ?? browserLanguage.value ?? 'en-US')
   const fieldOptions = createDerived(() => ({
     units: props.units,
@@ -120,7 +124,7 @@ export default function DurationInput(given: DurationInputProps): JSX.Element {
     max: props.max,
     locale: language.value,
   }))
-  const editable = createDerived(() => !props.disabled && !props.readOnly)
+  const editable = createDerived(() => !isDisabled.value && !props.readOnly)
   const segments = createDerived(() =>
     durationSegments(draft.value, fieldOptions.value, props.messages),
   )
@@ -238,7 +242,7 @@ export default function DurationInput(given: DurationInputProps): JSX.Element {
       element: () => field.value,
       state: () => ({
         value: posted.value,
-        disabled: props.disabled,
+        disabled: isDisabled.value,
         invalid: props.invalid,
         readonly: props.readOnly,
       }),
@@ -266,6 +270,23 @@ export default function DurationInput(given: DurationInputProps): JSX.Element {
   }
   onMount(effect3)
   onCleanup(() => release3?.())
+  let release4: (() => void) | undefined
+  const effect4 = () => {
+    release4?.()
+    const ran =
+      (first.value,
+      followForm(() => field.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          commit.value(durationDraft(first.value, fieldOptions.value))
+        },
+      }))
+    release4 = () => {
+      ran()
+    }
+  }
+  onMount(effect4)
+  onCleanup(() => release4?.())
   return (
     <div
       class={styles.field}
@@ -274,9 +295,9 @@ export default function DurationInput(given: DurationInputProps): JSX.Element {
       aria-label={props['aria-label']}
       aria-labelledby={props['aria-labelledby']}
       aria-describedby={props['aria-describedby']}
-      aria-disabled={props.disabled ? 'true' : undefined}
+      aria-disabled={isDisabled.value ? 'true' : undefined}
       data-size={props.size}
-      data-disabled={props.disabled ? '' : undefined}
+      data-disabled={isDisabled.value ? '' : undefined}
       data-invalid={props.invalid ? '' : undefined}
       data-readonly={props.readOnly ? '' : undefined}
       data-member="duration-input"
@@ -311,15 +332,15 @@ export default function DurationInput(given: DurationInputProps): JSX.Element {
                 aria-valuetext={segment.valueText}
                 aria-required={props['aria-required'] ? 'true' : undefined}
                 aria-readonly={props.readOnly ? 'true' : undefined}
-                aria-disabled={props.disabled ? 'true' : undefined}
+                aria-disabled={isDisabled.value ? 'true' : undefined}
                 aria-invalid={props.invalid ? 'true' : undefined}
                 contenteditable={editable.value ? 'true' : undefined}
                 inputmode="numeric"
                 spellcheck="false"
-                tabindex={props.disabled ? undefined : '0'}
+                tabindex={isDisabled.value ? undefined : '0'}
                 data-segment={segment.unit}
                 data-placeholder={segment.placeholder ? '' : undefined}
-                data-disabled={props.disabled ? '' : undefined}
+                data-disabled={isDisabled.value ? '' : undefined}
                 onfocus={() => (typed.value = '')}
                 onkeydown={($event: KeyboardEvent) => segmentKeys.value($event, itemOf(segment))}
                 onbeforeinput={($event: InputEvent) => segmentInput.value($event, itemOf(segment))}
@@ -340,7 +361,7 @@ export default function DurationInput(given: DurationInputProps): JSX.Element {
           type="hidden"
           name={props.name}
           value={posted.value === null ? '' : String(posted.value)}
-          disabled={props.disabled ? true : undefined}
+          disabled={isDisabled.value ? true : undefined}
         />
       ) : null}
     </div>

@@ -26,7 +26,8 @@ const FIELD: SegmentField = {
   keys: 'segmentKeys',
   input: 'segmentInput',
   text: 'segmentText',
-  editable: '!disabled && !readOnly',
+  editable: '!isDisabled && !readOnly',
+  disabled: 'isDisabled',
   readOnly: 'readOnly',
   invalid: 'fieldInvalid',
 }
@@ -69,6 +70,9 @@ export default describeMember({
     // The value last reported or supplied, so an edit that changes nothing reports nothing.
     reported: `monthFieldValue(monthDraft(${SUPPLIED})) ?? ''`,
   },
+  // A form's reset writes the month the field was drawn with through `commit`, which reports it
+  // as a person's entry.
+  form: { on: 'field', first: 'value ?? defaultValue ?? null', reset: 'commit(monthDraft(first))' },
   derived: {
     say: "messages ?? { empty: 'Empty' }",
     language: LANGUAGE,
@@ -88,7 +92,7 @@ export default describeMember({
     on: 'field',
     state: {
       value: "current ?? ''",
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'fieldInvalid',
       readonly: 'readOnly',
     },
@@ -131,9 +135,9 @@ export default describeMember({
         'aria-label': 'ariaLabel',
         'aria-labelledby': 'ariaLabelledby',
         'aria-describedby': 'ariaDescribedby',
-        'aria-disabled': when('disabled', lit('true')),
+        'aria-disabled': when('isDisabled', lit('true')),
         'data-size': 'size',
-        'data-disabled': flag('disabled'),
+        'data-disabled': flag('isDisabled'),
         'data-invalid': flag('fieldInvalid'),
         'data-readonly': flag('readOnly'),
         ...identity('MonthInput'),
@@ -151,7 +155,7 @@ export default describeMember({
             type: lit('hidden'),
             name: 'name',
             value: "current ?? ''",
-            disabled: when('disabled', 'true'),
+            disabled: when('isDisabled', 'true'),
           },
         }),
       ]),

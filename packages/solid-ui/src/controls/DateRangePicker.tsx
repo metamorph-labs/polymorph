@@ -28,6 +28,7 @@ import {
   elementRef,
   eraseSegment,
   fieldSegments,
+  followForm,
   insertedText,
   isSegmentText,
   itemOf,
@@ -102,6 +103,12 @@ export interface DateRangePickerProps {
    * React Aria marks a reversed pair (end before start) invalid on both halves.
    */
   minValue?: CalendarDate
+  /**
+   * Posts the range as two values under this one name, the start and then the end, each in
+   * ISO-8601 as DatePicker writes its date (`"2026-06-01"`). A range that is empty or half
+   * entered posts nothing.
+   */
+  name?: string
   onChange?: (value: DateRange | null) => void
   /**
    * Same as DatePicker (`date-picker.md`, the conventions' sheet presentation). `'auto'` shows
@@ -112,8 +119,7 @@ export interface DateRangePickerProps {
   presentation?: 'auto' | 'popover'
   size?: 'sm' | 'md' | 'lg'
   /**
-   * Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
-   * cannot carry two values.
+   * Two hidden inputs serialize ISO-8601, as DatePicker does, each end under its own name.
    */
   startName?: string
   /**
@@ -171,6 +177,9 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
     )
     const anchored = createCell(false)
     const pressed = createCell(false)
+    const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? null)
+    const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const say = createDerived(() => ({
       empty: 'Empty',
       start: 'Start date',
@@ -218,7 +227,7 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
         (range.value !== null && range.value.end.compare(range.value.start) < 0),
     )
     const showClear = createDerived(
-      () => props.clearable && range.value !== null && !props.disabled,
+      () => props.clearable && range.value !== null && !isDisabled.value,
     )
     const report = createDerived(
       () =>
@@ -286,7 +295,7 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
             return
           }
           if (event.ctrlKey || event.metaKey || event.key === 'Tab') return
-          const editable = !props.disabled
+          const editable = !isDisabled.value
           if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
             event.preventDefault()
             typed.value = ''
@@ -331,7 +340,7 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
       () =>
         (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
           event.preventDefault()
-          if (segment.type === 'literal' || !!props.disabled) return
+          if (segment.type === 'literal' || !!isDisabled.value) return
           const data = insertedText(event as InputEvent)
           if (isSegmentText(data, (event as InputEvent).inputType)) {
             startText.value(data, segment.type, event.currentTarget)
@@ -396,7 +405,7 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
             return
           }
           if (event.ctrlKey || event.metaKey || event.key === 'Tab') return
-          const editable = !props.disabled
+          const editable = !isDisabled.value
           if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
             event.preventDefault()
             typed.value = ''
@@ -441,7 +450,7 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
       () =>
         (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
           event.preventDefault()
-          if (segment.type === 'literal' || !!props.disabled) return
+          if (segment.type === 'literal' || !!isDisabled.value) return
           const data = insertedText(event as InputEvent)
           if (isSegmentText(data, (event as InputEvent).inputType)) {
             endText.value(data, segment.type, event.currentTarget)
@@ -486,7 +495,11 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
     )
     const pressSegment = createDerived(() => (event: MouseEvent): void => {
       const target = event.target as Element
-      if (props.disabled || event.button !== 0 || target.closest('[data-segment], button') !== null)
+      if (
+        isDisabled.value ||
+        event.button !== 0 ||
+        target.closest('[data-segment], button') !== null
+      )
         return
       event.preventDefault()
       const all = [...(field.value?.querySelectorAll<HTMLElement>('[data-segment]') ?? [])]
@@ -550,13 +563,17 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
       api.value.setOpen(false)
     })
     const pressOpen = createDerived(() => (event: MouseEvent): void => {
-      if (props.disabled || api.value.open || (event.target as Element).closest('button') !== null)
+      if (
+        isDisabled.value ||
+        api.value.open ||
+        (event.target as Element).closest('button') !== null
+      )
         return
       pressed.value = !sheeting.value
       api.value.setOpen(true)
     })
     const openCalendar = createDerived(() => (): void => {
-      if (props.disabled) return
+      if (isDisabled.value) return
       if (!api.value.open) {
         api.value.setOpen(true)
         return
@@ -619,7 +636,7 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
               ? ''
               : `${range.value.start.toString()}/${range.value.end.toString()}`,
           open: api.value.open,
-          disabled: props.disabled,
+          disabled: isDisabled.value,
           invalid: fieldInvalid.value,
         }),
         actions: {
@@ -644,6 +661,26 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
     }
     onMount(effect4)
     onCleanup(() => release4?.())
+    let release5: (() => void) | undefined
+    const effect5 = () => {
+      release5?.()
+      const ran =
+        (first.value,
+        followForm(() => field.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            report.value(
+              dateFieldDraft(first.value?.start, fieldOptions.value),
+              dateFieldDraft(first.value?.end, fieldOptions.value),
+            )
+          },
+        }))
+      release5 = () => {
+        ran()
+      }
+    }
+    onMount(effect5)
+    onCleanup(() => release5?.())
     return (
       <>
         {/* field */}
@@ -654,9 +691,9 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
             'aria-label': props['aria-label'],
             'aria-labelledby': props['aria-labelledby'],
             'aria-describedby': props['aria-describedby'],
-            'aria-disabled': props.disabled ? 'true' : undefined,
+            'aria-disabled': isDisabled.value ? 'true' : undefined,
             'data-size': props.size,
-            'data-disabled': props.disabled ? '' : undefined,
+            'data-disabled': isDisabled.value ? '' : undefined,
             'data-invalid': fieldInvalid.value ? '' : undefined,
             'data-state': api.value.open ? 'open' : 'closed',
             'data-member': 'date-range-picker',
@@ -695,15 +732,15 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
                       aria-valuemax={segment.max}
                       aria-valuetext={segment.placeholder ? say.value.empty : segment.text}
                       aria-required={props['aria-required'] ? 'true' : undefined}
-                      aria-disabled={props.disabled ? 'true' : undefined}
+                      aria-disabled={isDisabled.value ? 'true' : undefined}
                       aria-invalid={fieldInvalid.value ? 'true' : undefined}
-                      contenteditable={!props.disabled ? 'true' : undefined}
+                      contenteditable={!isDisabled.value ? 'true' : undefined}
                       inputmode={segment.type === 'dayPeriod' ? undefined : 'numeric'}
                       spellcheck="false"
-                      tabindex={props.disabled ? undefined : '0'}
+                      tabindex={isDisabled.value ? undefined : '0'}
                       data-segment={segment.type}
                       data-placeholder={segment.placeholder ? '' : undefined}
-                      data-disabled={props.disabled ? '' : undefined}
+                      data-disabled={isDisabled.value ? '' : undefined}
                       onfocus={() => (typed.value = '')}
                       onkeydown={($event: KeyboardEvent) =>
                         startKeys.value($event, itemOf(segment))
@@ -749,15 +786,15 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
                       aria-valuemax={segment.max}
                       aria-valuetext={segment.placeholder ? say.value.empty : segment.text}
                       aria-required={props['aria-required'] ? 'true' : undefined}
-                      aria-disabled={props.disabled ? 'true' : undefined}
+                      aria-disabled={isDisabled.value ? 'true' : undefined}
                       aria-invalid={fieldInvalid.value ? 'true' : undefined}
-                      contenteditable={!props.disabled ? 'true' : undefined}
+                      contenteditable={!isDisabled.value ? 'true' : undefined}
                       inputmode={segment.type === 'dayPeriod' ? undefined : 'numeric'}
                       spellcheck="false"
-                      tabindex={props.disabled ? undefined : '0'}
+                      tabindex={isDisabled.value ? undefined : '0'}
                       data-segment={segment.type}
                       data-placeholder={segment.placeholder ? '' : undefined}
-                      data-disabled={props.disabled ? '' : undefined}
+                      data-disabled={isDisabled.value ? '' : undefined}
                       onfocus={() => (typed.value = '')}
                       onkeydown={($event: KeyboardEvent) => endKeys.value($event, itemOf(segment))}
                       onbeforeinput={($event: InputEvent) =>
@@ -772,12 +809,28 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
             </Each>
           </div>
           <span class={styles.spacer} />
+          {props.name !== undefined && range.value !== null ? (
+            <>
+              <input
+                type="hidden"
+                name={props.name}
+                value={range.value?.start.toString() ?? ''}
+                disabled={isDisabled.value ? true : undefined}
+              />
+              <input
+                type="hidden"
+                name={props.name}
+                value={range.value?.end.toString() ?? ''}
+                disabled={isDisabled.value ? true : undefined}
+              />
+            </>
+          ) : null}
           {props.startName !== undefined ? (
             <input
               type="hidden"
               name={props.startName}
               value={range.value?.start.toString() ?? ''}
-              disabled={props.disabled ? true : undefined}
+              disabled={isDisabled.value ? true : undefined}
             />
           ) : null}
           {props.endName !== undefined ? (
@@ -785,7 +838,7 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
               type="hidden"
               name={props.endName}
               value={range.value?.end.toString() ?? ''}
-              disabled={props.disabled ? true : undefined}
+              disabled={isDisabled.value ? true : undefined}
             />
           ) : null}
           {showClear.value ? (
@@ -812,7 +865,7 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
               iconOnly={true}
               icon="calendar"
               label={say.value.showCalendar}
-              disabled={props.disabled}
+              disabled={isDisabled.value}
             />
           </span>
         </div>
@@ -843,7 +896,7 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
                       isDateUnavailable={props.isDateUnavailable}
                       locale={language.value}
                       firstDayOfWeek={props.firstDayOfWeek}
-                      disabled={props.disabled}
+                      disabled={isDisabled.value}
                       messages={say.value}
                       label={say.value.chooseRange}
                       onCommit={($event) => choose.value($event)}
@@ -882,7 +935,7 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
                         isDateUnavailable={props.isDateUnavailable}
                         locale={language.value}
                         firstDayOfWeek={props.firstDayOfWeek}
-                        disabled={props.disabled}
+                        disabled={isDisabled.value}
                         messages={say.value}
                         label={say.value.chooseRange}
                         onCommit={($event) => choose.value($event)}

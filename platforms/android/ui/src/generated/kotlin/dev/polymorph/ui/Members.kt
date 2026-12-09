@@ -1344,6 +1344,7 @@ fun PMDateRangePicker(
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
+    name: String? = null,
     startName: String? = null,
     endName: String? = null,
     presentation: PMDateRangePickerPresentation? = null,
@@ -1354,7 +1355,7 @@ fun PMDateRangePicker(
     ariaRequired: Boolean? = null,
     defaultOpen: Boolean? = null,
 ) {
-    PMDateRangePicker.Render(PMDateRangePickerProps(value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, minValue = minValue, maxValue = maxValue, isDateUnavailable = isDateUnavailable, locale = locale, firstDayOfWeek = firstDayOfWeek, clearable = clearable, size = size, disabled = disabled, invalid = invalid, id = id, startName = startName, endName = endName, presentation = presentation, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
+    PMDateRangePicker.Render(PMDateRangePickerProps(value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, minValue = minValue, maxValue = maxValue, isDateUnavailable = isDateUnavailable, locale = locale, firstDayOfWeek = firstDayOfWeek, clearable = clearable, size = size, disabled = disabled, invalid = invalid, id = id, name = name, startName = startName, endName = endName, presentation = presentation, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
 }
 
 /**
@@ -1377,6 +1378,7 @@ fun PMDateRangePicker(
     disabled: Boolean? = null,
     invalid: Boolean? = null,
     id: String? = null,
+    name: String? = null,
     startName: String? = null,
     endName: String? = null,
     presentation: PMDateRangePickerPresentation? = null,
@@ -1387,7 +1389,7 @@ fun PMDateRangePicker(
     ariaRequired: Boolean? = null,
     defaultOpen: Boolean? = null,
 ) {
-    PMDateRangePicker.Render(PMDateRangePickerProps(value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, minValue = minValue, maxValue = maxValue, isDateUnavailable = isDateUnavailable, locale = locale, firstDayOfWeek = firstDayOfWeek, clearable = clearable, size = size, disabled = disabled, invalid = invalid, id = id, startName = startName, endName = endName, presentation = presentation, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
+    PMDateRangePicker.Render(PMDateRangePickerProps(value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, minValue = minValue, maxValue = maxValue, isDateUnavailable = isDateUnavailable, locale = locale, firstDayOfWeek = firstDayOfWeek, clearable = clearable, size = size, disabled = disabled, invalid = invalid, id = id, name = name, startName = startName, endName = endName, presentation = presentation, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
 }
 
 /**

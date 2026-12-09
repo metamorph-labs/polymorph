@@ -49,7 +49,8 @@ const FIELD: SegmentField = {
   keys: 'segmentKeys',
   input: 'segmentInput',
   text: 'segmentText',
-  editable: '!disabled',
+  editable: '!isDisabled',
+  disabled: 'isDisabled',
   invalid: 'fieldInvalid',
   // React Aria's shortcut: the calendar opens from a segment, with focus on its focused day.
   open: 'openCalendar()',
@@ -133,6 +134,14 @@ export default describeMember({
     // Whether the open calendar was opened by a press on the field, which leaves focus there.
     pressed: 'false',
   },
+  // A disabled fieldset is read from the field, never from the popup, which is drawn elsewhere
+  // in the document. A form's reset writes the date the field was drawn with through `commit`,
+  // which reports it as a person's entry.
+  form: {
+    on: 'field',
+    first: 'value ?? defaultValue ?? null',
+    reset: 'commit(dateFieldDraft(first, fieldOptions))',
+  },
   derived: {
     // `empty` is optional, so a host's messages written before it keep its English.
     say: "{ empty: 'Empty', ...(messages ?? { previousMonth: 'Previous month', nextMonth: 'Next month', showCalendar: 'Show calendar', clear: 'Clear', chooseDate: 'Choose a date' }) }",
@@ -146,7 +155,7 @@ export default describeMember({
     current: 'dateFieldValue(draft, fieldOptions, kept)',
     fieldInvalid:
       'invalid || dateOutOfBounds(current, { min: minValue, max: maxValue, unavailable: isDateUnavailable })',
-    showClear: 'clearable && current !== null && !disabled',
+    showClear: 'clearable && current !== null && !isDisabled',
     commit:
       "(next: ReturnType<typeof dateFieldDraft>): void => { draft = next; const after = dateFieldValue(next, fieldOptions, kept); const text = after?.toString() ?? ''; if (text !== reported) { reported = text; emit('change', after) } }",
     // A day chosen in the calendar sets the draft's date and keeps its time, and closes the popup.
@@ -188,7 +197,7 @@ export default describeMember({
     state: {
       value: "current?.toString() ?? ''",
       open: 'api.open',
-      disabled: 'disabled',
+      disabled: 'isDisabled',
       invalid: 'fieldInvalid',
     },
     actions: {
@@ -245,9 +254,9 @@ export default describeMember({
           'aria-label': 'ariaLabel',
           'aria-labelledby': 'ariaLabelledby',
           'aria-describedby': 'ariaDescribedby',
-          'aria-disabled': when('disabled', lit('true')),
+          'aria-disabled': when('isDisabled', lit('true')),
           'data-size': 'size',
-          'data-disabled': flag('disabled'),
+          'data-disabled': flag('isDisabled'),
           'data-invalid': flag('fieldInvalid'),
           'data-state': "api.open ? 'open' : 'closed'",
           ...identity('DatePicker'),
@@ -262,7 +271,7 @@ export default describeMember({
               type: lit('hidden'),
               name: 'name',
               value: "current?.toString() ?? ''",
-              disabled: when('disabled', 'true'),
+              disabled: when('isDisabled', 'true'),
             },
           }),
         ]),
@@ -295,7 +304,7 @@ export default describeMember({
               iconOnly: 'true',
               icon: lit('calendar'),
               label: 'say.showCalendar',
-              disabled: 'disabled',
+              disabled: 'isDisabled',
             }),
           ],
         ),

@@ -170,7 +170,6 @@ export const FORM_FIELDS: readonly FormField[] = [
     state: 'empty',
     reads: 'value',
     step: { action: 'set', value: '2026-07-01/2026-07-05' },
-    unnamed: true,
   },
   {
     member: 'SegmentedControl',

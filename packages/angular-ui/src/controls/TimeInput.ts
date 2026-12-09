@@ -18,6 +18,7 @@ import {
   eraseSegment,
   fieldSegments,
   fieldValue,
+  followForm,
   insertedText,
   isSegmentText,
   mountEffect,
@@ -264,7 +265,12 @@ export class TimeInput {
   protected readonly reported = cell(
     () => (this.$p.value !== undefined ? this.$p.value : this.$p.defaultValue)?.toString() ?? '',
   )
+  protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
   protected readonly field = elementRef<HTMLElement>()
+  protected readonly isDisabled = derived(
+    () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
+  )
   protected readonly say = derived(() => this.$p.messages ?? { empty: 'Empty' })
   protected readonly language = derived(
     () => this.$p.locale ?? this.browserLanguage.value ?? 'en-US',
@@ -323,7 +329,7 @@ export class TimeInput {
           return
         }
         if (event.ctrlKey || event.metaKey || event.key === 'Tab') return
-        const editable = !this.$p.disabled && !this.$p.readOnly
+        const editable = !this.isDisabled.value && !this.$p.readOnly
         if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
           event.preventDefault()
           this.typed.value = ''
@@ -369,7 +375,7 @@ export class TimeInput {
     () =>
       (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
         event.preventDefault()
-        if (segment.type === 'literal' || !(!this.$p.disabled && !this.$p.readOnly)) return
+        if (segment.type === 'literal' || !(!this.isDisabled.value && !this.$p.readOnly)) return
         const data = insertedText(event as InputEvent)
         if (isSegmentText(data, (event as InputEvent).inputType)) {
           this.segmentText.value(data, segment.type, event.currentTarget)
@@ -410,6 +416,7 @@ export class TimeInput {
       },
   )
   private release3: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
     mountEffect(() => this.effect1())
@@ -420,6 +427,8 @@ export class TimeInput {
     )
     inject(DestroyRef).onDestroy(() => this.release3?.())
     mountEffect(() => this.effect3())
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected e1() {
@@ -443,7 +452,7 @@ export class TimeInput {
   }
 
   protected e6() {
-    return this.$p.disabled ? 'true' : undefined
+    return this.isDisabled.value ? 'true' : undefined
   }
 
   protected e7() {
@@ -451,7 +460,7 @@ export class TimeInput {
   }
 
   protected e8() {
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected e9() {
@@ -547,7 +556,7 @@ export class TimeInput {
 
   protected e28(segment: Each<ReturnType<TimeInput['e12']>>) {
     if (segment.type === 'literal') return undefined as never
-    return this.$p.disabled ? 'true' : undefined
+    return this.isDisabled.value ? 'true' : undefined
   }
 
   protected e29(segment: Each<ReturnType<TimeInput['e12']>>) {
@@ -557,7 +566,7 @@ export class TimeInput {
 
   protected e30(segment: Each<ReturnType<TimeInput['e12']>>) {
     if (segment.type === 'literal') return undefined as never
-    return !this.$p.disabled && !this.$p.readOnly ? 'true' : undefined
+    return !this.isDisabled.value && !this.$p.readOnly ? 'true' : undefined
   }
 
   protected e31(segment: Each<ReturnType<TimeInput['e12']>>) {
@@ -567,7 +576,7 @@ export class TimeInput {
 
   protected e32(segment: Each<ReturnType<TimeInput['e12']>>) {
     if (segment.type === 'literal') return undefined as never
-    return this.$p.disabled ? undefined : '0'
+    return this.isDisabled.value ? undefined : '0'
   }
 
   protected e33(segment: Each<ReturnType<TimeInput['e12']>>) {
@@ -582,7 +591,7 @@ export class TimeInput {
 
   protected e35(segment: Each<ReturnType<TimeInput['e12']>>) {
     if (segment.type === 'literal') return undefined as never
-    return this.$p.disabled ? '' : undefined
+    return this.isDisabled.value ? '' : undefined
   }
 
   protected h1(segment: Each<ReturnType<TimeInput['e12']>>): void {
@@ -621,7 +630,7 @@ export class TimeInput {
 
   protected e40() {
     if (!(this.$p.name !== undefined)) return undefined as never
-    return presence(this.$p.disabled ? true : undefined)
+    return presence(this.isDisabled.value ? true : undefined)
   }
 
   private effect1(): void {
@@ -654,7 +663,7 @@ export class TimeInput {
       element: () => this.field.value,
       state: () => ({
         value: this.current.value?.toString() ?? '',
-        disabled: this.$p.disabled,
+        disabled: this.isDisabled.value,
         invalid: this.$p.invalid,
         readonly: this.$p.readOnly,
       }),
@@ -677,6 +686,21 @@ export class TimeInput {
       },
     })
     this.release3 = () => {
+      ran()
+    }
+  }
+
+  private effect4(): void {
+    this.release4?.()
+    const ran =
+      (this.first.value,
+      followForm(() => this.field.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.commit.value(timeDraft(this.first.value, this.fieldOptions.value))
+        },
+      }))
+    this.release4 = () => {
       ran()
     }
   }

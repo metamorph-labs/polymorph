@@ -23,6 +23,7 @@ import {
   dateOutOfBounds,
   eraseSegment,
   fieldSegments,
+  followForm,
   insertedText,
   isSegmentText,
   stepSegment,
@@ -132,12 +133,15 @@ const reported = ref(
   (props.value !== undefined ? props.value : props.defaultValue)?.toString() ?? '',
 )
 const pressed = ref(false)
+const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? null)
 const anchor = useTemplateRef<HTMLElement>('anchor')
 const field = useTemplateRef<HTMLElement>('field')
 const panel = useTemplateRef<HTMLElement>('panel')
 const scrim = useTemplateRef<HTMLElement>('scrim')
 const sheetPanel = useTemplateRef<HTMLElement>('sheetPanel')
 const phone = useMediaQuery('phone')
+const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const say = computed(() => ({
   empty: 'Empty',
   ...(props.messages ?? {
@@ -171,7 +175,7 @@ const fieldInvalid = computed(
       unavailable: props.isDateUnavailable,
     }),
 )
-const showClear = computed(() => props.clearable && current.value !== null && !props.disabled)
+const showClear = computed(() => props.clearable && current.value !== null && !isDisabled.value)
 const commit = computed(() => (next: ReturnType<typeof dateFieldDraft>): void => {
   draft.value = next
   const after = dateFieldValue(next, fieldOptions.value, kept.value)
@@ -221,7 +225,7 @@ const segmentKeys = computed(
         return
       }
       if (event.ctrlKey || event.metaKey || event.key === 'Tab') return
-      const editable = !props.disabled
+      const editable = !isDisabled.value
       if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
         event.preventDefault()
         typed.value = ''
@@ -265,7 +269,7 @@ const segmentInput = computed(
   () =>
     (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
       event.preventDefault()
-      if (segment.type === 'literal' || !!props.disabled) return
+      if (segment.type === 'literal' || !!isDisabled.value) return
       const data = insertedText(event as InputEvent)
       if (isSegmentText(data, (event as InputEvent).inputType)) {
         segmentText.value(data, segment.type, event.currentTarget)
@@ -307,7 +311,7 @@ const segmentText = computed(
 )
 const pressSegment = computed(() => (event: MouseEvent): void => {
   const target = event.target as Element
-  if (props.disabled || event.button !== 0 || target.closest('[data-segment], button') !== null)
+  if (isDisabled.value || event.button !== 0 || target.closest('[data-segment], button') !== null)
     return
   event.preventDefault()
   const all = [...(field.value?.querySelectorAll<HTMLElement>('[data-segment]') ?? [])]
@@ -365,13 +369,13 @@ const choose = computed(() => (date: CalendarDate | null): void => {
   api.value.setOpen(false)
 })
 const pressOpen = computed(() => (event: MouseEvent): void => {
-  if (props.disabled || api.value.open || (event.target as Element).closest('button') !== null)
+  if (isDisabled.value || api.value.open || (event.target as Element).closest('button') !== null)
     return
   pressed.value = !sheeting.value
   api.value.setOpen(true)
 })
 const openCalendar = computed(() => (): void => {
-  if (props.disabled) return
+  if (isDisabled.value) return
   if (!api.value.open) {
     api.value.setOpen(true)
     return
@@ -421,7 +425,7 @@ const effect4 = () => {
     state: () => ({
       value: current.value?.toString() ?? '',
       open: api.value.open,
-      disabled: props.disabled,
+      disabled: isDisabled.value,
       invalid: fieldInvalid.value,
     }),
     actions: {
@@ -456,6 +460,23 @@ const effect4 = () => {
 }
 onMounted(effect4)
 onBeforeUnmount(() => release4?.())
+let release5: (() => void) | undefined
+const effect5 = () => {
+  release5?.()
+  const ran =
+    (first.value,
+    followForm(() => field.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        commit.value(dateFieldDraft(first.value, fieldOptions.value))
+      },
+    }))
+  release5 = () => {
+    ran()
+  }
+}
+onMounted(effect5)
+onBeforeUnmount(() => release5?.())
 </script>
 
 <template>
@@ -467,9 +488,9 @@ onBeforeUnmount(() => release4?.())
     :aria-label="ariaLabel"
     :aria-labelledby="ariaLabelledby"
     :aria-describedby="ariaDescribedby"
-    :aria-disabled="disabled ? 'true' : undefined"
+    :aria-disabled="isDisabled ? 'true' : undefined"
     :data-size="size"
-    :data-disabled="disabled ? '' : undefined"
+    :data-disabled="isDisabled ? '' : undefined"
     :data-invalid="fieldInvalid ? '' : undefined"
     :data-state="api.open ? 'open' : 'closed'"
     data-member="date-picker"
@@ -499,15 +520,15 @@ onBeforeUnmount(() => release4?.())
           :aria-valuemax="segment.max"
           :aria-valuetext="segment.placeholder ? say.empty : segment.text"
           :aria-required="ariaRequired ? 'true' : undefined"
-          :aria-disabled="disabled ? 'true' : undefined"
+          :aria-disabled="isDisabled ? 'true' : undefined"
           :aria-invalid="fieldInvalid ? 'true' : undefined"
-          :contenteditable="!disabled ? 'true' : undefined"
+          :contenteditable="!isDisabled ? 'true' : undefined"
           :inputmode="segment.type === 'dayPeriod' ? undefined : 'numeric'"
           spellcheck="false"
-          :tabindex="disabled ? undefined : '0'"
+          :tabindex="isDisabled ? undefined : '0'"
           :data-segment="segment.type"
           :data-placeholder="segment.placeholder ? '' : undefined"
-          :data-disabled="disabled ? '' : undefined"
+          :data-disabled="isDisabled ? '' : undefined"
           @focus="typed = ''"
           @keydown="segmentKeys($event, segment)"
           @beforeinput="segmentInput($event, segment)"
@@ -521,7 +542,7 @@ onBeforeUnmount(() => release4?.())
       type="hidden"
       :name="name"
       :value="current?.toString() ?? ''"
-      :disabled="disabled ? true : undefined"
+      :disabled="isDisabled ? true : undefined"
     />
     <!-- clear -->
     <button
@@ -542,7 +563,7 @@ onBeforeUnmount(() => release4?.())
         :iconOnly="true"
         icon="calendar"
         :label="say.showCalendar"
-        :disabled="disabled"
+        :disabled="isDisabled"
       />
     </span>
   </div>
