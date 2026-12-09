@@ -122,7 +122,14 @@ fun OverviewRoute(store: PlumblineStore, state: AppState) {
         } else {
             null
         },
-        footer = PMStatFooter(primary = primary, secondary = if (state.period.compare) Format.range(view.done) else Format.range(view.range)),
+        footer = PMStatFooter(
+            primary = primary,
+            secondary = when {
+                !state.period.compare -> Format.range(view.range)
+                change == null -> Words.Overview.Stats.NO_COMPARE
+                else -> Words.Overview.Stats.compared(beforeName)
+            },
+        ),
         loading = busy,
         loadingLabel = Words.Overview.Stats.LOADING,
     )

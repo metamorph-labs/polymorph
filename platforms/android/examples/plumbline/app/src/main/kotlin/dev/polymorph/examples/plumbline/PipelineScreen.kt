@@ -4,7 +4,7 @@
 // board's stage follows the person's choice.
 //
 // On a phone the board's four columns do not fit side by side. The board shows one stage at a
-// time, chosen above the cards, and each choice carries its count.
+// time, chosen by a tab above the cards, and each tab carries its count.
 
 package dev.polymorph.examples.plumbline
 
@@ -53,6 +53,9 @@ import dev.polymorph.ui.PMSelect
 import dev.polymorph.ui.PMSortDirection
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
+import dev.polymorph.ui.PMTabDescriptor
+import dev.polymorph.ui.PMTabs
+import dev.polymorph.ui.PMTabsContent
 import dev.polymorph.ui.PMText
 import dev.polymorph.ui.PMTextSize
 import dev.polymorph.ui.PMTextTone
@@ -270,22 +273,31 @@ private fun columns(state: AppState, today: Int): List<PMDataTableColumn<Deal>> 
     )
 }
 
-/** The board on a phone: the stage chosen above, and its deals as cards. */
+/** The board on a phone: a tab a stage, each with its count, and the chosen stage's deals as cards. */
 @Composable
 private fun Board(store: PlumblineStore, state: AppState, deals: List<Deal>, today: Int) {
     val words = Words.Pipeline
     val stage = state.pipeline.stage.takeIf { it.open } ?: Stage.Lead
-    val here = deals.filter { it.stage == stage }
+    PMTabs(
+        tabs = Stage.OPEN.map { option ->
+            PMTabDescriptor(value = option.key, label = Words.stage(option), count = deals.count { it.stage == option }.toDouble())
+        },
+        value = stage.key,
+        onChange = { value -> keyOf<Stage>(value)?.let { chosen -> store.dispatch(Action.SetPipeline { it.copy(stage = chosen) }) } },
+    ) {
+        Stage.OPEN.forEach { option ->
+            PMTabsContent(value = option.key) {
+                Column(store, state, option, deals.filter { it.stage == option }, today)
+            }
+        }
+    }
+}
+
+/** One stage of the board: its count and value, a way to start a deal in it, and its deals. */
+@Composable
+private fun Column(store: PlumblineStore, state: AppState, stage: Stage, here: List<Deal>, today: Int) {
+    val words = Words.Pipeline
     PMStack(gap = PMSpaceStep.S4) {
-        PMSegmentedControl(
-            size = PMSegmentedControlSize.Sm,
-            label = words.STAGE,
-            options = Stage.OPEN.map { option ->
-                PMSegmentedControlOption(value = option.key, label = words.stageTab(Words.stage(option), deals.count { it.stage == option }))
-            },
-            value = stage.key,
-            onChange = { value -> keyOf<Stage>(value)?.let { chosen -> store.dispatch(Action.SetPipeline { it.copy(stage = chosen) }) } },
-        )
         PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Center, gap = PMSpaceStep.S2) {
             PMText(
                 text = words.column(Words.stage(stage), here.size, Format.short(here.sumOf { it.value })),

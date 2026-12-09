@@ -160,6 +160,8 @@ object Words {
         fun description(range: String) = "Corvane sales, $range"
 
         object Stats {
+            const val NO_COMPARE = "Nothing to compare with"
+            fun compared(before: String) = "Against $before"
             const val REVENUE = "Revenue"
             fun revenueOf(share: String, target: String) = "$share of the $target target"
             const val PIPELINE = "Open pipeline"
