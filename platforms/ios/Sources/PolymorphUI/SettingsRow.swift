@@ -14,7 +14,9 @@
 // control's own value and actions; a control that shows its own words (a
 // Button's label, a Link's text, the label a Switch or Checkbox draws) keeps
 // them as the name, and the row's label goes first in the hint, so a person
-// who speaks the words they see names it (WCAG 2.5.3). The control never grows; the text column takes the room. When the room beside
+// who speaks the words they see names it (WCAG 2.5.3). A Text in the control
+// slot is words, not a control: the row reads its label, then the words, as
+// the system reads a labelled value. The control never grows; the text column takes the room. When the room beside
 // the control is less than the text column's basis, twice `space-9`, the
 // control moves under the text, at its start, `space-3` below, and is at most
 // the row's width, as the web's row wraps: a large text size or a wide
@@ -33,6 +35,8 @@ public struct PMSettingsRow: PMSettingsRowRendering {
   /// What the control reported: a field control, and a name of its own.
   @State private var control = PMFieldControl(reported: false)
   @State private var ownName: String?
+  /// Whether the control is words to read (a Text), not a control.
+  @State private var staticWords = false
   private let props: PMSettingsRowProps
 
   public init(props: PMSettingsRowProps) {
@@ -49,17 +53,19 @@ public struct PMSettingsRow: PMSettingsRowRendering {
         Text(props.label)
           .pmTextStyle(theme.text.sm)
           .foregroundStyle(theme.colors.textPrimary.color)
+          // Read first in the row's element when the control is words.
+          .accessibilityHidden(!readsWords)
         if let description = props.description {
           Text(description)
             .pmTextStyle(theme.text.xs)
             .foregroundStyle(theme.colors.textSecondary.color)
             .frame(maxWidth: space.s10 * PMRecipe.settingsRowMeasure, alignment: .leading)
+            .accessibilityHidden(true)
         }
       }
       .multilineTextAlignment(.leading)
       .fixedSize(horizontal: false, vertical: true)
       .frame(maxWidth: .infinity, alignment: .leading)
-      .accessibilityHidden(true)
 
       props.control
         // A field control names itself by the row's label, as a FormField's does.
@@ -72,8 +78,11 @@ public struct PMSettingsRow: PMSettingsRowRendering {
         PMRule(theme.colors.borderSubtle)
       }
     }
-    .modifier(PMRowElement(names: namesItself, label: ownName ?? props.label, hint: hint))
+    .modifier(
+      PMRowElement(
+        names: namesItself, label: readsWords ? nil : ownName ?? props.label, hint: hint))
     .onPreferenceChange(PMFieldControlKey.self) { control = $0 }
+    .onPreferenceChange(PMStaticWordsKey.self) { staticWords = $0 }
     .onPreferenceChange(PMOwnNameKey.self) { ownName = $0 }
     .pmMember("SettingsRow", props.description == nil ? [:] : ["described": "true"])
   }
@@ -84,6 +93,13 @@ public struct PMSettingsRow: PMSettingsRowRendering {
   /// into the row, so combining it would publish it twice.
   private var namesItself: Bool {
     control.reported && !control.rowLabelled
+  }
+
+  /// Whether the control is words and not a control (a Text): the row is read
+  /// as the system reads a labelled value, its label, then the words, which
+  /// a name in place of the label would drop.
+  private var readsWords: Bool {
+    staticWords && !control.reported && ownName == nil
   }
 
   /// The field the row is to a field control: its label and its description.
@@ -106,16 +122,21 @@ public struct PMSettingsRow: PMSettingsRowRendering {
 /// hint after it.
 private struct PMRowElement: ViewModifier {
   let names: Bool
-  let label: String
+  /// The element's name, or `nil` to keep what the row's parts read, in order.
+  let label: String?
   let hint: String?
 
   func body(content: Content) -> some View {
     if names {
       content.accessibilityElement(children: .contain)
-    } else {
+    } else if let label {
       content
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(label))
+        .pmAccessibilityHint(hint)
+    } else {
+      content
+        .accessibilityElement(children: .combine)
         .pmAccessibilityHint(hint)
     }
   }

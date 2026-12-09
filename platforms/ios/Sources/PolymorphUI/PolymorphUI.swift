@@ -1466,6 +1466,17 @@ struct PMFieldControlKey: PreferenceKey {
 /// CopyButton, AvatarButton) reports its required `label`, which says what
 /// its press does. SplitButton is two controls and reports as a field control
 /// does (`SplitButton.swift`).
+/// Whether a SettingsRow's control is words to read and not a control: a
+/// Text in the control slot ("Version", "1.4.2"). The row reads it as the
+/// system reads a labelled value: the row's label, then the words.
+struct PMStaticWordsKey: PreferenceKey {
+  static let defaultValue = false
+
+  static func reduce(value: inout Bool, nextValue: () -> Bool) {
+    value = value || nextValue()
+  }
+}
+
 struct PMOwnNameKey: PreferenceKey {
   static let defaultValue: String? = nil
 

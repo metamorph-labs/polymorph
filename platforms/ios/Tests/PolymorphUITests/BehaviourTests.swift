@@ -337,6 +337,21 @@
       XCTAssertNotNil(scene.element(named: "Mobile push"), "a Switch with no label takes the row's label")
     }
 
+    /// A Text in the control slot is words, not a control: the row is read as
+    /// a labelled value, its label and then the words, with the description
+    /// as its hint, where a name in place of the label would drop the words.
+    func testASettingsRowReadsATextControlAfterItsLabel() throws {
+      let scene = Scene(
+        PMSettingsRow(
+          props: PMSettingsRowProps(
+            label: "Desk PIN", control: AnyView(PMText(props: PMTextProps(children: AnyView(Text("Set"))))),
+            description: "Asked for after five minutes away.")),
+        size: CGSize(width: 360, height: 200))
+      defer { scene.close() }
+      let row = try XCTUnwrap(scene.element(named: "Desk PIN, Set"), "the row drops the Text's words")
+      XCTAssertEqual(attribute(row, "accessibilityHelp"), "Asked for after five minutes away.")
+    }
+
     /// A Button preset keeps its required `label` as its name, and the row's
     /// label goes first in the hint: a ProviderButton and a SplitButton draw
     /// the label, and a CopyButton's and an AvatarButton's says what the press
