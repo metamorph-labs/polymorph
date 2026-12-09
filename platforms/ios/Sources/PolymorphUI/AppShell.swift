@@ -608,7 +608,10 @@ private struct PMShellTabs<Page: View>: View {
 /// The dock over the foot of a navigation stack: every page on the stack, its
 /// root and each page pushed onto it, leaves room for it and has it in front,
 /// as the web's dock floats over the content cell whatever page the router
-/// shows (`app-shell.md`, dock).
+/// shows (`app-shell.md`, dock). The dock is a region of the shell's own,
+/// named as its part, as the banner is: outside the navigation stack, its
+/// control can come before the content region in the order UIKit publishes,
+/// and would otherwise be the first element the shell exposes.
 private struct PMShellDock: ViewModifier {
   @Environment(\.pmTheme) private var theme
   let dock: PMContent?
@@ -620,6 +623,8 @@ private struct PMShellDock: ViewModifier {
         dock
           .padding(.horizontal, space.s6)
           .padding(.bottom, space.s5)
+          .accessibilityElement(children: .contain)
+          .pmMember("AppShell", ["part": "dock"])
       }
     }
   }
