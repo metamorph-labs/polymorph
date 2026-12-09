@@ -171,9 +171,26 @@ final class FlowTests: XCTestCase {
   @MainActor
   func testAFormArtifactHandsItsAnswersToFern() {
     let app = XCUIApplication.understory(.artifact, id: "art-intercept-survey-r0")
-    sleep(3)
+    app.staticTexts["Version 2 of 2"].firstMatch.waited(20)
     Output.shoot("flow-form-artifact")
     dump(app, "form-artifact")
+    let consent = app.descendants(matching: .any)["They agreed to their answers being kept"]
+      .firstMatch
+    for _ in 0..<8 where !consent.isHittable { app.swipeUp(velocity: .slow) }
+    consent.tap()
+    let record = app.buttons["Record this answer"].firstMatch
+    for _ in 0..<4 where !record.isHittable { app.swipeUp(velocity: .slow) }
+    record.tap()
+    let send = app.buttons["Send these to Fern"].firstMatch
+    for _ in 0..<6 where !send.isHittable { app.swipeUp(velocity: .slow) }
+    Output.shoot("flow-form-answers")
+    Audit.check(app, "form-answers", in: self)
+    send.tap()
+    app.staticTexts.matching(starting("Sent to Fern")).firstMatch.waited()
+    Output.shoot("flow-form-sent")
+    app.buttons["Open its conversation"].firstMatch.waited().tap()
+    app.staticTexts.matching(starting("Form answers from")).firstMatch.waited()
+    Output.shoot("flow-form-in-chat")
   }
 
   // MARK: Settings

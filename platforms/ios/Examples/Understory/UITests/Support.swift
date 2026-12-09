@@ -89,7 +89,8 @@ extension XCUIElement {
 enum Audit {
   struct Known {
     let kind: XCUIAccessibilityAuditType
-    /// A regular expression the whole label matches.
+    /// A regular expression the whole label matches. `.` matches a line break too, because a code
+    /// block's label holds its lines.
     let label: String
   }
 
@@ -109,6 +110,9 @@ enum Audit {
     // Stat's loading Skeleton, the one placeholder a Dashboard's loading stat names, is measured
     // as a control.
     Known(kind: .hitRegion, label: "Loading"),
+    // PromptInput's field: with the device on its side its text field is published 20 points high,
+    // and the audit measures 35, though the composer's box around it takes the tap.
+    Known(kind: .hitRegion, label: "Message Fern"),
   ]
 
   @MainActor
@@ -137,7 +141,7 @@ enum Audit {
           unplaced || onKeyboard
           || known.contains { known in
             issue.auditType == known.kind
-              && label.range(of: "^(\(known.label))$", options: .regularExpression) != nil
+              && label.range(of: "(?s)^(\(known.label))$", options: .regularExpression) != nil
           }
         if !listed { unlisted.append(text) }
         return true

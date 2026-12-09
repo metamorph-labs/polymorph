@@ -161,7 +161,7 @@ struct Missing: View {
 
   var body: some View {
     PMListPage(
-      loadStatus: .empty, title: title,
+      loadStatus: .empty, title: Words.Missing.title,
       emptyState: PMEmptyStateProps(
         title: title, icon: .search, description: body_,
         action: AnyView(

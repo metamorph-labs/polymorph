@@ -21,10 +21,32 @@ final class LandscapeTests: XCTestCase {
       sleep(3)
       Output.shoot("landscape-\(screen.rawValue)")
       Audit.check(app, "landscape-\(screen.rawValue)", in: self)
-      app.swipeUp()
+      // The drag starts high on the screen, because the middle of a conversation on its side is
+      // the composer, which takes the drag as its own.
+      app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+        .press(
+          forDuration: 0.05,
+          thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)))
+      sleep(1)
       Output.shoot("landscape-\(screen.rawValue)-scrolled")
       app.terminate()
     }
+  }
+
+  @MainActor
+  func testAConversationOnItsSide() {
+    let app = XCUIApplication.understory(.chat, id: "council-brief")
+    XCUIDevice.shared.orientation = .landscapeLeft
+    sleep(3)
+    for step in 0..<4 {
+      app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
+        .press(
+          forDuration: 0.05,
+          thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)))
+      sleep(1)
+      Output.shoot("landscape-chat-drag-\(step)")
+    }
+    Output.write(app.debugDescription, to: "tree-landscape-chat.txt")
   }
 
   @MainActor
