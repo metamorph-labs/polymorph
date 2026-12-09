@@ -1,0 +1,5 @@
+# Gradle's and Kotlin's build state for this build of its own, and the SDK path.
+.gradle/
+.kotlin/
+build/
+local.properties
