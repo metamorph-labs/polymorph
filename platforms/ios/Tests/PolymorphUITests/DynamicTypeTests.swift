@@ -176,6 +176,34 @@
         try inkHeight(.accessibility5), try inkHeight(.large) - 2, "the initials are an ellipsis")
     }
 
+    /// A linked card's body is one element, as a system list row that
+    /// navigates is: its `label` first, then what the body reads, with the
+    /// link trait, and its press. A Progress inside it is part of it, not a
+    /// 4-point element of its own under the press.
+    func testALinkedCardIsOneElementWithItsContent() throws {
+      var opened: [String] = []
+      let host = Host(
+        PMCard(
+          props: PMCardProps(
+            href: "app://projects/7", label: "Open Onboarding", onNavigate: { opened.append($0) },
+            children: AnyView(
+              VStack {
+                Text(verbatim: "Twelve issues open")
+                PMProgress(props: PMProgressProps(value: 40, label: "Done"))
+              })))
+        .padding())
+      defer { host.close() }
+      let named = host.elements().filter { ($0.accessibilityLabel ?? "").isEmpty == false }
+      XCTAssertEqual(named.count, 1, "the card's parts are elements of their own: \(named.map(\.accessibilityLabel))")
+      let card = try XCTUnwrap(named.first)
+      XCTAssertEqual(card.accessibilityLabel, "Open Onboarding, Twelve issues open, Done")
+      XCTAssertTrue(card.accessibilityTraits.contains(.link))
+      XCTAssertFalse(card.accessibilityTraits.contains(.button))
+      XCTAssertTrue(card.accessibilityActivate(), "the card takes no press")
+      RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+      XCTAssertEqual(opened, ["app://projects/7"])
+    }
+
     /// A view hosted in a window, and the frames of its accessibility elements.
     @MainActor
     struct Host {

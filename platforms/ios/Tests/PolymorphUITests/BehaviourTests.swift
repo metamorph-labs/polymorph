@@ -1992,13 +1992,13 @@
       }
       let scene = Scene(card { routed.append($0) })
       defer { scene.close() }
-      press(try XCTUnwrap(scene.element(named: "Open billing settings")))
+      press(try XCTUnwrap(linkedCard(in: scene, named: "Open billing settings")))
       XCTAssertEqual(routed, ["/settings/billing"])
       XCTAssertEqual(opened, [], "the router took the card, so nothing opened it")
 
       let unrouted = Scene(card(nil))
       defer { unrouted.close() }
-      press(try XCTUnwrap(unrouted.element(named: "Open billing settings")))
+      press(try XCTUnwrap(linkedCard(in: unrouted, named: "Open billing settings")))
       XCTAssertEqual(opened, ["/settings/billing"], "without a router, the card opens its href")
     }
 
@@ -2062,8 +2062,16 @@
       press(try XCTUnwrap(scene.element(role: .button, named: "Next photograph")))
       XCTAssertEqual(moved, [1], "the Carousel's next Button moves it")
       XCTAssertEqual(routed, [], "a press on a control of the media is not the card's")
-      press(try XCTUnwrap(scene.element(named: "Open the listing")))
+      press(try XCTUnwrap(linkedCard(in: scene, named: "Open the listing")))
       XCTAssertEqual(routed, ["/listings/7"])
+    }
+
+    /// A linked card's body: one element named by its `label` first, then
+    /// what the body reads (`card.md`, A11y).
+    private func linkedCard(in scene: Scene, named label: String) -> NSObject? {
+      Scene.elements(in: scene.host).first {
+        attribute($0, "accessibilityLabel")?.hasPrefix(label) == true
+      }
     }
 
     /// List (`list.md`): an item with an `href` is a link that runs `onSelect`
