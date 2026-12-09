@@ -158,6 +158,9 @@ class Desk(
     fun event(kind: EventKind, detail: String? = null) =
         AppointmentEvent(Time.isoString(clock()), mutable.value?.accountId ?: "", kind, detail)
 
+    /** The moment now, as the history and the notes write it. */
+    fun stamp(): String = Time.isoString(clock())
+
     /** A new record's id, from the moment it is made, as the web's are. */
     fun newId(prefix: String) = "$prefix${clock().toEpochMilli().toString(36)}"
 }
