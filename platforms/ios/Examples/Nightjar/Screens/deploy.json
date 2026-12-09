@@ -1,0 +1,725 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "DeployView",
+  "purpose": "One deploy: where it is, what it printed, what it changed, and the way back to the version before.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": [
+      "DescriptionListItem",
+      "TimelineEvent",
+      "LogLine",
+      "LogViewMessages",
+      "SegmentedControlOption",
+      "BadgeTone",
+      "ProgressTone"
+    ],
+    "./Words": ["DeployWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "DeployWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "status",
+      "type": "string"
+    },
+    {
+      "name": "statusTone",
+      "type": "BadgeTone",
+      "doc": "The status badge's tone."
+    },
+    {
+      "name": "env",
+      "type": "string"
+    },
+    {
+      "name": "startedBy",
+      "type": "string"
+    },
+    {
+      "name": "running",
+      "type": "boolean",
+      "doc": "Whether it is rolling out, so Pause is offered."
+    },
+    {
+      "name": "paused",
+      "type": "boolean"
+    },
+    {
+      "name": "canRollBack",
+      "type": "boolean"
+    },
+    {
+      "name": "onPause",
+      "type": "() => void"
+    },
+    {
+      "name": "onResume",
+      "type": "() => void"
+    },
+    {
+      "name": "onRollBack",
+      "type": "() => void",
+      "doc": "Asks to confirm the rollback."
+    },
+    {
+      "name": "facts",
+      "type": "DescriptionListItem[]"
+    },
+    {
+      "name": "worse",
+      "type": "boolean",
+      "doc": "Whether the release reads worse than the one before."
+    },
+    {
+      "name": "worseText",
+      "type": "string"
+    },
+    {
+      "name": "rolledBack",
+      "type": "boolean"
+    },
+    {
+      "name": "onOpenRollback",
+      "type": "() => void"
+    },
+    {
+      "name": "isRollback",
+      "type": "boolean"
+    },
+    {
+      "name": "onOpenOriginal",
+      "type": "() => void"
+    },
+    {
+      "name": "failed",
+      "type": "boolean"
+    },
+    {
+      "name": "failedText",
+      "type": "string"
+    },
+    {
+      "name": "failedTitle",
+      "type": "string"
+    },
+    {
+      "name": "stepLine",
+      "type": "string"
+    },
+    {
+      "name": "timing",
+      "type": "string"
+    },
+    {
+      "name": "percent",
+      "type": "number"
+    },
+    {
+      "name": "progressTone",
+      "type": "ProgressTone"
+    },
+    {
+      "name": "progressLabel",
+      "type": "string"
+    },
+    {
+      "name": "steps",
+      "type": "TimelineEvent[]"
+    },
+    {
+      "name": "stepsLabel",
+      "type": "string"
+    },
+    {
+      "name": "lines",
+      "type": "LogLine[]"
+    },
+    {
+      "name": "outputLabel",
+      "type": "string"
+    },
+    {
+      "name": "wrap",
+      "type": "boolean"
+    },
+    {
+      "name": "logMessages",
+      "type": "LogViewMessages"
+    },
+    {
+      "name": "hasChanges",
+      "type": "boolean"
+    },
+    {
+      "name": "changesFrom",
+      "type": "string"
+    },
+    {
+      "name": "what",
+      "type": "string"
+    },
+    {
+      "name": "compareOptions",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onWhatChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "before",
+      "type": "string"
+    },
+    {
+      "name": "after",
+      "type": "string"
+    },
+    {
+      "name": "diffLabel",
+      "type": "string"
+    },
+    {
+      "name": "confirming",
+      "type": "boolean"
+    },
+    {
+      "name": "onConfirmingChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "rollTitle",
+      "type": "string"
+    },
+    {
+      "name": "rollBody",
+      "type": "string"
+    },
+    {
+      "name": "rollConfirm",
+      "type": "string"
+    },
+    {
+      "name": "confirmWith",
+      "type": "string | null",
+      "doc": "The service's name, typed to confirm a production rollback; null elsewhere."
+    },
+    {
+      "name": "rollWith",
+      "type": "string"
+    },
+    {
+      "name": "cancel",
+      "type": "string"
+    },
+    {
+      "name": "onConfirmRollBack",
+      "type": "() => void"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the record again after it failed."
+    }
+  ],
+  "root": {
+    "component": "DetailPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "meta": {
+        "component": "Inline",
+        "props": {
+          "gap": 2,
+          "align": "center",
+          "wrap": true
+        },
+        "children": [
+          {
+            "component": "Badge",
+            "props": {
+              "tone": {
+                "$": "statusTone"
+              }
+            },
+            "children": [
+              {
+                "$": "status"
+              }
+            ]
+          },
+          {
+            "component": "Badge",
+            "props": {
+              "variant": "outline"
+            },
+            "children": [
+              {
+                "$": "env"
+              }
+            ]
+          },
+          {
+            "component": "Text",
+            "props": {
+              "tone": "secondary",
+              "size": "sm"
+            },
+            "children": [
+              {
+                "$": "startedBy"
+              }
+            ]
+          }
+        ]
+      },
+      "actions": {
+        "component": "Inline",
+        "props": {
+          "gap": 2,
+          "wrap": true
+        },
+        "children": [
+          {
+            "$when": "running",
+            "cases": {
+              "true": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "label": {
+                    "$": "words.pause"
+                  },
+                  "onClick": {
+                    "$": "onPause"
+                  },
+                  "icon": "pause"
+                }
+              }
+            }
+          },
+          {
+            "$when": "paused",
+            "cases": {
+              "true": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "label": {
+                    "$": "words.resume"
+                  },
+                  "onClick": {
+                    "$": "onResume"
+                  },
+                  "icon": "run"
+                }
+              }
+            }
+          },
+          {
+            "$when": "canRollBack",
+            "cases": {
+              "true": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "danger",
+                  "label": {
+                    "$": "words.rollBack"
+                  },
+                  "onClick": {
+                    "$": "onRollBack"
+                  },
+                  "icon": "undo"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "aside": {
+        "component": "Card",
+        "props": {
+          "title": {
+            "$": "words.details"
+          }
+        },
+        "children": [
+          {
+            "component": "DescriptionList",
+            "props": {
+              "items": {
+                "$": "facts"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "$when": "worse",
+            "cases": {
+              "true": {
+                "component": "Alert",
+                "props": {
+                  "tone": "warning",
+                  "title": {
+                    "$": "words.worseTitle"
+                  },
+                  "action": {
+                    "$when": "canRollBack",
+                    "cases": {
+                      "true": {
+                        "component": "Button",
+                        "props": {
+                          "variant": "outline",
+                          "tone": "neutral",
+                          "label": {
+                            "$": "words.rollBack"
+                          },
+                          "onClick": {
+                            "$": "onRollBack"
+                          },
+                          "size": "sm"
+                        }
+                      }
+                    }
+                  }
+                },
+                "children": [
+                  {
+                    "$": "worseText"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "$when": "rolledBack",
+            "cases": {
+              "true": {
+                "component": "Alert",
+                "props": {
+                  "tone": "info",
+                  "title": {
+                    "$": "words.rolledBackBy"
+                  },
+                  "action": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "neutral",
+                      "label": {
+                        "$": "words.seeRollback"
+                      },
+                      "onClick": {
+                        "$": "onOpenRollback"
+                      },
+                      "size": "sm"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "$when": "isRollback",
+            "cases": {
+              "true": {
+                "component": "Alert",
+                "props": {
+                  "tone": "info",
+                  "title": {
+                    "$": "words.rollbackOf"
+                  },
+                  "action": {
+                    "component": "Button",
+                    "props": {
+                      "variant": "outline",
+                      "tone": "neutral",
+                      "label": {
+                        "$": "words.seeOriginal"
+                      },
+                      "onClick": {
+                        "$": "onOpenOriginal"
+                      },
+                      "size": "sm"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "$when": "failed",
+            "cases": {
+              "true": {
+                "component": "Alert",
+                "props": {
+                  "tone": "danger",
+                  "title": {
+                    "$": "failedTitle"
+                  }
+                },
+                "children": [
+                  {
+                    "$": "failedText"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "component": "Card",
+            "props": {
+              "title": {
+                "$": "words.steps"
+              }
+            },
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "gap": 4
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "gap": 2
+                    },
+                    "children": [
+                      {
+                        "component": "Text",
+                        "props": {},
+                        "children": [
+                          {
+                            "$": "stepLine"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Text",
+                        "props": {
+                          "tone": "secondary",
+                          "size": "sm"
+                        },
+                        "children": [
+                          {
+                            "$": "timing"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Progress",
+                        "props": {
+                          "value": {
+                            "$": "percent"
+                          },
+                          "label": {
+                            "$": "progressLabel"
+                          },
+                          "tone": {
+                            "$": "progressTone"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "component": "Timeline",
+                    "props": {
+                      "label": {
+                        "$": "stepsLabel"
+                      },
+                      "events": {
+                        "$": "steps"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Card",
+            "props": {
+              "title": {
+                "$": "words.output"
+              }
+            },
+            "children": [
+              {
+                "component": "LogView",
+                "props": {
+                  "label": {
+                    "$": "outputLabel"
+                  },
+                  "lines": {
+                    "$": "lines"
+                  },
+                  "streaming": {
+                    "$": "running"
+                  },
+                  "wrap": {
+                    "$": "wrap"
+                  },
+                  "messages": {
+                    "$": "logMessages"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Card",
+            "props": {
+              "title": {
+                "$": "words.changes"
+              }
+            },
+            "children": [
+              {
+                "$when": "hasChanges",
+                "cases": {
+                  "true": {
+                    "component": "Stack",
+                    "props": {
+                      "gap": 4
+                    },
+                    "children": [
+                      {
+                        "component": "Text",
+                        "props": {
+                          "tone": "secondary"
+                        },
+                        "children": [
+                          {
+                            "$": "changesFrom"
+                          }
+                        ]
+                      },
+                      {
+                        "component": "SegmentedControl",
+                        "props": {
+                          "size": "sm",
+                          "label": {
+                            "$": "words.what"
+                          },
+                          "options": {
+                            "$": "compareOptions"
+                          },
+                          "value": {
+                            "$": "what"
+                          },
+                          "onChange": {
+                            "$": "onWhatChange"
+                          }
+                        }
+                      },
+                      {
+                        "component": "Diff",
+                        "props": {
+                          "display": "lines",
+                          "before": {
+                            "$": "before"
+                          },
+                          "after": {
+                            "$": "after"
+                          },
+                          "label": {
+                            "$": "diffLabel"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "false": {
+                    "component": "Text",
+                    "props": {
+                      "tone": "secondary"
+                    },
+                    "children": [
+                      {
+                        "$": "words.noChanges"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "ConfirmDialog",
+            "props": {
+              "open": {
+                "$": "confirming"
+              },
+              "onOpenChange": {
+                "$": "onConfirmingChange"
+              },
+              "tone": "danger",
+              "title": {
+                "$": "rollTitle"
+              },
+              "description": {
+                "$": "rollBody"
+              },
+              "confirmLabel": {
+                "$": "rollConfirm"
+              },
+              "cancelLabel": {
+                "$": "cancel"
+              },
+              "confirmWith": {
+                "$": "confirmWith"
+              },
+              "confirmWithLabel": {
+                "$": "rollWith"
+              },
+              "confirmWithError": {
+                "$": "words.rollWithError"
+              },
+              "onConfirm": {
+                "$": "onConfirmRollBack"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -754,6 +754,7 @@ public struct LogsWords: Sendable {
   public let pause = "Pause tail"
   public let resume = "Resume tail"
   public let wrap = "Wrap long lines"
+  public let jump = "Jump to the latest line"
   public func logLabel(_ name: String) -> String { "\(name) log" }
   public let emptyTitle = "Pick a stream"
   public let emptyBody = "Choose every service or one of them to follow its log here."
