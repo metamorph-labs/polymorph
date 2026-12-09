@@ -1,0 +1,568 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "IncidentView",
+  "purpose": "One incident: its timeline, the update form while it is open, its review once it is resolved, and the services it touches.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": [
+      "DescriptionListItem",
+      "SelectOptionEntry",
+      "TimelineEvent",
+      "AccordionItem",
+      "BadgeTone"
+    ],
+    "./Words": ["IncidentWords"],
+    "./IncidentsStore": ["HealthRow"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "IncidentWords",
+      "doc": "The screen's words."
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "severity",
+      "type": "string"
+    },
+    {
+      "name": "severityTone",
+      "type": "BadgeTone"
+    },
+    {
+      "name": "status",
+      "type": "string"
+    },
+    {
+      "name": "statusTone",
+      "type": "BadgeTone"
+    },
+    {
+      "name": "meta",
+      "type": "string"
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "doc": "Whether it is still open, so updates and Resolve are offered."
+    },
+    {
+      "name": "onResolve",
+      "type": "() => void",
+      "doc": "Asks to confirm resolving it."
+    },
+    {
+      "name": "onReopen",
+      "type": "() => void"
+    },
+    {
+      "name": "facts",
+      "type": "DescriptionListItem[]"
+    },
+    {
+      "name": "services",
+      "type": "HealthRow[]"
+    },
+    {
+      "name": "onOpenService",
+      "type": "(id: string) => void"
+    },
+    {
+      "name": "command",
+      "type": "string"
+    },
+    {
+      "name": "copied",
+      "type": "string"
+    },
+    {
+      "name": "duration",
+      "type": "string"
+    },
+    {
+      "name": "updateStatus",
+      "type": "string | null"
+    },
+    {
+      "name": "statuses",
+      "type": "SelectOptionEntry[]"
+    },
+    {
+      "name": "onUpdateStatusChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "update",
+      "type": "string"
+    },
+    {
+      "name": "onUpdateChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "updateError",
+      "type": "string | null"
+    },
+    {
+      "name": "onPost",
+      "type": "() => void"
+    },
+    {
+      "name": "updates",
+      "type": "TimelineEvent[]"
+    },
+    {
+      "name": "timelineLabel",
+      "type": "string"
+    },
+    {
+      "name": "hasReview",
+      "type": "boolean"
+    },
+    {
+      "name": "review",
+      "type": "AccordionItem[]"
+    },
+    {
+      "name": "resolving",
+      "type": "boolean"
+    },
+    {
+      "name": "onResolvingChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "resolveTitle",
+      "type": "string"
+    },
+    {
+      "name": "cancel",
+      "type": "string"
+    },
+    {
+      "name": "onConfirmResolve",
+      "type": "() => void"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the screen again after it failed."
+    }
+  ],
+  "root": {
+    "component": "DetailPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "meta": {
+        "component": "Stack",
+        "props": {
+          "gap": 2
+        },
+        "children": [
+          {
+            "component": "Inline",
+            "props": {
+              "gap": 2,
+              "wrap": true
+            },
+            "children": [
+              {
+                "component": "Badge",
+                "props": {
+                  "tone": {
+                    "$": "severityTone"
+                  }
+                },
+                "children": [
+                  {
+                    "$": "severity"
+                  }
+                ]
+              },
+              {
+                "component": "Badge",
+                "props": {
+                  "tone": {
+                    "$": "statusTone"
+                  }
+                },
+                "children": [
+                  {
+                    "$": "status"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Text",
+            "props": {
+              "tone": "secondary",
+              "size": "sm"
+            },
+            "children": [
+              {
+                "$": "meta"
+              }
+            ]
+          }
+        ]
+      },
+      "actions": {
+        "$when": "open",
+        "cases": {
+          "true": {
+            "component": "Button",
+            "props": {
+              "variant": "solid",
+              "tone": "accent",
+              "icon": "success",
+              "label": {
+                "$": "words.resolve"
+              },
+              "onClick": {
+                "$": "onResolve"
+              }
+            }
+          },
+          "false": {
+            "component": "Button",
+            "props": {
+              "variant": "outline",
+              "tone": "neutral",
+              "label": {
+                "$": "words.reopen"
+              },
+              "onClick": {
+                "$": "onReopen"
+              },
+              "icon": "undo"
+            }
+          }
+        }
+      },
+      "aside": {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "Card",
+            "props": {
+              "title": {
+                "$": "words.details"
+              }
+            },
+            "children": [
+              {
+                "component": "DescriptionList",
+                "props": {
+                  "items": {
+                    "$": "facts"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Card",
+            "props": {
+              "title": {
+                "$": "words.services"
+              }
+            },
+            "children": [
+              {
+                "component": "List",
+                "props": {
+                  "label": {
+                    "$": "words.services"
+                  }
+                },
+                "children": [
+                  {
+                    "$each": "services",
+                    "as": "service",
+                    "key": "id",
+                    "element": {
+                      "component": "List.Item",
+                      "props": {
+                        "title": {
+                          "$": "service.title"
+                        },
+                        "trailing": {
+                          "component": "Badge",
+                          "props": {
+                            "tone": {
+                              "$": "service.tone"
+                            }
+                          },
+                          "children": [
+                            {
+                              "$": "service.line"
+                            }
+                          ]
+                        },
+                        "onSelect": {
+                          "$": "onOpenService",
+                          "with": ["service.id"]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Card",
+            "props": {
+              "title": {
+                "$": "words.command"
+              }
+            },
+            "children": [
+              {
+                "component": "CodeBlock",
+                "props": {
+                  "label": {
+                    "$": "words.command"
+                  },
+                  "copyLabel": {
+                    "$": "words.copyCommand"
+                  },
+                  "copiedLabel": {
+                    "$": "copied"
+                  }
+                },
+                "children": [
+                  {
+                    "$": "command"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "Text",
+            "props": {
+              "tone": "secondary"
+            },
+            "children": [
+              {
+                "$": "duration"
+              }
+            ]
+          },
+          {
+            "$when": "open",
+            "cases": {
+              "true": {
+                "component": "Card",
+                "props": {
+                  "title": {
+                    "$": "words.post"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "gap": 4
+                    },
+                    "children": [
+                      {
+                        "component": "FormField",
+                        "props": {
+                          "label": {
+                            "$": "words.status"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Select",
+                            "props": {
+                              "options": {
+                                "$": "statuses"
+                              },
+                              "value": {
+                                "$": "updateStatus"
+                              },
+                              "onChange": {
+                                "$": "onUpdateStatusChange"
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "component": "FormField",
+                        "props": {
+                          "label": {
+                            "$": "words.text"
+                          },
+                          "required": true,
+                          "error": {
+                            "$": "updateError"
+                          }
+                        },
+                        "children": [
+                          {
+                            "component": "Textarea",
+                            "props": {
+                              "value": {
+                                "$": "update"
+                              },
+                              "onChange": {
+                                "$": "onUpdateChange"
+                              },
+                              "placeholder": {
+                                "$": "words.textPlaceholder"
+                              },
+                              "rows": 3
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "component": "Inline",
+                        "props": {
+                          "justify": "end"
+                        },
+                        "children": [
+                          {
+                            "component": "Button",
+                            "props": {
+                              "variant": "soft",
+                              "tone": "accent",
+                              "label": {
+                                "$": "words.send"
+                              },
+                              "onClick": {
+                                "$": "onPost"
+                              },
+                              "icon": "send"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "component": "Card",
+            "props": {
+              "title": {
+                "$": "words.timeline"
+              }
+            },
+            "children": [
+              {
+                "component": "Timeline",
+                "props": {
+                  "label": {
+                    "$": "timelineLabel"
+                  },
+                  "events": {
+                    "$": "updates"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "$when": "open",
+            "cases": {
+              "false": {
+                "component": "Card",
+                "props": {
+                  "title": {
+                    "$": "words.review"
+                  }
+                },
+                "children": [
+                  {
+                    "$when": "hasReview",
+                    "cases": {
+                      "true": {
+                        "component": "Accordion",
+                        "props": {
+                          "items": {
+                            "$": "review"
+                          },
+                          "type": "multiple",
+                          "headingLevel": 3,
+                          "defaultValue": ["summary"]
+                        }
+                      },
+                      "false": {
+                        "component": "Text",
+                        "props": {
+                          "tone": "secondary"
+                        },
+                        "children": [
+                          {
+                            "$": "words.noReview"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "component": "ConfirmDialog",
+            "props": {
+              "open": {
+                "$": "resolving"
+              },
+              "onOpenChange": {
+                "$": "onResolvingChange"
+              },
+              "tone": "accent",
+              "title": {
+                "$": "resolveTitle"
+              },
+              "description": {
+                "$": "words.resolveBody"
+              },
+              "confirmLabel": {
+                "$": "words.resolveConfirm"
+              },
+              "cancelLabel": {
+                "$": "cancel"
+              },
+              "onConfirm": {
+                "$": "onConfirmResolve"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

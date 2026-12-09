@@ -641,12 +641,20 @@ public struct IncidentsWords: Sendable {
   public let anySeverity = "Any severity"
   public let list = "Incidents"
   public let ongoing = "ongoing"
-  public func line(_ severity: String, _ status: String, _ services: String) -> String {
-    "\(severity) · \(status) · \(services)"
+  public func line(_ status: String, _ services: String, _ lasted: String) -> String {
+    "\(status) · \(services) · \(lasted)"
   }
   public let emptyTitle = "No incidents match"
   public let emptyBody = "No incident has that text, state or severity."
   public let clear = "Clear filters"
+  public let noneOpenTitle = "Nothing is open"
+  public let noneOpenBody = "Every incident is resolved. Show all of them to read the past ones."
+  public func results(_ shown: Int, _ total: Int) -> String {
+    "\(shown) of \(plural(total, "incident"))"
+  }
+  public func lasted(_ time: String, ongoing: Bool) -> String {
+    ongoing ? "\(time), ongoing" : "lasted \(time)"
+  }
 }
 
 public struct NewIncidentWords: Sendable {
