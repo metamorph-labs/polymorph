@@ -9,8 +9,13 @@
 //   figures, at the side of the column the system chooses
 //   (`theme.numeric.align`, the end unless the system file says start).
 // - **The list** (a compact width class): a body row's cells stack, the first
-//   as the row's title, so a narrow screen drops no column; the header row
-//   becomes a wrapping row of its headers, where the sortable ones stay buttons.
+//   as the row's title, so a narrow screen drops no column. Each later value is
+//   named by its column: the header's content, `text.xs` secondary in capitals,
+//   drawn before it in one aligned column of terms, as DataTable's list does,
+//   on the value's first baseline. A numeric value sits at the system's side of
+//   its line, and a cell that draws nothing takes no line. The terms are drawn
+//   only: the row is read cell by cell. The header row becomes a wrapping row
+//   of its headers, where the sortable ones stay buttons.
 //
 // A sortable header is a button with its sort glyph: the neutral `sort` at rest,
 // `sort-asc` or `sort-desc` in the accent text when it is the sorted column; its
@@ -32,6 +37,7 @@ import SwiftUI
 public struct PMTable: PMTableRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.pmDataTableLayout) private var forced
+  @State private var terms: [PMTableTerm] = []
   #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
   #endif
@@ -64,7 +70,11 @@ public struct PMTable: PMTableRendering {
         props.children
       }
       .environment(\.pmTableLayout, layout)
+      .environment(\.pmTableTerms, terms)
+      .onPreferenceChange(PMTableTermsKey.self) { terms = $0 }
     }
+    // A table in a cell keeps its terms to itself.
+    .transformPreference(PMTableTermsKey.self) { $0 = [] }
     .accessibilityElement(children: .contain)
     .accessibilityLabel(name.map { Text($0) } ?? Text(verbatim: ""))
     .pmMember("Table", attributes)
@@ -121,6 +131,7 @@ extension PMTable {
   public struct Row: View {
     @Environment(\.pmTheme) private var theme
     @Environment(\.pmTableLayout) private var layout
+    @Environment(\.pmTableTerms) private var terms
     private let props: PMTableRowProps
 
     public init(props: PMTableRowProps) {
@@ -130,8 +141,25 @@ extension PMTable {
     public var body: some View {
       let selected = props.selected ?? false
       let interactive = (props.interactive ?? false) && props.onClick != nil
-      let cells = PMTableRowLayout(list: layout == .list, gap: theme.defaultDensity.space.s1) {
+      let space = theme.defaultDensity.space
+      let cells = PMTableRowLayout(list: layout == .list, gap: space.s1) {
         props.children
+        // In the list, each column's term, which names a body row's value.
+        if layout == .list {
+          ForEach(Array(terms.enumerated()), id: \.offset) { column, term in
+            PMTableTermBox {
+              term.content
+                .textCase(.uppercase)
+                .pmTextStyle(theme.text.xs)
+                .foregroundStyle(theme.colors.textSecondary.color)
+                .fixedSize()
+                .padding(.leading, space.s4)
+            }
+            .clipped()
+            .accessibilityHidden(true)
+            .layoutValue(key: PMTableTermColumn.self, value: column)
+          }
+        }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -220,6 +248,8 @@ extension PMTable {
         }
       }
       .accessibilityAddTraits(.isHeader)
+      .preference(
+        key: PMTableTermsKey.self, value: [PMTableTerm(content: props.children ?? AnyView(EmptyView()))])
       .layoutValue(key: PMTableHeaderCell.self, value: true)
     }
   }
@@ -239,16 +269,20 @@ extension PMTable {
       let space = theme.defaultDensity.space
       let numeric = props.numeric == true
       let list = layout == .list
-      let aligned = numeric && !list
-      (props.children ?? AnyView(EmptyView()))
-        .pmTextStyle(theme.text.sm)
-        .foregroundStyle(theme.colors.textPrimary.color)
-        .multilineTextAlignment(aligned ? theme.numeric.align.textAlignment : .leading)
-        .pmTabularFigures(numeric && theme.numeric.tabular)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, list ? 0 : space.s3)
-        .padding(.horizontal, space.s4)
-        .frame(maxWidth: .infinity, alignment: aligned ? theme.numeric.align.alignment : .leading)
+      // The stack is one subview of its row whatever the cell holds, so the
+      // row counts its column; a cell that draws nothing has no height, and
+      // the list gives it no line.
+      ZStack(alignment: numeric ? theme.numeric.align.alignment : .leading) {
+        (props.children ?? AnyView(EmptyView()))
+          .pmTextStyle(theme.text.sm)
+          .foregroundStyle(theme.colors.textPrimary.color)
+          .multilineTextAlignment(numeric ? theme.numeric.align.textAlignment : .leading)
+          .pmTabularFigures(numeric && theme.numeric.tabular)
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      .padding(.vertical, list ? 0 : space.s3)
+      .padding(.horizontal, space.s4)
+      .frame(maxWidth: .infinity, alignment: numeric ? theme.numeric.align.alignment : .leading)
     }
   }
 }
@@ -258,36 +292,139 @@ private struct PMTableHeaderCell: LayoutValueKey {
   static let defaultValue = false
 }
 
+/// The column a term names, in the list; `nil` for a cell.
+private struct PMTableTermColumn: LayoutValueKey {
+  static let defaultValue: Int? = nil
+}
+
+/// A term as the list's row places it: its own size, or nothing where the row
+/// gives it no room, as for a column whose value is empty, the title's column
+/// and the header row; clipped to that, so a term no value takes is not seen.
+private struct PMTableTermBox: Layout {
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    if proposal.width == 0 && proposal.height == 0 { return .zero }
+    return subviews.first?.sizeThatFits(.unspecified) ?? .zero
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews.first?.place(at: bounds.origin, proposal: .unspecified)
+  }
+
+  func explicitAlignment(
+    of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize,
+    subviews: Subviews, cache: inout ()
+  ) -> CGFloat? {
+    subviews.first.map { bounds.minY + $0.dimensions(in: .unspecified)[guide] }
+  }
+}
+
+/// A column's term: its header's content. Two terms are the same while their
+/// content describes the same view, so a redrawn header row sets no state.
+struct PMTableTerm: Equatable {
+  let content: AnyView
+  private let key: String
+
+  init(content: AnyView) {
+    self.content = content
+    key = String(describing: content)
+  }
+
+  static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
+}
+
+/// The header row's terms, in column order.
+private struct PMTableTermsKey: PreferenceKey {
+  static let defaultValue: [PMTableTerm] = []
+
+  static func reduce(value: inout [PMTableTerm], nextValue: () -> [PMTableTerm]) {
+    value += nextValue()
+  }
+}
+
 /// A row's cells. In the table, equal columns as tall as the tallest cell; in
 /// the list, a header row wraps its headers and a body row stacks its cells.
 private struct PMTableRowLayout: Layout {
   let list: Bool
   let gap: CGFloat
 
-  private func headers(_ subviews: Subviews) -> Bool {
+  private func headers(_ subviews: [LayoutSubview]) -> Bool {
     !subviews.isEmpty && subviews.allSatisfy { $0[PMTableHeaderCell.self] }
   }
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let cells = subviews.filter { $0[PMTableTermColumn.self] == nil }
     let width =
       proposal.width.flatMap { $0.isFinite ? $0 : nil }
-      ?? subviews.map { $0.sizeThatFits(.unspecified).width }.reduce(0, +)
+      ?? cells.map { $0.sizeThatFits(.unspecified).width }.reduce(0, +)
     let frames = place(subviews, width: width)
-    return CGSize(width: width, height: frames.map(\.maxY).max() ?? 0)
+    return CGSize(width: width, height: frames.compactMap { $0?.maxY }.max() ?? 0)
   }
 
   func placeSubviews(
     in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
   ) {
     for (subview, frame) in zip(subviews, place(subviews, width: bounds.width)) {
+      // A term no value takes is not drawn.
+      let frame = frame ?? CGRect(x: 0, y: 0, width: 0, height: 0)
       subview.place(
         at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
         anchor: .topLeading, proposal: ProposedViewSize(frame.size))
     }
   }
 
-  /// Each cell's frame, from the row's top leading corner.
-  private func place(_ subviews: Subviews, width: CGFloat) -> [CGRect] {
+  /// Each subview's frame, from the row's top leading corner, in the order
+  /// of `subviews`; `nil` for a term that names no drawn value.
+  private func place(_ subviews: Subviews, width: CGFloat) -> [CGRect?] {
+    let cellIndices = subviews.indices.filter { subviews[$0][PMTableTermColumn.self] == nil }
+    let cells = cellIndices.map { subviews[$0] }
+    var frames = [CGRect?](repeating: nil, count: subviews.count)
+    for (index, frame) in zip(cellIndices, placeCells(cells, width: width)) {
+      frames[index] = frame
+    }
+    guard list, !cells.isEmpty, !headers(cells) else { return frames }
+    // The list's body row: the first cell is the title, and each later cell
+    // that draws something is a line of its own after its column's term.
+    var terms: [Int: Int] = [:]
+    for index in subviews.indices {
+      if let column = subviews[index][PMTableTermColumn.self] { terms[column] = index }
+    }
+    let drawn = cells.indices.dropFirst().filter {
+      cells[$0].sizeThatFits(ProposedViewSize(width: width, height: nil)).height > 0
+    }
+    let named = drawn.compactMap { terms[$0] }
+    let column = named.map { subviews[$0].sizeThatFits(.unspecified).width }.max() ?? 0
+    var y = cells[0].sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+    frames[cellIndices[0]] = CGRect(x: 0, y: 0, width: width, height: y)
+    for index in cells.indices.dropFirst() {
+      guard drawn.contains(index) else {
+        frames[cellIndices[index]] = CGRect(x: 0, y: y, width: 0, height: 0)
+        continue
+      }
+      y += gap
+      let room = max(0, width - column)
+      let proposal = ProposedViewSize(width: room, height: nil)
+      let value = cells[index].dimensions(in: proposal)
+      var top = y
+      if let term = terms[index] {
+        let mark = subviews[term].dimensions(in: .unspecified)
+        // The term and the value share their first baseline.
+        let shift = value[VerticalAlignment.firstTextBaseline] - mark[VerticalAlignment.firstTextBaseline]
+        let termTop = y + max(0, shift)
+        top = y + max(0, -shift)
+        frames[term] = CGRect(x: 0, y: termTop, width: mark.width, height: mark.height)
+        y = max(y, termTop + mark.height)
+      }
+      frames[cellIndices[index]] = CGRect(x: column, y: top, width: room, height: value.height)
+      y = max(y, top + value.height)
+    }
+    return frames
+  }
+
+  /// Each cell's frame, from the row's top leading corner: the table's
+  /// columns, the list's wrapping header row, or a body row's stack.
+  private func placeCells(_ subviews: [LayoutSubview], width: CGFloat) -> [CGRect] {
     guard !subviews.isEmpty else { return [] }
     if !list {
       let column = width / CGFloat(subviews.count)
@@ -348,11 +485,21 @@ private struct PMTableLayoutKey: EnvironmentKey {
   static let defaultValue: PMDataTableLayout = .table
 }
 
+private struct PMTableTermsEnvironmentKey: EnvironmentKey {
+  static let defaultValue: [PMTableTerm] = []
+}
+
 extension EnvironmentValues {
   /// The form the enclosing Table draws in, for its rows and cells.
   fileprivate var pmTableLayout: PMDataTableLayout {
     get { self[PMTableLayoutKey.self] }
     set { self[PMTableLayoutKey.self] = newValue }
+  }
+
+  /// The enclosing Table's columns' terms, which its list's rows draw.
+  fileprivate var pmTableTerms: [PMTableTerm] {
+    get { self[PMTableTermsEnvironmentKey.self] }
+    set { self[PMTableTermsEnvironmentKey.self] = newValue }
   }
 }
 

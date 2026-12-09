@@ -95,12 +95,11 @@ public struct PMTour: PMTourRendering {
                 }
             }
             .modifier(PMSheetWidth(width: PMDialog.width(.sm, theme)))
-            .presentationDetents([.custom(PMContentSheetDetent.self)])
+            .modifier(PMContentSheet(height: contentHeight))
             .presentationBackground(theme.colors.bgOverlay.color)
             .presentationCornerRadius(theme.radius.surface)
         }
       }
-      .environment(\.pmSheetContentHeight, contentHeight)
   }
 
   private func panel(_ step: PMTourStep, measured: Bool) -> PMTourPanel {

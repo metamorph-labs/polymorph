@@ -71,9 +71,9 @@ The error row appears with `slide-fade` (from top, distance = one `--pm-space-2`
 `-control-exit`. At `none`: instant. The layout shift when an error appears is accepted,
 because reserving blank space for errors would break the vertical rhythm.
 
-**On Android**: the label shrinks beside `labelEnd` down to its longest word, which the web's
-flex item does not go below either. When even that does not fit, as at a large font scale, the
-`labelEnd` moves under the label, at the start, `space.1` below, so no word breaks inside
+**On iOS and Android**: the label shrinks beside `labelEnd` down to its longest word, which the
+web's flex item does not go below either. When even that does not fit, as at a large font scale,
+the `labelEnd` moves under the label, at the start, `space.1` below, so no word breaks inside
 itself.
 
 ## States

@@ -25,12 +25,12 @@
 // priority, as the web's `role="alert"` is, and focus does not move. The
 // spoken text is the title, then each message.
 //
-// A link is a SwiftUI `Link` to `#<fieldId>`, the web's anchor: the
-// environment's `openURL` receives it, so an app that installs an
-// `OpenURLAction` moves focus to that field, as the web's link focuses the
-// control whose id it names. A field has no id a view can be found by in
-// SwiftUI (FormField's `id` names nothing), so without the app's action the
-// link does nothing, as a fragment link to a missing id does nothing.
+// A link is a SwiftUI `Link` to `#<fieldId>`, the web's anchor. It moves
+// focus into the control of the FormField drawn with that `id`, wherever the
+// field is drawn, as the web's link focuses the control whose id it names: a
+// view has no id a link can find, so the control registers its field's `id`
+// while it is drawn (`PMFieldFocusBus`). With no such field drawn, the link
+// goes on to the environment's `openURL`.
 
 import PolymorphTokens
 import SwiftUI
@@ -38,6 +38,7 @@ import SwiftUI
 public struct PMErrorSummary: PMErrorSummaryRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.openURL) private var openURL
   private let props: PMErrorSummaryProps
 
   public init(props: PMErrorSummaryProps) {
@@ -97,12 +98,23 @@ public struct PMErrorSummary: PMErrorSummaryRendering {
           .pmTextStyle(theme.text.sm)
       }
       .buttonStyle(PMTextLinkStyle(color: danger, activeColor: danger, underlined: true))
+      .environment(\.openURL, OpenURLAction(handler: open))
     } else {
       Text(error.label)
         .pmTextStyle(theme.text.sm)
         .foregroundStyle(danger.color)
         .underline(true, color: danger.color)
     }
+  }
+
+  /// A link to a drawn field's `id` focuses its control; any other goes on to
+  /// the environment's `openURL`.
+  private func open(_ url: URL) -> OpenURLAction.Result {
+    let focused = MainActor.assumeIsolated {
+      PMFieldFocusRequest.fieldId(of: url).map { PMFieldFocusBus.shared.focus($0) } ?? false
+    }
+    if !focused { openURL(url) }
+    return .handled
   }
 
   /// What is announced: the title, then each message, in the order given.

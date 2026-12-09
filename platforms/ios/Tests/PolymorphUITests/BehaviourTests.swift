@@ -1341,6 +1341,103 @@
       XCTAssertGreaterThan(end.maxX, 390 / 2, "the actions are not at the row's end")
     }
 
+    /// FormField's `labelEnd` (`form-field.md`): beside the label at the row's
+    /// end while the label's longest word fits beside it, and under the label,
+    /// at the start, where it does not, so no word of the label breaks.
+    func testAFormFieldsLabelEndMovesUnderTheLabelWhereAWordWouldBreak() throws {
+      func frames(width: CGFloat) throws -> (link: CGRect, field: CGRect) {
+        let scene = Scene(
+          PMFormField(
+            props: PMFormFieldProps(
+              label: "Password",
+              labelEnd: AnyView(
+                PMLink(
+                  props: PMLinkProps(
+                    href: "/reset", variant: .standalone, children: "Forgot password?"))),
+              children: AnyView(PMInput(props: PMInputProps(type: .password)))))
+          .frame(width: width),
+          size: CGSize(width: width, height: 300))
+        defer { scene.close() }
+        let link = try XCTUnwrap(scene.element(role: .link, named: "Forgot password?").map(frame))
+        let field = try XCTUnwrap(scene.element(named: "Password").map(frame))
+        return (link, field)
+      }
+      let wide = try frames(width: 320)
+      XCTAssertGreaterThan(wide.link.maxX, 320 - 2, "the link is not at the row's end")
+      let narrow = try frames(width: 170)
+      XCTAssertLessThan(narrow.link.minX, 2, "the link is not at the start under the label")
+      // AppKit's window coordinates grow upwards: the link is a line under the
+      // label, so it is lower beside the field than at the wide width.
+      XCTAssertLessThan(
+        narrow.link.minY - narrow.field.maxY, wide.link.minY - wide.field.maxY + 0.5,
+        "the link is not under the label")
+    }
+
+    /// Table's list on a phone (`table.md`, adapted as DataTable's list): each
+    /// value after a row's title sits after its column's term, the terms in
+    /// one column; a numeric value sits at its line's end; and a cell that
+    /// draws nothing, or has no content, takes no line and keeps the later
+    /// values under their own columns' terms.
+    func testATablesListNamesEachValueByItsColumn() throws {
+      final class Frames { var all: [String: CGRect] = [:] }
+      let frames = Frames()
+      func probe(_ name: String) -> AnyView {
+        AnyView(
+          Text(name).onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+            frames.all[name] = $0
+          })
+      }
+      func row(_ cells: [AnyView?], numeric: Set<Int> = [2]) -> some View {
+        PMTable.Row(
+          props: PMTableRowProps(
+            children: AnyView(
+              ForEach(cells.indices, id: \.self) { index in
+                PMTable.Cell(
+                  props: PMTableCellProps(numeric: numeric.contains(index), children: cells[index]))
+              })))
+      }
+      let scene = Scene(
+        PMTable(
+          props: PMTableProps(
+            caption: "Lines",
+            children: AnyView(
+              VStack(spacing: 0) {
+                PMTable.Row(
+                  props: PMTableRowProps(
+                    children: AnyView(
+                      Group {
+                        PMTable.Header(props: PMTableHeaderProps(children: AnyView(Text("Item"))))
+                        PMTable.Header(props: PMTableHeaderProps(children: AnyView(Text("Note"))))
+                        PMTable.Header(
+                          props: PMTableHeaderProps(numeric: true, children: AnyView(Text("Amount"))))
+                      })))
+                row([probe("Design work"), probe("Two rounds"), probe("1,200.00")])
+                row([probe("Hosting"), AnyView(EmptyView()), probe("40.00")])
+                row([probe("Total"), nil, probe("1,240.00")])
+              }))
+        )
+        .environment(\.pmDataTableLayout, .list)
+        .frame(width: 360),
+        size: CGSize(width: 360, height: 400))
+      defer { scene.close() }
+      scene.settle()
+      let title = try XCTUnwrap(frames.all["Design work"])
+      let note = try XCTUnwrap(frames.all["Two rounds"])
+      let amount = try XCTUnwrap(frames.all["1,200.00"])
+      let small = try XCTUnwrap(frames.all["40.00"])
+      let hosting = try XCTUnwrap(frames.all["Hosting"])
+      XCTAssertGreaterThan(note.minX, title.minX + 40, "the note starts where the title does")
+      XCTAssertEqual(amount.maxX, small.maxX, accuracy: 1, "the amounts do not end at one edge")
+      XCTAssertGreaterThan(amount.maxX, 360 - 40, "the amount is not at its line's end")
+      // The second row has no note: its amount is one line under its title.
+      let full = amount.minY - title.minY
+      let short = small.minY - hosting.minY
+      XCTAssertLessThan(short, full - 10, "an empty cell takes a line")
+      let total = try XCTUnwrap(frames.all["Total"])
+      let sum = try XCTUnwrap(frames.all["1,240.00"])
+      XCTAssertEqual(sum.minY - total.minY, short, accuracy: 0.5, "a cell with no content takes a line")
+    }
+
     /// An Inline at its own width (a PageHeader's actions beside the title)
     /// gives each child its own width: a Select and a Button keep their
     /// labels whole, as each does alone.
@@ -1478,6 +1575,56 @@
       XCTAssertTrue(
         (scene.window.firstResponder as? NSTextView)?.delegate as? NSTextField === ordered.last,
         "the invalid field, the second, takes focus")
+    }
+
+    /// ErrorSummary (`error-summary.md`): a link moves focus to the control of
+    /// the FormField whose `id` it names wherever the two are drawn, not only
+    /// inside a FormPage: here in a plain stack, as on an AuthPage or in a
+    /// Dialog. A link to an id no field has goes on to the app's `openURL`.
+    func testAnErrorSummaryLinkFocusesItsFieldOutsideAFormPage() throws {
+      var opened: [String] = []
+      let scene = Scene(
+        VStack {
+          PMErrorSummary(
+            props: PMErrorSummaryProps(
+              title: "There are 2 problems",
+              errors: [
+                PMErrorSummaryError(label: "Enter a subject", fieldId: "subject"),
+                PMErrorSummaryError(label: "Pick a team", fieldId: "team"),
+              ]))
+          PMFormField(
+            props: PMFormFieldProps(
+              label: "Name", id: "name", children: AnyView(PMInput(props: PMInputProps()))))
+          PMFormField(
+            props: PMFormFieldProps(
+              label: "Subject", error: "Enter a subject", id: "subject",
+              children: AnyView(PMInput(props: PMInputProps()))))
+        }
+        .environment(
+          \.openURL,
+          OpenURLAction { url in
+            opened.append(url.absoluteString)
+            return .handled
+          }),
+        size: CGSize(width: 390, height: 640))
+      defer { scene.close() }
+      func fields(_ view: NSView) -> [NSTextField] {
+        ((view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? [])
+          + view.subviews.flatMap(fields)
+      }
+      let ordered = fields(scene.host).sorted {
+        $0.convert($0.bounds, to: nil).maxY > $1.convert($1.bounds, to: nil).maxY
+      }
+      XCTAssertEqual(ordered.count, 2, "the form has two fields")
+      press(try XCTUnwrap(scene.element(role: .link, named: "Enter a subject")))
+      scene.settle()
+      XCTAssertTrue(
+        (scene.window.firstResponder as? NSTextView)?.delegate as? NSTextField === ordered.last,
+        "the link does not focus the field it names")
+      XCTAssertEqual(opened, [], "a link to a drawn field goes to the app")
+      press(try XCTUnwrap(scene.element(role: .link, named: "Pick a team")))
+      scene.settle()
+      XCTAssertEqual(opened, ["#team"], "a link to no drawn field does not go to the app")
     }
 
     /// A page too short for the thread scrolls as a whole, and the composer
@@ -1928,6 +2075,33 @@
     private func settles(_ scene: Scene, _ condition: () -> Bool) -> Bool {
       for _ in 0..<20 where !condition() { scene.settle() }
       return condition()
+    }
+
+    /// A content-high sheet (Tour's step, Dialog's sheet, a Menu on a phone,
+    /// a bottom Drawer) is as tall as its measured content, up to its share
+    /// of the room a sheet has, and opens at that cap until the content and
+    /// the room are known. The presenter computes the height: a custom
+    /// detent's context does not carry the presenter's environment, so a
+    /// detent that read the height there stayed at the cap.
+    func testAContentHighSheetIsItsContentsHeightUpToItsCap() {
+      let room = PMSheetRoom.height
+      defer { PMSheetRoom.height = room }
+      PMSheetRoom.height = 0
+      XCTAssertEqual(
+        PMContentSheet.detent(180, share: PMRecipe.sheetHeight), .custom(PMSheetCapDetent.self),
+        "with the room not known the sheet is not at its cap")
+      PMSheetRoom.height = 800
+      XCTAssertEqual(
+        PMContentSheet.detent(0, share: PMRecipe.sheetHeight), .custom(PMSheetCapDetent.self),
+        "with its content not measured the sheet is not at its cap")
+      XCTAssertEqual(
+        PMContentSheet.detent(180, share: PMRecipe.sheetHeight), .height(180),
+        "a short sheet is not its content's height")
+      XCTAssertEqual(
+        PMContentSheet.detent(700, share: PMRecipe.sheetHeight),
+        .height(800 * PMRecipe.sheetHeight), "a tall sheet passes its cap")
+      XCTAssertEqual(
+        PMContentSheet.detent(700, share: 0.8), .height(640), "a Drawer's own share is not its cap")
     }
 
     /// While a sheet a member presents is up, the toast is drawn in it, over

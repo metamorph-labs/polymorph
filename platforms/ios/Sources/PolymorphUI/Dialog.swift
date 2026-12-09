@@ -71,14 +71,14 @@ public struct PMDialog: PMDialogRendering {
           .presentationCornerRadius(theme.radius.surface)
           .interactiveDismissDisabled(!dismissible)
       }
-      .environment(\.pmSheetContentHeight, contentHeight)
       .pmMember(
         "Dialog", ["state": open ? "open" : "closed", "size": (props.size ?? .md).rawValue])
   }
 
   /// The full-height sheet, or one as tall as its content up to the sheet's cap.
   private var detents: Set<PresentationDetent> {
-    props.presentation == .sheet ? [.custom(PMContentSheetDetent.self)] : [.large]
+    props.presentation == .sheet
+      ? [PMContentSheet.detent(contentHeight, share: PMRecipe.sheetHeight)] : [.large]
   }
 
   /// The panel's width by `size`, the recipe's `inline-size` in `space-10`

@@ -299,6 +299,107 @@
       XCTAssertNotNil(host.frame(named: "December 2025"), "the header names the month shown")
     }
 
+    /// `app-shell.md`: the tab bar's root page has no navigation bar when the
+    /// topbar holds nothing, and what its page scrolls up passes under a band
+    /// of the shell's `bg.app` behind the status bar, as under a large-title
+    /// page's bar, and not under the clock.
+    func testWhatScrollsUnderTheStatusBarOfABarsRootPageIsCovered() throws {
+      let host = Host(
+        PMAppShell(
+          props: PMAppShellProps(
+            sidebar: AnyView(
+              ForEach(["Home", "Library"], id: \.self) { label in
+                PMAppShell.NavItem(
+                  props: PMAppShellNavItemProps(
+                    label: label, icon: .inbox, current: label == "Home", onSelect: {}))
+              }),
+            compactNavigation: .bar,
+            children: AnyView(
+              ScrollView {
+                Color(red: 1, green: 0, blue: 0).frame(height: 3000)
+              }
+              .defaultScrollAnchor(.bottom))))
+        .environment(\.pmShellLayout, .stack),
+        size: UIScreen.main.bounds.size)
+      defer { host.close() }
+      RunLoop.main.run(until: Date().addingTimeInterval(1))
+      let top = host.window.safeAreaInsets.top
+      XCTAssertGreaterThan(top, 20, "the window has no status bar to measure under")
+      let picture = UIGraphicsImageRenderer(bounds: host.window.bounds).image { drawing in
+        host.window.layer.render(in: drawing.cgContext)
+      }
+      let pixel = try XCTUnwrap(picture.cgImage?.cropping(to: CGRect(
+        x: picture.size.width / 2 * picture.scale, y: top / 2 * picture.scale, width: 1, height: 1)))
+      var rgba = [UInt8](repeating: 0, count: 4)
+      let context = try XCTUnwrap(
+        CGContext(
+          data: &rgba, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+          space: CGColorSpaceCreateDeviceRGB(),
+          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+      context.draw(pixel, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+      XCTAssertFalse(
+        rgba[0] > 200 && rgba[1] < 60 && rgba[2] < 60,
+        "the page's content is drawn under the status bar: \(rgba)")
+    }
+
+    /// A FormField's `labelEnd` under its label wraps to the field's width at
+    /// the largest text size, rather than run past the field on one line.
+    func testALabelEndUnderTheLabelStaysInsideTheField() throws {
+      let width: CGFloat = 264
+      let field = VStack(spacing: 0) {
+        PMFormField(
+          props: PMFormFieldProps(
+            label: "Password",
+            labelEnd: AnyView(
+              PMLink(
+                props: PMLinkProps(
+                  href: "#reset", variant: .standalone, children: "Forgot your password?"))),
+            children: AnyView(PMInput(props: PMInputProps(type: .password)))))
+        Spacer(minLength: 0)
+      }
+      .frame(width: width)
+      .pmTheme(PMTheme.default)
+      .dynamicTypeSize(.accessibility3)
+      let host = Host(field, size: CGSize(width: width, height: 600))
+      defer { host.close() }
+      let link = try XCTUnwrap(
+        host.elements().first { $0.accessibilityLabel == "Forgot your password?" })
+      XCTAssertLessThanOrEqual(link.accessibilityFrame.maxX, width + 0.5)
+    }
+
+    /// An Input is never squeezed below its line: offered less height than its
+    /// text needs at the largest text size, it keeps its own height, so the
+    /// box a person taps holds the line UIKit draws.
+    func testAnInputOfferedTooLittleHeightKeepsItsLine() throws {
+      final class Boxes { var heights: [CGFloat] = [] }
+      let boxes = Boxes()
+      func input() -> some View {
+        PMInput(props: PMInputProps(placeholder: "you@example.com", type: .email))
+      }
+      let own = UIHostingController(
+        rootView: input().pmTheme(PMTheme.default).dynamicTypeSize(.accessibility5)
+      ).sizeThatFits(in: CGSize(width: 264, height: CGFloat.greatestFiniteMagnitude)).height
+      // The stack offers the field half of its 30 points first, the share a
+      // field less flexible than its neighbour gets.
+      let squeezed = VStack(spacing: 0) {
+        input()
+        Spacer(minLength: 0)
+      }
+      .frame(width: 264, height: 30, alignment: .top)
+      .backgroundPreferenceValue(PMTapBoxKey.self) { anchors in
+        GeometryReader { proxy in
+          Color.clear.onAppear { boxes.heights = anchors.map { proxy[$0].height } }
+        }
+      }
+      .pmTheme(PMTheme.default)
+      .dynamicTypeSize(.accessibility5)
+      let host = Host(squeezed, size: CGSize(width: 264, height: 200))
+      defer { host.close() }
+      XCTAssertGreaterThan(own, 44)
+      let box = try XCTUnwrap(boxes.heights.first)
+      XCTAssertEqual(box, own, accuracy: 0.5)
+    }
+
     /// A view hosted in a window, and the frames of its accessibility elements.
     @MainActor
     struct Host {

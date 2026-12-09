@@ -113,9 +113,7 @@ public struct PMImage: PMImageRendering {
       if let ratio {
         // The clear box holds the size; what the state draws fills it, and a
         // picture that covers is cut at its edges.
-        Color.clear
-          .aspectRatio(ratio, contentMode: .fit)
-          .frame(maxWidth: natural?.width)
+        PMImageBox(ratio: ratio, width: natural?.width) { Color.clear }
           .overlay { filling(outcome, picture) }
           .clipped()
       } else {
@@ -178,6 +176,40 @@ public struct PMImage: PMImageRendering {
       PMIconView(.error)
     }
     .foregroundStyle(theme.colors.textMuted.color)
+  }
+}
+
+/// A held box at `ratio`: `width` wide, or the width offered when that is
+/// less, and with no width given the width offered; no taller than the height
+/// offered either, its width shrinking with it. Where nothing is offered, as
+/// under `fixedSize`, the box is `width` wide, so a picture with a size keeps
+/// it as a List item's leading mark. `Color.clear` with `frame(maxWidth:)`
+/// gives no ideal width, and would be drawn at its own placeholder size.
+private struct PMImageBox: Layout {
+  let ratio: CGFloat
+  let width: CGFloat?
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    var across: CGFloat
+    switch (proposal.width, width) {
+    case (let offered?, let own?): across = min(offered, own)
+    case (nil, let own?): across = own
+    case (let offered?, nil): across = offered
+    case (nil, nil):
+      // Neither a size nor a width: as wide as the height offered allows, or
+      // the placeholder size SwiftUI gives a view with none of its own.
+      across = proposal.height.map { $0 * ratio } ?? 10
+    }
+    if let height = proposal.height, across / ratio > height { across = height * ratio }
+    return CGSize(width: across, height: across / ratio)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    for subview in subviews {
+      subview.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+    }
   }
 }
 

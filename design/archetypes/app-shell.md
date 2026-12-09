@@ -134,8 +134,10 @@ less than the leading slot asks for wraps.
 
 iOS and Android follow the same rule. On iOS the shell's navigation bar holds the topbar's slots,
 inline and untitled, and the navigation bar of the tab bar's root page is hidden when it holds
-nothing; a page pushed onto the shell's stack is under the system's navigation bar, which draws
-Back and no title (`docs/native.md`). On Android the topbar is not drawn when it holds nothing, at
+nothing. Without it, the band behind the status bar is the shell's `bg.app`, as a large-title
+page's bar is clear at rest and covers what scrolls under it, so the page's content scrolls under
+the band and not under the clock. A page pushed onto the shell's stack is under the system's
+navigation bar, which draws Back and no title (`docs/native.md`). On Android the topbar is not drawn when it holds nothing, at
 a tablet's width and on a phone with the bar.
 
 ```tsx

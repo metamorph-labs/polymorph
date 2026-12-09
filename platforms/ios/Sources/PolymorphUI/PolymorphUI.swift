@@ -1412,33 +1412,84 @@ extension EnvironmentValues {
   }
 }
 
+/// The fields whose controls are drawn, by the `id` of their FormField, and
+/// the requests an ErrorSummary link makes to focus one. A view has no id a
+/// link can find it by, so a control registers its field's `id` while it is
+/// drawn, and a link that names a registered id asks that control for focus
+/// wherever the two are drawn: on a FormPage, an AuthPage, in a Dialog or in
+/// the app's own stack.
+@MainActor
+final class PMFieldFocusBus {
+  static let shared = PMFieldFocusBus()
+  /// The notification a request posts, with the field's id as its object.
+  static let request = Notification.Name("PMFieldFocusBus.request")
+  private var drawn: [String: Int] = [:]
+
+  func draw(_ id: String) { drawn[id, default: 0] += 1 }
+
+  func remove(_ id: String) {
+    let count = drawn[id, default: 0]
+    drawn[id] = count > 1 ? count - 1 : nil
+  }
+
+  /// Asks the control of the field drawn with `id` for focus. `false` when no
+  /// such field is drawn, so the link goes on to the app's `openURL`.
+  func focus(_ id: String) -> Bool {
+    guard drawn[id, default: 0] > 0 else { return false }
+    NotificationCenter.default.post(name: Self.request, object: id)
+    return true
+  }
+}
+
 /// A governed control's side of a focus request: when one names its field, a
 /// control that takes text takes keyboard focus through `focused`, which
 /// VoiceOver follows, and any other control takes VoiceOver's focus. Only the
 /// named control carries the accessibility focus binding: `ImageRenderer`
 /// draws nothing of a view that carries one, and the states fixtures and the
-/// example's renders are drawn with it.
+/// example's renders are drawn with it. A FormPage's request comes through
+/// the environment; an ErrorSummary link's through `PMFieldFocusBus`, under
+/// which the control registers its field's `id` while it is drawn.
 private struct PMNamedFocus: ViewModifier {
   @Environment(\.pmField) private var field
   @Environment(\.pmFieldFocusRequest) private var request
   @AccessibilityFocusState private var spoken: Bool
+  /// A link named this control's field, so it carries the focus binding.
+  @State private var linked = false
   let focused: FocusState<Bool>.Binding?
 
   func body(content: Content) -> some View {
-    if let focused {
-      content.onChange(of: request) { _, request in
-        if names(request) { focused.wrappedValue = true }
-      }
-    } else {
-      Group {
-        if names(request) {
-          content.accessibilityFocused($spoken)
-        } else {
-          content
+    Group {
+      if let focused {
+        content.onChange(of: request) { _, request in
+          if names(request) { focused.wrappedValue = true }
+        }
+      } else {
+        Group {
+          if names(request) || linked {
+            content.accessibilityFocused($spoken)
+          } else {
+            content
+          }
+        }
+        .onChange(of: request) { _, request in
+          if names(request) { spoken = true }
         }
       }
-      .onChange(of: request) { _, request in
-        if names(request) { spoken = true }
+    }
+    .onAppear { if let id = field?.id { PMFieldFocusBus.shared.draw(id) } }
+    .onDisappear { if let id = field?.id { PMFieldFocusBus.shared.remove(id) } }
+    .onChange(of: field?.id) { old, new in
+      if let old { PMFieldFocusBus.shared.remove(old) }
+      if let new { PMFieldFocusBus.shared.draw(new) }
+    }
+    .onReceive(NotificationCenter.default.publisher(for: PMFieldFocusBus.request)) { note in
+      guard let id = note.object as? String, id == field?.id else { return }
+      if let focused {
+        focused.wrappedValue = true
+      } else {
+        linked = true
+        // The binding is applied on the next draw, then set.
+        DispatchQueue.main.async { spoken = true }
       }
     }
   }

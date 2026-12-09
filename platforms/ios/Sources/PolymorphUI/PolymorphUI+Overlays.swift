@@ -74,7 +74,7 @@ enum PMCompactForm {
 /// regular width (an iPad), at `anchor` and pointing from `edge`, and on a
 /// compact width a sheet, or the popover kept (`compact`). The sheet is the
 /// platform's, on `bg.overlay` with the surface radius, as tall as the panel's
-/// content up to the sheet recipe's share of the room (`PMContentSheetDetent`);
+/// content up to the sheet recipe's share of the room (`PMContentSheet`);
 /// the popover's arrow and the room it finds are the system's. Either way the
 /// panel scrolls past what it is given: the presentation scrolls the whole
 /// panel (`scrolls`), or a panel that keeps a part of itself in place, an
@@ -117,12 +117,11 @@ struct PMAnchoredPresentation<Panel: View>: ViewModifier {
         }
         .onPreferenceChange(PMPanelOverflowKey.self) { overflow = $0 }
         .presentationCompactAdaptation(compact == .popover ? .popover : .sheet)
-        .presentationDetents([.custom(PMContentSheetDetent.self)])
+        .modifier(PMContentSheet(height: wanted))
         .presentationDragIndicator(.visible)
         .presentationBackground(theme.colors.bgOverlay.color)
         .presentationCornerRadius(theme.radius.surface)
       }
-      .environment(\.pmSheetContentHeight, wanted)
   }
 }
 
@@ -168,41 +167,46 @@ struct PMPanelScroll<Content: View>: View {
   }
 }
 
-/// A content-high sheet's detent: the height of the content it presents,
-/// which the presenter measures and puts in the environment
-/// (`pmSheetContentHeight`), and no more than its share of the room a sheet
-/// has (`pmSheetShare`: the sheet recipe's `PMRecipe.sheetHeight`, the web's
-/// `66vh`, unless the presenter names another, as a bottom Drawer's size
-/// does). Before the content is measured it is the cap.
-struct PMContentSheetDetent: CustomPresentationDetent {
+/// A content-high sheet's detent: the height of the content it presents, no
+/// more than `share` of the room a sheet has (the sheet recipe's
+/// `PMRecipe.sheetHeight`, the web's `66vh`, unless the presenter names
+/// another, as a bottom Drawer's size does). The presenter measures the
+/// content inside the sheet, so until it has, the detent is the cap.
+///
+/// The height is a `.height` detent the presenter computes, not a custom
+/// detent that reads the height: a custom detent's context does not carry an
+/// environment value the presenter sets, so it would stay at the cap.
+struct PMContentSheet: ViewModifier {
+  let height: CGFloat
+  var share: CGFloat = PMRecipe.sheetHeight
+
+  func body(content: Content) -> some View {
+    content.presentationDetents([Self.detent(height, share: share)])
+  }
+
+  /// The detent for content `height` high: that height up to `share` of the
+  /// room, or the cap while the height or the room is not known.
+  static func detent(_ height: CGFloat, share: CGFloat) -> PresentationDetent {
+    let room = PMSheetRoom.height
+    guard height > 0, room > 0 else { return .custom(PMSheetCapDetent.self) }
+    return .height(min(height, room * share))
+  }
+}
+
+/// The room a sheet has: the height of its largest detent, which the cap
+/// detent records each time the system resolves it. Every sheet in a window
+/// has the same room, and the cap is resolved as each content-high sheet
+/// opens, before its content is measured.
+enum PMSheetRoom {
+  nonisolated(unsafe) static var height: CGFloat = 0
+}
+
+/// The cap a content-high sheet opens at: the sheet recipe's share of the
+/// room. Resolving it records the room (`PMSheetRoom`).
+struct PMSheetCapDetent: CustomPresentationDetent {
   static func height(in context: Context) -> CGFloat? {
-    let cap = context.maxDetentValue * context.pmSheetShare
-    let content = context.pmSheetContentHeight
-    return content > 0 ? min(content, cap) : cap
-  }
-}
-
-private struct PMSheetContentHeightKey: EnvironmentKey {
-  static let defaultValue: CGFloat = 0
-}
-
-private struct PMSheetShareKey: EnvironmentKey {
-  static let defaultValue: CGFloat = PMRecipe.sheetHeight
-}
-
-extension EnvironmentValues {
-  /// The height of the content a content-high sheet presents, which its
-  /// detent reads (`PMContentSheetDetent`); 0 until it is measured.
-  var pmSheetContentHeight: CGFloat {
-    get { self[PMSheetContentHeightKey.self] }
-    set { self[PMSheetContentHeightKey.self] = newValue }
-  }
-
-  /// The most of the room a sheet has that a content-high sheet takes, as a
-  /// fraction: the sheet recipe's unless the presenter names another.
-  var pmSheetShare: CGFloat {
-    get { self[PMSheetShareKey.self] }
-    set { self[PMSheetShareKey.self] = newValue }
+    PMSheetRoom.height = context.maxDetentValue
+    return context.maxDetentValue * PMRecipe.sheetHeight
   }
 }
 
