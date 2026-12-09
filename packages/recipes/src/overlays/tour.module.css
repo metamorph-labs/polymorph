@@ -103,6 +103,7 @@
 
 .title {
   grid-column: 1 / -1;
+  margin: 0;
   padding-inline-end: var(--pm-space-8);
   font-family: var(--pm-text-md-family);
   font-size: var(--pm-text-md-size);
@@ -120,6 +121,7 @@
 
 .body {
   grid-column: 1 / -1;
+  margin: 0;
   margin-block-start: var(--pm-space-2);
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);
@@ -132,6 +134,7 @@
 /* The position shares the last row with the actions, at its start. */
 .position {
   grid-column: 1;
+  margin: 0;
   margin-block-start: var(--pm-space-5);
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);

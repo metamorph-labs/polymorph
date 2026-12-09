@@ -37,6 +37,7 @@
 }
 
 .title {
+  margin: 0;
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);
   font-weight: var(--pm-text-sm-weight);
@@ -46,6 +47,7 @@
 }
 
 .hint {
+  margin: 0;
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);
   font-weight: var(--pm-text-xs-weight);

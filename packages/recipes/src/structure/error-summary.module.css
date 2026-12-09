@@ -40,6 +40,7 @@
 
 /* Hierarchy comes from colour, not a heavier weight (Alert's rule). */
 .title {
+  margin: 0;
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);
   font-weight: var(--pm-text-sm-weight);

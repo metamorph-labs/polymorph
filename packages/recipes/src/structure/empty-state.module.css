@@ -34,6 +34,7 @@
 }
 
 .title {
+  margin: 0;
   font-family: var(--pm-text-lg-family);
   font-size: var(--pm-text-lg-size);
   font-weight: var(--pm-text-lg-weight);
@@ -45,6 +46,7 @@
 /* A maximum line length, not a width, because longer lines are hard to read. */
 .description {
   max-inline-size: calc(var(--pm-space-10) * 5);
+  margin: 0;
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);
   font-weight: var(--pm-text-sm-weight);

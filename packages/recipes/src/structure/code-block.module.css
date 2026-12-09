@@ -8,6 +8,7 @@
 
   /* Highlighted code: each kind's colour, when the block is given a language. */
   composes: code from '../conventions/code.module.css';
+  margin: 0;
   padding: var(--pm-space-4);
   overflow-x: auto;
   font-family: var(--pm-font-mono);

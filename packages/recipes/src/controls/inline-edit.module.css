@@ -62,9 +62,14 @@
   min-inline-size: 0;
 }
 
-/* FormField's error, so a failed save reads as a field error reads everywhere else. */
+/* FormField's error, so a failed save reads as a field error reads everywhere else. Its margin
+   is set under the panel, so it outweighs FormField's `margin: 0` wherever a bundler places the
+   two stylesheets. */
 .error {
   composes: error from './form-field.module.css';
+}
+
+.panel .error {
   margin-block-start: var(--pm-space-2);
 }
 

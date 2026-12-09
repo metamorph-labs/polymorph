@@ -157,27 +157,41 @@ describe('a member brings its own styles', () => {
   it('outweighs the base layer with every rule a recipe writes', () => {
     // A bundler decides where the base layer lands among the recipes'
     // stylesheets, and it may differ between a development server and a
-    // production build. The base layer selects elements, pseudo-elements and
-    // the universal selector only. A recipe's rule that selected by element
-    // alone would tie with it, and the order would then decide the winner.
+    // production build. The base layer's rules are all in the cascade layer
+    // `polymorph-base`, and a recipe's are in none, so every recipe rule
+    // outweighs every base rule wherever each lands. A recipe in a layer would
+    // also lose to an application's own rules for the elements it renders.
+    const base = read('dist/base.css')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .trim()
+    expect(base).toMatch(/^@layer polymorph-base\s*\{/)
+    // The layer's block closes at the end of the file, so no rule is outside it.
+    let depth = 0
+    const closed = [...base].findIndex(
+      (char) => (depth += char === '{' ? 1 : char === '}' ? -1 : 0) === 0 && char === '}',
+    )
+    expect(closed).toBe(base.length - 1)
+    const recipes = files(dist('dist')).filter(
+      (path) => path.endsWith('.css') && path !== dist('dist/base.css'),
+    )
+    expect(recipes.filter((path) => readFileSync(path, 'utf8').includes('@layer'))).toEqual([])
+
+    // A recipe's rule that selected by element alone would reach that element
+    // everywhere on the page, a screen outside the vocabulary included, and in
+    // no layer it would outweigh the application's own rule for it.
     const elementOnly = (selector: string) => !/[.[#]|(?<!:):(?!:|before|after)/.test(selector)
     const selectors = (css: string) =>
       [...css.replace(/@[\w-]+[^{;]*;/g, '').matchAll(/(?:^|[{}])([^{}@]+)\{/g)].flatMap((match) =>
         (match[1] as string).split(','),
       )
-    expect(selectors(read('dist/base.css')).filter((selector) => !elementOnly(selector))).toEqual(
-      [],
+    const reaching = recipes.flatMap((path) =>
+      selectors(readFileSync(path, 'utf8'))
+        // A keyframe's selector is a position in the animation, not an element.
+        .filter((selector) => !/^(?:from|to|[\d.]+%)$/.test(selector.trim()))
+        .filter(elementOnly)
+        .map((selector) => `${path.slice(dist('dist').length + 1)}: ${selector}`),
     )
-    const ties = files(dist('dist'))
-      .filter((path) => path.endsWith('.css') && path !== dist('dist/base.css'))
-      .flatMap((path) =>
-        selectors(readFileSync(path, 'utf8'))
-          // A keyframe's selector is a position in the animation, not an element.
-          .filter((selector) => !/^(?:from|to|[\d.]+%)$/.test(selector.trim()))
-          .filter(elementOnly)
-          .map((selector) => `${path.slice(dist('dist').length + 1)}: ${selector}`),
-      )
-    expect(ties).toEqual([])
+    expect(reaching).toEqual([])
   })
 
   it('compiles each recipe beside its member, and imports nothing from the recipes package', () => {
