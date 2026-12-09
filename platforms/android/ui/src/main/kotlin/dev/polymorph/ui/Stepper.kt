@@ -8,7 +8,9 @@
 // The mark is `PMMarkDisc`: completed is the accent fill with the `confirm`
 // check, lit; active is the accent wash with an accent border and the number;
 // upcoming is a border with the muted number; error is the danger wash and
-// border with the `error` glyph. The number is `text.xs` with tabular figures.
+// border with the `error` glyph. The number is `text.xs` with tabular figures,
+// at a font scale of 1, as the glyphs are: the disc does not grow with the
+// reader's text, and the step's name speaks its place.
 // The label is `text.sm`, primary on a visited step and secondary on one to
 // come; the description is `text.xs`, muted, `2dp` under it. The connector
 // after a completed step is `accent.bg` and the rest `border.default`, so the
@@ -70,6 +72,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -78,6 +81,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 
 object PMStepper : PMStepperRendering {
@@ -351,12 +355,22 @@ object PMStepper : PMStepperRendering {
                 when (shown) {
                     PMStepperSpokenState.Completed -> PMIconView(PMIconRole.Confirm, PMControlSize.Sm, tint = foreground.color)
                     PMStepperSpokenState.Error -> PMIconView(PMIconRole.Error, PMControlSize.Sm, tint = foreground.color)
-                    else -> Text(
-                        text = number.toString(),
-                        style = theme.text.xs.textStyle.tabular(theme),
-                        color = foreground.color,
-                        maxLines = 1,
-                    )
+                    // The number is a picture of the step's place, sized with the mark as the check
+                    // and the error glyph are: the reader's font scale would grow it past a disc that
+                    // does not grow, and the step's node speaks its place in words. It keeps the text
+                    // step at a scale of 1.
+                    else -> {
+                        val density = LocalDensity.current
+                        CompositionLocalProvider(LocalDensity provides Density(density.density, 1f)) {
+                            Text(
+                                text = number.toString(),
+                                style = theme.text.xs.textStyle.tabular(theme),
+                                color = foreground.color,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
                 }
             }
         }

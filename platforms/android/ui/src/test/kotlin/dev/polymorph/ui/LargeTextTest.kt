@@ -124,16 +124,20 @@ class LargeTextTest {
     }
 
     /** The bounds of a five-step Stepper's labels, 360dp wide at `fontScale`, in order. */
-    private fun stepBounds(fontScale: Float): List<androidx.compose.ui.geometry.Rect> {
-        val labels = listOf("Patient", "Service", "Doctor", "Time", "Confirm")
+    private fun stepBounds(
+        fontScale: Float,
+        labels: List<String> = listOf("Patient", "Service", "Doctor", "Time", "Confirm"),
+        descriptions: List<String?> = labels.map { null },
+        width: Int = 360,
+    ): List<androidx.compose.ui.geometry.Rect> {
         var bounds = emptyList<androidx.compose.ui.geometry.Rect>()
         runComposeUiTest {
             setContent {
                 val density = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
                     Harness.Scene(Harness.passes.first()) {
-                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(360.dp)) {
-                            PMStepper(activeIndex = 1.0, steps = labels.map { PMStep(it) })
+                        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.width(width.dp)) {
+                            PMStepper(activeIndex = 1.0, steps = labels.mapIndexed { at, label -> PMStep(label, description = descriptions[at]) })
                         }
                     }
                 }
@@ -158,6 +162,30 @@ class LargeTextTest {
         assertTrue(one.all { it.top == one[0].top }, "at a font scale of 1 the steps share a row")
         val two = stepBounds(2f)
         assertTrue(two.zipWithNext().all { (a, b) -> b.top >= a.bottom }, "at a font scale of 2 a step shares a row")
+        // An invoicing app's setup, in a page's column, at the font scale where its words first break.
+        val setup = stepBounds(
+            1.3f,
+            labels = listOf("You", "Business", "First invoice", "Team", "Plan"),
+            descriptions = listOf("Who is invoicing", "Where and how", "A draft to start from", "Optional", "Starter is free"),
+            width = 320,
+        )
+        assertTrue(setup.zipWithNext().all { (a, b) -> b.top >= a.bottom }, "at a font scale of 1.3 a setup step shares a row")
+    }
+
+    /**
+     * A Stepper's numbers keep their size at a font scale of 2, inside a disc that keeps its
+     * own, where they used to outgrow it and be cut.
+     */
+    @Test
+    fun aSteppersNumbersKeepTheirSizeAtLargeText() {
+        val drawn = { scale: Float ->
+            pixels(scale) {
+                PMStepper(activeIndex = 0.0, orientation = PMStepperOrientation.Vertical, steps = listOf(PMStep("A"), PMStep("B")))
+            }
+        }
+        // The first mark, 24dp square at the start, left of the label, which does grow.
+        val mark = { bytes: ByteArray -> (0 until 48).flatMap { y -> (0 until 48 * 4).map { bytes[y * 240 * 4 + it] } } }
+        assertEquals(mark(drawn(1f)), mark(drawn(2f)), "the first mark changed at a font scale of 2")
     }
 
     /**
