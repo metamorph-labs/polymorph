@@ -2783,6 +2783,33 @@ class BehaviourTest {
     }
 
     /**
+     * ChatThread (`chat-thread.md`): an empty state taller than the thread scrolls, as the
+     * turns do, so its last action is reached rather than cut off.
+     */
+    @Test
+    fun aChatThreadsTallEmptyStateScrolls() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(360.dp).height(160.dp)) {
+                    PMChatThread(
+                        empty = {
+                            PMEmptyState(
+                                action = { PMButton(label = "Ask about the field notes") },
+                                description = "Fern reads your sources and answers with citations. ".repeat(4),
+                                title = "Ask Fern anything",
+                            )
+                        },
+                        label = "Conversation",
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onNode(hasScrollAction()).assertExists("the empty slot does not scroll")
+        onNode(button("Ask about the field notes")).performScrollTo().assertIsDisplayed()
+    }
+
+    /**
      * A DataTable's list form keeps its text `space.4` from the table's edge, as a table's
      * cells do, so the text is clear of the panel's rounded corner.
      */
