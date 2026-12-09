@@ -1,0 +1,114 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ArtifactsView",
+  "purpose": "Everything Fern or the person wrote, from every project, filtered by kind and project and put in an order, each opening its versions.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": [
+      "EmptyStateProps",
+      "FilterResultCount",
+      "FilterBarMessages",
+      "SelectOptionEntry"
+    ],
+    "./rows": ["ArtifactRow", "ArtifactsWords"]
+  },
+  "inputs": [
+    { "name": "words", "type": "ArtifactsWords" },
+    { "name": "onRetry", "type": "() => void" },
+    { "name": "refreshing", "type": "boolean" },
+    { "name": "onRefresh", "type": "() => void" },
+    { "name": "emptyState", "type": "EmptyStateProps" },
+    { "name": "isFiltered", "type": "boolean" },
+    { "name": "onClearFilters", "type": "() => void" },
+    { "name": "resultCount", "type": "FilterResultCount" },
+    { "name": "filterMessages", "type": "FilterBarMessages" },
+    { "name": "kindOptions", "type": "SelectOptionEntry[]" },
+    { "name": "kind", "type": "string" },
+    { "name": "onKindChange", "type": "(value: string | null) => void" },
+    { "name": "projectOptions", "type": "SelectOptionEntry[]" },
+    { "name": "project", "type": "string" },
+    { "name": "onProjectChange", "type": "(value: string | null) => void" },
+    { "name": "orderOptions", "type": "SelectOptionEntry[]" },
+    { "name": "order", "type": "string" },
+    { "name": "onOrderChange", "type": "(value: string | null) => void" },
+    {
+      "name": "artifacts",
+      "type": "ArtifactRow[]",
+      "doc": "Each artifact with its kind, its project and its versions."
+    },
+    { "name": "onOpen", "type": "(artifactId: string) => void" }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": { "$": "words.title" },
+      "description": { "$": "words.description" },
+      "onRetry": { "$": "onRetry" },
+      "refreshing": { "$": "refreshing" },
+      "onRefresh": { "$": "onRefresh" },
+      "emptyState": { "$": "emptyState" },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": { "$": "isFiltered" },
+          "onClear": { "$": "onClearFilters" },
+          "resultCount": { "$": "resultCount" },
+          "fold": "narrow",
+          "messages": { "$": "filterMessages" }
+        },
+        "children": [
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": { "$": "words.kind" },
+              "options": { "$": "kindOptions" },
+              "value": { "$": "kind" },
+              "onChange": { "$": "onKindChange" }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": { "$": "words.project" },
+              "options": { "$": "projectOptions" },
+              "value": { "$": "project" },
+              "onChange": { "$": "onProjectChange" }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": { "$": "words.order" },
+              "options": { "$": "orderOptions" },
+              "value": { "$": "order" },
+              "onChange": { "$": "onOrderChange" }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": { "label": { "$": "words.list" } },
+        "children": [
+          {
+            "$each": "artifacts",
+            "as": "artifact",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": { "$": "artifact.title" },
+                "description": { "$": "artifact.detail" },
+                "meta": { "$": "artifact.meta" },
+                "onSelect": { "$": "onOpen", "with": ["artifact.id"] },
+                "leading": { "component": "Icon", "props": { "name": { "$": "artifact.icon" } } }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

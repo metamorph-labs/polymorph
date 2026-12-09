@@ -1,0 +1,208 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "HistoryView",
+  "purpose": "Every conversation, newest first: a search over everything said, the active, pinned or archived ones, one project's, and each conversation's acts on its menu.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": [
+      "EmptyStateProps",
+      "FilterResultCount",
+      "FilterBarMessages",
+      "SelectOptionEntry",
+      "SegmentedControlOption"
+    ],
+    "./rows": ["ConversationRow", "HistoryWords"]
+  },
+  "inputs": [
+    { "name": "words", "type": "HistoryWords" },
+    { "name": "onRetry", "type": "() => void" },
+    { "name": "refreshing", "type": "boolean" },
+    { "name": "onRefresh", "type": "() => void" },
+    { "name": "emptyState", "type": "EmptyStateProps" },
+    { "name": "isFiltered", "type": "boolean" },
+    { "name": "onClearFilters", "type": "() => void" },
+    { "name": "resultCount", "type": "FilterResultCount" },
+    { "name": "filterMessages", "type": "FilterBarMessages" },
+    { "name": "query", "type": "string" },
+    { "name": "onQueryChange", "type": "(value: string) => void" },
+    { "name": "showOptions", "type": "SegmentedControlOption[]" },
+    { "name": "show", "type": "string" },
+    { "name": "onShowChange", "type": "(value: string) => void" },
+    { "name": "projectOptions", "type": "SelectOptionEntry[]" },
+    { "name": "project", "type": "string" },
+    { "name": "onProjectChange", "type": "(value: string | null) => void" },
+    {
+      "name": "conversations",
+      "type": "ConversationRow[]",
+      "doc": "Each conversation with its project, its count of messages and the line that matched."
+    },
+    { "name": "onOpen", "type": "(conversationId: string) => void" },
+    { "name": "renameOpen", "type": "boolean" },
+    { "name": "onRenameOpenChange", "type": "(open: boolean) => void" },
+    { "name": "renameValue", "type": "string" },
+    { "name": "onRenameValueChange", "type": "(value: string) => void" },
+    { "name": "renameError", "type": "string | null" },
+    { "name": "onRename", "type": "() => void" },
+    { "name": "onRenameCancel", "type": "() => void" },
+    { "name": "deleteOpen", "type": "boolean" },
+    { "name": "onDeleteOpenChange", "type": "(open: boolean) => void" },
+    { "name": "deleteTitle", "type": "string" },
+    { "name": "onDelete", "type": "() => void" }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": { "$": "words.title" },
+      "description": { "$": "words.description" },
+      "onRetry": { "$": "onRetry" },
+      "refreshing": { "$": "refreshing" },
+      "onRefresh": { "$": "onRefresh" },
+      "emptyState": { "$": "emptyState" },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": { "$": "isFiltered" },
+          "onClear": { "$": "onClearFilters" },
+          "resultCount": { "$": "resultCount" },
+          "messages": { "$": "filterMessages" },
+          "search": {
+            "component": "SearchInput",
+            "props": {
+              "aria-label": { "$": "words.search" },
+              "placeholder": { "$": "words.searchPlaceholder" },
+              "value": { "$": "query" },
+              "onChange": { "$": "onQueryChange" }
+            }
+          }
+        },
+        "children": [
+          {
+            "component": "SegmentedControl",
+            "props": {
+              "label": { "$": "words.show" },
+              "options": { "$": "showOptions" },
+              "value": { "$": "show" },
+              "onChange": { "$": "onShowChange" }
+            }
+          },
+          {
+            "component": "Select",
+            "props": {
+              "aria-label": { "$": "words.project" },
+              "options": { "$": "projectOptions" },
+              "value": { "$": "project" },
+              "onChange": { "$": "onProjectChange" }
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": { "label": { "$": "words.list" } },
+        "children": [
+          {
+            "$each": "conversations",
+            "as": "conversation",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": { "$": "conversation.title" },
+                "description": { "$": "conversation.detail" },
+                "meta": { "$": "conversation.meta" },
+                "onSelect": { "$": "onOpen", "with": ["conversation.id"] },
+                "leading": {
+                  "component": "Icon",
+                  "props": { "name": { "$": "conversation.icon" } }
+                },
+                "trailing": {
+                  "component": "Menu",
+                  "props": {
+                    "items": { "$": "conversation.menu" },
+                    "trigger": {
+                      "component": "Button",
+                      "props": {
+                        "label": { "$": "conversation.menuLabel" },
+                        "icon": "overflow",
+                        "iconOnly": true,
+                        "variant": "ghost",
+                        "tone": "neutral",
+                        "size": "sm"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "Dialog",
+        "props": {
+          "title": { "$": "words.renameTitle" },
+          "open": { "$": "renameOpen" },
+          "onOpenChange": { "$": "onRenameOpenChange" },
+          "footer": {
+            "component": "Inline",
+            "props": { "gap": 2, "justify": "end", "wrap": true },
+            "children": [
+              {
+                "component": "Button",
+                "props": {
+                  "label": { "$": "words.cancel" },
+                  "variant": "outline",
+                  "tone": "neutral",
+                  "onClick": { "$": "onRenameCancel" }
+                }
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "label": { "$": "words.save" },
+                  "variant": "solid",
+                  "tone": "accent",
+                  "onClick": { "$": "onRename" }
+                }
+              }
+            ]
+          }
+        },
+        "children": [
+          {
+            "component": "FormField",
+            "props": {
+              "label": { "$": "words.renameLabel" },
+              "error": { "$": "renameError" },
+              "required": true
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "value": { "$": "renameValue" },
+                  "onChange": { "$": "onRenameValueChange" }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "title": { "$": "deleteTitle" },
+          "description": { "$": "words.deleteBody" },
+          "confirmLabel": { "$": "words.deleteConfirm" },
+          "cancelLabel": { "$": "words.keep" },
+          "tone": "danger",
+          "open": { "$": "deleteOpen" },
+          "onOpenChange": { "$": "onDeleteOpenChange" },
+          "onConfirm": { "$": "onDelete" }
+        }
+      }
+    ]
+  }
+}

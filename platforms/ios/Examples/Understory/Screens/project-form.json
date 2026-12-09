@@ -1,0 +1,152 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ProjectFormView",
+  "purpose": "A new project, or an existing one's name and summary: the name is required and kept apart from the others.",
+  "platform": "ios",
+  "types": {
+    "./rows": ["ProjectFormWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "ProjectFormWords"
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "submitLabel",
+      "type": "string"
+    },
+    {
+      "name": "onCancel",
+      "type": "() => void",
+      "doc": "Closes the sheet and keeps nothing."
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Creates or saves the project when its name is lawful."
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "onNameChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "nameError",
+      "type": "string | null"
+    },
+    {
+      "name": "summary",
+      "type": "string"
+    },
+    {
+      "name": "onSummaryChange",
+      "type": "(value: string) => void"
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "actions": [
+        {
+          "component": "Button",
+          "props": {
+            "variant": "ghost",
+            "tone": "neutral",
+            "label": {
+              "$": "words.cancel"
+            },
+            "onClick": {
+              "$": "onCancel"
+            }
+          }
+        },
+        {
+          "component": "Button",
+          "props": {
+            "variant": "solid",
+            "tone": "accent",
+            "type": "submit",
+            "label": {
+              "$": "submitLabel"
+            }
+          }
+        }
+      ]
+    },
+    "children": [
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "words.name"
+          },
+          "error": {
+            "$": "nameError"
+          },
+          "required": true
+        },
+        "children": [
+          {
+            "component": "Input",
+            "props": {
+              "value": {
+                "$": "name"
+              },
+              "onChange": {
+                "$": "onNameChange"
+              },
+              "placeholder": {
+                "$": "words.namePlaceholder"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "words.summary"
+          },
+          "description": {
+            "$": "words.summaryHelp"
+          }
+        },
+        "children": [
+          {
+            "component": "Textarea",
+            "props": {
+              "value": {
+                "$": "summary"
+              },
+              "onChange": {
+                "$": "onSummaryChange"
+              },
+              "rows": 3
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
