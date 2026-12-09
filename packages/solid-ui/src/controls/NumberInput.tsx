@@ -117,8 +117,8 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
       props.value === undefined ? (props.defaultValue ?? null) : props.value,
     )
     const draft = createCell('')
-    const first = createCell(props.value ?? props.defaultValue ?? null)
     const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? null)
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const say = createDerived(() => ({
       increment: 'increment value',
@@ -274,18 +274,19 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
     let release4: (() => void) | undefined
     const effect4 = () => {
       release4?.()
-      const ran = followForm(() => control.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          if (first.value === null) api.value.clearValue()
-          else api.value.setValue(first.value)
-          ;((next) =>
-            next === committed.value || ((committed.value = next), props.onChange?.(next)))(
-            Number.isNaN(first.value ?? NaN) ? null : (first.value ?? NaN),
-          )
-          if (control.value) (control.value as HTMLInputElement).defaultValue = api.value.value
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => control.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (first.value === null) api.value.clearValue()
+            else api.value.setValue(first.value)
+            ;((next) =>
+              next === committed.value || ((committed.value = next), props.onChange?.(next)))(
+              Number.isNaN(first.value ?? NaN) ? null : (first.value ?? NaN),
+            )
+          },
+        }))
       release4 = () => {
         ran()
       }

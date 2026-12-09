@@ -109,6 +109,7 @@ const invalid = $derived(
     ? invalidOwn
     : (joined.passed['invalid'] as typeof invalidOwn),
 )
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state(
   (value === undefined ? undefined : Array.isArray(value) ? [...value] : [value]) ??
@@ -119,7 +120,6 @@ let first = $state(
         : [defaultValue]) ??
     (range ? [min, min] : [min]),
 )
-let fieldsetDisabled = $state(false)
 let root = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const documentDirection = useDirection(() => root)
@@ -189,12 +189,14 @@ onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => root, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      if (api.value.join() !== first.join()) api.setValue(first)
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => root, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (api.value.join() !== first.join()) api.setValue(first)
+      },
+    }))
   release2 = () => {
     ran()
   }

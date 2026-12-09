@@ -103,8 +103,8 @@ export default function ColorInput(given: ColorInputProps): JSX.Element {
     const root = elementRef<HTMLElement>()
     const mirror = createCell(null as string | null)
     const draft = createCell(null as string | null)
-    const first = createCell(props.value ?? props.defaultValue ?? COLOR_INPUT_REST)
     const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? COLOR_INPUT_REST)
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const say = createDerived(() => ({
       plane: 'saturation and brightness',
@@ -231,14 +231,16 @@ export default function ColorInput(given: ColorInputProps): JSX.Element {
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
-      const ran = followForm(() => root.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          draft.value = null
-          const next = parseHex.value(first.value) ?? parseHex.value(COLOR_INPUT_REST)
-          if (next !== null && formatHex.value(next) !== hex.value) setColor.value(next)
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => root.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            draft.value = null
+            const next = parseHex.value(first.value) ?? parseHex.value(COLOR_INPUT_REST)
+            if (next !== null && formatHex.value(next) !== hex.value) setColor.value(next)
+          },
+        }))
       release2 = () => {
         ran()
       }

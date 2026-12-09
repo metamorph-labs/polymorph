@@ -104,8 +104,8 @@ const flashing = ref(null as string | null)
 const refused = ref(false)
 const announcement = ref('')
 const settled = ref(false)
-const first = ref([...(props.value ?? props.defaultValue ?? [])])
 const fieldsetDisabled = ref(false)
+const first = ref([...(props.value ?? props.defaultValue ?? [])])
 const chipList = useTemplateRef<HTMLElement>('chipList')
 const field = useTemplateRef<HTMLElement>('field')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
@@ -300,17 +300,19 @@ onBeforeUnmount(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran = followForm(() => field.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      draft.value = ''
-      if (
-        first.value.length !== values.value.length ||
-        first.value.some((tag, at) => tag !== values.value[at])
-      )
-        commit.value([...first.value])
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => field.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        draft.value = ''
+        if (
+          first.value.length !== values.value.length ||
+          first.value.some((tag, at) => tag !== values.value[at])
+        )
+          commit.value([...first.value])
+      },
+    }))
   release4 = () => {
     ran()
   }

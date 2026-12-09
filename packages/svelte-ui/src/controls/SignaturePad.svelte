@@ -136,11 +136,11 @@ const label = $derived(
 )
 // svelte-ignore state_referenced_locally
 let mirror = $state((defaultValue ?? []) as SignatureStroke[])
-// svelte-ignore state_referenced_locally
-let first = $state((value ?? defaultValue ?? []) as SignatureStroke[])
 let draft = $state(null as SignatureDraft | null)
 let pointer = $state(null as number | null)
 let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state((value ?? defaultValue ?? []) as SignatureStroke[])
 let root = $state<HTMLElement | null>(null)
 let surface = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
@@ -215,12 +215,14 @@ onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => root, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      if (JSON.stringify(strokes) !== JSON.stringify(first)) change(first)
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => root, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (JSON.stringify(strokes) !== JSON.stringify(first)) change(first)
+      },
+    }))
   release2 = () => {
     ran()
   }

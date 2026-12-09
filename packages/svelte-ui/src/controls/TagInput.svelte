@@ -141,9 +141,9 @@ let flashing = $state(null as string | null)
 let refused = $state(false)
 let announcement = $state('')
 let settled = $state(false)
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state([...(value ?? defaultValue ?? [])])
-let fieldsetDisabled = $state(false)
 let chipList = $state<HTMLElement | null>(null)
 let field = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
@@ -303,14 +303,16 @@ onDestroy(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran = followForm(() => field, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      draft = ''
-      if (first.length !== values.length || first.some((tag, at) => tag !== values[at]))
-        commit([...first])
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => field, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        draft = ''
+        if (first.length !== values.length || first.some((tag, at) => tag !== values[at]))
+          commit([...first])
+      },
+    }))
   release4 = () => {
     ran()
   }

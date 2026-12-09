@@ -101,8 +101,8 @@ const uid = useId()
 const browserLanguage = ref(undefined as string | undefined)
 const committed = ref(props.value === undefined ? (props.defaultValue ?? null) : props.value)
 const draft = ref('')
-const first = ref(props.value ?? props.defaultValue ?? null)
 const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? null)
 const control = useTemplateRef<HTMLElement>('control')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const say = computed(() => ({
@@ -239,17 +239,18 @@ onBeforeUnmount(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran = followForm(() => control.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      if (first.value === null) api.value.clearValue()
-      else api.value.setValue(first.value)
-      ;((next) => next === committed.value || ((committed.value = next), emit('change', next)))(
-        Number.isNaN(first.value ?? NaN) ? null : (first.value ?? NaN),
-      )
-      if (control.value) (control.value as HTMLInputElement).defaultValue = api.value.value
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => control.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (first.value === null) api.value.clearValue()
+        else api.value.setValue(first.value)
+        ;((next) => next === committed.value || ((committed.value = next), emit('change', next)))(
+          Number.isNaN(first.value ?? NaN) ? null : (first.value ?? NaN),
+        )
+      },
+    }))
   release4 = () => {
     ran()
   }

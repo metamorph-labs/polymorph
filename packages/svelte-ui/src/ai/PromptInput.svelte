@@ -228,8 +228,6 @@ const listening = {
 }
 // svelte-ignore state_referenced_locally
 let uncontrolled = $state(defaultValue ?? '')
-// svelte-ignore state_referenced_locally
-let first = $state(value ?? defaultValue ?? '')
 let dragover = $state(false)
 let caret = $state(null as number | null)
 let composing = $state(false)
@@ -239,6 +237,8 @@ let side = $state('top' as 'top' | 'bottom')
 let reported = $state(null as string | null)
 let pressed = $state(null as { id: string; at: number } | null)
 let fieldsetDisabled = $state(false)
+// svelte-ignore state_referenced_locally
+let first = $state(value ?? defaultValue ?? '')
 let chips = $state<HTMLElement | null>(null)
 let end = $state<HTMLElement | null>(null)
 let field = $state<HTMLElement | null>(null)
@@ -484,13 +484,14 @@ onDestroy(() => release6?.())
 let release7: (() => void) | undefined
 const effect7 = () => {
   release7?.()
-  const ran = followForm(() => root, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      if (field) (field as HTMLTextAreaElement).defaultValue = first
-      if (text !== first) setText(first)
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => field, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (text !== first) setText(first)
+      },
+    }))
   release7 = () => {
     ran()
   }

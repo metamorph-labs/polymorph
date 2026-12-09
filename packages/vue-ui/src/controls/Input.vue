@@ -113,8 +113,8 @@ const emit = defineEmits<{
 }>()
 defineSlots<{ trailing?: (props: Record<string, never>) => unknown }>()
 const draft = ref(props.defaultValue ?? '')
-const first = ref(props.value ?? props.defaultValue ?? '')
 const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? '')
 const [control, attachControl] = useControlRef(() => props.controlRef)
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const current = computed(() => props.value ?? draft.value)
@@ -164,13 +164,14 @@ onBeforeUnmount(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran = followForm(() => control.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      if (control.value) control.value.defaultValue = first.value
-      if (current.value !== first.value) agentFill(control.value, first.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => control.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (current.value !== first.value) agentFill(control.value, first.value)
+      },
+    }))
   release3 = () => {
     ran()
   }

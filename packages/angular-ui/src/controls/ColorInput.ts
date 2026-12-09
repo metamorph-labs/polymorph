@@ -309,8 +309,8 @@ export class ColorInput {
   protected readonly uid = uniqueId()
   protected readonly mirror = cell(() => null as string | null)
   protected readonly draft = cell(() => null as string | null)
-  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? COLOR_INPUT_REST)
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? COLOR_INPUT_REST)
   protected readonly hexField = elementRef<HTMLElement>()
   protected readonly root = elementRef<HTMLElement>()
   protected readonly isDisabled = derived(
@@ -802,15 +802,18 @@ export class ColorInput {
 
   private effect2(): void {
     this.release2?.()
-    const ran = followForm(() => this.root.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.draft.value = null
-        const next = this.parseHex.value(this.first.value) ?? this.parseHex.value(COLOR_INPUT_REST)
-        if (next !== null && this.formatHex.value(next) !== this.hex.value)
-          this.setColor.value(next)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.root.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.draft.value = null
+          const next =
+            this.parseHex.value(this.first.value) ?? this.parseHex.value(COLOR_INPUT_REST)
+          if (next !== null && this.formatHex.value(next) !== this.hex.value)
+            this.setColor.value(next)
+        },
+      }))
     this.release2 = () => {
       ran()
     }

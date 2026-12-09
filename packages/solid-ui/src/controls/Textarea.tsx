@@ -111,8 +111,8 @@ export default function Textarea(given: TextareaProps): JSX.Element {
   )
   const control = useControlRef(() => props.controlRef)
   const draft = createCell(props.defaultValue ?? '')
-  const first = createCell(props.value ?? props.defaultValue ?? '')
   const fieldsetDisabled = createCell(false)
+  const first = createCell(props.value ?? props.defaultValue ?? '')
   const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const resizing = createDerived(() => props.resize ?? (props.autosize ? 'none' : 'vertical'))
   const effect1 = () => {
@@ -164,13 +164,14 @@ export default function Textarea(given: TextareaProps): JSX.Element {
   let release4: (() => void) | undefined
   const effect4 = () => {
     release4?.()
-    const ran = followForm(() => control.value, {
-      disabled: (held: boolean) => (fieldsetDisabled.value = held),
-      reset: () => {
-        if (control.value) control.value.defaultValue = first.value
-        if ((props.value ?? draft.value) !== first.value) agentFill(control.value, first.value)
-      },
-    })
+    const ran =
+      (first.value,
+      followForm(() => control.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          if ((props.value ?? draft.value) !== first.value) agentFill(control.value, first.value)
+        },
+      }))
     release4 = () => {
       ran()
     }

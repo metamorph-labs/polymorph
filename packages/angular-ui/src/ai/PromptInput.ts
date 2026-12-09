@@ -502,7 +502,6 @@ export class PromptInput {
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
   protected readonly uncontrolled = cell(() => this.$p.defaultValue ?? '')
-  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? '')
   protected readonly dragover = cell(() => false)
   protected readonly caret = cell(() => null as number | null)
   protected readonly composing = cell(() => false)
@@ -512,6 +511,7 @@ export class PromptInput {
   protected readonly reported = cell(() => null as string | null)
   protected readonly pressed = cell(() => null as { id: string; at: number } | null)
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? '')
   protected readonly chips = elementRef<HTMLElement>()
   protected readonly end = elementRef<HTMLElement>()
   protected readonly field = elementRef<HTMLElement>()
@@ -1466,14 +1466,14 @@ export class PromptInput {
 
   private effect7(): void {
     this.release7?.()
-    const ran = followForm(() => this.root.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        if (this.field.value)
-          (this.field.value as HTMLTextAreaElement).defaultValue = this.first.value
-        if (this.text.value !== this.first.value) this.setText.value(this.first.value)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.field.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (this.text.value !== this.first.value) this.setText.value(this.first.value)
+        },
+      }))
     this.release7 = () => {
       ran()
     }

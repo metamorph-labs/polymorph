@@ -289,6 +289,12 @@ describe('followForm', () => {
     expect(input('area').value).toBe('first')
     // A field of no member is the browser's to reset.
     expect(input('free').value).toBe('')
+    // The place may be the field itself.
+    input('free').value = 'typed'
+    const stopFree = followForm(input('free'), { reset: () => (input('free').value = 'first') })
+    form.reset()
+    expect(input('free').value).toBe('first')
+    stopFree()
     // A password is never written to an attribute, so the browser empties it.
     expect(input('secret').getAttribute('value')).toBeNull()
     stop()

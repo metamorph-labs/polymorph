@@ -81,6 +81,8 @@ interface Resetting {
 
 const resetting = new Set<Resetting>()
 
+const NATIVE_FIELDS = 'input, textarea, select'
+
 /**
  * Makes what each native field under `root` shows its default, so the browser's own reset leaves
  * it as it is. The browser resets a form's controls after the `reset` event, to the values their
@@ -93,7 +95,9 @@ const resetting = new Set<Resetting>()
  * hidden input has no value of its own to reset, and a file input's choice cannot be given back.
  */
 function holdNativeFields(root: Element): void {
-  for (const field of root.querySelectorAll('input, textarea, select')) {
+  // The place may be the field itself: an Input follows its form from its `<input>`.
+  const fields = root.matches(NATIVE_FIELDS) ? [root] : root.querySelectorAll(NATIVE_FIELDS)
+  for (const field of fields) {
     if (field instanceof HTMLTextAreaElement) field.defaultValue = field.value
     else if (field instanceof HTMLSelectElement) {
       for (const option of field.options) option.defaultSelected = option.selected

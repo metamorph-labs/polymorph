@@ -88,8 +88,8 @@ const borrowed: { element?: () => Element | null | undefined } = {}
 provide('polymorph:borrowed', borrowed)
 const mirror = ref(null as string | null)
 const draft = ref(null as string | null)
-const first = ref(props.value ?? props.defaultValue ?? COLOR_INPUT_REST)
 const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? COLOR_INPUT_REST)
 const hexField = useTemplateRef<HTMLElement>('hexField')
 const root = useTemplateRef<HTMLElement>('root')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
@@ -210,14 +210,16 @@ onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => root.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      draft.value = null
-      const next = parseHex.value(first.value) ?? parseHex.value(COLOR_INPUT_REST)
-      if (next !== null && formatHex.value(next) !== hex.value) setColor.value(next)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => root.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        draft.value = null
+        const next = parseHex.value(first.value) ?? parseHex.value(COLOR_INPUT_REST)
+        if (next !== null && formatHex.value(next) !== hex.value) setColor.value(next)
+      },
+    }))
   release2 = () => {
     ran()
   }

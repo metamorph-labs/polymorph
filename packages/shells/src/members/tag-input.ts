@@ -78,12 +78,11 @@ export default describeMember({
     announcement: "''",
     // Whether the member has mounted: only a chip that joins after it plays its enter.
     settled: 'false',
-    // The tags the field was drawn with, which a form's reset puts back.
-    first: '[...(value ?? defaultValue ?? [])]',
   },
   // A form's reset also drops the text not yet committed.
   form: {
     on: 'field',
+    first: '[...(value ?? defaultValue ?? [])]',
     reset:
       "draft = ''; if (first.length !== values.length || first.some((tag, at) => tag !== values[at])) commit([...first])",
   },

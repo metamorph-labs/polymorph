@@ -152,8 +152,8 @@ export default function Input(given: InputProps): JSX.Element {
     const control = useControlRef(() => props.controlRef)
     const trailingSlot = resolveSlot(() => props.trailing)
     const draft = createCell(props.defaultValue ?? '')
-    const first = createCell(props.value ?? props.defaultValue ?? '')
     const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? '')
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const current = createDerived(() => props.value ?? draft.value)
     const showClear = createDerived(
@@ -202,13 +202,14 @@ export default function Input(given: InputProps): JSX.Element {
     let release3: (() => void) | undefined
     const effect3 = () => {
       release3?.()
-      const ran = followForm(() => control.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          if (control.value) control.value.defaultValue = first.value
-          if (current.value !== first.value) agentFill(control.value, first.value)
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => control.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (current.value !== first.value) agentFill(control.value, first.value)
+          },
+        }))
       release3 = () => {
         ran()
       }

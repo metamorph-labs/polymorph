@@ -199,6 +199,7 @@ export class Slider {
   })
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly first = cell(
     () =>
       (this.$p.value === undefined
@@ -213,7 +214,6 @@ export class Slider {
           : [this.$p.defaultValue]) ??
       (this.$p.range ? [this.$p.min, this.$p.min] : [this.$p.min]),
   )
-  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly root = elementRef<HTMLElement>()
   protected readonly isDisabled = derived(
     () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
@@ -403,13 +403,15 @@ export class Slider {
 
   private effect2(): void {
     this.release2?.()
-    const ran = followForm(() => this.root.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        if (this.api.value.value.join() !== this.first.value.join())
-          this.api.value.setValue(this.first.value)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.root.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (this.api.value.value.join() !== this.first.value.join())
+            this.api.value.setValue(this.first.value)
+        },
+      }))
     this.release2 = () => {
       ran()
     }

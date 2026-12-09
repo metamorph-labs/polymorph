@@ -145,9 +145,9 @@ const invalid = $derived(
 )
 // svelte-ignore state_referenced_locally
 let draft = $state(defaultValue ?? '')
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state(value ?? defaultValue ?? '')
-let fieldsetDisabled = $state(false)
 let control = $state<HTMLTextAreaElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const resizing = $derived(resize ?? (autosize ? 'none' : 'vertical'))
@@ -200,13 +200,14 @@ onDestroy(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran = followForm(() => control, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      if (control) control.defaultValue = first
-      if ((value ?? draft) !== first) agentFill(control, first)
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => control, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if ((value ?? draft) !== first) agentFill(control, first)
+      },
+    }))
   release4 = () => {
     ran()
   }

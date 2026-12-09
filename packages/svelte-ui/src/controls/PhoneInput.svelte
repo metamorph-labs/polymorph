@@ -149,6 +149,7 @@ let chosen = $state(
 )
 let draft = $state(null as string | null)
 let typed = $state(null as { text: string; under: string } | null)
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state({
   value: value ?? defaultValue ?? '',
@@ -157,7 +158,6 @@ let first = $state({
     countries,
   }).country,
 })
-let fieldsetDisabled = $state(false)
 let root = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const language = $derived(locale ?? browserLanguage ?? 'en-US')
@@ -273,18 +273,20 @@ onDestroy(() => release4?.())
 let release5: (() => void) | undefined
 const effect5 = () => {
   release5?.()
-  const ran = followForm(() => root, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      chosen = first.country
-      draft = null
-      typed = null
-      if (first.value !== current) {
-        kept = first.value
-        onChange?.(first.value)
-      }
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => root, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        chosen = first.country
+        draft = null
+        typed = null
+        if (first.value !== current) {
+          kept = first.value
+          onChange?.(first.value)
+        }
+      },
+    }))
   release5 = () => {
     ran()
   }

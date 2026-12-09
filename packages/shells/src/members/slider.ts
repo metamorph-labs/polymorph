@@ -45,10 +45,11 @@ export default describeMember({
   // What the slider was drawn with, both ends under `range`, which a form's reset puts back. The
   // machine resets nothing itself: it finds its form from the element with its root's id, and
   // the control's id replaces that id here.
-  state: {
+  form: {
+    on: 'root',
     first: `${thumbs('value')} ?? ${thumbs('defaultValue')} ?? (range ? [min, min] : [min])`,
+    reset: 'if (api.value.join() !== first.join()) api.setValue(first)',
   },
-  form: { on: 'root', reset: 'if (api.value.join() !== first.join()) api.setValue(first)' },
   derived: { spoken: 'api.value.map((value) => formatValue(value))' },
   // The spec's `agent` fence. An agent moves a thumb through the machine, which snaps the
   // number to the step, keeps it within the range and the other thumb, and emits `change`

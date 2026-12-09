@@ -261,8 +261,8 @@ export class NumberInput {
     this.$p.value === undefined ? (this.$p.defaultValue ?? null) : this.$p.value,
   )
   protected readonly draft = cell(() => '')
-  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? null)
   protected readonly control = elementRef<HTMLElement>()
   protected readonly isDisabled = derived(
     () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
@@ -571,20 +571,20 @@ export class NumberInput {
 
   private effect4(): void {
     this.release4?.()
-    const ran = followForm(() => this.control.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        if (this.first.value === null) this.api.value.clearValue()
-        else this.api.value.setValue(this.first.value)
-        ;((next) =>
-          next === this.committed.value ||
-          ((this.committed.value = next), this.$.emit(this.onChange, 'onChange', next)))(
-          Number.isNaN(this.first.value ?? NaN) ? null : (this.first.value ?? NaN),
-        )
-        if (this.control.value)
-          (this.control.value as HTMLInputElement).defaultValue = this.api.value.value
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.control.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (this.first.value === null) this.api.value.clearValue()
+          else this.api.value.setValue(this.first.value)
+          ;((next) =>
+            next === this.committed.value ||
+            ((this.committed.value = next), this.$.emit(this.onChange, 'onChange', next)))(
+            Number.isNaN(this.first.value ?? NaN) ? null : (this.first.value ?? NaN),
+          )
+        },
+      }))
     this.release4 = () => {
       ran()
     }

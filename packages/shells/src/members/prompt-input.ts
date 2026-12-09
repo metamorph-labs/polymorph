@@ -134,8 +134,6 @@ export default describeMember({
   },
   state: {
     uncontrolled: "defaultValue ?? ''",
-    // What the composer was drawn with, which a form's reset puts back.
-    first: "value ?? defaultValue ?? ''",
     dragover: 'false',
     // The caret while the field has focus and no range is selected; not read while an input
     // method composes.
@@ -153,12 +151,12 @@ export default describeMember({
     pressed: 'null as { id: string; at: number } | null',
   },
   // A form's reset puts the first prompt back as a person's change does, so `change` is emitted.
-  // The browser then resets the field to its default value, which the member sets to the first
-  // prompt here: the member writes the field's value and never its default.
+  // The form is found from the field, not the root: a member the app puts in a slot (a model
+  // picker) resets itself, and only a member drawn inside this place is left to this reset.
   form: {
-    on: 'root',
-    reset:
-      'if (field) (field as HTMLTextAreaElement).defaultValue = first; if (text !== first) setText(first)',
+    on: 'field',
+    first: "value ?? defaultValue ?? ''",
+    reset: 'if (text !== first) setText(first)',
   },
   derived: {
     text: 'value ?? uncontrolled',

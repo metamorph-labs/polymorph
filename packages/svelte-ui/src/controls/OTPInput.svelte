@@ -97,9 +97,9 @@ const invalid = $derived(
 // svelte-ignore state_referenced_locally
 let uncontrolled = $state((defaultValue ?? '').replace(/\D/g, '').slice(0, length))
 let focused = $state(false)
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state((value ?? defaultValue ?? '').replace(/\D/g, '').slice(0, length))
-let fieldsetDisabled = $state(false)
 let field = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const code = $derived((value ?? uncontrolled).replace(/\D/g, '').slice(0, length))
@@ -153,13 +153,17 @@ onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => field, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      uncontrolled = first
-      if (first !== code) onChange?.(first)
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => field, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (first !== code) {
+          uncontrolled = first
+          onChange?.(first)
+        }
+      },
+    }))
   release2 = () => {
     ran()
   }

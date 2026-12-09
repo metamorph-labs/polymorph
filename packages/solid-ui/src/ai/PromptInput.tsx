@@ -211,7 +211,6 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
     const root = elementRef<HTMLElement>()
     const toolbar = elementRef<HTMLElement>()
     const uncontrolled = createCell(props.defaultValue ?? '')
-    const first = createCell(props.value ?? props.defaultValue ?? '')
     const dragover = createCell(false)
     const caret = createCell(null as number | null)
     const composing = createCell(false)
@@ -221,6 +220,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
     const reported = createCell(null as string | null)
     const pressed = createCell(null as { id: string; at: number } | null)
     const fieldsetDisabled = createCell(false)
+    const first = createCell(props.value ?? props.defaultValue ?? '')
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const text = createDerived(() => props.value ?? uncontrolled.value)
     const empty = createDerived(() => text.value.trim() === '' && props.attachments.length === 0)
@@ -522,13 +522,14 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
     let release7: (() => void) | undefined
     const effect7 = () => {
       release7?.()
-      const ran = followForm(() => root.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          if (field.value) (field.value as HTMLTextAreaElement).defaultValue = first.value
-          if (text.value !== first.value) setText.value(first.value)
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => field.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (text.value !== first.value) setText.value(first.value)
+          },
+        }))
       release7 = () => {
         ran()
       }

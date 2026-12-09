@@ -53,10 +53,10 @@ const props = withDefaults(defineProps<OTPInputProps>(), {
 const emit = defineEmits<{ change: [value: string]; complete: [code: string] }>()
 const uncontrolled = ref((props.defaultValue ?? '').replace(/\D/g, '').slice(0, props.length))
 const focused = ref(false)
+const fieldsetDisabled = ref(false)
 const first = ref(
   (props.value ?? props.defaultValue ?? '').replace(/\D/g, '').slice(0, props.length),
 )
-const fieldsetDisabled = ref(false)
 const field = useTemplateRef<HTMLElement>('field')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const code = computed(() =>
@@ -126,13 +126,17 @@ onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => field.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      uncontrolled.value = first.value
-      if (first.value !== code.value) emit('change', first.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => field.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (first.value !== code.value) {
+          uncontrolled.value = first.value
+          emit('change', first.value)
+        }
+      },
+    }))
   release2 = () => {
     ran()
   }

@@ -86,6 +86,7 @@ export default function Slider(given: SliderProps): JSX.Element {
   )
   const uid = createUniqueId()
   const root = elementRef<HTMLElement>()
+  const fieldsetDisabled = createCell(false)
   const first = createCell(
     (props.value === undefined
       ? undefined
@@ -99,7 +100,6 @@ export default function Slider(given: SliderProps): JSX.Element {
           : [props.defaultValue]) ??
       (props.range ? [props.min, props.min] : [props.min]),
   )
-  const fieldsetDisabled = createCell(false)
   const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const documentDirection = useDirection(() => root.value)
   const service = useMachine(
@@ -177,12 +177,14 @@ export default function Slider(given: SliderProps): JSX.Element {
   let release2: (() => void) | undefined
   const effect2 = () => {
     release2?.()
-    const ran = followForm(() => root.value, {
-      disabled: (held: boolean) => (fieldsetDisabled.value = held),
-      reset: () => {
-        if (api.value.value.join() !== first.value.join()) api.value.setValue(first.value)
-      },
-    })
+    const ran =
+      (first.value,
+      followForm(() => root.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          if (api.value.value.join() !== first.value.join()) api.value.setValue(first.value)
+        },
+      }))
     release2 = () => {
       ran()
     }

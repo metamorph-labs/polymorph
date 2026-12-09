@@ -153,9 +153,9 @@ let browserLanguage = $state(undefined as string | undefined)
 // svelte-ignore state_referenced_locally
 let committed = $state(value === undefined ? (defaultValue ?? null) : value)
 let draft = $state('')
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state(value ?? defaultValue ?? null)
-let fieldsetDisabled = $state(false)
 let control = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const say = $derived({ increment: 'increment value', decrement: 'decrease value', ...messages })
@@ -281,17 +281,18 @@ onDestroy(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran = followForm(() => control, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      if (first === null) api.clearValue()
-      else api.setValue(first)
-      ;((next) => next === committed || ((committed = next), onChange?.(next)))(
-        Number.isNaN(first ?? NaN) ? null : (first ?? NaN),
-      )
-      if (control) (control as HTMLInputElement).defaultValue = api.value
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => control, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (first === null) api.clearValue()
+        else api.setValue(first)
+        ;((next) => next === committed || ((committed = next), onChange?.(next)))(
+          Number.isNaN(first ?? NaN) ? null : (first ?? NaN),
+        )
+      },
+    }))
   release4 = () => {
     ran()
   }

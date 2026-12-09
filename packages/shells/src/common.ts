@@ -737,9 +737,6 @@ export function withForm(shell: MemberShell): MemberShell {
       )
     }
   }
-  if (form.reset !== undefined && form.first === undefined) {
-    throw new Error(`${shell.member}: a form block with a reset gives the first value it puts back`)
-  }
   const ties = [
     'disabled: (held: boolean) => (fieldsetDisabled = held)',
     ...(form.reset === undefined ? [] : [`reset: () => { ${form.reset} }`]),

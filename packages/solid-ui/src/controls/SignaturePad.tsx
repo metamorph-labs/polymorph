@@ -108,10 +108,10 @@ export default function SignaturePad(given: SignaturePadProps): JSX.Element {
     const root = elementRef<HTMLElement>()
     const surface = elementRef<HTMLElement>()
     const mirror = createCell((props.defaultValue ?? []) as SignatureStroke[])
-    const first = createCell((props.value ?? props.defaultValue ?? []) as SignatureStroke[])
     const draft = createCell(null as SignatureDraft | null)
     const pointer = createCell(null as number | null)
     const fieldsetDisabled = createCell(false)
+    const first = createCell((props.value ?? props.defaultValue ?? []) as SignatureStroke[])
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const strokes = createDerived(() => props.value ?? mirror.value)
     const signed = createDerived(() => strokes.value.length > 0)
@@ -200,13 +200,15 @@ export default function SignaturePad(given: SignaturePadProps): JSX.Element {
     let release2: (() => void) | undefined
     const effect2 = () => {
       release2?.()
-      const ran = followForm(() => root.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          if (JSON.stringify(strokes.value) !== JSON.stringify(first.value))
-            change.value(first.value)
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => root.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            if (JSON.stringify(strokes.value) !== JSON.stringify(first.value))
+              change.value(first.value)
+          },
+        }))
       release2 = () => {
         ran()
       }

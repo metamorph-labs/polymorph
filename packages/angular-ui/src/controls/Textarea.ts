@@ -238,8 +238,8 @@ export class Textarea {
   })
   protected readonly $p = this.$.props
   protected readonly draft = cell(() => this.$p.defaultValue ?? '')
-  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? '')
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? '')
   protected readonly control = useControlRef(() => this.$p.controlRef)
   protected readonly isDisabled = derived(
     () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
@@ -407,14 +407,15 @@ export class Textarea {
 
   private effect4(): void {
     this.release4?.()
-    const ran = followForm(() => this.control.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        if (this.control.value) this.control.value.defaultValue = this.first.value
-        if ((this.$p.value ?? this.draft.value) !== this.first.value)
-          agentFill(this.control.value, this.first.value)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.control.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if ((this.$p.value ?? this.draft.value) !== this.first.value)
+            agentFill(this.control.value, this.first.value)
+        },
+      }))
     this.release4 = () => {
       ran()
     }

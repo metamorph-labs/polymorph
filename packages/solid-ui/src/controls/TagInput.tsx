@@ -125,8 +125,8 @@ export default function TagInput(given: TagInputProps): JSX.Element {
     const refused = createCell(false)
     const announcement = createCell('')
     const settled = createCell(false)
-    const first = createCell([...(props.value ?? props.defaultValue ?? [])])
     const fieldsetDisabled = createCell(false)
+    const first = createCell([...(props.value ?? props.defaultValue ?? [])])
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const values = createDerived(() => props.value ?? uncontrolled.value)
     const atMax = createDerived(() => props.max !== undefined && values.value.length >= props.max)
@@ -322,17 +322,19 @@ export default function TagInput(given: TagInputProps): JSX.Element {
     let release4: (() => void) | undefined
     const effect4 = () => {
       release4?.()
-      const ran = followForm(() => field.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          draft.value = ''
-          if (
-            first.value.length !== values.value.length ||
-            first.value.some((tag, at) => tag !== values.value[at])
-          )
-            commit.value([...first.value])
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => field.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            draft.value = ''
+            if (
+              first.value.length !== values.value.length ||
+              first.value.some((tag, at) => tag !== values.value[at])
+            )
+              commit.value([...first.value])
+          },
+        }))
       release4 = () => {
         ran()
       }

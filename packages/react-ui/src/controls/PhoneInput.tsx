@@ -146,15 +146,23 @@ export function PhoneInput({
   const [draft, setDraft] = useState<string | null>(null)
 
   /*
-   * The country a form's reset put back, until the field draws it. React Aria's combobox puts
-   * its own first country back on the same reset, after this field has, and reports it as a
-   * choice: that choice is the reset's, and is not committed again with the number the field
-   * showed before the reset.
+   * Whether a form this field is in is being reset. React Aria's combobox hears the reset on
+   * the form, before this field hears it on the document, and reports its own first country as
+   * a choice. That choice is the reset's, and is not committed with the number the field showed
+   * before the reset. The mark is set as the document hears the reset on its way to the form.
+   * A timer takes it off, because this field never hears a reset a listener cancelled.
    */
-  const restored = useRef<string | null>(null)
+  const resetting = useRef(false)
   useLayoutEffect(() => {
-    restored.current = null
-  })
+    const begin = (event: Event) => {
+      const form = event.target
+      if (!(form instanceof HTMLFormElement) || !form.contains(rootRef.current)) return
+      resetting.current = true
+      setTimeout(() => (resetting.current = false), 0)
+    }
+    document.addEventListener('reset', begin, true)
+    return () => document.removeEventListener('reset', begin, true)
+  }, [])
 
   // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
   // number and the country the field was drawn with and drops the text not yet committed
@@ -163,7 +171,6 @@ export function PhoneInput({
   const [first] = useState(() => ({ value: current, country: chosen }))
   const disabled =
     useFormControl(rootRef, () => {
-      restored.current = first.country
       setChosen(first.country)
       setDraft(null)
       if (first.value === current) return
@@ -243,7 +250,7 @@ export function PhoneInput({
 
   /** A country chosen from the list. A cleared country text restores the chosen country. */
   function onCountryChange(next: string | null) {
-    if (next !== null && next !== restored.current) commit(next, national)
+    if (next !== null && !resetting.current) commit(next, national)
   }
 
   /*

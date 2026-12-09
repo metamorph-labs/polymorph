@@ -81,8 +81,8 @@ const emit = defineEmits<{
   select: [event: Event]
 }>()
 const draft = ref(props.defaultValue ?? '')
-const first = ref(props.value ?? props.defaultValue ?? '')
 const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? '')
 const [control, attachControl] = useControlRef(() => props.controlRef)
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const resizing = computed(() => props.resize ?? (props.autosize ? 'none' : 'vertical'))
@@ -132,13 +132,14 @@ onBeforeUnmount(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran = followForm(() => control.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      if (control.value) control.value.defaultValue = first.value
-      if ((props.value ?? draft.value) !== first.value) agentFill(control.value, first.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => control.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if ((props.value ?? draft.value) !== first.value) agentFill(control.value, first.value)
+      },
+    }))
   release4 = () => {
     ran()
   }

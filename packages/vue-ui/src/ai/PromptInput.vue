@@ -164,7 +164,6 @@ defineSlots<{
 const uid = useId()
 const listening = useListening()
 const uncontrolled = ref(props.defaultValue ?? '')
-const first = ref(props.value ?? props.defaultValue ?? '')
 const dragover = ref(false)
 const caret = ref(null as number | null)
 const composing = ref(false)
@@ -174,6 +173,7 @@ const side = ref('top' as 'top' | 'bottom')
 const reported = ref(null as string | null)
 const pressed = ref(null as { id: string; at: number } | null)
 const fieldsetDisabled = ref(false)
+const first = ref(props.value ?? props.defaultValue ?? '')
 const chips = useTemplateRef<HTMLElement>('chips')
 const end = useTemplateRef<HTMLElement>('end')
 const field = useTemplateRef<HTMLElement>('field')
@@ -451,13 +451,14 @@ onBeforeUnmount(() => release6?.())
 let release7: (() => void) | undefined
 const effect7 = () => {
   release7?.()
-  const ran = followForm(() => root.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      if (field.value) (field.value as HTMLTextAreaElement).defaultValue = first.value
-      if (text.value !== first.value) setText.value(first.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => field.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (text.value !== first.value) setText.value(first.value)
+      },
+    }))
   release7 = () => {
     ran()
   }

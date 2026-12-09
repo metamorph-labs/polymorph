@@ -34,12 +34,14 @@ export default describeMember({
   state: {
     uncontrolled: sanitize("defaultValue ?? ''"),
     focused: 'false',
-    // The code the field was drawn with, which a form's reset puts back.
-    first: sanitize("value ?? defaultValue ?? ''"),
   },
   // A reset reports the change and never `complete`: it is not a code a person finished typing,
   // and an app may verify from there.
-  form: { on: 'field', reset: "uncontrolled = first; if (first !== code) emit('change', first)" },
+  form: {
+    on: 'field',
+    first: sanitize("value ?? defaultValue ?? ''"),
+    reset: "if (first !== code) { uncontrolled = first; emit('change', first) }",
+  },
   derived: {
     code: sanitize('value ?? uncontrolled'),
     // When full, the caret cell is the last one: a focused control shows focus somewhere.

@@ -102,6 +102,7 @@ const chosen = ref(
 )
 const draft = ref(null as string | null)
 const typed = ref(null as { text: string; under: string } | null)
+const fieldsetDisabled = ref(false)
 const first = ref({
   value: props.value ?? props.defaultValue ?? '',
   country: readPhone(props.value ?? props.defaultValue ?? '', {
@@ -109,7 +110,6 @@ const first = ref({
     countries: props.countries,
   }).country,
 })
-const fieldsetDisabled = ref(false)
 const root = useTemplateRef<HTMLElement>('root')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
 const language = computed(() => props.locale ?? browserLanguage.value ?? 'en-US')
@@ -245,18 +245,20 @@ onBeforeUnmount(() => release4?.())
 let release5: (() => void) | undefined
 const effect5 = () => {
   release5?.()
-  const ran = followForm(() => root.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      chosen.value = first.value.country
-      draft.value = null
-      typed.value = null
-      if (first.value.value !== current.value) {
-        kept.value = first.value.value
-        emit('change', first.value.value)
-      }
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => root.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        chosen.value = first.value.country
+        draft.value = null
+        typed.value = null
+        if (first.value.value !== current.value) {
+          kept.value = first.value.value
+          emit('change', first.value.value)
+        }
+      },
+    }))
   release5 = () => {
     ran()
   }

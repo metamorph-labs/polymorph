@@ -288,12 +288,12 @@ export class SignaturePad {
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
   protected readonly mirror = cell(() => (this.$p.defaultValue ?? []) as SignatureStroke[])
-  protected readonly first = cell(
-    () => (this.$p.value ?? this.$p.defaultValue ?? []) as SignatureStroke[],
-  )
   protected readonly draft = cell(() => null as SignatureDraft | null)
   protected readonly pointer = cell(() => null as number | null)
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(
+    () => (this.$p.value ?? this.$p.defaultValue ?? []) as SignatureStroke[],
+  )
   protected readonly root = elementRef<HTMLElement>()
   protected readonly surface = elementRef<HTMLElement>()
   protected readonly isDisabled = derived(
@@ -578,13 +578,15 @@ export class SignaturePad {
 
   private effect2(): void {
     this.release2?.()
-    const ran = followForm(() => this.root.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        if (JSON.stringify(this.strokes.value) !== JSON.stringify(this.first.value))
-          this.change.value(this.first.value)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.root.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (JSON.stringify(this.strokes.value) !== JSON.stringify(this.first.value))
+            this.change.value(this.first.value)
+        },
+      }))
     this.release2 = () => {
       ran()
     }

@@ -155,12 +155,11 @@ export default describeMember({
     mirror: 'null as string | null',
     // Hex digits typed and not yet committed.
     draft: 'null as string | null',
-    // The colour the field was drawn with, which a form's reset puts back.
-    first: 'value ?? defaultValue ?? COLOR_INPUT_REST',
   },
   // A form's reset also drops the hex not yet committed.
   form: {
     on: 'root',
+    first: 'value ?? defaultValue ?? COLOR_INPUT_REST',
     reset:
       'draft = null; const next = parseHex(first) ?? parseHex(COLOR_INPUT_REST); if (next !== null && formatHex(next) !== hex) setColor(next)',
   },

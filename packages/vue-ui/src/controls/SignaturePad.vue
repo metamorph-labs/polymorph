@@ -93,10 +93,10 @@ const props = withDefaults(defineProps<SignaturePadProps>(), {
 const emit = defineEmits<{ change: [strokes: SignatureStroke[]] }>()
 const uid = useId()
 const mirror = ref((props.defaultValue ?? []) as SignatureStroke[])
-const first = ref((props.value ?? props.defaultValue ?? []) as SignatureStroke[])
 const draft = ref(null as SignatureDraft | null)
 const pointer = ref(null as number | null)
 const fieldsetDisabled = ref(false)
+const first = ref((props.value ?? props.defaultValue ?? []) as SignatureStroke[])
 const root = useTemplateRef<HTMLElement>('root')
 const surface = useTemplateRef<HTMLElement>('surface')
 const isDisabled = computed(() => Boolean(props.disabled) || fieldsetDisabled.value)
@@ -187,12 +187,14 @@ onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => root.value, {
-    disabled: (held: boolean) => (fieldsetDisabled.value = held),
-    reset: () => {
-      if (JSON.stringify(strokes.value) !== JSON.stringify(first.value)) change.value(first.value)
-    },
-  })
+  const ran =
+    (first.value,
+    followForm(() => root.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (JSON.stringify(strokes.value) !== JSON.stringify(first.value)) change.value(first.value)
+      },
+    }))
   release2 = () => {
     ran()
   }

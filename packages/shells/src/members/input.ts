@@ -57,17 +57,13 @@ export default describeMember({
   },
   state: {
     draft: "defaultValue ?? ''",
-    // What the field was drawn with, which a form's reset puts back.
-    first: "value ?? defaultValue ?? ''",
   },
   // A form's reset puts the first value back through the field, as typing does, so the draft
-  // follows and `change` is emitted. The browser then resets the field to its default value, which
-  // the member sets to the first value here: the member writes the field's value and never its
-  // default.
+  // follows and `change` is emitted.
   form: {
     on: 'control',
-    reset:
-      'if (control) control.defaultValue = first; if (current !== first) agentFill(control, first)',
+    first: "value ?? defaultValue ?? ''",
+    reset: 'if (current !== first) agentFill(control, first)',
   },
   derived: {
     current: 'value ?? draft',

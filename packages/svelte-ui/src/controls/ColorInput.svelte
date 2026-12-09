@@ -129,9 +129,9 @@ const borrowed: { element?: () => Element | null | undefined } = {}
 setContext('polymorph:borrowed', borrowed)
 let mirror = $state(null as string | null)
 let draft = $state(null as string | null)
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state(value ?? defaultValue ?? COLOR_INPUT_REST)
-let fieldsetDisabled = $state(false)
 let hexField = $state<HTMLElement | null>(null)
 let root = $state<HTMLElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
@@ -242,14 +242,16 @@ onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const ran = followForm(() => root, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      draft = null
-      const next = parseHex(first) ?? parseHex(COLOR_INPUT_REST)
-      if (next !== null && formatHex(next) !== hex) setColor(next)
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => root, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        draft = null
+        const next = parseHex(first) ?? parseHex(COLOR_INPUT_REST)
+        if (next !== null && formatHex(next) !== hex) setColor(next)
+      },
+    }))
   release2 = () => {
     ran()
   }

@@ -139,8 +139,6 @@ export default describeMember({
   state: {
     // Held while the caller does not hold it, so an uncontrolled pad still reports its strokes.
     mirror: '(defaultValue ?? []) as SignatureStroke[]',
-    // The strokes the pad was drawn with, which a form's reset puts back.
-    first: '(value ?? defaultValue ?? []) as SignatureStroke[]',
     // The stroke under the pointer, and the pointer drawing it.
     draft: 'null as SignatureDraft | null',
     pointer: 'null as number | null',
@@ -148,6 +146,7 @@ export default describeMember({
   // The strokes are compared as JSON text, so a caller that holds an equal copy hears no change.
   form: {
     on: 'root',
+    first: '(value ?? defaultValue ?? []) as SignatureStroke[]',
     reset: 'if (JSON.stringify(strokes) !== JSON.stringify(first)) change(first)',
   },
   derived: {

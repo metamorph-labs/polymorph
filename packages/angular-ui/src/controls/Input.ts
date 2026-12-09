@@ -336,8 +336,8 @@ export class Input {
   })
   protected readonly $p = this.$.props
   protected readonly draft = cell(() => this.$p.defaultValue ?? '')
-  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? '')
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => this.$p.value ?? this.$p.defaultValue ?? '')
   protected readonly control = useControlRef(() => this.$p.controlRef)
   protected readonly isDisabled = derived(
     () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
@@ -618,13 +618,15 @@ export class Input {
 
   private effect3(): void {
     this.release3?.()
-    const ran = followForm(() => this.control.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        if (this.control.value) this.control.value.defaultValue = this.first.value
-        if (this.current.value !== this.first.value) agentFill(this.control.value, this.first.value)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.control.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (this.current.value !== this.first.value)
+            agentFill(this.control.value, this.first.value)
+        },
+      }))
     this.release3 = () => {
       ran()
     }

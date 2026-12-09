@@ -263,11 +263,11 @@ export function PromptInput(props: PromptInputProps) {
 
   // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). A form's reset
   // puts back the prompt the composer was drawn with as a person's change does, so `onChange` is
-  // called in either form. The browser's own reset leaves the field as it is, because React keeps
-  // the field's text as its default.
+  // called in either form. The form is found from the field, not the root: a member the app puts
+  // in a slot (a model picker) resets itself.
   const [first] = useState(value ?? defaultValue ?? '')
   const disabled =
-    useFormControl(root, () => {
+    useFormControl(field, () => {
       if (text !== first) setText(first)
     }) || disabledProp
 

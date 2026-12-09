@@ -283,6 +283,7 @@ export class PhoneInput {
   )
   protected readonly draft = cell(() => null as string | null)
   protected readonly typed = cell(() => null as { text: string; under: string } | null)
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly first = cell(() => ({
     value: this.$p.value ?? this.$p.defaultValue ?? '',
     country: readPhone(this.$p.value ?? this.$p.defaultValue ?? '', {
@@ -290,7 +291,6 @@ export class PhoneInput {
       countries: this.$p.countries,
     }).country,
   }))
-  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly root = elementRef<HTMLElement>()
   protected readonly isDisabled = derived(
     () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
@@ -695,18 +695,20 @@ export class PhoneInput {
 
   private effect5(): void {
     this.release5?.()
-    const ran = followForm(() => this.root.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.chosen.value = this.first.value.country
-        this.draft.value = null
-        this.typed.value = null
-        if (this.first.value.value !== this.current.value) {
-          this.kept.value = this.first.value.value
-          this.$.emit(this.onChange, 'onChange', this.first.value.value)
-        }
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.root.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.chosen.value = this.first.value.country
+          this.draft.value = null
+          this.typed.value = null
+          if (this.first.value.value !== this.current.value) {
+            this.kept.value = this.first.value.value
+            this.$.emit(this.onChange, 'onChange', this.first.value.value)
+          }
+        },
+      }))
     this.release5 = () => {
       ran()
     }

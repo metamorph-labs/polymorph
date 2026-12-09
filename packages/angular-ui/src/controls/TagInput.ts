@@ -301,8 +301,8 @@ export class TagInput {
   protected readonly refused = cell(() => false)
   protected readonly announcement = cell(() => '')
   protected readonly settled = cell(() => false)
-  protected readonly first = cell(() => [...(this.$p.value ?? this.$p.defaultValue ?? [])])
   protected readonly fieldsetDisabled = cell(() => false)
+  protected readonly first = cell(() => [...(this.$p.value ?? this.$p.defaultValue ?? [])])
   protected readonly chipList = elementRef<HTMLElement>()
   protected readonly field = elementRef<HTMLElement>()
   protected readonly isDisabled = derived(
@@ -673,17 +673,19 @@ export class TagInput {
 
   private effect4(): void {
     this.release4?.()
-    const ran = followForm(() => this.field.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.draft.value = ''
-        if (
-          this.first.value.length !== this.values.value.length ||
-          this.first.value.some((tag, at) => tag !== this.values.value[at])
-        )
-          this.commit.value([...this.first.value])
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.field.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          this.draft.value = ''
+          if (
+            this.first.value.length !== this.values.value.length ||
+            this.first.value.some((tag, at) => tag !== this.values.value[at])
+          )
+            this.commit.value([...this.first.value])
+        },
+      }))
     this.release4 = () => {
       ran()
     }

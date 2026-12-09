@@ -115,6 +115,7 @@ export default function PhoneInput(given: PhoneInputProps): JSX.Element {
     )
     const draft = createCell(null as string | null)
     const typed = createCell(null as { text: string; under: string } | null)
+    const fieldsetDisabled = createCell(false)
     const first = createCell({
       value: props.value ?? props.defaultValue ?? '',
       country: readPhone(props.value ?? props.defaultValue ?? '', {
@@ -122,7 +123,6 @@ export default function PhoneInput(given: PhoneInputProps): JSX.Element {
         countries: props.countries,
       }).country,
     })
-    const fieldsetDisabled = createCell(false)
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
     const language = createDerived(() => props.locale ?? browserLanguage.value ?? 'en-US')
     const say = createDerived(() => ({
@@ -267,18 +267,20 @@ export default function PhoneInput(given: PhoneInputProps): JSX.Element {
     let release5: (() => void) | undefined
     const effect5 = () => {
       release5?.()
-      const ran = followForm(() => root.value, {
-        disabled: (held: boolean) => (fieldsetDisabled.value = held),
-        reset: () => {
-          chosen.value = first.value.country
-          draft.value = null
-          typed.value = null
-          if (first.value.value !== current.value) {
-            kept.value = first.value.value
-            props.onChange?.(first.value.value)
-          }
-        },
-      })
+      const ran =
+        (first.value,
+        followForm(() => root.value, {
+          disabled: (held: boolean) => (fieldsetDisabled.value = held),
+          reset: () => {
+            chosen.value = first.value.country
+            draft.value = null
+            typed.value = null
+            if (first.value.value !== current.value) {
+              kept.value = first.value.value
+              props.onChange?.(first.value.value)
+            }
+          },
+        }))
       release5 = () => {
         ran()
       }

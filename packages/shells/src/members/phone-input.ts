@@ -41,14 +41,13 @@ export default describeMember({
     draft: 'null as string | null',
     // The text the reader typed in the country's field, and the country it was typed under.
     typed: 'null as { text: string; under: string } | null',
-    // The number and the country the field was drawn with, which a form's reset puts back.
-    first:
-      "{ value: value ?? defaultValue ?? '', country: readPhone(value ?? defaultValue ?? '', { country: phoneDefaultCountry(defaultCountry, countries), countries }).country }",
   },
-  // A form's reset also drops the text not yet committed. The value is put back as it was drawn,
-  // not read again as typed text.
+  // A form's reset puts back the number and the country the field was drawn with, and drops the
+  // text not yet committed. The value is put back as it was drawn, not read again as typed text.
   form: {
     on: 'root',
+    first:
+      "{ value: value ?? defaultValue ?? '', country: readPhone(value ?? defaultValue ?? '', { country: phoneDefaultCountry(defaultCountry, countries), countries }).country }",
     reset:
       "chosen = first.country; draft = null; typed = null; if (first.value !== current) { kept = first.value; emit('change', first.value) }",
   },

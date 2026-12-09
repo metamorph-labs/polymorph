@@ -181,10 +181,10 @@ export class OTPInput {
     (this.$p.defaultValue ?? '').replace(/\D/g, '').slice(0, this.$p.length),
   )
   protected readonly focused = cell(() => false)
+  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly first = cell(() =>
     (this.$p.value ?? this.$p.defaultValue ?? '').replace(/\D/g, '').slice(0, this.$p.length),
   )
-  protected readonly fieldsetDisabled = cell(() => false)
   protected readonly field = elementRef<HTMLElement>()
   protected readonly isDisabled = derived(
     () => Boolean(this.$p.disabled) || this.fieldsetDisabled.value,
@@ -400,14 +400,17 @@ export class OTPInput {
 
   private effect2(): void {
     this.release2?.()
-    const ran = followForm(() => this.field.value, {
-      disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
-      reset: () => {
-        this.uncontrolled.value = this.first.value
-        if (this.first.value !== this.code.value)
-          this.$.emit(this.onChange, 'onChange', this.first.value)
-      },
-    })
+    const ran =
+      (this.first.value,
+      followForm(() => this.field.value, {
+        disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
+        reset: () => {
+          if (this.first.value !== this.code.value) {
+            this.uncontrolled.value = this.first.value
+            this.$.emit(this.onChange, 'onChange', this.first.value)
+          }
+        },
+      }))
     this.release2 = () => {
       ran()
     }

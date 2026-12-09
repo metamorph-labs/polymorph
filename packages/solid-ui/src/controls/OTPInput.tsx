@@ -73,10 +73,10 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
     (props.defaultValue ?? '').replace(/\D/g, '').slice(0, props.length),
   )
   const focused = createCell(false)
+  const fieldsetDisabled = createCell(false)
   const first = createCell(
     (props.value ?? props.defaultValue ?? '').replace(/\D/g, '').slice(0, props.length),
   )
-  const fieldsetDisabled = createCell(false)
   const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
   const code = createDerived(() =>
     (props.value ?? uncontrolled.value).replace(/\D/g, '').slice(0, props.length),
@@ -145,13 +145,17 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
   let release2: (() => void) | undefined
   const effect2 = () => {
     release2?.()
-    const ran = followForm(() => field.value, {
-      disabled: (held: boolean) => (fieldsetDisabled.value = held),
-      reset: () => {
-        uncontrolled.value = first.value
-        if (first.value !== code.value) props.onChange?.(first.value)
-      },
-    })
+    const ran =
+      (first.value,
+      followForm(() => field.value, {
+        disabled: (held: boolean) => (fieldsetDisabled.value = held),
+        reset: () => {
+          if (first.value !== code.value) {
+            uncontrolled.value = first.value
+            props.onChange?.(first.value)
+          }
+        },
+      }))
     release2 = () => {
       ran()
     }

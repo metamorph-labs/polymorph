@@ -192,7 +192,7 @@ No renderer knows the block. `withForm` (`packages/shells/src/common.ts`) writes
 every renderer already draws: the states `fieldsetDisabled` and `first`, the derived value
 `isDisabled` ahead of the description's own, and one effect that reads `first`, calls the
 engine's `followForm` on mount and calls the function it returned on unmount. `pnpm shells`
-refuses a description that declares one of those names itself, and a reset with no `first`. The
+refuses a description that declares one of those names itself. The
 React member calls the foundation's `useFormControl` for the same two things.
 
 The engine decides what one reset does (`packages/engine/src/conventions/fieldset.ts`):

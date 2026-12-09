@@ -188,9 +188,9 @@ const slots = {
 }
 // svelte-ignore state_referenced_locally
 let draft = $state(defaultValue ?? '')
+let fieldsetDisabled = $state(false)
 // svelte-ignore state_referenced_locally
 let first = $state(value ?? defaultValue ?? '')
-let fieldsetDisabled = $state(false)
 let control = $state<HTMLInputElement | null>(null)
 const isDisabled = $derived(Boolean(disabled) || fieldsetDisabled)
 const current = $derived(value ?? draft)
@@ -237,13 +237,14 @@ onDestroy(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran = followForm(() => control, {
-    disabled: (held: boolean) => (fieldsetDisabled = held),
-    reset: () => {
-      if (control) control.defaultValue = first
-      if (current !== first) agentFill(control, first)
-    },
-  })
+  const ran =
+    (first,
+    followForm(() => control, {
+      disabled: (held: boolean) => (fieldsetDisabled = held),
+      reset: () => {
+        if (current !== first) agentFill(control, first)
+      },
+    }))
   release3 = () => {
     ran()
   }
