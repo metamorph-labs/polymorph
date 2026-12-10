@@ -72,6 +72,7 @@ import { states as transferList } from './controls/transfer-list.states'
 import { states as treeSelect } from './controls/tree-select.states'
 import { type ComponentStates } from '@polymorph/react'
 import { states as icon } from './conventions/icon.states'
+import { states as autoHeight } from './layout/auto-height.states'
 import { states as grid } from './layout/grid.states'
 import { states as inline } from './layout/inline.states'
 import { states as splitPane } from './layout/split-pane.states'
@@ -411,6 +412,7 @@ export const GALLERIES: readonly ComponentStates[] = [
   masterDetailPage,
   searchPage,
   conversationPage,
+  autoHeight,
 ]
 
 export { FixtureBox } from './conventions/FixtureBox'

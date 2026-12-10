@@ -238,6 +238,71 @@ export function animateTo(
   ).then((arrived) => arrived.every(Boolean))
 }
 
+/* -------------------------------------------------------------------------- */
+/* Height                                                                     */
+/* -------------------------------------------------------------------------- */
+
+/** The height animation `animateHeight` runs on an element, while it runs. */
+const heights = new WeakMap<HTMLElement, Animation>()
+
+/**
+ * The height an unfinished `animateHeight` animation draws `element` at now, in pixels, or
+ * `null` when none runs.
+ */
+export function animatedHeight(element: HTMLElement): number | null {
+  const animation = heights.get(element)
+  if (animation === undefined || animation.playState === 'finished') return null
+  const height = parseFloat(getComputedStyle(element).height)
+  return Number.isNaN(height) ? null : height
+}
+
+/**
+ * Ends the height animation on `element`, which is at once at the height its stylesheet gives
+ * it, and clips nothing.
+ */
+export function releaseHeight(element: HTMLElement): void {
+  const animation = heights.get(element)
+  if (animation === undefined) return
+  heights.delete(element)
+  animation.cancel()
+  element.style.removeProperty('overflow')
+}
+
+/**
+ * Eases `element`'s height from `from` to `to` pixels with `transition`: the `resize` mode of
+ * `collapse` (motion.md, pattern definitions). The pattern animates a size, which is layout, so
+ * it is the one channel here that is not composited (law 2 names the exception).
+ *
+ * Only the element's own height moves. Its content is laid out at its final size from the first
+ * frame and takes the pointer and focus throughout, because nothing here sets `pointer-events`
+ * or `inert`. While it moves, the element clips what reaches past its height with
+ * `overflow: clip`, which never makes it a scroll container, so focus moving to a clipped control
+ * cannot scroll it. Both end with the animation: once it finishes, or `releaseHeight` ends it,
+ * the element is at the height its stylesheet gives it with nothing clipped, so a focus ring or
+ * a shadow is not cut at rest and a later change of its content's height is not held back.
+ *
+ * The clip is removed on the animation's `finish` event, which is dispatched before the frame
+ * that shows the element at rest is drawn.
+ */
+export function animateHeight(
+  element: HTMLElement,
+  from: number,
+  to: number,
+  transition: Transition,
+): void {
+  releaseHeight(element)
+  const { duration, easing } = timing(transition, 0)
+  if (duration <= 0 || from === to || typeof element.animate !== 'function') return
+  element.style.overflow = 'clip'
+  const animation = element.animate({ height: [`${from}px`, `${to}px`] }, { duration, easing })
+  heights.set(element, animation)
+  animation.addEventListener('finish', () => {
+    if (heights.get(element) !== animation) return
+    heights.delete(element)
+    element.style.removeProperty('overflow')
+  })
+}
+
 /** Sets `element` to `frame` with no animation, cancelling any that are running. */
 export function setFrame(element: HTMLElement, frame: Keyframe): void {
   const active = running.get(element)

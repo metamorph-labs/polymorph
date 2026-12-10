@@ -151,6 +151,8 @@ export const ENGINE_HELPERS: readonly string[] = [
   // place the stylesheet or a machine sets (Switch's thumb, the Tabs rule).
   'slideIndicator',
   'followPlace',
+  // AutoHeight's ease to its new natural height after a change of `when`.
+  'followHeight',
   // A scroll region held at its end while content arrives (ChatThread, LogView).
   'followEnd',
   'jumpToEnd',

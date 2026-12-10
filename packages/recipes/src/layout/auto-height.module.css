@@ -1,0 +1,15 @@
+/* AutoHeight — `design/components/auto-height.md`.
+ *
+ * The wrapper draws nothing: no padding, no surface, no border, and it sets no height. At rest it
+ * is a block box whose height is its content's, so its children are laid out as they would be
+ * without it.
+ *
+ * The motion is the engine's (`followHeight`, the `autoheight.resize` binding). While the height
+ * moves, the engine animates the box's height and clips it with `overflow: clip`, which never makes
+ * it a scroll container. Both end with the animation, so at rest nothing is clipped: a focus mark, a
+ * shadow or a popup reaching past the box is drawn whole. No rule here moves anything, so the
+ * reduced-motion projection is the engine's too: it makes the change instant. */
+
+.root {
+  display: block;
+}

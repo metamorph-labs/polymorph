@@ -50,7 +50,9 @@ export type PatternName = (typeof PATTERN_NAMES)[number]
  *  - `interactive`: transform and opacity only. Anything else causes main-thread
  *    layout while the user is waiting.
  *  - `container`: may animate its own size. `collapse` is the only member, and
- *    only on non-interactive containers (motion.md, interruption laws).
+ *    only on non-interactive containers, or in its `resize` mode on a wrapper
+ *    that clips while it moves and leaves its content interactive (motion.md,
+ *    interruption laws).
  *  - `ambient`: a loop, transform only, turned off globally under reduced motion.
  */
 export const PATTERN_KINDS = {

@@ -288,6 +288,10 @@ export { revealInline } from './conventions/reveal'
    whose place the stylesheet or a machine sets, such as Switch's thumb and the Tabs rule. */
 export { followPlace, slideIndicator } from './conventions/indicator'
 
+/* AutoHeight's ease from the height a wrapper was drawn at to its new natural height, after an
+   update in which the reason its product names changed, which every framework's member calls. */
+export { followHeight } from './conventions/auto-height'
+
 /* A toolbar's roving tab stop and keys, and the places of a bar at the selected
    text and of a list at a token, which every framework's RichTextInput draws by. */
 export {

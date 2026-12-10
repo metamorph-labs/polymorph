@@ -238,6 +238,7 @@ describe('gallery registry', () => {
       'MasterDetailPage',
       'SearchPage',
       'ConversationPage',
+      'AutoHeight',
     ])
   })
 
@@ -406,6 +407,7 @@ describe('gallery registry', () => {
       'master-detail-page',
       'search-page',
       'conversation-page',
+      'auto-height',
     ])
   })
 
