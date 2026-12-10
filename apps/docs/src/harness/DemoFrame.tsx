@@ -101,13 +101,7 @@ export function DemoFrame({
           {/* A frame too narrow for the app never draws it, so there the picture is all a reader
               gets, whatever look the app would wear. The stylesheet shows this picture only in
               that frame, and a lazy picture that is not drawn is not fetched. */}
-          <img
-            className={styles.picture}
-            data-narrow=""
-            src={image}
-            alt={alt}
-            loading="lazy"
-          />
+          <img className={styles.picture} data-narrow="" src={image} alt={alt} loading="lazy" />
           <span className={styles.blank} role="img" aria-label={`${name}, loading`} />
         </>
       )}
