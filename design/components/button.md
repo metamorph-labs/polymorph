@@ -369,9 +369,9 @@ Entries: every renderable cell of the grid at `md`, plus:
   played, because the motion engine and its values would reach every bundle that draws a Button.
 - Label: `button.label`, a `swap`, when the label changes in the same update as `loading`
   (Save, Saving, Saved). The old label leaves as a copy, `aria-hidden` and inert, while the new
-  one arrives in the same slot, so the button's name is only ever the new label. The slot is as
-  wide as the wider label while both show and takes the new width at once, because a control's
-  width is never animated. Any other change of the label shows at once, so an ordinary render
+  one arrives in the same slot, so the button's name is only ever the new label. The slot takes
+  the new label's width at once and the old label is drawn over it from the slot's start, because
+  a control's width is never animated and a Button's least width stays its label's width. Any other change of the label shows at once, so an ordinary render
   never animates. The engine's `swapContent` reads the motion tokens and no motion data, so the
   swap does not bring the motion engine into a Button's bundle. Reduced motion keeps the fade
   without the rise, and `none` shows the change at once. The native members are unchanged.

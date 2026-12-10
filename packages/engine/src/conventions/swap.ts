@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * The run time of the `swap` pattern (`design/motion/motion.md`, pattern definitions): content
  * that changes in place in a control-sized slot. Button's label, CodeBlock's glyph and ToolCall's
@@ -14,7 +16,8 @@
  * changes, that copy goes back at the end of the slot, `aria-hidden` and `inert`, and fades out
  * while the face fades in, so assistive technology reads only the new value. Both share the
  * cell, so the slot keeps the wider of the two while both show and takes the new width at once
- * when the copy is removed. No width is animated.
+ * when the copy is removed. No width is animated. Button's label slot is a block, and its recipe
+ * draws the copy over the face, out of the flow (`controls/button.module.css`).
  *
  * With `cue` values, a change of the value swaps only when a cue changes in the same call:
  * Button's label swaps when `loading` changes with it (Save, Saving, Saved). Any other change
@@ -51,7 +54,8 @@ export function swapContent(
   value: unknown,
   ...cue: unknown[]
 ): void {
-  if (!slot) return
+  // A slot outside the document shows nothing, so it has no content to read and nothing to swap.
+  if (!slot?.isConnected) return
   const [last, lastCue, drawn, leave, arrive] = swaps.get(slot) ?? []
   const copy = target(leave)
   let face = slot.firstElementChild

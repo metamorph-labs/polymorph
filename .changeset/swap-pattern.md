@@ -18,8 +18,9 @@
 A new motion pattern, `swap`, for content that changes in place in a control-sized slot. The old
 content leaves as a copy, `aria-hidden` and inert, fading out over the control exit duration as it
 rises by the `sm` distance, while the new content rises into the same slot over the control
-duration, starting halfway through. Both share one grid cell, so the slot keeps the wider of the
-two while both show and takes the new width at once; no width is animated. Reduced motion keeps
+duration, starting halfway through. A glyph's slot is one grid cell, so it keeps the wider of the
+two while both show and takes the new width at once. A Button's label takes the new width from the
+first frame, with the old label drawn over it. No width is animated. Reduced motion keeps
 the fade without the rise, and the `none` temperament shows the change at once.
 
 - `swapContent(slot, value, ...cue)` in `@polymorph/engine` (and every foundation's root) runs it
