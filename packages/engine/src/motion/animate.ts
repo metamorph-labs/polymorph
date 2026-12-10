@@ -300,7 +300,7 @@ export function releaseHeight(element: HTMLElement): void {
  * the element is at the height its stylesheet gives it with nothing clipped, so a focus ring or
  * a shadow is not cut at rest and a later change of its content's height is not held back.
  *
- * The clip is removed on the animation's `finish` event, which is dispatched before the frame
+ * The clip is removed when the animation's `finished` promise settles, which is before the frame
  * that shows the element at rest is drawn.
  */
 export function animateHeight(
@@ -315,11 +315,15 @@ export function animateHeight(
   element.style.overflow = 'clip'
   const animation = element.animate({ height: [`${from}px`, `${to}px`] }, { duration, easing })
   heights.set(element, animation)
-  animation.addEventListener('finish', () => {
-    if (heights.get(element) !== animation) return
-    heights.delete(element)
-    element.style.removeProperty('overflow')
-  })
+  animation.finished.then(
+    () => {
+      if (heights.get(element) !== animation) return
+      heights.delete(element)
+      element.style.removeProperty('overflow')
+    },
+    // Cancelled by `releaseHeight`, which has already taken the clip off.
+    () => {},
+  )
 }
 
 /** Sets `element` to `frame` with no animation, cancelling any that are running. */

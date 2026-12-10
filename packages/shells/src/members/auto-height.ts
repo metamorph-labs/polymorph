@@ -21,11 +21,15 @@ export default describeMember({
       props: { when: 'summary' },
       slots: {
         default: [
-          fx('Text', {}, {
-            default: [
-              'Three tickets are waiting for a reply. The oldest arrived yesterday afternoon.',
-            ],
-          }),
+          fx(
+            'Text',
+            {},
+            {
+              default: [
+                'Three tickets are waiting for a reply. The oldest arrived yesterday afternoon.',
+              ],
+            },
+          ),
         ],
       },
     },

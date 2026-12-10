@@ -139,8 +139,12 @@ import { VOCABULARY } from './vocabulary'
  * It also includes `name` on the six members that gained a form value, each
  * with its type: Slider, DateRangePicker, SegmentedControl, ToggleGroup,
  * ChoiceCard and SignaturePad (90 characters).
+ *
+ * It also includes AutoHeight with its props and their types (122 characters), the member the
+ * system card's budget names, which a screen uses to move a section to its new height when the
+ * step or the error it shows changes.
  */
-const BUDGET_CHARS = 73_213
+const BUDGET_CHARS = 73_335
 const SUBSET_BUDGET_CHARS = 13_848
 
 /** What a host that draws forms, lists and simple pages might allow. */
