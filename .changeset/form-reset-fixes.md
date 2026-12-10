@@ -29,3 +29,7 @@ React `PasswordInput` no longer puts the password in the input's `value` attribu
 `value` and `defaultValue` through React, which mirrors them into the attribute, so the password
 was in the page's markup as it was drawn and as it was typed. The member now writes the field's
 `value` property itself and puts the first password back on a form reset.
+
+A reset a script starts while a person is typing in a React TimeInput, DatePicker or
+DateRangePicker keeps focus on the segment they were in, where redrawing the segments had moved it
+out of the field.

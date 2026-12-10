@@ -127,9 +127,8 @@ function shown(field: Element): string {
 }
 
 /** A field that holds a password, by its type or its `autocomplete`, which a revealed one keeps. */
-const holdsPassword = (field: Element): field is HTMLInputElement =>
-  field instanceof HTMLInputElement &&
-  (field.type === 'password' || field.autocomplete.includes('password'))
+const holdsPassword = (field: HTMLInputElement): boolean =>
+  field.type === 'password' || field.autocomplete.includes('password')
 
 /**
  * Makes what each of the fields shows its default, so the browser's own reset leaves it as it
@@ -164,7 +163,10 @@ function holdNativeFields(fields: readonly Element[]): void {
  * in the next task. A field whose framework has drawn another value since is left as it is.
  */
 function keepPasswords(fields: readonly Element[]): void {
-  const kept = fields.filter(holdsPassword).map((field) => ({ field, value: field.value }))
+  const kept = fields
+    .filter((field): field is HTMLInputElement => field instanceof HTMLInputElement)
+    .filter(holdsPassword)
+    .map((field) => ({ field, value: field.value }))
   if (kept.length === 0) return
   const restore = () => {
     for (const { field, value } of kept) {

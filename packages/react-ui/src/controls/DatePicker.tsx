@@ -37,7 +37,7 @@ import {
   weekStartName,
   type FirstDayOfWeek,
 } from './Calendar'
-import { DateSegments, type SegmentStyles } from './date-segments'
+import { DateSegments, type SegmentStyles, useSegmentRounds } from './date-segments'
 import styles from '@polymorph/recipes/controls/date-picker.module.css'
 
 /**
@@ -252,10 +252,10 @@ function DateField({
     state.setValue(date)
   }
   const [first] = useState(value ?? defaultValue ?? null)
-  const [round, setRound] = useState(0)
+  const [round, redraw] = useSegmentRounds(groupRef)
   useFormReset(groupRef, () => {
     settle(first)
-    setRound((last) => last + 1)
+    redraw()
   })
 
   /*

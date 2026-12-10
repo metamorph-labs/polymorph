@@ -14,7 +14,7 @@ import {
   useAgentMember,
   useFormControl,
 } from '@polymorph/react'
-import { Segment, type SegmentStyles, useSegmentText } from './date-segments'
+import { Segment, type SegmentStyles, useSegmentRounds, useSegmentText } from './date-segments'
 import styles from '@polymorph/recipes/controls/time-input.module.css'
 
 /**
@@ -144,8 +144,7 @@ function TimeField({
    * round draws them again from the time, which empties them: each reset starts one, and so does
    * an agent's clear of a field that holds no time.
    */
-  const [round, setRound] = useState(0)
-  const redraw = () => setRound((last) => last + 1)
+  const [round, redraw] = useSegmentRounds(fieldRef)
 
   /*
    * A form's reset: the first time, reported through `onChange` as a person's entry. A time

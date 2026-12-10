@@ -170,3 +170,15 @@ describe('a reset clears half-filled segments when the value is the first one', 
     }
   }
 })
+
+describe('a reset a script starts keeps focus on the segment that had it', () => {
+  for (const field of FIELDS) {
+    it(field.member, async () => {
+      const { form, segment } = place(field, false)
+      segment().focus()
+      await userEvent.keyboard('{Backspace}')
+      act(() => form.reset())
+      await vi.waitFor(() => expect(document.activeElement).toBe(segment()))
+    })
+  }
+})
