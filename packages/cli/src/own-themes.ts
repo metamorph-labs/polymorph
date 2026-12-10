@@ -87,6 +87,17 @@ export function ownPalettesPresent(
   }
 }
 
+/** Whether the install's `themes/` directory holds a system or palette of the project's own. */
+export function hasOwnThemes(
+  root: string,
+  dir: string,
+  registry: Registry,
+  recorded: Readonly<Record<string, unknown>> = {},
+): boolean {
+  const own = ownThemes(root, dir, registry, recorded)
+  return own.systems.length > 0 || own.palettes.length > 0
+}
+
 /** `plan` with the project's own systems and palettes added, each once. */
 export function withOwnThemes(
   root: string,

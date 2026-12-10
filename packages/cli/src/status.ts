@@ -6,7 +6,7 @@ import type { Registry } from '@polymorph/registry'
 import { applyPlan, type ApplyResult } from './apply'
 import { generatedFiles } from './emit'
 import { digest, readManifest, writeManifest, type Manifest } from './manifest'
-import { ownThemes, withOwnThemes } from './own-themes'
+import { hasOwnThemes, ownThemes, withOwnThemes } from './own-themes'
 import {
   absenceReason,
   membersAt,
@@ -207,6 +207,7 @@ export function updateInstall(
     const resolved = planInstall(registry, requested, {
       dir: manifest.dir,
       ...(manifest.framework === undefined ? {} : { framework: manifest.framework }),
+      ...(hasOwnThemes(root, manifest.dir, registry, manifest.files) ? { ownThemes: true } : {}),
     })
     return withOwnThemes(
       root,

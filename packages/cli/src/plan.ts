@@ -128,6 +128,12 @@ export interface PlanOptions {
   dir?: string
   /** The web framework whose members are vendored. Default `react`. */
   framework?: Framework
+  /**
+   * The project has a system or palette of its own in the install's `themes/` directory
+   * (`own-themes.ts`). Its themes land as a catalogue theme does, so the install keeps the base
+   * layer and the packages a theme needs when it names no catalogue theme.
+   */
+  ownThemes?: boolean
 }
 
 export const DEFAULT_DIR = 'src/polymorph'
@@ -766,9 +772,9 @@ export function planInstall(
    *
    * An install that resolves to nothing (`polymorph add icon`, which ships
    * inside `@polymorph/react`) gets no base layer, because nothing is
-   * installed.
+   * installed. The project's own themes are installed, so they count.
    */
-  const lands = vendored || systems.length > 0 || palettes.size > 0
+  const lands = vendored || systems.length > 0 || palettes.size > 0 || options.ownThemes === true
 
   // An elements install writes its theme sheet and nothing a build reads: the
   // base layer is in `polymorph.css`, and no lint config reads an HTML page.

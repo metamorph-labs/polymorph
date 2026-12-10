@@ -99,8 +99,8 @@ scale's law is checked on the result.
 | `overrides.type.ratio` | 1.125 to 1.4 | the step between text sizes |
 | `overrides.type.sm` | 10 to 20 px | controls, table cells, menus and labels |
 | `overrides.type.xs` | 10 to 20 px | captions and badges |
-| `overrides.type.titleWeight` | 300 to 700 | the title steps, in hundreds |
-| `overrides.type.displayWeight` | 300 to 700 | the display steps, in hundreds |
+| `overrides.type.titleWeight` | 300 to 700 | the title steps, a font weight such as `600` |
+| `overrides.type.displayWeight` | 300 to 700 | the display steps, a font weight such as `600` |
 | `overrides.radius.md` | 0 to 64 px | one corner step; `sm` and `lg` likewise |
 | `overrides.space.5` | 2 to 128 px | one spacing step at standard density; steps 1 to 10 likewise |
 | `overrides.controlHeight.md` | 24 to 64 px | one control height; `sm` and `lg` likewise |

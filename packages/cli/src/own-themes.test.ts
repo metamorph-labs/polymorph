@@ -107,6 +107,21 @@ describe('the project’s own system and palette', () => {
     expect(readManifest(root)?.systems).toEqual(['ledgerly', 'plain'])
   })
 
+  it('keep the base layer when they are the only themes left', () => {
+    const root = app(OWN)
+    const recordPath = resolve(root, 'polymorph.json')
+    const record = JSON.parse(readFileSync(recordPath, 'utf8')) as Record<string, unknown>
+    writeFileSync(
+      recordPath,
+      `${JSON.stringify({ ...record, systems: [], palettes: [] }, null, 2)}\n`,
+    )
+    const result = updateInstall(root, ROOT, registry)
+    expect(result.removed).not.toContain('src/polymorph/base.css')
+    expect(read(root, 'src/polymorph/base.css')).toContain('@layer polymorph-base')
+    expect(read(root, `${THEMES}/index.ts`)).toContain('base.css')
+    expect(readManifest(root)?.systems).toEqual(['ledgerly'])
+  })
+
   it('are compiled by an add that names no theme', () => {
     const root = app(OWN)
     applyPlan(root, ROOT, registry, planInstall(registry, ['button'], { framework: 'react' }))

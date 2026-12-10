@@ -1,7 +1,8 @@
 # Moving an app to polymorph a screen at a time
 
 An app that is too large to move at once moves one screen at a time. Polymorph is set up by the
-route `SKILL.md` picks (packages, vendoring or Next.js), and the app lists the files that have
+route `SKILL.md` picks (packages or vendoring; a Next.js app follows the Next.js steps of the
+packages route), and the app lists the files that have
 moved. The red rules hold only those files. Every other screen keeps its own styles and controls
 until it moves.
 
@@ -116,13 +117,20 @@ stored choice, so the old screens and the members follow one choice.
 When a moved screen takes the switch, as a `ModeSwitch`, the old app follows polymorph's
 mode instead: `watchMode` calls a listener on each change, and `getMode` reads
 the mode applied (`'light'` or `'dark'`). In React, `useMode` from
-`@polymorph/react` reads both the preference and the mode.
+`@polymorph/react` reads both the preference and the mode. A React component that shows the mode
+reads it with `useMode`.
 
 ```ts
 import { getMode, watchMode } from '@polymorph/engine/runtime'
 
 watchMode(() => document.documentElement.classList.toggle('dark', getMode() === 'dark'))
 ```
+
+The pre-paint script sets `data-mode` before the first paint and does not set the old app's
+class. Where the old screens read a class, add a script after it in `<head>` that sets the class
+from `data-mode`, or an old screen flashes in the other mode on load. Where the old app stored
+its own choice, the same script copies it into `pm-mode` once, before the pre-paint script reads
+it, so a reader keeps the mode they chose.
 
 ## 7. On the Next.js route
 
