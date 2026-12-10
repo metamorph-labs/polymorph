@@ -1,4 +1,9 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
+
+import { allRules } from '../index'
 
 import motion from '../../../../design/motion/motion.json' with { type: 'json' }
 import { RULE_CLIMB } from '../ladder'
@@ -340,4 +345,41 @@ describe('in each framework, through verify', () => {
   it('is answered by no rung', () => {
     expect(RULE_CLIMB['polymorph/bespoke-motion-tokens']).toEqual([])
   })
+})
+
+/** Each framework's `app-zone-motion` fixture (`packages/rules/fixtures/README.md`). */
+const ZONE_MOTION: Record<Framework, string> = {
+  react: 'app-zone-motion.tsx',
+  solid: 'solid/app-zone-motion.tsx',
+  vue: 'vue/app-zone-motion.vue',
+  svelte: 'svelte/app-zone-motion.svelte',
+  angular: 'angular/app-zone-motion.component.ts',
+}
+
+describe('the zone-motion fixtures', () => {
+  for (const framework of Object.keys(ZONE_MOTION) as Framework[]) {
+    it(`${framework}: reports the violating zone only, and leaves the style outside to no-raw-styles`, () => {
+      const code = readFileSync(
+        resolve(process.cwd(), 'packages/rules/fixtures', ZONE_MOTION[framework]),
+        'utf8',
+      )
+      const result = verifyCode(code, {
+        filename: FILES[framework],
+        rules: allRules,
+        ...(framework === 'solid' || framework === 'angular' ? { framework } : {}),
+      })
+      expect(result.fatal, String(result.fatal)).toBeNull()
+      const motionTexts = result.diagnostics
+        .filter((diagnostic) => diagnostic.rule === 'polymorph/bespoke-motion-tokens')
+        .map((diagnostic) => /`([^`]+)`/.exec(diagnostic.message)?.[1])
+      // The first zone's duration, easing and animation duration; nothing from the second
+      // zone (its delay included) or from the `style` outside both.
+      expect(motionTexts).toEqual(['300ms', 'ease-in-out', '1.2s'])
+      const styles = result.diagnostics.filter(
+        (diagnostic) => diagnostic.rule === 'polymorph/no-raw-styles',
+      )
+      expect(styles).toHaveLength(1)
+      expect(styles[0]?.message).toMatch(/^Unexpected `style` on <div>/)
+    })
+  }
 })
