@@ -1,7 +1,7 @@
 'use client'
 
-import { getLocalTimeZone, type Time, toCalendarDateTime, today } from '@internationalized/date'
-import { useRef, useState } from 'react'
+import type { Time } from '@internationalized/date'
+import { type RefObject, useLayoutEffect, useRef, useState } from 'react'
 import { I18nProvider, useLocale, useTimeField } from 'react-aria'
 import { useTimeFieldState } from 'react-stately'
 
@@ -13,7 +13,6 @@ import {
   memberAttr,
   useAgentMember,
   useFormControl,
-  useFormReset,
 } from '@polymorph/react'
 import { Segment, type SegmentStyles, useSegmentText } from './date-segments'
 import styles from '@polymorph/recipes/controls/time-input.module.css'
@@ -119,16 +118,141 @@ function TimeField({
   'aria-describedby': describedBy,
   'aria-required': required,
 }: TimeInputProps) {
-  const { locale: resolvedLocale } = useLocale()
   const fieldRef = useRef<HTMLDivElement>(null)
 
-  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). React Aria's
-  // state reads it, so the reset, which writes that state, is tied to the form below.
-  const disabled = useFormControl(fieldRef) || disabledProp
+  /*
+   * The member holds the time and React Aria's field is controlled by it, so a form's reset and
+   * an agent set the time without React Aria's own setter, which writes nothing while the field
+   * is disabled: a reset puts the first time back while a disabled fieldset holds the field, as
+   * the browser resets a disabled native control.
+   */
+  const [own, setOwn] = useState<Time | null>(defaultValue ?? null)
+  const current = value === undefined ? own : value
+  // The time last reported or drawn. A report in the same event as another one reads it.
+  const latest = useRef(current)
+  useLayoutEffect(() => {
+    latest.current = current
+  })
+  function change(next: Time | null): void {
+    latest.current = next
+    if (value === undefined) setOwn(next)
+    onChange?.(next)
+  }
+
+  /*
+   * The segments React Aria draws hold what a person has half filled apart from the time. A new
+   * round draws them again from the time, which empties them: each reset starts one, and so does
+   * an agent's clear of a field that holds no time.
+   */
+  const [round, setRound] = useState(0)
+  const redraw = () => setRound((last) => last + 1)
+
+  /*
+   * A form's reset: the first time, reported through `onChange` as a person's entry. A time
+   * equal to the one the field holds is left as it is and not reported. Either way the segments
+   * are drawn again, so none is left half filled.
+   */
+  const [first] = useState(value ?? defaultValue ?? null)
+  const disabled =
+    useFormControl(fieldRef, () => {
+      if (!sameTime(latest.current, first)) change(first)
+      redraw()
+    }) || disabledProp
+
+  /*
+   * An agent reads the time in `Time`'s own form and sets or clears it as a person's entry sets
+   * it, so `onChange` reports it, controlled or not. Text in another form, or a time finer than
+   * the field's segments, is refused, and a read-only field refuses both actions, as its segments
+   * edit nothing.
+   */
+  function writable(): void {
+    if (readOnly) throw new Error('The field is read-only.')
+  }
+  useAgentMember({
+    member: 'TimeInput',
+    element: () => fieldRef.current,
+    state: () => ({
+      value: current === null ? '' : current.toString(),
+      disabled,
+      invalid,
+      readonly: readOnly,
+    }),
+    actions: {
+      set: {
+        argument: 'text',
+        run: (text) => {
+          writable()
+          change(agentTime(text, granularity))
+        },
+      },
+      clear: () => {
+        writable()
+        if (latest.current === null) redraw()
+        else change(null)
+      },
+    },
+  })
+
+  return (
+    <TimeSegments
+      key={round}
+      root={fieldRef}
+      value={current}
+      onChange={change}
+      granularity={granularity}
+      hourCycle={hourCycle}
+      size={size}
+      disabled={disabled}
+      readOnly={readOnly}
+      invalid={invalid}
+      name={name}
+      id={id}
+      messages={messages}
+      aria-label={ariaLabel}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+      aria-required={required}
+    />
+  )
+}
+
+/** Two times, or two empty fields, that are the same. */
+function sameTime(one: Time | null, other: Time | null): boolean {
+  return one === null || other === null ? one === other : one.toString() === other.toString()
+}
+
+/** The field React Aria draws, controlled by the member's time. */
+function TimeSegments({
+  root,
+  value,
+  onChange,
+  granularity,
+  hourCycle,
+  size,
+  disabled,
+  readOnly,
+  invalid,
+  name,
+  id,
+  messages,
+  'aria-label': ariaLabel,
+  'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
+  'aria-required': required,
+}: Omit<TimeInputProps, 'value' | 'defaultValue' | 'onChange' | 'locale'> & {
+  root: RefObject<HTMLDivElement | null>
+  value: Time | null
+  onChange: (value: Time | null) => void
+  granularity: 'hour' | 'minute'
+  size: ControlSize
+  disabled: boolean
+  readOnly: boolean
+  invalid: boolean
+}) {
+  const { locale: resolvedLocale } = useLocale()
 
   const shared = {
     value,
-    defaultValue,
     onChange,
     granularity,
     hourCycle,
@@ -150,65 +274,15 @@ function TimeField({
   }
 
   const state = useTimeFieldState({ ...shared, locale: resolvedLocale })
-  const { fieldProps, inputProps } = useTimeField(shared, state, fieldRef)
+  const { fieldProps, inputProps } = useTimeField(shared, state, root)
   // Text inserted whole, a pasted time among it, is read by the row (`useSegmentText`).
   const rowRef = useRef<HTMLDivElement>(null)
   useSegmentText(rowRef, state, resolvedLocale)
 
-  /*
-   * A form's reset: the first time through React Aria's own value, which reports it through
-   * `onChange` as a person's entry. React Aria reports a time equal to the one it holds as a
-   * change, so that time is left as it is. Emptying an empty field reports nothing and clears
-   * the segments a person has half filled.
-   */
-  function settle(time: Time | null): void {
-    if (time !== null && state.timeValue?.toString() === time.toString()) return
-    state.setValue(time === null ? null : toCalendarDateTime(today(getLocalTimeZone()), time))
-  }
-  const [first] = useState(value ?? defaultValue ?? null)
-  useFormReset(fieldRef, () => settle(first))
-
-  /*
-   * An agent reads the time in `Time`'s own form and sets or clears it through React Aria's own
-   * value, so `onChange` reports it as it reports a person's entry, controlled or not. Text in
-   * another form, or a time finer than the field's segments, is refused, and a read-only field
-   * refuses both actions, as its segments edit nothing.
-   */
-  function writable(): void {
-    if (readOnly) throw new Error('The field is read-only.')
-  }
-  useAgentMember({
-    member: 'TimeInput',
-    element: () => fieldRef.current,
-    state: () => ({
-      value: state.value === null ? '' : state.timeValue.toString(),
-      disabled,
-      invalid,
-      readonly: readOnly,
-    }),
-    actions: {
-      set: {
-        argument: 'text',
-        run: (text) => {
-          writable()
-          // The field's segments hold a time on today's date, as React Aria writes a `Time` into
-          // them, and it reports the `Time` alone.
-          state.setValue(
-            toCalendarDateTime(today(getLocalTimeZone()), agentTime(text, granularity)),
-          )
-        },
-      },
-      clear: () => {
-        writable()
-        state.setValue(null)
-      },
-    },
-  })
-
   return (
     <div
       {...fieldProps}
-      ref={fieldRef}
+      ref={root}
       className={styles.field}
       {...dataAttrs({ size, disabled, invalid })}
       {...dataFlag('readonly', readOnly)}
