@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "dev.polymorph"
-version = "1.0.21"
+version = "1.0.22"
 
 // JitPack builds the library from a tag or a commit of this repository (`jitpack.yml` at its
 // root) and serves each module as `com.github.metamorph-labs.polymorph:<module>:<tag or commit>`.

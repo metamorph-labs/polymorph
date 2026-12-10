@@ -1,5 +1,14 @@
 # @polymorph/solid
 
+## 1.0.22
+
+### Patch Changes
+
+- Updated dependencies [539a6e9]
+- Updated dependencies [c3eeb2b]
+- Updated dependencies [803d304]
+  - @polymorph/engine@1.0.22
+
 ## 1.0.21
 
 ### Patch Changes

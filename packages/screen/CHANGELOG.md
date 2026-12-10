@@ -1,5 +1,14 @@
 # @polymorph/screen
 
+## 1.0.22
+
+### Patch Changes
+
+- 47cdd77: The screen spec check reads a prop typed by one of the vocabulary's named function types
+  (TagInput's `countLabel` and `removedLabel`, Stat's `deltaLabel`, Stepper's and Command's
+  `spoken`) as taking an action, as it reads TagInput's `removeLabel`. It used to read them as
+  data and refuse the action a spec bound to them.
+
 ## 1.0.21
 
 ## 1.0.20

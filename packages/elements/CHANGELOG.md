@@ -1,5 +1,17 @@
 # @polymorph/elements
 
+## 1.0.22
+
+### Patch Changes
+
+- Updated dependencies [539a6e9]
+- Updated dependencies [c3eeb2b]
+- Updated dependencies [803d304]
+- Updated dependencies [c15f4df]
+  - @polymorph/recipes@1.0.22
+  - @polymorph/engine@1.0.22
+  - @polymorph/solid@1.0.22
+
 ## 1.0.21
 
 ### Patch Changes

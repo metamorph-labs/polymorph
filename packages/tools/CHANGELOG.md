@@ -1,5 +1,130 @@
 # @polymorph/tools
 
+## 1.0.22
+
+### Patch Changes
+
+- 539a6e9: The base layer and the theme sheets are in the cascade layer `polymorph-base`, so an app's own
+  stylesheets outweigh them.
+
+  `base.css` (every vocabulary's copy, Angular's `@polymorph/angular-ui/base.css`, the copy
+  `polymorph add` writes and the no-build `polymorph.css`) and every theme sheet (the Vite plugin's,
+  `theme.css` and `pairings/` from `polymorph add`, `polymorph theme emit`, `installThemeCSS` and the
+  no-build `themes/*.css`) put their rules in `@layer polymorph-base { … }`. A rule in no layer
+  outweighs a rule in a layer, whatever its specificity and wherever it loads. Every member's
+  stylesheet is in no layer, so members look as they did.
+
+  - **An app moving to Polymorph one screen at a time** no longer needs a workaround such as
+    `html body { … }` or leaving out the base layer: its own rules for `body`, headings, paragraphs,
+    lists, `box-sizing`, `::selection` and `color-scheme` win over Polymorph's on the screens not yet
+    moved. What those screens leave to the browser's defaults, the base layer still sets.
+  - **An app whose stylesheets declare cascade layers**, Tailwind's among them, names
+    `polymorph-base` before its own, so the base layer stays under all of them whatever loads first:
+    `@layer polymorph-base;` above `@import "tailwindcss";`. Without the line, a layer named before
+    Polymorph's sheets load loses to the base layer, as it lost to the unlayered base before.
+  - **An app wholly on Polymorph** sees no change unless the page also loads a stylesheet with rules
+    for those elements or for `color-scheme`, such as a library's reset or a page's own `<style>` on
+    a page with no build. Such a rule used to lose to the base layer or the theme sheet where it
+    loaded first or had a lower specificity, and now wins. Remove the rule, or put it in a layer of
+    its own named before `polymorph-base`, to keep Polymorph's value.
+
+  A member's title, description, error, hint, list and code block now set their own margin, as
+  the base layer set them before, so an app's rule for a bare `p`, `h2`, `ul` or `pre` does not
+  reach them. Each theme sheet is 26 bytes larger.
+
+- d2992da: The lint fragments `add` and `init` write are `polymorph.eslint.mjs` and
+  `polymorph.stylelint.mjs`, and each names its default export. In an app whose `package.json` sets
+  no `"type"`, such as a Next.js app, Node no longer prints MODULE_TYPELESS_PACKAGE_JSON on every
+  lint, and `eslint-config-next` no longer warns `import/no-anonymous-default-export` on them. An
+  app with no ESLint or Stylelint config gets `eslint.config.mjs` and `stylelint.config.mjs`. `add`
+  and `update` relink a config that imports `./polymorph.eslint.js` or extends
+  `./polymorph.stylelint.js` to the `.mjs` file and delete the `.js` fragment where it is as
+  installed; one the app has edited is kept and reported. An app that copied the fragments by hand
+  copies the `.mjs` files and changes the two names in its configs.
+
+  The theme skill and `docs/theming.md` say how a vendoring app makes its own theme the only one:
+  `update` puts back every shipped system and palette `polymorph.json` lists, so the app deletes
+  the shipped names from `systems` and `palettes` there and runs `update`, which deletes their
+  documents as installed and compiles the theme without them.
+
+  `polymorph add` links its ESLint rules into a config that exports a variable, the shape
+  create-next-app writes (`const eslintConfig = defineConfig([…]); export default eslintConfig`),
+  instead of stopping with the lines to paste.
+
+- 0166d29: The system card and the screen skill say two things an app had to find out by hand.
+
+  - A date or time prop takes `CalendarDate`, `CalendarDateTime` or `Time`, and every framework's
+    foundation exports all three (`import { CalendarDate } from '@polymorph/react'`, or
+    `@polymorph/vue` and so on). An app does not install `@internationalized/date` itself. An app
+    that did can import the class from its foundation and remove the package, so only the copy the
+    members use is installed. On a page with no build, a date or a time is an ISO 8601 attribute.
+  - A member binds no listener or attribute it does not declare. The Vue card now says so for
+    listeners as well as `class` and `style`: `@submit` on a `Stack` drawn as a form does nothing,
+    and vue-tsc does not report it. Stack takes no submit handler in any framework. A form that is
+    not a page is the app's own `<form>` with `noValidate` around the members, whose submit handler
+    calls `preventDefault()`; a page's form is `FormPage`'s `onSubmit`. Stack's `as` documentation
+    says the same.
+
+- 3d48182: An app can move to polymorph a screen at a time. It lists the moved files in `moved` in its
+  `polymorph.json`, as paths or globs from the root; on the packages route the file may hold only
+  that list. Then:
+
+  - `polymorph.eslint.js` and `polymorph.stylelint.js` hold only the listed files to the
+    application rules, reading the list each time the lint runs. `no-ghost-tokens` still reads every
+    stylesheet. Without the list every file is held, as before; an empty list holds none. Fragments
+    written before this release hold every file until `add`, `update` or `init` writes them again.
+  - `polymorph check` reads only the listed files and notes how many it left out. It also takes
+    several paths now, each a directory or a file: `polymorph check src/views/Settings.vue
+src/settings`. Its `--json` report adds `moved`, and `dir` joins the paths it was given.
+  - `polymorph agents` writes an `AGENTS.md` block that says which files the red rules hold while the
+    list exists, and stops saying so once it is removed.
+  - `add` and `update` keep the list in `polymorph.json`. A `polymorph.json` that holds only the
+    list records no install, so `diff` and `update` say nothing has been installed.
+  - The `polymorph-setup` skill has a new reference, `references/moved.md`, with the procedure: the
+    list, the old screens left as they are, the base stylesheet beside the old CSS, old element rules
+    kept off moved pages, the old shell's padding around a page member, one light and dark choice
+    through `setMode` and `watchMode`, and what to remove when the app has wholly moved. The packages
+    reference says to install `stylelint` beside `eslint` even in an app that lints only with ESLint,
+    because the ESLint fragment loads it.
+
+  `polymorph agents` in an app with no polymorph package yet reads the app's own framework from its
+  `package.json` (`vue`, `svelte`, `solid-js`, `@angular/core`, or `react` and `next`) before it
+  falls back to React.
+
+  On the vendoring route, a system or palette the app saves under its own name in
+  `<dir>/themes/systems/` or `<dir>/themes/palettes/`, with its file named by its document's `name`,
+  is compiled by `add` and `update` beside the catalogue's and recorded by name in `polymorph.json`.
+  It comes first, so the pre-paint script opens in it and the lint fragments take its values. No
+  command writes or removes it, and `update` no longer drops it as a name that stopped shipping. A
+  font it names that `package.json` lacks is named in a note.
+
+  On the packages route, `polymorph theme emit <system.json> <palette.json> --lint` writes the
+  theme's token values into `polymorph.eslint.js` and `polymorph.stylelint.js`, so after a rebrand a
+  report names the token nearest a raw value in the app's own theme.
+
+  `polymorph render --system` and `--palette` take the path of the app's own system or palette
+  document as well as a shipped name, and `render_screen` takes the documents themselves (with
+  `moreContrast`, the partner an own palette names). A theme with an own half is admitted under the
+  theme's laws and drawn in the sheet admission compiles; an unlawful one is not drawn, and the
+  answer names the law. A font family no shipped system uses is drawn in its fallback stack, and
+  the answer's `notes` say so.
+
+- 04dd289: A native screen spec takes a Badge with no children (a dot), and an input typed `12 | 24` binds
+  TimeInput's `hourCycle`: a union of number literals maps to the member package's enum of those
+  raw values, `PMTimeInputHourCycle` on iOS and Android.
+- 7dcb1e4: `polymorph update` keeps the base stylesheet in an install whose only themes are the project's own.
+  Before, an install that dropped the shipped system and palette from `polymorph.json` lost
+  `base.css`, and its theme module no longer imported it. The setup and theme skills now name the
+  Next.js route under the packages route, read the mode with `useMode` in React, carry an old stored
+  choice of mode into `pm-mode`, and give a title weight as a font weight such as 600.
+- 284437b: The screen spec check refuses an Image with `width` and no `height`, or `height` and no `width`.
+  Image reads the two together as the picture's ratio and ignores one alone, so such a screen drew
+  the picture at a size its author did not ask for.
+- 47cdd77: The screen spec check reads a prop typed by one of the vocabulary's named function types
+  (TagInput's `countLabel` and `removedLabel`, Stat's `deltaLabel`, Stepper's and Command's
+  `spoken`) as taking an action, as it reads TagInput's `removeLabel`. It used to read them as
+  data and refuse the action a spec bound to them.
+
 ## 1.0.21
 
 ### Patch Changes

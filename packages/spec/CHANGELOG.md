@@ -1,5 +1,24 @@
 # @polymorph/spec
 
+## 1.0.22
+
+### Patch Changes
+
+- 04dd289: A native screen spec takes a Badge with no children (a dot), and an input typed `12 | 24` binds
+  TimeInput's `hourCycle`: a union of number literals maps to the member package's enum of those
+  raw values, `PMTimeInputHourCycle` on iOS and Android.
+- 284437b: The screen spec check refuses an Image with `width` and no `height`, or `height` and no `width`.
+  Image reads the two together as the picture's ratio and ignores one alone, so such a screen drew
+  the picture at a size its author did not ask for.
+- 47cdd77: The screen spec check reads a prop typed by one of the vocabulary's named function types
+  (TagInput's `countLabel` and `removedLabel`, Stat's `deltaLabel`, Stepper's and Command's
+  `spoken`) as taking an action, as it reads TagInput's `removeLabel`. It used to read them as
+  data and refuse the action a spec bound to them.
+- Updated dependencies [0166d29]
+- Updated dependencies [3d48182]
+  - @polymorph/registry@1.0.22
+  - @polymorph/rules@1.0.22
+
 ## 1.0.21
 
 ### Patch Changes

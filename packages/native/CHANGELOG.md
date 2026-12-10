@@ -1,5 +1,129 @@
 # @polymorph/native
 
+## 1.0.22
+
+### Patch Changes
+
+- 7d3a13a: SwiftUI `PMCard` given `href` without `label` stops at a failed `precondition` when it is first
+  drawn, as Compose's `PMCard` throws, instead of naming its link by the address, which VoiceOver
+  read out and which can carry a token.
+- 917d62a: On Compose, `PMImageLoader.decoding` keeps each member's picture in that member's own state, so
+  a first screen's pictures are drawn once they decode, and a picture the decode cannot read is
+  drawn in Image's failed state instead of loading for ever. A member that asks for that picture
+  later asks the decode again.
+- 1743faa: Compose members: a List item's long meta moves under its title instead of squeezing it; a chart's table toggle shares the legend's line; a page's gutter and the room under its header take their narrow steps on a phone; DataTable's list form insets its text by `space.4`; ChatThread's empty slot scrolls; and ConversationPage folds its header for the thread in a window of compact height.
+- fe16dd3: Compose members: a TagInput or MultiSelect inside a SettingsRow no longer crashes, because a
+  field whose chips flow answers an unbounded measure; EmptyState's two actions wrap and centre;
+  Table's list form names each value by its column, keeps figures at the line's end and skips an
+  empty cell; Stepper's number keeps its size inside its disc at a large font scale; FormField's
+  `labelEnd` moves under the label when the two do not fit on one line; Button's and
+  ProviderButton's label wraps from a font scale of 1.5, as Material's Button does
+  (`PMGeometry.largeFontScale`); a chart's top y label is drawn inside its frame; AppShell's rail
+  draws a wide brand whole on a line of its own; DataTable's phone sort bar is one line that
+  scrolls sideways; an ErrorSummary link moves focus into the FormField drawn with its `fieldId`.
+
+  **Card with `href` and no `label` now throws `IllegalArgumentException` when it is drawn**, as
+  the web's types refuse it. Pass `label`, the link's accessible name, with every `href`.
+
+- 1dd7c9f: On Compose, a horizontal BarChart names every bar whose row has a line for its name: names
+  stacked down the side keep no gap between them, as the engine's do. The frame also follows the
+  rows, as on the web: the size's height at least, and past it a row per category, with
+  `rows` in the member's identity.
+- 45bc595: On Compose, MasterDetailPage's detail gives a LogView in it the detail's height on a phone, so the
+  log scrolls itself and opens at its newest line. An app no longer needs a box of its own around
+  the log.
+- 803d304: A member that holds a value now does what a native control does inside a `<form>`, in every web
+  framework and as an element.
+
+  - **A reset.** `form.reset()`, or a pressed reset button, puts back the value the member was
+    drawn with and reports it as one change. Before, most members kept the changed value. A reset a
+    listener cancels resets nothing, except, in React, the members Radix or React Aria reset.
+  - **A disabled fieldset.** A member inside `<fieldset disabled>` is disabled: its look, its tab
+    stop, its parts that are not native controls and what it tells an agent. It follows the
+    fieldset when the attribute changes, and stays enabled in the fieldset's first `<legend>`.
+  - **Required.** `required` leaves a native submit to the page, and a law now holds that: no
+    member writes the native `required` attribute.
+
+  `Slider`, `DateRangePicker`, `SegmentedControl`, `ToggleGroup`, `ChoiceCard` and `SignaturePad`
+  take a `name` and post their value. A ToggleGroup and a ChoiceCard that takes several post one
+  input per chosen value under the name, a range Slider its low end then its high end, and a
+  DateRangePicker its start then its end. A SignaturePad posts its strokes as JSON text. The prop reaches the Swift and Kotlin contracts,
+  where no rendering draws it. In Kotlin the generated composables take `name` before `messages`
+  and `id`, so a call that passes those by position needs their names.
+
+  In React the `Slider` no longer moves focus to its thumb when its form resets.
+
+  `RadioGroup` and a single `ChoiceCard` no longer report `null` or an empty string when a reset
+  puts back nothing chosen: their handler takes a chosen value, and they report nothing then. A
+  `Select` in React reports `null`, not an empty string, when a reset leaves nothing chosen. The
+  generated `NumberInput` no longer writes the native `required` attribute.
+
+  The engine exports `followForm`, `followFieldset` and `inDisabledFieldset`, and `@polymorph/react`
+  exports `useFormControl`, `useFormReset` and `useFormResetting`, for a vendored or bespoke control
+  that should follow its form the same way. The engine's `followFormReset` now hears the reset as it
+  bubbles, in the field's document or shadow root, and does nothing for a cancelled reset.
+  `docs/consuming.md` states what each member posts and what a reset and a fieldset do.
+
+- c15f4df: SegmentedControl's and ModeSwitch's chosen chip is `bg.raised`, which is the surface colour in
+  light mode and a step lighter in dark, so the chosen segment stands off its track in dark mode.
+  On Compose the segments now lay out as the web's do: offered less width, a segment's side padding
+  gives way, a long label's column keeps its width and the short ones share the rest, and where
+  the labels still do not fit, the track pans sideways with the chosen segment in view. No label is
+  cut, and no segment is narrower than the 48dp touch target.
+- ce4368a: More fixes to the SwiftUI members that the native demo apps found. An optional slot of a
+  generated view-builder initialiser written `if let x { … }` is absent while `x` is, so a
+  MasterDetailPage on a phone draws its list, not a way back over an empty detail. A Stat's spark
+  gives way where the value would not fit beside it at `text.lg`, as on the web. EmptyState's two
+  actions wrap. A List item's meta goes under its title where the row cannot hold both, and a list
+  wider than MasterDetailPage's column no longer pushes the title off the screen. A Toast is drawn
+  over a sheet a member presents (Drawer, Dialog, ConfirmDialog, Lightbox). A LogView in
+  MasterDetailPage's detail takes the detail's height, so it opens at its newest line and follows.
+  A read-only PasswordInput, NumberInput and Input, and NumberInput's field, publish an element the
+  height of their box. Inline gives each child its own width while the row holds them all, so a
+  Dashboard header in landscape no longer cuts its actions.
+- 1487af9: A third round of fixes to the SwiftUI members from the native demo apps. A content-high sheet
+  (Tour's step, a sheet Dialog, ConfirmDialog's typed confirmation, a bottom Drawer, and a Menu or
+  Popover on a phone) opens at its content's height, up to its cap, instead of at the cap. An Image
+  with `width` and `height` keeps that size where nothing offers a width, as a List item's leading
+  mark. PricingTable's lines are static text, so Xcode's accessibility audit no longer holds them to
+  a control's hit region. On the tab bar's root page, AppShell draws a band of `bg.app` behind the
+  status bar, so scrolled content no longer runs under the clock. An ErrorSummary link moves focus
+  into the FormField drawn with its `fieldId` wherever the field is drawn, not only in a FormPage.
+  FormField's `labelEnd` moves under the label where the label's longest word would not fit beside
+  it, and wraps there to the field's width. An Input keeps the height of its line where a stack
+  offers it less, so its box holds the text UIKit draws at the largest text sizes. Table's list names each value by its column, keeps figures at their side and gives an empty
+  cell no line, and a cell with no content keeps its column in the table and the list.
+- ca1f528: A fourth round of fixes to the SwiftUI members from the native demo apps. The generated view
+  builder initialisers read an optional `children` as they read every other optional slot: a builder
+  that draws nothing (an `if` that is false, or a `ForEach` over no data) hands the member `nil`, so
+  `PMChatThread(label:empty:) { ForEach(turns) { … } }` draws its `empty` slot while there are no
+  turns. AppShell's dock is a region named as the shell's part, so the shell is the first element it
+  exposes at every text size. Markdown says a citation mark as Citation's name, "{index}. {title}",
+  and offers each link of a paragraph with a mark as an action. Where the keyboard leaves a
+  ConversationPage's thread too little room, the page scrolls its header away and the thread fills
+  the room above the composer. A Dashboard's stat cards in one row are one height. DataTable's list
+  puts its sort buttons on one line that scrolls sideways. A horizontal BarChart sets its names before
+  the plot, and a value axis leaves out labels that would collide, along the bottom and, at large text
+  sizes, up the side. A ConfirmDialog asked for while another presentation is closing, as from a
+  command of a Menu held by AppShell's topbar, is presented once that presentation has gone.
+- 436b7f6: Fixes to the SwiftUI members that the native demo apps found. AppShell's `dock` stays above a
+  page pushed over the root. SegmentedControl gives up its padding, then shrinks its words a
+  little, before it cuts a label. An icon beside a label, a Checkbox's box and SplitButton's menu
+  half grow with Dynamic Type, and SplitButton's seam keeps to the drawn button. At the
+  accessibility text sizes a page title, a Stat's label, a Stepper's step names and an Avatar's
+  initials stop growing before a word breaks, and a Dashboard's stat row is one column on a phone.
+  A linked Card is one element with its content. Return in a Combobox's search, a TagInput or an
+  InlineEdit no longer submits the FormPage around it. FormPage's actions row puts its actions
+  under the leading action when the two do not fit side by side. A SettingsRow whose control is a
+  Text reads its label, then the Text. In a DataTable row whose cells stay apart, the button that
+  opens the row is named by the row. The month grid of Calendar, DatePicker and DateRangePicker
+  jumps by month and year: its header opens a month wheel and a year wheel, as the system's date
+  picker does.
+- Updated dependencies [539a6e9]
+- Updated dependencies [0166d29]
+  - @polymorph/theme@1.0.22
+  - @polymorph/registry@1.0.22
+
 ## 1.0.21
 
 ### Patch Changes

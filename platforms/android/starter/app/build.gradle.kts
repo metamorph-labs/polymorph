@@ -48,7 +48,7 @@ kotlin {
 
 dependencies {
     // Polymorph: the members, and the red rules Android Lint runs on the app's own code.
-    val polymorph = "v1.0.21"
+    val polymorph = "v1.0.22"
     implementation("com.github.metamorph-labs.polymorph:ui:$polymorph")
     lintChecks("com.github.metamorph-labs.polymorph:lint:$polymorph")
 
