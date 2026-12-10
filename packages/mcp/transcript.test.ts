@@ -554,7 +554,7 @@ describe('an agent uses the system', () => {
     expect(existsSync(inProject('src/polymorph/controls/Button.tsx'))).toBe(true)
     // The rules were installed with the source. That is the half of an install
     // that a copied file lacks.
-    expect(answer.extended).toContain('eslint.config.js')
+    expect(answer.extended).toContain('eslint.config.mjs')
     expect(readFileSync(inProject('package.json'), 'utf8')).toContain('@polymorph/react')
   })
 
