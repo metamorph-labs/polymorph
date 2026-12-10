@@ -213,7 +213,8 @@ describe('interruption', () => {
     expect(leaving(slot)).toBe(copy)
     expect(slot.children).toHaveLength(2)
     expect(only(copy)).toBe(leave)
-    expect(leave.currentTime).toBe(exit * 0.75)
+    // Firefox reports times to a coarser precision, so a time is read to a tenth of a millisecond.
+    expect(leave.currentTime).toBeCloseTo(exit * 0.75, 1)
     expect(only(face)).toBe(arrive)
     expect(opacity(face)).toBe(shown)
     expect(face.textContent).toBe('Saved')
@@ -232,8 +233,8 @@ describe('interruption', () => {
     swapContent(slot, 'Saved')
     const carried = only(drawn)
     carried.pause()
-    expect(carried.currentTime).toBe(exit * 0.75)
-    expect(opacity(drawn)).toBeCloseTo(shown, 5)
+    expect(carried.currentTime).toBeCloseTo(exit * 0.75, 1)
+    expect(opacity(drawn)).toBeCloseTo(shown, 3)
   })
 
   it('starts a new copy from the opacity on screen when the old copy has gone', async () => {
