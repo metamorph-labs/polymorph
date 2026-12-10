@@ -57,6 +57,12 @@ public struct PMCard: PMCardRendering {
     let patch = props.patch
     let shape = RoundedRectangle(
       cornerRadius: patch?.radius.map { radius($0) } ?? theme.radius.surface)
+    // The web's types refuse `href` without `label`; Swift cannot pair two optional parameters,
+    // so the card refuses it here, as Swift refuses an index out of range, rather than name its
+    // link by an address VoiceOver would read out (card.md).
+    precondition(
+      props.href == nil || props.label != nil,
+      "PMCard: `href` needs `label`, the link's accessible name (card.md).")
     let link = props.href.flatMap(URL.init(string:))
     let interactive = link != nil
     let raised = interactive && pressed
@@ -136,7 +142,7 @@ public struct PMCard: PMCardRendering {
       .buttonStyle(PMCardPress(pressed: $pressed))
       // First in the body's element (`PMCardLinkElement`): the name, then the content.
       .accessibilitySortPriority(1)
-      .accessibilityLabel(Text(props.label ?? props.href ?? ""))
+      .accessibilityLabel(Text(props.label ?? ""))
       .accessibilityRemoveTraits(.isButton)
       .accessibilityAddTraits(.isLink)
     }
