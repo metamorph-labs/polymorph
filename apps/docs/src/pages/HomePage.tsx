@@ -1,4 +1,4 @@
-import { Heading, Hero, Icon, Link, Stack, Tabs, Text } from '@polymorph/react-ui'
+import { Heading, Hero, Icon, Inline, Link, Stack, Tabs, Text } from '@polymorph/react-ui'
 import type { ReactNode } from 'react'
 
 import { AgentAccessible } from '../home/AgentAccessible'
@@ -12,6 +12,7 @@ import { HowItWorks } from '../home/HowItWorks'
 import { LOGO_BOX, LOGO_MARKS } from '../harness/logo-marks'
 import { LogoRow } from '../harness/LogoRow'
 import { useMeta } from '../meta'
+import { SITE } from '../site'
 
 /**
  * The landing page. It makes one promise, that agents build good UI on Polymorph and Polymorph
@@ -118,7 +119,28 @@ export function HomePage() {
           </>
         }
       >
-        <DemoSwitcher />
+        <Stack gap={6}>
+          <DemoSwitcher />
+          {/* The same apps exist as native ones. A phone app cannot run in the page, so the links
+              go to their source, where each has the steps to run it. */}
+          <Inline justify="center" gap={5} wrap>
+            <Text tone="secondary">The same apps, built natively:</Text>
+            <Link
+              variant="standalone"
+              href={`${SITE.repository}/tree/main/platforms/ios/Examples`}
+              external
+            >
+              iOS demos
+            </Link>
+            <Link
+              variant="standalone"
+              href={`${SITE.repository}/tree/main/platforms/android/examples`}
+              external
+            >
+              Android demos
+            </Link>
+          </Inline>
+        </Stack>
       </Section>
 
       {/* The two things only an agent does with Polymorph, under one heading and in tabs, so the
