@@ -66,6 +66,13 @@ describe('the Solid fixtures', () => {
   it('pass a declared <ThirdParty> boundary around another library’s component', () => {
     expect(lintApp('app-third-party.tsx', allRules)).toEqual([])
   })
+
+  it('report literal motion in a zone, pass the motion tokens, and leave a style outside to no-raw-styles', () => {
+    expect(lintApp('app-zone-motion.tsx', allRules)).toEqual([
+      'polymorph/bespoke-motion-tokens',
+      'polymorph/no-raw-styles',
+    ])
+  })
 })
 
 RuleTester.describe = describe as unknown as typeof RuleTester.describe

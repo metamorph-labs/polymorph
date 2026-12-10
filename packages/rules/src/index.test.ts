@@ -44,6 +44,7 @@ describe('@polymorph/rules', () => {
       'polymorph/one-main-button',
       'polymorph/danger-last',
       'polymorph/trailing-icon',
+      'polymorph/bespoke-motion-tokens',
     ])
     expect(new Set([...stageOne, ...stageTwo]).size).toBe(stageOne.length + stageTwo.length)
     expect(Object.keys(allRules).sort()).toEqual([...stageOne, ...stageTwo].sort())

@@ -107,6 +107,12 @@ const RAW_BUTTON =
 const LAWFUL =
   'import { Button } from \'@polymorph/react-ui\'\n\nexport const A = () => <Button label="Go" />\n'
 
+/** A zone whose `style` animates with a literal duration: lawful, with a warning. */
+const ZONE_MOTION =
+  "import { Bespoke } from '@polymorph/react-ui'\n\n" +
+  'export const A = () => (\n  <Bespoke reason="launch sweep">\n' +
+  "    <div style={{ transitionDuration: '300ms' }} />\n  </Bespoke>\n)\n"
+
 const SPEC = {
   spec: 'polymorph-screen/1',
   name: 'Inbox',
@@ -374,6 +380,7 @@ describe('polymorph validate', () => {
   const root = project({
     'src/App.tsx': RAW_BUTTON,
     'src/Lawful.tsx': LAWFUL,
+    'src/Zone.tsx': ZONE_MOTION,
     'screens/inbox.json': JSON.stringify(SPEC, null, 2),
     'screens/broken.json': JSON.stringify(UNLAWFUL_SPEC, null, 2),
     'screens/not-json.json': '{ "spec": ',
@@ -415,6 +422,18 @@ describe('polymorph validate', () => {
       '--json',
     ])
     expect((JSON.parse(json) as ValidateAnswer[]).map((answer) => answer.ok)).toEqual([true, false])
+  })
+
+  it('prints literal motion in a zone as a warning with the token, and exits 0', async () => {
+    const { code, out } = await polymorph(root, ['validate', 'src/Zone.tsx'])
+    expect(out).toContain(
+      'src/Zone.tsx:5:10  polymorph/bespoke-motion-tokens (warning)  Unexpected duration `300ms` ' +
+        'in `transitionDuration`. Nearest is `var(--pm-motion-duration-overlay)` (260ms).',
+    )
+    expect(out).toContain('    use    --pm-motion-duration-overlay\n')
+    expect(out).toContain('    climb  no rung: fix the code')
+    expect(out.endsWith('No violations. 1 warning.')).toBe(true)
+    expect(code).toBe(0)
   })
 
   it('checks a `.json` file as a screen spec', async () => {

@@ -71,6 +71,13 @@ describe('the Angular fixtures', () => {
   it('pass a declared <pm-third-party> boundary around another library’s component', () => {
     expect(lintApp('app-third-party.component.ts', allRules)).toEqual([])
   })
+
+  it('report literal motion in a zone, pass the motion tokens, and leave a style outside to no-raw-styles', () => {
+    expect(lintApp('app-zone-motion.component.ts', allRules)).toEqual([
+      'polymorph/bespoke-motion-tokens',
+      'polymorph/no-raw-styles',
+    ])
+  })
 })
 
 RuleTester.describe = describe as unknown as typeof RuleTester.describe

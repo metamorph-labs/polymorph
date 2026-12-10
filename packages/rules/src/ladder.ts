@@ -97,6 +97,13 @@ export const RULE_CLIMB: Record<string, number[]> = {
   'polymorph/trailing-icon': [1, 4],
 
   /*
+   * Motion written inside a zone or a hosting boundary. No rung answers it:
+   * the zone is already rung 4, and the answer is always the motion token the
+   * report names, so the alternative it names is on no rung.
+   */
+  'polymorph/bespoke-motion-tokens': [],
+
+  /*
    * A `--pm-*` property declared in application CSS. The theme document owns a
    * token's value, and the report names it, but a theme edit is not an
    * exception. The rungs answer the local need: a member's `tone` or `variant`

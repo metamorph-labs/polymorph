@@ -259,8 +259,14 @@ const card = renderSystemCard(registry)
  * `CalendarDate` installs `@internationalized/date` itself, because the member's types name that
  * package's class, and a second copy of the package declares a second class, which a DatePicker's
  * types refuse.
+ *
+ * It also includes the line for `polymorph/bespoke-motion-tokens` (111
+ * characters), the rule that holds motion written in a zone to the motion
+ * tokens. A model that writes a zone's transition reads there that its
+ * duration and easing are tokens; its summary is the shortest sentence that
+ * says so.
  */
-const BUDGET_CHARS = 45_384
+const BUDGET_CHARS = 45_495
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the

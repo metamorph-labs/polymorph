@@ -252,6 +252,7 @@ describe('both stages of the red rules are switched on', () => {
 
   it('applies every application rule the plugin ships to application code', () => {
     expect(resolved.app).toEqual([
+      'polymorph/bespoke-motion-tokens',
       'polymorph/danger-last',
       'polymorph/no-app-css',
       'polymorph/no-external-dataviz',

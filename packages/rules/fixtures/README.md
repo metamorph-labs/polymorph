@@ -13,19 +13,20 @@ The two `vendorable-*` files are linted as if they were at a real component path
 packaging-boundary rule compares a file's location with its import targets, so a
 fixture linted without a real path would report nothing.
 
-| File                         | Must go red under                         |
-| ---------------------------- | ----------------------------------------- |
-| `app-violations.tsx`         | every ESLint rule, both stages            |
-| `app-clean.tsx`              | nothing                                   |
-| `app-bespoke.tsx`            | nothing (rung 4 suspends the rules)       |
-| `app-third-party.tsx`        | nothing (the boundary lifts what it uses) |
-| `app-css-violations.css`     | every Stylelint rule for application CSS  |
-| `app-css-clean.css`          | nothing                                   |
-| `vocabulary-violations.css`  | the vocabulary's rules and the motion law |
-| `vocabulary-clean.css`       | nothing                                   |
-| `vocabulary-ghost-token.css` | the vocabulary-integrity law, four ways   |
-| `vendorable-violations.tsx`  | `vendorable-imports`, every shape of it   |
-| `vendorable-clean.tsx`       | nothing                                   |
+| File                         | Must go red under                                 |
+| ---------------------------- | ------------------------------------------------- |
+| `app-violations.tsx`         | every ESLint rule, both stages                    |
+| `app-clean.tsx`              | nothing                                           |
+| `app-bespoke.tsx`            | nothing (rung 4 suspends the rules)               |
+| `app-third-party.tsx`        | nothing (the boundary lifts what it uses)         |
+| `app-zone-motion.tsx`        | `bespoke-motion-tokens` and `no-raw-styles` only  |
+| `app-css-violations.css`     | every Stylelint rule for application CSS          |
+| `app-css-clean.css`          | nothing                                           |
+| `vocabulary-violations.css`  | the vocabulary's rules and the motion law         |
+| `vocabulary-clean.css`       | nothing                                           |
+| `vocabulary-ghost-token.css` | the vocabulary-integrity law, four ways           |
+| `vendorable-violations.tsx`  | `vendorable-imports`, every shape of it           |
+| `vendorable-clean.tsx`       | nothing                                           |
 
 ## Vue single-file components
 
@@ -65,6 +66,17 @@ lifts the rules and its `imports` list `Bespoke`. `src/rules/angular.test.ts` li
 `verify` with `framework: 'angular'`, which extracts each inline template.
 `app-declared-exceptions.component.ts` is read by the inventory (`src/inventory.test.ts`): a scope
 of each kind, a bound `[patch]`, a disable inside a `<pm-bespoke>` zone and one outside it.
+
+## Motion in a zone
+
+`app-zone-motion.tsx` and its twin in each framework's directory (`vue/app-zone-motion.vue`,
+`svelte/app-zone-motion.svelte`, `solid/app-zone-motion.tsx`,
+`angular/app-zone-motion.component.ts`) hold three things: a zone whose `style` writes a literal
+duration and easing, which `bespoke-motion-tokens` reports; a zone that reads the motion tokens,
+which passes; and a `style` outside a zone, which `no-raw-styles` reports and the motion rule
+leaves alone. Each `app-violations` file fires the motion rule from a `<ThirdParty>` boundary
+that hosts `leaflet`, because a zone would exempt the file from the import bans its other
+violations break. `src/fixtures.test.ts` and each framework's rule test lint them.
 
 ## A hosted library
 

@@ -3,6 +3,7 @@ import type { Linter, Rule } from 'eslint'
 
 import pkg from '../package.json' with { type: 'json' }
 import owners from '../scoped-token-owners.json' with { type: 'json' }
+import { bespokeMotionTokens } from './rules/bespoke-motion-tokens'
 import { noAppCss } from './rules/no-app-css'
 import { noExternalDataviz } from './rules/no-external-dataviz'
 import { noExternalIcons } from './rules/no-external-icons'
@@ -46,6 +47,7 @@ export const rules = {
   'one-main-button': oneMainButton,
   'danger-last': dangerLast,
   'trailing-icon': trailingIcon,
+  'bespoke-motion-tokens': bespokeMotionTokens,
   'vendorable-imports': vendorableImports,
 } satisfies Record<string, Rule.RuleModule>
 
@@ -215,6 +217,13 @@ export const stageTwoRules: Linter.RulesRecord = {
    * after the groups, makes them errors, as this repository's config does.
    */
   ...USAGE_RULES_AS_WARNINGS,
+  /**
+   * Motion inside a zone reads the motion tokens (`docs/rules.md`). It is a
+   * warning in every config: a zone written before the rule existed may
+   * animate with literal values, and a literal duration still draws the
+   * screen. Its report names the token to read instead.
+   */
+  [q('bespoke-motion-tokens')]: 'warn',
 }
 
 /**

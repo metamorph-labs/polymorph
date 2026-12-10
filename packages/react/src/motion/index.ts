@@ -7,10 +7,17 @@
  * `animateProperty`, `reflowPlace` and `setFrame`. The presence components
  * below run on them and a member never calls them, so this entry does not
  * re-export them. `packaging.test.ts` checks the build for them.
+ *
+ * Application code imports only `motionDuration` and `prefersReducedMotion`
+ * from it, inside a `<Bespoke>` zone, for an animation the zone starts itself.
  */
 
-export { prefersReducedMotion, readMotionEnvironment } from '@polymorph/engine/motion'
-export type { MotionEnvironment } from '@polymorph/engine/motion'
+export {
+  motionDuration,
+  prefersReducedMotion,
+  readMotionEnvironment,
+} from '@polymorph/engine/motion'
+export type { MotionDurationName, MotionEnvironment } from '@polymorph/engine/motion'
 
 export {
   patternKind,
