@@ -6,7 +6,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 
 import * as zag from '@zag-js/popover'
 import { normalizeProps, useMachine } from '@zag-js/vue'
@@ -269,9 +269,13 @@ const sheetPresent = usePresence(
   { sheetSide: 'bottom' },
 )
 const scrimPresent = usePresence(() => api.value.open && sheeting.value, scrim, 'dialog.scrim')
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  isDisabled.value && api.value.open && api.value.setOpen(false)
+}
+watch(() => isDisabled.value, effect1, { flush: 'post' })
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
   const ran = agentMember({
     member: 'TreeSelect',
     element: () => trigger.value,
@@ -314,15 +318,15 @@ const effect1 = () => {
     },
     withholds: () => sheetPanel.value ?? panel.value,
   })
-  release1 = () => {
+  release2 = () => {
     ran()
   }
 }
-onMounted(effect1)
-onBeforeUnmount(() => release1?.())
-let release2: (() => void) | undefined
-const effect2 = () => {
-  release2?.()
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = ((_first: unknown) =>
     followForm(() => trigger.value, {
       disabled: (held: boolean) => (fieldsetDisabled.value = held),
@@ -330,12 +334,12 @@ const effect2 = () => {
         if (first.value !== chosen.value) choose.value(first.value ?? emptyId.value)
       },
     }))(first.value)
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-onMounted(effect2)
-onBeforeUnmount(() => release2?.())
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
