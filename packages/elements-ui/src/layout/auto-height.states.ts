@@ -18,19 +18,27 @@ export const states: ComponentStates = {
   entries: [
     {
       name: 'at rest — the content at its natural height',
-      html: `<poly-auto-height when="summary">
+      html: `<poly-auto-height>
   <poly-text>Three tickets are waiting for a reply. The oldest arrived yesterday afternoon.</poly-text>
 </poly-auto-height>`,
       subject: 'poly-auto-height',
+      setup: (find) => {
+        const e0 = find('poly-auto-height', 0)
+        e0.when = 'summary'
+      },
     },
     {
       name: 'a field and its error — the error is the reason',
-      html: `<poly-auto-height when="invalid">
+      html: `<poly-auto-height>
   <poly-form-field label="Work email" error="Enter a work email address.">
     <poly-input default-value="marta@"></poly-input>
   </poly-form-field>
 </poly-auto-height>`,
       subject: 'poly-auto-height',
+      setup: (find) => {
+        const e0 = find('poly-auto-height', 0)
+        e0.when = 'invalid'
+      },
     },
   ],
 }

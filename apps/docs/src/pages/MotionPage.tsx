@@ -7,6 +7,7 @@ import {
 import {
   Accordion,
   Alert,
+  AutoHeight,
   Button,
   Card,
   Checkbox,
@@ -321,6 +322,49 @@ function CollapseStage({ t }: { t: Timings }) {
   )
 }
 
+/**
+ * `collapse` in its `resize` mode: a wrapper easing from one natural height to the next, only
+ * when the reason the page names changes. The fields stay usable while it moves.
+ */
+function ResizeStage({ t }: { t: Timings }) {
+  const [more, setMore] = useState(false)
+
+  return (
+    <Stage
+      title="Resize"
+      carriers={['autoheight.resize']}
+      caption={`When the page changes what a section holds, the section eases to its new height over ${t.enter('surface')}ms. The new fields are there at once, and you can type in them while it moves.`}
+      control={
+        <Button
+          variant="outline"
+          tone="accent"
+          size="sm"
+          label={more ? 'Show fewer fields' : 'Show more fields'}
+          onClick={() => setMore(!more)}
+        />
+      }
+    >
+      <AutoHeight when={more}>
+        <Stack gap={4}>
+          <FormField label="Name">
+            <Input placeholder="Marta Ruiz" />
+          </FormField>
+          {more ? (
+            <>
+              <FormField label="Company">
+                <Input placeholder="Northwind" />
+              </FormField>
+              <FormField label="Role">
+                <Input placeholder="Support lead" />
+              </FormField>
+            </>
+          ) : null}
+        </Stack>
+      </AutoHeight>
+    </Stage>
+  )
+}
+
 /** `spring-pop`: the one pattern with a spring in its entrance and a plain fade for its exit. */
 function SpringPopStage() {
   const [checked, setChecked] = useState(false)
@@ -528,6 +572,7 @@ const PROJECTIONS = [
   ['Slide and fade', 'Fades, without moving'],
   ['Pop', 'Fades, without popping'],
   ['Collapse', 'Changes size at once, and the content still fades'],
+  ['Resize', 'Changes size at once'],
   ['Sheet', 'Fades in place'],
   ['Shimmer and spin', 'Stop, and stay still'],
   ['Button press', 'No shrink, just the colour change'],
@@ -643,6 +688,7 @@ export function MotionPage({ system }: { system: string }) {
           <ScaleFadeStage t={t} />
           <SlideFadeStage t={t} />
           <CollapseStage t={t} />
+          <ResizeStage t={t} />
           <SpringPopStage />
           <SheetStage t={t} />
           <ShimmerStage t={t} />

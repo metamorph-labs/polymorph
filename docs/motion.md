@@ -43,7 +43,7 @@ Motion is split into layers the same way colour is.
 | `spring-pop` | scale 0.5 → 1 on the `snappy` spring, opacity eased; exits as a plain fade | interactive |
 | `sheet` | translate the panel's own full width or height; opacity stays 1 | interactive |
 | `press-feedback` | `scale(var(--pm-motion-press-scale))` while pressed | interactive |
-| `collapse` | size 0 ↔ natural, content fading in the first or last half | container |
+| `collapse` | size 0 ↔ natural, content fading in the first or last half; in its `resize` mode, natural A ↔ natural B with no fade | container |
 | `shimmer` | a 200%-wide sheen travelling across its host, looping | ambient |
 | `spin` | rotation, looping | ambient |
 
@@ -59,6 +59,7 @@ duration class, plus an origin, edge, distance or spring where needed. For examp
 | `switch.thumb`, `tabs.indicator` | a spring on transform |
 | `drawer.panel`, `sheet.panel` | `sheet`, `overlay` |
 | `skeleton.sheen`, `spinner.glyph` | `shimmer`, `spin` |
+| `autoheight.resize` | `collapse` in its `resize` mode, `surface` × `standard` |
 
 A member names its binding and gets concrete numbers. It never names a duration or a spring. A new
 member whose moment fits an existing pattern at an existing class adds only a binding. A new pattern
@@ -125,7 +126,7 @@ work in each component:
 | `fade` | itself |
 | `scale-fade`, `slide-fade`, `spring-pop` | `fade` — opacity only, no transform |
 | `sheet` | a fade in place, no travel |
-| `collapse` | instant size change; content still fades |
+| `collapse` | instant size change; content still fades (`resize` has no fade) |
 | `shimmer`, `spin` | off (static) |
 | `press-feedback` | no transform; colour feedback only |
 
@@ -141,7 +142,10 @@ ambient-loop stop and the press projection are written once, in
    transitions behave this way natively.
 2. **Compositor-only.** Interactive transitions animate `transform` and `opacity` and nothing else.
    `collapse` is the one pattern that animates size, and only on non-interactive containers, with
-   overflow hidden while it moves.
+   overflow hidden while it moves. Its `resize` mode is the one size animation around interactive
+   content: it animates only the wrapper's block size, the content is laid out at its final size at
+   once and stays interactive, and the wrapper clips while it moves (`overflow: clip`) and is never
+   scrollable.
 3. **Never blocks input.** A surface stays clickable while it enters and while it leaves.
 4. **Origin-aware overlays.** An anchored surface grows from the edge facing its trigger (from the
    positioning layer's side and align). A dialog grows from its trigger's centre projected into the
@@ -217,7 +221,9 @@ functions stay out of those surfaces: a member names a binding and never sees a 
   it left and lets the recipe's own transition carry it, the same way in every framework.
   `followPlace`, in the engine's root, springs Switch's thumb on `switch.thumb`, and the Tabs rule
   of a renderer on Zag's machine on `tabs.indicator`, from where it is on screen to the place the
-  recipe or the machine gives it, through the engine, in every framework.
+  recipe or the machine gives it, through the engine, in every framework. `followHeight`, in the
+  engine's root, eases AutoHeight on `autoheight.resize` from the height it was drawn at to its new
+  natural height, after an update in which its `when` changed, in every framework.
 
 `@polymorph/react/motion` exports:
 
@@ -267,7 +273,7 @@ Application code **may not** express motion. Two red rules ([rules.md](rules.md)
 `polymorph/no-raw-styles` also forbids `style` props, so motion cannot be added inline either.
 Rung 1 answers these rules when a member already animates what the code does, and the report names
 the member: `Dialog`, `Drawer`, `Popover` and `Toast` for an entrance and exit, `Collapsible` and
-`Accordion` for a section opening and closing, `Button` for press feedback, `Spinner` for a loading
+`Accordion` for a section opening and closing, `AutoHeight` for a height change, `Button` for press feedback, `Spinner` for a loading
 spin, and `Switch`, `Slider` and `Tabs` for a spring on a thumb or indicator. A stylesheet that
 animates a member's state is told the member and the motion it already has. Otherwise no rung
 before a [Bespoke zone](rules.md#rung-4-bespoke-zones) (rung 4) answers them. A genuine one-off
@@ -279,7 +285,8 @@ recurs belongs in a member.
 | Test | Holds |
 | --- | --- |
 | `packages/engine/src/motion/values.test.ts` | every pattern has a kind and a reduced-motion projection; temperaments are distinct and monotone; springs hit their damping targets and never fall below ζ 0.6; duration classes are ordered and inside their perceptual band; exits are quicker |
-| `packages/engine/src/motion/patterns.test.ts` | every binding resolves; interactive bindings touch only `transform` and `opacity` at every temperament; size animation only in `collapse`; temperament scaling; `none` bypasses the engine; exits at 0.65; projections; origins; the sheet's geometry |
+| `packages/engine/src/motion/patterns.test.ts` | every binding resolves; interactive bindings touch only `transform` and `opacity` at every temperament; size animation only in `collapse`, and its `resize` mode only on the block size with no fade; temperament scaling; `none` bypasses the engine; exits at 0.65; projections; origins; the sheet's geometry |
+| `packages/conformance/src/auto-height.ts`, run by each renderer's AutoHeight test | the height eases only after `when` changes, from where it was drawn, at each temperament; a second change continues from the height on screen; the content takes a click mid-way; under 4px, `none` and reduced motion land at once; nothing is clipped at rest |
 | `packages/react/src/motion/presence.test.tsx` | exit coordination; a reversal continues from the current value; motion never blocks input; a temperament switch rescales a mounted surface |
 | `packages/engine/src/motion/conformance.test.ts` | the emitted `--pm-motion-*` tokens equal `motion.json` |
 | `packages/theme/src/derive.test.ts`, `packages/theme/src/laws.test.ts` | motion tokens per temperament; coherence: `none` derives no motion, overshoot only at `expressive` |

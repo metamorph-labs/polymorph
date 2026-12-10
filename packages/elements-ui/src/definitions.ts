@@ -78,6 +78,13 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     slots: ['end', 'start'],
     controlled: { ratio: 'onRatioChange' },
   },
+  'poly-auto-height': {
+    tag: 'poly-auto-height',
+    member: 'AutoHeight',
+    props: { when: 'json' },
+    events: {},
+    slots: ['children'],
+  },
   'poly-heading': {
     tag: 'poly-heading',
     member: 'Heading',
@@ -2940,13 +2947,6 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     },
     events: { onBack: { type: 'poly-back', listened: true }, onCommit: { type: 'poly-commit' } },
     slots: ['actions', 'aside', 'composer', 'thread'],
-  },
-  'poly-auto-height': {
-    tag: 'poly-auto-height',
-    member: 'AutoHeight',
-    props: { when: { union: [], string: true, number: true, boolean: true, json: true } },
-    events: {},
-    slots: ['children'],
   },
   'poly-bespoke': {
     tag: 'poly-bespoke',

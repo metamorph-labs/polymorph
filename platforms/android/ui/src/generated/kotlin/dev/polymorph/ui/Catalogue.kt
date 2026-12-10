@@ -18,6 +18,7 @@ private val catalogueMembers: List<PMCatalogueEntry> = listOf(
     PMCatalogueEntry(name = "AttachmentChip", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "AudioPlayer", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "AuthPage", status = PMPlatformStatus.Native),
+    PMCatalogueEntry(name = "AutoHeight", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Avatar", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "AvatarButton", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Badge", status = PMPlatformStatus.Native),

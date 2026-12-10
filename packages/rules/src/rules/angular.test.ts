@@ -329,7 +329,7 @@ tester.run('no-external-motion in an Angular template', noExternalMotion, {
       errors: [
         {
           message:
-            'Unexpected `[@expand]` on <div>. It is a section opening and closing: `<pm-collapsible>` and `<pm-accordion>` animate their own (rung 1). A one-off goes in a `<pm-bespoke reason="…">` zone.',
+            'Unexpected `[@expand]` on <div>. It is a height change: `<pm-collapsible>`, `<pm-accordion>` and `<pm-auto-height>` animate their own (rung 1). A one-off goes in a `<pm-bespoke reason="…">` zone.',
         },
       ],
     },
@@ -491,8 +491,8 @@ export class Inbox {}
       expect.stringMatching(/^Unexpected stylesheet import `\.\/inbox\.component\.scss`\./),
     ])
     expect(messagesOf(code, 'no-external-motion')).toEqual([
-      expect.stringContaining('`style()` animating height is a section opening and closing'),
-      expect.stringContaining('`style()` animating height is a section opening and closing'),
+      expect.stringContaining('`style()` animating height is a height change'),
+      expect.stringContaining('`style()` animating height is a height change'),
     ])
   })
 

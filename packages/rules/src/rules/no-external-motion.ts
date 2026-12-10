@@ -58,7 +58,7 @@ import { importsOf, reported, vueElementName, withTemplate, type VueElement } fr
  * own motion is the same reach: an import from `svelte/transition`,
  * `svelte/animate`, `svelte/motion` or `svelte/easing`, and a `transition:`,
  * `in:`, `out:` or `animate:` directive on any element. The answer is read
- * from the function's name: `slide` is a section opening and closing, `fade`,
+ * from the function's name: `slide` is a height change, `fade`,
  * `fly`, `scale` and the rest are an entrance and exit, and a function no
  * member makes (`animate:flip`) is a zone. **In Solid TSX** the libraries'
  * components (`<Motion.div>`, `<Presence>`, `<Transition>`) are read as their
@@ -69,8 +69,8 @@ import { importsOf, reported, vueElementName, withTemplate, type VueElement } fr
  * a component's `animations`, and in its template a trigger (`[@fade]`,
  * `@fade`) or an enter or leave animation (`animate.enter`, `[animate.enter]`,
  * `(animate.leave)`). An import and the metadata are read by the `style()`
- * calls the file makes: a height is a section opening and closing, and an
- * opacity or a transform an entrance and exit. An enter or leave animation is
+ * calls the file makes: a height is a height change, and an opacity or a
+ * transform an entrance and exit. An enter or leave animation is
  * an entrance and exit, and a trigger is read by its name (`expand` opens a
  * section, `fade` enters); a trigger whose name says neither is a zone.
  */
@@ -84,7 +84,10 @@ type MotionUse = 'presence' | 'collapse' | 'press' | 'spin' | 'spring'
  */
 export const MOTION_MEMBERS: Record<MotionUse, { members: string[]; is: string }> = {
   presence: { members: ['Dialog', 'Drawer', 'Popover', 'Toast'], is: 'an entrance and exit' },
-  collapse: { members: ['Collapsible', 'Accordion'], is: 'a section opening and closing' },
+  collapse: {
+    members: ['Collapsible', 'Accordion', 'AutoHeight'],
+    is: 'a height change',
+  },
   press: { members: ['Button'], is: 'press feedback' },
   spin: { members: ['Spinner'], is: 'a loading spin' },
   spring: { members: ['Switch', 'Slider', 'Tabs'], is: 'a spring on a thumb or indicator' },

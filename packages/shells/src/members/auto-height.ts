@@ -1,8 +1,8 @@
 import { describeMember, el, fx, identity, slot } from '../dsl'
 
 /**
- * AutoHeight (`design/components/auto-height.md`): a wrapper that eases from its old height to
- * its new one when its content changes for a reason the product names in `when`.
+ * AutoHeight (`design/components/auto-height.md`): a wrapper that eases to its content's new
+ * height when `when` changes.
  *
  * The measuring and the animation are the engine's `followHeight`, which the effect calls after
  * the update that changed `when`, and once on mount, where it records `when` and moves nothing.

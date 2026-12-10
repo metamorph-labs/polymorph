@@ -480,7 +480,7 @@ tester.run('no-external-motion in a Svelte file', noExternalMotion, {
       errors: [
         {
           message:
-            'Unexpected `in:slide` on <section>. It is a section opening and closing: `<Collapsible>` and `<Accordion>` animate their own (rung 1). A one-off goes in a `<Bespoke reason="…">` zone.',
+            'Unexpected `in:slide` on <section>. It is a height change: `<Collapsible>`, `<Accordion>` and `<AutoHeight>` animate their own (rung 1). A one-off goes in a `<Bespoke reason="…">` zone.',
         },
         { messageId: 'motionDirective' },
       ],

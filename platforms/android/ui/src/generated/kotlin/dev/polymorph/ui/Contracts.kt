@@ -701,6 +701,33 @@ fun interface PMAuthPageRendering {
     fun Render(props: PMAuthPageProps)
 }
 
+// AutoHeight
+
+/**
+ * AutoHeight's props (`design/components/auto-height.md`): A wrapper that eases to its content's
+ * new height when `when` changes.
+ */
+data class PMAutoHeightProps(
+    /**
+     * The reason a change of the content's height eases: the step, the error, the load state.
+     * Compared with the value before with `Object.is`; the height moves only after an update in
+     * which it changed. An object made anew on each render is a change on each update, so pass a
+     * text, a number or a value kept between renders.
+     */
+    val `when`: PMJSONValue,
+    /** The content, laid out at its final size at once and interactive throughout. */
+    val children: PMContent? = null,
+)
+
+/**
+ * Draws AutoHeight from its props. The member's file declares `PMAutoHeight`, an object that
+ * implements it.
+ */
+fun interface PMAutoHeightRendering {
+    @Composable
+    fun Render(props: PMAutoHeightProps)
+}
+
 // Avatar
 
 /** `Avatar.status`. */

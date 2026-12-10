@@ -170,7 +170,7 @@ export const GROUPS: Record<Tier, readonly MemberGroup[]> = {
       members: ['Avatar', 'Image', 'AudioPlayer', 'VideoPlayer', 'QRCode', 'CommentThread'],
     },
   ],
-  layout: [{ title: null, members: ['Stack', 'Inline', 'Grid', 'SplitPane'] }],
+  layout: [{ title: null, members: ['Stack', 'Inline', 'Grid', 'SplitPane', 'AutoHeight'] }],
   charts: [
     {
       title: null,

@@ -14,6 +14,7 @@ extension PMCatalogue {
     PMCatalogueEntry(name: "AttachmentChip", status: .native),
     PMCatalogueEntry(name: "AudioPlayer", status: .native),
     PMCatalogueEntry(name: "AuthPage", status: .native),
+    PMCatalogueEntry(name: "AutoHeight", status: .native),
     PMCatalogueEntry(name: "Avatar", status: .native),
     PMCatalogueEntry(name: "AvatarButton", status: .native),
     PMCatalogueEntry(name: "Badge", status: .native),

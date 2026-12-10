@@ -259,8 +259,12 @@ const card = renderSystemCard(registry)
  * `CalendarDate` installs `@internationalized/date` itself, because the member's types name that
  * package's class, and a second copy of the package declares a second class, which a DatePicker's
  * types refuse.
+ *
+ * It also includes AutoHeight's line (99 characters). A model not told of it writes a height
+ * transition, which the motion rules refuse, or leaves a form section to jump when an error or a
+ * step changes its height.
  */
-const BUDGET_CHARS = 45_384
+const BUDGET_CHARS = 45_480
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the

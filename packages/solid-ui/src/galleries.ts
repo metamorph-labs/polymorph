@@ -11,6 +11,7 @@ import { states as stackStates } from './layout/stack.states'
 import { states as inlineStates } from './layout/inline.states'
 import { states as gridStates } from './layout/grid.states'
 import { states as splitPaneStates } from './layout/split-pane.states'
+import { states as autoHeightStates } from './layout/auto-height.states'
 import { states as headingStates } from './structure/heading.states'
 import { states as textStates } from './structure/text.states'
 import { states as codeStates } from './structure/code.states'
@@ -164,7 +165,6 @@ import { states as authPageStates } from './archetypes/auth-page.states'
 import { states as masterDetailPageStates } from './archetypes/master-detail-page.states'
 import { states as searchPageStates } from './archetypes/search-page.states'
 import { states as conversationPageStates } from './archetypes/conversation-page.states'
-import { states as autoHeightStates } from './layout/auto-height.states'
 
 export const GALLERIES: readonly ComponentStates[] = [
   iconStates,
@@ -172,6 +172,7 @@ export const GALLERIES: readonly ComponentStates[] = [
   inlineStates,
   gridStates,
   splitPaneStates,
+  autoHeightStates,
   headingStates,
   textStates,
   codeStates,
@@ -325,5 +326,4 @@ export const GALLERIES: readonly ComponentStates[] = [
   masterDetailPageStates,
   searchPageStates,
   conversationPageStates,
-  autoHeightStates,
 ]

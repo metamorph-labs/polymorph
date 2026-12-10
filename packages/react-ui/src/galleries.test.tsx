@@ -39,6 +39,7 @@ describe('gallery registry', () => {
       'Inline',
       'Grid',
       'SplitPane',
+      'AutoHeight',
       // the text tier
       'Heading',
       'Text',
@@ -238,7 +239,6 @@ describe('gallery registry', () => {
       'MasterDetailPage',
       'SearchPage',
       'ConversationPage',
-      'AutoHeight',
     ])
   })
 
@@ -253,6 +253,7 @@ describe('gallery registry', () => {
       'inline',
       'grid',
       'split-pane',
+      'auto-height',
       'heading',
       'text',
       'code',
@@ -407,7 +408,6 @@ describe('gallery registry', () => {
       'master-detail-page',
       'search-page',
       'conversation-page',
-      'auto-height',
     ])
   })
 

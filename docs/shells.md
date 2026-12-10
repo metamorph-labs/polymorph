@@ -380,7 +380,8 @@ focus returns to it), `followHighlight`, `returnFocus` and `roveRadio` (the focu
 machine leaves to its renderer), `revealInline` (the scroll that brings the current tab inside a
 Tabs strip wider than its container, and scrolls nothing else), `slideIndicator` (the travel of
 SegmentedControl's chip from the segment it marked to the one it marks now), `followPlace` (the
-spring of Switch's thumb and the Tabs rule to each new place), `watchSections` and
+spring of Switch's thumb and the Tabs rule to each new place), `followHeight` (AutoHeight's ease
+to its new natural height after its `when` changes), `watchSections` and
 `jumpToSection` (the section of a page a TableOfContents marks, and its links' clicks),
 `devWarning` (a development
 warning for a law a type cannot express, as React's `useDevWarning`), `agentMember`, `agentFill`

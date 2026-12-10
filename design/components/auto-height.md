@@ -24,11 +24,16 @@ in, or a list that grows as rows arrive, changes height with `when` unchanged an
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `when` | `string \| number \| boolean \| object \| null` | — (required) | the reason a height change eases. Compared with the value before with `Object.is`: the height moves only after an update in which it changed. An object made anew on each render is a change on each update, so pass a text, a number or a value kept between renders |
+| `when` | `unknown` | — (required) | the reason a height change eases. Compared with the value before with `Object.is`: the height moves only after an update in which it changed. An object made anew on each render is a change on each update, so pass a text, a number or a value kept between renders |
 | `children` | vocabulary content | — | laid out at its final size at once, and interactive throughout |
 
 No `duration`, no `easing`, no `disabled`: the binding decides the timing, and the temperament
 and reduced motion decide whether it moves. A product that wants no motion passes no AutoHeight.
+
+On a page written in HTML, `<poly-auto-height>` reads its `when` attribute as JSON, as every
+element reads a prop of any value: `when="2"`, `when='"invalid"'`. A script sets the `when`
+property to any value. On iOS and Android, where AutoHeight is not drawn yet, its contract holds
+`when` as a JSON value.
 
 Attributes: `data-member="auto-height"` and no state attribute. While the height moves the
 engine writes `overflow: clip` on the root and runs a height animation on it; at rest the root

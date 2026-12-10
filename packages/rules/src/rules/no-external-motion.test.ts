@@ -119,7 +119,7 @@ export const A = () => <motion.section animate={{ height: open ? 'auto' : 0 }} /
         {
           message:
             'Unexpected motion library `motion/react`. `motion.section` animating its height is ' +
-            'a section opening and closing: `<Collapsible>` and `<Accordion>` animate their own ' +
+            'a height change: `<Collapsible>`, `<Accordion>` and `<AutoHeight>` animate their own ' +
             '(rung 1).',
         },
       ],

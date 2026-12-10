@@ -175,6 +175,8 @@ export const GALLERIES: readonly ComponentStates[] = [
   grid,
   // the workbench layout, beside the layout primitives it divides space between
   splitPane,
+  // a wrapper that eases its height, after the layout primitives it sits among
+  autoHeight,
   heading,
   text,
   code,
@@ -412,7 +414,6 @@ export const GALLERIES: readonly ComponentStates[] = [
   masterDetailPage,
   searchPage,
   conversationPage,
-  autoHeight,
 ]
 
 export { FixtureBox } from './conventions/FixtureBox'

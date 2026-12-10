@@ -6,9 +6,9 @@ import { followHeight, memberAttr } from '@polymorph/react'
 import styles from '@polymorph/recipes/layout/auto-height.module.css'
 
 /**
- * A wrapper that eases from its old height to its new one when its content changes for a reason
- * the product names in `when` (`design/components/auto-height.md`). An error message appearing in
- * a form section, a step adding fields, a loading state replaced by content.
+ * A wrapper that eases to its content's new height when `when` changes
+ * (`design/components/auto-height.md`). `when` is the reason the product names: an error message
+ * appearing in a form section, a step adding fields, a loading state replaced by content.
  *
  * It is not Collapsible, which opens and closes one region from zero behind a trigger a person
  * presses. AutoHeight has no trigger and never reaches zero on its own: it moves between two
@@ -28,7 +28,7 @@ export interface AutoHeightProps {
    * which it changed. An object made anew on each render is a change on each update, so pass a
    * text, a number or a value kept between renders.
    */
-  when: string | number | boolean | object | null
+  when: unknown
   /** The content, laid out at its final size at once and interactive throughout. */
   children?: ReactNode
 }

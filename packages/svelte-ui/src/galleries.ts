@@ -11,6 +11,7 @@ import { states as stackStates } from './layout/stack.states.svelte'
 import { states as inlineStates } from './layout/inline.states.svelte'
 import { states as gridStates } from './layout/grid.states.svelte'
 import { states as splitPaneStates } from './layout/split-pane.states.svelte'
+import { states as autoHeightStates } from './layout/auto-height.states.svelte'
 import { states as headingStates } from './structure/heading.states.svelte'
 import { states as textStates } from './structure/text.states.svelte'
 import { states as codeStates } from './structure/code.states.svelte'
@@ -164,7 +165,6 @@ import { states as authPageStates } from './archetypes/auth-page.states.svelte'
 import { states as masterDetailPageStates } from './archetypes/master-detail-page.states.svelte'
 import { states as searchPageStates } from './archetypes/search-page.states.svelte'
 import { states as conversationPageStates } from './archetypes/conversation-page.states.svelte'
-import { states as autoHeightStates } from './layout/auto-height.states.svelte'
 
 export const GALLERIES: readonly ComponentStates[] = [
   iconStates,
@@ -172,6 +172,7 @@ export const GALLERIES: readonly ComponentStates[] = [
   inlineStates,
   gridStates,
   splitPaneStates,
+  autoHeightStates,
   headingStates,
   textStates,
   codeStates,
@@ -325,5 +326,4 @@ export const GALLERIES: readonly ComponentStates[] = [
   masterDetailPageStates,
   searchPageStates,
   conversationPageStates,
-  autoHeightStates,
 ]
