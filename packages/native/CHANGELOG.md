@@ -1,5 +1,12 @@
 # @polymorph/native
 
+## 1.0.23
+
+### Patch Changes
+
+- @polymorph/registry@1.0.23
+- @polymorph/theme@1.0.23
+
 ## 1.0.22
 
 ### Patch Changes

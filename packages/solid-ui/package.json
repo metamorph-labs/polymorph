@@ -1,6 +1,6 @@
 {
   "name": "@polymorph/solid-ui",
-  "version": "1.0.22",
+  "version": "1.0.23",
   "description": "The Polymorph design system's components for Solid, the vocabulary: every member as a component generated from its framework-neutral description, styled by its token-only recipe from @polymorph/recipes.",
   "keywords": [
     "polymorph",

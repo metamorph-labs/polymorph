@@ -1,5 +1,13 @@
 # @polymorph/tools
 
+## 1.0.23
+
+### Patch Changes
+
+- 4d44413: `validate` and `polymorph validate` return `polymorph/bespoke-motion-tokens` as a warning with the
+  motion token it names, and the `polymorph-rules` skill says that a zone's transition reads the
+  motion tokens.
+
 ## 1.0.22
 
 ### Patch Changes

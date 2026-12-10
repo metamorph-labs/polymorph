@@ -5,7 +5,7 @@ members' props. A container is such a file around a component `emit` wrote from 
 examples are React, then what differs elsewhere. Read every member you use first:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.22 component DataTable --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.23 component DataTable --framework <framework>
 ```
 
 ## 1. Import the members
@@ -27,7 +27,7 @@ npx -y @metamorph-labs/polymorph@1.0.22 component DataTable --framework <framewo
 - A member the project has not vendored is added, never written by hand:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.22 add tabs --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.23 add tabs --framework <framework>
 ```
 
 ## 2. A screen in React
@@ -163,7 +163,7 @@ export class InvoicesPage {
   or `<p>`.
 - The red rules do not read HTML: `validate` and `check` leave a page unread. Write no `class`
   or `style` on an element and no raw `<button>` or `<input>`. Read each element against
-  `npx -y @metamorph-labs/polymorph@1.0.22 card --framework elements`, then serve the page and read the console, where an element
+  `npx -y @metamorph-labs/polymorph@1.0.23 card --framework elements`, then serve the page and read the console, where an element
   reports each attribute it could not read.
 
 ## 5. The container of an emitted spec
