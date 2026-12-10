@@ -110,8 +110,8 @@ describe('polymorph init writes an app', () => {
       'vite.config.ts',
       'src/theme/plain.json',
       'src/theme/neutral.json',
-      'polymorph.eslint.js',
-      'polymorph.stylelint.js',
+      'polymorph.eslint.mjs',
+      'polymorph.stylelint.mjs',
       'eslint.config.js',
       'stylelint.config.js',
       'AGENTS.md',
@@ -178,7 +178,7 @@ describe('polymorph init writes an app', () => {
   it('writes the theme’s values into both lint fragments', () => {
     // The Vite plugin compiles the theme after these are written, so the
     // values are the registry's for the same system and palette.
-    for (const config of ['polymorph.eslint.js', 'polymorph.stylelint.js']) {
+    for (const config of ['polymorph.eslint.mjs', 'polymorph.stylelint.mjs']) {
       const fragment = read(app, config)
       expect(fragment, config).not.toContain('const VALUES = {}\n')
       expect(fragment, config).toContain("    '--pm-space-4': '12px',")
@@ -290,7 +290,7 @@ describe('the starter `--template app` writes', () => {
       'src/App.test.tsx',
       'vitest.config.ts',
       'eslint.config.js',
-      'polymorph.eslint.js',
+      'polymorph.eslint.mjs',
     ]) {
       expect(existsSync(resolve(starter, file)), file).toBe(true)
       expect(starterOutput, file).toContain(` ${file}`)

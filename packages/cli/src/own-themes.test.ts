@@ -91,7 +91,7 @@ describe('the project’s own system and palette', () => {
     const values = tokenValuesIn(sheet)
     const accent = values.color?.['--pm-accent-bg']
     expect(accent).toBeDefined()
-    expect(read(root, 'polymorph.eslint.js')).toContain(`'--pm-accent-bg': '${accent}'`)
+    expect(read(root, 'polymorph.eslint.mjs')).toContain(`'--pm-accent-bg': '${accent}'`)
     const plain = registry.theme.systems.find((system) => system.name === 'plain')
     expect(accent).not.toBe(plain?.tokenValues.color?.['--pm-accent-bg'])
   })

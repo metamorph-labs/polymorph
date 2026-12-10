@@ -49,7 +49,7 @@ const ROOT = resolve(import.meta.dirname, '../../..')
 
 /** Where a fragment evaluated here reads its moved list from: a directory with no polymorph.json. */
 const NO_PROJECT = pathToFileURL(
-  resolve(import.meta.dirname, 'no-project/polymorph.eslint.js'),
+  resolve(import.meta.dirname, 'no-project/polymorph.eslint.mjs'),
 ).href
 const registry: Registry = buildRegistry(ROOT)
 /** The checkout's programs, as its bin names them. */
@@ -258,7 +258,7 @@ describe.each(FRAMEWORKS)('polymorph init --framework %s', (framework) => {
   })
 
   it('writes the framework’s ESLint fragment, system card and agent notes', () => {
-    expect(written(plan, 'polymorph.eslint.js')).toBe(
+    expect(written(plan, 'polymorph.eslint.mjs')).toBe(
       installedEslintFragment(plan.system.tokenValues, { framework }),
     )
     expect(written(plan, 'polymorph/system-card.md')).toBe(
@@ -317,7 +317,7 @@ describe.each(FRAMEWORKS)('polymorph init --framework %s', (framework) => {
       ).toEqual([])
     }
 
-    const config = fragmentConfig(written(plan, 'polymorph.eslint.js'))
+    const config = fragmentConfig(written(plan, 'polymorph.eslint.mjs'))
     expect(
       lint(config, {
         [app.app.path]: container,
@@ -328,7 +328,7 @@ describe.each(FRAMEWORKS)('polymorph init --framework %s', (framework) => {
   })
 
   it('writes a fragment whose rules read the framework’s code', () => {
-    const config = fragmentConfig(written(plan, 'polymorph.eslint.js'))
+    const config = fragmentConfig(written(plan, 'polymorph.eslint.mjs'))
     const [path, broken] =
       framework === 'svelte'
         ? [
@@ -436,7 +436,7 @@ describe.each(FRAMEWORKS)('polymorph init --framework %s --template app', (frame
   })
 
   it('writes files that lint clean under the fragment', () => {
-    const config = fragmentConfig(written(plan, 'polymorph.eslint.js'))
+    const config = fragmentConfig(written(plan, 'polymorph.eslint.mjs'))
     expect(lint(config, files)).toEqual(
       Object.fromEntries(Object.keys(files).map((path) => [path, []])),
     )
@@ -542,7 +542,7 @@ describe.each(FRAMEWORKS)('polymorph add --framework %s', (framework) => {
     expect(tabs).not.toContain('@polymorph/recipes')
 
     expect(readManifest(app)?.framework).toBe(framework)
-    const fragment = readFileSync(resolve(app, 'polymorph.eslint.js'), 'utf8')
+    const fragment = readFileSync(resolve(app, 'polymorph.eslint.mjs'), 'utf8')
     expect(fragment.replace(/const VALUES = [\s\S]*?\n\n/, '')).toBe(
       eslintFragment('src/polymorph', {}, { framework }).replace(/const VALUES = [\s\S]*?\n\n/, ''),
     )

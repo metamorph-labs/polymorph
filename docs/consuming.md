@@ -69,7 +69,7 @@ writes:
 | `.npmrc` | only with `--registry github`, the default from a checkout: the two lines from [Registry access](#1-registry-access). It names `NODE_AUTH_TOKEN` and never holds a token |
 | `index.html`, `tsconfig.json`, `vite.config.ts`, `src/main.tsx`, `src/vite-env.d.ts` | a Vite React app with the theme plugin, as in [A theme](#4-a-theme) |
 | `src/theme/<system>.json`, `src/theme/<palette>.json` | a catalogue system (`plain` unless `--system` names another) and the palette it declares |
-| `polymorph.eslint.js`, `polymorph.stylelint.js`, `eslint.config.js`, `stylelint.config.js` | the red rules, as in [The red rules](#6-the-red-rules) |
+| `polymorph.eslint.mjs`, `polymorph.stylelint.mjs`, `eslint.config.js`, `stylelint.config.js` | the red rules, as in [The red rules](#6-the-red-rules) |
 | `.mcp.json` | the MCP server ([tooling.md](tooling.md)), run against the app. From the published tools it is `npx -y @metamorph-labs/polymorph@^<version> mcp`, which runs the copy the app installed and works on any machine. From a checkout it is the checkout's bin by an absolute path that belongs to that machine: change it on each machine, or add `.mcp.json` to `.gitignore` |
 | `AGENTS.md`, `CLAUDE.md`, `.claude/skills/`, `.agents/skills/`, `.cursor/mcp.json`, `.codex/config.toml`, `polymorph/system-card.md`, `polymorph/agents.json` | the files a coding agent reads, as `polymorph agents` writes them ([harnesses.md](harnesses.md)): a short block in `AGENTS.md` (the card is the contract, what application code may not contain, the ladder, the commands for the card, `validate` and `render`), the skills, the server for Cursor and Codex as well, the system card, and the record of what was written |
 | `src/screens/welcome.json`, `src/screens/Welcome.tsx`, `src/App.tsx` | a first screen as a spec, the TSX emitted from it, and the container that renders it |
@@ -557,7 +557,7 @@ export default {
 }
 ```
 
-`polymorph init` writes this half as `polymorph.stylelint.js`, with `no-ghost-tokens` and the list
+`polymorph init` writes this half as `polymorph.stylelint.mjs`, with `no-ghost-tokens` and the list
 of tokens your theme emits. [rules.md](rules.md) lists every rule, what it forbids, and the
 exception ladder that answers it.
 
@@ -954,16 +954,18 @@ click on it loads a new document. The App Router's own route announcer also says
 title on a page change, besides AppShell's move of focus to the page
 ([app-shell.md](../design/archetypes/app-shell.md#a11y)).
 
-**The red rules.** `polymorph add` links `polymorph.eslint.js` into the flat config the
+**The red rules.** `polymorph add` links `polymorph.eslint.mjs` into the flat config the
 application has (`eslint.config.mjs` from `create-next-app`, or `eslint.config.js`), and its
 application block reads every `.ts` and `.tsx` file, `app/` included. Keep Next.js's output out
 of it:
 
 ```js
-// eslint.config.js
-import polymorph from './polymorph.eslint.js'
+// eslint.config.mjs
+import polymorph from './polymorph.eslint.mjs'
 
-export default [...polymorph, { ignores: ['.next/', 'next-env.d.ts'] }]
+const config = [...polymorph, { ignores: ['.next/', 'next-env.d.ts'] }]
+
+export default config
 ```
 
 ## A Vue app
@@ -1767,7 +1769,7 @@ node ../polymorph/packages/cli/bin/polymorph.js add button dialog theme:pastel
 ```
 
 It writes the members' source under `src/polymorph/` (`--dir` to change), a shared
-`base.css`, `polymorph.eslint.js` and `polymorph.stylelint.js` config fragments to spread into
+`base.css`, `polymorph.eslint.mjs` and `polymorph.stylelint.mjs` config fragments to spread into
 your own configs (with the token list and the theme's [values](#6-the-red-rules) the rules check
 against), and `polymorph.json`, the manifest that records what was installed and the hash of
 every file. It adds the packages it needs to your `package.json`: `@polymorph/engine`

@@ -841,7 +841,7 @@ describe('the always-loaded text', () => {
       ...script,
       'pnpm-lock.yaml': '',
       'eslint.config.js':
-        "import polymorph from './polymorph.eslint.js'\nexport default [...polymorph]\n",
+        "import polymorph from './polymorph.eslint.mjs'\nexport default [...polymorph]\n",
     })
     expect(projectLint(fragment, 'npm')).toEqual({ command: 'pnpm lint', redRules: true })
     const plugin = project({

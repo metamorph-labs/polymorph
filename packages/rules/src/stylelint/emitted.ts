@@ -40,7 +40,7 @@ export type { TokenValues }
  * `design/systems/` and `design/palettes/`, so they run here and in the
  * installer's tests. A consumer has no such directory: `polymorph add` writes
  * the token list and the values into the lint fragments it generates
- * (`polymorph.eslint.js`, `polymorph.stylelint.js`). A root without the
+ * (`polymorph.eslint.mjs`, `polymorph.stylelint.mjs`). A root without the
  * directories gets an error that names the missing one.
  *
  * **The list comes from what the emitter writes**, not from the role constants

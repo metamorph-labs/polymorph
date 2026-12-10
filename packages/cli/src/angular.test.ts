@@ -57,7 +57,7 @@ const ROOT = resolve(import.meta.dirname, '../../..')
 
 /** Where a fragment evaluated here reads its moved list from: a directory with no polymorph.json. */
 const NO_PROJECT = pathToFileURL(
-  resolve(import.meta.dirname, 'no-project/polymorph.eslint.js'),
+  resolve(import.meta.dirname, 'no-project/polymorph.eslint.mjs'),
 ).href
 const VOCABULARY = resolve(ROOT, 'packages/angular-ui')
 const registry: Registry = buildRegistry(ROOT)
@@ -272,7 +272,7 @@ describe('polymorph init --framework angular', () => {
   })
 
   it('writes the Angular ESLint fragment, system card and agent notes', () => {
-    expect(written(plan, 'polymorph.eslint.js')).toBe(
+    expect(written(plan, 'polymorph.eslint.mjs')).toBe(
       installedEslintFragment(plan.system.tokenValues, { framework: 'angular' }),
     )
     expect(written(plan, 'polymorph/system-card.md')).toBe(
@@ -324,7 +324,7 @@ describe('polymorph init --framework angular', () => {
     }
     expect(angularErrors(files)).toEqual([])
 
-    const config = fragmentConfig(written(plan, 'polymorph.eslint.js'))
+    const config = fragmentConfig(written(plan, 'polymorph.eslint.mjs'))
     expect(
       lint(config, {
         'src/app.ts': files['src/app.ts'],
@@ -335,7 +335,7 @@ describe('polymorph init --framework angular', () => {
   }, 120_000)
 
   it('writes a fragment whose rules read a component’s template, inline or in its own file', () => {
-    const config = fragmentConfig(written(plan, 'polymorph.eslint.js'))
+    const config = fragmentConfig(written(plan, 'polymorph.eslint.mjs'))
     const component = [
       "import { Component } from '@angular/core'",
       `import { Button } from '${FRAMEWORK_VOCABULARY.angular}'`,
@@ -452,7 +452,7 @@ describe('polymorph init --framework angular --template app', () => {
   }, 120_000)
 
   it('writes files that lint clean under the fragment', () => {
-    const config = fragmentConfig(written(plan, 'polymorph.eslint.js'))
+    const config = fragmentConfig(written(plan, 'polymorph.eslint.mjs'))
     expect(lint(config, files)).toEqual(
       Object.fromEntries(Object.keys(files).map((path) => [path, []])),
     )
@@ -558,7 +558,7 @@ describe('polymorph add --framework angular', () => {
     expect(tabs).not.toContain('@polymorph/recipes')
 
     expect(readManifest(app)?.framework).toBe('angular')
-    const fragment = readFileSync(resolve(app, 'polymorph.eslint.js'), 'utf8')
+    const fragment = readFileSync(resolve(app, 'polymorph.eslint.mjs'), 'utf8')
     expect(fragment.replace(/const VALUES = [\s\S]*?\n\n/, '')).toBe(
       eslintFragment('src/polymorph', {}, { framework: 'angular' }).replace(
         /const VALUES = [\s\S]*?\n\n/,

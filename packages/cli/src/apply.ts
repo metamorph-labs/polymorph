@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 
 import type { Registry } from '@polymorph/registry'
@@ -30,6 +30,7 @@ import {
   ESLINT_FRAGMENT,
   importThemes,
   injectPrepaint,
+  LEGACY_FRAGMENTS,
   linkEslintConfig,
   linkStylelintConfig,
   STYLELINT_FRAGMENT,
@@ -89,7 +90,8 @@ const ENTRY_CANDIDATES = ['src/main.tsx', 'src/main.ts', 'src/index.tsx', 'src/i
  * application has, in the order ESLint looks for them. `create-next-app`
  * writes `eslint.config.mjs`, and an `eslint.config.js` written beside it
  * would be the one ESLint reads. An application with none gets
- * `eslint.config.js`.
+ * `eslint.config.mjs`, which Node reads as a module whatever the application's
+ * `package.json` says, as it reads the fragments.
  */
 const ESLINT_CONFIGS = [
   'eslint.config.js',
@@ -97,6 +99,9 @@ const ESLINT_CONFIGS = [
   'eslint.config.ts',
   'eslint.config.mts',
 ]
+
+/** The Stylelint configs `add` links the rules into, as above. One with none gets `.mjs`. */
+const STYLELINT_CONFIGS = ['stylelint.config.js', 'stylelint.config.mjs']
 
 export function applyPlan(
   root: string,
@@ -316,11 +321,30 @@ export function applyPlan(
   if (plan.files.length > 0 || hasTheme(plan)) {
     const eslintConfig = ESLINT_CONFIGS.find((file) => existsSync(resolve(root, file)))
     edit(
-      eslintConfig ?? 'eslint.config.js',
+      eslintConfig ?? 'eslint.config.mjs',
       (text) => linkEslintConfig(text, eslintConfig),
       freshEslintConfig(),
     )
-    edit('stylelint.config.js', linkStylelintConfig, freshStylelintConfig())
+    const stylelintConfig =
+      STYLELINT_CONFIGS.find((file) => existsSync(resolve(root, file))) ?? 'stylelint.config.mjs'
+    edit(
+      stylelintConfig,
+      (text) => linkStylelintConfig(text, stylelintConfig),
+      freshStylelintConfig(),
+    )
+
+    // A fragment an earlier release wrote under its `.js` name is linked by
+    // nothing now. It is deleted where it is as installed, and kept and
+    // reported where the application has edited it.
+    for (const [legacy, current] of Object.entries(LEGACY_FRAGMENTS)) {
+      const known = manifest.files[legacy]
+      if (known === undefined) continue
+      delete manifest.files[legacy]
+      const full = resolve(root, legacy)
+      if (!existsSync(full)) continue
+      if (digest(readFileSync(full)) === known.hash) rmSync(full)
+      else notes.push(`${legacy} is edited — kept; the rules are in ${current} now`)
+    }
   }
 
   if (systems.length > 0 || palettes.length > 0) {
@@ -530,16 +554,20 @@ function importSpecifier(from: string, to: string): string {
 export function freshEslintConfig(): string {
   return `import polymorph from './${ESLINT_FRAGMENT}'
 
-export default [
+const config = [
   ...polymorph,
 ]
+
+export default config
 `
 }
 
 /** The Stylelint config an install creates when the consumer has none, as above. */
 export function freshStylelintConfig(): string {
-  return `export default {
+  return `const config = {
   extends: ['./${STYLELINT_FRAGMENT}'],
 }
+
+export default config
 `
 }

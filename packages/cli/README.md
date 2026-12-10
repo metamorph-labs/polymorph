@@ -79,7 +79,7 @@ a refusal, and 2 when the command line cannot be read. It refuses a flag it does
 
 `add` writes `polymorph.json` first. It lists every path the install will write and the hash of
 its contents, so `diff` and `update` can tell your edit from an upstream change. `add` then copies
-the files, generates `polymorph.eslint.js` and `polymorph.stylelint.js`, and patches your
+the files, generates `polymorph.eslint.mjs` and `polymorph.stylelint.mjs`, and patches your
 `package.json` (`@polymorph/rules` into `devDependencies`) and lint configs to use them. A theme
 install also compiles every installed pairing to CSS (`<dir>/themes/theme.css`, and one sheet per
 other pairing under `<dir>/themes/pairings/`).

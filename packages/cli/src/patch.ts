@@ -120,8 +120,36 @@ export function injectPrepaint(html: string, script: string): string {
 /* The lint configs                                                           */
 /* -------------------------------------------------------------------------- */
 
-export const ESLINT_FRAGMENT = 'polymorph.eslint.js'
-export const STYLELINT_FRAGMENT = 'polymorph.stylelint.js'
+/**
+ * The generated fragments are `.mjs`, because Node reads that extension as a
+ * module without looking for a `"type"` in the app's `package.json`. A `.js`
+ * fragment in an app with no `"type"`, such as a Next.js app, makes Node print
+ * MODULE_TYPELESS_PACKAGE_JSON on every lint.
+ */
+export const ESLINT_FRAGMENT = 'polymorph.eslint.mjs'
+export const STYLELINT_FRAGMENT = 'polymorph.stylelint.mjs'
+
+/**
+ * The names earlier releases wrote the fragments under, each with its current
+ * name. An install relinks a config that names one and deletes the file where
+ * it is as installed (`applyPlan`).
+ */
+export const LEGACY_FRAGMENTS: Readonly<Record<string, string>> = {
+  'polymorph.eslint.js': ESLINT_FRAGMENT,
+  'polymorph.stylelint.js': STYLELINT_FRAGMENT,
+}
+
+/** A config's quoted `./polymorph.eslint.js` or `./polymorph.stylelint.js`, renamed to `.mjs`. */
+function relinkLegacy(source: string): string {
+  let text = source
+  for (const [legacy, current] of Object.entries(LEGACY_FRAGMENTS)) {
+    text = text.replace(
+      new RegExp(`(['"][^'"\\n]*)${legacy.replaceAll('.', '\\.')}(['"])`, 'g'),
+      `$1${current}$2`,
+    )
+  }
+  return text
+}
 
 /**
  * The name the generated array is imported under: `polymorph`, unless the
@@ -159,7 +187,8 @@ const eslintSpread = (name: string) => `...${name},`
  * Throwing is correct here, because the failure to avoid is an installer that
  * reports success when the rules were not installed.
  */
-export function linkEslintConfig(source: string, file = 'eslint.config.js'): string {
+export function linkEslintConfig(input: string, file = 'eslint.config.js'): string {
+  const source = relinkLegacy(input)
   if (names(source, ESLINT_FRAGMENT)) return source
 
   const marker = /export\s+default\s+/.exec(source)
@@ -187,7 +216,8 @@ const STYLELINT_EXTEND = `'./${STYLELINT_FRAGMENT}'`
  * makes this the narrower and safer of the two patches: one string added to one
  * list, or a new list that contains it.
  */
-export function linkStylelintConfig(source: string): string {
+export function linkStylelintConfig(input: string, file = 'stylelint.config.js'): string {
+  const source = relinkLegacy(input)
   if (names(source, STYLELINT_FRAGMENT)) return source
 
   const list = /extends\s*:\s*\[/.exec(source)
@@ -208,7 +238,7 @@ export function linkStylelintConfig(source: string): string {
   }
 
   throw new PatchError(
-    'stylelint.config.js',
+    file,
     `Add the generated config to your \`extends\`:\n\n  extends: [${STYLELINT_EXTEND}],`,
   )
 }

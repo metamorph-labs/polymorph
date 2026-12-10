@@ -45,7 +45,7 @@ the root. On the packages route there is no ${file}: create one that holds only 
 
 - Files every screen shares (the router, the entry, the old shell, the old global stylesheet)
   stay out of the list until they move.
-- \`polymorph.eslint.js\` and \`polymorph.stylelint.js\` read the list each time the lint runs, so a
+- \`polymorph.eslint.mjs\` and \`polymorph.stylelint.mjs\` read the list each time the lint runs, so a
   change to it needs no command. \`check\` reads it too, and says how many files it left out.
 
 ${commands(run, 'check src', 'check src/views/Settings.vue src/settings')}

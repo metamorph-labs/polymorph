@@ -1,0 +1,15 @@
+---
+'@polymorph/tools': patch
+'@polymorph/cli': patch
+'@polymorph/mcp': patch
+---
+
+The lint fragments `add` and `init` write are `polymorph.eslint.mjs` and
+`polymorph.stylelint.mjs`, and each names its default export. In an app whose `package.json` sets
+no `"type"`, such as a Next.js app, Node no longer prints MODULE_TYPELESS_PACKAGE_JSON on every
+lint, and `eslint-config-next` no longer warns `import/no-anonymous-default-export` on them. An
+app with no ESLint or Stylelint config gets `eslint.config.mjs` and `stylelint.config.mjs`. `add`
+and `update` relink a config that imports `./polymorph.eslint.js` or extends
+`./polymorph.stylelint.js` to the `.mjs` file and delete the `.js` fragment where it is as
+installed; one the app has edited is kept and reported. An app that copied the fragments by hand
+copies the `.mjs` files and changes the two names in its configs.

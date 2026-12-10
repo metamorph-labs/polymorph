@@ -610,7 +610,7 @@ describe('install', () => {
     // manifest records what was written, and the rules are installed.
     expect(readManifest(context.project)?.components).toEqual([...plan.requested].sort())
     expect(answer.extended).toEqual(
-      expect.arrayContaining(['package.json', 'eslint.config.js', 'stylelint.config.js']),
+      expect.arrayContaining(['package.json', 'eslint.config.mjs', 'stylelint.config.mjs']),
     )
     const manifest = JSON.parse(read(context, 'package.json')) as {
       dependencies: Record<string, string>
@@ -702,7 +702,7 @@ describe('install', () => {
     writeFileSync(resolve(context.project, 'eslint.config.js'), 'export default []\n')
     const finished = install(context, { items: ['button'] })
     expect(finished.extended).toContain('eslint.config.js')
-    expect(read(context, 'eslint.config.js')).toContain('polymorph.eslint.js')
+    expect(read(context, 'eslint.config.js')).toContain('polymorph.eslint.mjs')
   })
 
   it('refuses to vendor the vocabulary into a checkout of itself', () => {

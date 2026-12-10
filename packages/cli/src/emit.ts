@@ -12,6 +12,7 @@ import {
 
 import type { Framework } from '@polymorph/registry'
 
+import { ESLINT_FRAGMENT, STYLELINT_FRAGMENT } from './patch'
 import {
   DEFAULT_SYSTEM,
   installOrder,
@@ -33,7 +34,7 @@ import {
  *    systems. The install inlines it in `index.html`; an application with no
  *    `index.html` (a Next.js root layout) imports it. Without it a system that
  *    opens dark paints light first.
- *  - `polymorph.eslint.js` / `polymorph.stylelint.js`. Without them the red
+ *  - `polymorph.eslint.mjs` / `polymorph.stylelint.mjs`. Without them the red
  *    rules run only in this repository. "Open code, closed usage" requires the
  *    usage to be governed in the consumer's repository.
  *
@@ -552,7 +553,7 @@ ${VALUES_DOC}
 const VALUES = ${valuesLiteral(values)}
 
 /** @type {import('eslint').Linter.Config[]} */
-export default [
+const config = [
 ${PLUGIN_BLOCK}${markupBlock}
   {
     // Application code: composition and content bindings, nothing else.
@@ -570,6 +571,8 @@ ${VALUED_RULES}
     },
   },
 ]
+
+export default config
 `
 }
 
@@ -595,7 +598,7 @@ const VALUES = ${valuesLiteral(values)}
 ${ANGULAR_RULES}
 
 /** @type {import('eslint').Linter.Config[]} */
-export default [
+const config = [
 ${PLUGIN_BLOCK}
 ${angularBlocks({ code: 'VENDORED', templates: `'${dir}/**'` })}
   {
@@ -605,6 +608,8 @@ ${angularBlocks({ code: 'VENDORED', templates: `'${dir}/**'` })}
     },
   },
 ]
+
+export default config
 `
 }
 
@@ -641,7 +646,7 @@ ${VALUES_DOC}
 const VALUES = ${valuesLiteral(values)}
 
 /** @type {import('eslint').Linter.Config[]} */
-export default [
+const config = [
 ${PLUGIN_BLOCK}
   {
     // Application code: composition and content bindings, nothing else. Its
@@ -656,6 +661,8 @@ ${VALUED_RULES}
     },
   },
 ]
+
+export default config
 `
 }
 
@@ -683,7 +690,7 @@ ${VALUES_DOC}
 const VALUES = ${valuesLiteral(values)}
 
 /** @type {import('eslint').Linter.Config[]} */
-export default [
+const config = [
 ${PLUGIN_BLOCK}
 ${VUE_BLOCK}
   {
@@ -698,6 +705,8 @@ ${VALUED_RULES}
     },
   },
 ]
+
+export default config
 `
 }
 
@@ -724,7 +733,7 @@ ${VALUES_DOC}
 const VALUES = ${valuesLiteral(values)}
 
 /** @type {import('eslint').Linter.Config[]} */
-export default [
+const config = [
 ${PLUGIN_BLOCK}
 ${SVELTE_BLOCK}
   {
@@ -739,6 +748,8 @@ ${VALUED_RULES}
     },
   },
 ]
+
+export default config
 `
 }
 
@@ -770,7 +781,7 @@ ${VALUES_DOC}
 const VALUES = ${valuesLiteral(values)}
 
 /** @type {import('eslint').Linter.Config[]} */
-export default [
+const config = [
 ${PLUGIN_BLOCK}
   {
     // Application code: composition and content bindings, nothing else. Its
@@ -786,6 +797,8 @@ ${VALUED_RULES}
     },
   },
 ]
+
+export default config
 `
 }
 
@@ -813,10 +826,12 @@ const VALUES = ${valuesLiteral(values)}
 ${ANGULAR_RULES}
 
 /** @type {import('eslint').Linter.Config[]} */
-export default [
+const config = [
 ${PLUGIN_BLOCK}
 ${angularBlocks(null)}
 ]
+
+export default config
 `
 }
 
@@ -922,7 +937,7 @@ ${VALUES_DOC}
 const VALUES = ${valuesLiteral(values)}
 
 /** @type {import('stylelint').Config} */
-export default {
+const config = {
   plugins: [...polymorph],
   // Stylelint refuses a config with no top-level \`rules\` at all, even when every
   // rule it will apply lives in an override. Yours go here.
@@ -970,6 +985,8 @@ export default {
     },
   ],
 }
+
+export default config
 `
 }
 
@@ -997,12 +1014,12 @@ export function generatedFiles(
   const files: Record<string, string> = {}
 
   if (plan.files.length > 0 || hasTheme(plan)) {
-    files['polymorph.eslint.js'] = eslintFragment(
+    files[ESLINT_FRAGMENT] = eslintFragment(
       dir,
       values,
       plan.framework === undefined ? {} : { framework: plan.framework },
     )
-    files['polymorph.stylelint.js'] = stylelintFragment(dir, tokens, values)
+    files[STYLELINT_FRAGMENT] = stylelintFragment(dir, tokens, values)
   }
   if (hasTheme(plan)) {
     files[`${dir}/themes/index.ts`] = themeModule(

@@ -43,7 +43,7 @@ const ROOT = resolve(import.meta.dirname, '../../..')
 
 /** Where a fragment evaluated here reads its moved list from: a directory with no polymorph.json. */
 const NO_PROJECT = pathToFileURL(
-  resolve(import.meta.dirname, 'no-project/polymorph.eslint.js'),
+  resolve(import.meta.dirname, 'no-project/polymorph.eslint.mjs'),
 ).href
 const registry: Registry = buildRegistry(ROOT)
 /** The checkout's programs, as its bin names them. */
@@ -182,7 +182,7 @@ describe('polymorph init --framework vue', () => {
   })
 
   it('writes the Vue ESLint fragment, the Vue system card and agent notes that say Vue', () => {
-    expect(written(plan, 'polymorph.eslint.js')).toBe(
+    expect(written(plan, 'polymorph.eslint.mjs')).toBe(
       installedEslintFragment(plan.system.tokenValues, { framework: 'vue' }),
     )
     expect(written(plan, 'polymorph/system-card.md')).toBe(
@@ -231,7 +231,7 @@ describe('polymorph init --framework vue', () => {
     expect(compileErrors(app, 'app')).toEqual([])
     expect(compileErrors(welcome.code, 'welcome')).toEqual([])
 
-    const config = fragmentConfig(written(plan, 'polymorph.eslint.js'))
+    const config = fragmentConfig(written(plan, 'polymorph.eslint.mjs'))
     expect(
       lint(config, {
         'src/App.vue': app,
@@ -242,7 +242,7 @@ describe('polymorph init --framework vue', () => {
   })
 
   it('writes a fragment whose rules read a Vue template', () => {
-    const config = fragmentConfig(written(plan, 'polymorph.eslint.js'))
+    const config = fragmentConfig(written(plan, 'polymorph.eslint.mjs'))
     const broken = `<script setup lang="ts">\nimport { Button } from '@polymorph/vue-ui'\n</script>\n\n<template>\n  <Button class="wide" label="Go" />\n  <button>Go</button>\n</template>\n\n<style>\n.a { gap: 12px; }\n</style>\n`
     expect(lint(config, { 'src/Broken.vue': broken })).toEqual({
       'src/Broken.vue': [
@@ -337,7 +337,7 @@ describe('polymorph init --framework vue --template app', () => {
   })
 
   it('writes files that lint clean under the fragment', () => {
-    const config = fragmentConfig(written(plan, 'polymorph.eslint.js'))
+    const config = fragmentConfig(written(plan, 'polymorph.eslint.mjs'))
     expect(lint(config, files)).toEqual(
       Object.fromEntries(Object.keys(files).map((path) => [path, []])),
     )
@@ -473,7 +473,7 @@ describe('polymorph add --framework vue', () => {
     expect(tabs).not.toContain('@polymorph/recipes')
 
     expect(readManifest(app)?.framework).toBe('vue')
-    const fragment = readFileSync(resolve(app, 'polymorph.eslint.js'), 'utf8')
+    const fragment = readFileSync(resolve(app, 'polymorph.eslint.mjs'), 'utf8')
     expect(fragment).toContain("import vueParser from 'vue-eslint-parser'")
     expect(fragment).toContain("const VENDORED = 'src/polymorph/**/*.{ts,tsx,vue}'")
     expect(fragment.replace(/const VALUES = [\s\S]*?\n\n/, '')).toBe(
@@ -517,7 +517,9 @@ describe('an install stays in its framework', () => {
     expect(run(cli, ['add', 'button', '--framework', 'vue']).code).toBe(0)
     expect(run(cli, ['add', 'theme:pastel']).code).toBe(0)
     expect(readManifest(app)?.framework).toBe('vue')
-    expect(readFileSync(resolve(app, 'polymorph.eslint.js'), 'utf8')).toContain('vue-eslint-parser')
+    expect(readFileSync(resolve(app, 'polymorph.eslint.mjs'), 'utf8')).toContain(
+      'vue-eslint-parser',
+    )
     expect(run(cli, ['add', 'badge']).code).toBe(0)
     expect(existsSync(resolve(app, 'src/polymorph/structure/Badge.vue'))).toBe(true)
     lines.length = 0

@@ -821,7 +821,7 @@ export function Zone() {
      * Upstream this is a repository law (`token-references.test.ts`) that walks
      * a corpus and cannot be installed elsewhere. What is installed is this
      * rule, and the install writes the token list it checks against into
-     * `polymorph.stylelint.js`.
+     * `polymorph.stylelint.mjs`.
      */
     write(
       app,
@@ -846,7 +846,7 @@ export function Zone() {
     // generated config because at lint time nothing in the consumer's repository
     // can compute it: the vendored theme data is values, and the module that
     // turns them into a sheet is TypeScript.
-    const config = read(app, 'polymorph.stylelint.js')
+    const config = read(app, 'polymorph.stylelint.mjs')
     expect(config).toContain("'--pm-accent-bg'")
     expect(config).toContain("'--pm-space-4'")
     expect(config).toContain('[RULE_NAMES.noGhostTokens]: [true, { tokens: TOKENS }]')
@@ -860,7 +860,7 @@ export function Zone() {
     // compare a raw value with to name the nearest token.
     expect(config).toContain('[RULE_NAMES.tokenValuesOnly]: [true, { values: VALUES }]')
     expect(config).toMatch(/'--pm-accent-bg': '[^']+',/)
-    expect(read(app, 'polymorph.eslint.js')).toContain("['error', { values: VALUES }]")
+    expect(read(app, 'polymorph.eslint.mjs')).toContain("['error', { values: VALUES }]")
   })
   it('allows design decisions in the vendored vocabulary', () => {
     // The other half of "open code, closed usage", which a rule applied
@@ -1014,7 +1014,7 @@ describe('after install: the vocabulary changes and the app updates', () => {
     // Generated files are outputs, rewritten on every install and update. The
     // token list the ghost rule checks against is one of them, so a list written
     // at install time does not go stale and report false failures.
-    const config = read(app, 'polymorph.stylelint.js')
+    const config = read(app, 'polymorph.stylelint.mjs')
     expect(config).toContain('[RULE_NAMES.noGhostTokens]: [true, { tokens: TOKENS }]')
     expect(config.match(/'--pm-[a-z0-9-]+'/g)?.length ?? 0).toBeGreaterThan(150)
     // And the values, read again from the recompiled sheet.

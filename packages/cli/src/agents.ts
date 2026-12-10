@@ -21,7 +21,7 @@ import {
 
 import type { Origin, Program } from './init-app'
 import { digest, readManifest } from './manifest'
-import { ESLINT_FRAGMENT } from './patch'
+import { ESLINT_FRAGMENT, LEGACY_FRAGMENTS } from './patch'
 import { escapes } from './plan'
 import { row } from './readings'
 import { SKILL_NAMES, SKILL_USES, skillFiles } from './skills'
@@ -1155,7 +1155,12 @@ const ESLINT_CONFIGS = [
  * `add` write and spread (`ESLINT_FRAGMENT`).
  */
 function eslintLoadsRedRules(root: string): boolean {
-  const names = ['@polymorph/rules', PUBLISHED_NAMES['@polymorph/rules'] ?? '', ESLINT_FRAGMENT]
+  const names = [
+    '@polymorph/rules',
+    PUBLISHED_NAMES['@polymorph/rules'] ?? '',
+    ESLINT_FRAGMENT,
+    ...Object.keys(LEGACY_FRAGMENTS),
+  ]
   return ESLINT_CONFIGS.some((file) => {
     const path = resolve(root, file)
     if (!existsSync(path)) return false
