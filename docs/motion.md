@@ -242,7 +242,7 @@ package's root, because only member internals use them.
 `animate.ts` is the only file that turns patterns into browser animation calls, besides the swap's
 run time (`packages/engine/src/conventions/swap.ts`), which calls the Web Animations API from the
 tokens alone so that a Button stays small. The engine can
-therefore be replaced by editing `packages/engine/src/motion/` and that one file, and a motion
+therefore be replaced by editing `packages/engine/src/motion/` and those two files, and a motion
 library could enter only in the motion directory.
 
 **SwiftUI and Compose** read the same values from the token package. Each pairing's theme
