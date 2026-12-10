@@ -12,10 +12,10 @@ function row(height: number): HTMLElement {
 }
 
 /**
- * AutoHeight's motion as `@polymorph/conformance/auto-height` states it for every shell. A page
- * sets `when` through the element's property and changes the content through the element, as a
- * page's script does: it sets `when` first, so the element reads the height change its slotted
- * children make a microtask later.
+ * AutoHeight's motion as `@polymorph/conformance/auto-height` states it for every shell. The test
+ * sets `when` as a page's script does, through the element's property, or through its attribute in
+ * Chromium, which gives every element a `when()` method. It then changes the content through the
+ * element, so the element reads the height change its slotted children make a microtask later.
  */
 autoHeightLaw({
   shell: 'Elements',

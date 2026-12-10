@@ -22,7 +22,7 @@ export interface AutoHeightProps {
    * which it changed. An object made anew on each render is a change on each update, so pass a
    * text, a number or a value kept between renders.
    */
-  when: unknown
+  when: string | number | boolean | object | null
 }
 </script>
 

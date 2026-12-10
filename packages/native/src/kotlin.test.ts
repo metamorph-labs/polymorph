@@ -36,9 +36,10 @@ import { readRecipeNumbers, RECIPE_NUMBERS } from './recipes'
  * mapping learns a type, and raise it only with the reason in the change. The
  * counts are Android's own, because Android renders fewer members: the charts
  * are absent there. ImageEditor's `Blob` is a `ByteArray`, as Swift holds it as
- * `Data`, so no type is opaque.
+ * `Data`, so no type is opaque. AutoHeight's `when` is unsupported here as for
+ * Swift.
  */
-const UNSUPPORTED_COUNT = 10
+const UNSUPPORTED_COUNT = 11
 const OPAQUE_COUNT = 0
 
 const ROOT = resolve(import.meta.dirname, '../../..')

@@ -1043,12 +1043,12 @@ public struct PMAutoHeightProps {
   /// Compared with the value before with `Object.is`; the height moves only after an update in
   /// which it changed. An object made anew on each render is a change on each update, so pass a
   /// text, a number or a value kept between renders.
-  public var when: PMJSONValue
+  public var when: PMUnsupportedAutoHeightWhen
   /// The content, laid out at its final size at once and interactive throughout.
   public var children: PMContent?
 
   public init(
-    when: PMJSONValue,
+    when: PMUnsupportedAutoHeightWhen,
     children: PMContent? = nil
   ) {
     self.when = when

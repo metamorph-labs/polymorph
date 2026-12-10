@@ -714,7 +714,7 @@ data class PMAutoHeightProps(
      * which it changed. An object made anew on each render is a change on each update, so pass a
      * text, a number or a value kept between renders.
      */
-    val `when`: PMJSONValue,
+    val `when`: PMUnsupportedAutoHeightWhen,
     /** The content, laid out at its final size at once and interactive throughout. */
     val children: PMContent? = null,
 )

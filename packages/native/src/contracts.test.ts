@@ -44,15 +44,16 @@ import { BRAND_DRAWINGS } from '../../engine/src/icon/brands'
  * The props the mapping cannot express are counted here, so a change that
  * grows the list is seen in review rather than absorbed: lower the number when
  * the mapping learns a type, and raise it only with the reason in the change.
- * Ten: Input's and Textarea's element refs and DOM events, Alert's lone
- * `false` and AppShell's inline `messages`.
+ * Eleven: Input's and Textarea's element refs and DOM events, Alert's lone
+ * `false`, AppShell's inline `messages`, and AutoHeight's `when`, a union of
+ * every kind of value, which a page written in HTML writes as text.
  *
  * The opaque types are counted the same way. A field of one can be passed
  * along but holds no value a member can read, so each is a gap as much as an
  * unsupported prop is: give the type a shape in `SHAPES` and lower the number.
  * None is left.
  */
-const UNSUPPORTED_COUNT = 10
+const UNSUPPORTED_COUNT = 11
 const OPAQUE_COUNT = 0
 
 const ROOT = resolve(import.meta.dirname, '../../..')

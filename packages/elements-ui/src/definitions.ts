@@ -81,7 +81,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-auto-height': {
     tag: 'poly-auto-height',
     member: 'AutoHeight',
-    props: { when: 'json' },
+    props: { when: { union: [], string: true, number: true, boolean: true, json: true } },
     events: {},
     slots: ['children'],
   },

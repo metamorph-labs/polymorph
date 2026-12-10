@@ -11,7 +11,7 @@ import AutoHeight, { type AutoHeightProps } from '@polymorph/solid-ui/layout/Aut
 export const definition: ElementDefinition = {
   tag: 'poly-auto-height',
   member: 'AutoHeight',
-  props: { when: 'json' },
+  props: { when: { union: [], string: true, number: true, boolean: true, json: true } },
   events: {},
   slots: ['children'],
 }
