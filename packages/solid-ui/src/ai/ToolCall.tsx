@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
+import { createMemo, createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
 
 import * as zag from '@zag-js/collapsible'
 import { normalizeProps } from '@zag-js/solid'
@@ -20,8 +20,10 @@ import {
   mergeParts,
   resolveSlot,
   scope,
+  swapContent,
   useDirection,
   useMachine,
+  watchEffect,
   type Defaults,
   type IconRole,
 } from '@polymorph/solid'
@@ -107,6 +109,7 @@ export default function ToolCall(given: ToolCallProps): JSX.Element {
   )
   return scope(() => {
     const uid = createUniqueId()
+    const statusSlot = elementRef<HTMLElement>()
     const trigger = elementRef<HTMLElement>()
     const outputSlot = resolveSlot(() => props.output)
     const running = createDerived(() => props.status === 'running')
@@ -149,9 +152,17 @@ export default function ToolCall(given: ToolCallProps): JSX.Element {
         }) as Partial<zag.Props>,
     )
     const api = createDerived(() => zag.connect(service, normalizeProps))
-    let release1: (() => void) | undefined
     const effect1 = () => {
-      release1?.()
+      swapContent(statusSlot.value, props.status)
+    }
+    watchEffect(
+      createMemo(() => props.status),
+      effect1,
+      true,
+    )
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
       const ran = agentMember({
         member: 'ToolCall',
         element: () => trigger.value,
@@ -165,12 +176,12 @@ export default function ToolCall(given: ToolCallProps): JSX.Element {
           collapse: () => api.value.setOpen(false),
         },
       })
-      release1 = () => {
+      release2 = () => {
         ran()
       }
     }
-    onMount(effect1)
-    onCleanup(() => release1?.())
+    onMount(effect2)
+    onCleanup(() => release2?.())
     return (
       <div
         {...mergeParts(api.value.getRootProps(), {
@@ -197,8 +208,13 @@ export default function ToolCall(given: ToolCallProps): JSX.Element {
             {props.duration !== undefined ? (
               <span class={styles.duration}>{props.duration}</span>
             ) : null}
-            <span class={classes(styles.status, running.value ? styles.spinning : undefined)}>
-              <Icon name={statusIcon.value} size="sm" />
+            <span class={styles.status} ref={statusSlot.attach}>
+              <span
+                class={classes(styles.statusGlyph, running.value ? styles.spinning : undefined)}
+                data-status={props.status}
+              >
+                <Icon name={statusIcon.value} size="sm" />
+              </span>
             </span>
             <span class={styles.reader}>{statusWords.value}</span>
             {hasBody.value ? (

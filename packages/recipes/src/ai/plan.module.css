@@ -39,8 +39,8 @@
   block-size: calc(var(--pm-text-sm-line-height) * var(--pm-text-sm-size));
 }
 
-/* The glyph fades in when its step's status changes: `toolcall.status`, by
-   reference. The member mounts the glyph again on each change, so the
+/* The glyph fades in when its step's status changes: the `fade` pattern at
+   the control duration. The member mounts the glyph again on each change, so the
    animation plays each time. It animates opacity only, so reduced motion has
    nothing to remove. A running glyph spins instead, because one element runs
    one animation. */

@@ -17,6 +17,7 @@ import {
   attributes,
   joinSlot,
   normalizeProps,
+  swapContent,
   useDirection,
   watchEffect,
   type IconRole,
@@ -115,6 +116,7 @@ const slots = {
     return output
   },
 }
+let statusSlot = $state<HTMLElement | null>(null)
 let trigger = $state<HTMLElement | null>(null)
 const running = $derived(status === 'running')
 const hasBody = $derived(input !== undefined || Boolean(slots.output) || message !== undefined)
@@ -150,9 +152,13 @@ const service = useMachine(
     }) as Partial<zag.Props>,
 )
 const api = $derived(zag.connect(service, normalizeProps))
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  swapContent(statusSlot, status)
+}
+watchEffect(effect1, { watch: () => status })
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
   const ran = agentMember({
     member: 'ToolCall',
     element: () => trigger,
@@ -166,12 +172,12 @@ const effect1 = () => {
       collapse: () => api.setOpen(false),
     },
   })
-  release1 = () => {
+  release2 = () => {
     ran()
   }
 }
-watchEffect(effect1)
-onDestroy(() => release1?.())
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -192,9 +198,13 @@ onDestroy(() => release1?.())
       >{#if summary !== undefined}<span class={styles.summary}>{summary}</span>{/if
       }<span class={styles.trailing}
         >{#if duration !== undefined}<span class={styles.duration}>{duration}</span>{/if
-        }<span class={[styles.status, running ? styles.spinning : undefined]}
-          ><Icon name={statusIcon} size="sm"
-        /></span
+        }<span bind:this={statusSlot} class={styles.status}
+          ><span
+            class={[styles.statusGlyph, running ? styles.spinning : undefined]}
+            data-status={status}
+            ><Icon name={statusIcon} size="sm"
+          /></span
+        ></span
         ><span class={styles.reader}>{statusWords}</span
         >{#if hasBody}<span class={styles.chevron}><Icon name="down" size="sm" /></span>{/if
       }</span

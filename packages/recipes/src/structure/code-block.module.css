@@ -69,18 +69,9 @@
   border-start-end-radius: var(--pm-radius-md);
 }
 
-/* The `copy` → `confirm` swap fades in at control duration, as Table's sort
-   glyph does. Enter only, like Input's clear, because nobody watches the revert.
-   Opacity only, so reduced motion has nothing to remove. */
-.copyable[data-state='copied'] .control {
-  animation: code-block-swap var(--pm-motion-duration-control) var(--pm-motion-easing-standard);
-}
-
-@keyframes code-block-swap {
-  from {
-    opacity: 0;
-  }
-}
+/* The `copy` → `confirm` glyph is the `codeblock.glyph` binding, a `swap` the
+   member starts in the corner Button's glyph slot (`swapContent` in the engine),
+   so this sheet animates nothing. */
 
 .reader {
   composes: visuallyHidden from '../conventions/a11y.module.css';

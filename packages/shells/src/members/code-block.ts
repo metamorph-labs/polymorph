@@ -114,6 +114,12 @@ export default describeMember({
       run: 'overflowing = block !== null && block.scrollWidth > block.clientWidth',
     },
     { watch: 'copies', mount: false, delay: '2000', run: 'copied = false' },
+    // The `codeblock.glyph` binding: the corner Button's glyph swaps between copy and confirm
+    // (`swapContent`). Its glyph is the Button's first part, a slot.
+    {
+      watch: '[copied, copyable]',
+      run: "swapContent(corner?.querySelector('button > span'), copied)",
+    },
     {
       watch: 'language',
       // The language asked for is held, so a grammar that arrives after the language changed is not applied.
@@ -126,7 +132,7 @@ export default describeMember({
       // The wrapper exists only when copyable, so a plain block's root is the `<pre>`.
       el('div', { class: ['copyable'], attrs: { 'data-state': when('copied', lit('copied')) } }, [
         block,
-        el('div', { class: ['control'] }, [
+        el('div', { class: ['control'], ref: 'corner' }, [
           member(
             'Button',
             {

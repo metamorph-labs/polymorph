@@ -104,6 +104,7 @@ exit duration × `exit`. `distanceScale` multiplies every travel and scale-depth
 | **shimmer** (ambient) | gradient overlay translateX −100% → 100% | 200%-wide layer, linear, infinite; period **1600ms** ÷ durationScale |
 | **spin** (ambient) | rotate 0 → 360° | linear, infinite; period **900ms** ÷ durationScale; the `loading` glyph is a ¾ arc so the static frame still reads as loading |
 | **sheet** *(Drawer's edge entrance)* | translate ±100% → 0, opacity **1 throughout** | full off-canvas travel on the bound edge (`translateX(±100%)` / `translateY(100%)`); `overlay` class durations/easings. **Distance is structural, so temperament's distanceScale does not apply**: 100% is geometry, not travel budget. This is the only such pattern, and it is stated so the engine never scales a sheet into the page. A sheet slides in. It does not fade in |
+| **swap** *(content that changes in place)* | old: opacity 1 → 0, translate 0 → −*d*; new: opacity 0 → 1, translate *d* → 0, in the same slot | old over `controlExit` × `exit`; new over `control` × `enter`, starting when the old has run **50%** of its time; *d* = sm **4px** × distanceScale, upward for both. Both share one grid cell, so the slot holds the wider of the two while both show and takes the final width at once when the old is removed: a control's width is never animated, so law 2 needs no exception. The old is a copy, `aria-hidden` and inert, so assistive technology reads only the new value through the member's live region or name. A change while the old is still leaving lets it finish and the new content's fade-in go on from its current opacity; a change after it has gone starts a new copy from the opacity on screen. For a glyph, a status glyph or a one-line label only: not page content and not tab panels (`tabs.content` keeps its fade) |
 
 ## 7. Reduced-motion projections (mandatory, per pattern)
 
@@ -118,6 +119,7 @@ kept, because an opacity change is vestibular-safe. Only `none` zeroes time.
 | shimmer · spin | off (static) |
 | press-feedback | no transform; colour states only |
 | sheet | fade in place, no travel. A sheet held off-screen by transform cannot appear from nowhere at opacity 0. The AppShell drawer projects the same way |
+| swap | fade: both copies keep their durations and the overlap, without the rise |
 
 Ambient animations stop **once, globally**: a single `prefers-reduced-motion` /
 `[data-motion="none"]` rule (`packages/recipes/src/conventions/motion.module.css`) pauses them,
@@ -156,6 +158,10 @@ spec's motion section.
   `standard`, from the segment it left to the chosen one. It eases and never springs, because
   the control sets a value, and it jumps under reduced motion and at `none`. ModeSwitch and
   ArtifactPane's switch use it by reference.
+  `button.label` = `swap`, `control`, only when the label changes in the same update as
+  `loading` (Save, Saving, Saved); any other change of the label shows at once, so an ordinary
+  render never animates. `codeblock.glyph` = `swap`, `control`, on the corner Button's glyph,
+  both ways. CopyButton keeps `spring-pop`.
 - **The heavier members** (definitions in each spec):
   `accordion.content` / `collapsible.content` = `collapse` persistent, `surface` (the
   sidebar's precedent, the Radix measured height as input) · `drawer.panel` /
@@ -179,8 +185,8 @@ spec's motion section.
   `sm` from the bottom edge, `control`, enter only, because a turn comes from the
   composer's edge and is never withdrawn · `streaming.pending` = `shimmer`, the
   skeleton's sheen on the placeholder bar where text has not arrived yet ·
-  `toolcall.status` = `fade`, `control`, the status glyph's swap (CodeBlock's
-  `copy`→`confirm` precedent). ReasoningDisclosure uses `collapsible.content`,
+  `toolcall.status` = `swap`, `control`, the status glyph, as `codeblock.glyph` swaps
+  CodeBlock's `copy`→`confirm`. ReasoningDisclosure uses `collapsible.content`,
   Citation's preview uses `popover.panel` through HoverCard, and ArtifactPane's
   view swap uses `tabs.content`. All three are by reference, so none is listed in the
   JSON. The streaming caret does not blink. A blink would be an ambient loop with no
@@ -205,8 +211,9 @@ spec's motion section.
   duration tokens, which are already zero there.
 
 **The derivation claim:** every member animates with an existing pattern at an existing
-class. The catalogue meets this with exactly one pattern added for structural reasons
-(`sheet`, §6) and no new physics anywhere else.
+class. The catalogue meets this with exactly two patterns added for structural reasons
+(`sheet` and `swap`, §6) and no new physics anywhere else: `swap` pairs the `controlExit`
+exit and the `control` enter that `calendar.month` already uses.
 
 **No binding without support.** A binding enters `motion.json` together with the engine
 support that performs it, never before, so the JSON never names motion that nothing

@@ -288,6 +288,10 @@ export { revealInline } from './conventions/reveal'
    whose place the stylesheet or a machine sets, such as Switch's thumb and the Tabs rule. */
 export { followPlace, slideIndicator } from './conventions/indicator'
 
+/* The `swap` pattern: content that changes in place in a control-sized slot, which every
+   framework's Button, CodeBlock and ToolCall start after a change of the value they show. */
+export { swapContent } from './conventions/swap'
+
 /* A toolbar's roving tab stop and keys, and the places of a bar at the selected
    text and of a list at a token, which every framework's RichTextInput draws by. */
 export {

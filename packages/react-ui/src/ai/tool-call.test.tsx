@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { useState } from 'react'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
@@ -71,12 +71,30 @@ describe('status reaches a reader in two ways', () => {
     expect(getComputedStyle(spinning).animationIterationCount).toBe('infinite')
   })
 
-  it('fades in the glyph of a status that is not running', () => {
-    const { container } = render(
-      <ToolCall name="read_file" summary="src/a.ts" status="done" input={{ path: 'a' }} />,
+  it('swaps the glyph when the status changes, the old one leaving in its colour, unread', () => {
+    const { container, rerender } = render(
+      <ToolCall name="read_file" status="running" input={{ path: 'a' }} />,
     )
-    const glyph = container.querySelector('[class*="_status_"]') as HTMLElement
-    expect(getComputedStyle(glyph).animationName).toContain('tool-call-status')
+    const slot = container.querySelector('[class*="_status_"]') as HTMLElement
+    // A glyph drawn with the call does not animate, beyond its spin.
+    const swaps = () =>
+      slot.getAnimations({ subtree: true }).filter((each) => !(each instanceof CSSAnimation))
+    expect(swaps()).toHaveLength(0)
+    const running = getComputedStyle(slot.firstElementChild as Element).color
+
+    rerender(<ToolCall name="read_file" status="done" input={{ path: 'a' }} />)
+    expect(slot.children).toHaveLength(2)
+    const [face, copy] = [...slot.children] as HTMLElement[]
+    expect(face?.dataset['status']).toBe('done')
+    expect(face?.getAnimations()).toHaveLength(1)
+    expect(copy?.dataset['status']).toBe('running')
+    expect(copy?.getAttribute('aria-hidden')).toBe('true')
+    expect(copy?.hasAttribute('inert')).toBe(true)
+    expect(getComputedStyle(copy as Element).color).toBe(running)
+    expect(getComputedStyle(face as Element).color).not.toBe(running)
+    // The name says the new status and never both.
+    expect(within(container).getByRole('button', { name: /read_file.*Done/ })).toBeTruthy()
+    expect(within(container).queryByRole('button', { name: /Running/ })).toBeNull()
   })
 
   it('announces the status in the app’s text', () => {

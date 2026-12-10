@@ -45,6 +45,10 @@ export default describeMember({
     statusWords:
       "status === 'stopped' ? (messages.status.stopped ?? 'Stopped') : messages.status[status]",
   },
+  effects: [
+    // The `toolcall.status` binding: the status glyph swaps when the status changes (`swapContent`).
+    { watch: 'status', run: 'swapContent(statusSlot, status)' },
+  ],
   machine: {
     of: 'collapsible',
     context: { open: 'open', defaultOpen: 'defaultOpen', disabled: '!hasBody' },
@@ -95,8 +99,17 @@ export default describeMember({
             cond('duration !== undefined', [
               el('span', { class: ['duration'] }, [text('duration')]),
             ]),
-            el('span', { class: ['status', { name: 'spinning', when: 'running' }] }, [
-              member('Icon', { name: 'statusIcon', size: lit('sm') }),
+            // The slot of the `toolcall.status` swap. Its glyph carries its status's colour, so
+            // the copy that leaves keeps the colour of the status it showed.
+            el('span', { class: ['status'], ref: 'statusSlot' }, [
+              el(
+                'span',
+                {
+                  class: ['statusGlyph', { name: 'spinning', when: 'running' }],
+                  attrs: { 'data-status': 'status' },
+                },
+                [member('Icon', { name: 'statusIcon', size: lit('sm') })],
+              ),
             ]),
             el('span', { class: ['reader'] }, [text('statusWords')]),
             cond('hasBody', [

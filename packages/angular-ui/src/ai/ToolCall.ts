@@ -25,10 +25,12 @@ import {
   mountEffect,
   normalizeProps,
   setup,
+  swapContent,
   uniqueId,
   useDirection,
   useMachine,
   useMember,
+  watchEffect,
   type IconProps,
   type IconRole,
 } from '@polymorph/angular'
@@ -120,46 +122,50 @@ size="sm"
 >{{ e13() }}</span>}
 <span
 [attr.class]="e14()"
+[pmRef]="statusSlot"
+><span
+[attr.class]="e15()"
+[attr.data-status]="e16()"
 ><pm-icon
-[name]="e15()"
+[name]="e17()"
 size="sm"
-></pm-icon></span>
+></pm-icon></span></span>
 <span
-[attr.class]="e16()"
->{{ e17() }}</span>
-@if (e18()) {<span
-[attr.class]="e19()"
+[attr.class]="e18()"
+>{{ e19() }}</span>
+@if (e20()) {<span
+[attr.class]="e21()"
 ><pm-icon
 name="down"
 size="sm"
 ></pm-icon></span>}</span></button>
-@if (e18()) {<!-- content -->
+@if (e20()) {<!-- content -->
 <div
-[pmSpread]="e20()"
+[pmSpread]="e22()"
 ><div
-[attr.class]="e21()"
->@if (e22()) {<div
 [attr.class]="e23()"
+>@if (e24()) {<div
+[attr.class]="e25()"
 ><span
-[attr.class]="e24()"
->{{ e25() }}</span>
-@if (e26()) {<pm-code-block
-[label]="e27()"
-[language]="e28()"
->{{ e29() }}</pm-code-block>} @else {<pm-json-tree
-[data]="e30()"
-[label]="e31()"
-[defaultDepth]="e32()"
+[attr.class]="e26()"
+>{{ e27() }}</span>
+@if (e28()) {<pm-code-block
+[label]="e29()"
+[language]="e30()"
+>{{ e31() }}</pm-code-block>} @else {<pm-json-tree
+[data]="e32()"
+[label]="e33()"
+[defaultDepth]="e34()"
 ></pm-json-tree>}</div>}
-@if (e33()) {<div
-[attr.class]="e34()"
+@if (e35()) {<div
+[attr.class]="e36()"
 ><span
-[attr.class]="e35()"
->{{ e36() }}</span>
+[attr.class]="e37()"
+>{{ e38() }}</span>
 <ng-container [pmSlotOutlet]="'output'" [pmSlotOf]="$" /></div>}
-@if (e37()) {<p
-[attr.class]="e38()"
->{{ e39() }}</p>}</div></div>}</div>`,
+@if (e39()) {<p
+[attr.class]="e40()"
+>{{ e41() }}</p>}</div></div>}</div>`,
 })
 export class ToolCall {
   readonly defaultOpen = input<
@@ -260,6 +266,7 @@ export class ToolCall {
   })
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
+  protected readonly statusSlot = elementRef<HTMLElement>()
   protected readonly trigger = elementRef<HTMLElement>()
   protected readonly running = derived(() => this.$p.status === 'running')
   protected readonly hasBody = measured(
@@ -307,11 +314,16 @@ export class ToolCall {
   protected readonly api: { readonly value: ReturnType<typeof zag.connect> } = derived(() =>
     zag.connect(this.service.value, normalizeProps),
   )
-  private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.release1?.())
-    mountEffect(() => this.effect1())
+    watchEffect(
+      () => this.$p.status,
+      () => this.effect1(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1() {
@@ -379,31 +391,39 @@ export class ToolCall {
   }
 
   protected e14() {
-    return classes(styles.status, this.running.value ? styles.spinning : undefined)
+    return styles.status
   }
 
-  protected e15(): IconProps['name'] {
-    return this.statusIcon.value
+  protected e15() {
+    return classes(styles.statusGlyph, this.running.value ? styles.spinning : undefined)
   }
 
   protected e16() {
-    return styles.reader
+    return this.$p.status
   }
 
-  protected e17() {
-    return this.statusWords.value
+  protected e17(): IconProps['name'] {
+    return this.statusIcon.value
   }
 
   protected e18() {
-    return this.hasBody.value
+    return styles.reader
   }
 
   protected e19() {
+    return this.statusWords.value
+  }
+
+  protected e20() {
+    return this.hasBody.value
+  }
+
+  protected e21() {
     if (!this.hasBody.value) return undefined as never
     return styles.chevron
   }
 
-  protected e20() {
+  protected e22() {
     if (!this.hasBody.value) return undefined as never
     return mergeParts(this.api.value.getContentProps(), {
       class: styles.content,
@@ -415,124 +435,128 @@ export class ToolCall {
     })
   }
 
-  protected e21() {
+  protected e23() {
     if (!this.hasBody.value) return undefined as never
     return styles.inner
   }
 
-  protected e22() {
-    if (!this.hasBody.value) return undefined as never
-    return this.$p.input !== undefined
-  }
-
-  protected e23() {
-    if (!this.hasBody.value) return undefined as never
-    if (!(this.$p.input !== undefined)) return undefined as never
-    return styles.section
-  }
-
   protected e24() {
     if (!this.hasBody.value) return undefined as never
-    if (!(this.$p.input !== undefined)) return undefined as never
-    return styles.heading
+    return this.$p.input !== undefined
   }
 
   protected e25() {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.input !== undefined)) return undefined as never
-    return this.$p.messages.input
+    return styles.section
   }
 
   protected e26() {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.input !== undefined)) return undefined as never
+    return styles.heading
+  }
+
+  protected e27() {
+    if (!this.hasBody.value) return undefined as never
+    if (!(this.$p.input !== undefined)) return undefined as never
+    return this.$p.messages.input
+  }
+
+  protected e28() {
+    if (!this.hasBody.value) return undefined as never
+    if (!(this.$p.input !== undefined)) return undefined as never
     return typeof this.$p.input === 'string'
   }
 
-  protected e27(): CodeBlockProps['label'] {
+  protected e29(): CodeBlockProps['label'] {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.input !== undefined)) return undefined as never
     if (!(typeof this.$p.input === 'string')) return undefined as never
     return this.$p.messages.input
   }
 
-  protected e28(): CodeBlockProps['language'] {
+  protected e30(): CodeBlockProps['language'] {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.input !== undefined)) return undefined as never
     if (!(typeof this.$p.input === 'string')) return undefined as never
     return this.$p.inputLanguage
   }
 
-  protected e29() {
+  protected e31() {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.input !== undefined)) return undefined as never
     if (!(typeof this.$p.input === 'string')) return undefined as never
     return this.$p.input
   }
 
-  protected e30(): JsonTreeProps['data'] {
+  protected e32(): JsonTreeProps['data'] {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.input !== undefined)) return undefined as never
     if (typeof this.$p.input === 'string') return undefined as never
     return this.$p.input
   }
 
-  protected e31(): JsonTreeProps['label'] {
+  protected e33(): JsonTreeProps['label'] {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.input !== undefined)) return undefined as never
     if (typeof this.$p.input === 'string') return undefined as never
     return this.$p.messages.input
   }
 
-  protected e32(): JsonTreeProps['defaultDepth'] {
+  protected e34(): JsonTreeProps['defaultDepth'] {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.input !== undefined)) return undefined as never
     if (typeof this.$p.input === 'string') return undefined as never
     return 1
   }
 
-  protected e33() {
-    if (!this.hasBody.value) return undefined as never
-    return this.$.filled('output')
-  }
-
-  protected e34() {
-    if (!this.hasBody.value) return undefined as never
-    if (!this.$.filled('output')) return undefined as never
-    return styles.section
-  }
-
   protected e35() {
     if (!this.hasBody.value) return undefined as never
-    if (!this.$.filled('output')) return undefined as never
-    return styles.heading
+    return this.$.filled('output')
   }
 
   protected e36() {
     if (!this.hasBody.value) return undefined as never
     if (!this.$.filled('output')) return undefined as never
-    return this.$p.messages.output
+    return styles.section
   }
 
   protected e37() {
     if (!this.hasBody.value) return undefined as never
-    return this.$p.message !== undefined
+    if (!this.$.filled('output')) return undefined as never
+    return styles.heading
   }
 
   protected e38() {
+    if (!this.hasBody.value) return undefined as never
+    if (!this.$.filled('output')) return undefined as never
+    return this.$p.messages.output
+  }
+
+  protected e39() {
+    if (!this.hasBody.value) return undefined as never
+    return this.$p.message !== undefined
+  }
+
+  protected e40() {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.message !== undefined)) return undefined as never
     return styles.message
   }
 
-  protected e39() {
+  protected e41() {
     if (!this.hasBody.value) return undefined as never
     if (!(this.$p.message !== undefined)) return undefined as never
     return this.$p.message
   }
 
   private effect1(): void {
-    this.release1?.()
+    swapContent(this.statusSlot.value, this.$p.status)
+  }
+
+  private effect2(): void {
+    this.release2?.()
     const ran = agentMember({
       member: 'ToolCall',
       element: () => this.trigger.value,
@@ -546,7 +570,7 @@ export class ToolCall {
         collapse: () => this.api.value.setOpen(false),
       },
     })
-    this.release1 = () => {
+    this.release2 = () => {
       ran()
     }
   }

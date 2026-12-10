@@ -93,6 +93,22 @@
   animation: pm-fade-in var(--pm-motion-duration-control) var(--pm-motion-easing-enter) both;
 }
 
+/* The slot of a `swap` (`design/motion/motion.md`, "Pattern definitions"):
+   content that changes in place in a control-sized slot, such as a glyph or a
+   one-line label. Every child shares one grid cell, so the copy that leaves
+   and the content that arrives overlap, and the slot is as wide as the wider
+   of the two without a measurement. When the copy is removed the slot takes
+   the new width at once. The fades and the rise are the engine's
+   (`swapContent`), which reads the motion tokens, so `none` and reduced
+   motion need no rule here. */
+.swap {
+  display: inline-grid;
+}
+
+.swap > * {
+  grid-area: 1 / 1;
+}
+
 /* A 200%-wide sheen that moves across a clipped host. The host sets the base
    fill; this layer only moves. */
 .shimmer {

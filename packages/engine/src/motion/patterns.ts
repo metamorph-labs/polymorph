@@ -20,7 +20,7 @@ import {
  * table. A component names a binding and gets the full choreography. It cannot
  * name a duration.
  *
- * `motion.json`'s bindings come in six shapes, so the resolver returns a
+ * `motion.json`'s bindings come in seven shapes, so the resolver returns a
  * discriminated union instead of treating them all as enter/exit pairs. A
  * spring on a switch thumb is not a presence transition and is not typed as one.
  */
@@ -128,8 +128,37 @@ export interface PressMotion {
   releaseSpring: Spring
 }
 
+/**
+ * A `swap`: content that changes in place leaves as a copy while the new content arrives in the
+ * same slot (motion.md, pattern definitions). Two animations overlap, so it is neither a
+ * presence, which runs one, nor a transition.
+ */
+export interface SwapMotion {
+  kind: 'swap'
+  binding: BindingName
+  /** `fade` under reduced motion, which keeps the overlap and drops the travel. */
+  effective: PatternName
+  projected: boolean
+  /** Where the outgoing copy ends, from rest, over `exitTransition`. */
+  exit: Keyframe
+  exitTransition: Transition
+  /** Where the incoming content starts, to rest, over `enterTransition`. */
+  initial: Keyframe
+  enterTransition: Transition
+  /** How long after the outgoing copy starts the incoming content starts. */
+  enterDelayMs: number
+  /** The properties the engine animates. The law test reads this. */
+  properties: ('opacity' | 'transform')[]
+}
+
 export type ResolvedBinding =
-  PresenceMotion | CollapseMotion | SpringMotion | TransitionMotion | AmbientMotion | PressMotion
+  | PresenceMotion
+  | CollapseMotion
+  | SpringMotion
+  | TransitionMotion
+  | AmbientMotion
+  | PressMotion
+  | SwapMotion
 
 export interface ResolveOptions {
   /** For an anchored surface: Radix's `data-side` / `data-align`. */
@@ -471,6 +500,39 @@ function resolveAmbient(
   }
 }
 
+/**
+ * A swap's numbers. The outgoing copy is an exit at `controlExit` and the incoming content an
+ * enter at `control`, a pairing `calendar.month` already uses, so the swap adds no physics. The
+ * incoming starts when the outgoing has run the pattern's overlap. The travel is `sm` times the distance scale,
+ * up for both: the old leaves upward and the new rises into place. At `none` both are instant.
+ */
+function resolveSwap(binding: BindingName, env: MotionEnvironment): SwapMotion {
+  const swap = MOTION_VALUES.patterns.swap
+  const still = env.temperament === 'none'
+  const effective = (env.reducedMotion ? REDUCED_MOTION_PROJECTION.swap : 'swap') as PatternName
+  const travel =
+    effective === 'swap'
+      ? MOTION_VALUES.distancesPx[swap.distance as DistanceName] * env.distanceScale
+      : 0
+  const exitMs = exitDuration(env, 'control')
+  return {
+    kind: 'swap',
+    binding,
+    effective,
+    projected: effective !== 'swap',
+    exit: travel === 0 ? { opacity: 0 } : { opacity: 0, y: -travel },
+    exitTransition: still
+      ? instant()
+      : { duration: seconds(exitMs), ease: MOTION_VALUES.easings.exit },
+    initial: travel === 0 ? { opacity: 0 } : { opacity: 0, y: travel },
+    enterTransition: still
+      ? instant()
+      : { duration: seconds(env.durations.control), ease: MOTION_VALUES.easings.enter },
+    enterDelayMs: still ? 0 : exitMs * swap.overlap,
+    properties: travel === 0 ? ['opacity'] : ['opacity', 'transform'],
+  }
+}
+
 function resolvePress(binding: BindingName, env: MotionEnvironment): PressMotion {
   const press = MOTION_VALUES.pressFeedback
   return {
@@ -504,6 +566,7 @@ export function resolveBinding(
   if (pattern === 'press-feedback') return resolvePress(binding, env)
   if (pattern === 'shimmer' || pattern === 'spin') return resolveAmbient(binding, pattern, env)
   if (pattern === 'collapse') return resolveCollapse(binding, env)
+  if (pattern === 'swap') return resolveSwap(binding, env)
 
   return resolvePresence(binding, pattern, env, options)
 }

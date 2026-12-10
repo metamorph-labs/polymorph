@@ -1,9 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { Button } from '../controls/Button'
-import { memberAttr, useCodeTokens } from '@polymorph/react'
+import { memberAttr, swapContent, useCodeTokens } from '@polymorph/react'
 import styles from '@polymorph/recipes/structure/code-block.module.css'
 
 /**
@@ -98,6 +98,14 @@ export function CodeBlock({
   // component.
   useEffect(() => () => window.clearTimeout(revert.current), [])
 
+  // The `codeblock.glyph` binding: the corner Button's glyph swaps between copy
+  // and confirm (`swapContent`). Its glyph is the Button's first part, a slot.
+  const corner = useRef<HTMLDivElement>(null)
+  useLayoutEffect(
+    () => swapContent(corner.current?.querySelector('button > span'), copied),
+    [copied, copyable],
+  )
+
   // Plain until the language's grammar arrives, and on the server.
   const runs = useCodeTokens(children, language)
 
@@ -152,7 +160,7 @@ export function CodeBlock({
           scroll region, so it is reachable whether or not the block scrolls. The
           block reserves inline-end padding so the longest line scrolls clear of
           the button instead of under it. */}
-      <div className={styles.control}>
+      <div ref={corner} className={styles.control}>
         <Button
           variant="ghost"
           tone="neutral"

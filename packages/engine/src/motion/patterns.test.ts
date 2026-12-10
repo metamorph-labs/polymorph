@@ -42,7 +42,7 @@ describe('every binding resolves', () => {
     }
   })
 
-  it('sorts them into the six shapes the spec uses', () => {
+  it('sorts them into the seven shapes the spec uses', () => {
     const env = envAt('standard')
     const kinds = new Map<string, string[]>()
     for (const binding of ALL_BINDINGS) {
@@ -55,6 +55,7 @@ describe('every binding resolves', () => {
       'presence',
       'press',
       'spring',
+      'swap',
       'transition',
     ])
   })
@@ -66,13 +67,17 @@ describe('law 2 — only transform and opacity on interactive transitions', () =
       const env = envAt(temperament)
       for (const binding of ALL_BINDINGS) {
         const resolved = resolveBinding(binding, env)
-        if (resolved.kind !== 'presence') continue
+        if (resolved.kind !== 'presence' && resolved.kind !== 'swap') continue
         expect(patternKind(resolved.effective), resolved.effective).toBe('interactive')
         for (const property of resolved.properties) {
           expect(['opacity', 'transform'], `${binding} @ ${temperament}`).toContain(property)
         }
         // The keyframes may only contain those channels.
-        for (const frame of [resolved.initial, resolved.animate, resolved.exit]) {
+        const frames =
+          resolved.kind === 'swap'
+            ? [resolved.initial, resolved.exit]
+            : [resolved.initial, resolved.animate, resolved.exit]
+        for (const frame of frames) {
           for (const channel of Object.keys(frame)) {
             expect(['opacity', 'scale', 'x', 'y'], `${binding}.${channel}`).toContain(channel)
           }
@@ -138,6 +143,11 @@ describe('temperament scaling', () => {
       if (resolved.kind === 'ambient') expect(resolved.periodMs, binding).toBe(0)
       if (resolved.kind === 'press') expect(resolved.scale, binding).toBe(1)
       if (resolved.kind === 'collapse') expect(resolved.sizeDurationMs, binding).toBe(0)
+      if (resolved.kind === 'swap') {
+        expect(resolved.enterTransition, binding).toEqual({ duration: 0 })
+        expect(resolved.exitTransition, binding).toEqual({ duration: 0 })
+        expect(resolved.enterDelayMs, binding).toBe(0)
+      }
     }
   })
 
@@ -173,6 +183,72 @@ describe('spring-pop', () => {
     if (resolved.kind !== 'presence') throw new Error('expected presence')
     expect(resolved.exit).toEqual({ opacity: 0 })
     expect(resolved.exitTransition.type).toBeUndefined()
+  })
+})
+
+describe('swap, content that changes in place', () => {
+  const SWAPS = ['button.label', 'codeblock.glyph', 'toolcall.status'] as const
+
+  function swap(env: MotionEnvironment) {
+    const resolved = resolveBinding('button.label', env)
+    if (resolved.kind !== 'swap') throw new Error('expected swap')
+    return resolved
+  }
+
+  it('is the pattern of the three slots that change in place', () => {
+    for (const binding of SWAPS) {
+      expect(resolveBinding(binding, envAt('standard')).kind, binding).toBe('swap')
+    }
+  })
+
+  it('leaves over controlExit and arrives over control, half the exit later', () => {
+    for (const temperament of ['subtle', 'standard', 'expressive'] as const) {
+      const env = envAt(temperament)
+      const resolved = swap(env)
+      expect(resolved.exitTransition).toEqual({
+        duration: env.durations.controlExit / 1000,
+        ease: MOTION_VALUES.easings.exit,
+      })
+      expect(resolved.enterTransition).toEqual({
+        duration: env.durations.control / 1000,
+        ease: MOTION_VALUES.easings.enter,
+      })
+      expect(resolved.enterDelayMs).toBe(env.durations.controlExit * 0.5)
+    }
+  })
+
+  it('rises by sm times the distance scale: the old up and out, the new up and in', () => {
+    const rise = { subtle: 3, standard: 4, expressive: 5 } as const
+    for (const temperament of ['subtle', 'standard', 'expressive'] as const) {
+      const resolved = swap(envAt(temperament))
+      expect(resolved.exit, temperament).toEqual({ opacity: 0, y: -rise[temperament] })
+      expect(resolved.initial, temperament).toEqual({ opacity: 0, y: rise[temperament] })
+      expect(resolved.properties).toEqual(['opacity', 'transform'])
+      expect(resolved.projected).toBe(false)
+    }
+    expect(MOTION_VALUES.distancesPx.sm).toBe(rise.standard)
+  })
+
+  it('projects to a fade under reduced motion, keeping the overlap and the durations', () => {
+    for (const temperament of ['subtle', 'standard', 'expressive'] as const) {
+      const moving = swap(envAt(temperament))
+      const resolved = swap({ ...envAt(temperament), reducedMotion: true })
+      expect(resolved.effective, temperament).toBe('fade')
+      expect(resolved.projected).toBe(true)
+      expect(resolved.exit).toEqual({ opacity: 0 })
+      expect(resolved.initial).toEqual({ opacity: 0 })
+      expect(resolved.properties).toEqual(['opacity'])
+      expect(resolved.exitTransition).toEqual(moving.exitTransition)
+      expect(resolved.enterTransition).toEqual(moving.enterTransition)
+      expect(resolved.enterDelayMs).toBe(moving.enterDelayMs)
+    }
+  })
+
+  it('is instant at none, with nothing to travel', () => {
+    const resolved = swap(envAt('none'))
+    expect(resolved.exit).toEqual({ opacity: 0 })
+    expect(resolved.initial).toEqual({ opacity: 0 })
+    expect(resolved.enterDelayMs).toBe(0)
   })
 })
 

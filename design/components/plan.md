@@ -89,7 +89,7 @@ surface. A box around it inside a reply would be a second box around the reply's
 | list | column · gap `--pm-space-3` · no marker, margin or padding |
 | step | row · gap `--pm-space-2` · top-aligned · `min-inline-size: 0` |
 | mark | one `text.sm` line tall (`calc(--pm-text-sm-line-height × --pm-text-sm-size)`), so the glyph stays beside the title's first line however far the title wraps · Icon `sm` |
-| mark, by status | pending `time` `--pm-text-muted` · running `loading` `--pm-accent-text` on the spin loop · done `success` `--pm-success-text` · error `error` `--pm-danger-text` · skipped `remove` `--pm-text-muted` · stopped `stop` `--pm-text-muted` · the glyph enters by `toolcall.status` (`fade`, control) |
+| mark, by status | pending `time` `--pm-text-muted` · running `loading` `--pm-accent-text` on the spin loop · done `success` `--pm-success-text` · error `error` `--pm-danger-text` · skipped `remove` `--pm-text-muted` · stopped `stop` `--pm-text-muted` · the glyph enters by a `fade` at the control duration |
 | copy | column · `flex: 1` · `min-inline-size: 0` · `overflow-wrap: anywhere`, so a long title or path wraps and the list never widens its container |
 | title | `text.sm` quartet · `--pm-text-primary` · `--pm-text-secondary` when pending or skipped |
 | description | `text.xs` quartet · top gap `2px` · `--pm-text-secondary` · `--pm-text-muted` when pending or skipped |
@@ -118,8 +118,9 @@ have a recipe and not only a type.
 
 ## Motion
 
-The status glyph fades in when a step's status changes: `toolcall.status` by reference
-(`fade` over the control duration, opacity only). Running turns the `loading` glyph on the
+The status glyph fades in when a step's status changes: the `fade` pattern over the control
+duration, opacity only. ToolCall's status glyph is a `swap` (`toolcall.status`); a Plan step's
+glyph keeps the plain fade. Running turns the `loading` glyph on the
 spin loop, `button.spinner`'s binding by composition. Nothing else moves. A step that joins
 the list arrives with the render that brought it, and the text does not animate.
 Reduced motion stops the spin globally and keeps the fade, which moves nothing.

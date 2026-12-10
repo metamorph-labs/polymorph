@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react'
 
 import {
   agentPress,
@@ -12,6 +12,7 @@ import {
   type LawfulVariants,
   memberAttr,
   nameTip,
+  swapContent,
   useAgentMember,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/button.module.css'
@@ -172,6 +173,12 @@ export function Button({
     [iconOnly, leadingIcon, disabled, label],
   )
 
+  // The `button.label` binding: the label swaps when it changes with `loading` (Save, Saving,
+  // Saved), and any other change shows at once (`swapContent`). A layout effect, so the new label
+  // never paints before the swap starts.
+  const labelRef = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => swapContent(labelRef.current, label, loading), [label, loading])
+
   return (
     <button
       ref={ref}
@@ -206,12 +213,16 @@ export function Button({
           <Icon name="loading" size={size} />
         </span>
       ) : icon ? (
-        <span className={styles.glyph}>
+        <span className={`${styles.glyph} ${styles.glyphSlot}`}>
           <Icon name={icon} size={size} />
         </span>
       ) : null}
 
-      {iconOnly ? null : <span className={styles.label}>{label}</span>}
+      {iconOnly ? null : (
+        <span ref={labelRef} className={`${styles.label} ${styles.labelSlot}`}>
+          <span className={styles.labelText}>{label}</span>
+        </span>
+      )}
 
       {trailingIcon !== undefined && !iconOnly ? (
         <span className={styles.glyph}>

@@ -15,6 +15,7 @@ import {
   chainHandlers,
   joinSlot,
   nameTip,
+  swapContent,
   watchEffect,
   type IconRole,
   type LawfulVariants,
@@ -144,6 +145,7 @@ const label = $derived(
 )
 const onClick = $derived(chainHandlers(onClickOwn, joined.passed['onClick']))
 let control = $state<HTMLElement | null>(null)
+let labelSlot = $state<HTMLElement | null>(null)
 const dataState = $derived(
   loading ? 'loading' : pressed === undefined ? undefined : pressed ? 'on' : 'off',
 )
@@ -164,9 +166,13 @@ const effect1 = () => {
 }
 watchEffect(effect1, { watch: () => [iconOnly, leadingIcon, disabled, label] })
 onDestroy(() => release1?.())
-let release2: (() => void) | undefined
 const effect2 = () => {
-  release2?.()
+  swapContent(labelSlot, label, loading)
+}
+watchEffect(effect2, { watch: () => [label, loading] })
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'Button',
     element: () => control,
@@ -179,12 +185,12 @@ const effect2 = () => {
     actions: { press: () => agentPress(control) },
     destructive: () => Boolean(tone === 'danger'),
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-watchEffect(effect2)
-onDestroy(() => release2?.())
+watchEffect(effect3)
+onDestroy(() => release3?.())
 </script>
 
 {@render joined.start?.()
@@ -214,9 +220,13 @@ onDestroy(() => release2?.())
     >{#if loading
       }<span class={styles.spinner}><Icon name="loading" {size} /></span
     >{:else if icon
-      }<span class={styles.glyph}><Icon name={icon} {size} /></span
+      }<span class={[styles.glyph, styles.glyphSlot]}><Icon name={icon} {size} /></span
     >{/if
-    }{#if !iconOnly}<span class={styles.label}>{label}</span>{/if
+    }{#if !iconOnly
+      }<span bind:this={labelSlot} class={[styles.label, styles.labelSlot]}
+        ><span class={styles.labelText}>{label}</span
+      ></span
+    >{/if
     }{#if trailingIcon !== undefined && !iconOnly
       }<span class={styles.glyph}><Icon name={trailingIcon} {size} /></span
     >{/if

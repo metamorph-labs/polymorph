@@ -12,10 +12,12 @@ import {
   agentMember,
   agentPress,
   claimSlot,
+  classes,
   createDerived,
   elementRef,
   nameTip,
   scope,
+  swapContent,
   watchEffect,
   type Defaults,
   type IconRole,
@@ -127,6 +129,7 @@ export default function Button(given: ButtonProps): JSX.Element {
   )
   return scope(() => {
     const control = elementRef<HTMLElement>()
+    const labelSlot = elementRef<HTMLElement>()
     const dataState = createDerived(() =>
       props.loading
         ? 'loading'
@@ -157,9 +160,17 @@ export default function Button(given: ButtonProps): JSX.Element {
       true,
     )
     onCleanup(() => release1?.())
-    let release2: (() => void) | undefined
     const effect2 = () => {
-      release2?.()
+      swapContent(labelSlot.value, props.label, props.loading)
+    }
+    watchEffect(
+      createMemo(() => [props.label, props.loading]),
+      effect2,
+      true,
+    )
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
       const ran = agentMember({
         member: 'Button',
         element: () => control.value,
@@ -172,12 +183,12 @@ export default function Button(given: ButtonProps): JSX.Element {
         actions: { press: () => agentPress(control.value) },
         destructive: () => Boolean(props.tone === 'danger'),
       })
-      release2 = () => {
+      release3 = () => {
         ran()
       }
     }
-    onMount(effect2)
-    onCleanup(() => release2?.())
+    onMount(effect3)
+    onCleanup(() => release3?.())
     return (
       <button
         class={styles.button}
@@ -214,11 +225,15 @@ export default function Button(given: ButtonProps): JSX.Element {
             <Icon name="loading" size={props.size} />
           </span>
         ) : props.icon ? (
-          <span class={styles.glyph}>
+          <span class={classes(styles.glyph, styles.glyphSlot)}>
             <Icon name={props.icon} size={props.size} />
           </span>
         ) : null}
-        {!props.iconOnly ? <span class={styles.label}>{props.label}</span> : null}
+        {!props.iconOnly ? (
+          <span class={classes(styles.label, styles.labelSlot)} ref={labelSlot.attach}>
+            <span class={styles.labelText}>{props.label}</span>
+          </span>
+        ) : null}
         {props.trailingIcon !== undefined && !props.iconOnly ? (
           <span class={styles.glyph}>
             <Icon name={props.trailingIcon} size={props.size} />

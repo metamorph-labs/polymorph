@@ -11,6 +11,7 @@ import {
   Card,
   Checkbox,
   Code,
+  CodeBlock,
   Dialog,
   Drawer,
   FormField,
@@ -33,6 +34,8 @@ import {
   Text,
   toast,
   Toaster,
+  ToolCall,
+  type ToolCallStatus,
   Tooltip,
 } from '@polymorph/react-ui'
 import { useState, type ReactNode } from 'react'
@@ -479,6 +482,55 @@ function SpinStage({ t }: { t: Timings }) {
   )
 }
 
+/** The statuses the swap stage steps a tool call through, in order. */
+const CALL_STATUSES: readonly ToolCallStatus[] = ['pending', 'running', 'done', 'error']
+
+/** `swap`: content that changes in place, on all three of its carriers. */
+function SwapStage({ t }: { t: Timings }) {
+  const [saving, setSaving] = useState<'idle' | 'busy' | 'done'>('idle')
+  const [call, setCall] = useState(0)
+  const status = CALL_STATUSES[call % CALL_STATUSES.length] ?? 'pending'
+
+  return (
+    <Stage
+      title="Swap"
+      carriers={['button.label', 'codeblock.glyph', 'toolcall.status']}
+      caption={
+        t.durationScale === 0
+          ? 'With motion off, a new label or icon replaces the old one at once.'
+          : `Press Save. The old label fades out as it lifts ${t.distance('sm')}px, and the new one rises into its place ${Math.round(t.exit('control') / 2)}ms later. The button keeps the longer label's width until the old one has gone.`
+      }
+      control={
+        <Button
+          variant="outline"
+          tone="accent"
+          size="sm"
+          icon="refresh"
+          label="Move the call on"
+          onClick={() => setCall(call + 1)}
+        />
+      }
+    >
+      <Stack gap={4}>
+        <Inline gap={3} align="center">
+          <Button
+            variant="solid"
+            tone="accent"
+            loading={saving === 'busy'}
+            label={saving === 'idle' ? 'Save' : saving === 'busy' ? 'Saving' : 'Saved'}
+            onClick={() => {
+              setSaving('busy')
+              window.setTimeout(() => setSaving('done'), 1200)
+            }}
+          />
+        </Inline>
+        <ToolCall name="read_file" summary="src/app.ts" status={status} />
+        <CodeBlock copyable>pnpm add @polymorph/react-ui</CodeBlock>
+      </Stack>
+    </Stage>
+  )
+}
+
 /** The stagger's only consumer, with enough rows to reach its ceiling. */
 function CascadeStage() {
   const [chosen, setChosen] = useState<string | null>(null)
@@ -529,6 +581,7 @@ const PROJECTIONS = [
   ['Pop', 'Fades, without popping'],
   ['Collapse', 'Changes size at once, and the content still fades'],
   ['Sheet', 'Fades in place'],
+  ['Swap', 'Fades in place, without rising'],
   ['Shimmer and spin', 'Stop, and stay still'],
   ['Button press', 'No shrink, just the colour change'],
   ['Cascade', 'Every row appears at once'],
@@ -647,6 +700,7 @@ export function MotionPage({ system }: { system: string }) {
           <SheetStage t={t} />
           <ShimmerStage t={t} />
           <SpinStage t={t} />
+          <SwapStage t={t} />
           <CascadeStage />
         </Grid>
       </Section>

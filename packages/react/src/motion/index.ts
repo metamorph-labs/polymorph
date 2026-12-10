@@ -36,6 +36,7 @@ export type {
   ResolveOptions,
   ResolvedBinding,
   SpringMotion,
+  SwapMotion,
   Transition,
   TransitionMotion,
 } from '@polymorph/engine/motion'

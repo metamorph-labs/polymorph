@@ -46,6 +46,7 @@ export type {
   ResolveOptions,
   ResolvedBinding,
   SpringMotion,
+  SwapMotion,
   Transition,
   TransitionMotion,
 } from './patterns'

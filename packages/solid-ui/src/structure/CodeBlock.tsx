@@ -17,6 +17,7 @@ import {
   loadCodeLanguage,
   resolveSlot,
   scope,
+  swapContent,
   watchEffect,
   type Defaults,
 } from '@polymorph/solid'
@@ -65,6 +66,7 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
   )
   return scope(() => {
     const block = elementRef<HTMLElement>()
+    const corner = elementRef<HTMLElement>()
     const childrenSlot = resolveSlot(() => props.children)
     const overflowing = createCell(false)
     const copied = createCell(false)
@@ -126,6 +128,14 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
     )
     onCleanup(() => release2?.())
     const effect3 = () => {
+      swapContent(corner.value?.querySelector('button > span'), copied.value)
+    }
+    watchEffect(
+      createMemo(() => [copied.value, props.copyable]),
+      effect3,
+      true,
+    )
+    const effect4 = () => {
       ;((asked) =>
         void loadCodeLanguage(asked).then((ready) => {
           loaded.value = ready && asked === props.language ? asked : loaded.value
@@ -133,7 +143,7 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
     }
     watchEffect(
       createMemo(() => props.language),
-      effect3,
+      effect4,
       true,
     )
     return (
@@ -168,7 +178,7 @@ export default function CodeBlock(given: CodeBlockProps): JSX.Element {
                 )}
               </code>
             </pre>
-            <div class={styles.control}>
+            <div class={styles.control} ref={corner.attach}>
               <Button
                 variant="ghost"
                 tone="neutral"
