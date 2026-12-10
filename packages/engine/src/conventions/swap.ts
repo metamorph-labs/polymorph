@@ -108,7 +108,8 @@ export function swapContent(
   copy?.remove()
   if (timing === undefined) return
   const next = before.drawn as Element
-  for (const element of [next, ...next.querySelectorAll('[id]')]) element.removeAttribute('id')
+  next.removeAttribute('id')
+  next.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'))
   next.setAttribute('aria-hidden', 'true')
   next.setAttribute('inert', '')
   slot.append(next)

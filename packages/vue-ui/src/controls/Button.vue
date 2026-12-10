@@ -206,11 +206,11 @@ onBeforeUnmount(() => release3?.())
     <span v-if="loading" :class="styles.spinner">
       <Icon name="loading" :size="size" />
     </span>
-    <span v-else-if="icon" :class="styles.glyphSlot">
+    <span v-else-if="icon" :class="[styles.glyph, styles.glyphSlot]">
       <Icon :name="icon" :size="size" />
     </span>
     <!-- label -->
-    <span v-if="!iconOnly" ref="labelSlot" :class="styles.labelSlot">
+    <span v-if="!iconOnly" ref="labelSlot" :class="[styles.label, styles.labelSlot]">
       <span :class="styles.labelText">
         {{ label }}
       </span>

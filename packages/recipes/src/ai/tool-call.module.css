@@ -100,7 +100,6 @@
    compose with the spin's `transform`. */
 .status {
   composes: swap from '../conventions/motion.module.css';
-
   flex: none;
   align-items: center;
 }

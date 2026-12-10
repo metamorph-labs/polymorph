@@ -42,6 +42,7 @@ Motion is split into layers the same way colour is.
 | `slide-fade` | opacity, plus travel of a named distance from an edge | interactive |
 | `spring-pop` | scale 0.5 → 1 on the `snappy` spring, opacity eased; exits as a plain fade | interactive |
 | `sheet` | translate the panel's own full width or height; opacity stays 1 | interactive |
+| `swap` | content that changes in place: the old leaves as a copy and the new arrives in the same slot, by opacity and a small rise | interactive |
 | `press-feedback` | `scale(var(--pm-motion-press-scale))` while pressed | interactive |
 | `collapse` | size 0 ↔ natural, content fading in the first or last half | container |
 | `shimmer` | a 200%-wide sheen travelling across its host, looping | ambient |
@@ -59,6 +60,7 @@ duration class, plus an origin, edge, distance or spring where needed. For examp
 | `switch.thumb`, `tabs.indicator` | a spring on transform |
 | `drawer.panel`, `sheet.panel` | `sheet`, `overlay` |
 | `skeleton.sheen`, `spinner.glyph` | `shimmer`, `spin` |
+| `button.label`, `codeblock.glyph`, `toolcall.status` | `swap`, `control` |
 
 A member names its binding and gets concrete numbers. It never names a duration or a spring. A new
 member whose moment fits an existing pattern at an existing class adds only a binding. A new pattern
@@ -125,6 +127,7 @@ work in each component:
 | `fade` | itself |
 | `scale-fade`, `slide-fade`, `spring-pop` | `fade` — opacity only, no transform |
 | `sheet` | a fade in place, no travel |
+| `swap` | `fade`: both copies keep their durations and the overlap, without the rise |
 | `collapse` | instant size change; content still fades |
 | `shimmer`, `spin` | off (static) |
 | `press-feedback` | no transform; colour feedback only |
@@ -218,6 +221,11 @@ functions stay out of those surfaces: a member names a binding and never sees a 
   `followPlace`, in the engine's root, springs Switch's thumb on `switch.thumb`, and the Tabs rule
   of a renderer on Zag's machine on `tabs.indicator`, from where it is on screen to the place the
   recipe or the machine gives it, through the engine, in every framework.
+  `swapContent`, in the engine's root, runs `swap` for Button's label, CodeBlock's glyph and
+  ToolCall's status glyph in every framework. It keeps a detached copy of the slot's content
+  after each call, and when the value changes it puts the copy back, `aria-hidden` and inert, to
+  fade out while the new content fades in. It reads the motion tokens and no motion data, so a
+  member that calls it does not bundle the engine.
 
 `@polymorph/react/motion` exports:
 
@@ -231,14 +239,17 @@ functions stay out of those surfaces: a member names a binding and never sees a 
 
 `@polymorph/engine/motion` and each foundation's `motion` entry are subpaths, not part of their
 package's root, because only member internals use them.
-`animate.ts` is the only file that turns patterns into browser animation calls. The engine can
-therefore be replaced by editing `packages/engine/src/motion/`, and a motion library could enter
-only there.
+`animate.ts` is the only file that turns patterns into browser animation calls, besides the swap's
+run time (`packages/engine/src/conventions/swap.ts`), which calls the Web Animations API from the
+tokens alone so that a Button stays small. The engine can
+therefore be replaced by editing `packages/engine/src/motion/` and that one file, and a motion
+library could enter only in the motion directory.
 
 **SwiftUI and Compose** read the same values from the token package. Each pairing's theme
 carries all four temperaments (`motion` on `PMTheme` in `PolymorphTokens` and in
 `dev.polymorph.tokens`), and `defaultMotion` is the one the system's axes select. The members
 animate with their platform's own animation APIs, from those durations, easings and springs.
+The `swap` bindings are drawn by the web renderers; the native members are unchanged.
 
 ## What application code may and may not do
 
@@ -279,7 +290,9 @@ recurs belongs in a member.
 | Test | Holds |
 | --- | --- |
 | `packages/engine/src/motion/values.test.ts` | every pattern has a kind and a reduced-motion projection; temperaments are distinct and monotone; springs hit their damping targets and never fall below ζ 0.6; duration classes are ordered and inside their perceptual band; exits are quicker |
-| `packages/engine/src/motion/patterns.test.ts` | every binding resolves; interactive bindings touch only `transform` and `opacity` at every temperament; size animation only in `collapse`; temperament scaling; `none` bypasses the engine; exits at 0.65; projections; origins; the sheet's geometry |
+| `packages/engine/src/motion/patterns.test.ts` | every binding resolves; interactive bindings touch only `transform` and `opacity` at every temperament; size animation only in `collapse`; temperament scaling; `none` bypasses the engine; exits at 0.65; projections; origins; the sheet's geometry; the swap's timing, rise and projection |
+| `packages/engine/src/conventions/swap.test.ts` | the swap's run time: both copies show mid-swap with the old one `aria-hidden`, the slot holds the wider width and then takes the new one at once, a change mid-swap does not restart the old copy's fade, the numbers equal the engine's at every temperament, instant at `none`, fade without rise under reduced motion |
+| `packages/conformance/src/code-block.ts` | CodeBlock's glyph swap in every web renderer: the overlap, instant at `none`, no rise under reduced motion |
 | `packages/react/src/motion/presence.test.tsx` | exit coordination; a reversal continues from the current value; motion never blocks input; a temperament switch rescales a mounted surface |
 | `packages/engine/src/motion/conformance.test.ts` | the emitted `--pm-motion-*` tokens equal `motion.json` |
 | `packages/theme/src/derive.test.ts`, `packages/theme/src/laws.test.ts` | motion tokens per temperament; coherence: `none` derives no motion, overshoot only at `expressive` |

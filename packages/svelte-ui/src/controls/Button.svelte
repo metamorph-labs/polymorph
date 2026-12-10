@@ -220,10 +220,10 @@ onDestroy(() => release3?.())
     >{#if loading
       }<span class={styles.spinner}><Icon name="loading" {size} /></span
     >{:else if icon
-      }<span class={styles.glyphSlot}><Icon name={icon} {size} /></span
+      }<span class={[styles.glyph, styles.glyphSlot]}><Icon name={icon} {size} /></span
     >{/if
     }{#if !iconOnly
-      }<span bind:this={labelSlot} class={styles.labelSlot}
+      }<span bind:this={labelSlot} class={[styles.label, styles.labelSlot]}
         ><span class={styles.labelText}>{label}</span
       ></span
     >{/if

@@ -213,13 +213,13 @@ export function Button({
           <Icon name="loading" size={size} />
         </span>
       ) : icon ? (
-        <span className={styles.glyphSlot}>
+        <span className={`${styles.glyph} ${styles.glyphSlot}`}>
           <Icon name={icon} size={size} />
         </span>
       ) : null}
 
       {iconOnly ? null : (
-        <span ref={labelRef} className={styles.labelSlot}>
+        <span ref={labelRef} className={`${styles.label} ${styles.labelSlot}`}>
           <span className={styles.labelText}>{label}</span>
         </span>
       )}

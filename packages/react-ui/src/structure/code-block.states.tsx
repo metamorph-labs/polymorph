@@ -51,7 +51,7 @@ pnpm proof`}</CodeBlock>
     },
   ],
 
-  // A post-interaction state that props cannot render, so per the states-fixture
-  // rule the selector is listed here and the browser test performs the press.
-  requiredSelectors: ['[data-state="copied"]'],
+  // The copied state styles nothing: its feedback is the glyph's swap, which the
+  // member starts, and the polite region's words. The browser test presses it.
+  requiredSelectors: [],
 }

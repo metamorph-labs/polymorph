@@ -112,9 +112,9 @@ every pairing's native theme already, so a native highlighter needs no new token
 | copyable | `copyable` | the control present, named "Copy" |
 | highlighted | `language="ts" copyable` | once the grammar arrives, a `[data-token]` span per run of a kind, each in its role's colour, and the same text |
 
-`requiredSelectors`: `[data-state="copied"]` *(a post-interaction state. It cannot
-be rendered from public props, so per the states-fixture rule (conventions §10) the
-selector covers it and the browser test performs the actual press)*.
+`requiredSelectors`: none. The copied state follows a press, which no prop renders, and
+it styles nothing: its feedback is the glyph's swap, which the member starts
+(`codeblock.glyph`), and the polite region's words. The browser test performs the press.
 
 ## Motion — the `copy`→`confirm` glyph is a `swap` (`codeblock.glyph`)
 in the corner Button's glyph slot, and so is the revert; nothing else moves.

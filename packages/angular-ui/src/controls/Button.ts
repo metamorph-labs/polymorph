@@ -13,6 +13,7 @@ import {
   Ref,
   agentMember,
   agentPress,
+  classes,
   derived,
   elementRef,
   mountEffect,
@@ -430,7 +431,7 @@ export class Button {
   protected e23() {
     if (this.$p.loading) return undefined as never
     if (!this.$p.icon) return undefined as never
-    return styles.glyphSlot
+    return classes(styles.glyph, styles.glyphSlot)
   }
 
   protected e24(): IconProps['name'] {
@@ -451,7 +452,7 @@ export class Button {
 
   protected e27() {
     if (this.$p.iconOnly) return undefined as never
-    return styles.labelSlot
+    return classes(styles.label, styles.labelSlot)
   }
 
   protected e28() {

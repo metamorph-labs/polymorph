@@ -12,6 +12,7 @@ import {
   agentMember,
   agentPress,
   claimSlot,
+  classes,
   createDerived,
   elementRef,
   nameTip,
@@ -224,12 +225,12 @@ export default function Button(given: ButtonProps): JSX.Element {
             <Icon name="loading" size={props.size} />
           </span>
         ) : props.icon ? (
-          <span class={styles.glyphSlot}>
+          <span class={classes(styles.glyph, styles.glyphSlot)}>
             <Icon name={props.icon} size={props.size} />
           </span>
         ) : null}
         {!props.iconOnly ? (
-          <span class={styles.labelSlot} ref={labelSlot.attach}>
+          <span class={classes(styles.label, styles.labelSlot)} ref={labelSlot.attach}>
             <span class={styles.labelText}>{props.label}</span>
           </span>
         ) : null}

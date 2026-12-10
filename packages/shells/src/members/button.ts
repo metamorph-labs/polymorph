@@ -100,10 +100,14 @@ export default describeMember({
         ],
         'icon',
         // A slot, so a member that changes the icon in place can swap it (`codeblock.glyph`).
-        [el('span', { class: ['glyphSlot'] }, [member('Icon', { name: 'icon', size: 'size' })])],
+        [
+          el('span', { class: ['glyph', 'glyphSlot'] }, [
+            member('Icon', { name: 'icon', size: 'size' }),
+          ]),
+        ],
       ),
       cond('!iconOnly', [
-        el('span', { part: 'label', class: ['labelSlot'], ref: 'labelSlot' }, [
+        el('span', { part: 'label', class: ['label', 'labelSlot'], ref: 'labelSlot' }, [
           el('span', { class: ['labelText'] }, [text('label')]),
         ]),
       ]),
