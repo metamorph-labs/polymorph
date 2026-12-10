@@ -1070,6 +1070,45 @@ describe('in a form', () => {
     expect(onChange.mock.calls).toEqual([[null]])
   })
 
+  it('reports a reset once after the viewport crossed the sheet breakpoint', async () => {
+    // Drawn as a sheet with `urgent`, changed to `high`, then drawn as the popper, whose Radix
+    // root takes `high` as its own first value. The reset puts back `urgent`, reported once.
+    await page.viewport(NARROW, 800)
+    const onChange = vi.fn()
+    const { container } = render(
+      <form>
+        <Select
+          name="priority"
+          options={OPTIONS}
+          defaultValue="urgent"
+          onChange={onChange}
+          aria-label="Priority"
+        />
+      </form>,
+    )
+    const form = container.firstElementChild as HTMLFormElement
+    const bridge = createAgentBridge()
+    const choose = async (value: string) => {
+      const id = bridge.snapshot().members.find((member) => member.member === 'Select')?.id
+      await bridge.act([{ id: id as string, action: 'choose', value }])
+    }
+    try {
+      await choose('high')
+      await page.viewport(WIDE, 800)
+      await vi.waitFor(() => expect(sheetPanel()).toBeNull())
+      await choose('normal')
+      expect(new FormData(form).get('priority')).toBe('normal')
+      onChange.mockClear()
+
+      act(() => form.reset())
+      await vi.waitFor(() => expect(new FormData(form).get('priority')).toBe('urgent'))
+      await new Promise((settle) => setTimeout(settle, 50))
+      expect(onChange.mock.calls).toEqual([['urgent']])
+    } finally {
+      bridge.dispose()
+    }
+  })
+
   it('is disabled inside a disabled fieldset, and enabled again with it', async () => {
     const { container } = render(
       <form>
