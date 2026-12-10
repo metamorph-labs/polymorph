@@ -10,7 +10,10 @@
  *
  * It is a subpath, not a root export. Component source needs the engine,
  * application code must never reach it, and a package boundary is the only
- * place that can be enforced by more than a comment. Each foundation builds its
+ * place that can be enforced by more than a comment. The exception is
+ * `motionDuration` and `prefersReducedMotion`, which a `<Bespoke>` zone reads
+ * for an animation it starts itself, through its foundation's `motion` entry
+ * or, in Angular, from here (`docs/motion.md`). Each foundation builds its
  * presence on this module: React's components (`MotionPresence`,
  * `MotionSurface`, `MotionIndicator`) live in `@polymorph/react/motion`, which
  * re-exports the rest of it, and the Vue, Svelte, Solid and Angular foundations
@@ -23,8 +26,13 @@
 
 export { animateProperty, animateTo, reflowPlace, setFrame } from './animate'
 
-export { prefersReducedMotion, readMotionEnvironment, stillMotionEnvironment } from './environment'
-export type { MotionEnvironment } from './environment'
+export {
+  motionDuration,
+  prefersReducedMotion,
+  readMotionEnvironment,
+  stillMotionEnvironment,
+} from './environment'
+export type { MotionDurationName, MotionEnvironment } from './environment'
 
 export { patternKind, projectedOrigin, resolveBinding, transformOriginFor } from './patterns'
 export type {

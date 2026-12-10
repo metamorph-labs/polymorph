@@ -1,12 +1,18 @@
 /**
  * `@polymorph/svelte/motion`: the motion engine for Svelte members. It exports
  * the engine's environment, patterns and values, plus the presences that only
- * exist in Svelte. Application code must not import it, for the reason the
- * engine gives: motion choreography belongs to members, not to screens.
+ * exist in Svelte. Application code imports only `motionDuration` and
+ * `prefersReducedMotion` from it, inside a `<Bespoke>` zone, for an animation
+ * the zone starts itself. The rest is for members, for the reason the engine
+ * gives: motion choreography belongs to members, not to screens.
  */
 
-export { prefersReducedMotion, readMotionEnvironment } from '@polymorph/engine/motion'
-export type { MotionEnvironment } from '@polymorph/engine/motion'
+export {
+  motionDuration,
+  prefersReducedMotion,
+  readMotionEnvironment,
+} from '@polymorph/engine/motion'
+export type { MotionDurationName, MotionEnvironment } from '@polymorph/engine/motion'
 
 export {
   patternKind,

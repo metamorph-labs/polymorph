@@ -147,6 +147,30 @@ export function prefersReducedMotion(): boolean {
   return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
+/** A duration class: `control`, `surface` or `overlay`, or its exit (`controlExit`). */
+export type MotionDurationName = keyof MotionEnvironment['durations']
+
+/**
+ * The current value of one duration class in ms, read from its
+ * `--pm-motion-duration-*` token on `element`, or on the document's root
+ * without one, as `readMotionEnvironment` reads it. It is 0 at the `none`
+ * temperament, on an element no theme reaches, and where there is no
+ * document.
+ *
+ * It is for motion a script starts inside a `<Bespoke>` zone, such as
+ * `element.animate(keyframes, { duration: motionDuration('surface') })`. No red
+ * rule reads a script's animation, and a duration read this way follows the
+ * temperament as the token does. Reduced motion is a separate preference,
+ * which `prefersReducedMotion` reads.
+ */
+export function motionDuration(name: MotionDurationName, element?: Element): number {
+  if (typeof document === 'undefined') return 0
+  const styles = getComputedStyle(element ?? document.documentElement)
+  const token = `--pm-motion-duration-${name.replace(/Exit$/, '-exit')}`
+  const ms = readMs(styles, token)
+  return Number.isNaN(ms) ? 0 : ms
+}
+
 /**
  * Reads the environment that applies to `element`, or to the document's root
  * without one. A `[data-motion]` scope anywhere above it applies without the
