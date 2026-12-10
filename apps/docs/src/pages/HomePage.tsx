@@ -125,20 +125,23 @@ export function HomePage() {
               go to their source, where each has the steps to run it. */}
           <Inline justify="center" gap={5} wrap>
             <Text tone="secondary">The same apps, built natively:</Text>
-            <Link
-              variant="standalone"
-              href={`${SITE.repository}/tree/main/platforms/ios/Examples`}
-              external
-            >
-              iOS demos
-            </Link>
-            <Link
-              variant="standalone"
-              href={`${SITE.repository}/tree/main/platforms/android/examples`}
-              external
-            >
-              Android demos
-            </Link>
+            {/* The two links wrap as one, so neither sits on a line alone on a phone. */}
+            <Inline gap={5}>
+              <Link
+                variant="standalone"
+                href={`${SITE.repository}/tree/main/platforms/ios/Examples`}
+                external
+              >
+                iOS demos
+              </Link>
+              <Link
+                variant="standalone"
+                href={`${SITE.repository}/tree/main/platforms/android/examples`}
+                external
+              >
+                Android demos
+              </Link>
+            </Inline>
           </Inline>
         </Stack>
       </Section>
