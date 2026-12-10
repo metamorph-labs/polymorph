@@ -1,9 +1,11 @@
-import { Time } from '@internationalized/date'
+import { CalendarDate, CalendarDateTime, Time } from '@internationalized/date'
 import { act, render } from '@testing-library/react'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { installTestTheme } from '@polymorph/engine/testing'
+import { DatePicker } from './DatePicker'
+import { DateRangePicker } from './DateRangePicker'
 import { MonthInput } from './MonthInput'
 import { TimeInput } from './TimeInput'
 
@@ -43,6 +45,51 @@ const FIELDS: readonly DateField[] = [
     ),
     posted: '09:30:00',
     segment: 'hour',
+  },
+  {
+    member: 'DatePicker',
+    draw: (onChange, empty) => (
+      <DatePicker
+        locale="en-US"
+        name="when"
+        defaultValue={empty ? null : new CalendarDate(2026, 7, 15)}
+        onChange={onChange}
+        aria-label="When"
+      />
+    ),
+    posted: '2026-07-15',
+    segment: 'month',
+  },
+  {
+    member: 'DatePicker at a time granularity',
+    draw: (onChange, empty) => (
+      <DatePicker
+        locale="en-US"
+        name="when"
+        granularity="minute"
+        defaultValue={empty ? null : new CalendarDateTime(2026, 7, 15, 9, 30)}
+        onChange={onChange}
+        aria-label="When"
+      />
+    ),
+    posted: '2026-07-15T09:30:00',
+    segment: 'month',
+  },
+  {
+    member: 'DateRangePicker',
+    draw: (onChange, empty) => (
+      <DateRangePicker
+        locale="en-US"
+        name="when"
+        defaultValue={
+          empty ? null : { start: new CalendarDate(2026, 7, 1), end: new CalendarDate(2026, 7, 5) }
+        }
+        onChange={onChange}
+        aria-label="When"
+      />
+    ),
+    posted: '2026-07-01,2026-07-05',
+    segment: 'month',
   },
   {
     member: 'MonthInput',
