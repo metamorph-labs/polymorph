@@ -206,7 +206,7 @@ action left focus. \`check\` and \`validate\` read the red rules and not a prop'
 member takes, such as a tone it does not have, passes both and fails the typecheck. So run the
 project's own lint and typecheck, as \`package.json\` names them. Its lint runs the red rules too
 only when its ESLint config loads them: it imports \`@polymorph/rules\` or spreads the fragment
-\`polymorph.eslint.js\` that \`init\` and \`add\` write.
+\`polymorph.eslint.mjs\` that \`init\` and \`add\` write.
 
 ## What application code may not contain
 

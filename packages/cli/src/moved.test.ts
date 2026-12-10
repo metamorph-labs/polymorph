@@ -206,6 +206,6 @@ describe('polymorph.json', () => {
       (JSON.parse(readFileSync(resolve(dir, 'polymorph.json'), 'utf8')) as { moved: string[] })
         .moved,
     ).toEqual(moved)
-    expect(existsSync(resolve(dir, 'polymorph.eslint.js'))).toBe(true)
+    expect(existsSync(resolve(dir, 'polymorph.eslint.mjs'))).toBe(true)
   })
 })

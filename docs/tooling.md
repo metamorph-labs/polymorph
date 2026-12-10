@@ -345,7 +345,7 @@ the same job. `polymorph <verb> --help` prints one verb's usage and flags.
 | `--dir <path>` | `add`, `plan` | Where vendored source lands. Default `src/polymorph`. Must stay inside the repository. |
 | `--dir <path>` | `theme propose --save` | The directory holding `systems/` and `palettes/`. Default `design`. |
 | `--out <path>` | `theme emit`, `theme schema` | Write to a file instead of stdout |
-| `--lint` | `theme emit` | Write the pairing's token values into `polymorph.eslint.js` and `polymorph.stylelint.js` at the project's root, where a report reads the nearest token from |
+| `--lint` | `theme emit` | Write the pairing's token values into `polymorph.eslint.mjs` and `polymorph.stylelint.mjs` at the project's root, where a report reads the nearest token from |
 | `--out <dir>` | `render` | Where the pictures are written. Default `<spec>.render/` beside the spec |
 | `--system <name>` | `init` | The catalogue system the app wears. Default `plain`; an unknown name lists the catalogue |
 | `--registry <name>` | `init` | Where the app installs the packages from: `npmjs` (no `.npmrc`, no token) or `github` (GitHub Packages, with a token). Default `npmjs` from the published package and `github` from a checkout |
@@ -597,11 +597,11 @@ Run `pnpm polymorph add button theme:pastel --dry-run` here to see a plan. The s
    './x.module.css'` typechecks) and the base layer at `<dir>/base.css` (the reset and
    border-box baseline).
 4. **Generate.**
-   - `polymorph.eslint.js` — every red rule for application code. The vendored directory is
+   - `polymorph.eslint.mjs` — every red rule for application code. The vendored directory is
      exempt from them except `vendorable-imports`, which refuses a vendored member's import of a
      path outside the vendored directory, of a package's `src/`, or of a package a consumer does
      not install (`@polymorph/theme`, `@polymorph/react-ui`, the dev-time tools).
-   - `polymorph.stylelint.js` — the motion rule for application CSS, token-only values for
+   - `polymorph.stylelint.mjs` — the motion rule for application CSS, token-only values for
      vendored CSS, and the ghost-token check against the list of every `--pm-*` property the
      installed themes emit.
    - Both fragments carry `VALUES`, the token values the rules name the nearest token with, read
@@ -625,9 +625,12 @@ Run `pnpm polymorph add button theme:pastel --dry-run` here to see a plan. The s
    - `package.json` — adds missing dependencies: `@polymorph/rules` to `devDependencies`, the
      rest to `dependencies`. A name already in either map counts as present. A range already
      there is left alone and the disagreement is reported.
-   - `eslint.config.js` and `stylelint.config.js` — the generated configs are spliced in, or the
-     files are created. The ESLint config is the flat config the application has, by ESLint's
-     own order: `eslint.config.js`, `.mjs`, `.ts` or `.mts`. A config the CLI cannot edit safely
+   - `eslint.config.mjs` and `stylelint.config.mjs` — the generated configs are spliced in, or the
+     files are created as `.mjs`, which Node reads as modules without a `"type"` in
+     `package.json`. The ESLint config is the flat config the application has, by ESLint's
+     own order: `eslint.config.js`, `.mjs`, `.ts` or `.mts`; the Stylelint config is
+     `stylelint.config.js` or `.mjs`. A config that imports the `.js` fragment an earlier release
+     wrote is moved to the `.mjs` one. A config the CLI cannot edit safely
      fails with the lines to paste. A config counts as linked when it names the generated file
      as a module, not when a comment mentions it.
    - `index.html` (theme installs) — the pre-paint script, first in `<head>`, so the first frame

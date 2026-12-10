@@ -11,6 +11,7 @@ import {
 } from '@polymorph/theme'
 
 import { tokenValuesIn, valuesLiteral, VALUES_DECLARATION } from './emit'
+import { ESLINT_FRAGMENT, LEGACY_FRAGMENTS, STYLELINT_FRAGMENT } from './patch'
 
 /**
  * `polymorph theme`: theme admission from the terminal, for guest pairings.
@@ -46,8 +47,11 @@ export interface ThemeFlags {
   lint?: boolean
 }
 
-/** The fragments whose `VALUES` name the nearest token, at the project's root. */
-const FRAGMENTS = ['polymorph.eslint.js', 'polymorph.stylelint.js']
+/**
+ * The fragments whose `VALUES` name the nearest token, at the project's root,
+ * under their names and the `.js` names an earlier release wrote them under.
+ */
+const FRAGMENTS = [ESLINT_FRAGMENT, STYLELINT_FRAGMENT, ...Object.keys(LEGACY_FRAGMENTS)]
 
 interface ThemeCli {
   root: string
@@ -254,7 +258,7 @@ function lintValues(cli: ThemeCli, name: string, sheet: string): { code: number 
   const found = FRAGMENTS.filter((file) => existsSync(resolve(cli.root, file)))
   if (found.length === 0) {
     cli.out(
-      `polymorph theme emit: there is no ${FRAGMENTS.join(' or ')} here — run it from the ` +
+      `polymorph theme emit: there is no ${ESLINT_FRAGMENT} or ${STYLELINT_FRAGMENT} here — run it from the ` +
         "project's root",
     )
     return { code: 1 }

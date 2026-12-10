@@ -156,9 +156,10 @@ The stretched link routes as Link does (`link.md` §Routing). An app with a rout
 `onNavigate`, and the card hands it the clicks that would navigate this tab, with the browser's
 navigation stopped. On iOS and Android a press on the card calls `onNavigate` with `href` in
 place of the environment's link opener (`openURL`, `LocalUriHandler`); without it, the opener
-opens `href`. **On Android** Kotlin cannot pair two optional parameters, so a Card given `href`
-without `label` throws `IllegalArgumentException` when it is first drawn, as Compose refuses an
-argument out of its range, where the web's types refuse it at compile time.
+opens `href`. **On iOS and Android** Swift and Kotlin cannot pair two optional parameters, so a
+Card given `href` without `label` stops when it is first drawn: a failed `precondition` on iOS, as
+Swift refuses an index out of range, and `IllegalArgumentException` on Android, as Compose refuses
+an argument out of its range, where the web's types refuse it at compile time.
 
 ## The media
 

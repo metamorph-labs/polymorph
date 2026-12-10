@@ -481,7 +481,7 @@ describe('the lint fragments', () => {
   }
 
   it('carry the theme’s values, so a report names the step and not only the family', () => {
-    for (const path of ['polymorph.eslint.js', 'polymorph.stylelint.js']) {
+    for (const path of ['polymorph.eslint.mjs', 'polymorph.stylelint.mjs']) {
       const fragment = written(plan, path)
       expect(fragment, path).not.toContain('const VALUES = {}\n')
       expect(fragment, path).toContain("    '--pm-space-4': '12px',")
@@ -493,8 +493,8 @@ describe('the lint fragments', () => {
 
   it('carry the values `polymorph add` reads from the compiled sheet of the same system', () => {
     const values = compiled(plan.system.name)
-    expect(written(plan, 'polymorph.eslint.js')).toBe(installedEslintFragment(values))
-    expect(written(plan, 'polymorph.stylelint.js')).toBe(
+    expect(written(plan, 'polymorph.eslint.mjs')).toBe(installedEslintFragment(values))
+    expect(written(plan, 'polymorph.stylelint.mjs')).toBe(
       stylelintFragment(DEFAULT_DIR, registry.theme.customProperties, values),
     )
   })
@@ -502,13 +502,13 @@ describe('the lint fragments', () => {
   it('switch the `<button>` fix on, which the vendoring fragment leaves off', () => {
     // An app `init` writes imports every member from `@polymorph/react-ui`, so
     // the fix can import `Button` from there. A vendored app imports by path.
-    const installed = written(plan, 'polymorph.eslint.js')
+    const installed = written(plan, 'polymorph.eslint.mjs')
     expect(installed).toMatch(/ {6}\.\.\.allRules,\n {6}\.\.\.fixableRawControls,\n/)
     expect(eslintFragment(DEFAULT_DIR)).not.toContain('fixableRawControls')
   })
 
   it('have no block for a vendored tree, because the app has none', () => {
-    const installed = written(plan, 'polymorph.eslint.js')
+    const installed = written(plan, 'polymorph.eslint.mjs')
     expect(installed).not.toContain('vendorable-imports')
     expect(installed).not.toContain(DEFAULT_DIR)
     expect(installed).not.toContain('VENDORED')

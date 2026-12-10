@@ -130,8 +130,8 @@ describe('emit', () => {
     // The fragments `init` writes, with the values of the catalogue's default pairing.
     const plain = registry.theme.systems.find((system) => system.name === DEFAULT_SYSTEM)
     const fragments = {
-      'polymorph.eslint.js': installedEslintFragment(plain?.tokenValues ?? {}),
-      'polymorph.stylelint.js': stylelintFragment('src/polymorph', [], plain?.tokenValues ?? {}),
+      'polymorph.eslint.mjs': installedEslintFragment(plain?.tokenValues ?? {}),
+      'polymorph.stylelint.mjs': stylelintFragment('src/polymorph', [], plain?.tokenValues ?? {}),
     }
     for (const [file, text] of Object.entries(fragments)) writeFileSync(join(consumer, file), text)
 
@@ -139,7 +139,7 @@ describe('emit', () => {
     expect(code).toBe(0)
     expect(lines).toEqual([
       'polymorph theme emit: the token values of meridian-desk/meridian-moss are in ' +
-        'polymorph.eslint.js and polymorph.stylelint.js',
+        'polymorph.eslint.mjs and polymorph.stylelint.mjs',
     ])
     const css = admitTheme({ system: GUEST_SYSTEM, palette: GUEST_PALETTE }).css ?? ''
     const values = tokenValuesIn(css)

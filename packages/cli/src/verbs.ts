@@ -518,7 +518,7 @@ export const VERBS: readonly Verb[] = [
       {
         name: 'lint',
         summary:
-          'write the theme’s token values into polymorph.eslint.js and polymorph.stylelint.js',
+          'write the theme’s token values into polymorph.eslint.mjs and polymorph.stylelint.mjs',
       },
     ],
     tools: [],

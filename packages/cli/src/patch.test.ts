@@ -153,7 +153,7 @@ describe('package.json', () => {
 describe('the ESLint config', () => {
   it('splices into a bare array', () => {
     const linked = linkEslintConfig("import js from 'x'\n\nexport default [\n  js,\n]\n")
-    expect(linked).toContain("import polymorph from './polymorph.eslint.js'")
+    expect(linked).toContain("import polymorph from './polymorph.eslint.mjs'")
     expect(linked.indexOf('...polymorph,')).toBeLessThan(linked.indexOf('js,'))
   })
 
@@ -168,12 +168,33 @@ describe('the ESLint config', () => {
     }
   })
 
+  it('splices into the config a named export points at, as create-next-app writes it', () => {
+    const config =
+      "import { defineConfig, globalIgnores } from 'eslint/config'\n" +
+      "import nextVitals from 'eslint-config-next/core-web-vitals'\n\n" +
+      "const eslintConfig = defineConfig([\n  ...nextVitals,\n  globalIgnores(['.next/**']),\n])\n\n" +
+      'export default eslintConfig\n'
+    const linked = linkEslintConfig(config)
+    expect(linked).toContain("import polymorph from './polymorph.eslint.mjs'")
+    // `defineConfig` takes configs and arrays of them alike, so the spread goes in its call.
+    expect(linked).toContain(
+      'const eslintConfig = defineConfig(\n  ...polymorph,[\n  ...nextVitals,',
+    )
+    expect(linked).toContain('export default eslintConfig\n')
+    expect(linkEslintConfig(linked)).toBe(linked)
+  })
+
+  it('refuses a named export it cannot find the declaration of', () => {
+    const config = "import shared from './shared.mjs'\n\nexport default shared\n"
+    expect(() => linkEslintConfig(config)).toThrow(PatchError)
+  })
+
   it('adds its import after an import written over several lines, not inside it', () => {
     const config =
       "import js, {\n  configs,\n  parser,\n} from 'x'\nimport 'y'\n\nexport default [\n  js,\n]\n"
     const linked = linkEslintConfig(config)
     expect(linked).toContain(
-      "} from 'x'\nimport 'y'\nimport polymorph from './polymorph.eslint.js'\n\nexport default [",
+      "} from 'x'\nimport 'y'\nimport polymorph from './polymorph.eslint.mjs'\n\nexport default [",
     )
   })
 
@@ -184,7 +205,7 @@ describe('the ESLint config', () => {
       'export default [\n  { plugins: { polymorph }, rules: stageOneRules },\n]\n'
     const linked = linkEslintConfig(config)
     expect(linked).toContain(
-      "} from '@polymorph/rules/eslint'\nimport polymorphInstall from './polymorph.eslint.js'\n",
+      "} from '@polymorph/rules/eslint'\nimport polymorphInstall from './polymorph.eslint.mjs'\n",
     )
     expect(linked).toContain('export default [\n  ...polymorphInstall,\n  { plugins: { polymorph }')
     expect(linked.match(/import polymorph\b/g)).toHaveLength(1)
@@ -197,11 +218,19 @@ describe('the ESLint config', () => {
   })
 
   it('links a config whose comment names the generated file', () => {
-    const config = '// The red rules come from polymorph.eslint.js.\nexport default [\n]\n'
+    const config = '// The red rules come from polymorph.eslint.mjs.\nexport default [\n]\n'
     const linked = linkEslintConfig(config)
-    expect(linked).toContain("import polymorph from './polymorph.eslint.js'")
+    expect(linked).toContain("import polymorph from './polymorph.eslint.mjs'")
     expect(linked).toContain('...polymorph,')
     expect(linkEslintConfig(linked)).toBe(linked)
+  })
+
+  it('moves an import of the `.js` fragment an earlier release wrote to the `.mjs` one', () => {
+    const config =
+      "import polymorph from './polymorph.eslint.js'\n\nexport default [...polymorph]\n"
+    expect(linkEslintConfig(config)).toBe(
+      "import polymorph from './polymorph.eslint.mjs'\n\nexport default [...polymorph]\n",
+    )
   })
 
   it('refuses a shape it cannot read, with the two lines to paste', () => {
@@ -215,19 +244,25 @@ describe('the Stylelint config', () => {
     const linked = linkStylelintConfig(
       "export default {\n  extends: ['stylelint-config-standard'],\n}\n",
     )
-    expect(linked).toContain("extends: ['./polymorph.stylelint.js', 'stylelint-config-standard']")
+    expect(linked).toContain("extends: ['./polymorph.stylelint.mjs', 'stylelint-config-standard']")
   })
 
   it('promotes a single extends to a list', () => {
     const linked = linkStylelintConfig(
       "export default {\n  extends: 'stylelint-config-standard',\n}\n",
     )
-    expect(linked).toContain("extends: ['stylelint-config-standard', './polymorph.stylelint.js']")
+    expect(linked).toContain("extends: ['stylelint-config-standard', './polymorph.stylelint.mjs']")
   })
 
   it('adds one to a config that has none', () => {
     const linked = linkStylelintConfig('export default {\n  rules: {},\n}\n')
-    expect(linked).toContain("extends: ['./polymorph.stylelint.js'],")
+    expect(linked).toContain("extends: ['./polymorph.stylelint.mjs'],")
+  })
+
+  it('moves an extends of the `.js` fragment an earlier release wrote to the `.mjs` one', () => {
+    expect(linkStylelintConfig('export default { extends: ["./polymorph.stylelint.js"] }\n')).toBe(
+      'export default { extends: ["./polymorph.stylelint.mjs"] }\n',
+    )
   })
 
   it('is idempotent', () => {

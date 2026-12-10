@@ -67,7 +67,7 @@ framework from, so without that argument it reads code as React's.
 The always-loaded text gives `check src` as the command that runs the red rules, since it runs them
 whatever the project's lint config holds. It says the project's lint (`npm run lint`, in the
 package manager its lockfile names) runs the same rules only when its ESLint config shows it: the
-config imports `@polymorph/rules` or spreads the fragment `polymorph.eslint.js` that `init` and
+config imports `@polymorph/rules` or spreads the fragment `polymorph.eslint.mjs` that `init` and
 `add` write. Otherwise it calls the lint the project's own.
 
 Every command the texts name runs the tools that wrote them: from the published tools,

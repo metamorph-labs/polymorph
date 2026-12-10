@@ -42,7 +42,7 @@ describe('movedFiles', () => {
     const dir = project({ moved: ['src/views/Settings.vue', 'app/invoices/new/**'] })
     const expected = ['src/views/Settings.vue', 'app/invoices/new/**']
     expect(movedFiles(dir)).toEqual(expected)
-    expect(movedFiles(new URL('.', pathToFileURL(resolve(dir, 'polymorph.eslint.js'))))).toEqual(
+    expect(movedFiles(new URL('.', pathToFileURL(resolve(dir, 'polymorph.eslint.mjs'))))).toEqual(
       expected,
     )
     expect(movedFiles(pathToFileURL(`${dir}/`).href)).toEqual(expected)

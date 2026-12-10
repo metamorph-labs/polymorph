@@ -20,7 +20,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest'
 import { applyPlan } from './apply'
 import { run } from './cli'
 import { tokenValuesIn } from './emit'
-import { digest, readManifest } from './manifest'
+import { digest, readManifest, writeManifest } from './manifest'
 import { PatchError } from './patch'
 import { planInstall } from './plan'
 import { diffInstall, updateInstall } from './status'
@@ -162,10 +162,10 @@ describe('polymorph add', () => {
     expect(read(app, 'src/polymorph/conventions/focus.module.css')).toContain(':focus-visible')
 
     // The rules are written and also linked into the consumer's configs.
-    expect(read(app, 'polymorph.eslint.js')).toContain('@polymorph/rules/eslint')
-    expect(read(app, 'eslint.config.js')).toContain('polymorph.eslint.js')
-    expect(read(app, 'stylelint.config.js')).toContain('polymorph.stylelint.js')
-    expect(result.patched).toContain('eslint.config.js')
+    expect(read(app, 'polymorph.eslint.mjs')).toContain('@polymorph/rules/eslint')
+    expect(read(app, 'eslint.config.mjs')).toContain('polymorph.eslint.mjs')
+    expect(read(app, 'stylelint.config.mjs')).toContain('polymorph.stylelint.mjs')
+    expect(result.patched).toContain('eslint.config.mjs')
 
     const manifest = readManifest(app)
     expect(manifest?.components).toEqual(['Button'])
@@ -175,6 +175,83 @@ describe('polymorph add', () => {
     expect(manifest?.files['src/polymorph/controls/button.module.css']?.source).toBe(
       'packages/recipes/src/controls/button.module.css',
     )
+  })
+
+  it('writes lint files Node reads as modules without guessing, each export named', () => {
+    // The app's package.json has no `"type"`, as a Next.js app's has none. A
+    // `.js` file with `export` in it there makes Node print
+    // MODULE_TYPELESS_PACKAGE_JSON on every lint, and an anonymous default
+    // export is what `import/no-anonymous-default-export` warns on.
+    install(['button'])
+    const lint = tree(app).filter((path) =>
+      /^(?:polymorph\.(?:eslint|stylelint)|eslint\.config|stylelint\.config)\./.test(path),
+    )
+    expect(lint).toEqual([
+      'eslint.config.mjs',
+      'polymorph.eslint.mjs',
+      'polymorph.stylelint.mjs',
+      'stylelint.config.mjs',
+    ])
+    for (const path of lint) {
+      expect(read(app, path), path).toMatch(/^export default [A-Za-z]\w*\n/m)
+      expect(read(app, path), path).not.toMatch(/^export default [[{(]/m)
+    }
+    expect(read(app, 'eslint.config.mjs')).toContain("from './polymorph.eslint.mjs'")
+    expect(read(app, 'stylelint.config.mjs')).toContain("'./polymorph.stylelint.mjs'")
+  })
+
+  it('moves an install whose configs link the `.js` fragments to the `.mjs` ones', () => {
+    install(['button'])
+    // The state an earlier release left: `.js` fragments, recorded, and linked.
+    const manifest = readManifest(app)
+    for (const kind of ['eslint', 'stylelint']) {
+      const text = read(app, `polymorph.${kind}.mjs`)
+      write(app, `polymorph.${kind}.js`, text)
+      rmSync(resolve(app, `polymorph.${kind}.mjs`))
+      if (manifest) {
+        manifest.files[`polymorph.${kind}.js`] = { hash: digest(text), source: null }
+        delete manifest.files[`polymorph.${kind}.mjs`]
+      }
+    }
+    if (manifest) writeManifest(app, manifest)
+    rmSync(resolve(app, 'eslint.config.mjs'))
+    rmSync(resolve(app, 'stylelint.config.mjs'))
+    write(
+      app,
+      'eslint.config.js',
+      "import polymorph from './polymorph.eslint.js'\n\nexport default [...polymorph]\n",
+    )
+    write(app, 'stylelint.config.js', "export default { extends: ['./polymorph.stylelint.js'] }\n")
+
+    const result = install(['button'])
+
+    expect(read(app, 'eslint.config.js')).toBe(
+      "import polymorph from './polymorph.eslint.mjs'\n\nexport default [...polymorph]\n",
+    )
+    expect(read(app, 'stylelint.config.js')).toBe(
+      "export default { extends: ['./polymorph.stylelint.mjs'] }\n",
+    )
+    expect(existsSync(resolve(app, 'eslint.config.mjs'))).toBe(false)
+    expect(existsSync(resolve(app, 'stylelint.config.mjs'))).toBe(false)
+    // The old fragments, as they were installed, are deleted and forgotten.
+    expect(existsSync(resolve(app, 'polymorph.eslint.js'))).toBe(false)
+    expect(existsSync(resolve(app, 'polymorph.stylelint.js'))).toBe(false)
+    expect(Object.keys(readManifest(app)?.files ?? {})).not.toContain('polymorph.eslint.js')
+    expect(result.patched).toContain('eslint.config.js')
+  })
+
+  it('keeps an old `.js` fragment the app has edited, and says so', () => {
+    install(['button'])
+    const manifest = readManifest(app)
+    const text = read(app, 'polymorph.eslint.mjs')
+    write(app, 'polymorph.eslint.js', `${text}// mine\n`)
+    if (manifest) manifest.files['polymorph.eslint.js'] = { hash: digest(text), source: null }
+    if (manifest) writeManifest(app, manifest)
+
+    const result = install(['button'])
+
+    expect(read(app, 'polymorph.eslint.js')).toContain('// mine')
+    expect(result.notes.join('\n')).toContain('polymorph.eslint.js')
   })
 
   it('copies the recipe beside its member and imports the copy', () => {
@@ -197,7 +274,7 @@ describe('polymorph add', () => {
     // default system, so a report still names a step and not only the family.
     const plain = registry.theme.systems.find((system) => system.name === 'plain')?.tokenValues
     expect(plain?.space['--pm-space-4']).toBeDefined()
-    for (const config of ['polymorph.eslint.js', 'polymorph.stylelint.js']) {
+    for (const config of ['polymorph.eslint.mjs', 'polymorph.stylelint.mjs']) {
       expect(read(app, config)).not.toContain('const VALUES = {}\n')
       expect(read(app, config)).toContain(`'--pm-space-4': '${plain?.space['--pm-space-4']}',`)
       expect(read(app, config)).toContain(`'--pm-accent-bg': '${plain?.color['--pm-accent-bg']}',`)
@@ -212,7 +289,7 @@ describe('polymorph add', () => {
     expect(accent).toBeDefined()
     expect(accent).not.toBe(plain?.color['--pm-accent-bg'])
     expect(step).toBeDefined()
-    for (const config of ['polymorph.eslint.js', 'polymorph.stylelint.js']) {
+    for (const config of ['polymorph.eslint.mjs', 'polymorph.stylelint.mjs']) {
       expect(read(app, config)).toContain(`'--pm-accent-bg': '${accent}',`)
       expect(read(app, config)).toContain(`'--pm-space-4': '${step}',`)
     }
@@ -220,8 +297,8 @@ describe('polymorph add', () => {
     // An install that adds no theme reads the sheet already installed, so it
     // rewrites the configs without emptying them.
     install(['dialog'])
-    expect(read(app, 'polymorph.stylelint.js')).toContain(`'--pm-accent-bg': '${accent}',`)
-    expect(read(app, 'polymorph.eslint.js')).toContain(`'--pm-space-4': '${step}',`)
+    expect(read(app, 'polymorph.stylelint.mjs')).toContain(`'--pm-accent-bg': '${accent}',`)
+    expect(read(app, 'polymorph.eslint.mjs')).toContain(`'--pm-space-4': '${step}',`)
   })
 
   it('installs a palette’s more-contrast partner beside it and compiles it under the query', () => {
@@ -274,7 +351,7 @@ describe('polymorph add', () => {
     install(['palette:orchid'])
     expect(read(app, 'src/polymorph/themes/theme.css')).toBe('')
     const plain = registry.theme.systems.find((system) => system.name === 'plain')?.tokenValues
-    const eslint = read(app, 'polymorph.eslint.js')
+    const eslint = read(app, 'polymorph.eslint.mjs')
     expect(eslint).toContain(`'--pm-accent-bg': '${plain?.color['--pm-accent-bg']}',`)
     expect(eslint).toContain("gets the registry's values for\n * `plain` with its own palette")
   })
@@ -613,7 +690,7 @@ describe("the application's own ESLint config", () => {
     const result = install(['theme:plain'])
 
     expect(read(app, 'eslint.config.mjs')).toContain(
-      "import polymorph from './polymorph.eslint.js'",
+      "import polymorph from './polymorph.eslint.mjs'",
     )
     expect(read(app, 'eslint.config.mjs')).toContain('...polymorph,\n  ...next,')
     expect(result.patched).toContain('eslint.config.mjs')
@@ -818,9 +895,9 @@ describe('polymorph diff', () => {
 
   it('does not report edits to generated files', () => {
     install(['theme:pastel'])
-    writeFileSync(resolve(app, 'polymorph.eslint.js'), '// scribbled on\n')
+    writeFileSync(resolve(app, 'polymorph.eslint.mjs'), '// scribbled on\n')
     const states = new Map(diffInstall(app, source, registry).files.map((f) => [f.path, f.state]))
-    expect(states.get('polymorph.eslint.js')).toBe('generated')
+    expect(states.get('polymorph.eslint.mjs')).toBe('generated')
   })
 
   it('refuses to report on a directory nothing was installed into', () => {

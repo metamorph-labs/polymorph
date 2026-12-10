@@ -619,21 +619,30 @@ being applied fails the suite.
 
 `polymorph add` writes two generated fragments next to your configs and links them in. Both load
 the rules from `@polymorph/rules`, which you install as a dev dependency
-([consuming.md](consuming.md#2-dependencies)):
+([consuming.md](consuming.md#2-dependencies)). The fragments are `.mjs` files, which Node reads as
+modules whether or not the app's `package.json` sets `"type": "module"`, and each names what it
+exports, so `import/no-anonymous-default-export` (in `eslint-config-next`) has nothing to report.
+An app that has neither config gets `eslint.config.mjs` and `stylelint.config.mjs`. An install
+whose configs link the `.js` fragments an earlier release wrote is relinked to the `.mjs` ones, and
+the `.js` files are deleted where they are as installed.
 
 ```js
-// eslint.config.js — `polymorph add` inserts the import and the spread
-import polymorph from './polymorph.eslint.js'
+// eslint.config.mjs — `polymorph add` inserts the import and the spread
+import polymorph from './polymorph.eslint.mjs'
 
-export default [...polymorph /* , your own config objects */]
+const config = [...polymorph /* , your own config objects */]
+
+export default config
 ```
 
 ```js
-// stylelint.config.js — `polymorph add` adds the fragment to `extends`
-export default { extends: ['./polymorph.stylelint.js'] }
+// stylelint.config.mjs — `polymorph add` adds the fragment to `extends`
+const config = { extends: ['./polymorph.stylelint.mjs'] }
+
+export default config
 ```
 
-`polymorph.eslint.js` sets the TSX parser, applies `allRules` to every `.ts`/`.tsx` file outside the
+`polymorph.eslint.mjs` sets the TSX parser, applies `allRules` to every `.ts`/`.tsx` file outside the
 vendored directory, and applies `vendorable-imports` rooted at the vendored directory. In a Vue app
 (`--framework vue`) it also parses `.vue` files with `vue-eslint-parser`, which the app installs as
 a dev dependency, and applies the same rules to them. A Svelte app's fragment does the same for
@@ -643,7 +652,7 @@ application block, so every TSX file reads as Solid. An Angular app's fragment s
 external templates and the inline ones the processor extracts, with
 `@angular-eslint/template-parser`; the app installs both `@angular-eslint` packages as dev
 dependencies.
-`polymorph.stylelint.js` applies the application half (`no-motion-outside-vocabulary`,
+`polymorph.stylelint.mjs` applies the application half (`no-motion-outside-vocabulary`,
 `no-token-declarations`, `no-app-theme-selectors`, `no-app-member-selectors`, `no-root-font-size`)
 and `no-ghost-tokens` to every stylesheet, then lifts the application half and adds
 `token-values-only` for the vendored directory, where the recipes declare transitions and the

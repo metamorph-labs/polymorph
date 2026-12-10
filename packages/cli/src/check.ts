@@ -271,7 +271,7 @@ export async function check(
     if (vendored !== null && from !== '' && inside(from, vendored)) {
       notes.push(
         `${shown} is in ${vendored}, the vendored vocabulary, which ` +
-          'polymorph.eslint.js and polymorph.stylelint.js hold to its own rules',
+          'polymorph.eslint.mjs and polymorph.stylelint.mjs hold to its own rules',
       )
       continue
     }

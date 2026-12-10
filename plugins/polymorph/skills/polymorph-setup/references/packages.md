@@ -21,7 +21,7 @@ npx -y @metamorph-labs/polymorph@1.0.21 init ../polymorph-reference --framework 
 
 `init` writes a whole app, in the app's framework, into a new directory beside the project, and
 `--no-install` installs nothing. Copy from it only `src/theme/*.json` (step 3) and
-`polymorph.eslint.js` and `polymorph.stylelint.js` (step 6). Read its `package.json` and
+`polymorph.eslint.mjs` and `polymorph.stylelint.mjs` (step 6). Read its `package.json` and
 `vite.config.ts` for the lines steps 2 and 4 name. Copy nothing else: the app keeps its own
 `tsconfig.json`, `.prettierrc.json`, `index.html`, `src/vite-env.d.ts` and screens, and step 7
 writes the agent files. `--system <name>` writes another catalogue system than
@@ -126,27 +126,37 @@ The `polymorph-screen` skill's `references/app.md` has those lines.
 ## 6. Link the red rules into the lint configs
 
 ```sh
-cp ../polymorph-reference/polymorph.eslint.js ../polymorph-reference/polymorph.stylelint.js .
+cp ../polymorph-reference/polymorph.eslint.mjs ../polymorph-reference/polymorph.stylelint.mjs .
 ```
 
 ```js
-// eslint.config.js: the fragment first, the project's own blocks after it
-import polymorph from './polymorph.eslint.js'
+// eslint.config.mjs, or the app's eslint.config.js: the fragment first, the project's own blocks after it
+import polymorph from './polymorph.eslint.mjs'
 
-export default [...polymorph]
+const config = [...polymorph]
+
+export default config
 ```
 
 ```js
-// stylelint.config.js
-export default { extends: ['./polymorph.stylelint.js'] }
+// stylelint.config.mjs, or the app's stylelint.config.js
+const config = { extends: ['./polymorph.stylelint.mjs'] }
+
+export default config
 ```
+
+The fragments are `.mjs`, so Node reads them as modules in an app whose `package.json` sets no
+`"type"`, as a Next.js app's sets none. A config the app creates is `.mjs` for the same reason,
+and a named export keeps `import/no-anonymous-default-export` quiet. An app that copied
+`polymorph.eslint.js` and `polymorph.stylelint.js` from an earlier release copies the `.mjs`
+files, changes the two names in its configs and deletes the `.js` files.
 
 The fragments hold the rules, the parser for the framework's files and the theme's token values,
 which a report names the nearest token by. They read every file the lint is given, so lint the
 app's source: the reference app's `lint` script is `eslint src && stylelint "src/**/*.css"
 --allow-empty-input`. Never turn a polymorph rule off in a config.
 
-The token values in `polymorph.eslint.js` and `polymorph.stylelint.js` are those of
+The token values in `polymorph.eslint.mjs` and `polymorph.stylelint.mjs` are those of
 `plain` with `neutral`, the reference app's theme. They choose only which token a
 report names as nearest a raw value, never what a rule refuses. After the app's theme changes
 (step 9), write its values into both fragments, from the project's root:
