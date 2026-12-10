@@ -60,6 +60,7 @@ type checker. Solid TSX is TSX ([below](#in-solid-tsx)).
 | `polymorph/no-external-motion` | importing a motion library (`motion`, `framer-motion`, `react-spring`, `gsap`, `react-transition-group`, …) | application | 1, 4 |
 | `polymorph/no-external-icons` | importing an icon set (`lucide`, `lucide-react`, `react-icons`, `@heroicons/react`, … or any package named for `icon` or `icons`); an inline `<svg>` | application | 1, 4, 5 |
 | `polymorph/no-external-dataviz` | importing a chart library (`recharts`, `chart.js`, `echarts`, `highcharts`, …) or any `d3-*`, `@visx/*`, `@nivo/*` package | application | 1, 4 |
+| `polymorph/bespoke-motion-tokens` | in a `style` inside a `<Bespoke>` zone or a `<ThirdParty>` boundary that hosts its library: a literal duration in `transition`, `transition-duration`, `animation` or `animation-duration`, and a literal or keyword easing in `transition`, `transition-timing-function`, `animation` or `animation-timing-function`. A zero time, `none`, a CSS-wide keyword, a `var()` and a delay pass. It reports as a warning ([below](#rung-4-bespoke-zones)) | application | none |
 | `polymorph/scoped-token-owners` | naming a pattern-scoped token (`--pm-shell-*`, `--pm-page-*`, `--pm-chart-height-*`) in a file that does not own the pattern | application | none |
 | `polymorph/one-opener` | one module that renders both `<PageHeader>` and `<Hero>` — each renders the page's `<h1>`, so the pair puts two on the page | application | 1 |
 | `polymorph/one-main-button` | a second main Button (`variant="solid"`, `tone="accent"`, which are Button's defaults) in one dialog (`Dialog`, `Drawer`, `Popover`) or one section (`Card`, `Dashboard.Panel`) | application | 1, 4 |
@@ -129,6 +130,7 @@ a raw `<option>` is answered with `<Select options={…}>` in either file.
 | `no-external-motion` | an import of `motion-v` or `@vueuse/motion`; Vue's own `<Transition>` and `<TransitionGroup>`, an entrance written at a call site | ``Unexpected <Transition>. It is an entrance and exit: `<Dialog>`, `<Drawer>`, `<Popover>` and `<Toast>` animate their own (rung 1). …`` |
 | `no-external-dataviz` | an import of `vue-chartjs`, `vue-echarts`, `vue3-apexcharts`, `highcharts-vue` or `@unovis/vue` | ``Unexpected charting import `vue-chartjs`. `Bar` is `<BarChart :data="…" :series="…">` (rung 1). …`` |
 | `one-opener` | `<PageHeader>` and `<Hero>` in one template | ``Unexpected <Hero> beside <PageHeader>: …`` |
+| `bespoke-motion-tokens` | `style`, static or bound (`:style`), inside a `<Bespoke>` or a hosting `<ThirdParty>` | ``Unexpected duration `300ms` in `transition`. Nearest is `var(--pm-motion-duration-overlay)` (260ms). …`` |
 | `one-main-button`, `danger-last`, `trailing-icon` | members by the names the tags resolve to, a prop static or bound to a string (`:variant="'solid'"`), a named slot as `<template #footer>`, and a `v-if` chain as one conditional. A `v-for` is not read, and a `v-bind` object makes every prop computed. `trailing-icon` renames `trailing-icon` or `:trailing-icon` to `icon` | `<Button trailing-icon="delete" label="Delete" />` → `<Button icon="delete" label="Delete" />` |
 
 A tag is read as the member a `<script setup>` imports, as Vue's compiler resolves it. A
@@ -163,6 +165,7 @@ rewritten except a `class` or `style` removed from a member and a `trailingIcon`
 | `no-external-dataviz` | an import of `layerchart`, `svelte-chartjs`, `svelte-apexcharts`, `svelte-frappe-charts`, `@carbon/charts-svelte` or any `@unovis/*` package | ``Unexpected charting import `layerchart`. `BarChart` is `<BarChart data={…} series={…}>` (rung 1). …`` |
 | `scoped-token-owners` | a pattern-scoped token in a static attribute, as in a string | ``"--pm-shell-*" belongs to app-shell.module.css and 1 more, not this file (…).`` |
 | `one-opener` | `<PageHeader>` and `<Hero>` in one component | ``Unexpected <Hero> beside <PageHeader>: …`` |
+| `bespoke-motion-tokens` | `style`, static or in braces, and a `style:transition` directive, inside a `<Bespoke>` or a hosting `<ThirdParty>` | ``Unexpected easing `ease-in` in `transition`. Its role is exit: `var(--pm-motion-easing-exit)`. …`` |
 | `one-main-button`, `danger-last`, `trailing-icon` | components, a prop static or a string in braces, a named slot as `{#snippet footer()}` or a child with `slot="footer"`, and an `{#if}` with its `{:else if}` and `{:else}` as one conditional. `{#each}` and `{#await}` are not read. `trailing-icon` renames `trailingIcon` to `icon` | ``Unexpected trailing icon "delete" on <Button>: …`` |
 
 A tag is read as Svelte reads it. A capitalised or dotted tag (`<Tabs.Content>`) is a component, a
@@ -192,7 +195,8 @@ this way only in a Solid file, so a React file reads as React.
 | `no-external-motion` | an import of `solid-motionone`, `@motionone/solid`, `solid-transition-group` or `@solid-primitives/transition-group`. `<Motion.div>`, `<Presence>` and `<Transition>` are read as their React counterparts are | ``Unexpected motion library `solid-motionone`. `Motion.div` animating opacity is an entrance and exit: … (rung 1).`` |
 | `no-external-dataviz` | an import of `solid-chartjs`, `solid-apexcharts` or any `@unovis/*` package | ``Unexpected charting import `solid-chartjs`. `Line` is `<LineChart data={…} series={…}>` (rung 1). …`` |
 
-`no-app-css`, `scoped-token-owners`, `one-opener` and the usage rules read Solid as they read React.
+`no-app-css`, `scoped-token-owners`, `one-opener`, `bespoke-motion-tokens` and the usage rules read
+Solid as they read React.
 The usage rules also read Solid's own conditionals: a `<Show>` and its `fallback` are one
 conditional, and so are a `<Switch>`'s `<Match>`es and its `fallback`. A `<For>` or an `<Index>`
 writes its content with a function, which is not read.
@@ -227,6 +231,7 @@ A rule's fixed sentence is written once, as JSX, as it is for a Vue template.
 | `no-external-dataviz` | an import of `ng2-charts`, `ngx-echarts`, `@swimlane/ngx-charts`, `ng-apexcharts`, `highcharts-angular`, `angular-highcharts`, `ag-charts-angular` or any `@unovis/*` package | ``Unexpected charting import `ng2-charts`. …`` |
 | `scoped-token-owners` | a pattern-scoped token in a static attribute or a bound string of a template, and in a module's strings but its inline template | ``"--pm-shell-*" belongs to app-shell.module.css and 1 more, not this file (…).`` |
 | `one-opener` | `<pm-page-header>` and `<pm-hero>` in one template | ``Unexpected <pm-page-header> beside <pm-hero>: …`` |
+| `bespoke-motion-tokens` | `style` in each spelling `no-raw-styles` reads, inside a `<pm-bespoke>` or a hosting `<pm-third-party>`, and a unit binding (`[style.animation-duration.s]="1.2"`) as the time it writes | ``Unexpected duration `1.2s` in `animation-duration`. Nearest is `var(--pm-motion-duration-overlay)` (260ms). …`` |
 | `one-main-button`, `danger-last`, `trailing-icon` | members by their selectors, a prop static or bound to a string (`[variant]="'solid'"`), a named slot as a child with `slot="footer"`, `@if`/`@else` and `@switch` as one conditional each, and `*ngIf` as its content. `@for`, `*ngFor` and a bare `<ng-template>` are not read. `trailing-icon` renames `trailingIcon` or `[trailingIcon]` to `icon` | ``Unexpected <pm-button tone="danger"> before another Button in its group: …`` |
 
 A template never sees its module's imports, so a tag is read as Angular's compiler matches it, by
@@ -313,6 +318,8 @@ rungs the ladder has, in ascending order. The reasoning for each rule:
   otherwise is a zone (rung 4), which lifts them as it lifts the vocabulary rules. They are about
   hierarchy and order, not an accessibility law, so a zone may lift them where it may not lift
   `one-opener`.
+- **Motion in a zone** (`bespoke-motion-tokens`) has no rung. The code is in a zone already, and
+  the answer is always the token the report names, so the alternative it names is on no rung.
 - **Two openers** (`one-opener`) are answered only by rung 1. A zone suspends vocabulary rules but
   never accessibility, and two `<h1>`s are an accessibility fault. The only fix is to pick one
   opener.
@@ -374,6 +381,7 @@ theme.
 | `one-main-button` | the scope, and the lesser variant | ``Unexpected second main Button in <Card>: a section has one solid accent Button, which marks its next step. Make this one `<Button variant="outline" tone="neutral">` (rung 1).`` |
 | `danger-last` | where the destructive Button goes | ``Unexpected <Button tone="danger"> before another Button in its group: the destructive one comes last, so the safe one is met first. Move it last, or into a group of its own (rung 1).`` |
 | `trailing-icon` | the roles that may trail, and `icon` | ``Unexpected trailing icon "delete" on <Button>: an icon leads its label. Use `icon="delete"` (rung 1). Only collapse, down, expand, forward, next and open-external follow it.`` |
+| `bespoke-motion-tokens` | a duration: the duration class whose value at the standard temperament is nearest, read from `design/motion/motion.json`, and both when two are equally near; an easing: its role, `enter` for a curve that decelerates into place, `exit` for one that accelerates away, and `standard` for any other or one that cannot be read | ``Unexpected duration `300ms` in `transition`. Nearest is `var(--pm-motion-duration-overlay)` (260ms). The token follows the motion temperament and is 0 at `none`.`` |
 | `scoped-token-owners` | the file that owns the pattern | ``"--pm-shell-*" belongs to app-shell.module.css and 1 more, not this file (…).`` |
 | `vendorable-imports` | the published import that replaces the path: `@polymorph/react` for the engine, the theme or the role data, a member's relative path, or no import at all for a dev-time tool | ``Import `@polymorph/theme` is not in the boundary a consumer installs. Import it from `@polymorph/react`, which re-exports the engine and the theme.`` |
 | `token-values-only` | the nearest token by value, for a colour, a length or a duration | ``Unexpected raw value "12px" in "padding". It is `var(--pm-space-4)` (12px).`` |
@@ -562,7 +570,7 @@ The red rules are their own package, `@polymorph/rules`, a dev dependency of a c
 | Export | Contents | Apply it to |
 | --- | --- | --- |
 | `stageOneRules` | `no-raw-styles`, `no-app-css` | application code: the rules about expressing style |
-| `stageTwoRules` | `no-raw-interactive`, `no-external-motion`, `no-external-icons`, `no-external-dataviz`, `scoped-token-owners` (with the owner map), `one-opener`, and the usage rules `one-main-button`, `danger-last` and `trailing-icon` as warnings | application code: the rules about rebuilding or reaching past the vocabulary, and about using Button |
+| `stageTwoRules` | `no-raw-interactive`, `no-external-motion`, `no-external-icons`, `no-external-dataviz`, `scoped-token-owners` (with the owner map), `one-opener`, the usage rules `one-main-button`, `danger-last` and `trailing-icon` as warnings, and `bespoke-motion-tokens` as a warning | application code: the rules about rebuilding or reaching past the vocabulary, and about using Button |
 | `usageRulesAsErrors` | the three usage rules as errors | spread after the groups, where the screens hold to them already |
 | `allRules` | both groups above | application code; this is what `polymorph add` applies |
 | `fixableRawControls` | `no-raw-interactive` with `vocabulary: '@polymorph/react-ui'`, which switches its `<button>`, checkbox and textarea fixes on | spread after the groups, where application code imports members from `@polymorph/react-ui` |
@@ -588,15 +596,21 @@ The rules are a separate package that only lint configs import. A bundler that f
 entry (`@polymorph/engine`, `@polymorph/react`, `@polymorph/react-ui`) therefore never reaches a
 linter.
 
-Every rule in the groups is an error except the three usage rules, which the groups report as
-warnings. A screen written before them can break them, and none of what they report stops a
-screen working, so an app that upgrades sees the reports and keeps building. It opts in to
-errors with `usageRulesAsErrors` once its screens hold to them. A warning stays a warning past
+Every rule in the groups is an error except the three usage rules and `bespoke-motion-tokens`,
+which the groups report as warnings. A screen written before them can break them, and none of
+what they report stops a screen working, so an app that upgrades sees the reports and keeps
+building. It opts in to errors for the usage rules with `usageRulesAsErrors` once its screens
+hold to them. A warning stays a warning past
 ESLint: `verify` gives each diagnostic its `severity`, `polymorph check` exits 1 on errors only,
 and the MCP server's `validate`, `fix`, `fix_file` and `emit_screen` and the screen emitter
 report warnings apart from violations and call a source with only warnings lawful. The
 validation of a screen spec reports the same three as faults, because a screen a model writes
 has no earlier screens to keep building.
+
+`bespoke-motion-tokens` is a warning in every config, this repository's included, and
+`usageRulesAsErrors` leaves it a warning. A literal duration still draws the zone, and the token a
+report names is the nearest one, which the author may reject for another class. `pnpm lint` runs
+ESLint with no warning limit, so a warning does not fail it.
 
 ### In this repository
 
@@ -785,7 +799,7 @@ comment or a string does not count. What a zone lifts:
 | `no-external-icons` | inline `<svg>` inside the element; icon-set imports anywhere in a file that declares a zone |
 | `no-external-motion`, `no-external-dataviz` | imports anywhere in a file that declares a zone, because an import cannot be scoped to an element |
 | `one-main-button`, `danger-last`, `trailing-icon` | the Buttons inside the element: none of them is counted, ordered or read |
-| `no-app-css`, `scoped-token-owners`, `one-opener`, the Stylelint rules | **nothing** |
+| `no-app-css`, `scoped-token-owners`, `one-opener`, `bespoke-motion-tokens`, the Stylelint rules | **nothing** |
 
 A zone therefore styles itself with `style` props. A stylesheet import from application code fails
 with or without a zone.
@@ -793,8 +807,14 @@ with or without a zone.
 What a zone does not turn off:
 
 - **The theme.** Use `var(--pm-*)` for anything the zone shares with the system (colour, type,
-  space) so that it re-themes. Inside a zone the rules do not check values, so the reviewer
-  checks this, and the inventory is how the reviewer finds the zone.
+  space) so that it re-themes. Inside a zone the rules check no value but a motion one, so the
+  reviewer checks this, and the inventory is how the reviewer finds the zone.
+- **The motion tokens.** A duration or an easing a zone writes in a `style` is a
+  `var(--pm-motion-duration-*)` or a `var(--pm-motion-easing-*)`, so the zone's motion follows the
+  temperament and stops at `none` with the members'. `bespoke-motion-tokens` reports a literal one
+  as a warning, with the token to read. No rule reads motion a script starts (`element.animate`, a
+  motion library's props) or checks that a zone has a reduced-motion branch, so the reviewer
+  checks both. A script reads a duration with `motionDuration` ([motion.md](motion.md)).
 - **Accessibility.** It is never suspended, anywhere. `one-opener` deliberately applies inside zones
   too. Decorative art inside a zone is `aria-hidden`, and a meaningful image still has a label.
 - **Containment.** A zone styles the elements it renders and nothing else. The vocabulary members it
@@ -923,6 +943,7 @@ hosting that library needs, and the rest of the rules still read the file:
 | `no-raw-styles` | **Lifted:** `style` and a class on a plain element and on the library's own component, and a raw length, inside the element. **Kept:** a colour, in any syntax in the `style` and as `#hex` or a colour function anywhere else in the file, a `style` whose property names are not written out (`style={styles}`), and a `className` or `style` on a vocabulary component or on a part of one (`<Table.Row>`, `<List.Item>`). |
 | `no-app-css` | **Lifted:** a stylesheet imported from the package of the library the boundary names, anywhere in the file that declares it. **Kept:** every other stylesheet: the application's own, another package's, and the stylesheet of a package the file imports no binding from. |
 | `no-external-motion`, `no-external-dataviz` | **Lifted:** an import of the library the boundary names, anywhere in the file that declares it. **Kept:** every other banned library, another package of the same npm scope included, and a re-export of any. |
+| `bespoke-motion-tokens` | **Applies**, as in a zone: a duration or an easing in a `style` the boundary lifts reads the motion tokens, because a literal one leaves the temperament as it does in a zone. A boundary that hosts nothing lifts no `style`, so `no-raw-styles` reports the `style` there and this rule does not. |
 | `no-raw-interactive` | **Kept.** A control beside the hosted component is a member: a `<Button>` that calls the library's API. |
 | `no-external-icons` | **Kept.** A glyph is `<Icon name="…">`. |
 | `scoped-token-owners`, `one-opener`, the usage rules, the Stylelint rules | **Kept.** |

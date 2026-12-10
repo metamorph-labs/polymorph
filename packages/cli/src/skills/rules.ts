@@ -81,7 +81,9 @@ Common cases:
 - A chart library: the chart members. A chart they cannot draw goes in a ${f.m('Bespoke')} zone
   when the file draws it by hand, or in ${f.m('ThirdParty')} around a library that draws it.
 - A motion library: members animate their own states. Motion the vocabulary has no member for goes
-  in a ${f.m('Bespoke')} zone.
+  in a ${f.m('Bespoke')} zone, where a transition's duration and easing are
+  \`var(--pm-motion-duration-*)\` and \`var(--pm-motion-easing-*)\` tokens: the warning
+  \`bespoke-motion-tokens\` names the one to read.
 - A stylesheet import: delete it. Another library's own stylesheet is imported in the file that
   hosts the library inside ${f.m('ThirdParty')}.
 - Another library's component, such as a map, an editor or a data grid: ${f.m('ThirdParty')}

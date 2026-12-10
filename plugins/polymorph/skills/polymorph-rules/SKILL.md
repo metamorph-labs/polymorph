@@ -53,6 +53,7 @@ Take the first rung that works. Each rung is more governed than the next.
 
 | Rule | What it holds | Rungs |
 | --- | --- | --- |
+| `polymorph/bespoke-motion-tokens` | Motion written in a zone reads the motion tokens. | none |
 | `polymorph/danger-last` | A danger Button comes last in its group of Buttons, or stands in a group of its own. | 1, 4 |
 | `polymorph/no-app-css` | Application code may not contain or import stylesheets. | 1, 4 |
 | `polymorph/no-app-member-selectors` | Application CSS never restyles a member through `data-member`. | 1, 5 |
@@ -85,7 +86,9 @@ Common cases:
 - A chart library: the chart members. A chart they cannot draw goes in a `Bespoke` zone
   when the file draws it by hand, or in `ThirdParty` around a library that draws it.
 - A motion library: members animate their own states. Motion the vocabulary has no member for goes
-  in a `Bespoke` zone.
+  in a `Bespoke` zone, where a transition's duration and easing are
+  `var(--pm-motion-duration-*)` and `var(--pm-motion-easing-*)` tokens: the warning
+  `bespoke-motion-tokens` names the one to read.
 - A stylesheet import: delete it. Another library's own stylesheet is imported in the file that
   hosts the library inside `ThirdParty`.
 - Another library's component, such as a map, an editor or a data grid: `ThirdParty`

@@ -227,10 +227,13 @@ functions stay out of those surfaces: a member names a binding and never sees a 
 | `MotionIndicator` | an always-present marker that springs between positions (the tab underline) |
 | `resolveBinding` | a binding name plus the environment in, concrete keyframes and transitions out (from `@polymorph/engine/motion`) |
 | `readMotionEnvironment` | reads the `--pm-motion-*` tokens that apply to an element, plus reduced motion and writing direction; produces no motion when no theme is installed, and where there is no document (from `@polymorph/engine/motion`) |
+| `motionDuration` | one duration class's current value in ms (`motionDuration('surface')`, `motionDuration('surfaceExit', element)`), read from its `--pm-motion-duration-*` token on an element or the document's root; 0 at `none`, where no theme reaches and where there is no document. The Vue, Svelte and Solid motion entries export it too (from `@polymorph/engine/motion`) |
 | `stillMotionEnvironment` | the environment with no motion and every field filled. A presence component renders with it on a server and for the hydration of that markup, so the two write the same attributes, and reads the real one after it mounts (from `@polymorph/engine/motion`) |
 
 `@polymorph/engine/motion` and each foundation's `motion` entry are subpaths, not part of their
-package's root, because only member internals use them.
+package's root, because only member internals use them. The exception is a `<Bespoke>` zone, which
+imports `motionDuration` and `prefersReducedMotion` for an animation it starts itself; an Angular
+zone imports them from `@polymorph/engine/motion`.
 `animate.ts` is the only file that turns patterns into browser animation calls. The engine can
 therefore be replaced by editing `packages/engine/src/motion/`, and a motion library could enter
 only there.
@@ -274,6 +277,15 @@ before a [Bespoke zone](rules.md#rung-4-bespoke-zones) (rung 4) answers them. A 
 animation is declared as a zone (the ESLint rule exempts a file that declares one). Motion that
 recurs belongs in a member.
 
+Motion in a zone reads the motion tokens, so it follows the temperament and stops at `none` with
+the members'. A transition or an animation in a zone's `style` writes its duration as
+`var(--pm-motion-duration-*)` and its easing as `var(--pm-motion-easing-*)`, and
+`polymorph/bespoke-motion-tokens` reports a literal one as a warning, naming the nearest duration
+class or the easing's role ([rules.md](rules.md)). The same holds in a `<ThirdParty>` boundary that
+hosts its library. An animation a script starts reads its duration with `motionDuration`, and
+checks `prefersReducedMotion` for a reduced-motion branch; no rule reads either, so the reviewer
+checks them. The native members are unchanged.
+
 ## How the laws are tested
 
 | Test | Holds |
@@ -286,6 +298,7 @@ recurs belongs in a member.
 | `packages/react-ui/src/conventions/motion-css.test.ts` | the CSS half: state feedback moves nothing that reflows, every value is a token, `none` stops it, ambient loops die under reduced motion |
 | `packages/react-ui/src/conventions/reduced-motion.test.ts` | every recipe in `packages/recipes/src` that moves an element projects under reduced motion |
 | `packages/rules/src/rules/no-external-motion.test.ts`, `packages/rules/src/fixtures.test.ts`, `packages/rules/src/repo-laws.test.ts` | the two red rules, and that Stylelint actually applies the CSS one to `apps/` |
+| `packages/rules/src/rules/bespoke-motion-tokens.test.ts`, `packages/engine/src/motion/environment.test.ts` | a literal duration or easing in a zone's `style` is reported with its token in every framework's syntax, and the classes it names are the emitted ones; `motionDuration` reads each class at every temperament, and 0 at `none` |
 | `pnpm proof` | at `none`, an opened dialog in Relay (the workbench's demo product) is at full opacity, untransformed, with nothing on the page still transitioning |
 
 To see the catalogue in action, run `pnpm dev:docs` and open the Motion page. It plays every pattern
