@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { userEvent } from 'vitest/browser'
-import { render } from '@testing-library/react'
+import { render, within } from '@testing-library/react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned } from '@polymorph/react'
@@ -152,7 +152,8 @@ describe('content', () => {
     })
 
     const button = host.querySelector('button') as HTMLButtonElement
-    const label = button.querySelector('span:last-of-type') as HTMLElement
+    // The label's text, inside the slot its swap uses.
+    const label = button.querySelector('span:last-of-type > span') as HTMLElement
     const glyph = button.querySelector('svg') as SVGElement
 
     expect(button.getBoundingClientRect().width).toBeLessThanOrEqual(120)
@@ -179,6 +180,39 @@ describe('loading', () => {
     expect(button.getAttribute('aria-busy')).toBe('true')
     expect(button.dataset['state']).toBe('loading')
     expect(button.textContent).toBe('Saving')
+  })
+
+  it('swaps its label when the label changes with loading, and names only the new one', async () => {
+    const { container, rerender } = render(<Button label="Save" />)
+    const button = container.querySelector('button') as HTMLButtonElement
+    const slot = button.querySelector('span:last-of-type') as HTMLElement
+    expect(slot.getAnimations({ subtree: true })).toHaveLength(0)
+
+    rerender(<Button loading label="Saving" />)
+    expect(slot.children).toHaveLength(2)
+    const copy = slot.lastElementChild as HTMLElement
+    expect(copy.textContent).toBe('Save')
+    expect(copy.getAttribute('aria-hidden')).toBe('true')
+    expect(copy.hasAttribute('inert')).toBe(true)
+    expect(slot.firstElementChild?.getAnimations()).toHaveLength(1)
+    expect(button.getAttribute('aria-label')).toBeNull()
+    expect(within(container).getByRole('button', { name: 'Saving' })).toBe(button)
+
+    for (const animation of slot.getAnimations({ subtree: true })) animation.finish()
+    await vi.waitFor(() => expect(slot.children).toHaveLength(1))
+    rerender(<Button label="Saved" />)
+    expect(within(container).getByRole('button', { name: 'Saved' })).toBe(button)
+    expect(slot.lastElementChild?.textContent).toBe('Saving')
+  })
+
+  it('shows any other change of its label at once', () => {
+    const { container, rerender } = render(<Button label="Save" />)
+    const slot = container.querySelector('button > span:last-of-type') as HTMLElement
+    rerender(<Button label="Save draft" />)
+    rerender(<Button loading label="Save draft" />)
+    expect(slot.children).toHaveLength(1)
+    expect(slot.getAnimations({ subtree: true })).toHaveLength(0)
+    expect(slot.textContent).toBe('Save draft')
   })
 
   it('replaces the leading icon rather than adding to it', () => {

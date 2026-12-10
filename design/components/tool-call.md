@@ -69,7 +69,7 @@ that opens nothing.
 | name | `--pm-font-mono` · `--pm-text-primary` |
 | summary | `flex: 1` · ellipsis |
 | duration | `text.xs` · `--pm-text-muted` · `font-variant-numeric: var(--pm-font-numeric)` |
-| status glyph | `sm` · by status: pending `time` `--pm-text-muted` · running `loading` `--pm-accent-text` on the spin loop · done `success` `--pm-success-text` · error `error` `--pm-danger-text` · denied `denied` `--pm-text-muted` · approval `help` `--pm-warning-text` · stopped `stop` `--pm-text-muted` · enters by `toolcall.status` (`fade`, control) |
+| status glyph | `sm` · by status: pending `time` `--pm-text-muted` · running `loading` `--pm-accent-text` on the spin loop · done `success` `--pm-success-text` · error `error` `--pm-danger-text` · denied `denied` `--pm-text-muted` · approval `help` `--pm-warning-text` · stopped `stop` `--pm-text-muted` · changes by `toolcall.status` (`swap`, control) |
 | error | card border `--pm-danger-border` · message `--pm-danger-text` |
 | chevron | Icon `down` `sm` · `--pm-text-muted` · rotates 180° when open |
 | inner | column · gap `--pm-space-3` · padding `--pm-space-2` `--pm-space-3` `--pm-space-3` · `border-block-start 1px solid --pm-border-subtle` |
@@ -98,10 +98,13 @@ to have a recipe and not only a type.
 ## Motion
 
 `collapsible.content` by reference for the body; the chevron turns over `control` ×
-`standard`; `toolcall.status` (`fade` at the control duration) on the status glyph's
-swap, as CodeBlock does for `copy`→`confirm`; `button.spinner`'s loop on `running` by
-composition. Reduced motion: the collapse is instant, the chevron does not turn, the fade
-keeps its duration, and the spin stops globally.
+`standard`; `toolcall.status` (`swap`) on the status glyph, as CodeBlock does for
+`copy`→`confirm`: when the status changes, the old glyph leaves as a copy in its own colour,
+`aria-hidden` and inert, while the new one arrives in the same slot, so the trigger's name
+says only the new status; `button.spinner`'s loop on `running` by composition. A glyph drawn
+with the call does not animate. Reduced motion: the collapse is instant, the chevron does not
+turn, the swap fades without its rise, and the spin stops globally. The native members are
+unchanged.
 
 ## Icons
 

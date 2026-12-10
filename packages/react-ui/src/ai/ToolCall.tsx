@@ -1,9 +1,9 @@
 'use client'
 
 import * as CollapsiblePrimitive from '@radix-ui/react-collapsible'
-import { useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
-import { Icon, type IconRole, memberAttr, useAgentMember } from '@polymorph/react'
+import { Icon, type IconRole, memberAttr, swapContent, useAgentMember } from '@polymorph/react'
 
 import { CodeBlock } from '../structure/CodeBlock'
 import { JsonTree } from '../structure/JsonTree'
@@ -147,6 +147,11 @@ export function ToolCall({
     },
   })
 
+  // The `toolcall.status` binding: the status glyph swaps when the status changes
+  // (`swapContent`). The slot holds the glyph, which carries its status's colour.
+  const statusSlot = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => swapContent(statusSlot.current, status), [status])
+
   return (
     <CollapsiblePrimitive.Root
       className={styles.card}
@@ -168,10 +173,17 @@ export function ToolCall({
               text for screen readers. The text is visually hidden inside the
               trigger, so the button's name is "read_file, Running" and not
               only the tool name. */}
-          <span
-            className={status === 'running' ? `${styles.status} ${styles.spinning}` : styles.status}
-          >
-            <Icon name={STATUS_ICON[status]} size="sm" />
+          <span ref={statusSlot} className={styles.status}>
+            <span
+              className={
+                status === 'running'
+                  ? `${styles.statusGlyph} ${styles.spinning}`
+                  : styles.statusGlyph
+              }
+              data-status={status}
+            >
+              <Icon name={STATUS_ICON[status]} size="sm" />
+            </span>
           </span>
           <span className={styles.reader}>{statusWords(messages, status)}</span>
           {hasBody ? (

@@ -18,6 +18,7 @@ import {
   mountEffect,
   nameTip,
   presence,
+  swapContent,
   useMember,
   watchEffect,
   type IconProps,
@@ -155,20 +156,23 @@ name="loading"
 @if (e26()) {<!-- label -->
 <span
 [attr.class]="e27()"
->{{ e28() }}</span>}
-@if (e29()) {<span
-[attr.class]="e30()"
+[pmRef]="labelSlot"
+><span
+[attr.class]="e28()"
+>{{ e29() }}</span></span>}
+@if (e30()) {<span
+[attr.class]="e31()"
 ><pm-icon
-[name]="e31()"
-[size]="e32()"
+[name]="e32()"
+[size]="e33()"
 ></pm-icon></span>}
-@if (e33()) {<span
-[attr.class]="e34()"
+@if (e34()) {<span
+[attr.class]="e35()"
 aria-hidden="true"
 ><pm-badge
 variant="solid"
 tone="accent"
-[count]="e35()"
+[count]="e36()"
 ></pm-badge></span>}</button>`,
 })
 export class Button {
@@ -288,6 +292,7 @@ export class Button {
   })
   protected readonly $p = this.$.props
   protected readonly control = elementRef<HTMLElement>()
+  protected readonly labelSlot = elementRef<HTMLElement>()
   protected readonly dataState = derived(() =>
     this.$p.loading
       ? 'loading'
@@ -300,7 +305,7 @@ export class Button {
   protected readonly counted = derived(() => this.$p.count !== undefined && this.$p.count.value > 0)
   protected readonly leadingIcon = derived(() => this.$p.icon !== undefined && !this.$p.iconOnly)
   private release1: (() => void) | undefined
-  private release2: (() => void) | undefined
+  private release3: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
@@ -309,8 +314,13 @@ export class Button {
       () => this.effect1(),
       true,
     )
-    inject(DestroyRef).onDestroy(() => this.release2?.())
-    mountEffect(() => this.effect2())
+    watchEffect(
+      () => [this.$p.label, this.$p.loading],
+      () => this.effect2(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
   }
 
   protected e1() {
@@ -420,7 +430,7 @@ export class Button {
   protected e23() {
     if (this.$p.loading) return undefined as never
     if (!this.$p.icon) return undefined as never
-    return styles.glyph
+    return styles.glyphSlot
   }
 
   protected e24(): IconProps['name'] {
@@ -441,43 +451,48 @@ export class Button {
 
   protected e27() {
     if (this.$p.iconOnly) return undefined as never
-    return styles.label
+    return styles.labelSlot
   }
 
   protected e28() {
     if (this.$p.iconOnly) return undefined as never
-    return this.$p.label
+    return styles.labelText
   }
 
   protected e29() {
-    return this.$p.trailingIcon !== undefined && !this.$p.iconOnly
+    if (this.$p.iconOnly) return undefined as never
+    return this.$p.label
   }
 
   protected e30() {
+    return this.$p.trailingIcon !== undefined && !this.$p.iconOnly
+  }
+
+  protected e31() {
     if (!(this.$p.trailingIcon !== undefined && !this.$p.iconOnly)) return undefined as never
     return styles.glyph
   }
 
-  protected e31(): IconProps['name'] {
+  protected e32(): IconProps['name'] {
     if (!(this.$p.trailingIcon !== undefined && !this.$p.iconOnly)) return undefined as never
     return this.$p.trailingIcon
   }
 
-  protected e32(): IconProps['size'] {
+  protected e33(): IconProps['size'] {
     if (!(this.$p.trailingIcon !== undefined && !this.$p.iconOnly)) return undefined as never
     return this.$p.size
   }
 
-  protected e33() {
+  protected e34() {
     return this.counted.value
   }
 
-  protected e34() {
+  protected e35() {
     if (!this.counted.value) return undefined as never
     return styles.count
   }
 
-  protected e35(): BadgeProps['count'] {
+  protected e36(): BadgeProps['count'] {
     if (!this.counted.value) return undefined as never
     return this.$p.count?.value
   }
@@ -496,7 +511,11 @@ export class Button {
   }
 
   private effect2(): void {
-    this.release2?.()
+    swapContent(this.labelSlot.value, this.$p.label, this.$p.loading)
+  }
+
+  private effect3(): void {
+    this.release3?.()
     const ran = agentMember({
       member: 'Button',
       element: () => this.control.value,
@@ -509,7 +528,7 @@ export class Button {
       actions: { press: () => agentPress(this.control.value) },
       destructive: () => Boolean(this.$p.tone === 'danger'),
     })
-    this.release2 = () => {
+    this.release3 = () => {
       ran()
     }
   }

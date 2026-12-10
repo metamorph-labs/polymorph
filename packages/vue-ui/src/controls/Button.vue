@@ -13,6 +13,7 @@ import {
   agentMember,
   agentPress,
   nameTip,
+  swapContent,
   type IconRole,
   type LawfulVariants,
 } from '@polymorph/vue'
@@ -117,6 +118,7 @@ const props = withDefaults(defineProps<ButtonProps>(), {
 })
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 const control = useTemplateRef<HTMLElement>('control')
+const labelSlot = useTemplateRef<HTMLElement>('labelSlot')
 const dataState = computed(() =>
   props.loading
     ? 'loading'
@@ -146,9 +148,14 @@ watch(() => [props.iconOnly, leadingIcon.value, props.disabled, props.label], ef
   flush: 'post',
 })
 onBeforeUnmount(() => release1?.())
-let release2: (() => void) | undefined
 const effect2 = () => {
-  release2?.()
+  swapContent(labelSlot.value, props.label, props.loading)
+}
+onMounted(effect2)
+watch(() => [props.label, props.loading], effect2, { flush: 'post' })
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'Button',
     element: () => control.value,
@@ -161,12 +168,12 @@ const effect2 = () => {
     actions: { press: () => agentPress(control.value) },
     destructive: () => Boolean(props.tone === 'danger'),
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-onMounted(effect2)
-onBeforeUnmount(() => release2?.())
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
@@ -199,12 +206,14 @@ onBeforeUnmount(() => release2?.())
     <span v-if="loading" :class="styles.spinner">
       <Icon name="loading" :size="size" />
     </span>
-    <span v-else-if="icon" :class="styles.glyph">
+    <span v-else-if="icon" :class="styles.glyphSlot">
       <Icon :name="icon" :size="size" />
     </span>
     <!-- label -->
-    <span v-if="!iconOnly" :class="styles.label">
-      {{ label }}
+    <span v-if="!iconOnly" ref="labelSlot" :class="styles.labelSlot">
+      <span :class="styles.labelText">
+        {{ label }}
+      </span>
     </span>
     <span v-if="trailingIcon !== undefined && !iconOnly" :class="styles.glyph">
       <Icon :name="trailingIcon" :size="size" />

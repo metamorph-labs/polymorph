@@ -6,12 +6,19 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
 
 import * as zag from '@zag-js/collapsible'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
-import { Icon, agentMember, useDirection, useTrackedSlots, type IconRole } from '@polymorph/vue'
+import {
+  Icon,
+  agentMember,
+  swapContent,
+  useDirection,
+  useTrackedSlots,
+  type IconRole,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/ai/tool-call.module.css'
 import CodeBlock from '../structure/CodeBlock.vue'
 import JsonTree from '../structure/JsonTree.vue'
@@ -89,6 +96,7 @@ const emit = defineEmits<{ openChange: [open: boolean] }>()
 const callerSlots = defineSlots<{ output?: (props: Record<string, never>) => unknown }>()
 const slots = useTrackedSlots(callerSlots)
 const uid = useId()
+const statusSlot = useTemplateRef<HTMLElement>('statusSlot')
 const trigger = useTemplateRef<HTMLElement>('trigger')
 const running = computed(() => props.status === 'running')
 const hasBody = computed(
@@ -128,9 +136,14 @@ const service = useMachine(
   })),
 )
 const api = computed(() => zag.connect(service, normalizeProps))
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  swapContent(statusSlot.value, props.status)
+}
+onMounted(effect1)
+watch(() => props.status, effect1, { flush: 'post' })
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
   const ran = agentMember({
     member: 'ToolCall',
     element: () => trigger.value,
@@ -144,12 +157,12 @@ const effect1 = () => {
       collapse: () => api.value.setOpen(false),
     },
   })
-  release1 = () => {
+  release2 = () => {
     ran()
   }
 }
-onMounted(effect1)
-onBeforeUnmount(() => release1?.())
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
@@ -180,8 +193,13 @@ onBeforeUnmount(() => release1?.())
         <span v-if="duration !== undefined" :class="styles.duration">
           {{ duration }}
         </span>
-        <span :class="[styles.status, running ? styles.spinning : undefined]">
-          <Icon :name="statusIcon" size="sm" />
+        <span ref="statusSlot" :class="styles.status">
+          <span
+            :class="[styles.statusGlyph, running ? styles.spinning : undefined]"
+            :data-status="status"
+          >
+            <Icon :name="statusIcon" size="sm" />
+          </span>
         </span>
         <span :class="styles.reader">
           {{ statusWords }}

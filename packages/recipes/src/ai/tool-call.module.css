@@ -92,25 +92,22 @@
   color: var(--pm-text-muted);
 }
 
-/* The status glyph: `toolcall.status` fades in over the control duration when
-   the status changes, following CodeBlock's copy→confirm precedent. It
-   animates opacity only, so the reduced-motion law has nothing to remove. A
-   running glyph spins instead: one element runs one animation, and a fade
-   declared on every glyph would replace the loop. */
+/* The status glyph: `toolcall.status`, a `swap` the member starts when the
+   status changes (`swapContent` in the engine). `.status` is the slot, and
+   `.statusGlyph` is the face, which carries its status's colour below, so the
+   copy that leaves keeps the colour of the status it showed. A running glyph
+   spins on the face. The swap animates `opacity` and `translate`, which
+   compose with the spin's `transform`. */
 .status {
-  display: inline-flex;
+  composes: swap from '../conventions/motion.module.css';
+
   flex: none;
   align-items: center;
 }
 
-.status:not(.spinning) {
-  animation: pm-tool-call-status var(--pm-motion-duration-control) var(--pm-motion-easing-standard);
-}
-
-@keyframes pm-tool-call-status {
-  from {
-    opacity: 0;
-  }
+.statusGlyph {
+  display: inline-flex;
+  align-items: center;
 }
 
 /* Running: the `loading` glyph on the spin loop, `button.spinner`'s binding
@@ -137,19 +134,19 @@
 
 /* status colours: the glyph matches the text --------------------------------- */
 
-.card[data-status='pending'] .status {
+.statusGlyph[data-status='pending'] {
   color: var(--pm-text-muted);
 }
 
-.card[data-status='running'] .status {
+.statusGlyph[data-status='running'] {
   color: var(--pm-accent-text);
 }
 
-.card[data-status='done'] .status {
+.statusGlyph[data-status='done'] {
   color: var(--pm-success-text);
 }
 
-.card[data-status='error'] .status {
+.statusGlyph[data-status='error'] {
   color: var(--pm-danger-text);
 }
 
@@ -157,16 +154,16 @@
   border-color: var(--pm-danger-border);
 }
 
-.card[data-status='denied'] .status {
+.statusGlyph[data-status='denied'] {
   color: var(--pm-text-muted);
 }
 
-.card[data-status='approval'] .status {
+.statusGlyph[data-status='approval'] {
   color: var(--pm-warning-text);
 }
 
 /* A call the reader stopped is not a failure, so it is muted, as a denied one is. */
-.card[data-status='stopped'] .status {
+.statusGlyph[data-status='stopped'] {
   color: var(--pm-text-muted);
 }
 
@@ -245,7 +242,8 @@
 }
 
 /* Reduced motion (`design/motion/motion.md`): the collapse is instant and the
-   chevron stops rotating. The status fade keeps its duration. */
+   chevron stops rotating. The status swap keeps its fade and drops its rise in
+   the engine. */
 @media (prefers-reduced-motion: reduce) {
   .content[data-state='open'],
   .content[data-state='closed'] {

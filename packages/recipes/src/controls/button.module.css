@@ -59,6 +59,32 @@
   justify-content: center;
 }
 
+/* The `button.label` binding: `swap`. Button's label is a slot (`conventions/motion.module.css`)
+   and its text is the face, which carries the ellipsis on its own box. While the label changes
+   with `loading`, the copy that leaves shares the slot's cell (`swapContent` in the engine). The
+   slot does not clip, so the rise is not cut at its edges. */
+.labelSlot {
+  composes: label;
+  composes: swap from '../conventions/motion.module.css';
+
+  overflow: visible;
+}
+
+.labelText {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The leading glyph is a slot too, so a member that changes a Button's icon in place can swap it
+   (`codeblock.glyph`). One centred cell draws the glyph as the flex box above does. */
+.glyphSlot {
+  composes: glyph;
+  composes: swap from '../conventions/motion.module.css';
+
+  display: inline-grid;
+}
+
 /* The `button.spinner` binding: `spin`, an ambient motion. The motion module owns its period, its
    inverse temperament scaling and its three switch-offs. */
 .spinner {

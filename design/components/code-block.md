@@ -116,8 +116,8 @@ every pairing's native theme already, so a native highlighter needs no new token
 be rendered from public props, so per the states-fixture rule (conventions §10) the
 selector covers it and the browser test performs the actual press)*.
 
-## Motion — the `copy`→`confirm` swap is a `fade` at
-`--pm-motion-duration-control` (Table's sort-swap precedent); nothing else moves.
+## Motion — the `copy`→`confirm` glyph is a `swap` (`codeblock.glyph`)
+in the corner Button's glyph slot, and so is the revert; nothing else moves.
 Icons: `copy` and `confirm`, both decorative, because `copyLabel` names the button
 and the live region announces the outcome. A11y: `<pre><code>`. The scroll container
 is keyboard-reachable (`tabindex=0` when overflowing, with a label), because a

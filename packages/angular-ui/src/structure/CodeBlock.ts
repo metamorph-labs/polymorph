@@ -17,6 +17,7 @@ import {
   elementRef,
   loadCodeLanguage,
   measured,
+  swapContent,
   useMember,
   watchEffect,
   type Each,
@@ -78,6 +79,7 @@ data-member="code-block"
 >{{ e15(run) }}</span>} @else {{{ e16(run) }}}}} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</code></pre>
 <div
 [attr.class]="e17()"
+[pmRef]="corner"
 ><pm-button
 variant="ghost"
 tone="neutral"
@@ -162,6 +164,7 @@ export class CodeBlock {
   protected readonly copies = cell(() => 0)
   protected readonly loaded = cell(() => undefined as string | undefined)
   protected readonly block = elementRef<HTMLElement>()
+  protected readonly corner = elementRef<HTMLElement>()
   protected readonly runs = measured(() =>
     this.loaded.value !== undefined && this.loaded.value === this.$p.language
       ? codeTokens(this.$.text('default'), this.$p.language)
@@ -194,8 +197,13 @@ export class CodeBlock {
       false,
     )
     watchEffect(
-      () => this.$p.language,
+      () => [this.copied.value, this.$p.copyable],
       () => this.effect3(),
+      true,
+    )
+    watchEffect(
+      () => this.$p.language,
+      () => this.effect4(),
       true,
     )
   }
@@ -421,6 +429,10 @@ export class CodeBlock {
   }
 
   private effect3(): void {
+    swapContent(this.corner.value?.querySelector('button > span'), this.copied.value)
+  }
+
+  private effect4(): void {
     ;((asked) =>
       void loadCodeLanguage(asked).then((ready) => {
         this.loaded.value = ready && asked === this.$p.language ? asked : this.loaded.value

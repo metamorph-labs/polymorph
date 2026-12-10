@@ -38,6 +38,7 @@ export const PATTERN_NAMES = [
   'shimmer',
   'spin',
   'sheet',
+  'swap',
   'press-feedback',
 ] as const
 
@@ -63,6 +64,8 @@ export const PATTERN_KINDS = {
   // definitions). It is still `interactive`, because the kind governs which
   // properties may animate, and a sheet animates a compositor property.
   sheet: 'interactive',
+  // Opacity and translate only. The slot's width follows the wider copy and is never animated.
+  swap: 'interactive',
   collapse: 'container',
   shimmer: 'ambient',
   spin: 'ambient',
@@ -90,6 +93,8 @@ export const REDUCED_MOTION_PROJECTION = {
   // The only projection that adds a channel instead of removing one. A sheet
   // has no fade to fall back to, so it appears in place at opacity 0→1.
   sheet: 'fade',
+  // The two copies still overlap at their durations. Only the travel is dropped.
+  swap: 'fade',
   'press-feedback': 'off',
 } as const satisfies Record<PatternName, PatternName | 'instant' | 'off'>
 

@@ -291,6 +291,9 @@ export const ENGINE_HELPERS: readonly string[] = [
   'holdTooltipFromPointer',
   // An icon-only Button's label, shown on hover and keyboard focus.
   'nameTip',
+  // The `swap` pattern: content that changes in place in a control-sized slot (Button's label,
+  // CodeBlock's glyph, ToolCall's status glyph).
+  'swapContent',
   'formatBytes',
   'gateFiles',
   'promptToken',

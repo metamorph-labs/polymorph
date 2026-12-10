@@ -55,6 +55,7 @@ describe('patterns', () => {
       shimmer: 'off',
       spin: 'off',
       sheet: 'fade',
+      swap: 'fade',
     }
 
     for (const [name, first] of Object.entries(expected)) {

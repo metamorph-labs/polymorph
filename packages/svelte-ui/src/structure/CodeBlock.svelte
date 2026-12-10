@@ -8,7 +8,14 @@
  */
 import { onDestroy, type Snippet } from 'svelte'
 
-import { SlotText, codeTokens, joinSlot, loadCodeLanguage, watchEffect } from '@polymorph/svelte'
+import {
+  SlotText,
+  codeTokens,
+  joinSlot,
+  loadCodeLanguage,
+  swapContent,
+  watchEffect,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/code-block.module.css'
 import Button from '../controls/Button.svelte'
 
@@ -62,6 +69,7 @@ let copied = $state(false)
 let copies = $state(0)
 let loaded = $state(undefined as string | undefined)
 let block = $state<HTMLElement | null>(null)
+let corner = $state<HTMLElement | null>(null)
 const childrenText = new SlotText(() => children)
 const runs = $derived(
   loaded !== undefined && loaded === language
@@ -108,12 +116,16 @@ const effect2 = () => {
 watchEffect(effect2, { watch: () => copies, mount: false })
 onDestroy(() => release2?.())
 const effect3 = () => {
+  swapContent(corner?.querySelector('button > span'), copied)
+}
+watchEffect(effect3, { watch: () => [copied, copyable] })
+const effect4 = () => {
   ;((asked) =>
     void loadCodeLanguage(asked).then((ready) => {
       loaded = ready && asked === language ? asked : loaded
     }))(language)
 }
-watchEffect(effect3, { watch: () => language })
+watchEffect(effect4, { watch: () => language })
 </script>
 
 {@render joined.start?.()
@@ -143,7 +155,7 @@ watchEffect(effect3, { watch: () => language })
           }{/if
         }</code
       ></pre
-      ><div class={styles.control}
+      ><div bind:this={corner} class={styles.control}
         ><Button
           variant="ghost"
           tone="neutral"

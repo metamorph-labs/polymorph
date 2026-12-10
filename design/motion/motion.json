@@ -227,6 +227,19 @@
       "enterEasing": "enter",
       "exitEasing": "exit",
       "reducedMotion": "fade in place \u2014 no travel"
+    },
+    "swap": {
+      "properties": ["opacity", "transform"],
+      "use": "content that changes in place inside a control-sized slot: a glyph, a status glyph, a one-line label",
+      "outgoing": "a copy of the old content, aria-hidden and inert, from rest to opacity 0 and the travel upward, over controlExit, easing exit, then removed",
+      "incoming": "the new content, from opacity 0 and the travel below to rest, over control, easing enter",
+      "overlap": 0.5,
+      "overlapRule": "the incoming starts when the outgoing has run this fraction of its duration",
+      "distance": "sm",
+      "travel": "distancesPx[distance] * distanceScale, vertical: the old moves up and out, the new moves up and in. Part of the pattern, so every swap binding travels the same",
+      "durationClass": "control",
+      "slot": "one grid cell holds both, so the slot keeps the wider of the two while both show and takes the final width at once when the copy has gone. A control's width never animates",
+      "reducedMotion": "fade only, no travel; the overlap and durations stay"
     }
   },
   "bindings": {
@@ -277,6 +290,11 @@
     },
     "button.spinner": {
       "pattern": "spin"
+    },
+    "button.label": {
+      "pattern": "swap",
+      "class": "control",
+      "when": "the label changes in the same update as `loading` (Save, Saving, Saved); any other change of the label shows at once"
     },
     "input.clear": {
       "pattern": "fade",
@@ -460,8 +478,12 @@
     "streaming.pending": {
       "pattern": "shimmer"
     },
+    "codeblock.glyph": {
+      "pattern": "swap",
+      "class": "control"
+    },
     "toolcall.status": {
-      "pattern": "fade",
+      "pattern": "swap",
       "class": "control"
     },
     "chart.marks": {

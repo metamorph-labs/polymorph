@@ -17,7 +17,7 @@ import {
   watch,
 } from 'vue'
 
-import { codeTokens, loadCodeLanguage, useTrackedSlots } from '@polymorph/vue'
+import { codeTokens, loadCodeLanguage, swapContent, useTrackedSlots } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/code-block.module.css'
 import Button from '../controls/Button.vue'
 
@@ -75,6 +75,7 @@ const copied = ref(false)
 const copies = ref(0)
 const loaded = ref(undefined as string | undefined)
 const block = useTemplateRef<HTMLElement>('block')
+const corner = useTemplateRef<HTMLElement>('corner')
 const runs = computed(() =>
   loaded.value !== undefined && loaded.value === props.language
     ? codeTokens(slotText(slots.default), props.language)
@@ -121,13 +122,18 @@ const effect2 = () => {
 watch(() => copies.value, effect2, { flush: 'post' })
 onBeforeUnmount(() => release2?.())
 const effect3 = () => {
+  swapContent(corner.value?.querySelector('button > span'), copied.value)
+}
+onMounted(effect3)
+watch(() => [copied.value, props.copyable], effect3, { flush: 'post' })
+const effect4 = () => {
   ;((asked) =>
     void loadCodeLanguage(asked).then((ready) => {
       loaded.value = ready && asked === props.language ? asked : loaded.value
     }))(props.language)
 }
-onMounted(effect3)
-watch(() => props.language, effect3, { flush: 'post' })
+onMounted(effect4)
+watch(() => props.language, effect4, { flush: 'post' })
 </script>
 
 <template>
@@ -142,7 +148,7 @@ watch(() => props.language, effect3, { flush: 'post' })
       :aria-label="overflowing ? label : undefined"
       data-member="code-block"
     ><code><template v-if="runs !== undefined"><template v-for="(run, index) in runs ?? []" :key="index"><span v-if="run.kind !== undefined" :data-token="run.kind">{{ run.text }}</span><template v-else>{{ run.text }}</template></template></template><template v-else><slot /></template></code></pre>
-    <div :class="styles.control">
+    <div ref="corner" :class="styles.control">
       <Button
         variant="ghost"
         tone="neutral"

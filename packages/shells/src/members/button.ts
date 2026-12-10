@@ -39,6 +39,9 @@ export default describeMember({
       run: 'nameTip(control, (iconOnly || leadingIcon) && !disabled ? label : undefined, styles.tip, leadingIcon)',
       release: 'ran()',
     },
+    // The `button.label` binding: the label swaps when it changes with `loading` (Save, Saving,
+    // Saved), and any other change shows at once (`swapContent`).
+    { watch: '[label, loading]', run: 'swapContent(labelSlot, label, loading)' },
   ],
   // The spec's `agent` fence. A press is the button's own click (`agentPress`), so a submit
   // button submits its form and a disabled or loading one does nothing, as for a person.
@@ -96,9 +99,14 @@ export default describeMember({
           ]),
         ],
         'icon',
-        [el('span', { class: ['glyph'] }, [member('Icon', { name: 'icon', size: 'size' })])],
+        // A slot, so a member that changes the icon in place can swap it (`codeblock.glyph`).
+        [el('span', { class: ['glyphSlot'] }, [member('Icon', { name: 'icon', size: 'size' })])],
       ),
-      cond('!iconOnly', [el('span', { part: 'label', class: ['label'] }, [text('label')])]),
+      cond('!iconOnly', [
+        el('span', { part: 'label', class: ['labelSlot'], ref: 'labelSlot' }, [
+          el('span', { class: ['labelText'] }, [text('label')]),
+        ]),
+      ]),
       cond('trailingIcon !== undefined && !iconOnly', [
         el('span', { class: ['glyph'] }, [member('Icon', { name: 'trailingIcon', size: 'size' })]),
       ]),
