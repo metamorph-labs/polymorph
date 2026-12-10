@@ -48,12 +48,22 @@ interface FormField {
   readonly unnamed?: true
   /** The handler that hears a change of the value: `onChange` when absent. */
   readonly hears?: string
+  /** Props the law gives the entry, and the words the law's title adds for them. */
+  readonly drawn?: { readonly title: string; readonly props: Readonly<Record<string, string>> }
 }
 
 export const FORM_FIELDS: readonly FormField[] = [
   { member: 'Input', state: 'rest md', reads: 'value', step: { action: 'fill', value: 'Ada' } },
   { member: 'Textarea', state: 'rest', reads: 'value', step: { action: 'fill', value: 'Ada' } },
   { member: 'PasswordInput', state: 'rest', types: 'opensesame' },
+  // A password is never written to an attribute, so the browser's reset would empty a field
+  // drawn with one.
+  {
+    member: 'PasswordInput',
+    state: 'rest',
+    types: 'more',
+    drawn: { title: 'drawn with a password', props: { defaultValue: 'opensesame' } },
+  },
   { member: 'SearchInput', state: 'empty', reads: 'value', step: { action: 'fill', value: 'Ada' } },
   { member: 'NumberInput', state: 'rest md', reads: 'value', step: { action: 'set', value: 7 } },
   {
@@ -253,6 +263,7 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
     const mounted = await adapter.mount(field.member, {
       state: entryOf(field),
       overrides: {
+        ...field.drawn?.props,
         ...(field.unnamed ? {} : { name: NAME }),
         [field.hears ?? 'onChange']: heard,
       },
@@ -330,7 +341,9 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
   describe(`a form's reset puts back the value a member was drawn with — the ${shell} shell`, () => {
     for (const field of FORM_FIELDS) {
       if (field.step === undefined && field.types === undefined) continue
-      it(field.member, { timeout: 60_000 }, async () => {
+      const title =
+        field.drawn === undefined ? field.member : `${field.member}, ${field.drawn.title}`
+      it(title, { timeout: 60_000 }, async () => {
         const placed = await place(field)
         try {
           const first = valueOf(field, placed)
@@ -338,6 +351,17 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
           // A press and a script reach the browser's own reset in different orders: the browser
           // runs microtasks before it resets the controls for a press, and after for a script.
           const resets = [() => userEvent.click(placed.button), () => placed.form.reset()]
+          // A field drawn with a value keeps it through a reset that changes nothing, and
+          // reports nothing.
+          if (field.drawn !== undefined) {
+            for (const reset of resets) {
+              await reset()
+              await new Promise((settle) => setTimeout(settle, 50))
+              expect(valueOf(field, placed)).toEqual(first)
+              if (!field.unnamed) expect(placed.posted()).toEqual(firstPosted)
+              expect(placed.heard).not.toHaveBeenCalled()
+            }
+          }
           for (const reset of resets) {
             await change(field, placed)
             await vi.waitFor(() => expect(valueOf(field, placed)).not.toEqual(first))
@@ -363,6 +387,7 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
 
   describe(`a member in a disabled fieldset is disabled — the ${shell} shell`, () => {
     for (const field of FORM_FIELDS) {
+      if (field.drawn !== undefined) continue
       it(field.member, { timeout: 60_000 }, async () => {
         const placed = await place(field)
         try {
@@ -423,7 +448,9 @@ export function formLaw({ shell, adapter, galleries }: FormLaw): void {
   describe(`a required field leaves a native submit to the page — the ${shell} shell`, () => {
     const cases = [
       ...REQUIRED.map(([member, state]) => ({ member, state, told: false })),
-      ...FORM_FIELDS.filter((field) => TOLD_REQUIRED.has(field.member)).map((field) => ({
+      ...FORM_FIELDS.filter(
+        (field) => field.drawn === undefined && TOLD_REQUIRED.has(field.member),
+      ).map((field) => ({
         member: field.member,
         state: field.state,
         told: true,
