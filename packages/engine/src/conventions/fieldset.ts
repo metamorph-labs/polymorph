@@ -127,8 +127,13 @@ function shown(field: Element): string {
 }
 
 /** A field that holds a password, by its type or its `autocomplete`, which a revealed one keeps. */
+/**
+ * Whether a field holds a password: masked, or revealed and named as one by its `autocomplete`
+ * attribute. The attribute is read, because Firefox's `autocomplete` property is empty for a
+ * password token on a text field.
+ */
 const holdsPassword = (field: HTMLInputElement): boolean =>
-  field.type === 'password' || field.autocomplete.includes('password')
+  field.type === 'password' || (field.getAttribute('autocomplete') ?? '').includes('password')
 
 /**
  * Makes what each of the fields shows its default, so the browser's own reset leaves it as it
