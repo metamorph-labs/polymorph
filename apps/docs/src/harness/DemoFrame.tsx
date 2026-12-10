@@ -12,9 +12,10 @@ import styles from './demo-frame.module.css'
  * the app at full size.
  *
  * A picture shows one look, the one the app opens in. When the app will wear another, a dark mode
- * or another system or palette, the frame draws no picture and fills with the app's own page
- * colour until the app has drawn, so the frame never shows one look and then another. The frame
- * is a theme scope of the app's look for that reason.
+ * or another system or palette, a frame wide enough for the app draws no picture and fills with
+ * the app's own page colour until the app has drawn, so the frame never shows one look and then
+ * another. The frame is a theme scope of the app's look for that reason. A narrow frame keeps the
+ * picture in every look, because no app arrives there to replace it.
  *
  * The app is shown and does not take a press, a key or the tab order until the reader asks for
  * it. A frame that took them at once would hold the wheel and the Tab key of a reader who is
@@ -96,7 +97,19 @@ export function DemoFrame({
       {pictured ? (
         <img className={styles.picture} src={image} alt={alt} loading="lazy" />
       ) : (
-        <span className={styles.blank} role="img" aria-label={`${name}, loading`} />
+        <>
+          {/* A frame too narrow for the app never draws it, so there the picture is all a reader
+              gets, whatever look the app would wear. The stylesheet shows this picture only in
+              that frame, and a lazy picture that is not drawn is not fetched. */}
+          <img
+            className={styles.picture}
+            data-narrow=""
+            src={image}
+            alt={alt}
+            loading="lazy"
+          />
+          <span className={styles.blank} role="img" aria-label={`${name}, loading`} />
+        </>
       )}
       {shown && src !== null ? (
         <iframe

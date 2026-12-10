@@ -28,6 +28,12 @@
   object-position: top;
 }
 
+/* The picture of a look the app will not open in. A wide frame fills with the app's page colour
+   in its place. */
+.picture[data-narrow] {
+  display: none;
+}
+
 /* Over the picture, and unseen until it has loaded, so the picture stays until the app has
    drawn. The app paints its own page surface. */
 .app {
@@ -74,7 +80,12 @@
    for in a wider frame is put away. */
 @container (width < 40rem) {
   .app,
-  .cover {
+  .cover,
+  .blank {
     display: none;
+  }
+
+  .picture[data-narrow] {
+    display: block;
   }
 }
