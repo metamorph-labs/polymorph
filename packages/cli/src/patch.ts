@@ -183,15 +183,32 @@ const eslintSpread = (name: string) => `...${name},`
  * The insertion point is the first `[` or `(` after `export default`. This
  * covers the three shapes of a flat config (a bare array, `tseslint.config(…)`
  * and `defineConfig([…])`), because all three take the config objects first
- * inside that bracket. Any other shape throws with the two lines to paste.
+ * inside that bracket. Where `export default` names a variable, as the config
+ * create-next-app writes does (`export default eslintConfig`), the insertion
+ * point is the first bracket after that variable's declaration. Any other shape
+ * throws with the two lines to paste.
  * Throwing is correct here, because the failure to avoid is an installer that
  * reports success when the rules were not installed.
  */
+/**
+ * Where the exported config starts: after `export default`, or, where that
+ * names a variable, after the variable's declaration. Null where there is
+ * neither.
+ */
+function exportedConfig(source: string): { index: number } | null {
+  const named = /export\s+default\s+([A-Za-z_$][\w$]*)\s*;?\s*$/m.exec(source)
+  if (named) {
+    const name = (named[1] as string).replaceAll('$', '\\$')
+    return new RegExp(`(?:const|let|var)\\s+${name}\\s*=\\s*`).exec(source)
+  }
+  return /export\s+default\s+/.exec(source)
+}
+
 export function linkEslintConfig(input: string, file = 'eslint.config.js'): string {
   const source = relinkLegacy(input)
   if (names(source, ESLINT_FRAGMENT)) return source
 
-  const marker = /export\s+default\s+/.exec(source)
+  const marker = exportedConfig(source)
   const opening = marker ? /[[(]/.exec(source.slice(marker.index)) : null
   if (!marker || !opening) {
     throw new PatchError(

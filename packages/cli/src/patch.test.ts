@@ -168,6 +168,27 @@ describe('the ESLint config', () => {
     }
   })
 
+  it('splices into the config a named export points at, as create-next-app writes it', () => {
+    const config =
+      "import { defineConfig, globalIgnores } from 'eslint/config'\n" +
+      "import nextVitals from 'eslint-config-next/core-web-vitals'\n\n" +
+      "const eslintConfig = defineConfig([\n  ...nextVitals,\n  globalIgnores(['.next/**']),\n])\n\n" +
+      'export default eslintConfig\n'
+    const linked = linkEslintConfig(config)
+    expect(linked).toContain("import polymorph from './polymorph.eslint.mjs'")
+    // `defineConfig` takes configs and arrays of them alike, so the spread goes in its call.
+    expect(linked).toContain(
+      'const eslintConfig = defineConfig(\n  ...polymorph,[\n  ...nextVitals,',
+    )
+    expect(linked).toContain('export default eslintConfig\n')
+    expect(linkEslintConfig(linked)).toBe(linked)
+  })
+
+  it('refuses a named export it cannot find the declaration of', () => {
+    const config = "import shared from './shared.mjs'\n\nexport default shared\n"
+    expect(() => linkEslintConfig(config)).toThrow(PatchError)
+  })
+
   it('adds its import after an import written over several lines, not inside it', () => {
     const config =
       "import js, {\n  configs,\n  parser,\n} from 'x'\nimport 'y'\n\nexport default [\n  js,\n]\n"

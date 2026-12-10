@@ -18,3 +18,7 @@ The theme skill and `docs/theming.md` say how a vendoring app makes its own them
 `update` puts back every shipped system and palette `polymorph.json` lists, so the app deletes
 the shipped names from `systems` and `palettes` there and runs `update`, which deletes their
 documents as installed and compiles the theme without them.
+
+`polymorph add` links its ESLint rules into a config that exports a variable, the shape
+create-next-app writes (`const eslintConfig = defineConfig([…]); export default eslintConfig`),
+instead of stopping with the lines to paste.
