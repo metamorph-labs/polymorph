@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 
@@ -119,6 +119,39 @@ describe('the project’s own system and palette', () => {
     expect(result.removed).not.toContain('src/polymorph/base.css')
     expect(read(root, 'src/polymorph/base.css')).toContain('@layer polymorph-base')
     expect(read(root, `${THEMES}/index.ts`)).toContain('base.css')
+    expect(readManifest(root)?.systems).toEqual(['ledgerly'])
+  })
+
+  it('become the only themes when polymorph.json no longer lists the shipped ones', () => {
+    // What docs/theming.md and the theme skill tell an app to do: take the shipped names out of
+    // `systems` and `palettes`, and `update` removes their documents and compiles without them.
+    // A shipped document the app has edited is kept and reported, as any edited file is.
+    const root = app(OWN)
+    updateInstall(root, ROOT, registry)
+    const edited = `${THEMES}/palettes/neutral.json`
+    writeFileSync(resolve(root, edited), `${read(root, edited).trimEnd()}\n\n`)
+    const recordPath = resolve(root, 'polymorph.json')
+    const record = JSON.parse(readFileSync(recordPath, 'utf8')) as Record<string, unknown>
+    writeFileSync(
+      recordPath,
+      `${JSON.stringify({ ...record, systems: ['ledgerly'], palettes: ['ledgerly-violet'] }, null, 2)}\n`,
+    )
+
+    const result = updateInstall(root, ROOT, registry)
+
+    expect(result.removed).toContain(`${THEMES}/systems/plain.json`)
+    expect(existsSync(resolve(root, `${THEMES}/systems/plain.json`))).toBe(false)
+    expect(read(root, edited)).toContain('"name": "neutral"')
+    expect(result.notes.join('\n')).toContain(edited)
+    const manifest = readManifest(root)
+    expect(manifest?.systems).toEqual(['ledgerly'])
+    expect(manifest?.palettes).toEqual(['ledgerly-violet'])
+    expect(read(root, `${THEMES}/theme.css`)).not.toContain('"plain"')
+    expect(read(root, `${THEMES}/index.ts`)).not.toContain('plain')
+    expect(read(root, `${THEMES}/index.ts`)).toContain("export const DEFAULT_SYSTEM = 'ledgerly'")
+    // A second update does not put them back.
+    updateInstall(root, ROOT, registry)
+    expect(existsSync(resolve(root, `${THEMES}/systems/plain.json`))).toBe(false)
     expect(readManifest(root)?.systems).toEqual(['ledgerly'])
   })
 

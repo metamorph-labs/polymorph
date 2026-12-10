@@ -1405,6 +1405,17 @@ so the sheet is re-derived when a decision changes. The MCP server's `propose_th
 the same admission, and so does `save_theme` before it writes the two documents into a project. See
 [tooling.md](tooling.md).
 
+In a vendoring install the two documents go in `<dir>/themes/systems/` and
+`<dir>/themes/palettes/`, each named by its document's `name`, beside the shipped ones `add`
+installed. `polymorph update` compiles them, opens the app in the app's own system, and never
+writes or removes them. It also puts back every shipped system and palette that `systems` and
+`palettes` in `polymorph.json` list, and no command removes one. To make the app's own theme the
+only one, delete the shipped names from those two lists by hand and run `polymorph update`. It
+deletes each shipped document that is as installed, keeps and reports one the app has edited
+(`--force` deletes that too), and compiles the theme sheet, the theme module and the pre-paint
+script without them. A shipped palette the app's own system names as its `defaultPalette` stays in
+the list.
+
 ## The house catalogue
 
 ### Systems

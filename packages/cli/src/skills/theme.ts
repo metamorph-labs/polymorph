@@ -61,7 +61,12 @@ and \`save_theme\`.
   compiles from that. A system and palette under the app's own names go in the same two
   directories, each file named by its document's \`name\` (\`--save --dir src/polymorph/themes\`
   in step 3 writes them there): \`update\` compiles them, opens the app in its own system, and
-  never writes or removes them.
+  never writes or removes them. \`update\` puts back every shipped system and palette that
+  \`systems\` and \`palettes\` in \`polymorph.json\` list, and no command removes one. To make the
+  app's own theme the only one, delete the shipped names from those two lists by hand and run
+  \`update\`: it deletes each shipped document as installed, keeps and reports one the app has
+  edited (\`update --force\` deletes that too), and compiles the sheet without them. Keep a
+  shipped palette the app's own system names as its \`defaultPalette\`.
 - A page with no build: \`${ELEMENTS_DIR}/${ELEMENTS_THEME_SHEET}\`, compiled from a catalogue
   system.
 
