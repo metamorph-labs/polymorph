@@ -1,20 +1,46 @@
-import { describeMember, el, identity, text } from '../dsl'
+import { describeMember, el, fx, identity, slot } from '../dsl'
 
 /**
- * AutoHeight (`design/components/auto-height.md`): DECIDE: the spec's opening sentence.
+ * AutoHeight (`design/components/auto-height.md`): a wrapper that eases from its old height to
+ * its new one when its content changes for a reason the product names in `when`.
  *
- * DECIDE: the template. It renders the DOM the React member renders, part for
- * part and class for class, because every framework's member is held to the
- * React member's markup, states and contract (`docs/shells.md`). This stub
- * matches the stub component. When every framework map marks AutoHeight absent,
- * delete this file: a member is native in a framework exactly when it has a
- * description.
+ * The measuring and the animation are the engine's `followHeight`, which the effect calls after
+ * the update that changed `when`, and once on mount, where it records `when` and moves nothing.
  */
 export default describeMember({
   member: 'AutoHeight',
   dir: 'layout',
   recipe: 'layout/auto-height',
-  template: el('div', { class: ['root'], attrs: { ...identity('AutoHeight') } }, [text('label')]),
-  // DECIDE: one entry per entry of the React states fixture, by the same name.
-  states: [{ name: 'default', props: { label: 'AutoHeight' } }],
+  template: el('div', { class: ['root'], ref: 'root', attrs: { ...identity('AutoHeight') } }, [
+    slot(),
+  ]),
+  effects: [{ watch: 'when', run: 'followHeight(root, when)', release: 'ran()' }],
+  states: [
+    {
+      name: 'at rest — the content at its natural height',
+      props: { when: 'summary' },
+      slots: {
+        default: [
+          fx('Text', {}, {
+            default: [
+              'Three tickets are waiting for a reply. The oldest arrived yesterday afternoon.',
+            ],
+          }),
+        ],
+      },
+    },
+    {
+      name: 'a field and its error — the error is the reason',
+      props: { when: 'invalid' },
+      slots: {
+        default: [
+          fx(
+            'FormField',
+            { label: 'Work email', error: 'Enter a work email address.' },
+            { default: [fx('Input', { defaultValue: 'marta@' })] },
+          ),
+        ],
+      },
+    },
+  ],
 })

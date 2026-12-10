@@ -1,4 +1,4 @@
-import { animatedHeight, animateHeight, releaseHeight } from '../motion/animate'
+import { animatedHeight, animateHeight, naturalHeight, releaseHeight } from '../motion/animate'
 import { readMotionEnvironment } from '../motion/environment'
 import { resolveBinding } from '../motion/patterns'
 
@@ -8,59 +8,91 @@ interface Followed {
   when: unknown
   /** The wrapper's height as last drawn, or `undefined` while it has not been drawn. */
   drawn: number | undefined
-  /** Whether a change of `when` waits for its height change to reach the document. */
+  /**
+   * The wrapper's natural height as last laid out: its height at rest, or the height a running
+   * animation moves it to. `undefined` while it has not been drawn.
+   */
+  natural: number | undefined
+  /** Whether a change of `when` waits for its content to change the wrapper's height. */
   armed: boolean
-  /** The animation frame callback that reads a late height change, while one is requested. */
-  frame: number
+  /** The observer that reads content reaching the wrapper late, while a change waits. */
+  late: MutationObserver | undefined
 }
 
 const followed = new WeakMap<HTMLElement, Followed>()
 
 let observer: ResizeObserver | undefined
 
-/** One observer for every wrapper, which records the height each was drawn at. */
+/** The wrapper's height as laid out now, an animation's included, or `NaN` when not rendered. */
+const heightOf = (element: HTMLElement) => parseFloat(getComputedStyle(element).height)
+
+/** Ends a wait for content. */
+function stop(state: Followed): void {
+  state.armed = false
+  state.late?.disconnect()
+  state.late = undefined
+}
+
+/**
+ * One observer for every wrapper. It records the height each was drawn at after each layout,
+ * and the natural height of each at rest. The layout it reports is the first after a change of
+ * `when`, so it ends any wait for that change's content: content that has not reached the
+ * wrapper by then lands at once. It writes nothing, so it never changes a size it observes.
+ */
 function drawnHeights(): ResizeObserver {
   observer ??= new ResizeObserver((entries) => {
     for (const entry of entries) {
-      const state = followed.get(entry.target as HTMLElement)
+      const element = entry.target as HTMLElement
+      const state = followed.get(element)
       if (state === undefined) continue
-      // A wrapper that is not rendered (inside `display: none`) was not drawn at any height.
-      state.drawn =
-        entry.target.getClientRects().length === 0 ? undefined : entry.contentRect.height
+      const height = heightOf(element)
+      state.drawn = Number.isNaN(height) ? undefined : height
+      if (animatedHeight(element) === null) state.natural = state.drawn
+      if (state.armed) stop(state)
     }
   })
   return observer
 }
 
-/** The wrapper's height as laid out now, or `NaN` when it is not rendered. */
-const heightOf = (element: HTMLElement) => parseFloat(getComputedStyle(element).height)
-
 /**
- * Moves the wrapper to its natural height if a change of `when` is waiting for it. Returns
- * whether the change is still waiting, because the content's height has not changed yet.
+ * Moves the wrapper to its natural height after a change of `when`, once the change's content
+ * has changed that height. Until it has, a `MutationObserver` over the wrapper reads each change
+ * of its content until the next layout.
  */
-function settle(element: HTMLElement, state: Followed): boolean {
-  if (!state.armed) return false
-  const motion = resolveBinding('autoheight.resize', readMotionEnvironment(element))
-  if (motion.kind !== 'collapse') return false
-  const from = animatedHeight(element) ?? state.drawn
-  releaseHeight(element)
-  const to = heightOf(element)
-  if (from === undefined || Number.isNaN(to)) {
-    state.armed = false
-    return false
+function settle(element: HTMLElement, state: Followed): void {
+  const to = naturalHeight(element)
+  if (Number.isNaN(to) || state.natural === undefined || state.drawn === undefined) {
+    stop(state)
+    return
   }
-  // No change yet, or one too small to move: the wrapper is at its natural height already, and
-  // the change stays armed until the frame is drawn, in case the content lands later.
-  if (Math.abs(to - from) < motion.snapBelowPx) return true
-  state.armed = false
-  if (motion.sizeDurationMs > 0) {
-    animateHeight(element, from, to, {
-      duration: motion.sizeDurationMs / 1000,
-      ease: motion.sizeEasing,
+  if (Math.abs(to - state.natural) < 0.5) {
+    state.late ??= new MutationObserver(() => {
+      if (state.armed) settle(element, state)
     })
+    state.late.observe(element, {
+      subtree: true,
+      childList: true,
+      characterData: true,
+      attributes: true,
+    })
+    return
   }
-  return false
+  stop(state)
+  const from = animatedHeight(element) ?? state.drawn
+  state.natural = to
+  const motion = resolveBinding('autoheight.resize', readMotionEnvironment(element))
+  if (
+    motion.kind !== 'collapse' ||
+    motion.sizeDurationMs <= 0 ||
+    Math.abs(to - from) < motion.snapBelowPx
+  ) {
+    releaseHeight(element)
+    return
+  }
+  animateHeight(element, from, to, {
+    duration: motion.sizeDurationMs / 1000,
+    ease: motion.sizeEasing,
+  })
 }
 
 /**
@@ -78,15 +110,15 @@ function settle(element: HTMLElement, state: Followed): boolean {
  * `ResizeObserver` records after each layout, because by the time a framework calls this the
  * document already holds the new content. While an animation runs, the height drawn now is read
  * instead, so a second change continues from where the wrapper is and never restarts (law 1). The
- * height after the update is the wrapper's natural height, read once any running animation is
- * ended. A change of fewer pixels than the binding's `snapBelowPx` lands at once, and so does
- * every change at the `none` temperament and under reduced motion.
+ * height after the update is the wrapper's natural height. A change of fewer pixels than the
+ * binding's `snapBelowPx` lands at once, and so does every change at the `none` temperament and
+ * under reduced motion.
  *
- * The call reads both after the framework has written its update and before the browser draws
- * it. When the content's height has not changed yet, the change waits for the next animation
- * frame callback, which runs before that frame is drawn: a custom element's slotted children
- * reach the document a microtask after the property that names the change. A change that has not
- * reached the document by then lands at once.
+ * The call is made after the framework has written its update and before the browser draws it.
+ * When the content's height has not changed yet, the change waits for it until the next layout,
+ * reading each change of the wrapper's content as it is made: a custom element's slotted children
+ * reach the wrapper a microtask after the property that names the change. Content that reaches the
+ * wrapper after that layout lands at once.
  *
  * The first call for a wrapper records `when` and moves nothing, and so does a change before the
  * wrapper has been drawn, so a first mount and a hydration never animate. Server markup carries
@@ -96,28 +128,20 @@ export function followHeight(element: Element | null | undefined, when: unknown)
   if (!(element instanceof HTMLElement) || typeof ResizeObserver === 'undefined') return () => {}
   let state = followed.get(element)
   if (state === undefined) {
-    state = { when, drawn: undefined, armed: false, frame: 0 }
+    state = { when, drawn: undefined, natural: undefined, armed: false, late: undefined }
     followed.set(element, state)
   } else if (!Object.is(state.when, when)) {
     state.when = when
     state.armed = true
   }
+  // Observed again on each call, so the observer reports the next layout even when no size
+  // changes: that layout ends a wait.
   drawnHeights().observe(element)
+  if (state.armed) settle(element, state)
 
   const held = state
-  if (settle(element, held) && held.frame === 0) {
-    held.frame = requestAnimationFrame(() => {
-      held.frame = 0
-      settle(element, held)
-      held.armed = false
-    })
-  }
-
   return () => {
     observer?.unobserve(element)
-    if (held.frame !== 0) {
-      cancelAnimationFrame(held.frame)
-      held.frame = 0
-    }
+    stop(held)
   }
 }

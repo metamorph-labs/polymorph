@@ -257,6 +257,25 @@ export function animatedHeight(element: HTMLElement): number | null {
 }
 
 /**
+ * The height `element` is laid out at with no height animation on it, in pixels: the height its
+ * stylesheet and its content give it, or `NaN` when it is not rendered. A running `animateHeight`
+ * animation is set aside for the read by an `!important` inline `height: auto`, which the cascade
+ * puts above an animation, and which is taken off before anything is drawn, so the animation runs
+ * on untouched.
+ */
+export function naturalHeight(element: HTMLElement): number {
+  if (!heights.has(element)) return parseFloat(getComputedStyle(element).height)
+  const { style } = element
+  const value = style.getPropertyValue('height')
+  const priority = style.getPropertyPriority('height')
+  style.setProperty('height', 'auto', 'important')
+  const height = parseFloat(getComputedStyle(element).height)
+  if (value === '') style.removeProperty('height')
+  else style.setProperty('height', value, priority)
+  return height
+}
+
+/**
  * Ends the height animation on `element`, which is at once at the height its stylesheet gives
  * it, and clips nothing.
  */

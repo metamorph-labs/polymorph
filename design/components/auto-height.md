@@ -1,68 +1,97 @@
 # AutoHeight
 
-DECIDE: what a AutoHeight is, in two or three sentences — and what it is *not*, next
-to the component a reader will confuse it with. Say which substrate it rests on,
-or that it rests on none.
+A wrapper that eases from its old height to its new one when its content changes for a reason
+the product names in `when`: an error message appearing under a field, a step of a form adding
+fields, a loading state replaced by its content. It draws nothing, and at rest it changes nothing
+about how its children are laid out. It rests on no substrate: the engine's `followHeight`
+measures and moves it, the same in every framework.
+
+It is not Collapsible, which opens and closes one region from zero behind a trigger a person
+presses. AutoHeight has no trigger and never reaches zero on its own: it moves between two
+natural heights, and only when `when` changes. It is opt-in: no member wraps its content in one.
+
+Wrap a region whose height changes because of something the product knows (a validation result,
+a step, a load state, a choice that adds fields) and pass that thing as `when`. Text that streams
+in, or a list that grows as rows arrive, changes height with `when` unchanged and lands at once.
 
 ## Anatomy
 
 ```
-[root]
-  [part]*
+[root <div>] — a block box at its content's height; the children as written
 ```
 
 ## API
 
-```ts
-interface AutoHeightProps {
-  label: string // DECIDE: the real surface, one line of intent per prop
-}
-```
+| Prop | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `when` | `string \| number \| boolean \| object \| null` | — (required) | the reason a height change eases. Compared with the value before with `Object.is`: the height moves only after an update in which it changed. An object made anew on each render is a change on each update, so pass a text, a number or a value kept between renders |
+| `children` | vocabulary content | — | laid out at its final size at once, and interactive throughout |
 
-<!-- The API section is machine-read (packages/rules/src/spec-api.ts): every prop
-     the code ships must be a prop this section declares, and the reverse, in a
-     law that goes red on drift. Two grammars are accepted — this fenced `ts`
-     block naming the props type, or a markdown table whose header has a literal
-     `Prop` column. Prefer the fence: a table's other columns read like prose
-     to a human and like props to the parser. A fence that names the type wins
-     over a table if a spec carries both. -->
+No `duration`, no `easing`, no `disabled`: the binding decides the timing, and the temperament
+and reduced motion decide whether it moves. A product that wants no motion passes no AutoHeight.
 
-Attributes: DECIDE — the `data-*` this component surfaces, and the rest state
-that carries none. The "Attribute contract" section of
-`design/components/README.md` is the shared one.
+Attributes: `data-member="auto-height"` and no state attribute. While the height moves the
+engine writes `overflow: clip` on the root and runs a height animation on it; at rest the root
+carries neither.
 
-## Recipes (exact tokens)
+## Recipe
 
-| Part | Tokens |
-| --- | --- |
-| root | DECIDE: the exact `--pm-*` tokens, part by part |
+No tokens: AutoHeight draws nothing (no padding, background, border or radius). The root is
+`display: block` and sets no height, so at rest its height is its content's. The motion engine
+reads the motion tokens (`--pm-motion-duration-surface`, the temperament) through the binding.
+
+**In a flex or grid parent** the root is the item, and its children are laid out inside it as a
+block flow. A parent's gap therefore falls around the AutoHeight and not between its children: put
+a Stack inside it for a gap between them. The height it eases is the one its parent gives it. In
+a Stack it is its content's height. In a row or a grid cell that stretches its items, it is the
+row's height, which a sibling may set, so the wrapper moves only when the row's height changes
+with `when`.
+
+**A Card's bleed.** The root sets no padding, so it passes a Card's `--pm-surface-bleed` on, and
+a Table or a List inside it still reaches the card's edges (`card.md`, Inside the card).
 
 ## States
 
 | Entry | Render | Expect |
 | --- | --- | --- |
-| default | DECIDE | DECIDE |
+| at rest — the content at its natural height | `when="summary"`, a paragraph | a block box at the paragraph's height, no clip |
+| a field and its error — the error is the reason | `when="invalid"`, a FormField with its error | the field and its error at their natural height |
 
-`requiredSelectors`: DECIDE — the states a prop cannot reach (hover, focus,
-active, and what a substrate sets itself), or none, said out loud.
+`requiredSelectors`: none. Every state is a prop's: the motion runs between two updates and
+leaves nothing to style.
 
 ## Motion
 
-DECIDE: what moves, on which state change, and which motion token times it — or
-that nothing moves, which is also a decision worth writing down.
+`autoheight.resize`: the `collapse` pattern's `resize` mode, `surface` × `standard` (176 / 220 /
+297ms at subtle / standard / expressive), from the height the root was drawn at to its new
+natural height (`design/motion/motion.md`, pattern definitions and bindings).
+
+- **When it moves.** Only after an update in which `when` changed. A change of the content's
+  height with `when` unchanged lands at once: a window resize, a font loading, streaming text, a
+  child's own collapse. The first mount and a hydration never move, and server markup carries no
+  height, so a page with no script shows the root at its natural height.
+- **What moves.** Only the root's height. The content is laid out at its final size from the first
+  frame and takes the pointer and focus throughout: nothing sets `pointer-events` or `inert` on it.
+  The root clips while it moves (`overflow: clip`), which never makes it a scroll container, so
+  focus moving to a control past its edge cannot scroll it. At rest nothing is clipped, so a focus
+  mark or a shadow past the root's edges is drawn whole.
+- **No content fade.** The root cannot tell which child is new. Content that arrives or leaves
+  brings its own binding: a FormField's error enters with `formfield.error`.
+- **A second change** while the height moves continues from the height on screen and never
+  restarts (interruption law 1).
+- **A change under 4px** lands at once.
+- **A change of the content's height with `when` unchanged during a move** is laid out at once
+  and shown whole when the move ends, at most the surface duration later.
+- **The `none` temperament and reduced motion** make every change instant. There is no fade to
+  keep.
 
 ## Icons
 
-DECIDE: which `IconRole`s, and whether they are decorative or named.
+None.
 
 ## A11y
 
-DECIDE: the roles and the reading order, the accessible name, what is hidden from
-the accessibility tree and why nothing is lost with it.
-
-## Agent
-
-DECIDE: what an agent reads off a AutoHeight and does with it, and why anything is
-withheld, then the `agent` fence that restates it (`docs/agents.md`). A member an
-agent has nothing to read or do with keeps the section, with the reason and no
-fence. A control or an overlay must decide; another member may delete the section.
+The root is a `<div>` with no role and no name; the reading order is its children's. It announces
+nothing: content that arrives brings its own announcement (a FormField's error is read with its
+field). Nothing inside it is hidden from assistive technology or taken out of the tab order while
+the height moves.

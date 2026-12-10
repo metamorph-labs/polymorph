@@ -106,6 +106,8 @@ export { default as AudioPlayer } from './structure/AudioPlayer'
 export type { AudioPlayerMessages, AudioPlayerProps } from './structure/AudioPlayer'
 export { default as AuthPage } from './archetypes/AuthPage'
 export type { AuthPageProps } from './archetypes/AuthPage'
+export { default as AutoHeight } from './layout/AutoHeight'
+export type { AutoHeightProps } from './layout/AutoHeight'
 import AvatarRoot from './structure/Avatar'
 import AvatarGroup from './structure/AvatarGroup'
 export const Avatar = /* @__PURE__ */ Object.assign(AvatarRoot, { Group: AvatarGroup })

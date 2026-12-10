@@ -25,9 +25,10 @@ export interface AutoHeightProps {
   /**
    * The reason a change of the content's height eases: the step, the error, the load state.
    * Compared with the value before with `Object.is`; the height moves only after an update in
-   * which it changed.
+   * which it changed. An object made anew on each render is a change on each update, so pass a
+   * text, a number or a value kept between renders.
    */
-  when: unknown
+  when: string | number | boolean | object | null
   /** The content, laid out at its final size at once and interactive throughout. */
   children?: ReactNode
 }

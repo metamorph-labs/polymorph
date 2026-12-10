@@ -164,6 +164,7 @@ import { states as authPageStates } from './archetypes/auth-page.states'
 import { states as masterDetailPageStates } from './archetypes/master-detail-page.states'
 import { states as searchPageStates } from './archetypes/search-page.states'
 import { states as conversationPageStates } from './archetypes/conversation-page.states'
+import { states as autoHeightStates } from './layout/auto-height.states'
 
 export const GALLERIES: readonly ComponentStates[] = [
   iconStates,
@@ -324,4 +325,5 @@ export const GALLERIES: readonly ComponentStates[] = [
   masterDetailPageStates,
   searchPageStates,
   conversationPageStates,
+  autoHeightStates,
 ]

@@ -110,6 +110,8 @@ export { default as AudioPlayer } from './structure/AudioPlayer.vue'
 export type { AudioPlayerMessages, AudioPlayerProps } from './structure/AudioPlayer.vue'
 export { default as AuthPage } from './archetypes/AuthPage.vue'
 export type { AuthPageProps } from './archetypes/AuthPage.vue'
+export { default as AutoHeight } from './layout/AutoHeight.vue'
+export type { AutoHeightProps } from './layout/AutoHeight.vue'
 import AvatarRoot from './structure/Avatar.vue'
 import AvatarGroup from './structure/AvatarGroup.vue'
 export const Avatar = /* @__PURE__ */ Object.assign(AvatarRoot, { Group: AvatarGroup })

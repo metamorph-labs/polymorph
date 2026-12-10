@@ -182,6 +182,7 @@ export const LOADERS: Readonly<Record<string, () => Promise<unknown>>> = {
   'poly-master-detail-page': () => import('./archetypes/MasterDetailPage'),
   'poly-search-page': () => import('./archetypes/SearchPage'),
   'poly-conversation-page': () => import('./archetypes/ConversationPage'),
+  'poly-auto-height': () => import('./layout/AutoHeight'),
   'poly-bespoke': () => import('./exceptions/Bespoke'),
   'poly-density-scope': () => import('./exceptions/DensityScope'),
   'poly-third-party': () => import('./exceptions/ThirdParty'),

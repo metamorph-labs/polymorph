@@ -31,8 +31,7 @@
       "status": "native"
     },
     "AutoHeight": {
-      "status": "native",
-      "reason": "DECIDE: read the spec and set the status"
+      "status": "native"
     },
     "Avatar": {
       "status": "native"

@@ -95,6 +95,8 @@ export { PolyAudioPlayer } from './structure/AudioPlayer'
 export type { PolyAudioPlayerElement } from './structure/AudioPlayer'
 export { PolyAuthPage } from './archetypes/AuthPage'
 export type { PolyAuthPageElement } from './archetypes/AuthPage'
+export { PolyAutoHeight } from './layout/AutoHeight'
+export type { PolyAutoHeightElement } from './layout/AutoHeight'
 export { PolyAvatar } from './structure/Avatar'
 export type { PolyAvatarElement } from './structure/Avatar'
 export { PolyAvatarGroup } from './structure/AvatarGroup'
@@ -454,6 +456,7 @@ export type {
   AudioPlayerMessages,
   AudioPlayerProps,
   AuthPageProps,
+  AutoHeightProps,
   AvatarButtonProps,
   AvatarGroupProps,
   AvatarMessages,
