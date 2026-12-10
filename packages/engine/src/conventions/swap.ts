@@ -31,32 +31,20 @@
  * A change while the copy is still leaving lets the copy finish and lets the face's fade-in go
  * on from where it is, now showing the newest value. A change after the copy has gone starts a
  * new copy from the face's opacity and offset on screen.
+ *
+ * It is written small, because every Button carries it.
  */
 
-interface Swap {
-  value: unknown
-  cue: readonly unknown[]
-  /** The face as the last call found it, detached. */
-  drawn: Node | undefined
-  /** The copy's fade-out, whose target is the copy. */
-  leaving: Animation | undefined
-  /** The face's fade-in. */
-  arriving: Animation | undefined
-}
-
-interface Timing {
-  enter: number
-  exit: number
-  rise: number
-  enterEasing: string
-  exitEasing: string
-}
+/**
+ * What a slot showed at the last call: the value, the cue, the face as drawn then (detached), the
+ * copy's fade-out, whose target is the copy, and the face's fade-in. A tuple, because a minifier
+ * shortens no property name.
+ */
+type Swap = [unknown, unknown[], Element, Animation?, Animation?]
 
 const swaps = new WeakMap<Element, Swap>()
 
-/** The element an animation runs on. */
-const target = (animation: Animation | undefined) =>
-  (animation?.effect as KeyframeEffect | null | undefined)?.target
+const target = (animation?: Animation) => (animation?.effect as KeyframeEffect | undefined)?.target
 
 export function swapContent(
   slot: Element | null | undefined,
@@ -64,102 +52,71 @@ export function swapContent(
   ...cue: unknown[]
 ): void {
   if (!slot) return
-  const before = swaps.get(slot)
-  const copy = target(before?.leaving)
+  const [last, lastCue, drawn, leave, arrive] = swaps.get(slot) ?? []
+  const copy = target(leave)
   let face = slot.firstElementChild
   // A face drawn again after the copy went in sits after it.
-  if (face !== null && face === copy) face = face.nextElementSibling
-  if (face !== null && getComputedStyle(face).display === 'contents') {
+  if (face && face == copy) face = face.nextElementSibling
+  if (face && getComputedStyle(face).display == 'contents') {
     face = face.firstElementChild
-    if (face !== null) (face as HTMLElement).style.gridArea = '1 / 1'
+    if (face) (face as HTMLElement).style.gridArea = '1 / 1'
   }
-  const swap: Swap = {
-    value,
-    cue,
-    drawn: face?.cloneNode(true),
-    leaving: before?.leaving,
-    arriving: before?.arriving,
-  }
+  if (!face) return
+  const swap: Swap = [value, cue, face.cloneNode(true) as Element, leave, arrive]
   swaps.set(slot, swap)
   if (
-    face === null ||
-    before?.drawn === undefined ||
-    Object.is(before.value, value) ||
-    (cue.length > 0 && cue.every((each, index) => Object.is(each, before.cue[index])))
+    !drawn ||
+    Object.is(last, value) ||
+    (cue.length > 0 && cue.every((each, index) => Object.is(each, lastCue![index])))
   )
     return
 
-  const timing = timingOf(slot)
-  const arriving = swap.arriving
-  const state = swap.leaving?.playState
-  if (timing !== undefined && copy?.isConnected && (state === 'running' || state === 'paused')) {
+  const styles = getComputedStyle(slot)
+  const token = (name: string) => styles.getPropertyValue('--pm-motion-' + name).trim()
+  // The theme writes every duration in milliseconds.
+  const enter = parseFloat(token('duration-control')) || 0
+  const exit = parseFloat(token('duration-control-exit')) || 0
+  if (enter && copy?.isConnected && /running|paused/.test(leave!.playState)) {
     // The copy keeps leaving. A face the framework drew anew takes the fade-in where it was.
-    if (arriving !== undefined && target(arriving) !== face) {
-      swap.arriving = arrive(face, timing)
-      swap.arriving.currentTime = arriving.currentTime
-      arriving.cancel()
+    if (arrive && target(arrive) != face) {
+      const effect = arrive.effect as KeyframeEffect
+      swap[4] = face.animate(effect.getKeyframes(), effect.getTiming())
+      swap[4].currentTime = arrive.currentTime
+      arrive.cancel()
     }
     return
   }
 
   const shown = getComputedStyle(face)
   const from = { opacity: shown.opacity, translate: shown.translate }
-  arriving?.cancel()
+  arrive?.cancel()
   copy?.remove()
-  if (timing === undefined) return
-  const next = before.drawn as Element
-  next.removeAttribute('id')
-  next.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'))
-  next.setAttribute('aria-hidden', 'true')
-  next.setAttribute('inert', '')
-  slot.append(next)
-  const leave = next.animate([from, { opacity: 0, translate: `0 ${-timing.rise}px` }], {
-    duration: timing.exit,
-    easing: timing.exitEasing,
+  if (!enter) return
+  // `sm`, 4px, times the distance scale of the temperament whose control duration is nearest:
+  // 0.75 at subtle (112ms), 1 at standard (140ms), 1.25 at expressive (189ms).
+  const rise = matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 0
+    : enter < 126
+      ? 3
+      : enter < 165
+        ? 4
+        : 5
+  drawn.removeAttribute('id')
+  drawn.querySelectorAll('[id]').forEach((each) => each.removeAttribute('id'))
+  drawn.setAttribute('aria-hidden', 'true')
+  drawn.setAttribute('inert', '')
+  slot.append(drawn)
+  swap[3] = drawn.animate([from, { opacity: 0, translate: `0 ${-rise}px` }], {
+    duration: exit,
+    easing: token('easing-exit'),
     fill: 'forwards',
   })
-  leave.onfinish = leave.oncancel = () => next.remove()
-  swap.leaving = leave
-  swap.arriving = arrive(face, timing)
-}
-
-/** The face's fade-in, held at its start while the copy runs the first half of its time. */
-function arrive(face: Element, timing: Timing): Animation {
-  return face.animate([{ offset: 0, opacity: 0, translate: `0 ${timing.rise}px` }], {
-    duration: timing.enter,
-    delay: timing.exit / 2,
-    easing: timing.enterEasing,
+  swap[3].onfinish = swap[3].oncancel = () => drawn.remove()
+  // Held at its start while the copy runs the first half of its time.
+  swap[4] = face.animate([{ offset: 0, opacity: 0, translate: `0 ${rise}px` }], {
+    duration: enter,
+    delay: exit / 2,
+    easing: token('easing-enter'),
     fill: 'backwards',
   })
-}
-
-/**
- * The swap's timing from the slot's tokens, or `undefined` when it is instant. The rise is `sm`
- * (4px) times the distance scale of the temperament whose duration scale is nearest the control
- * duration's ratio to its standard 140ms: 0.75 at subtle (0.8), 1 at standard and 1.25 at
- * expressive (1.35).
- */
-function timingOf(slot: Element): Timing | undefined {
-  const styles = getComputedStyle(slot)
-  const read = (name: string) => styles.getPropertyValue(`--pm-motion-${name}`).trim()
-  const ms = (name: string) => {
-    const raw = read(name)
-    return Number.parseFloat(raw) * (raw.endsWith('ms') ? 1 : 1000) || 0
-  }
-  const enter = ms('duration-control')
-  if (enter === 0 || typeof slot.animate !== 'function') return undefined
-  const scale = enter / 140
-  return {
-    enter,
-    exit: ms('duration-control-exit'),
-    rise: matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 0
-      : scale < 0.9
-        ? 3
-        : scale < 1.175
-          ? 4
-          : 5,
-    enterEasing: read('easing-enter') || 'linear',
-    exitEasing: read('easing-exit') || 'linear',
-  }
 }
