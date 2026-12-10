@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -80,6 +81,42 @@ describe('a revealed password is still a secret', () => {
     expect(node.spellcheck).toBe(false)
     expect(node.getAttribute('autocapitalize')).toBe('off')
     expect(node.getAttribute('autocorrect')).toBe('off')
+  })
+
+  it('never writes the password to an attribute: drawn, typed, revealed or reset', async () => {
+    function Held() {
+      const [value, setValue] = useState('first-secret')
+      return (
+        <form>
+          <PasswordInput
+            toggleLabel="Show password"
+            aria-label="Password"
+            name="password"
+            value={value}
+            onChange={(next) => setValue(next)}
+          />
+        </form>
+      )
+    }
+    render(<Held />)
+    const form = document.querySelector('form') as HTMLFormElement
+    expect(field().value).toBe('first-secret')
+    expect(field().getAttribute('value')).toBeNull()
+    await userEvent.type(field(), 'X')
+    expect(field().value).toBe('first-secretX')
+    await userEvent.click(toggle())
+    expect(field().getAttribute('value')).toBeNull()
+    form.reset()
+    await vi.waitFor(() => expect(field().value).toBe('first-secret'))
+    expect(new FormData(form).get('password')).toBe('first-secret')
+    expect(field().getAttribute('value')).toBeNull()
+    expect(document.body.innerHTML).not.toContain('secret')
+  })
+
+  it('never writes a password drawn uncontrolled to an attribute', () => {
+    mount({ defaultValue: 'drawn-secret' })
+    expect(field().value).toBe('drawn-secret')
+    expect(field().getAttribute('value')).toBeNull()
   })
 
   it('identifies itself to managers as a password field by default', () => {

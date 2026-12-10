@@ -24,3 +24,8 @@ Five fixes to how members follow a form reset and a disabled fieldset.
 - **A password field.** A reset keeps the password a field was drawn with. Before, the browser's
   reset emptied it in Solid, Svelte, Vue and the elements. The password is written back to the
   field's value, never to an attribute.
+
+React `PasswordInput` no longer puts the password in the input's `value` attribute. It wrote
+`value` and `defaultValue` through React, which mirrors them into the attribute, so the password
+was in the page's markup as it was drawn and as it was typed. The member now writes the field's
+`value` property itself and puts the first password back on a form reset.

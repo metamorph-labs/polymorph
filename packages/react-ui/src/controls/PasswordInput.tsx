@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, type ChangeEvent } from 'react'
 
 import {
+  agentFill,
   type ControlSize,
   dataAttrs,
   dataFlag,
@@ -71,6 +72,12 @@ function guardSecret(root: HTMLElement | null) {
   input.setAttribute('autocorrect', 'off')
 }
 
+/** Shows `text` in the field through its `value` property, which no attribute mirrors. */
+function writePassword(root: HTMLElement | null, text: string) {
+  const input = root?.querySelector('input')
+  if (input && input.value !== text) input.value = text
+}
+
 /** The caret position, saved across the render that toggling causes. */
 interface Selection {
   start: number | null
@@ -99,9 +106,24 @@ export function PasswordInput({
   const [revealed, setRevealed] = useState(false)
   const frame = useRef<HTMLSpanElement>(null)
   const held = useRef<Selection | null>(null)
-  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). The Input inside
-  // holds the value, and it puts the first value back when the form resets.
-  const disabled = useFormControl(frame) || disabledProp
+  // The password is written to the field's `value` property here, never handed to React as the
+  // input's `value` or `defaultValue`: React mirrors either into the `value` attribute, where the
+  // password would be in the document's markup. The Input inside is therefore uncontrolled.
+  const [first] = useState(value ?? defaultValue ?? '')
+  useLayoutEffect(() => writePassword(frame.current, first), [first])
+  useLayoutEffect(() => {
+    if (value !== undefined) writePassword(frame.current, value)
+  }, [value])
+
+  // Disabled by its prop or by a disabled fieldset around it (`useFormControl`). A form's reset
+  // puts the first password back through the field, as typing does, so `onChange` is called in
+  // either form; `followForm` keeps it there through the browser's own reset, which empties a
+  // field whose attribute holds no value.
+  const disabled =
+    useFormControl(frame, () => {
+      const input = frame.current?.querySelector('input')
+      if (input && input.value !== first) agentFill(input, first)
+    }) || disabledProp
 
   // Before paint, on mount. React does not manage these attributes, so no later render
   // removes them.
@@ -173,8 +195,6 @@ export function PasswordInput({
         // kept. This member exists to prevent the bug where a remount loses the password
         // on reveal.
         type={revealed ? 'text' : 'password'}
-        value={value}
-        defaultValue={defaultValue}
         onChange={onChange}
         placeholder={placeholder}
         size={size}
