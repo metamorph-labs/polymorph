@@ -1,9 +1,10 @@
 // Every ESLint red rule, violated once. See ./README.md — this file is data.
 import { scaleLinear } from 'd3-scale'
 import { motion } from 'framer-motion'
+import { latLng } from 'leaflet'
 import { Trash2 } from 'lucide-react'
 
-import { Button, Card, Hero, PageHeader } from '@polymorph/react-ui'
+import { Button, Card, Hero, PageHeader, ThirdParty } from '@polymorph/react-ui'
 
 import './Inbox.module.css'
 
@@ -32,6 +33,10 @@ export function Inbox() {
         <Button tone="danger" label="Cancel plan" />
         <Button trailingIcon="delete" label="Remove seat" />
       </Card>
+      {/* Motion written in a boundary that hosts its library, with a literal duration and easing. A zone would exempt this file from the import bans above. */}
+      <ThirdParty library="leaflet" reason="depot map: no member draws map tiles">
+        <div style={{ transition: 'opacity 300ms ease-out' }}>{String(latLng)}</div>
+      </ThirdParty>
     </div>
   )
 }

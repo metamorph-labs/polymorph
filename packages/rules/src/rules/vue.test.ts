@@ -62,6 +62,13 @@ describe('the Vue fixtures', () => {
   it('pass a declared <ThirdParty> boundary around another library’s component', () => {
     expect(lintApp('app-third-party.vue', allRules)).toEqual([])
   })
+
+  it('report literal motion in a zone, pass the motion tokens, and leave a style outside to no-raw-styles', () => {
+    expect(lintApp('app-zone-motion.vue', allRules)).toEqual([
+      'polymorph/bespoke-motion-tokens',
+      'polymorph/no-raw-styles',
+    ])
+  })
 })
 
 RuleTester.describe = describe as unknown as typeof RuleTester.describe

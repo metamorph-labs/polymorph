@@ -86,6 +86,7 @@ describe('ESLint fixtures', () => {
 
   it('fails every stage-2 rule', () => {
     expect(lintApp('app-violations.tsx', withOwners(stageTwoRules))).toEqual([
+      'polymorph/bespoke-motion-tokens',
       'polymorph/danger-last',
       'polymorph/no-external-dataviz',
       'polymorph/no-external-icons',
@@ -141,6 +142,13 @@ describe('ESLint fixtures', () => {
 
   it('passes a declared <ThirdParty> boundary around another library’s component', () => {
     expect(lintApp('app-third-party.tsx', withOwners(allRules))).toEqual([])
+  })
+
+  it('reports literal motion in a zone, passes the motion tokens, and leaves a style outside to no-raw-styles', () => {
+    expect(lintApp('app-zone-motion.tsx', allRules)).toEqual([
+      'polymorph/bespoke-motion-tokens',
+      'polymorph/no-raw-styles',
+    ])
   })
 })
 

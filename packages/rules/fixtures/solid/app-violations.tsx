@@ -1,10 +1,11 @@
 // Every ESLint red rule, violated once, in Solid TSX. See ../README.md — this file is data.
 import { scaleLinear } from 'd3-scale'
+import { latLng } from 'leaflet'
 import { Trash2 } from 'lucide-solid'
 import { createSignal } from 'solid-js'
 import { Motion } from 'solid-motionone'
 
-import { Button, Card, Hero, PageHeader } from '@polymorph/solid-ui'
+import { Button, Card, Hero, PageHeader, ThirdParty } from '@polymorph/solid-ui'
 
 import './Inbox.module.css'
 
@@ -33,6 +34,10 @@ export function Inbox() {
         <Button tone="danger" label="Cancel plan" />
         <Button trailingIcon="delete" label="Remove seat" />
       </Card>
+      {/* Motion written in a boundary that hosts its library, with a literal duration and easing. A zone would exempt this file from the import bans above. */}
+      <ThirdParty library="leaflet" reason="depot map: no member draws map tiles">
+        <div style={{ transition: 'opacity 300ms ease-out' }}>{String(latLng)}</div>
+      </ThirdParty>
     </div>
   )
 }

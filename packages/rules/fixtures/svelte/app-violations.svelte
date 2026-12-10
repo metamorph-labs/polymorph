@@ -2,9 +2,10 @@
 <script lang="ts">
   import { scaleLinear } from 'd3-scale'
   import { fade } from 'svelte/transition'
+  import { latLng } from 'leaflet'
   import { Trash2 } from 'lucide-svelte'
 
-  import { Button, Card, Hero, PageHeader } from '@polymorph/svelte-ui'
+  import { Button, Card, Hero, PageHeader, ThirdParty } from '@polymorph/svelte-ui'
 
   import './Inbox.module.css'
 
@@ -30,6 +31,10 @@
     <Button tone="danger" label="Cancel plan" />
     <Button trailingIcon="delete" label="Remove seat" />
   </Card>
+  <!-- Motion written in a boundary that hosts its library, with a literal duration and easing. A zone would exempt this file from the import bans above. -->
+  <ThirdParty library="leaflet" reason="depot map: no member draws map tiles">
+    <div style="transition: opacity 300ms ease-out">{String(latLng)}</div>
+  </ThirdParty>
 </div>
 
 <style>
