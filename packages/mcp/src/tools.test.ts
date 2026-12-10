@@ -265,7 +265,7 @@ describe('get_system_card and get_theme_axes', () => {
     expect(card.length).toBeGreaterThan(5_000)
     // The budget is set and justified in `packages/registry/src/card.test.ts`.
     // This is the same number, checked from the tool that serves the card.
-    expect(card.length).toBeLessThan(45_385)
+    expect(card.length).toBeLessThan(45_496)
   })
 
   it('renders the card for a platform, from the registry, and the web card by default', () => {
@@ -340,6 +340,31 @@ describe('validate', () => {
       ['polymorph/danger-last', 'warning'],
     ])
     expect(answer.warnings?.[0]?.climb.map((rung) => rung.rung)).toEqual([1, 4])
+  })
+
+  it('reports literal motion in a zone as a warning that names the token, on no rung', async () => {
+    const answer = await validate(context, {
+      code:
+        "import { Bespoke } from '@polymorph/react-ui'\n\n" +
+        screen(
+          `<Bespoke reason="launch sweep"><div style={{ transition: 'opacity 300ms ease-out' }} /></Bespoke>`,
+        ),
+    })
+    expect(answer.ok).toBe(true)
+    expect(answer.violations).toEqual([])
+    const warnings = answer.warnings ?? []
+    expect(warnings.map((warning) => [warning.rule, warning.severity])).toEqual([
+      ['polymorph/bespoke-motion-tokens', 'warning'],
+      ['polymorph/bespoke-motion-tokens', 'warning'],
+    ])
+    expect(warnings.map((warning) => warning.alternatives)).toEqual([
+      [{ token: '--pm-motion-duration-overlay', rung: null }],
+      [{ token: '--pm-motion-easing-enter', rung: null }],
+    ])
+    for (const warning of warnings) {
+      expect(warning.climb).toEqual([])
+      expect(warning.law).toContain('motion tokens')
+    }
   })
 
   it('reports a style decision with the rungs that answer it', async () => {

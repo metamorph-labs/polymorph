@@ -297,10 +297,7 @@ const written = (text: string): string =>
 export const bespokeMotionTokens: Rule.RuleModule = {
   meta: {
     type: 'problem',
-    docs: {
-      description:
-        'Motion written inside a zone reads the motion tokens, so it follows the temperament.',
-    },
+    docs: { description: 'Motion written in a zone reads the motion tokens.' },
     schema: [],
     messages: {
       duration: 'Unexpected duration `{{text}}` in `{{property}}`. {{advice}}',
