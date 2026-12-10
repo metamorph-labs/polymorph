@@ -12,6 +12,7 @@ export const LOADERS: Readonly<Record<string, () => Promise<unknown>>> = {
   'poly-inline': () => import('./layout/Inline'),
   'poly-grid': () => import('./layout/Grid'),
   'poly-split-pane': () => import('./layout/SplitPane'),
+  'poly-auto-height': () => import('./layout/AutoHeight'),
   'poly-heading': () => import('./structure/Heading'),
   'poly-text': () => import('./structure/Text'),
   'poly-code': () => import('./structure/Code'),

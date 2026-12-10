@@ -11,6 +11,7 @@ import { states as stackStates } from './layout/stack.states.svelte'
 import { states as inlineStates } from './layout/inline.states.svelte'
 import { states as gridStates } from './layout/grid.states.svelte'
 import { states as splitPaneStates } from './layout/split-pane.states.svelte'
+import { states as autoHeightStates } from './layout/auto-height.states.svelte'
 import { states as headingStates } from './structure/heading.states.svelte'
 import { states as textStates } from './structure/text.states.svelte'
 import { states as codeStates } from './structure/code.states.svelte'
@@ -171,6 +172,7 @@ export const GALLERIES: readonly ComponentStates[] = [
   inlineStates,
   gridStates,
   splitPaneStates,
+  autoHeightStates,
   headingStates,
   textStates,
   codeStates,

@@ -109,6 +109,8 @@ export { default as AudioPlayer } from './structure/AudioPlayer.svelte'
 export type { AudioPlayerMessages, AudioPlayerProps } from './structure/AudioPlayer.svelte'
 export { default as AuthPage } from './archetypes/AuthPage.svelte'
 export type { AuthPageProps } from './archetypes/AuthPage.svelte'
+export { default as AutoHeight } from './layout/AutoHeight.svelte'
+export type { AutoHeightProps } from './layout/AutoHeight.svelte'
 import AvatarRoot from './structure/Avatar.svelte'
 import AvatarGroup from './structure/AvatarGroup.svelte'
 export const Avatar = /* @__PURE__ */ Object.assign(AvatarRoot, { Group: AvatarGroup })

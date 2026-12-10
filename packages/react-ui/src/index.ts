@@ -566,6 +566,8 @@ export { CHART_SIZES, DATE_GRANULARITIES } from '@polymorph/react'
 // rewriting the other fifteen: `{ ...DEFAULT_CHART_MESSAGES, empty: '…' }`.
 export { DEFAULT_CHART_MESSAGES } from '@polymorph/react'
 
+export { AutoHeight } from './layout/AutoHeight'
+export type { AutoHeightProps } from './layout/AutoHeight'
 export { Grid } from './layout/Grid'
 export type { GridAlign, GridColumns, GridElement, GridProps } from './layout/Grid'
 export { Inline } from './layout/Inline'

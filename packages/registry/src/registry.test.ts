@@ -532,14 +532,16 @@ describe('the token × component matrix comes from the stylesheets', () => {
     expect(button?.tokens).not.toContain('--pm-border-focus')
   })
 
-  it('gives every styled component a token list, except the two that read none', () => {
+  it('gives every styled component a token list, except the three that read none', () => {
     // Spinner composes everything it uses (the spin convention, currentcolor)
     // and reads no token in its own file. ProviderButton is the second, for
     // the same reason one level up. It is Button `outline`/`neutral` by
     // reference, so every token it uses is read in Button's sheet. Its own
     // sheet adds only a seat for a mark whose colours belong to the provider,
-    // so they are not tokens. Any other component at zero is a bug.
-    const HONEST_ZEROS = new Set(['Spinner', 'ProviderButton'])
+    // so they are not tokens. AutoHeight is the third: it draws nothing, and
+    // the motion tokens its height moves by are read by the engine, through
+    // its binding. Any other component at zero is a bug.
+    const HONEST_ZEROS = new Set(['Spinner', 'ProviderButton', 'AutoHeight'])
     for (const component of registry.components) {
       if (component.files.styles === null || HONEST_ZEROS.has(component.name)) continue
       expect(component.tokens.length, component.name).toBeGreaterThan(0)

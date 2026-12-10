@@ -11,6 +11,7 @@ import { states as stackStates } from './layout/stack.states'
 import { states as inlineStates } from './layout/inline.states'
 import { states as gridStates } from './layout/grid.states'
 import { states as splitPaneStates } from './layout/split-pane.states'
+import { states as autoHeightStates } from './layout/auto-height.states'
 import { states as headingStates } from './structure/heading.states'
 import { states as textStates } from './structure/text.states'
 import { states as codeStates } from './structure/code.states'
@@ -171,6 +172,7 @@ export const GALLERIES: readonly ComponentStates[] = [
   inlineStates,
   gridStates,
   splitPaneStates,
+  autoHeightStates,
   headingStates,
   textStates,
   codeStates,

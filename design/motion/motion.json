@@ -185,6 +185,14 @@
           "sizeEasing": "exit",
           "sizeDurationClass": "surfaceExit",
           "contentFade": "content opacity to 0 over first 0.5, then size to 0 over remaining 0.5"
+        },
+        "resize": {
+          "use": "a wrapper whose content changes height for a reason the product names (AutoHeight): natural A to natural B",
+          "sizeEasing": "standard",
+          "sizeDurationClass": "surface",
+          "contentFade": "none: the content is laid out at its final size at once and stays interactive, and content that arrives or leaves brings its own binding",
+          "snapBelowPx": 4,
+          "overflow": "clip while animating, so the wrapper is never a scroll container"
         }
       },
       "overflow": "hidden while animating",
@@ -389,6 +397,10 @@
     "collapsible.content": {
       "pattern": "collapse",
       "mode": "persistent"
+    },
+    "autoheight.resize": {
+      "pattern": "collapse",
+      "mode": "resize"
     },
     "drawer.panel": {
       "pattern": "sheet",

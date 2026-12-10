@@ -99,7 +99,7 @@ exit duration × `exit`. `distanceScale` multiplies every travel and scale-depth
 | **fade** | opacity 0 → 1 | nothing else. The projection target for every pattern below |
 | **scale-fade** | opacity 0 → 1, scale *s* → 1 | *s* by class: control **0.90**, surface **0.94**, overlay **0.96**; temperament: *s′* = 1 − (1 − *s*)·distanceScale. Origin: anchored surfaces grow from the trigger-facing edge (Radix side/align → transform-origin); dialogs from the trigger's projected origin (fallback center) |
 | **slide-fade** | opacity 0 → 1, translate *d* → 0 | *d* named: sm **4px**, md **8px**, lg **16px** (default by class: control→sm, surface→md, overlay→lg) × distanceScale, from the bound edge/side |
-| **collapse** | size 0 ↔ natural | `persistent` mode (stays mounted — sidebar): size over `surface` × `standard`, labels fade out over the first 50% before size moves, fade in over the last 50% on expand. `exit` mode (unmount — toast): content opacity → 0 over first 50% of `surfaceExit`, then size → 0 over the rest, × `exit` easing. Overflow hidden while animating |
+| **collapse** | size 0 ↔ natural; `resize`: natural A ↔ natural B | `persistent` mode (stays mounted — sidebar): size over `surface` × `standard`, labels fade out over the first 50% before size moves, fade in over the last 50% on expand. `exit` mode (unmount — toast): content opacity → 0 over first 50% of `surfaceExit`, then size → 0 over the rest, × `exit` easing. Overflow hidden while animating. `resize` mode (stays mounted — AutoHeight): the wrapper's block size from the height on screen to its new natural height over `surface` × `standard`, only after a change the product names; a change under **4px** snaps; no content fade, because the wrapper cannot tell which child is new, so content that arrives or leaves brings its own binding (`formfield.error`); overflow `clip` while animating |
 | **spring-pop** | opacity 0 → 1, scale 0.5 → 1 | scale on spring `snappy`; opacity over `control × 0.5` × `standard`. Exit is plain `fade` at `controlExit`, because a pop never plays in reverse |
 | **shimmer** (ambient) | gradient overlay translateX −100% → 100% | 200%-wide layer, linear, infinite; period **1600ms** ÷ durationScale |
 | **spin** (ambient) | rotate 0 → 360° | linear, infinite; period **900ms** ÷ durationScale; the `loading` glyph is a ¾ arc so the static frame still reads as loading |
@@ -115,7 +115,7 @@ kept, because an opacity change is vestibular-safe. Only `none` zeroes time.
 | --- | --- |
 | fade | itself |
 | scale-fade · slide-fade · spring-pop | fade (opacity only, no transform) |
-| collapse | instant size change; content still fades |
+| collapse | instant size change; content still fades. `resize` has no content fade, so it is the instant size change alone |
 | shimmer · spin | off (static) |
 | press-feedback | no transform; colour states only |
 | sheet | fade in place, no travel. A sheet held off-screen by transform cannot appear from nowhere at opacity 0. The AppShell drawer projects the same way |
@@ -164,7 +164,10 @@ spec's motion section.
   both ways. CopyButton keeps `spring-pop`.
 - **The heavier members** (definitions in each spec):
   `accordion.content` / `collapsible.content` = `collapse` persistent, `surface` (the
-  sidebar's precedent, the Radix measured height as input) · `drawer.panel` /
+  sidebar's precedent, the Radix measured height as input) · `autoheight.resize` =
+  `collapse` resize, `surface` × `standard` (176 / 220 / 297ms at subtle / standard /
+  expressive), opt-in: it moves only when AutoHeight's `when` changes, and no other member
+  uses it · `drawer.panel` /
   `sheet.panel` = **`sheet`**, `overlay` (scrim reuses `dialog.scrim`) · `slider.thumb`
   = grab-grow to **1.12** on spring `snappy`, release back (press-feedback inverted;
   value travel is never animated) · `combobox.popup` / `datepicker.popup` =
@@ -229,7 +232,11 @@ binding **by reference** (HoverCard using Popover's) are deliberately absent fro
    transitions do this natively.
 2. Interactive transitions animate only `transform` and `opacity`. Collapse animates
    size on *non-interactive* containers only, and must keep the animated box
-   non-scrollable while it moves. The engine runs on the browser's Web Animations API: a
+   non-scrollable while it moves. Its `resize` variant is the one size animation around
+   interactive content, and it is held to three conditions: it animates only the wrapper's
+   block size; the content inside is laid out at its final size at once and stays
+   interactive throughout; and the wrapper clips while it moves (`overflow: clip`) and is
+   never scrollable. The engine runs on the browser's Web Animations API: a
    pattern's channels animate the individual `translate` and `scale` properties, which
    composite exactly as `transform` does, and a layout reflow animates `transform` itself.
 3. Motion never blocks input: no `pointer-events: none` longer than an exit

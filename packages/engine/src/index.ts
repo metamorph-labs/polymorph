@@ -291,6 +291,9 @@ export { followPlace, slideIndicator } from './conventions/indicator'
 /* The `swap` pattern: content that changes in place in a control-sized slot, which every
    framework's Button, CodeBlock and ToolCall start after a change of the value they show. */
 export { swapContent } from './conventions/swap'
+/* AutoHeight's ease from the height a wrapper was drawn at to its new natural height, after an
+   update in which the reason its product names changed, which every framework's member calls. */
+export { followHeight } from './conventions/auto-height'
 
 /* A toolbar's roving tab stop and keys, and the places of a bar at the selected
    text and of a list at a token, which every framework's RichTextInput draws by. */

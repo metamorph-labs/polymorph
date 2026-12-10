@@ -7,6 +7,7 @@ import { GALLERIES } from './galleries'
 import iconCss from '@polymorph/react/icon.module.css?raw'
 import layoutCss from '@polymorph/recipes/layout/layout.module.css?raw'
 import splitPaneCss from '@polymorph/recipes/layout/split-pane.module.css?raw'
+import autoHeightCss from '@polymorph/recipes/layout/auto-height.module.css?raw'
 import motionCss from '@polymorph/recipes/conventions/motion.module.css?raw'
 import buttonCss from '@polymorph/recipes/controls/button.module.css?raw'
 import checkboxCss from '@polymorph/recipes/controls/checkbox.module.css?raw'
@@ -348,6 +349,7 @@ const SOURCES: Record<string, string> = {
   'listbox.module.css': listboxCss,
   'transfer-list.module.css': transferListCss,
   'signature-pad.module.css': signaturePadCss,
+  'auto-height.module.css': autoHeightCss,
 }
 
 /**
@@ -517,6 +519,7 @@ const STYLESHEET: Record<string, string> = {
   Listbox: 'listbox.module.css',
   TransferList: 'transfer-list.module.css',
   SignaturePad: 'signature-pad.module.css',
+  AutoHeight: 'auto-height.module.css',
 }
 
 const COMPOSES = /composes:\s*[\w\s]+?\s+from\s+['"]([^'"]+)['"]/g

@@ -83,13 +83,26 @@ export interface CollapseMotion {
   kind: 'collapse'
   binding: BindingName
   axis: 'inline' | 'block'
-  mode: 'persistent' | 'exit'
+  /**
+   * `persistent` and `exit` move between 0 and the natural size. `resize` moves a wrapper from
+   * one natural size to the next (AutoHeight).
+   */
+  mode: 'persistent' | 'exit' | 'resize'
   sizeDurationMs: number
   sizeEasing: readonly number[]
-  /** Half the size duration (the pattern's 0.5 split), in both modes. */
+  /**
+   * Half the size duration (the pattern's 0.5 split) in `persistent` and `exit`. `0` in `resize`,
+   * whose content is laid out at its final size at once and is not faded: the wrapper cannot tell
+   * which of its children is new, so content that arrives or leaves brings its own binding.
+   */
   contentFadeMs: number
   /** In `exit` mode the content fades before the size changes. */
   contentFadeLeads: boolean
+  /**
+   * A change of fewer pixels than this lands at once. `0` in `persistent` and `exit`, whose
+   * change is always the whole size.
+   */
+  snapBelowPx: number
   projected: boolean
 }
 
@@ -432,8 +445,25 @@ function resolveOrigin(rule: OriginRule | undefined, options: ResolveOptions): s
 
 function resolveCollapse(binding: BindingName, env: MotionEnvironment): CollapseMotion {
   const entry = raw(binding)
-  const mode = (entry.mode ?? 'persistent') as 'persistent' | 'exit'
+  const mode = (entry.mode ?? 'persistent') as CollapseMotion['mode']
   const projected = env.reducedMotion || env.temperament === 'none'
+
+  if (mode === 'resize') {
+    // From one natural size to the next, on the block axis, with no content fade (motion.md,
+    // pattern definitions). Reduced motion and `none` make the change instant.
+    return {
+      kind: 'collapse',
+      binding,
+      axis: 'block',
+      mode,
+      sizeDurationMs: projected ? 0 : env.durations.surface,
+      sizeEasing: MOTION_VALUES.easings.standard,
+      contentFadeMs: 0,
+      contentFadeLeads: false,
+      snapBelowPx: MOTION_VALUES.patterns.collapse.modes.resize.snapBelowPx,
+      projected,
+    }
+  }
 
   const sizeDurationMs = projected
     ? 0
@@ -456,6 +486,7 @@ function resolveCollapse(binding: BindingName, env: MotionEnvironment): Collapse
           : env.durations.surface
         : sizeDurationMs) * 0.5,
     contentFadeLeads: mode === 'exit',
+    snapBelowPx: 0,
     projected,
   }
 }

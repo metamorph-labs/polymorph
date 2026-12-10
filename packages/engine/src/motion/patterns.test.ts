@@ -92,6 +92,33 @@ describe('law 2 — only transform and opacity on interactive transitions', () =
       .map(([pattern]) => pattern)
     expect(sizeAnimating).toEqual(['collapse'])
   })
+
+  it('lets that pattern resize a wrapper only on its block size, clipped and unfaded', () => {
+    // The amendment to law 2 (motion.md, interruption laws): the resize variant animates only
+    // the wrapper's block size, its content is not faded, and the wrapper clips while it moves.
+    // `clip` and not `hidden`, because a box with `overflow: hidden` is a scroll container.
+    expect(Object.keys(MOTION_VALUES.patterns.collapse.modes).sort()).toEqual([
+      'exit',
+      'persistent',
+      'resize',
+    ])
+    expect(MOTION_VALUES.patterns.collapse.modes.resize.overflow).toMatch(/^clip\b/)
+    const resizing = ALL_BINDINGS.filter(
+      (binding) => (MOTION_VALUES.bindings[binding] as { mode?: string }).mode === 'resize',
+    )
+    expect(resizing).not.toHaveLength(0)
+    for (const temperament of MOTION_TEMPERAMENTS) {
+      const env = envAt(temperament)
+      for (const binding of resizing) {
+        const resolved = resolveBinding(binding, env)
+        if (resolved.kind !== 'collapse') throw new Error(`${binding} is not a collapse`)
+        expect(resolved.mode, binding).toBe('resize')
+        expect(resolved.axis, binding).toBe('block')
+        expect(resolved.contentFadeMs, `${binding} @ ${temperament}`).toBe(0)
+        expect(resolved.contentFadeLeads, binding).toBe(false)
+      }
+    }
+  })
 })
 
 describe('temperament scaling', () => {
@@ -392,6 +419,43 @@ describe('collapse', () => {
     const resolved = resolveBinding('appshell.sidebar', envAt('standard'))
     if (resolved.kind !== 'collapse') throw new Error('expected collapse')
     expect(resolved.contentFadeMs).toBeCloseTo(resolved.sizeDurationMs * 0.5, 5)
+  })
+
+  it('resizes from one natural height to the next on the surface duration and standard curve', () => {
+    const expected = { subtle: 176, standard: 220, expressive: 297 } as const
+    for (const [temperament, ms] of Object.entries(expected)) {
+      const env = envAt(temperament as MotionTemperament)
+      const resolved = resolveBinding('autoheight.resize', env)
+      if (resolved.kind !== 'collapse') throw new Error('expected collapse')
+      expect(resolved.sizeDurationMs, temperament).toBe(env.durations.surface)
+      expect(Math.round(resolved.sizeDurationMs), temperament).toBe(ms)
+      expect(resolved.sizeEasing).toEqual(MOTION_VALUES.easings.standard)
+      expect(resolved.projected).toBe(false)
+    }
+  })
+
+  it('snaps a resize of under 4px, and leaves the other modes no threshold', () => {
+    const env = envAt('standard')
+    const resize = resolveBinding('autoheight.resize', env)
+    const persistent = resolveBinding('accordion.content', env)
+    const exit = resolveBinding('toast.exit', env)
+    if (resize.kind !== 'collapse' || persistent.kind !== 'collapse' || exit.kind !== 'collapse') {
+      throw new Error('expected collapse')
+    }
+    expect(resize.snapBelowPx).toBe(4)
+    expect(persistent.snapBelowPx).toBe(0)
+    expect(exit.snapBelowPx).toBe(0)
+  })
+
+  it('makes a resize instant under reduced motion, with no fade to keep', () => {
+    for (const temperament of ['subtle', 'standard', 'expressive'] as const) {
+      const env: MotionEnvironment = { ...envAt(temperament), reducedMotion: true }
+      const resolved = resolveBinding('autoheight.resize', env)
+      if (resolved.kind !== 'collapse') throw new Error('expected collapse')
+      expect(resolved.sizeDurationMs, temperament).toBe(0)
+      expect(resolved.contentFadeMs, temperament).toBe(0)
+      expect(resolved.projected).toBe(true)
+    }
   })
 })
 

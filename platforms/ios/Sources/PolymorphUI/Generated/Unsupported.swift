@@ -18,6 +18,12 @@ public struct PMUnsupportedAppShellMessages {
   public init() {}
 }
 
+/// `AutoHeight.when`: `string | number | boolean | object | null` — a union of unlike types, which
+/// no single Swift type holds.
+public struct PMUnsupportedAutoHeightWhen {
+  public init() {}
+}
+
 /// `Input.controlRef`: `Ref<HTMLInputElement> | undefined` — the generic type `Ref<…>`.
 public struct PMUnsupportedInputControlRef {
   public init() {}
@@ -69,6 +75,7 @@ extension PMUnsupported {
   public static let props: [PMUnsupportedProp] = [
     PMUnsupportedProp(member: "Alert", prop: "icon", typescript: "false", reason: "a single boolean literal, which `Bool` would widen"),
     PMUnsupportedProp(member: "AppShell", prop: "messages", typescript: "{ primaryNavigation: string; expandSidebar: string; collapseSidebar: string; closeNavigation: string; openNavigation: string; skipToContent?: string | undefined; resizeSidebar?: string | undefined; } | undefined", reason: "an inline object type"),
+    PMUnsupportedProp(member: "AutoHeight", prop: "when", typescript: "string | number | boolean | object | null", reason: "a union of unlike types, which no single Swift type holds"),
     PMUnsupportedProp(member: "Input", prop: "controlRef", typescript: "Ref<HTMLInputElement> | undefined", reason: "the generic type `Ref<…>`"),
     PMUnsupportedProp(member: "Input", prop: "onCompositionEnd", typescript: "CompositionEventHandler<HTMLInputElement> | undefined", reason: "the generic type `CompositionEventHandler<…>`"),
     PMUnsupportedProp(member: "Input", prop: "onCompositionStart", typescript: "CompositionEventHandler<HTMLInputElement> | undefined", reason: "the generic type `CompositionEventHandler<…>`"),

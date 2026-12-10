@@ -72,6 +72,7 @@ import { states as transferList } from './controls/transfer-list.states'
 import { states as treeSelect } from './controls/tree-select.states'
 import { type ComponentStates } from '@polymorph/react'
 import { states as icon } from './conventions/icon.states'
+import { states as autoHeight } from './layout/auto-height.states'
 import { states as grid } from './layout/grid.states'
 import { states as inline } from './layout/inline.states'
 import { states as splitPane } from './layout/split-pane.states'
@@ -174,6 +175,8 @@ export const GALLERIES: readonly ComponentStates[] = [
   grid,
   // the workbench layout, beside the layout primitives it divides space between
   splitPane,
+  // a wrapper that eases its height, after the layout primitives it sits among
+  autoHeight,
   heading,
   text,
   code,

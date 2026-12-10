@@ -265,8 +265,12 @@ const card = renderSystemCard(registry)
  * tokens. A model that writes a zone's transition reads there that its
  * duration and easing are tokens; its summary is the shortest sentence that
  * says so.
+ *
+ * It also includes AutoHeight's line (99 characters). A model not told of it writes a height
+ * transition, which the motion rules refuse, or leaves a form section to jump when an error or a
+ * step changes its height.
  */
-const BUDGET_CHARS = 45_495
+const BUDGET_CHARS = 45_591
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the

@@ -30,6 +30,9 @@
     "AuthPage": {
       "status": "native"
     },
+    "AutoHeight": {
+      "status": "native"
+    },
     "Avatar": {
       "status": "native"
     },

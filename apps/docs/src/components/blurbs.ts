@@ -176,6 +176,7 @@ export const BLURBS: Readonly<Record<string, string>> = {
   Grid: 'Lays content out in equal columns, such as form fields in pairs or a row of stats.',
   SplitPane:
     'Two panels side by side or stacked, with a divider people can drag or move by keyboard.',
+  AutoHeight: 'Eases a section to its new height when its content changes for a reason you name.',
 
   // Charts
   BarChart: 'Compares amounts across categories as bars, grouped or stacked, upright or sideways.',

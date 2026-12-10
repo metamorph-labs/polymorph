@@ -1034,6 +1034,34 @@ public protocol PMAuthPageRendering: View {
   init(props: PMAuthPageProps)
 }
 
+// MARK: - AutoHeight
+
+/// AutoHeight's props (`design/components/auto-height.md`): A wrapper that eases to its content's
+/// new height when `when` changes.
+public struct PMAutoHeightProps {
+  /// The reason a change of the content's height eases: the step, the error, the load state.
+  /// Compared with the value before with `Object.is`; the height moves only after an update in
+  /// which it changed. An object made anew on each render is a change on each update, so pass a
+  /// text, a number or a value kept between renders.
+  public var when: PMUnsupportedAutoHeightWhen
+  /// The content, laid out at its final size at once and interactive throughout.
+  public var children: PMContent?
+
+  public init(
+    when: PMUnsupportedAutoHeightWhen,
+    children: PMContent? = nil
+  ) {
+    self.when = when
+    self.children = children
+  }
+}
+
+/// A view that renders AutoHeight from its props. The member's file declares `PMAutoHeight`, which
+/// conforms to it.
+public protocol PMAutoHeightRendering: View {
+  init(props: PMAutoHeightProps)
+}
+
 // MARK: - Avatar
 
 /// `Avatar.status`.
