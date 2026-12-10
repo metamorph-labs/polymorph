@@ -47,7 +47,7 @@ import {
   type FirstDayOfWeek,
 } from './Calendar'
 import { focusFirstSegment, keepKeysFromField, SheetHandOff, useFieldPress } from './DatePicker'
-import { DateSegments, type SegmentStyles } from './date-segments'
+import { DateSegments, type SegmentStyles, useSegmentRounds } from './date-segments'
 import styles from '@polymorph/recipes/controls/date-range-picker.module.css'
 
 /**
@@ -268,6 +268,10 @@ function RangeField({
    * `onChange` as a person's committed range. React Aria reports a range equal to the one it
    * holds as a change, so that range is left as it is. Emptying an empty range reports nothing
    * and empties a half-entered one.
+   *
+   * The segment rows hold what a person has half filled apart from the value, and React Aria
+   * keeps it while the value stays the same. Each reset draws the rows again from the value, as a
+   * new round, so none is left half filled.
    */
   function settle(range: DateRange | null): void {
     if (
@@ -281,7 +285,11 @@ function RangeField({
     state.setValue(range)
   }
   const [first] = useState(value ?? defaultValue ?? null)
-  useFormReset(groupRef, () => settle(first))
+  const [round, redraw] = useSegmentRounds(groupRef)
+  useFormReset(groupRef, () => {
+    settle(first)
+    redraw()
+  })
 
   /*
    * An agent reads the range as one ISO text, start and end joined by `/`, as the member's value
@@ -385,6 +393,7 @@ function RangeField({
     >
       {/* React Aria names each half in the page's locale; a host's word replaces its name. */}
       <DateSegments
+        key={`${round}-start`}
         fieldProps={
           messages.start === undefined
             ? startFieldProps
@@ -404,6 +413,7 @@ function RangeField({
       </span>
 
       <DateSegments
+        key={`${round}-end`}
         fieldProps={
           messages.end === undefined
             ? endFieldProps

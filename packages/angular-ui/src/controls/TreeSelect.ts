@@ -31,6 +31,7 @@ import {
   useMachine,
   useMediaQuery,
   useMember,
+  watchEffect,
   type Emitted,
   type IconProps,
 } from '@polymorph/angular'
@@ -542,14 +543,19 @@ export class TreeSelect {
       'dialog.scrim',
     ),
   )
-  private release1: (() => void) | undefined
   private release2: (() => void) | undefined
+  private release3: (() => void) | undefined
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.release1?.())
-    mountEffect(() => this.effect1())
+    watchEffect(
+      () => this.isDisabled.value,
+      () => this.effect1(),
+      false,
+    )
     inject(DestroyRef).onDestroy(() => this.release2?.())
     mountEffect(() => this.effect2())
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
   }
 
   protected h1($event: KeyboardEvent): void {
@@ -810,7 +816,11 @@ export class TreeSelect {
   }
 
   private effect1(): void {
-    this.release1?.()
+    void (this.isDisabled.value && this.api.value.open && this.api.value.setOpen(false))
+  }
+
+  private effect2(): void {
+    this.release2?.()
     const ran = agentMember({
       member: 'TreeSelect',
       element: () => this.trigger.value,
@@ -858,13 +868,13 @@ export class TreeSelect {
       },
       withholds: () => this.sheetPanel.value ?? this.panel.value,
     })
-    this.release1 = () => {
+    this.release2 = () => {
       ran()
     }
   }
 
-  private effect2(): void {
-    this.release2?.()
+  private effect3(): void {
+    this.release3?.()
     const ran = ((_first: unknown) =>
       followForm(() => this.trigger.value, {
         disabled: (held: boolean) => (this.fieldsetDisabled.value = held),
@@ -873,7 +883,7 @@ export class TreeSelect {
             this.choose.value(this.first.value ?? this.emptyId.value)
         },
       }))(this.first.value)
-    this.release2 = () => {
+    this.release3 = () => {
       ran()
     }
   }

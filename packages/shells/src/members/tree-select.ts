@@ -212,6 +212,11 @@ export default describeMember({
     },
     events: { onOpenChange: { run: 'opened(details.open)' } },
   },
+  // The popup closes when the member becomes disabled while it is open, by its prop or by a
+  // disabled fieldset around it, as React's does: a disabled field holds no open popup.
+  effects: [
+    { watch: 'isDisabled', mount: false, run: 'isDisabled && api.open && api.setOpen(false)' },
+  ],
   // The spec's `agent` fence. The member holds the choice, so `choose` sets it through the
   // member's own `choose`, which reports `change` and closes the popup, and the machine owns the
   // open state. The choices are every node the application has passed, at every level; a

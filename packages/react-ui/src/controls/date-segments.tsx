@@ -6,7 +6,7 @@ import {
   today,
   toCalendarDateTime,
 } from '@internationalized/date'
-import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useDateField, useDateSegment } from 'react-aria'
 import { flushSync } from 'react-dom'
 import { useDateFieldState, type DateFieldState, type DateSegment } from 'react-stately'
@@ -201,6 +201,31 @@ function wholeValue({ state, locale }: RowState, draft: DateFieldDraft) {
  * at a time, and `flushSync` renders between two segments, because React Aria's `setSegment`
  * starts from the state of the last render. Focus moves to the last segment written.
  */
+/**
+ * Rounds of a date field's segment rows. Each round draws the rows again from the value, which
+ * empties what a person has half filled; a form's reset starts one. A new round mounts new
+ * segments, so the one that had focus, if any, hands it to the segment at its place in the new
+ * rows, before paint. A reset a script starts while a person is typing in the field keeps them
+ * typing there.
+ */
+export function useSegmentRounds(root: RefObject<HTMLElement | null>): [number, () => void] {
+  const [round, setRound] = useState(0)
+  const focused = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    const at = focused.current
+    focused.current = null
+    if (at === null || root.current === null) return
+    root.current.querySelectorAll<HTMLElement>('[data-segment]')[at]?.focus()
+  }, [round, root])
+  function redraw(): void {
+    const segments = root.current?.querySelectorAll('[data-segment]') ?? []
+    const at = Array.from(segments).findIndex((segment) => segment === document.activeElement)
+    if (at >= 0 && focused.current === null) focused.current = at
+    setRound((last) => last + 1)
+  }
+  return [round, redraw]
+}
+
 export function useSegmentText(
   row: RefObject<HTMLElement | null>,
   state: DateFieldState,

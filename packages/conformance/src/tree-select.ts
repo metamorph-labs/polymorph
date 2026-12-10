@@ -376,6 +376,28 @@ export function treeSelectLaw({ shell, mount }: TreeSelectLaw): void {
       expect(onChange).not.toHaveBeenCalled()
     })
 
+    it('closes when a disabled fieldset comes to hold it while it is open', async () => {
+      const { onChange } = await select()
+      // The member's mount, moved into a fieldset before it opens: the member reads the
+      // fieldsets around it at each change of one.
+      let host = trigger()
+      while (host.parentElement !== null && host.parentElement !== document.body) {
+        host = host.parentElement
+      }
+      const fieldset = document.createElement('fieldset')
+      host.before(fieldset)
+      fieldset.append(host)
+      try {
+        await open()
+        fieldset.disabled = true
+        await closed()
+        expect(trigger().hasAttribute('data-disabled')).toBe(true)
+        expect(onChange).not.toHaveBeenCalled()
+      } finally {
+        fieldset.replaceWith(host)
+      }
+    })
+
     it('keeps focus in the tree on Tab and Shift+Tab', async () => {
       await select()
       await open()

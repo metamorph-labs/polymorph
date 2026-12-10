@@ -37,7 +37,7 @@ import {
   weekStartName,
   type FirstDayOfWeek,
 } from './Calendar'
-import { DateSegments, type SegmentStyles } from './date-segments'
+import { DateSegments, type SegmentStyles, useSegmentRounds } from './date-segments'
 import styles from '@polymorph/recipes/controls/date-picker.module.css'
 
 /**
@@ -242,13 +242,21 @@ function DateField({
    * A form's reset: the first date through React Aria's own value, which reports it through
    * `onChange` as a person's entry. React Aria reports a date equal to the one it holds as a
    * change, so that date is left as it is.
+   *
+   * The segment rows hold what a person has half filled apart from the value, and React Aria
+   * keeps it while the value stays the same. Each reset draws the rows again from the value, as a
+   * new round, so none is left half filled.
    */
   function settle(date: CalendarDate | CalendarDateTime | null): void {
     if (date !== null && state.value?.toString() === date.toString()) return
     state.setValue(date)
   }
   const [first] = useState(value ?? defaultValue ?? null)
-  useFormReset(groupRef, () => settle(first))
+  const [round, redraw] = useSegmentRounds(groupRef)
+  useFormReset(groupRef, () => {
+    settle(first)
+    redraw()
+  })
 
   /*
    * An agent reads the value as ISO text at the granularity and sets it through React Aria's own
@@ -392,6 +400,7 @@ function DateField({
       {...memberAttr('DatePicker')}
     >
       <DateSegments
+        key={round}
         fieldProps={fieldProps}
         locale={resolvedLocale}
         size={size}

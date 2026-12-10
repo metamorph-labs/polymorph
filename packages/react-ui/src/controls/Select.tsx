@@ -30,6 +30,7 @@ import {
   useDirection,
   useDevWarning,
   useFormControl,
+  useFormResetting,
 } from '@polymorph/react'
 import { SheetSurface, usePhoneViewport } from '../overlays/sheet'
 import styles from '@polymorph/recipes/controls/select.module.css'
@@ -288,11 +289,13 @@ export function Select({
   }
 
   // Disabled by its prop or by a disabled fieldset around it, and a form's reset puts back the
-  // value the field was drawn with (`useFormControl`). In the popper version Radix puts its first
-  // value back as it hears the reset on the form, before the member does, and the member's reset
-  // then finds the value already back and reports nothing. The sheet version has no Radix root,
-  // and there the member's reset puts the value back.
+  // value the field was drawn with (`useFormControl`). The member's reset puts the value back in
+  // both versions. In the popper version Radix hears the reset on the form first and reports the
+  // value its root held when it mounted, which is not the member's first value once the viewport
+  // has crossed the breakpoint and remounted the root, so that report is ignored
+  // (`useFormResetting`).
   const [first] = useState(value === undefined ? (defaultValue ?? null) : value)
+  const resetting = useFormResetting(triggerRef)
   const disabled =
     useFormControl(triggerRef, () => {
       if (latest.current !== first) commit(first)
@@ -300,6 +303,7 @@ export function Select({
 
   // Radix reports its reset to nothing chosen as `''`, the value it holds then.
   function handleValueChange(next: string) {
+    if (resetting.current) return
     commit(next === EMPTY_CHOICE || next === '' ? null : next)
   }
 

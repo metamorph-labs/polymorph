@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
+import { createMemo, createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
 import { Portal } from 'solid-js/web'
 
 import * as zag from '@zag-js/popover'
@@ -25,6 +25,7 @@ import {
   useDirection,
   useMachine,
   useMediaQuery,
+  watchEffect,
   type Defaults,
 } from '@polymorph/solid'
 import { usePresence } from '@polymorph/solid/motion'
@@ -310,9 +311,17 @@ export default function TreeSelect(given: TreeSelectProps): JSX.Element {
       () => scrim.value,
       'dialog.scrim',
     )
-    let release1: (() => void) | undefined
     const effect1 = () => {
-      release1?.()
+      void (isDisabled.value && api.value.open && api.value.setOpen(false))
+    }
+    watchEffect(
+      createMemo(() => isDisabled.value),
+      effect1,
+      false,
+    )
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
       const ran = agentMember({
         member: 'TreeSelect',
         element: () => trigger.value,
@@ -356,15 +365,15 @@ export default function TreeSelect(given: TreeSelectProps): JSX.Element {
         },
         withholds: () => sheetPanel.value ?? panel.value,
       })
-      release1 = () => {
+      release2 = () => {
         ran()
       }
     }
-    onMount(effect1)
-    onCleanup(() => release1?.())
-    let release2: (() => void) | undefined
-    const effect2 = () => {
-      release2?.()
+    onMount(effect2)
+    onCleanup(() => release2?.())
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
       const ran = ((_first: unknown) =>
         followForm(() => trigger.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
@@ -372,12 +381,12 @@ export default function TreeSelect(given: TreeSelectProps): JSX.Element {
             if (first.value !== chosen.value) choose.value(first.value ?? emptyId.value)
           },
         }))(first.value)
-      release2 = () => {
+      release3 = () => {
         ran()
       }
     }
-    onMount(effect2)
-    onCleanup(() => release2?.())
+    onMount(effect3)
+    onCleanup(() => release3?.())
     return (
       <>
         {/* trigger */}

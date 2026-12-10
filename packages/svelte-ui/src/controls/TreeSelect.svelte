@@ -344,9 +344,13 @@ const scrimPresent = usePresence(
   () => scrim,
   'dialog.scrim',
 )
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  isDisabled && api.open && api.setOpen(false)
+}
+watchEffect(effect1, { watch: () => isDisabled, mount: false })
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
   const ran = agentMember({
     member: 'TreeSelect',
     element: () => trigger,
@@ -388,15 +392,15 @@ const effect1 = () => {
     },
     withholds: () => sheetPanel ?? panel,
   })
-  release1 = () => {
+  release2 = () => {
     ran()
   }
 }
-watchEffect(effect1)
-onDestroy(() => release1?.())
-let release2: (() => void) | undefined
-const effect2 = () => {
-  release2?.()
+watchEffect(effect2)
+onDestroy(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = ((_first: unknown) =>
     followForm(() => trigger, {
       disabled: (held: boolean) => (fieldsetDisabled = held),
@@ -404,12 +408,12 @@ const effect2 = () => {
         if (first !== chosen) choose(first ?? emptyId)
       },
     }))(first)
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-watchEffect(effect2)
-onDestroy(() => release2?.())
+watchEffect(effect3)
+onDestroy(() => release3?.())
 </script>
 
 {@render joined.start?.()
