@@ -324,6 +324,7 @@ Check
 Write
   polymorph add <item...>             Vendor members and themes, and extend the lint configs with the red rules.
   polymorph update                    Vendor again the files you have not edited, and keep the ones you have.
+  polymorph prerender <page.html...>  Render a page’s poly-* elements into it, so it reads before polymorph.js runs.
   polymorph fix <file|->              Rewrite what has exactly one lawful rewrite in a file, and report the rest.
   polymorph emit <spec.json> <out>    Compile a screen spec to a file in the project, checked against the red rules.
 
@@ -525,6 +526,17 @@ refused with that command, before anything is written. The published package shi
 `init` copies them from there.
 [frameworks.md](frameworks.md#a-page-with-no-build-polymorph-init---framework-elements) lists the
 files.
+
+`init` reads the directory it writes into, and each directory above it up to the repository's
+root, for a host that renders pages on the server (`packages/cli/src/server-host.ts`): `astro`,
+`next`, `nuxt`, `@solidjs/start`, `@angular/ssr` or `@sveltejs/kit` in a `package.json`, or an
+`astro.config.*`, `next.config.*` or `nuxt.config.*` file. Inside such a project, with no
+`--framework`, it writes the framework the host renders (on Astro, the first of the React, Vue,
+Solid, Angular and Svelte integrations the project has) and prints a `host` row that says so.
+`--framework elements` there is refused with the package the host's members come from, because the
+elements render only in the browser; `--force` writes the page all the same, with a warning that
+names `polymorph prerender`. A plain page is written as before, and its last lines name
+`polymorph prerender` for a page that must read before its script runs.
 
 `--platform ios` and `--platform android` write a native app from the platform's starter
 (`packages/cli/src/init-native.ts`): every file of `platforms/ios/Starter` or
@@ -952,6 +964,31 @@ into a file, and what the fix did and what it left go to stderr. `emit <spec.jso
 path in the project, and the file written is the emitter's, byte for byte. A spec for `ios` or
 `android` takes no `--framework`, and a native repository is a project for its platform's screens
 ([the project](#the-project)).
+
+### Writing: `prerender`
+
+```sh
+npx -y @metamorph-labs/polymorph@latest prerender public/index.html            # the page on stdout, the report on stderr
+npx -y @metamorph-labs/polymorph@latest prerender public/*.html --write        # each page over itself
+npx -y @metamorph-labs/polymorph@latest prerender pages/*.html --out dist      # each page at its path below dist/
+```
+
+`prerender` writes into a page with no build the rendering of each `poly-*` element it holds, so
+the page reads at its final layout before `polymorph.js` runs, and each element renders its member
+in place once the script arrives ([consuming.md](consuming.md#prerendering)). The renderer is the
+elements' prerenderer, a server build of the Solid members and the elements' definitions that
+`pnpm --filter @polymorph/elements-ui build` writes to `dist/prerender/prerender.js`; the registry
+names the path (`vendor.frameworks.elements.noBuild.prerender`), the CLI loads it from the checkout
+or from the published tools, which ship it, and a checkout that has not built it is told the
+command. The published tools export the same function as `prerender(html, { report })` from
+`@metamorph-labs/polymorph/prerender`, for a server that writes each response.
+
+It prints one line for each element it leaves as written and each warning, then a count for the
+page. It exits 1 when a page writes a tag no element defines or an attribute its prop cannot read,
+and still writes the page, with those elements as written; 2 for a command line it cannot read or
+a page that is not there. `packages/cli/src/prerender.test.ts` holds the verb,
+`packages/elements-ui/prerender.test.ts` what the prerenderer writes, and the static-page check
+what a browser does with it ([verification.md](verification.md#the-static-page-check)).
 
 ### Themes: `theme propose`
 
