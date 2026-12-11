@@ -291,8 +291,11 @@ describe('the tarball', () => {
     expect(changed).toEqual([])
   })
 
-  it('ships the page render_screen draws in, built', () => {
+  it('ships the page render_screen draws in, built, and the measure a page at `url` is given', () => {
     expect(existsSync(resolve(INSTALLED, 'dist/screen/screen.html'))).toBe(true)
+    expect(readFileSync(resolve(INSTALLED, 'dist/screen/measure.js'), 'utf8')).toContain(
+      'polymorphMeasure',
+    )
   })
 
   it('ships the native starters as this tree holds them', () => {

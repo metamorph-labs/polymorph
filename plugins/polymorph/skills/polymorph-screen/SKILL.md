@@ -171,9 +171,9 @@ comment for a polymorph rule. Run `validate` again until it exits 0.
 ## 7. Look at the screen
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.24 render src/screens/inbox.json --system plain
-npx -y @metamorph-labs/polymorph@1.0.24 render src/screens/inbox.json --system plain --data src/screens/inbox.data.json
-npx -y @metamorph-labs/polymorph@1.0.24 render src/screens/inbox.json --system src/theme/<system>.json --palette src/theme/<palette>.json
+npx -y @metamorph-labs/polymorph@1.0.24 render src/screens/inbox.json
+npx -y @metamorph-labs/polymorph@1.0.24 render src/screens/inbox.json --data src/screens/inbox.data.json
+npx -y @metamorph-labs/polymorph@1.0.24 render src/screens/inbox.json --system plain --mode dark
 ```
 
 `render` draws a spec in a browser at a phone width (375 by 812) and a desktop width (1440 by
@@ -190,12 +190,12 @@ The `--data` file is sample data for the pictures, which the app never reads: a 
 by input name, kept beside the spec (`src/screens/inbox.data.json`). A callback input takes no
 value there, because the page stubs it.
 
-`--system` names a shipped system or the path of the app's own system document, `--palette` a
-shipped palette or the path of the app's own (the system's when left out) and `--mode` `light`
-or `dark` (the system's default when left out); `axes` lists the shipped ones. It reads no
-`vite.config`, so name the documents the app wears: `src/theme/<system>.json` and
-`src/theme/<palette>.json` in an app `init` wrote, the files under `src/polymorph/themes/` in a
-vendoring project. An own document is drawn when the theme's laws admit it. A font family no
+Without `--system`, `render` draws in the app's own pairing: the first system and its palette
+that the `polymorphTheme` call in `vite.config` names, or else the pair `polymorph.json`
+records. The reading's notes name the file it read. `--system` names a shipped system or the
+path of a system document, `--palette` a shipped palette or the path of one (the system's when
+left out) and `--mode` `light` or `dark` (the system's default when left out); `axes` lists
+the shipped ones. An own document is drawn when the theme's laws admit it. A font family no
 shipped system uses is drawn in its fallback stack, and the reading notes it.
 
 Open the pictures and look at them, then read the faults:
@@ -207,14 +207,24 @@ Open the pictures and look at them, then read the faults:
 | `small-target` | Controls are too small or too close together. Use a larger size or more space between them. |
 | `cut-off` | Content lies where nothing scrolls to it. Change the composition. |
 | `no-gap` | Two members touch. Put them in a `Stack` or `Inline` with a `gap`. |
+| `stretched-control` | A button spans a wide column. Set the column's `align` to `start`, or put the actions in an `Inline`. |
+| `blank-region` | A picture, a frame or a member draws nothing. Give it its content, or show the member's empty state. |
 | `unseen-focus` | A control's focus mark is hidden. Do not put the control in a box that clips it. |
 
 Change the composition or a prop to fix a fault, never a style. The first `render` on a machine
 may answer that its browser is missing, with the command that downloads it. Run that command once,
 then render again.
 
-`render` draws specs only. For a screen written in code, run the app and look at it in a browser
-when the session can.
+For a screen written in code, start the app's dev server and draw the page it serves, at the
+address and path the server prints:
+
+```sh
+npx -y @metamorph-labs/polymorph@1.0.24 render --url http://localhost:5173/settings
+```
+
+It draws the page at both widths, light and dark, measures it as it measures a spec and writes
+the pictures to `polymorph-render/localhost-5173-settings/`. Only an address on this machine is
+drawn. Read the pictures and the faults, and fix them as above.
 
 ## 8. Run the checks
 
@@ -226,7 +236,14 @@ npx -y @metamorph-labs/polymorph@1.0.24 check src
 on any violation. A screen test in a browser reads the faults `render` lists:
 `measureLayout` from `@polymorph/engine/testing` measures the
 page the test rendered, and `focusAfter` returns where an
-action left focus. `check` reads the red rules and not a prop's type: a value no member takes,
+action left focus. The same entry waits for an overlay: await
+`overlayOpenedBy` or
+`overlayClosedBy` around the action that opens or closes one,
+instead of a timer. Call `resetToasts` after each test that
+shows a toast, and with `axe-core` installed,
+`accessibilityFaults` lists what axe finds. The
+`Find it in a test` section of `component` gives the query that finds each part of a member,
+such as `getByRole('dialog', { name: title })` for a `Dialog`'s panel. `check` reads the red rules and not a prop's type: a value no member takes,
 such as a tone it does not have, passes it and fails the typecheck. `validate` refuses a literal
 value, and a value computed when the page runs is the typecheck's. So run the project's own lint
 and typecheck, as `package.json` names them. Its lint runs the red rules too

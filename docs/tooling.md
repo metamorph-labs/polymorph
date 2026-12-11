@@ -1158,7 +1158,7 @@ It takes:
 | `spec` | A web screen spec, as an object or as JSON text, as `validate` takes it. It is checked the same way first, and an unlawful spec is answered with its faults (`specFaults`) and not drawn. A spec for `ios` or `android` is refused, because a browser does not draw its members. |
 | `url` | In place of `spec`: a page the project's own server serves, such as `http://localhost:5173/settings` ([A page written in code](#a-page-written-in-code)). |
 | `system` | A shipped system by name, or a system document of the project's own, its JSON as an object. Omitted, the pairing the project names: the first system and its palette in the Vite config's `polymorphTheme({ systems, palettes })`, read from the documents it names, or else the first shipped system and palette `polymorph.json` records. `notes` says which file it was. A server with no project, or a project that names none, asks for it. |
-| `palette`, `mode` | A shipped palette by name or a palette document of the project's own, and `light` or `dark`. Omitted, they are the palette and the mode the system declares; an omitted palette must then be a shipped one. |
+| `palette`, `mode` | A shipped palette by name or a palette document of the project's own, and `light` or `dark`. Omitted, they are the palette and the mode the system declares; an omitted palette must then be a shipped one. With `url`, `mode` draws that mode alone, and omitted, both. |
 | `moreContrast` | The palette document an own palette's `moreContrast` names, when it names one. |
 | `data` | The populated screen: a JSON value for each input, by input name. |
 | `empty` | The empty screen: values laid over `data` for a second drawing, such as `{"tickets": []}`. |
