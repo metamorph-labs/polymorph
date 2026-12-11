@@ -13,16 +13,21 @@ import {
   harnessNames,
   HarnessError,
   orderHarnesses,
+  claudePlugin,
+  claudeSkillsOf,
   planAgents,
   projectFramework,
   projectChecks,
   projectLint,
+  projectManager,
+  projectNative,
   readAgentRecord,
   readHarnesses,
 } from './agents'
 import { applyPlan } from './apply'
 import { check, CheckError, checkLines, type Verify } from './check'
 import { addElements, NoBuildFilesError, updateElements, type ElementsResult } from './elements'
+import { FlagError, readFlags, verbIn } from './flags'
 import { iconsCommand } from './icons'
 import {
   checkoutHolding,
@@ -36,13 +41,17 @@ import {
 } from './init'
 import { readManifest } from './manifest'
 import { OwnThemeError, ownThemes } from './own-themes'
-import { planInstall, EscapingDirError, UnknownItemError } from './plan'
+import { planInstall, EscapingDirError, UnknownItemError, type InstallPlan } from './plan'
 import { PatchError } from './patch'
+import { newerRelease, releaseNote } from './project-release'
 import {
   loadPrerenderer,
+  planPages,
+  PrerenderCollisionError,
   PrerendererMissingError,
   prerenderPages,
   type Prerender,
+  type PrerenderTarget,
 } from './prerender'
 import {
   FrameworkMismatchError,
@@ -63,6 +72,7 @@ import {
   VERBS,
   type ServerStarter,
   type ToolCaller,
+  type Verb,
 } from './verbs'
 
 /**
@@ -120,6 +130,12 @@ export interface Cli {
   err?: (line: string) => void
   /** Reads all of stdin, for a verb given `-`. Without it, this process's stdin is read. */
   input?: () => Promise<string>
+  /**
+   * The user's home directory, where Claude Code keeps the plugins it has installed. `agents`
+   * reads it to leave out the skills the plugin already gives. The entry point passes it; without
+   * it, nothing outside the project is read.
+   */
+  home?: string
 }
 
 export interface Outcome {
@@ -186,8 +202,10 @@ those. It exits 1 on any violation and writes nothing.
 holds into the page, so it reads at its final layout before polymorph.js
 runs; each element renders in place once it does. One page is printed, with
 the report on stderr; \`--write\` writes each page over itself and \`--out\`
-into a directory. It reports each element it leaves as written, and exits 1 on
-a tag no element defines or an attribute its prop cannot read.
+into a directory, and \`--dry-run\` reports each page and writes none. It
+refuses two pages \`--out\` would write to one file. It reports each element
+it leaves as written, and exits 1 on a tag no element defines or an attribute
+its prop cannot read.
 
 \`polymorph init\` writes a new app into an empty directory: the packages as
 npm aliases, the Vite theme plugin with a catalogue system, the red rules, an
@@ -216,6 +234,13 @@ release: by URL in \`Package.swift\`, or by its JitPack coordinates.
 const HELP = new Set(['--help', '-h'])
 
 /**
+ * The verbs that say nothing of the project's release: `init` writes a new app at the tools'
+ * release, `update` moves the project to it and `diff` names both releases itself, and `mcp`'s
+ * server says it in its instructions.
+ */
+const UNNOTED = new Set(['init', 'update', 'diff', 'mcp'])
+
+/**
  * The entry point: every command. `check` and the verbs that ask the tools are
  * asynchronous, because Stylelint's API and the tools are, so they are
  * answered here; every other command is `run`'s.
@@ -224,17 +249,25 @@ const HELP = new Set(['--help', '-h'])
  * the other commands never load ESLint or Stylelint. A caller may pass its own.
  */
 export async function main(cli: Cli, argv: string[], verify?: Verify): Promise<Outcome> {
-  const { flags, rest } = parse(argv)
-  const [command, ...items] = rest
-  const verb = verbNamed(command, items[0])
+  const verb = verbIn(argv)
   if (verb !== undefined && argv.some((argument) => HELP.has(argument))) {
     cli.out(verbHelp(verb))
     return { code: 0 }
   }
+  // A project on another release than these tools is told so on stderr, beside the answer and
+  // never in it, so an entry point that gives no stderr gets no line.
+  if (verb !== undefined && cli.err !== undefined && !UNNOTED.has(verb.name)) {
+    const note = releaseNote(cli.root, cli.registry.version, argv)
+    if (note !== null) cli.err(note)
+  }
   if (verb !== undefined && verb.needs !== null) return runToolVerb(cli, verb, argv)
-  if (command === 'prerender') return prerenderCommand(cli, items, flags)
-  if (command !== 'check') return run(cli, argv)
+  if (verb?.name !== 'check' && verb?.name !== 'prerender') return run(cli, argv)
 
+  const parsed = parse(argv)
+  if (!('flags' in parsed)) return refuse(cli, parsed)
+  const [, ...items] = parsed.rest
+  const { flags } = parsed
+  if (verb.name === 'prerender') return prerenderCommand(cli, verb, items, flags)
   try {
     return await checkCommand(cli, items, flags, verify)
   } catch (error) {
@@ -251,7 +284,14 @@ export async function main(cli: Cli, argv: string[], verify?: Verify): Promise<O
 }
 
 export function run(cli: Cli, argv: string[]): Outcome {
-  const { flags, rest } = parse(argv)
+  const verb = verbIn(argv)
+  if (verb !== undefined && argv.some((argument) => HELP.has(argument))) {
+    cli.out(verbHelp(verb))
+    return { code: 0 }
+  }
+  const parsed = parse(argv)
+  if (!('flags' in parsed)) return refuse(cli, parsed)
+  const { flags, rest } = parsed
   const [command, ...items] = rest
 
   try {
@@ -340,74 +380,98 @@ interface Flags {
   dryRun: boolean
   json: boolean
   lint: boolean
+  native: boolean
   write: boolean
+  noClaudeSkills: boolean
 }
 
-function parse(argv: string[]): { flags: Flags; rest: string[] } {
+/** The flags `Flags` holds a value for, by the name a command line gives them. */
+const VALUE_FLAGS = {
+  platform: 'platform',
+  name: 'name',
+  id: 'id',
+  package: 'package',
+  dir: 'dir',
+  out: 'out',
+  format: 'format',
+  from: 'from',
+  system: 'system',
+  template: 'template',
+  framework: 'framework',
+  registry: 'registry',
+  harness: 'harness',
+  remove: 'remove',
+} as const satisfies Record<string, keyof Flags>
+
+/** The flags that take no value, by the name a command line gives them, and what each sets. */
+const SWITCH_FLAGS = {
+  force: (flags) => (flags.force = true),
+  json: (flags) => (flags.json = true),
+  'dry-run': (flags) => (flags.dryRun = true),
+  lint: (flags) => (flags.lint = true),
+  native: (flags) => (flags.native = true),
+  write: (flags) => (flags.write = true),
+  'no-claude-skills': (flags) => (flags.noClaudeSkills = true),
+  'no-install': (flags) => (flags.install = false),
+} as const satisfies Record<string, (flags: Flags) => void>
+
+/**
+ * Every flag this module reads, so the table test (`flags.test.ts`) can hold
+ * each flag a verb `run` answers declares to one it reads.
+ */
+export const READ_FLAGS: readonly string[] = [
+  ...Object.keys(VALUE_FLAGS),
+  ...Object.keys(SWITCH_FLAGS),
+]
+
+/** A command line that cannot be read: the verb, and why. */
+interface Unreadable {
+  verb: Verb
+  message: string
+}
+
+/**
+ * The command line as its verb's flags read it (`flags.ts`). A command line
+ * that names no verb, such as `help` or a command that does not exist, has its
+ * words taken as they are, and the command answers for itself.
+ */
+function parse(argv: string[]): { flags: Flags; rest: string[] } | Unreadable {
   const flags: Flags = {
     install: true,
     force: false,
     dryRun: false,
     json: false,
     lint: false,
+    native: false,
     write: false,
+    noClaudeSkills: false,
   }
-  const rest: string[] = []
+  const verb = verbIn(argv)
+  if (verb === undefined) return { flags, rest: [...argv] }
 
-  for (let index = 0; index < argv.length; index += 1) {
-    const argument = argv[index] as string
-    if (argument === '--force') flags.force = true
-    else if (argument === '--json') flags.json = true
-    else if (argument === '--dry-run') flags.dryRun = true
-    else if (argument === '--lint') flags.lint = true
-    else if (argument === '--write') flags.write = true
-    else if (argument === '--no-install') flags.install = false
-    else if (argument === '--framework') {
-      index += 1
-      flags.framework = argv[index]
-    } else if (argument === '--platform') {
-      index += 1
-      flags.platform = argv[index]
-    } else if (argument === '--name') {
-      index += 1
-      flags.name = argv[index]
-    } else if (argument === '--id') {
-      index += 1
-      flags.id = argv[index]
-    } else if (argument === '--package') {
-      index += 1
-      flags.package = argv[index]
-    } else if (argument === '--system') {
-      index += 1
-      flags.system = argv[index]
-    } else if (argument === '--template') {
-      index += 1
-      flags.template = argv[index]
-    } else if (argument === '--registry') {
-      index += 1
-      flags.registry = argv[index]
-    } else if (argument === '--harness') {
-      index += 1
-      flags.harness = argv[index]
-    } else if (argument === '--remove') {
-      index += 1
-      flags.remove = argv[index]
-    } else if (argument === '--dir') {
-      index += 1
-      flags.dir = argv[index]
-    } else if (argument === '--out') {
-      index += 1
-      flags.out = argv[index]
-    } else if (argument === '--format') {
-      index += 1
-      flags.format = argv[index]
-    } else if (argument === '--from') {
-      index += 1
-      flags.from = argv[index]
-    } else rest.push(argument)
+  let read
+  try {
+    read = readFlags(verb, argv)
+  } catch (error) {
+    if (error instanceof FlagError) return { verb: error.verb, message: error.message }
+    throw error
   }
+  for (const [name, value] of read.values) {
+    if (Object.hasOwn(VALUE_FLAGS, name))
+      flags[VALUE_FLAGS[name as keyof typeof VALUE_FLAGS]] = value
+  }
+  for (const name of read.switches) {
+    if (Object.hasOwn(SWITCH_FLAGS, name)) SWITCH_FLAGS[name as keyof typeof SWITCH_FLAGS](flags)
+  }
+  return { flags, rest: read.positionals }
+}
 
-  return { flags, rest }
+/** Prints why a command line cannot be read, with the verb's usage. Exit code 2. */
+function refuse(cli: Cli, unreadable: Unreadable): Outcome {
+  cli.out(
+    `polymorph ${unreadable.verb.name}: ${unreadable.message}\n\nusage: ${unreadable.verb.usage}`,
+  )
+  return { code: 2 }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -479,10 +543,42 @@ function add(cli: Cli, items: string[], flags: Flags): Outcome {
   for (const path of result.skipped) cli.out(row('kept yours', path))
   for (const note of result.notes) cli.out(`  · ${note}`)
 
-  cli.out('')
-  cli.out('Next: install the new dependencies.')
+  const next = installLine(cli, plan, result.added)
+  if (next !== null) {
+    cli.out('')
+    cli.out(next)
+  }
 
   return { code: 0 }
+}
+
+/**
+ * What `add` tells the project to run next: the command that installs the
+ * packages it added to `package.json`, in the project's package manager, with
+ * the packages named. With no `package.json` to add them to, the command
+ * names each with its range. `null` when there is nothing to install.
+ */
+function installLine(cli: Cli, plan: InstallPlan, added: readonly string[]): string | null {
+  const manager = projectManager(cli.root, packageManagerOf(process.env, cli.origin ?? 'checkout'))
+  if (added.length > 0) {
+    return `Next: install ${added.join(', ')}, which it added to package.json: \`${manager} install\``
+  }
+  if (existsSync(resolve(cli.root, 'package.json'))) return null
+  const named = (ranges: Record<string, string>) =>
+    Object.entries(ranges).map(([name, range]) => `${name}@${range}`)
+  const verb = manager === 'npm' ? 'install' : 'add'
+  const commands = [
+    ...(Object.keys(plan.packages).length === 0
+      ? []
+      : [[manager, verb, ...named(plan.packages)].join(' ')]),
+    ...(Object.keys(plan.devPackages).length === 0
+      ? []
+      : [[manager, verb, '-D', ...named(plan.devPackages)].join(' ')]),
+  ]
+  if (commands.length === 0) return null
+  return `Next: there is no package.json here to add the packages to — install them: ${commands
+    .map((command) => `\`${command}\``)
+    .join(' and ')}`
 }
 
 /**
@@ -585,29 +681,41 @@ async function checkCommand(
 /**
  * `polymorph prerender`: each page named, with its elements' renderings
  * written into it (`prerender.ts`). One page with neither `--out` nor
- * `--write` is printed, with the report on `err`. It exits 1 on a fault: an
- * element the page wrote that no element reads.
+ * `--write` is printed, with the report on `err`; `--dry-run` reports each
+ * page and writes and prints none. It exits 1 on a fault: an element the page
+ * wrote that no element reads. Its flags are read against the ones it declares
+ * in `VERBS` (`parse`), which refuses any other before it runs.
  */
-async function prerenderCommand(cli: Cli, items: string[], flags: Flags): Promise<Outcome> {
-  const usage = 'usage: polymorph prerender <page.html...> [--out <dir> | --write]'
-  if (items.length === 0) {
-    cli.out(`polymorph prerender: name at least one page
-${usage}`)
-    return { code: 2 }
-  }
+async function prerenderCommand(
+  cli: Cli,
+  verb: Verb,
+  items: string[],
+  flags: Flags,
+): Promise<Outcome> {
+  // A command line the verb cannot run is refused as a flag is, with the usage.
+  const refused = (message: string): Outcome => refuse(cli, { verb, message })
+  if (items.length === 0) return refused('name at least one page')
   if (flags.write && flags.out !== undefined) {
-    cli.out(`polymorph prerender: --out and --write each say where the pages go; name one
-${usage}`)
-    return { code: 2 }
+    return refused('--out and --write each say where the pages go; name one')
   }
   if (!flags.write && flags.out === undefined && items.length > 1) {
-    cli.out(`polymorph prerender: name --out <dir> or --write for more than one page
-${usage}`)
-    return { code: 2 }
+    return refused('name --out <dir> or --write for more than one page')
   }
   const missing = items.filter((page) => !existsSync(resolve(cli.root, page)))
   if (missing.length > 0) {
     cli.out(`polymorph prerender: no such page: ${missing.join(', ')}`)
+    return { code: 2 }
+  }
+  const target: PrerenderTarget = flags.write
+    ? { kind: 'write' }
+    : flags.out !== undefined
+      ? { kind: 'out', dir: flags.out }
+      : { kind: 'stdout' }
+  try {
+    planPages(cli.root, items, target)
+  } catch (error) {
+    if (!(error instanceof PrerenderCollisionError)) throw error
+    cli.out(error.message)
     return { code: 2 }
   }
   let prerender: Prerender
@@ -618,18 +726,16 @@ ${usage}`)
     cli.out(error.message)
     return { code: 1 }
   }
-  const stdout = !flags.write && flags.out === undefined
+  // A printed page is the only text on stdout; a dry run prints no page, and reports there.
+  const printed = target.kind === 'stdout' && !flags.dryRun
   const faults = await prerenderPages({
     root: cli.root,
     pages: items,
-    target: flags.write
-      ? { kind: 'write' }
-      : flags.out !== undefined
-        ? { kind: 'out', dir: flags.out }
-        : { kind: 'stdout' },
+    target,
     prerender,
     out: cli.out,
-    report: stdout ? (cli.err ?? cli.out) : cli.out,
+    report: printed ? (cli.err ?? cli.out) : cli.out,
+    dryRun: flags.dryRun,
   })
   return { code: faults > 0 ? 1 : 0 }
 }
@@ -720,12 +826,22 @@ function agents(cli: Cli, items: string[], flags: Flags): Outcome {
   }
   const framework =
     (flags.framework as Framework | undefined) ?? previous?.framework ?? projectFramework(cli.root)
+  const native =
+    flags.native || previous?.native === true
+      ? ('asked' as const)
+      : projectNative(cli.root)
+        ? ('project' as const)
+        : undefined
+  const claudeSkills = claudeSkillsOf(previous, flags.noClaudeSkills)
   const plan = planAgents(cli.registry, {
     harnesses,
     framework,
     origin,
     tools: toolsOf(cli.programs, cli.registry),
     mcp: cli.programs.mcp,
+    ...(native === undefined ? {} : { native }),
+    plugin: claudePlugin(cli.root, cli.home),
+    ...(claudeSkills === undefined ? {} : { claudeSkills }),
     lint: projectLint(cli.root, packageManagerOf(process.env, origin)),
     checks: projectChecks(cli.root, packageManagerOf(process.env, origin)),
     moving: movesScreenByScreen(cli.root),
@@ -761,25 +877,9 @@ function movesScreenByScreen(root: string): boolean {
   }
 }
 
-const AGENTS_USAGE =
-  '`polymorph agents [--harness <list>] [--remove <list>] [--framework <name>] [--force] [--dry-run]`'
+const AGENTS_USAGE = `\`${verbNamed('agents', undefined)?.usage ?? 'polymorph agents'}\``
 
-/** Whether release `a` is newer than release `b`: by major, minor and patch, then a release over its prerelease. */
-export function newerRelease(a: string, b: string): boolean {
-  const parse = (version: string) => {
-    const [core = '', pre] = version.split('-', 2)
-    return { parts: core.split('.').map((part) => Number.parseInt(part, 10) || 0), pre }
-  }
-  const left = parse(a)
-  const right = parse(b)
-  for (let index = 0; index < 3; index += 1) {
-    const difference = (left.parts[index] ?? 0) - (right.parts[index] ?? 0)
-    if (difference !== 0) return difference > 0
-  }
-  if (left.pre === undefined || right.pre === undefined)
-    return left.pre === undefined && right.pre !== undefined
-  return left.pre.localeCompare(right.pre, 'en', { numeric: true }) > 0
-}
+export { newerRelease }
 
 /* -------------------------------------------------------------------------- */
 /* update                                                                     */

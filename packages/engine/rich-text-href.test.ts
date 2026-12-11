@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { richTextHref } from './src/rich-text/index'
 
 /**
- * Which link targets a rich-text document may hold (`richTextHref`). It lives
- * at the package root, not in `src/`, because `src/**` is the engine's browser
- * project and this function reads no document.
+ * Which link targets a rich-text document may hold (`richTextHref`): the
+ * engine's rule for an address from content (`src/address.ts`), and what a
+ * person typed read as a domain or an email address. It lives at the package
+ * root, not in `src/`, because `src/**` is the engine's browser project and
+ * this function reads no document.
  */
 
 const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:'])
@@ -90,10 +92,13 @@ describe('richTextHref', () => {
     }
   })
 
-  it('keeps the target as a browser reads it: control characters out, ends trimmed', () => {
-    expect(richTextHref('  https://a.example/x\n')).toBe('https://a.example/x')
-    expect(richTextHref('https://a.exa\tmple/x')).toBe('https://a.example/x')
-    expect(richTextHref('\u0001/issues/1')).toBe('/issues/1')
+  it('strips the spaces at its ends, and refuses a target that holds a control character', () => {
+    // A browser removes a tab or a line break from inside an address, so the text would hide
+    // where the link goes: the engine's rule for an address from content refuses it whole.
+    expect(richTextHref('  https://a.example/x  ')).toBe('https://a.example/x')
+    for (const raw of ['  https://a.example/x\n', 'https://a.exa\tmple/x', '\u0001/issues/1']) {
+      expect(richTextHref(raw), JSON.stringify(raw)).toBeNull()
+    }
   })
 
   it('sends a browser only to a safe scheme, and keeps a path on the page’s host', () => {

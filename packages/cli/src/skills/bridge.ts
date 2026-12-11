@@ -1,4 +1,4 @@
-import { renderSystemCard, type Registry } from '@polymorph/registry'
+import { agentSegment, type Registry } from '@polymorph/registry'
 
 import { all, commands, either, Facts, SkillFactError, skill, type SkillFile } from './facts'
 
@@ -7,24 +7,15 @@ type Contract = NonNullable<Registry['components'][number]['agent']>
 
 /**
  * What the texts say an agent may read from a member and do with it, read from
- * the registry's agent contracts and from the card the reader has. A state, an
- * action or a segment the registry lacks throws, so a renamed action stops the
- * texts from being written rather than reaching a model.
+ * the registry's agent contracts. A state, an action or a segment the registry
+ * lacks throws, so a renamed action stops the texts from being written rather
+ * than reaching a model.
  */
 class AgentFacts {
-  /** Each member's `agent:` segment, as the web card writes it. */
-  private readonly segments = new Map<string, string>()
-
   constructor(
     private readonly registry: Registry,
     private readonly f: Facts,
-  ) {
-    for (const line of renderSystemCard(registry).split('\n')) {
-      const name = /^- \*\*(\w+)\*\* — /.exec(line)?.[1]
-      const segment = line.split(' · ').find((part) => part.startsWith('agent:'))
-      if (name !== undefined && segment !== undefined) this.segments.set(name, segment)
-    }
-  }
+  ) {}
 
   private contract(member: string): Contract {
     const found = this.registry.components.find((entry) => entry.name === member)
@@ -33,12 +24,21 @@ class AgentFacts {
     return found.agent
   }
 
-  /** The member's `agent:` segment in code font, as the card writes it. */
+  /** The member's `agent:` segment in code font: its actions, then after `|` its states. */
   segment(member: string): string {
     this.contract(member)
-    const found = this.segments.get(member)
-    if (found === undefined) throw new SkillFactError(`the card gives ${member} no agent segment`)
-    return `\`${found}\``
+    const found = this.registry.components.find((entry) => entry.name === member)
+    const segment = found === undefined ? null : agentSegment(found, 'web')
+    if (segment === null) throw new SkillFactError(`${member} has no agent segment`)
+    return `\`${segment}\``
+  }
+
+  /** Every member an agent can see, one line each with its segment, in the registry's order. */
+  every(): string[] {
+    return this.registry.components.flatMap((entry) => {
+      const segment = agentSegment(entry, 'web')
+      return segment === null ? [] : [`- ${this.f.m(entry.name)}: \`${segment}\``]
+    })
   }
 
   /** `state` in code font, once the member's contract reads it. */
@@ -136,11 +136,9 @@ and the actions it allows now. It never gives:
 
 ## 2. Read what each member lets an agent do
 
-${commands(run, 'card --framework <framework>')}
-
-A member an agent can see ends its card line with an \`agent:\` segment: the actions an agent may
-run, then, after \`|\`, the states it reads. A \`(secret)\` state reads \`{ secret: true }\`. A
-member with no segment is hidden from agents.
+[references/members.md](references/members.md) lists every member an agent can see with its
+\`agent:\` segment: the actions an agent may run, then, after \`|\`, the states it reads. A
+\`(secret)\` state reads \`{ secret: true }\`. A member it does not list is hidden from agents.
 
 - ${f.m('Checkbox')}: ${a.segment('Checkbox')}.
 - ${f.m('Select')}: ${a.segment('Select')}. ${a.action('Select', 'choose', 'id')} takes the id of
@@ -148,7 +146,7 @@ member with no segment is hidden from agents.
   option the app passed.
 - ${f.m('PasswordInput')}: ${a.segment('PasswordInput')}. An agent runs nothing.
 
-The JSON answer adds the types:
+The JSON answer of \`component\` gives one member's contract with its types:
 
 ${commands(run, 'component Select --framework <framework> --json')}
 
@@ -406,8 +404,9 @@ server keeps of each request: any script on the page can dispatch that event.
 
 ## 9. When the member the task needs declares nothing
 
-1. Look for a member that declares what the task needs: \`search\` and the card's segments say
-   which. A ${f.m('Link')} is pressed where a plain \`<a>\` is not listed.
+1. Look for a member that declares what the task needs: \`search\` and the segments in
+   [references/members.md](references/members.md) say which. A ${f.m('Link')} is pressed where a
+   plain \`<a>\` is not listed.
 2. For data or an operation that is the application's own, such as a table's rows, an export or
    a filter no member draws, give the agent a tool of the application's own beside the bridge's.
    It calls the code the interface's handler calls, and the server authorizes it. Add it to the
@@ -441,8 +440,8 @@ the red rules and not prop values, so run the project's typecheck as well.
           'WebMCP (document.modelContext) tools, keep a field such as a card number or an action ' +
           'such as placing an order from an agent (data-agent-key), ask the person before an ' +
           'agent acts, put ' +
-          'data-agent on a page with no build, read the agent segment of the polymorph system ' +
-          'card, or drive a page built with polymorph from an agent. Covers ' +
+          'data-agent on a page with no build, read what an agent may do with each member, or ' +
+          'drive a page built with polymorph from an agent. Covers ' +
           '@polymorph/engine/agent (createAgentBridge, snapshot, query, act, confirm, the policy, ' +
           'secrets, agentTools, registerWebMCP), @polymorph/engine/webmcp (registerWebMCPOnCall, ' +
           'applyAgentSetting, AGENT_TOOL_DEFINITIONS), one bridge shared by an assistant and ' +
@@ -717,8 +716,9 @@ function membersReference(registry: Registry, run: string): string {
   })
   return `# How the members read and act
 
-The card names each member's actions and states. This file says what the names mean where a
-caller can go wrong. The JSON answer of \`component\` gives each one's type:
+The last section lists every member an agent can see, with its \`agent:\` segment. This file
+says what the names mean where a caller can go wrong. The JSON answer of \`component\` gives each
+one's type:
 
 ${commands(run, 'component LineChart --framework <framework> --json')}
 
@@ -855,6 +855,13 @@ ${all(brushes)}. Without \`onSelect\`, ${a.state('LineChart', 'items')} is empty
 - Press a ${f.m('Link')} that opens a new tab: a browser opens one only in a person's own gesture.
 - Read or run ${either(['CopyButton', 'Tooltip', 'HoverCard', 'Plan', 'ChatMessage'].map((name) => a.hidden(name)))},
   which declare nothing.
+
+## Every member an agent can see
+
+Each member's actions, then, after \`|\`, the states an agent reads, a \`(secret)\` one read as
+\`{ secret: true }\`. A member not listed is hidden from agents.
+
+${a.every().join('\n')}
 `
 }
 

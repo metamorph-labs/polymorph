@@ -144,10 +144,13 @@ Every fault the check gives is a path and a sentence that says what is wrong and
 | --- | --- | --- |
 | a member the vocabulary does not have | `$.root.children[0]` | no component called `Modal` — did you mean `Dialog`, `Drawer`, `Popover`? |
 | a prop the member does not have | `$.root.children[0].props.className` | `Button` has no prop `className` |
+| a prop named as another system names it | `$.root.children[0].props.padding` | `Stack` has no prop `padding` — did you mean `p`? |
 | a prop written beside `props` | `$.root.children[0].icon` | `icon` is a prop of `Button`, written here as a field of the element — a prop goes inside `props`: `{ "component": "Button", "props": { "icon": … } }` |
 | a value the prop’s type does not hold | `$.root.children[0].props.size` | `Button` prop `size` wants `"sm" \| "md" \| "lg"`, got "xl" |
 | a required prop left out | `$.root.children[0]` | `Button` is missing its required prop `label` |
-| a variant and tone the grid does not have | `$.root.children[0].props.tone` | `Button` has no `solid` × `neutral` cell — solid takes accent, danger |
+| a variant and tone the grid does not have | `$.root.children[0].props.tone` | `Button` has no `solid` × `neutral` cell — solid takes accent, danger; outline, ghost take neutral |
+| an icon the role set does not have | `$.root.children[0].props.icon` | `trash` is not an icon role — the set is closed, did you mean `delete`? |
+| a Card inside a Card | `$.root.children[0].children[0]` | a Card inside a Card — cards do not nest (`card.md`): group inside a Card with a Stack, or make the inner region its own section of the screen |
 | children on a member that takes none | `$.root.children[0]` | `Separator` takes no children |
 | a structured object where things are drawn | `$.root.children[0].children[0]` | a structured object is data, and this is a place where things are drawn — a child, or a list that holds an element. Pass it to the prop that takes it |
 
@@ -156,6 +159,7 @@ Every fault the check gives is a path and a sentence that says what is wrong and
 | Written | Path | The check says |
 | --- | --- | --- |
 | a binding to an input the screen does not declare | `$.root.children[0].children[0]` | `subtitle` binds to "subtitle", which the screen does not declare as an input — declare `subtitle` in `inputs` with its type, or bind an input that is declared |
+| a binding to an input whose type the prop does not take | `$.root.children[0].props.tone` | `Text` prop `tone` wants `"primary" \| "secondary"`, and `isOpen` is `boolean`, which it does not take — give `isOpen` the prop's type, or bind an input that has it |
 | a binding that is an expression | `$.root.children[0].children[0]` | `rows.length > 0` is not a binding — a binding names an input and, with dots, a path into it (`draft.subject`). It cannot hold an expression: a call, an index, a condition or an element is computed by the container that renders this screen, and handed in as an input |
 | a binding with an index | `$.root.children[0].children[0]` | `rows[0].name` is not a binding — a path is names joined by dots, and holds no index, because an item a list may not have would stop a native view. Draw every item with `{ "$each": "steps", "as": "step", "element": { … } }`, or hand the one item the screen needs in as an input of its own (`firstStep`) |
 
@@ -194,6 +198,14 @@ Every fault the check gives is a path and a sentence that says what is wrong and
 | an object type literal | `$.inputs[0].type` | `{ shown: number }` is an object type literal — Swift types by name, so name the structure: a vocabulary type such as `FilterResultCount`, or one of the app’s, in `types` |
 | an event bound to data | `$.root.children[0].props.onClick` | `onClick` is an event, and `title` is model data — bind it to a function-typed input, an action |
 | a variant or a tone that names no one cell | `$.root.children[0].props.variant` | `Button`’s variant and tone are one lawful cell on a native screen, and `ghost` pairs with `neutral`, `accent`, `danger` — give `tone` too |
+
+### The emitted screen
+
+A spec the check passes is emitted, and the red rules read the screen it emits, as they read code: a rule about the file as a whole, such as one opener on a page, has no field of the format to read. `validate` on a spec and `render_screen` run them, and say each at the element of the spec it is about.
+
+| Written | Path | The check says |
+| --- | --- | --- |
+| a PageHeader and a Hero on one page | `$.root.children[1]` | the emitted screen breaks polymorph/one-opener: Unexpected <Hero> beside <PageHeader>: each renders the page's <h1>. Keep `<PageHeader>` on a working screen or `<Hero>` on an opening page (rung 1). |
 
 ### The emitter
 

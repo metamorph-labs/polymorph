@@ -15,6 +15,7 @@ import {
   agentPress,
   appNavigation,
   claimSlot,
+  clickNavigatesHere,
   createDerived,
   elementRef,
   scope,
@@ -66,12 +67,7 @@ export default function FeatureGrid(given: FeatureGridProps): JSX.Element {
     const navigatesHere = createDerived(
       () =>
         (event: MouseEvent): boolean =>
-          !event.defaultPrevented &&
-          event.button === 0 &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.shiftKey &&
-          !event.altKey,
+          clickNavigatesHere(event),
     )
     const route = createDerived(() => (click: MouseEvent, href: string | undefined): void => {
       if (href === undefined || !navigatesHere.value(click)) return

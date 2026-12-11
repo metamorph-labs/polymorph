@@ -1,9 +1,10 @@
-import { existsSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 import type { Registry } from '@polymorph/registry'
 
 import { applyPlan, type ApplyResult } from './apply'
+import { placedAll, remove } from './disk'
 import { generatedFiles } from './emit'
 import { digest, readManifest, writeManifest, type Manifest } from './manifest'
 import { hasOwnThemes, ownThemes, withOwnThemes } from './own-themes'
@@ -245,6 +246,10 @@ export function updateInstall(
     }
   }
 
+  // What `prune` may delete is checked before anything is written, as the
+  // apply checks what it writes, so a link out of the project stops the update
+  // before it starts.
+  placedAll(root, leaving(root, manifest, plan), 'a removed path')
   const result = applyPlan(root, source, registry, plan, options)
   result.notes.push(...notes)
   const removed = prune(root, result.manifest, plan, result.notes, options.force ?? false, imports)
@@ -341,7 +346,7 @@ function prune(
         notes.push(`${path} is no longer part of the vocabulary, and you have edited it — kept`)
         continue
       }
-      rmSync(full)
+      remove(root, path)
     }
 
     delete manifest.files[path]

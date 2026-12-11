@@ -234,6 +234,7 @@
 /* Combobox's option, without its check column: nothing in this list stays chosen. */
 .option {
   composes: stateFeedback from '../conventions/motion.module.css';
+  composes: highlighted from '../conventions/forced.module.css';
   display: flex;
   flex: none;
   gap: var(--pm-space-2);
@@ -369,8 +370,10 @@
 /* Hover moves the border one step, as in Input. The selector excludes the
    states it must not overwrite, instead of relying on their higher
    specificity. */
-.root:not([data-disabled], [data-state='dragover']) .frame:hover {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .root:not([data-disabled], [data-state='dragover']) .frame:hover {
+    border-color: var(--pm-border-strong);
+  }
 }
 
 /* The focus-zoom floor (conventions §13): metrics only. The row ceiling is

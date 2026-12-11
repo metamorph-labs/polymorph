@@ -143,6 +143,14 @@ const CSS_LAWS: Record<string, { applies: RegistryLaw['applies']; summary: strin
     applies: 'application',
     summary: 'Application CSS never sets the root font size.',
   },
+  [CSS_RULE_NAMES.guardedHover]: {
+    applies: 'vocabulary',
+    summary: 'A recipe styles `:hover` only inside `@media (hover: hover)`.',
+  },
+  [CSS_RULE_NAMES.forcedColorsStates]: {
+    applies: 'vocabulary',
+    summary: 'A state a recipe draws by colour alone has an answer for forced colours.',
+  },
 }
 
 /**

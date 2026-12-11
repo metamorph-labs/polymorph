@@ -1,10 +1,11 @@
-import { h, type FunctionalComponent } from 'vue'
+import { h, shallowRef, type FunctionalComponent } from 'vue'
 
 import {
-  brandIcon,
   devWarning,
+  iconDrawing,
+  iconsAwaited,
   sayUnknownGlyph,
-  type HouseIconRole,
+  subscribeIcons,
   type IconRole,
 } from '@polymorph/engine'
 
@@ -16,6 +17,16 @@ import { GLYPHS } from './glyphs'
  * package compiles with no ambient environment types.
  */
 declare const process: { env: { NODE_ENV?: string } }
+
+/**
+ * How many times the icon set has changed: a brand set registered (`defineIcons`), or the
+ * drawings a build left out of the table fetched (`leftOutIcons`). Every glyph reads it as it
+ * draws, so a glyph drawn before its drawing arrived draws again when it does.
+ */
+const iconSets = shallowRef(0)
+subscribeIcons(() => {
+  iconSets.value += 1
+})
 
 /**
  * What `Glyph` takes: the role to draw, and any attribute for the `<svg>`
@@ -36,9 +47,17 @@ export interface GlyphProps {
  * `design/icons.json`'s roles through the engine's role data, so no icon
  * library runs in the application and a remapped role changes no member. The
  * presentation attributes are the fallback; the Icon recipe's tokens override
- * width, height and stroke width. It reads the brand set as it draws, so the set
- * is registered before the app mounts, as the Vite plugin's theme module and the
- * module `polymorph icons` writes both do as they load.
+ * width, height and stroke width. A build may keep in the table only the roles
+ * the application names (`@polymorph/engine/vite`); a role it left out draws
+ * when its drawing has been fetched.
+ *
+ * A server's table holds every role, so the markup a browser hydrates can
+ * hold a drawing its page has yet to fetch. Vue's hydration removes an
+ * element's children where the node lists none, and leaves them where the
+ * node has no children at all. So a glyph with no drawing, in a build whose
+ * left-out drawings have not arrived, is the `<svg>` with no children: the
+ * server's drawing stays, with no mismatch reported. Its key differs from the
+ * drawn `<svg>`'s, so the drawn one replaces the element and what it kept.
  *
  * A name that is not a role reaches it only around the types. It draws the
  * `<svg>` with nothing in it rather than throwing, which would take the page
@@ -48,9 +67,14 @@ export interface GlyphProps {
  */
 export const Glyph: FunctionalComponent<GlyphProps> = ({ glyph }, { attrs }) => {
   if (process.env.NODE_ENV !== 'production') sayUnknownGlyph(glyph, GLYPHS, devWarning)
+  // Read so the glyph draws again when the icon set changes.
+  void iconSets.value
+  const drawing = iconDrawing(glyph, GLYPHS)
+  const kept = drawing.length === 0 && iconsAwaited()
   return h(
     'svg',
     {
+      key: kept ? 'kept' : 'drawn',
       xmlns: 'http://www.w3.org/2000/svg',
       width: 24,
       height: 24,
@@ -63,9 +87,7 @@ export const Glyph: FunctionalComponent<GlyphProps> = ({ glyph }, { attrs }) => 
       focusable: 'false',
       ...attrs,
     },
-    (brandIcon(glyph) ?? (Object.hasOwn(GLYPHS, glyph) ? GLYPHS[glyph as HouseIconRole] : [])).map(
-      ([tag, attributes]) => h(tag, attributes),
-    ),
+    kept ? undefined : drawing.map(([tag, attributes]) => h(tag, attributes)),
   )
 }
 

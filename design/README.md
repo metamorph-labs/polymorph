@@ -23,6 +23,7 @@ it like source.
 | `native/screen-contract.md` | How a screen spec emits to native code: the model, the actions record and the stateless view | people, `docs/native.md`, the SwiftUI and Compose screen emitters |
 | `icons.json` | The icon **role** vocabulary: each role's glyph and group | `@polymorph/engine`'s role data, `@polymorph/react`'s icon gateway, `pnpm shells` (the other web foundations' glyph data), the native contracts, the registry |
 | `icons.md` | Why roles rather than glyph names, and how the set is governed | people |
+| `aliases.json` | What other systems call a member, a prop, a value or an icon, and the names the vocabulary has for each (`Modal` → `Dialog`, `padding` → `p`, `trash` → `delete`) | the near answer a fault offers (`packages/spec/src/near.ts`), which the spec check and the code check name; its law holds every target to the registry |
 | `charts-wheel.json` | The chart palette: hue anchors and the categorical, sequential and diverging scales | the chart laws |
 | `screens/*.json` | Screen documents (`polymorph-screen/1`) — saved from the composer, emitted by `pnpm emit` | `packages/spec`, the workbench composer |
 | `screens/agent-loop/` | A brief and two attempts — the fixture for the agent-loop test | `packages/spec/agent-loop.test.ts` |

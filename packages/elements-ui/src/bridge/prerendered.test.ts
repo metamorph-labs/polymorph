@@ -37,9 +37,12 @@ beforeAll(installTestTheme)
 /** Text as an attribute's value holds it. */
 const quoted = (html: string) => html.replace(/&/g, '&amp;').replace(/"/g, '&quot;')
 
-/** An element as the prerenderer writes it: the page's children in the attribute, the rendering inside. */
+/**
+ * An element as the prerenderer writes it: the page's children in the attribute, and the
+ * rendering inside, after the comment that marks it as one.
+ */
 const prerendered = (tag: string, attributes: string, authored: string, rendering: string) =>
-  `<${tag}${attributes} data-poly-prerendered data-poly-authored="${quoted(authored)}">${rendering}</${tag}>`
+  `<${tag}${attributes} data-poly-prerendered data-poly-authored="${quoted(authored)}"><!--poly-rendering-->${rendering}</${tag}>`
 
 /** The markup as a browser serialises it once it has parsed it. */
 function parsed(html: string): string {
@@ -169,6 +172,97 @@ describe('an element a server prerendered', () => {
     card.remove()
     host.append(card)
     await vi.waitFor(() => expect(card.querySelector('[data-server]')).toBeNull())
+    expect(card.querySelector('[data-member="badge"]')?.textContent).toBe('One')
+  })
+
+  it('gives its member what a reader typed in the server’s rendering, with the focus and the selection', async () => {
+    const changes: unknown[] = []
+    // The selection as the engine keeps it: one engine reports no direction where another does.
+    let kept: unknown[] = []
+    const { host } = await mount({
+      name: 'typed',
+      html:
+        prerendered(
+          'poly-input',
+          ' name="name" aria-label="Name"',
+          '',
+          '<input name="name" aria-label="Name" data-server>',
+        ) +
+        prerendered(
+          'poly-input',
+          ' name="email" type="email" aria-label="Email"',
+          '',
+          '<input name="email" type="email" aria-label="Email" data-server>',
+        ) +
+        prerendered('poly-input', ' name="city" aria-label="City"', '', '<input data-server>'),
+      // A reader types into the server's fields, and selects in one, before the script runs.
+      setup: (find) => {
+        find('poly-input', 0).addEventListener('poly-change', (event) =>
+          changes.push((event as CustomEvent<unknown>).detail),
+        )
+        const name = find('input', 0) as unknown as HTMLInputElement
+        name.value = 'Ada Lovelace'
+        ;(find('input', 1) as unknown as HTMLInputElement).value = 'ada@example.org'
+        name.focus()
+        name.setSelectionRange(2, 5, 'backward')
+        kept = [name.selectionStart, name.selectionEnd, name.selectionDirection]
+      },
+    })
+    expect(host.querySelector('[data-server]')).toBeNull()
+    const [name, email, city] = [...host.querySelectorAll('input')] as HTMLInputElement[]
+    expect([name?.value, email?.value, city?.value]).toEqual([
+      'Ada Lovelace',
+      'ada@example.org',
+      '',
+    ])
+    expect(document.activeElement).toBe(name)
+    expect(kept.slice(0, 2)).toEqual([2, 5])
+    expect([name?.selectionStart, name?.selectionEnd, name?.selectionDirection]).toEqual(kept)
+    // The member took the text as a person's typing, so the element reports it.
+    expect(changes).toEqual(['Ada Lovelace'])
+    expect(host.querySelector('poly-input')?.value).toBe('Ada Lovelace')
+  })
+
+  it('keeps what a reader typed over the value the page holds, which follows it', async () => {
+    const { host } = await mount({
+      name: 'controlled',
+      html: prerendered(
+        'poly-input',
+        ' value="Ada" aria-label="Name"',
+        '',
+        '<input value="Ada" aria-label="Name" data-server>',
+      ),
+      setup: (find) => {
+        ;(find('input', 0) as unknown as HTMLInputElement).value = 'Ada Lovelace'
+      },
+    })
+    const element = host.querySelector('poly-input')
+    const input = host.querySelector('input') as HTMLInputElement
+    expect(input.hasAttribute('data-server')).toBe(false)
+    await new Promise((done) => requestAnimationFrame(done))
+    expect(input.value).toBe('Ada Lovelace')
+    expect(element?.value).toBe('Ada Lovelace')
+  })
+
+  it('renders from what the page wrote when a morph gives it the server’s rendering again', async () => {
+    const { host } = await mount({
+      name: 'morphed',
+      html: prerendered(
+        'poly-card',
+        '',
+        '<poly-badge>One</poly-badge>',
+        '<div data-server>One</div>',
+      ),
+    })
+    const card = host.querySelector('poly-card') as HTMLElement
+    expect(card.querySelector('[data-server]')).toBeNull()
+    // A morph (Turbo's, idiomorph's) makes the element's children the server's rendering again.
+    const server = document.createElement('div')
+    server.setAttribute('data-server', '')
+    server.textContent = 'One'
+    card.replaceChildren(document.createComment('poly-rendering'), server)
+    await vi.waitFor(() => expect(card.querySelector('[data-server]')).toBeNull())
+    expect(card.querySelectorAll('[data-member="card"]')).toHaveLength(1)
     expect(card.querySelector('[data-member="badge"]')?.textContent).toBe('One')
   })
 

@@ -1,5 +1,7 @@
 import motionJson from '../../../../design/motion/motion.json' with { type: 'json' }
 
+import { motionRuntimeValues } from './runtime-values'
+
 /**
  * The motion values, typed. They are read from `design/motion/motion.json`, not
  * copied. The JSON is the machine-readable form of `design/motion/motion.md`,
@@ -10,9 +12,12 @@ import motionJson from '../../../../design/motion/motion.json' with { type: 'jso
  * because CSS reads them, so a CSS transition rescales with temperament exactly
  * as the engine does. Distances, scale-froms, origins, projections and bindings
  * are engine-only data. CSS never reads them, and the token count is limited.
+ *
+ * `patterns` holds the three numbers the engine reads from the file's
+ * `patterns` section and none of its prose (`runtime-values.ts`).
  */
 
-export const MOTION_VALUES = motionJson
+export const MOTION_VALUES = motionRuntimeValues(motionJson)
 
 // Typed from `MOTION_VALUES`, not from the import. `tsc` writes the constant's
 // shape into the published declarations. A type naming `motionJson` would

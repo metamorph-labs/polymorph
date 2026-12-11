@@ -10,7 +10,7 @@ import { mergeProps, type JSX } from 'solid-js'
 import { Glyph } from './Glyph'
 import { createDerived, type Defaults } from '../conventions/cells'
 import { claimSlot } from '../conventions/slotted'
-import type { IconRole } from '@polymorph/engine'
+import { iconMirrors, type IconRole } from '@polymorph/engine'
 import styles from './icon.module.css'
 
 export interface IconProps {
@@ -37,6 +37,7 @@ export default function Icon(given: IconProps): JSX.Element {
       glyph={props.name}
       data-size={props.size}
       data-icon={props.name}
+      data-mirrors={iconMirrors(props.name) ? '' : undefined}
       aria-hidden={!meaningful.value ? true : undefined}
       role={meaningful.value ? 'img' : undefined}
       aria-label={props.label}

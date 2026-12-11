@@ -28,6 +28,27 @@ export const AUTHORED = 'data-poly-authored'
 export const HELD = 'data-poly-held-'
 
 /**
+ * The text of the comment a server writes first in a prerendered element:
+ * what follows it is the member's rendering, not children the page wrote. A
+ * morph that gives a rendered element a server's rendering again (Turbo's,
+ * idiomorph's) leaves it first, and the element renders from `AUTHORED`.
+ */
+export const RENDERING = 'poly-rendering'
+
+/**
+ * Whether a prerendered element's children are a server's rendering: its
+ * first child that is not whitespace is the `RENDERING` comment.
+ */
+export function rendering(element: Element): boolean {
+  if (!element.hasAttribute(PRERENDERED) || !element.hasAttribute(AUTHORED)) return false
+  for (const node of element.childNodes) {
+    if (node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim() === '') continue
+    return node.nodeType === Node.COMMENT_NODE && (node as Comment).data === RENDERING
+  }
+  return false
+}
+
+/**
  * Whether an element is a tag a server wrote around a member inside another
  * element's rendering: the element around it renders that member again from
  * the children the page wrote, and the tag leaves the page.

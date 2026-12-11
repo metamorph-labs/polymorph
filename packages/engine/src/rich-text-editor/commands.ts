@@ -66,12 +66,6 @@ export function withEvent(command: Command, event: PendingEvent): Command {
     command(state, dispatch && ((tr) => dispatch(tr.setMeta(EVENT_META, event))), view)
 }
 
-const MARK_FORMATS = new Set<RichTextFormat>(['bold', 'italic', 'strike', 'code'])
-
-export const isMarkFormat = (
-  format: RichTextFormat,
-): format is 'bold' | 'italic' | 'strike' | 'code' => MARK_FORMATS.has(format)
-
 /**
  * How many quotes and lists the document's deepest block sits in, counted as
  * the model counts them: a list item adds nothing to its list.

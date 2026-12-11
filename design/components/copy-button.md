@@ -38,9 +38,16 @@ Attributes: `data-state="copied"?` while confirmed, plus Button's `data-size`,
 A click writes `value` through the async clipboard API, then sets `data-state="copied"` for
 **2000ms**. During that time the glyph changes from `copy` to `confirm` and the status region
 renders `copiedLabel`. Then both revert. A click within the 2000ms copies again and restarts
-the timer. If the write is refused (permissions, insecure context), nothing changes and nothing
-is announced, because a false confirmation is worse than none. The rejection appears as a dev
-warning.
+the timer.
+
+A page that is not a secure context, such as an app opened on a phone over plain `http://` on
+the local network, has no `navigator.clipboard`, and a browser may refuse a write it has (a
+permissions policy, a frame without focus). Both end the same way: nothing changes, nothing is
+announced, nothing throws and no rejection is left unhandled, because a false confirmation is
+worse than none. A development warning names the member and the reason. Every renderer writes
+through the engine's `copyText`, which resolves `false` in both cases, and CodeBlock's copy
+control does the same (`code-block.md`). The copy law (`@polymorph/conformance/copy`) presses
+both members with a missing, a refusing and a throwing clipboard on every web renderer.
 
 ## Recipe (exact tokens)
 

@@ -108,7 +108,8 @@
       "group": "action",
       "ios": "arrow.up.right.square",
       "android": "open_in_new",
-      "trailing": true
+      "trailing": true,
+      "mirrors": true
     },
     "settings": {
       "glyph": "settings",
@@ -132,14 +133,16 @@
       "glyph": "arrow-left",
       "group": "navigation",
       "ios": "arrow.left",
-      "android": "arrow_back"
+      "android": "arrow_back",
+      "mirrors": true
     },
     "forward": {
       "glyph": "arrow-right",
       "group": "navigation",
       "ios": "arrow.right",
       "android": "arrow_forward",
-      "trailing": true
+      "trailing": true,
+      "mirrors": true
     },
     "up": {
       "glyph": "arrow-up",
@@ -158,14 +161,16 @@
       "glyph": "chevron-left",
       "group": "navigation",
       "ios": "chevron.left",
-      "android": "navigate_before"
+      "android": "navigate_before",
+      "mirrors": true
     },
     "next": {
       "glyph": "chevron-right",
       "group": "navigation",
       "ios": "chevron.right",
       "android": "navigate_next",
-      "trailing": true
+      "trailing": true,
+      "mirrors": true
     },
     "expand": {
       "glyph": "chevron-down",
@@ -437,7 +442,8 @@
       "glyph": "undo-2",
       "group": "action",
       "ios": "arrow.uturn.backward",
-      "android": "undo"
+      "android": "undo",
+      "mirrors": true
     },
     "connect": {
       "glyph": "plug",
@@ -581,13 +587,15 @@
       "glyph": "log-out",
       "group": "action",
       "ios": "rectangle.portrait.and.arrow.right",
-      "android": "logout"
+      "android": "logout",
+      "mirrors": true
     },
     "send": {
       "glyph": "send-horizontal",
       "group": "action",
       "ios": "paperplane",
-      "android": "send"
+      "android": "send",
+      "mirrors": true
     },
     "stop": {
       "glyph": "square",
@@ -623,7 +631,8 @@
       "glyph": "redo-2",
       "group": "action",
       "ios": "arrow.uturn.forward",
-      "android": "redo"
+      "android": "redo",
+      "mirrors": true
     },
     "bold": {
       "glyph": "bold",
@@ -659,7 +668,8 @@
       "glyph": "list",
       "group": "action",
       "ios": "list.bullet",
-      "android": "format_list_bulleted"
+      "android": "format_list_bulleted",
+      "mirrors": true
     },
     "list-numbered": {
       "glyph": "list-ordered",
@@ -671,7 +681,8 @@
       "glyph": "text-quote",
       "group": "action",
       "ios": "text.quote",
-      "android": "format_quote"
+      "android": "format_quote",
+      "mirrors": true
     },
     "code-block": {
       "glyph": "square-code",
@@ -695,7 +706,8 @@
       "glyph": "panel-right",
       "group": "object",
       "ios": "sidebar.right",
-      "android": "view_sidebar"
+      "android": "view_sidebar",
+      "mirrors": true
     }
   }
 }

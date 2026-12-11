@@ -10,7 +10,7 @@ import { Component, ViewEncapsulation, input } from '@angular/core'
 import { derived } from '../conventions/cells'
 import { MEMBER_PROVIDERS, useMember } from '../conventions/member'
 import { Glyph } from './Glyph'
-import type { IconRole } from '@polymorph/engine'
+import { iconMirrors, type IconRole } from '@polymorph/engine'
 import styles from './icon.module.css'
 
 /** The only component that renders icons: the inputs it takes, by the React member's prop names. */
@@ -41,9 +41,10 @@ export interface IconProps {
 [attr.class]="e2()"
 [attr.data-size]="e3()"
 [attr.data-icon]="e1()"
-[attr.aria-hidden]="e4()"
-[attr.role]="e5()"
-[attr.aria-label]="e6()"
+[attr.data-mirrors]="e4()"
+[attr.aria-hidden]="e5()"
+[attr.role]="e6()"
+[attr.aria-label]="e7()"
 data-member="icon"
 ></svg>`,
 })
@@ -81,14 +82,18 @@ export class Icon {
   }
 
   protected e4() {
-    return !this.meaningful.value ? true : undefined
+    return iconMirrors(this.$p.name) ? '' : undefined
   }
 
   protected e5() {
-    return this.meaningful.value ? 'img' : undefined
+    return !this.meaningful.value ? true : undefined
   }
 
   protected e6() {
+    return this.meaningful.value ? 'img' : undefined
+  }
+
+  protected e7() {
     return this.$p.label
   }
 }

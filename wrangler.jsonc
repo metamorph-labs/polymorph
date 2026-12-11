@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "polymorph",
+  "main": "./cloudflare/worker.js",
+  "compatibility_date": "2026-12-06",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./apps/docs/dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/demos/*"],
+  },
+  "routes": [
+    {
+      "pattern": "polymorph.dev",
+      "custom_domain": true,
+    },
+  ],
+}

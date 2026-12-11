@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 
-import { parseFragment, serialize } from 'parse5'
+import { parseFragment, serialize, type DefaultTreeAdapterTypes as Tree } from 'parse5'
 import { createServer } from 'vite'
 import solid from 'vite-plugin-solid'
 import { afterAll, describe, expect, it } from 'vitest'
@@ -8,7 +8,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { LAW_SERVER } from '@polymorph/conformance/server-render'
 
 import { reachThroughPlugin } from './reach-through'
-import type { PrerenderEntry, PrerenderOptions } from './src/prerender'
+import type { PrerenderEntry, PrerenderOptions } from './src/prerender/types'
 
 /**
  * The prerenderer (`src/prerender/`, which `polymorph prerender` runs) over
@@ -27,9 +27,23 @@ import type { PrerenderEntry, PrerenderOptions } from './src/prerender'
 
 const PACKAGE = import.meta.dirname
 
+/**
+ * The stylesheets these tests give each tag, as the no-build build's
+ * `sheets.json` names them; the build gives the prerenderer the real one.
+ */
+const SHEETS: Record<string, string[]> = {
+  'poly-card': ['chunks/Card-c.css'],
+  'poly-badge': ['chunks/Badge-b.css'],
+  'poly-button': ['chunks/Icon-i.css', 'chunks/Button-b.css'],
+  'poly-input': ['chunks/Input-n.css'],
+  'poly-form-field': ['chunks/Input-n.css', 'chunks/FormField-f.css'],
+  'poly-dialog': ['chunks/Icon-i.css', 'chunks/Button-b.css', 'chunks/Dialog-d.css'],
+}
+
 const server = await createServer({
   ...LAW_SERVER,
   root: PACKAGE,
+  define: { __PM_SHEETS__: JSON.stringify(SHEETS) },
   cacheDir: resolve(PACKAGE, 'node_modules/.cache/prerender'),
   plugins: [reachThroughPlugin(), solid({ ssr: true, hot: false, solid: { hydratable: false } })],
   resolve: {
@@ -59,6 +73,18 @@ async function run(html: string): Promise<{ out: string; report: PrerenderEntry[
 /** The markup a prerendered element holds, without the attributes that keep what the page wrote. */
 const rendering = (out: string): string => out.replace(/ data-poly-authored="[^"]*"/g, '')
 
+/** Every element of markup as a browser parses it, in document order. */
+function* fragmentElements(html: string): Generator<Tree.Element> {
+  function* walk(nodes: readonly Tree.ChildNode[]): Generator<Tree.Element> {
+    for (const node of nodes) {
+      if (!('tagName' in node)) continue
+      yield node
+      yield* walk(node.childNodes)
+    }
+  }
+  yield* walk(parseFragment(html).childNodes)
+}
+
 /** The children the page wrote, as a prerendered element's attribute holds them. */
 function authored(out: string, tag: string): string {
   const fragment = parseFragment(out)
@@ -76,8 +102,14 @@ describe('the prerenderer', () => {
   </poly-stack>
 </poly-card>`
     const { out, report } = await run(page)
-    expect(report).toEqual([{ kind: 'prerendered', tag: 'poly-card', line: 1 }])
+    expect(report).toEqual([
+      { kind: 'prerendered', tag: 'poly-card', line: 1 },
+      // A fragment links nothing: its report names what the page that holds it links.
+      { kind: 'sheets', sheets: ['chunks/Card-c.css', 'chunks/Icon-i.css', 'chunks/Button-b.css'] },
+    ])
     expect(out).toMatch(/^<poly-card data-poly-prerendered data-poly-authored="/)
+    // A comment marks the children as the member's rendering, for a morph that brings them again.
+    expect(out).toMatch(/^<poly-card [^>]*><!--poly-rendering--><div /)
     const drawn = rendering(out)
     expect(drawn).toContain('data-member="card"')
     expect(drawn).toContain('data-member="stack"')
@@ -105,6 +137,26 @@ describe('the prerenderer', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
+  it('gives fragments prerendered apart ids of their own, and the ids a caller starts', async () => {
+    const field = (label: string) =>
+      `<poly-form-field label="${label}"><poly-input></poly-input></poly-form-field>`
+    const ids = (out: string) =>
+      [...fragmentElements(out)].flatMap(({ attrs }) =>
+        attrs.filter(({ name }) => name === 'id').map(({ value }) => value),
+      )
+    const name = ids((await run(field('Name'))).out)
+    const email = ids((await run(field('Email'))).out)
+    expect(name.length).toBeGreaterThan(0)
+    expect(email.filter((id) => name.includes(id))).toEqual([])
+    // The same fragment placed twice in a page takes a prefix the server gives each.
+    const first = await prerender(field('Name'), { idPrefix: 'order-7-' })
+    const second = await prerender(field('Name'), { idPrefix: 'order-8-' })
+    expect(ids(first).every((id) => id.startsWith('order-7-'))).toBe(true)
+    expect(ids(second).filter((id) => ids(first).includes(id))).toEqual([])
+    expect(await prerender(first, { idPrefix: 'order-7-' })).toBe(first)
+    await expect(prerender(field('Name'), { idPrefix: 'two words' })).rejects.toThrow(/idPrefix/)
+  })
+
   it('renders a structural part’s root in its place, with the attributes it copies to it', async () => {
     const { out } = await run(`<poly-list label="Recent">
   <poly-list-item title="Invoices" data-testid="first"></poly-list-item>
@@ -117,6 +169,43 @@ describe('the prerenderer', () => {
     expect(drawn).toContain('Invoices')
     expect(drawn).toContain('Receipts')
     expect(drawn).not.toContain('poly-part')
+  })
+
+  it('writes text a page escaped as text, wherever its member draws it', async () => {
+    // A string the page's server escaped, in a prop its member writes into an attribute, holding
+    // the comment the prerenderer once marked a part's root with and the markup after it.
+    const text = '<!--poly-part:0--><x> <img src="x" onerror="alert(1)"> & <!--poly-part:1-->'
+    const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+    const { out } = await run(`<poly-stack gap="3">
+  <poly-input aria-label="Search" placeholder="${escaped}"></poly-input>
+  <poly-list label="Recent">
+    <poly-list-item title="Invoices" data-testid="first"></poly-list-item>
+    <poly-list-item title="Receipts" data-note='a"b <c> &amp; d'></poly-list-item>
+  </poly-list>
+</poly-stack>`)
+    const elements = [...fragmentElements(out)]
+    expect(
+      elements.filter((element) => element.tagName === 'img' || element.tagName === 'x'),
+    ).toEqual([])
+    const input = elements.find((element) => element.tagName === 'input')
+    expect(input?.attrs.find((attribute) => attribute.name === 'placeholder')?.value).toBe(text)
+    // The attributes a part copies to its root keep their quotes, brackets and ampersands.
+    const items = elements.filter((element) => element.tagName === 'li')
+    expect(
+      items.map((item) => item.attrs.find(({ name }) => name === 'data-testid')?.value),
+    ).toEqual(['first', undefined])
+    expect(items[1]?.attrs.find(({ name }) => name === 'data-note')?.value).toBe('a"b <c> & d')
+  })
+
+  it('writes no bracket inside the attributes of a start tag it writes', async () => {
+    const { out } = await run(
+      `<poly-card data-note="1 < 2 > 0"><poly-badge title='"x" <y>'>One</poly-badge></poly-card>`,
+    )
+    const start = out.slice(0, out.indexOf('>') + 1)
+    expect(start).toMatch(/^<poly-card [^<]*data-poly-authored="[^"<]*"[^<]*>$/)
+    expect(start).toContain('data-note="1 &lt; 2 &gt; 0"')
+    const card = [...fragmentElements(out)][0]
+    expect(card?.attrs.find(({ name }) => name === 'data-note')?.value).toBe('1 < 2 > 0')
   })
 
   it('renders the tab a set of tabs opens on, inside the tabs', async () => {
@@ -201,7 +290,7 @@ describe('the prerenderer', () => {
       .filter((entry) => entry.kind === 'warning')
       .map((entry) => entry.message)
     expect(warnings).toEqual([
-      expect.stringContaining('polymorph.css'),
+      'the page links neither polymorph-base.css nor polymorph.css in <head>, so its prerendered members paint unstyled',
       expect.stringContaining('theme sheet'),
       expect.stringContaining('prepaint.js'),
     ])
@@ -211,6 +300,79 @@ describe('the prerenderer', () => {
         `</head><body><poly-button label="Go"></poly-button></body></html>`,
     )
     expect(themed.report.filter((entry) => entry.kind === 'warning')).toEqual([])
+  })
+
+  it('links the stylesheets its members need after polymorph-base.css, beside it, once a run', async () => {
+    const head =
+      '<!doctype html>\n<html>\n  <head>\n    <script src="polymorph/prepaint.js"></script>\n' +
+      '    <link rel="stylesheet" href="/static/polymorph/polymorph-base.css?v=2" />'
+    const rest =
+      '\n    <link rel="stylesheet" href="theme.css" />\n  </head>\n  <body>\n' +
+      '    <poly-card><poly-badge>New</poly-badge><poly-button label="Go"></poly-button></poly-card>\n' +
+      '    <poly-form-field label="Name"><poly-input></poly-input></poly-form-field>\n' +
+      '    <poly-dialog>Kept</poly-dialog>\n  </body>\n</html>\n'
+    const once = await run(head + rest)
+    const linked = (sheet: string) =>
+      `\n    <link rel="stylesheet" href="/static/polymorph/${sheet}" data-polymorph="sheet">`
+    // Each tag's own after those of the members it renders; a closed Dialog renders in the browser.
+    expect(
+      once.out.slice(0, once.out.indexOf('\n    <link rel="stylesheet" href="theme.css"')),
+    ).toBe(
+      head +
+        [
+          'chunks/Card-c.css',
+          'chunks/Badge-b.css',
+          'chunks/Icon-i.css',
+          'chunks/Button-b.css',
+          'chunks/Input-n.css',
+          'chunks/FormField-f.css',
+        ]
+          .map(linked)
+          .join(''),
+    )
+    expect(
+      once.report.filter((entry) => entry.kind !== 'prerendered' && entry.kind !== 'left'),
+    ).toEqual([])
+    // A second run takes its links out and writes them again, with the same ids. Its report
+    // counts the lines of the page it reads, which holds the links.
+    const twice = await run(once.out)
+    expect(twice.out).toBe(once.out)
+    expect(twice.report.map(({ kind }) => kind)).toEqual(once.report.map(({ kind }) => kind))
+    // A link no member needs any more goes, and a page with no element keeps none.
+    const fewer = await run(
+      once.out.replace(
+        /<poly-card[^]*?<\/poly-card>\n {4}<poly-form-field[^]*?<\/poly-form-field>/,
+        '',
+      ),
+    )
+    expect(fewer.out).not.toContain('data-polymorph="sheet"')
+    expect(fewer.out).toBe(head + rest.replace(/<poly-card[^]*?<\/poly-form-field>/, ''))
+  })
+
+  it('links no stylesheet in a page that links polymorph.css, and takes out the ones it wrote', async () => {
+    const page = (links: string) =>
+      `<!doctype html><html><head><script src="polymorph/prepaint.js"></script>` +
+      `<link rel="stylesheet" href="polymorph/polymorph.css">${links}<link rel="stylesheet" href="theme.css">` +
+      `</head><body><poly-card>Hi</poly-card></body></html>`
+    const { out, report } = await run(
+      page('<link rel="stylesheet" href="polymorph/chunks/Card-c.css" data-polymorph="sheet">'),
+    )
+    expect(out.slice(0, out.indexOf('<body>'))).toBe(page('').slice(0, page('').indexOf('<body>')))
+    expect(report.filter((entry) => entry.kind === 'warning')).toEqual([])
+  })
+
+  it('names the stylesheets a fragment’s members need in its report, and links none', async () => {
+    const { out, report } = await run(
+      '<poly-card><poly-button label="Go"></poly-button></poly-card><poly-dialog>Kept</poly-dialog>',
+    )
+    expect(out).not.toContain('<link')
+    expect(report.filter((entry) => entry.kind === 'sheets')).toEqual([
+      { kind: 'sheets', sheets: ['chunks/Card-c.css', 'chunks/Icon-i.css', 'chunks/Button-b.css'] },
+    ])
+    // A fragment none of whose elements renders on a server needs none.
+    expect((await run('<poly-dialog>Kept</poly-dialog>')).report.map(({ kind }) => kind)).toEqual([
+      'left',
+    ])
   })
 
   it('writes the same page when it prerenders a prerendered page', async () => {

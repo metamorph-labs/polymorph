@@ -19,6 +19,7 @@ import {
   chooseBoardCard,
   claimSlot,
   classes,
+  clickNavigatesHere,
   createCell,
   createDerived,
   createKept,
@@ -187,12 +188,7 @@ export default function Board(given: BoardProps): JSX.Element {
     const navigatesHere = createDerived(
       () =>
         (event: MouseEvent): boolean =>
-          !event.defaultPrevented &&
-          event.button === 0 &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.shiftKey &&
-          !event.altKey,
+          clickNavigatesHere(event),
     )
     const openCard = createDerived(() => (event: MouseEvent, item: BoardItem): void => {
       item.onSelect?.()

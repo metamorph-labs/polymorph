@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react'
 
-import { appNavigation } from '@polymorph/react'
+import { appNavigation, clickNavigatesHere } from '@polymorph/react'
 
 /**
  * The routing seam that Link, `AppShell.NavItem` and Breadcrumbs share
@@ -13,26 +13,11 @@ import { appNavigation } from '@polymorph/react'
  * router. The member stops the navigation itself, rather than handing the app
  * the event to cancel, so the prop means the same in every renderer: an
  * Angular output emits one value and a native member has no DOM event.
+ *
+ * Which clicks would navigate this tab is the engine's `clickNavigatesHere`,
+ * the test every renderer's members ask: the primary button, no modifier key,
+ * a link that opens here, and no other handler has taken it.
  */
-
-/**
- * Whether a click on a link would navigate this tab: the primary button, no
- * modifier key, a link that opens here, and no other handler has taken it.
- * Every other click opens a tab or a window, or saves the link, and stays the
- * browser's, as router libraries leave it.
- */
-export function navigatesHere(event: MouseEvent<HTMLAnchorElement>): boolean {
-  const target = event.currentTarget.getAttribute('target')
-  return (
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey &&
-    (target === null || target === '' || target === '_self')
-  )
-}
 
 /**
  * The click handler for a link that takes `onNavigate`. The member's own
@@ -47,7 +32,7 @@ export function routeClick(
 ): (event: MouseEvent<HTMLAnchorElement>) => void {
   return (event) => {
     const navigate = onNavigate ?? appNavigation()
-    if (navigate === undefined || !navigatesHere(event)) return
+    if (navigate === undefined || !clickNavigatesHere(event)) return
     event.preventDefault()
     navigate(href)
   }

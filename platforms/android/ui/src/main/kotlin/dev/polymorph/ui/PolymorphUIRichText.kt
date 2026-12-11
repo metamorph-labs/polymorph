@@ -100,18 +100,8 @@ internal object PMRichTextReader {
     /** The largest whole number a JSON reader in JavaScript holds exactly (`Number.MAX_SAFE_INTEGER`). */
     private const val MAX_SAFE_INTEGER = 9007199254740991.0
 
-    /** The last control character `cleanHref` removes before DEL, and DEL. */
+    /** The last control character below the space. */
     private const val LAST_CONTROL = 31
-    private const val DELETE = 127
-
-    /** The schemes a link may use; any other is refused. */
-    private val ALLOWED_SCHEMES = setOf("http", "https", "mailto", "tel")
-
-    /** A scheme, as RFC 3986 spells one, at the start of the target. */
-    private val SCHEME = Regex("^([a-z][a-z0-9+.-]*):", RegexOption.IGNORE_CASE)
-
-    /** A path inside the application: `/x` (not `//x` or `/\x`), `#x`, `?x`, `./x`, `../x`. */
-    private val RELATIVE = Regex("""^(?:/(?![/\\])|#|\?|\.\.?/)""")
 
     private val LINE_ENDS = Regex("\r\n?|\n")
 
@@ -404,21 +394,13 @@ internal object PMRichTextReader {
     /* Links ----------------------------------------------------------------- */
 
     /**
-     * The target a link may point at, cleaned, or null when it may not be
-     * followed (`richTextHref`). Control characters are removed and the ends
-     * trimmed first, as a browser reads the target. Then `http`, `https`,
-     * `mailto` and `tel` pass, any other scheme is refused, and a target with
-     * no scheme passes only as a path inside the application: `/x` (not `//x`
-     * or `/\x`, which a browser reads as another host), `#x`, `?x`, `./x`,
-     * `../x`. A stored target is never rewritten, so a bare domain is refused.
+     * The target a link may point at, or null when it may not be followed
+     * (`richTextHref`): the engine's rule for an address from content
+     * (`PMContentAddress`), so a stored document's links follow the rule
+     * Markdown's and a cited source's do. A stored target is never rewritten,
+     * so a bare domain is refused.
      */
-    fun href(raw: String): String? {
-        val cleaned = trim(raw.filter { it.code > LAST_CONTROL && it.code != DELETE })
-        if (cleaned.isEmpty()) return null
-        val scheme = SCHEME.find(cleaned)
-        if (scheme != null) return if (scheme.groupValues[1].lowercase() in ALLOWED_SCHEMES) cleaned else null
-        return if (RELATIVE.containsMatchIn(cleaned)) cleaned else null
-    }
+    fun href(raw: String): String? = PMContentAddress.check(raw)
 
     /* The text found in a node ---------------------------------------------- */
 

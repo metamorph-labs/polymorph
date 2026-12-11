@@ -116,6 +116,7 @@
 .trigger {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback pressable from '../conventions/motion.module.css';
+  composes: current from '../conventions/forced.module.css';
   display: inline-flex;
   gap: var(--pm-space-1);
   align-items: center;
@@ -157,11 +158,17 @@
 
 /* Hover steps to `bg.subtle`, because the bar is on `bg.surface` (AppShell's row).
    An open group's button keeps that fill while its panel shows. */
-.link:hover:not([aria-current]),
-.trigger:hover:not([aria-current]),
 .trigger[aria-expanded='true']:not([aria-current]) {
   color: var(--pm-text-primary);
   background: var(--pm-bg-subtle);
+}
+
+@media (hover: hover) {
+  .link:hover:not([aria-current]),
+  .trigger:hover:not([aria-current]) {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-subtle);
+  }
 }
 
 .trigger[aria-expanded='true'] .chevron {
@@ -232,6 +239,7 @@
 .entry {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback from '../conventions/motion.module.css';
+  composes: current from '../conventions/forced.module.css';
   display: grid;
   gap: var(--pm-space-1);
   align-content: center;
@@ -259,8 +267,10 @@
   color: var(--pm-text-secondary);
 }
 
-.entry:hover:not([aria-current]) {
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .entry:hover:not([aria-current]) {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* On the selection fill only `selection.text` is held, so the description takes

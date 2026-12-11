@@ -95,9 +95,12 @@ ${commands(run, 'prerender public/index.html --write', 'prerender pages/*.html -
 
 It reports each element it leaves as written (a closed overlay at the page's top level,
 \`<poly-screen>\`) and exits 1 on a tag no element defines or an attribute its prop cannot read.
-A server that writes each response calls \`prerender(html)\` from
-\`@metamorph-labs/polymorph/prerender\` instead. Run it again after an edit to the page: a
-prerendered page prerenders to itself.
+A page whose \`<head>\` links \`polymorph-base.css\` gets a link after it for each stylesheet its
+prerendered members need, so they paint styled before the script runs; a page that links
+\`polymorph.css\` needs none. A server that writes each response calls \`prerender(html)\` from
+\`@metamorph-labs/polymorph/prerender\` instead; for a fragment, its report's \`sheets\` entry
+names the stylesheets the page that holds it links after \`polymorph-base.css\`. Run it again
+after an edit to the page: a prerendered page prerenders to itself.
 
 ## An existing app: vendoring
 

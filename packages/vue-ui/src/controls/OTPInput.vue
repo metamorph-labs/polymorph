@@ -6,9 +6,9 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
-import { agentMember, followForm } from '@polymorph/vue'
+import { agentMember, followForm, writeSecret } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/otp-input.module.css'
 
 export type OTPLength = NonNullable<OTPInputProps['length']>
@@ -107,9 +107,14 @@ const pinCaret = computed(
       event.currentTarget as HTMLInputElement,
     ),
 )
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  writeSecret(field.value, code.value)
+}
+onMounted(effect1)
+watch(() => code.value, effect1, { flush: 'post' })
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
   const ran = agentMember({
     member: 'OTPInput',
     element: () => field.value,
@@ -117,31 +122,32 @@ const effect1 = () => {
     actions: {},
     secret: ['value'],
   })
-  release1 = () => {
-    ran()
-  }
-}
-onMounted(effect1)
-onBeforeUnmount(() => release1?.())
-let release2: (() => void) | undefined
-const effect2 = () => {
-  release2?.()
-  const ran = ((_first: unknown) =>
-    followForm(() => field.value, {
-      disabled: (held: boolean) => (fieldsetDisabled.value = held),
-      reset: () => {
-        if (first.value !== code.value) {
-          uncontrolled.value = first.value
-          emit('change', first.value)
-        }
-      },
-    }))(first.value)
   release2 = () => {
     ran()
   }
 }
 onMounted(effect2)
 onBeforeUnmount(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
+  const ran = ((_first: unknown) =>
+    followForm(() => field.value, {
+      disabled: (held: boolean) => (fieldsetDisabled.value = held),
+      reset: () => {
+        if (first.value !== code.value) {
+          uncontrolled.value = first.value
+          writeSecret(field.value, first.value)
+          emit('change', first.value)
+        }
+      },
+    }))(first.value)
+  release3 = () => {
+    ran()
+  }
+}
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
@@ -156,7 +162,6 @@ onBeforeUnmount(() => release2?.())
       ref="field"
       :class="styles.input"
       type="text"
-      :value="code"
       :disabled="isDisabled"
       :name="name"
       :id="id"

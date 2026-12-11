@@ -30,7 +30,8 @@ import {
   type PropertyName,
 } from './definition'
 import { ERROR_EVENT, PolymorphEvent } from './events'
-import { authored as authoredOf, held, inside } from './prerendered'
+import { authored as authoredOf, held, inside, rendering } from './prerendered'
+import { giveReaderInput, readerInput, type ReaderInput } from './takeover'
 import {
   complete,
   KEPT,
@@ -94,7 +95,11 @@ import {
  *   holds, and its rendering replaces the server's in the same task, so no
  *   frame paints between them; `restore` puts the server's markup back. The
  *   queue loads the code of the elements the attribute holds before it
- *   renders the element.
+ *   renders the element. What a reader typed, checked, chose or focused in the
+ *   server's rendering is given to the member's (`takeover.ts`). New children
+ *   that start with the server's `poly-rendering` comment, which a morph of
+ *   the page leaves, are a rendering again, and the member renders from the
+ *   attribute; any other new children are the page's.
  * - **Order.** A connected element only schedules its render. A microtask
  *   later the queue renders the scheduled elements in document order, so an
  *   element renders before the elements inside it and adopts them, whatever
@@ -489,6 +494,8 @@ export class PolyElement extends Base {
   readonly #placed = new Map<string, readonly Node[]>()
   /** The page replaced the element's children while its member rendered. */
   #replaced = false
+  /** What a reader did to a server's rendering of the element, given to the member's once it renders. */
+  #typed: ReaderInput | null = null
 
   static {
     placedIn = (element) => element.#placed.values()
@@ -928,8 +935,11 @@ export class PolyElement extends Base {
     this.#given = new Map()
     // The children of an element a server prerendered are its member's rendering, and the
     // children the page wrote are in an attribute. The rendering is replaced in this task, so no
-    // frame paints the element empty, and `restore` puts it back.
-    for (const node of this.#authored() ?? original) this.#take(node, slots, 'end')
+    // frame paints the element empty, and `restore` puts it back. What a reader typed, checked
+    // or focused in it is read here and given to the member's rendering (`#mount`).
+    const authored = this.#authored()
+    if (authored !== null) this.#typed = readerInput(this)
+    for (const node of authored ?? original) this.#take(node, slots, 'end')
     // What a script placed in a slot takes the place of what the page wrote there.
     for (const [key, nodes] of this.#placed) {
       if (nodes.length === 0) slots.delete(key)
@@ -1172,6 +1182,10 @@ export class PolyElement extends Base {
       this.#adopted ? (this.#owner ?? undefined) : undefined,
     )
     notify(this, 'render')
+    // The members inside it rendered with it, so each control a reader changed is in place.
+    const typed = this.#typed
+    this.#typed = null
+    if (typed !== null) giveReaderInput(this, typed)
   }
 
   /**
@@ -1238,7 +1252,9 @@ export class PolyElement extends Base {
     const [start, end] = markers
     if (start.parentNode !== this || end.parentNode !== this) {
       // The page replaced the element's children: the member renders again from the new ones.
-      this.#replaced = true
+      // New children that are a server's rendering (a morph of a page prerendered again) are not
+      // the page's: the member renders from what the page wrote, which the attribute holds.
+      this.#replaced = !rendering(this)
       const dispose = this.#dispose
       this.#dispose = null
       this.#childList?.disconnect()

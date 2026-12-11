@@ -40,10 +40,20 @@
 // of their touch areas: a line is shorter than the hit target, and keeping
 // them apart would change the paragraph's line spacing.
 //
-// It is safe and tolerant by construction, as on the web: raw HTML is its own
-// text, a link whose target is not `http`, `https`, `mailto` or relative is
-// its text, an open fence is a code block of what has arrived, an unclosed
-// `**` is two asterisks, and an unfinished link is its characters. The source
+// It is tolerant by construction, as on the web: raw HTML is its own text, an
+// open fence is a code block of what has arrived, an unclosed `**` is two
+// asterisks, and an unfinished link is its characters.
+//
+// Every address the text writes follows the engine's rule for an address from
+// content (`PMContentAddress`): `http`, `https`, `mailto`, `tel`, or a path
+// inside the app (`/x`, `./x`, `../x`, `?x`, `#x`). A link to any other address
+// is its text, and a picture its alt text. A reply is shaped by what the model
+// read, so text a third party wrote can make it name a picture whose address
+// carries what the reader said, and a picture is fetched as soon as it is
+// drawn. `images` decides which pictures are drawn: every one (the default),
+// none, or those whose host is listed. A picture it does not draw is its alt
+// text in the line, and is never handed to the app's `LocalPMImageLoader`,
+// which fetches a drawn one and decides what its requests carry. The source
 // is parsed again when it changes. While `streaming`, the caret
 // (`pmCaretContent`) follows the last character of the last paragraph, or
 // stands alone on a line after a last block that holds no prose; before
@@ -97,6 +107,7 @@ object PMMarkdown : PMMarkdownRendering {
         val size: PMTextSize,
         val sources: List<PMCitationSource>,
         val shallowest: Int,
+        val images: PMMarkdownImages,
     )
 
     @Composable
@@ -109,7 +120,13 @@ object PMMarkdown : PMMarkdownRendering {
         val streaming = props.streaming ?: false
         val blocks = remember(props.children, sources.size) { PMMarkdownSyntax.parse(props.children, sources.size) }
         val pending = streaming && blocks.isEmpty()
-        val reply = Reply(step, size, sources, PMMarkdownSyntax.shallowestHeading(blocks) ?: 0)
+        val reply = Reply(
+            step,
+            size,
+            sources,
+            PMMarkdownSyntax.shallowestHeading(blocks) ?: 0,
+            props.images ?: PMMarkdownImages.Allowed,
+        )
         val inProse = streaming && PMMarkdownSyntax.endsInProse(blocks)
         val attributes = buildMap {
             put("size", size.value)
@@ -201,14 +218,17 @@ object PMMarkdown : PMMarkdownRendering {
 
     /**
      * A paragraph: Text at the reply's size, split where a picture stands, so
-     * the picture is a block in place between the runs before and after it.
+     * the picture is a block in place between the runs before and after it. A
+     * picture `images` does not draw is its alt text, in the line.
      */
     @Composable
     private fun Paragraph(children: List<PMMarkdownInline>, reply: Reply, caret: Boolean) {
         val segments = mutableListOf<MutableList<PMMarkdownInline>>(mutableListOf())
         val images = mutableListOf<PMMarkdownInline.Picture>()
         for (node in children) {
-            if (node is PMMarkdownInline.Picture) {
+            if (node is PMMarkdownInline.Picture && !PMContentAddress.pictureShown(node.src, reply.images)) {
+                segments.last() += PMMarkdownInline.Text(node.alt)
+            } else if (node is PMMarkdownInline.Picture) {
                 images += node
                 segments += mutableListOf<PMMarkdownInline>()
             } else {
@@ -431,6 +451,15 @@ object MarkdownStates : PMStates {
 
     private const val streamingProse = "The retry now carries the original idempotency key, so the receiver"
 
+    // The pictures name a host the fixtures never fetch: `images` refuses them, and the app's
+    // loader is unprovided in a fixture, so no state makes a request.
+    private const val pictured = "The schedule doubles the wait after each attempt:\n\n" +
+        "![Five attempts, each wait twice the one before](https://pictures.example.org/retries.png)"
+
+    private const val unheld = "A [script](javascript:alert(document.cookie)), a [page](data:text/html,hi), a " +
+        "[host](//tracker.example.net/a) and a [name](tracker.example.net/a) are their labels.\n\n" +
+        "![A picture from another host](//tracker.example.net/p.png)"
+
     override val entries: List<PMStateEntry>
         get() = listOf(
             PMStateEntry("prose — emphasis, inline code and a link", expect = mapOf("size" to "md", "contains" to "Text")) {
@@ -472,6 +501,12 @@ object MarkdownStates : PMStates {
             },
             PMStateEntry("streaming prose — the caret in the paragraph", expect = mapOf("state" to "streaming")) {
                 PMMarkdown(children = streamingProse, streaming = true)
+            },
+            PMStateEntry("pictures refused — each picture is its alternative text", expect = mapOf("size" to "md")) {
+                PMMarkdown(children = pictured, images = PMMarkdownImages.Refused)
+            },
+            PMStateEntry("addresses content may not hold — each link its label, each picture its text", expect = mapOf("size" to "md")) {
+                PMMarkdown(children = unheld)
             },
             PMStateEntry("pending — Skeleton's bar until the first word", expect = mapOf("state" to "streaming", "pending" to "true")) {
                 PMMarkdown(children = "", streaming = true)

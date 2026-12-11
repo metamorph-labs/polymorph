@@ -1,5 +1,18 @@
 # Theming
 
+<!-- Sections of this page, kept by `pnpm docs:index` from its headings.
+- The three nouns
+- The system document: The eight axes; The font slots; Scale amendments (`overrides`)
+- The palette document: Pins
+- The colour engine: Ramps; Roles; Neutrals, status hues and the ink budget; The contrast law
+- Light and dark
+- Runtime: Emission; Installing; Switching; Offering the mode; Reading the theme as data; More contrast; Before first paint; Nested theme scopes; Contextual scopes, not overrides; Recipes never name a pairing
+- The token document: Platforms and floors; Swift; Kotlin; Dart; Where Swift and Kotlin/Dart differ
+- Bringing your own system and palette
+- The house catalogue: Systems; Palettes; The boot pairing
+- Adding a system or palette
+-->
+
 This page explains how polymorph themes work: what a theme is made of, how its colours and scales
 are derived and checked, how it reaches the page, and how to bring your own. Read
 [concepts.md](concepts.md) first for the wider decision system. Motion is one of the axes below and
@@ -180,7 +193,7 @@ convention it belongs to.
 ### The font slots
 
 `fonts.body`, `fonts.display` and `fonts.mono` are required, and `fonts.heading` is optional. Each
-takes `{ family, fallback?, style? }`:
+takes `{ family, fallback?, style?, metrics? }`:
 
 - `family` — a Fontsource family name. `fontPackage()` maps `"Inter Variable"` to
   `@fontsource-variable/inter` and a name without the `Variable` suffix to the static
@@ -189,6 +202,9 @@ takes `{ family, fallback?, style? }`:
   When it is omitted, body, heading and display follow the type personality, and the mono slot
   always falls back to a monospace stack so code does not reflow.
 - `style` — `normal` or `italic`. Only the display slot reads it.
+- `metrics` — `{ unitsPerEm, ascent, descent, lineGap, xWidthAvg }`, the family's metrics in its
+  own units, for a family the catalogue does not measure (below). The names and units are
+  Capsize's, so a row of `@capsizecss/metrics` can be copied as it is.
 
 Each type step draws in one slot, and the step's `--pm-text-<step>-family` token references the
 slot's `--pm-font-<slot>`:
@@ -216,6 +232,42 @@ heading face draws them too. Both still set `font-variant-numeric: var(--pm-font
 token asks for tabular figures (`tnum`, and a slashed zero under `mono`), not for lining figures,
 so a heading face whose default figures are old-style draws old-style figures there, and a face
 without tabular figures draws its proportional ones.
+
+**The fallback faces.** A web font arrives after the first paint, and text is laid out in the
+stack's next font until it does. When the two fonts' widths differ, lines break again when the web
+font swaps in, and everything below them moves. So the sheet writes, for each web font a pairing
+names, a fallback face: an `@font-face` rule that draws a local font (Arial for `sans`, Times New
+Roman for `serif`, Courier New for `mono`) scaled to the web font's mean advance (`size-adjust`)
+and set to its ascent, descent and line gap (`ascent-override`, `descent-override`,
+`line-gap-override`). The stack names it right after the web font, as
+`"Inter Variable", "Inter Variable (Arial)", ui-sans-serif, …`. The metrics are data in
+`packages/theme/src/font-metrics.gen.ts`, which `node scripts/font-metrics.mjs` reads from the
+font files, and `font-metrics.test.ts` holds each row to its file and requires a row for every
+family a house system names. A system's own family gets a face when its slot gives `metrics`, and
+keeps the class's stack alone when it does not. The faces are CSS only: the token document and the
+native sources do not carry them.
+
+A face covers Latin text only, through its `unicode-range`, because its metrics were measured over
+Latin letters. A character the web font lacks, such as Arabic, Hebrew, Greek or Cyrillic, falls
+through to the class's stack after the face. A page that never loads the web font draws its Latin
+text in the face, the scaled local font, in place of the system's font.
+
+What each engine does with a face, measured with the web fonts held back on the house systems:
+
+- Chromium uses the face while the web font loads and honours all four descriptors. Body text
+  moves by at most 3.5% of its width where it moved by up to 9%, code by 0.1%, and the layout
+  shift Chromium reports is zero on every house system but one, whose heading breaks onto a
+  second line at the measured width.
+- WebKit uses the face and honours `size-adjust` only. Body text and code keep their widths as
+  they do in Chromium, and the text sits in its line at Arial's ascent until the web font
+  arrives. A line's height is the type step's, so nothing below it moves.
+- Firefox honours all four descriptors, but loads no fallback face while the web font it stands
+  in for is loading, so it lays text out in the class's stack, as it did before.
+
+The face draws the local font's regular weight at every weight, and a heading at a heavy weight
+is drawn in a synthesized bold, which is narrower than the web font's bold in Chromium and wider
+in WebKit. A heading or a display title still moves by up to 7% of its width in Chromium and up
+to 11% in WebKit, where one house system's display title breaks onto another line.
 
 Applications load webfonts. The library never bundles them. `admitTheme` reports the packages a
 pairing needs. The build-time plugin and a CLI theme install import them from the theme module. In

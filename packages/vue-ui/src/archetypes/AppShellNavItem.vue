@@ -8,7 +8,14 @@
  */
 import { computed, inject } from 'vue'
 
-import { Icon, appNavigation, initialsOf, useListening, type IconRole } from '@polymorph/vue'
+import {
+  Icon,
+  appNavigation,
+  clickNavigatesHere,
+  initialsOf,
+  useListening,
+  type IconRole,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/app-shell.module.css'
 import Tooltip from '../overlays/Tooltip.vue'
 
@@ -45,12 +52,7 @@ const initials = computed(() => initialsOf(props.label))
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
-      !event.defaultPrevented &&
-      event.button === 0 &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey,
+      clickNavigatesHere(event),
 )
 const route = computed(() => (event: MouseEvent): void => {
   if (props.href === undefined || !navigatesHere.value(event)) return

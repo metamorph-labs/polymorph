@@ -1,5 +1,27 @@
 # Using polymorph from another repository
 
+<!-- Sections of this page, kept by `pnpm docs:index` from its headings.
+- One command: A starter app
+- Installing: 1. Registry access; 2. Dependencies; 3. Bundler and styles; 4. A theme; 5. Compose; 6. The red rules; 7. A component from another library
+- Bringing your own icons: With the Vite plugin; With no Vite plugin; On a page with no build
+- The icons a page ships
+- Right-to-left
+- Routing
+- A site a server renders: An Astro site
+- A Next.js app
+- A Vue app
+- A Svelte app
+- A Solid app
+- An Angular app
+- A page with no build: From a CDN; The page; Rendering in the client; Prerendering; Events and listeners; What is set from script only; Forms; Content the page changes; The rules and the tools
+- An iOS app
+- An Android app
+- Dart tokens
+- Developing polymorph and a product together
+- Vendoring
+- Testing your screens: In Vitest's browser mode; Layout faults; Lost focus; Under jsdom
+-->
+
 How an app in another repository uses polymorph, for each web framework and native platform.
 
 | You build | Read | What the app gets |
@@ -51,11 +73,13 @@ cd my-app && npm run dev
 ```
 
 The command is always the scoped `@metamorph-labs/polymorph`: the unscoped `polymorph` on npm is
-another package. From a checkout of this repository, the checkout's bin writes the same app, wired
-to that checkout ([tooling.md](tooling.md#init)):
+another package. Working in a checkout of this repository, its bin writes the same app. The app's
+`.mcp.json` then runs that checkout's MCP server, and the app installs the released packages from
+GitHub Packages, with a token, unless `--registry npmjs` names npmjs.com
+([tooling.md](tooling.md#init)):
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-app
+node ../polymorph/packages/cli/bin/polymorph.js init my-app   # from a checkout
 ```
 
 `--framework vue`, `svelte`, `solid` or `angular` writes the app in that framework; the default is
@@ -181,8 +205,9 @@ GitHub Packages requires the scope to be the owning org, so the registry names d
 install the packages under their `@polymorph/*` names with an npm alias, so every import
 stays the same.
 
-From npmjs.com, which holds every release from 1.0.16, the aliases install with no
-configuration and no token. To install from GitHub Packages instead, point the scope at it in
+From npmjs.com the aliases install with no configuration and no token. A release is uploaded to
+npmjs.com before its tag is pushed, and 1.0.16 is the first it holds, so every tagged release from
+1.0.16 on is there. To install from GitHub Packages instead, point the scope at it in
 your repository's `.npmrc`:
 
 ```ini
@@ -207,6 +232,8 @@ your repository's `.npmrc`:
   "@polymorph/engine":   "npm:@metamorph-labs/polymorph-engine@^<version>",
   "@polymorph/react":    "npm:@metamorph-labs/polymorph-react@^<version>",
   "@polymorph/react-ui": "npm:@metamorph-labs/polymorph-react-ui@^<version>",
+  "@fontsource-variable/geist": "^5.3.0",
+  "@fontsource-variable/geist-mono": "^5.3.0",
   "react": "^19.0.0",
   "react-dom": "^19.0.0"
 },
@@ -214,6 +241,11 @@ your repository's `.npmrc`:
   "@polymorph/rules":    "npm:@metamorph-labs/polymorph-rules@^<version>"
 }
 ```
+
+The two font packages are the fonts of `plain`, the system `polymorph init` starts from. The theme
+module [A theme](#4-a-theme) loads imports the font packages of every system it compiles, so an
+app that lacks one fails its first build on an import it cannot resolve. Another system names its
+own: `polymorph theme validate` lists them, and the registry's `packages` ranges each one.
 
 `<version>` is the release's version. Every package carries it and the release tag is
 `v<version>`, so the four lines name one number. `polymorph init` writes it for you from the
@@ -366,7 +398,10 @@ What the plugin does:
   pre-paint script inlined at the top of `<head>`, built with each listed system's `defaultMode`
   (`prepaintScript`). A first visit therefore renders with the default theme in the system's
   default mode from the first paint (dark for a system whose `defaultMode` is `dark`, the
-  device's mode for `system`), and a returning visit renders with its stored choice.
+  device's mode for `system`), and a returning visit renders with its stored choice. A page
+  served under a Content Security Policy allows that script by a nonce (Vite's `html.cspNonce`)
+  or by its hash (`prepaintHash`), and the build's stylesheets as files
+  ([content-security-policy.md](content-security-policy.md)).
 
 | Option | Default | Meaning |
 | --- | --- | --- |
@@ -447,7 +482,10 @@ cannot know, alongside compiled ones if you have both. On this path, inline the 
 in `<head>` yourself, so the theme and light/dark mode resolve before first paint:
 `prepaintScript({ modes, system })` from `@polymorph/engine/runtime`, with each system's
 `defaultMode` you know before any script runs, or `PREPAINT_SCRIPT`, which follows the device for
-a reader who stored no mode. Pass the same modes to `hydrateTheme` as `installed.modes`.
+a reader who stored no mode. Pass the same modes to `hydrateTheme` as `installed.modes`. Under a
+Content Security Policy, `installThemeCSS` writes a nonce on its `<style>`, the one it is given or
+that of `<meta property="csp-nonce">`, and `prepaintScriptHash` gives the inline script's hash
+([content-security-policy.md](content-security-policy.md)).
 [theming.md](theming.md) explains systems, palettes, modes and the laws.
 
 **Values the theme does not derive.** Every `--pm-*` value comes from the system and palette
@@ -508,7 +546,7 @@ import { Button, Stack, PageHeader } from '@polymorph/react-ui'
 | `@polymorph/react/motion` | the React presence components and the motion bindings members are written with — for member internals, not application code ([motion.md](motion.md)) |
 | `@polymorph/react/screen` | the run-time renderer: `ScreenView`, which draws a screen a model writes, or its answer as text while it streams, with the members you pass (`import * as members from '@polymorph/react-ui'`). Off the root, so an application that draws no such screen does not ship it ([run-time-screens.md](run-time-screens.md)) |
 | `@polymorph/screen/card`, `@polymorph/screen/check`, `@polymorph/screen/partial` | the run-time card a model's system prompt holds, `checkScreen` for its answer, and `parsePartial` for the answer while it streams, with no framework in them; install `@polymorph/screen` to import them ([run-time-screens.md](run-time-screens.md#reference)) |
-| `@polymorph/engine/vite` | `polymorphTheme`, the Vite plugin that compiles themes at build time, and a brand's icon declaration with `icons` (`vite` is an optional peer, `>=6`) |
+| `@polymorph/engine/vite` | `polymorphTheme`, the Vite plugin that compiles themes at build time, and a brand's icon declaration with `icons`, and keeps in a page's glyph table the roles its code names ([The icons a page ships](#the-icons-a-page-ships)) (`vite` is an optional peer, `>=6`) |
 | `@polymorph/engine/vite-env` | types only: `virtual:polymorph/theme` (`catalogue`, `defaultSystem`, `ensurePairing`) and `virtual:polymorph/icons`, referenced once from a `.d.ts` |
 | `@polymorph/engine/icons` | `compileIcons`, the compiler the Vite plugin and `polymorph icons` run on a brand's icon declaration, for a build of another kind. No DOM, so it runs in Node |
 | `@polymorph/engine/testing` | `installTestTheme`, `fixedWidthHost` — a real theme under a component test; `measureLayout` — the layout faults of the page a test rendered ([Testing your screens](#testing-your-screens)); `resetIcons` — empties the brand icon set a test registered |
@@ -615,11 +653,11 @@ tells the rule that members are imported from `@polymorph/react-ui`, which is tr
 repository that installs the packages and not of one that vendors them.
 [rules.md](rules.md#what-the-rules-fix) says what each fix rewrites and what it leaves.
 
-To run the rules without a lint config, or before you write one, run `polymorph check` from a
-checkout of this repository, in your app's root:
+To run the rules without a lint config, or before you write one, run `polymorph check` from the
+published tools, in your app's root:
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js check src
+npx -y @metamorph-labs/polymorph@latest check src
 ```
 
 It reads every `.ts`, `.tsx`, `.vue`, `.svelte`, `.html` and `.css` file below the directory as
@@ -764,6 +802,53 @@ same step, so no element draws before the set is held. A page that keeps its own
 `polymorph.js` and loads the module after it still draws the brand's icons, because an element
 draws again when the set arrives; until it arrives, an icon of the brand's own draws nothing, and
 the console says its name is not a role.
+
+## The icons a page ships
+
+A foundation holds a drawing for every house icon role, and a member looks a role up by its
+name, so a bundler alone cannot tell which drawings a page draws. `polymorphTheme` can, in an
+application's build with Vite and the React, Vue, Svelte or Solid packages. It reads each module
+that stays in the build for the roles it names as strings (`<Icon name="delete" />`,
+`icon: 'search'`, a JSON document of navigation entries), keeps those drawings in the page's
+script, and writes the others into a chunk of their own. A page that draws a Button and a Dialog
+then ships the few drawings its members name in place of all of them, about 5 kB less after
+compression.
+
+The reading errs towards keeping a drawing. A role is named wherever its name is a whole string
+in a module of the application or of a member, and wherever a part of it up to a hyphen is
+(`` `sort-${order}` `` keeps `sort-asc` and `sort-desc`). Modules of the frameworks' runtimes are
+not read.
+
+A role no module names is one that arrives as data while the page runs: a server sends
+`"delivery"` and the page draws it. The first such role fetches the chunk, once, and the icon
+draws when it arrives, a moment after the rest of the page. A fetch that fails (the device is
+offline, or a release replaced the chunk a page left open names) is tried again after two
+seconds and after four more, and then no more. The page reports no error, and every role its
+code names is in the script and draws. An application whose icons mostly arrive as data keeps
+every drawing in the script:
+
+```ts
+polymorphTheme({ systems: […], palettes: […], houseIcons: 'all' })
+```
+
+A server's build and the dev server always hold every drawing, so a page rendered on a server
+has every glyph in its markup, and a hydration keeps it. In React, Vue and Solid, a glyph whose
+drawing the browser has yet to fetch leaves the server's drawing in the `<svg>` as it hydrates,
+reports no mismatch, and draws its own in its place when the fetch arrives. Where the fetch
+fails, the server's drawing stays. A Svelte application mounts its root in place of hydrating
+it ([A Svelte app](#a-svelte-app)), so such a glyph draws after its fetch there, as on any page
+no server rendered.
+
+A build keeps every drawing where it bundles the custom elements, whose pages name roles in
+markup that no module holds, and where it bundles the run-time screen (`@polymorph/screen`,
+which `ScreenView` draws with), whose screens name their icons in data a model writes. An
+Angular application and a Next.js application are built without the plugin, and ship every
+drawing.
+
+A build that writes source maps maps the glyph table's module to no source, since the build
+writes it. Every other position in the chunk maps as it did. The roles of every entry and
+every chunk of one build are read together, so a build with several pages keeps in the one
+table the roles any of them names.
 
 ## Right-to-left
 
@@ -997,7 +1082,7 @@ component may pass to a member, and one line of config for webpack.
 build, so `polymorph add` compiles the pairing into the repository:
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js add theme:plain
+npx -y @metamorph-labs/polymorph@latest add theme:plain
 ```
 
 It writes the compiled sheet, the base layer, a theme module and the pre-paint script built for
@@ -1186,7 +1271,7 @@ lacks. [frameworks.md](frameworks.md) has the React-to-Vue mapping: a prop keeps
 is the event `@foo`, a node-typed prop is the slot `#foo`, and `children` is the default slot.
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-app --framework vue
+npx -y @metamorph-labs/polymorph@latest init my-app --framework vue
 ```
 
 `init --framework vue` writes the app above in Vue: `vue`, `@polymorph/engine`, `@polymorph/vue`
@@ -1258,7 +1343,7 @@ type: a callback is the prop `onFoo`, a node-typed prop is the snippet `foo`, an
 content between a member's tags ([frameworks.md](frameworks.md#from-react-to-svelte)).
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-app --framework svelte
+npx -y @metamorph-labs/polymorph@latest init my-app --framework svelte
 ```
 
 `init --framework svelte` writes the app above in Svelte: `svelte`, `@polymorph/engine`,
@@ -1315,7 +1400,7 @@ name and type, a node-typed prop takes a `JSX.Element`, and a component reads it
 `props.foo` without destructuring them ([frameworks.md](frameworks.md#from-react-to-solid)).
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-app --framework solid
+npx -y @metamorph-labs/polymorph@latest init my-app --framework solid
 ```
 
 `init --framework solid` writes the app above in Solid: `solid-js`, `@polymorph/engine`,
@@ -1376,7 +1461,7 @@ member is listed in the component's `imports` and written by its selector (`<pm-
 ([frameworks.md](frameworks.md#from-react-to-angular)).
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-app --framework angular
+npx -y @metamorph-labs/polymorph@latest init my-app --framework angular
 ```
 
 `init --framework angular` writes the app above in Angular. Its dependencies are `@angular/core`,
@@ -1456,15 +1541,15 @@ elements need Chrome 125, Safari 17.4 or Firefox 126, because each element is ma
 state (`:state()`).
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js init my-site --framework elements
+npx -y @metamorph-labs/polymorph@latest init my-site --framework elements
 ```
 
 `init --framework elements` copies the files the page loads into `public/polymorph/` (`--dir`
 names another static directory), compiles the theme sheet, and writes an example page and
 `polymorph.json` ([frameworks.md](frameworks.md#a-page-with-no-build-polymorph-init---framework-elements)).
-The files are a build output of this repository, which `pnpm build:packages` writes into
-`dist/cdn/` of `@polymorph/elements-ui`. No public URL serves them, because the packages are
-published to a restricted registry, so `init` copies them and `polymorph update` copies them again.
+The files are `dist/cdn/` of the published elements vocabulary,
+`@metamorph-labs/polymorph-elements-ui`, which `pnpm build:packages` writes. `init` copies them,
+so the page serves them itself, and `polymorph update` copies them again.
 
 A page has no `package.json`, so nothing installs the tools beside it. The MCP server its
 `.mcp.json` names downloads them with `npx` the first time a client starts it, which can take
@@ -1474,6 +1559,41 @@ longer than the client waits. Run the tools once before then, and `npx` keeps th
 npx -y @metamorph-labs/polymorph@^<version> --help
 ```
 
+### From a CDN
+
+jsDelivr and unpkg serve `dist/cdn/` of each release on npmjs.com, so a page can load the
+elements with no download and no `init`:
+
+```html
+<html lang="en" data-system="plain" data-palette="neutral">
+  <head>
+    <script src="https://cdn.jsdelivr.net/npm/@metamorph-labs/polymorph-elements-ui@<version>/dist/cdn/prepaint.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@metamorph-labs/polymorph-elements-ui@<version>/dist/cdn/polymorph.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@metamorph-labs/polymorph-elements-ui@<version>/dist/cdn/themes/plain.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist@5.3.0/index.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/geist-mono@5.3.0/index.css" />
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@metamorph-labs/polymorph-elements-ui@<version>/dist/cdn/polymorph.js"></script>
+  </head>
+```
+
+- **Pin the exact version.** `<version>` is one release, such as the one
+  `npm view @metamorph-labs/polymorph-elements-ui version` prints. A range (`@1`) or no version
+  at all lets the CDN hand the page a new release its author has not tried, and changes the bytes
+  an integrity hash was computed from.
+- **unpkg serves the same paths** at
+  `https://unpkg.com/@metamorph-labs/polymorph-elements-ui@<version>/dist/cdn/`.
+- **`themes/<system>.css` is a house system with its default palette,** which
+  `<html data-system data-palette>` names. Another pairing, or a theme of the page's own, needs
+  the sheet `init` compiles (`theme.css`). The fonts the system names load from jsDelivr too, at
+  the versions the registry ranges them.
+- **Subresource integrity covers one file.** An `integrity` attribute, with
+  `crossorigin="anonymous"`, makes the browser refuse a file whose bytes differ from the hash.
+  `polymorph.js` imports each member's chunk by a relative address when the member first renders,
+  and an import carries no integrity, so those chunks are held only by the pinned version. A page
+  that wants every file checked loads `polymorph-all.js` in its place, which holds every member in
+  one file under one hash. A hash is `sha384-` and the output of
+  `curl -s <address> | openssl dgst -sha384 -binary | openssl base64 -A`.
+
 ### The page
 
 ```html
@@ -1481,7 +1601,7 @@ npx -y @metamorph-labs/polymorph@^<version> --help
 <html lang="en" data-system="plain" data-palette="neutral">
   <head>
     <script data-polymorph="prepaint">/* the prepaint script, inline */</script>
-    <link rel="stylesheet" href="polymorph/polymorph.css" />
+    <link rel="stylesheet" href="polymorph/polymorph-base.css" />
     <link rel="stylesheet" href="polymorph/theme.css" />
     <script type="module" src="polymorph/polymorph.js"></script>
   </head>
@@ -1494,9 +1614,15 @@ npx -y @metamorph-labs/polymorph@^<version> --help
 </html>
 ```
 
-- **The stylesheets are linked by the page,** before the elements are defined. `polymorph.css`
-  holds the base layer, every recipe and the elements' own rules; `theme.css` holds the pairing.
-  A stylesheet a script inserted would arrive after the first paint.
+- **The stylesheets are linked by the page,** before the elements are defined.
+  `polymorph-base.css` holds the base layer and the elements' own rules; `theme.css` holds the
+  pairing. A member's recipe is a stylesheet beside its chunk, which the chunk loads and waits for
+  before its elements render, so a page fetches the recipes of the members it draws and no member
+  paints unstyled. A page that links `polymorph.css` in place of `polymorph-base.css` has every
+  recipe in one file, and its chunks fetch no stylesheet. A page that loads `polymorph-all.js`, or
+  that is served under a policy that refuses a stylesheet a script adds, links `polymorph.css`. A
+  chunk fetches no stylesheet the page already links, as a prerendered page links its members'
+  ([Prerendering](#prerendering)), and waits for one that has not loaded.
 - **The prepaint script runs first in `<head>`,** inline or as `<script src="polymorph/prepaint.js">`,
   so a stored mode, system or palette applies before the first paint. `<html data-system
   data-palette>` names the pairing the page wears. The script is built with each house system's
@@ -1506,7 +1632,9 @@ npx -y @metamorph-labs/polymorph@^<version> --help
   `terminal`, System on a page wearing a system that follows the device, and the reader's choice
   once they have made one. While the preference is System, the page follows the device's mode
   when it changes. A system the house catalogue does not hold follows the device in the script
-  and in the switch.
+  and in the switch. Under a Content Security Policy that allows no inline script, the page loads
+  `prepaint.js` or lists the inline script's hash
+  ([content-security-policy.md](content-security-policy.md#a-page-with-no-build)).
 - **`polymorph.js` is a module script.** It defines every `poly-*` tag at once and loads each
   member's code, a chunk of its own, the first time one of its elements renders, so a page loads
   the members it uses. `polymorph-all.js` loads every member in one file. A module script does not
@@ -1538,8 +1666,8 @@ npx -y @metamorph-labs/polymorph@^<version> --help
 - **A system names web fonts.** The page links their stylesheets itself; without them it uses the
   fallback fonts.
 
-An app with a build installs `@polymorph/elements` and `@polymorph/elements-ui` from GitHub
-Packages under the aliases in [Registry access](#1-registry-access) and imports the elements:
+An app with a build installs `@polymorph/elements` and `@polymorph/elements-ui` under the aliases
+in [Registry access](#1-registry-access) and imports the elements:
 
 ```js
 import '@polymorph/elements-ui/controls/Button' // defines <poly-button>, with what Button composes
@@ -1559,8 +1687,8 @@ An element renders its member in the browser, once its tag is defined and its me
 loaded. The page's markup is what the server sends. Until an element renders, the page shows the
 content it wrote between the tags as plain HTML, and an element with attributes only
 (`<poly-button label="Save">`) shows nothing. A page that must read at its final layout before
-then is prerendered ([Prerendering](#prerendering)). `polymorph.css` holds
-rules for an element that has not rendered, defined or not: the content of a closed overlay stays
+then is prerendered ([Prerendering](#prerendering)). `polymorph-base.css`
+and `polymorph.css` hold rules for an element that has not rendered, defined or not: the content of a closed overlay stays
 hidden, and a table's or a list's parts lay out as the elements they render. Nothing else is
 hidden, so the text stays readable if the script fails. An element and the elements inside it wait
 for each other's code, so the outer one renders first and holds the inner ones; one slow chunk
@@ -1593,13 +1721,14 @@ const html = await prerender(page, { report: (entry) => log(entry) })
 It renders each element's Solid member on the server, reading the element's attributes, JSON and
 slotted children as the element reads them, with the members inside it rendered in its slots. The
 element keeps its attributes and gains `data-poly-prerendered`; its children become the member's
-rendering, and the children the page wrote move into its `data-poly-authored` attribute. An
+rendering, after a `<!--poly-rendering-->` comment that marks them as one, and the children the
+page wrote move into its `data-poly-authored` attribute. An
 attribute the member takes off the element (`id`, `title`, an `aria-*` prop) is kept as
 `data-poly-held-<name>`. The rest of the page is written back as it was, and prerendering a
 prerendered page writes the same page.
 
-In the browser, `polymorph.css` draws a prerendered element as it draws one that has rendered. When
-the element renders, its member renders from the children the attribute holds and replaces the
+In the browser, the page's stylesheets draw a prerendered element as they draw one that has
+rendered. When the element renders, its member renders from the children the attribute holds and replaces the
 server's rendering in the same task, so no frame paints between the two. The static-page check
 measures every member's box and styles before `polymorph.js` runs and after, on each engine, and
 finds them the same ([verification.md](verification.md#the-static-page-check)).
@@ -1607,22 +1736,60 @@ finds them the same ([verification.md](verification.md#the-static-page-check)).
 - **What is left as written.** A closed overlay (Dialog, Drawer, Popover, HoverCard) at the page's
   top level, a structural part outside its container, and `<poly-screen>`, which draws a document a
   model writes, render as they do on any page. Each is reported with the reason.
+- **The stylesheets.** A page that links `polymorph.css` has every recipe, and gets no link. A
+  page whose `<head>` links `polymorph-base.css` gets, after that link, a
+  `<link rel="stylesheet" data-polymorph="sheet">` for each stylesheet its prerendered members
+  need, each member's after those of the members it renders, at an address beside the base link's
+  (`polymorph/chunks/Button-<hash>.css`), so the members paint with their recipes before
+  `polymorph.js` runs. A second run takes out the links it wrote and writes the ones the page needs
+  now. A chunk fetches none of them again. A member the server leaves as written, a closed overlay
+  among them, loads its stylesheet with its chunk, as on any page. The links are in the page's HTML,
+  so a policy that refuses a stylesheet a script adds does not refuse them.
+- **A fragment's stylesheets.** A fragment has no `<head>` and gets no link. Its report holds one
+  entry `{ kind: 'sheets', sheets }`, the paths of its members' stylesheets in the directory of the
+  no-build files, in the order they apply, which the page that holds the fragment links after
+  `polymorph-base.css` (the CLI prints them as a line). `sheets.json` in the same directory names
+  each tag's stylesheets, for a server that links them itself.
 - **What it reports.** One line for each element left as written, a fault for a tag no element
   defines and for an attribute its prop cannot read, which exit 1 and leave the element as written,
-  and a warning for each member's own warning. It warns when the page's `<head>` lacks
-  `polymorph.css`, a theme sheet or a prepaint script that runs before the first paint. It inlines
-  no stylesheet.
+  and a warning for each member's own warning. It warns when the page's `<head>` links neither
+  `polymorph-base.css` nor `polymorph.css`, or lacks a theme sheet or a prepaint script that runs
+  before the first paint. It inlines no stylesheet.
 - **Elements inside another.** An element in another element's slot renders inside it with no tag
   of its own, so the recipes' rules that relate a member to the one inside it apply before the
   script runs. The tag returns when the element around it renders, so a script that looks one up by
   its tag or its `id` runs after that, or listens on the document. An element inside another keeps
   its tag, marked `data-poly-prerendered`, when its own `hidden`, `class`, `style`, `dir` or `lang`
   decides how it draws.
+- **Ids.** The ids the members generate (a field's, and the label's `for` that names it) start with
+  `poly-` and a hash of what the page wrote, so two different fragments prerendered apart and placed
+  in one page do not share an id, and a page prerendered again keeps its ids. A server that places
+  the same fragment more than once in a page passes each an `idPrefix` of its own
+  (`prerender(fragment, { idPrefix: 'order-7-' })`): a letter, then letters, digits, `-` and `_`.
+  Once an element renders, its member's ids are the browser's.
+- **What a reader does before the script runs.** When the element renders, its member's rendering
+  takes what the reader did to the server's: the text in a text field or a text area, a checkbox
+  or a radio checked or cleared, the options chosen in a `<select>`, the element that has the focus,
+  and the selection in a text field. Each control is matched by its `name` (a checkbox's or a
+  radio's with its `value`) when one control alone in the member's rendering has it, and otherwise
+  by its place among the rendering's controls, and only to a control of the same kind. A field takes
+  its text through an `input` event, and a `change` event when the reader has left it; a checkbox or
+  a radio is clicked; a select takes `input` and `change`. The member reads them as a person's
+  input, so it reports the change (`poly-change`), and a value the page set on the element follows
+  it. A file chosen in a file input, a hidden input, an IME composition in progress and the scroll
+  position are not carried. A Checkbox, a Select or a Switch draws no native control, so a reader
+  changes nothing in one before the script runs.
 - **What a server cannot know.** A property set from script, a listener added by a script (as
-  against `listens`), a value a reader types before the script runs, and what a member measures in
-  the browser (the line under a selected tab, a chart's size) apply when the member renders.
-- **A snapshot.** `restore()` puts the server's markup back, so a Turbo or htmx snapshot of a
-  prerendered page is the prerendered page.
+  against `listens`), and what a member measures in the browser (the line under a selected tab, a
+  chart's size) apply when the member renders.
+- **A snapshot or a morph.** `restore()` puts the server's markup back, so a Turbo or htmx snapshot
+  of a prerendered page is the prerendered page. A morph (Turbo's, idiomorph's) that gives an
+  element that has rendered the server's rendering again leaves the `<!--poly-rendering-->`
+  comment first, and the element renders its member again from `data-poly-authored`, as the morph
+  left it. A swap that gives it other children, with no such comment first, is the page's content:
+  the member renders from it. A morph that does not leave the comment first is not told apart from
+  a change to the member's own nodes; a page whose morphs do that replaces the element whole
+  (`hx-swap="outerHTML"`) or keeps it out of the morph (`data-turbo-permanent`).
 
 ### Events and listeners
 
@@ -2032,7 +2199,7 @@ A release brings one copy of the types, so the mapping is not needed once the li
 `polymorph add` copies members into your repository and sets up the rules for them:
 
 ```sh
-node ../polymorph/packages/cli/bin/polymorph.js add button dialog theme:pastel
+npx -y @metamorph-labs/polymorph@latest add button dialog theme:pastel
 ```
 
 It writes the members' source under `src/polymorph/` (`--dir` to change), a shared
@@ -2077,7 +2244,7 @@ theme in the browser and any bundler can serve the result. Under `<dir>/themes/`
 | `theme.css` | every installed system with its own default palette |
 | `pairings/<system>--<palette>.css` | each other pairing's sheet, with a small loader module `pairings/<system>--<palette>.ts` beside it |
 | `index.ts` | imports the base layer, the fonts and `theme.css`; uses only `@polymorph/engine/runtime`; exports `installThemes()` (the install patches your entry to call it) and `ensurePairing(system, palette)`, which returns a Promise to await before switching to a pairing. Hydration's catalogue carries each system's `defaultMode` |
-| `prepaint.ts` | exports `PREPAINT_SCRIPT`, the pre-paint script built with each installed system's `defaultMode`, which the install also inlines in `index.html` |
+| `prepaint.ts` | exports `PREPAINT_SCRIPT`, the pre-paint script built with each installed system's `defaultMode`, which the install also inlines in `index.html`, and `PREPAINT_HASH`, the hash source a Content Security Policy's `script-src` allows it by ([content-security-policy.md](content-security-policy.md)) |
 
 The sheets are generated. After editing a vendored system or palette, run `polymorph update` to
 recompile them from your copies. An edit that breaks a law fails the update with the law's own

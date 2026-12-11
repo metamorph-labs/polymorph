@@ -188,7 +188,6 @@ enum PMRichTextReader {
   private static let nodeTypes = blockTypes.union(["text", "break", "entity", "listItem"])
   /// The arrays an unknown node's text is found in, in the order they are read.
   private static let childKeys = ["content", "items", "blocks"]
-  private static let schemes: Set<String> = ["http", "https", "mailto", "tel"]
   private static let format = "polymorph-rich-text/"
 
   // MARK: The document (`readDocument`)
@@ -438,28 +437,13 @@ enum PMRichTextReader {
     a.utf16.lexicographicallyPrecedes(b.utf16)
   }
 
-  // MARK: Link targets (`richTextHref`, `cleanHref`)
+  // MARK: Link targets (`richTextHref`)
 
-  /// The target a link may point at, cleaned, or `nil`: control characters
-  /// removed and the ends trimmed, as a browser reads a target; then `http`,
-  /// `https`, `mailto`, `tel`, or a path inside the app (`/x` but not `//x` or
-  /// `/\x`, `#x`, `?x`, `./x`, `../x`). Any other scheme, and any other text,
-  /// is refused.
+  /// The target a link may point at, or `nil`: the engine's rule for an
+  /// address from content (`PMContentAddress`), so a stored document's links
+  /// follow the rule Markdown's and a cited source's do.
   static func href(_ raw: String) -> String? {
-    let kept = raw.unicodeScalars.filter { !("\u{0}"..."\u{1F}").contains($0) && $0 != "\u{7F}" }
-    let cleaned = trimmed(String(String.UnicodeScalarView(kept)))
-    guard !cleaned.isEmpty else { return nil }
-    if let scheme = scheme(cleaned) {
-      return schemes.contains(scheme.lowercased()) ? cleaned : nil
-    }
-    let start = Array(cleaned.unicodeScalars.prefix(3))
-    let at = { (index: Int) -> Unicode.Scalar? in index < start.count ? start[index] : nil }
-    switch at(0) {
-    case "/": return at(1) == "/" || at(1) == "\\" ? nil : cleaned
-    case "#", "?": return cleaned
-    case ".": return at(1) == "/" || (at(1) == "." && at(2) == "/") ? cleaned : nil
-    default: return nil
-    }
+    PMContentAddress.check(raw)
   }
 
   /// The scheme a target starts with, as RFC 3986 spells one (`[a-z][a-z0-9+.-]*:`

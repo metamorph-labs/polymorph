@@ -9,7 +9,11 @@
   ],
   "root": {
     "component": "ListPage",
-    "props": { "title": "Results", "emptyState": { "$object": { "title": "No results" } } },
+    "props": {
+      "title": "Results",
+      "body": "bare",
+      "emptyState": { "$object": { "title": "No results" } }
+    },
     "children": [
       { "$": "results" },
       { "component": "Card", "props": { "media": { "$": "preview" } }, "children": ["Preview"] }

@@ -194,7 +194,7 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
   },
   {
     file: 'packages/solid-ui/packaging.test.ts',
-    packages: ['@polymorph/solid-ui', '@polymorph/solid'],
+    packages: ['@polymorph/solid-ui', '@polymorph/solid', '@polymorph/recipes'],
     paths: PUBLISH,
     reasons: ['builds the Solid vocabulary and its foundation, and reads the published manifest'],
   },
@@ -319,7 +319,12 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
   },
   {
     file: 'packages/shells/src/shells.test.ts',
-    packages: ['@polymorph/shells', '@polymorph/registry', '@polymorph/elements'],
+    packages: [
+      '@polymorph/shells',
+      '@polymorph/registry',
+      '@polymorph/elements',
+      '@polymorph/engine',
+    ],
     paths: [...REGISTRY_INPUTS, ...LINTERS],
     reasons: [
       'the freshness law: every file `pnpm shells` writes into the vocabularies and the foundations is what it writes now',
@@ -526,7 +531,7 @@ export const HEAVY_LOGIC: readonly HeavyLogicTest[] = [
   },
   {
     file: 'packages/vue-ui/packaging.test.ts',
-    packages: ['@polymorph/vue-ui'],
+    packages: ['@polymorph/vue-ui', '@polymorph/recipes'],
     paths: PUBLISH,
     reasons: ['builds the Vue vocabulary and reads its published manifest'],
   },

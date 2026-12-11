@@ -47,6 +47,7 @@
 }
 
 .tab {
+  composes: selected from '../conventions/forced.module.css';
   font-size: var(--pm-text-md-size);
 }
 

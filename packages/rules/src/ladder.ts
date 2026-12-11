@@ -171,6 +171,15 @@ export const RULE_CLIMB: Record<string, number[]> = {
    */
   [RULE_NAMES.noGhostTokens]: [],
 
+  /*
+   * A recipe's hover outside `@media (hover: hover)`, and a state a recipe
+   * draws in colour alone with no answer for forced colours. Both are how a
+   * member draws its own states, and the answer is in the recipe: the guard,
+   * or the forced-colours convention.
+   */
+  [RULE_NAMES.guardedHover]: [],
+  [RULE_NAMES.forcedColorsStates]: [],
+
   /** The packaging boundary. It applies to code that leaves this repository. */
   'polymorph/vendorable-imports': [],
 }

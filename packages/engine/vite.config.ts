@@ -2,6 +2,8 @@ import { fileURLToPath } from 'node:url'
 
 import { defineConfig } from 'vite'
 
+import { motionRuntimeData } from './motion-runtime-data'
+
 const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
 /**
@@ -46,6 +48,7 @@ const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url))
  * configs, where a `.css` import throws.
  */
 export default defineConfig({
+  plugins: [motionRuntimeData()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,

@@ -8,7 +8,7 @@
  */
 import { onDestroy } from 'svelte'
 
-import { Icon, devWarning, joinSlot, nameTip, watchEffect } from '@polymorph/svelte'
+import { Icon, copyText, joinSlot, nameTip, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/controls/copy-button.module.css'
 
 export interface CopyButtonProps {
@@ -75,14 +75,12 @@ let copies = $state(0)
 let control = $state<HTMLElement | null>(null)
 const copy = $derived(
   () =>
-    void navigator.clipboard.writeText(value).then(
-      () => {
+    void copyText(value, 'CopyButton').then((written) => {
+      if (written) {
         copied = true
         copies += 1
-      },
-      (refusal: unknown) =>
-        devWarning(true, `CopyButton could not write to the clipboard: ${String(refusal)}`),
-    ),
+      }
+    }),
 )
 let release1: (() => void) | undefined
 const effect1 = () => {

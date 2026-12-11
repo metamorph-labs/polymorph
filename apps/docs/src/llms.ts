@@ -76,9 +76,12 @@ export function llmsTxt(registry: Registry, origin = ''): string {
     '## The contract',
     '',
     `- [System card](${origin}${LLMS_PATHS.card}): every member, its props, the token families and the ` +
-      'rules, in one read. Read it before writing code.',
-    `- [Full text](${origin}${LLMS_PATHS.full}): the system card, then the rules page with the exception ` +
-      'ladder.',
+      'rules, in one read, for a React app. Read it before writing code. The card for another ' +
+      `framework or platform is \`${toolsCommand(registry)} card --framework <name>\` (\`vue\`, ` +
+      '`svelte`, `solid`, `angular` or `elements`) or `--platform ios` or `android`, or the MCP ' +
+      'tool `get_system_card` with the same `framework` or `platform`.',
+    `- [Full text](${origin}${LLMS_PATHS.full}): the React system card, then the rules page with the ` +
+      'exception ladder.',
     '',
     '## Commands',
     '',

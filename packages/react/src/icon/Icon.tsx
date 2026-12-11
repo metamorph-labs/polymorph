@@ -1,7 +1,7 @@
-import { memberAttr, type IconRole } from '@polymorph/engine'
+import { iconMirrors, memberAttr, type IconRole } from '@polymorph/engine'
 
 import styles from './icon.module.css'
-import { GlyphSvg } from './map'
+import { GlyphSvg } from './GlyphSvg'
 
 /**
  * The only component that renders icons (`design/components/icon.md`).
@@ -11,6 +11,11 @@ import { GlyphSvg } from './map'
  * position, not by an argument. There are no numeric sizes either. The three
  * token sizes align with the type scale's line boxes, so an inline icon sits on
  * the baseline grid without a wrapper.
+ *
+ * A role that points along the line of reading (`iconMirrors`) carries
+ * `data-mirrors`, and the recipe draws it mirrored where the nearest `dir`
+ * around it says `rtl`. A member names the role for its meaning (`next`, `back`)
+ * and never mirrors an icon itself.
  */
 
 export type IconSize = 'sm' | 'md' | 'lg'
@@ -36,6 +41,7 @@ export function Icon({ name, size = 'md', label }: IconProps) {
       className={styles.icon}
       data-size={size}
       data-icon={name}
+      data-mirrors={iconMirrors(name) ? '' : undefined}
       aria-hidden={meaningful ? undefined : true}
       role={meaningful ? 'img' : undefined}
       aria-label={label}

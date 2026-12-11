@@ -1,13 +1,5 @@
 import { execFileSync, spawnSync, type SpawnSyncReturns } from 'node:child_process'
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { basename, dirname, resolve, sep } from 'node:path'
 
 import {
@@ -34,6 +26,7 @@ import {
   type AgentPlan,
 } from './agents'
 import { freshEslintConfig, freshStylelintConfig } from './apply'
+import { land, placedAll } from './disk'
 import {
   ELEMENTS_STATIC_DIR,
   NoBuildFilesError,
@@ -859,15 +852,18 @@ export function writeInit(
   programs: InitPrograms,
   out: (line: string) => void,
 ): void {
+  // Every path is checked before the first is written, the emitter's too, so
+  // a link in the directory that leads out of it stops the write before it starts.
+  placedAll(
+    dir,
+    plan.steps.map((step) => step.path),
+  )
   for (const step of plan.steps) {
-    const target = resolve(dir, step.path)
-    mkdirSync(dirname(target), { recursive: true })
-
     if (step.kind === 'write') {
-      writeFileSync(target, step.contents)
+      land(dir, step.path, step.contents)
       out(row('wrote', step.path))
     } else if (step.kind === 'copy') {
-      writeFileSync(target, readFileSync(resolve(source, step.from)))
+      land(dir, step.path, readFileSync(resolve(source, step.from)))
       out(row('copied', `${step.path}  (${step.from})`))
     } else {
       try {
@@ -1434,7 +1430,7 @@ function initElements(
   )
   cli.out(
     '  Each element renders once polymorph.js has loaded. For a page that reads before then, ' +
-      'prerender it:',
+      'prerender it; it links the stylesheets of the members it renders after polymorph-base.css:',
   )
   cli.out(
     `  ${commandLine(toolsOf(programs, cli.registry))} prerender ${given}/${staticDir}/index.html --write`,

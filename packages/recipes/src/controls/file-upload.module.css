@@ -194,9 +194,11 @@
 
 /* Invalid is excluded rather than overridden, as in Input. A dashed border that changed colour
    under the pointer would hide the error state. */
-.zone:enabled:hover:not([data-invalid], [data-state='dragover']) {
-  background: var(--pm-bg-surface);
-  border-color: var(--pm-accent-bg);
+@media (hover: hover) {
+  .zone:enabled:hover:not([data-invalid], [data-state='dragover']) {
+    background: var(--pm-bg-surface);
+    border-color: var(--pm-accent-bg);
+  }
 }
 
 /* The row shows the failure. The message under the name says what happened, and the border makes

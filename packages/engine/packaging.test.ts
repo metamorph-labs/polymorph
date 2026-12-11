@@ -165,8 +165,10 @@ describe('the published surface exists', () => {
         resolveBinding: typeof motion.resolveBinding,
         animateTo: typeof motion.animateTo,
         setSystem: typeof runtime.setSystem,
+        prepaintScriptHash: typeof runtime.prepaintScriptHash,
         engineInRuntime: runtime.resolveTheme !== undefined,
         polymorphTheme: typeof vite.polymorphTheme,
+        prepaintHash: typeof vite.prepaintHash,
         installTestTheme: typeof testing.installTestTheme,
         agentRegistrations: typeof testing.agentRegistrations,
         measureLayout: typeof testing.measureLayout,
@@ -223,10 +225,13 @@ describe('the published surface exists', () => {
       resolveBinding: 'function',
       animateTo: 'function',
       setSystem: 'function',
+      // The hash source a Content Security Policy lists for the inlined pre-paint script.
+      prepaintScriptHash: 'function',
       // The runtime is the setters without the theme engine, so an application
       // that compiles its themes at build time ships no derivation code.
       engineInRuntime: false,
       polymorphTheme: 'function',
+      prepaintHash: 'function',
       installTestTheme: 'function',
       agentRegistrations: 'function',
       measureLayout: 'function',

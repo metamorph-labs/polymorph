@@ -26,7 +26,16 @@ export async function serveStdio(
   const stdin = streams.stdin ?? process.stdin
   const stdout = streams.stdout ?? process.stdout
 
-  const server = createServer(context)
+  // The line that says the project is on another release reads the project's
+  // install manifest through the CLI, which a server with no project never loads.
+  const release =
+    context.project === undefined
+      ? ''
+      : (await import('@polymorph/cli')).releaseInstruction(
+          context.project,
+          context.registry.version,
+        )
+  const server = createServer(context, { release })
   const transport = new StdioServerTransport(stdin, stdout)
 
   /** The requests the client has sent and the server has not answered, by id. */

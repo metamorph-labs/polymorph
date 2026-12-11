@@ -7,6 +7,7 @@ allowBuilds:
   esbuild: true
   lmdb: false
   msgpackr-extract: false
+  workerd: true
 
 onlyBuiltDependencies:
   - esbuild

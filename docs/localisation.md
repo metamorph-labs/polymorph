@@ -67,6 +67,22 @@ a submenu's side and a Tabs strip turn with the page. A section of a page can se
 and the components inside it follow that. Each foundation exports `useDirection` for an app's
 own code ([consuming.md](consuming.md#right-to-left)).
 
+The arrow keys follow the direction a member is drawn in. ArrowLeft and ArrowRight move to the
+item drawn on that side, so in a right-to-left Tabs strip, radio group, segmented control,
+calendar or date field ArrowLeft moves to the next item and ArrowRight to the previous one.
+ArrowUp, ArrowDown, Home, End and the page keys do not change. A member follows the `dir` around
+it even where its locale is read the other way; a page in a right-to-left language should still
+pass a `locale` in that language, because the locale decides the words and the formats. The
+conformance law runs every key statement of every component a second time in a right-to-left
+document ([conformance.md](conformance.md)).
+
+An icon whose drawing points along the line is mirrored: back, forward, previous and next, send,
+undo and redo, a bulleted list, a quote, an external link, sign-out and the artifact pane. Every
+other icon is drawn as it is, among them a numbered list, a clock-like turn, media controls and
+arrows that point up or down. Icon decides this from the role, so a component names an icon by
+its meaning and never mirrors one itself, and a brand's drawing of one of these roles is mirrored
+too ([icon.md](../design/components/icon.md#direction)).
+
 ## iOS and Android
 
 The SwiftUI and Compose components write no text of their own: every word comes from a prop,

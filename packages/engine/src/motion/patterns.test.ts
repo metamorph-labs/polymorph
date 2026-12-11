@@ -1,6 +1,8 @@
 import { DATA_ATTRS, MOTION_TEMPERAMENTS, type MotionTemperament } from '@polymorph/theme'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
+import motionJson from '../../../../design/motion/motion.json' with { type: 'json' }
+
 import { installTestTheme } from '../testing'
 import { readMotionEnvironment, type MotionEnvironment } from './environment'
 import {
@@ -97,12 +99,12 @@ describe('law 2 — only transform and opacity on interactive transitions', () =
     // The amendment to law 2 (motion.md, interruption laws): the resize variant animates only
     // the wrapper's block size, its content is not faded, and the wrapper clips while it moves.
     // `clip` and not `hidden`, because a box with `overflow: hidden` is a scroll container.
-    expect(Object.keys(MOTION_VALUES.patterns.collapse.modes).sort()).toEqual([
+    expect(Object.keys(motionJson.patterns.collapse.modes).sort()).toEqual([
       'exit',
       'persistent',
       'resize',
     ])
-    expect(MOTION_VALUES.patterns.collapse.modes.resize.overflow).toMatch(/^clip\b/)
+    expect(motionJson.patterns.collapse.modes.resize.overflow).toMatch(/^clip\b/)
     const resizing = ALL_BINDINGS.filter(
       (binding) => (MOTION_VALUES.bindings[binding] as { mode?: string }).mode === 'resize',
     )

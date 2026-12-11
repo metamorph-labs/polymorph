@@ -42,6 +42,11 @@ label="Sources"
 label="Sources"
 [pmOverrides]="overrides()"
 ></pm-source-list>}
+@case (5) {<pm-source-list
+[sources]="e6()"
+label="Sources"
+[pmOverrides]="overrides()"
+></pm-source-list>}
 }`,
 })
 export class SourceListStates {
@@ -108,6 +113,24 @@ export class SourceListStates {
   }
 
   protected e5(): SourceListProps['sources'] {
+    return [
+      {
+        title: 'Webhook delivery and retries',
+        href: 'https://docs.example.org/webhooks/retries',
+        domain: 'docs.example.org',
+        snippet:
+          'Deliveries are retried with exponential backoff, up to five attempts, with the original idempotency key on every attempt.',
+      },
+      { title: 'Retry policy', href: 'javascript:alert(1)', domain: 'docs.example.org' },
+      {
+        title: 'Delivery guide',
+        href: 'https://elsewhere.example.net/guide',
+        domain: 'docs.example.org',
+      },
+    ]
+  }
+
+  protected e6(): SourceListProps['sources'] {
     return []
   }
 }
@@ -123,6 +146,9 @@ export const states: ComponentStates = {
     { name: 'titles only — the app knew nothing more' },
     { name: 'one source' },
     { name: 'a source with no address — its title as text' },
+    {
+      name: 'a refused address and a domain that disagrees — a title as text, the host the link opens',
+    },
     { name: 'empty — a reply with no sources says nothing about sources', rendersNothing: true },
   ],
 }

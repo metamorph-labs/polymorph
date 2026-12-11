@@ -14,6 +14,7 @@ import {
   agentPress,
   appNavigation,
   claimSlot,
+  clickNavigatesHere,
   createDerived,
   elementRef,
   scope,
@@ -93,12 +94,7 @@ export default function Breadcrumbs(given: BreadcrumbsProps): JSX.Element {
     const navigatesHere = createDerived(
       () =>
         (event: MouseEvent): boolean =>
-          !event.defaultPrevented &&
-          event.button === 0 &&
-          !event.metaKey &&
-          !event.ctrlKey &&
-          !event.shiftKey &&
-          !event.altKey,
+          clickNavigatesHere(event),
     )
     const route = createDerived(() => (event: MouseEvent, href: string | undefined): void => {
       if (href === undefined || !navigatesHere.value(event)) return

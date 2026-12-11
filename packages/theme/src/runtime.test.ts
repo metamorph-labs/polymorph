@@ -8,6 +8,7 @@
  * nothing, which is worse than failing.
  */
 
+import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
@@ -25,6 +26,7 @@ import {
   installThemeCSS,
   PREPAINT_SCRIPT,
   prepaintScript,
+  prepaintScriptHash,
   readMode,
   SERVER_MODE,
   setDensityDefault,
@@ -55,6 +57,37 @@ const INSTALLED: InstalledCatalogue = {
 const WITH_MODES: InstalledCatalogue = {
   ...INSTALLED,
   modes: { pastel: 'system', terminal: 'dark' },
+}
+
+/**
+ * Storage a reader's browser refuses, each as a function that installs it for one test. A
+ * browser that blocks storage throws when the page names `localStorage` (Chrome) or when it
+ * reads from it, and a sandboxed frame can have none.
+ */
+const BLOCKED: Record<string, () => void> = {
+  'throws when named': () => {
+    // Stubbed first, so `vi.unstubAllGlobals` puts back the document's own storage.
+    vi.stubGlobal('localStorage', undefined)
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('The operation is insecure.', 'SecurityError')
+      },
+    })
+  },
+  'throws on a read': () =>
+    vi.stubGlobal('localStorage', {
+      getItem() {
+        throw new DOMException('The operation is insecure.', 'SecurityError')
+      },
+      setItem() {
+        throw new DOMException('The operation is insecure.', 'SecurityError')
+      },
+      removeItem() {
+        throw new DOMException('The operation is insecure.', 'SecurityError')
+      },
+    }),
+  'is not there': () => vi.stubGlobal('localStorage', undefined),
 }
 
 beforeEach(() => {
@@ -290,6 +323,62 @@ describe('appendThemeCSS', () => {
     const base = document.getElementById('pm-themes')
     expect(base?.nextSibling).toBe(document.querySelector('style[data-pm-pairing]'))
     expect(document.head.lastChild).toBe(appStyles)
+  })
+})
+
+describe('a nonce on the sheets', () => {
+  const EAGER = '[data-system="pastel"][data-palette="amethyst"] { --pm-bg-app: #eee; }'
+  const BLOCK = '[data-system="pastel"][data-palette="petrol"] { --pm-bg-app: #fff; }'
+  const eager = () => document.getElementById('pm-themes')
+  const pairing = () => document.querySelector('style[data-pm-pairing]')
+
+  /** The element Vite writes into `<head>` when its `html.cspNonce` is set. */
+  const viteMeta = (nonce: string) => {
+    const meta = document.createElement('meta')
+    meta.setAttribute('property', 'csp-nonce')
+    meta.setAttribute('nonce', nonce)
+    document.head.append(meta)
+  }
+
+  it('writes the nonce it is given on each sheet', () => {
+    installThemeCSS(EAGER, { nonce: 'n0nce' })
+    appendThemeCSS(BLOCK, 'pastel/petrol', { nonce: 'n0nce' })
+
+    expect(eager()?.getAttribute('nonce')).toBe('n0nce')
+    expect(pairing()?.getAttribute('nonce')).toBe('n0nce')
+  })
+
+  it('takes the nonce of the page’s csp-nonce meta when it is given none', () => {
+    viteMeta('fr0m-meta')
+    installThemeCSS(EAGER)
+    appendThemeCSS(BLOCK, 'pastel/petrol')
+
+    expect(eager()?.getAttribute('nonce')).toBe('fr0m-meta')
+    expect(pairing()?.getAttribute('nonce')).toBe('fr0m-meta')
+  })
+
+  it('prefers the nonce it is given to the meta’s', () => {
+    viteMeta('fr0m-meta')
+    installThemeCSS(EAGER, { nonce: 'g1ven' })
+
+    expect(eager()?.getAttribute('nonce')).toBe('g1ven')
+  })
+
+  it('writes no nonce on a page that has none', () => {
+    installThemeCSS(EAGER)
+    appendThemeCSS(BLOCK, 'pastel/petrol')
+
+    expect(eager()?.hasAttribute('nonce')).toBe(false)
+    expect(pairing()?.hasAttribute('nonce')).toBe(false)
+  })
+
+  it('keeps the nonce a sheet was written with when its text is replaced', () => {
+    installThemeCSS(EAGER, { nonce: 'f1rst' })
+    installThemeCSS(BLOCK, { nonce: 's3cond' })
+
+    expect(document.querySelectorAll('#pm-themes')).toHaveLength(1)
+    expect(eager()?.getAttribute('nonce')).toBe('f1rst')
+    expect(eager()?.textContent).toBe(BLOCK)
   })
 })
 
@@ -760,14 +849,20 @@ describe('PREPAINT_SCRIPT', () => {
     expect(PREPAINT_SCRIPT).not.toContain(LEGACY_KEY)
   })
 
-  it('survives storage being unavailable', () => {
-    stubMatchMedia(false)
-    vi.stubGlobal('localStorage', {
-      getItem() {
-        throw new Error('SecurityError')
-      },
-    })
-    expect(() => new Function(PREPAINT_SCRIPT)()).not.toThrow()
+  describe('applies the device’s scheme where storage is blocked', () => {
+    for (const [storage, block] of Object.entries(BLOCKED)) {
+      for (const dark of [false, true]) {
+        it(`storage that ${storage}, on ${dark ? 'a dark' : 'a light'} device`, () => {
+          stubMatchMedia(dark)
+          block()
+          expect(() => new Function(PREPAINT_SCRIPT)()).not.toThrow()
+          expect(html().getAttribute('data-mode')).toBe(dark ? 'dark' : 'light')
+          for (const attr of ['data-system', 'data-palette', 'data-density', 'data-motion']) {
+            expect(html().hasAttribute(attr), attr).toBe(false)
+          }
+        })
+      }
+    }
   })
 
   it('follows the device for a reader who stored no mode, whatever the system', () => {
@@ -884,14 +979,38 @@ describe('prepaintScript', () => {
     expect(() => new Function(script)()).not.toThrow()
   })
 
-  it('survives storage being unavailable', () => {
-    stubMatchMedia(false)
-    vi.stubGlobal('localStorage', {
-      getItem() {
-        throw new Error('SecurityError')
-      },
-    })
-    expect(() => new Function(prepaintScript({ modes: WITH_MODES.modes }))()).not.toThrow()
+  /**
+   * Where storage is blocked nothing is stored, so the script paints what a first visit paints:
+   * the default of the system the markup names, and the device's scheme for a system that
+   * follows it. Hydration then applies the same.
+   */
+  describe('paints the system’s default where storage is blocked, as hydration does', () => {
+    for (const [storage, block] of Object.entries(BLOCKED)) {
+      for (const dark of [false, true]) {
+        const device = dark ? 'a dark device' : 'a light device'
+        it(`storage that ${storage}, on ${device}`, () => {
+          stubMatchMedia(dark)
+          block()
+          // Terminal opens dark, and pastel follows the device.
+          for (const system of ['terminal', 'pastel'] as const) {
+            teardownTheme()
+            for (const attr of ATTRS) html().removeAttribute(attr)
+            html().setAttribute('data-system', system)
+            const painted = system === 'terminal' || dark ? 'dark' : 'light'
+
+            const script = prepaintScript({ modes: WITH_MODES.modes, system })
+            expect(() => new Function(script)(), system).not.toThrow()
+            expect(html().getAttribute('data-mode'), system).toBe(painted)
+
+            hydrateTheme(system, WITH_MODES)
+            expect(readMode(), system).toEqual({
+              preference: system === 'terminal' ? 'dark' : 'system',
+              mode: painted,
+            })
+          }
+        })
+      }
+    }
   })
 })
 
@@ -1060,6 +1179,38 @@ describe('a named storage', () => {
       )
     }
     expect(() => prepaintScript({ storage: 'demo-2' })).not.toThrow()
+  })
+})
+
+describe('prepaintScriptHash', () => {
+  /** The hash source a policy lists for `script`: its UTF-8 bytes' SHA-256, in base64. */
+  const sourceOf = (script: string) =>
+    `'sha256-${createHash('sha256').update(script, 'utf8').digest('base64')}'`
+
+  it('is the hash of the script prepaintScript builds from the same options, byte for byte', () => {
+    const cases = [
+      {},
+      { storage: 'cairn' },
+      { modes: houseModes(), system: 'plain' },
+      { modes: houseModes(), system: 'plain', storage: 'demo-2' },
+      // A name outside ASCII is hashed as its UTF-8 bytes, as a browser hashes the script.
+      { modes: { café: 'dark' as const, 'Ünter <b>': 'light' as const }, system: 'café' },
+    ]
+    for (const options of cases) {
+      expect(prepaintScriptHash(options)).toBe(sourceOf(prepaintScript(options)))
+    }
+    expect(prepaintScriptHash()).toBe(sourceOf(PREPAINT_SCRIPT))
+  })
+
+  it('changes with any byte of the script', () => {
+    const plain = prepaintScriptHash()
+    expect(prepaintScriptHash({ storage: 'cairn' })).not.toBe(plain)
+    expect(prepaintScriptHash({ modes: { terminal: 'dark' } })).not.toBe(plain)
+    expect(prepaintScriptHash({ modes: { pastel: 'system' } })).toBe(plain)
+  })
+
+  it('is a source a policy reads: quoted, the algorithm, and 44 characters of base64', () => {
+    expect(prepaintScriptHash()).toMatch(/^'sha256-[A-Za-z0-9+/]{43}='$/)
   })
 })
 

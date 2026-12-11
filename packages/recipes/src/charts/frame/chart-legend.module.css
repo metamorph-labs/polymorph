@@ -38,6 +38,13 @@
 .swatch {
   flex: none;
 
+  /* The swatch is a sample of its series' colour. Forced colours leave a
+     chart's marks, which are SVG, in their colours, and would paint the swatch,
+     an HTML box, the page's colour, so the swatch opts out: it keeps its colour
+     and a hidden series' hollow ring, as ColorInput's plane does
+     (`conventions/forced.module.css`). */
+  forced-color-adjust: none;
+
   --pm-chart-key: var(--pm-chart-other);
 
   background: var(--pm-chart-key);
@@ -102,4 +109,13 @@
 
 .key[aria-pressed='false'] .label {
   color: var(--pm-text-muted);
+}
+
+/* In forced colours every label is the text's colour, and a line key is too thin
+   to show its hollow ring. A hidden series' label takes `GrayText`, the colour
+   of what is switched off (`conventions/forced.module.css`). */
+@media (forced-colors: active) {
+  .key[aria-pressed='false'] .label {
+    color: GrayText;
+  }
 }

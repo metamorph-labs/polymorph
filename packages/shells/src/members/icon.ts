@@ -1,6 +1,6 @@
 import { ICON_ROLE_META, ICON_ROLES, type IconGroup } from '@polymorph/engine'
 
-import { describeMember, el, fx, identity, lit, when } from '../dsl'
+import { describeMember, el, flag, fx, identity, lit, when } from '../dsl'
 
 /** The role sweep's groups, in the React fixture's order. */
 const GROUP_ORDER: IconGroup[] = ['action', 'navigation', 'status', 'object', 'form']
@@ -28,6 +28,8 @@ export default describeMember({
       glyph: 'name',
       'data-size': 'size',
       'data-icon': 'name',
+      // A role that points along the line of reading is drawn mirrored right to left, by the recipe.
+      'data-mirrors': flag('iconMirrors(name)'),
       'aria-hidden': when('!meaningful', 'true'),
       role: when('meaningful', lit('img')),
       'aria-label': 'label',

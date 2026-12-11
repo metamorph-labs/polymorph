@@ -554,6 +554,10 @@ extension View {
 /// star). The symbol takes the variant, and a brand's drawing is swapped for
 /// its filled drawing.
 ///
+/// In a right-to-left layout a role that points along the line of reading
+/// (`PMIconRole.mirrors`, `design/components/icon.md`) is drawn mirrored, the
+/// brand's drawing of it too, and every other role is drawn as it is.
+///
 /// It is `PMIconView`, not `PMIcon`, because `PMIcon` is the vocabulary member
 /// `Icon`, a view built from `PMIconProps` like every other member.
 public struct PMIconView: View {
@@ -570,6 +574,7 @@ public struct PMIconView: View {
   /// `nil` leaves it to the slot the icon is drawn in (`\.pmIconBesideText`).
   public let scalesWithText: Bool?
   @Environment(\.pmIconBesideText) private var besideText
+  @Environment(\.layoutDirection) private var direction
 
   public init(_ role: PMIconRole, size: PMControlSize = .md, scalesWithText: Bool? = nil) {
     self.role = role
@@ -593,6 +598,11 @@ public struct PMIconView: View {
           .scaledToFit()
       }
     }
+    // The role decides the mirror (`PMIconRole.mirrors`), as on the web: the drawing is drawn
+    // left to right, so no symbol turns by itself, and a mirroring role is mirrored in a
+    // right-to-left layout.
+    .environment(\.layoutDirection, .leftToRight)
+    .scaleEffect(x: direction == .rightToLeft && role.mirrors ? -1 : 1, y: 1)
     .padding(box * PMGeometry.iconClearance)
     .frame(width: box, height: box)
     .accessibilityHidden(true)

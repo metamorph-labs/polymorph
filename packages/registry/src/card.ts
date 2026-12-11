@@ -1,6 +1,6 @@
 import type { Registry } from './build'
 import { CONVENTION_PROPS, optionsCarrier, TIER_ORDER, TIER_TITLE, wrapped } from './card-parts'
-import { DEFAULT_FRAMEWORK, FRAMEWORK_NAMES, shippedParts, type Framework } from './frameworks'
+import { DEFAULT_FRAMEWORK, shippedParts, type Framework } from './frameworks'
 import { DEFAULT_PLATFORM, NO_SUBSTITUTE, PLATFORM_STATUSES, type Platform } from './platforms'
 
 /**
@@ -10,18 +10,25 @@ import { DEFAULT_PLATFORM, NO_SUBSTITUTE, PLATFORM_STATUSES, type Platform } fro
  * The registry is the full catalogue, and the card summarises it. The card
  * differs by what it *leaves out*, and every omission is deliberate:
  *
- *  - **Prop names, not prop types.** "Button takes `variant`, `tone`, `size`"
- *    tells an agent that a button is configured, not styled. The union a
- *    variant accepts is a lookup, and lookups belong to the registry.
- *  - **No file paths.** An agent reads the card to decide *what* to compose.
- *    Where the source lives matters only to the installer.
+ *  - **Prop names and short value lists, not prop types.** `size=sm|md|lg` is
+ *    the choice an agent makes on most members, and a short union of literals
+ *    costs a few characters. A data type, a function's signature and a long
+ *    union are a lookup: `polymorph component <Name>` (`get_component`)
+ *    prints them, and the card's opening says so.
+ *  - **No file paths and no command of this repository.** The same card is
+ *    written into every application (`polymorph agents`) and served by
+ *    `get_system_card`, where neither exists. `card.test.ts` holds it to that.
  *  - **The conventions once.** Every governed control takes the same four ARIA
  *    hooks and `children`. Repeating them on every control would spend a large
  *    share of the budget on one sentence.
+ *  - **No agent contracts.** What an agent on a running page may do with a
+ *    member is the agent bridge's concern, which few first screens have. The
+ *    card says where to read it (`polymorph component <Name> --json`), and the
+ *    agent-bridge skill lists every member's (`agentSegment`).
  *
- * The budget is a law (`card.test.ts`). A card that grew past a context window
- * would fail without any error: the agent would receive less of the system
- * than expected and write code against the part it saw.
+ * The budget is a law (`card.test.ts`, `card-budget.ts`). A card that grew past
+ * a context window would fail without any error: the agent would receive less
+ * of the system than expected and write code against the part it saw.
  */
 
 /**
@@ -196,8 +203,9 @@ const MEMBER_CONTRACT: Record<Framework, string[]> = {
     'props. State surfaces as `data-*` attributes for CSS and tests, never as class',
     'names. Rest state is the *absence* of `data-state`.',
     '',
-    "`'use client'` runs both directions: a component that calls a hook or takes a",
-    'handler must carry the directive, and a purely static one must not.',
+    "In a member's source, a vendored copy included, `'use client'` runs both directions: a",
+    'module that calls a hook or takes a handler must carry the directive, and a purely static',
+    'one must not. An app’s own modules follow React’s rule.',
   ],
   vue: [
     'A member declares no `class` or `style` and inherits no attribute or listener it does',
@@ -230,20 +238,34 @@ const MEMBER_CONTRACT: Record<Framework, string[]> = {
 }
 
 /**
- * Where a member is added. A member is written once, in React, with a
- * description from which `pnpm shells` writes every other framework's.
+ * What an app does when no member fits. A member is added in polymorph's own repository, so the
+ * card, which every app receives, names what an app has: the ladder, an issue for its last rung,
+ * and vendoring, which gives the app a copy of a member's source. A page with no build vendors
+ * nothing (`polymorph init --framework elements` copies its files).
  */
-function addingLines(framework: Framework): string[] {
-  if (framework === 'react') {
-    return [
-      'Adding a member: `pnpm new:member <Name>` scaffolds its files and wires every',
-      'list that has to know; `CONTRIBUTING.md` has the steps.',
-    ]
-  }
+function missingLines(framework: Framework): string[] {
+  const vendor =
+    framework === 'elements'
+      ? ''
+      : ' `polymorph add <name>` vendors a member’s source into the app, which then owns its copy.'
   return wrapped(
-    'Adding a member is done in polymorph: `pnpm new:member <Name>` scaffolds the React ' +
-      `member and its description, from which \`pnpm shells\` writes the ${FRAMEWORK_NAMES[framework]} ` +
-      'one; `CONTRIBUTING.md` has the steps.',
+    'A need no member meets climbs the exception ladder below. Its last rung, a new member, is ' +
+      `polymorph’s to add, asked for in an issue.${vendor}`,
+    80,
+  )
+}
+
+/**
+ * Where an agent reads what the card leaves out: a prop's type, a part's, a data type's fields,
+ * the states fixture. The verb reads React's member by default, so the other cards name their
+ * framework.
+ */
+function lookupLines(framework: Framework): string[] {
+  const flag = framework === DEFAULT_FRAMEWORK ? '' : ` --framework ${framework}`
+  return wrapped(
+    'Each member’s props are named below, with a short union’s values (`size=sm|md|lg`). ' +
+      `\`polymorph component <Name>${flag}\` (MCP \`get_component\`) prints a member’s prop ` +
+      'types, parts and states.',
     80,
   )
 }
@@ -251,12 +273,60 @@ function addingLines(framework: Framework): string[] {
 type CardComponent = Registry['components'][number]
 type CardProp = CardComponent['props'][number]
 
-/** Prop names, `*` marking a required one, without the conventions stated once. */
-function propNames(props: readonly CardProp[]): string[] {
+/**
+ * The most values a prop's list may hold on the card, and the most characters they may take.
+ * A longer union (an HTML attribute's keywords) costs more than an agent reading the card
+ * gains from it, and `polymorph component <Name>` prints it whole.
+ */
+const MAX_VALUES = 8
+const MAX_VALUES_CHARS = 60
+
+/**
+ * A prop's values as the card writes them, `sm|md|lg` or `0–10`, or `null` when its type is not
+ * a short union of literals. An icon role prop is `null` too: the card lists the roles once.
+ * Integers that run without a gap are written as a range.
+ */
+export function valueList(type: string, roles: ReadonlySet<string>): string | null {
+  const parts = type
+    .split(' | ')
+    .map((part) => part.trim())
+    .filter((part) => part !== 'undefined')
+  if (parts.length < 2) return null
+  if (parts.every((part) => /^"[^"]*"$/.test(part))) {
+    const values = parts.map((part) => part.slice(1, -1))
+    if (values.length === roles.size && values.every((value) => roles.has(value))) return null
+    const text = values.join('|')
+    return values.length > MAX_VALUES || text.length > MAX_VALUES_CHARS ? null : text
+  }
+  if (!parts.every((part) => /^-?\d+$/.test(part))) return null
+  const numbers = parts.map(Number).sort((a, b) => a - b)
+  const first = numbers[0] ?? 0
+  const last = numbers[numbers.length - 1] ?? 0
+  const run = numbers.length >= 4 && numbers.every((value, at) => value === first + at)
+  return run ? `${first}–${last}` : numbers.join('|')
+}
+
+/**
+ * Prop names, `*` marking a required one, without the conventions stated once, each short
+ * union of literals with its values: `size=sm|md|lg`. A prop in `bare` is named without them,
+ * because the line states them another way: a member's lawful cells name every variant and
+ * tone it takes.
+ */
+function propNames(
+  props: readonly CardProp[],
+  roles: ReadonlySet<string>,
+  bare: ReadonlySet<string> = new Set(),
+): string[] {
   return props
     .filter((prop) => !CONVENTION_PROPS.has(prop.name))
-    .map((prop) => (prop.optional ? prop.name : `${prop.name}*`))
+    .map((prop) => {
+      const values = bare.has(prop.name) ? null : valueList(prop.type, roles)
+      return `${prop.name}${prop.optional ? '' : '*'}${values === null ? '' : `=${values}`}`
+    })
 }
+
+/** The props a lawful grid names the values of: its rows are variants and its cells tones. */
+const GRID_PROPS: ReadonlySet<string> = new Set(['variant', 'tone'])
 
 /** `Label: a, b*`, or the label alone when it takes nothing the card lists. */
 const labelled = (label: string, names: readonly string[]) =>
@@ -281,12 +351,13 @@ export function agentSegment(component: CardComponent, platform: Platform): stri
 }
 
 /**
- * Said once above the vocabulary on a card that lists an `agent:` segment, so
- * each segment is names alone.
+ * Said once above the vocabulary on a web card when a member there has an agent contract. The
+ * contracts themselves are read where the agent bridge is built: `polymorph component <Name>
+ * --json` gives one member's, and the agent-bridge skill lists every member's segment.
  */
-const AGENT_LEGEND =
-  'An `agent:` segment names what an agent on the page may run (`@polymorph/engine/agent`), ' +
-  'then after `|` what it reads, never a `(secret)` value. A member without one is hidden ' +
+const AGENT_POINTER =
+  'What an agent on a running page may run and read on a member (`@polymorph/engine/agent`) is ' +
+  'the `agent` field of `polymorph component <Name> --json`; a member without one is hidden ' +
   'from agents.'
 
 /**
@@ -300,7 +371,12 @@ const AGENT_LEGEND =
  * platform's card leave the exports out, because they are React's: SwiftUI's
  * and Compose's Toast is a member whose props are the options.
  */
-function componentLine(component: CardComponent, platform: Platform, framework: Framework): string {
+function componentLine(
+  component: CardComponent,
+  platform: Platform,
+  framework: Framework,
+  roles: ReadonlySet<string>,
+): string {
   const entry = component.platforms[platform]
   const adapted = entry.status === 'adapted' ? ` (adapted: ${entry.as ?? ''})` : ''
   // A part's props are listed with the part.
@@ -308,27 +384,27 @@ function componentLine(component: CardComponent, platform: Platform, framework: 
   const named = (props: readonly CardProp[]) => new Set(props.map((prop) => prop.name))
   const ownNames = named(own)
   const exported = framework === 'react' && platform === DEFAULT_PLATFORM ? component.exports : []
+  const bare = component.grid === null ? new Set<string>() : GRID_PROPS
   const carrier = exported.length === 0 ? undefined : optionsCarrier(component)
 
   const segments: string[] = []
   if (carrier === undefined) {
-    if (propNames(own).length > 0) segments.push(propNames(own).join(', '))
+    const names = propNames(own, roles, bare)
+    if (names.length > 0) segments.push(names.join(', '))
   } else {
-    segments.push(labelled(`${carrier.name}()`, propNames(own)))
+    segments.push(labelled(`${carrier.name}()`, propNames(own, roles, bare)))
     if (carrier.members.length > 0) segments.push(`${carrier.name}.{${carrier.members.join(', ')}}`)
   }
   for (const part of shippedParts(component, platform, framework)) {
-    segments.push(labelled(`${component.name}.${part.name}`, propNames(part.props)))
+    segments.push(labelled(`${component.name}.${part.name}`, propNames(part.props, roles)))
   }
   for (const other of exported) {
     if (other === carrier) continue
     const label = other.kind === 'function' ? `${other.name}()` : other.name
     const same = other.props.every((prop) => ownNames.has(prop.name))
-    segments.push(labelled(label, same ? [] : propNames(other.props)))
+    segments.push(labelled(label, same ? [] : propNames(other.props, roles)))
   }
 
-  const agent = agentSegment(component, platform)
-  if (agent !== null) segments.push(agent)
   const added = addedValues(entry)
   if (added.length > 0) segments.push(`on ${platform} also ${added.join(', ')}`)
 
@@ -445,6 +521,7 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
   const natives = registry.platforms
     .filter((name) => name !== DEFAULT_PLATFORM)
     .map((name) => `${name} renders ${NATIVE_RENDERERS[name] ?? name}`)
+  const roles = new Set(registry.icons.roles.map((role) => role.name))
   const out: string[] = []
   const write = (...lines: string[]) => out.push(...lines)
 
@@ -458,11 +535,10 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
     'A value the theme does not derive goes in the system or palette document;',
     'app CSS declares no `--pm-*` property.',
     '',
+    ...lookupLines(framework),
+    '',
     'A brand fits: its exact colours are the palette’s `pins`, its shape and type the system’s,',
     'its own icons an icon declaration (Theme, below).',
-    '',
-    `Generated from source; prop types, anatomies, file paths and closures are in`,
-    `the registry (\`${registry.schema}\`).`,
     '',
     ...INSTALLS[framework],
     ...dateLines(framework),
@@ -476,7 +552,7 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
       80,
     ),
     '',
-    ...addingLines(framework),
+    ...missingLines(framework),
     '',
     '## The rules that will stop you',
     '',
@@ -512,10 +588,11 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
     '',
     '## The vocabulary',
     '',
-    'Props are listed by name; `*` marks required. Every component additionally',
-    'accepts `children` where it has a slot and the four ARIA hooks a `FormField`',
-    'wires (`aria-label`, `aria-labelledby`, `aria-describedby`, `aria-required`).',
-    'Inside AppShell, each route renders one page archetype.',
+    'Props are listed by name; `*` marks required, and `=` gives a short union’s values. An',
+    '`icon` prop takes an icon role (below). Every component additionally accepts `children`',
+    'where it has a slot and the four ARIA hooks a `FormField` wires (`aria-label`,',
+    '`aria-labelledby`, `aria-describedby`, `aria-required`). Inside AppShell, each route',
+    'renders one page archetype.',
     '',
   )
 
@@ -533,14 +610,14 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
       component.frameworks[framework].status !== 'absent',
   )
   if (present.some((component) => agentSegment(component, platform) !== null)) {
-    write(...wrapped(AGENT_LEGEND, 80), '')
+    write(...wrapped(AGENT_POINTER, 80), '')
   }
   const tiers = [...new Set([...TIER_ORDER, ...present.map((c) => c.tier)])]
   for (const tier of tiers) {
     const members = present.filter((component) => component.tier === tier)
     if (members.length === 0) continue
     write(`### ${TIER_TITLE[tier] ?? tier}`, '')
-    for (const component of members) write(componentLine(component, platform, framework))
+    for (const component of members) write(componentLine(component, platform, framework, roles))
     write('')
   }
 
@@ -562,6 +639,10 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
       `${registry.icons.sizes.join(', ')}.`,
     '',
     registry.icons.roles.map((role) => role.name).join(', ') + '.',
+    '',
+    'Under the nearest `dir="rtl"` Icon mirrors only ' +
+      `${registry.icons.mirrored.join(', ')}: name a role for its meaning, never for the way it ` +
+      'points.',
     '',
     '## Theme — systems, palettes, pairings',
     '',

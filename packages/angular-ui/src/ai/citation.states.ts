@@ -6,7 +6,7 @@
  */
 import { Component, input, ViewEncapsulation } from '@angular/core'
 
-import { type ComponentStates } from '@polymorph/angular'
+import { Overrides, type ComponentStates } from '@polymorph/angular'
 
 import { Citation, type CitationProps } from './Citation'
 import { Text } from '../structure/Text'
@@ -15,7 +15,7 @@ import { Text } from '../structure/Text'
 @Component({
   selector: 'pm-citation-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [Citation, Text],
+  imports: [Citation, Text, Overrides],
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-text>Retries carry the original idempotency key, so a duplicate delivery is refused rather than applied twice.<pm-citation
@@ -29,9 +29,14 @@ import { Text } from '../structure/Text'
 [index]="e6()"
 [source]="e7()"
 ></pm-citation></pm-text>}
-@case (2) {<pm-text>Eleven sources in, the mark still reads as one.<pm-citation
+@case (2) {<pm-citation
 [index]="e8()"
 [source]="e9()"
+[pmOverrides]="overrides()"
+></pm-citation>}
+@case (3) {<pm-text>Eleven sources in, the mark still reads as one.<pm-citation
+[index]="e10()"
+[source]="e11()"
 ></pm-citation></pm-text>}
 }`,
 })
@@ -80,10 +85,18 @@ export class CitationStates {
   }
 
   protected e8(): CitationProps['index'] {
-    return 11
+    return 1
   }
 
   protected e9(): CitationProps['source'] {
+    return { title: 'Retry policy', href: 'javascript:alert(1)', domain: 'docs.example.org' }
+  }
+
+  protected e10(): CitationProps['index'] {
+    return 11
+  }
+
+  protected e11(): CitationProps['source'] {
     return { title: 'Idempotency keys', href: 'https://docs.example.org/idempotency' }
   }
 }
@@ -94,6 +107,7 @@ export const states: ComponentStates = {
   entries: [
     { name: 'in a sentence — the mark after the claim it supports' },
     { name: 'two marks — the numbers are the SourceList’s' },
+    { name: 'a refused address — the number alone, as text' },
     { name: 'a two-digit mark — the same square, wider' },
   ],
 }

@@ -6,8 +6,10 @@ const VALUE = 'pnpm add @polymorph/react-ui'
  * CopyButton (`design/components/copy-button.md`): a Button preset that writes
  * a value to the clipboard and confirms it. Zag's clipboard machine is not
  * used: it shows its copied state whether or not the write succeeded, and the
- * confirmation must follow a successful write only. A refused write changes
- * nothing and warns in development.
+ * confirmation must follow a successful write only. The write is the engine's
+ * `copyText`, which ends a page with no clipboard (not a secure context) and a
+ * refused write the same way: nothing throws, nothing changes, and a warning
+ * names the reason in development.
  *
  * The confirmation reverts after the feedback time, the same two seconds as
  * CodeBlock's; a copy during the confirmation restarts the wait, because each
@@ -20,7 +22,7 @@ export default describeMember({
   defaults: { size: lit('md'), disabled: 'false' },
   state: { copied: 'false', copies: '0' },
   derived: {
-    copy: '() => void navigator.clipboard.writeText(value).then(() => { copied = true; copies += 1 }, (refusal: unknown) => devWarning(true, `CopyButton could not write to the clipboard: ${String(refusal)}`))',
+    copy: "() => void copyText(value, 'CopyButton').then((written) => { if (written) { copied = true; copies += 1 } })",
   },
   effects: [
     { watch: 'copies', mount: false, delay: '2000', run: 'copied = false' },

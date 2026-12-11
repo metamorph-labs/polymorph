@@ -68,6 +68,8 @@ function reach(entry: string): { files: Set<string>; faults: string[] } {
     files.add(file)
     for (const specifier of valueImportsOf(file)) {
       if (specifier.startsWith('.')) {
+        // A data file imports nothing.
+        if (specifier.endsWith('.json')) continue
         const target = resolve(ROOT, dirname(file), specifier)
         walk(`${target.slice(ROOT.length + 1)}${target.endsWith('.ts') ? '' : '.ts'}`)
       } else if (PURE[specifier] !== undefined) {

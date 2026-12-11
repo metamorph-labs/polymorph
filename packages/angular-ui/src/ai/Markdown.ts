@@ -7,7 +7,7 @@
  */
 import { Component, ViewEncapsulation, input } from '@angular/core'
 
-import { MEMBER_PROVIDERS, SlotTemplate, useMember } from '@polymorph/angular'
+import { MEMBER_PROVIDERS, SlotTemplate, useMember, type MarkdownImages } from '@polymorph/angular'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import { MarkdownBody, type MarkdownBodyProps } from './MarkdownBody'
 import { Skeleton, type SkeletonProps } from '../structure/Skeleton'
@@ -17,6 +17,12 @@ export type MarkdownSize = NonNullable<MarkdownProps['size']>
 
 /** Markdown, rendered through the vocabulary: the inputs it takes, by the React member's prop names. */
 export interface MarkdownProps {
+  /**
+   * Which pictures it draws: every one (`allowed`, the default), none (`refused`), or those
+   * whose host is in the list, such as `['images.example.org']`. A picture it does not draw is
+   * its alternative text, and is never requested.
+   */
+  images?: MarkdownImages
   /**
    * The body text step (Text's `sm` or `md`), which does not change the heading scale.
    */
@@ -59,9 +65,19 @@ shape="text"
 [size]="e10()"
 [sources]="e11()"
 [streaming]="e12()"
+[images]="e13()"
 ></pm-markdown-body>}</div>`,
 })
 export class Markdown {
+  /**
+   * Which pictures it draws: every one (`allowed`, the default), none (`refused`), or those
+   * whose host is in the list, such as `['images.example.org']`. A picture it does not draw is
+   * its alternative text, and is never requested.
+   */
+  readonly images = input<Exclude<MarkdownProps['images'], undefined>, MarkdownProps['images']>(
+    'allowed',
+    { transform: (value: MarkdownProps['images']) => (value === undefined ? 'allowed' : value) },
+  )
   /**
    * The body text step (Text's `sm` or `md`), which does not change the heading scale.
    */
@@ -91,6 +107,7 @@ export class Markdown {
   protected readonly $ = useMember({
     events: [],
     props: {
+      images: () => this.images(),
       size: () => this.size(),
       sources: () => this.sources(),
       streaming: () => this.streaming(),
@@ -150,5 +167,10 @@ export class Markdown {
   protected e12(): MarkdownBodyProps['streaming'] {
     if (this.$p.streaming && this.$.text('default').trim() === '') return undefined as never
     return this.$p.streaming
+  }
+
+  protected e13(): MarkdownBodyProps['images'] {
+    if (this.$p.streaming && this.$.text('default').trim() === '') return undefined as never
+    return this.$p.images
   }
 }

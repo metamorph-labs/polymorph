@@ -1,9 +1,11 @@
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
 import { FRAMEWORKS, type Framework, type SearchHit } from '@polymorph/registry'
 
 import type { Cli, Outcome } from './cli'
+import { writeNamed } from './disk'
+import { unknownFlag } from './flags'
 import type { InstallPlan } from './plan'
 import {
   axesLines,
@@ -95,7 +97,7 @@ function readArguments(verb: Verb, argv: string[]): Arguments {
     const written = equals < 0 ? argument : argument.slice(0, equals)
     const inline = equals < 0 ? undefined : argument.slice(equals + 1)
     const flag = written.startsWith('--') ? declared.get(written.slice(2)) : undefined
-    if (flag === undefined) throw new UsageError(verb, `it takes no flag "${written}"`)
+    if (flag === undefined) throw new UsageError(verb, unknownFlag(verb, written))
     if (flag.value === undefined) {
       if (inline !== undefined) throw new UsageError(verb, `\`${written}\` takes no value`)
       switches.add(flag.name)
@@ -333,11 +335,11 @@ async function search(verb: Verb, asked: Asked): Promise<Outcome> {
 
 async function component(verb: Verb, asked: Asked): Promise<Outcome> {
   const { cli, args, json, ask } = asked
-  if (args.positionals.length !== 1) throw new UsageError(verb, 'name one member')
+  if (args.positionals.length === 0) throw new UsageError(verb, 'name a member, or several')
   const framework = args.values.get('framework')
-  // The tool answers for every framework, and the flag narrows the reading, so
-  // the verb checks the name. It answers an unknown one as `card` does, where
-  // the tool refuses it: a refusal, with exit code 1.
+  // The tool's schema names the frameworks, and a call outside it is a usage
+  // error of the protocol. The verb answers an unknown one as `card` does: a
+  // refusal, with exit code 1.
   if (framework !== undefined && !(FRAMEWORKS as readonly string[]).includes(framework)) {
     say(
       asked.cli,
@@ -347,9 +349,12 @@ async function component(verb: Verb, asked: Asked): Promise<Outcome> {
     )
     return { code: 1 }
   }
+  const [first] = args.positionals
   const answer = await ask('get_component', {
-    name: args.positionals[0],
+    ...(args.positionals.length === 1 ? { name: first } : { names: args.positionals }),
+    ...(framework === undefined ? {} : { framework }),
     ...(args.switches.has('source') ? { source: true } : {}),
+    ...(args.switches.has('full') ? { full: true } : {}),
   })
   if (answer.isError) return refused(asked, answer)
   if (json) printJson(cli, answer.value)
@@ -541,8 +546,7 @@ async function render(verb: Verb, asked: Asked): Promise<Outcome> {
       const image = answer.images[view.image - 1]
       if (image === undefined) continue
       const file = resolve(out, pictureName(state.state, view.viewport))
-      mkdirSync(out, { recursive: true })
-      writeFileSync(file, image.data)
+      writeNamed(file, image.data)
       written.set(`${state.state} ${view.viewport}`, fromRoot(cli, file))
     }
   }

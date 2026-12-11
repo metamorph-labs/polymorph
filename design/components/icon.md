@@ -33,10 +33,12 @@ No `className`/`style` and no `color` prop. **Icons never set their own colour**
 
 Implementation containment: `packages/react/src/icon/map.tsx` (with its test) is the only file
 that may import the icon set, the data-only `lucide` package (lint-enforced by the
-`no-external-icons` red rule). The map is the transcription of `icons.json` and holds
-`GlyphSvg`, which draws a glyph's SVG elements; `Icon` names a role and renders `GlyphSvg`.
-`GlyphSvg` draws the app's brand set's drawing for a name first (`defineIcons`, `icons.md`), so
-a brand redraws a role or adds a name of its own with no change here.
+`no-external-icons` red rule). The map is the transcription of `icons.json` and nothing else,
+so a build can read it and keep the drawings a page names (`docs/consuming.md`, the icons a page
+ships). `GlyphSvg` (`GlyphSvg.tsx`) draws a glyph's SVG elements with `draw.tsx`; `Icon` names a
+role and renders `GlyphSvg`. `GlyphSvg` draws the app's brand set's drawing for a name first
+(`defineIcons`, `icons.md`), so a brand redraws a role or adds a name of its own with no change
+here. `LateGlyph` draws a role the build left out of the map, once its drawing has been fetched.
 
 ## States
 
@@ -53,6 +55,45 @@ a brand redraws a role or adds a name of its own with no change here.
 
 None intrinsically. The `loading` role's `spin` binding is applied by the consuming
 component (Button/Input), not by Icon.
+
+## Direction
+
+Where the nearest `dir` around an Icon says `rtl`, Icon draws a role mirrored when its drawing
+points along the line of reading or follows its order. It draws every other role as it is. A
+member names the role for its meaning (`next`, `back`) and never mirrors an icon itself.
+
+The roles that mirror are the ones `icons.json` marks `"mirrors": true`:
+
+<!-- mirrored-roles -->
+`artifact`, `back`, `forward`, `list-bulleted`, `next`, `open-external`, `previous`, `quote`,
+`redo`, `send`, `signout`, `undo`.
+<!-- /mirrored-roles -->
+
+The list follows Apple's Human Interface Guidelines (Right to left: flip an image that points
+forward or back, or that shows text reading in a direction) and Material Design (Bidirectionality:
+mirror an icon that points in a direction or shows text, and keep one that shows time, media,
+a physical object or a symmetric mark). Where the two differ, a role mirrors when either mirrors
+its drawing and the drawing still reads in every language:
+
+- Mirrored: `open-external` and `signout`, whose arrows point out towards the line's end, and
+  `artifact`, the pane drawn at the page's end.
+- Not mirrored: `list-numbered`, whose digits would read backwards; `help`, whose question mark is
+  drawn the other way in Arabic and Persian but not in Hebrew; `comment`, `cite`, `egress`,
+  `ledger` and `diff`, which are marks, not directions; `volume`, `muted`, `run` and `pause`,
+  which are media and do not turn with the line; `up`, `down`, `sort`, `sort-asc` and
+  `sort-desc`, which point along the page, not the line; `refresh`, `rotate` and `loading`, which
+  turn like a clock.
+
+The mirror is the role's, not the drawing's, so a brand's drawing of a mirroring role is mirrored
+too, and a name a brand adds of its own never is. A brand set has no way to keep its drawing of a
+mirroring role unmirrored: a drawing that must not turn is drawn symmetric, or under a name of
+the brand's own.
+
+On the web, Icon writes `data-mirrors` on the `<svg>` of a mirroring role, and the recipe draws it
+at `scale: -1 1` under the nearest `dir="rtl"`, about its own middle. A member's recipe that turns
+the icon with `transform` (an open branch's chevron) composes with it. On iOS and Android
+`PMIconRole.mirrors` is generated from the same data, and `PMIconView` mirrors the role in a
+right-to-left layout direction ([native.md](../../docs/native.md)).
 
 ## A11y
 

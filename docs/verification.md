@@ -1,5 +1,31 @@
 # Verification
 
+<!-- Sections of this page, kept by `pnpm docs:index` from its headings.
+- The gates at a glance
+- Test projects: Running a subset
+- The laws: The theme; The red rules and the repository; The React vocabulary; The registry and the maps; The generated vocabularies; The native members; The tools and the eval; The run-time screens
+- Coverage ratchet
+- Lint, types and the inventory
+- Size budgets
+- The layout scan
+- The site check
+- The full gate: Browser installs
+- The affected gate: How the plan is made; What the affected gate does not measure
+- Failures under load
+- Gates side by side: Taking turns
+- Hosted CI
+- The engines gate
+- The static-page check
+- The Next.js gate
+- The Astro gate
+- `pnpm proof`: The phone lane
+- The ten guarantees: 1. A redesign touches only the decision layer; 2. A new screen needs no visual decision; 3. One screen, many themes: same structure, no style values, each coherent; 4. Every expressible theme passes the contrast law; 5. An agent can produce a lawful screen from the registry alone; 6. A request the vocabulary cannot express routes to a rung, never a silent override; 7. Motion re-themes with no application diff, and stays legible at `none`; 8. Interrupting a transition never janks, teleports or drops input; 9. Arbitrary brand seeds produce a lawful theme with no human in the loop; 10. Every deviation is declared, and the full list is one command
+- The agent eval: What a run does; Whether the screen meets its brief; The API runner; The CLI runner; The Codex runner; The token ceilings; What it measures; The run-time lane; The project lane; How far a rate can be trusted; Running it; What it costs; When it runs
+- What this does not prove
+- The iOS gate: The contracts; The laws; The pending list; Undrawn props; The harness; Adding a member: the Badge; The simulator audit; The audit thresholds
+- The Android gate: The Kotlin contracts; The Kotlin laws; The Android pending list; The Android harness; The Android audit; Adding a member on Android: the Badge
+-->
+
 Every claim polymorph makes should be checkable by running a command. This page describes the
 checks: the gates (`pnpm gate` for the web, `pnpm gate:engines` for the web on Firefox and WebKit,
 `pnpm gate:ios`, `pnpm gate:android`), `pnpm gate:affected`, which runs the share of them a change
@@ -38,7 +64,7 @@ Terms used on this page:
 | `pnpm layout` | no page of the built workbench has a layout fault: every member's gallery, the Relay screens and the sample pages, at a phone's width and a desktop's ([The layout scan](#the-layout-scan)) | yes |
 | `pnpm build:packages` | the published builds of `@polymorph/engine`, `@polymorph/rules`, `@polymorph/screen`, `@polymorph/react`, `@polymorph/react-ui`, `@polymorph/vue`, `@polymorph/vue-ui`, `@polymorph/svelte`, `@polymorph/svelte-ui`, `@polymorph/solid`, `@polymorph/solid-ui`, `@polymorph/elements`, `@polymorph/elements-ui` (with the files a page with no build loads, `dist/cdn/`), `@polymorph/angular`, `@polymorph/angular-ui` and `@polymorph/tools` (the CLI and the MCP server, with the registry, the source tree and the screen page they ship), several at once, each after the builds it reads (`scripts/build-packages.mjs`, `scripts/build-packages/steps.ts`) | yes |
 | `pnpm size` | what a consumer ships stays under its budget | yes |
-| `pnpm gate:no-build` | a page with no build, served as plain files, loads the elements' no-build files and works: before and after the tags are defined, from markup, in a form, through an overlay, through htmx-style and morphing swaps and page snapshots, drawing a run-time screen, in the mode its system opens in, and prerendered by `polymorph prerender`, with the same boxes before and after its script ([The static-page check](#the-static-page-check)) | yes, on Chromium, on the builds `pnpm build:packages` made; `pnpm gate:engines` runs it on Firefox and WebKit |
+| `pnpm gate:no-build` | a page with no build, served as plain files, loads the elements' no-build files and works: before and after the tags are defined, from markup, in a form, through an overlay, through htmx-style and morphing swaps and page snapshots, drawing a run-time screen, in the mode its system opens in, and prerendered by `polymorph prerender`, linking `polymorph.css` or `polymorph-base.css`, with the same boxes before and after its script and what a reader typed before it kept ([The static-page check](#the-static-page-check)) | yes, on Chromium, on the builds `pnpm build:packages` made; `pnpm gate:engines` runs it on Firefox and WebKit |
 | `pnpm gate:next` | a Next.js App Router application built from the published builds, on Turbopack, on webpack and on the development server: the members' stylesheets reach each page, the pages hydrate, the theme installs, and the red rules run ([The Next.js gate](#the-nextjs-gate)) | yes, on the builds `pnpm build:packages` made |
 | `pnpm gate:astro` | an Astro site with the React integration built from the published builds: the static members' stylesheets reach the page, the page reads with scripting off, the island hydrates with no error and no member moves ([The Astro gate](#the-astro-gate)) | yes, last, on the builds `pnpm build:packages` made; it installs Astro from the npm registry |
 | `pnpm gate:ios` | the SwiftUI members: contracts, example screens, native laws, `swift build`, the package added by URL, `swift test`, the red rules for app code, the simulator type check, the accessibility audit on an iPhone simulator, and the starter app built and tested there ([The iOS gate](#the-ios-gate)) | no: its own gate, which needs Xcode, and an iOS simulator runtime for the audit |
@@ -223,12 +249,15 @@ project its path falls under in the table above, unless its row names another ga
 | A member in a form | `packages/react-ui/src/form.test.tsx` | a member that holds a value and keeps a person's change after its form is reset, or that is not disabled, holds a tab stop or offers an agent an action inside a disabled fieldset (`formLaw`, `packages/conformance/src/form.ts`) |
 | The galleries | `packages/react-ui/src/galleries.test.tsx` | a fixture missing, misnamed, or routed twice |
 | Required selectors | `packages/react-ui/src/selectors.test.ts` | a state no prop can reach that the member's stylesheet never styles |
-| Wiring | `packages/react-ui/src/wiring.test.ts` | a member missing from any of the four hand-written lists, named with the list |
+| Wiring | `packages/react-ui/src/wiring.test.ts` | a member missing from any of the hand-written lists, named with the list |
 | The CSS contract | `packages/react-ui/src/theme-css.test.ts` | custom properties that do not resolve, cascade or re-scope as the emitter intends |
 | The base layer | `packages/react-ui/src/base-layer.test.tsx` | a base layer or theme sheet that outweighs an application's own rule for the page, a bare element or `color-scheme`; a base layer that outweighs a layer the page names after it, or does not outweigh one the page names before it; a member's heading, paragraph or list that takes an application's margin for the bare element |
 | The exception ladder | `packages/react-ui/src/exceptions/exceptions.test.tsx` | a scope that does not re-scope, or a Bespoke zone that styles its contents |
 | Behaviour conformance | `packages/react-ui/src/conformance.test.tsx` | a statement in a spec's `contract` fence that does not hold for the React member ([conformance.md](conformance.md)) |
 | Agent conformance | `packages/react-ui/src/conformance.test.tsx`, through `agentConformanceLaw` | a statement in a spec's `agent` fence that does not hold for the React member with a bridge installed, an undeclared action that is not refused with the allowed list, or a disabled entry that lists an action ([agents.md](agents.md)) |
+| No secret in the markup | `packages/react-ui/src/conformance.test.tsx`, through `secretLaw` in `packages/conformance/src/secret.ts` | a field that holds a secret (a password field, an `autocomplete` that names a password, a one-time code or a card number, or a field of a member whose agent fence marks its value `secret`) whose value is in the document's markup as drawn, after a person types or after its form resets, in any states fixture entry |
+| A copy without a clipboard | `packages/react-ui/src/conformance.test.tsx`, through `copyLaw` in `packages/conformance/src/copy.ts` | a CopyButton or CodeBlock that throws, leaves a rejection unhandled, confirms, or warns other than once, when the page has no clipboard or the browser refuses or throws on the write |
+| Link's routing seam | `packages/react-ui/src/conformance.test.tsx`, through `linkLaw` in `packages/conformance/src/link.ts` | a Link given `onNavigate` that does not route a plain click on a link that opens here, or that routes a click on a link that opens in a new tab |
 | Consumption and packaging | `packages/react-ui/consumption.test.ts`, `packages/*/packaging.test.ts` | an entry point that does not resolve, a deep import that does, or a published build that drops a directive, imports an undeclared package or bundles what it should not. For the React packages also: a stylesheet imported any other way than through the package's `imports` map, a second copy of a module, and an entry point with a side effect |
 | Server render | `packages/react-ui/server-render.test.ts` | a state of a states fixture that throws, or logs an error, when `react-dom/server` renders it from the published build in plain Node |
 | Elements from a server component | `packages/react/src/conventions/supplied.test.tsx`, and the tests of FormField, Dialog and SettingsRow | a member that reads an element it was passed before React has loaded it. `serverPassed` in `@polymorph/conformance/server-passed` builds the reference React hands a client component |
@@ -255,6 +284,7 @@ project its path falls under in the table above, unless its row names another ga
 | Law | File | What it refuses |
 | --- | --- | --- |
 | Freshness | `packages/shells/src/shells.test.ts` | a generated member, fixture, index, gallery or icon file that differs from what `pnpm shells` writes |
+| Every prop read, SVG names | `packages/shells/src/shells.test.ts` | a description that declares a prop its template and script never read and its `unread` does not list (`unreadProps`), or that writes a camelCase attribute on an element other than an SVG name the engine's `SVG_ATTRIBUTES` keeps in camelCase |
 | Completeness, staleness, the map, token-only | `packages/{vue,svelte,solid,angular}-ui/laws.test.ts` | a fixture missing an entry the React fixture or the lawful grid names; a member whose props, events or slots are not the registry's, or a part the registry lists under a member that no description renders; a member native in the framework map without a description, or the reverse; a shell that writes a style or imports outside its allowed set |
 | Completeness, identity, axe and disabled | `packages/{vue,svelte,solid,angular}-ui/src/laws.test.ts` | an entry that does not render what it promises, a member whose `data-member` no entry shows, an accessibility violation, or a tab stop that says it is disabled or sits inside a member that does (`disabledLaw`) |
 | A member in a form | `packages/{vue,svelte,solid,angular}-ui/src/form.test.ts` | the same faults as the React shell's form law, in the generated member (`formLaw`) |
@@ -264,6 +294,7 @@ project its path falls under in the table above, unless its row names another ga
 | The charts' measure | `src/charts/<member>.test.*` in `packages/{react,vue,svelte,solid,angular,elements}-ui`, through the laws in `packages/conformance/src/chart-measure.ts` | a BarChart, LineChart, AreaChart or ScatterChart whose summary does not say the measure its `y.label` names (and a ScatterChart's `x.label`) once, or whose tooltip, live region or twin's value columns repeat it |
 | A Select's held value | `src/controls/select.test.*` in `packages/{react,vue,svelte,solid,angular,elements}-ui`, through `selectValueLaw` in `packages/conformance/src/select-value.ts` | a Select that does not show its placeholder, or its empty choice, for a `null` its application holds, in the anchored list or the sheet, after a value as at mount, or whose hidden field and list disagree with it |
 | Agent conformance | `packages/{vue,svelte,solid,angular,elements}-ui/src/conformance.test.ts`, through `conformanceLaw` | an agent fence statement that does not hold for the generated member or for the element over its Solid member, an undeclared action that is not refused, or a disabled entry that lists an action |
+| No secret in the markup, a copy without a clipboard, Link's routing seam | `packages/{vue,svelte,solid,angular,elements}-ui/src/conformance.test.ts`, through `conformanceLaw` (`secretLaw`, `copyLaw`, `linkLaw`) | the same faults as the React shell's three laws, in the generated member or the element; an attribute a page's author writes on a `poly-*` element is the author's, and the secret law leaves it out |
 | Completeness, staleness, the map, imports | `packages/elements-ui/laws.test.ts` | an element fixture missing an entry the React fixture or the lawful grid names; a definition that does not read the registry's props as `vueBinding` reads them; a member native in the elements map without a description, or the reverse; a definition module that imports anything but the foundation and its own Solid member's module |
 | Completeness, identity, axe, disabled, conformance | `packages/elements-ui/src/laws.test.ts`, `packages/elements-ui/src/conformance.test.ts` | an entry's markup that does not render what it promises or has an accessibility violation, a member whose `data-member` no entry shows, a tab stop that says it is disabled or sits inside a member that does (`disabledLaw`), a contract statement that does not hold through the elements adapter |
 | A member in a form | `packages/elements-ui/src/form.test.ts` | the same faults as the React shell's form law, in the element on a page (`formLaw`) |
@@ -298,7 +329,7 @@ project its path falls under in the table above, unless its row names another ga
 | A native app from a starter | `packages/cli/src/init-native.test.ts`, `packages/cli/starter-ios.test.ts`, `packages/cli/starter-android.test.ts` | an app `init --platform ios` or `android` writes that, mapped back onto its starter, is not the starter file for file: a change other than the named rewrites, a file of the starter left out or one added, a lost executable bit; a name of the starter's left in a path or a file; Polymorph named at another release than the command line's; a starter file read that git does not keep, or a bundle that reads differently from the tree; a name, bundle identifier, application id or Kotlin package the platform refuses, or an iOS name whose module Apple or Polymorph ships; and, where the toolchains are here, a renamed package `swift build` refuses (with `PM_SWIFT_BUILD=1`, which `pnpm gate:ios` sets), a renamed project `xcodebuild -list` cannot read, or a renamed Android app whose code and tests do not compile |
 | The MCP server | `packages/mcp/transcript.test.ts` | a tool that fails over a real stdio session |
 | The CLI's verbs | `packages/mcp/src/verbs.test.ts`, `packages/cli/src/verbs.test.ts` | a tool with no CLI verb, or a verb that names a tool the server does not register; a one-shot call that answers differently from the server; a verb whose `--json` is not the tool's answer, whose exit code does not say whether the answer was clean, or that reads a command line it should refuse; `polymorph mcp` that drops an answer or does not exit when its client closes stdin |
-| The published tools | `packages/tools/packaging.test.ts` | a tarball, cut as the publish step cuts it and installed outside the repository with no workspace above it, whose bins do not run there: `--help` (which lists every verb, `mcp` among them), `init` (whose `.mcp.json` runs `npx` and names no path, and whose app is the checkout bin's apart from `package.json`, the agent files that name the tools and their record), `init` in every other framework and for a page with no build, `init --platform ios` and `android` (each writes the app the checkout's starter gives, from the starters the tarball ships, whose bundle is the checkout's), `agents` in a project (its files name the tools with `npx` and no path, and a rerun changes nothing), `add`, `diff`, `update`, `check` over every framework's files, `theme validate`, every verb that asks a tool (`card`, `search`, `component`, `validate` on code and on a spec, `fix --dry-run`, `emit`, `render` where Playwright's Chromium starts, `theme propose`), and the MCP server over stdio through `polymorph mcp` and `polymorph-mcp` (`get_system_card`, `get_component` with its source, `validate` on code, a stylesheet and a spec, `emit_screen`, `install`, `render_screen` drawing in the shipped page where Chromium starts, and the command that downloads it where it does not); a published bin whose verbs and the server's tools are not each other's; a tarball that holds a file outside the declared set or a path of this machine, misses a file the registry names, or imports a package it does not declare. It builds the elements vocabulary and the tools under their locks first |
+| The published tools | `packages/tools/packaging.test.ts` | a tarball, cut as the publish step cuts it and installed outside the repository with no workspace above it, whose bins do not run there: `--help` (which lists every verb, `mcp` among them), `init` (whose `.mcp.json` runs `npx` and names no path, and whose app is the checkout bin's apart from `package.json`, the agent files that name the tools and their record), `init` in every other framework and for a page with no build, `init --platform ios` and `android` (each writes the app the checkout's starter gives, from the starters the tarball ships, whose bundle is the checkout's), `agents` in a project (its files name the tools with `npx` and no path, and a rerun changes nothing), `add`, `diff`, `update`, `check` over every framework's files, `theme validate`, every verb that asks a tool (`card`, `search`, `component`, `validate` on code and on a spec, `fix --dry-run`, `emit`, `render` where Playwright's Chromium starts, `theme propose`), and the MCP server over stdio through `polymorph mcp` and `polymorph-mcp`, which lists its tools before it loads a linter, TypeScript, Prettier, the red rules, the emitter or a member's source (`get_system_card`, `get_component` with its source, `validate` on code, a stylesheet and a spec, `emit_screen`, `install`, `render_screen` drawing in the shipped page where Chromium starts, and the command that downloads it where it does not); a published bin whose verbs and the server's tools are not each other's; a tarball that holds a file outside the declared set or a path of this machine, misses a file the registry names, or imports a package it does not declare. It builds the elements vocabulary and the tools under their locks first |
 | The agent files | `packages/cli/src/agents.test.ts` | a command an agent text or the plugin names that the CLI does not run as written: a verb it lacks, a flag the verb does not take or that lacks its value, too few arguments, or a system, palette, framework, harness or member the registry does not have; a rule or an MCP tool a text names that the registry and the verbs do not; a bare `npx polymorph`; a skill outside the Agent Skills format (its name, its directory, a description over 1024 characters or not a plain YAML scalar, a field the format does not define, a body of 500 lines or more, a reference not linked or not one level deep); a rules skill missing a rung of the registry's ladder or an application rule; an always-loaded block over 45 lines; and `polymorph agents` that writes again on a rerun, loses text outside its block or another server, overwrites an edited file, drops a harness written before, keeps a file a release no longer writes, writes through a link out of the project, writes in a checkout, or writes other files than `init` writes for the same project |
 | The plugin for coding agents | `packages/cli/src/plugin.test.ts` | a file `pnpm agents` writes that differs on disk, is missing or is no longer written, or a drawn icon that is missing or the wrong size; a launcher in the plugin that runs a range rather than the release; a manifest past a directory's limits or missing what it requires (Claude Code's: kebab-case name, version, description, author, licence, icon, https links, a README of 40 words, no hooks, one read-only server; the portable one: only the schema's keys, the lengths and counts OpenAI's submission sets, https links, square icons of at least 48 pixels, no hooks or apps, five positive and three negative review cases; each marketplace's required fields); skills the `skills` CLI cannot find through the marketplace; a `server.json` whose name, version, package or description differ from the published tools' `mcpName`, version and command |
 | The plugin's tools | `packages/mcp/src/plugin.test.ts` | a review case that names a tool the read-only server does not register, or a skill that names a tool the server does not have |
@@ -402,6 +433,7 @@ undeclared exception is a `polymorph/` rule disabled by a comment outside any `<
 ```sh
 pnpm build:packages && pnpm size   # size measures the builds, so build them first
 pnpm size --why                    # also attribute each fixture's JavaScript to its packages
+pnpm size --why --modules          # and list a bundled fixture's largest modules
 pnpm size button dialog            # only the named fixtures
 pnpm size --rebase --reason "…"    # write each measured fixture's ceilings from its size
 ```
@@ -410,7 +442,9 @@ pnpm size --rebase --reason "…"    # write each measured fixture's ceilings fr
 Vite would: against the published builds in each package's `dist/`, minified for production, with
 the theme compiled at build time by `@polymorph/engine/vite`. It reports the gzipped JavaScript and
 CSS of each, and fails when one is over its ceiling in `scripts/size/budgets.json`. It also fails
-when a fixture ships the agent bridge without importing `@polymorph/engine/agent`.
+when a fixture ships the agent bridge without importing `@polymorph/engine/agent`, when a
+fixture's stylesheet states a rule twice, when its JavaScript holds the prose that describes a
+motion pattern, and when a fixture that draws nothing that animates ships the motion engine.
 
 A ceiling carries headroom: it is what the fixture measured plus 3%, and at least 512 bytes,
 rounded up to a whole kilobyte (`scripts/size/headroom.mjs`). The headroom lets a change that
@@ -433,9 +467,14 @@ build written again without minifying.
 | `button` | one member, with the icon gateway and the compiled theme |
 | `list-page` | an archetype with a table: the motion engine, presence and the layout members |
 | `dialog` | an overlay: the motion engine plus Radix's dialog behaviour |
+| `screen` | a small screen: three Badges, a Button and a Dialog with a footer. `vue-screen`, `svelte-screen` and `solid-screen` are the same screen in those frameworks |
+| `many-members` | fourteen members that compose from the same conventions: what a page with many members carries of each shared recipe |
 | `runtime-engine` | the theme engine admitted in the browser: the cost of runtime theming, paid only by an application that uses it |
 | `vue-button` | Vue's runtime and one member of `@polymorph/vue-ui`, with the Vue icon gateway and the compiled theme |
 | `svelte-button` | Svelte's runtime and one member of `@polymorph/svelte-ui`, compiled by the fixture's own Svelte, with the Svelte icon gateway and the compiled theme |
+| `svelte-floor` | Svelte alone: the minimum every Svelte application ships |
+| `svelte-dialog` | Svelte's runtime, a Button and a Dialog: the motion engine plus Zag's dialog machine |
+| `svelte-hand` | the `svelte-screen` screen written by hand, with a native `<dialog>` and its own stylesheet: what the vocabulary's screen is compared with |
 | `solid-button` | Solid's runtime and one member of `@polymorph/solid-ui`, compiled by Solid's Vite plugin from the source its `solid` export condition resolves to (`dist/source/`), with the Solid icon gateway and the compiled theme |
 | `angular-button` | Angular's runtime, zoneless, and one member of `@polymorph/angular-ui`, linked from the partial declarations the packages ship, with the Angular icon gateway and the compiled theme |
 | `agent-bridge` | a React page with a Checkbox and a Button that creates an agent bridge and registers its tools: the cost of `@polymorph/engine/agent`, paid only by an application that imports it |
@@ -562,9 +601,9 @@ demos, so the gate checks the site with the pictures.
 ## The full gate
 
 The hosted workflow is written and switched off ([Hosted CI](#hosted-ci)), so no hosted run checks a
-change. A change is checked on the machine where it is made, and a release cannot skip the check: `pnpm publish:packages` runs the gate before it uploads, and
-the publish workflow uploads to npmjs.com only a tag whose message records that the gate passed on
-its commit (CONTRIBUTING.md).
+change. A change is checked on the machine where it is made, and a release cannot skip the check:
+`pnpm publish:packages` runs the gate before it uploads, and its second upload, from the tag, takes
+only a tag whose message records that the gate passed on its commit (CONTRIBUTING.md).
 Each platform has its own gate, and a change runs the gate for what it touches. `pnpm gate` is the
 web gate. It runs every step in order and stops at the first failure:
 
@@ -593,8 +632,8 @@ runs it on Firefox and WebKit.
 a test in a vitest project, because each runs production builds, which use every core. A vitest
 project runs beside the browser projects, whose tests wait on timers. As the last steps they run
 alone, one after the other, on the builds `pnpm build:packages` has just made. The Astro check
-installs Astro and `@astrojs/react` from the npm registry the first time its pins are new, so a
-gate with new pins needs the network.
+installs Astro and `@astrojs/react` from the npm registry the first time its lockfile is new, so a
+gate with a new lockfile needs the network.
 
 The gates run on the Node version in `.node-version` (24), which is also the `engines` floor in
 `package.json`.
@@ -973,6 +1012,15 @@ writes after the test projects have run. On each engine it checks:
   dark and its `<poly-mode-switch>` shows Dark, with either script; a page wearing `plain`, whose
   system follows the device, shows System and turns dark when the device does; a press stores the
   choice, and the next load shows it;
+- the page with `polymorph-base.css` linked in place of `polymorph.css`, its Dialog open, renders
+  the same elements, and each computes the style it computes with the whole stylesheet; it fetches
+  the stylesheets of the members it draws, each once, and none of a member it does not use, and the
+  page that links `polymorph.css` fetches no stylesheet of a chunk;
+- a page a bundler built with the engine's Vite plugin from the published React, Vue, Svelte and
+  Solid foundations (the `icons` fixtures of `scripts/size/`, which this stage builds with the size
+  check's own build, so it needs `pnpm build:packages`) draws an icon its code names from its one
+  script, and draws an icon whose role arrives in the address after fetching the chunk of drawings
+  the build left out;
 - a prerendered copy of the static page and of `nested.html` (elements in other elements' slots:
   a Hero with its actions, a Card holding a Badge and a Button, a Stack of FormFields with Inputs,
   a List with its items, Tabs with their content, an Accordion with `keep-mounted`), which the
@@ -985,10 +1033,21 @@ writes after the test projects have run. On each engine it checks:
   warned, and on Chromium the `layout-shift` entries sum to 0. Then a Button presses, an Input
   takes typing, an Accordion opens an item and Tabs show the tab chosen, and on the static page the
   Dialog opens from its trigger;
+- the same two pages with `polymorph-base.css` linked in place of `polymorph.css`, prerendered,
+  which links the stylesheets of their prerendered members after it: with scripting off, every
+  element computes the style it computes on the prerendered page that links `polymorph.css`; then
+  each of the checks above, and no stylesheet is linked twice or fetched twice and `polymorph.css`
+  is not fetched;
+- the prerendered `nested.html` again, typed into while `polymorph.js` is held back: a reader
+  types into the Name and Email fields and selects in Name; once the elements have rendered, each
+  field holds what was typed, Name keeps the focus and the selection the engine kept, and its
+  `<poly-input>` reports the text as its `value`;
 - no page logs an error or fails a request.
 
-`pnpm gate:no-build prerendered` runs the prerendered stage alone. It reads the prerenderer from
-`packages/elements-ui/dist/prerender/`, which the elements' build writes beside `dist/cdn/`.
+`pnpm gate:no-build prerendered` runs the prerendered stage alone, `pnpm gate:no-build
+prerenderedBase` the stage whose pages link `polymorph-base.css`, and `pnpm gate:no-build typed`
+the typing stage. They read the prerenderer from `packages/elements-ui/dist/prerender/`, which the
+elements' build writes beside `dist/cdn/`.
 
 ```sh
 pnpm gate:no-build                          # builds the two elements packages, then all three engines
@@ -1084,8 +1143,17 @@ pnpm gate:astro --no-build   # on the builds already in each package's dist/
 Next.js gate assembles its application: the theme installed by `polymorph add theme:plain` on a
 copy, our packages from their `dist`, and React from this repository's install. Astro and
 `@astrojs/react` are not dependencies of this repository. They are pinned in the fixture's
-`package.json` and installed from the npm registry with npm into `scripts/astro-app/dist/deps/`,
-once for each set of pins, so the first run needs the network and fails, saying so, without it.
+`package.json`. What the site installs from the npm registry (those two and the theme's font
+packages) is listed in `scripts/astro-app/npm/package.json`, with every version it resolves to in
+the `package-lock.json` beside it, and installed with `npm ci --ignore-scripts` into
+`scripts/astro-app/dist/deps/`, once for each lockfile. No version floats and no package's install
+script runs, because `pnpm publish:packages` runs the check on a machine signed in to npm. The
+lockfile names only packages from the registry, by version and integrity, and nothing a build
+writes, so it holds until a pin changes. A site that wants other packages than that manifest
+lists fails the check, which prints the command that writes the lockfile again
+(`npm install --package-lock-only --ignore-scripts` in `scripts/astro-app/npm/`), and
+`scripts/astro-app/npm/lockfile.test.ts` holds the manifest to the fixture's pins and the lockfile
+to the manifest. The first run needs the network and fails, saying so, without it.
 
 It runs `astro build`, serves the files it wrote, and checks in Chromium:
 

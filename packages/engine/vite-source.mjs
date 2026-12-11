@@ -15,4 +15,4 @@ import { createJiti } from 'jiti'
 
 const plugin = await createJiti(import.meta.url).import('./src/vite.ts')
 
-export const { polymorphTheme } = plugin
+export const { polymorphTheme, prepaintHash } = plugin

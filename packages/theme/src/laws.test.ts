@@ -885,7 +885,7 @@ describe('the tenant reuses its base system and adds only its brand', () => {
  * borrows). A mode-invariant value such as `--pm-chart-cap` is written three
  * times, because it is never borrowed.
  *
- * The ceiling is 28,354 bytes. The largest eager sheet is just under it, so the
+ * The ceiling is 29,165 bytes, the size of the largest eager sheet, so the
  * next token family has to fit a tight budget. 26 of those bytes are the
  * cascade layer `polymorph-base` around the sheet, which lets an application's
  * own rules outweigh the sheet's `color-scheme` on `<html>`. 120 are for
@@ -896,7 +896,12 @@ describe('the tenant reuses its base system and adds only its brand', () => {
  * fill while it is also the rail and the wells. 48 are for `inset.surface.narrow`,
  * one reference written once: a Card's and a Dialog's inset step down in a narrow
  * container, and the surface inset is the system's to assign, so a recipe cannot
- * name the step below it. No other token has raised it. It is measured uncompressed and per pairing, because that is
+ * name the step below it. 811 are for the fallback faces, which are not
+ * tokens: an `@font-face` rule for each web font the pairing names, a local
+ * font scaled to it, and the face's name in each stack after its web font, so
+ * text laid out before the web fonts arrive keeps its line breaks
+ * (`font-fallback.ts`), each held to Latin text by its `unicode-range`. A pairing with three web
+ * fonts writes three faces, about 870 bytes, and the ceiling is the largest house sheet's size. No other token has raised it. It is measured uncompressed and per pairing, because that is
  * what the browser parses and a registry consumer downloads. Gzip would hide
  * the repetitive parts, which are already cheap.
  *
@@ -905,7 +910,7 @@ describe('the tenant reuses its base system and adds only its brand', () => {
  * selected and costs the same per block.
  */
 describe('the emitted stylesheet stays within its size budget', () => {
-  const CEILING_BYTES = 28_354
+  const CEILING_BYTES = 29_165
 
   for (const pair of DEFAULT_PAIRINGS) {
     it(`${pair.id} fits the per-pairing budget`, () => {

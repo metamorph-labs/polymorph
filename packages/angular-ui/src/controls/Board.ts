@@ -20,6 +20,7 @@ import {
   cell,
   chooseBoardCard,
   classes,
+  clickNavigatesHere,
   derived,
   elementRef,
   isTemplate,
@@ -431,12 +432,7 @@ export class Board {
   protected readonly navigatesHere = derived(
     () =>
       (event: MouseEvent): boolean =>
-        !event.defaultPrevented &&
-        event.button === 0 &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.shiftKey &&
-        !event.altKey,
+        clickNavigatesHere(event),
   )
   protected readonly openCard = derived(() => (event: MouseEvent, item: BoardItem): void => {
     item.onSelect?.()

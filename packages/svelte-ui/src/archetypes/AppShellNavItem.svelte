@@ -8,7 +8,14 @@
  */
 import { getContext, type Snippet } from 'svelte'
 
-import { Icon, appNavigation, initialsOf, joinSlot, type IconRole } from '@polymorph/svelte'
+import {
+  Icon,
+  appNavigation,
+  clickNavigatesHere,
+  initialsOf,
+  joinSlot,
+  type IconRole,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/archetypes/app-shell.module.css'
 import Tooltip from '../overlays/Tooltip.svelte'
 
@@ -80,15 +87,7 @@ const slots = {
   },
 }
 const initials = $derived(initialsOf(label))
-const navigatesHere = $derived(
-  (event: MouseEvent): boolean =>
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey,
-)
+const navigatesHere = $derived((event: MouseEvent): boolean => clickNavigatesHere(event))
 const route = $derived((event: MouseEvent): void => {
   if (href === undefined || !navigatesHere(event)) return
   if (listening.navigate) {

@@ -16,12 +16,19 @@ import plugin, {
 } from './index'
 import owners from '../scoped-token-owners.json' with { type: 'json' }
 import { RULE_CLIMB } from './ladder'
+import { elementReader, READ_MARK, type WrittenElement } from './verify-elements'
 import { alternativesIn, type Alternative } from './rules/alternatives'
 import { emittedTokens, tokenValues, type TokenValues } from './stylelint/emitted'
 import stylelintPlugins, { applicationRules, RULE_NAMES } from './stylelint/index.js'
 
 export type { Alternative }
 export { alternativesIn }
+export type {
+  WrittenAttribute,
+  WrittenElement,
+  WrittenSource,
+  WrittenValue,
+} from './verify-elements'
 
 /** The repo the emitted token set is built from. Verify always runs in-repo. */
 const REPO_ROOT = resolve(import.meta.dirname, '../../..')
@@ -485,6 +492,60 @@ export function verifyCode(source: string, options: VerifyOptions = {}): VerifyR
     unreadableAngular(options, filename)
   if (unreadable !== null) return { diagnostics: [], fatal: unreadable }
   return codeResult(new Linter().verify(source, config, { filename, filterCodeBlock }))
+}
+
+export interface ReadResult {
+  /** Every element that could be a member, in the order the file writes them. */
+  elements: WrittenElement[]
+  /** A parse error, when the fragment cannot be read. */
+  fatal: string | null
+}
+
+/**
+ * The elements a fragment writes, read by the parsers the red rules read it
+ * with (`codeConfig`), so a file `verify` reads is a file this reads.
+ * `verify-elements.ts` says what each element holds.
+ */
+export function readElements(source: string, options: VerifyOptions = {}): ReadResult {
+  const found: WrittenElement[] = []
+  const reader = { rules: { elements: elementReader(found) } }
+  const { config, filename } = codeConfig({ ...options, rules: { 'reader/elements': 'error' } })
+  const unreadable =
+    unreadableElements(options, filename) ??
+    unreadableReason(filename) ??
+    unreadableAngular(options, filename)
+  if (unreadable !== null) return { elements: [], fatal: unreadable }
+  const messages = new Linter().verify(
+    source,
+    config.map((entry) => ({ ...entry, plugins: { ...entry.plugins, reader } })),
+    // The reader's reports carry where each element is, so a comment in the file that turns
+    // rules off must not remove them.
+    { filename, filterCodeBlock, allowInlineConfig: false },
+  )
+  const fatal = messages.find((message) => message.fatal)
+  if (fatal) return { elements: [], fatal: `${fatal.message} (line ${fatal.line})` }
+  const placed = found.map((element) => ({
+    ...element,
+    attributes: element.attributes.map((attribute) => ({ ...attribute })),
+  }))
+  for (const message of messages) {
+    const mark = READ_MARK.exec(message.message)
+    if (message.ruleId !== 'reader/elements' || mark === null) continue
+    const element = placed[Number(mark[2])]
+    const place = {
+      line: message.line,
+      column: message.column,
+      endLine: message.endLine ?? message.line,
+      endColumn: message.endColumn ?? message.column,
+    }
+    if (element === undefined) continue
+    if (mark[1] === 'element') Object.assign(element, place)
+    else {
+      const attribute = element.attributes[Number(mark[3])]
+      if (attribute !== undefined) Object.assign(attribute, place)
+    }
+  }
+  return { elements: placed, fatal: null }
 }
 
 /**

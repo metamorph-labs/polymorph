@@ -368,6 +368,13 @@ const ICONS = obj({
         'Every other role leads its text.',
     }),
   ),
+  mirrored: arr(
+    str({
+      description:
+        'A role a right-to-left layout draws mirrored, because it points along the line of ' +
+        'reading. Every other role is drawn as it is in both directions.',
+    }),
+  ),
 })
 
 const LADDER_RUNG = obj({
@@ -539,7 +546,7 @@ export const REGISTRY_SHAPE: Shape = obj({
                     description:
                       'The directory, in this repository, of the files a page with no build ' +
                       'loads the elements from: `polymorph.js`, its chunks, `polymorph-all.js`, ' +
-                      '`polymorph.css`, `prepaint.js` and `themes/<system>.css`. A build output, ' +
+                      '`polymorph-base.css`, `polymorph.css`, `prepaint.js` and `themes/<system>.css`. A build output, ' +
                       'absent until `build` runs.',
                   }),
                   build: str({ description: 'The command that builds `dir` in a checkout.' }),

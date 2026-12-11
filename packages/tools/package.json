@@ -37,7 +37,7 @@
   "engines": {
     "node": ">=24.0.0"
   },
-  "homepage": "https://github.com/metamorph-labs/polymorph#readme",
+  "homepage": "https://polymorph.dev",
   "bugs": {
     "url": "https://github.com/metamorph-labs/polymorph/issues"
   },

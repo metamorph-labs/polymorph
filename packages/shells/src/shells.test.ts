@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import ts from 'typescript'
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { SVG_ATTRIBUTES } from '@polymorph/engine'
 import { loadRegistry, type Registry } from '@polymorph/registry'
 
 import { rewrite } from './expr'
@@ -28,14 +29,17 @@ import {
 import { describedMembers } from './generate'
 import { eventParameters, rewriteType } from './types'
 import {
+  allNodes,
   checkAgent,
   checkHolding,
   checkSlots,
   FOUNDATION_TYPE_EXPORTS,
   fixtureName,
   partShell,
+  registryMember,
   unexported,
   UNEXPORTED_TYPES,
+  unreadProps,
   type Location,
 } from './common'
 import { renderVueMember, renderVueStates } from './vue'
@@ -83,6 +87,83 @@ beforeAll(async () => {
   // The generation the Svelte, Solid and Angular laws read too, when they run in this process.
   generated = await generatedOnce(ROOT)
 }, GENERATION_TIMEOUT)
+
+/**
+ * Every prop a description declares is read by its template or its script, or listed in its
+ * `unread` with the reason the member needs nothing from it (`unreadProps`). The registry lists
+ * a member's props from its React member, and each framework's member takes them all, so a prop
+ * a description never reads is one a screen passes and the member ignores.
+ */
+describe('every description reads every prop it declares', () => {
+  it('for every member and every compound part', () => {
+    const ignored: string[] = []
+    for (const shell of members) {
+      const component = registryMember(registry, shell.member)
+      ignored.push(...unreadProps(shell, component).map((prop) => `${shell.member}.${prop}`))
+      for (const part of shell.parts ?? []) {
+        const rendered = partShell(shell, part, component)
+        ignored.push(
+          ...unreadProps(rendered.shell, rendered.component).map(
+            (prop) => `${shell.member}.${part.name}.${prop}`,
+          ),
+        )
+      }
+    }
+    expect(ignored).toEqual([])
+  })
+
+  it('finds a value prop, an event and a slot that nothing reads', () => {
+    const probe = describeMember({
+      member: 'Probe',
+      dir: 'controls',
+      recipe: 'controls/probe',
+      template: el('div', { attrs: { title: 'label' } }, []),
+      states: [],
+    })
+    const component = {
+      name: 'Probe',
+      purpose: 'A probe.',
+      spec: null,
+      grid: null,
+      props: [
+        { name: 'label', type: 'string', optional: true },
+        { name: 'tone', type: 'string', optional: true },
+        { name: 'onPress', type: '() => void', optional: true },
+        { name: 'children', type: 'ReactNode', optional: true },
+      ],
+    }
+    expect(unreadProps(probe, component)).toEqual(['tone', 'onPress', 'children'])
+    expect(unreadProps({ ...probe, unread: { tone: 'A probe.' } }, component)).toEqual([
+      'onPress',
+      'children',
+    ])
+  })
+})
+
+/**
+ * Every camelCase attribute a description writes on an element is an SVG name the engine's one
+ * table keeps in camelCase (`SVG_ATTRIBUTES`), which the Svelte and Angular normalisers read. Any
+ * other attribute is written by its DOM name, which is lower case.
+ */
+describe('a description writes camelCase only for an SVG name the engine lists', () => {
+  it('for every element of every description', () => {
+    const unlisted: string[] = []
+    for (const shell of members) {
+      const templates = [shell.template, ...(shell.parts ?? []).map((part) => part.template)]
+      for (const node of allNodes(templates.flat())) {
+        // A tag an expression chooses is a foundation component (`PageTransition`), whose
+        // attributes are its inputs, or a tag a prop names (`as`), never an SVG element.
+        if (node.kind !== 'element' || typeof node.tag !== 'string') continue
+        for (const name of Object.keys(node.attrs ?? {})) {
+          if (/[A-Z]/.test(name) && SVG_ATTRIBUTES[name] !== name) {
+            unlisted.push(`${shell.member}: ${name}`)
+          }
+        }
+      }
+    }
+    expect(unlisted).toEqual([])
+  })
+})
 
 describe('the generated shells are fresh', () => {
   it('match what `pnpm shells` writes, with nothing missing, stale or orphaned', () => {

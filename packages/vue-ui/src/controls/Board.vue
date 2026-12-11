@@ -25,6 +25,7 @@ import {
   attachBoard,
   boardPlacement,
   chooseBoardCard,
+  clickNavigatesHere,
   moveBoardCard,
   useListening,
   type BoardStep,
@@ -177,12 +178,7 @@ const instructionsId = computed(() => `${uid}-instructions`)
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
-      !event.defaultPrevented &&
-      event.button === 0 &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey,
+      clickNavigatesHere(event),
 )
 const openCard = computed(() => (event: MouseEvent, item: BoardItem): void => {
   item.onSelect?.()

@@ -2,6 +2,7 @@ import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
+import aliasTable from '../../../design/aliases.json' with { type: 'json' }
 import { loadRegistry } from './cache'
 import { searchRegistry } from './search'
 
@@ -91,5 +92,65 @@ describe('searchRegistry', () => {
   it('limit caps the hits, and an unset limit returns everything', () => {
     expect(searchRegistry(registry, { limit: 3 })).toHaveLength(3)
     expect(searchRegistry(registry).length).toBeGreaterThan(3)
+  })
+
+  it('finds a member by its own name first, written as a name or as words', () => {
+    const late = registry.components.flatMap(({ name }) => {
+      const words = name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
+      return [name, words]
+        .filter((query) => searchRegistry(registry, { query, limit: 1 })[0]?.name !== name)
+        .map((query) => `${query} → ${searchRegistry(registry, { query, limit: 1 })[0]?.name}`)
+    })
+    expect(late).toEqual([])
+  })
+})
+
+/**
+ * The words people use for a member that is not its name. Each query here
+ * found nothing, or found the wrong members first, before the search read the
+ * alias table: an agent told that nothing matched builds the member again.
+ */
+describe('a query in other words', () => {
+  const first = (query: string, limit = 3) =>
+    searchRegistry(registry, { query, limit }).map((hit) => hit.name)
+
+  it.each([
+    ['sidebar navigation', ['AppShell', 'SectionNav']],
+    ['profile picture', ['Avatar']],
+    ['key value', ['DescriptionList']],
+    ['wizard', ['Stepper']],
+    ['layout two columns', ['Grid', 'SplitPane']],
+    ['popup', ['Dialog', 'Popover']],
+    ['divider', ['Separator']],
+    ['toggle', ['Switch']],
+    ['login', ['AuthPage']],
+    ['modal', ['Dialog']],
+  ])('finds %s among the first hits', (query, members) => {
+    const hits = first(query)
+    for (const member of members) expect(hits, query).toContain(member)
+    // What the other words name comes before a member that only mentions the word.
+    expect(members, query).toContain(hits[0])
+  })
+
+  it('says which other name it matched', () => {
+    expect(searchRegistry(registry, { query: 'wizard' })[0]?.matched).toBe('alias `wizard`')
+    expect(searchRegistry(registry, { query: 'profile picture' })[0]?.matched).toBe(
+      'alias `profile picture`',
+    )
+  })
+
+  it('reads a word as a word, so a word inside another ranks below it', () => {
+    // `popup` is in DatePicker's purpose, and a dialog is what the word names.
+    const popup = first('popup', 10)
+    expect(popup.indexOf('DatePicker')).toBeGreaterThan(popup.indexOf('Popover'))
+    expect(popup.indexOf('DatePicker')).toBeGreaterThan(popup.indexOf('Dialog'))
+  })
+
+  it('gives every member another name, and names only members', () => {
+    const members = new Set(registry.components.map(({ name }) => name))
+    const primitives = new Set(registry.exceptions.primitives.map(({ name }) => name))
+    const named = new Set(Object.values(aliasTable.members).flat())
+    expect([...members].filter((name) => !named.has(name))).toEqual([])
+    expect([...named].filter((name) => !members.has(name) && !primitives.has(name))).toEqual([])
   })
 })

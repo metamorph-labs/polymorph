@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import solid from 'vite-plugin-solid'
 
+import { composedOnce } from '../recipes/build/composed-once.mjs'
+
 const path = (file: string) => fileURLToPath(new URL(file, import.meta.url))
 
 /** The package the members import their recipes from, and its source tree. */
@@ -65,7 +67,10 @@ function foundationStylesheet(): Plugin {
     enforce: 'post',
     generateBundle(_, bundle) {
       for (const chunk of Object.values(bundle)) {
+        // A recipe another composes from is emitted as a chunk of its own, which marks it an
+        // entry too, so the vocabulary's entries are told apart by their modules.
         if (chunk.type !== 'chunk' || !chunk.isEntry) continue
+        if (chunk.facadeModuleId?.endsWith('.module.css') === true) continue
         chunk.code = `import '@polymorph/solid/style.css';\n${chunk.code}`
       }
     },
@@ -102,7 +107,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: server
       ? [solid({ solid: { generate: 'ssr', hydratable: false } }), withoutStylesheets()]
-      : [solid(), injectCssImports(), foundationStylesheet()],
+      : [solid(), composedOnce(), injectCssImports(), foundationStylesheet()],
     build: {
       outDir: server ? 'dist/server' : 'dist',
       emptyOutDir: !server,

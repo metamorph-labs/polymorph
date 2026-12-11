@@ -1,4 +1,39 @@
-# @polymorph/angular-ui
+# @metamorph-labs/polymorph-angular-ui
+
+Polymorph's components for Angular. Each one has closed props and takes its look only from the
+theme, so a screen is composed and never styled. Needs Angular 22.
+
+```sh
+npm install @polymorph/engine@npm:@metamorph-labs/polymorph-engine \
+  @polymorph/angular@npm:@metamorph-labs/polymorph-angular \
+  @polymorph/angular-ui@npm:@metamorph-labs/polymorph-angular-ui
+npm install --save-dev @polymorph/rules@npm:@metamorph-labs/polymorph-rules
+```
+
+Each package is installed under its short `@polymorph/` name with an npm alias, so imports read as
+they do in the docs. A theme compiled by the engine's Vite plugin also needs the font packages its
+system names, which the install page lists.
+
+```ts
+import { Component, output } from '@angular/core'
+import { Button } from '@polymorph/angular-ui'
+
+@Component({
+  selector: 'app-save',
+  imports: [Button],
+  template: `<pm-button variant="solid" tone="accent" label="Save" (click)="save.emit()" />`,
+})
+export class Save {
+  readonly save = output()
+}
+```
+
+[polymorph.dev](https://polymorph.dev) shows what Polymorph is, and its [install
+page](https://polymorph.dev/install) gives the steps for each framework, for a new app or one you
+have. [docs/consuming.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/consuming.md)
+is the reference for using the packages from another repository.
+
+## What it is
 
 The polymorph vocabulary for Angular. Every member is a standalone Angular 22 component, with an
 inline template and signal inputs, that `pnpm shells` generates from the member's framework-neutral
@@ -8,27 +43,6 @@ foundation's adapter where one gives it behaviour, and is styled by the recipe t
 imports. It is built on [`@polymorph/angular`](../angular/README.md), the Angular foundation.
 [docs/shells.md](../../docs/shells.md#the-angular-renderer) says how the renderer
 (`packages/shells/src/angular.ts`) writes each member.
-
-## What it contains
-
-- `src/<tier>/`, one directory per tier (`structure`, `controls`, `overlays`, `layout`, `charts`,
-  `ai`, `archetypes`): each member's component (`Tabs.ts`, the class `Tabs`, selected as
-  `<pm-tabs>`), each compound part as a component of its own (`TabsContent.ts`,
-  `<pm-tabs-content>`) and the member's states fixture (`tabs.states.ts`).
-- `src/exceptions/`: the ladder primitives `Bespoke`, `DensityScope` and `ToneScope`.
-  `src/conventions/icon.states.ts` is Icon's fixture; `Icon` ships in `@polymorph/angular`, and
-  this package re-exports it.
-- `src/index.ts`, the entry: every member, every public part and their types. `src/galleries.ts`
-  lists every states fixture for the laws.
-
-The components, the fixtures, `src/index.ts` and `src/galleries.ts` are generated. Never edit them
-by hand: change the description and run `pnpm shells` (`--target angular` for these files alone,
-`--check` to check without writing). The tests, `src/conformance/`, `vitest.plugins.ts` and
-`scripts/linker.mjs` (Angular's linker, for `pnpm size`) are written by hand.
-
-`design/frameworks/angular.json` marks every entry native except `ImageEditor`, which is absent: no
-description draws it, because its crop geometry (`image-editor.geometry.ts`) is the React
-vocabulary's, not the engine's, so a description cannot share it.
 
 ## How a React prop reads in Angular
 
@@ -53,7 +67,48 @@ partial declarations the application's Angular links. The Angular CLI compiles n
 module imports, so the base layer ships as `base.css`: an Angular CLI app lists it in
 `angular.json`'s `styles`, and a Vite app imports it after the theme module.
 
-## Build
+## Dependencies and peers
+
+- **Peer:** `@angular/core` `^22.0.0`.
+- **Runtime:** `@polymorph/angular` and `@polymorph/engine` (`workspace:*` here, published as
+  `npm:` aliases of their `@metamorph-labs/polymorph-*` names); the Zag machines the manifest lists
+  (`@zag-js/dialog`, `@zag-js/select`, …), each `^1.46.0`; `@internationalized/date` `^3.12.2`.
+  `@polymorph/recipes` is a dev dependency, because the build compiles the
+  recipes into the components.
+
+The package is published as `@metamorph-labs/polymorph-angular-ui` and installed as
+`@polymorph/angular-ui` through an npm alias
+(`"@polymorph/angular-ui": "npm:@metamorph-labs/polymorph-angular-ui@^1.0.0"`).
+[docs/consuming.md](../../docs/consuming.md#an-angular-app) has the application's side.
+
+## Working in this repository
+
+What follows is for work in the [polymorph repository](https://github.com/metamorph-labs/polymorph):
+how the package is built and checked there. Its paths are the repository's, and the published
+package holds only the build.
+
+### What it contains
+
+- `src/<tier>/`, one directory per tier (`structure`, `controls`, `overlays`, `layout`, `charts`,
+  `ai`, `archetypes`): each member's component (`Tabs.ts`, the class `Tabs`, selected as
+  `<pm-tabs>`), each compound part as a component of its own (`TabsContent.ts`,
+  `<pm-tabs-content>`) and the member's states fixture (`tabs.states.ts`).
+- `src/exceptions/`: the ladder primitives `Bespoke`, `DensityScope` and `ToneScope`.
+  `src/conventions/icon.states.ts` is Icon's fixture; `Icon` ships in `@polymorph/angular`, and
+  this package re-exports it.
+- `src/index.ts`, the entry: every member, every public part and their types. `src/galleries.ts`
+  lists every states fixture for the laws.
+
+The components, the fixtures, `src/index.ts` and `src/galleries.ts` are generated. Never edit them
+by hand: change the description and run `pnpm shells` (`--target angular` for these files alone,
+`--check` to check without writing). The tests, `src/conformance/`, `vitest.plugins.ts` and
+`scripts/linker.mjs` (Angular's linker, for `pnpm size`) are written by hand.
+
+`design/frameworks/angular.json` marks every entry native except `ImageEditor`, which is absent: no
+description draws it, because its crop geometry (`image-editor.geometry.ts`) is the React
+vocabulary's, not the engine's, so a description cannot share it.
+
+### Build
 
 `pnpm --filter @polymorph/angular-ui build` runs the foundation's script,
 `node ../angular/scripts/package.mjs`. It compiles each recipe a member imports, and the recipes it
@@ -64,21 +119,7 @@ adapter do not ship. The script reads `@polymorph/angular` from its built declar
 (`packages/angular/dist`), so the foundation is built first; `pnpm build:packages` runs the builds
 in that order.
 
-## Dependencies and peers
-
-- **Peer:** `@angular/core` `^22.0.0`.
-- **Runtime:** `@polymorph/angular` and `@polymorph/engine` (`workspace:*` here, published as
-  `npm:` aliases of their `@metamorph-labs/polymorph-*` names); the Zag machines the manifest lists
-  (`@zag-js/dialog`, `@zag-js/select`, …), each `^1.46.0`; `@internationalized/date` `^3.12.2`;
-  `tslib` `^2.8.1`. `@polymorph/recipes` is a dev dependency, because the build compiles the
-  recipes into the components.
-
-The package is published as `@metamorph-labs/polymorph-angular-ui` and installed as
-`@polymorph/angular-ui` through an npm alias
-(`"@polymorph/angular-ui": "npm:@metamorph-labs/polymorph-angular-ui@^1.0.0"`).
-[docs/consuming.md](../../docs/consuming.md#an-angular-app) has the application's side.
-
-## Laws and tests
+### Laws and tests
 
 | File                      | Project   | What it checks |
 | ------------------------- | --------- | -------------- |

@@ -5,7 +5,8 @@
  * A value is lawful when every colour, length and duration in it comes from a
  * `var(--pm-*)` token. The exceptions are structural values that are not design
  * decisions: `0`, hairlines, `100%`, `auto`, viewport units, `9999px` for a
- * pill, and a unitless `line-height`.
+ * pill, and a unitless `line-height`. A system colour is lawful only where the
+ * caller says the value is drawn under forced colours.
  */
 
 import valueParser from 'postcss-value-parser'
@@ -93,6 +94,25 @@ const NAMED_COLORS = new Set(
 )
 
 /**
+ * The CSS system colours, by their keywords: the colours of the reader's own
+ * palette. Under forced colours (a Windows contrast theme) they are the only
+ * colours the browser keeps, so a recipe answers a state there with them, and
+ * nowhere else, where a role token is the answer. `Background` and `Menu` are
+ * left out: they are deprecated, and the same words are a transition's
+ * property and a system font, which a governed value may name.
+ */
+export const SYSTEM_COLORS = new Set(
+  `accentcolor accentcolortext activetext buttonborder buttonface buttontext canvas canvastext
+   field fieldtext graytext highlight highlighttext linktext mark marktext selecteditem
+   selecteditemtext visitedtext activeborder activecaption appworkspace buttonhighlight
+   buttonshadow captiontext inactiveborder inactivecaption inactivecaptiontext infobackground
+   infotext menutext scrollbar threeddarkshadow threedface threedhighlight threedlightshadow
+   threedshadow window windowframe windowtext`
+    .split(/\s+/)
+    .filter(Boolean),
+)
+
+/**
  * Properties whose values encode a design decision. Everything else (`display`,
  * `flex`, `overflow`) is layout mechanics and is not checked.
  *
@@ -157,9 +177,12 @@ export function isGovernedProperty(property) {
  *
  * @param {string} value
  * @param {string} property
+ * @param {{ forcedColors?: boolean }} [where] `forcedColors`: the value is drawn
+ *   under forced colours, inside `@media (forced-colors: active)`, where a
+ *   system colour is the answer
  * @returns {RawValue[]}
  */
-export function findRawValues(value, property) {
+export function findRawValues(value, property, where = {}) {
   /** @type {RawValue[]} */
   const offenders = []
   const numericGoverned = NUMERIC_GOVERNED.test(property.toLowerCase())
@@ -229,7 +252,11 @@ export function findRawValues(value, property) {
       if (STRUCTURAL_LITERALS.has(lower) || VIEWPORT_UNIT.test(raw)) continue
 
       let reason = ''
-      if (HEX.test(raw) || NAMED_COLORS.has(lower)) reason = 'a colour must come from a role token'
+      if (SYSTEM_COLORS.has(lower)) {
+        if (where.forcedColors) continue
+        reason = 'a system colour belongs only inside @media (forced-colors: active)'
+      } else if (HEX.test(raw) || NAMED_COLORS.has(lower))
+        reason = 'a colour must come from a role token'
       else if (coloursOnly) continue
       else if (LENGTH.test(raw)) reason = 'a length must come from a space, radius or size token'
       else if (TIME.test(raw)) reason = 'a duration must come from a motion token'

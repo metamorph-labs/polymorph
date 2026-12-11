@@ -21,12 +21,21 @@ import { formPageSubmitLaw } from '@polymorph/conformance/form-page-submit'
 import { sliderWidthLaw } from '@polymorph/conformance/slider-width'
 import { dataTableColumnsLaw } from '@polymorph/conformance/data-table-columns'
 import { authPageLaw } from '@polymorph/conformance/auth-page'
+import { copyLaw } from '@polymorph/conformance/copy'
+import { linkLaw } from '@polymorph/conformance/link'
+import { secretLaw } from '@polymorph/conformance/secret'
 import { dateFieldPressLaw } from '@polymorph/conformance/date-field-press'
 import { searchFocusLaw } from '@polymorph/conformance/search-input-focus'
 import { heroMediaLaw } from '@polymorph/conformance/hero-media'
 import { pricingCurrentLaw } from '@polymorph/conformance/pricing-current'
 import { gridFloorLaw } from '@polymorph/conformance/grid-floor'
-import { agentConformanceLaw, FALSE_STATEMENTS, isAgentText } from '@polymorph/conformance/law'
+import {
+  agentConformanceLaw,
+  FALSE_IN_RIGHT_TO_LEFT,
+  FALSE_STATEMENTS,
+  isAgentText,
+  RIGHT_TO_LEFT,
+} from '@polymorph/conformance/law'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { gallerySlug } from '@polymorph/react'
 import { readAgent } from '@polymorph/registry/agent'
@@ -125,6 +134,7 @@ function partsOf(statement: Contract): string[] {
     case 'role':
     case 'name':
     case 'attr':
+    case 'absent':
       return [statement.part]
     case 'key':
       return statement.on ? [statement.on] : []
@@ -321,6 +331,43 @@ describe('behaviour conformance — the React shell', () => {
   }
 })
 
+/**
+ * Every key statement again, in a document that reads right to left, with each
+ * horizontal arrow pressed as the other one (`mirroredKey`): the arrow that
+ * points along the line means the same move there. The generated shells run
+ * the same pass through `conformanceLaw`.
+ */
+describe('behaviour conformance in a right-to-left document — the React shell', () => {
+  for (const subject of WITH_CONTRACTS) {
+    const target = runnerSubject(subject)
+    const keys = target.contract.filter((statement) => statement.kind === 'key')
+    if (keys.length === 0) continue
+    describe(subject.member, () => {
+      for (const statement of keys) {
+        const tabs = statement.key === 'Tab'
+        it.skipIf(TAB_PASSES_BUTTONS && tabs)(statement.text, { timeout: 30_000 }, async () => {
+          const outcome = await conform(target, statement, reactAdapter, harness, RIGHT_TO_LEFT)
+          expect(outcome.pass ? 'holds' : `${subject.spec}: ${outcome.reason}`).toBe('holds')
+        })
+      }
+    })
+  }
+
+  for (const [member, text, reason] of FALSE_IN_RIGHT_TO_LEFT) {
+    it(`fails ${member}: ${text}`, { timeout: 30_000 }, async () => {
+      const subject = SUBJECTS.find((candidate) => candidate.member === member) as Subject
+      const outcome = await conform(
+        runnerSubject(subject),
+        resolved(subject, parseStatement(text)),
+        reactAdapter,
+        harness,
+        RIGHT_TO_LEFT,
+      )
+      expect(outcome.pass ? 'holds' : outcome.reason).toMatch(reason)
+    })
+  }
+})
+
 describe('the runner detects a divergence', () => {
   /**
    * A law is trusted once it has been seen to fail. Each statement here is
@@ -501,6 +548,25 @@ pricingCurrentLaw('React', reactAdapter)
  * through `conformanceLaw`.
  */
 gridFloorLaw('React', reactAdapter)
+
+/**
+ * A copy control where the clipboard is missing or refuses (`@polymorph/conformance/copy`). The
+ * generated shells run the same law through `conformanceLaw`.
+ */
+copyLaw('React', reactAdapter)
+
+/**
+ * Link's routing seam: a plain click routes, a click on a link that opens in a new tab stays the
+ * browser's (`@polymorph/conformance/link`). The generated shells run it through `conformanceLaw`.
+ */
+linkLaw('React', reactAdapter)
+
+/**
+ * No secret in the markup, over every entry of every states fixture
+ * (`@polymorph/conformance/secret`). The generated shells run the same law through
+ * `conformanceLaw`.
+ */
+secretLaw({ shell: 'React', adapter: reactAdapter, galleries: GALLERIES, specs: SPECS })
 
 describe('the runner’s statements are the registry’s', () => {
   it('takes every statement the grammar can write', () => {

@@ -17,6 +17,7 @@ import {
   attachBoard,
   boardPlacement,
   chooseBoardCard,
+  clickNavigatesHere,
   joinSlot,
   moveBoardCard,
   watchEffect,
@@ -187,15 +188,7 @@ const said = $derived(
       ),
 )
 const instructionsId = $derived(`${uid}-instructions`)
-const navigatesHere = $derived(
-  (event: MouseEvent): boolean =>
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey,
-)
+const navigatesHere = $derived((event: MouseEvent): boolean => clickNavigatesHere(event))
 const openCard = $derived((event: MouseEvent, item: BoardItem): void => {
   item.onSelect?.()
   const href = item.href

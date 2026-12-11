@@ -34,6 +34,8 @@ const SUBPATHS: Record<string, string> = {
   '@polymorph/registry/exceptions': 'packages/registry/src/exceptions.ts',
   '@polymorph/registry/platforms': 'packages/registry/src/platforms.ts',
   '@polymorph/registry/frameworks': 'packages/registry/src/frameworks.ts',
+  // The address props and the schemes an address may name, which the walk below reads through.
+  '@polymorph/registry/runtime-members': 'packages/registry/src/runtime-members.ts',
   '@polymorph/spec/schema': 'packages/spec/src/schema.ts',
   '@polymorph/spec/validate': 'packages/spec/src/validate.ts',
   '@polymorph/spec/action-type': 'packages/spec/src/action-type.ts',
@@ -66,6 +68,8 @@ function walk(entry: string, seen = new Set<string>(), trail: string[] = []): st
       faults.push(`${[...trail, entry].join(' → ')} imports \`${specifier}\``)
       continue
     }
+    // A JSON module is data, which a bundler inlines, and imports nothing.
+    if (specifier.startsWith('.') && specifier.endsWith('.json')) continue
     if (specifier.startsWith('.')) {
       const target = resolve(dirname(file), specifier)
       const candidate = target.endsWith('.ts') || target.endsWith('.tsx') ? target : `${target}.ts`

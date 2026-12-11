@@ -124,6 +124,46 @@ export const states: ComponentStates = {
       expect: { 'data-state': 'streaming' },
     },
     {
+      name: 'pictures refused — each picture is its alternative text',
+      render: (overrides = {}) => (
+        <Markdown images="refused" {...overrides}>
+          {
+            'The schedule doubles the wait after each attempt:\n\n![Five attempts, each wait twice the one before](https://pictures.example.org/retries.png)'
+          }
+        </Markdown>
+      ),
+    },
+    {
+      name: 'pictures from a named host — that host’s picture is drawn',
+      render: (overrides = {}) => (
+        <Markdown images={['pictures.example.org']} {...overrides}>
+          {
+            'The schedule doubles the wait after each attempt:\n\n![Five attempts, each wait twice the one before](https://pictures.example.org/retries.png)'
+          }
+        </Markdown>
+      ),
+    },
+    {
+      name: 'pictures from a host not named — the picture is its alternative text',
+      render: (overrides = {}) => (
+        <Markdown images={['pictures.example.org']} {...overrides}>
+          {
+            'The schedule doubles the wait after each attempt:\n\n![Five attempts, each wait twice the one before](https://tracker.example.net/p.png?d=retries)'
+          }
+        </Markdown>
+      ),
+    },
+    {
+      name: 'addresses content may not hold — each link its label, each picture its text',
+      render: (overrides = {}) => (
+        <Markdown {...overrides}>
+          {
+            'A [script](javascript:alert(1)), a [page](data:text/html,hi), a [host](//tracker.example.net/a) and a [name](tracker.example.net/a) are their labels.\n\n![A picture from another host](//tracker.example.net/p.png) and ![a picture of data](data:image/png;base64,AAAA) are their text.'
+          }
+        </Markdown>
+      ),
+    },
+    {
       name: 'pending — nothing has landed',
       render: (overrides = {}) => (
         <Markdown streaming={true} {...overrides}>

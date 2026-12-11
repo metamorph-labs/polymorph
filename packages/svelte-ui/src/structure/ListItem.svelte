@@ -12,6 +12,7 @@ import {
   Icon,
   appNavigation,
   attachSwipeActions,
+  clickNavigatesHere,
   joinSlot,
   swipeTrayActions,
   watchEffect,
@@ -114,15 +115,7 @@ const slots = {
   },
 }
 let row = $state<HTMLElement | null>(null)
-const navigatesHere = $derived(
-  (event: MouseEvent): boolean =>
-    !event.defaultPrevented &&
-    event.button === 0 &&
-    !event.metaKey &&
-    !event.ctrlKey &&
-    !event.shiftKey &&
-    !event.altKey,
-)
+const navigatesHere = $derived((event: MouseEvent): boolean => clickNavigatesHere(event))
 const route = $derived((event: MouseEvent): void => {
   if (href === undefined || !navigatesHere(event)) return
   if (listening.navigate) {

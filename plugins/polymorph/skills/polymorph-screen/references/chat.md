@@ -134,9 +134,13 @@ as [code.md](code.md) writes one.
   with the reason in `statusMessage`. A reply the person stopped keeps the
   text that arrived.
 - **Show a model's text as `Markdown`.** It draws headings, lists, code and links through
-  the vocabulary, tolerates text that is half written, shows raw HTML as literal text and drops a
-  link whose target is unsafe. Use `StreamingText` only for text with no structure. Do not
-  render a model's text any other way.
+  the vocabulary, tolerates text that is half written, shows raw HTML as literal text and draws a
+  link or a picture whose address content may not hold as its text. Use `StreamingText`
+  only for text with no structure. Do not render a model's text any other way.
+- **Refuse pictures, or name their hosts.** A reply is shaped by what the model read, so text a
+  third party wrote can make it name a picture whose address carries what the person said, and
+  a picture is fetched as soon as it is drawn. Set `images` to `'refused'`, or
+  to the hosts the product serves pictures from. A picture it does not draw is its alt text.
 - **Cite with numbers.** Give `Markdown` the reply's `sources`, each
   with `title` and `href`. A `[1]` in
   the text becomes a `Citation` of the first one. Put a `SourceList` of the same

@@ -76,7 +76,12 @@ type Store = Awaited<ReturnType<typeof bootStore>>
 /** The blocks the store installed, found the same way the page finds them. */
 function draftBlocks(): HTMLStyleElement[] {
   return [...document.querySelectorAll('style')].filter((style) =>
-    (style.textContent ?? '').replace(/^@layer [\w-]+\s*\{\s*/, '').startsWith(DRAFT_SELECTOR),
+    (style.textContent ?? '')
+      .replace(
+        /^(?:\s*@font-face\s*\{[^}]*\}\s*)*(?:@layer [\w-]+\s*\{\s*)?(?:@font-face\s*\{[^}]*\}\s*)*/,
+        '',
+      )
+      .startsWith(DRAFT_SELECTOR),
   )
 }
 

@@ -988,6 +988,67 @@ describe('the installed MCP server with no browser', () => {
   })
 })
 
+/**
+ * A client waits for `initialize` and `tools/list` before its first call, and
+ * the plugin starts its server in every session. A load hook records each
+ * module the process loads; by the time the list has come back, none of the
+ * linters, TypeScript, Prettier, Playwright, the red rules, the emitter or a
+ * member's source may be among them. Each tool loads those when it is first
+ * called. The plugin starts the server's own bin read-only, and a project's
+ * MCP entry starts `polymorph mcp` with the project, which also reads the
+ * project's release before it answers.
+ */
+describe('the installed MCP server’s start', () => {
+  const hook = resolve(SCRATCH, 'loaded-hook.mjs')
+  /** The parts of the install no tool needs until it is called. */
+  const HEAVY = new RegExp(
+    [
+      '/node_modules/(?:typescript|prettier|eslint|stylelint|svelte|vue-eslint-parser|svelte-eslint-parser|@typescript-eslint|@angular-eslint|playwright|playwright-core)/',
+      // `moved.js` holds the one field name the manifest reader shares with the rules.
+      '/dist/packages/rules/src/(?!moved\\.js$)',
+      '/dist/packages/(?:spec|recipes|[a-z]+-ui)/',
+    ].join('|'),
+  )
+
+  beforeAll(() => {
+    writeFileSync(
+      hook,
+      "import { appendFileSync } from 'node:fs'\n" +
+        "import { registerHooks } from 'node:module'\n" +
+        'registerHooks({ load(url, context, next) {\n' +
+        "  appendFileSync(process.env.POLYMORPH_LOADED, url + '\\n')\n" +
+        '  return next(url, context)\n' +
+        '} })\n',
+    )
+  })
+
+  it.each([
+    ['polymorph-mcp --read-only', ['polymorph-mcp'], ['--read-only']],
+    ['polymorph mcp --project .', ['polymorph', 'mcp'], ['--project', '.']],
+  ] as const)(
+    '%s lists its tools without loading what answers them',
+    async (_, command, args) => {
+      const loaded = resolve(SCRATCH, `loaded-${command[0]}.txt`)
+      rmSync(loaded, { force: true })
+      const client = await connect(
+        [...args],
+        { NODE_OPTIONS: `--import=${pathToFileURL(hook).href}`, POLYMORPH_LOADED: loaded },
+        [...command] as ['polymorph', 'mcp'] | ['polymorph-mcp'],
+      )
+      try {
+        const { tools } = await client.listTools()
+        expect(tools.map((tool) => tool.name)).toContain('validate')
+        const urls = readFileSync(loaded, 'utf8').trim().split('\n')
+        expect(urls.some((url) => url.includes('/dist/packages/mcp/src/server.js'))).toBe(true)
+        expect(urls.filter((url) => HEAVY.test(url))).toEqual([])
+      } finally {
+        await client.close()
+      }
+    },
+    120_000,
+  )
+})
+
 describe('the server’s own bin', () => {
   it('starts the server `polymorph mcp` starts', async () => {
     const own = await connect(['--read-only'], {}, ['polymorph-mcp'])

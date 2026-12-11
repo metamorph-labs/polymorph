@@ -325,6 +325,10 @@ describe('both stages of the CSS rules are switched on', () => {
       // is `token-references.test.ts`, which reads the whole corpus. This one
       // runs in the editor and in a consumer's repository, where that suite
       // does not exist.
+      // A state forced colours erase has an answer in its recipe.
+      'polymorph/forced-colors-states',
+      // A hover applies only on a device that hovers.
+      'polymorph/guarded-hover',
       'polymorph/no-ghost-tokens',
       // Member exceptions: only the emitter may select on the identity
       // attribute, never a recipe, so a component cannot branch on its own name.
@@ -606,10 +610,10 @@ describe('the layout primitives make app CSS unnecessary', () => {
 describe('a release runs the gate first', () => {
   /**
    * There is no hosted CI that checks a change, so `scripts/publish-packages.mjs`
-   * is the only machine between a commit and a published tarball. The publish
-   * workflow runs it with `--tagged`, which reads the gate's result from the
-   * release tag because a GitHub-hosted runner does not run the gate, and the
-   * script writes that result into the tag only after the gate passed. This reads
+   * is the only machine between a commit and a published tarball. Its second
+   * upload runs with `--tagged`, which reads the gate's result from the release
+   * tag instead of running the gate again, and the script writes that result
+   * into the tag only after the gate passed. This reads
    * the script instead of running it: the gate takes minutes and the upload needs
    * a token.
    */

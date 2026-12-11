@@ -1,58 +1,132 @@
 {
   "react-floor": {
-    "js": 59,
-    "css": 1
+    "js": 60,
+    "css": 1,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "button": {
-    "js": 68,
-    "css": 7
+    "js": 66,
+    "css": 8,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "list-page": {
-    "js": 80,
-    "css": 9
+    "js": 78,
+    "css": 10,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "dialog": {
-    "js": 91,
-    "css": 7
+    "js": 88,
+    "css": 8,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "runtime-engine": {
-    "js": 56,
-    "css": 1
+    "js": 58,
+    "css": 1,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "vue-button": {
-    "js": 34,
-    "css": 7
+    "js": 31,
+    "css": 8,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "svelte-button": {
-    "js": 29,
-    "css": 7
+    "js": 26,
+    "css": 8,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "solid-button": {
-    "js": 21,
-    "css": 7
+    "js": 17,
+    "css": 8,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "angular-button": {
-    "js": 101,
-    "css": 5
+    "js": 104,
+    "css": 4,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "agent-bridge": {
-    "js": 80,
-    "css": 7
+    "js": 78,
+    "css": 8,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "elements-button": {
-    "js": 49,
-    "css": 61
+    "js": 48,
+    "css": 9,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "elements-all": {
-    "js": 685,
-    "css": 61
+    "js": 725,
+    "css": 66,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "elements-agent": {
-    "js": 52,
-    "css": 61
+    "js": 50,
+    "css": 9,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   },
   "elements-screen": {
-    "js": 99,
-    "css": 61
+    "js": 100,
+    "css": 12,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+  },
+  "svelte-floor": {
+    "js": 10,
+    "css": 1,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+  },
+  "svelte-dialog": {
+    "js": 54,
+    "css": 8,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+  },
+  "svelte-screen": {
+    "js": 54,
+    "css": 9,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+  },
+  "svelte-hand": {
+    "js": 14,
+    "css": 2,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+  },
+  "many-members": {
+    "js": 176,
+    "css": 14,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+  },
+  "screen": {
+    "js": 88,
+    "css": 9,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+  },
+  "vue-screen": {
+    "js": 58,
+    "css": 9,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+  },
+  "solid-screen": {
+    "js": 43,
+    "css": 9,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+  },
+  "icons": {
+    "js": 63,
+    "css": 5,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+  },
+  "vue-icons": {
+    "js": 27,
+    "css": 4,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+  },
+  "svelte-icons": {
+    "js": 22,
+    "css": 5,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
+  },
+  "solid-icons": {
+    "js": 12,
+    "css": 5,
+    "reason": "Three lanes land together: Board and List's swipe actions, six member additions, the content address rule, secret fields written through the property, forced-colours answers in the recipes, and the alias table in the run-time check"
   }
 }

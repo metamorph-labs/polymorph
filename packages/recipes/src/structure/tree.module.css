@@ -69,16 +69,16 @@
 
 .chevron {
   display: inline-flex;
+}
+
+/* An open branch's chevron turns to point down. The glyph itself turns, so the turn composes with
+   the mirror the Icon recipe draws a right-to-left `next` with: a closed chevron points along the
+   line, and an open one points down in both directions. */
+.chevron svg {
   transition: transform var(--pm-motion-duration-control) var(--pm-motion-easing-standard);
 }
 
-/* The icon set has no directional pairs, so a closed branch's chevron is
-   mirrored where the page reads right to left. An open one points down in both. */
-[dir='rtl'] .chevron {
-  transform: scaleX(-1);
-}
-
-.item[aria-expanded='true'] > .row .chevron {
+.item[aria-expanded='true'] > .row .chevron svg {
   transform: rotate(90deg);
 }
 
@@ -154,14 +154,29 @@
   background: var(--pm-selection-surface);
 }
 
-.item[data-selected] > .row:hover {
-  background: var(--pm-selection-surface-hover);
+/* In forced colours the selected surface is the page's colour. The selected
+   row is framed as a table's is (`conventions/forced.module.css`); the frame
+   is on the row, because the item holds the items under it too. While the
+   item has focus the focus mark is drawn in the frame's place. */
+@media (forced-colors: active) {
+  .item[data-selected]:not(:focus-visible) > .row {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+@media (hover: hover) {
+  .item[data-selected] > .row:hover {
+    background: var(--pm-selection-surface-hover);
+  }
 }
 
 /* After selection and excluding it, because the state the reader chose wins
    over the pointer position. A disabled row and a busy row show no hover. */
-.item:not([data-selected], [data-disabled]) > .row:hover:not([data-busy]) {
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .item:not([data-selected], [data-disabled]) > .row:hover:not([data-busy]) {
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* Fixture box for the spec's long labels at a narrow width: narrower than a
@@ -175,7 +190,7 @@
 /* Reduced-motion projection (`design/motion/motion.md`): the chevron's turn is
    instant. The row's colour feedback stays. */
 @media (prefers-reduced-motion: reduce) {
-  .chevron {
+  .chevron svg {
     transition: none;
   }
 }

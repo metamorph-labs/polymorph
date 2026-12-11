@@ -27,6 +27,11 @@ Each violation is a line with the file, the position, the rule and its message. 
 - `use`: the members, props and tokens the message names, each with its rung.
 - `climb`: every rung of the ladder that answers this rule.
 
+A rule named `registry/…` is `validate`'s check of the code against the vocabulary: a member,
+a prop or a value it does not have, or a required prop left out. The message names the nearest
+lawful one, as in `` `Stack` has no prop `padding` — did you mean `p`? ``. Write that, or
+read the member with `component`. No fix applies it, because the nearest name is a guess.
+
 ## 2. Take the rewrite when there is one
 
 ```sh
@@ -75,8 +80,10 @@ Common cases:
 
 - A colour, length or style on a member: find the prop that decides it with `component <Name>`,
   such as `Button`'s `variant` and `tone` or
-  `Stack`'s `gap`. A spacing the scale lacks for one instance is a
-  `patch` (rung 3). A one-off illustration is a `Bespoke` zone (rung 4).
+  `Stack`'s `gap`, `p` and `align`. A
+  margin is the `gap` of the `Stack` or `Inline` around the
+  member. One card's inset or radius is `Card`'s `patch` (rung 3). A
+  one-off illustration is a `Bespoke` zone (rung 4).
 - A raw control, or a click handler on a plain element: the member that is that control, such as
   `Button`, `Checkbox`, `Select`, `Input` and `Textarea`.
   `search` finds it by what it does.

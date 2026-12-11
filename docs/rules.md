@@ -1,5 +1,17 @@
 # Rules
 
+<!-- Sections of this page, kept by `pnpm docs:index` from its headings.
+- Two halves
+- The ESLint rules: The usage rules; In a Vue template; In a Svelte file; In Solid TSX; In an Angular component
+- The Stylelint rules: What the rungs mean for each rule; What the rules say; What the rules fix; Halves of one law
+- The red rules on iOS and Android
+- Wiring the rules into a config: The exported groups; In this repository; In a consumer
+- Laws that behave like rules
+- The exception ladder: The rungs of the exception ladder; Rung 1: variant selection; Rung 2: contextual scopes; Rung 3: instance patches; Rung 4: Bespoke zones; Rung 4: another library's component; Rung 5: promotion; Installing the ladder in a consumer; Per-member exceptions in a system file
+- The inventory
+- The workbench harness
+-->
+
 Polymorph enforces its design claims by machine, not by review. This page covers the lint part of
 that enforcement: the **red rules**, the ladder of declared exceptions that answers them, and the
 inventory that lists every exception.
@@ -253,12 +265,14 @@ Source in `packages/rules/src/stylelint/index.js`. Rule names are exported as `R
 
 | Rule | What it forbids | Half | Rungs that answer it |
 | --- | --- | --- | --- |
-| `polymorph/token-values-only` | a raw colour, length, radius, shadow, type or duration value in a recipe — anything but `var(--pm-*)` and the short allowlist (`0`, `1px`, `2px`, `100%`, `auto`, viewport units, `9999px`) | vocabulary | none |
+| `polymorph/token-values-only` | a raw colour, length, radius, shadow, type or duration value in a recipe — anything but `var(--pm-*)` and the short allowlist (`0`, `1px`, `2px`, `100%`, `auto`, viewport units, `9999px`), with a system colour (`Highlight`, `CanvasText`) lawful only inside `@media (forced-colors: active)` | vocabulary | none |
 | `polymorph/scoped-token-owners` | declaring or reading a pattern-scoped token in a stylesheet that does not own the pattern (the CSS twin of the ESLint rule of the same name) | vocabulary | none |
 | `polymorph/no-motion-outside-vocabulary` | `transition*`, `animation*` or `@keyframes` in application CSS | application | 1, 4 |
 | `polymorph/no-theme-selectors` | `[data-system]`, `[data-palette]` or `[data-theme]` in a recipe's selectors — a recipe never knows which house system or palette it is in | vocabulary | none |
 | `polymorph/no-member-selectors` | `[data-member]` in a recipe's selectors — a component branching on its own name | vocabulary | none |
 | `polymorph/no-ghost-tokens` | a `var(--pm-…)` or `style(--pm-…)` naming a custom property the theme does not emit and the file does not declare | vocabulary (in a consumer, all CSS) | none |
+| `polymorph/guarded-hover` | a `:hover` selector in a recipe outside `@media (hover: hover)`: a touch screen keeps `:hover` on the tapped element after the finger lifts. `--fix` moves the rule into the guard where it stands | vocabulary | none |
+| `polymorph/forced-colors-states` | a selector for a state (highlighted, selected, current, checked, pressed, today, a range's ends) whose rule draws only colour, background or shadow, with no answer for forced colours in the same recipe: a class of `conventions/forced.module.css` composed on the part, or the state restated inside `@media (forced-colors: active)` | vocabulary | none |
 | `polymorph/no-token-declarations` | declaring a `--pm-*` custom property in application CSS. Reading one is lawful | application | 1, 2, 3 |
 | `polymorph/no-app-theme-selectors` | `[data-system]`, `[data-palette]`, `[data-mode]`, `[data-density]`, `[data-tone]` or `[data-motion]` in application CSS's selectors: a branch on the theme | application | 1, 2 |
 | `polymorph/no-app-member-selectors` | `[data-member]` in application CSS's selectors: a member restyled from outside | application | 1, 5 |
@@ -278,9 +292,10 @@ The rung numbers come from `RULE_CLIMB` in `packages/rules/src/ladder.ts`, one t
 in both plugins. `packages/rules/src/fixtures.test.ts` requires an entry for every rule, naming only
 rungs the ladder has, in ascending order. The reasoning for each rule:
 
-- **A style decision** (`no-raw-styles`) is almost always answered by rung 1, because the variant
-  exists. Otherwise, a `patch` re-assigns a token on a layout primitive or `Card`, and a genuine
-  one-off goes in a zone.
+- **A style decision** (`no-raw-styles`) is almost always answered by rung 1, because a member
+  takes it as a prop: a layout primitive its spacing and alignment, another member its variant,
+  tone or size. Otherwise, `Card`'s `patch` re-assigns its inset or radius, and a genuine one-off
+  goes in a zone.
 - **A stylesheet** (`no-app-css`) has no rung 3, because a patch is a token name, not a rule set.
   The answer is the vocabulary, or the same decision written inline inside a zone. A package's
   own stylesheet belongs to the component it styles, so the file that hosts that component in a
@@ -313,8 +328,8 @@ rungs the ladder has, in ascending order. The reasoning for each rule:
   colour to the palette, a radius, a shadow, the type scale and a per-member exception to the
   system ([theming.md](theming.md)). Editing a theme document is not an exception, so it has no
   rung, and each report names it. The rungs answer a local need: a member's `tone`, `variant` or
-  `size` (rung 1), `<DensityScope>` or `<ToneScope>` for a subtree (rung 2), and a `patch` for
-  one instance's spacing or radius (rung 3). A restyled member that no prop answers needs a
+  `size`, or a layout primitive's spacing props (rung 1), `<DensityScope>` or `<ToneScope>` for a
+  subtree (rung 2), and `Card`'s `patch` for one card's radius (rung 3). A restyled member that no prop answers needs a
   variant, which is a promotion (rung 5). Rung 4 answers none of them: a stylesheet is not
   inside a zone, and a token declared in a zone would still reach the members inside it.
 - **The usage rules** (`one-main-button`, `danger-last`, `trailing-icon`) are answered at rung 1:
@@ -375,8 +390,8 @@ theme.
 
 | Rule | What the report names | Example |
 | --- | --- | --- |
-| `no-raw-styles` | a raw colour: the nearest role by value; a raw length: the nearest space step and the layout prop that carries it (a radius, a type size or a control height by its own family); a length in a media or container query: that members follow the width themselves, [layout.md](layout.md), and the layout members that adapt to their container; a `className`, `class` or `style` on a member: the member's `patch` where what it sets is a space or a radius step, otherwise the `patch` on a member that takes one or the member's own props, and a zone for any other look; a `style` object: the layout primitive and props its declarations are; a `className`: what its utility classes read as, or the member the element's role is (`<p>` is `Text`, a `<span>` is inline content of the enclosing `Text` or a `Badge`, and `<html>` and `<body>` are the theme's) | ``Unexpected `style` on <div>. `display`, `gap` and `padding` are `<Inline gap={4} p={5}>` (rung 1).`` |
-| `no-app-css` | what the imported stylesheet's rules become, read from the file: the layout props for spacing and flow, a member's props for colour and type, the member's motion for `@keyframes`, that members follow the width themselves for a breakpoint (`@media` or `@container` on a width), and `style` in a zone for the rest | ``Unexpected stylesheet import `./row.css`. Its rules are `<Inline gap={4} p={5}>` (rung 1), so the file can go.`` |
+| `no-raw-styles` | a raw colour: the nearest role by value; a raw length: the nearest space step and the layout prop that carries it (a radius, a type size or a control height by its own family); a length in a media or container query: that members follow their container, [layout.md](layout.md), and the members that adapt to it, `FilterBar`'s fold among them; a `className`, `class` or `style` on a member: a layout primitive's own spacing, alignment and flow props, `Card`'s `patch` for its inset and radius, another member's own props that set its look, and a zone for any other look; a `style` object: the layout primitive and props its declarations are; a `className`: what its utility classes read as, or the member the element's role is (`<p>` is `Text`, a `<span>` is inline content of the enclosing `Text` or a `Badge`, and `<html>` and `<body>` are the theme's). What no layout prop carries is answered by what makes it: a margin by the parent's `gap`, an `auto` margin by the parent's `align`, a cut line by `Text`'s `lines`, a scroll by `ScrollArea`, a growing child by `Inline`'s `justify`, a sticky box by the member that stays in view, a readable width by a page archetype, and a text alignment, an offset or unequal grid tracks by a zone | ``Unexpected `style` on <div>. `display`, `gap` and `padding` are `<Inline gap={4} p={5}>` (rung 1).`` |
+| `no-app-css` | what the imported stylesheet's rules become, read from the file: the layout props for spacing and flow, a member's props for colour and type, the member's motion for `@keyframes`, that members follow the width themselves for a breakpoint (`@media` or `@container` on a width), the answers `no-raw-styles` gives for the rest of a style, and `style` in a zone for what no member makes | ``Unexpected stylesheet import `./row.css`. Its rules are `<Inline gap={4} p={5}>` (rung 1), so the file can go.`` |
 | `no-raw-interactive` | the member by element and `type`: `search` is `SearchInput`, `email` is `<Input type="email">`, a `<select>` is `Select` or, past ten options, `Combobox`; `month` and `week` have no member (`DatePicker` picks a day, an hour or a minute), so they go in a zone; a handler is `<Link href>` with an `href` and a ghost `Button` without | ``Unexpected <input type="search">. Use `<SearchInput>` (rung 1): it carries the field's states, its label wiring and its keyboard path.`` |
 | `no-external-icons` | the role each glyph draws, both roles when two share it, or the role nearest by name, and that a meaning with no role is declared in the app's brand icon set | ``Unexpected icon import `react-icons/fi`. `FiTrash` reads as `<Icon name="delete" />` (rung 1).`` |
 | `no-external-motion` | the member that already animates what the file does with the library: an entrance, a collapse, press feedback, a spin, a spring; otherwise the zone. A re-export is answered the same way, from the names it hands out | ``Unexpected motion library `framer-motion`. `motion.div` animating opacity is an entrance and exit: `<Dialog>`, `<Drawer>`, `<Popover>` and `<Toast>` animate their own (rung 1).`` |
@@ -388,12 +403,14 @@ theme.
 | `bespoke-motion-tokens` | a duration: the duration class whose value at the standard temperament is nearest, read from `design/motion/motion.json`, and both when two are equally near; an easing: its role, `enter` for a curve that decelerates into place, `exit` for one that accelerates away, and `standard` for any other or one that cannot be read | ``Unexpected duration `300ms` in `transition`. Nearest is `var(--pm-motion-duration-overlay)` (260ms). The token follows the motion temperament and is 0 at `none`.`` |
 | `scoped-token-owners` | the file that owns the pattern | ``"--pm-shell-*" belongs to app-shell.module.css and 1 more, not this file (…).`` |
 | `vendorable-imports` | the published import that replaces the path: `@polymorph/react` for the engine, the theme or the role data, a member's relative path, or no import at all for a dev-time tool | ``Import `@polymorph/theme` is not in the boundary a consumer installs. Import it from `@polymorph/react`, which re-exports the engine and the theme.`` |
-| `token-values-only` | the nearest token by value, for a colour, a length or a duration | ``Unexpected raw value "12px" in "padding". It is `var(--pm-space-4)` (12px).`` |
+| `token-values-only` | the nearest token by value, for a colour, a length or a duration; for a system colour (`Highlight`, `CanvasText`), that it is lawful only inside `@media (forced-colors: active)` | ``Unexpected raw value "12px" in "padding". It is `var(--pm-space-4)` (12px).`` |
+| `guarded-hover` | the guard, and that the press stays outside it | ``Unexpected ".a:hover" outside `@media (hover: hover)`: a touch screen keeps it after a tap. Move the rule inside the guard where it stands; `:active` stays outside.`` |
+| `forced-colors-states` | the convention composed on the part, or a rule under forced colours | ``Unexpected ".item[data-highlighted]": forced colours erase its state's paint. Compose conventions/forced.module.css on `.item`, or restate it in a `forced-colors` block.`` |
 | `no-motion-outside-vocabulary` | the member a `[data-member="…"]` selector names, its state and the motion bindings it already has; otherwise the member that moves, or the one-off moved to `style` inside a zone in the TSX, because a zone lifts nothing in a stylesheet | ``Unexpected "animation" on the dialog member's open state. `<Dialog>` already animates it (`dialog.scrim`, `dialog.panel`), so drop this (rung 1).`` |
 | `no-ghost-tokens` | the nearest real name | ``… so the browser is dropping the whole declaration. Did you mean `--pm-accent-bg`?`` |
 | `no-theme-selectors` | a token value, or a style query on an axis token | ``Unexpected "[data-system] .card" in vocabulary CSS: a recipe never knows its system or palette. Make it a token value, or branch on an axis token such as `--pm-axis-depth`.`` |
 | `no-member-selectors` | the class token, and the system file for a per-member exception | ``Unexpected "[data-member] .x" in vocabulary CSS: a component branching on its own name. Read the class token; a per-member exception goes in the system file (overrides.exceptions).`` |
-| `no-token-declarations` | the document that owns the token's family, and the rung for a local need: a scope and a patch for a space step, a tone for a colour, a `Card` patch for a radius, a variant for the rest | ``Unexpected declaration of "--pm-accent-bg" in application CSS: a colour is the palette's (docs/theming.md). Pick a member's `tone="…"` (rung 1) or `<ToneScope value="inverse">` (rung 2).`` |
+| `no-token-declarations` | the document that owns the token's family, and the rung for a local need: one instance's own props and a scope for a space step, a tone for a colour, a `Card` patch for a radius, a variant for the rest | ``Unexpected declaration of "--pm-accent-bg" in application CSS: a colour is the palette's (docs/theming.md). Pick a member's `tone="…"` (rung 1) or `<ToneScope value="inverse">` (rung 2).`` |
 | `no-app-theme-selectors` | the scope that sets a mode, tone or density for a subtree, or, for a system, a palette or a motion temperament, the theme document and a variant | ``Unexpected "[data-density="compact"] .a" in application CSS: a branch on the theme. Tokens already follow density: read one, or use `<DensityScope value="compact">` (rung 2).`` |
 | `no-app-member-selectors` | the member the selector names, the system file's per-member exceptions, and a new variant | ``Unexpected "[data-member="button"] .icon" in application CSS: it restyles a member. Use `<Button>`'s props (rung 1), the system file's exceptions, or a new variant (rung 5).`` |
 | `no-root-font-size` | the system's type scale, and a density scope | ``Unexpected "font-size" on the root in application CSS: it rescales every rem token. Type size is the system's (docs/theming.md); density is `<DensityScope value="compact">` (rung 2).`` |
@@ -626,7 +643,7 @@ ESLint with no warning limit, so a warning does not fail it.
 | `polymorph/red-rules-stage-2` | the same | `stageTwoRules`, then `fixableRawControls` and `usageRulesAsErrors` |
 | `polymorph/vocabulary-containment` | `packages/{react-ui,react,engine}/**/*.{ts,tsx}` | `no-external-icons`, `no-external-motion`, `no-external-dataviz`, each with its gateway in `allowIn` |
 | `polymorph/vendorable-boundary` | `packages/react-ui/**/*.{ts,tsx}`, minus tests | `vendorableRules` |
-| Stylelint override | `packages/{recipes,react-ui,react}/**/*.css` | `token-values-only`, `scoped-token-owners`, `no-theme-selectors`, `no-member-selectors`, `no-ghost-tokens` (token list read from the theme engine at config load) |
+| Stylelint override | `packages/{recipes,react-ui,react}/**/*.css` | `token-values-only`, `scoped-token-owners`, `no-theme-selectors`, `no-member-selectors`, `no-ghost-tokens` (token list read from the theme engine at config load), `guarded-hover`, `forced-colors-states` |
 | Stylelint override | `apps/**/*.css` | `applicationRules`: `no-motion-outside-vocabulary`, `no-token-declarations`, `no-app-theme-selectors`, `no-app-member-selectors`, `no-root-font-size` |
 
 A rule that is listed in a config is not necessarily applied to anything. `repo-laws.test.ts` asks

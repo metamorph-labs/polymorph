@@ -1,5 +1,35 @@
 # Shells
 
+<!-- Sections of this page, kept by `pnpm docs:index` from its headings.
+- Why members are described, not written
+- The description language: Effects that hold something; The agent block; The form block; List presence; The states fixture
+- The Vue renderer
+- The foundation: `@polymorph/vue`
+- The sheet presentation
+- Charts
+- The segmented field
+- Toast
+- Describing a member
+- The laws
+- The Vue ledger
+- The Svelte renderer
+- The Svelte foundation: `@polymorph/svelte`
+- The Svelte laws
+- The Svelte ledger
+- The Solid renderer
+- The Solid foundation: `@polymorph/solid`
+- The Solid laws
+- The Solid ledger
+- The Angular renderer
+- The Angular foundation: `@polymorph/angular`
+- The Angular laws
+- The Angular ledger
+- The elements renderer
+- The elements foundation: `@polymorph/elements`
+- The elements laws
+- The elements ledger
+-->
+
 The vocabulary is one set of members, and each framework that ships it renders those members in
 its own way. A **shell** is one framework's rendering of the vocabulary. The React vocabulary in
 `packages/react-ui` is written by hand. The Vue, Svelte, Solid and Angular shells are generated
@@ -806,9 +836,11 @@ compiles them for the browser and for a server render, each its own way. So both
 under the `svelte` export condition, with `types` and `default` beside it, and their build
 (`packages/svelte/scripts/package.mjs`) writes `dist/` as that source: every component as it is,
 each TypeScript module as JavaScript (a rune module as `*.svelte.js`), every relative import fully
-specified, and the declarations from `svelte2tsx`. Each member imports its recipe from
-`@polymorph/recipes`, which publishes its CSS Modules as source, so the consumer's bundler compiles
-a member's stylesheet beside it. There is no `node` copy: Node cannot load a component, and a
+specified, and the declarations from `svelte2tsx`. A member's source imports its recipe from
+`@polymorph/recipes`. The build compiles each of those recipes into `dist/recipes/`, as a module
+that carries the recipe's class names and imports its stylesheet after the stylesheet of each
+recipe it composes from, and the shipped component imports that module. So an application
+compiles no recipe, and carries each recipe's rules once. There is no `node` copy: Node cannot load a component, and a
 server render compiles the package with the application. The server-render law holds each member's
 server markup to its first render in the browser, and [the renderer](#the-svelte-renderer) says
 what a server render cannot read in a slot.
@@ -1007,7 +1039,8 @@ exists in Solid:
 creates elements, and the server's writes strings. So both packages ship three forms. `dist/source/`
 is the source with its types removed and its JSX kept, under the `solid` condition, which Solid's
 Vite plugin reads first: the application's compiler writes it for the browser, a server render or
-hydration, and its bundler compiles each recipe the source imports from `@polymorph/recipes`.
+hydration. A member's source there imports its recipe as the module the browser's build compiled
+(`dist/controls/button.module.js`), which imports its stylesheet.
 `dist/` is the browser's build, under the `browser` and `import` conditions: each member imports its
 compiled recipe, which imports its stylesheet, and the vocabulary's entry imports the base layer and
 the foundation's stylesheet (`@polymorph/solid/style.css`). `dist/server/` is the server's build,

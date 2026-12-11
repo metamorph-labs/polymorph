@@ -116,48 +116,49 @@
             ]
           },
           {
-            "component": "Card",
+            "component": "Stack",
             "props": {
-              "title": {
-                "$": "words.cliTitle"
-              }
+              "gap": 3
             },
             "children": [
               {
-                "component": "Stack",
+                "component": "Heading",
                 "props": {
-                  "gap": 3
+                  "level": 2
                 },
                 "children": [
                   {
-                    "component": "Text",
-                    "props": {
-                      "tone": "secondary"
-                    },
-                    "children": [
-                      {
-                        "$": "words.cliBody"
-                      }
-                    ]
-                  },
+                    "$": "words.cliTitle"
+                  }
+                ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "tone": "secondary"
+                },
+                "children": [
                   {
-                    "component": "CodeBlock",
-                    "props": {
-                      "label": {
-                        "$": "words.cliLabel"
-                      },
-                      "copyLabel": {
-                        "$": "words.cliLabel"
-                      },
-                      "copiedLabel": {
-                        "$": "copied"
-                      }
-                    },
-                    "children": [
-                      {
-                        "$": "setup"
-                      }
-                    ]
+                    "$": "words.cliBody"
+                  }
+                ]
+              },
+              {
+                "component": "CodeBlock",
+                "props": {
+                  "label": {
+                    "$": "words.cliLabel"
+                  },
+                  "copyLabel": {
+                    "$": "words.cliLabel"
+                  },
+                  "copiedLabel": {
+                    "$": "copied"
+                  }
+                },
+                "children": [
+                  {
+                    "$": "setup"
                   }
                 ]
               }

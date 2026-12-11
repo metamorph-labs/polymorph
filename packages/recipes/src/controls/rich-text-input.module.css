@@ -236,10 +236,12 @@
 
 .entity {
   composes: entity from '../structure/rich-text-content.module.css';
+  composes: selected from '../conventions/forced.module.css';
 }
 
 /* A node of a later version: its readable text, kept as one unit. */
 .unknown {
+  composes: selected from '../conventions/forced.module.css';
   overflow-wrap: anywhere;
 }
 
@@ -438,8 +440,10 @@
 
 /* Hover moves the border one step, as in Input. The selector excludes the
    states it must not overwrite instead of relying on their specificity. */
-.root:not([data-disabled], [data-readonly], [data-invalid]) .frame:hover {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .root:not([data-disabled], [data-readonly], [data-invalid]) .frame:hover {
+    border-color: var(--pm-border-strong);
+  }
 }
 
 /* The focus mark on the frame while the surface inside it has focus: the

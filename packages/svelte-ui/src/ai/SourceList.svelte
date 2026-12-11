@@ -7,7 +7,7 @@
  * run `pnpm shells`.
  */
 
-import { Icon, joinSlot } from '@polymorph/svelte'
+import { Icon, contentAddress, joinSlot, sourceDomain } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/ai/source-list.module.css'
 
 export interface CitationSource {
@@ -47,16 +47,20 @@ const label = $derived(
           }<li class={styles.item}
             ><span class={styles.index} aria-hidden="true">{position + 1}</span
             ><span class={styles.body}
-              >{#if source.href !== undefined
-                }<a class={styles.title} href={source.href} target="_blank" rel="noreferrer"
+              >{#if contentAddress(source.href) !== null
+                }<a
+                  class={styles.title}
+                  href={contentAddress(source.href)!}
+                  target="_blank"
+                  rel="noreferrer"
                   >{source.title
                   }<span class={styles.glyph}><Icon name="open-external" size="sm" /></span
                 ></a
               >{:else
                 }<span class={styles.title}>{source.title}</span
               >{/if
-              }{#if source.domain !== undefined
-                }<span class={styles.domain}>{source.domain}</span
+              }{#if sourceDomain(source.href, source.domain) !== undefined
+                }<span class={styles.domain}>{sourceDomain(source.href, source.domain)}</span
               >{/if
               }{#if source.snippet !== undefined
                 }<span class={styles.snippet}>{source.snippet}</span

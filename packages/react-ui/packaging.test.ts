@@ -1,8 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+import { statedTwice } from '../recipes/build/stated-twice'
 
 import { buildReactUi, lockReactUiDist } from './dist-lock'
 
@@ -103,11 +105,40 @@ describe('the published surface exists', () => {
 describe('a member brings its own styles', () => {
   it('imports its compiled stylesheet from the module that uses it', () => {
     expect(read('dist/controls/Button.js')).toMatch(/from ["']\.\/button\.module\.js["']/)
+    // The base layer, then the recipes Button's composes from, then Button's own.
     expect(stylesheetImports('dist/controls/button.module.js')).toEqual([
       `${STYLESHEET}base.css`,
+      `${STYLESHEET}conventions/focus.css`,
+      `${STYLESHEET}conventions/motion.css`,
+      `${STYLESHEET}conventions/forced.css`,
+      `${STYLESHEET}overlays/tooltip.css`,
       `${STYLESHEET}controls/button.css`,
     ])
     expect(read('dist/controls/button.css')).toMatch(/\._button_/)
+  })
+
+  it('writes each rule into one stylesheet', () => {
+    // A recipe that composes from another imports the other's stylesheet, so an application
+    // carries the focus convention once, not once for each member that composes from it.
+    expect(read('dist/controls/button.css')).not.toMatch(/\._focusRing_/)
+    expect(read('dist/conventions/focus.css')).toMatch(/\._focusRing_/)
+    expect(statedTwice(files(dist('dist')).filter((path) => path.endsWith('.css')))).toEqual([])
+  })
+
+  it('imports each recipe’s own stylesheet from its module', () => {
+    // A member may import a convention directly, with no recipe that composes from it on the
+    // page, so a convention's module brings its own rules as every recipe's does.
+    const without = files(dist('dist'))
+      .filter((path) => path.endsWith('.module.js'))
+      .map((path) => relative(dist('dist'), path))
+      .filter((path) => existsSync(dist(`dist/${path.replace(/\.module\.js$/, '.css')}`)))
+      .filter(
+        (path) =>
+          !read(`dist/${path}`).includes(
+            `import '#stylesheet/${path.replace(/\.module\.js$/, '.css')}'`,
+          ),
+      )
+    expect(without).toEqual([])
   })
 
   it('names no built stylesheet `.module.css`', () => {

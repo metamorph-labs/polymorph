@@ -140,14 +140,20 @@ has the token document.
   `react-ui`'s does. It contains ES modules, one per source module (so `'use client'` survives and unused
   members tree-shake), type declarations, and extracted CSS. The `react-ui` build compiles each
   member's recipe from `@polymorph/recipes` into the member's directory, and each module imports
-  its own stylesheet. `react` keeps its single stylesheet (the icon gateway's) out of its modules
+  its own stylesheet. A recipe that composes from another (`composes: focusRing from
+  '../conventions/focus.module.css'`) imports the other's stylesheet before its own, and holds
+  only its own rules, so an application carries each recipe's rules once
+  (`packages/recipes/build/composed-once.mjs`). The Vue, Solid and Svelte vocabularies' builds do
+  the same. `react` keeps its single stylesheet (the icon gateway's) out of its modules
   so that plain Node can import them. The engine bundles `theme`, including its declarations, and
   ships no CSS. React and every other dependency stay external.
 - **Built as source for Svelte.** `@polymorph/svelte` and `@polymorph/svelte-ui` publish their
   components as source, because the consumer's Svelte compiles a component for the browser and for
   a server render, each its own way. Their build (`packages/svelte/scripts/package.mjs`) writes the
-  components as they are, the TypeScript modules as JavaScript and the declarations, and each
-  member imports its recipe from `@polymorph/recipes`, which the consumer's bundler compiles.
+  components as they are, the TypeScript modules as JavaScript and the declarations. It compiles
+  each recipe a member imports from `@polymorph/recipes` into `dist/recipes/`, a module that
+  carries the recipe's class names and imports its stylesheet, and the shipped component imports
+  that module.
 - **Built twice for Solid, and shipped as source too.** `@polymorph/solid` and
   `@polymorph/solid-ui` compile their JSX once for a browser (`dist/`, the `browser` and `import`
   conditions), where `solid-ui` compiles each member's recipe beside it as `react-ui` does, and once
@@ -155,7 +161,8 @@ has the token document.
   stylesheet, so plain Node loads it. `solid` keeps its stylesheet out of its modules, as `react`
   does, and `solid-ui`'s entry imports it. Under the `solid` condition each ships its source with
   the types removed and the JSX kept (`dist/source/`), which an application's Solid compiler reads
-  first and compiles for the browser, a server render or hydration.
+  first and compiles for the browser, a server render or hydration. A member's source there
+  imports its recipe as the module the browser's build compiled.
 - **Partially compiled for Angular.** `@polymorph/angular` and `@polymorph/angular-ui` ship the
   Angular package format's partial declarations, written by `ngc` in partial mode and bundled
   into one flat module per entry point under `dist/fesm2022/`
@@ -167,10 +174,12 @@ has the token document.
   Nothing imports a stylesheet, so plain Node loads every module.
 - **Built for a page with no build.** `@polymorph/elements-ui`'s build writes `dist/cdn/`, the
   files a page loads the elements from: `polymorph.js`, which defines every tag and loads each
-  member's chunk the first time one of its elements connects, the chunks, `polymorph-all.js`,
-  `polymorph.css` with the base layer and every recipe, `prepaint.js` and `themes/<system>.css`.
-  No public URL serves them, because the registry is restricted, so `polymorph init --framework
-  elements` copies them into an app.
+  member's chunk the first time one of its elements connects, the chunks, each with its members' recipes as a stylesheet it loads, `polymorph-all.js`,
+  `polymorph-base.css` with the base layer, `polymorph.css` with the base layer and every recipe,
+  `prepaint.js` and `themes/<system>.css`.
+  `polymorph init --framework elements` copies them into an app, and jsDelivr and unpkg serve them
+  from the published package at a release's version
+  ([consuming.md](consuming.md#from-a-cdn)).
 - **Built with nothing external.** `@polymorph/screen`'s build inlines the pure modules of
   `@polymorph/spec` and `@polymorph/registry` it imports, their declarations included, as the
   engine's inlines `@polymorph/theme`, so the package has no runtime dependency. Each subpath is
@@ -192,12 +201,14 @@ has the token document.
   costs the size of that derivation code.
 - **Size is a gate.** `pnpm size` (`scripts/size.mjs`) builds fixture apps against the published
   builds, with the theme compiled the way an application compiles it. It fails when a fixture ships
-  more gzipped JavaScript or CSS than its ceiling in `scripts/size/budgets.json`. See
+  more gzipped JavaScript or CSS than its ceiling in `scripts/size/budgets.json`, states a rule
+  twice in its stylesheet, or ships motion code or data it does not use. See
   [verification.md](verification.md#size-budgets).
-- **Published to GitHub Packages** by `pnpm publish:packages`, under the names in the
-  [layout table](#layout). The rename applies only at the registry. Consumers install the
-  packages under their `@polymorph/*` names. See [consuming.md](consuming.md). The packages with
-  no published name are internal.
+- **Published to npmjs.com and GitHub Packages** by `pnpm publish:packages` (`--to npmjs` for
+  npmjs.com), under the names in the [layout table](#layout), public on npmjs.com. The rename
+  applies only at the registry. Consumers install the packages under their `@polymorph/*` names
+  with an npm alias. See [consuming.md](consuming.md). The packages with no published name are
+  internal.
 - **Shipped with the repository.** `platforms/ios`, `platforms/android` and `platforms/dart` are
   not uploaded to a registry. An iOS app adds the Swift package by this repository's URL, through
   the root `Package.swift`, an Android app depends on the library JitPack builds from a release

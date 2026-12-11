@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
+import { createMemo, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
 
 import {
   Icon,
@@ -17,7 +17,10 @@ import {
   followForm,
   resolveSlot,
   scope,
+  secretField,
   useControlRef,
+  watchEffect,
+  writeSecret,
   type Defaults,
   type IconRole,
 } from '@polymorph/solid'
@@ -152,6 +155,7 @@ export default function Input(given: InputProps): JSX.Element {
     const control = useControlRef(() => props.controlRef)
     const trailingSlot = resolveSlot(() => props.trailing)
     const draft = createCell(props.defaultValue ?? '')
+    const secret = createCell(secretField(props.type, props.autoComplete))
     const fieldsetDisabled = createCell(false)
     const first = createCell(props.value ?? props.defaultValue ?? '')
     const isDisabled = createDerived(() => Boolean(props.disabled) || fieldsetDisabled.value)
@@ -163,9 +167,17 @@ export default function Input(given: InputProps): JSX.Element {
       void (props.autoFocus && control.value?.focus())
     }
     onMount(effect1)
-    let release2: (() => void) | undefined
     const effect2 = () => {
-      release2?.()
+      void (secret.value && writeSecret(control.value, current.value))
+    }
+    watchEffect(
+      createMemo(() => current.value),
+      effect2,
+      true,
+    )
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
       const ran = agentMember({
         member: 'Input',
         element: () => control.value,
@@ -193,15 +205,15 @@ export default function Input(given: InputProps): JSX.Element {
             })(),
         },
       })
-      release2 = () => {
+      release3 = () => {
         ran()
       }
     }
-    onMount(effect2)
-    onCleanup(() => release2?.())
-    let release3: (() => void) | undefined
-    const effect3 = () => {
-      release3?.()
+    onMount(effect3)
+    onCleanup(() => release3?.())
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
       const ran = ((_first: unknown) =>
         followForm(() => control.value, {
           disabled: (held: boolean) => (fieldsetDisabled.value = held),
@@ -209,12 +221,12 @@ export default function Input(given: InputProps): JSX.Element {
             if (current.value !== first.value) agentFill(control.value, first.value)
           },
         }))(first.value)
-      release3 = () => {
+      release4 = () => {
         ran()
       }
     }
-    onMount(effect3)
-    onCleanup(() => release3?.())
+    onMount(effect4)
+    onCleanup(() => release4?.())
     return (
       <div
         class={styles.field}
@@ -243,40 +255,74 @@ export default function Input(given: InputProps): JSX.Element {
             {props.prefix}
           </span>
         ) : null}
-        {/* input */}
-        <input
-          class={styles.input}
-          type={props.type}
-          value={current.value}
-          placeholder={props.placeholder}
-          disabled={isDisabled.value}
-          readonly={props.readOnly}
-          min={props.min}
-          max={props.max}
-          step={props.step}
-          name={props.name}
-          id={props.id}
-          autocomplete={props.autoComplete}
-          autocorrect={props.exact ? 'off' : undefined}
-          autocapitalize={props.exact ? 'off' : undefined}
-          spellcheck={props.exact ? 'false' : undefined}
-          maxlength={props.maxLength}
-          aria-label={props['aria-label']}
-          aria-labelledby={props['aria-labelledby']}
-          aria-describedby={props['aria-describedby']}
-          aria-required={props['aria-required']}
-          aria-invalid={props.invalid ? true : undefined}
-          oninput={($event: InputEvent) => (
-            (draft.value = control.value?.value ?? ''),
-            props.onChange?.(draft.value, $event)
-          )}
-          onblur={($event: FocusEvent) => props.onBlur?.($event)}
-          onfocus={($event: FocusEvent) => props.onFocus?.($event)}
-          onselect={($event: Event) => props.onSelect?.($event)}
-          oncompositionstart={($event: CompositionEvent) => props.onCompositionStart?.($event)}
-          oncompositionend={($event: CompositionEvent) => props.onCompositionEnd?.($event)}
-          ref={control.attach}
-        />
+        {secret.value ? (
+          <input
+            class={styles.input}
+            type={props.type}
+            placeholder={props.placeholder}
+            disabled={isDisabled.value}
+            readonly={props.readOnly}
+            min={props.min}
+            max={props.max}
+            step={props.step}
+            name={props.name}
+            id={props.id}
+            autocomplete={props.autoComplete}
+            autocorrect={props.exact ? 'off' : undefined}
+            autocapitalize={props.exact ? 'off' : undefined}
+            spellcheck={props.exact ? 'false' : undefined}
+            maxlength={props.maxLength}
+            aria-label={props['aria-label']}
+            aria-labelledby={props['aria-labelledby']}
+            aria-describedby={props['aria-describedby']}
+            aria-required={props['aria-required']}
+            aria-invalid={props.invalid ? true : undefined}
+            oninput={($event: InputEvent) => (
+              (draft.value = control.value?.value ?? ''),
+              props.onChange?.(draft.value, $event)
+            )}
+            onblur={($event: FocusEvent) => props.onBlur?.($event)}
+            onfocus={($event: FocusEvent) => props.onFocus?.($event)}
+            onselect={($event: Event) => props.onSelect?.($event)}
+            oncompositionstart={($event: CompositionEvent) => props.onCompositionStart?.($event)}
+            oncompositionend={($event: CompositionEvent) => props.onCompositionEnd?.($event)}
+            ref={control.attach}
+          />
+        ) : (
+          <input
+            class={styles.input}
+            type={props.type}
+            value={current.value}
+            placeholder={props.placeholder}
+            disabled={isDisabled.value}
+            readonly={props.readOnly}
+            min={props.min}
+            max={props.max}
+            step={props.step}
+            name={props.name}
+            id={props.id}
+            autocomplete={props.autoComplete}
+            autocorrect={props.exact ? 'off' : undefined}
+            autocapitalize={props.exact ? 'off' : undefined}
+            spellcheck={props.exact ? 'false' : undefined}
+            maxlength={props.maxLength}
+            aria-label={props['aria-label']}
+            aria-labelledby={props['aria-labelledby']}
+            aria-describedby={props['aria-describedby']}
+            aria-required={props['aria-required']}
+            aria-invalid={props.invalid ? true : undefined}
+            oninput={($event: InputEvent) => (
+              (draft.value = control.value?.value ?? ''),
+              props.onChange?.(draft.value, $event)
+            )}
+            onblur={($event: FocusEvent) => props.onBlur?.($event)}
+            onfocus={($event: FocusEvent) => props.onFocus?.($event)}
+            onselect={($event: Event) => props.onSelect?.($event)}
+            oncompositionstart={($event: CompositionEvent) => props.onCompositionStart?.($event)}
+            oncompositionend={($event: CompositionEvent) => props.onCompositionEnd?.($event)}
+            ref={control.attach}
+          />
+        )}
         {props.suffix !== undefined ? (
           <span class={styles.affix} aria-hidden="true">
             {props.suffix}

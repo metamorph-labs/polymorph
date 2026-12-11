@@ -106,8 +106,10 @@
   border-color: var(--pm-border-strong);
 }
 
-.trigger:hover:not([data-disabled], [data-invalid]) {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .trigger:hover:not([data-disabled], [data-invalid]) {
+    border-color: var(--pm-border-strong);
+  }
 }
 
 .trigger[data-state='open'] .chevron {

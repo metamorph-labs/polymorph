@@ -15,6 +15,7 @@ import {
   markdownHeadingLevel,
   scope,
   type MarkdownBlock,
+  type MarkdownImages,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import CodeBlock from '../structure/CodeBlock'
@@ -39,6 +40,10 @@ export interface MarkdownBlocksProps {
    */
   shallowest: number
   /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  images: MarkdownImages
+  /**
    * Whether the caret ends the last block.
    */
   caret: boolean
@@ -54,7 +59,11 @@ export default function MarkdownBlocks(given: MarkdownBlocksProps): JSX.Element 
           <>
             {block.kind === 'paragraph' ? (
               <Text size={props.size}>
-                <MarkdownInlines nodes={block.children} sources={props.sources} />
+                <MarkdownInlines
+                  nodes={block.children}
+                  sources={props.sources}
+                  images={props.images}
+                />
                 {props.caret && index() === props.blocks.length - 1 ? (
                   <span class={styles.caret} aria-hidden="true" />
                 ) : null}
@@ -77,6 +86,7 @@ export default function MarkdownBlocks(given: MarkdownBlocksProps): JSX.Element 
                   size={props.size}
                   sources={props.sources}
                   shallowest={props.shallowest}
+                  images={props.images}
                   caret={props.caret && index() === props.blocks.length - 1}
                 />
               </blockquote>
@@ -94,6 +104,7 @@ export default function MarkdownBlocks(given: MarkdownBlocksProps): JSX.Element 
                         size={props.size}
                         sources={props.sources}
                         shallowest={props.shallowest}
+                        images={props.images}
                         caret={
                           props.caret &&
                           index() === props.blocks.length - 1 &&
@@ -111,7 +122,11 @@ export default function MarkdownBlocks(given: MarkdownBlocksProps): JSX.Element 
                     <Each of={block.header} by={(_head, column) => column} renew>
                       {(head, column) => (
                         <TableHeader numeric={block.align[column()] === 'end'}>
-                          <MarkdownInlines nodes={head} sources={props.sources} />
+                          <MarkdownInlines
+                            nodes={head}
+                            sources={props.sources}
+                            images={props.images}
+                          />
                         </TableHeader>
                       )}
                     </Each>
@@ -124,7 +139,11 @@ export default function MarkdownBlocks(given: MarkdownBlocksProps): JSX.Element 
                         <Each of={row} by={(_value, column) => column} renew>
                           {(value, column) => (
                             <TableCell numeric={block.align[column()] === 'end'}>
-                              <MarkdownInlines nodes={value} sources={props.sources} />
+                              <MarkdownInlines
+                                nodes={value}
+                                sources={props.sources}
+                                images={props.images}
+                              />
                             </TableCell>
                           )}
                         </Each>

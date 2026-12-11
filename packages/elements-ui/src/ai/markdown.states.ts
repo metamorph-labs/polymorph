@@ -100,6 +100,38 @@ const key = request.headers.get('Idemp</poly-markdown>`,
       expect: { 'data-state': 'streaming' },
     },
     {
+      name: 'pictures refused — each picture is its alternative text',
+      html: `<poly-markdown>The schedule doubles the wait after each attempt:
+
+![Five attempts, each wait twice the one before](https://pictures.example.org/retries.png)</poly-markdown>`,
+      subject: 'poly-markdown',
+      setup: (find) => {
+        const e0 = find('poly-markdown', 0)
+        e0.images = 'refused'
+      },
+    },
+    {
+      name: 'pictures from a named host — that host’s picture is drawn',
+      html: `<poly-markdown images='["pictures.example.org"]'>The schedule doubles the wait after each attempt:
+
+![Five attempts, each wait twice the one before](https://pictures.example.org/retries.png)</poly-markdown>`,
+      subject: 'poly-markdown',
+    },
+    {
+      name: 'pictures from a host not named — the picture is its alternative text',
+      html: `<poly-markdown images='["pictures.example.org"]'>The schedule doubles the wait after each attempt:
+
+![Five attempts, each wait twice the one before](https://tracker.example.net/p.png?d=retries)</poly-markdown>`,
+      subject: 'poly-markdown',
+    },
+    {
+      name: 'addresses content may not hold — each link its label, each picture its text',
+      html: `<poly-markdown>A [script](javascript:alert(1)), a [page](data:text/html,hi), a [host](//tracker.example.net/a) and a [name](tracker.example.net/a) are their labels.
+
+![A picture from another host](//tracker.example.net/p.png) and ![a picture of data](data:image/png;base64,AAAA) are their text.</poly-markdown>`,
+      subject: 'poly-markdown',
+    },
+    {
       name: 'pending — nothing has landed',
       html: `<poly-markdown streaming></poly-markdown>`,
       subject: 'poly-markdown',

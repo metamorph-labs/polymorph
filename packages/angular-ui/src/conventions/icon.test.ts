@@ -1,4 +1,5 @@
 import { brandIconLaw } from '@polymorph/conformance/icon-brand'
+import { mirrorIconLaw } from '@polymorph/conformance/icon-mirror'
 import { unknownIconLaw } from '@polymorph/conformance/icon-unknown'
 import { Icon } from '@polymorph/angular'
 
@@ -19,6 +20,16 @@ unknownIconLaw({
 })
 
 brandIconLaw({
+  shell: 'Angular',
+  // An Angular application is built without the Vite plugin, so its table holds every role.
+  leftOut: false,
+  async mount(name) {
+    await mountComponent(Icon, { name })
+  },
+})
+
+// A right-to-left layout, in which a role that points along the line is drawn mirrored.
+mirrorIconLaw({
   shell: 'Angular',
   async mount(name) {
     await mountComponent(Icon, { name })

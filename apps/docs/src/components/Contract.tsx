@@ -141,6 +141,8 @@ function describe(statement: Statement): ReactNode {
           </Code>
         </>
       )
+    case 'absent':
+      return `In the “${statement.state}” example, it draws no ${partName(statement.part)}`
     case 'key':
       return null
   }

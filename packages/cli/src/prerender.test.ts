@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 
@@ -148,6 +148,105 @@ describe('polymorph prerender', () => {
     expect(missing).toMatchObject({ code: 2, out: 'polymorph prerender: no such page: c.html' })
   })
 
+  it('reports each page and writes none with --dry-run', async () => {
+    const pages = {
+      'index.html': '<poly-card></poly-card>',
+      'about.html': '<poly-nope></poly-nope>',
+    }
+    const { source, root } = project(pages)
+    const result = await cli(source, root, ['index.html', 'about.html', '--write', '--dry-run'])
+    expect(result.code).toBe(1)
+    expect(result.out.split('\n')).toEqual([
+      'index.html: 1 prerendered, 0 render as written, 0 faults; a dry run, so index.html is not written',
+      'about.html:1 <poly-nope> fault: <poly-nope> is not an element',
+      'about.html: 0 prerendered, 0 render as written, 1 fault; a dry run, so about.html is not written',
+    ])
+    for (const [path, text] of Object.entries(pages)) {
+      expect(readFileSync(resolve(root, path), 'utf8')).toBe(text)
+    }
+    const out = await cli(source, root, ['index.html', '--out', 'built', '--dry-run'])
+    expect(out.out).toContain('so built/index.html is not written')
+    expect(existsSync(resolve(root, 'built'))).toBe(false)
+    const printed = await cli(source, root, ['index.html', '--dry-run'])
+    expect(printed).toMatchObject({
+      code: 0,
+      out: 'index.html: 1 prerendered, 0 render as written, 0 faults',
+      err: '',
+    })
+  })
+
+  it('refuses a flag it does not take, and writes nothing', async () => {
+    const { source, root } = project({ 'index.html': '<poly-card></poly-card>' })
+    // The verb's flags are read against the ones it declares (`flags.ts`), which say why.
+    const refusals: [string[], string][] = [
+      [
+        ['index.html', '--write', '--force'],
+        'it takes no flag "--force" — its flags are `--out`, `--write`, `--dry-run`',
+      ],
+      [
+        ['index.html', '--write', '--json'],
+        'it takes no flag "--json" — its flags are `--out`, `--write`, `--dry-run`',
+      ],
+      [
+        ['index.html', '--write', '--framework', 'vue'],
+        'it takes no flag "--framework" — its flags are `--out`, `--write`, `--dry-run`',
+      ],
+      [['index.html', '--wirte'], 'it takes no flag "--wirte" — did you mean `--write`?'],
+      [['index.html', '--write=yes'], '`--write` takes no value'],
+      [['index.html', '--out'], '`--out` needs a value: `--out <dir>`'],
+      [['index.html', '--out', '--write'], '`--out` needs a value: `--out <dir>`'],
+      [
+        ['index.html', '--out', 'built', '--write'],
+        '--out and --write each say where the pages go; name one',
+      ],
+    ]
+    for (const [argv, refusal] of refusals) {
+      const result = await cli(source, root, argv)
+      expect(result.code, argv.join(' ')).toBe(2)
+      expect(result.out, argv.join(' ')).toBe(
+        `polymorph prerender: ${refusal}\n\nusage: polymorph prerender <page.html...> [--out <dir> | --write] [--dry-run]`,
+      )
+    }
+    expect(readFileSync(resolve(root, 'index.html'), 'utf8')).toBe('<poly-card></poly-card>')
+    expect(existsSync(resolve(root, 'built'))).toBe(false)
+  })
+
+  it('reads --out=<dir> as --out <dir>', async () => {
+    const { source, root } = project({ 'index.html': '<poly-card></poly-card>' })
+    const result = await cli(source, root, ['index.html', '--out=built'])
+    expect(result.code, result.out).toBe(0)
+    expect(existsSync(resolve(root, 'built/index.html'))).toBe(true)
+  })
+
+  it('refuses pages --out would write to one file, or over each other, before it writes any', async () => {
+    const { source, root } = project({
+      'a/index.html': '<poly-card></poly-card>',
+      'b/index.html': '<poly-text>Hi</poly-text>',
+      'b/out/index.html': 'theirs',
+    })
+    const here = resolve(root, 'b')
+    // A page outside the directory it runs in is written by its file name alone.
+    const both = await cli(source, here, ['index.html', '../a/index.html', '--out', 'built'])
+    expect(both.code).toBe(2)
+    expect(both.out).toBe(
+      'polymorph prerender: index.html and ../a/index.html would both be written to ' +
+        'built/index.html; prerender them in two runs, or move one under the directory you run in',
+    )
+    expect(existsSync(resolve(here, 'built'))).toBe(false)
+
+    const over = await cli(source, here, ['index.html', 'out/index.html', '--out', 'out'])
+    expect(over.code).toBe(2)
+    expect(over.out).toContain('index.html would be written over out/index.html')
+    expect(readFileSync(resolve(here, 'out/index.html'), 'utf8')).toBe('theirs')
+
+    // A page named twice is one page.
+    const twice = await cli(source, here, ['index.html', './index.html', '--write'])
+    expect(twice).toMatchObject({
+      code: 0,
+      out: 'index.html: 1 prerendered, 0 render as written, 0 faults',
+    })
+  })
+
   it('says which build writes the prerenderer when the tree has not built it', async () => {
     const root = temporary('pm-prerender-unbuilt-')
     write(root, 'index.html', '<poly-card></poly-card>')
@@ -164,5 +263,14 @@ describe('polymorph prerender', () => {
     expect(
       reportLine('a.html', { kind: 'warning', tag: 'poly-select', line: 3, message: 'no label' }),
     ).toBe('a.html:3 <poly-select> warning: no label')
+    expect(
+      reportLine('card.html', {
+        kind: 'sheets',
+        sheets: ['chunks/Icon-a.css', 'chunks/Card-b.css'],
+      }),
+    ).toBe(
+      'card.html is a fragment: the page that holds it links, after polymorph-base.css, ' +
+        'chunks/Icon-a.css, chunks/Card-b.css',
+    )
   })
 })

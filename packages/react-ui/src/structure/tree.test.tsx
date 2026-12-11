@@ -302,8 +302,8 @@ describe('Tree — what is drawn', () => {
   it('turns an open branch’s chevron and leaves a closed one', () => {
     render(<Tree label="Units" items={UNITS} defaultExpanded={OPEN} />)
     const turn = (name: string) => {
-      const chevron = rowOf(item(name)).querySelector('[data-tree-part="toggle"] > span')
-      return getComputedStyle(chevron as HTMLElement).transform
+      const chevron = rowOf(item(name)).querySelector('[data-tree-part="toggle"] svg')
+      return getComputedStyle(chevron as SVGElement).transform
     }
     expect(turn('Design')).toBe('none')
     expect(turn('Engineering')).not.toBe('none')
@@ -312,8 +312,11 @@ describe('Tree — what is drawn', () => {
   it('mirrors a closed branch’s chevron where the page reads right to left', () => {
     document.documentElement.setAttribute('dir', 'rtl')
     render(<Tree label="Units" items={UNITS} />)
-    const chevron = rowOf(item('Design')).querySelector('[data-tree-part="toggle"] > span')
-    expect(getComputedStyle(chevron as HTMLElement).transform).toBe('matrix(-1, 0, 0, 1, 0, 0)')
+    // The chevron is the `next` role, which Icon mirrors itself, and the open branch's turn is a
+    // `transform` of its own, so the two compose.
+    const chevron = rowOf(item('Design')).querySelector('[data-tree-part="toggle"] svg')
+    expect(getComputedStyle(chevron as SVGElement).scale).toBe('-1 1')
+    expect(getComputedStyle(chevron as SVGElement).transform).toBe('none')
   })
 
   it('fills the selected row with the selected surface, and no other row', () => {

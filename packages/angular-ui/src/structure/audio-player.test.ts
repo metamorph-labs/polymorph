@@ -44,9 +44,12 @@ audioPlayerLaw({
     ref.changeDetectorRef.detectChanges()
     await new Promise<void>((settle) => requestAnimationFrame(() => settle()))
     return {
-      set(next) {
+      async set(next) {
         held.law.update((law) => (law === undefined ? law : { ...law, ...next }))
         ref.changeDetectorRef.detectChanges()
+        // The member's watchers run after the application renders, not in `detectChanges`, so
+        // two sets in a row would reach them as one. A frame lets each set reach the member.
+        await new Promise<void>((settle) => requestAnimationFrame(() => settle()))
       },
     }
   },

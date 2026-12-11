@@ -143,9 +143,13 @@ as [code.md](code.md) writes one.
   with the reason in ${f.p('ChatMessage', 'statusMessage')}. A reply the person stopped keeps the
   text that arrived.
 - **Show a model's text as ${f.m('Markdown')}.** It draws headings, lists, code and links through
-  the vocabulary, tolerates text that is half written, shows raw HTML as literal text and drops a
-  link whose target is unsafe. Use ${f.m('StreamingText')} only for text with no structure. Do not
-  render a model's text any other way.
+  the vocabulary, tolerates text that is half written, shows raw HTML as literal text and draws a
+  link or a picture whose address content may not hold as its text. Use ${f.m('StreamingText')}
+  only for text with no structure. Do not render a model's text any other way.
+- **Refuse pictures, or name their hosts.** A reply is shaped by what the model read, so text a
+  third party wrote can make it name a picture whose address carries what the person said, and
+  a picture is fetched as soon as it is drawn. Set ${f.p('Markdown', 'images')} to \`'refused'\`, or
+  to the hosts the product serves pictures from. A picture it does not draw is its alt text.
 - **Cite with numbers.** Give ${f.m('Markdown')} the reply's ${f.p('Markdown', 'sources')}, each
   with ${f.field('CitationSource', 'title')} and ${f.field('CitationSource', 'href')}. A \`[1]\` in
   the text becomes a ${f.m('Citation')} of the first one. Put a ${f.m('SourceList')} of the same

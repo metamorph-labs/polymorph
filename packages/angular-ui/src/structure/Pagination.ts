@@ -14,6 +14,7 @@ import {
   Ref,
   agentMember,
   cell,
+  clickNavigatesHere,
   derived,
   elementRef,
   mountEffect,
@@ -292,12 +293,7 @@ export class Pagination {
   protected readonly navigatesHere = derived(
     () =>
       (event: MouseEvent): boolean =>
-        !event.defaultPrevented &&
-        event.button === 0 &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.shiftKey &&
-        !event.altKey,
+        clickNavigatesHere(event),
   )
   protected readonly follow = derived(() => (event: MouseEvent, to: number): void => {
     if (!this.navigatesHere.value(event)) return

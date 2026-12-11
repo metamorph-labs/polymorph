@@ -14,6 +14,8 @@ platforms/**/build
 platforms/ios/Examples/**/*.mjs
 platforms/android/examples/**/*.mjs
 pnpm-lock.yaml
+# npm writes the Astro check's lockfile (`npm install --package-lock-only` in that directory).
+scripts/astro-app/npm/package-lock.json
 *.md
 apps/*/src/fonts.gen.ts
 packages/screen/src/vocabulary.gen.ts

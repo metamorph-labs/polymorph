@@ -2256,8 +2256,9 @@ fun PMMarkdown(
     streaming: Boolean? = null,
     size: PMMarkdownSize? = null,
     sources: List<PMCitationSource>? = null,
+    images: PMMarkdownImages? = null,
 ) {
-    PMMarkdown.Render(PMMarkdownProps(streaming = streaming, size = size, sources = sources, children = children))
+    PMMarkdown.Render(PMMarkdownProps(streaming = streaming, size = size, sources = sources, images = images, children = children))
 }
 
 /**

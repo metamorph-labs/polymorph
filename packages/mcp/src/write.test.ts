@@ -179,9 +179,10 @@ describe('emit_screen', () => {
 
   it('holds what it emitted to the red rules before it writes it', async () => {
     const context = project()
-    // A spec can be lawful and still emit something a red rule refuses: the
-    // rules read values, and the format only knows that a label is a string.
-    // This one is a colour, which application code may not write down.
+    // A spec can pass the format's check and still emit something a red rule
+    // refuses: the rules read values, and the format only knows that a label
+    // is a string. This one is a colour, which application code may not write
+    // down.
     const coloured = JSON.stringify({
       ...SPEC,
       root: {
@@ -189,16 +190,22 @@ describe('emit_screen', () => {
         props: { label: '#7c3aed', onClick: { $: 'onSave' } },
       },
     })
-    expect((await validate(context, { spec: coloured })).ok).toBe(true)
+    // `validate` emits the screen and reads it as `emit_screen` does, so it
+    // refuses the spec too, at the prop that holds the colour.
+    const checked = await validate(context, { spec: coloured })
+    expect(checked.ok).toBe(false)
+    expect(checked.faults?.map((fault) => fault.path)).toEqual(['$.root.props.label'])
+    expect(checked.faults?.[0]?.message).toContain('polymorph/no-raw-styles')
 
     const answer = await emitScreen(context, { spec: coloured, path: 'src/SaveBar.tsx' })
 
-    // Lawful as a document, unlawful as code. The check on the output decides,
-    // and nothing is written.
+    // Unlawful as code. The check on the output decides, and nothing is
+    // written; each report is also given at the element of the spec.
     expect(answer.ok).toBe(false)
     expect(answer.violations?.map((violation) => violation.rule)).toEqual([
       'polymorph/no-raw-styles',
     ])
+    expect(answer.faults).toEqual(checked.faults)
     expect(answer.fatal).toContain('was not written')
     expect(tree(context.project)).toEqual(['package.json'])
   })
@@ -999,6 +1006,20 @@ describe('fix_file', () => {
     await fixFile(context, { path: 'src/A.tsx' })
 
     expect(read(context, 'src/A.tsx')).toBe(theirs.replace('  className="x"', ''))
+  })
+
+  it('reports a fault against the vocabulary as `fix` does, and leaves the file as it was', async () => {
+    const misspelt =
+      "import { Stack } from '@polymorph/react-ui'\n\nexport const A = () => <Stack padding={4} />\n"
+    const context = withFile('src/A.tsx', misspelt)
+
+    const answer = await fixFile(context, { path: 'src/A.tsx' })
+
+    expect(answer).toMatchObject({ ok: false, changed: false, fixed: {} })
+    expect(read(context, 'src/A.tsx')).toBe(misspelt)
+    expect(answer.violations.map(({ rule, message }) => `${rule} ${message}`)).toEqual([
+      'registry/prop `Stack` has no prop `padding` — did you mean `p`?',
+    ])
   })
 
   it('asks the project which module `Button` comes from, instead of assuming', async () => {

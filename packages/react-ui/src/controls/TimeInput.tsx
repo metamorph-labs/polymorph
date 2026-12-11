@@ -14,6 +14,7 @@ import {
   useAgentMember,
   useFormControl,
 } from '@polymorph/react'
+import { moveSegmentAlongLine } from './aria-direction'
 import { Segment, type SegmentStyles, useSegmentRounds, useSegmentText } from './date-segments'
 import styles from '@polymorph/recipes/controls/time-input.module.css'
 
@@ -248,7 +249,7 @@ function TimeSegments({
   readOnly: boolean
   invalid: boolean
 }) {
-  const { locale: resolvedLocale } = useLocale()
+  const { locale: resolvedLocale, direction: localeDirection } = useLocale()
 
   const shared = {
     value,
@@ -290,7 +291,11 @@ function TimeSegments({
       {/* The segments are the whole control. `date-picker.md` treats the segments as the
           primary input and the calendar as an aid. Here the calendar is absent, and entry
           works the same without it. */}
-      <div ref={rowRef} className={styles.segments}>
+      <div
+        ref={rowRef}
+        className={styles.segments}
+        onKeyDownCapture={(event) => moveSegmentAlongLine(event, localeDirection)}
+      >
         {state.segments.map((segment, index) => (
           <Segment
             key={`${segment.type}-${index}`}

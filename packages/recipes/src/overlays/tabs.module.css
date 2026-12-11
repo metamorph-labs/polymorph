@@ -70,6 +70,7 @@
    Zag writes a transition of the rule's place and size inline, so the
    transition is turned off here, and no transition runs under the spring. */
 .indicator {
+  composes: fill from '../conventions/forced.module.css';
   inset-block: auto 0;
   block-size: 2px;
   background: var(--pm-accent-bg);
@@ -99,13 +100,25 @@
   color: var(--pm-text-primary);
 }
 
+/* In forced colours every tab's text is one colour. The indicator carries the
+   active tab as a `Highlight` fill (`conventions/forced.module.css`), and the
+   active tab's text takes `Highlight` too, so it reads where the indicator is
+   a thin line. */
+@media (forced-colors: active) {
+  .trigger[data-state='active'] {
+    color: Highlight;
+  }
+}
+
 .trigger[data-disabled] {
   color: var(--pm-text-disabled);
   cursor: not-allowed;
 }
 
-.trigger:hover:not([data-disabled]) {
-  color: var(--pm-text-primary);
+@media (hover: hover) {
+  .trigger:hover:not([data-disabled]) {
+    color: var(--pm-text-primary);
+  }
 }
 
 .trigger[data-disabled] .glyph {

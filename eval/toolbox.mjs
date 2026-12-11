@@ -167,7 +167,10 @@ export async function loadToolbox({ registry: built, importModule } = {}) {
       case 'get_component':
         try {
           const { component } = mcp.getComponent(context, { name: input.name })
-          return { content: json({ component, specExcerpt: specExcerpt(component.spec) }) }
+          // The answer is the member as React reads it, which names no path of the
+          // repository; the whole entry names the member's design spec.
+          const { spec } = mcp.getComponent(context, { name: input.name, full: true }).component
+          return { content: json({ component, specExcerpt: specExcerpt(spec) }) }
         } catch (error) {
           if (error instanceof mcp.UnknownComponentError) return fail(error.message)
           throw error

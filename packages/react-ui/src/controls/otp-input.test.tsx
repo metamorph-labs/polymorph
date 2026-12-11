@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react'
+import { useState } from 'react'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -243,6 +244,80 @@ describe('the form post', () => {
     expect(input(root).name).toBe('otp')
     expect(input(root).value).toBe('428051')
     expect(root.querySelectorAll('input')).toHaveLength(1)
+  })
+})
+
+/**
+ * The code is a secret: it is in the input's `value` property and never in an attribute, where
+ * session-replay tools and error reports that record the markup would keep it
+ * (`design/components/otp-input.md`, States).
+ */
+describe('the code in the markup', () => {
+  it('never writes a code drawn uncontrolled, typed or reset to an attribute', async () => {
+    const { container } = render(
+      <form>
+        <OTPInput name="otp" defaultValue="428051" aria-label="Verification code" />
+      </form>,
+    )
+    const form = container.querySelector('form') as HTMLFormElement
+    const root = form.firstElementChild as HTMLElement
+    expect(input(root).value).toBe('428051')
+    expect(input(root).getAttribute('value')).toBeNull()
+    await userEvent.click(input(root))
+    await userEvent.keyboard('{Backspace}{Backspace}97')
+    expect(input(root).value).toBe('428097')
+    expect(input(root).getAttribute('value')).toBeNull()
+    form.reset()
+    await vi.waitFor(() => expect(input(root).value).toBe('428051'))
+    expect(new FormData(form).get('otp')).toBe('428051')
+    expect(input(root).getAttribute('value')).toBeNull()
+    expect(form.outerHTML).not.toContain('428097')
+  })
+
+  it('never writes a controlled code to an attribute, and shows each code the caller passes', async () => {
+    function Held() {
+      const [code, setCode] = useState('739051')
+      return (
+        <>
+          <OTPInput value={code} onChange={setCode} aria-label="Verification code" />
+          <button type="button" onClick={() => setCode('115')}>
+            Replace
+          </button>
+        </>
+      )
+    }
+    const { container } = render(<Held />)
+    const root = container.firstElementChild as HTMLElement
+    expect(input(root).value).toBe('739051')
+    expect(input(root).getAttribute('value')).toBeNull()
+    await userEvent.click(container.querySelector('button') as HTMLButtonElement)
+    expect(input(root).value).toBe('115')
+    expect(painted(root)).toBe('115')
+    await userEvent.click(input(root))
+    await userEvent.keyboard('8')
+    expect(input(root).value).toBe('1158')
+    expect(input(root).getAttribute('value')).toBeNull()
+    expect(container.innerHTML).not.toContain('739051')
+  })
+
+  it('shows the caller’s code until the caller passes a new one', async () => {
+    const onChange = vi.fn()
+    const root = mount(<OTPInput value="42" onChange={onChange} aria-label="Verification code" />)
+    await userEvent.click(input(root))
+    await userEvent.keyboard('7')
+    expect(onChange).toHaveBeenLastCalledWith('427')
+    expect(input(root).value).toBe('42')
+    await userEvent.keyboard('7')
+    expect(input(root).value).toBe('42')
+    expect(painted(root)).toBe('42')
+  })
+
+  it('keeps a filtered keystroke off the field', async () => {
+    const root = mount(<OTPInput defaultValue="42" aria-label="Verification code" />)
+    await userEvent.click(input(root))
+    await userEvent.keyboard('x')
+    expect(input(root).value).toBe('42')
+    expect(painted(root)).toBe('42')
   })
 })
 

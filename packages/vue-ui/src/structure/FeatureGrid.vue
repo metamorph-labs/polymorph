@@ -13,6 +13,7 @@ import {
   agentMember,
   agentPress,
   appNavigation,
+  clickNavigatesHere,
   useListening,
   type IconRole,
 } from '@polymorph/vue'
@@ -54,12 +55,7 @@ const list = useTemplateRef<HTMLElement>('list')
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
-      !event.defaultPrevented &&
-      event.button === 0 &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey,
+      clickNavigatesHere(event),
 )
 const route = computed(() => (click: MouseEvent, href: string | undefined): void => {
   if (href === undefined || !navigatesHere.value(click)) return

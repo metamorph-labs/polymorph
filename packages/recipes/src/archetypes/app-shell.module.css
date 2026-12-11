@@ -147,6 +147,7 @@
 .navItem {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback pressable from '../conventions/motion.module.css';
+  composes: current from '../conventions/forced.module.css';
   position: relative;
   display: flex;
   gap: var(--pm-space-3);
@@ -317,13 +318,15 @@
    reason: if hover restyled the current row, the current location would
    flicker with the pointer. The hover uses `bg.surface` because the rail
    itself is `bg.subtle`. */
-.navItem:hover:not([data-current]) {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-surface);
-}
+@media (hover: hover) {
+  .navItem:hover:not([data-current]) {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-surface);
+  }
 
-.navItem:hover:not([data-current]) .navGlyph {
-  color: var(--pm-text-secondary);
+  .navItem:hover:not([data-current]) .navGlyph {
+    color: var(--pm-text-secondary);
+  }
 }
 
 /* The current item is the selection fill, so the focus mark lies inside the fill with a gap, in
@@ -622,14 +625,26 @@
   content: '';
 }
 
-.resize:hover::before {
-  background: var(--pm-border-strong);
+@media (hover: hover) {
+  .resize:hover::before {
+    background: var(--pm-border-strong);
+  }
 }
 
 .resize:focus-visible::before,
 .resize[data-state='dragging']::before {
   inline-size: 2px;
   background: var(--pm-accent-bg);
+}
+
+/* In forced colours a background is the page's colour, so a line drawn as one is not drawn (`conventions/forced.module.css`). The held or focused handle's line is
+   `Highlight`, so focus on the handle is still drawn; at rest the rail's border
+   is the line. */
+@media (forced-colors: active) {
+  .resize:focus-visible::before,
+  .resize[data-state='dragging']::before {
+    background-color: Highlight;
+  }
 }
 
 /* The boxes `markRailHandle` measures the rail's bounds by, drawn in the frame out of sight for
@@ -731,6 +746,16 @@
     transition:
       transform var(--pm-motion-duration-surface) var(--pm-motion-easing-standard),
       visibility var(--pm-motion-duration-surface);
+  }
+
+  /* Closed, the rail lies past the inline start: past the left edge in a page
+     read left to right, and past the right edge in one read right to left, so
+     it slides in from the side it is pinned to. The direction is read from
+     `dir` on an ancestor, as Calendar reads it. `:dir()` is not used, because
+     the minifier rewrites it as a list of languages, and a language is not the
+     page's direction. */
+  [dir='rtl'] .sidebar {
+    transform: translateX(100%);
   }
 
   .shell[data-drawer] > .sidebar {
@@ -899,8 +924,10 @@
 
   /* The bar is on `bg.surface`, the rail's hover fill, so hover steps to
      `bg.subtle`, as along the top. */
-  .shell[data-bar] > .sidebar .navItem:hover:not([data-current]) {
-    background: var(--pm-bg-subtle);
+  @media (hover: hover) {
+    .shell[data-bar] > .sidebar .navItem:hover:not([data-current]) {
+      background: var(--pm-bg-subtle);
+    }
   }
 }
 
@@ -1157,8 +1184,10 @@
 
   /* The bar is on `bg.surface`, which is the rail's hover fill, so hover steps
      to `bg.subtle` here, as SectionNav's does on its page. */
-  .shell[data-navigation='top'] > .sidebar .navItem:hover:not([data-current]) {
-    background: var(--pm-bg-subtle);
+  @media (hover: hover) {
+    .shell[data-navigation='top'] > .sidebar .navItem:hover:not([data-current]) {
+      background: var(--pm-bg-subtle);
+    }
   }
 
   /* A group's items join the row. The overline is removed, as in the collapsed
@@ -1183,5 +1212,43 @@
   .shell[data-navigation='top'] > .sidebar .nav > :first-child > .navGroup {
     padding-inline-start: 0;
     border-inline-start: 0;
+  }
+}
+
+/* Print ----------------------------------------------------------------------
+ *
+ * On screen the frame is the viewport's height and only the content region
+ * scrolls, so a print would hold one screenful. On paper the frame holds the
+ * page and nothing else.
+ *
+ * - The frame and the region grow to what they hold. The region keeps its
+ *   inline containment, so the page's width queries still answer, and drops
+ *   its block containment, which sizes a box as if it were empty.
+ * - The rail, the topbar, the banner, the dock, the rail's handle and the
+ *   drawer's scrim are left out. They are the app's controls around the page,
+ *   and a reader who prints a page prints its content. The fixed drawer goes
+ *   with the rail.
+ * - Backgrounds are left to the browser, which prints none unless the reader
+ *   asks for them.
+ *
+ * Last in the file, so it overrides the frame's rules at every width. */
+@media print {
+  .shell {
+    display: block;
+    block-size: auto;
+  }
+
+  .sidebar,
+  .topbar,
+  .banner,
+  .dock,
+  .resize,
+  .scrim {
+    display: none;
+  }
+
+  .content {
+    container-type: inline-size;
+    overflow: visible;
   }
 }

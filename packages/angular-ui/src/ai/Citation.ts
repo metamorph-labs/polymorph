@@ -7,7 +7,14 @@
  */
 import { Component, ViewEncapsulation, input, output } from '@angular/core'
 
-import { MEMBER_PROVIDERS, derived, useMember } from '@polymorph/angular'
+import {
+  MEMBER_PROVIDERS,
+  clickNavigatesHere,
+  contentAddress,
+  derived,
+  sourceDomain,
+  useMember,
+} from '@polymorph/angular'
 import styles from '@polymorph/recipes/ai/citation.module.css'
 import { HoverCard } from '../overlays/HoverCard'
 import type { CitationSource } from './SourceList'
@@ -79,116 +86,115 @@ export class Citation {
     props: { index: () => this.index(), source: () => this.source() },
   })
   protected readonly $p = this.$.props
+  protected readonly href = derived(() => contentAddress(this.$p.source.href))
+  protected readonly domain = derived(() =>
+    sourceDomain(this.$p.source.href, this.$p.source.domain),
+  )
   protected readonly navigatesHere = derived(
     () =>
       (event: MouseEvent): boolean =>
-        !event.defaultPrevented &&
-        event.button === 0 &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.shiftKey &&
-        !event.altKey,
+        clickNavigatesHere(event),
   )
   protected readonly route = derived(() => (event: MouseEvent): void => {
     if (!this.$.listening(this.onNavigate, 'onNavigate') || !this.navigatesHere.value(event)) return
     event.preventDefault()
-    this.$.emit(this.onNavigate, 'onNavigate', this.$p.source.href ?? '')
+    this.$.emit(this.onNavigate, 'onNavigate', this.href.value ?? '')
   })
 
   protected e1() {
-    return this.$p.source.href === undefined
+    return this.href.value === null
   }
 
   protected e2() {
-    if (!(this.$p.source.href === undefined)) return undefined as never
+    if (!(this.href.value === null)) return undefined as never
     return styles.mark
   }
 
   protected e3() {
-    if (!(this.$p.source.href === undefined)) return undefined as never
+    if (!(this.href.value === null)) return undefined as never
     return this.$p.index
   }
 
   protected e4() {
-    if (this.$p.source.href === undefined) return undefined as never
+    if (this.href.value === null) return undefined as never
     return styles.mark
   }
 
   protected e5() {
-    if (this.$p.source.href === undefined) return undefined as never
-    return this.$p.source.href
+    if (this.href.value === null) return undefined as never
+    return this.href.value
   }
 
   protected e6() {
-    if (this.$p.source.href === undefined) return undefined as never
+    if (this.href.value === null) return undefined as never
     return !this.$.listening(this.onNavigate, 'onNavigate') ? '_blank' : undefined
   }
 
   protected e7() {
-    if (this.$p.source.href === undefined) return undefined as never
+    if (this.href.value === null) return undefined as never
     return !this.$.listening(this.onNavigate, 'onNavigate') ? 'noreferrer' : undefined
   }
 
   protected e8() {
-    if (this.$p.source.href === undefined) return undefined as never
+    if (this.href.value === null) return undefined as never
     return `${this.$p.index}. ${this.$p.source.title}`
   }
 
   protected h1($event: MouseEvent): void {
-    if (this.$p.source.href === undefined) return
+    if (this.href.value === null) return
     this.route.value($event)
   }
 
   protected e9() {
-    if (this.$p.source.href === undefined) return undefined as never
+    if (this.href.value === null) return undefined as never
     return this.$p.index
   }
 
   protected e10() {
-    if (this.$p.source.href === undefined) return undefined as never
+    if (this.href.value === null) return undefined as never
     return styles.preview
   }
 
   protected e11() {
-    if (this.$p.source.href === undefined) return undefined as never
+    if (this.href.value === null) return undefined as never
     return styles.previewTitle
   }
 
   protected e12() {
-    if (this.$p.source.href === undefined) return undefined as never
+    if (this.href.value === null) return undefined as never
     return this.$p.source.title
   }
 
   protected e13() {
-    if (this.$p.source.href === undefined) return undefined as never
-    return this.$p.source.domain !== undefined
+    if (this.href.value === null) return undefined as never
+    return this.domain.value !== undefined
   }
 
   protected e14() {
-    if (this.$p.source.href === undefined) return undefined as never
-    if (!(this.$p.source.domain !== undefined)) return undefined as never
+    if (this.href.value === null) return undefined as never
+    if (!(this.domain.value !== undefined)) return undefined as never
     return styles.previewDomain
   }
 
   protected e15() {
-    if (this.$p.source.href === undefined) return undefined as never
-    if (!(this.$p.source.domain !== undefined)) return undefined as never
-    return this.$p.source.domain
+    if (this.href.value === null) return undefined as never
+    if (!(this.domain.value !== undefined)) return undefined as never
+    return this.domain.value
   }
 
   protected e16() {
-    if (this.$p.source.href === undefined) return undefined as never
+    if (this.href.value === null) return undefined as never
     return this.$p.source.snippet !== undefined
   }
 
   protected e17() {
-    if (this.$p.source.href === undefined) return undefined as never
+    if (this.href.value === null) return undefined as never
     if (!(this.$p.source.snippet !== undefined)) return undefined as never
     return styles.previewSnippet
   }
 
   protected e18() {
-    if (this.$p.source.href === undefined) return undefined as never
+    if (this.href.value === null) return undefined as never
     if (!(this.$p.source.snippet !== undefined)) return undefined as never
     return this.$p.source.snippet
   }

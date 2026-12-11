@@ -1,6 +1,7 @@
 import { DENSITIES, MOTION_TEMPERAMENTS, type Density, type MotionTemperament } from './axes'
 import { cssVarName, DATA_ATTRS, EXPOSED_AXES, MEMBER_ATTR, MORE_CONTRAST_QUERY } from './css-vars'
-import { narrowSpaceStep } from './derive'
+import { deriveFallbackFaces, narrowSpaceStep } from './derive'
+import type { FallbackFace } from './font-fallback'
 import { CHART_ROLES, COLOR_ROLES, GRADIENT_ROLES, type ChartRole, type ColorRole } from './roles'
 import { FONT_ROLES } from './seeds'
 // Type-only, because `systems` imports this file's neighbours as values and a
@@ -160,6 +161,35 @@ function declare(tokenPath: string, value: string | number): string {
  */
 function scheme(mode: Mode): string {
   return `color-scheme: ${mode};`
+}
+
+/**
+ * A fallback face as an `@font-face` rule (`font-fallback.ts`). The pairing's
+ * font stacks name it after its web font. A sheet that holds several pairings
+ * whose systems share a family writes the same rule once for each, and the
+ * rules are identical, so the last one changes nothing.
+ *
+ * The face covers Latin text only (`FALLBACK_RANGE`), which is what its metrics were measured
+ * over. Without the range the local font would also take every character the web font lacks,
+ * such as Arabic, Hebrew, Greek or Cyrillic, at a scale fitted to Latin letters. Those fall
+ * through to the system stack after it, as they did before the face existed.
+ */
+/** Basic Latin to Latin Extended-B, general punctuation and the currency signs. */
+const FALLBACK_RANGE = 'U+0000-024F, U+2000-206F, U+20A0-20CF'
+
+function fallbackFaceBlock(face: FallbackFace): string {
+  return block(
+    ['@font-face'],
+    [
+      `font-family: "${face.family}";`,
+      `src: local("${face.local}");`,
+      `size-adjust: ${face.sizeAdjust}%;`,
+      `ascent-override: ${face.ascentOverride}%;`,
+      `descent-override: ${face.descentOverride}%;`,
+      `line-gap-override: ${face.lineGapOverride}%;`,
+      `unicode-range: ${FALLBACK_RANGE};`,
+    ],
+  )
 }
 
 function typeDeclarations(prefix: string, step: string, style: TypeStyle): string[] {
@@ -458,6 +488,7 @@ export function emitThemeCSS(theme: ResolvedTheme, options: EmitThemeOptions = {
   ]
 
   const blocks = [
+    ...deriveFallbackFaces(theme.axes, theme.seeds).map(fallbackFaceBlock),
     block([selector], declarations),
     referenceBlock(theme),
     ...DENSITIES.map((density) =>

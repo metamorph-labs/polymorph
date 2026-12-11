@@ -25,6 +25,7 @@
     "build": "pnpm --filter \"./apps/*\" --fail-if-no-match --workspace-concurrency=3 build",
     "build:packages": "node scripts/build-packages.mjs",
     "publish:packages": "node scripts/publish-packages.mjs",
+    "release:push": "node scripts/release-push.mjs",
     "size": "node scripts/size.mjs",
     "layout": "node scripts/layout.mjs",
     "site": "node scripts/site.mjs",
@@ -37,6 +38,8 @@
     "lint:format": "node scripts/lint.mjs prettier",
     "inventory": "node packages/rules/bin/inventory.js",
     "new:member": "node packages/react-ui/bin/new-member.mjs",
+    "which": "node scripts/which.mjs",
+    "docs:index": "node scripts/docs-index.mjs",
     "registry": "node packages/registry/bin/registry.js",
     "shells": "node packages/shells/bin/shells.js",
     "sync": "node scripts/sync.mjs",
@@ -112,6 +115,7 @@
     "vite-plugin-solid": "^2.11.14",
     "vitest": "^4.1.10",
     "vue": "^3.5.43",
-    "vue-eslint-parser": "^10.4.1"
+    "vue-eslint-parser": "^10.4.1",
+    "wrangler": "^4.171.0"
   }
 }

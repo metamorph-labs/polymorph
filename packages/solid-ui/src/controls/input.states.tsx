@@ -141,5 +141,11 @@ export const states: ComponentStates = {
       ),
       expect: { 'data-readonly': '' },
     },
+    {
+      name: 'password — a drawn password, never in the markup',
+      render: (overrides = {}) => (
+        <Input type="password" defaultValue="hunter2" aria-label="Password" {...overrides} />
+      ),
+    },
   ],
 }

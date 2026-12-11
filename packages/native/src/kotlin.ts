@@ -154,12 +154,17 @@ export const KOTLIN_PLATFORM = 'android'
 
 /**
  * Material Symbols names whose glyph Compose's icon library holds under
- * `Icons.AutoMirrored`: the arrows and the other glyphs that point along the
- * reading direction, which a right-to-left layout draws mirrored. Every other
- * name is under `Icons.Outlined`. The Kotlin build checks both: a name missing
- * from its set does not compile, and one under the wrong set is deprecated,
- * which fails the build because the member module treats every warning as an
- * error (`platforms/android/ui/build.gradle.kts`).
+ * `Icons.AutoMirrored`: the arrows and the other glyphs Material mirrors in a
+ * right-to-left layout. Every other name is under `Icons.Outlined`. The Kotlin
+ * build checks both: a name missing from its set does not compile, and one
+ * under the wrong set is deprecated, which fails the build because the member
+ * module treats every warning as an error (`platforms/android/ui/build.gradle.kts`).
+ *
+ * The set is where the library keeps a glyph, not which roles mirror. That is
+ * `PMIconRole.mirrors`, from `design/icons.json`, and `PMIconView` turns an
+ * auto-mirrored glyph back where its role does not mirror (`help`, `sort`,
+ * `volume`), and mirrors a glyph the library does not where its role does
+ * (`quote`).
  */
 export const MIRRORED_SYMBOLS = new Set([
   'arrow_back',
@@ -674,6 +679,7 @@ const roleCase = (role: string) =>
 function iconRoleSources(
   roles: readonly string[],
   symbols: IconSymbols,
+  mirrored: readonly string[],
 ): { contract: string[]; icons: string } {
   const unnamed = roles.filter((role) => typeof symbols[role] !== 'string' || symbols[role] === '')
   if (unnamed.length > 0) {
@@ -697,13 +703,16 @@ function iconRoleSources(
     ...doc(
       'Every icon role: a meaning, never a glyph. The registry publishes the closed set from ' +
         '`design/icons.json`; `PMIconView` draws each by its `symbolName`, the role’s `android` ' +
-        'there: a Material Symbols name chosen for the meaning the web’s glyph draws.',
+        'there: a Material Symbols name chosen for the meaning the web’s glyph draws. `mirrors` ' +
+        'says whether a right-to-left layout draws the role mirrored, because it points along ' +
+        'the line of reading: the roles `design/icons.json` marks `"mirrors": true`. ' +
+        '`PMIconView` mirrors by the role, whatever Compose would do with the glyph.',
       '',
     ),
-    'enum class PMIconRole(val value: String, val symbolName: String) {',
+    'enum class PMIconRole(val value: String, val symbolName: String, val mirrors: Boolean) {',
     ...cases.map(
       (entry) =>
-        `${INDENT}${entry.name}(${kotlinString(entry.role)}, ${kotlinString(entry.symbol)}),`,
+        `${INDENT}${entry.name}(${kotlinString(entry.role)}, ${kotlinString(entry.symbol)}, ${mirrored.includes(entry.role)}),`,
     ),
     '}',
   ]
@@ -726,8 +735,9 @@ function iconRoleSources(
     header('from `design/icons.json`: the vector each icon role is drawn with', imports),
     ...doc(
       'The glyph that draws the role: its Material Symbols name in the outlined set of Compose’s ' +
-        'Material icons, under `AutoMirrored` where a right-to-left layout mirrors it ' +
-        '(`MIRRORED_SYMBOLS` in `packages/native/src/kotlin.ts`).',
+        'Material icons, under `AutoMirrored` where the library keeps it there ' +
+        '(`MIRRORED_SYMBOLS` in `packages/native/src/kotlin.ts`). Whether the role is drawn ' +
+        'mirrored is `PMIconRole.mirrors`, not the set.',
       '',
     ),
     'internal val PMIconRole.vector: ImageVector',
@@ -1109,6 +1119,7 @@ export function generateKotlinContracts(
   const { contract: iconRole, icons } = iconRoleSources(
     registry.icons.roles.map((role) => role.name),
     symbols,
+    registry.icons.mirrored ?? [],
   )
 
   const opaqueSource = resolution.opaque.flatMap(({ type, typescript, usedBy }: OpaqueModel) => [

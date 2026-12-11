@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
+import { composedOnce } from '../recipes/build/composed-once.mjs'
+
 const path = (file: string) => fileURLToPath(new URL(file, import.meta.url))
 
 /** The package the members import their recipes from, and its source tree. */
@@ -82,8 +84,11 @@ function stylesheetImports(): Plugin {
       for (const chunk of Object.values(bundle)) {
         if (chunk.type !== 'chunk') continue
         const css = chunk.viteMetadata?.importedCss
-        // An entry point's only stylesheet is the base layer, which the recipes bring.
-        if (!css || css.size === 0 || chunk.isEntry) continue
+        // An entry point's only stylesheet is the base layer, which the recipes bring. A recipe
+        // another composes from is emitted as a chunk of its own, which marks it an entry too,
+        // and it imports its stylesheet as every recipe does.
+        const entry = chunk.isEntry && chunk.facadeModuleId?.endsWith('.module.css') !== true
+        if (!css || css.size === 0 || entry) continue
 
         const imports = ['base.css', ...css]
           .map((file) => `import '${STYLESHEET}/${file}';`)
@@ -111,7 +116,7 @@ function stylesheetImports(): Plugin {
  * this directory never pick up a library build's settings.
  */
 export default defineConfig({
-  plugins: [react(), stylesheetImports()],
+  plugins: [react(), composedOnce(), stylesheetImports()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,

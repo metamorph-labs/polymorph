@@ -8,7 +8,13 @@
  */
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 
-import { agentMember, agentPress, appNavigation, useListening } from '@polymorph/vue'
+import {
+  agentMember,
+  agentPress,
+  appNavigation,
+  clickNavigatesHere,
+  useListening,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/section-nav.module.css'
 
 export interface SectionNavItem {
@@ -67,12 +73,7 @@ const currentAt = computed(() =>
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
-      !event.defaultPrevented &&
-      event.button === 0 &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.shiftKey &&
-      !event.altKey,
+      clickNavigatesHere(event),
 )
 const route = computed(() => (event: MouseEvent, href: string): void => {
   if (!navigatesHere.value(event)) return

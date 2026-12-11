@@ -32,8 +32,10 @@
   border-radius: var(--pm-radius-control);
 }
 
-.swatch:hover {
-  border-color: var(--pm-accent-bg);
+@media (hover: hover) {
+  .swatch:hover {
+    border-color: var(--pm-accent-bg);
+  }
 }
 
 /* The checker appears only with `alpha`, because only then can a translucent colour show it. */

@@ -151,6 +151,22 @@ describe(`the generated contracts (${GENERATED})`, () => {
       expect(set.files['Fixtures.swift']).toContain(`      ${fixture}()`)
   })
 
+  it('mirror right to left the icon roles design/icons.json marks, and no other', () => {
+    const contracts = set.files['Contracts.swift'] ?? ''
+    const body =
+      /public var mirrors: Bool \{\n {4}switch self \{\n([\s\S]*?)\n {6}true\n {4}default: false\n/.exec(
+        contracts,
+      )?.[1]
+    expect(body, 'PMIconRole.mirrors').toBeDefined()
+    const named = [...(body ?? '').matchAll(/\.(\w+)/g)].map((match) => match[1])
+    expect(registry.icons.mirrored.length).toBeGreaterThan(0)
+    expect(named).toEqual(
+      registry.icons.mirrored.map((role) =>
+        role.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()),
+      ),
+    )
+  })
+
   it('give every icon role its SF Symbol from design/icons.json, and refuse a role without one', () => {
     const roles = registry.icons.roles.map((role) => role.name)
     expect(Object.keys(symbols).sort()).toEqual([...roles].sort())

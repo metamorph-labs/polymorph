@@ -50,17 +50,26 @@ import {
 import {
   badgeClass,
   BOX_MEMBERS,
+  BOX_SIZE,
   classDeclarations,
   cssProperty,
   ELEMENT_MEMBERS,
   INLINE_ADVICE,
+  lengthNeed,
   marginAdvice,
+  MEMBER_LOOKS,
   namesButton,
+  needAdvice,
+  needSentence,
   PATCH_KEYS,
   patchOf,
   readLayout,
-  unmappedAdvice,
+  TYPE_ANSWER,
+  TYPE_MEMBERS,
+  typeMembers,
   type Declaration,
+  type LayoutMember,
+  type NeedKind,
 } from './layout'
 import {
   angularStyle,
@@ -220,22 +229,7 @@ interface AstNode {
   [key: string]: unknown
 }
 
-/**
- * The member a type step belongs to. Text has two sizes; the larger steps are
- * headings, and the largest are an opener's title.
- */
-export const TYPE_MEMBERS: Record<string, string> = {
-  'text-xs': '`<Text size="sm">`',
-  'text-sm': '`<Text size="sm">`',
-  'text-md': '`<Text>`',
-  'text-lg': '`<Heading level={3}>`',
-  'text-xl': '`<Heading level={2}>`',
-  'text-2xl': '`<PageHeader title="…">`',
-  'text-3xl': '`<PageHeader title="…">`',
-  'display-sm': '`<Hero title="…">`',
-  'display-md': '`<Hero title="…">`',
-  'display-lg': '`<Hero title="…">`',
-}
+export { TYPE_MEMBERS }
 
 /**
  * Text written with utility classes, as `Text` or `Heading`: `text-sm
@@ -249,7 +243,10 @@ function textMember(element: string, classes: string): string | null {
     /^text-((gray|slate|zinc|neutral|stone)-[4-6]00|muted|secondary)$/.test(name),
   )
   const heading = /^h[1-6]$/.test(element)
-  if (size === undefined && !muted && !names.some((name) => /^font-/.test(name))) return null
+  // A weight alone is emphasis inside a paragraph, except on a heading, which is the Heading.
+  if (size === undefined && !muted && !(heading && names.some((name) => /^font-/.test(name)))) {
+    return null
+  }
 
   if (heading || (size !== undefined && /^([2-9]?xl|lg)$/.test(size))) {
     if (element === 'h1' || (size !== undefined && /^[2-9]xl$/.test(size))) {
@@ -287,6 +284,9 @@ function typeClasses(classes: string): string {
  * decision for every screen.
  */
 const ROOT_ELEMENTS = new Set(['html', 'body'])
+
+/** What a span's classes decide that the enclosing `Text` sets. */
+const INLINE_NEEDS: ReadonlySet<NeedKind> = new Set(['size', 'colour', 'weight', 'type'])
 
 /** The nearest token, named: `It is …`, `Nearest is … (12px)`, or both steps on a tie. */
 function nearestCalled(near: NearestAmount): string {
@@ -826,28 +826,29 @@ export const noRawStyles: Rule.RuleModule = {
         ])
       }
       if (property === 'font-size' || property === 'font') {
-        const memberOf = (name: string) => {
-          const step = /^--pm-(text|display)-([a-z0-9]+)-size$/.exec(name)
-          return step ? TYPE_MEMBERS[`${step[1]}-${step[2]}`] : undefined
-        }
-        const members = [
-          ...new Set(
-            [near?.name, near?.also?.name].flatMap((name) => (name ? (memberOf(name) ?? []) : [])),
-          ),
-        ]
+        const members = typeMembers(text, values)
         return fit(head, [
           members.length > 0
             ? `${called}: write ${either(members)} (rung 1).`
-            : 'Type sizes are `--pm-text-*-size` steps: `<Text size="sm">`, `<Text>` and ' +
-              '`<Heading level={3}>` set them (rung 1).',
+            : `Type sizes are \`--pm-text-*-size\` steps: ${TYPE_ANSWER} sets them (rung 1).`,
         ])
+      }
+      // A length that is part of a type step, a track, an offset or a size: each has its own answer.
+      const need = lengthNeed(property)
+      if (need !== null && property !== undefined) {
+        return fit(head, [needSentence({ kind: need, written: [property] })])
       }
       if (
         property !== undefined &&
-        /^(border|outline)(-(top|right|bottom|left|width))?$/.test(property)
+        /^border(-(top|right|bottom|left|width|inline|block)(-width)?)?$/.test(property)
       ) {
         return fit(head, [
           "A border is a member's own: `<Card>` draws one and `<Separator>` divides (rung 1).",
+        ])
+      }
+      if (property !== undefined && /^outline(-[a-z]+)?$/.test(property)) {
+        return fit(head, [
+          "An outline is a member's own focus mark, drawn on its edge when it has focus, so it can go.",
         ])
       }
       if (property !== undefined && /shadow$/.test(property)) {
@@ -856,7 +857,7 @@ export const noRawStyles: Rule.RuleModule = {
             `in a ${ZONE} zone.`,
         ])
       }
-      if (property !== undefined && /(width|height|size)$/.test(property)) {
+      if (property !== undefined && BOX_SIZE.test(property)) {
         return fit(head, [
           near && !near.name.startsWith('--pm-space-')
             ? `${called}, ${sizeCarrier(near.name)} (rung 1).`
@@ -905,12 +906,13 @@ export const noRawStyles: Rule.RuleModule = {
     }
 
     /**
-     * What a class or a style on a member was for, and the rung that answers it. One that sets a
-     * space or a radius step reads as the member's `patch`, where the member takes one (rung 3).
-     * Otherwise the answer is the `patch` on a member that takes one, its own props on one that
-     * does not (rung 1), and a zone for any other look (rung 4). A zone does not lift a class prop
-     * on a member, because the member ignores it, so the zone is offered for what is drawn in its
-     * place.
+     * What a class or a style on a member was for, and the rung that answers it. A layout
+     * primitive takes its spacing, alignment and flow as its own props (rung 1), so what it sets
+     * is read as those. `Card` takes its inset and radius only through its `patch` (rung 3).
+     * Another member's look is its own props (rung 1), named where the member is in
+     * `MEMBER_LOOKS`, and `Text`'s weight, cut and alignment have answers of their own. A zone is
+     * offered for any other look (rung 4); it does not lift a class prop on a member, because
+     * the member ignores it, so the zone is for what is drawn in its place.
      */
     function memberAdvice(
       head: string,
@@ -924,21 +926,58 @@ export const noRawStyles: Rule.RuleModule = {
             .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
             .join('')
         : written
-      const keys = Object.hasOwn(PATCH_KEYS, member) ? PATCH_KEYS[member] : undefined
-      const patch =
-        keys === undefined || declarations === null ? null : patchOf(declarations, keys, values)
       const zone = `Other looks go in a ${ZONE} zone (rung 4).`
-      if (patch !== null) {
+      if (member === 'Stack' || member === 'Inline' || member === 'Grid') {
+        const reading =
+          declarations === null || declarations.length === 0
+            ? null
+            : readLayout(declarations, values, member as LayoutMember)
+        const needs = reading === null ? [] : [...needAdvice(reading), marginAdvice(reading)]
+        if (reading?.replacement != null) {
+          return fit(head, [
+            `${carriedList(reading.carried)} ${reading.carried.length > 1 ? 'are' : 'is'} ` +
+              `${reading.replacement} (rung 1).`,
+            ...needs,
+            zone,
+          ])
+        }
         return fit(head, [
-          `\`${patch.read.join(' ')}\` is \`<${member} patch={{ ${patch.entries} }}>\` (rung 3).`,
+          ...needs,
+          `\`<${member} gap={…} p={…} align="…">\` sets its spacing and alignment (rung 1).`,
           zone,
         ])
       }
-      if (keys === undefined) {
-        return fit(head, ['Set its `variant="…"` or `tone="…"` (rung 1).', zone])
+      const keys = Object.hasOwn(PATCH_KEYS, member) ? PATCH_KEYS[member] : undefined
+      const patch =
+        keys === undefined || declarations === null ? null : patchOf(declarations, keys, values)
+      if (patch !== null) {
+        return fit(head, [
+          `${carriedList(patch.read)} ${patch.read.length > 1 ? 'are' : 'is'} ` +
+            `\`<${member} patch={{ ${patch.entries} }}>\` (rung 3).`,
+          zone,
+        ])
       }
-      const step = keys.includes('radius') ? 'a space or radius step' : 'a space step'
-      return fit(head, [`\`<${member} patch={{ … }}>\` sets ${step} (rung 3).`, zone])
+      if (keys !== undefined) {
+        const step = keys.includes('radius') ? 'a space or radius step' : 'a space step'
+        return fit(head, [`\`<${member} patch={{ … }}>\` sets ${step} (rung 3).`, zone])
+      }
+      // What the declarations decide that the member's own props cannot, answered first.
+      const reading =
+        declarations === null || declarations.length === 0 ? null : readLayout(declarations, values)
+      const own: readonly NeedKind[] =
+        member === 'Text' ? ['weight', 'truncate', 'align'] : ['fill', 'grow', 'measure', 'sticky']
+      const needs = (reading?.needs ?? [])
+        .filter((need) => own.includes(need.kind))
+        .map(needSentence)
+      const looks = Object.hasOwn(MEMBER_LOOKS, member) ? MEMBER_LOOKS[member] : undefined
+      return fit(head, [
+        ...needs,
+        reading === null ? '' : marginAdvice(reading),
+        looks === undefined
+          ? 'Its own props set its look (rung 1).'
+          : `Its look is ${looks} (rung 1).`,
+        zone,
+      ])
     }
 
     /**
@@ -948,8 +987,8 @@ export const noRawStyles: Rule.RuleModule = {
      */
     function queryAdvice(head: string): string {
       return fit(head, [
-        'Members follow the width themselves (docs/layout.md): `<Grid columns={…}>` and ' +
-          '`<Inline wrap>` adapt to their container (rung 1).',
+        'Members follow their container (docs/layout.md): `<Grid columns={…}>`, `<Inline wrap>`, ' +
+          '`<FilterBar fold="narrow">` (rung 1).',
       ])
     }
 
@@ -1049,10 +1088,10 @@ export const noRawStyles: Rule.RuleModule = {
       if (reading.replacement === null) {
         // A declaration that only means something next to others (`flexWrap`
         // alone) gives no specific answer, so the general one stands.
-        const specific = [margin, unmappedAdvice(reading)].filter((sentence) => sentence !== '')
+        const specific = [...needAdvice(reading), margin]
         return fit(
           head,
-          specific.length > 0
+          specific.some((sentence) => sentence !== '')
             ? specific
             : [
                 `Compose ${BOX_MEMBERS} with their spacing props (rung 1), or declare a ${ZONE} zone.`,
@@ -1062,7 +1101,7 @@ export const noRawStyles: Rule.RuleModule = {
       return fit(head, [
         `${carriedList(reading.carried)} ${reading.carried.length > 1 ? 'are' : 'is'} ` +
           `${reading.replacement} (rung 1).`,
-        unmappedAdvice(reading),
+        ...needAdvice(reading),
         margin,
       ])
     }
@@ -1103,12 +1142,30 @@ export const noRawStyles: Rule.RuleModule = {
 
       const declarations = classDeclarations(classes)
       const reading = readLayout(declarations, values)
+      const margin = marginAdvice(reading)
       // `Text` renders a `<p>`, which cannot replace a span inside a paragraph.
       const text = element === 'span' ? null : textMember(element, classes)
       if (reading.replacement === null && text !== null) {
-        return fit(head, [`\`${typeClasses(classes)}\` reads as ${text} (rung 1).`])
+        // The type and colour classes are what `text` reads; the rest have answers of their own.
+        const rest = reading.needs
+          .filter((need) => need.kind !== 'size' && need.kind !== 'colour')
+          .map(needSentence)
+        return fit(head, [
+          `\`${typeClasses(classes)}\` reads as ${text} (rung 1).`,
+          ...rest,
+          margin,
+        ])
       }
-      if (reading.replacement === null) return fit(head, fallback)
+      if (reading.replacement === null) {
+        // A span's type and colour are the enclosing Text's, which `INLINE_ADVICE` says.
+        const inline = (kind: NeedKind) => element === 'span' && INLINE_NEEDS.has(kind)
+        const specific = [
+          ...(reading.needs.some((need) => inline(need.kind)) ? [INLINE_ADVICE] : []),
+          ...reading.needs.filter((need) => !inline(need.kind)).map(needSentence),
+          margin,
+        ].filter((sentence) => sentence !== '')
+        return fit(head, specific.length > 0 ? [...specific, zone] : fallback)
+      }
       const read = declarations
         .map((declaration) => declaration.written)
         .filter((written) => reading.carried.includes(written))
@@ -1116,7 +1173,8 @@ export const noRawStyles: Rule.RuleModule = {
         .join(' ')
       return fit(head, [
         `\`${read}\` reads as ${reading.replacement} (rung 1).`,
-        unmappedAdvice(reading),
+        ...needAdvice(reading),
+        margin,
         zone,
       ])
     }

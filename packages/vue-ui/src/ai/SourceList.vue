@@ -7,7 +7,7 @@
  * run `pnpm shells`.
  */
 
-import { Icon } from '@polymorph/vue'
+import { Icon, contentAddress, sourceDomain } from '@polymorph/vue'
 import styles from '@polymorph/recipes/ai/source-list.module.css'
 
 export interface CitationSource {
@@ -58,9 +58,9 @@ defineProps<SourceListProps>()
           <span :class="styles.body">
             <!-- title -->
             <a
-              v-if="source.href !== undefined"
+              v-if="contentAddress(source.href) !== null"
               :class="styles.title"
-              :href="source.href"
+              :href="contentAddress(source.href)!"
               target="_blank"
               rel="noreferrer"
             >
@@ -74,8 +74,11 @@ defineProps<SourceListProps>()
               {{ source.title }}
             </span>
             <!-- domain -->
-            <span v-if="source.domain !== undefined" :class="styles.domain">
-              {{ source.domain }}
+            <span
+              v-if="sourceDomain(source.href, source.domain) !== undefined"
+              :class="styles.domain"
+            >
+              {{ sourceDomain(source.href, source.domain) }}
             </span>
             <!-- snippet -->
             <span v-if="source.snippet !== undefined" :class="styles.snippet">

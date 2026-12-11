@@ -5,7 +5,7 @@ import { emitScreen } from './emit'
 import { mapInput, modulesOf, NativeContractError, Unmapped, type NativeType } from './emit-native'
 import { KOTLIN_RULES, kotlinType, readKotlinContract } from './emit-kotlin'
 import { readSwiftContract, SWIFT_RULES, swiftType } from './emit-swift'
-import { validateSpec } from './lawful'
+import { checkSpec, validateSpec } from './lawful'
 import { SCREEN_SHAPE, SPEC_ID, type ScreenSpec, type SpecElement } from './schema'
 import type { NativePackage } from './validate'
 
@@ -18,8 +18,9 @@ import type { NativePackage } from './validate'
  * - **The input types** are each mapped by the native type table
  *   (`mapInput`) against the member packages' contracts, so a row says what
  *   the emitters write today.
- * - **The refusals** are probe documents. The check (`validateSpec`) or the
- *   emitter runs on each, and its row holds the words it gives back.
+ * - **The refusals** are probe documents. The check (`validateSpec`, or
+ *   `checkSpec` for a rule the emitted screen breaks) or the emitter runs on
+ *   each, and its row holds the words it gives back.
  *
  * What is kept here by hand is the prose, which probes to run and which types
  * to map. `pnpm spec:reference` writes the file, and
@@ -164,6 +165,22 @@ const button = (props: Record<string, unknown> = {}) => ({
   props: { label: 'Save', onClick: { $: 'onSave' }, ...props },
 })
 
+/** Each refusal of the red rules over the emitted screen: a spec the check alone passes. */
+const EMITTED_REFUSALS: readonly { what: string; document: ScreenSpec }[] = [
+  {
+    what: 'a PageHeader and a Hero on one page',
+    document: probe({
+      root: {
+        component: 'Stack',
+        children: [
+          { component: 'PageHeader', props: { title: 'Probe' } },
+          { component: 'Hero', props: { title: 'Probe' } },
+        ],
+      },
+    }),
+  },
+]
+
 /** Each refusal: what it is about, and the document that draws it out. */
 const REFUSALS: readonly { group: string; what: string; document: unknown }[] = [
   {
@@ -208,6 +225,11 @@ const REFUSALS: readonly { group: string; what: string; document: unknown }[] = 
   },
   {
     group: 'Members and props',
+    what: 'a prop named as another system names it',
+    document: holding({ component: 'Stack', props: { padding: 4 } }),
+  },
+  {
+    group: 'Members and props',
     what: 'a prop written beside `props`',
     document: holding({ ...button(), icon: 'add' }),
   },
@@ -228,6 +250,20 @@ const REFUSALS: readonly { group: string; what: string; document: unknown }[] = 
   },
   {
     group: 'Members and props',
+    what: 'an icon the role set does not have',
+    document: holding(button({ icon: 'trash' })),
+  },
+  {
+    group: 'Members and props',
+    what: 'a Card inside a Card',
+    document: holding({
+      component: 'Card',
+      props: { title: 'Outer' },
+      children: [{ component: 'Card', props: { title: 'Inner' } }],
+    }),
+  },
+  {
+    group: 'Members and props',
     what: 'children on a member that takes none',
     document: holding({ component: 'Separator', children: ['x'] }),
   },
@@ -240,6 +276,11 @@ const REFUSALS: readonly { group: string; what: string; document: unknown }[] = 
     group: 'Bindings',
     what: 'a binding to an input the screen does not declare',
     document: holding({ component: 'Text', children: [{ $: 'subtitle' }] }),
+  },
+  {
+    group: 'Bindings',
+    what: 'a binding to an input whose type the prop does not take',
+    document: holding({ component: 'Text', props: { tone: { $: 'isOpen' } }, children: ['x'] }),
   },
   {
     group: 'Bindings',
@@ -526,6 +567,23 @@ export async function renderReference(sources: ReferenceSources): Promise<string
       native ? { native } : {},
     ).faults
     if (first === undefined) throw new Error(`the reference's probe for ${refusal.what} is lawful`)
+    lines.push(`| ${cell(refusal.what)} | \`${cell(first.path)}\` | ${cell(first.message)} |`)
+  }
+  lines.push(
+    '',
+    '### The emitted screen',
+    '',
+    'A spec the check passes is emitted, and the red rules read the screen it emits, as they read ' +
+      'code: a rule about the file as a whole, such as one opener on a page, has no field of the ' +
+      'format to read. `validate` on a spec and `render_screen` run them, and say each at the ' +
+      'element of the spec it is about.',
+    '',
+    '| Written | Path | The check says |',
+    '| --- | --- | --- |',
+  )
+  for (const refusal of EMITTED_REFUSALS) {
+    const [first] = (await checkSpec(sources.registry, refusal.document)).faults
+    if (first === undefined) throw new Error(`the reference's probe for ${refusal.what} emits`)
     lines.push(`| ${cell(refusal.what)} | \`${cell(first.path)}\` | ${cell(first.message)} |`)
   }
   lines.push(

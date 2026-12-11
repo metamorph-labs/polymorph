@@ -93,8 +93,10 @@
   content: '';
 }
 
-.divider:hover::before {
-  background: var(--pm-border-strong);
+@media (hover: hover) {
+  .divider:hover::before {
+    background: var(--pm-border-strong);
+  }
 }
 
 /* While held or focused, the line takes the accent and grows to 2px, because
@@ -105,6 +107,20 @@
   inset-inline-start: calc((100% - 2px) / 2);
   inline-size: 2px;
   background: var(--pm-accent-bg);
+}
+
+/* In forced colours a background is the page's colour, so a line drawn as one is not drawn (`conventions/forced.module.css`). The seam is a `CanvasText` line, and
+   the held or focused one is `Highlight`, so focus on the divider is still
+   drawn. */
+@media (forced-colors: active) {
+  .divider::before {
+    background-color: CanvasText;
+  }
+
+  .divider:focus-visible::before,
+  .divider[data-state='dragging']::before {
+    background-color: Highlight;
+  }
 }
 
 /* Stacked: the same recipe rotated a quarter turn. It is one section, placed

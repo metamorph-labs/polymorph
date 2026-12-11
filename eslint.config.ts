@@ -161,6 +161,20 @@ export default tseslint.config(
     },
   },
   {
+    /**
+     * The worker that serves the site on Cloudflare (`wrangler.jsonc`). It runs in the Workers
+     * runtime, which has the web's `URL` and `Request` and none of node's globals.
+     */
+    name: 'polymorph/site-worker',
+    files: ['cloudflare/**/*.js'],
+    languageOptions: {
+      globals: {
+        URL: 'readonly',
+        Request: 'readonly',
+      },
+    },
+  },
+  {
     name: 'polymorph/red-rules-stage-1',
     files: APP_CODE,
     ignores: HARNESS,
@@ -213,11 +227,17 @@ export default tseslint.config(
      * the member and rewrites the import to it.
      *
      * Tests are exempt because they are never copied: `vitest` runs them here,
-     * and `polymorph add` does not copy them.
+     * and `polymorph add` does not copy them. The build configuration is exempt
+     * for the same reason: it builds the published package here, and it imports
+     * the recipes' build step by path.
      */
     name: 'polymorph/vendorable-boundary',
     files: ['packages/react-ui/**/*.{ts,tsx}'],
-    ignores: ['packages/react-ui/**/*.test.{ts,tsx}', 'packages/react-ui/src/test-setup.ts'],
+    ignores: [
+      'packages/react-ui/**/*.test.{ts,tsx}',
+      'packages/react-ui/src/test-setup.ts',
+      'packages/react-ui/vite.build.config.ts',
+    ],
     plugins: { polymorph },
     rules: vendorableRules,
   },

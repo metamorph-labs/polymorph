@@ -175,7 +175,13 @@ export async function emitCommand(command: EmitCommand): Promise<number> {
   const formatAs =
     target ??
     (native ? undefined : resolve(cwd, `${(spec as ScreenSpec).name}${EXTENSIONS[emitted]}`))
-  const { code, violations, warnings, fatal } = await emitCheckedScreen(spec as ScreenSpec, {
+  const {
+    code,
+    violations,
+    warnings,
+    fatal,
+    faults: placed,
+  } = await emitCheckedScreen(spec as ScreenSpec, {
     framework: emitted,
     registry,
     ...(native ? { native } : {}),
@@ -186,11 +192,13 @@ export async function emitCommand(command: EmitCommand): Promise<number> {
     const judge = native ? 'the native screen contract refuses' : 'the red rules refuse'
     complain(`${input} emits a screen ${judge}, so nothing was written:\n`)
     if (fatal !== null) complain(`  ${fatal}`)
-    for (const violation of violations) {
+    // Each report at the element of the spec it is about, and where the file it was not written to has it.
+    violations.forEach((violation, index) => {
+      const at = placed[index]?.path ?? '$.root'
       complain(
-        `  ${violation.line}:${violation.column}  ${violation.rule}\n    ${violation.message}`,
+        `  ${at} (${violation.line}:${violation.column} of the emitted file)  ${violation.rule}\n    ${violation.message}`,
       )
-    }
+    })
     return 1
   }
 

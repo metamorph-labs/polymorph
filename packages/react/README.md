@@ -1,4 +1,36 @@
-# @polymorph/react
+# @metamorph-labs/polymorph-react
+
+The React foundation of Polymorph: the engine re-exported, the icon gateway, the motion presence
+components, the hooks the React components are written with, and the renderer of a screen a model
+writes (`@polymorph/react/screen`). You rarely import it yourself. The React components,
+`@polymorph/react-ui`, depend on it, and so does a component `polymorph add` copies into your app.
+Needs React 19.
+
+```sh
+npm install @polymorph/engine@npm:@metamorph-labs/polymorph-engine \
+  @polymorph/react@npm:@metamorph-labs/polymorph-react \
+  @polymorph/react-ui@npm:@metamorph-labs/polymorph-react-ui
+npm install --save-dev @polymorph/rules@npm:@metamorph-labs/polymorph-rules
+```
+
+Each package is installed under its short `@polymorph/` name with an npm alias, so imports read as
+they do in the docs. A theme compiled by the engine's Vite plugin also needs the font packages its
+system names, which the install page lists.
+
+```tsx
+import { Button } from '@polymorph/react-ui'
+
+export function SaveButton({ onSave }: { onSave: () => void }) {
+  return <Button variant="solid" tone="accent" label="Save" onClick={onSave} />
+}
+```
+
+[polymorph.dev](https://polymorph.dev) shows what Polymorph is, and its [install
+page](https://polymorph.dev/install) gives the steps for each framework, for a new app or one you
+have. [docs/consuming.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/consuming.md)
+is the reference for using the packages from another repository.
+
+## What it is
 
 The React foundation a consumer **installs**. It re-exports
 [`@polymorph/engine`](../engine/README.md) whole and adds the parts that only exist in React: the
@@ -28,9 +60,9 @@ It contains:
   agent registry while it is mounted, with the states and actions its spec's `agent` fence
   declares, and its functions always call the latest render's closures.
 - **The icon gateway.** `Icon` takes a semantic role from the engine's closed enum and renders
-  `GlyphSvg`. `src/icon/map.tsx` holds the role → glyph assignment and `GlyphSvg`, which draws a
-  glyph's SVG elements from the data-only `lucide` package. That file and its test are the only
-  files allowed to import the icon set, so no icon library runs in the application. `BrandMark`
+  `GlyphSvg`. `src/icon/map.tsx` holds the role → glyph assignment, from the data-only `lucide`
+  package, and `src/icon/GlyphSvg.tsx` draws a glyph's SVG elements from it. The map and its test
+  are the only files allowed to import the icon set, so no icon library runs in the application. `BrandMark`
   draws the few third-party marks (`google`, `microsoft`, `github`) from the engine's brand data
   (`BRAND_DRAWINGS`), which every other framework's foundation draws in its own `BrandMark`.
 - **The motion presence components** (`@polymorph/react/motion`): `MotionSurface`, `MotionPresence`
@@ -101,7 +133,13 @@ Dependencies: [`@polymorph/engine`](../engine/README.md),
 (glyph data only, no components). There is no animation library. The motion engine uses the
 browser's.
 
-## Tests
+## Working in this repository
+
+What follows is for work in the [polymorph repository](https://github.com/metamorph-labs/polymorph):
+how the package is built and checked there. Its paths are the repository's, and the published
+package holds only the build.
+
+### Tests
 
 ```sh
 pnpm exec vitest run packages/react/src                    # chromium via Playwright

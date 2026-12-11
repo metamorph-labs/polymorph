@@ -283,8 +283,10 @@ button > .content[data-width='fill'] {
   transition: background-color var(--pm-motion-duration-control) var(--pm-motion-easing-standard);
 }
 
-.resize:hover::before {
-  background: var(--pm-border-strong);
+@media (hover: hover) {
+  .resize:hover::before {
+    background: var(--pm-border-strong);
+  }
 }
 
 .resize:focus-visible::before,
@@ -292,6 +294,20 @@ button > .content[data-width='fill'] {
   inset-inline-start: calc((100% - 2px) / 2);
   inline-size: 2px;
   background: var(--pm-accent-bg);
+}
+
+/* In forced colours a background is the page's colour, so a line drawn as one is not drawn (`conventions/forced.module.css`). The column's edge is a `CanvasText`
+   line, and the held or focused one is `Highlight`, so focus on the handle is
+   still drawn. */
+@media (forced-colors: active) {
+  .resize::before {
+    background-color: CanvasText;
+  }
+
+  .resize:focus-visible::before,
+  .resize[data-state='dragging']::before {
+    background-color: Highlight;
+  }
 }
 
 .table th:last-child > .resize::before {

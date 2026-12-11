@@ -1,5 +1,7 @@
 'use client'
 
+import { holdsSecret } from './secret'
+
 /*
  * A member inside a `<fieldset disabled>`.
  *
@@ -126,20 +128,11 @@ function shown(field: Element): string {
     : input.value
 }
 
-/** A field that holds a password, by its type or its `autocomplete`, which a revealed one keeps. */
-/**
- * Whether a field holds a password: masked, or revealed and named as one by its `autocomplete`
- * attribute. The attribute is read, because Firefox's `autocomplete` property is empty for a
- * password token on a text field.
- */
-const holdsPassword = (field: HTMLInputElement): boolean =>
-  field.type === 'password' || (field.getAttribute('autocomplete') ?? '').includes('password')
-
 /**
  * Makes what each of the fields shows its default, so the browser's own reset leaves it as it
  * is. A hidden input has no value of its own to reset, and a file input's choice cannot be given
- * back. A password field is left out, so a password is never written to an attribute
- * (`keepPasswords`).
+ * back. A field that holds a secret (`holdsSecret`: a password, a one-time code, a card number)
+ * is left out, so its value is never written to an attribute (`keepSecrets`).
  */
 function holdNativeFields(fields: readonly Element[]): void {
   for (const field of fields) {
@@ -148,7 +141,7 @@ function holdNativeFields(fields: readonly Element[]): void {
       for (const option of Array.from(field.options)) option.defaultSelected = option.selected
     } else if (field instanceof HTMLInputElement) {
       if (field.type === 'checkbox' || field.type === 'radio') field.defaultChecked = field.checked
-      else if (!['hidden', 'file'].includes(field.type) && !holdsPassword(field)) {
+      else if (!['hidden', 'file'].includes(field.type) && !holdsSecret(field)) {
         field.defaultValue = field.value
       }
     }
@@ -156,21 +149,21 @@ function holdNativeFields(fields: readonly Element[]): void {
 }
 
 /**
- * Writes back the password each password field shows once the member's reset has run, after the
- * browser's own reset has emptied it. The browser resets such a field to its attribute, which
- * holds no password, so a field drawn with one would show and post nothing while its member held
+ * Writes back the secret each field that holds one shows once the member's reset has run, after
+ * the browser's own reset has emptied it. The browser resets such a field to its attribute, which
+ * holds no secret, so a field drawn with one would show and post nothing while its member held
  * it. A member's reset writes its fields as it runs (`agentFill`), so what they show then is the
  * member's first value.
  *
- * The password goes back through the field's `value` alone, never an attribute. The browser
+ * The secret goes back through the field's `value` alone, never an attribute. The browser
  * resets the controls before the microtasks that follow a script's `reset()`, and after those
  * that follow a person's press of a reset button, so the write is made in a microtask and again
  * in the next task. A field whose framework has drawn another value since is left as it is.
  */
-function keepPasswords(fields: readonly Element[]): void {
+function keepSecrets(fields: readonly Element[]): void {
   const kept = fields
     .filter((field): field is HTMLInputElement => field instanceof HTMLInputElement)
-    .filter(holdsPassword)
+    .filter(holdsSecret)
     .map((field) => ({ field, value: field.value }))
   if (kept.length === 0) return
   const restore = () => {
@@ -206,7 +199,7 @@ function resetMember(member: Resetting, element: Element): void {
   const before = fields.map(shown)
   member.reset()
   holdNativeFields(fields.filter((field, at) => shown(field) !== before[at]))
-  keepPasswords(fields)
+  keepSecrets(fields)
   queueMicrotask(() => {
     const now = placed(member.root)
     if (now !== null) holdNativeFields(nativeFields(now))

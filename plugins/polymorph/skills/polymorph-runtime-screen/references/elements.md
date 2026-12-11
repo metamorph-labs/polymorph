@@ -67,7 +67,7 @@ page: `drawScreen` draws into a plain element, and `PolyScreen`,
 ## On a page with no build
 
 A page with no build loads the elements from files the project copied into `public/polymorph/`
-when it was set up (the `polymorph-setup` skill). The page links `polymorph.css` and its theme
+when it was set up (the `polymorph-setup` skill). The page links `polymorph-base.css` and its theme
 sheet, then loads `polymorph.js` as a module script. `polymorph.js` defines `<poly-screen>`,
 and the first one to connect fetches the renderer.
 

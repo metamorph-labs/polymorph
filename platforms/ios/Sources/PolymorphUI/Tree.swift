@@ -246,13 +246,12 @@ private struct PMTreeChevron: View {
   var body: some View {
     let width = theme.defaultDensity.controlHeight.sm
     Button(action: toggle) {
+      // `next` is mirrored right to left by `PMIconView`, so a closed branch
+      // points to the end of the line; open, it points down in both.
       PMTurningChevron(
         role: .next, open: open, turn: .degrees(90),
         color: disabled ? \.textDisabled : \.textMuted
       )
-      // Mirrored while it points along the line, so a closed branch points to
-      // the end of a right-to-left line; open, it points down in both.
-      .flipsForRightToLeftLayoutDirection(true)
       .frame(width: width)
       .frame(maxHeight: .infinity)
       .pmHitRegion(width: width)

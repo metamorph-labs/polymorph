@@ -45,6 +45,11 @@ Each violation is a line with the file, the position, the rule and its message. 
 - \`use\`: the members, props and tokens the message names, each with its rung.
 - \`climb\`: every rung of the ladder that answers this rule.
 
+A rule named \`registry/…\` is \`validate\`'s check of the code against the vocabulary: a member,
+a prop or a value it does not have, or a required prop left out. The message names the nearest
+lawful one, as in \`\` \`Stack\` has no prop \`padding\` — did you mean \`p\`? \`\`. Write that, or
+read the member with \`component\`. No fix applies it, because the nearest name is a guess.
+
 ## 2. Take the rewrite when there is one
 
 ${commands(run, 'fix src/App.tsx --dry-run --framework <framework>', 'fix src/App.tsx --framework <framework>')}
@@ -70,8 +75,10 @@ Common cases:
 
 - A colour, length or style on a member: find the prop that decides it with \`component <Name>\`,
   such as ${f.m('Button')}'s ${f.p('Button', 'variant')} and ${f.p('Button', 'tone')} or
-  ${f.m('Stack')}'s ${f.p('Stack', 'gap')}. A spacing the scale lacks for one instance is a
-  \`patch\` (rung 3). A one-off illustration is a ${f.m('Bespoke')} zone (rung 4).
+  ${f.m('Stack')}'s ${f.p('Stack', 'gap')}, ${f.p('Stack', 'p')} and ${f.p('Stack', 'align')}. A
+  margin is the ${f.p('Stack', 'gap')} of the ${f.m('Stack')} or ${f.m('Inline')} around the
+  member. One card's inset or radius is ${f.m('Card')}'s ${f.p('Card', 'patch')} (rung 3). A
+  one-off illustration is a ${f.m('Bespoke')} zone (rung 4).
 - A raw control, or a click handler on a plain element: the member that is that control, such as
   ${all(['Button', 'Checkbox', 'Select', 'Input', 'Textarea'].map((name) => f.m(name)))}.
   \`search\` finds it by what it does.

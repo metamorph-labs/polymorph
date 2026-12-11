@@ -155,6 +155,23 @@ describe('a refused write', () => {
     expect(warned).toHaveBeenCalledTimes(1)
     expect(String(warned.mock.calls[0]?.[0])).toContain('CopyButton')
   })
+
+  it('ends the same way on a page with no clipboard, which is not a secure context', async () => {
+    const own = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      mount()
+      await copy()
+      expect(button().hasAttribute('data-state')).toBe(false)
+      expect(status().textContent).toBe('')
+      expect(warned).toHaveBeenCalledTimes(1)
+      expect(String(warned.mock.calls[0]?.[0])).toContain('CopyButton')
+    } finally {
+      if (own === undefined) Reflect.deleteProperty(navigator, 'clipboard')
+      else Object.defineProperty(navigator, 'clipboard', own)
+    }
+  })
 })
 
 describe('Button attributes, by reference', () => {

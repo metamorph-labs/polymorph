@@ -25,6 +25,11 @@ export const states: ComponentStates = {
       subject: 'poly-citation',
     },
     {
+      name: 'a refused address — the number alone, as text',
+      html: `<poly-citation index="1" source='{"title":"Retry policy","href":"javascript:alert(1)","domain":"docs.example.org"}'></poly-citation>`,
+      subject: 'poly-citation',
+    },
+    {
       name: 'a two-digit mark — the same square, wider',
       html: `<poly-text>Eleven sources in, the mark still reads as one.<poly-citation index="11" source='{"title":"Idempotency keys","href":"https://docs.example.org/idempotency"}'></poly-citation></poly-text>`,
       subject: 'poly-citation',

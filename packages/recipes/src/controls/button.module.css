@@ -17,6 +17,7 @@
 .button {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback pressable from '../conventions/motion.module.css';
+  composes: chosen current from '../conventions/forced.module.css';
 
   /* What the Button's own parts read: its label is shown unless the Button folds it (below). */
   --pm-action-label: shown;
@@ -355,47 +356,49 @@
    joining it. A mixed list with a glow that resolves to `none` (no ornament) would invalidate the
    whole value, and under a 12px halo the 1px seat is not visible anyway. Only accent gets the
    glow, because the glow tokens carry the accent colour and would misstate a danger fill's tone. */
-.button[data-variant='solid'][data-tone='accent']:not(:disabled):hover {
-  background-color: var(--pm-accent-bg-hover);
-  box-shadow: var(--pm-glow-hover);
-}
+@media (hover: hover) {
+  .button[data-variant='solid'][data-tone='accent']:not(:disabled):hover {
+    background-color: var(--pm-accent-bg-hover);
+    box-shadow: var(--pm-glow-hover);
+  }
 
-.button[data-variant='solid'][data-tone='danger']:not(:disabled):hover {
-  background: var(--pm-danger-solid-hover);
-}
+  .button[data-variant='solid'][data-tone='danger']:not(:disabled):hover {
+    background: var(--pm-danger-solid-hover);
+  }
 
-.button[data-variant='soft'][data-tone='accent']:not(:disabled):hover {
-  background: var(--pm-accent-subtle-hover);
-}
+  .button[data-variant='soft'][data-tone='accent']:not(:disabled):hover {
+    background: var(--pm-accent-subtle-hover);
+  }
 
-.button[data-variant='soft'][data-tone='danger']:not(:disabled):hover {
-  background: var(--pm-danger-subtle-hover);
-}
+  .button[data-variant='soft'][data-tone='danger']:not(:disabled):hover {
+    background: var(--pm-danger-subtle-hover);
+  }
 
-.button[data-variant='outline'][data-tone='neutral']:not(:disabled):hover {
-  background: var(--pm-bg-subtle);
-  border-color: var(--pm-border-strong);
-}
+  .button[data-variant='outline'][data-tone='neutral']:not(:disabled):hover {
+    background: var(--pm-bg-subtle);
+    border-color: var(--pm-border-strong);
+  }
 
-.button[data-variant='outline'][data-tone='accent']:not(:disabled):hover {
-  background: var(--pm-accent-subtle);
-}
+  .button[data-variant='outline'][data-tone='accent']:not(:disabled):hover {
+    background: var(--pm-accent-subtle);
+  }
 
-.button[data-variant='outline'][data-tone='danger']:not(:disabled):hover {
-  background: var(--pm-danger-subtle);
-}
+  .button[data-variant='outline'][data-tone='danger']:not(:disabled):hover {
+    background: var(--pm-danger-subtle);
+  }
 
-.button[data-variant='ghost'][data-tone='neutral']:not(:disabled):hover {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-subtle);
-}
+  .button[data-variant='ghost'][data-tone='neutral']:not(:disabled):hover {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-subtle);
+  }
 
-.button[data-variant='ghost'][data-tone='accent']:not(:disabled):hover {
-  background: var(--pm-accent-subtle);
-}
+  .button[data-variant='ghost'][data-tone='accent']:not(:disabled):hover {
+    background: var(--pm-accent-subtle);
+  }
 
-.button[data-variant='ghost'][data-tone='danger']:not(:disabled):hover {
-  background: var(--pm-danger-subtle);
+  .button[data-variant='ghost'][data-tone='danger']:not(:disabled):hover {
+    background: var(--pm-danger-subtle);
+  }
 }
 
 /* The unfilled hover choice. A system may give outline and ghost no wash under the pointer
@@ -405,8 +408,10 @@
    on keeps its wash: a control must still answer the click, and an on toggle must still look on.
    The border and text changes above stay. */
 @container style(--pm-hover-unfilled: none) {
-  .button:is([data-variant='outline'], [data-variant='ghost'])[data-tone]:not(:disabled):hover {
-    background: transparent;
+  @media (hover: hover) {
+    .button:is([data-variant='outline'], [data-variant='ghost'])[data-tone]:not(:disabled):hover {
+      background: transparent;
+    }
   }
 }
 

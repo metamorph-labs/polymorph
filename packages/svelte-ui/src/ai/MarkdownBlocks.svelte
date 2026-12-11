@@ -7,7 +7,13 @@
  * run `pnpm shells`.
  */
 
-import { inlineText, joinSlot, markdownHeadingLevel, type MarkdownBlock } from '@polymorph/svelte'
+import {
+  inlineText,
+  joinSlot,
+  markdownHeadingLevel,
+  type MarkdownBlock,
+  type MarkdownImages,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/ai/markdown.module.css'
 import CodeBlock from '../structure/CodeBlock.svelte'
 import Heading from '../structure/Heading.svelte'
@@ -32,6 +38,10 @@ export interface MarkdownBlocksProps {
    */
   shallowest: number
   /**
+   * Which pictures it draws: every one, none, or those whose host is listed.
+   */
+  images: MarkdownImages
+  /**
    * Whether the caret ends the last block.
    */
   caret: boolean
@@ -39,7 +49,7 @@ export interface MarkdownBlocksProps {
 </script>
 
 <script lang="ts">
-let { blocks, size, sources, shallowest, caret }: MarkdownBlocksProps = $props()
+let { blocks, size, sources, shallowest, images, caret }: MarkdownBlocksProps = $props()
 const joined = joinSlot(undefined, () => ({ size: size }))
 </script>
 
@@ -48,7 +58,7 @@ const joined = joinSlot(undefined, () => ({ size: size }))
   }{#each blocks as block, index (index)
     }{#if block.kind === 'paragraph'
       }<Text {size}
-        ><MarkdownInlines nodes={block.children} {sources}
+        ><MarkdownInlines nodes={block.children} {sources} {images}
         />{#if caret && index === blocks.length - 1
           }<span class={styles.caret} aria-hidden="true"></span
         >{/if
@@ -68,6 +78,7 @@ const joined = joinSlot(undefined, () => ({ size: size }))
           {size}
           {sources}
           {shallowest}
+          {images}
           caret={caret && index === blocks.length - 1}
       /></blockquote
     >{:else if block.kind === 'list'
@@ -82,6 +93,7 @@ const joined = joinSlot(undefined, () => ({ size: size }))
               {size}
               {sources}
               {shallowest}
+              {images}
               caret={caret && index === blocks.length - 1 && position === block.items.length - 1}
           /></li
         >{/each
@@ -92,7 +104,7 @@ const joined = joinSlot(undefined, () => ({ size: size }))
           ><TableRow
             >{#each block.header as head, column (column)
               }<TableHeader numeric={block.align[column] === 'end'}
-                ><MarkdownInlines nodes={head} {sources}
+                ><MarkdownInlines nodes={head} {sources} {images}
               /></TableHeader
             >{/each
           }</TableRow
@@ -102,7 +114,7 @@ const joined = joinSlot(undefined, () => ({ size: size }))
             }<TableRow
               >{#each row as value, column (column)
                 }<TableCell numeric={block.align[column] === 'end'}
-                  ><MarkdownInlines nodes={value} {sources}
+                  ><MarkdownInlines nodes={value} {sources} {images}
                 /></TableCell
               >{/each
             }</TableRow

@@ -12,8 +12,8 @@ import {
   MEMBER_PROVIDERS,
   Ref,
   cell,
+  copyText,
   derived,
-  devWarning,
   elementRef,
   nameTip,
   presence,
@@ -163,14 +163,12 @@ export class CopyButton {
   protected readonly control = elementRef<HTMLElement>()
   protected readonly copy = derived(
     () => () =>
-      void navigator.clipboard.writeText(this.$p.value).then(
-        () => {
+      void copyText(this.$p.value, 'CopyButton').then((written) => {
+        if (written) {
           this.copied.value = true
           this.copies.value += 1
-        },
-        (refusal: unknown) =>
-          devWarning(true, `CopyButton could not write to the clipboard: ${String(refusal)}`),
-      ),
+        }
+      }),
   )
   private release1: (() => void) | undefined
   private release2: (() => void) | undefined

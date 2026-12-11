@@ -9,7 +9,7 @@
 
 import Glyph from './Glyph.svelte'
 import { joinSlot } from '../conventions/slotted.svelte'
-import type { IconRole } from '@polymorph/engine'
+import { iconMirrors, type IconRole } from '@polymorph/engine'
 import styles from './icon.module.css'
 
 export interface IconProps {
@@ -43,6 +43,7 @@ const meaningful = $derived(label !== undefined)
     glyph={name}
     data-size={size}
     data-icon={name}
+    data-mirrors={(iconMirrors(name)) ? '' : undefined}
     aria-hidden={(!meaningful) ? true : undefined}
     role={(meaningful) ? 'img' : undefined}
     aria-label={label}

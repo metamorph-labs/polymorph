@@ -111,8 +111,10 @@
   content: '';
 }
 
-.remove:hover {
-  color: var(--pm-danger-text);
+@media (hover: hover) {
+  .remove:hover {
+    color: var(--pm-danger-text);
+  }
 }
 
 /* Keyboard navigation: ←/→ from the field move through the chips, and the chip with
@@ -210,8 +212,10 @@
 }
 
 /* Invalid is excluded rather than overridden, so the error border stays on hover. */
-.container:hover:not([data-disabled], [data-invalid]) {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .container:hover:not([data-disabled], [data-invalid]) {
+    border-color: var(--pm-border-strong);
+  }
 }
 
 /* A chip that is being removed cannot be clicked again. The motion engine keeps it in the

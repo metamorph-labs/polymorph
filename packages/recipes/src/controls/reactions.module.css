@@ -22,6 +22,7 @@
 .pill {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback from '../conventions/motion.module.css';
+  composes: chosen from '../conventions/forced.module.css';
   display: inline-flex;
   flex: none;
   gap: var(--pm-space-2);

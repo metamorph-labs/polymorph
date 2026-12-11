@@ -85,6 +85,7 @@
 .handle {
   composes: stateFeedback from '../conventions/motion.module.css';
   composes: focusRing from '../conventions/focus.module.css';
+  composes: chosen from '../conventions/forced.module.css';
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -108,9 +109,11 @@
   cursor: not-allowed;
 }
 
-.handle:not(:disabled):hover {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .handle:not(:disabled):hover {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* The handle of the held row says the row is held, in the accent, which a press on it ends. */

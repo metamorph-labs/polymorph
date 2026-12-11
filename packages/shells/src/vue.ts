@@ -36,7 +36,7 @@ import {
   key,
   machineSource,
   presenceEntries,
-  presenceExpressions,
+  scriptExpressions,
   relativeFile,
   renderedChildren,
   RENDERS_KEYS,
@@ -566,26 +566,7 @@ export function renderVueMember(
       return null
     })
 
-  const scriptSources: Expr[] = [
-    ...Object.values(shell.derived ?? {}),
-    ...Object.values(shell.state ?? {}),
-    ...Object.values(shell.machine?.context ?? {}),
-    ...Object.values(shell.machine?.events ?? {}).map((event) =>
-      'emit' in event ? `emit('${event.emit}', ${event.payload})` : event.run,
-    ),
-    ...Object.values(shell.presence ?? {}).flatMap(presenceExpressions),
-    ...Object.values(shell.listPresence ?? {}).flatMap((list) => [list.of, list.key]),
-    ...Object.values(shell.statics ?? {}),
-    ...(shell.effects ?? []).flatMap((effect) => [
-      effect.run,
-      ...(effect.watch === undefined ? [] : [effect.watch]),
-      ...(effect.resize ?? []),
-      ...(effect.mutation ?? []),
-      ...(effect.delay === undefined ? [] : [effect.delay]),
-      ...(effect.release === undefined ? [] : [effect.release]),
-    ]),
-    ...Object.values(shell.provide ?? {}),
-  ]
+  const scriptSources: Expr[] = scriptExpressions(shell)
   const templateSources = templateExpressions(template)
   const scriptNames = new Set(scriptSources.flatMap((expr) => [...freeNames(expr)]))
   const templateNames = new Set(templateSources.flatMap((expr) => [...freeNames(expr)]))
@@ -781,13 +762,17 @@ export function renderVueMember(
   lines.push('')
   if (home === 'foundation') {
     // Inside the foundation, its own index would import this file back: the
-    // gateway is a sibling module, and the types are the engine's.
+    // gateway is a sibling module, and the helpers and the types are the engine's.
     if (foundationValues.has('Glyph')) lines.push(`import { Glyph } from './Glyph'`)
-    if (foundationTypes.size > 0) {
-      lines.push(
-        `import type { ${[...foundationTypes].sort().join(', ')} } from '@polymorph/engine'`,
-      )
+    const engine = [
+      ...[...foundationValues].filter((name) => ENGINE_HELPERS.includes(name)).sort(),
+      ...[...foundationTypes].sort().map((name) => `type ${name}`),
+    ]
+    for (const name of foundationValues) {
+      if (name !== 'Glyph' && !ENGINE_HELPERS.includes(name))
+        throw new Error(`shells: the foundation's ${shell.member} cannot import ${name}`)
     }
+    if (engine.length > 0) lines.push(`import { ${engine.join(', ')} } from '@polymorph/engine'`)
   } else if (foundationValues.size > 0 || foundationTypes.size > 0) {
     const names = [
       ...[...foundationValues].sort(),

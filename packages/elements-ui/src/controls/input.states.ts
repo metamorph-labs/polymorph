@@ -108,5 +108,10 @@ export const states: ComponentStates = {
       subject: 'poly-input',
       expect: { 'data-readonly': '' },
     },
+    {
+      name: 'password — a drawn password, never in the markup',
+      html: `<poly-input type="password" default-value="hunter2" aria-label="Password"></poly-input>`,
+      subject: 'poly-input',
+    },
   ],
 }

@@ -2,12 +2,13 @@ import { fork } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 
-import { validateSpec, type ScreenSpec, type SpecFault } from '@polymorph/spec'
+import { checkSpec, type ScreenSpec, type SpecFault } from '@polymorph/spec'
 import { admitTheme } from '@polymorph/theme'
 import type { Browser, BrowserContext, Page } from 'playwright'
 
 import type { ToolContext } from './tools'
 import { submittedDocument, type SubmittedSpec } from './submitted'
+import { VIEWPORTS, type Viewport } from './viewports'
 
 /**
  * `render_screen`: a screen spec drawn in a real browser, as pictures and as measured faults.
@@ -46,8 +47,7 @@ import { submittedDocument, type SubmittedSpec } from './submitted'
 /* The request and the answer                                                 */
 /* -------------------------------------------------------------------------- */
 
-export const VIEWPORTS = ['phone', 'desktop'] as const
-export type Viewport = (typeof VIEWPORTS)[number]
+export { VIEWPORTS, type Viewport }
 
 /**
  * The two windows a screen is drawn in. They are the sizes the proof's lanes use
@@ -668,7 +668,7 @@ export async function renderScreen(
     )
   }
 
-  const checked = validateSpec(context.registry, document)
+  const checked = await checkSpec(context.registry, document)
   if (!checked.ok) {
     return {
       answer: {

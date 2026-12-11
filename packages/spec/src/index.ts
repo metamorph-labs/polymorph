@@ -54,8 +54,12 @@ export {
 // The root entry has a compiler and a linter behind it, so its `validateSpec`
 // also checks each input's type with the TypeScript parser. The `./validate`
 // subpath is for the browser and checks only the composition.
-export { emitCheckedScreen, validateSpec } from './lawful'
-export type { CheckedScreen } from './lawful'
+export { checkSpec, emitCheckedScreen, validateSpec } from './lawful'
+export { checkCode, CODE_CHECKS, CODE_LAWS, NOT_MEMBERS } from './code'
+export type { CodeCheck, CodeOptions, CodeVocabulary } from './code'
+export { ALIASES, nearest } from './near'
+export type { AliasKind, Aliases } from './near'
+export type { CheckedScreen, CheckOptions } from './lawful'
 
 export {
   BINDING_PATH,

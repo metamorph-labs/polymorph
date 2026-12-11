@@ -582,7 +582,11 @@ export interface ContractSet {
  * Symbol `symbols` gives it. A role without a symbol, or a symbol for a role
  * the registry does not publish, is refused rather than written.
  */
-function iconRoleSource(roles: readonly string[], symbols: IconSymbols): string[] {
+function iconRoleSource(
+  roles: readonly string[],
+  symbols: IconSymbols,
+  mirrored: readonly string[],
+): string[] {
   const unnamed = roles.filter((role) => typeof symbols[role] !== 'string' || symbols[role] === '')
   if (unnamed.length > 0) {
     throw new Error(
@@ -620,8 +624,49 @@ function iconRoleSource(roles: readonly string[], symbols: IconSymbols): string[
     ),
     '    }',
     '  }',
+    ...mirrorsSource(
+      cases.filter((entry) => mirrored.includes(entry.raw)).map((entry) => `.${entry.name}`),
+    ),
     '}',
   ]
+}
+
+/**
+ * `PMIconRole.mirrors`: the roles `design/icons.json` marks `"mirrors": true`, which `PMIconView`
+ * draws mirrored in a right-to-left layout direction, as the web's Icon does
+ * (`design/components/icon.md`, Direction).
+ */
+function mirrorsSource(cases: readonly string[]): string[] {
+  return [
+    '',
+    ...doc(
+      'Whether a right-to-left layout draws the role mirrored, because it points along the ' +
+        'line of reading: the roles `design/icons.json` marks `"mirrors": true`. `PMIconView` ' +
+        'mirrors the role, never the symbol, so a symbol the system would turn by itself is ' +
+        'drawn as it is first.',
+      '  ',
+    ),
+    '  public var mirrors: Bool {',
+    '    switch self {',
+    ...(cases.length === 0 ? [] : [...casePattern(cases), '      true']),
+    '    default: false',
+    '    }',
+    '  }',
+  ]
+}
+
+/** A `case` of several enum cases, wrapped to the line width, ending in its colon. */
+function casePattern(cases: readonly string[]): string[] {
+  const lines: string[] = []
+  let line = '    case'
+  for (const [index, name] of cases.entries()) {
+    const piece = ` ${name}${index === cases.length - 1 ? ':' : ','}`
+    if (line.length + piece.length > 100) {
+      lines.push(line)
+      line = `     ${piece}`
+    } else line += piece
+  }
+  return [...lines, line]
 }
 
 /** An icon role's case: `sort-asc` is `sortAsc`. */
@@ -1253,6 +1298,7 @@ export function generateContracts(
   const iconRole = iconRoleSource(
     registry.icons.roles.map((role) => role.name),
     symbols,
+    registry.icons.mirrored ?? [],
   )
 
   const opaqueSource = resolution.opaque.flatMap(({ type, typescript, usedBy }) => [

@@ -23,7 +23,8 @@ in step, usually by giving Markdown the same `sources`.
 ```
 
 A source with no `href` draws the mark alone: the number in the same shape, as text, with no
-link and no preview, because nothing opens and a preview needs a control to open from.
+link and no preview, because nothing opens and a preview needs a control to open from. So does a
+source whose `href` content may not hold (Content a third party can steer).
 
 ```
 [mark <span> — the number]
@@ -47,6 +48,16 @@ interface CitationSource {
   snippet?: string // the passage that answered, as the preview's body
 }
 ```
+
+## Content a third party can steer
+
+A source comes from a retrieval step or a model's tool result, which is content a third party can
+steer: text in a page the model read can make a source name any address and any domain. So the
+source's `href` passes the engine's rule for an address from content (`contentAddress`): `http:`,
+`https:`, `mailto:`, `tel:`, or a path inside the application (`/x`, `./x`, `../x`, `?x`, `#x`). A refused address draws the mark as a source with
+no `href` does, and never reaches `onNavigate`. The preview shows the source's `domain` when it is
+the link's host or a parent of it, ignoring a leading `www.` (`sourceDomain`), and the link's own
+host otherwise, so a source cannot show one domain and open another.
 
 ## Routing
 
@@ -86,6 +97,7 @@ line (`markdown.md`).
 | --- | --- | --- |
 | in a sentence | a Text ending in one mark | the mark after the claim |
 | two marks | two citations in one sentence | numbered 1 and 2 |
+| a refused address | the mark alone, its source's `href` `javascript:` | the number as text, no link |
 | two digits | `index={11}` | the same square, wider |
 
 `requiredSelectors`: `:hover`, `:focus-visible`. These are the link's own

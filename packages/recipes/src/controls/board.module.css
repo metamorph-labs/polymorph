@@ -203,8 +203,10 @@
   cursor: pointer;
 }
 
-.item[data-interactive]:not([data-lifted]):hover {
-  border-color: var(--pm-border-default);
+@media (hover: hover) {
+  .item[data-interactive]:not([data-lifted]):hover {
+    border-color: var(--pm-border-default);
+  }
 }
 
 /* The held card: raised on the raised surface, above the cards it passes, with its shadow for an
@@ -235,6 +237,7 @@
 .handle {
   composes: stateFeedback from '../conventions/motion.module.css';
   composes: focusRing from '../conventions/focus.module.css';
+  composes: chosen from '../conventions/forced.module.css';
 
   /* Above the title's stretched target, which comes after it in the document. */
   position: relative;
@@ -264,9 +267,11 @@
   cursor: not-allowed;
 }
 
-.handle:not(:disabled):hover {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .handle:not(:disabled):hover {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* The handle of the held card says the card is held, in the accent, which a press on it ends. */
@@ -454,23 +459,17 @@
   }
 }
 
-/* The icon set has no directional pair for the columns, so the Buttons that move a card to the
-   column before and after are mirrored where the board reads right to left, where the first
-   column is on the right. */
-[dir='rtl'] .across svg {
-  transform: scaleX(-1);
-}
+/* The arrows to the column before and after are the `previous` and `next` roles, which Icon
+   mirrors where the board reads right to left, so no rule turns them here. */
 
 /* Stacked, the column before is above and the column after below, so those arrows point up and
    down. */
-.root[data-orientation='vertical'] .across svg,
-[dir='rtl'] .root[data-orientation='vertical'] .across svg {
+.root[data-orientation='vertical'] .across svg {
   transform: rotate(90deg);
 }
 
 @container (width < 36rem) {
-  .across svg,
-  [dir='rtl'] .across svg {
+  .across svg {
     transform: rotate(90deg);
   }
 }

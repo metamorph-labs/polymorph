@@ -52,6 +52,27 @@ export const states: ComponentStates = {
       ),
     },
     {
+      name: 'a refused address and a domain that disagrees — a title as text, the host the link opens',
+      render: () => (
+        <SourceList
+          sources={[
+            SOURCES[0] as CitationSource,
+            {
+              title: 'Retry policy',
+              href: 'javascript:alert(1)',
+              domain: 'docs.example.org',
+            },
+            {
+              title: 'Delivery guide',
+              href: 'https://elsewhere.example.net/guide',
+              domain: 'docs.example.org',
+            },
+          ]}
+          label="Sources"
+        />
+      ),
+    },
+    {
       name: 'empty — a reply with no sources says nothing about sources',
       render: () => <SourceList sources={[]} label="Sources" />,
       rendersNothing: true,

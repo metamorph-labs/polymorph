@@ -73,6 +73,16 @@
   background: var(--pm-accent-subtle);
 }
 
+/* In forced colours the tint is the page's colour, so the focused segment is
+   filled with `Highlight`, as a native date field's focused segment is
+   (`conventions/forced.module.css`). Without it focus is not drawn. */
+@media (forced-colors: active) {
+  .segment:focus {
+    color: HighlightText;
+    background-color: Highlight;
+  }
+}
+
 .separator {
   color: var(--pm-text-muted);
 }
@@ -109,9 +119,11 @@
   }
 }
 
-.clear:hover {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .clear:hover {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* sizes — the conventions' size system -------------------------------------- */
@@ -164,8 +176,10 @@
   border-color: var(--pm-border-strong);
 }
 
-.field:hover:not([data-disabled], [data-invalid]) {
-  border-color: var(--pm-border-strong);
+@media (hover: hover) {
+  .field:hover:not([data-disabled], [data-invalid]) {
+    border-color: var(--pm-border-strong);
+  }
 }
 
 /* popup --------------------------------------------------------------------- */
@@ -274,6 +288,7 @@
 .day {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback pressable from '../conventions/motion.module.css';
+  composes: current selected from '../conventions/forced.module.css';
   display: flex;
   align-items: center;
   justify-content: center;
@@ -306,15 +321,17 @@
 /* This deliberately replaces `calendar.md`'s accent-wash hover *inside this member* with the ghost
    wash, so the accent wash only ever means in the range. Hover on an in-range middle day changes
    nothing, because it is already in the range. */
-.day:hover:not(
-    [data-range-start],
-    [data-range-middle],
-    [data-range-end],
-    [data-unavailable],
-    [data-disabled]
-  ) {
-  color: var(--pm-text-primary);
-  background: var(--pm-bg-subtle);
+@media (hover: hover) {
+  .day:hover:not(
+      [data-range-start],
+      [data-range-middle],
+      [data-range-end],
+      [data-unavailable],
+      [data-disabled]
+    ) {
+    color: var(--pm-text-primary);
+    background: var(--pm-bg-subtle);
+  }
 }
 
 /* Button's ghost/neutral press cell. The accent steps were dropped along with the accent hover.
@@ -364,9 +381,11 @@
 }
 
 /* Selection has its own hover step (Table's law, as in `calendar.md`). */
-.day[data-range-start]:hover,
-.day[data-range-end]:hover {
-  background: var(--pm-selection-bg-hover);
+@media (hover: hover) {
+  .day[data-range-start]:hover,
+  .day[data-range-end]:hover {
+    background: var(--pm-selection-bg-hover);
+  }
 }
 
 /* An endpoint is a solid fill, so the focus mark lies inside the fill with a gap, in its text
@@ -404,18 +423,15 @@
   }
 }
 
-/* RTL mirrors navigation, the chevrons and the band's direction. The attributes still describe
-   time order (`data-range-start` is the earlier date), so only the drawing flips. */
+/* RTL mirrors navigation and the band's direction, and Icon mirrors the chevrons itself. The
+   attributes still describe time order (`data-range-start` is the earlier date), so only the
+   drawing flips. */
 [dir='rtl'] .grid[data-travel='next'] {
   animation-name: date-range-picker-grid-previous;
 }
 
 [dir='rtl'] .grid[data-travel='previous'] {
   animation-name: date-range-picker-grid-next;
-}
-
-[dir='rtl'] .header svg {
-  transform: scaleX(-1);
 }
 
 /* Reduced motion (motion.md): `scale-fade` and `slide-fade` reduce to the fade they build on, and

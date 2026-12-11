@@ -127,7 +127,7 @@ keys and the position are the web's.
 | picture | Image, its frame unsized · `max-inline-size: calc(100vw - 2 × --pm-space-4 - the inline insets)` · `max-block-size: calc(100dvh - 2 × --pm-space-4 - the block insets)`, with a `100vh` base for engines without `dvh`, as Dialog's. Both are viewport lengths, because the overlay's container is the window (`dialog.md`) and Image's frame has no height for a percentage to resolve against |
 | close, previous, next | a backing: bg `--pm-bg-overlay` · `1px solid --pm-border-subtle` · radius `--pm-radius-control` · shadow `--pm-shadow-transient` · positioned, so it paints over the picture · Button `ghost/neutral/sm iconOnly` inside. Close sits at the top end, previous and next at the start and end edges, centred on the block axis |
 | position | the same backing · padding `--pm-space-1` `--pm-space-3` · `text.sm` quartet · `--pm-text-primary` · tabular figures · centred at the bottom |
-| right to left | previous and next are mirrored (`scaleX(-1)`), because the icon set has no directional pairs. Each is a square on a symmetric backing, so only its arrow turns |
+| right to left | previous and next mirror through Icon, which draws the `previous` and `next` roles reversed under the nearest `dir="rtl"` (`icon.md`). Each is a square on a symmetric backing, so only its arrow turns |
 | glass | each backing is Dialog's glass pane: `--pm-material-surface` with the material's blur |
 
 The controls float over the picture rather than beside it. A phone has no width to spare for
@@ -147,9 +147,8 @@ two columns of controls, and the backing keeps each control's contrast over any 
 The page's direction is the document's, so no entry is right to left. The lightbox law opens a
 lightbox in a right-to-left document.
 
-`requiredSelectors`: `[data-state="closed"]` (a leaving panel's parts stop taking clicks),
-`:focus-visible` (the panel takes focus when a press lands on the picture, and draws no ring),
-`[dir="rtl"]` (the mirrored arrows).
+`requiredSelectors`: `[data-state="closed"]` (a leaving panel's parts stop taking clicks) and
+`:focus-visible` (the panel takes focus when a press lands on the picture, and draws no ring).
 
 ## Motion
 

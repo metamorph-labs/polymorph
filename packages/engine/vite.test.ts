@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import {
   cpSync,
   mkdirSync,
@@ -14,7 +15,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 import { PREPAINT_SCRIPT, prepaintScript } from '@polymorph/theme'
 
-import { polymorphTheme, type PolymorphThemeOptions } from './src/vite'
+import { polymorphTheme, prepaintHash, type PolymorphThemeOptions } from './src/vite'
 
 /**
  * The build-time theme plugin, driven through its own hooks over documents on
@@ -202,7 +203,7 @@ describe('a named storage', () => {
         storage: 'cairn',
       }),
     )
-    expect(tags[0]?.children).toContain(`s.getItem('cairn:pm-system')`)
+    expect(tags[0]?.children).toContain(`'cairn:pm-system'`)
   })
 
   it('hydrates with the same name, so the setters write under it', () => {
@@ -216,6 +217,35 @@ describe('a named storage', () => {
         `polymorph: storage ${JSON.stringify(storage)} is not a slug of lowercase letters, digits and hyphens`,
       )
     }
+  })
+})
+
+describe('the pre-paint script’s hash source', () => {
+  /** The source a policy lists for the script the plugin inlines: its UTF-8 bytes' SHA-256. */
+  const sourceOf = (script: string) =>
+    `'sha256-${createHash('sha256').update(script, 'utf8').digest('base64')}'`
+
+  it('is the hash of the script the plugin inlines for the same options, byte for byte', () => {
+    const cases: PolymorphThemeOptions[] = [
+      { systems: ['system.json'], palettes: ['tide.json', 'tide-strong.json'] },
+      { systems: ['night.json', 'system.json'], palettes: ['tide.json', 'tide-strong.json'] },
+      {
+        systems: ['night.json', 'system.json'],
+        palettes: ['tide.json', 'tide-strong.json'],
+        defaultSystem: 'harbourside',
+        storage: 'cairn',
+      },
+    ]
+    for (const options of cases) {
+      const { tags } = transformed(options, '<html lang="en"><head></head></html>')
+      expect(prepaintHash(options, root)).toBe(sourceOf(tags[0]?.children ?? ''))
+    }
+  })
+
+  it('fails as the build fails on documents that do not admit', () => {
+    expect(() => prepaintHash({ systems: ['system.json'], palettes: ['tide.json'] }, root)).toThrow(
+      /its more-contrast palette "tide-strong" is not among `palettes`/,
+    )
   })
 })
 
@@ -280,5 +310,188 @@ describe('a brand icon declaration', () => {
           'Add it, or correct the path, which is relative to the declaration.',
       ].join('\n'),
     )
+  })
+})
+
+/**
+ * The house drawings a build keeps (`src/icon/named.ts`): the plugin reads each module for the
+ * roles it names, replaces a foundation's glyph table with a placeholder, and writes the named
+ * drawings into the table and the others into a chunk once the bundler knows which modules
+ * survive.
+ */
+describe('the house drawings a build keeps', () => {
+  const options: PolymorphThemeOptions = {
+    systems: ['system.json'],
+    palettes: ['tide.json', 'tide-strong.json'],
+  }
+  const TABLE = '/app/node_modules/@polymorph/vue/dist/icon/glyphs.js'
+  const TABLE_CODE =
+    "const SEARCH = [['circle', { cx: '11', cy: '11', r: '8' }]]\n" +
+    "const TRASH = [['path', { d: 'M3 6h18' }]]\n" +
+    "const TRUCK = [['path', { d: 'M15 18H9' }]]\n" +
+    'export const GLYPHS = { search: SEARCH, delete: TRASH, delivery: TRUCK }\n'
+
+  type Transform = (
+    this: {
+      resolve: (specifier: string) => Promise<{ id: string } | null>
+      environment?: object
+    },
+    code: string,
+    id: string,
+    options?: { ssr?: boolean },
+  ) => Promise<{ code: string; map?: unknown } | null>
+  type RenderChunk = (
+    code: string,
+    chunk: object,
+    options: object,
+    meta: { chunks: Record<string, { modules: Record<string, { renderedLength: number }> }> },
+  ) => { code: string } | null
+
+  /** The plugin as a build configures it, with its hooks as the bundler calls them. */
+  function building(given: PolymorphThemeOptions = options, build: object = { ssr: false }) {
+    const plugin = polymorphTheme(given)
+    ;(plugin.configResolved as unknown as (config: object) => void)({
+      root,
+      command: 'build',
+      build,
+    })
+    const handler = (plugin.transform as unknown as { order: string; handler: Transform }).handler
+    const transform = (code: string, id: string, ssr = false, environment?: object) =>
+      handler.call({ resolve: () => Promise.resolve(null), environment }, code, id, { ssr })
+    const renderChunk = plugin.renderChunk as unknown as RenderChunk
+    const load = plugin.load as unknown as (id: string) => string | null
+    const resolveId = plugin.resolveId as unknown as (id: string) => string | null
+    return { transform, renderChunk, load, resolveId }
+  }
+  /** The chunks of a build whose modules `survive`, each with code left in it. */
+  const chunks = (...survive: string[]) => ({
+    chunks: {
+      'app.js': {
+        modules: Object.fromEntries(survive.map((id) => [id, { renderedLength: 1 }])),
+      },
+    },
+  })
+  const value = (code: string, name: string): unknown =>
+    new Function(
+      `${code
+        .replace(/^import .*$/gm, '')
+        .replace(/^leftOutIcons.*$/gm, '')
+        .replace(/export const/g, 'const')
+        .replace(/export default/g, 'const default_ =')}; return ${name}`,
+    )()
+
+  it('runs after every other plugin, so it reads the JavaScript a framework compiled', () => {
+    const plugin = polymorphTheme(options)
+    expect((plugin.transform as unknown as { order: string }).order).toBe('post')
+  })
+
+  it('keeps the drawings the surviving modules name, and writes the others into a chunk', async () => {
+    const build = building()
+    expect(await build.transform("h(Icon, { name: 'search' })", '/app/src/App.ts')).toBeNull()
+    expect(await build.transform("h(Icon, { name: 'delete' })", '/app/src/Unused.ts')).toBeNull()
+    const table = await build.transform(TABLE_CODE, TABLE)
+    expect(table?.code).toContain("import { leftOutIcons } from '@polymorph/engine'")
+    expect(table?.code).toContain('import("virtual:polymorph/icons-left-out/1")')
+    expect(table?.code).not.toContain('M15 18H9')
+
+    const leftOut = build.load(build.resolveId('virtual:polymorph/icons-left-out/1') as string)
+    const meta = chunks('/app/src/App.ts', TABLE)
+    const kept = build.renderChunk(table?.code as string, {}, {}, meta)
+    const rest = build.renderChunk(leftOut as string, {}, {}, meta)
+    expect(value(kept?.code as string, 'GLYPHS')).toEqual({
+      search: [['circle', { cx: '11', cy: '11', r: '8' }]],
+    })
+    expect(Object.keys(value(rest?.code as string, 'default_') as object)).toEqual([
+      'delete',
+      'delivery',
+    ])
+  })
+
+  it('keeps every drawing where the build draws run-time screens, which name roles in data', async () => {
+    const build = building()
+    await build.transform("h(Icon, { name: 'search' })", '/app/src/App.ts')
+    const table = await build.transform(TABLE_CODE, TABLE)
+    const meta = chunks(
+      '/app/src/App.ts',
+      TABLE,
+      '/app/node_modules/@polymorph/screen/dist/walk.js',
+    )
+    const kept = build.renderChunk(table?.code as string, {}, {}, meta)
+    expect(Object.keys(value(kept?.code as string, 'GLYPHS') as object)).toEqual([
+      'search',
+      'delete',
+      'delivery',
+    ])
+  })
+
+  it('leaves a server environment’s table whole where one plugin serves both builds', async () => {
+    const build = building()
+    const server = { config: { consumer: 'server' } }
+    expect(await build.transform(TABLE_CODE, TABLE, false, server)).toBeNull()
+    const client = { config: { consumer: 'client' } }
+    expect(await build.transform(TABLE_CODE, TABLE, false, client)).not.toBeNull()
+  })
+
+  it('maps the table’s module to no source, since none of its lines is in it', async () => {
+    const build = building()
+    const table = await build.transform(TABLE_CODE, TABLE)
+    expect(table?.map).toEqual({ mappings: '' })
+  })
+
+  it('keeps every drawing where the build holds the custom elements, whose pages name roles in markup', async () => {
+    const build = building()
+    await build.transform("h(Icon, { name: 'search' })", '/app/src/App.ts')
+    const table = await build.transform(TABLE_CODE, TABLE)
+    const meta = chunks(
+      '/app/src/App.ts',
+      TABLE,
+      '/app/node_modules/@polymorph/elements/dist/loader.js',
+    )
+    const kept = build.renderChunk(table?.code as string, {}, {}, meta)
+    expect(Object.keys(value(kept?.code as string, 'GLYPHS') as object)).toEqual([
+      'search',
+      'delete',
+      'delivery',
+    ])
+  })
+
+  it('reads no role from a runtime the members are built on', async () => {
+    const build = building()
+    await build.transform("on('search')", '/app/node_modules/react-dom/index.js')
+    const table = await build.transform(TABLE_CODE, TABLE)
+    const kept = build.renderChunk(
+      table?.code as string,
+      {},
+      {},
+      chunks('/app/node_modules/react-dom/index.js', TABLE),
+    )
+    expect(value(kept?.code as string, 'GLYPHS')).toEqual({})
+  })
+
+  it('leaves the table whole for a server, for `houseIcons: "all"`, and where it cannot read the table', async () => {
+    expect(await building(options, { ssr: true }).transform(TABLE_CODE, TABLE)).toBeNull()
+    expect(await building().transform(TABLE_CODE, TABLE, true)).toBeNull()
+    expect(
+      await building({ ...options, houseIcons: 'all' }).transform(TABLE_CODE, TABLE),
+    ).toBeNull()
+    expect(
+      await building().transform(
+        "import { x } from 'nowhere'\nexport const GLYPHS = { search: x }",
+        TABLE,
+      ),
+    ).toBeNull()
+  })
+
+  it('leaves the table whole on the dev server', async () => {
+    const plugin = polymorphTheme(options)
+    ;(plugin.configResolved as unknown as (config: object) => void)({
+      root,
+      command: 'serve',
+      build: { ssr: false },
+    })
+    const handler = (plugin.transform as unknown as { handler: Transform }).handler
+    expect(
+      await handler.call({ resolve: () => Promise.resolve(null) }, TABLE_CODE, TABLE),
+    ).toBeNull()
   })
 })
