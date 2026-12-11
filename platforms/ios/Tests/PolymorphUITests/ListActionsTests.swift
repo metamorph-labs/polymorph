@@ -67,12 +67,14 @@
     }
 
     /// A List with actions draws its rows in the platform's list, which takes
-    /// the same room as the List without them: what follows it starts at the
-    /// same place. The column it is measured by is hidden from assistive
-    /// technology, so no row is published twice.
-    func testAListWithActionsKeepsItsSizeAndHidesTheColumnItIsMeasuredBy() throws {
+    /// the same room as the List without them: the content needs the same
+    /// height, and the text after the List is as far below the text before it.
+    /// The hosting window fits each scene's content, so the room is measured
+    /// between the two texts, not on the screen. No row is published twice.
+    func testAListWithActionsTakesTheRoomOfItsRows() throws {
       func followed(_ list: some View) -> some View {
         VStack(spacing: 0) {
+          Text(verbatim: "Start of the list")
           list
           Text(verbatim: "End of the list")
         }
@@ -83,15 +85,48 @@
         followed(members(leading: [Self.action("pin")], trailing: [Self.action("archive")])),
         size: CGSize(width: 360, height: 480))
       defer { acting.close() }
+      func room(in scene: Scene) throws -> CGFloat {
+        let start = frame(try XCTUnwrap(scene.element(named: "Start of the list")))
+        let end = frame(try XCTUnwrap(scene.element(named: "End of the list")))
+        // AppKit's screen frames grow upward: the first text's bottom is its
+        // least y, and the second's top its greatest.
+        return start.minY - end.maxY
+      }
       XCTAssertEqual(
-        frame(try XCTUnwrap(acting.element(named: "End of the list"))),
-        frame(try XCTUnwrap(plain.element(named: "End of the list"))),
+        try room(in: acting), try room(in: plain), accuracy: 0.5,
+        "the List with actions does not take the room of the List without")
+      XCTAssertEqual(
+        acting.host.fittingSize.height, plain.host.fittingSize.height, accuracy: 0.5,
         "the List with actions does not take the room of the List without")
       XCTAssertEqual(rows(in: acting).count, 3, "the platform's list does not draw the three rows")
-      XCTAssertEqual(
-        buttons(in: acting).count, 0, "the column under the platform's list is published")
+      XCTAssertEqual(buttons(in: acting).count, 0, "a row is published twice")
       XCTAssertEqual(buttons(in: plain).count, 3, "the column without actions is not published")
       XCTAssertEqual(rows(in: plain).count, 0, "a List without actions is a platform list")
+    }
+
+    /// A List with actions draws each item once: the platform's list takes
+    /// the height of its rows, and no copy of the items is laid out to size it,
+    /// so what an item's content runs when it appears runs once.
+    func testAListWithActionsDrawsEachItemOnce() {
+      var appeared: [String] = []
+      let names = ["Ada Okafor", "Bao Tran", "Carmen Ruiz"]
+      let scene = Scene(
+        PMList(
+          props: PMListProps(
+            label: "Members",
+            children: AnyView(
+              ForEach(names, id: \.self) { name in
+                PMList.Item(
+                  props: PMListItemProps(
+                    title: name, onSelect: {},
+                    leading: AnyView(
+                      Color.clear.frame(width: 1, height: 1).onAppear { appeared.append(name) }),
+                    trailingActions: [Self.action("archive")]))
+              }))),
+        size: CGSize(width: 360, height: 480))
+      defer { scene.close() }
+      XCTAssertEqual(rows(in: scene).count, 3, "the platform's list does not draw the three rows")
+      XCTAssertEqual(appeared.sorted(), names, "an item is drawn more than once")
     }
 
     /// Each row offers its swipe actions to assistive technology as its own
