@@ -434,6 +434,51 @@ describe('validate', () => {
     expect(answer.fatal).toBeTruthy()
   })
 
+  it('reports a member, a prop or a value the vocabulary does not have, with the near answer', async () => {
+    const answer = await validate(context, {
+      code:
+        "import { Badge, Modal, Stack } from '@polymorph/react-ui'\n\n" +
+        screen('<Stack padding={4}><Badge tone="red">New</Badge><Modal title="Keys" /></Stack>'),
+    })
+    expect(answer.ok).toBe(false)
+    const violations = answer.violations ?? []
+    expect(violations.map((violation) => violation.rule)).toEqual([
+      'registry/prop',
+      'registry/value',
+      'registry/member',
+    ])
+    expect(violations.map((violation) => violation.message)).toEqual([
+      '`Stack` has no prop `padding` — did you mean `p`?',
+      '`Badge` prop `tone` wants `"info" | "warning" | "success" | "accent" | "danger" | "neutral"`, got "red" — did you mean `"danger"`?',
+      'no component called `Modal` — did you mean `Dialog`, `Drawer`, `Popover`?',
+    ])
+    expect(violations[0]?.alternatives).toEqual([{ member: 'Stack', prop: 'p', rung: 1 }])
+    for (const violation of violations) {
+      expect(violation.law, violation.rule).not.toBe('')
+      expect(violation.climb.length, violation.rule).toBeGreaterThan(0)
+    }
+  })
+
+  it('checks a spec as far as emitting it, and says each fault at the element of the spec', async () => {
+    const spec = {
+      spec: 'polymorph-screen/1',
+      name: 'Probe',
+      purpose: 'A probe.',
+      inputs: [],
+      root: {
+        component: 'Stack',
+        children: [
+          { component: 'PageHeader', props: { title: 'Probe' } },
+          { component: 'Hero', props: { title: 'Probe' } },
+        ],
+      },
+    }
+    const answer = await validate(context, { spec })
+    expect(answer.ok).toBe(false)
+    expect(answer.faults?.map((fault) => fault.path)).toEqual(['$.root.children[1]'])
+    expect(answer.faults?.[0]?.message).toContain('polymorph/one-opener')
+  })
+
   it('never executes the code it is given', async () => {
     // This property makes an open `validate` safe. If the code were evaluated
     // instead of parsed, the module-level throw would surface as a crash instead
@@ -545,6 +590,17 @@ describe('fix', () => {
     // The icon gateway ships in `@polymorph/react`, which a vendoring project
     // does have.
     expect(answer.code).toContain('<Icon name="delete" />')
+  })
+
+  it('reports a fault against the vocabulary as `validate` does, and rewrites none of it', async () => {
+    // A misspelt prop or a value a member lacks has a near answer, not one
+    // lawful rewrite: `p` is offered for `padding`, and the step is a choice.
+    const misspelt =
+      "import { Stack } from '@polymorph/react-ui'\n\nexport const A = () => <Stack padding={4} />\n"
+    const answer = await fix(context, { code: misspelt })
+    expect(answer).toMatchObject({ ok: false, changed: false, code: misspelt, fixed: {} })
+    expect(answer.violations.map((violation) => violation.rule)).toEqual(['registry/prop'])
+    expect(answer.violations).toEqual((await validate(context, { code: misspelt })).violations)
   })
 
   it('changes nothing in a fragment it cannot parse, and says so', async () => {

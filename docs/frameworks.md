@@ -461,7 +461,13 @@ const props = defineProps<InboxViewProps>()
     </template>
     <!-- Rung 2, declared: A queue is scanned rather than read, … -->
     <DensityScope value="compact" as="section">
-      <DataTable label="Tickets" :data="props.tickets" @sortChange="props.onSortChange" />
+      <DataTable
+        label="Tickets"
+        :columns="props.columns"
+        :data="props.tickets"
+        @sortChange="props.onSortChange"
+        :emptyState="props.emptyState"
+      />
     </DensityScope>
   </ListPage>
 </template>
@@ -613,7 +619,7 @@ let { tickets, summary, onNewTicket, onClearFilters, isEmpty /* … */ }: InboxV
   }<!-- Rung 2, declared: A queue is scanned rather than read, … --><DensityScope
     value="compact"
     as="section"
-    ><DataTable label="Tickets" data={tickets} /></DensityScope
+    ><DataTable label="Tickets" columns={columns} data={tickets} emptyState={emptyState} /></DensityScope
   ></ListPage
 >
 ```
@@ -742,8 +748,10 @@ list the members it composes, and whose template is inline. Trimmed from the Rel
         <pm-data-table
           label="Tickets"
           [stickyHeader]="true"
+          [columns]="columns()"
           [data]="tickets()"
           (sortChange)="onSortChange()($event)"
+          [emptyState]="emptyState()"
         />
       </pm-density-scope>
     </pm-list-page>

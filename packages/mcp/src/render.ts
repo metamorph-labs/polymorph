@@ -2,7 +2,7 @@ import { fork } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 
-import { validateSpec, type ScreenSpec, type SpecFault } from '@polymorph/spec'
+import { checkSpec, type ScreenSpec, type SpecFault } from '@polymorph/spec'
 import { admitTheme } from '@polymorph/theme'
 import type { Browser, BrowserContext, Page } from 'playwright'
 
@@ -668,7 +668,7 @@ export async function renderScreen(
     )
   }
 
-  const checked = validateSpec(context.registry, document)
+  const checked = await checkSpec(context.registry, document)
   if (!checked.ok) {
     return {
       answer: {

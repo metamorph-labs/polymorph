@@ -885,14 +885,22 @@ describe('validate agrees with the local toolchain, on identical input', () => {
     // disagreed about where the problem was. `validate` answers with the groups a consumer
     // installs, which report the usage rules as warnings, and this repository's config makes
     // them errors (`usageRulesAsErrors`), so the places are compared across both lists.
+    // `validate` also checks the code against the registry (`registry/…`), which ESLint does
+    // not run, so the red rules are compared as the local run is filtered to them.
     expect(
       ordered(
-        [...served.violations, ...(served.warnings ?? [])].map((violation) => ({
-          rule: violation.rule,
-          line: violation.line,
-          column: violation.column,
-        })),
+        [...served.violations, ...(served.warnings ?? [])]
+          .filter((violation) => violation.rule.startsWith('polymorph/'))
+          .map((violation) => ({
+            rule: violation.rule,
+            line: violation.line,
+            column: violation.column,
+          })),
       ),
     ).toEqual(local)
+    // The fixture's `<Button>` has content and no `label`, which the registry refuses.
+    expect(
+      served.violations.filter((violation) => violation.rule.startsWith('registry/')).length,
+    ).toBeGreaterThan(0)
   })
 })

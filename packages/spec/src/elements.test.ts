@@ -56,6 +56,7 @@ describe('a spec for the elements', () => {
       violations: [],
       warnings: [],
       fatal: ELEMENTS_UNEMITTED,
+      faults: [],
     })
   })
 })

@@ -983,7 +983,7 @@ describe('the platform a screen is for', () => {
     const google = apple('ios')
     google.root.props = { provider: 'gitlab', label: 'Continue with GitLab' }
     expect(validateSpec(registry, google).faults.map((fault) => fault.message)).toContain(
-      '`ProviderButton` prop `provider` wants `"google" | "microsoft" | "github" | "apple"`, got "gitlab"',
+      '`ProviderButton` prop `provider` wants `"google" | "microsoft" | "github" | "apple"`, got "gitlab" — did you mean `"github"`?',
     )
   })
 
@@ -1154,9 +1154,11 @@ describe('nothing a spec carries can become code', () => {
     expect(fault?.message.includes('\n')).toBe(false)
   })
 
+  // The input is declared and bound nowhere, so only its type is judged: bound to a prop, a
+  // type the prop cannot take is a fault of its own.
   const typed = (type: string): ScreenSpec => ({
     ...base(),
-    inputs: [{ name: 'onSave', type }],
+    inputs: [{ name: 'value', type }, ...base().inputs],
   })
 
   it('accepts an input type that is one type, however it is built', () => {

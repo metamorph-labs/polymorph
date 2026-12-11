@@ -1,5 +1,13 @@
-import type { Alternative, Diagnostic, DiagnosticFix } from '@polymorph/rules/verify'
+import type { Framework } from '@polymorph/registry/frameworks'
+import {
+  isStylesheet,
+  type Alternative,
+  type Diagnostic,
+  type DiagnosticFix,
+  type Surface,
+} from '@polymorph/rules/verify'
 import type { Registry } from '@polymorph/registry'
+import { checkCode, CODE_LAWS } from '@polymorph/spec'
 
 /**
  * A diagnostic, with the ladder rungs that answer it.
@@ -58,7 +66,12 @@ export interface Violation extends Diagnostic {
  */
 export function withClimb(registry: Registry, diagnostics: Diagnostic[]): Violation[] {
   const rungs = new Map(registry.exceptions.ladder.map((rung) => [rung.rung, rung]))
-  const laws = new Map(registry.laws.map((law) => [law.name, law]))
+  // The registry lists the red rules. The checks of code against the registry
+  // (`registry/member`, …) are `@polymorph/spec`'s, and it lists their laws.
+  const laws = new Map<string, { summary: string; climb: readonly number[] }>([
+    ...registry.laws.map((law) => [law.name, law] as const),
+    ...CODE_LAWS.map((law) => [law.name, law] as const),
+  ])
 
   return diagnostics.map((diagnostic): Violation => {
     const law = laws.get(diagnostic.rule)
@@ -72,4 +85,26 @@ export function withClimb(registry: Registry, diagnostics: Diagnostic[]): Violat
         .filter((rung): rung is Rung => rung !== undefined),
     }
   })
+}
+
+/**
+ * The red rules' reports, with what the code gets wrong against the registry
+ * beside them (`checkCode` in `@polymorph/spec`): a member the vocabulary
+ * lacks, a prop a member does not take, a value its prop does not hold, a
+ * required prop left out. Each is a report of its own rule (`registry/…`), in
+ * line order with the rest, and none has a fix: the nearest answer is in its
+ * message and its alternatives, and choosing it is the author's. A stylesheet,
+ * or code the rules could not read, is left as the rules answered it.
+ */
+export function withMembers(
+  registry: Registry,
+  result: { diagnostics: Diagnostic[]; fatal: string | null },
+  source: string,
+  options: { surface: Surface; filename: string; framework: Framework; vocabulary: string | null },
+): Diagnostic[] {
+  if (result.fatal !== null || isStylesheet(options.filename)) return result.diagnostics
+  const checked = checkCode(registry, source, options)
+  return [...result.diagnostics, ...checked.faults].sort(
+    (a, b) => a.line - b.line || a.column - b.column || a.rule.localeCompare(b.rule),
+  )
 }

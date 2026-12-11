@@ -32,12 +32,12 @@ import {
 import { composeRuntimeCard } from '@polymorph/registry/runtime-card'
 import type { AddressPolicy } from '@polymorph/registry/runtime-members'
 import { compactTable, expandTable, type ScreenTable } from '@polymorph/registry/screen-table'
-import { readNativePackage, SPEC_ID, validateSpec, type SpecFault } from '@polymorph/spec'
+import { checkSpec, readNativePackage, SPEC_ID, type SpecFault } from '@polymorph/spec'
 
 import type { BrowserSetup } from './render'
 import { submittedDocument, type SubmittedSpec } from './submitted'
 
-import { withClimb, type Rung, type Violation } from './violations'
+import { withClimb, withMembers, type Rung, type Violation } from './violations'
 import { codeFrameworkIn, installFrameworkOf, vocabularyFor } from './write'
 
 /**
@@ -675,10 +675,13 @@ export async function validate(context: ToolContext, args: ValidateArgs): Promis
     code,
   })
   const result = await verify(source, { surface, filename, framework, vocabulary })
-  const reports = withClimb(
-    context.registry,
-    wrapped ? result.diagnostics.map(unwrapped) : result.diagnostics,
-  )
+  const diagnostics = withMembers(context.registry, result, source, {
+    surface,
+    filename,
+    framework,
+    vocabulary,
+  })
+  const reports = withClimb(context.registry, wrapped ? diagnostics.map(unwrapped) : diagnostics)
   const violations = errorsOf(reports)
 
   return {
@@ -727,7 +730,7 @@ async function validateSubmittedSpec(
   // this project. A native spec is checked in no web framework, and the check
   // refuses one the caller names other than React.
   const framework = native === undefined ? codeFrameworkIn(context, asked) : asked
-  const result = validateSpec(context.registry, document, {
+  const result = await checkSpec(context.registry, document, {
     ...(framework === undefined ? {} : { framework }),
     ...(native === undefined ? {} : { native }),
   })
@@ -916,10 +919,15 @@ export async function fix(context: ToolContext, args: FixArgs): Promise<FixAnswe
 
   const result = await applyFixes(source, { surface, filename, framework, vocabulary })
   const code = wrapped ? unwrappedCode(result.output, args.code) : result.output
-  const reports = withClimb(
-    context.registry,
-    wrapped ? result.diagnostics.map(unwrapped) : result.diagnostics,
-  )
+  // What the code gets wrong against the registry has no one rewrite, so it is
+  // reported about the fixed code as `validate` reports it.
+  const diagnostics = withMembers(context.registry, result, result.output, {
+    surface,
+    filename,
+    framework,
+    vocabulary,
+  })
+  const reports = withClimb(context.registry, wrapped ? diagnostics.map(unwrapped) : diagnostics)
   const violations = errorsOf(reports)
 
   return {
