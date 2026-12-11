@@ -2,7 +2,12 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 
 import type { Registry } from '@polymorph/registry'
-import { admitTheme, prepaintScript, type ModePreference } from '@polymorph/theme'
+import {
+  admitTheme,
+  prepaintScript,
+  prepaintScriptHash,
+  type ModePreference,
+} from '@polymorph/theme'
 
 import { inside, land, placedAll, remove } from './disk'
 import {
@@ -179,6 +184,7 @@ export function applyPlan(
   // the same before the first paint.
   const modes = modesOf(documentOf, systems)
   const prepaint = prepaintScript({ modes, system: systems[0]?.name })
+  const prepaintHash = prepaintScriptHash({ modes, system: systems[0]?.name })
   const sheet = `${dir}/themes/${THEME_SHEET}`
   const compiled = tokenValuesIn(
     themes[sheet] ??
@@ -226,7 +232,7 @@ export function applyPlan(
       contents: path.endsWith('themes/index.ts')
         ? themeModule(systems, palettes, plan.base ? BASE_IMPORT : null, modes)
         : path.endsWith(`themes/${PREPAINT_MODULE}`)
-          ? prepaintModule(prepaint)
+          ? prepaintModule(prepaint, prepaintHash)
           : contents,
       from: null,
     })),

@@ -1981,7 +1981,7 @@ theme in the browser and any bundler can serve the result. Under `<dir>/themes/`
 | `theme.css` | every installed system with its own default palette |
 | `pairings/<system>--<palette>.css` | each other pairing's sheet, with a small loader module `pairings/<system>--<palette>.ts` beside it |
 | `index.ts` | imports the base layer, the fonts and `theme.css`; uses only `@polymorph/engine/runtime`; exports `installThemes()` (the install patches your entry to call it) and `ensurePairing(system, palette)`, which returns a Promise to await before switching to a pairing. Hydration's catalogue carries each system's `defaultMode` |
-| `prepaint.ts` | exports `PREPAINT_SCRIPT`, the pre-paint script built with each installed system's `defaultMode`, which the install also inlines in `index.html` |
+| `prepaint.ts` | exports `PREPAINT_SCRIPT`, the pre-paint script built with each installed system's `defaultMode`, which the install also inlines in `index.html`, and `PREPAINT_HASH`, the hash source a Content Security Policy's `script-src` allows it by ([content-security-policy.md](content-security-policy.md)) |
 
 The sheets are generated. After editing a vendored system or palette, run `polymorph update` to
 recompile them from your copies. An edit that breaks a law fails the update with the law's own

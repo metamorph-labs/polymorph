@@ -52,6 +52,9 @@ options that build the script, never copied by hand, because the script changes 
   script the theme plugin inlines for the same plugin options, `'sha256-…'` with its quotes.
 - `prepaintScriptHash(options)` from `@polymorph/engine/runtime` returns the hash source of the
   script `prepaintScript(options)` builds, and `prepaintScriptHash()` that of `PREPAINT_SCRIPT`.
+- An application that vendors the members (`polymorph add`, `polymorph init`) reads
+  `PREPAINT_HASH` from the same generated module as `PREPAINT_SCRIPT`
+  (`src/polymorph/themes/prepaint`). `polymorph update` rewrites both together.
 
 **A file.** A page with no build loads `prepaint.js` with `<script src>`, which `'self'` allows.
 A classic script in `<head>` blocks parsing as an inline one does, so it still runs before the
