@@ -218,10 +218,13 @@ property set from script), and says that the red rules do not read HTML.
 The paragraph replaces text rather than adding it, so such a card is never longer than the React
 one ([frameworks.md](frameworks.md)).
 
-`packages/registry/src/card.test.ts` keeps the card under a character budget (reported in tokens
-at four characters per token), for every platform, and above a floor. The budget stops the card
+`packages/registry/src/card.test.ts` keeps the card under a character ceiling (reported in tokens
+at four characters per token), for every platform, and above a floor. The ceiling stops the card
 from outgrowing a context window unnoticed, and the floor stops a section from being dropped
-unnoticed. Raising the budget is allowed, with the reason recorded in that file.
+unnoticed. The ceiling is stated once, in `packages/registry/src/card-budget.ts`, and the tools
+that serve the card read it from there. It has headroom, about two thousand characters above the
+measured card, so two branches that each add a member do not both edit the number. Raise it by a
+whole step, in a change of its own, when the card comes within five hundred characters of it.
 
 **How an agent uses it.** Read the card before building a screen or adding a member:
 

@@ -8,6 +8,7 @@ import {
   getDefaultEnvironment,
   StdioClientTransport,
 } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { CARD_CEILING_CHARS } from '@polymorph/registry'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { READ_TOOL_NAMES, TOOL_NAMES, WRITE_TOOL_NAMES } from './src/server'
@@ -142,8 +143,8 @@ describe('an agent uses the system', () => {
     expect(card).toContain('Button')
     expect(card).toContain('exception ladder')
     // The card is meant to be the *first* call, so it must be cheap. The budget
-    // is set and justified in `packages/registry/src/card.test.ts`.
-    expect(card.length).toBeLessThan(45_592)
+    // is the registry's ceiling (`packages/registry/src/card-budget.ts`).
+    expect(card.length).toBeLessThanOrEqual(CARD_CEILING_CHARS)
   })
 
   it('2. searches for the thing it needs, by the word it would use', async () => {

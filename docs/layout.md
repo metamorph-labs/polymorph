@@ -478,7 +478,7 @@ adapts should be added to the lane in the same change.
 | The pre-paint script that sets the theme before first paint (inline, blocks parsing) | ≤ 500 characters | [`packages/theme/src/runtime.test.ts`](../packages/theme/src/runtime.test.ts) |
 | `'use client'` exactly where a module needs the browser — and nowhere else | both directions | [`packages/rules/src/client-directive.test.ts`](../packages/rules/src/client-directive.test.ts) |
 | Chart scale physics stays inside the chart engine | import boundary | `polymorph/no-external-dataviz` ([charts.md](charts.md#why-charts-are-part-of-the-vocabulary)) |
-| The system card — the summary of the system that agents load as context | a character budget | [`packages/registry/src/card.test.ts`](../packages/registry/src/card.test.ts) ([tooling.md](tooling.md)) |
+| The system card — the summary of the system that agents load as context | a character ceiling with headroom, stated once in [`packages/registry/src/card-budget.ts`](../packages/registry/src/card-budget.ts) | [`packages/registry/src/card.test.ts`](../packages/registry/src/card.test.ts) ([tooling.md](tooling.md)) |
 
 Reasons:
 
