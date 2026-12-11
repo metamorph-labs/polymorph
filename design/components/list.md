@@ -168,7 +168,9 @@ provides. The no-gesture path is `.contextMenu` on the row, which lists every ac
 then trailing, with its disabled state and `role: .destructive` for `danger`: a long press, a
 secondary click with a pointer, and the Keyboard's context menu open it. iOS draws no `more`
 control: the platform's own rows have none, and the context menu and VoiceOver's actions are its
-paths. A disabled action is in the context menu, disabled, and not among the swipe actions.
+paths. A disabled action is in the context menu, disabled, and not among the swipe actions. iOS
+does not read `actionsLabel`: VoiceOver names the context menu's own action, and each swipe action
+by its label, so the field is declared undrawn on iOS (`packages/native/src/undrawn.ts`).
 
 **On Android** the actions follow Material's swipe-to-reveal pattern. Material 3's
 `SwipeToDismissBox` commits its action on a full swipe and has no open resting state, so it is not
@@ -183,7 +185,8 @@ gets every action as one of the row's custom actions (`semantics { customActions
 then trailing, a disabled one left out, which is the no-gesture path for a screen reader. A long
 press on the row, a secondary click with a pointer, and the keyboard's context menu key open a
 `DropdownMenu` anchored to the row that lists every action, with its disabled state and the
-`danger` tone. Android draws no `more` control either, for the reason iOS does not. Right to
+`danger` tone; the long press's label for TalkBack (`onLongClickLabel`) is
+`actionsLabel(title)`. Android draws no `more` control either, for the reason iOS does not. Right to
 left, the edges mirror, as the layout direction does.
 
 ## Recipes (exact tokens)
