@@ -1506,9 +1506,21 @@ finds them the same ([verification.md](verification.md#the-static-page-check)).
   the same fragment more than once in a page passes each an `idPrefix` of its own
   (`prerender(fragment, { idPrefix: 'order-7-' })`): a letter, then letters, digits, `-` and `_`.
   Once an element renders, its member's ids are the browser's.
+- **What a reader does before the script runs.** When the element renders, its member's rendering
+  takes what the reader did to the server's: the text in a text field or a text area, a checkbox
+  or a radio checked or cleared, the options chosen in a `<select>`, the element that has the focus,
+  and the selection in a text field. Each control is matched by its `name` (a checkbox's or a
+  radio's with its `value`) when one control alone in the member's rendering has it, and otherwise
+  by its place among the rendering's controls, and only to a control of the same kind. A field takes
+  its text through an `input` event, and a `change` event when the reader has left it; a checkbox or
+  a radio is clicked; a select takes `input` and `change`. The member reads them as a person's
+  input, so it reports the change (`poly-change`), and a value the page set on the element follows
+  it. A file chosen in a file input, a hidden input, an IME composition in progress and the scroll
+  position are not carried. A Checkbox, a Select or a Switch draws no native control, so a reader
+  changes nothing in one before the script runs.
 - **What a server cannot know.** A property set from script, a listener added by a script (as
-  against `listens`), a value a reader types before the script runs, and what a member measures in
-  the browser (the line under a selected tab, a chart's size) apply when the member renders.
+  against `listens`), and what a member measures in the browser (the line under a selected tab, a
+  chart's size) apply when the member renders.
 - **A snapshot.** `restore()` puts the server's markup back, so a Turbo or htmx snapshot of a
   prerendered page is the prerendered page.
 

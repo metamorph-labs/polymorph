@@ -172,6 +172,75 @@ describe('an element a server prerendered', () => {
     expect(card.querySelector('[data-member="badge"]')?.textContent).toBe('One')
   })
 
+  it('gives its member what a reader typed in the server’s rendering, with the focus and the selection', async () => {
+    const changes: unknown[] = []
+    const { host } = await mount({
+      name: 'typed',
+      html:
+        prerendered(
+          'poly-input',
+          ' name="name" aria-label="Name"',
+          '',
+          '<input name="name" aria-label="Name" data-server>',
+        ) +
+        prerendered(
+          'poly-input',
+          ' name="email" type="email" aria-label="Email"',
+          '',
+          '<input name="email" type="email" aria-label="Email" data-server>',
+        ) +
+        prerendered('poly-input', ' name="city" aria-label="City"', '', '<input data-server>'),
+      // A reader types into the server's fields, and selects in one, before the script runs.
+      setup: (find) => {
+        find('poly-input', 0).addEventListener('poly-change', (event) =>
+          changes.push((event as CustomEvent<unknown>).detail),
+        )
+        const name = find('input', 0) as unknown as HTMLInputElement
+        name.value = 'Ada Lovelace'
+        ;(find('input', 1) as unknown as HTMLInputElement).value = 'ada@example.org'
+        name.focus()
+        name.setSelectionRange(2, 5, 'backward')
+      },
+    })
+    expect(host.querySelector('[data-server]')).toBeNull()
+    const [name, email, city] = [...host.querySelectorAll('input')] as HTMLInputElement[]
+    expect([name?.value, email?.value, city?.value]).toEqual([
+      'Ada Lovelace',
+      'ada@example.org',
+      '',
+    ])
+    expect(document.activeElement).toBe(name)
+    expect([name?.selectionStart, name?.selectionEnd, name?.selectionDirection]).toEqual([
+      2,
+      5,
+      'backward',
+    ])
+    // The member took the text as a person's typing, so the element reports it.
+    expect(changes).toEqual(['Ada Lovelace'])
+    expect(host.querySelector('poly-input')?.value).toBe('Ada Lovelace')
+  })
+
+  it('keeps what a reader typed over the value the page holds, which follows it', async () => {
+    const { host } = await mount({
+      name: 'controlled',
+      html: prerendered(
+        'poly-input',
+        ' value="Ada" aria-label="Name"',
+        '',
+        '<input value="Ada" aria-label="Name" data-server>',
+      ),
+      setup: (find) => {
+        ;(find('input', 0) as unknown as HTMLInputElement).value = 'Ada Lovelace'
+      },
+    })
+    const element = host.querySelector('poly-input')
+    const input = host.querySelector('input') as HTMLInputElement
+    expect(input.hasAttribute('data-server')).toBe(false)
+    await new Promise((done) => requestAnimationFrame(done))
+    expect(input.value).toBe('Ada Lovelace')
+    expect(element?.value).toBe('Ada Lovelace')
+  })
+
   it('renders from the children the page puts in it in place of the ones it wrote', async () => {
     const { host } = await mount({
       name: 'replaced',

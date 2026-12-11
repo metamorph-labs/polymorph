@@ -55,6 +55,10 @@
  *    `polymorph.js` runs to after the member has taken it over (and Chromium
  *    reports no layout shift), and the controls work; prerendering a
  *    prerendered page writes the same page;
+ *  - a reader types into the fields of a prerendered page and selects in one
+ *    while `polymorph.js` is held back: once the elements render, each field
+ *    holds what was typed, the field keeps the focus and the selection, and
+ *    the element reports the typed text as its value;
  *  - no page logs an error.
  *
  * `node scripts/gate-no-build.mjs [engine…] [stage…] [--no-build]`: an
@@ -99,6 +103,7 @@ const STAGE_NAMES = [
   'screen',
   'mode',
   'prerendered',
+  'typed',
 ]
 
 const args = process.argv.slice(2)
@@ -157,7 +162,11 @@ const PRERENDER_PAGES = ['index.html', 'nested.html']
 /** Each prerendered page by name: the page, the prerenderer's report, and whether a second run changed it. */
 const prerenderedPages = new Map()
 
-if (stagesNamed.length === 0 || stagesNamed.includes('prerendered')) {
+if (
+  stagesNamed.length === 0 ||
+  stagesNamed.includes('prerendered') ||
+  stagesNamed.includes('typed')
+) {
   if (!existsSync(PRERENDERER)) {
     fail(
       'packages/elements-ui/dist/prerender is not built: run `pnpm --filter @polymorph/elements-ui build`, or this without --no-build',
@@ -1577,6 +1586,72 @@ async function prerendered(run, context) {
   }
 }
 
+/**
+ * A reader types into a prerendered page's fields, and selects in one, while
+ * `polymorph.js` is held back; then the elements take the page over.
+ */
+async function typed(run, context) {
+  const own = await context.browser().newContext()
+  try {
+    const page = await run.page(own)
+    let release = () => {}
+    const held = new Promise((done) => {
+      release = done
+    })
+    await page.route(/\/polymorph\/polymorph\.js$/, async (route) => {
+      await held
+      await route.continue()
+    })
+    await page.goto(`${origin}/prerendered/nested.html`, { waitUntil: 'commit' })
+    const name = page.getByRole('textbox', { name: 'Name' })
+    const email = page.getByRole('textbox', { name: 'Email' })
+    await email.pressSequentially('ada@example.org')
+    await name.pressSequentially('Ada Lovelace')
+    // The selection as this engine keeps it, and a mark the member's rendering does not carry.
+    const selection = await name.evaluate((field) => {
+      field.setSelectionRange(2, 5, 'backward')
+      field.setAttribute('data-typed-server', '')
+      return [field.selectionStart, field.selectionEnd, field.selectionDirection]
+    })
+    run.check(
+      'typed: the fields take typing before polymorph.js defines a tag',
+      await page.evaluate(() => window.customElements.get('poly-input') === undefined),
+    )
+    release()
+    await settled(page)
+    const after = await page.evaluate(() => {
+      const element = document.querySelector('poly-input[name="name"]')
+      const field = element?.querySelector('input')
+      const other = document.querySelector('poly-input[name="email"] input')
+      return {
+        server: document.querySelector('[data-typed-server]') !== null,
+        name: field?.value,
+        email: other?.value,
+        focused: field !== undefined && field !== null && document.activeElement === field,
+        selection: [field?.selectionStart, field?.selectionEnd, field?.selectionDirection],
+        reported: element?.value,
+      }
+    })
+    run.check(
+      'typed: each field keeps what the reader typed once its element renders',
+      !after.server && after.name === 'Ada Lovelace' && after.email === 'ada@example.org',
+      JSON.stringify(after),
+    )
+    run.check(
+      'typed: the field the reader was in keeps the focus and the selection',
+      after.focused && after.selection.join() === selection.join(),
+      `${JSON.stringify(after)}; before ${selection.join()}`,
+    )
+    run.check(
+      'typed: the element reports the typed text as its value',
+      after.reported === 'Ada Lovelace',
+      String(after.reported),
+    )
+  } finally {
+    await own.close()
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* The run                                                                    */
 /* -------------------------------------------------------------------------- */
@@ -1600,6 +1675,7 @@ for (const engine of selected) {
       screen,
       mode,
       prerendered,
+      typed,
     ]
     for (const stage of stages.filter(
       ({ name }) => stagesNamed.length === 0 || stagesNamed.includes(name),
