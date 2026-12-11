@@ -14,6 +14,7 @@ import { join, resolve } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import {
+  besideInputs,
   ESLINT_CACHE_ROOT,
   eslintCacheLocation,
   LINT_INPUTS,
@@ -34,6 +35,10 @@ beforeEach(() => {
   tree = mkdtempSync(join(tmpdir(), 'polymorph-lint-key-'))
   for (const path of Object.values(LINT_INPUTS).flat()) {
     cpSync(join(ROOT, path), join(tree, path), { recursive: true })
+  }
+  for (const path of besideInputs(ROOT)) {
+    mkdirSync(join(tree, path, '..'), { recursive: true })
+    cpSync(join(ROOT, path), join(tree, path))
   }
 })
 afterEach(() => rmSync(tree, { recursive: true, force: true }))
@@ -92,6 +97,29 @@ describe('the ESLint cache key', () => {
       write(path, `changed ${path}\n`)
       expect(lintCacheKey(tree), path).not.toBe(key)
     }
+  })
+
+  it('changes with a template or an app stylesheet a rule reads beside the file it lints', () => {
+    const beside = besideInputs(ROOT)
+    expect(beside.length).toBeGreaterThan(0)
+    expect(beside.filter((file) => /(^|\/)(node_modules|dist)\//.test(file))).toEqual([])
+    for (const path of [
+      'apps/mail/src/pages/inbox.component.html',
+      'apps/mail/src/zone.css',
+      'packages/angular-ui/src/a-member/a-member.html',
+    ]) {
+      const key = lintCacheKey(tree)
+      write(path, `changed ${path}\n`)
+      expect(lintCacheKey(tree), path).not.toBe(key)
+    }
+  })
+
+  it('stays the same when a recipe or a built page changes', () => {
+    const key = lintCacheKey(tree)
+    write('packages/recipes/src/actions/button.module.css', '.button {}\n')
+    write('apps/mail/dist/index.html', '<p>built</p>\n')
+    write('packages/elements-ui/node_modules/x/page.html', '<p>installed</p>\n')
+    expect(lintCacheKey(tree)).toBe(key)
   })
 
   it('stays the same when a rule’s test, or a file the rules do not read, changes', () => {

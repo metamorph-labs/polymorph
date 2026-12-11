@@ -16,7 +16,10 @@ import { join } from 'node:path'
  *   imports;
  * - the design files they read: the systems and palettes the token values are composed from, the
  *   theme's code that composes them, the icon map and the motion tokens;
- * - the configuration: `eslint.config.ts`, and the lockfile, which fixes every plugin it loads.
+ * - the configuration: `eslint.config.ts`, and the lockfile, which fixes every plugin it loads;
+ * - the files a rule reads beside the file it lints (`besideInputs`): an Angular component's
+ *   external template, and a stylesheet application code imports. A cached pass of the `.ts`
+ *   file would outlive an edit to either, since the `.ts` file's text did not change.
  */
 
 export const LINT_INPUTS: Readonly<Record<'rules' | 'design' | 'config', readonly string[]>> = {
@@ -49,14 +52,37 @@ function filesUnder(root: string, path: string): string[] {
     .flatMap((entry) => filesUnder(root, join(path, entry.name)))
 }
 
+/** Directories no linted file reads a template or a stylesheet from. */
+const NOT_SOURCE = /^(node_modules|dist|build|coverage|public|\..*)$/
+
+/**
+ * The files a rule reads beside the file it lints, repository-relative and sorted: every `.html`
+ * under `apps/` and `packages/`, which an Angular component may name as its template, and every
+ * `.css` under `apps/`, which application code may import. A recipe is not one: no rule opens a
+ * stylesheet a package imports.
+ */
+export function besideInputs(root: string): string[] {
+  const walk = (path: string, styles: boolean): string[] =>
+    readdirSync(join(root, path), { withFileTypes: true }).flatMap((entry) => {
+      const inner = join(path, entry.name)
+      if (entry.isDirectory()) return NOT_SOURCE.test(entry.name) ? [] : walk(inner, styles)
+      return entry.name.endsWith('.html') || (styles && entry.name.endsWith('.css')) ? [inner] : []
+    })
+  return [
+    ...(existsSync(join(root, 'apps')) ? walk('apps', true) : []),
+    ...(existsSync(join(root, 'packages')) ? walk('packages', false) : []),
+  ].sort()
+}
+
 /** Every file the key is made of, repository-relative, sorted. */
 export function lintInputs(root: string): string[] {
   return [
-    ...new Set(
-      Object.values(LINT_INPUTS).flatMap((paths) =>
+    ...new Set([
+      ...Object.values(LINT_INPUTS).flatMap((paths) =>
         paths.flatMap((path) => filesUnder(root, path)),
       ),
-    ),
+      ...besideInputs(root),
+    ]),
   ].sort()
 }
 
