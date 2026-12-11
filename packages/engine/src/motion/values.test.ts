@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
+import motionJson from '../../../../design/motion/motion.json' with { type: 'json' }
+
 import {
   dampingRatio,
   isBindingName,
@@ -9,6 +11,7 @@ import {
   REDUCED_MOTION_PROJECTION,
   type PatternName,
 } from './values'
+import { motionRuntimeValues } from './runtime-values'
 
 /**
  * Checks the registry's data against the spec it mirrors. If a pattern is added
@@ -18,7 +21,7 @@ import {
 
 describe('patterns', () => {
   it('covers every pattern the spec defines, plus press-feedback', () => {
-    const inJson = Object.keys(MOTION_VALUES.patterns)
+    const inJson = Object.keys(motionJson.patterns)
     // `press-feedback` is pure CSS (motion.md, press feedback) so it has no
     // `patterns` entry, but it is still a pattern a spec may bind.
     expect([...PATTERN_NAMES].sort()).toEqual([...inJson, 'press-feedback'].sort())
@@ -42,7 +45,7 @@ describe('patterns', () => {
     // the machine map is copied from motion.md's projection table. To keep them
     // in sync, every projection must match the first word of the prose.
     const prose: Record<string, string> = {}
-    for (const [name, pattern] of Object.entries(MOTION_VALUES.patterns)) {
+    for (const [name, pattern] of Object.entries(motionJson.patterns)) {
       prose[name] = (pattern as { reducedMotion: string }).reducedMotion
     }
 
@@ -205,5 +208,29 @@ describe('bindings', () => {
     // click feels like lag.
     expect((MOTION_VALUES.bindings['select.content'] as { class: string }).class).toBe('surface')
     expect((MOTION_VALUES.bindings['dialog.panel'] as { class: string }).class).toBe('overlay')
+  })
+})
+
+describe('the values a page ships', () => {
+  it('are the file with its patterns cut to the numbers the engine reads', () => {
+    const { patterns, ...values } = motionJson
+    expect(MOTION_VALUES).toEqual({
+      ...values,
+      patterns: {
+        collapse: {
+          modes: { resize: { snapBelowPx: patterns.collapse.modes.resize.snapBelowPx } },
+        },
+        swap: { distance: patterns.swap.distance, overlap: patterns.swap.overlap },
+      },
+    })
+  })
+
+  it('are the same when the build has already cut the file', () => {
+    // The engine's build writes the cut values in place of the file, and the module cuts again.
+    expect(motionRuntimeValues(MOTION_VALUES)).toEqual(MOTION_VALUES)
+  })
+
+  it('hold no prose from the patterns', () => {
+    expect(JSON.stringify(MOTION_VALUES.patterns)).not.toMatch(/reducedMotion|properties/)
   })
 })

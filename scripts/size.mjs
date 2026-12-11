@@ -31,6 +31,12 @@
  * A fixture also fails when it ships the agent bridge (`@polymorph/engine/agent`)
  * without importing it, and when it imports it and the bridge's marker is not
  * found, because then the first check would read nothing.
+ *
+ * Three more checks fail a fixture whatever its size. Its stylesheet states a
+ * rule twice: a recipe that composes from another reached the page with the
+ * other's rules written into it. Its JavaScript holds the prose that describes
+ * a motion pattern: the motion data reached the page whole. It draws nothing
+ * that animates (`STILL`) and its JavaScript holds the motion engine.
  */
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -45,11 +51,17 @@ import { build } from 'vite'
 import solid from 'vite-plugin-solid'
 
 import { polymorphTheme } from '../packages/engine/dist/vite.js'
+import { statements } from '../packages/recipes/build/composed-once.mjs'
 import { angularLinker, resolveFromVocabulary } from '../packages/angular-ui/scripts/linker.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const FIXTURES = resolve(ROOT, 'scripts/size')
 const why = process.argv.includes('--why')
+/**
+ * With `--modules`, `--why` also lists a bundled fixture's largest modules, each by its path:
+ * its bytes in the minified bundle and its share of the gzipped size.
+ */
+const modules = process.argv.includes('--modules')
 const only = process.argv.slice(2).filter((arg) => !arg.startsWith('--'))
 const budgets = JSON.parse(readFileSync(resolve(FIXTURES, 'budgets.json'), 'utf8'))
 
@@ -156,7 +168,7 @@ const frameworks = (fixture) =>
           svelte({ configFile: false }),
         ]
 
-async function bundle(fixture, minify) {
+async function bundle(fixture, minify, sourcemap = false) {
   const output = await build({
     configFile: false,
     root: FIXTURES,
@@ -175,6 +187,7 @@ async function bundle(fixture, minify) {
     build: {
       write: false,
       minify,
+      sourcemap: sourcemap ? 'hidden' : false,
       cssCodeSplit: false,
       modulePreload: false,
       // A React fixture is TSX; a Vue fixture renders with `h` and is plain TypeScript.
@@ -190,7 +203,8 @@ async function bundle(fixture, minify) {
     .filter((file) => file.type === 'asset' && file.fileName.endsWith('.css'))
     .map((file) => String(file.source))
     .join('\n')
-  return { js, css }
+  const chunks = files.filter((file) => file.type === 'chunk')
+  return { js, css, chunks }
 }
 
 /**
@@ -260,6 +274,48 @@ const importsBridge = (fixture) => {
     return /['"]@polymorph\/engine\/agent['"]/.test(readFileSync(fixtureFile(fixture), 'utf8'))
   const page = readFileSync(resolve(FIXTURES, `${fixture}.html`), 'utf8')
   return /\bsrc="polymorph\/polymorph-all\.js"/.test(page) || agentSetting(page) === 'eager'
+}
+
+/**
+ * A string only the motion values hold, which a minifier keeps: a binding's name. A page that
+ * holds it holds the motion engine, which reads the values.
+ */
+const MOTION_MARKER = 'dialog.scrim'
+
+/**
+ * A string only the prose of `design/motion/motion.json` holds, which a minifier keeps: a key of
+ * a pattern's description. The engine's build writes the values without it
+ * (`packages/engine/motion-runtime-data.ts`).
+ */
+const MOTION_PROSE = 'scaleFromFormula'
+
+/**
+ * The fixtures that draw nothing that animates: a Button, or a page of its own. None ships the
+ * motion engine. On a page with no build that depends on which chunk holds the engine, because
+ * every page fetches the chunk the elements share.
+ */
+const STILL = new Set([
+  'react-floor',
+  'button',
+  'vue-button',
+  'svelte-floor',
+  'svelte-hand',
+  'svelte-button',
+  'solid-button',
+  'angular-button',
+  'elements-button',
+  'elements-agent',
+])
+
+/** The rules a stylesheet states more than once, each once. */
+function repeated(css) {
+  const seen = new Set()
+  const twice = new Set()
+  for (const statement of statements(css)) {
+    if (seen.has(statement)) twice.add(statement)
+    seen.add(statement)
+  }
+  return [...twice]
 }
 
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} kB`
@@ -418,6 +474,61 @@ function owner(path) {
   return 'app'
 }
 
+/** A module's path as `--modules` prints it: from its package's name, or from `packages/`. */
+const shortPath = (path) =>
+  path.replace(/^.*node_modules\/(?!.*node_modules\/)/, '').replace(/^.*\/packages\//, '')
+
+const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
+
+/** One segment of a source map's `mappings`, decoded: its base64 VLQ numbers. */
+function vlq(segment) {
+  const numbers = []
+  let value = 0
+  let shift = 0
+  for (const char of segment) {
+    const digit = BASE64.indexOf(char)
+    value += (digit & 31) << shift
+    if (digit & 32) {
+      shift += 5
+      continue
+    }
+    numbers.push(value & 1 ? -(value >> 1) : value >> 1)
+    value = 0
+    shift = 0
+  }
+  return numbers
+}
+
+/**
+ * The bytes of a minified chunk each source module wrote, read from the
+ * chunk's source map: every character belongs to the source of the mapping
+ * segment that covers it.
+ */
+function minifiedBySource(code, map) {
+  const sizes = new Map()
+  const add = (name, bytes) => sizes.set(name, (sizes.get(name) ?? 0) + bytes)
+  const lines = code.split('\n')
+  let source = 0
+  map.mappings.split(';').forEach((line, index) => {
+    const length = (lines[index] ?? '').length + 1
+    let column = 0
+    let from = 0
+    let current = 'unmapped'
+    for (const segment of line === '' ? [] : line.split(',')) {
+      const numbers = vlq(segment)
+      column += numbers[0]
+      add(current, column - from)
+      from = column
+      if (numbers.length > 1) {
+        source += numbers[1]
+        current = map.sources[source] ?? 'unmapped'
+      } else current = 'unmapped'
+    }
+    add(current, length - from)
+  })
+  return sizes
+}
+
 function attribute(js) {
   const sizes = new Map()
   let current = 'runtime'
@@ -448,7 +559,18 @@ for (const fixture of fixtures) {
   // The JavaScript the page runs: the bundle, or each file a page with no build fetches.
   const js = built?.js ?? measured.files.js.map((file) => measured.all.get(file)).join('\n')
   const marked = js.includes(BRIDGE_MARKER)
-  const fails = size.js > budget.js * 1024 || size.css > budget.css * 1024 || marked !== bridged
+  // Each stylesheet the page loads: the bundle's one, or each file a page with no build links.
+  const sheets = built ? [built.css] : measured.files.css.map((file) => measured.all.get(file))
+  const twice = sheets.flatMap(repeated)
+  const prose = js.includes(MOTION_PROSE)
+  const moves = STILL.has(fixture) && js.includes(MOTION_MARKER)
+  const fails =
+    size.js > budget.js * 1024 ||
+    size.css > budget.css * 1024 ||
+    marked !== bridged ||
+    twice.length > 0 ||
+    prose ||
+    moves
   if (fails) over += 1
   console.log(
     `${fails ? '✗' : '✓'} ${basename(fixture).padEnd(14)} js ${kb(size.js).padStart(9)} / ${budget.js} kB` +
@@ -456,6 +578,17 @@ for (const fixture of fixtures) {
   )
   if (marked && !bridged) {
     console.error(`    ships the agent bridge, and neither imports it nor loads polymorph-all.js`)
+  }
+  if (twice.length > 0) {
+    console.error(
+      `    states ${twice.length} rule(s) twice in a stylesheet, the first: ${twice[0].slice(0, 80)}`,
+    )
+  }
+  if (prose) {
+    console.error(`    ships the motion patterns' prose (${MOTION_PROSE}), which no page reads`)
+  }
+  if (moves) {
+    console.error(`    draws nothing that animates, and ships the motion engine (${MOTION_MARKER})`)
   }
   if (bridged && !marked) {
     console.error(
@@ -497,12 +630,28 @@ for (const fixture of fixtures) {
         `    ${name.padEnd(42)} ${((bytes / total) * 100).toFixed(1).padStart(5)}%  ${kb(bytes)} raw`,
       )
     }
+    if (modules) {
+      const mapped = await bundle(fixture, true, true)
+      const sizes = new Map()
+      for (const chunk of mapped.chunks) {
+        for (const [name, bytes] of minifiedBySource(chunk.code, chunk.map)) {
+          sizes.set(name, (sizes.get(name) ?? 0) + bytes)
+        }
+      }
+      // A module's share of the gzipped file is estimated from its share of the minified one.
+      const scale = gzip(mapped.js) / mapped.js.length
+      for (const [name, bytes] of [...sizes].sort((a, b) => b[1] - a[1]).slice(0, 60)) {
+        console.log(
+          `      ${kb(bytes).padStart(9)} min ${kb(bytes * scale).padStart(8)} ~gz  ${shortPath(name)}`,
+        )
+      }
+    }
   }
 }
 
 if (over > 0) {
   console.error(
-    `size: ${over} fixture(s) over budget or shipping the agent bridge unasked — see scripts/size/budgets.json`,
+    `size: ${over} fixture(s) over budget or failing a check above — see scripts/size/budgets.json and scripts/size/README.md`,
   )
   process.exit(1)
 }

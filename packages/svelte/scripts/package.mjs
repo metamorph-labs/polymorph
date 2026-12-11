@@ -11,9 +11,14 @@
  *    reads natively;
  *  - every TypeScript module as JavaScript, a rune module (`*.svelte.ts`) as
  *    `*.svelte.js`, which the consumer's Svelte compiles;
- *  - every stylesheet as it is: a member imports its recipe from
- *    `@polymorph/recipes`, which publishes its CSS Modules as source, and the
- *    consumer's bundler compiles each one beside the member that imports it;
+ *  - every stylesheet of the package's own as it is;
+ *  - every recipe a member imports from `@polymorph/recipes`, compiled into
+ *    `dist/recipes/`: a module that carries the recipe's class names and
+ *    imports its stylesheet, after the stylesheet of each recipe it composes
+ *    from. The member's import names that module. An application that
+ *    compiled a recipe itself would write the rules of every recipe it
+ *    composes from into its stylesheet once per member, and this way it
+ *    carries each recipe's rules once;
  *  - the declarations, from `svelte2tsx` (a component's as `<Name>.svelte.d.ts`).
  *
  * Every relative import is made fully specified (`./dev.js`), so the files
@@ -35,6 +40,9 @@ import { dirname, join, relative, resolve } from 'node:path'
 
 import { emitDts } from 'svelte2tsx'
 import ts from 'typescript'
+import { build } from 'vite'
+
+import { compileRecipes, RECIPE_SPECIFIER } from '../../recipes/build/compile.mjs'
 
 const PACKAGE = resolve(process.argv[2] ?? '.')
 const SRC = join(PACKAGE, 'src')
@@ -80,12 +88,33 @@ function specified(from, specifier) {
   return specifier
 }
 
-/** Every relative module specifier in a module's text, made fully specified. */
+/** The recipes the package's shipped modules import, each by its path under the recipes' tree. */
+const recipes = new Set()
+
+/** Where the package's compiled recipes are written. */
+const RECIPES_OUT = join(DIST, 'recipes')
+
+/** A recipe's specifier as the compiled module `dist/recipes/` holds for it. */
+function compiled(from, specifier) {
+  const recipe = RECIPE_SPECIFIER.exec(specifier)
+  if (recipe === null) return specifier
+  recipes.add(recipe[1])
+  const out = join(DIST, relative(SRC, from))
+  const path = relative(dirname(out), join(RECIPES_OUT, `${recipe[1]}.js`)).split('\\').join('/')
+  return path.startsWith('.') ? path : `./${path}`
+}
+
+/** Every relative module specifier in a module's text, made fully specified, and every recipe compiled. */
 function rewrite(from, text) {
-  return text.replace(
-    /(\bfrom\s+|\bimport\s+|\bimport\(\s*)(['"])(\.{1,2}\/[^'"]+)\2/g,
-    (_, lead, quote, specifier) => `${lead}${quote}${specified(from, specifier)}${quote}`,
-  )
+  return text
+    .replace(
+      /(\bfrom\s+|\bimport\s+|\bimport\(\s*)(['"])(\.{1,2}\/[^'"]+)\2/g,
+      (_, lead, quote, specifier) => `${lead}${quote}${specified(from, specifier)}${quote}`,
+    )
+    .replace(
+      /(\bfrom\s+)(['"])(@polymorph\/recipes\/[^'"]+)\2/g,
+      (_, lead, quote, specifier) => `${lead}${quote}${compiled(from, specifier)}${quote}`,
+    )
 }
 
 rmSync(DIST, { recursive: true, force: true })
@@ -111,6 +140,8 @@ for (const file of filesUnder(SRC).filter(shipped)) {
     copyFileSync(file, out)
   }
 }
+
+if (recipes.size > 0) await compileRecipes(build, { recipes: [...recipes].sort(), outDir: RECIPES_OUT })
 
 await emitDts({
   declarationDir: relative(process.cwd(), DIST),

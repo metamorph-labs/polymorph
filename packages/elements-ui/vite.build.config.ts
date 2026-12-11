@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin, type UserConfig } from 'vite'
 import solid from 'vite-plugin-solid'
 
+import { motionRuntimeData } from '../engine/motion-runtime-data'
 import { admitTheme, prepaintScript, type ModePreference } from '../theme/src/index'
 import { dedupeStylesheet } from './dedupe-stylesheet'
 import { reachThroughPlugin } from './reach-through'
@@ -261,6 +262,7 @@ function noBuild(all: boolean): UserConfig {
       __PM_HOUSE_MODES__: JSON.stringify(noBuildModes()),
     },
     plugins: [
+      motionRuntimeData(),
       reachThroughPlugin(),
       solid({ hot: false }),
       ...(all ? [sharedStylesheet()] : [noBuildAssets(), dedupedStylesheet()]),

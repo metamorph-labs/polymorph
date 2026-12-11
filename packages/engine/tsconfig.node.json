@@ -12,5 +12,5 @@
     // theme's runtime is typed against the DOM.
     "lib": ["ES2023", "DOM"]
   },
-  "include": ["*.test.ts", "dist-lock.ts", "vite.config.ts"]
+  "include": ["*.test.ts", "dist-lock.ts", "motion-runtime-data.ts", "vite.config.ts"]
 }

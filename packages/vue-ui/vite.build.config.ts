@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig, type Plugin } from 'vite'
 
+import { composedOnce } from '../recipes/build/composed-once.mjs'
+
 const path = (file: string) => fileURLToPath(new URL(file, import.meta.url))
 
 /** The package the members import their recipes from, and its source tree. */
@@ -87,6 +89,7 @@ export default defineConfig({
   plugins: [
     vue(),
     nodeModules(),
+    composedOnce(),
     injectCssImports(),
     {
       // The foundation keeps Icon's stylesheet out of its modules and publishes

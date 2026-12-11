@@ -86,8 +86,8 @@ export {
   resolveSlot,
   scope,
   slotDraws,
-  useDeparture,
 } from './conventions/slotted'
+export { useDeparture } from './conventions/departure'
 export type { BorrowedHolder, Slot, SlotPass, Slotted } from './conventions/slotted'
 
 export { getToasts, removeToast, subscribeToasts, toast, useToasts } from './conventions/toast'

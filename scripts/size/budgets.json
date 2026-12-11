@@ -54,5 +54,37 @@
   "elements-screen": {
     "js": 99,
     "css": 61
+  },
+  "svelte-floor": {
+    "js": 99,
+    "css": 99
+  },
+  "svelte-dialog": {
+    "js": 99,
+    "css": 99
+  },
+  "svelte-screen": {
+    "js": 99,
+    "css": 99
+  },
+  "svelte-hand": {
+    "js": 99,
+    "css": 99
+  },
+  "many-members": {
+    "js": 999,
+    "css": 999
+  },
+  "screen": {
+    "js": 999,
+    "css": 999
+  },
+  "vue-screen": {
+    "js": 999,
+    "css": 999
+  },
+  "solid-screen": {
+    "js": 999,
+    "css": 999
   }
 }

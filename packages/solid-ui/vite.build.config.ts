@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 import solid from 'vite-plugin-solid'
 
+import { composedOnce } from '../recipes/build/composed-once.mjs'
+
 const path = (file: string) => fileURLToPath(new URL(file, import.meta.url))
 
 /** The package the members import their recipes from, and its source tree. */
@@ -102,7 +104,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: server
       ? [solid({ solid: { generate: 'ssr', hydratable: false } }), withoutStylesheets()]
-      : [solid(), injectCssImports(), foundationStylesheet()],
+      : [solid(), composedOnce(), injectCssImports(), foundationStylesheet()],
     build: {
       outDir: server ? 'dist/server' : 'dist',
       emptyOutDir: !server,
