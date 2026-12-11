@@ -17,7 +17,6 @@ import {
   codeFrameworkOf,
   FRAMEWORK_EXTENSIONS,
   FRAMEWORK_FOUNDATION,
-  FRAMEWORK_NAMES,
   FRAMEWORK_VOCABULARY,
   FRAMEWORKS,
   frameworkFaults,
@@ -586,7 +585,7 @@ describe('the tools answer per framework', () => {
     (framework) => {
       // A Vue, Svelte, Solid or Angular member takes `class` and `style` where a
       // React one takes `className`; no other framework has a client directive.
-      // A member is still added once, in React, and generated from its description.
+      // The lookup it names reads the card's own framework.
       const card = renderSystemCard(registry, { framework }).replace(/\s+/g, ' ')
       expect(card).not.toContain('`className`')
       expect(card).not.toContain('use client')
@@ -599,10 +598,8 @@ describe('the tools answer per framework', () => {
             ? /`class` or `style` on it is outside its contract/
             : /`class`.*`style` .*on a member does nothing/,
       )
-      expect(card).toContain(
-        `from which \`pnpm shells\` writes the ${FRAMEWORK_NAMES[framework]} one`,
-      )
-      expect(card).toContain('`pnpm new:member <Name>`')
+      expect(card).toContain(`\`polymorph component <Name> --framework ${framework}\``)
+      expect(card).not.toContain('pnpm ')
     },
   )
 
