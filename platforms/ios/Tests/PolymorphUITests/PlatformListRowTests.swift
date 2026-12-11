@@ -117,7 +117,9 @@
     }
 
     /// A scrolling board's cards start where a board's cards start when it
-    /// does not scroll.
+    /// does not scroll. Each is at its ideal height: offered more, the board
+    /// that does not scroll stretches its columns, and the scrolling one is as
+    /// tall as its columns.
     func testAScrollingBoardsCardsStartWhereTheStackedCardsDo() throws {
       func column(_ id: String, _ title: String, _ items: [String]) -> PMBoardColumn {
         PMBoardColumn(
@@ -131,6 +133,7 @@
             column("doing", "In progress", ["billing"]),
           ]))
         .environment(\.pmBoardLayout, .stacked)
+        .fixedSize(horizontal: false, vertical: true)
       try assertRowsMatch(board, ["Login", "Copy", "Invoice", "Billing"], sized: false)
     }
 
