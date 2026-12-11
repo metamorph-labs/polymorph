@@ -11,6 +11,7 @@ import { Dynamic } from 'solid-js/web'
 import {
   claimSlot,
   classes,
+  createDerived,
   mergeParts,
   scope,
   spacingAttrs,
@@ -26,12 +27,19 @@ export type GridColumns = NonNullable<GridProps['columns']>
 
 export type GridElement = NonNullable<GridProps['as']>
 
+export type GridMinColumns = NonNullable<GridProps['minColumns']>
+
 export interface GridProps {
   align?: 'stretch' | 'start' | 'center' | 'end'
   as?: 'div' | 'section' | 'ul'
   children?: JSX.Element
   columns?: 1 | 2 | 3 | 4 | 6 | 12
   gap?: SpaceStep
+  /**
+   * The fewest columns the grid draws, however narrow its container: thumbnails two or three
+   * across on a phone. Never more than `columns`. Default 1, the ladder alone.
+   */
+  minColumns?: 1 | 2 | 3 | 4
   p?: SpaceStep
   patch?: LayoutPatch
   px?: SpaceStep
@@ -41,10 +49,14 @@ export interface GridProps {
 /** Equal-track grid for card fields, stat rows and form pairs. */
 export default function Grid(given: GridProps): JSX.Element {
   const props = mergeProps(
-    { columns: 2, align: 'stretch', as: 'div' } as Defaults<GridProps, 'columns' | 'align' | 'as'>,
+    { columns: 2, minColumns: 1, align: 'stretch', as: 'div' } as Defaults<
+      GridProps,
+      'columns' | 'minColumns' | 'align' | 'as'
+    >,
     claimSlot(given),
   )
   return scope(() => {
+    const floor = createDerived(() => Math.min(props.minColumns, props.columns))
     return (
       <Dynamic
         component={props.as}
@@ -59,6 +71,7 @@ export default function Grid(given: GridProps): JSX.Element {
           {
             class: classes(styles.layout, styles.grid),
             'data-columns': String(props.columns),
+            'data-min-columns': floor.value > 1 ? String(floor.value) : undefined,
             'data-align': props.align,
             'data-member': 'grid',
           },

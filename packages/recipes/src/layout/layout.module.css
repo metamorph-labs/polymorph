@@ -441,12 +441,30 @@ ol.layout {
      sit at half width beside nothing. Only this band needs the rule: at the
      full count the author chose the columns, and below the band every cell
      already takes the row. The step of each `nth-child` is the band's column
-     count, so the cell matched is the first of its row and the last of all. */
-  .grid[data-columns='3'] > :last-child:nth-child(2n + 1),
-  .grid[data-columns='4'] > :last-child:nth-child(2n + 1),
-  .grid[data-columns='6'] > :last-child:nth-child(3n + 1),
-  .grid[data-columns='12'] > :last-child:nth-child(6n + 1) {
+     count, so the cell matched is the first of its row and the last of all.
+     A grid with a floor keeps every cell in its track: its cells are tiles of
+     one size, as thumbnails are, and a tile across the row is another size. */
+  .grid[data-columns='3']:not([data-min-columns]) > :last-child:nth-child(2n + 1),
+  .grid[data-columns='4']:not([data-min-columns]) > :last-child:nth-child(2n + 1),
+  .grid[data-columns='6']:not([data-min-columns]) > :last-child:nth-child(3n + 1),
+  .grid[data-columns='12']:not([data-min-columns]) > :last-child:nth-child(6n + 1) {
     grid-column: span 12;
+  }
+
+  /* A floor above half the ceiling: the floor's count. Every other pair already draws at least
+     its floor here, because half the ceiling, rounded up, is not below it. */
+  .grid[data-columns='2'][data-min-columns='2'] > * {
+    grid-column: span 6;
+  }
+
+  .grid[data-columns='3'][data-min-columns='3'] > *,
+  .grid[data-columns='4'][data-min-columns='3'] > * {
+    grid-column: span 4;
+  }
+
+  .grid[data-columns='4'][data-min-columns='4'] > *,
+  .grid[data-columns='6'][data-min-columns='4'] > * {
+    grid-column: span 3;
   }
 }
 
@@ -456,5 +474,20 @@ ol.layout {
 @container (width < 28rem) {
   .grid[data-columns] > * {
     grid-column: span 12;
+  }
+
+  /* The floor, `minColumns`, where the ladder would draw fewer: a grid of thumbnails stays two
+     or three across on a phone, and the cells grow narrower. The component never writes a floor
+     above the ceiling, so each floor divides twelve as the counts do. */
+  .grid[data-columns][data-min-columns='2'] > * {
+    grid-column: span 6;
+  }
+
+  .grid[data-columns][data-min-columns='3'] > * {
+    grid-column: span 4;
+  }
+
+  .grid[data-columns][data-min-columns='4'] > * {
+    grid-column: span 3;
   }
 }

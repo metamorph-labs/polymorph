@@ -16,6 +16,7 @@ export const definition: ElementDefinition = {
     as: 'string',
     columns: 'number',
     gap: 'number',
+    minColumns: 'number',
     p: 'number',
     patch: 'json',
     px: 'number',
@@ -28,7 +29,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-grid>` element. */
 export type PolyGridElement = MemberElement<
   GridProps,
-  'align' | 'as' | 'columns' | 'gap' | 'p' | 'patch' | 'px' | 'py'
+  'align' | 'as' | 'columns' | 'gap' | 'minColumns' | 'p' | 'patch' | 'px' | 'py'
 >
 
 export const PolyGrid = define(definition, Grid)

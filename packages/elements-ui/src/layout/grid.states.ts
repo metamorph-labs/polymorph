@@ -86,6 +86,31 @@ export const states: ComponentStates = {
       expect: { 'data-columns': '12' },
     },
     {
+      name: 'a floor of two — five thumbnails stay two across in a phone’s width',
+      html: `<poly-grid columns="4" min-columns="2" gap="3">
+  <poly-badge>cell 1</poly-badge>
+  <poly-badge>cell 2</poly-badge>
+  <poly-badge>cell 3</poly-badge>
+  <poly-badge>cell 4</poly-badge>
+  <poly-badge>cell 5</poly-badge>
+</poly-grid>`,
+      subject: 'poly-grid',
+      expect: { 'data-columns': '4', 'data-min-columns': '2' },
+    },
+    {
+      name: 'a floor of three — three across in a phone’s width',
+      html: `<poly-grid columns="6" min-columns="3" gap="2">
+  <poly-badge>cell 1</poly-badge>
+  <poly-badge>cell 2</poly-badge>
+  <poly-badge>cell 3</poly-badge>
+  <poly-badge>cell 4</poly-badge>
+  <poly-badge>cell 5</poly-badge>
+  <poly-badge>cell 6</poly-badge>
+</poly-grid>`,
+      subject: 'poly-grid',
+      expect: { 'data-columns': '6', 'data-min-columns': '3' },
+    },
+    {
       name: 'patched — rung 3',
       html: `<poly-grid columns="3" gap="5" patch='{"gap":2}'>
   <poly-badge>cell 1</poly-badge>

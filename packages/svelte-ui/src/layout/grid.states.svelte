@@ -18,7 +18,17 @@ export const states: ComponentStates = {
     { name: '4 columns', render: entry3, expect: { 'data-columns': '4' } },
     { name: 'gapped — both axes', render: entry4, expect: { 'data-gap': '5' } },
     { name: 'twelve columns', render: entry5, expect: { 'data-columns': '12' } },
-    { name: 'patched — rung 3', render: entry6, expect: { 'data-gap': '2' } },
+    {
+      name: 'a floor of two — five thumbnails stay two across in a phone’s width',
+      render: entry6,
+      expect: { 'data-columns': '4', 'data-min-columns': '2' },
+    },
+    {
+      name: 'a floor of three — three across in a phone’s width',
+      render: entry7,
+      expect: { 'data-columns': '6', 'data-min-columns': '3' },
+    },
+    { name: 'patched — rung 3', render: entry8, expect: { 'data-gap': '2' } },
   ],
 }
 </script>
@@ -28,4 +38,6 @@ export const states: ComponentStates = {
 {#snippet entry3(overrides: Overrides)}<Grid columns={4} gap={3} {...overrides}><Badge>cell 1</Badge><Badge>cell 2</Badge><Badge>cell 3</Badge><Badge>cell 4</Badge><Badge>cell 5</Badge><Badge>cell 6</Badge></Grid>{/snippet}
 {#snippet entry4(overrides: Overrides)}<Grid columns={3} gap={5} {...overrides}><Badge>cell 1</Badge><Badge>cell 2</Badge><Badge>cell 3</Badge><Badge>cell 4</Badge><Badge>cell 5</Badge><Badge>cell 6</Badge></Grid>{/snippet}
 {#snippet entry5(overrides: Overrides)}<Grid columns={12} gap={2} {...overrides}><Badge>cell 1</Badge><Badge>cell 2</Badge><Badge>cell 3</Badge><Badge>cell 4</Badge><Badge>cell 5</Badge><Badge>cell 6</Badge><Badge>cell 7</Badge><Badge>cell 8</Badge><Badge>cell 9</Badge><Badge>cell 10</Badge><Badge>cell 11</Badge><Badge>cell 12</Badge></Grid>{/snippet}
-{#snippet entry6(overrides: Overrides)}<Grid columns={3} gap={5} patch={{ gap: 2 }} {...overrides}><Badge>cell 1</Badge><Badge>cell 2</Badge><Badge>cell 3</Badge><Badge>cell 4</Badge><Badge>cell 5</Badge><Badge>cell 6</Badge></Grid>{/snippet}
+{#snippet entry6(overrides: Overrides)}<Grid columns={4} minColumns={2} gap={3} {...overrides}><Badge>cell 1</Badge><Badge>cell 2</Badge><Badge>cell 3</Badge><Badge>cell 4</Badge><Badge>cell 5</Badge></Grid>{/snippet}
+{#snippet entry7(overrides: Overrides)}<Grid columns={6} minColumns={3} gap={2} {...overrides}><Badge>cell 1</Badge><Badge>cell 2</Badge><Badge>cell 3</Badge><Badge>cell 4</Badge><Badge>cell 5</Badge><Badge>cell 6</Badge></Grid>{/snippet}
+{#snippet entry8(overrides: Overrides)}<Grid columns={3} gap={5} patch={{ gap: 2 }} {...overrides}><Badge>cell 1</Badge><Badge>cell 2</Badge><Badge>cell 3</Badge><Badge>cell 4</Badge><Badge>cell 5</Badge><Badge>cell 6</Badge></Grid>{/snippet}
