@@ -861,6 +861,7 @@ private struct PMBoardCardDragging: ViewModifier {
 
 /// A movable card's context menu: its moves, Move up and Move down first.
 private struct PMBoardCardMenu: ViewModifier {
+  @Environment(\.pmBrandIcons) private var brandIcons
   let options: [PMBoardCardMove]
 
   func body(content: Content) -> some View {
@@ -876,7 +877,7 @@ private struct PMBoardCardMenu: ViewModifier {
               Label {
                 Text(option.label)
               } icon: {
-                Image.pmIcon(icon)
+                Image.pmIcon(icon, brandIcons)
               }
             } else {
               Text(option.label)
