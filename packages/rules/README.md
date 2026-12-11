@@ -1,4 +1,36 @@
-# @polymorph/rules
+# @metamorph-labs/polymorph-rules
+
+Polymorph's lint rules, the red rules: an ESLint plugin and a Stylelint plugin that stop application
+code from making design decisions, such as writing a colour, a length or a raw `<button>`. Each
+report names the lawful way to do what the code tried.
+
+```sh
+npm install --save-dev @polymorph/rules@npm:@metamorph-labs/polymorph-rules
+```
+
+Each package is installed under its short `@polymorph/` name with an npm alias, so imports read as
+they do in the docs.
+
+```js
+// eslint.config.js
+import polymorph, { parser, stageOneRules, stageTwoRules } from '@polymorph/rules/eslint'
+
+export default [
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    plugins: { polymorph },
+    languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } },
+    rules: { ...stageOneRules, ...stageTwoRules },
+  },
+]
+```
+
+[polymorph.dev](https://polymorph.dev) shows what Polymorph is, and its [install
+page](https://polymorph.dev/install) gives the steps for each framework, for a new app or one you
+have. [docs/consuming.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/consuming.md)
+is the reference for using the packages from another repository.
+
+## What it is
 
 The red rules. A **red rule** is a lint rule that fails CI, and all of polymorph's red rules
 live here. The package holds an ESLint plugin, a Stylelint plugin, and supporting tools: the
@@ -74,7 +106,20 @@ source file, an entry per subpath in `publishConfig.exports`, and declarations u
 `dist/types/`. `packaging.test.ts` builds it and checks every published entry exists, imports in
 node and typechecks under a strict consumer.
 
-## Commands
+## Read more
+
+- [docs/rules.md](../../docs/rules.md): the rules, the exception ladder, the inventory
+- [docs/tooling.md](../../docs/tooling.md): the registry and MCP server, which publish and run
+  these rules
+- [docs/consuming.md](../../docs/consuming.md): configuring the rules in another repository
+
+## Working in this repository
+
+What follows is for work in the [polymorph repository](https://github.com/metamorph-labs/polymorph):
+how the package is built and checked there. Its paths are the repository's, and the published
+package holds only the build.
+
+### Commands
 
 - `pnpm lint` runs ESLint, Stylelint and Prettier over the repository (`scripts/lint.mjs`).
   `eslint.config.ts` and `stylelint.config.js` load their rules from this package. `pnpm lint:js`
@@ -86,7 +131,7 @@ node and typechecks under a strict consumer.
   `<Bespoke>`, or a `<ThirdParty>` that writes no `library` out. A consumer that wants the same
   report calls `collectExceptions` from `@polymorph/rules/inventory` with its own globs.
 
-## Tests
+### Tests
 
 Everything runs in the `logic` vitest project, in node:
 
@@ -117,10 +162,3 @@ pnpm exec vitest run packages/rules
   identifier.
 - `packaging.test.ts`: runs the published build and checks it the way a consumer's toolchain
   reads it.
-
-## Read more
-
-- [docs/rules.md](../../docs/rules.md): the rules, the exception ladder, the inventory
-- [docs/tooling.md](../../docs/tooling.md): the registry and MCP server, which publish and run
-  these rules
-- [docs/consuming.md](../../docs/consuming.md): configuring the rules in another repository

@@ -1,4 +1,34 @@
-# @polymorph/solid-ui
+# @metamorph-labs/polymorph-solid-ui
+
+Polymorph's components for Solid. Each one has closed props and takes its look only from the theme,
+so a screen is composed and never styled. Needs Solid 1.9 or a later 1.x. Solid 2 is not supported
+yet.
+
+```sh
+npm install @polymorph/engine@npm:@metamorph-labs/polymorph-engine \
+  @polymorph/solid@npm:@metamorph-labs/polymorph-solid \
+  @polymorph/solid-ui@npm:@metamorph-labs/polymorph-solid-ui
+npm install --save-dev @polymorph/rules@npm:@metamorph-labs/polymorph-rules
+```
+
+Each package is installed under its short `@polymorph/` name with an npm alias, so imports read as
+they do in the docs. A theme compiled by the engine's Vite plugin also needs the font packages its
+system names, which the install page lists.
+
+```tsx
+import { Button } from '@polymorph/solid-ui'
+
+export function SaveButton(props: { onSave: () => void }) {
+  return <Button variant="solid" tone="accent" label="Save" onClick={props.onSave} />
+}
+```
+
+[polymorph.dev](https://polymorph.dev) shows what Polymorph is, and its [install
+page](https://polymorph.dev/install) gives the steps for each framework, for a new app or one you
+have. [docs/consuming.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/consuming.md)
+is the reference for using the packages from another repository.
+
+## What it is
 
 The polymorph vocabulary for Solid. Every member is a Solid 1.9 component in TSX that
 `pnpm shells` generates from the member's framework-neutral description in
@@ -9,7 +39,43 @@ ARIA, `data-*` attributes and `data-member`), binds a Zag machine through the fo
 the Solid foundation. [docs/shells.md](../../docs/shells.md#the-solid-renderer) says how the
 renderer (`packages/shells/src/solid.ts`) writes each member.
 
-## What it contains
+## How a React prop reads in Solid
+
+A Solid component's props are an object, as a React component's are, so every prop keeps its React
+name and type. An event prop `onFoo` is the callback prop `onFoo`. `children` and a
+`ReactNode`-typed prop are a `JSX.Element`, and a render prop is a function that returns one. A ref
+prop (`controlRef`) is a function the member calls with its element, and with `null` when the
+element goes. A member reads its props as `props.foo` and never destructures them, so the caller's
+JSX makes a value reactive. A member ignores a prop it does not declare, so `class` and `style` do
+nothing. The full mapping is in [docs/frameworks.md](../../docs/frameworks.md#from-react-to-solid).
+
+## Entry points
+
+| Import                | In-repo (`exports`) | Built (`publishConfig.exports`)                                                                                          |
+| --------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `@polymorph/solid-ui` | `src/index.ts`      | `types`: `dist/types/index.d.ts`; `solid`: `dist/source/index.js`; `browser`, `import`: `dist/index.js`; `node`: `dist/server/index.js` |
+
+## Dependencies and peers
+
+- **Peer:** `solid-js` `^1.9.0`.
+- **Runtime:** `@polymorph/solid` and `@polymorph/recipes` (`workspace:*` here, published as
+  `npm:` aliases of their `@metamorph-labs/polymorph-*` names); `@zag-js/solid` and the Zag
+  machines the manifest lists (`@zag-js/dialog`, `@zag-js/select`, …), each at exactly `1.46.0`,
+  the version of the `@zag-js/core` the foundation's `useMachine` runs every machine on. The
+  packaging law holds the two to one version.
+
+The package is published as `@metamorph-labs/polymorph-solid-ui` and installed as
+`@polymorph/solid-ui` through an npm alias
+(`"@polymorph/solid-ui": "npm:@metamorph-labs/polymorph-solid-ui@^1.0.0"`).
+[docs/consuming.md](../../docs/consuming.md#a-solid-app) has the application's side.
+
+## Working in this repository
+
+What follows is for work in the [polymorph repository](https://github.com/metamorph-labs/polymorph):
+how the package is built and checked there. Its paths are the repository's, and the published
+package holds only the build.
+
+### What it contains
 
 - `src/<tier>/`, one directory per tier (`structure`, `controls`, `overlays`, `layout`, `charts`,
   `ai`, `archetypes`): each member's component (`Tabs.tsx`, its default export), each compound part
@@ -31,23 +97,7 @@ and `src/test-setup.ts` are written by hand.
 description draws it, because its crop geometry (`image-editor.geometry.ts`) is the React
 vocabulary's, not the engine's, so a description cannot share it.
 
-## How a React prop reads in Solid
-
-A Solid component's props are an object, as a React component's are, so every prop keeps its React
-name and type. An event prop `onFoo` is the callback prop `onFoo`. `children` and a
-`ReactNode`-typed prop are a `JSX.Element`, and a render prop is a function that returns one. A ref
-prop (`controlRef`) is a function the member calls with its element, and with `null` when the
-element goes. A member reads its props as `props.foo` and never destructures them, so the caller's
-JSX makes a value reactive. A member ignores a prop it does not declare, so `class` and `style` do
-nothing. The full mapping is in [docs/frameworks.md](../../docs/frameworks.md#from-react-to-solid).
-
-## Entry points
-
-| Import                | In-repo (`exports`) | Built (`publishConfig.exports`)                                                                                          |
-| --------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `@polymorph/solid-ui` | `src/index.ts`      | `types`: `dist/types/index.d.ts`; `solid`: `dist/source/index.js`; `browser`, `import`: `dist/index.js`; `node`: `dist/server/index.js` |
-
-## Build
+### Build
 
 `pnpm --filter @polymorph/solid-ui build` runs `vite build --config vite.build.config.ts` (the
 browser's build, to `dist/`), the same with `--mode server` (to `dist/server/`),
@@ -60,21 +110,7 @@ renders a member to a string. The source form keeps its JSX and imports each rec
 `@polymorph/recipes` by name, for the application's compiler and bundler. Neither build is
 hydratable; an application that hydrates compiles the source.
 
-## Dependencies and peers
-
-- **Peer:** `solid-js` `^1.9.0`.
-- **Runtime:** `@polymorph/solid` and `@polymorph/recipes` (`workspace:*` here, published as
-  `npm:` aliases of their `@metamorph-labs/polymorph-*` names); `@zag-js/solid` and the Zag
-  machines the manifest lists (`@zag-js/dialog`, `@zag-js/select`, …), each at exactly `1.46.0`,
-  the version of the `@zag-js/core` the foundation's `useMachine` runs every machine on. The
-  packaging law holds the two to one version.
-
-The package is published as `@metamorph-labs/polymorph-solid-ui` and installed as
-`@polymorph/solid-ui` through an npm alias
-(`"@polymorph/solid-ui": "npm:@metamorph-labs/polymorph-solid-ui@^1.0.0"`).
-[docs/consuming.md](../../docs/consuming.md#a-solid-app) has the application's side.
-
-## Laws and tests
+### Laws and tests
 
 | File                      | Project | What it checks |
 | ------------------------- | ------- | -------------- |

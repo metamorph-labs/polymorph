@@ -1,4 +1,42 @@
-# @polymorph/engine
+# @metamorph-labs/polymorph-engine
+
+The part of Polymorph every web app installs, whatever its framework: the theme engine, the Vite
+plugin that compiles a theme when the app builds, the theme runtime, the motion engine and the
+conventions the components share. It holds no framework.
+
+```sh
+npm install @polymorph/engine@npm:@metamorph-labs/polymorph-engine
+```
+
+Each package is installed under its short `@polymorph/` name with an npm alias, so imports read as
+they do in the docs. A theme compiled by the engine's Vite plugin also needs the font packages its
+system names, which the install page lists.
+
+```ts
+// vite.config.ts
+import react from '@vitejs/plugin-react'
+import { polymorphTheme } from '@polymorph/engine/vite'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [
+    react(),
+    polymorphTheme({ systems: ['design/system.json'], palettes: ['design/palette.json'] }),
+  ],
+})
+```
+
+```ts
+// src/main.tsx, before anything renders
+import 'virtual:polymorph/theme'
+```
+
+[polymorph.dev](https://polymorph.dev) shows what Polymorph is, and its [install
+page](https://polymorph.dev/install) gives the steps for each framework, for a new app or one you
+have. [docs/consuming.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/consuming.md)
+is the reference for using the packages from another repository.
+
+## What it is
 
 The part of polymorph a consumer **installs**, on any web framework. It holds the theme engine,
 the framework-free conventions, the icon roles, the motion engine, the theme runtime and the
@@ -169,7 +207,13 @@ axes), and `d3-scale`, `d3-array` and `d3-shape` (the chart engine's scales and 
 imported only under `src/charts/`, its containment boundary). There is no
 framework and no animation library. The motion engine uses the browser's.
 
-## Tests
+## Working in this repository
+
+What follows is for work in the [polymorph repository](https://github.com/metamorph-labs/polymorph):
+how the package is built and checked there. Its paths are the repository's, and the published
+package holds only the build.
+
+### Tests
 
 ```sh
 pnpm exec vitest run packages/engine/src                # chromium via Playwright

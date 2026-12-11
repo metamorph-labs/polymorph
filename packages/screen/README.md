@@ -1,4 +1,33 @@
-# @polymorph/screen
+# @metamorph-labs/polymorph-screen
+
+Screens a model writes and a host draws while the product runs: the card a host puts in the model's
+prompt, the check of the model's answer, and the reader of an answer that is still streaming. No
+framework, no DOM and no dependencies. `@polymorph/react/screen` and `<poly-screen>` draw what it
+checks.
+
+```sh
+npm install @polymorph/screen@npm:@metamorph-labs/polymorph-screen
+```
+
+Each package is installed under its short `@polymorph/` name with an npm alias, so imports read as
+they do in the docs.
+
+```ts
+import { runtimeCard } from '@polymorph/screen/card'
+import { checkAnswer } from '@polymorph/screen/check'
+
+const members = ['Stack', 'Card', 'Text', 'Button', 'Input', 'FormField']
+const system = runtimeCard({ members })
+// … send `system` with the request, then check the model's whole answer:
+const { ok, faults } = checkAnswer(text, { members })
+```
+
+[polymorph.dev](https://polymorph.dev) shows what Polymorph is, and its [install
+page](https://polymorph.dev/install) gives the steps for each framework, for a new app or one you
+have. [docs/consuming.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/consuming.md)
+is the reference for using the packages from another repository.
+
+## What it is
 
 Screens a model writes and a host draws at run time.
 

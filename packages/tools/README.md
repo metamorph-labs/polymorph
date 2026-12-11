@@ -9,6 +9,11 @@ it.
 
 Run it with `npx`, always by this scoped name. The unscoped `polymorph` on npm is another package.
 
+[polymorph.dev](https://polymorph.dev) shows what Polymorph is, and its
+[install page](https://polymorph.dev/install) gives the steps for each framework, for a new app or
+one you have. [docs/consuming.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/consuming.md)
+is the reference for using the packages from another repository.
+
 ## Three commands
 
 ```sh
@@ -83,5 +88,8 @@ Each release of this package answers for the release of the vocabulary it was pu
 app `init` writes lists this package as a dev dependency at a caret range on that release
 (`^<version>`), so `npx` in the app runs the installed copy. Node 24 or later.
 
-The full documentation is in the repository: `docs/tooling.md` for the command line and the server,
-`docs/consuming.md` for using Polymorph from another repository. MIT licensed.
+The full documentation is in the repository:
+[docs/tooling.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/tooling.md) for the
+command line and the server, and
+[docs/consuming.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/consuming.md) for
+using Polymorph from another repository. MIT licensed.

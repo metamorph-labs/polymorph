@@ -1,4 +1,30 @@
-# @polymorph/elements
+# @metamorph-labs/polymorph-elements
+
+The foundation of Polymorph's custom elements: what every `poly-*` element shares. You rarely import
+it yourself. The elements, `@polymorph/elements-ui`, depend on it.
+
+```sh
+npm install @polymorph/elements@npm:@metamorph-labs/polymorph-elements \
+  @polymorph/elements-ui@npm:@metamorph-labs/polymorph-elements-ui
+```
+
+Each package is installed under its short `@polymorph/` name with an npm alias, so imports read as
+they do in the docs.
+
+```js
+import '@polymorph/elements-ui' // defines every poly-* element
+```
+
+```html
+<poly-button variant="solid" tone="accent" label="Save"></poly-button>
+```
+
+[polymorph.dev](https://polymorph.dev) shows what Polymorph is, and its [install
+page](https://polymorph.dev/install) gives the steps for each framework, for a new app or one you
+have. [docs/consuming.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/consuming.md)
+is the reference for using the packages from another repository.
+
+## What it is
 
 The foundation of the elements: what every `poly-*` custom element shares. An element renders its
 generated Solid member ([`@polymorph/solid-ui`](../solid-ui/README.md)) into itself, in the light
@@ -7,7 +33,33 @@ DOM, so the elements are a distribution of the Solid rendering and make no decis
 [docs/shells.md](../../docs/shells.md#the-elements-foundation-polymorphelements) says what this
 package does for them.
 
-## What it contains
+## Entry points
+
+| Import | In-repo (`exports`) |
+| --- | --- |
+| `@polymorph/elements` | `src/index.ts` |
+| `@polymorph/elements/codecs` | `src/codecs.ts` |
+| `@polymorph/elements/definition` | `src/definition.ts` |
+| `@polymorph/elements/icon` | `src/icon/Icon.ts` |
+| `@polymorph/elements/loader` | `src/loader.ts` |
+| `@polymorph/elements/temporal` | `src/temporal.ts` |
+| `@polymorph/elements/host.css` | `src/host.css` |
+| `@polymorph/elements/pending.css` | `src/pending.css` |
+
+The published build (`pnpm build:packages`, `vite.build.config.ts`) writes one module per source
+module to `dist/`, with the two stylesheets beside them; its index also imports Icon's stylesheet,
+`@polymorph/solid/style.css`. Solid, the Solid foundation, the engine and the recipes are external.
+It depends on `@polymorph/engine`, `@polymorph/recipes`, `@polymorph/solid` and `solid-js`, as
+dependencies, because a page has no Solid of its own. It is published as
+`@metamorph-labs/polymorph-elements`.
+
+## Working in this repository
+
+What follows is for work in the [polymorph repository](https://github.com/metamorph-labs/polymorph):
+how the package is built and checked there. Its paths are the repository's, and the published
+package holds only the build.
+
+### What it contains
 
 - `src/element.ts`: `PolyElement`, the element base class, `define`, which turns a definition and a
   Solid member (and, for a member with a date or a time prop, the temporal codecs) into a custom
@@ -67,23 +119,3 @@ package does for them.
 While an element renders its member it carries the custom state `poly-host`, so the elements need
 Chrome 125, Safari 17.4 or Firefox 126. An element is not form-associated: each member's own input
 posts.
-
-## Entry points
-
-| Import | In-repo (`exports`) |
-| --- | --- |
-| `@polymorph/elements` | `src/index.ts` |
-| `@polymorph/elements/codecs` | `src/codecs.ts` |
-| `@polymorph/elements/definition` | `src/definition.ts` |
-| `@polymorph/elements/icon` | `src/icon/Icon.ts` |
-| `@polymorph/elements/loader` | `src/loader.ts` |
-| `@polymorph/elements/temporal` | `src/temporal.ts` |
-| `@polymorph/elements/host.css` | `src/host.css` |
-| `@polymorph/elements/pending.css` | `src/pending.css` |
-
-The published build (`pnpm build:packages`, `vite.build.config.ts`) writes one module per source
-module to `dist/`, with the two stylesheets beside them; its index also imports Icon's stylesheet,
-`@polymorph/solid/style.css`. Solid, the Solid foundation, the engine and the recipes are external.
-It depends on `@polymorph/engine`, `@polymorph/recipes`, `@polymorph/solid` and `solid-js`, as
-dependencies, because a page has no Solid of its own. It is published as
-`@metamorph-labs/polymorph-elements`.
