@@ -12,10 +12,10 @@ import { matchesGlob, posix } from 'node:path'
  * package that imports a changed package at run time (`dependencies`, `peerDependencies`) changes
  * too, and so on down the graph. A package that names a changed package only in its
  * `devDependencies` has its tests and its build read it, so its tests and typecheck run, but what
- * imports it does not change. A package that declares no run-time workspace dependency and whose
- * source imports one of its development dependencies bundles it (`@polymorph/screen`,
- * `@polymorph/tools`), so that edge carries a change of source too. A test file changes only the
- * project that runs it, and a fixture only the tests that import it.
+ * imports it does not change. A development dependency a package's own source imports, not only
+ * its tests, is bundled into its build (the screen's registry and spec, the tools' CLI and server,
+ * the Angular members' recipes), so that edge carries a change of source too. A test file changes
+ * only the project that runs it, and a fixture only the tests that import it.
  *
  * Files outside the packages are mapped onto the packages that read them (`design/` onto the
  * theme, the engine and the registry; `docs/` onto the docs site) or onto the steps they govern

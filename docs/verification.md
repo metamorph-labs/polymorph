@@ -597,9 +597,9 @@ A step runs unless the plan can show that nothing it reads changed:
 - **Reach.** A changed file of a package changes that package. A package that imports a changed one
   at run time (`dependencies`, `peerDependencies`) changes too, and so on down the graph. A package
   that names a changed one only in its `devDependencies` has its tests and its typecheck run, and
-  what imports it does not change. `@polymorph/screen` and `@polymorph/tools` declare no run-time
-  workspace dependency and bundle the ones their source imports, so those edges carry a change of
-  source too.
+  what imports it does not change. A development dependency a package's own source imports, not
+  only its tests, is bundled into its build (the screen's registry and spec, the tools' CLI and
+  server, the Angular members' recipes), so that edge carries a change of source too.
 - **Files outside the packages** are mapped onto the packages that read them: `design/` onto the
   theme, the engine and the registry by the part each reads, `docs/*.md` onto the docs site, and
   `docs/rules.md` onto the registry as well, which parses the ladder. Such a file changes what the
