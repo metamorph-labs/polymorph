@@ -67,12 +67,12 @@ try {
 
 const PROJECT = flags.readOnly ? undefined : resolve(process.cwd(), flags.project ?? '.')
 
-const { buildRegistry } = await jiti.import(resolve(SOURCE, 'packages/registry/src/build.ts'))
+const { loadRegistry } = await jiti.import(resolve(SOURCE, 'packages/registry/src/cache.ts'))
 const { serveStdio } = await jiti.import(resolve(SOURCE, 'packages/mcp/src/stdio.ts'))
 
 try {
   await serveStdio({
-    registry: buildRegistry(SOURCE),
+    registry: loadRegistry(SOURCE),
     root: SOURCE,
     project: PROJECT,
     screenBuilder: resolve(SOURCE, 'apps/workbench/screen.build.mjs'),

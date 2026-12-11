@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import {
@@ -29,7 +29,7 @@ import {
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 /** What the entry point passes: the builder the workbench owns. */
 const BUILDER = resolve(ROOT, 'apps/workbench/screen.build.mjs')

@@ -1,6 +1,6 @@
 import { resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -57,7 +57,7 @@ const UNSUPPORTED_COUNT = 11
 const OPAQUE_COUNT = 0
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 const members = readMemberSources(ROOT)
 const fixtures = fixturesIn(members)
 const symbols = readIconSymbols(ROOT)
@@ -74,10 +74,11 @@ describe(`the generated contracts (${GENERATED})`, () => {
     ).toEqual([])
   })
 
-  // It builds the registry again from the sources, which takes seconds on a busy machine.
+  // A second registry of the tree, equal to the first and an object of its own. That two builds
+  // of one tree give the same registry is a law of `registry.test.ts`.
   it('are deterministic: the same registry gives the same bytes', { timeout: 60_000 }, () => {
     expect(
-      generateContracts(buildRegistry(ROOT), fixtures, symbols, reserved, recipes, views).files,
+      generateContracts(loadRegistry(ROOT), fixtures, symbols, reserved, recipes, views).files,
     ).toEqual(set.files)
   })
 

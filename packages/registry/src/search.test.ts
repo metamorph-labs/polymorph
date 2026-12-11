@@ -2,7 +2,7 @@ import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { buildRegistry } from './build'
+import { loadRegistry } from './cache'
 import { searchRegistry } from './search'
 
 /**
@@ -14,7 +14,7 @@ import { searchRegistry } from './search'
  * per-component token lists.
  */
 
-const registry = buildRegistry(resolve(import.meta.dirname, '../../..'))
+const registry = loadRegistry(resolve(import.meta.dirname, '../../..'))
 
 describe('searchRegistry', () => {
   it('an empty query lists the catalogue, alphabetically', () => {

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 import { jsonSchema } from '@polymorph/registry/shape'
 import { emitCheckedScreen, validateSpec } from '@polymorph/spec'
 import { describe, expect, it } from 'vitest'
@@ -31,7 +31,7 @@ import { SCREEN_SHAPE } from '../packages/spec/src/schema'
  */
 
 const ROOT = resolve(import.meta.dirname, '..')
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 const contract = readFileSync(resolve(ROOT, 'eval/contracts/spec.md'), 'utf8')
 
 interface ObjectSchema {

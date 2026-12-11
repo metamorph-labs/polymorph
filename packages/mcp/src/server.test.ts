@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { createServer, READ_TOOL_NAMES, TOOL_NAMES } from './server'
@@ -26,7 +26,7 @@ import { createServer, READ_TOOL_NAMES, TOOL_NAMES } from './server'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 const PROJECT = mkdtempSync(resolve(tmpdir(), 'polymorph-server-'))
 

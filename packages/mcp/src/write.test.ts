@@ -20,7 +20,7 @@ import {
 } from '@polymorph/cli'
 import { verify } from '@polymorph/rules/verify'
 import {
-  buildRegistry,
+  loadRegistry,
   codeFrameworkOf,
   FRAMEWORK_VOCABULARY,
   type Framework,
@@ -60,7 +60,7 @@ import { codeFrameworkIn } from './write'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 const temporaries: string[] = []
 

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { admitTheme, generateRamp, toHex } from '@polymorph/theme'
 import { beforeAll, describe, expect, it } from 'vitest'
 
@@ -56,7 +56,7 @@ const GUEST_PALETTE = {
 // `member-slug.test.ts` allows for the same contention. The timeout is sized for
 // the contention, not for the work.
 beforeAll(() => {
-  registry = buildRegistry(ROOT)
+  registry = loadRegistry(ROOT)
   consumer = mkdtempSync(join(tmpdir(), 'polymorph-guest-'))
   writeFileSync(join(consumer, 'system.json'), JSON.stringify(GUEST_SYSTEM))
   writeFileSync(join(consumer, 'palette.json'), JSON.stringify(GUEST_PALETTE))

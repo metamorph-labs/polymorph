@@ -2,7 +2,7 @@ import { resolve } from 'node:path'
 
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 
 import {
   cond,
@@ -40,7 +40,7 @@ let members: MemberShell[]
 let generated: Map<string, string>
 
 beforeAll(async () => {
-  registry = buildRegistry(ROOT)
+  registry = loadRegistry(ROOT)
   members = await describedMembers(registry)
   generated = await generateShells(ROOT, registry, members, [SVELTE_TARGET])
 }, 120_000)

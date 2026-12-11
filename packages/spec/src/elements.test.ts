@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { ELEMENTS_UNEMITTED, emitScreen, UnemittedFrameworkError } from './emit'
@@ -21,7 +21,7 @@ import type { ScreenSpec } from './schema'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 const inbox = JSON.parse(
   readFileSync(resolve(ROOT, 'design/screens/inbox.json'), 'utf8'),

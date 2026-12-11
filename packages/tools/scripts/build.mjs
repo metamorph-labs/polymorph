@@ -73,12 +73,11 @@ const modules = new Set(filesBelow(DIST, '.').map((path) => path.slice(2)))
 
 // 2. The registry.
 const jiti = createJiti(import.meta.url)
-const { buildRegistry, renderRegistry } = await jiti.import(
-  resolve(ROOT, 'packages/registry/src/build.ts'),
-)
+const { renderRegistry } = await jiti.import(resolve(ROOT, 'packages/registry/src/build.ts'))
+const { loadRegistry } = await jiti.import(resolve(ROOT, 'packages/registry/src/cache.ts'))
 const { namedFiles } = await jiti.import(resolve(ROOT, 'packages/registry/src/files.ts'))
 const { NATIVE_FILES } = await jiti.import(resolve(ROOT, 'packages/spec/src/emit-native.ts'))
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 mkdirSync(resolve(DIST, 'registry'), { recursive: true })
 writeFileSync(resolve(DIST, 'registry/registry.json'), renderRegistry(registry))
 

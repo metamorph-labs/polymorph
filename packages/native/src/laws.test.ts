@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { describe, expect, it } from 'vitest'
 
 import { FOUNDATION, isFoundation, nativeMembers, SOURCES } from './contracts'
@@ -38,7 +38,7 @@ import { UNDRAWN, type UndrawnProps } from './undrawn'
 const PENDING_COUNT = 2
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 const members = nativeMembers(registry)
 const tierOf = new Map(members.map((member) => [member.name, member.tier]))
 

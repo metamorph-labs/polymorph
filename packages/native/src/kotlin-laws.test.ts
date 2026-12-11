@@ -1,4 +1,4 @@
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -49,7 +49,7 @@ import { UNDRAWN, type UndrawnProps } from './undrawn'
 const KOTLIN_PENDING_COUNT = 2
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 const members = renderedMembers(registry, KOTLIN_PLATFORM)
 
 const files: KotlinFile[] = Object.entries(readKotlinSources(ROOT)).map(([path, source]) => ({

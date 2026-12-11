@@ -4,7 +4,7 @@ import { join, relative, resolve } from 'node:path'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { vueBinding } from '@polymorph/registry/frameworks'
 import { verifyCode } from '@polymorph/rules/verify'
 import {
@@ -50,7 +50,7 @@ const SRC = resolve(import.meta.dirname, 'src')
 /** The foundation's one generated component, `Icon.ts`, which ships beside the gateway it draws through. */
 const ICON = resolve(ROOT, 'packages/angular/src/icon/Icon.ts')
 
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 const MEMBERS: MemberShell[] = await describedMembers(registry)
 
 const parse = (path: string, text = readFileSync(path, 'utf8')) =>

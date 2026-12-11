@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 
 import {
   angularInterface,
@@ -317,7 +317,7 @@ describe('the Angular renderer writes a member whose React variants differ in th
       'Value | null',
     )
     expect(valueParameterType('CalendarDate', values)).toBe('CalendarDate')
-    const registry = buildRegistry(ROOT)
+    const registry = loadRegistry(ROOT)
     const files = await generateShells(ROOT, registry, undefined, [ANGULAR_TARGET])
     const source = [...files].find(([path]) => path.endsWith('/controls/DatePicker.ts'))?.[1] ?? ''
     expect(source).toContain(
@@ -533,7 +533,7 @@ describe('the Angular fixture renderer writes what an entry says', () => {
 
 describe('the Angular target', () => {
   it('declares every type once, in the component that owns it', { timeout: 120_000 }, async () => {
-    const registry = buildRegistry(ROOT)
+    const registry = loadRegistry(ROOT)
     const files = await generateShells(ROOT, registry, undefined, [ANGULAR_TARGET])
     const declarations = new Map<string, string[]>()
     for (const [path, source] of files) {

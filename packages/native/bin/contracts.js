@@ -40,7 +40,7 @@ if (args.some((arg) => arg !== '--check')) {
 }
 
 const jiti = createJiti(import.meta.url)
-const { buildRegistry } = await jiti.import(resolve(ROOT, 'packages/registry/src/build.ts'))
+const { loadRegistry } = await jiti.import(resolve(ROOT, 'packages/registry/src/cache.ts'))
 const { fixturesIn, generateContracts, GENERATED, viewsIn } = await jiti.import(
   resolve(ROOT, 'packages/native/src/contracts.ts'),
 )
@@ -59,7 +59,7 @@ const {
   writeGenerated,
 } = await jiti.import(resolve(ROOT, 'packages/native/src/disk.ts'))
 
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 const targets = [
   {
     dir: GENERATED,

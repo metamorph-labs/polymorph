@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
 import { compileScript, compileTemplate, parse } from '@vue/compiler-sfc'
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { EMITTED_MARKER, emitScreen } from './emit'
@@ -25,7 +25,7 @@ import { SPEC_ID, type ScreenSpec } from './schema'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 
 const SCREENS = ['inbox', 'new-ticket', 'settings', 'ticket']
 

@@ -5,7 +5,7 @@ import * as lucide from 'lucide'
 import prettier from 'prettier'
 
 import { ICON_ROLE_META, ICON_ROLES } from '@polymorph/engine'
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 
 import {
   descriptionPath,
@@ -288,7 +288,7 @@ export function targetNamed(name: string): ShellTarget {
 /** Every generated file of the targets, formatted, by repository path, in a fixed order. */
 export async function generateShells(
   root: string,
-  registry: Registry = buildRegistry(root),
+  registry: Registry = loadRegistry(root),
   given?: readonly MemberShell[],
   targets: readonly ShellTarget[] = TARGETS,
 ): Promise<Map<string, string>> {

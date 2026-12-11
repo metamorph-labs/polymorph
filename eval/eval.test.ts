@@ -13,7 +13,7 @@ import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 import { jsonSchema, validate } from '@polymorph/registry/shape'
 import { emitScreen } from '@polymorph/spec'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -198,7 +198,7 @@ const ALL_BRIEFS = readdirSync(resolve(ROOT, 'eval/briefs'))
 // The registry is built while the file is collected, as the other laws build it. The build
 // reads the whole vocabulary, which under the full suite's load takes longer than a test's
 // time limit.
-const REGISTRY = buildRegistry(ROOT)
+const REGISTRY = loadRegistry(ROOT)
 
 /* -------------------------------------------------------------------------- */
 /* The requirements, loaded as the harness loads them                         */

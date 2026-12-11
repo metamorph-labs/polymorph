@@ -5,7 +5,7 @@ import { compileScript, parse } from '@vue/compiler-sfc'
 import ts from 'typescript'
 import { describe, expect, it } from 'vitest'
 
-import { buildRegistry, frameworkFile, type Registry } from '@polymorph/registry'
+import { loadRegistry, frameworkFile, type Registry } from '@polymorph/registry'
 import { vueBinding } from '@polymorph/registry/frameworks'
 import { verifyCode } from '@polymorph/rules/verify'
 import {
@@ -46,7 +46,7 @@ const SRC = resolve(import.meta.dirname, 'src')
 /** The foundation's one generated component, `Icon.vue`, which ships beside the gateway it draws through. */
 const ICON = resolve(ROOT, 'packages/vue/src/icon/Icon.vue')
 
-const registry: Registry = buildRegistry(ROOT)
+const registry: Registry = loadRegistry(ROOT)
 const MEMBERS: MemberShell[] = await describedMembers(registry)
 
 const camel = (name: string) =>

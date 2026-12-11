@@ -1,7 +1,7 @@
 import prettier from 'prettier'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 
 import {
   cond,
@@ -488,7 +488,7 @@ describe('the Solid fixture renderer renders a part on its own', () => {
 
 describe('the Solid target', () => {
   it('declares every type once, in the component that owns it', async () => {
-    const generated = await generateShells(ROOT, buildRegistry(ROOT), undefined, [SOLID_TARGET])
+    const generated = await generateShells(ROOT, loadRegistry(ROOT), undefined, [SOLID_TARGET])
     const declarations = new Map<string, string[]>()
     for (const [path, text] of generated) {
       if (!path.endsWith('.tsx') || path.endsWith('.states.tsx')) continue

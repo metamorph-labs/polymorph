@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 import { describe, expect, it } from 'vitest'
 
 import { emitCommand } from './command'
@@ -46,7 +46,7 @@ describe('emit, as a command', () => {
 
 describe('a printed screen', () => {
   it('is the bytes the same command writes to a file in the directory it runs in', async () => {
-    const registry = buildRegistry(ROOT)
+    const registry = loadRegistry(ROOT)
     const beside = join(ROOT, 'packages/spec/.printed')
     mkdirSync(beside, { recursive: true })
     const spec = resolve(ROOT, 'design/screens/ticket.json')

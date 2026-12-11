@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { afterAll, describe, expect, it } from 'vitest'
 
 import { main, run } from './cli'
@@ -31,7 +31,7 @@ import { ELEMENTS_DIR, planInstall } from './plan'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const live: Registry = buildRegistry(ROOT)
+const live: Registry = loadRegistry(ROOT)
 const NO_BUILD = live.vendor.frameworks.elements.noBuild?.dir ?? ''
 
 /** The registry with every member native in elements, as it is once every member is an element. */

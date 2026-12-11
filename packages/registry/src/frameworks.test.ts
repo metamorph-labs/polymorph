@@ -11,7 +11,8 @@ import { describe, expect, it } from 'vitest'
 
 import { existsSync, readFileSync } from 'node:fs'
 
-import { buildRegistry, type Registry } from './build'
+import { type Registry } from './build'
+import { loadRegistry } from './cache'
 import { renderSystemCard } from './card'
 import {
   codeFrameworkOf,
@@ -53,7 +54,7 @@ const ui = openUiProgram(ROOT)
 const members = ui.components.map(({ name }) => name)
 const primitives = ['Bespoke', 'DensityScope', 'ThirdParty', 'ToneScope']
 const documents = readFrameworkDocuments(ROOT)
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 
 describe('the framework map covers the vocabulary', () => {
   it('reads the whole gallery and a file for each framework but React, so a pass is meaningful', () => {

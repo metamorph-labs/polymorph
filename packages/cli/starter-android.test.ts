@@ -12,7 +12,7 @@ import { homedir, tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { promisify } from 'node:util'
 
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { run } from './src/cli'
@@ -103,7 +103,7 @@ afterAll(() => {
 
 describe('the Android app init writes', () => {
   beforeAll(() => {
-    const registry = buildRegistry(ROOT)
+    const registry = loadRegistry(ROOT)
     const lines: string[] = []
     const { code } = run(
       { root: scratch, source: ROOT, registry, out: (line) => lines.push(line) },

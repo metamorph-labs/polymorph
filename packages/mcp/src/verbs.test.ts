@@ -6,7 +6,7 @@ import { dirname, resolve } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { main, VERBS, type Cli, type ToolCaller } from '@polymorph/cli'
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 import { afterAll, beforeAll, describe, expect, expectTypeOf, it } from 'vitest'
 
 // The run-time core by path: this package does not depend on it, and its card is held to it here.
@@ -134,7 +134,7 @@ const SPEC = {
 const UNLAWFUL_SPEC = { ...SPEC, name: 'Broken', root: { component: 'Modal', props: {} } }
 
 beforeAll(() => {
-  registry = buildRegistry(ROOT)
+  registry = loadRegistry(ROOT)
 }, 120_000)
 
 /* -------------------------------------------------------------------------- */

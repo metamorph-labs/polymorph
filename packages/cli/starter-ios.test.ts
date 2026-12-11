@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { promisify } from 'node:util'
 
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { run } from './src/cli'
@@ -75,7 +75,7 @@ describe('the iOS app init writes', () => {
   beforeAll(() => {
     rmSync(scratch, { recursive: true, force: true })
     mkdirSync(scratch, { recursive: true })
-    const registry = buildRegistry(ROOT)
+    const registry = loadRegistry(ROOT)
     version = registry.version
     const lines: string[] = []
     const { code } = run(

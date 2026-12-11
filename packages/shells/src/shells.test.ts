@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import ts from 'typescript'
 import { beforeAll, describe, expect, it } from 'vitest'
 
-import { buildRegistry, type Registry } from '@polymorph/registry'
+import { loadRegistry, type Registry } from '@polymorph/registry'
 
 import { rewrite } from './expr'
 import { generateShells, staleness, TARGETS, typeOwners } from './generate'
@@ -75,7 +75,7 @@ let members: MemberShell[]
 const GENERATION_TIMEOUT = 300_000
 
 beforeAll(async () => {
-  registry = buildRegistry(ROOT)
+  registry = loadRegistry(ROOT)
   members = await describedMembers(registry)
   generated = await generateShells(ROOT, registry, members)
 }, GENERATION_TIMEOUT)

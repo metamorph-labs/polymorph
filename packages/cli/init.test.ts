@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
-import { buildRegistry, renderSystemCard, type Registry } from '@polymorph/registry'
+import { loadRegistry, renderSystemCard, type Registry } from '@polymorph/registry'
 // Each package's own lock over its `dist`. The packages' `packaging.test.ts`
 // and `scratch.test.ts` build the same trees. See the note on `beforeAll`.
 import { buildEngine, lockEngineDist } from '../engine/dist-lock'
@@ -58,7 +58,7 @@ let starterOutput: string
  * `packages/engine/dist-lock.ts` has the details.
  */
 beforeAll(async () => {
-  registry = buildRegistry(ROOT)
+  registry = loadRegistry(ROOT)
   parent = mkdtempSync(resolve(tmpdir(), 'polymorph-init-'))
   app = resolve(parent, 'first-app')
   output = execFileSync(process.execPath, [BIN, 'init', 'first-app', '--no-install'], {

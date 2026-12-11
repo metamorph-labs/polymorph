@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 import { describe, expect, it } from 'vitest'
 
 import { GENERATED } from './contracts'
@@ -25,7 +25,7 @@ import { branches, isKeyword, parseType } from './typescript-type'
  */
 
 const ROOT = resolve(import.meta.dirname, '../../..')
-const registry = buildRegistry(ROOT)
+const registry = loadRegistry(ROOT)
 const read = (path: string) => readFileSync(resolve(ROOT, path), 'utf8')
 const swift = read(`${GENERATED}/Contracts.swift`)
 const kotlin = read(`${KOTLIN_GENERATED}/Contracts.kt`)

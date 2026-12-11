@@ -1,7 +1,7 @@
 import { resolve } from 'node:path'
 
 import { gallerySlug } from '@polymorph/engine'
-import { buildRegistry } from '@polymorph/registry'
+import { loadRegistry } from '@polymorph/registry'
 import { memberSlug } from '@polymorph/registry/exceptions'
 import { describe, expect, it } from 'vitest'
 
@@ -17,7 +17,7 @@ describe('memberSlug matches gallerySlug', () => {
   // A full ts-morph registry build takes about 1s alone, but exceeds the 5s default when the whole
   // suite's workers saturate the machine. The timeout covers contention, not the work itself.
   it('agrees for every member in the registry', { timeout: 60_000 }, () => {
-    const registry = buildRegistry(resolve(import.meta.dirname, '../../..'))
+    const registry = loadRegistry(resolve(import.meta.dirname, '../../..'))
     expect(registry.components.length).toBeGreaterThan(80)
     for (const component of registry.components) {
       expect(memberSlug(component.name), component.name).toBe(gallerySlug(component.name))
