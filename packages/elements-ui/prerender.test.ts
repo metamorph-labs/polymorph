@@ -8,7 +8,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { LAW_SERVER } from '@polymorph/conformance/server-render'
 
 import { reachThroughPlugin } from './reach-through'
-import type { PrerenderEntry, PrerenderOptions } from './src/prerender'
+import type { PrerenderEntry, PrerenderOptions } from './src/prerender/types'
 
 /**
  * The prerenderer (`src/prerender/`, which `polymorph prerender` runs) over
