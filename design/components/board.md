@@ -249,17 +249,23 @@ down.
 ## On iOS and Android
 
 The columns, the cards, `value` and `onChange` are the same, so a board moved on a phone draws
-the same on the web. On a phone, and in a compact window, the columns are stacked sections of one
-list, each under its title as a section header, on both platforms: that is how each platform
-draws grouped rows a person reorders (iOS Reminders' sections, an Android list with headers), and
-it is the web's narrow form. In a regular window (iOS) or an expanded one (Android), a
-`horizontal` board draws its columns side by side, scrolling sideways.
+the same on the web. On a phone, and in a compact window, the columns are stacked, each under its
+title, on both platforms: that is how each platform draws grouped rows a person reorders (iOS
+Reminders' sections, an Android list with headers), and it is the web's narrow form. In a regular
+window (iOS) or an expanded one (Android), a `horizontal` board draws its columns side by side,
+scrolling sideways.
 
-- **iOS.** A `List` with a `Section` per column. A card reorders within its column by its
-  `ForEach`'s `onMove` and the system's reorder control, and moves to another column by
-  `draggable` and `dropDestination` with its id as a `Transferable`; side by side, each column is
-  a drop destination. VoiceOver offers Move up, Move down and Move to {column} as the card's
-  custom actions.
+- **iOS.** A `List` for each column, always in edit mode, as SortableList's is, under the
+  column's header; stacked, and side by side in a horizontal `ScrollView` in a regular window and
+  a board at least `36rem` wide. A card reorders within its column by its `ForEach`'s `onMove` and
+  the system's reorder control. A long press lifts it in the system's drag, by `draggable` with its
+  id as a `Transferable` of the board's own type, and another column's `ForEach` takes it between
+  its cards by `onInsert`, which moves the cards aside; the column's header, the room around its
+  list and its empty line take it at the column's end, by `dropDestination`. Each column is a list
+  of its own because one `List` with a `Section` per column does not move a row from one section
+  to another, and a `ForEach`'s `dropDestination` takes no drop beside `onMove`. The card's
+  context menu and VoiceOver's custom actions offer Move up, Move down and Move to {column}. Each
+  column's title is a heading at `headingLevel` for VoiceOver.
 - **Android.** One `LazyColumn` whose columns are sections of a fixed header row and their cards,
   and side by side a `LazyRow` of columns. The handle drags its card with the pointer input
   SortableList's rendering uses, across the headers and the columns: `dragAndDropSource` and
@@ -269,7 +275,7 @@ it is the web's narrow form. In a regular window (iOS) or an expanded one (Andro
 
 On both, a screen reader moves a card with its actions, each of which says `moved`, so no card is
 lifted, dropped or put back, and the handle's name and the instructions have no phone form;
-`headingLevel` has none either, because a section header is a header without a level.
+on Android `headingLevel` has none either, because a section header is a header without a level.
 
 A card that opens is a row whose tap opens it, as a List item's is on each platform: the tap
 calls the card's `onSelect`, and with an `href` it routes as Breadcrumbs' crumbs do, through the

@@ -21,7 +21,7 @@ extension PMCatalogue {
     PMCatalogueEntry(name: "Banner", status: .native),
     PMCatalogueEntry(name: "BarChart", status: .native, rendersAs: "Swift Charts"),
     PMCatalogueEntry(name: "Bespoke", status: .native),
-    PMCatalogueEntry(name: "Board", status: .native, rendersAs: "a List with a Section for each column on a compact width and the columns side by side in a horizontal ScrollView on a regular one; a card reorders in its column by its ForEach's onMove and moves to another column by draggable and dropDestination with its id as a Transferable, and VoiceOver offers Move up, Move down and Move to each column as the card's actions"),
+    PMCatalogueEntry(name: "Board", status: .native, rendersAs: "a List in edit mode for each column, stacked on a compact width and in a board narrower than 36rem, and side by side in a horizontal ScrollView otherwise; a card reorders in its column by its ForEach's onMove and moves to another column by draggable with its id as a Transferable and that column's onInsert, and its context menu and VoiceOver offer Move up, Move down and Move to each column"),
     PMCatalogueEntry(name: "Breadcrumbs", status: .native),
     PMCatalogueEntry(name: "Button", status: .native),
     PMCatalogueEntry(name: "Calendar", status: .native),

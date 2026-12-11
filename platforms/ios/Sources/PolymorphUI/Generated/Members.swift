@@ -606,6 +606,33 @@ extension PMBespoke {
   }
 }
 
+extension PMBoard {
+  /// Board from its props, as arguments: the fields of `PMBoardProps`.
+  public init(
+    label: String,
+    columns: [PMBoardColumn],
+    value: [String: [String]]? = nil,
+    onChange: (@MainActor ([String: [String]], PMBoardMove) -> Void)? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil,
+    orientation: PMBoardOrientation? = nil,
+    headingLevel: PMBoardHeadingLevel? = nil,
+    disabled: Bool? = nil,
+    messages: PMBoardMessages? = nil
+  ) {
+    self.init(props: PMBoardProps(
+      label: label,
+      columns: columns,
+      value: value,
+      onChange: onChange,
+      onNavigate: onNavigate,
+      orientation: orientation,
+      headingLevel: headingLevel,
+      disabled: disabled,
+      messages: messages
+    ))
+  }
+}
+
 extension PMBreadcrumbs {
   /// Breadcrumbs from its props, as arguments: the fields of `PMBreadcrumbsProps`.
   public init(
