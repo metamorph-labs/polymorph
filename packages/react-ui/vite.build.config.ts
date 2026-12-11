@@ -84,8 +84,11 @@ function stylesheetImports(): Plugin {
       for (const chunk of Object.values(bundle)) {
         if (chunk.type !== 'chunk') continue
         const css = chunk.viteMetadata?.importedCss
-        // An entry point's only stylesheet is the base layer, which the recipes bring.
-        if (!css || css.size === 0 || chunk.isEntry) continue
+        // An entry point's only stylesheet is the base layer, which the recipes bring. A recipe
+        // another composes from is emitted as a chunk of its own, which marks it an entry too,
+        // and it imports its stylesheet as every recipe does.
+        const entry = chunk.isEntry && chunk.facadeModuleId?.endsWith('.module.css') !== true
+        if (!css || css.size === 0 || entry) continue
 
         const imports = ['base.css', ...css]
           .map((file) => `import '${STYLESHEET}/${file}';`)

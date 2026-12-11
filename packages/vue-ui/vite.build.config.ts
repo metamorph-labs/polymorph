@@ -100,7 +100,10 @@ export default defineConfig({
       enforce: 'post',
       generateBundle(_, bundle) {
         for (const chunk of Object.values(bundle)) {
+          // A recipe another composes from is emitted as a chunk of its own, which marks it an
+          // entry too, so the vocabulary's entry is told apart by its module.
           if (chunk.type !== 'chunk' || !chunk.isEntry) continue
+          if (chunk.facadeModuleId?.endsWith('.module.css') === true) continue
           chunk.code = `import '@polymorph/vue/style.css';\n${chunk.code}`
         }
       },

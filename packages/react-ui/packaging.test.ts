@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -122,6 +122,22 @@ describe('a member brings its own styles', () => {
     expect(read('dist/controls/button.css')).not.toMatch(/\._focusRing_/)
     expect(read('dist/conventions/focus.css')).toMatch(/\._focusRing_/)
     expect(statedTwice(files(dist('dist')).filter((path) => path.endsWith('.css')))).toEqual([])
+  })
+
+  it('imports each recipe’s own stylesheet from its module', () => {
+    // A member may import a convention directly, with no recipe that composes from it on the
+    // page, so a convention's module brings its own rules as every recipe's does.
+    const without = files(dist('dist'))
+      .filter((path) => path.endsWith('.module.js'))
+      .map((path) => relative(dist('dist'), path))
+      .filter((path) => existsSync(dist(`dist/${path.replace(/\.module\.js$/, '.css')}`)))
+      .filter(
+        (path) =>
+          !read(`dist/${path}`).includes(
+            `import '#stylesheet/${path.replace(/\.module\.js$/, '.css')}'`,
+          ),
+      )
+    expect(without).toEqual([])
   })
 
   it('names no built stylesheet `.module.css`', () => {
