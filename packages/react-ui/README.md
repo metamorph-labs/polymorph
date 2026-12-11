@@ -190,7 +190,7 @@ A **law** is a test that enforces a design claim. The ones that run over the voc
 | Identity | [`src/laws.test.tsx`](src/laws.test.tsx) | Every member's fixture renders its `data-member` attribute, which the theme engine's per-member exceptions use as an address. |
 | Required selectors | [`src/selectors.test.ts`](src/selectors.test.ts) | States a prop cannot reach (hover, focus, substrate-set attributes) are styled in the member's stylesheet or what it composes. |
 | Gallery registry | [`src/galleries.test.tsx`](src/galleries.test.tsx) | The exact list of members and the route slug each one answers on. |
-| Wiring | [`src/wiring.test.ts`](src/wiring.test.ts) | Every states file on disk appears in all four hand-maintained lists (exports, `GALLERIES`, the gallery registry, the stylesheet map). |
+| Wiring | [`src/wiring.test.ts`](src/wiring.test.ts) | Every states file on disk appears in each hand-maintained list (exports, `GALLERIES`, the gallery registry). |
 | Reduced motion | [`src/conventions/reduced-motion.test.ts`](src/conventions/reduced-motion.test.ts) | Every CSS animation that moves an element has a `prefers-reduced-motion` projection. |
 | Localization | [`src/localization.test.tsx`](src/localization.test.tsx) | A host's own words, passed as props, reach every name a member would otherwise default in English. |
 | Behaviour conformance | [`src/conformance.test.tsx`](src/conformance.test.tsx) | Every statement in every spec's contract fence holds against the React member, in a real browser, from the states-fixture entry it names. A deliberate divergence is in [`src/conformance/ledger.ts`](src/conformance/ledger.ts) ([`docs/conformance.md`](../../docs/conformance.md)). |

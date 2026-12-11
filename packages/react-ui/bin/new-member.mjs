@@ -6,10 +6,12 @@ import { fileURLToPath } from 'node:url'
 /**
  * `pnpm new:member <Name> [--tier structure]` — a member, wired.
  *
- * A member is six files *and four hand-maintained lists in other files*. Miss
- * one and the member is invisible to the machinery — the completeness law never
- * renders it, the axe pass never audits it, the `requiredSelectors` law never
- * reads its stylesheet — and every gate stays green.
+ * A member is six files *and three hand-maintained lists in other files*: the
+ * exports of `index.ts`, `GALLERIES` in `galleries.ts`, and the two arrays of
+ * `galleries.test.tsx`. Miss one and the member is invisible to the machinery —
+ * the completeness law never renders it, the axe pass never audits it — and
+ * every gate stays green. The `requiredSelectors` law finds the member's recipe
+ * by its route slug, so it needs no entry.
  *
  * The recipe is written to `packages/recipes/src/<tier>/`, at the path the
  * member has under `packages/react-ui/src/`, and the component imports it as
@@ -375,7 +377,7 @@ export default describeMember({
 `
 }
 
-// --- editing the four lists -----------------------------------------------
+// --- editing the lists ----------------------------------------------------
 
 /** The line offset a line-oriented insert lands on: the start of `at`'s line. */
 function lineStart(source, at) {
@@ -398,7 +400,7 @@ function initializerAt(source, declaration) {
  * The offset of the closer that matches the first `open` at or after `from`.
  *
  * Counted on the source as written — the stripped copy would have the wrong
- * offsets — which is safe for the four literals edited here: their comments hold
+ * offsets — which is safe for the literals edited here: their comments hold
  * prose, not brackets. `wiring.test.ts` is the check that an insert landed where
  * it was meant to.
  */
@@ -599,7 +601,7 @@ function raisedCount(source, count) {
 }
 
 /**
- * The edits: the four lists, the platform files, the framework maps, and the
+ * The edits: the three lists, the platform files, the framework maps, and the
  * phone platforms' pending lists with their pinned counts. Each is idempotent
  * by construction: it looks for what it would write and does nothing if it is
  * already there, so a re-run after a half-landed one fills in only the gaps.
@@ -669,52 +671,6 @@ function wiringEdits({ name, slug, tier, local, root }) {
           if (new RegExp(`^\\s*'${entry}',$`, 'm').test(next.slice(at))) continue
           next = appendToLiteral(next, at, `      '${entry}',`)
           if (next === null) return null
-        }
-        return next
-      },
-    },
-    {
-      file: 'packages/react-ui/src/selectors.test.ts',
-      what: 'the ?raw import, the SOURCES entry and the STYLESHEET entry',
-      apply(source) {
-        const sheet = `${slug}.module.css`
-        const binding = `${local.replace(/States$/, '')}Css`
-        let next = source
-
-        const importLine = `import ${binding} from '@polymorph/recipes/${tier}/${sheet}?raw'`
-        if (!next.includes(importLine)) {
-          const tierImports = statementsOf(
-            next,
-            new RegExp(`import (\\w+) from '@polymorph/recipes/${tier}/[^']+\\?raw'`, 'g'),
-          )
-          const anyImport = statementsOf(next, /import (\w+) from '[^']+\?raw'/g)
-          // Grouped by tier and otherwise in the order they were added: this
-          // lands at the end of its tier's run rather than sorted into it.
-          const run = tierImports.length > 0 ? tierImports : anyImport
-          const last = run[run.length - 1]
-          if (last === undefined) return null
-          next = `${next.slice(0, last.end)}\n${importLine}${next.slice(last.end)}`
-        }
-
-        if (!next.includes(`'${sheet}':`)) {
-          next = appendToLiteral(
-            next,
-            initializerAt(next, 'const SOURCES'),
-            `  '${sheet}': ${binding},`,
-            '{',
-            '}',
-          )
-          if (next === null) return null
-        }
-
-        if (!new RegExp(`^\\s*${name}: '`, 'm').test(next)) {
-          next = appendToLiteral(
-            next,
-            initializerAt(next, 'const STYLESHEET'),
-            `  ${name}: '${sheet}',`,
-            '{',
-            '}',
-          )
         }
         return next
       },
@@ -859,6 +815,81 @@ for (const edit of plan) {
 
 // --- what it could not decide ---------------------------------------------
 
+/**
+ * `file:line` of the first line of `file` that `pattern` matches, read from the tree, so the
+ * checklist below points at the line to change; the file alone when it has no such line.
+ */
+function lineOf(file, pattern) {
+  const path = resolve(ROOT, file)
+  if (!existsSync(path)) return file
+  const index = readFileSync(path, 'utf8')
+    .split('\n')
+    .findIndex((line) => pattern.test(line))
+  return index === -1 ? file : `${file}:${index + 1}`
+}
+
+/** The number a `toBe(<n>)` on the matching line pins, or `n` when it is not found. */
+function pinnedOn(file, pattern) {
+  const path = resolve(ROOT, file)
+  if (!existsSync(path)) return 'n'
+  const line = readFileSync(path, 'utf8')
+    .split('\n')
+    .find((each) => pattern.test(each))
+  return /toBe\((\d+)\)/.exec(line ?? '')?.[1] ?? 'n'
+}
+
+const PALETTE_LAW = 'apps/workbench/src/composer/palette.test.ts'
+const INSERTABLE_LINE = /expect\(INSERTABLE\.length\)\.toBe\(/
+const CODE_WIRED_LINE = /expect\(CODE_WIRED\.length\)\.toBe\(/
+
+/**
+ * The entries this cannot write, because each depends on what the member turns out to be, in
+ * the order a contributor meets them. Each names the file and line to change and the law that
+ * fails without it.
+ */
+const CHECKLIST = [
+  [
+    `design/aliases.json, under "members": "<another name>": ["${name}"], the words a`,
+    '  person might search for it by (packages/registry/src/search.test.ts).',
+  ],
+  [
+    `${lineOf('packages/native/src/mapping.ts', /^export const SHAPES\b/)}  SHAPES: an entry for each`,
+    '  named object type a prop takes, or the contracts write it as an opaque type and',
+    '  OPAQUE_COUNT fails (packages/native/src/contracts.test.ts).',
+  ],
+  [
+    `${lineOf('packages/registry/src/vocabulary.ts', /^export const FLATTENED_PARTS\b/)}  FLATTENED_PARTS:`,
+    "  a compound member's parts that SwiftUI and Compose render as parts. Until a part is",
+    '  listed there or its description declares its props, `pnpm shells` stops with "has',
+    '  no props, and the registry lists none".',
+  ],
+  [
+    `${lineOf('packages/spec/src/emit-angular.ts', /^export const ANGULAR_HOST_PARTS\b/)}  ANGULAR_HOST_PARTS:`,
+    '  a part whose Angular root is an element its parent requires (an `li`, a `tr`), or',
+    '  the screen emitter writes it as a custom element (packages/spec/src/angular.test.ts).',
+  ],
+  [
+    `${lineOf('packages/conformance/src/parts.ts', /^export const PARTS\b/)}  PARTS: where each part a`,
+    '  `contract` statement names is found; HANDLERS, further down, the handler an',
+    '  `activates` or `nothing` statement watches (packages/react-ui/src/conformance.test.tsx).',
+  ],
+  [
+    `${lineOf(PALETTE_LAW, INSERTABLE_LINE)}  INSERTABLE.length, now ${pinnedOn(PALETTE_LAW, INSERTABLE_LINE)}: one more once the`,
+    `  registry builds, if ${name} composes with the mouse; otherwise CODE_WIRED.length`,
+    `  on the next line, now ${pinnedOn(PALETTE_LAW, CODE_WIRED_LINE)}. The comment above both says which`,
+    `  members are which and why; add ${name} to it.`,
+  ],
+  [
+    '`git add` the new files before the logic suite: packages/rules/src/client-directive.test.ts',
+    "  lists files with `git ls-files`, so it reads no untracked file's 'use client'.",
+  ],
+  [
+    'The card: after `pnpm registry`, packages/registry/src/card.test.ts holds the system',
+    '  card under CARD_CEILING_CHARS (packages/registry/src/card-budget.ts); its message',
+    '  names what to trade before raising it.',
+  ],
+]
+
 const say = (line = '') => console.log(line)
 const mark = options.dryRun ? 'would write' : 'wrote'
 
@@ -900,6 +931,12 @@ say('      delete it if no framework ships the member.')
 say('    · the native renderings. A member native or adapted on iOS or Android stays')
 say('      in that pending list until its SwiftUI or Compose file lands (docs/native.md).')
 say()
+say('  Entries this does not write, each with the law that fails without it:')
+for (const [first, ...rest] of CHECKLIST) {
+  say(`    · ${first}`)
+  for (const line of rest) say(`    ${line}`)
+}
+say()
 say('  Once the phone entries are decided, in this order:')
 say('    1. each framework entry: "absent", with a reason, so the registry builds; the')
 say('       registry refuses a native member whose shell is not generated')
@@ -912,7 +949,8 @@ say()
 say('  What will judge it:')
 say('    pnpm typecheck')
 say('    pnpm exec vitest run packages/react-ui  completeness + axe over every fixture')
-say('                                            entry, the requiredSelectors check, and')
+say('                                            entry, the requiredSelectors check, which')
+say('                                            finds the recipe by the route slug, and')
 say('                                            the wiring law, which names a missing slot')
 say('    pnpm exec vitest run packages/registry  the platform and framework maps: an entry')
 say('                                            in every file, no DECIDE placeholder, and')

@@ -686,9 +686,9 @@ spec must say what it is *not* and which member to use instead. The general proc
    its recipe (`packages/recipes/src/charts/<slug>.module.css`), its *states fixture*
    (`<slug>.states.tsx`, which the completeness law renders), its test, its spec at
    `design/components/<slug>.md` and its framework-neutral description
-   (`packages/shells/src/members/<slug>.ts`). It makes the four wiring edits
-   (`packages/react-ui/src/index.ts`, `galleries.ts`, `galleries.test.tsx`,
-   `selectors.test.ts`), and `wiring.test.ts` fails if any of them is missing. It also writes a
+   (`packages/shells/src/members/<slug>.ts`). It makes the wiring edits
+   (`packages/react-ui/src/index.ts`, `galleries.ts`, `galleries.test.tsx`), and
+   `wiring.test.ts` fails if any of them is missing. It also writes a
    placeholder entry into each platform map and framework map, which the platform and framework
    laws refuse until the member's status there is decided.
 2. **Write the spec first.** The API table is checked against the component's props by the

@@ -5,39 +5,42 @@ import { gallerySlug } from '@polymorph/react'
 /**
  * The wiring law: every member on the filesystem appears in every list.
  *
- * A member's React side is five files plus entries in four hand-maintained
- * lists in other files, and without this law a missing entry fails nothing. A states file with
- * no entry in `galleries.ts` is a fixture the completeness law and the axe pass
- * never run. A member with no line in `galleries.test.tsx` is never counted by
- * the registry law. With no line in `selectors.test.ts`, the
- * `requiredSelectors` contract is never read. The component ships, the laws
- * pass, and none of them checks it. This file catches that.
+ * A member's React side is five files plus entries in three hand-maintained
+ * places in other files (`galleries.ts`, the two arrays of `galleries.test.tsx`,
+ * and the exports of `index.ts`), and without this law a missing entry fails
+ * nothing. A states file with no entry in `galleries.ts` is a fixture the
+ * completeness law and the axe pass never run. A member with no line in
+ * `galleries.test.tsx` is never counted by the registry law. The component
+ * ships, the laws pass, and none of them checks it. This file catches that.
  *
  * The filesystem is the source of truth: every `*.states.tsx` under `src/` is a
- * member, whether or not anything imports it. Each of the four lists is then
- * checked for that member, and a miss names the member and the list it is
- * missing from, because "something is wrong with the wiring" is not
- * actionable.
+ * member, whether or not anything imports it. Each list is then checked for
+ * that member, and a miss names the member and the list it is missing from,
+ * because "something is wrong with the wiring" is not actionable.
  *
- * **Sources are read as text, on purpose.** Two of the four lists are array
+ * The stylesheet a member ships is not a list: `selectors.test.ts` finds it by
+ * the member's route slug among the recipes, and fails on a member it finds no
+ * sheet for.
+ *
+ * **Sources are read as text, on purpose.** Two of the lists are array
  * literals inside `it()` callbacks in `galleries.test.tsx`. Nothing exports
  * them, and importing a test file from a test file would register its suites
  * here again. So this reads the shipped source through Vite's `?raw`, as
  * `selectors.test.ts` reads stylesheets and `reduced-motion.test.ts` reads
  * media queries; that is the repo's pattern for a law that checks source rather
  * than behaviour. The cost is that the parsing below is regex over source, so
- * it depends on the shape of those files (an `@wiring` anchor, an object
- * literal named `SOURCES`). Each of those dependencies fails loudly (a missing
+ * it depends on the shape of those files (an `@wiring` anchor, an array
+ * named `GALLERIES`). Each of those dependencies fails loudly (a missing
  * anchor is its own failure), and the first test asserts that the parse found a
  * whole vocabulary, so a law that read nothing cannot pass.
  *
  * Deliberately not checked here: that a spec exists and still describes the
  * props (the spec-staleness law, `packages/rules/src/spec-api.ts`), and that
- * the mapped stylesheet styles what the fixture promises (`selectors.test.ts`).
+ * the member's stylesheet styles what the fixture promises (`selectors.test.ts`).
  * This law answers one question for every member at once: is the member
  * visible to the tooling?
  *
- * `pnpm new:member` writes all four entries. A generator fixes hand-maintained
+ * `pnpm new:member` writes every entry. A generator fixes hand-maintained
  * lists, and this law makes the generator's omissions fail loudly.
  *
  * A member also needs an entry in each platform file (`design/platforms/*.json`)
@@ -85,15 +88,6 @@ const GALLERIES_TEST = one(
     eager: true,
   }),
   'galleries.test.tsx',
-)
-
-const SELECTORS_TEST = one(
-  import.meta.glob<string>('./selectors.test.ts', {
-    query: '?raw',
-    import: 'default',
-    eager: true,
-  }),
-  'selectors.test.ts',
 )
 
 const INDEX_TS = one(
@@ -168,12 +162,7 @@ function initializer(source: string, name: string): string {
   return match === null ? '' : bare.slice(match.index + match[0].length)
 }
 
-/** The body of a top-level `const <name> = { … }` object literal. */
-function objectBody(source: string, name: string): string {
-  return bracketed(initializer(source, name), 0, '{', '}')
-}
-
-// --- the four lists, as sets ----------------------------------------------
+// --- the lists, as sets ---------------------------------------------------
 
 /** Everything the law reads, gathered so the checks below can be pure functions. */
 export interface WiringCorpus {
@@ -181,7 +170,6 @@ export interface WiringCorpus {
   states: Record<string, string>
   galleries: string
   galleriesTest: string
-  selectorsTest: string
   index: string
 }
 
@@ -225,26 +213,6 @@ function galleryEntries(source: string): Set<string> {
   )
 }
 
-/** `selectors.test.ts` — component → the stylesheet basename it is mapped to. */
-function stylesheetMap(source: string): Map<string, string> {
-  const map = new Map<string, string>()
-  for (const [, component, sheet] of objectBody(source, 'STYLESHEET').matchAll(
-    /(\w+)\s*:\s*'([^']+)'/g,
-  )) {
-    map.set(component as string, sheet as string)
-  }
-  return map
-}
-
-/** `selectors.test.ts` — the stylesheet basenames registered as readable source. */
-function sourceKeys(source: string): Set<string> {
-  const keys = new Set<string>()
-  for (const [, sheet] of objectBody(source, 'SOURCES').matchAll(/'([^']+)'\s*:/g)) {
-    keys.add(sheet as string)
-  }
-  return keys
-}
-
 /** `index.ts` — every name the entry point exports, values and types alike. */
 function exportedNames(source: string): Set<string> {
   const names = new Set<string>()
@@ -285,11 +253,7 @@ function localImports(source: string): Set<string> {
 
 /** Which list a finding is about, so each `it` below can report only its own. */
 export type WiringList =
-  | 'galleries.ts'
-  | 'galleries.test.tsx COMPONENTS'
-  | 'galleries.test.tsx SLUGS'
-  | 'selectors.test.ts'
-  | 'index.ts'
+  'galleries.ts' | 'galleries.test.tsx COMPONENTS' | 'galleries.test.tsx SLUGS' | 'index.ts'
 
 export interface WiringFinding {
   list: WiringList
@@ -312,8 +276,6 @@ export function auditWiring(corpus: WiringCorpus): WiringFinding[] {
   )
   const components = new Set(anchoredList(corpus.galleriesTest, 'components'))
   const slugs = new Set(anchoredList(corpus.galleriesTest, 'slugs'))
-  const stylesheets = stylesheetMap(corpus.selectorsTest)
-  const sources = sourceKeys(corpus.selectorsTest)
   const exported = exportedNames(corpus.index)
 
   for (const { component, file } of membersOnDisk(corpus)) {
@@ -328,7 +290,7 @@ export function auditWiring(corpus: WiringCorpus): WiringFinding[] {
           : `${has} no entry in galleries.ts — a member the completeness law cannot see`,
       )
       // No downstream list is expected to include a member the registry lacks,
-      // so reporting the other four would repeat this finding.
+      // so reporting the others would repeat this finding.
       continue
     }
 
@@ -344,19 +306,6 @@ export function auditWiring(corpus: WiringCorpus): WiringFinding[] {
       say(
         'galleries.test.tsx SLUGS',
         `${has} no entry in galleries.test.tsx's SLUGS — expected '${slug}', the route its fixture answers on`,
-      )
-    }
-
-    const sheet = stylesheets.get(component)
-    if (sheet === undefined) {
-      say(
-        'selectors.test.ts',
-        `${has} no entry in selectors.test.ts's STYLESHEET — the \`requiredSelectors\` law reads that map to find the stylesheet a member ships, and skips what it cannot find`,
-      )
-    } else if (!sources.has(sheet)) {
-      say(
-        'selectors.test.ts',
-        `${component} is mapped to ${sheet}, which has no entry in selectors.test.ts's SOURCES — the map points at a stylesheet the law cannot read`,
       )
     }
 
@@ -388,7 +337,6 @@ const REPO: WiringCorpus = {
   states: STATES_FILES,
   galleries: GALLERIES_TS,
   galleriesTest: GALLERIES_TEST,
-  selectorsTest: SELECTORS_TEST,
   index: INDEX_TS,
 }
 
@@ -403,7 +351,6 @@ describe('the wiring law found its subject', () => {
     expect(membersOnDisk(REPO).length).toBeGreaterThan(50)
     expect(anchoredList(GALLERIES_TEST, 'components').length).toBeGreaterThan(50)
     expect(anchoredList(GALLERIES_TEST, 'slugs').length).toBeGreaterThan(50)
-    expect(stylesheetMap(SELECTORS_TEST).size).toBeGreaterThan(50)
     expect(exportedNames(INDEX_TS).size).toBeGreaterThan(50)
   })
 
@@ -427,10 +374,6 @@ describe('every member on disk is in every list that has to see it', () => {
     expect(about('galleries.test.tsx SLUGS')).toEqual([])
   })
 
-  it('is mapped to a readable stylesheet in selectors.test.ts', () => {
-    expect(about('selectors.test.ts')).toEqual([])
-  })
-
   it('is exported from index.ts, component and props type both', () => {
     expect(about('index.ts')).toEqual([])
   })
@@ -443,7 +386,7 @@ describe('the wiring law detects faults', () => {
    * protects. So the checker runs on a corpus with one instead, as
    * `laws.test.tsx` does for the completeness check.
    *
-   * The corpus below is the smallest input shaped like the four lists: one
+   * The corpus below is the smallest input shaped like the lists: one
    * member wired everywhere, and one wired nowhere.
    */
   const ORPHANED: WiringCorpus = {
@@ -462,10 +405,6 @@ describe('the wiring law detects faults', () => {
       "expect(x).toEqual(['Timeline'])",
       '// @wiring slugs',
       "expect(slugs).toEqual(['timeline'])",
-    ].join('\n'),
-    selectorsTest: [
-      "const SOURCES = { 'timeline.module.css': timelineCss }",
-      "const STYLESHEET = { Timeline: 'timeline.module.css' }",
     ].join('\n'),
     index:
       "export { Timeline } from './structure/Timeline'\nexport type { TimelineProps } from './structure/Timeline'",
@@ -490,7 +429,6 @@ describe('the wiring law detects faults', () => {
     expect(auditWiring(halfWired).map((finding) => finding.message)).toEqual([
       "Sparkline has states (structure/sparkline.states.tsx) but no entry in galleries.test.tsx's COMPONENTS — the exact-order list that pins what the vocabulary delivers",
       "Sparkline has states (structure/sparkline.states.tsx) but no entry in galleries.test.tsx's SLUGS — expected 'sparkline', the route its fixture answers on",
-      "Sparkline has states (structure/sparkline.states.tsx) but no entry in selectors.test.ts's STYLESHEET — the `requiredSelectors` law reads that map to find the stylesheet a member ships, and skips what it cannot find",
       'Sparkline has states (structure/sparkline.states.tsx) but no export in index.ts — a member no consumer can import, and no vendored copy contains',
       'Sparkline has states (structure/sparkline.states.tsx) but no `SparklineProps` export in index.ts — the spec-staleness law reads the prop type from the entry point, and reports a member it cannot resolve rather than checking it',
     ])
@@ -508,20 +446,6 @@ describe('the wiring law detects faults', () => {
 
     expect(auditWiring(imported).map((finding) => finding.message)).toEqual([
       'Sparkline has states (structure/sparkline.states.tsx) but its import is never placed in the GALLERIES array — the gallery, the completeness law and the axe pass all read that array',
-    ])
-  })
-
-  it('catches a stylesheet mapped to a source nothing reads', () => {
-    const unreadable: WiringCorpus = {
-      ...ORPHANED,
-      states: {
-        'structure/timeline.states.tsx': ORPHANED.states['structure/timeline.states.tsx'] as string,
-      },
-      selectorsTest: "const SOURCES = {}\nconst STYLESHEET = { Timeline: 'timeline.module.css' }",
-    }
-
-    expect(auditWiring(unreadable).map((finding) => finding.message)).toEqual([
-      "Timeline is mapped to timeline.module.css, which has no entry in selectors.test.ts's SOURCES — the map points at a stylesheet the law cannot read",
     ])
   })
 

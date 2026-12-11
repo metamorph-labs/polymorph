@@ -16,7 +16,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 /**
  * Runs `pnpm new:member` for real.
  *
- * The generator's job is to edit four hand-maintained lists, the three
+ * The generator's job is to edit three hand-maintained lists, the three
  * platform files, the five framework maps and the two phone platforms' pending
  * lists with the counts their laws pin, so this test runs it and reads what it
  * wrote. It runs against a **temp copy**: a new directory with those real
@@ -81,11 +81,30 @@ const WIRING = [
   'packages/react-ui/src/index.ts',
   'packages/react-ui/src/galleries.ts',
   'packages/react-ui/src/galleries.test.tsx',
-  'packages/react-ui/src/selectors.test.ts',
   ...PLATFORM_FILES,
   ...FRAMEWORK_FILES,
   ...PENDING_LISTS.flatMap(({ file, law }) => [file, law]),
 ]
+
+/**
+ * The last entry of each list the generator appends to, read from the repository before it
+ * runs: the local name in `GALLERIES`, and the last name in each `@wiring` array of
+ * `galleries.test.tsx`.
+ */
+const LAST = (() => {
+  const galleries = readFileSync(resolve(REPO, 'packages/react-ui/src/galleries.ts'), 'utf8')
+  const test = readFileSync(resolve(REPO, 'packages/react-ui/src/galleries.test.tsx'), 'utf8')
+  const lastIn = (anchor: string): string => {
+    const from = test.indexOf(`@wiring ${anchor}`)
+    const list = test.slice(from, test.indexOf('\n    ]', from))
+    return [...list.matchAll(/^ {6}'([^']+)',$/gm)].at(-1)?.[1] ?? ''
+  }
+  return {
+    local: /\n {2}(\w+),\n\]/.exec(galleries)?.[1] ?? '',
+    component: lastIn('components'),
+    slug: lastIn('slugs'),
+  }
+})()
 
 /** The names a pending list holds, read from its literal. */
 function pendingNames(source: string, constant: string): string[] {
@@ -171,7 +190,7 @@ describe('a name that is not a member', () => {
   })
 
   it('writes nothing at all on a dry run, and says so', () => {
-    // Compares before with after rather than searching for the name. The four
+    // Compares before with after rather than searching for the name. The
     // files are copies of the real ones, so "does not contain Sketchpad" would
     // test the repository rather than the dry run.
     const before = WIRING.map(read)
@@ -185,9 +204,13 @@ describe('a name that is not a member', () => {
   })
 })
 
+/** The first real run, whose output the checklist tests read. */
+let first: Run = { status: -1, stdout: '', stderr: '' }
+
 describe('the six files', () => {
   beforeAll(() => {
-    expect(generate('Sketchpad', '--tier', 'structure').status).toBe(0)
+    first = generate('Sketchpad', '--tier', 'structure')
+    expect(first.status).toBe(0)
   })
 
   it('all exist, named the way the rest of the tier is named', () => {
@@ -245,7 +268,7 @@ describe('the six files', () => {
   })
 })
 
-describe('the four lists', () => {
+describe('the three lists', () => {
   it('exports the pair from index.ts, in the tier and in order', () => {
     const index = read('packages/react-ui/src/index.ts')
     expect(index).toContain("export { Sketchpad } from './structure/Sketchpad'")
@@ -261,23 +284,19 @@ describe('the four lists', () => {
       "import { states as sketchpad } from './structure/sketchpad.states'",
     )
     // The array's order is a reading order, so a generated member goes last,
-    // in the same position in both arrays that pin it.
-    expect(galleries).toMatch(/conversationPage,\n {2}sketchpad,\n]/)
+    // in the same position in both arrays that pin it. The entry before it is
+    // read from the repository, so a member placed last there changes nothing here.
+    expect(galleries).toContain(`  ${LAST.local},\n  sketchpad,\n]`)
   })
 
   it('names it in both of the arrays galleries.test.tsx pins', () => {
     const test = read('packages/react-ui/src/galleries.test.tsx')
-    expect(test).toMatch(/'ConversationPage',\n {6}'Sketchpad',\n {4}\]/)
-    expect(test).toMatch(/'conversation-page',\n {6}'sketchpad',\n {4}\]/)
+    expect(test).toContain(`      '${LAST.component}',\n      'Sketchpad',\n    ]`)
+    expect(test).toContain(`      '${LAST.slug}',\n      'sketchpad',\n    ]`)
   })
 
-  it('registers the stylesheet in selectors.test.ts, both halves of the lookup', () => {
-    const selectors = read('packages/react-ui/src/selectors.test.ts')
-    expect(selectors).toContain(
-      "import sketchpadCss from '@polymorph/recipes/structure/sketchpad.module.css?raw'",
-    )
-    expect(selectors).toContain("'sketchpad.module.css': sketchpadCss,")
-    expect(selectors).toContain("Sketchpad: 'sketchpad.module.css',")
+  it('writes no entry for the stylesheet, which the selectors law finds by the route slug', () => {
+    expect(first.stdout).not.toContain('selectors.test.ts')
   })
 
   it('leaves the lists it did not add to untouched', () => {
@@ -286,6 +305,51 @@ describe('the four lists', () => {
     const galleries = read('packages/react-ui/src/galleries.ts')
     expect(galleries).toContain('  timeline,\n')
     expect(galleries.split('\n').filter((line) => line.includes('sketchpad'))).toHaveLength(2)
+  })
+})
+
+describe('the entries it cannot write', () => {
+  it('prints each, with the file it goes in and the law that fails without it', () => {
+    for (const expected of [
+      'design/aliases.json',
+      '"<another name>": ["Sketchpad"]',
+      'packages/registry/src/search.test.ts',
+      'SHAPES',
+      'OPAQUE_COUNT',
+      'FLATTENED_PARTS',
+      'ANGULAR_HOST_PARTS',
+      'packages/spec/src/angular.test.ts',
+      'PARTS',
+      'HANDLERS',
+      'apps/workbench/src/composer/palette.test.ts',
+      'CODE_WIRED.length',
+      'git ls-files',
+      'CARD_CEILING_CHARS',
+    ]) {
+      expect(first.stdout, expected).toContain(expected)
+    }
+  })
+
+  it('names the line to change, read from the repository', () => {
+    // A dry run against the repository itself writes nothing, as the test above shows for a copy.
+    const real = generateIn(REPO, 'Sketchpad', '--dry-run')
+    expect(real.status).toBe(0)
+    const lineIn = (file: string, pattern: RegExp): string => {
+      const lines = readFileSync(resolve(REPO, file), 'utf8').split('\n')
+      return `${file}:${lines.findIndex((line) => pattern.test(line)) + 1}`
+    }
+    expect(real.stdout).toContain(
+      lineIn('packages/native/src/mapping.ts', /^export const SHAPES\b/),
+    )
+    expect(real.stdout).toContain(
+      lineIn('packages/conformance/src/parts.ts', /^export const PARTS\b/),
+    )
+    const palette = readFileSync(
+      resolve(REPO, 'apps/workbench/src/composer/palette.test.ts'),
+      'utf8',
+    )
+    const insertable = /expect\(INSERTABLE\.length\)\.toBe\((\d+)\)/.exec(palette)?.[1]
+    expect(real.stdout).toContain(`INSERTABLE.length, now ${insertable ?? ''}`)
   })
 })
 

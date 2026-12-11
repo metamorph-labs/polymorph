@@ -235,7 +235,7 @@ project its path falls under in the table above, unless its row names another ga
 | A member in a form | `packages/react-ui/src/form.test.tsx` | a member that holds a value and keeps a person's change after its form is reset, or that is not disabled, holds a tab stop or offers an agent an action inside a disabled fieldset (`formLaw`, `packages/conformance/src/form.ts`) |
 | The galleries | `packages/react-ui/src/galleries.test.tsx` | a fixture missing, misnamed, or routed twice |
 | Required selectors | `packages/react-ui/src/selectors.test.ts` | a state no prop can reach that the member's stylesheet never styles |
-| Wiring | `packages/react-ui/src/wiring.test.ts` | a member missing from any of the four hand-written lists, named with the list |
+| Wiring | `packages/react-ui/src/wiring.test.ts` | a member missing from any of the hand-written lists, named with the list |
 | The CSS contract | `packages/react-ui/src/theme-css.test.ts` | custom properties that do not resolve, cascade or re-scope as the emitter intends |
 | The base layer | `packages/react-ui/src/base-layer.test.tsx` | a base layer or theme sheet that outweighs an application's own rule for the page, a bare element or `color-scheme`; a base layer that outweighs a layer the page names after it, or does not outweigh one the page names before it; a member's heading, paragraph or list that takes an application's margin for the bare element |
 | The exception ladder | `packages/react-ui/src/exceptions/exceptions.test.tsx` | a scope that does not re-scope, or a Bespoke zone that styles its contents |

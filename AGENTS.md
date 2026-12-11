@@ -206,14 +206,18 @@ GitHub Actions is off, so a release is uploaded by hand (CONTRIBUTING.md). Brows
   fixture apps (`scripts/size/`), and a page with no build from `dist/cdn/`, file by file. Over budget means something heavy reached a consumer's bundle:
   find it with `pnpm size --why` before raising a ceiling, and raise one only with its reason in
   the same commit.
-- **Wiring lists.** A new member must appear in four hand-written lists, in the three platform
+- **Wiring lists.** A new member must appear in the hand-written lists of `packages/react-ui/src`
+  (`index.ts`, `galleries.ts`, both arrays of `galleries.test.tsx`), in the three platform
   files (`design/platforms/{web,ios,android}.json`), in every framework map
   (`design/frameworks/{vue,svelte,solid,angular,elements}.json`) and, while it has no SwiftUI or Compose
   rendering, in the two pending lists (`packages/native/src/pending.ts`, `kotlin-pending.ts`) with the
   counts their laws pin. It also needs a description in `packages/shells/src/members/`.
   `pnpm new:member` writes all of them, with a `DECIDE` placeholder in each phone file and each
-  framework map that the laws refuse until the author decides from the spec.
-  `packages/react-ui/src/wiring.test.ts` reds when one of the four lists is missing the member;
+  framework map that the laws refuse until the author decides from the spec, and it prints the
+  entries it cannot write (an alias in `design/aliases.json`, `SHAPES`, the conformance `PARTS`,
+  the palette counts and others), each with its file, line and law.
+  `packages/react-ui/src/wiring.test.ts` reds when one of the `packages/react-ui/src` lists is
+  missing the member;
   the platform law (`packages/registry/src/platforms.test.ts`), the framework law
   (`packages/registry/src/frameworks.test.ts`), each generated vocabulary's map law and the
   native conformance laws red on the rest.
