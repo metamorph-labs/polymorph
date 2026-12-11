@@ -626,11 +626,14 @@ export function validateSpec(
       })
     }
     if (known !== null) {
+      // A native screen writes a grid member's variant and tone as literals,
+      // and `checkCell` refuses either bound, so its type is not read again.
+      const cell =
+        isNativePlatform(platform) && known.part === undefined && known.component?.grid != null
       for (const [name, value] of Object.entries(props)) {
         const declared = known.types.get(name)
-        if (declared !== undefined) {
-          checkBinding(element.component, name, declared, value, `${path}.props.${name}`, scope)
-        }
+        if (declared === undefined || (cell && (name === 'variant' || name === 'tone'))) continue
+        checkBinding(element.component, name, declared, value, `${path}.props.${name}`, scope)
       }
       const children = element.children ?? []
       const declared = known.types.get('children')
@@ -2666,9 +2669,18 @@ function suggestProp(
   }
   // A style is no misspelt prop. The red rules say what to write instead.
   if (STYLE_PROPS.has(name)) return { text: '', props: [] }
+  // No member takes a margin, and no prop is near one: the space is the parent's.
+  if (MARGIN.test(name)) return { text: MARGIN_ANSWER, props: [] }
   const near = nearestNames(name, props, 'props', 2)
   return { text: didYouMean(near), props: near }
 }
+
+/** A margin as another system names it: `margin`, `marginTop`, `m`, `mx`, `mt`. */
+const MARGIN = /^(?:margin(?:[A-Z-]\w*)?|m[xytblrse]?)$/
+
+const MARGIN_ANSWER =
+  ' — a member sets no space around itself: the space between members is the `gap` of the ' +
+  '`Stack`, `Inline` or `Grid` that holds them'
 
 /** `aria-label` → `ariaLabel`: a hyphenated prop as Swift and Kotlin name it. */
 const camelOf = (name: string): string =>

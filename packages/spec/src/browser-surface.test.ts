@@ -66,6 +66,8 @@ function walk(entry: string, seen = new Set<string>(), trail: string[] = []): st
       faults.push(`${[...trail, entry].join(' → ')} imports \`${specifier}\``)
       continue
     }
+    // A JSON module is data, which a bundler inlines, and imports nothing.
+    if (specifier.startsWith('.') && specifier.endsWith('.json')) continue
     if (specifier.startsWith('.')) {
       const target = resolve(dirname(file), specifier)
       const candidate = target.endsWith('.ts') || target.endsWith('.tsx') ? target : `${target}.ts`

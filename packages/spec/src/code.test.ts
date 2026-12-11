@@ -152,6 +152,19 @@ export class Probe {
     ).toEqual([...SEVEN.slice(0, 6), 'registry/prop `Button` has no prop `onOpenChange`'])
   })
 
+  it('answers a margin with the parent’s gap, as no member takes one', () => {
+    const source = `import { Button, Stack } from '@polymorph/react-ui'
+export const Probe = ({ go }: { go: () => void }) => (
+  <Stack gap={2}>
+    <Button label="Go" onClick={go} marginTop={4} />
+  </Stack>
+)
+`
+    expect(words(said(source))).toEqual([
+      'registry/prop `Button` has no prop `marginTop` — a member sets no space around itself: the space between members is the `gap` of the `Stack`, `Inline` or `Grid` that holds them',
+    ])
+  })
+
   it('reports a required prop left out, and content where a member takes none', () => {
     const source = `import { Button, Separator } from '@polymorph/react-ui'
 export const Probe = ({ go }: { go: () => void }) => (
