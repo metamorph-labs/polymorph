@@ -92,7 +92,7 @@ export function HomePage() {
         <Hero
           align="center"
           title="Build exceptional UI, effortlessly"
-          lede="Polymorph gives your agents the UI infrastructure to build web and mobile apps with speed, consistency, and design-system compliance. It encodes your design system, interaction patterns, and accessibility standards—and enforces them on every screen."
+          lede="Polymorph gives your agents the UI infrastructure to build web and mobile apps with speed, consistency, and design-system compliance. It encodes your design system, interaction patterns, and accessibility standards—and enforces them on every screen written in React, Vue, Svelte, Solid, Angular, SwiftUI or Compose."
           actions={
             <Link variant="button" buttonVariant="solid" size="lg" href="/start">
               Get started
@@ -176,8 +176,8 @@ export function HomePage() {
           <Tabs.Content value="operate">
             <Stack gap={6}>
               <Text tone="secondary">
-                Every component tells an agent what it is, what state it’s in and what it can do.
-                Agents use your app through tools instead of guessing from screenshots, and the
+                Your components tell an agent what they are, what state they’re in and what they can
+                do. Agents use your app through tools instead of guessing from screenshots, and the
                 browser can reach the same tools through WebMCP.
               </Text>
               <AgentAccessible />

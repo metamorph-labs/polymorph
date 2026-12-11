@@ -1,4 +1,34 @@
-# @polymorph/react-ui
+# @metamorph-labs/polymorph-react-ui
+
+Polymorph's components for React. Each one has closed props and takes its look only from the theme,
+so a screen is composed and never styled. The package is compiled JavaScript with type declarations,
+and each component brings its own stylesheet. Needs React 19.
+
+```sh
+npm install @polymorph/engine@npm:@metamorph-labs/polymorph-engine \
+  @polymorph/react@npm:@metamorph-labs/polymorph-react \
+  @polymorph/react-ui@npm:@metamorph-labs/polymorph-react-ui
+npm install --save-dev @polymorph/rules@npm:@metamorph-labs/polymorph-rules
+```
+
+Each package is installed under its short `@polymorph/` name with an npm alias, so imports read as
+they do in the docs. A theme compiled by the engine's Vite plugin also needs the font packages its
+system names, which the install page lists.
+
+```tsx
+import { Button } from '@polymorph/react-ui'
+
+export function SaveButton({ onSave }: { onSave: () => void }) {
+  return <Button variant="solid" tone="accent" label="Save" onClick={onSave} />
+}
+```
+
+[polymorph.dev](https://polymorph.dev) shows what Polymorph is, and its [install
+page](https://polymorph.dev/install) gives the steps for each framework, for a new app or one you
+have. [docs/consuming.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/consuming.md)
+is the reference for using the packages from another repository.
+
+## What it is
 
 The React rendering of the **vocabulary**: the closed set of components that polymorph
 applications are built from. One component is a **member**. Every member has closed props (no
@@ -17,14 +47,6 @@ same vocabulary in `@polymorph/vue-ui`, `@polymorph/svelte-ui`, `@polymorph/soli
 Compose render it in `platforms/ios` and `platforms/android`
 ([`docs/native.md`](../../docs/native.md)).
 
-In this repository the package is **source**: TypeScript, styled by the CSS Modules in
-[`@polymorph/recipes`](../recipes/README.md) and compiled by the app's bundler. The published
-package (`@metamorph-labs/polymorph-react-ui`, installed as `@polymorph/react-ui`) is a **build**
-of it: `pnpm --filter @polymorph/react-ui build` (`vite.build.config.ts`) compiles each member's
-recipe into the member's directory and writes one JavaScript module per source module, plus type
-declarations, into `dist/`. A recipe's module imports the base layer and its own extracted CSS
-through the package's `imports` map, which hands a bundler the stylesheet and Node an empty
-module. `publishConfig.exports` points there.
 Another repository uses it one of two ways ([`docs/consuming.md`](../../docs/consuming.md)):
 
 - **Install** — depend on `@polymorph/react-ui` and import from its entry points. The React
@@ -40,37 +62,6 @@ import, which a vendoring application installs rather than copies. It re-exports
 ([`@polymorph/engine`](../engine/README.md): the theme engine, the motion engine and the shared
 conventions) and adds the parts that exist only in React: the icon gateway, the motion presence
 components and the hooks. A member imports `@polymorph/react` and nothing deeper.
-
-## The tiers
-
-Members are grouped into **tiers**, one directory each.
-
-| Tier | Directory | What lives there |
-| --- | --- | --- |
-| `structure` | [`src/structure/`](src/structure) | display and content — `Card`, `Table`, `DataTable`, `Heading`, `Text`, `Stat`, `Hero` |
-| `controls` | [`src/controls/`](src/controls) | inputs and actions — `Button`, `Input`, `Select`, `Combobox`, `DatePicker`, `FormField` |
-| `overlays` | [`src/overlays/`](src/overlays) | things that float or interrupt — `Dialog`, `Drawer`, `Menu`, `Popover`, `Tooltip`, `Tabs`, `Toast` |
-| `layout` | [`src/layout/`](src/layout) | spacing and arrangement — `Stack`, `Inline`, `Grid`, `SplitPane` |
-| `charts` | [`src/charts/`](src/charts) | data visualisation — `BarChart`, `LineChart`, `DonutChart`, `Sparkline` ([`docs/charts.md`](../../docs/charts.md)) |
-| `ai` | [`src/ai/`](src/ai) | conversation with a model — `ChatThread`, `ChatMessage`, `PromptInput`, `ToolCall`, `StreamingText`, `Citation` ([`docs/conversation.md`](../../docs/conversation.md)) |
-| `archetypes` | [`src/archetypes/`](src/archetypes) | whole-page anatomies — `AppShell`, `ListPage`, `DetailPage`, `FormPage`, `SettingsPage`, `Dashboard`, `AuthPage`, `MasterDetailPage`, `SearchPage`, `ConversationPage` |
-
-`Icon` is a member too: its component lives in `@polymorph/react` and is re-exported here, and its
-states fixture is in [`src/conventions/`](src/conventions). `Toast` has no component of its
-own; it is `<Toaster />` plus the `toast()` function.
-
-Two more directories hold what the members share:
-
-- [`src/conventions/`](src/conventions) — `PageTransitions`, `FixtureBox` and Icon's states
-  fixture. The base layer (`base.css`: the reset that binds the page to the theme), the
-  focus ring, state and press feedback and the accessibility helpers that recipes `composes:`
-  from are recipes, in [`packages/recipes/src/`](../recipes/src).
-- [`src/exceptions/`](src/exceptions) — the exception ladder's components: `Bespoke` (a
-  declared zone where the red rules are suspended) and the contextual scopes `DensityScope`
-  and `ToneScope` ([`docs/rules.md`](../../docs/rules.md)).
-
-The generated catalogue lists every member with its props, states and tokens: run
-`pnpm registry` and read `registry/system-card.md`.
 
 ## Entry points
 
@@ -119,7 +110,60 @@ not part of the contract.
 Behaviour comes from those libraries. Everything a user perceives (markup, styling, motion and
 the props) is polymorph's own.
 
-## Anatomy of a member
+## Read more
+
+- [`docs/concepts.md`](../../docs/concepts.md) — the decision system, tiers, and the member contract
+- [`docs/consuming.md`](../../docs/consuming.md) — linking or vendoring from another repository
+- [`docs/rules.md`](../../docs/rules.md) — the red rules and the exception ladder
+- [`design/components/README.md`](../../design/components/README.md) — conventions every member's spec shares
+
+## Working in this repository
+
+What follows is for work in the [polymorph repository](https://github.com/metamorph-labs/polymorph):
+how the package is built and checked there. Its paths are the repository's, and the published
+package holds only the build.
+
+In this repository the package is **source**: TypeScript, styled by the CSS Modules in
+[`@polymorph/recipes`](../recipes/README.md) and compiled by the app's bundler. The published
+package (`@metamorph-labs/polymorph-react-ui`, installed as `@polymorph/react-ui`) is a **build**
+of it: `pnpm --filter @polymorph/react-ui build` (`vite.build.config.ts`) compiles each member's
+recipe into the member's directory and writes one JavaScript module per source module, plus type
+declarations, into `dist/`. A recipe's module imports the base layer and its own extracted CSS
+through the package's `imports` map, which hands a bundler the stylesheet and Node an empty
+module. `publishConfig.exports` points there.
+
+### The tiers
+
+Members are grouped into **tiers**, one directory each.
+
+| Tier | Directory | What lives there |
+| --- | --- | --- |
+| `structure` | [`src/structure/`](src/structure) | display and content — `Card`, `Table`, `DataTable`, `Heading`, `Text`, `Stat`, `Hero` |
+| `controls` | [`src/controls/`](src/controls) | inputs and actions — `Button`, `Input`, `Select`, `Combobox`, `DatePicker`, `FormField` |
+| `overlays` | [`src/overlays/`](src/overlays) | things that float or interrupt — `Dialog`, `Drawer`, `Menu`, `Popover`, `Tooltip`, `Tabs`, `Toast` |
+| `layout` | [`src/layout/`](src/layout) | spacing and arrangement — `Stack`, `Inline`, `Grid`, `SplitPane` |
+| `charts` | [`src/charts/`](src/charts) | data visualisation — `BarChart`, `LineChart`, `DonutChart`, `Sparkline` ([`docs/charts.md`](../../docs/charts.md)) |
+| `ai` | [`src/ai/`](src/ai) | conversation with a model — `ChatThread`, `ChatMessage`, `PromptInput`, `ToolCall`, `StreamingText`, `Citation` ([`docs/conversation.md`](../../docs/conversation.md)) |
+| `archetypes` | [`src/archetypes/`](src/archetypes) | whole-page anatomies — `AppShell`, `ListPage`, `DetailPage`, `FormPage`, `SettingsPage`, `Dashboard`, `AuthPage`, `MasterDetailPage`, `SearchPage`, `ConversationPage` |
+
+`Icon` is a member too: its component lives in `@polymorph/react` and is re-exported here, and its
+states fixture is in [`src/conventions/`](src/conventions). `Toast` has no component of its
+own; it is `<Toaster />` plus the `toast()` function.
+
+Two more directories hold what the members share:
+
+- [`src/conventions/`](src/conventions) — `PageTransitions`, `FixtureBox` and Icon's states
+  fixture. The base layer (`base.css`: the reset that binds the page to the theme), the
+  focus ring, state and press feedback and the accessibility helpers that recipes `composes:`
+  from are recipes, in [`packages/recipes/src/`](../recipes/src).
+- [`src/exceptions/`](src/exceptions) — the exception ladder's components: `Bespoke` (a
+  declared zone where the red rules are suspended) and the contextual scopes `DensityScope`
+  and `ToneScope` ([`docs/rules.md`](../../docs/rules.md)).
+
+The generated catalogue lists every member with its props, states and tokens: run
+`pnpm registry` and read `registry/system-card.md`.
+
+### Anatomy of a member
 
 A member is a handful of files with the same stem. `Timeline` is a small, complete example:
 
@@ -135,7 +179,7 @@ A member is a handful of files with the same stem. `Timeline` is a small, comple
 A few members share a recipe (`Stack`, `Inline` and `Grid` use `layout.module.css`) or add no
 CSS of their own (`ConfirmDialog` is a `Dialog`).
 
-## Laws over this package
+### Laws over this package
 
 A **law** is a test that enforces a design claim. The ones that run over the vocabulary:
 
@@ -162,7 +206,7 @@ to tokens, keep motion inside the engine, and keep every import resolvable after
 source is vendored; see [`docs/rules.md`](../../docs/rules.md). How all of this runs is in
 [`docs/verification.md`](../../docs/verification.md).
 
-## Testing
+### Testing
 
 Tests under `src/` run in real Chromium through Vitest's browser mode (the `ui` project);
 the ones at the package root (`consumption.test.ts`, `new-member.test.ts`, `packaging.test.ts`,
@@ -178,7 +222,7 @@ pnpm exec vitest run packages/react-ui/consumption.test.ts packages/react-ui/new
 
 Browser tests install a theme with `installTestTheme` from `@polymorph/engine/testing`.
 
-## Adding a member
+### Adding a member
 
 First check that no existing member already does the job, because a closed vocabulary exists
 to prevent duplicate members. Then run
@@ -189,10 +233,3 @@ lists the wiring law reads, gives it a `DECIDE` placeholder in each phone platfo
 framework map, and adds it to the iOS and Android pending lists with their pinned counts raised.
 The full process (what to read first, what to decide, which checks apply) is in
 [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
-
-## Read more
-
-- [`docs/concepts.md`](../../docs/concepts.md) — the decision system, tiers, and the member contract
-- [`docs/consuming.md`](../../docs/consuming.md) — linking or vendoring from another repository
-- [`docs/rules.md`](../../docs/rules.md) — the red rules and the exception ladder
-- [`design/components/README.md`](../../design/components/README.md) — conventions every member's spec shares

@@ -1,4 +1,27 @@
-# @polymorph/recipes
+# @metamorph-labs/polymorph-recipes
+
+Every Polymorph component's styling as a CSS Module written only in the theme's tokens, with no
+framework in it, and the base layer. Each framework's components depend on it and already contain
+its recipes compiled, so an app installs it only to import a recipe itself, for a component it
+writes for another framework.
+
+```sh
+npm install @polymorph/recipes@npm:@metamorph-labs/polymorph-recipes
+```
+
+Each package is installed under its short `@polymorph/` name with an npm alias, so imports read as
+they do in the docs.
+
+```ts
+import styles from '@polymorph/recipes/controls/button.module.css'
+```
+
+[polymorph.dev](https://polymorph.dev) shows what Polymorph is, and its [install
+page](https://polymorph.dev/install) gives the steps for each framework, for a new app or one you
+have. [docs/consuming.md](https://github.com/metamorph-labs/polymorph/blob/main/docs/consuming.md)
+is the reference for using the packages from another repository.
+
+## What it is
 
 The **recipes**: every member's styling as a CSS Module written only in `--pm-*` tokens, and the
 base layer. A recipe contains no framework code. Every web vocabulary imports these files: React's

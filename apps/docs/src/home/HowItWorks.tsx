@@ -40,8 +40,9 @@ export function HowItWorks() {
           <Heading level={3}>Enforces the design system</Heading>
           <Text tone="secondary">
             A machine enforces this design system, so it isn’t a guide people try to follow. Code
-            that invents a component or hand-picks a colour fails as it’s written, and finished
-            screens are checked in a real browser.
+            that invents a component or hand-picks a colour fails the lint rules, in React, Vue,
+            Svelte, Solid, Angular, SwiftUI and Compose. Your agent can draw a screen in a real
+            browser and get its layout faults back.
           </Text>
         </Stack>
       </Card>
