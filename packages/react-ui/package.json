@@ -1,6 +1,6 @@
 {
   "name": "@polymorph/react-ui",
-  "version": "1.0.25",
+  "version": "1.0.26",
   "description": "The Polymorph design system's components for React, the vocabulary: every member compiled to JavaScript with its type declarations and its token-only recipe compiled to a stylesheet beside it.",
   "homepage": "https://polymorph.dev",
   "keywords": [

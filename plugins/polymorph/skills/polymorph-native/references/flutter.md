@@ -18,7 +18,7 @@ dependencies:
     git:
       url: https://github.com/metamorph-labs/polymorph.git
       path: platforms/dart
-      ref: v1.0.25
+      ref: v1.0.26
 ```
 
 An app that holds a checkout of polymorph, or a git submodule of it, depends on it by path

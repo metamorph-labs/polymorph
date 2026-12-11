@@ -4,8 +4,8 @@ A chart is a member of the `charts` tier. The app passes it data and literal set
 theme decides every colour, font and motion.
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 search --tier charts --framework <framework>
-npx -y @metamorph-labs/polymorph@1.0.25 component LineChart --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.26 search --tier charts --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.26 component LineChart --framework <framework>
 ```
 
 The examples are React. Vue, Svelte, Solid and Angular members take the same props and the same
@@ -138,7 +138,7 @@ rows beside the spec, an object whose keys are the spec's data inputs, such as
 `populated-desktop.png`. Sampled inputs draw the empty state.
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 render src/screens/tickets.json --system plain --data src/screens/tickets.data.json
+npx -y @metamorph-labs/polymorph@1.0.26 render src/screens/tickets.json --system plain --data src/screens/tickets.data.json
 ```
 
 In a page with no build, data is a JSON attribute, the callback is the event `poly-select`, and
@@ -237,5 +237,5 @@ The card's Platforms section lists each platform's absent members with their sub
 or Compose screen.
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 card --platform ios --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.26 card --platform ios --framework <framework>
 ```

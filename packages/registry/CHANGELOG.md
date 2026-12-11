@@ -1,5 +1,14 @@
 # @polymorph/registry
 
+## 1.0.26
+
+### Patch Changes
+
+- Updated dependencies [bb6dfc9]
+- Updated dependencies [9ef4704]
+  - @polymorph/rules@1.0.26
+  - @polymorph/theme@1.0.26
+
 ## 1.0.25
 
 ### Patch Changes

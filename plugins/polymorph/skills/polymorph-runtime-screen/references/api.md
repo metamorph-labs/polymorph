@@ -162,10 +162,10 @@ It resolves to `drawScreen`, `parsePartial`, `checkAnswer`, `checkScreen`, `runt
 Print the run-time card, or save an answer's document to a file to look at it:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 card --runtime --framework react --members Stack,Card,Text,Button --addresses refused
-npx -y @metamorph-labs/polymorph@1.0.25 render answer.json --system plain --data data.json
-npx -y @metamorph-labs/polymorph@1.0.25 validate answer.json --framework react
-npx -y @metamorph-labs/polymorph@1.0.25 component FormField --framework react
+npx -y @metamorph-labs/polymorph@1.0.26 card --runtime --framework react --members Stack,Card,Text,Button --addresses refused
+npx -y @metamorph-labs/polymorph@1.0.26 render answer.json --system plain --data data.json
+npx -y @metamorph-labs/polymorph@1.0.26 validate answer.json --framework react
+npx -y @metamorph-labs/polymorph@1.0.26 component FormField --framework react
 ```
 
 - `card --runtime` prints the card `runtimeCard` builds for the same `--framework` (`react` or

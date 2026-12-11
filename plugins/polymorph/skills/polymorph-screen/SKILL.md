@@ -12,7 +12,7 @@ size, font and motion. A screen composes members, sets their props and binds con
 You reach the tools from a shell. Every command in this skill starts with the same words:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 card --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.26 card --framework <framework>
 ```
 
 If the session also has an MCP server named `polymorph`, its tools do the same jobs:
@@ -47,7 +47,7 @@ screen as a spec (step 4). Otherwise write it in the framework's own code (step 
 ## 2. Read the card
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 card --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.26 card --framework <framework>
 ```
 
 The card lists every member with its props, the values of a short union beside its prop (such
@@ -64,8 +64,8 @@ components from another interface library.
 ## 3. Choose the members
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 search date picker --framework <framework>
-npx -y @metamorph-labs/polymorph@1.0.25 component DatePicker --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.26 search date picker --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.26 component DatePicker --framework <framework>
 ```
 
 `search` takes plain words and finds members by name, purpose, prop or variant. With no words it
@@ -105,8 +105,8 @@ The format is in [references/screen-spec.md](references/screen-spec.md). Check t
 compile it into a component:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 validate src/screens/inbox.json --framework <framework>
-npx -y @metamorph-labs/polymorph@1.0.25 emit src/screens/inbox.json <out> --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.26 validate src/screens/inbox.json --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.26 emit src/screens/inbox.json <out> --framework <framework>
 ```
 
 `validate` lists each fault at its path, such as `$.root.children[1]`, with the nearest lawful
@@ -129,7 +129,7 @@ a worked screen, and [references/app.md](references/app.md) what the app wires a
 check the file:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 validate src/pages/Settings.tsx --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.26 validate src/pages/Settings.tsx --framework <framework>
 ```
 
 `validate` runs the red rules and also checks each member the file writes against the registry:
@@ -140,7 +140,7 @@ several files. For a whole directory, use `check`, which reads each file in its 
 with the red rules:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 check src
+npx -y @metamorph-labs/polymorph@1.0.26 check src
 ```
 
 The red rules do not read an HTML page. In an `elements` project, check a page by reading it
@@ -164,7 +164,7 @@ lawful answers:
 Apply every rewrite that has one answer, then work through what is left:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 fix src/pages/Settings.tsx --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.26 fix src/pages/Settings.tsx --framework <framework>
 ```
 
 With `--dry-run`, `fix` prints the fixed code and writes nothing. Never add an `eslint-disable`
@@ -173,9 +173,9 @@ comment for a polymorph rule. Run `validate` again until it exits 0.
 ## 7. Look at the screen
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 render src/screens/inbox.json
-npx -y @metamorph-labs/polymorph@1.0.25 render src/screens/inbox.json --data src/screens/inbox.data.json
-npx -y @metamorph-labs/polymorph@1.0.25 render src/screens/inbox.json --system plain --mode dark
+npx -y @metamorph-labs/polymorph@1.0.26 render src/screens/inbox.json
+npx -y @metamorph-labs/polymorph@1.0.26 render src/screens/inbox.json --data src/screens/inbox.data.json
+npx -y @metamorph-labs/polymorph@1.0.26 render src/screens/inbox.json --system plain --mode dark
 ```
 
 `render` draws a spec in a browser at a phone width (375 by 812) and a desktop width (1440 by
@@ -221,7 +221,7 @@ For a screen written in code, start the app's dev server and draw the page it se
 address and path the server prints:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 render --url http://localhost:5173/settings
+npx -y @metamorph-labs/polymorph@1.0.26 render --url http://localhost:5173/settings
 ```
 
 It draws the page at both widths, light and dark, measures it as it measures a spec and writes
@@ -231,7 +231,7 @@ drawn. Read the pictures and the faults, and fix them as above.
 ## 8. Run the checks
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 check src
+npx -y @metamorph-labs/polymorph@1.0.26 check src
 ```
 
 `check` runs the red rules over the directory whatever the project's lint config holds, and exits 1

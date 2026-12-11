@@ -1,5 +1,15 @@
 # @polymorph/tools
 
+## 1.0.26
+
+### Patch Changes
+
+- bb6dfc9: Each package's README says that the rules keep code to the decisions the product's theme holds, and
+  names the declared way to make a one-off: the exception ladder, from a variant to a `<Bespoke>` zone.
+- 383366e: The README, and this package's own, have a section for a team, or an agent, weighing whether to depend on Polymorph: how young
+  it is, which checks hold its quality and how to run them, what it stands on, what an app keeps if
+  the project stops, and whom it suits.
+
 ## 1.0.25
 
 ### Patch Changes

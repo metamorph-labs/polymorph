@@ -1,5 +1,13 @@
 # @polymorph/conformance
 
+## 1.0.26
+
+### Patch Changes
+
+- Updated dependencies [9ef4704]
+  - @polymorph/engine@1.0.26
+  - @polymorph/registry@1.0.26
+
 ## 1.0.25
 
 ### Patch Changes

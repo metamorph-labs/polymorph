@@ -54,7 +54,7 @@ and the actions it allows now. It never gives:
 The JSON answer of `component` gives one member's contract with its types:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.25 component Select --framework <framework> --json
+npx -y @metamorph-labs/polymorph@1.0.26 component Select --framework <framework> --json
 ```
 
 Under `component.agent`, each action gives its `argument` (`boolean`, `number`, `text`,

@@ -1,6 +1,6 @@
 {
   "name": "@polymorph/elements-ui",
-  "version": "1.0.25",
+  "version": "1.0.26",
   "description": "The Polymorph design system's components as custom elements, the vocabulary: every member a poly-* element in the light DOM that renders the generated Solid member, for plain HTML and server-rendered pages, with the files a page with no build loads.",
   "homepage": "https://polymorph.dev",
   "keywords": [

@@ -1,5 +1,19 @@
 # @polymorph/elements-ui
 
+## 1.0.26
+
+### Patch Changes
+
+- 9ef4704: Each package's manifest names its type declarations in a top-level `types` field as well as in
+  `exports`, so a registry's page and a tool that reads only that field report the types the package
+  ships.
+- Updated dependencies [bb6dfc9]
+- Updated dependencies [9ef4704]
+  - @polymorph/solid-ui@1.0.26
+  - @polymorph/elements@1.0.26
+  - @polymorph/screen@1.0.26
+  - @polymorph/solid@1.0.26
+
 ## 1.0.25
 
 ### Patch Changes
