@@ -16,7 +16,7 @@ framework.
   ],
   "root": {
     "component": "Stack",
-    "props": { "gap": 5 },
+    "props": { "gap": 5, "align": "start" },
     "children": [
       { "component": "Heading", "children": ["API keys"] },
       { "component": "Text", "props": { "tone": "secondary" }, "children": [{ "$": "count" }] },

@@ -546,7 +546,7 @@ import { Button, Stack, PageHeader } from '@polymorph/react-ui'
 | `@polymorph/engine/vite` | `polymorphTheme`, the Vite plugin that compiles themes at build time, and a brand's icon declaration with `icons` (`vite` is an optional peer, `>=6`) |
 | `@polymorph/engine/vite-env` | types only: `virtual:polymorph/theme` (`catalogue`, `defaultSystem`, `ensurePairing`) and `virtual:polymorph/icons`, referenced once from a `.d.ts` |
 | `@polymorph/engine/icons` | `compileIcons`, the compiler the Vite plugin and `polymorph icons` run on a brand's icon declaration, for a build of another kind. No DOM, so it runs in Node |
-| `@polymorph/engine/testing` | `installTestTheme`, `fixedWidthHost` — a real theme under a component test; `measureLayout` — the layout faults of the page a test rendered ([Testing your screens](#testing-your-screens)); `resetIcons` — empties the brand icon set a test registered |
+| `@polymorph/engine/testing` | `installTestTheme`, `fixedWidthHost` — a real theme under a component test; `measureLayout` — the layout faults of the page a test rendered ([Testing your screens](#testing-your-screens)); `focusAfter`, `overlayOpenedBy`, `overlayClosedBy` — where focus settles after an action, and an overlay once it has opened or closed; `resetToasts` — takes every toast away between tests; `accessibilityFaults` — axe's faults, with `axe-core` as an optional peer; `resetIcons` — empties the brand icon set a test registered |
 | `@polymorph/rules/eslint`, `@polymorph/rules/stylelint` | the red rules, for your lint configs |
 
 A focused entry point exports a **subset of the root's names and nothing else**, so moving an
@@ -2121,8 +2121,9 @@ member's appearance comes from the pairing. The second test holds under any pair
 `measureLayout` from `@polymorph/engine/testing` measures the page a test rendered into, with the
 measure `pnpm layout` runs over the system's own pages ([layout.md](layout.md#how-layout-claims-are-checked)).
 It reports a page or region that scrolls sideways, text a box cuts, a figure broken across lines,
-a control a box hides, a small control beside another, two members that touch, and a control whose
-focus mark cannot be seen. Each fault names its element and gives the numbers. Text a member
+a control a box hides, a small control beside another, two members that touch, a button a column
+stretches far past its label, a region that draws nothing, and a control whose focus mark cannot be
+seen. Each fault names its element and gives the numbers. Text a member
 shortens with an ellipsis is listed apart, in `truncated`, because the member does it by design.
 The measure needs layout, so it runs in Vitest's browser mode and not under jsdom. A test sets
 the window's size with `page.viewport` and renders the screen with the data the product shows,
@@ -2189,7 +2190,76 @@ A member gives focus back a frame or a task after the change that causes it: an 
 has closed, an archetype once the new page is drawn. So `focusAfter` reads focus after two frames,
 and while focus is on the body it reads again on each frame for a second (`{ timeout }` changes
 it). Each member's role and name, and where its contract says focus goes when it opens and
-closes, are on the docs site's Testing page.
+closes, are on the docs site's Testing page. `polymorph component <Name>` prints the same for one
+member under `Find it in a test`, with the query that finds each part, and the MCP tool
+`get_component` answers it as `find`.
+
+### Overlays
+
+A Dialog, a Menu, a Select's list or a tooltip opens a frame or a task after the press that asks
+for it, plays its entrance, and then takes focus. It closes the same way, and gives focus back
+once its exit has played. A test that reads the overlay, or `document.activeElement`, straight
+after the press reads a state the overlay is passing through, and passes or fails by timing.
+`overlayOpenedBy` runs the action and waits until a dialog, menu, listbox or tooltip that was not
+on the page before it is drawn, has ended its entrance and holds focus (or focus stays on the
+control that names it, as a combobox keeps it), and returns it. `overlayClosedBy` runs the action
+and waits until every overlay that was open has gone and focus is back on an element outside them,
+and returns that element. Each throws, with what it found, when the overlay has not settled after
+two seconds (`{ timeout }` changes it):
+
+```tsx
+import { overlayClosedBy, overlayOpenedBy } from '@polymorph/engine/testing'
+
+it('opens the invite dialog and gives focus back to its trigger', async () => {
+  render(<Team members={two} />)
+  const invite = screen.getByRole('button', { name: 'Invite' })
+
+  const dialog = await overlayOpenedBy(() => userEvent.click(invite))
+  expect(dialog).toHaveAccessibleName('Invite a teammate')
+
+  const focused = await overlayClosedBy(() => userEvent.keyboard('{Escape}'))
+  expect(focused).toBe(invite)
+})
+```
+
+### Toasts between tests
+
+Each framework keeps its toasts in one store for the page, so a toast one test raises is still
+there when the next test mounts its viewport. `resetToasts` takes every toast away at once,
+whatever framework raised it, without calling any toast's `onDismiss`:
+
+```tsx
+import { resetToasts } from '@polymorph/engine/testing'
+import { afterEach } from 'vitest'
+
+afterEach(resetToasts)
+```
+
+### Accessibility
+
+`accessibilityFaults` runs [axe](https://github.com/dequelabs/axe-core) over the page, or over the
+element it is given, and returns one line for each rule the page breaks: the rule, what it asks,
+how many elements break it and the first of them. `axe-core` is an optional peer of the engine:
+install it beside the tests (`npm install --save-dev axe-core`). The engine imports it only when
+the check runs, so a suite that never calls it does not need it.
+
+```tsx
+import { accessibilityFaults } from '@polymorph/engine/testing'
+
+it('has no accessibility fault with the invite dialog open', async () => {
+  render(<Team members={two} />)
+  await overlayOpenedBy(() => userEvent.click(screen.getByRole('button', { name: 'Invite' })))
+
+  expect(await accessibilityFaults()).toEqual([])
+})
+```
+
+The check leaves out two axe rules, listed in `ACCESSIBILITY_SKIPPED`. `color-contrast` is measured
+by the theme laws in every pairing and both modes, and axe reports a disabled member's text, which
+WCAG exempts. `aria-hidden-focus` fires whenever a Dialog, Drawer or Sheet is open, because the
+page it hides still holds buttons, and axe cannot see the focus trap that keeps them out of reach.
+A test of one member rather than a whole page also passes
+`{ skip: ['region', 'page-has-heading-one'] }`, the rules that ask what a page has.
 
 ### Under jsdom
 

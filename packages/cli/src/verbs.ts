@@ -79,9 +79,15 @@ export interface ToolAnswer {
 /**
  * Calls one MCP tool by name, in this process, with the project at `cli.root`.
  * `@polymorph/mcp` exports the factory (`toolCaller`). The arguments are checked
- * against the tool's own input schema, as the server checks them.
+ * against the tool's own input schema, as the server checks them. `granted` is
+ * what the person at the command line allowed and no schema field carries:
+ * `anyHost`, from `polymorph render --url … --any-host`.
  */
-export type ToolCaller = (name: string, args: unknown) => Promise<ToolAnswer>
+export type ToolCaller = (
+  name: string,
+  args: unknown,
+  granted?: { anyHost?: boolean },
+) => Promise<ToolAnswer>
 
 /**
  * Starts the MCP server over this process's stdin and stdout, and resolves when
@@ -365,22 +371,42 @@ export const VERBS: readonly Verb[] = [
   {
     name: 'render',
     group: 'check',
-    summary: 'Draw a screen spec in a browser, and report its layout faults beside the pictures.',
+    summary:
+      'Draw a screen spec, or a page the dev server serves, in a browser, and report its layout ' +
+      'faults beside the pictures.',
     usage:
-      'polymorph render <spec.json> --system <name|file> [--palette <name|file>] [--mode <mode>] ' +
-      '[--data <file>] [--empty <file>] [--viewports <list>] [--out <dir>] [--json]',
+      'polymorph render [spec.json] [--url <address>] [--any-host] [--system <name|file>] ' +
+      '[--palette <name|file>] [--mode <mode>] [--data <file>] [--empty <file>] ' +
+      '[--viewports <list>] [--out <dir>] [--json]',
     flags: [
+      {
+        name: 'url',
+        value: 'address',
+        summary:
+          'a page the project’s dev server serves (`http://localhost:5173/settings`), drawn ' +
+          'light and dark in place of a spec',
+      },
+      {
+        name: 'any-host',
+        summary: 'let `--url` name a host other than this machine',
+      },
       {
         name: 'system',
         value: 'name|file',
-        summary: 'a shipped system (`plain`, `journal`, …), or the path of the app’s own',
+        summary:
+          'a shipped system (`plain`, `journal`, …), or the path of the app’s own; omitted, the ' +
+          'pairing the project’s Vite config or polymorph.json names',
       },
       {
         name: 'palette',
         value: 'name|file',
         summary: 'a shipped palette, or the path of the app’s own; omitted, the system’s',
       },
-      { name: 'mode', value: 'mode', summary: '`light` or `dark`; omitted, the system’s default' },
+      {
+        name: 'mode',
+        value: 'mode',
+        summary: '`light` or `dark`; omitted, the system’s default, or both for `--url`',
+      },
       {
         name: 'data',
         value: 'file',
@@ -399,7 +425,9 @@ export const VERBS: readonly Verb[] = [
       {
         name: 'out',
         value: 'dir',
-        summary: 'where the pictures are written (default `<spec>.render/` beside the spec)',
+        summary:
+          'where the pictures are written (default `<spec>.render/` beside the spec, or ' +
+          '`polymorph-render/<host>-<port>-<path>/` for `--url`)',
       },
       JSON_FLAG,
     ],

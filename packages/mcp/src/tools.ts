@@ -79,6 +79,12 @@ export interface ToolContext {
    * (`checkoutBrowserSetup`).
    */
   browserSetup?: BrowserSetup
+  /**
+   * Whether `render_screen` may draw a page at `url` on a host other than this machine. The
+   * server never sets it, so its tool draws local pages only. The CLI's one-shot caller sets it
+   * for a call the person who typed `polymorph render --url … --any-host` asked for.
+   */
+  anyHost?: boolean
 }
 
 /* -------------------------------------------------------------------------- */

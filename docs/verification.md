@@ -52,7 +52,7 @@ Terms used on this page:
 | `pnpm test` | the `logic`, `core`, `ui`, `vue`, `solid`, `svelte`, `angular`, `elements` and `hosted` test projects | yes |
 | `pnpm test:coverage` | the `logic` project again, held to coverage thresholds | yes |
 | `pnpm build` | the workbench and docs apps build | yes |
-| `pnpm site` | every page of the built docs site renders in Chromium without an error and links only to pages the site has; the step writes each page as static HTML ([The site check](#the-site-check)) | yes, on the build `pnpm build` made |
+| `pnpm site` | every page of the built docs site renders in Chromium without an error and links only to pages the site has, on a desktop and again at 375px on a dark device, where no region draws nothing; the step writes each page as static HTML ([The site check](#the-site-check)) | yes, on the build `pnpm build` made |
 | `pnpm layout` | no page of the built workbench has a layout fault: every member's gallery, the Relay screens and the sample pages, at a phone's width and a desktop's ([The layout scan](#the-layout-scan)) | yes |
 | `pnpm build:packages` | the published builds of `@polymorph/engine`, `@polymorph/rules`, `@polymorph/screen`, `@polymorph/react`, `@polymorph/react-ui`, `@polymorph/vue`, `@polymorph/vue-ui`, `@polymorph/svelte`, `@polymorph/svelte-ui`, `@polymorph/solid`, `@polymorph/solid-ui`, `@polymorph/elements`, `@polymorph/elements-ui` (with the files a page with no build loads, `dist/cdn/`), `@polymorph/angular`, `@polymorph/angular-ui` and `@polymorph/tools` (the CLI and the MCP server, with the registry, the source tree and the screen page they ship) | yes |
 | `pnpm size` | what a consumer ships stays under its budget | yes |
@@ -439,8 +439,12 @@ pnpm layout breadcrumbs '^/pages/'   # only the routes a pattern matches
 layout measure on each. The measure is the one `render_screen` answers with
 (`packages/engine/src/testing/measure.ts`). The pages are every member's gallery, the Relay screens
 and the sample pages under `/pages`. A gallery draws every entry of its member's states fixture,
-so the scan reads every state the vocabulary declares. Each page is measured twice, in a 375×812
-window and in a 1440×900 one, with reduced motion, so every state is at rest.
+so the scan reads every state the vocabulary declares. Each page is measured three times: in a
+375×812 window and in a 1440×900 one, light, with reduced motion, so every state is at rest; and
+in a 375×812 window, dark, with motion on, where the measure waits for every finite animation to
+end before it reads the page. The sample pictures the Markdown fixtures name are answered with a
+picture of one pixel, so a picture that does not load is a fault of the page and not of the
+network.
 
 A fault on any page fails the run:
 
@@ -452,6 +456,8 @@ A fault on any page fails the run:
 | `cut-off` | a control or text that a box hides, or that is past the page's edge, with nothing that scrolls to it |
 | `small-target` | a control whose hit area is under 24px, with another control inside the 24px circle centred on it (WCAG 2.5.8) |
 | `no-gap` | a member that touches another member with nothing between them in a box that lays its children out in flow, as a field touches a table in a Card, or whose border lies against the inside of a box's border with no inset |
+| `stretched-control` | a button, or a link drawn as one, that a column stretches past 40rem and to more than three times its label's width |
+| `blank-region` | a picture that did not load, a frame whose page has loaded and draws nothing, or a member or named picture at least 48px each way that draws no text, picture, control or painted box |
 | `unseen-focus` | a control that, with keyboard focus, draws no mark, draws only an outline under 2px, or draws an outline under 3:1 against what it is drawn on or cut by a box that cannot scroll to it (WCAG 2.4.13, 1.4.11) |
 
 A page that throws fails the run too, and so does a gallery that does not draw.
@@ -472,6 +478,27 @@ member has keyboard focus its border is left out, because the focus convention r
 is never reported: a member square at every corner and as long as its box along one axis runs edge
 to edge by design, as Banner does. A member that is positioned is placed by its member's recipe and
 is not reported either.
+
+**`stretched-control`** measures a member whose root is a button, or a link drawn as one: its
+width against the width its label is drawn at, the text and any glyph, with text hidden for a
+screen reader left out. Up to 40rem a control may fill its column: a form on a phone, a dialog's
+footer on a phone, AuthPage's submit and a PricingTable plan's action are columns of that measure.
+Past 40rem a control three times its label's width or more is a column stretching it, as a Button
+in a page-wide `Stack` is, and the answer is a column that does not stretch it (`align="start"`, an
+`Inline`) or a `Grid` whose columns are its measure. A control a member draws as its own part, a
+row of an Accordion or a Menu, carries no `data-member` and is not measured.
+
+**`blank-region`** is read in the page as it stands, with no focus moved, so `pnpm site` runs it on
+its own (`measureBlankRegions`). A picture is a fault once it has finished and has no picture, so a
+lazy picture below the window is not read. A frame is read once its page has loaded, where the
+page is the same origin; a frame that still holds the empty document every frame starts with
+(`about:blank`) has not been given its page, as a component page's state frame has not until it
+nears the window, and is not read. A member, or an element whose role is `img`, of at least 48px
+each way is a fault when nothing in it has text, is a picture, canvas, frame or control, or paints
+a fill, border, shadow or background picture: the page around it shows through, as it does in a
+frame whose app draws only its page colour. A member that is or holds a live region
+(`role="log"`, `role="status"`, `aria-live`) is not read, because its content arrives while the
+page runs: a ChatThread before its first message is empty.
 
 **`unseen-focus`** gives each control keyboard focus with `focus({ focusVisible: true })`, which
 makes `:focus-visible` match whatever the last input was, so `render_screen` and the scan get the
@@ -525,6 +552,22 @@ It fails on:
 - a crawl in which no page held the themes' stylesheet, which would leave every saved page
   unthemed;
 - a `dist` the step has already written, which no longer holds the application's own document.
+
+Once the crawl finds nothing, it opens every page it reached a second time, at 375px wide on a
+device set to dark, with reduced motion, where a page's layout for a phone and the dark tokens are
+drawn. It reads each page once the page's own `load` event, its first heading, its fonts and two
+frames have passed, and does not wait for the network to fall quiet: the states a component's page
+draws in frames load after that, one or two at a time, and a frame still loading is not read. That
+pass fails on:
+
+- a page that throws or logs an error, as the crawl does;
+- a page drawn in a mode other than dark, which means the site did not follow the device;
+- a link, outside a state drawn live, to an address the site has no page for, so a link that only
+  a phone's layout draws is checked too;
+- a region that draws nothing (`blank-region`, above).
+
+A sample picture from `pictures.example.org` is answered with a picture of one pixel, as
+`pnpm layout` answers it. The run prints the seconds each pass took.
 
 It then writes what each page rendered as `dist/<route>.html`, with `404.html`, the sharing
 picture, `robots.txt` and, when `VITE_SITE_URL` names the site's address, `sitemap.xml`.

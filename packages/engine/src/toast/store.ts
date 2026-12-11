@@ -213,6 +213,22 @@ export const TOAST_TONE_ICON: Record<Exclude<ToastTone, 'neutral'>, IconRole> = 
   info: 'info',
 }
 
+/**
+ * Every store made on the page, each with a way to empty it, so a test can take every toast away
+ * between tests whatever framework raised it (`resetToasts` in `@polymorph/engine/testing`). A
+ * foundation makes its store once, as a module loads, so the set holds one per framework.
+ */
+const stores = new Set<() => void>()
+
+/**
+ * Empties every toast store on the page at once, and calls no toast's `onDismiss`. Each viewport
+ * takes its cards away as it follows its store. It is for tests, through `resetToasts`; an
+ * application takes a toast away with `toast.dismiss`.
+ */
+export function clearToastStores(): void {
+  for (const clear of stores) clear()
+}
+
 /** A store and its `toast()`. A foundation creates one, so a page has one per framework. */
 export function createToastStore<Content = unknown>(): ToastStore<Content> {
   type Options = ToastStoreOptions<Content>
@@ -226,6 +242,9 @@ export function createToastStore<Content = unknown>(): ToastStore<Content> {
     records = next
     for (const listener of listeners) listener()
   }
+  stores.add(() => {
+    if (records.length > 0) publish([])
+  })
 
   /** Raise or update. `loading` is internal to the store (the promise's pending state). */
   function raise(options: Options & { loading?: boolean }): string {

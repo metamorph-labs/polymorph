@@ -21,6 +21,16 @@
  * A link inside a state that a component's page draws live is not followed: it
  * is the fixture's sample content, and the page marks the box it is drawn in.
  *
+ * Every page it saved is then drawn a second time, at a phone's width on a
+ * device set to dark (`PHONE_DARK`), the view in which a page's own layout for
+ * a phone and the dark tokens are drawn. That pass fails on what the first
+ * fails on, a page that throws or logs an error and a link to an address the
+ * site has no page for, and on a region that draws nothing: a picture that did
+ * not load, a frame that shows its page colour and nothing else, a member or a
+ * named picture with nothing in it (`measureBlankRegions`, from the layout
+ * measure in `packages/engine/src/testing/measure.ts`). The run prints the
+ * time each pass took.
+ *
  * Besides the pages it writes:
  *
  *  - `404.html`, the page for an unknown address, which static hosts serve for
@@ -58,6 +68,7 @@ import { dirname, extname, join, normalize, resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 
 import { chromium } from 'playwright'
+import ts from 'typescript'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = resolve(ROOT, 'apps/docs/dist')
@@ -73,6 +84,38 @@ const NOT_FOUND = '/404'
 
 /** The mark a saved page carries, so a later run can tell it from the application's document. */
 const SAVED = '<meta name="generator" content="pnpm site">'
+
+/**
+ * The second pass's view: the narrowest phone the system supports, on a device set to dark,
+ * with reduced motion, so each page is read at rest.
+ */
+const PHONE_DARK = {
+  viewport: { width: 375, height: 812 },
+  colorScheme: 'dark',
+  reducedMotion: 'reduce',
+}
+
+/**
+ * The layout measure as a script. The module imports nothing, so its functions are the page's
+ * globals once the `export` keywords are removed, as `scripts/layout.mjs` loads it.
+ */
+const MEASURE = ts
+  .transpileModule(readFileSync(resolve(ROOT, 'packages/engine/src/testing/measure.ts'), 'utf8'), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
+  })
+  .outputText.replace(/^export /gm, '')
+
+/**
+ * The host the members' fixtures name for a sample picture (`pictures.example.org`, a name
+ * reserved for examples). Nothing answers there, so the second pass answers with a picture of
+ * one pixel, as the layout scan does, and a picture that fails to load is one the site names
+ * wrong.
+ */
+const SAMPLE_PICTURES = 'https://pictures.example.org/**'
+const PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+  'base64',
+)
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -324,10 +367,90 @@ async function worker() {
   }
 }
 let active = 0
+const crawlStarted = Date.now()
 await Promise.all(Array.from({ length: WORKERS }, worker))
 
 const notFound = await draw(NOT_FOUND)
 for (const fault of notFound.faults) problems.push(`${NOT_FOUND} ${fault}`)
+const crawlSeconds = Math.round((Date.now() - crawlStarted) / 1000)
+
+/**
+ * Draws one saved route again in the phone's dark view and returns what is wrong with it: an
+ * error it threw or logged, a mode other than dark, a link to an address the site has no page
+ * for, and each region that draws nothing.
+ */
+async function drawDark(phone, route) {
+  const page = await phone.newPage()
+  const faults = []
+  page.on('pageerror', (error) => faults.push(`threw: ${error.message}`))
+  page.on('console', (message) => {
+    if (message.type() === 'error') faults.push(`logged an error: ${message.text()}`)
+  })
+  try {
+    // The page's own load, and not the network falling quiet: a state a component's page draws
+    // in a frame boots after the page has loaded, and a frame still loading is not measured.
+    await page.goto(`${ORIGIN}${route}`, { waitUntil: 'load' })
+    await page.waitForSelector('main h1, main [data-member="empty-state"]', { timeout: 30_000 })
+    // Layout is final once the fonts are in and a frame has been drawn with them.
+    await page.evaluate(async () => {
+      const frame = () => new Promise((drawn) => globalThis.requestAnimationFrame(() => drawn()))
+      await document.fonts.ready
+      await frame()
+      await frame()
+    })
+    await page.addScriptTag({ content: MEASURE })
+    const read = await page.evaluate(async () => {
+      await globalThis.motionEnded()
+      const links = [...document.querySelectorAll('a[href^="/"]')]
+        .filter((anchor) => anchor.closest('[data-specimen]') === null)
+        .map((anchor) => anchor.getAttribute('href') ?? '')
+        .filter((href) => !href.startsWith('//'))
+      return {
+        mode: document.documentElement.getAttribute('data-mode'),
+        links,
+        blank: globalThis.measureBlankRegions(),
+      }
+    })
+    if (read.mode !== 'dark') {
+      faults.push(`drew in "${read.mode}" mode where the device asks for dark`)
+    }
+    for (const href of read.links) {
+      const next = routeOf(href)
+      if (next === null || pages.has(next) || next === NOT_FOUND) continue
+      if (next.startsWith(DEMOS_AT) && demoOf(`${next}/`) !== null) continue
+      faults.push(`links to ${next}, and the site has no page there`)
+    }
+    for (const fault of read.blank)
+      faults.push(`[${fault.kind}] ${fault.element}: ${fault.message}`)
+  } catch (error) {
+    faults.push(String(error))
+  } finally {
+    await page.close()
+  }
+  return faults
+}
+
+// The second pass, over every saved page and the unknown-address page, only when the first
+// found nothing: a fault the first pass reports is not reported twice.
+const phoneStarted = Date.now()
+if (problems.length === 0) {
+  const phone = await browser.newContext(PHONE_DARK)
+  await phone.route(SAMPLE_PICTURES, (route) =>
+    route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }),
+  )
+  const routes = [...pages.keys(), NOT_FOUND]
+  await Promise.all(
+    Array.from({ length: WORKERS }, async () => {
+      for (let route = routes.shift(); route !== undefined; route = routes.shift()) {
+        for (const fault of await drawDark(phone, route)) {
+          problems.push(`${route} at 375px dark ${fault}`)
+        }
+      }
+    }),
+  )
+  await phone.close()
+}
+const phoneSeconds = Math.round((Date.now() - phoneStarted) / 1000)
 
 // The picture a link preview shows: the top of the landing page, at the size
 // the preview formats ask for.
@@ -396,7 +519,10 @@ if (SITE_URL !== null) {
 }
 writeFileSync(join(DIST, 'robots.txt'), `${robots.join('\n')}\n`)
 
-console.log(`site: ${pages.size} pages written to apps/docs/dist`)
+console.log(
+  `site: ${pages.size} pages written to apps/docs/dist ` +
+    `(${crawlSeconds}s to crawl, ${phoneSeconds}s at 375px dark)`,
+)
 if (SITE_URL === null) {
   console.log(
     'site: VITE_SITE_URL is not set, so the pages carry no canonical link, preview image URL or structured data and there is no sitemap',

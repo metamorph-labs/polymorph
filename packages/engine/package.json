@@ -51,9 +51,13 @@
     "zod": "^4.4.3"
   },
   "peerDependencies": {
+    "axe-core": "^4.12.1",
     "vite": ">=6"
   },
   "peerDependenciesMeta": {
+    "axe-core": {
+      "optional": true
+    },
     "vite": {
       "optional": true
     }
@@ -62,6 +66,7 @@
     "@types/d3-array": "^3.2.2",
     "@types/d3-scale": "^4.0.9",
     "@types/d3-shape": "^3.1.8",
+    "axe-core": "^4.12.1",
     "typescript": "^5.9.3",
     "vite": "^8.1.5"
   },

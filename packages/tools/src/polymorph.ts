@@ -52,12 +52,12 @@ const root = process.cwd()
 const registry = shippedRegistry()
 
 let caller: ToolCaller | undefined
-const tools: ToolCaller = async (name, args) => {
+const tools: ToolCaller = async (name, args, granted) => {
   if (caller === undefined) {
     const { toolCaller } = await import('@polymorph/mcp/oneshot')
     caller = toolCaller(shippedContext(root, registry))
   }
-  return caller(name, args)
+  return caller(name, args, granted)
 }
 
 const serve: ServerStarter = async ({ project }) => {

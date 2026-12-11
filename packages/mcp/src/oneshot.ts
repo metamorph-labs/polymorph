@@ -28,6 +28,10 @@ import type { ToolContext } from './tools'
  * and `screenBuilder` or `screenPage` where `render_screen` gets its page. A
  * context with no project gives a caller with no write tool, as a server
  * started with `--read-only` has none.
+ *
+ * A call may carry what only a person at a command line can grant, which the
+ * server's schema has no field for: `anyHost`, for `polymorph render --url …
+ * --any-host`. It is laid over the context for that one call.
  */
 export function toolCaller(context: ToolContext): ToolCaller {
   const offered = new Map(
@@ -37,7 +41,11 @@ export function toolCaller(context: ToolContext): ToolCaller {
     ]),
   )
 
-  return async (name: string, args: unknown): Promise<ToolAnswer> => {
+  return async (
+    name: string,
+    args: unknown,
+    granted: { anyHost?: boolean } = {},
+  ): Promise<ToolAnswer> => {
     try {
       const entry = offered.get(name)
       if (entry === undefined) throw new McpError(ErrorCode.InvalidParams, `Tool ${name} not found`)
@@ -53,7 +61,8 @@ export function toolCaller(context: ToolContext): ToolCaller {
         )
       }
 
-      return await entry.answer(context, parsed.data as Record<string, unknown>)
+      const called = granted.anyHost === true ? { ...context, anyHost: true } : context
+      return await entry.answer(called, parsed.data as Record<string, unknown>)
     } catch (error) {
       // The server reports an exception from a tool as a tool error in the
       // exception's own words, and so does this.
