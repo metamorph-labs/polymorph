@@ -152,10 +152,10 @@ describe('it regenerates byte-identical on an unchanged tree', () => {
     // prefix) shows up here as a diff, not later as unexplained registry churn.
     const again = renderRegistry(buildRegistry(ROOT))
     expect(firstDifference(renderRegistry(registry), again)).toBeNull()
-    // This builds a whole TypeScript program over the vocabulary twice. It is
-    // slow on a machine also running the browser suite, but the registry's
-    // determinism rests on this assertion.
-  }, 60_000)
+    // The second build is a whole TypeScript program over the vocabulary: about
+    // twelve seconds of work alone, and over a minute while the browser suite
+    // runs beside it. The registry's determinism rests on this assertion.
+  }, 180_000)
 
   it('contains no absolute path or timestamp', () => {
     const text = renderRegistry(registry)

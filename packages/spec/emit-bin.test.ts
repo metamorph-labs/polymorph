@@ -59,6 +59,12 @@ function emit(
   return { status: result.status, stdout: result.stdout, stderr: result.stderr, output }
 }
 
+/*
+ * A run that emits a screen builds the registry, a TypeScript program over the
+ * vocabulary, and checks the screen with the red rules: about six seconds
+ * alone, and over a minute while the browser suite runs beside it. So each
+ * test has two minutes.
+ */
 describe('pnpm emit', () => {
   it('writes a lawful screen, byte for byte what the emitter produces', async () => {
     const { status, output } = emit('lawful', SPEC)
@@ -66,7 +72,7 @@ describe('pnpm emit', () => {
     expect(readFileSync(output, 'utf8')).toBe(
       await emitScreen(SPEC as ScreenSpec, { filepath: output }),
     )
-  }, 60_000)
+  }, 120_000)
 
   it('prints it instead when no output is named, and nothing else on stdout', async () => {
     const { status, stdout, output } = emit('printed', SPEC, false)
@@ -78,7 +84,7 @@ describe('pnpm emit', () => {
       }),
     )
     expect(existsSync(output)).toBe(false)
-  }, 60_000)
+  }, 120_000)
 
   it('prints nothing for a type that is not a type, and says where', () => {
     const { status, stdout, stderr } = emit(
@@ -94,7 +100,7 @@ describe('pnpm emit', () => {
     expect(status).toBe(1)
     expect(stdout).toBe('')
     expect(stderr).toContain('$.inputs[0].type')
-  }, 60_000)
+  }, 120_000)
 
   it('writes nothing for a binding that is an expression, and says where', () => {
     const { status, stderr, output } = emit('expression', {
@@ -109,7 +115,7 @@ describe('pnpm emit', () => {
     expect(stderr).toContain('$.root.children[0]')
     expect(stderr).toContain('is not a binding')
     expect(existsSync(output)).toBe(false)
-  }, 60_000)
+  }, 120_000)
 
   it('writes nothing for a lawful spec whose output a red rule refuses', () => {
     const { status, stderr, output } = emit('coloured', {
@@ -120,7 +126,7 @@ describe('pnpm emit', () => {
     expect(stderr).toContain('the red rules refuse')
     expect(stderr).toContain('polymorph/no-raw-styles')
     expect(existsSync(output)).toBe(false)
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('pnpm emit, for iOS', () => {
@@ -143,7 +149,7 @@ describe('pnpm emit, for iOS', () => {
       await emitScreen(IOS as ScreenSpec, { native: readNativePackage(ROOT, 'ios') }),
     )
     expect(readFileSync(output, 'utf8')).toContain('struct ProbeView: View {')
-  }, 60_000)
+  }, 120_000)
 
   it('refuses another extension for an iOS spec, and a .swift file for any other', () => {
     const swiftForWeb = emit('web-as-swift', SPEC, true, '.swift')
@@ -157,7 +163,7 @@ describe('pnpm emit, for iOS', () => {
     expect(tsxForIos.status).toBe(1)
     expect(tsxForIos.stderr).toContain('is a screen for ios, which emits SwiftUI')
     expect(existsSync(tsxForIos.output)).toBe(false)
-  }, 60_000)
+  }, 120_000)
 
   it('writes nothing for a spec the native contract refuses, and says where', () => {
     const { status, stderr, output } = emit(
@@ -170,7 +176,7 @@ describe('pnpm emit, for iOS', () => {
     expect(stderr).toContain('$.root')
     expect(stderr).toContain('page archetype')
     expect(existsSync(output)).toBe(false)
-  }, 60_000)
+  }, 120_000)
 
   it('refuses a web framework for an iOS spec', () => {
     const { status, stderr, output } = emit('ios-as-vue', IOS, true, '.swift', [
@@ -180,7 +186,7 @@ describe('pnpm emit, for iOS', () => {
     expect(status).toBe(1)
     expect(stderr).toContain('is a screen for ios, which emits SwiftUI, and --framework names')
     expect(existsSync(output)).toBe(false)
-  }, 60_000)
+  }, 120_000)
 })
 
 describe('pnpm emit, for Android', () => {
@@ -208,7 +214,7 @@ describe('pnpm emit, for Android', () => {
     expect(readFileSync(output, 'utf8')).toContain(
       'fun ProbeScreen(model: ProbeModel, actions: ProbeActions) {',
     )
-  }, 60_000)
+  }, 120_000)
 
   it('refuses another extension for an Android spec, a .kt file for any other, and a framework', () => {
     const ktForWeb = emit('web-as-kt', SPEC, true, '.kt')
@@ -227,7 +233,7 @@ describe('pnpm emit, for Android', () => {
     expect(solid.status).toBe(1)
     expect(solid.stdout).toBe('')
     expect(solid.stderr).toContain('--framework names a web framework')
-  }, 60_000)
+  }, 120_000)
 
   // Compose draws every member, so the binary has no member to refuse for a missing rendering.
   // `emit-kotlin.test.ts` holds that refusal against a package with a member taken out.
@@ -242,5 +248,5 @@ describe('pnpm emit, for Android', () => {
     expect(stderr).toContain('$.root')
     expect(stderr).toContain('page archetype')
     expect(existsSync(output)).toBe(false)
-  }, 60_000)
+  }, 120_000)
 })
