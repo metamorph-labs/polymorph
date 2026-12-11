@@ -314,6 +314,8 @@ describe('the entries it cannot write', () => {
       'design/aliases.json',
       '"<another name>": ["Sketchpad"]',
       'packages/registry/src/search.test.ts',
+      'apps/docs/src/components/blurbs.test.ts',
+      'apps/docs/src/components/groups.ts',
       'SHAPES',
       'OPAQUE_COUNT',
       'FLATTENED_PARTS',

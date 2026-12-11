@@ -224,11 +224,14 @@ law that fails without it.
 11. **Another name to search by.** `design/aliases.json` gives every member at least one other
     name under `members` (`"<another name>": ["<Name>"]`), or
     `packages/registry/src/search.test.ts` fails.
-12. **The composer's palette.** `apps/workbench/src/composer/palette.test.ts` pins how many
+12. **The docs site.** `apps/docs/src/components/blurbs.ts` gives every member a line for the
+    site's index, a sentence of 30 to 100 characters (`blurbs.test.ts`), and
+    `apps/docs/src/components/groups.ts` places it in one of its tier's groups (`groups.test.ts`).
+13. **The composer's palette.** `apps/workbench/src/composer/palette.test.ts` pins how many
     members compose with the mouse (`INSERTABLE`) and how many are code-wired (`CODE_WIRED`), a
     member whose required prop is a payload or a callback. Raise one of the two counts and add the
     member to the comment above them, which says which members are which and why.
-13. **The system card.** `packages/registry/src/card.test.ts` holds the card under
+14. **The system card.** `packages/registry/src/card.test.ts` holds the card under
     `CARD_CEILING_CHARS` (`packages/registry/src/card-budget.ts`). An ordinary member fits; when
     the card does not, the test's message names what to trade before the ceiling is raised.
 

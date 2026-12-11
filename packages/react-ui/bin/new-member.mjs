@@ -853,6 +853,11 @@ const CHECKLIST = [
     '  person might search for it by (packages/registry/src/search.test.ts).',
   ],
   [
+    `apps/docs/src/components/blurbs.ts: ${name}'s line on the site's index, a sentence of 30`,
+    '  to 100 characters (apps/docs/src/components/blurbs.test.ts); and its place among its',
+    "  tier's groups in apps/docs/src/components/groups.ts (groups.test.ts).",
+  ],
+  [
     `${lineOf('packages/native/src/mapping.ts', /^export const SHAPES\b/)}  SHAPES: an entry for each`,
     '  named object type a prop takes, or the contracts write it as an opaque type and',
     '  OPAQUE_COUNT fails (packages/native/src/contracts.test.ts).',
