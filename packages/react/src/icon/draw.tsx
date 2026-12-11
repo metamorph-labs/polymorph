@@ -18,6 +18,7 @@ export function drawGlyph(
 ): ReactElement {
   return (
     <svg
+      key="drawn"
       xmlns="http://www.w3.org/2000/svg"
       width={24}
       height={24}
@@ -34,6 +35,44 @@ export function drawGlyph(
         createElement(tag, { key: index, ...svgProps(attributes) }),
       )}
     </svg>
+  )
+}
+
+/**
+ * One object for every render. React sets an element's markup again when a render passes a new
+ * object, which would empty the `<svg>` on the first render after the hydration.
+ */
+const AS_IT_IS = { __html: '' }
+
+/**
+ * The same `<svg>` with whatever the document already holds inside it.
+ *
+ * A server's table holds every role, and a build's may not, so the markup being hydrated can
+ * hold a drawing this page has yet to fetch. React compares an element's children with the
+ * markup and replaces what differs, and it leaves the inside of an element alone where the
+ * element sets its own markup and says the difference is expected. So the server's drawing
+ * stays, with no mismatch reported, until `LateGlyph` has the drawing and draws it. Mounted
+ * with no markup to hydrate, it is the `<svg>` with nothing in it. Its key differs from the
+ * drawn `<svg>`'s, so the drawn one replaces the element and its inside together.
+ */
+export function keptGlyph(props: Omit<SVGProps<SVGSVGElement>, 'children'>): ReactElement {
+  return (
+    <svg
+      key="kept"
+      xmlns="http://www.w3.org/2000/svg"
+      width={24}
+      height={24}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      focusable={false}
+      {...props}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={AS_IT_IS}
+    />
   )
 }
 

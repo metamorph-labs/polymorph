@@ -782,17 +782,34 @@ not read.
 
 A role no module names is one that arrives as data while the page runs: a server sends
 `"delivery"` and the page draws it. The first such role fetches the chunk, once, and the icon
-draws when it arrives, a moment after the rest of the page. An application whose icons mostly
-arrive that way, or that renders them on a server and hydrates, keeps every drawing in the
-script:
+draws when it arrives, a moment after the rest of the page. A fetch that fails (the device is
+offline, or a release replaced the chunk a page left open names) is tried again after two
+seconds and after four more, and then no more. The page reports no error, and every role its
+code names is in the script and draws. An application whose icons mostly arrive as data keeps
+every drawing in the script:
 
 ```ts
 polymorphTheme({ systems: […], palettes: […], houseIcons: 'all' })
 ```
 
-A server's build and the dev server always hold every drawing. So does a build that bundles
-the custom elements, whose pages name roles in markup that no module holds. An Angular
-application and a Next.js application are built without the plugin, and ship every drawing.
+A server's build and the dev server always hold every drawing, so a page rendered on a server
+has every glyph in its markup, and a hydration keeps it. In React, Vue and Solid, a glyph whose
+drawing the browser has yet to fetch leaves the server's drawing in the `<svg>` as it hydrates,
+reports no mismatch, and draws its own in its place when the fetch arrives. Where the fetch
+fails, the server's drawing stays. A Svelte application mounts its root in place of hydrating
+it ([A Svelte app](#a-svelte-app)), so such a glyph draws after its fetch there, as on any page
+no server rendered.
+
+A build keeps every drawing where it bundles the custom elements, whose pages name roles in
+markup that no module holds, and where it bundles the run-time screen (`@polymorph/screen`,
+which `ScreenView` draws with), whose screens name their icons in data a model writes. An
+Angular application and a Next.js application are built without the plugin, and ship every
+drawing.
+
+A build that writes source maps maps the glyph table's module to no source, since the build
+writes it. Every other position in the chunk maps as it did. The roles of every entry and
+every chunk of one build are read together, so a build with several pages keeps in the one
+table the roles any of them names.
 
 ## Right-to-left
 

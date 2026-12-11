@@ -577,6 +577,7 @@ export {
   brandIcon,
   defineIcons,
   iconDrawing,
+  iconsAwaited,
   iconsLeftOut,
   leftOutIcons,
   subscribeIcons,

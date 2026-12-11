@@ -302,11 +302,14 @@ describe('the house drawings a build keeps', () => {
     'export const GLYPHS = { search: SEARCH, delete: TRASH, delivery: TRUCK }\n'
 
   type Transform = (
-    this: { resolve: (specifier: string) => Promise<{ id: string } | null> },
+    this: {
+      resolve: (specifier: string) => Promise<{ id: string } | null>
+      environment?: object
+    },
     code: string,
     id: string,
     options?: { ssr?: boolean },
-  ) => Promise<{ code: string } | null>
+  ) => Promise<{ code: string; map?: unknown } | null>
   type RenderChunk = (
     code: string,
     chunk: object,
@@ -323,8 +326,8 @@ describe('the house drawings a build keeps', () => {
       build,
     })
     const handler = (plugin.transform as unknown as { order: string; handler: Transform }).handler
-    const transform = (code: string, id: string, ssr = false) =>
-      handler.call({ resolve: () => Promise.resolve(null) }, code, id, { ssr })
+    const transform = (code: string, id: string, ssr = false, environment?: object) =>
+      handler.call({ resolve: () => Promise.resolve(null), environment }, code, id, { ssr })
     const renderChunk = plugin.renderChunk as unknown as RenderChunk
     const load = plugin.load as unknown as (id: string) => string | null
     const resolveId = plugin.resolveId as unknown as (id: string) => string | null
@@ -372,6 +375,37 @@ describe('the house drawings a build keeps', () => {
       'delete',
       'delivery',
     ])
+  })
+
+  it('keeps every drawing where the build draws run-time screens, which name roles in data', async () => {
+    const build = building()
+    await build.transform("h(Icon, { name: 'search' })", '/app/src/App.ts')
+    const table = await build.transform(TABLE_CODE, TABLE)
+    const meta = chunks(
+      '/app/src/App.ts',
+      TABLE,
+      '/app/node_modules/@polymorph/screen/dist/walk.js',
+    )
+    const kept = build.renderChunk(table?.code as string, {}, {}, meta)
+    expect(Object.keys(value(kept?.code as string, 'GLYPHS') as object)).toEqual([
+      'search',
+      'delete',
+      'delivery',
+    ])
+  })
+
+  it('leaves a server environment’s table whole where one plugin serves both builds', async () => {
+    const build = building()
+    const server = { config: { consumer: 'server' } }
+    expect(await build.transform(TABLE_CODE, TABLE, false, server)).toBeNull()
+    const client = { config: { consumer: 'client' } }
+    expect(await build.transform(TABLE_CODE, TABLE, false, client)).not.toBeNull()
+  })
+
+  it('maps the table’s module to no source, since none of its lines is in it', async () => {
+    const build = building()
+    const table = await build.transform(TABLE_CODE, TABLE)
+    expect(table?.map).toEqual({ mappings: '' })
   })
 
   it('keeps every drawing where the build holds the custom elements, whose pages name roles in markup', async () => {

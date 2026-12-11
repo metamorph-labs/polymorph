@@ -17,6 +17,7 @@ import {
   glyphTable,
   keptToken,
   leftOutToken,
+  SCREEN_MODULE,
   namedRoles,
   withDrawings,
 } from './icon/named'
@@ -359,7 +360,7 @@ export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
     for (const chunk of Object.values(chunks)) {
       for (const [id, module] of Object.entries(chunk.modules)) {
         if (module.renderedLength === 0) continue
-        if (ELEMENTS_MODULE.test(id)) return null
+        if (ELEMENTS_MODULE.test(id) || SCREEN_MODULE.test(id)) return null
         for (const role of namedIn.get(id) ?? []) named.add(role)
       }
     }
@@ -466,6 +467,11 @@ export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
       order: 'post',
       async handler(code, id, transformOptions) {
         if (!prunes || transformOptions?.ssr === true || id.startsWith('\0')) return null
+        // One plugin may serve a client's build and a server's in one process. A server draws
+        // whatever a request asks for, so its table stays whole, which a hydration relies on.
+        if (this.environment !== undefined && this.environment.config.consumer !== 'client') {
+          return null
+        }
         const name = glyphTable(id, code)
         if (name === null) {
           if (canNameRole(id) && !/\.(?:css|scss|sass|less|styl)(?:\?|$)/.test(id)) {
@@ -486,7 +492,8 @@ export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
             `import { leftOutIcons } from '@polymorph/engine'\n` +
             `leftOutIcons(() => import(${JSON.stringify(`${LEFT_OUT}${table}`)}).then((module) => module.default))\n` +
             `export const ${name} = /*#__PURE__*/ JSON.parse(${JSON.stringify(keptToken(table))})\n`,
-          map: null,
+          // The module is written anew and has no line of its source in it, so it maps to none.
+          map: { mappings: '' },
         }
       },
     },
@@ -503,6 +510,8 @@ export function polymorphTheme(options: PolymorphThemeOptions): Plugin {
           named ?? new Set(Object.keys(drawings)),
         )
       })
+      // The chunk's map is left as it is. A table's literal is the last thing on its line, so
+      // no position a map names moves, but for the parenthesis that closes the statement.
       return { code: replaced, map: null }
     },
 

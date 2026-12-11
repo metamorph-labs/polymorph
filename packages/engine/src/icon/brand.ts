@@ -80,7 +80,19 @@ const NONE: IconDrawing = []
 /** The house drawings a build left out of a foundation's table, once they have been fetched. */
 const LEFT_OUT = new Map<string, IconDrawing>()
 let fetchLeftOut: (() => Promise<Readonly<Record<string, IconDrawing>>>) | undefined
-let fetching = false
+
+/** Where the fetch of the left-out drawings stands. `waiting` is between a failure and a retry. */
+let fetchState: 'unasked' | 'asked' | 'waiting' | 'fetched' | 'failed' = 'unasked'
+let failures = 0
+
+/**
+ * How many times a fetch of the left-out drawings is tried, and the wait before the second try
+ * in milliseconds, which doubles for the third. A chunk fails to load when the device is offline
+ * or a release has replaced the file a page left open names, and neither is put right by asking
+ * again at once, so the tries are few and apart.
+ */
+const FETCH_TRIES = 3
+const FETCH_WAIT_MS = 2_000
 
 /**
  * Says how to fetch the house drawings a build left out of a foundation's table.
@@ -89,13 +101,56 @@ let fetching = false
  * others into a chunk of their own (`@polymorph/engine/vite`). The table's module calls this as
  * it loads. Without the call every role is in the table, and nothing is ever fetched.
  */
-export function leftOutIcons(fetch: () => Promise<Readonly<Record<string, IconDrawing>>>): void {
-  fetchLeftOut = fetch
+export function leftOutIcons(fetcher: () => Promise<Readonly<Record<string, IconDrawing>>>): void {
+  fetchLeftOut = fetcher
 }
 
 /** Whether a build left house drawings out of this page's table, so a name not found may arrive. */
 export function iconsLeftOut(): boolean {
   return fetchLeftOut !== undefined
+}
+
+/**
+ * Whether the drawings a build left out have yet to arrive: it left some out, and their fetch
+ * has not succeeded. A gateway that is hydrating a server's markup keeps the server's drawing of
+ * a name it finds none for while this holds, because the server's table held every role.
+ */
+export function iconsAwaited(): boolean {
+  return fetchLeftOut !== undefined && fetchState !== 'fetched'
+}
+
+/** Asks for the left-out drawings. A failure waits, and a draw after the wait asks again. */
+function ask(fetcher: () => Promise<Readonly<Record<string, IconDrawing>>>): void {
+  fetchState = 'asked'
+  const failed = (): void => {
+    failures += 1
+    if (failures >= FETCH_TRIES) {
+      fetchState = 'failed'
+      return
+    }
+    fetchState = 'waiting'
+    setTimeout(
+      () => {
+        if (fetchState !== 'waiting') return
+        fetchState = 'unasked'
+        // Subscribers draw again, and the first that still finds no drawing asks again.
+        for (const listener of [...LISTENERS]) listener()
+      },
+      FETCH_WAIT_MS * 2 ** (failures - 1),
+    )
+  }
+  let asked: Promise<Readonly<Record<string, IconDrawing>>>
+  try {
+    asked = fetcher()
+  } catch {
+    failed()
+    return
+  }
+  asked.then((icons) => {
+    for (const [role, left] of Object.entries(icons)) LEFT_OUT.set(role, left)
+    fetchState = 'fetched'
+    for (const listener of [...LISTENERS]) listener()
+  }, failed)
 }
 
 /**
@@ -105,6 +160,10 @@ export function iconsLeftOut(): boolean {
  * fetches them, once, and every subscriber hears when they arrive, so a gateway that subscribes
  * draws the glyph then. That happens only for a role no module of the application names as a
  * string: one that arrives as data while the page runs.
+ *
+ * A fetch that fails is tried again after a wait, three times in all, and a page whose fetches
+ * all fail draws nothing for those roles and reports no error: every role its code names is in
+ * the table and draws.
  */
 export function iconDrawing<Drawing>(
   name: string,
@@ -113,13 +172,7 @@ export function iconDrawing<Drawing>(
   const drawing =
     DRAWINGS.get(name) ?? (Object.hasOwn(table, name) ? table[name] : LEFT_OUT.get(name))
   if (drawing !== undefined) return drawing
-  if (fetchLeftOut !== undefined && !fetching) {
-    fetching = true
-    void fetchLeftOut().then((icons) => {
-      for (const [role, left] of Object.entries(icons)) LEFT_OUT.set(role, left)
-      for (const listener of [...LISTENERS]) listener()
-    })
-  }
+  if (fetchLeftOut !== undefined && fetchState === 'unasked') ask(fetchLeftOut)
   return NONE
 }
 
@@ -132,6 +185,7 @@ export function resetIcons(): void {
   DRAWINGS.clear()
   LEFT_OUT.clear()
   fetchLeftOut = undefined
-  fetching = false
+  fetchState = 'unasked'
+  failures = 0
   for (const listener of [...LISTENERS]) listener()
 }

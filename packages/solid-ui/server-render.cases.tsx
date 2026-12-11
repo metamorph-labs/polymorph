@@ -1,4 +1,5 @@
-import type { ComponentStates } from '@polymorph/solid'
+import type { IconRole } from '@polymorph/engine'
+import { Icon, type ComponentStates } from '@polymorph/solid'
 
 import MasterDetailPage from './src/archetypes/MasterDetailPage'
 import DataTable from './src/structure/DataTable'
@@ -71,3 +72,9 @@ const TICKETS: Ticket[] = [
   { id: 'T-2041', subject: 'Webhook retries stop after the first 5xx', status: 'open' },
   { id: 'T-2038', subject: 'SSO login loops back to the sign-in page', status: 'solved' },
 ]
+
+/**
+ * An Icon whose name the law's server holds a drawing for and its browser fetches one for: a
+ * role a build left out of the browser's table (`@polymorph/engine/vite`).
+ */
+export const lateIcon = () => <Icon name={'orchard' as IconRole} />

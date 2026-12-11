@@ -3,6 +3,7 @@ import { h, shallowRef, type FunctionalComponent } from 'vue'
 import {
   devWarning,
   iconDrawing,
+  iconsAwaited,
   sayUnknownGlyph,
   subscribeIcons,
   type IconRole,
@@ -50,6 +51,14 @@ export interface GlyphProps {
  * the application names (`@polymorph/engine/vite`); a role it left out draws
  * when its drawing has been fetched.
  *
+ * A server's table holds every role, so the markup a browser hydrates can
+ * hold a drawing its page has yet to fetch. Vue's hydration removes an
+ * element's children where the node lists none, and leaves them where the
+ * node has no children at all. So a glyph with no drawing, in a build whose
+ * left-out drawings have not arrived, is the `<svg>` with no children: the
+ * server's drawing stays, with no mismatch reported. Its key differs from the
+ * drawn `<svg>`'s, so the drawn one replaces the element and what it kept.
+ *
  * A name that is not a role reaches it only around the types. It draws the
  * `<svg>` with nothing in it rather than throwing, which would take the page
  * around it down, and a development build says so once for the name. A
@@ -60,9 +69,12 @@ export const Glyph: FunctionalComponent<GlyphProps> = ({ glyph }, { attrs }) => 
   if (process.env.NODE_ENV !== 'production') sayUnknownGlyph(glyph, GLYPHS, devWarning)
   // Read so the glyph draws again when the icon set changes.
   void iconSets.value
+  const drawing = iconDrawing(glyph, GLYPHS)
+  const kept = drawing.length === 0 && iconsAwaited()
   return h(
     'svg',
     {
+      key: kept ? 'kept' : 'drawn',
       xmlns: 'http://www.w3.org/2000/svg',
       width: 24,
       height: 24,
@@ -75,7 +87,7 @@ export const Glyph: FunctionalComponent<GlyphProps> = ({ glyph }, { attrs }) => 
       focusable: 'false',
       ...attrs,
     },
-    iconDrawing(glyph, GLYPHS).map(([tag, attributes]) => h(tag, attributes)),
+    kept ? undefined : drawing.map(([tag, attributes]) => h(tag, attributes)),
   )
 }
 

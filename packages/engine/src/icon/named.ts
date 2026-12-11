@@ -77,6 +77,13 @@ export function glyphTable(id: string, code: string): string | null {
 export const ELEMENTS_MODULE = /[\\/](?:@polymorph|packages)[\\/]elements[\\/]/
 
 /**
+ * A module of the run-time screen's core (`@polymorph/screen`). A screen a model writes while
+ * the page runs names its icons in data, which no module holds, so a build that draws such
+ * screens keeps every drawing.
+ */
+export const SCREEN_MODULE = /[\\/](?:@polymorph|packages)[\\/]screen[\\/]/
+
+/**
  * The packages whose modules name no role: the frameworks' runtimes and the libraries the
  * members are built on. They hold strings that are also role names (`'click'`, `'search'`,
  * `'link'`), and none of them reaches a gateway.
