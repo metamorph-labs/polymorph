@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import axeCore from 'axe-core'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -794,6 +795,38 @@ describe('actions on a row', () => {
         .getAllByRole('button')
         .map((button) => button.getAttribute('aria-label')),
     ).toEqual(['More actions for Ada Okafor'])
+  })
+
+  it('passes axe with a tray open, aria-hidden-focus included: its buttons are never a tab stop', async () => {
+    const host = fixedWidthHost(390)
+    render(
+      <List label="Members">
+        <List.Item
+          title="Ada Okafor"
+          href="/members/ada"
+          leadingActions={actions().leading}
+          trailingActions={actions().trailing}
+        />
+      </List>,
+      { container: host },
+    )
+    const item = screen.getByRole('listitem')
+    const right = item.getBoundingClientRect().right
+    await swipe(screen.getByRole('link'), right - 40, [right - 50, right - 150, right - 250])
+    await vi.waitFor(() => expect(item.getAttribute('data-swipe')).toBe('trailing'))
+    // The rules `laws.test.tsx` turns off for a fragment, except `aria-hidden-focus`, which is
+    // the rule an open tray could break.
+    const results = await axeCore.run(host, {
+      rules: {
+        region: { enabled: false },
+        'page-has-heading-one': { enabled: false },
+        'color-contrast': { enabled: false },
+        'aria-hidden-focus': { enabled: true },
+      },
+    })
+    expect(results.violations.map((violation) => violation.id)).toEqual([])
+    expect(results.passes.map((pass) => pass.id)).toContain('aria-hidden-focus')
+    host.remove()
   })
 
   it('draws the first three enabled actions of an edge in its tray', () => {
