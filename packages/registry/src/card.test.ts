@@ -270,13 +270,13 @@ const card = renderSystemCard(registry)
  * transition, which the motion rules refuse, or leaves a form section to jump when an error or a
  * step changes its height.
  *
- * It also includes what it says of a brand (1,760 characters): a paragraph in its opening, the
- * two paragraphs on a brand's own colours and icons with an example of each, and the override
- * that draws pill controls, or pill buttons alone. They name every role a palette's pins take, the warning for an unset
- * `neutralHue`, and the icon declaration. A model not told of them approximates a brand's palette
- * with a hue, or concludes that the page, the text, the shape and the icons cannot be the brand's.
+ * It also includes what it says of a brand (1,130 characters): one sentence in its opening, and
+ * under Theme the roles a palette's pins take, the icon declaration, a one-line example of each,
+ * and the override that draws pill controls. A model not told of them approximates a brand's
+ * palette with a hue, or concludes that the page, the text, the shape and the icons cannot be the
+ * brand's. The longer forms are the theme skill's and `docs/theming.md`'s.
  */
-const BUDGET_CHARS = 47_351
+const BUDGET_CHARS = 46_721
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the
