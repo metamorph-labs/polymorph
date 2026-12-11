@@ -16,7 +16,7 @@
     "css": 7
   },
   "runtime-engine": {
-    "js": 55,
+    "js": 56,
     "css": 1
   },
   "vue-button": {
@@ -48,7 +48,7 @@
     "css": 61
   },
   "elements-agent": {
-    "js": 51,
+    "js": 52,
     "css": 61
   },
   "elements-screen": {
