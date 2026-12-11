@@ -148,10 +148,10 @@ const current = $derived(PAGES.find((page) => page.href === path.current) ?? PAG
 
 const TEST = layoutTest(
   `import { setMode, setPalette, setSystem } from '@polymorph/engine/runtime'
-import { measureLayout } from '@polymorph/engine/testing'
+import { accessibilityFaults, measureLayout, resetToasts } from '@polymorph/engine/testing'
 import { flushSync, mount, unmount } from 'svelte'
 import { catalogue, defaultSystem } from 'virtual:polymorph/theme'
-import { beforeAll, expect, it } from 'vitest'
+import { afterEach, beforeAll, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
 import App from './App.svelte'`,

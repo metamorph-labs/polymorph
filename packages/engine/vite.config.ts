@@ -37,6 +37,8 @@ const entry = (path: string) => fileURLToPath(new URL(path, import.meta.url))
  *    manager installs one copy of each. One copy matters most for ProseMirror,
  *    whose packages check each other's classes with `instanceof`.
  *  - `vite` stays external because it is the host the build plugin runs inside.
+ *  - `axe-core` stays external: it is an optional peer that the testing entry's accessibility
+ *    check imports only when a test calls it.
  *  - `@polymorph/theme` is **bundled**. It implements the engine and is not a
  *    separate product, so a consumer installs one package with one version.
  *  - `design/*.json` is bundled too. The motion registry and the icon roles are
@@ -95,6 +97,8 @@ export default defineConfig({
         // the consumer's bundler splits into a chunk each.
         /^refractor\//,
         '@internationalized/date',
+        // The testing entry's accessibility check, an optional peer it imports when it runs.
+        'axe-core',
         /^node:/,
       ],
       /*

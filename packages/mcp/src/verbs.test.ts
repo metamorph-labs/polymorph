@@ -147,6 +147,7 @@ interface MemberFields {
   frameworks: Partial<Record<string, { status: string; reason?: string }>>
   dependencies: { components: string[]; packages: string[] }
   anatomy: string | null
+  find?: { part: string; role: string; when: string | null; query: string }[]
 }
 
 /* -------------------------------------------------------------------------- */
@@ -326,6 +327,15 @@ describe('`--json` prints exactly the tool’s answer', () => {
     expect(out).toMatch(/\n- `char`: `string` — /)
     // A member whose props name no data type has no such section.
     expect((await polymorph(root, ['component', 'Separator'])).out).not.toContain('## Types')
+  })
+
+  it('prints the query that finds each part in a test, from the behaviour contract', async () => {
+    const { code, out } = await polymorph(root, ['component', 'Dialog'])
+    expect(code).toBe(0)
+    expect(out).toContain('\n## Find it in a test\n')
+    expect(out).toContain(
+      "\n- `getByRole('dialog', { name: title })` finds its panel in the “open md” state.\n",
+    )
   })
 
   it('prints several members, and the data types they name once', async () => {

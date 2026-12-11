@@ -73,3 +73,4 @@ packages/screen/src/vocabulary.gen.ts
 # `polymorph render` writes its pictures beside the spec, in `<spec>.render/`; they
 # are output to look at, not sources.
 *.render/
+polymorph-render/

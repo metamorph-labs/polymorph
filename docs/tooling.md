@@ -343,7 +343,7 @@ Look up
 Check
   polymorph validate <file...|->      Check code against the red rules, or a screen spec against the vocabulary.
   polymorph check [path...]           Run the red rules over directories and files, with no lint config.
-  polymorph render <spec.json>        Draw a screen spec in a browser, and report its layout faults beside the pictures.
+  polymorph render [spec.json]        Draw a screen spec, or a page the dev server serves, in a browser, and report its layout faults beside the pictures.
   polymorph diff                      List what you have changed in an install, and what has changed upstream.
 
 Write
@@ -379,13 +379,15 @@ the same job. `polymorph <verb> --help` prints one verb's usage and flags.
 | `--format <ts\|js>` | `icons` | `ts`: the module and the types that make each of the brand's own names an `IconRole`. `js`: the module alone, for a page with no build. Default from the extension of `--out`: `.js` and `.mjs` are `js` |
 | `--from <module>` | `icons` | Where the module imports `defineIcons` from. Default `@polymorph/engine` for `ts`, `./polymorph.js` for `js` |
 | `--lint` | `theme emit` | Write the pairing's token values into `polymorph.eslint.mjs` and `polymorph.stylelint.mjs` at the project's root, where a report reads the nearest token from |
-| `--out <dir>` | `render` | Where the pictures are written. Default `<spec>.render/` beside the spec |
+| `--out <dir>` | `render` | Where the pictures are written. Default `<spec>.render/` beside the spec, or `polymorph-render/<host>-<port>-<path>/` for `--url` |
 | `--system <name>` | `init` | The catalogue system the app wears. Default `plain`; an unknown name lists the catalogue |
 | `--registry <name>` | `init` | Where the app installs the packages from: `npmjs` (no `.npmrc`, no token) or `github` (GitHub Packages, with a token). Default `npmjs` from the published package and `github` from a checkout |
 | `--platform <name>` | `init` | `web` (default), `ios` or `android`: a native app written from the platform's starter, which names Polymorph at the CLI's release and installs nothing ([`init`](#init)) |
 | `--name <name>`, `--id <id>`, `--package <name>` | `init --platform ios\|android` | The app's name (default the directory's name as `MyApp`), its bundle identifier or application id (default `com.example.<name>`), and on Android its Kotlin package (default the application id) |
-| `--system <name\|file>` | `render` | The system the screen is drawn in: a shipped one by name, or the path of the app's own system document. Required |
-| `--palette <name\|file>`, `--mode <mode>` | `render` | A shipped palette or the path of the app's own, and `light` or `dark`. Default the system's own |
+| `--url <address>` | `render` | A page the project's dev server serves, drawn in place of a spec, light and dark. Only an address on this machine |
+| `--any-host` | `render` | Lets `--url` name a host other than this machine |
+| `--system <name\|file>` | `render` | The system the screen is drawn in: a shipped one by name, or the path of the app's own system document. Default the pairing the project's Vite config or `polymorph.json` names |
+| `--palette <name\|file>`, `--mode <mode>` | `render` | A shipped palette or the path of the app's own, and `light` or `dark`. Default the system's own; for `--url`, both modes |
 | `--data <file>`, `--empty <file>` | `render` | A JSON file of input values: the populated screen, and a second drawing laid over it |
 | `--viewports <list>` | `render` | `phone`, `desktop` or `phone,desktop`. Default both |
 | `--framework <name>` | `init`, `add`, `check` | `react` (default), `vue`, `svelte`, `solid` or `angular`: an app in that framework, or that vocabulary's components ([frameworks.md](frameworks.md)). Once an install has a manifest, `add` plans in the framework it records and refuses a different one. `check` reads every file in it instead of inferring each file's |
@@ -990,7 +992,7 @@ screens/inbox.json  $.root  no component called `Modal` — did you mean `Dialog
 props and tokens the message names, with their rungs; `climb` lists every rung that answers the
 rule.
 
-`render <spec.json> --system <name>` draws the spec in a browser, as `render_screen` does, and
+`render <spec.json>` draws the spec in a browser, as `render_screen` does, and
 writes one PNG for each drawing into `--out <dir>`, by default a directory beside the spec named
 for it (`screens/inbox.json` → `screens/inbox.render/`). Each picture is
 `<state>-<viewport>.png`: `sampled-phone.png`, `populated-desktop.png`, `empty-phone.png`. The
@@ -1000,8 +1002,23 @@ repository's `.gitignore` leaves out `*.render/`. The reading lists the pairing,
 filled, and each view with its picture's path and its faults under it. `--data` and `--empty` take
 a JSON file each. `--system` and `--palette` take a shipped name, or a path ending in `.json` to
 the app's own document; a palette's `moreContrast` partner is read from the file named for it
-beside the palette. It exits 1 when a view has a fault or a failed element, and when the spec is
-not lawful.
+beside the palette. Without `--system`, the spec is drawn in the project's own pairing, as
+`render_screen` reads it ([Seeing a screen](#seeing-a-screen-render_screen)). It exits 1 when a
+view has a fault or a failed element, and when the spec is not lawful.
+
+`render --url <address>` draws a page written in code, as the project's dev server serves it:
+
+```sh
+npm run dev                                       # in another terminal
+polymorph render --url http://localhost:5173/settings
+```
+
+The pictures go to `polymorph-render/localhost-5173-settings/`, as `light-phone.png`,
+`light-desktop.png`, `dark-phone.png` and `dark-desktop.png`; `--mode` draws one mode. Only an
+address on this machine is drawn: `localhost`, `127.0.0.1`, `[::1]` or a name under
+`.localhost`. `--any-host` lets another host through, for a person who asks for it; the MCP tool
+has no such argument. It exits 1 when a view has a fault, when the page threw, and when the
+server answered with an error.
 
 ### Writing: `fix` and `emit`
 
@@ -1133,7 +1150,7 @@ Marked `readOnlyHint`. None writes a file.
 | `validate` | Submit `code` (TSX or CSS) and get the red-rule violations the repository's own lint run reports, with the same rules and the same lines, each with the ladder rungs that answer it, and the code's faults against the registry ([below](#code-checked-against-the-registry)). Code is parsed, never executed. Or submit `spec` (a screen spec, as the document itself or as its JSON text) and get it checked against the registry, then emitted for the framework and read by the red rules, so a spec it accepts is one `emit_screen` writes. Optional `filename` (where the code would live; `.css` routes to Stylelint, `.vue` to the Vue parser, `.svelte` to the Svelte parser, `.html` to Angular's template parser), `surface` (`application`, the default, or `vocabulary`) and `framework` (each checks a spec against that framework's vocabulary; `vue` lints unnamed markup with no block as a component's template, at the lines it was given, and code that opens with `<template>` or `<script>` is a single-file component either way; `svelte` lints unnamed code that opens with markup as a component; `solid` lints TSX as Solid's; `angular` lints unnamed TypeScript as a component module, its inline template included, and unnamed markup as a component's template; `elements` answers unnamed markup, and any `.html` file, with a `fatal` that says the red rules do not read HTML pages; otherwise TypeScript or CSS is linted as itself). Without `framework`, the project decides as it does for `fix`: TSX and a web spec are Solid's in a project whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, and React's otherwise, so the two tools read one fragment alike and `emit_screen` writes a spec this accepts. |
 | `fix` | Submit `code` (TSX, a Vue or Svelte component, an Angular module or template, or CSS, with the same optional `filename`, `surface` and `framework` as `validate`, read the same way) and get it back with every violation that has exactly one lawful rewrite already rewritten. A fault against the registry is a choice between near answers, so it is reported and never rewritten. Without `framework`, TSX is Solid's in a project whose package depends on `@polymorph/solid-ui` and not `@polymorph/react-ui`, and React's otherwise. These are the rules' own fixes, the ones `eslint --fix` applies ([rules.md](rules.md#what-the-rules-fix) lists them). Whether the `<button>` fix applies is decided by the project rather than by a lint config (below). The answer contains the fixed `code`, `changed`, `fixed` (rule → how many of its reports the fixes resolved) and the remaining `violations`, which need a decision, each with its ladder rungs. A stylesheet comes back unchanged, because no CSS rule has a fix. Writes nothing. |
 | `propose_theme` | Turns an `intent` in plain words ("calmer, more editorial, warmer paper") into a complete candidate system and palette, resolved through the real engine, with a verdict (`lawful`, `faults`), its `warnings` (what a field left unset does, such as greys that take the accent's hue), a `rationale` per recognised word, and the words that moved nothing in `unmapped`. A word of the form `<axis>=<value>` sets an axis to one of the values `get_theme_axes` lists. A word of degree (slightly, very, less), which no move expresses, and an `<axis>=<value>` the catalogue does not have are in `unmapped` too, each with why in `unread`. Optional `basedOn: { system, palette }`. Optional `pins: { light, dark }` is a brand's exact colours per role ([theming.md](theming.md#pins)): the palette carries them as given, and the accent hue and the neutral hue and tint are read from the pinned fill and page. The recognised words are listed in the tool's description (`packages/mcp/src/propose.ts`). |
-| `render_screen` | Draws a screen `spec` in a real browser under a `system` (and optional `palette` and `mode`), at a phone and a desktop width, and returns the layout faults measured in the page as data, followed by one PNG for each view. `data` and `empty` fill the spec's inputs. Needs Playwright's Chromium. Writes nothing. [Seeing a screen](#seeing-a-screen-render_screen) covers it. |
+| `render_screen` | Draws a screen `spec` in a real browser under a `system` (and optional `palette` and `mode`; omitted, the project's pairing), or a page the project's dev server serves at `url`, light and dark, at a phone and a desktop width, and returns the layout faults measured in the page as data, followed by one PNG for each view. `data` and `empty` fill the spec's inputs. Needs Playwright's Chromium. Writes nothing. [Seeing a screen](#seeing-a-screen-render_screen) covers it. |
 
 `validate`, `fix` and `fix_file` return a rule the groups report as a warning (the usage rules,
 [rules.md](rules.md#the-usage-rules)) in `warnings`, apart from `violations`, and `ok` reads the
@@ -1209,8 +1226,9 @@ It takes:
 | Argument | Meaning |
 | --- | --- |
 | `spec` | A web screen spec, as an object or as JSON text, as `validate` takes it. It is checked the same way first, and an unlawful spec is answered with its faults (`specFaults`) and not drawn. A spec for `ios` or `android` is refused, because a browser does not draw its members. |
-| `system` | A shipped system by name, or a system document of the project's own, its JSON as an object. |
-| `palette`, `mode` | A shipped palette by name or a palette document of the project's own, and `light` or `dark`. Omitted, they are the palette and the mode the system declares; an omitted palette must then be a shipped one. |
+| `url` | In place of `spec`: a page the project's own server serves, such as `http://localhost:5173/settings` ([A page written in code](#a-page-written-in-code)). |
+| `system` | A shipped system by name, or a system document of the project's own, its JSON as an object. Omitted, the pairing the project names: the first system and its palette in the Vite config's `polymorphTheme({ systems, palettes })`, read from the documents it names, or else the first shipped system and palette `polymorph.json` records. `notes` says which file it was. A server with no project, or a project that names none, asks for it. |
+| `palette`, `mode` | A shipped palette by name or a palette document of the project's own, and `light` or `dark`. Omitted, they are the palette and the mode the system declares; an omitted palette must then be a shipped one. With `url`, `mode` draws that mode alone, and omitted, both. |
 | `moreContrast` | The palette document an own palette's `moreContrast` names, when it names one. |
 | `data` | The populated screen: a JSON value for each input, by input name. |
 | `empty` | The empty screen: values laid over `data` for a second drawing, such as `{"tickets": []}`. |
@@ -1244,7 +1262,42 @@ document and not only the part in the picture. Each names its element as an auth
 | `small-target` | A control whose hit area is under 24px, with another control inside the 24px circle centred on it. This is WCAG 2.2's target size, with its spacing exception ([layout.md](layout.md) has the floor). The hit area is asked of the page point by point, so a checkbox's label row and a text field's frame count. |
 | `cut-off` | Text or a control hidden by a box that clips it, or lying past an edge of the page, where nothing scrolls to it. |
 | `no-gap` | A member that touches another member with nothing between them, in a box that lays its children out in flow (a field directly above a table in a Card), or whose border lies against the inside of a box's border with no inset. A member that paints nothing (a Table, an Image's frame), a member's own parts, members in a flex or grid container, and a bar that runs edge to edge are not reported. |
+| `stretched-control` | A button, or a link drawn as one, wider than 40rem and three times or more as wide as its label: a column stretches it. A control in a column no wider than 40rem, a phone form or a dialog's footer on a phone, fills it as before, and a control a member draws as its own part is not measured. |
+| `blank-region` | A picture that did not load, a frame whose page has loaded and draws nothing, or a member, or an element named as a picture, at least 48px each way that draws no text, picture, control or painted box: the page around it shows through. A frame not yet given its page, and a member that holds a live region (an empty ChatThread), are not measured. |
 | `unseen-focus` | A control that, with keyboard focus, draws no mark, draws only an outline under 2px, or draws an outline under 3:1 against what it is drawn on or cut by a box that cannot scroll to it (WCAG 2.4.13 and 1.4.11). A mark on the box around the control, such as a field's frame, counts. The page gives each control focus as the keyboard does, after the picture is taken. |
+
+#### A page written in code
+
+With `url`, the tool draws a page the project's own server serves, in place of a spec, so a
+screen written in code is seen and measured as a spec is. The page is drawn in its own theme and
+with its own data, so `system`, `palette`, `data` and `empty` are refused beside it. It is drawn
+in both windows, and in a `light` and a `dark` state unless `mode` names one: each state is a
+window whose preferred colour scheme is that mode, and where `<html>` carries polymorph's
+`data-mode`, the attribute is set to it as the theme runtime sets it. A page with no `data-mode`
+is drawn as it answers the colour scheme, and `notes` says so.
+
+The page settles before it is drawn, in four waits: its `load` event (up to 30 seconds), the
+network falling quiet, with no request in flight for half a second (up to 10 seconds, after which
+it is drawn as it stands and `notes` says so), its fonts, and two frames. The mode is set after
+that, and two more frames are given. The picture is taken with animations stopped, and the
+measure then waits for any motion still running before it reads the page. A dev server's socket
+for hot reload is not a request, so it does not hold the page.
+
+The measure is added to the page as a script (`measure.js`, built beside the screen page from
+the same `measure.ts`), with the page's Content Security Policy set aside for it. A fault names a
+member by the slug it writes on its root (`data-member`), as the registry names it. The answer
+gives the address drawn as `url`, and lists the page's own errors, and an error status from its
+server, under `errors`.
+
+Only an address on this machine is drawn: `localhost`, `127.0.0.1`, `[::1]` or a name under
+`.localhost`. Another host is refused before a browser starts, because a page on another host is
+not the project's to measure, and the tool has no argument that allows one. The window is held to
+this machine too: its navigations are fetched without following a redirect, and a redirect or a
+script that sends the window to another host is stopped before the request is made, and the
+answer says where it was sent. What the page loads into itself, a font or a frame from another
+host, is loaded as the page asks. The command line
+does, for the person who types it: `polymorph render --url <address> --any-host`. Where nothing
+answers at the address, the answer says to start the dev server.
 
 Three decisions shape the tool.
 

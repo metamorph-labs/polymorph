@@ -73,6 +73,9 @@ importers:
       '@vue/compiler-sfc':
         specifier: ^3.5.43
         version: 3.5.43
+      axe-core:
+        specifier: ^4.12.1
+        version: 4.12.1
       eslint:
         specifier: ^10.8.0
         version: 10.8.0(jiti@2.7.0)
@@ -1503,6 +1506,9 @@ importers:
       '@types/d3-shape':
         specifier: ^3.1.8
         version: 3.1.8
+      axe-core:
+        specifier: ^4.12.1
+        version: 4.12.1
       typescript:
         specifier: ^5.9.3
         version: 5.9.3

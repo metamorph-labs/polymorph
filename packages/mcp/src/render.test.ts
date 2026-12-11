@@ -1,10 +1,13 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer, type Server } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 
 import { loadRegistry, type Registry } from '@polymorph/registry'
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import { isLocalAddress } from './render'
 import {
   browserAdvice,
   checkoutBrowserSetup,
@@ -60,7 +63,13 @@ const TICKETS = {
     props: { gap: 4, p: 4 },
     children: [
       { component: 'Text', children: [{ $: 'title' }] },
-      { component: 'Button', props: { label: 'New ticket', onClick: { $: 'onNewTicket' } } },
+      // In a row, so the page-wide column does not stretch it (`stretched-control`).
+      {
+        component: 'Inline',
+        children: [
+          { component: 'Button', props: { label: 'New ticket', onClick: { $: 'onNewTicket' } } },
+        ],
+      },
       {
         component: 'DataTable',
         props: {
@@ -634,6 +643,247 @@ describe('a lawful spec that is a bad screen', () => {
       expect(desktop?.failed).toHaveLength(1)
       expect(desktop?.failed[0]).toMatchObject({ component: 'Text', path: '$.children[0]' })
       expect(images).toHaveLength(1)
+    },
+    SLOW,
+  )
+})
+
+describe('a page the project’s server serves', () => {
+  /** The page a project's dev server would serve: a column that stretches its one button. */
+  const PAGE =
+    '<!doctype html><html data-mode="light"><head><title>Keys</title><style>' +
+    'body { margin: 0; font: 16px/24px sans-serif; background: rgb(255, 255, 255) }' +
+    'html[data-mode="dark"] body { background: rgb(18, 18, 18); color: rgb(240, 240, 240) }' +
+    'main { display: flex; flex-direction: column; gap: 16px; padding: 16px }' +
+    'button { min-height: 40px }' +
+    '</style></head><body><main><h1>API keys</h1>' +
+    '<button data-member="button">Create key</button></main></body></html>'
+
+  let server: Server
+  let origin: string
+  beforeAll(async () => {
+    server = createServer((request, response) => {
+      if (request.url === '/away') {
+        response.writeHead(302, { location: 'https://pages.polymorph.invalid/' })
+        response.end()
+        return
+      }
+      const page = request.url === '/no-mode' ? PAGE.replace(' data-mode="light"', '') : PAGE
+      response.writeHead(request.url === '/missing' ? 404 : 200, {
+        'content-type': 'text/html; charset=utf-8',
+      })
+      response.end(page)
+    })
+    await new Promise<void>((listening) => server.listen(0, '127.0.0.1', listening))
+    origin = `http://127.0.0.1:${String((server.address() as AddressInfo).port)}`
+  })
+  afterAll(() => new Promise<void>((closed) => server.close(() => closed())))
+
+  it('takes the four local hosts and the names under .localhost, and no other', () => {
+    const local = (address: string) => isLocalAddress(new URL(address))
+    expect(local('http://localhost:5173/')).toBe(true)
+    expect(local('http://127.0.0.1:4321/settings')).toBe(true)
+    expect(local('http://[::1]:3000/')).toBe(true)
+    expect(local('https://shop.localhost/')).toBe(true)
+    expect(local('http://localhost.example.com/')).toBe(false)
+    expect(local('http://192.168.1.20:5173/')).toBe(false)
+    expect(local('https://example.com/')).toBe(false)
+  })
+
+  it('refuses another host before it starts a browser, unless the context allows any', async () => {
+    const { answer } = await renderScreen(context, { url: 'https://example.com/pricing' })
+    expect(answer.fatal).toBe(
+      'https://example.com is not on this machine, so it was not drawn. A page is drawn from ' +
+        "the project's own server: localhost, 127.0.0.1, [::1] or a name under .localhost.",
+    )
+  })
+
+  it(
+    'stops a page that sends the window off this machine, and draws nothing',
+    async () => {
+      const { answer, images } = await renderScreen(context, {
+        url: `${origin}/away`,
+        viewports: ['phone'],
+        mode: 'light',
+      })
+      expect(answer.fatal).toBe(
+        `${origin} sent the window to https://pages.polymorph.invalid, which is not on this ` +
+          'machine, so the page was not drawn.',
+      )
+      expect(images).toEqual([])
+    },
+    SLOW,
+  )
+
+  it('refuses a request that mixes a page with a spec’s drawing', async () => {
+    const both = await renderScreen(context, { url: origin, spec: JSON.stringify(WIDE) })
+    expect(both.answer.fatal).toBe('pass `spec` or `url`, not both: one call draws one screen.')
+
+    const themed = await renderScreen(context, { url: origin, system: 'plain', data: {} })
+    expect(themed.answer.fatal).toBe(
+      "`system`, `data` describe a spec's drawing. A page at `url` is drawn as its server " +
+        'serves it, in its own theme and with its own data.',
+    )
+
+    const neither = await renderScreen(context, {})
+    expect(neither.answer.fatal).toContain('pass `spec`, a screen spec, or `url`')
+
+    const file = await renderScreen(context, { url: 'file:///etc/hosts' })
+    expect(file.answer.fatal).toBe('`url` is a file: address; a page is drawn from http or https.')
+  })
+
+  it(
+    'draws the page light and dark in both windows, and measures it',
+    async () => {
+      const { answer, images } = await renderScreen(context, { url: `${origin}/` })
+
+      expect(answer.fatal).toBeNull()
+      expect(answer.url).toBe(`${origin}/`)
+      expect(answer.states?.map((state) => state.state)).toEqual(['light', 'dark'])
+      expect(answer.notes).toBeUndefined()
+      expect(answer.errors).toBeUndefined()
+      expect(images).toHaveLength(4)
+      expect(sizeOf(images[0] as Buffer)).toEqual({ width: 750, height: 1624 })
+      expect(sizeOf(images[1] as Buffer)).toEqual({ width: 1440, height: 900 })
+
+      for (const state of answer.states ?? []) {
+        const [phone, desktop] = state.views
+        // On a phone the column is the measure of a control; across a desktop it stretches one.
+        expect(phone?.faults, state.state).toEqual([])
+        expect(
+          desktop?.faults.map((fault) => [fault.kind, fault.element]),
+          state.state,
+        ).toEqual([['stretched-control', 'Button "Create key"']])
+      }
+      expect(answer.ok).toBe(false)
+    },
+    SLOW,
+  )
+
+  it(
+    'says when the page has no mode to set, and what its server answered',
+    async () => {
+      const plain = await renderScreen(context, {
+        url: `${origin}/no-mode`,
+        mode: 'dark',
+        viewports: ['phone'],
+      })
+      expect(plain.answer.states?.map((state) => state.state)).toEqual(['dark'])
+      expect(plain.answer.notes).toEqual([
+        'The page has no `data-mode` on <html>, so each state is the page as it answers the ' +
+          'window’s preferred colour scheme.',
+      ])
+
+      const missing = await renderScreen(context, {
+        url: `${origin}/missing`,
+        viewports: ['phone'],
+      })
+      expect(missing.answer.errors).toEqual([`${origin}/missing answered 404.`])
+      expect(missing.answer.ok).toBe(false)
+    },
+    SLOW,
+  )
+
+  it(
+    'says nothing answers where no server listens, and draws another host when allowed',
+    async () => {
+      const closed = createServer()
+      await new Promise<void>((listening) => closed.listen(0, '127.0.0.1', listening))
+      const port = (closed.address() as AddressInfo).port
+      await new Promise<void>((done) => closed.close(() => done()))
+
+      const { answer } = await renderScreen(context, { url: `http://127.0.0.1:${String(port)}/` })
+      expect(answer.fatal).toBe(
+        `nothing answers at http://127.0.0.1:${String(port)}. Start the project's dev server, ` +
+          'then call again with the address it prints.',
+      )
+
+      // The context the command line builds for `--any-host` lets another host through to the
+      // browser, which finds nothing at a name that never resolves.
+      const allowed = await renderScreen(
+        { ...context, anyHost: true },
+        { url: 'http://pages.polymorph.invalid/', viewports: ['phone'], mode: 'light' },
+      )
+      expect(allowed.answer.fatal).toContain('nothing answers at http://pages.polymorph.invalid')
+    },
+    SLOW,
+  )
+})
+
+describe('the project’s pairing, when the call names no system', () => {
+  const projectWith = (files: Record<string, string>): string => {
+    const project = mkdtempSync(resolve(SCRATCH, 'project-'))
+    for (const [path, contents] of Object.entries(files)) {
+      mkdirSync(resolve(project, path, '..'), { recursive: true })
+      writeFileSync(resolve(project, path), contents)
+    }
+    return project
+  }
+
+  it('asks for a system when the project names none', async () => {
+    const { answer } = await renderScreen(
+      { ...context, project: projectWith({ 'package.json': '{}' }) },
+      { spec: JSON.stringify(WIDE) },
+    )
+    expect(answer.fatal).toBe(
+      'name the system to draw in: `system`, a shipped system by name or the project’s own ' +
+        'document. The project names none, in a Vite config’s `polymorphTheme` call or in ' +
+        'polymorph.json.',
+    )
+  })
+
+  it(
+    'draws in the documents the Vite config names, and says where it read them',
+    async () => {
+      const project = projectWith({
+        'vite.config.ts':
+          "import { polymorphTheme } from '@polymorph/engine/vite'\n" +
+          'export default { plugins: [polymorphTheme({\n' +
+          "  systems: ['src/theme/ledgerly.json'],\n" +
+          "  palettes: ['src/theme/ledgerly-violet.json'],\n" +
+          '})] }\n',
+        'src/theme/ledgerly.json': JSON.stringify(OWN_SYSTEM),
+        'src/theme/ledgerly-violet.json': JSON.stringify(OWN_PALETTE),
+      })
+      const { answer } = await renderScreen(
+        { ...context, project },
+        { spec: JSON.stringify(WIDE), viewports: ['phone'] },
+      )
+      expect(answer.fatal).toBeNull()
+      expect(answer.pairing).toEqual({
+        system: 'ledgerly',
+        palette: 'ledgerly-violet',
+        mode: 'light',
+      })
+      expect(answer.notes?.[0]).toBe(
+        'The pairing is the project’s own, as vite.config.ts names it.',
+      )
+    },
+    SLOW,
+  )
+
+  it(
+    'draws in the shipped pairing polymorph.json records',
+    async () => {
+      const project = projectWith({
+        'polymorph.json': JSON.stringify({
+          version: '1.0.0',
+          dir: 'src/polymorph',
+          components: [],
+          systems: ['journal'],
+          palettes: ['amethyst'],
+          files: {},
+        }),
+      })
+      const { answer } = await renderScreen(
+        { ...context, project },
+        { spec: JSON.stringify(WIDE), viewports: ['phone'] },
+      )
+      expect(answer.fatal).toBeNull()
+      expect(answer.pairing).toMatchObject({ system: 'journal', palette: 'amethyst' })
+      expect(answer.notes).toEqual([
+        'The pairing is the project’s own, as polymorph.json names it.',
+      ])
     },
     SLOW,
   )

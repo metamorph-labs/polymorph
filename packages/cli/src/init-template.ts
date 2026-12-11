@@ -26,11 +26,12 @@ export type Template = (typeof TEMPLATES)[number]
 
 /**
  * The tools the template's test runs with, at the ranges this repository tests with:
- * Vitest in its browser mode, through Playwright. `init.test.ts` holds the table to the root
+ * Vitest in its browser mode, through Playwright, and axe, which `accessibilityFaults` loads. `init.test.ts` holds the table to the root
  * `package.json`. The app adds no dependency it runs with.
  */
 export const TEMPLATE_TOOLING: Readonly<Record<string, string>> = {
   '@vitest/browser-playwright': '^4.1.10',
+  'axe-core': '^4.12.1',
   playwright: '^1.62.0',
   vitest: '^4.1.10',
 }
@@ -227,11 +228,11 @@ export function App() {
 
 const TEST = layoutTest(
   `import { setMode, setPalette, setSystem } from '@polymorph/engine/runtime'
-import { measureLayout } from '@polymorph/engine/testing'
+import { accessibilityFaults, measureLayout, resetToasts } from '@polymorph/engine/testing'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { catalogue, defaultSystem } from 'virtual:polymorph/theme'
-import { beforeAll, expect, it } from 'vitest'
+import { afterEach, beforeAll, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
 import { App } from './App'`,
@@ -245,8 +246,10 @@ import { App } from './App'`,
 /**
  * The layout test, around the lines that mount and unmount the app, which are each
  * framework's own: the theme reset to the app's pairing in light mode, then each page at a
- * phone's width and a desktop's, measured with `measureLayout`. `imports` are the test's import
- * lines; `mount` leaves the app drawn, and `unmount` takes it away.
+ * phone's width and a desktop's, measured with `measureLayout` and read by axe through
+ * `accessibilityFaults`. `resetToasts` runs after each test, so a page that shows a toast leaves
+ * none for the next. `imports` are the test's import lines; `mount` leaves the app drawn, and
+ * `unmount` takes it away.
  */
 export function layoutTest(imports: string, app: { mount: string; unmount: string }): string {
   return `${imports}
@@ -258,9 +261,14 @@ beforeAll(() => {
   setMode('light')
 })
 
+// A toast a page shows is cleared before the next test, so one test's toast is not another's.
+afterEach(resetToasts)
+
 /*
  * Each page at a phone's width and a desktop's, measured: nothing scrolls sideways, no text or
- * figure is cut or broken, no control is hidden or too small, and every focus mark shows.
+ * figure is cut, broken or blank, no control is hidden, stretched or too small, and every focus
+ * mark shows. axe then reads the page (\`axe-core\`, a dev dependency) with its default rules:
+ * the names, roles, landmarks and headings a screen reader needs.
  */
 for (const path of ['/', '/settings']) {
   for (const [width, height] of [
@@ -272,8 +280,10 @@ for (const path of ['/', '/settings']) {
       window.history.replaceState(null, '', path)
 ${app.mount}
       const { faults } = await measureLayout()
+      const accessibility = await accessibilityFaults()
 ${app.unmount}
       expect(faults).toEqual([])
+      expect(accessibility).toEqual([])
     })
   }
 }

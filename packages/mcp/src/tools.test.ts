@@ -40,6 +40,7 @@ import {
   UnknownItemError,
   validate,
   vocabulary,
+  type MemberReading,
   type ToolContext,
 } from './tools'
 
@@ -240,6 +241,38 @@ describe('get_component', () => {
     // The whole entry is there when asked for.
     const full = getComponent(context, { name: 'Button', full: true }).component
     expect(full).toBe(registry.components.find((entry) => entry.name === 'Button'))
+  })
+
+  it('names the role and name a test finds each part by, as the docs site’s testing page does', () => {
+    const { component } = getComponent(context, { name: 'Select' })
+    expect(component).toMatchObject({
+      find: [
+        {
+          part: 'trigger',
+          role: 'combobox',
+          name: null,
+          when: null,
+          query: "getByRole('combobox')",
+        },
+        { part: 'panel', role: 'listbox', name: null, when: 'open', query: "getByRole('listbox')" },
+      ],
+    })
+    const dialog = getComponent(context, { name: 'Dialog' }).component as MemberReading
+    expect(dialog.find).toContainEqual({
+      part: 'panel',
+      role: 'dialog',
+      name: { prop: 'title' },
+      when: 'open md',
+      query: "getByRole('dialog', { name: title })",
+    })
+
+    // A member whose contract states no role has no such field.
+    const unstated = registry.components.find(
+      (entry) => !entry.behaviour.some((statement) => statement.kind === 'role'),
+    )
+    expect(unstated).toBeDefined()
+    const reading = getComponent(context, { name: unstated?.name ?? '' }).component
+    expect(Object.keys(reading)).not.toContain('find')
   })
 
   it('reads the member in the project’s framework when none is named', () => {

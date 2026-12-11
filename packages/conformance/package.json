@@ -82,6 +82,7 @@
     "./dialog-fit": "./src/dialog-fit.ts",
     "./scroll-body": "./src/scroll-body.ts",
     "./modal-focus-return": "./src/modal-focus-return.ts",
+    "./testing-helpers": "./src/testing-helpers.ts",
     "./form-page-row": "./src/form-page-row.ts",
     "./form-page-steps": "./src/form-page-steps.ts",
     "./tree-select": "./src/tree-select.ts",

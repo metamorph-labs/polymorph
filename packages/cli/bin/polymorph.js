@@ -52,12 +52,12 @@ const context = (project) => ({
 })
 
 let caller
-const tools = async (name, args) => {
+const tools = async (name, args, granted) => {
   if (caller === undefined) {
     const { toolCaller } = await jiti.import(resolve(SOURCE, 'packages/mcp/src/oneshot.ts'))
     caller = toolCaller(context(ROOT))
   }
-  return caller(name, args)
+  return caller(name, args, granted)
 }
 
 const serve = async ({ project }) => {

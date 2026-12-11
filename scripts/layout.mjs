@@ -3,15 +3,15 @@
  * `pnpm layout` measures the workbench's own pages for layout faults.
  *
  * It opens every member's gallery, the Relay screens and the sample pages in
- * Chromium, each at a phone's width and at a desktop's, and runs the layout
- * measure on it: the one `render_screen` answers with
- * (`packages/engine/src/testing/measure.ts`). A fault on any page fails the run:
- * a page that scrolls sideways, text its box cuts, a control a box hides, a
- * control under the touch-target floor beside another, a member that touches
- * another with nothing between them, a control whose keyboard focus mark
- * cannot be seen. So does a page that throws, and a gallery that does not
- * draw. The measure gives each control keyboard focus itself, so this script
- * presses no key.
+ * Chromium, in three views (`VIEWS`), and runs the layout measure on each: the
+ * one `render_screen` answers with (`packages/engine/src/testing/measure.ts`).
+ * A fault on any page fails the run: a page that scrolls sideways, text its
+ * box cuts, a control a box hides, a control under the touch-target floor
+ * beside another, a member that touches another with nothing between them, a
+ * control stretched far past its label, a region that draws nothing, a control
+ * whose keyboard focus mark cannot be seen. So does a page that throws, and a
+ * gallery that does not draw. The measure gives each control keyboard focus
+ * itself, so this script presses no key.
  *
  * The galleries draw every state a member's fixture declares, so this is the
  * check that a member holds its layout in a narrow window and in a wide one,
@@ -42,11 +42,37 @@ import ts from 'typescript'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DIST = resolve(ROOT, 'apps/workbench/dist')
 
-/** The two windows: the narrowest phone the system supports, and a desktop. */
-const WINDOWS = [
-  { width: 375, height: 812 },
-  { width: 1440, height: 900 },
+/**
+ * The views each page is measured in: the narrowest phone the system supports
+ * and a desktop, light, with reduced motion, so every state is drawn at rest;
+ * and the phone again on a dark device with motion on, where a frame that
+ * shows its page colour and nothing else, or a part that has not arrived,
+ * would show. The measure waits for the motion that is running to end before
+ * it reads the page, so the motion view is measured settled.
+ */
+const VIEWS = [
+  { width: 375, height: 812, scheme: 'light', motion: 'reduce' },
+  { width: 1440, height: 900, scheme: 'light', motion: 'reduce' },
+  { width: 375, height: 812, scheme: 'dark', motion: 'no-preference' },
 ]
+
+/** A view as a failure names it: `375px`, `375px dark, motion on`. */
+const viewName = (view) =>
+  `${view.width}px` +
+  (view.scheme === 'dark' ? ' dark' : '') +
+  (view.motion === 'reduce' ? '' : ', motion on')
+
+/**
+ * The host the members' fixtures name for a sample picture (`pictures.example.org`,
+ * a name reserved for examples). Nothing answers there, so the scan answers with
+ * a picture of one pixel, and a picture that fails to load is one the page
+ * itself names wrong.
+ */
+const SAMPLE_PICTURES = 'https://pictures.example.org/**'
+const PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+  'base64',
+)
 
 /** Pages measured at once. Each is a tab of one browser. */
 const WORKERS = Math.max(1, Math.min(4, availableParallelism() - 1))
@@ -175,39 +201,50 @@ async function measure(page, route) {
 
 const started = Date.now()
 const failures = []
+/** Seconds each view took, so a change to the scan's time can be read view by view. */
+const timings = []
 const browser = await chromium.launch()
 try {
-  for (const window of WINDOWS) {
-    // Reduced motion draws every state at rest, so nothing is measured in mid-flight.
-    const context = await browser.newContext({ viewport: window, reducedMotion: 'reduce' })
+  for (const [index, view] of VIEWS.entries()) {
+    const began = Date.now()
+    const context = await browser.newContext({
+      viewport: { width: view.width, height: view.height },
+      colorScheme: view.scheme,
+      reducedMotion: view.motion,
+    })
+    await context.route(SAMPLE_PICTURES, (route) =>
+      route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }),
+    )
     const queue = [...chosen]
     await Promise.all(
       Array.from({ length: Math.min(WORKERS, queue.length) }, async () => {
         const page = await context.newPage()
         for (let route = queue.shift(); route !== undefined; route = queue.shift()) {
           const errors = await measure(page, route)
-          if (errors.length > 0) failures.push({ route: route.path, width: window.width, errors })
+          if (errors.length > 0) failures.push({ route: route.path, view: index, errors })
         }
         await page.close()
       }),
     )
     await context.close()
+    timings.push(`${viewName(view)} ${Math.round((Date.now() - began) / 1000)}s`)
   }
 } finally {
   await browser.close()
   server.close()
 }
 
-failures.sort((a, b) => a.route.localeCompare(b.route) || a.width - b.width)
+failures.sort((a, b) => a.route.localeCompare(b.route) || a.view - b.view)
 for (const failure of failures) {
-  console.error(`\n${failure.route} at ${failure.width}px`)
+  console.error(`\n${failure.route} at ${viewName(VIEWS[failure.view])}`)
   for (const error of failure.errors) console.error(`  ${error}`)
 }
 
 const seconds = Math.round((Date.now() - started) / 1000)
-const views = chosen.length * WINDOWS.length
+const views = chosen.length * VIEWS.length
+const took = `${seconds}s: ${timings.join(', ')}`
 if (failures.length > 0) {
-  console.error(`\nlayout: ${failures.length} of ${views} views have a fault (${seconds}s).`)
+  console.error(`\nlayout: ${failures.length} of ${views} views have a fault (${took}).`)
   process.exit(1)
 }
-console.log(`layout: ${views} views, no fault (${seconds}s).`)
+console.log(`layout: ${views} views, no fault (${took}).`)

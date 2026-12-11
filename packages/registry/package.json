@@ -11,6 +11,7 @@
     "./platforms": "./src/platforms.ts",
     "./frameworks": "./src/frameworks.ts",
     "./behaviour": "./src/behaviour.ts",
+    "./testing-reference": "./src/testing-reference.ts",
     "./agent": "./src/agent.ts",
     "./screen-table": "./src/screen-table.ts",
     "./runtime-card": "./src/runtime-card.ts",

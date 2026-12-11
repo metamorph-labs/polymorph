@@ -18,6 +18,10 @@ import { build } from 'vite'
  * resolved, aliased and transformed exactly as the workbench is, and its one input is the screen
  * page, so the rest of the workbench is not built.
  *
+ * Beside the page it builds `measure.js`: the layout measure (`@polymorph/engine/testing`'s
+ * `measure.ts`) alone, as a classic script that sets `polymorphMeasure`. `render_screen` adds it to
+ * a page the project's own server serves (`url`), which carries no measure of its own.
+ *
  * The files go over the process channel as `{ files: [{ name, body }] }`, or `{ error }` when
  * the build fails. The parent must start this program with an IPC channel and the `advanced`
  * serialization, which carries the bytes of a font without encoding them.
@@ -42,7 +46,23 @@ try {
     },
   })
 
-  const files = (Array.isArray(built) ? built : [built])
+  // The measure imports nothing, so it builds alone, with none of the workbench's configuration.
+  const measure = await build({
+    configFile: false,
+    logLevel: 'silent',
+    build: {
+      write: false,
+      lib: {
+        entry: resolve(here, '../../packages/engine/src/testing/measure.ts'),
+        formats: ['iife'],
+        name: 'polymorphMeasure',
+        fileName: () => 'measure.js',
+      },
+    },
+  })
+
+  const files = [built, measure]
+    .flatMap((result) => (Array.isArray(result) ? result : [result]))
     .flatMap((result) => result.output)
     .map((file) => ({
       name: file.fileName,

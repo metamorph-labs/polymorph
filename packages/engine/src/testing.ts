@@ -10,6 +10,7 @@ import {
 } from '@polymorph/theme'
 
 import { agentEntries } from './conventions/agent'
+import { clearToastStores } from './toast/store'
 
 import amethyst from '../../../design/palettes/amethyst.json' with { type: 'json' }
 import pastel from '../../../design/systems/pastel.json' with { type: 'json' }
@@ -18,8 +19,21 @@ import pastel from '../../../design/systems/pastel.json' with { type: 'json' }
 export { resetIcons } from './icon/brand'
 export { focusAfter } from './testing/focus'
 export type { FocusAfterOptions } from './testing/focus'
-export { measureLayout } from './testing/measure'
+export { measureBlankRegions, measureLayout } from './testing/measure'
 export type { LayoutFault, LayoutFaultKind, Measurement } from './testing/measure'
+export { overlayClosedBy, overlayOpenedBy } from './testing/overlay'
+export type { OverlayOptions } from './testing/overlay'
+export { accessibilityFaults, ACCESSIBILITY_SKIPPED } from './testing/accessibility'
+export type { AccessibilityOptions } from './testing/accessibility'
+
+/**
+ * Takes every toast off the page at once, whatever framework raised it, calling no toast's
+ * `onDismiss`. A toast store is module-level, so a toast one test raises is still in the store
+ * when the next test mounts its viewport; call it after each test: `afterEach(resetToasts)`.
+ */
+export function resetToasts(): void {
+  clearToastStores()
+}
 
 /**
  * Installs a real theme so a test can read a computed style and get a token back.
