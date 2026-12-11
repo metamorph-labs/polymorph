@@ -1598,7 +1598,9 @@ elements with no download and no `init`:
   before its elements render, so a page fetches the recipes of the members it draws and no member
   paints unstyled. A page that links `polymorph.css` in place of `polymorph-base.css` has every
   recipe in one file, and its chunks fetch no stylesheet. A page that loads `polymorph-all.js`, or
-  that is served under a policy that refuses a stylesheet a script adds, links `polymorph.css`.
+  that is served under a policy that refuses a stylesheet a script adds, links `polymorph.css`. A
+  chunk fetches no stylesheet the page already links, as a prerendered page links its members'
+  ([Prerendering](#prerendering)), and waits for one that has not loaded.
 - **The prepaint script runs first in `<head>`,** inline or as `<script src="polymorph/prepaint.js">`,
   so a stored mode, system or palette applies before the first paint. `<html data-system
   data-palette>` names the pairing the page wears. The script is built with each house system's
@@ -1703,8 +1705,8 @@ attribute the member takes off the element (`id`, `title`, an `aria-*` prop) is 
 `data-poly-held-<name>`. The rest of the page is written back as it was, and prerendering a
 prerendered page writes the same page.
 
-In the browser, `polymorph.css` draws a prerendered element as it draws one that has rendered. When
-the element renders, its member renders from the children the attribute holds and replaces the
+In the browser, the page's stylesheets draw a prerendered element as they draw one that has
+rendered. When the element renders, its member renders from the children the attribute holds and replaces the
 server's rendering in the same task, so no frame paints between the two. The static-page check
 measures every member's box and styles before `polymorph.js` runs and after, on each engine, and
 finds them the same ([verification.md](verification.md#the-static-page-check)).
@@ -1712,11 +1714,25 @@ finds them the same ([verification.md](verification.md#the-static-page-check)).
 - **What is left as written.** A closed overlay (Dialog, Drawer, Popover, HoverCard) at the page's
   top level, a structural part outside its container, and `<poly-screen>`, which draws a document a
   model writes, render as they do on any page. Each is reported with the reason.
+- **The stylesheets.** A page that links `polymorph.css` has every recipe, and gets no link. A
+  page whose `<head>` links `polymorph-base.css` gets, after that link, a
+  `<link rel="stylesheet" data-polymorph="sheet">` for each stylesheet its prerendered members
+  need, each member's after those of the members it renders, at an address beside the base link's
+  (`polymorph/chunks/Button-<hash>.css`), so the members paint with their recipes before
+  `polymorph.js` runs. A second run takes out the links it wrote and writes the ones the page needs
+  now. A chunk fetches none of them again. A member the server leaves as written, a closed overlay
+  among them, loads its stylesheet with its chunk, as on any page. The links are in the page's HTML,
+  so a policy that refuses a stylesheet a script adds does not refuse them.
+- **A fragment's stylesheets.** A fragment has no `<head>` and gets no link. Its report holds one
+  entry `{ kind: 'sheets', sheets }`, the paths of its members' stylesheets in the directory of the
+  no-build files, in the order they apply, which the page that holds the fragment links after
+  `polymorph-base.css` (the CLI prints them as a line). `sheets.json` in the same directory names
+  each tag's stylesheets, for a server that links them itself.
 - **What it reports.** One line for each element left as written, a fault for a tag no element
   defines and for an attribute its prop cannot read, which exit 1 and leave the element as written,
-  and a warning for each member's own warning. It warns when the page's `<head>` lacks
-  `polymorph.css`, a theme sheet or a prepaint script that runs before the first paint. It inlines
-  no stylesheet.
+  and a warning for each member's own warning. It warns when the page's `<head>` links neither
+  `polymorph-base.css` nor `polymorph.css`, or lacks a theme sheet or a prepaint script that runs
+  before the first paint. It inlines no stylesheet.
 - **Elements inside another.** An element in another element's slot renders inside it with no tag
   of its own, so the recipes' rules that relate a member to the one inside it apply before the
   script runs. The tag returns when the element around it renders, so a script that looks one up by
