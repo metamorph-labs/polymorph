@@ -146,6 +146,18 @@ public struct GridStates: PMStates {
       })
   }
 
+  /// Numbered tiles, whose content fits a third of a phone's width, as the
+  /// cells a floor is for hold theirs (`grid.md`, The floor).
+  private func tiles(_ count: Int) -> PMContent {
+    AnyView(
+      ForEach(1...count, id: \.self) { number in
+        PMCard(
+          props: PMCardProps(
+            children: AnyView(
+              PMBadge(props: PMBadgeProps(variant: .outline, children: String(number))))))
+      })
+  }
+
   /// Twelve narrow cells, so each fits a twelfth of the width.
   private func numbers() -> PMContent {
     AnyView(
@@ -186,13 +198,13 @@ public struct GridStates: PMStates {
         expect: ["columns": "4", "min-columns": "2"]
       ) {
         PMGrid(
-          props: PMGridProps(columns: .columns4, minColumns: .minColumns2, gap: .s3, children: cards(5)))
+          props: PMGridProps(columns: .columns4, minColumns: .minColumns2, gap: .s3, children: tiles(5)))
       },
       PMStateEntry(
         "a floor of three — three across on a phone", expect: ["columns": "6", "min-columns": "3"]
       ) {
         PMGrid(
-          props: PMGridProps(columns: .columns6, minColumns: .minColumns3, gap: .s3, children: cards(6)))
+          props: PMGridProps(columns: .columns6, minColumns: .minColumns3, gap: .s2, children: tiles(6)))
       },
     ]
   }
