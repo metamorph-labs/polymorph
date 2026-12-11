@@ -7,6 +7,7 @@ import {
   type AgentArgumentType,
   type AgentEntry,
 } from '../conventions/agent'
+import { holdsSecret } from '../conventions/secret'
 import { accessibleDescription, accessibleName, shownText } from './name'
 
 /**
@@ -444,8 +445,9 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
 
   /**
    * The secrets on the page now: the values of the states each handle marks
-   * secret, and the value of every password field in the documents the
-   * members are in.
+   * secret, and the value of every field that holds a secret (`holdsSecret`:
+   * a password field, or one whose `autocomplete` names a password, a one-time
+   * code or a card's number) in the documents the members are in.
    */
   function secretsOf(reads: readonly Read[]): string[] {
     const found = new Set<string>()
@@ -458,8 +460,9 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
       }
     }
     for (const page of documents) {
-      for (const field of page.querySelectorAll<HTMLInputElement>('input[type="password"]'))
-        found.add(field.value)
+      for (const field of page.querySelectorAll('input')) {
+        if (holdsSecret(field)) found.add(field.value)
+      }
     }
     found.delete('')
     // Longest first, so a secret inside a longer one is replaced as part of it.
@@ -502,12 +505,12 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
 
   /**
    * A member's description for an output, with every secret replaced. A
-   * member that holds a secret, or whose control is a password field, gives
+   * member that holds a secret, or whose control is a field that holds one, gives
    * none, because the text that describes such a field can repeat its value.
    */
   function descriptionOf(read: Read, secrets: readonly string[]): string {
     if ((read.entry.handle.secret?.length ?? 0) > 0) return ''
-    if (read.element?.matches('input[type="password"]') === true) return ''
+    if (read.element !== null && holdsSecret(read.element)) return ''
     return scrub(accessibleDescription(read.element), secrets)
   }
 
