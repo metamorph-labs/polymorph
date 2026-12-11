@@ -63,6 +63,51 @@
       XCTAssertEqual(PMGridLayout.columns(ceiling: 1, width: phone, floor: 2), 1)
     }
 
+    /// Grid's `minColumns` is a floor under its ladder (`grid.md`, The floor):
+    /// a phone's Grid draws the floor, the middle band the larger of half the
+    /// ceiling and the floor, the widest band the ceiling, and a floor above
+    /// the ceiling is the ceiling.
+    func testAGridsFloorHoldsUnderItsLadder() {
+      let (phone, middle, wide): (CGFloat, CGFloat, CGFloat) = (343, 600, 900)
+      XCTAssertEqual(PMGridLayout.columns(ceiling: 6, width: phone, floor: 3), 3)
+      XCTAssertEqual(PMGridLayout.columns(ceiling: 6, width: middle, floor: 2), 3)
+      XCTAssertEqual(PMGridLayout.columns(ceiling: 4, width: middle, floor: 3), 3)
+      XCTAssertEqual(PMGridLayout.columns(ceiling: 6, width: wide, floor: 3), 6)
+      XCTAssertEqual(PMGridLayout.columns(ceiling: 3, width: phone, floor: 4), 3)
+    }
+
+    /// A Grid with a floor draws it on a phone, its cells narrower, and says
+    /// the floor in use; one above the ceiling is the ceiling.
+    func testAGridWithAFloorDrawsItOnAPhone() throws {
+      func grid(_ columns: PMGridColumns, _ floor: PMGridMinColumns) -> some View {
+        PMGrid(
+          props: PMGridProps(
+            columns: columns, minColumns: floor, gap: .s3,
+            children: AnyView(
+              ForEach(1...6, id: \.self) { number in
+                PMCard(props: PMCardProps(children: AnyView(Text(verbatim: "Album \(number)"))))
+              })))
+      }
+      for (columns, floor, across) in [
+        (PMGridColumns.columns6, PMGridMinColumns.minColumns3, 3),
+        (.columns4, .minColumns2, 2), (.columns3, .minColumns4, 3),
+      ] {
+        let scene = Scene(grid(columns, floor), size: CGSize(width: 360, height: 700))
+        defer { scene.close() }
+        let cards = Scene.elements(in: scene.host).filter {
+          PMMember.parse(attribute($0, "accessibilityIdentifier") ?? "")?.name == "Card"
+        }.map { frame($0) }
+        XCTAssertEqual(cards.count, 6)
+        // AppKit's frames are from the screen's bottom, so a row's tops are its maxY.
+        let first = cards.filter { abs($0.maxY - cards[0].maxY) < 0.5 }
+        XCTAssertEqual(first.count, across, "\(columns) with \(floor) draws \(first.count) across")
+        let root = Scene.elements(in: scene.host).lazy.compactMap {
+          PMMember.parse(self.attribute($0, "accessibilityIdentifier") ?? "")
+        }.first { $0.name == "Grid" }
+        XCTAssertEqual(root?.attributes["min-columns"], String(across))
+      }
+    }
+
     /// A Dashboard's stat cards in one row are one height, as the web's grid
     /// stretches them: a card whose label wraps does not stand taller than
     /// the card beside it (`dashboard.md`, the stat row).
