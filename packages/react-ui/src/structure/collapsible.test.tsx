@@ -223,7 +223,7 @@ describe('keepMounted', () => {
     )
     await userEvent.click(trigger())
     await userEvent.click(screen.getByLabelText('Secret'))
-    await userEvent.keyboard('half-typed secret')
+    await userEvent.fill(screen.getByLabelText('Secret'), 'half-typed secret')
 
     await userEvent.click(trigger())
     await vi.waitFor(() => expect(regionOf().hidden).toBe(true))
@@ -241,7 +241,7 @@ describe('keepMounted', () => {
 
     await userEvent.click(trigger())
     await userEvent.click(screen.getByLabelText('Secret'))
-    await userEvent.keyboard('half-typed secret')
+    await userEvent.fill(screen.getByLabelText('Secret'), 'half-typed secret')
     await userEvent.click(trigger())
     await vi.waitFor(() => expect(screen.queryByLabelText('Secret')).toBeNull())
     await userEvent.click(trigger())
