@@ -67,7 +67,12 @@ describe('Heading in a system with a heading face', () => {
     const root = getComputedStyle(host)
     const heading = families(root.getPropertyValue('--pm-font-heading'))
     const body = families(root.getPropertyValue('--pm-font-body'))
-    expect(heading.startsWith('Source Serif 4 Variable, ui-serif')).toBe(true)
+    // The web font, its fallback face, then the class's stack.
+    expect(
+      heading.startsWith(
+        'Source Serif 4 Variable, Source Serif 4 Variable (Times New Roman), ui-serif',
+      ),
+    ).toBe(true)
     expect(heading).not.toBe(body)
 
     const levels = ['h2', 'h3', 'h4'].map((tag) => container.querySelector(tag) as HTMLElement)
