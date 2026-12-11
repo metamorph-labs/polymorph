@@ -143,9 +143,15 @@ import { VOCABULARY } from './vocabulary'
  * It also includes AutoHeight with its props and their types (148 characters), the member the
  * system card's budget names, which a screen uses to move a section to its new height when the
  * step or the error it shows changes.
+ *
+ * Both ceilings have headroom, as the system card's has
+ * (`packages/registry/src/card-budget.ts`): about three thousand characters on the whole card
+ * and six hundred on the subset's, so two branches that each add a prop do not both edit a
+ * number. Raise one by a whole step (2,000 and 500) in a change of its own when its card comes
+ * within a fifth of that room.
  */
-const BUDGET_CHARS = 73_361
-const SUBSET_BUDGET_CHARS = 13_848
+const BUDGET_CHARS = 76_500
+const SUBSET_BUDGET_CHARS = 14_500
 
 /** What a host that draws forms, lists and simple pages might allow. */
 const SUBSET = [
