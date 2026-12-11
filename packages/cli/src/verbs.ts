@@ -445,7 +445,7 @@ export const VERBS: readonly Verb[] = [
     name: 'prerender',
     group: 'write',
     summary: 'Render a page’s poly-* elements into it, so it reads before polymorph.js runs.',
-    usage: 'polymorph prerender <page.html...> [--out <dir> | --write]',
+    usage: 'polymorph prerender <page.html...> [--out <dir> | --write] [--dry-run]',
     flags: [
       {
         name: 'out',
@@ -453,6 +453,7 @@ export const VERBS: readonly Verb[] = [
         summary: 'write each page into this directory, at its path from here',
       },
       { name: 'write', summary: 'write each page over itself' },
+      { name: 'dry-run', summary: 'report each page, and write and print none' },
     ],
     tools: [],
     needs: null,

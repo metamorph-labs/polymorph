@@ -132,12 +132,21 @@ export {
 export type { ElementsInitPlan, ElementsInitStep, ElementsResult } from './elements'
 export {
   loadPrerenderer,
+  planPages,
+  PrerenderCollisionError,
   PrerendererMissingError,
   prerendererPath,
   prerenderPages,
   reportLine,
 } from './prerender'
-export type { Prerender, PrerenderEntry, PrerenderOptions, PrerenderRun } from './prerender'
+export type {
+  PlannedPage,
+  Prerender,
+  PrerenderEntry,
+  PrerenderOptions,
+  PrerenderRun,
+  PrerenderTarget,
+} from './prerender'
 export type { CheckedFile, CheckOptions, CheckReport, CheckViolation, Verify } from './check'
 
 export {
