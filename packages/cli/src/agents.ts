@@ -1,13 +1,5 @@
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs'
-import { dirname, resolve, sep } from 'node:path'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, relative, resolve, sep } from 'node:path'
 
 import {
   FRAMEWORK_FOUNDATION,
@@ -19,6 +11,7 @@ import {
   type Registry,
 } from '@polymorph/registry'
 
+import { inside, land, remove } from './disk'
 import type { Origin, Program } from './init-app'
 import { digest, readManifest } from './manifest'
 import { ESLINT_FRAGMENT, LEGACY_FRAGMENTS } from './patch'
@@ -637,7 +630,7 @@ export class AgentRecordError extends Error {
 export function readAgentRecord(root: string): AgentRecord | null {
   const path = resolve(root, AGENT_RECORD)
   if (!existsSync(path)) return null
-  if (!insideOnDisk(root, AGENT_RECORD)) {
+  if (!inside(root, AGENT_RECORD)) {
     throw new AgentRecordError(`polymorph agents: ${AGENT_RECORD} resolves outside the project`)
   }
   let parsed: Partial<AgentRecord>
@@ -773,19 +766,6 @@ function withoutPiece(part: AgentPart, path: string, text: string): string | nul
     case 'include':
       return text
   }
-}
-
-/**
- * Whether `path` is inside `root` on disk: the deepest part of it that exists
- * is resolved for real, so a linked directory cannot carry a write outside the
- * project.
- */
-function insideOnDisk(root: string, path: string): boolean {
-  const base = realpathSync(root)
-  let at = resolve(root, path)
-  while (!existsSync(at) && dirname(at) !== at) at = dirname(at)
-  const real = realpathSync(at)
-  return real === base || real.startsWith(`${base}${sep}`)
 }
 
 /** A TOML key, dotted or not, as its parts: `mcp_servers."polymorph"` is `mcp_servers`, `polymorph`. */
@@ -943,14 +923,12 @@ export function applyAgents(
   }
   const write = (path: string, text: string | null): void => {
     if (options.dryRun) return
-    const full = resolve(root, path)
     if (text === null) {
-      rmSync(full, { force: true })
-      prune(root, dirname(full))
+      remove(root, path)
+      prune(root, dirname(resolve(root, path)))
       return
     }
-    mkdirSync(dirname(full), { recursive: true })
-    writeFileSync(full, crlf.has(path) ? text.replace(/\n/g, '\r\n') : text)
+    land(root, path, crlf.has(path) ? text.replace(/\n/g, '\r\n') : text)
   }
 
   for (const step of plan.steps) {
@@ -965,7 +943,7 @@ export function applyAgents(
       })
       if (recorded !== undefined) files[step.path] = recorded
     }
-    if (escapes(step.path) || !insideOnDisk(root, step.path)) {
+    if (!inside(root, step.path)) {
       outcomes.push({
         path: step.path,
         part: step.part,
@@ -1005,7 +983,7 @@ export function applyAgents(
   // A part the record holds that the plan no longer has: removed if nobody edited it.
   const planned = new Set(plan.steps.map((step) => step.path))
   for (const [path, recorded] of Object.entries(previous?.files ?? {})) {
-    if (planned.has(path) || escapes(path) || !insideOnDisk(root, path)) continue
+    if (planned.has(path) || !inside(root, path)) continue
     const text = read(path)
     const now = text === null ? null : pieceIn(recorded.part, path, text)
     if (now === null) continue
@@ -1032,7 +1010,7 @@ export function applyAgents(
     files,
   }
   // The record is held to the project as every part is.
-  if (escapes(AGENT_RECORD) || !insideOnDisk(root, AGENT_RECORD)) {
+  if (!inside(root, AGENT_RECORD)) {
     outcomes.push({
       path: AGENT_RECORD,
       part: 'file',
@@ -1040,9 +1018,7 @@ export function applyAgents(
       why: 'it resolves outside the project',
     })
   } else if (!options.dryRun) {
-    const full = resolve(root, AGENT_RECORD)
-    mkdirSync(dirname(full), { recursive: true })
-    writeFileSync(full, renderRecord(record))
+    land(root, AGENT_RECORD, renderRecord(record))
   }
   return { outcomes, record }
 }
@@ -1052,7 +1028,7 @@ function prune(root: string, dir: string): void {
   const base = resolve(root)
   for (let at = resolve(dir); at.startsWith(`${base}${sep}`); at = dirname(at)) {
     if (!existsSync(at) || readdirSync(at).length > 0) return
-    rmSync(at, { recursive: true })
+    remove(root, relative(base, at), { recursive: true })
   }
 }
 

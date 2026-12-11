@@ -143,6 +143,13 @@ export {
 } from './emit'
 export type { FragmentOptions } from './emit'
 
+/**
+ * Where a write may land: `placed` resolves a project path and refuses one that leaves the
+ * project as written or through a link. Every write and delete of this package goes through
+ * `disk.ts`, and the MCP server's write tools check their paths with the same `placed`.
+ */
+export { inside, placed } from './disk'
+
 export { digest, emptyManifest, MANIFEST_FILE, readManifest, writeManifest } from './manifest'
 export type { Manifest, ManifestFile } from './manifest'
 

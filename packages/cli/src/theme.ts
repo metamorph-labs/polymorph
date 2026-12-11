@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 
 import type { Registry } from '@polymorph/registry'
@@ -10,6 +10,7 @@ import {
   type Admission,
 } from '@polymorph/theme'
 
+import { land, writeNamed } from './disk'
 import { tokenValuesIn, valuesLiteral, VALUES_DECLARATION } from './emit'
 import { ESLINT_FRAGMENT, LEGACY_FRAGMENTS, STYLELINT_FRAGMENT } from './patch'
 
@@ -238,12 +239,12 @@ function emit(cli: ThemeCli, paths: string[], flags: ThemeFlags): { code: number
   const css = banner + admission.css
 
   if (flags.lint === true) {
-    if (flags.out !== undefined) writeFileSync(resolve(cli.root, flags.out), css, 'utf8')
+    if (flags.out !== undefined) writeNamed(resolve(cli.root, flags.out), css)
     return lintValues(cli, admission.theme.name, admission.css)
   }
 
   if (flags.out !== undefined) {
-    writeFileSync(resolve(cli.root, flags.out), css, 'utf8')
+    writeNamed(resolve(cli.root, flags.out), css)
     cli.out(`polymorph theme emit: wrote ${flags.out} (${(css.length / 1024).toFixed(1)}KB)`)
     return { code: 0 }
   }
@@ -276,7 +277,7 @@ function lintValues(cli: ThemeCli, name: string, sheet: string): { code: number 
       continue
     }
     const after = text.replace(VALUES_DECLARATION, `const VALUES = ${valuesLiteral(values)}\n\n`)
-    if (after !== text) writeFileSync(path, after)
+    if (after !== text) land(cli.root, file, after)
     written.push(file)
   }
   cli.out(
@@ -295,7 +296,7 @@ function schema(cli: ThemeCli, paths: string[], flags: ThemeFlags): { code: numb
   const document = which === 'system' ? systemJsonSchema() : paletteJsonSchema()
   const json = JSON.stringify(document, null, 2)
   if (flags.out !== undefined) {
-    writeFileSync(resolve(cli.root, flags.out), json + '\n', 'utf8')
+    writeNamed(resolve(cli.root, flags.out), json + '\n')
     cli.out(`polymorph theme schema: wrote ${flags.out}`)
     return { code: 0 }
   }

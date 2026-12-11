@@ -1,17 +1,10 @@
 import { execFileSync } from 'node:child_process'
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs'
-import { basename, dirname, resolve } from 'node:path'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { basename, resolve } from 'node:path'
 
 import type { Registry } from '@polymorph/registry'
 
+import { land, placedAll } from './disk'
 import { InitError } from './init-error'
 import { row } from './readings'
 
@@ -653,11 +646,12 @@ export function planNativeInit(
 
 /** Carries out a native plan in `dir`, reporting each file as it lands. */
 export function writeNative(dir: string, plan: NativePlan, out: (line: string) => void): void {
+  placedAll(
+    dir,
+    plan.steps.map((step) => step.path),
+  )
   for (const step of plan.steps) {
-    const target = resolve(dir, step.path)
-    mkdirSync(dirname(target), { recursive: true })
-    writeFileSync(target, step.contents)
-    if (step.executable) chmodSync(target, 0o755)
+    land(dir, step.path, step.contents, { executable: step.executable === true })
     out(row('wrote', step.path))
   }
 }

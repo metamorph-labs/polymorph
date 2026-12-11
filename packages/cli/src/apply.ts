@@ -1,9 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 
 import type { Registry } from '@polymorph/registry'
 import { admitTheme, prepaintScript, type ModePreference } from '@polymorph/theme'
 
+import { inside, land, placedAll, remove } from './disk'
 import {
   BASE_IMPORT,
   generatedFiles,
@@ -20,6 +21,7 @@ import {
 import {
   digest,
   emptyManifest,
+  MANIFEST_FILE,
   readManifest,
   writeManifest,
   type Manifest,
@@ -76,6 +78,8 @@ export interface ApplyResult {
   skipped: string[]
   patched: string[]
   notes: string[]
+  /** The packages this install added to `package.json`, which the project has yet to install. */
+  added: string[]
 }
 
 export interface ApplyOptions {
@@ -148,8 +152,7 @@ export function applyPlan(
       }
     }
 
-    mkdirSync(dirname(full), { recursive: true })
-    writeFileSync(full, contents)
+    land(root, path, contents)
     manifest.files[path] = { hash: digest(contents), source: from } satisfies ManifestFile
     written.push(path)
   }
@@ -231,8 +234,10 @@ export function applyPlan(
 
   /* ---- the manifest, first ---------------------------------------------- */
 
-  // The manifest is the first thing written, so the root has to exist by now.
-  mkdirSync(root, { recursive: true })
+  // Every path the install writes is checked before the first is written, so
+  // a vendored directory that is a link out of the project is refused with
+  // nothing written. Writing the manifest creates the root when it is new.
+  placedAll(root, [MANIFEST_FILE, ...writes.map((write) => write.path)])
 
   const led: Manifest = {
     version: plan.version,
@@ -265,6 +270,12 @@ export function applyPlan(
    * rules not installed.
    */
   const edit = (file: string, change: (text: string) => string, fallback?: string): void => {
+    // The project's own files can be links to shared ones elsewhere. One that
+    // resolves outside the project is not this install's to change.
+    if (!inside(root, file)) {
+      notes.push(`${file} resolves outside the project, through a link — left as it is`)
+      return
+    }
     const full = resolve(root, file)
     const existed = existsSync(full)
     const before = existed ? readFileSync(full, 'utf8') : fallback
@@ -274,22 +285,25 @@ export function applyPlan(
     }
     const after = change(before)
     if (existed && after === before) return
-    mkdirSync(dirname(full), { recursive: true })
-    writeFileSync(full, after)
+    land(root, file, after)
     patched.push(file)
   }
 
   const manifestJson = resolve(root, 'package.json')
   const wanted = Object.keys(plan.packages).length + Object.keys(plan.devPackages).length
-  if (existsSync(manifestJson) && wanted > 0) {
+  const added: string[] = []
+  if (existsSync(manifestJson) && wanted > 0 && !inside(root, 'package.json')) {
+    notes.push('package.json resolves outside the project, through a link — left as it is')
+  } else if (existsSync(manifestJson) && wanted > 0) {
     const result = addDependencies(
       readFileSync(manifestJson, 'utf8'),
       plan.packages,
       plan.devPackages,
     )
     if (result.added.length > 0) {
-      writeFileSync(manifestJson, result.text)
+      land(root, 'package.json', result.text)
       patched.push('package.json')
+      added.push(...result.added)
     }
     for (const conflict of result.conflicts) {
       notes.push(
@@ -342,7 +356,9 @@ export function applyPlan(
       delete manifest.files[legacy]
       const full = resolve(root, legacy)
       if (!existsSync(full)) continue
-      if (digest(readFileSync(full)) === known.hash) rmSync(full)
+      if (!inside(root, legacy)) {
+        notes.push(`${legacy} resolves outside the project, through a link — left as it is`)
+      } else if (digest(readFileSync(full)) === known.hash) remove(root, legacy)
       else notes.push(`${legacy} is edited — kept; the rules are in ${current} now`)
     }
   }
@@ -377,7 +393,7 @@ export function applyPlan(
   manifest.palettes = palettes.map((palette) => palette.name)
   writeManifest(root, manifest)
 
-  return { manifest, written, skipped, patched, notes }
+  return { manifest, written, skipped, patched, notes, added }
 }
 
 /**

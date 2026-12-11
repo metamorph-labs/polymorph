@@ -129,6 +129,47 @@ describe('the installer is a front, not a second source of truth', () => {
     ])
   })
 
+  it('writes and deletes through one module, which holds a project path to the project', () => {
+    // A project's manifest, plan and agent record name paths that are resolved
+    // against the project, and a directory along the way can be a link out of
+    // it. `disk.ts` checks each path on disk before it writes or deletes, so a
+    // write call anywhere else would be one that check never sees.
+    const CALLS =
+      /\b(?:writeFileSync|appendFileSync|mkdirSync|cpSync|copyFileSync|renameSync|symlinkSync|linkSync|chmodSync|rmSync|rmdirSync|unlinkSync|truncateSync)\b/g
+    // The asynchronous forms of the same calls: the promise API and a stream.
+    const OTHER_DOORS = /['"](?:node:)?fs\/promises['"]|\bfs\.promises\b|\bcreateWriteStream\b/
+    for (const { file, source } of files) {
+      expect(source, file).not.toMatch(OTHER_DOORS)
+      if (file === 'packages/cli/src/disk.ts') continue
+      expect(source.match(CALLS) ?? [], file).toEqual([])
+    }
+
+    // Inside it, each call is in the function named for it: `land` writes a
+    // project path it has `placed`, `remove` deletes one, and `writeNamed`
+    // writes the path a person gave after `--out`. The import names each call
+    // once, and no other function makes one.
+    const door = files.find((entry) => entry.file === 'packages/cli/src/disk.ts')?.source ?? ''
+    const body = (name: string): string => {
+      const start = door.indexOf(`export function ${name}(`)
+      expect(start, name).toBeGreaterThan(-1)
+      const next = door.indexOf('\nexport function ', start + 1)
+      return door.slice(start, next < 0 ? undefined : next)
+    }
+    expect(door.match(CALLS)?.sort()).toEqual(
+      [
+        ...['chmodSync', 'mkdirSync', 'rmSync', 'writeFileSync'],
+        ...['chmodSync', 'mkdirSync', 'writeFileSync'],
+        'rmSync',
+        ...['mkdirSync', 'writeFileSync'],
+      ].sort(),
+    )
+    expect(body('land').match(CALLS)).toEqual(['mkdirSync', 'writeFileSync', 'chmodSync'])
+    expect(body('land')).toContain('placed(root, path)')
+    expect(body('remove').match(CALLS)).toEqual(['rmSync'])
+    expect(body('remove')).toContain("placed(root, path, 'a removed path')")
+    expect(body('writeNamed').match(CALLS)).toEqual(['mkdirSync', 'writeFileSync'])
+  })
+
   it('takes the consumer’s root as an argument rather than reading it', () => {
     // `process.cwd()` in a library can make an installer vendor a project into
     // itself. The entry point resolves it once, and everything below takes both

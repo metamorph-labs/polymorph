@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, extname, relative, resolve } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { extname, relative, resolve } from 'node:path'
 
 import {
   compileIcons,
@@ -7,6 +7,8 @@ import {
   iconsModule,
   iconsTypeScriptModule,
 } from '@polymorph/engine/icons'
+
+import { writeNamed } from './disk'
 
 /**
  * `polymorph icons <declaration>`: a brand's icon declaration, checked against the rules a
@@ -99,9 +101,7 @@ export function iconsCommand(cli: IconsCli, items: string[], flags: IconsFlags):
     format === 'ts'
       ? iconsTypeScriptModule(compiled, header, from)
       : iconsModule(compiled.drawings, from, header)
-  const out = resolve(cli.root, flags.out)
-  mkdirSync(dirname(out), { recursive: true })
-  writeFileSync(out, text, 'utf8')
+  writeNamed(resolve(cli.root, flags.out), text)
   cli.out(`polymorph icons: wrote ${flags.out}, which draws ${drawn}.`)
   return { code: 0 }
 }

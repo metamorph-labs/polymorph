@@ -1,9 +1,10 @@
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
 import { FRAMEWORKS, type Framework, type SearchHit } from '@polymorph/registry'
 
 import type { Cli, Outcome } from './cli'
+import { writeNamed } from './disk'
 import type { InstallPlan } from './plan'
 import {
   axesLines,
@@ -541,8 +542,7 @@ async function render(verb: Verb, asked: Asked): Promise<Outcome> {
       const image = answer.images[view.image - 1]
       if (image === undefined) continue
       const file = resolve(out, pictureName(state.state, view.viewport))
-      mkdirSync(out, { recursive: true })
-      writeFileSync(file, image.data)
+      writeNamed(file, image.data)
       written.set(`${state.state} ${view.viewport}`, fromRoot(cli, file))
     }
   }
