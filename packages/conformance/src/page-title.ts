@@ -16,7 +16,9 @@ import { installTestTheme } from '@polymorph/engine/testing'
  *
  * The law focuses a button from a script and reads `document.activeElement`, because Tab passes
  * over buttons in WebKit. It waits for focus, because a shell moves focus a moment after the
- * change that draws the field or the text.
+ * change that draws the field or the text. It fills the field in one step: what each key does in
+ * the field is InlineEdit's law, and typing a title key by key takes longer than a test's budget
+ * while the rest of the suite runs.
  */
 
 export type PageTitleMember = 'PageHeader' | 'DetailPage' | 'Dashboard'
@@ -136,7 +138,10 @@ function header(member: PageTitleMember): HTMLElement {
   return h1.closest('header') as HTMLElement
 }
 
-/** Two frames, in which a shell that moves focus after a change has moved it. */
+/**
+ * Two frames, in which a shell that would act on a key has acted. The law waits them out only
+ * where it claims that nothing happens, which no state can be waited for.
+ */
 const frames = () =>
   new Promise<void>((resolve) =>
     requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
@@ -184,9 +189,9 @@ export function pageTitleLaw({ shell, mount }: PageTitleLaw): void {
       await vi.waitFor(() =>
         expect(document.querySelector(`[data-member="${SLUGS[member]}"]`)).toBeTruthy(),
       )
+      // Each caller waits for the state the props draw.
       const set = async (next: Partial<PageTitleLawProps>) => {
         await mounted.page?.set(next)
-        await frames()
       }
       return { set, onCommit, onEditingChange }
     }
@@ -235,7 +240,7 @@ export function pageTitleLaw({ shell, mount }: PageTitleLaw): void {
           expect(input.value).toBe(TITLE)
           expect([input.selectionStart, input.selectionEnd]).toEqual([0, TITLE.length])
 
-          await userEvent.keyboard('Acme')
+          await userEvent.fill(input, 'Acme')
           oneHeading(TITLE)
           outsideHeading()
           // The `<h1>` and the field share the title row's one cell. The `<h1>` stays in the flow,
@@ -260,14 +265,16 @@ export function pageTitleLaw({ shell, mount }: PageTitleLaw): void {
         it('reports the new text once, holds the field while the save is pending, and returns focus to the edit control', async () => {
           const { set, onCommit, onEditingChange } = await project(member)
           await open()
-          await userEvent.keyboard(RENAMED)
+          await userEvent.fill(field(), RENAMED)
           await userEvent.keyboard('{Enter}')
-          expect(onCommit.mock.calls).toEqual([[RENAMED]])
+          await vi.waitFor(() => expect(onCommit.mock.calls).toEqual([[RENAMED]]))
 
           await set({ pending: true })
-          const input = field()
-          expect(input.readOnly).toBe(true)
-          expect(document.activeElement).toBe(input)
+          await vi.waitFor(() => {
+            const input = field()
+            expect(input.readOnly).toBe(true)
+            expect(document.activeElement).toBe(input)
+          })
           await userEvent.keyboard('{Enter}')
           await userEvent.keyboard('{Escape}')
           await frames()
@@ -285,7 +292,7 @@ export function pageTitleLaw({ shell, mount }: PageTitleLaw): void {
         it('cancels with Escape: nothing is reported, the h1 keeps the title and focus returns to the edit control', async () => {
           const { onCommit, onEditingChange } = await project(member)
           await open()
-          await userEvent.keyboard('Something else')
+          await userEvent.fill(field(), 'Something else')
           await userEvent.keyboard('{Escape}')
           await onEditControl()
           expect(onCommit).not.toHaveBeenCalled()
