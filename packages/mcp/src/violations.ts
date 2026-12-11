@@ -1,5 +1,6 @@
 import type { Alternative, Diagnostic, DiagnosticFix } from '@polymorph/rules/verify'
 import type { Registry } from '@polymorph/registry'
+import { CODE_LAWS } from '@polymorph/spec'
 
 /**
  * A diagnostic, with the ladder rungs that answer it.
@@ -58,7 +59,12 @@ export interface Violation extends Diagnostic {
  */
 export function withClimb(registry: Registry, diagnostics: Diagnostic[]): Violation[] {
   const rungs = new Map(registry.exceptions.ladder.map((rung) => [rung.rung, rung]))
-  const laws = new Map(registry.laws.map((law) => [law.name, law]))
+  // The registry lists the red rules. The checks of code against the registry
+  // (`registry/member`, …) are `@polymorph/spec`'s, and it lists their laws.
+  const laws = new Map<string, { summary: string; climb: readonly number[] }>([
+    ...registry.laws.map((law) => [law.name, law] as const),
+    ...CODE_LAWS.map((law) => [law.name, law] as const),
+  ])
 
   return diagnostics.map((diagnostic): Violation => {
     const law = laws.get(diagnostic.rule)

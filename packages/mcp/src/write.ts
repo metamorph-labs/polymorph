@@ -512,7 +512,13 @@ export async function emitScreen(
   }
 
   const spec = document as ScreenSpec
-  const { code, violations, warnings, fatal } = await emitCheckedScreen(spec, {
+  const {
+    code,
+    violations,
+    warnings,
+    fatal,
+    faults: inSpec,
+  } = await emitCheckedScreen(spec, {
     filepath: full,
     framework,
     registry: context.registry,
@@ -522,7 +528,8 @@ export async function emitScreen(
   if (fatal !== null || violations.length > 0) {
     return {
       ok: false,
-      faults: [],
+      // Each violation again, at the element of the spec it is about.
+      faults: inSpec,
       violations,
       fatal:
         fatal ??

@@ -12,6 +12,7 @@ import {
   DEFAULT_PATHS,
   errorsOf,
   fix as applyFixes,
+  isStylesheet,
   verify,
   warningsOf,
   type Diagnostic,
@@ -32,7 +33,7 @@ import {
 import { composeRuntimeCard } from '@polymorph/registry/runtime-card'
 import type { AddressPolicy } from '@polymorph/registry/runtime-members'
 import { compactTable, expandTable, type ScreenTable } from '@polymorph/registry/screen-table'
-import { readNativePackage, SPEC_ID, validateSpec, type SpecFault } from '@polymorph/spec'
+import { checkCode, checkSpec, readNativePackage, SPEC_ID, type SpecFault } from '@polymorph/spec'
 
 import type { BrowserSetup } from './render'
 import { submittedDocument, type SubmittedSpec } from './submitted'
@@ -675,10 +676,13 @@ export async function validate(context: ToolContext, args: ValidateArgs): Promis
     code,
   })
   const result = await verify(source, { surface, filename, framework, vocabulary })
-  const reports = withClimb(
-    context.registry,
-    wrapped ? result.diagnostics.map(unwrapped) : result.diagnostics,
-  )
+  const diagnostics = withMembers(context, result, source, {
+    surface,
+    filename,
+    framework,
+    vocabulary,
+  })
+  const reports = withClimb(context.registry, wrapped ? diagnostics.map(unwrapped) : diagnostics)
   const violations = errorsOf(reports)
 
   return {
@@ -727,11 +731,33 @@ async function validateSubmittedSpec(
   // this project. A native spec is checked in no web framework, and the check
   // refuses one the caller names other than React.
   const framework = native === undefined ? codeFrameworkIn(context, asked) : asked
-  const result = validateSpec(context.registry, document, {
+  const result = await checkSpec(context.registry, document, {
     ...(framework === undefined ? {} : { framework }),
     ...(native === undefined ? {} : { native }),
   })
   return { ok: result.ok, kind: 'spec', faults: result.faults, fatal: null }
+}
+
+/**
+ * The red rules' reports, with what the code gets wrong against the registry
+ * beside them (`checkCode` in `@polymorph/spec`): a member the vocabulary
+ * lacks, a prop a member does not take, a value its prop does not hold, a
+ * required prop left out. Each is a report of its own rule (`registry/…`), in
+ * line order with the rest, and none has a fix: the nearest answer is in its
+ * message and its alternatives, and choosing it is the author's. A stylesheet,
+ * or code the rules could not read, is left as the rules answered it.
+ */
+function withMembers(
+  context: ToolContext,
+  result: { diagnostics: Diagnostic[]; fatal: string | null },
+  source: string,
+  options: { surface: Surface; filename: string; framework: Framework; vocabulary: string | null },
+): Diagnostic[] {
+  if (result.fatal !== null || isStylesheet(options.filename)) return result.diagnostics
+  const checked = checkCode(context.registry, source, options)
+  return [...result.diagnostics, ...checked.faults].sort(
+    (a, b) => a.line - b.line || a.column - b.column || a.rule.localeCompare(b.rule),
+  )
 }
 
 /**
@@ -916,10 +942,15 @@ export async function fix(context: ToolContext, args: FixArgs): Promise<FixAnswe
 
   const result = await applyFixes(source, { surface, filename, framework, vocabulary })
   const code = wrapped ? unwrappedCode(result.output, args.code) : result.output
-  const reports = withClimb(
-    context.registry,
-    wrapped ? result.diagnostics.map(unwrapped) : result.diagnostics,
-  )
+  // What the code gets wrong against the registry has no one rewrite, so it is
+  // reported about the fixed code as `validate` reports it.
+  const diagnostics = withMembers(context, result, result.output, {
+    surface,
+    filename,
+    framework,
+    vocabulary,
+  })
+  const reports = withClimb(context.registry, wrapped ? diagnostics.map(unwrapped) : diagnostics)
   const violations = errorsOf(reports)
 
   return {
