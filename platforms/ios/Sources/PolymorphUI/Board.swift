@@ -371,9 +371,13 @@ public struct PMBoard: PMBoardRendering {
     _ = place(id, into: lane.column.id, at: .index(offset), within: true)
   }
 
-  /// A drop from the system's drag: the card's id, read from its item
-  /// provider, when this board lifted it.
+  /// A drop from the system's drag on a column's list: the card's id, read
+  /// from its item provider, when this board lifted it. The drop ends the
+  /// receiving outline, taken or refused. The lane's own drop is not told
+  /// when a drag ends over its list, and without this a card the board
+  /// refuses leaves the outline drawn.
   private func receive(_ providers: [NSItemProvider], into column: String, at place: PMBoardPlaceAt) {
+    receiving = nil
     guard let provider = providers.first else { return }
     let token = self.token
     _ = provider.loadTransferable(type: PMBoardCardDrag.self) { result in
