@@ -33,7 +33,8 @@ const ROOTS = [
 ]
 
 describe('reading a gate log', () => {
-  const failures = parseLog(fixture('gate.log'), ROOTS)
+  // `.txt`, not `.log`: the repository ignores every `.log` file.
+  const failures = parseLog(fixture('gate-log.txt'), ROOTS)
 
   it('reads every failure once, with its project, its path in the repository and its names', () => {
     expect(failures).toEqual([
