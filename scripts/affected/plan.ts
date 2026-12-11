@@ -963,9 +963,10 @@ export function plan(changes: Change[], facts: Facts): Plan {
   for (const name of facts.packageBuilds) {
     const entry = facts.packages.find((candidate) => candidate.name === name)
     if (entry === undefined) continue
-    // A bundling package's build takes in what its bundled packages read, too.
-    const bundles = entry.bundled.length > 0
-    if (buildAll || runtime.has(entry.dir) || (bundles && tested.has(entry.dir))) needed.add(name)
+    // A bundling package's build takes in what its bundled packages read, too: the tools ship the
+    // registry's documents.
+    const rebundles = entry.bundled.some((bundled) => reachedName(bundled))
+    if (buildAll || runtime.has(entry.dir) || rebundles) needed.add(name)
   }
   const readers = [
     ...size.flatMap((fixture) => fixturePackages(fixture, facts)),

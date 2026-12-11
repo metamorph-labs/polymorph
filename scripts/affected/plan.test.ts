@@ -109,7 +109,12 @@ describe('the plan for one change', () => {
     expect(projects(result)).toEqual(expect.arrayContaining(productApps()))
     expect(projects(result)).not.toContain('core')
     expect(result.stages.noBuild).toBe(true)
-    expect(result.stages.size).toEqual(expect.arrayContaining(['button', 'vue-button']))
+    // The Angular members bundle their recipes, which the Angular vocabulary lists only for
+    // development.
+    expect(result.stages.size).toEqual(
+      expect.arrayContaining(['button', 'vue-button', 'angular-button']),
+    )
+    expect(result.stages.buildPackages).toContain('@polymorph/angular-ui')
     expect(result.stages.size).not.toContain('runtime-engine')
     expect(result.enginesOwed).toBe(true)
     expect(result.native).toEqual({ ios: false, android: false })

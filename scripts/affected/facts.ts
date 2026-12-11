@@ -58,26 +58,33 @@ function grep(root: string, args: string[]): string[] {
   }
 }
 
-/** Each source file's workspace imports, by file: `from '@polymorph/x'` or `import('@polymorph/x')`. */
+/**
+ * Each source file's workspace imports, by file: `from '@polymorph/x'` or `import('@polymorph/x')`.
+ * An import of a package's `testing` entry is a test's, and is left out.
+ */
 function workspaceImports(root: string, pathspecs: string[]): Map<string, Set<string>> {
   const found = new Map<string, Set<string>>()
   for (const line of grep(root, [
     '-o',
     '-E',
-    "(from |import\\()'@polymorph/[a-z-]+",
+    "(from |import\\()'@polymorph/[a-z-]+[^']*'",
     '--',
     ...pathspecs,
   ])) {
     const separator = line.indexOf(':')
     const file = line.slice(0, separator)
-    const name = /@polymorph\/[a-z-]+/.exec(line.slice(separator + 1))?.[0]
+    const specifier = line.slice(separator + 1)
+    if (/\/testing'$/.test(specifier)) continue
+    const name = /@polymorph\/[a-z-]+/.exec(specifier)?.[0]
     if (name === undefined) continue
     found.set(file, new Set([...(found.get(file) ?? []), name]))
   }
   return found
 }
 
-const TEST_OR_FIXTURE = /\.(test|states)\.[cm]?[jt]sx?$|\/fixtures\/|\/testing\.ts$/
+/** A source file only tests read: a test, a states fixture, a fixture, a test helper or setup. */
+const TEST_ONLY =
+  /\.(test|states)\.[cm]?[jt]sx?$|\/fixtures\/|\/testing(\.ts$|\/)|test-setup\.ts$|\/conformance\//
 
 export function readPackages(root: string): WorkspacePackage[] {
   const dirs = workspaceDirs(root)
@@ -101,17 +108,13 @@ export function readPackages(root: string): WorkspacePackage[] {
     const development = workspace(manifest.devDependencies).filter(
       (name) => !runtime.includes(name),
     )
-    // A package that declares no run-time workspace dependency, and whose source imports one of its
-    // development dependencies, bundles it.
-    const bundled =
-      runtime.length > 0
-        ? []
-        : development.filter((name) =>
-            [...imports].some(
-              ([file, used]) =>
-                file.startsWith(`${dir}/src/`) && !TEST_OR_FIXTURE.test(file) && used.has(name),
-            ),
-          )
+    // A development dependency the package's own source imports is bundled into its build: the
+    // screen's registry and spec, the tools' CLI and server, the Angular members' recipes.
+    const bundled = development.filter((name) =>
+      [...imports].some(
+        ([file, used]) => file.startsWith(`${dir}/src/`) && !TEST_ONLY.test(file) && used.has(name),
+      ),
+    )
     return { dir, name: manifest.name ?? dir, runtime, development, bundled }
   })
 }
