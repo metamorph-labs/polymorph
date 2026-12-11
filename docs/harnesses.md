@@ -80,6 +80,14 @@ Every command the texts name runs the tools that wrote them: from the published 
 dev dependency and downloads the release otherwise; from a checkout, that checkout's bin by its
 path on that machine.
 
+The plugin's skills and server run the plugin's release, and a command run by hand may run any
+release. When the project holds another release than the tools that answer (its vendoring
+manifest's, else the one installed in `node_modules`, else a range in `package.json` that does not
+admit the tools'), every verb but `init`, `update`, `diff` and `mcp` says so in one line on stderr,
+with both releases, the command that moves the project and the one that runs the tools at the
+project's release. The answer on stdout is the same. A server started with `--project` says it in
+its instructions. A directory with no polymorph in it gets no line.
+
 ### Running it again
 
 The one way to bring the agent files to a new release is to run `agents` again with that release's

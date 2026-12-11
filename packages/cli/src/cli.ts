@@ -42,6 +42,7 @@ import { readManifest } from './manifest'
 import { OwnThemeError, ownThemes } from './own-themes'
 import { planInstall, EscapingDirError, UnknownItemError, type InstallPlan } from './plan'
 import { PatchError } from './patch'
+import { newerRelease, releaseNote } from './project-release'
 import {
   FrameworkMismatchError,
   installFramework,
@@ -210,6 +211,13 @@ release: by URL in \`Package.swift\`, or by its JitPack coordinates.
 const HELP = new Set(['--help', '-h'])
 
 /**
+ * The verbs that say nothing of the project's release: `init` writes a new app at the tools'
+ * release, `update` moves the project to it and `diff` names both releases itself, and `mcp`'s
+ * server says it in its instructions.
+ */
+const UNNOTED = new Set(['init', 'update', 'diff', 'mcp'])
+
+/**
  * The entry point: every command. `check` and the verbs that ask the tools are
  * asynchronous, because Stylelint's API and the tools are, so they are
  * answered here; every other command is `run`'s.
@@ -222,6 +230,11 @@ export async function main(cli: Cli, argv: string[], verify?: Verify): Promise<O
   if (verb !== undefined && argv.some((argument) => HELP.has(argument))) {
     cli.out(verbHelp(verb))
     return { code: 0 }
+  }
+  // A project on another release than these tools is told so, beside the answer, not in it.
+  if (verb !== undefined && !UNNOTED.has(verb.name)) {
+    const note = releaseNote(cli.root, cli.registry.version, argv)
+    if (note !== null) (cli.err ?? cli.out)(note)
   }
   if (verb !== undefined && verb.needs !== null) return runToolVerb(cli, verb, argv)
   if (verb?.name !== 'check') return run(cli, argv)
@@ -764,22 +777,7 @@ function movesScreenByScreen(root: string): boolean {
 
 const AGENTS_USAGE = `\`${verbNamed('agents', undefined)?.usage ?? 'polymorph agents'}\``
 
-/** Whether release `a` is newer than release `b`: by major, minor and patch, then a release over its prerelease. */
-export function newerRelease(a: string, b: string): boolean {
-  const parse = (version: string) => {
-    const [core = '', pre] = version.split('-', 2)
-    return { parts: core.split('.').map((part) => Number.parseInt(part, 10) || 0), pre }
-  }
-  const left = parse(a)
-  const right = parse(b)
-  for (let index = 0; index < 3; index += 1) {
-    const difference = (left.parts[index] ?? 0) - (right.parts[index] ?? 0)
-    if (difference !== 0) return difference > 0
-  }
-  if (left.pre === undefined || right.pre === undefined)
-    return left.pre === undefined && right.pre !== undefined
-  return left.pre.localeCompare(right.pre, 'en', { numeric: true }) > 0
-}
+export { newerRelease }
 
 /* -------------------------------------------------------------------------- */
 /* update                                                                     */
