@@ -74,8 +74,10 @@
 // board with no column draws nothing: an EmptyState stands in its place.
 //
 // A SwiftUI `List` does not size to its rows, and each column's sits in the
-// page's scroll, so each card reports its height and the list takes their
-// sum and does not scroll itself. The rendering harness draws no scroll
+// board's scroll, so each card reports its height and the list takes their
+// sum and does not scroll itself. The board is as tall as its lanes where the
+// box it is given lets it be, as in a page's scroll view, and scrolls up and
+// down inside a box that is shorter, as the platform's list does. The rendering harness draws no scroll
 // view's content, so with scrolling off (`pmPageScrolls`) each column's cards
 // are a stack of the same cards, without the system's reorder controls, its
 // drag or its drop.
@@ -132,6 +134,7 @@ public struct PMBoard: PMBoardRendering {
         }
       }
       .frame(maxWidth: .infinity, alignment: .leading)
+      .modifier(PMBoardFitsItsBox(scrolls: scrolls))
       .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
       .accessibilityElement(children: .contain)
       .accessibilityLabel(Text(props.label))
@@ -618,6 +621,47 @@ struct PMBoardCardDrag: Codable, Transferable, Sendable {
 
   static var transferRepresentation: some TransferRepresentation {
     CodableRepresentation(contentType: .pmBoardCard).visibility(.ownProcess)
+  }
+}
+
+/// The board in the box it is given: as tall as its lanes where the box lets
+/// it be, as in a page's scroll view, and scrolling up and down inside the box
+/// where the box is shorter, as the platform's list does. Without it a box
+/// shorter than the lanes draws them over its top and bottom edges, where the
+/// first column's header cannot be reached. With scrolling off
+/// (`pmPageScrolls`) the board is as tall as its lanes.
+private struct PMBoardFitsItsBox: ViewModifier {
+  let scrolls: Bool
+
+  func body(content: Content) -> some View {
+    if scrolls {
+      PMBoardBox {
+        ScrollView(.vertical) { content }
+          .scrollBounceBehavior(.basedOnSize, axes: .vertical)
+      }
+    } else {
+      content
+    }
+  }
+}
+
+/// Its scroll view as tall as the scroll view's content, or as the height
+/// offered where that is less.
+private struct PMBoardBox: Layout {
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let scroll = subviews.first else { return .zero }
+    let width = proposal.width.flatMap { $0.isFinite ? $0 : nil }
+    let ideal = scroll.sizeThatFits(ProposedViewSize(width: width, height: nil))
+    let offered = proposal.height.flatMap { $0.isFinite ? $0 : nil }
+    return CGSize(width: width ?? ideal.width, height: offered.map { min($0, ideal.height) } ?? ideal.height)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews.first?.place(
+      at: bounds.origin, anchor: .topLeading,
+      proposal: ProposedViewSize(width: bounds.width, height: bounds.height))
   }
 }
 

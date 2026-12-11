@@ -434,6 +434,48 @@
       XCTAssertNotNil(scene.element(named: "No cards"))
     }
 
+    /// A board offered less height than its lanes scrolls inside the box, the
+    /// first column's heading at the box's top and not over what is above it;
+    /// in a page's scroll view it is as tall as its lanes.
+    func testABoardInAShortBoxScrollsInsideItAndInAPageIsAsTallAsItsLanes() throws {
+      let board = PMBoard(props: PMBoardProps(label: "Sprint 14", columns: Self.columns))
+      func scene(_ view: some View, scrolls: Bool) -> Scene {
+        Scene(
+          view.environment(\.pmPageScrolls, scrolls).environment(\.pmBoardLayout, .stacked),
+          size: CGSize(width: 360, height: 900))
+      }
+      func heading(_ name: String, in scene: Scene) throws -> CGRect {
+        let found = Scene.elements(in: scene.host).first {
+          attribute($0, "accessibilityRole") == "AXHeading" && attribute($0, "accessibilityLabel") == name
+        }
+        return frame(try XCTUnwrap(found, "no heading named \(name)"))
+      }
+
+      let short = scene(
+        VStack(spacing: 0) {
+          Text(verbatim: "Above the board")
+          board.frame(height: 160)
+          Spacer(minLength: 0)
+        }, scrolls: true)
+      defer { short.close() }
+      // AppKit's frames are in screen coordinates, which grow upwards.
+      let above = frame(try XCTUnwrap(short.element(named: "Above the board"))).minY
+      let first = try heading("To do", in: short)
+      XCTAssertLessThanOrEqual(
+        first.maxY, above + 1, "the first heading is drawn over what is above the board")
+      XCTAssertGreaterThanOrEqual(first.minY, above - 161, "the first heading lies below the board's box")
+
+      let page = scene(ScrollView { board }, scrolls: true)
+      defer { page.close() }
+      let rest = scene(board.fixedSize(horizontal: false, vertical: true), scrolls: false)
+      defer { rest.close() }
+      let listed = frame(try XCTUnwrap(page.element(named: "Sprint 14"), "no board in the page"))
+      let stacked = frame(try XCTUnwrap(rest.element(named: "Sprint 14"), "no board at rest"))
+      XCTAssertEqual(
+        listed.height, stacked.height, accuracy: 1,
+        "in a page's scroll view the board is not as tall as its lanes")
+    }
+
     // MARK: Helpers
 
     private static let messages = PMBoardMessages(

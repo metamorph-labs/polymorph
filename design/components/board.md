@@ -274,11 +274,15 @@ scrolling sideways.
 
 - **iOS.** A `List` for each column, always in edit mode, as SortableList's is, under the
   column's header; stacked, and side by side in a horizontal `ScrollView` in a regular window and
-  a board at least `36rem` wide. A card reorders within its column by its `ForEach`'s `onMove` and
-  the system's reorder control. A long press lifts it in the system's drag, by `draggable` with its
-  id and the board's own mark as a `Transferable` that only the app's own process reads, so no
-  other app and no text field takes a card. Its type is the dynamic type of a MIME type of its
-  own, which conforms to data alone and needs no declaration in the app's `Info.plist`. Another
+  a board at least `36rem` wide. Each column's list is as tall as its cards and does not scroll;
+  the board is as tall as its columns where the box it is given lets it be, as in a page's scroll
+  view, and scrolls up and down inside a box that is shorter, as a `List` does, so its first
+  header is never drawn above the box. A card reorders within its column by its `ForEach`'s
+  `onMove` and the system's reorder control. A long press lifts it in the system's drag, by
+  `draggable` with its id and the board's own mark as a `Transferable` that only the app's own
+  process reads, so no other app and no text field takes a card. Its type is the dynamic type of
+  a MIME type of its own, which conforms to data alone and needs no declaration in the app's
+  `Info.plist`. Another
   column's `ForEach` takes the card between its cards by `onInsert`, which moves the cards aside;
   the column's header, the room around its list and its empty line take it at the column's end, by
   `dropDestination`. A board takes only a card it lifted, so a card dropped on another board on the
