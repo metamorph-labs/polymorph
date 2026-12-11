@@ -1002,7 +1002,8 @@ private class PMBoardState(private val scope: CoroutineScope) {
             for (other in props.columns) {
                 if (other.id == spot.column || other.disabled == true) continue
                 val size = placed[other.id].orEmpty().size
-                add(PMBoardMoveOption(strings.boardMoveTo(other.title), PMBoardSpot(other.id, min(spot.index, size))))
+                val label = messages?.moveTo(other.title) ?: strings.boardMoveTo(other.title)
+                add(PMBoardMoveOption(label, PMBoardSpot(other.id, min(spot.index, size))))
             }
         }
     }

@@ -308,7 +308,7 @@ public struct PMBoard: PMBoardRendering {
     return List {
       let cards = ForEach(Array(lane.items.enumerated()), id: \.element.id) { index, item in
         card(item, at: index, in: lane, lanes: lanes, listed: true)
-          .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[item.id] = $0 }
+          .pmReportsRowHeight { heights[item.id] = $0 }
       }
       .onMove(perform: moves)
       if accepts {
@@ -533,7 +533,8 @@ public struct PMBoard: PMBoardRendering {
     where other.column.id != lane.column.id && accepts(other.column, disabled: disabled) {
       found.append(
         PMBoardOption(
-          label: PMStrings.boardMoveTo(column: other.column.title), icon: nil,
+          label: messages?.moveTo(other.column.title)
+            ?? PMStrings.boardMoveTo(column: other.column.title), icon: nil,
           column: other.column.id, index: min(index, other.items.count)))
     }
     return found
@@ -693,9 +694,11 @@ private struct PMBoardCard: View {
       opens ? max(density.controlHeight.lg, density.hitTarget) : density.controlHeight.lg
     let dragged: String? = movable && listed ? item.id : nil
     // As tall as its text at the card's width, so a long title grows the card.
+    // The frame is fixed too: a frame offered less height than its content
+    // takes the height offered, and the card after it would be drawn over it.
     return arranged
-      .fixedSize(horizontal: false, vertical: true)
       .frame(maxWidth: .infinity, minHeight: least, alignment: .leading)
+      .fixedSize(horizontal: false, vertical: true)
       .background(listed ? nil : surface)
       .padding(.bottom, gap)
       .modifier(PMBoardCardPress(press: action))
@@ -764,11 +767,7 @@ private struct PMBoardCard: View {
           .accessibilityElement(children: .combine)
       }
     }
-    .accessibilityActions {
-      ForEach(Array(options.enumerated()), id: \.offset) { _, option in
-        Button(option.label) { option.run() }
-      }
-    }
+    .pmAccessibilityActions(options.map { PMAccessibilityAction(name: $0.label, run: $0.run) })
     .pmMember("Board", identity)
   }
 

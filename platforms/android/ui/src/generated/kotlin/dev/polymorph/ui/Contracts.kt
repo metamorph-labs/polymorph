@@ -8219,6 +8219,8 @@ data class PMBoardMessages(
     val moveDown: String,
     val movePrevious: String,
     val moveNext: String,
+    /** The move to another column, from its title. */
+    val moveTo: (String) -> String,
     /** What a column with no card shows. */
     val empty: String,
     val count: (Double) -> String,

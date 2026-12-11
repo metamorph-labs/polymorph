@@ -110,7 +110,7 @@ public struct PMListbox: PMListboxRendering {
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[row.id] = $0 }
+            .pmReportsRowHeight { heights[row.id] = $0 }
         }
       }
       .listStyle(.plain)

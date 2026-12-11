@@ -274,6 +274,8 @@ export default describeMember({
       movePrevious: string
       /** The held card's Button that moves it to the column after. */
       moveNext: string
+      /** The move to a named column, which a phone's menu offers; the web draws none. */
+      moveTo: (column: string) => string
       /** What a column with no card shows. */
       empty: string
       /** The count beside a column's title. */
@@ -293,7 +295,7 @@ export default describeMember({
     headingLevel: '2',
     disabled: 'false',
     messages:
-      "() => ({ handle: (title: string) => `Move ${title}`, instructions: 'Press Space or Enter to lift the card, the arrow keys to move it in its column and to the columns beside it, Space or Enter to drop it, and Escape to put it back.', moveUp: 'Move up', moveDown: 'Move down', movePrevious: 'Move to the previous column', moveNext: 'Move to the next column', empty: 'No cards', count: (count: number) => `${count}`, lifted: (title: string, column: string, position: number, count: number) => `${title} lifted, in ${column}, position ${position} of ${count}.`, moved: (title: string, column: string, position: number, count: number) => `${title} moved to ${column}, position ${position} of ${count}.`, dropped: (title: string, column: string, position: number, count: number) => `${title} dropped in ${column}, position ${position} of ${count}.`, cancelled: (title: string, column: string, position: number, count: number) => `${title} put back in ${column}, position ${position} of ${count}.` })",
+      "() => ({ handle: (title: string) => `Move ${title}`, instructions: 'Press Space or Enter to lift the card, the arrow keys to move it in its column and to the columns beside it, Space or Enter to drop it, and Escape to put it back.', moveUp: 'Move up', moveDown: 'Move down', movePrevious: 'Move to the previous column', moveNext: 'Move to the next column', moveTo: (column: string) => `Move to ${column}`, empty: 'No cards', count: (count: number) => `${count}`, lifted: (title: string, column: string, position: number, count: number) => `${title} lifted, in ${column}, position ${position} of ${count}.`, moved: (title: string, column: string, position: number, count: number) => `${title} moved to ${column}, position ${position} of ${count}.`, dropped: (title: string, column: string, position: number, count: number) => `${title} dropped in ${column}, position ${position} of ${count}.`, cancelled: (title: string, column: string, position: number, count: number) => `${title} put back in ${column}, position ${position} of ${count}.` })",
   },
   state: {
     // Where each card is while the caller does not hold it. It follows every move, whoever holds

@@ -660,7 +660,7 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
   {
     name: 'boardMoveTo',
     spec: 'design/components/board.md',
-    doc: "The action that moves a Board's card to another column, named by the column's title.",
+    doc: "Board's `messages.moveTo`: the action that moves a card to another column, named by the column's title.",
     english: 'Move to {column}',
     parameters: [{ name: 'column', type: 'string' }],
     comment: 'Moves a card of a board to the column it names.',
