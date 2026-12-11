@@ -12,6 +12,8 @@ import Avatar from '../structure/Avatar.vue'
 import Badge from '../structure/Badge.vue'
 import Board from './Board.vue'
 import Button from './Button.vue'
+import Inline from '../layout/Inline.vue'
+import Menu from '../overlays/Menu.vue'
 
 export const states: ComponentStates = {
   component: 'Board',
@@ -111,6 +113,137 @@ export const states: ComponentStates = {
               ],
             },
           ],
+          ...overrides,
+        }),
+    },
+    {
+      name: 'cards that open — each title opens the card, with its Badge and its Menu at the end',
+      render: (overrides = {}) =>
+        h(Board, {
+          label: 'Issues by status',
+          columns: [
+            {
+              id: 'todo',
+              title: 'To do',
+              items: [
+                {
+                  id: 'login',
+                  title: 'Fix the sign-in loop for people with a company account',
+                  href: '#login',
+                  description: 'APP-12',
+                  trailing: h(
+                    Inline,
+                    { gap: 2, align: 'center' },
+                    {
+                      default: () => [
+                        h(Badge, { tone: 'danger' }, { default: () => ['Urgent'] }),
+                        h(
+                          Menu,
+                          {
+                            align: 'end',
+                            items: [
+                              { label: 'Assign to me', icon: 'user', onSelect: () => {} },
+                              { label: 'Archive', icon: 'archive', onSelect: () => {} },
+                            ],
+                          },
+                          {
+                            trigger: () => [
+                              h(Button, {
+                                variant: 'ghost',
+                                tone: 'neutral',
+                                size: 'sm',
+                                iconOnly: true,
+                                icon: 'overflow',
+                                label: 'Actions for APP-12',
+                              }),
+                            ],
+                          },
+                        ),
+                      ],
+                    },
+                  ),
+                },
+                {
+                  id: 'copy',
+                  title: 'Review the onboarding copy',
+                  href: '#copy',
+                  description: 'APP-15',
+                  trailing: h(
+                    Inline,
+                    { gap: 2, align: 'center' },
+                    {
+                      default: () => [
+                        h(Badge, { tone: 'neutral' }, { default: () => ['Medium'] }),
+                        h(
+                          Menu,
+                          {
+                            align: 'end',
+                            items: [
+                              { label: 'Assign to me', icon: 'user', onSelect: () => {} },
+                              { label: 'Archive', icon: 'archive', onSelect: () => {} },
+                            ],
+                          },
+                          {
+                            trigger: () => [
+                              h(Button, {
+                                variant: 'ghost',
+                                tone: 'neutral',
+                                size: 'sm',
+                                iconOnly: true,
+                                icon: 'overflow',
+                                label: 'Actions for APP-15',
+                              }),
+                            ],
+                          },
+                        ),
+                      ],
+                    },
+                  ),
+                },
+              ],
+            },
+            {
+              id: 'doing',
+              title: 'In progress',
+              items: [
+                {
+                  id: 'billing',
+                  title: 'Move the billing export',
+                  href: '#billing',
+                  description: 'APP-9',
+                  leading: h(Avatar, { name: 'Carmen Ruiz', size: 'sm' }),
+                  trailing: h(
+                    Menu,
+                    {
+                      align: 'end',
+                      items: [
+                        { label: 'Assign to me', icon: 'user', onSelect: () => {} },
+                        { label: 'Archive', icon: 'archive', onSelect: () => {} },
+                      ],
+                    },
+                    {
+                      trigger: () => [
+                        h(Button, {
+                          variant: 'ghost',
+                          tone: 'neutral',
+                          size: 'sm',
+                          iconOnly: true,
+                          icon: 'overflow',
+                          label: 'Actions for APP-9',
+                        }),
+                      ],
+                    },
+                  ),
+                },
+              ],
+            },
+            {
+              id: 'review',
+              title: 'In review',
+              items: [{ id: 'audit', title: 'Audit the admin roles', onSelect: () => {} }],
+            },
+          ],
+          onNavigate: () => {},
           ...overrides,
         }),
     },

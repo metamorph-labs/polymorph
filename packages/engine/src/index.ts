@@ -373,6 +373,7 @@ export {
   attachBoard,
   BOARD_REST,
   boardPlacement,
+  chooseBoardCard,
   moveBoardCard,
 } from './conventions/board'
 export type { BoardMove, BoardPhase, BoardStep, BoardValue } from './conventions/board'

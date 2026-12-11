@@ -13,8 +13,10 @@ import {
   Icon,
   Render,
   agentMember,
+  appNavigation,
   attachBoard,
   boardPlacement,
+  chooseBoardCard,
   joinSlot,
   moveBoardCard,
   watchEffect,
@@ -28,6 +30,8 @@ export interface BoardItem {
   title: string
   description?: string
   meta?: string
+  href?: string
+  onSelect?: () => void
   leading?: Snippet
   trailing?: Snippet
   disabled?: boolean
@@ -102,6 +106,11 @@ export interface BoardProps {
    */
   onChange?: (value: Record<string, string[]>, move: BoardMove) => void
   /**
+   * The app's router, for the cards with an `href`, as on Link (`link.md` §Routing): a click
+   * that would navigate this tab calls it in place of the browser.
+   */
+  onNavigate?: (href: string) => void
+  /**
    * Columns side by side, or stacked. A board narrower than `36rem` stacks them either way.
    */
   orientation?: 'horizontal' | 'vertical'
@@ -140,6 +149,7 @@ let {
       `${title} put back in ${column}, position ${position} of ${count}.`,
   }))(),
   onChange,
+  onNavigate,
   orientation = 'horizontal',
   value,
 }: BoardProps = $props()
@@ -148,6 +158,14 @@ const joined = joinSlot(undefined, () => ({ disabled: disabled, label: labelOwn 
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
+const listening = {
+  get change() {
+    return onChange !== undefined
+  },
+  get navigate() {
+    return onNavigate !== undefined
+  },
+}
 let own = $state(undefined as Readonly<Record<string, readonly string[]>> | undefined)
 let step = $state(BOARD_REST as BoardStep)
 let board = $state<HTMLElement | null>(null)
@@ -166,6 +184,28 @@ const said = $derived(
       ),
 )
 const instructionsId = $derived(`${uid}-instructions`)
+const navigatesHere = $derived(
+  (event: MouseEvent): boolean =>
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey,
+)
+const openCard = $derived((event: MouseEvent, item: BoardItem): void => {
+  item.onSelect?.()
+  const href = item.href
+  if (href === undefined || !navigatesHere(event)) return
+  if (listening.navigate) {
+    event.preventDefault()
+    onNavigate?.(href)
+    return
+  }
+  if (appNavigation() === undefined) return
+  event.preventDefault()
+  appNavigation()?.(href)
+})
 const commit = $derived((next: Record<string, string[]>, change: BoardMove) => {
   own = next
   onChange?.(next, change)
@@ -217,9 +257,17 @@ const effect2 = () => {
           ...(entry.column.disabled === true ? { disabled: true } : {}),
         })),
       ],
+      cards: placed.flatMap((entry) =>
+        entry.items
+          .filter((item) => item.href !== undefined || item.onSelect !== undefined)
+          .map((item) => ({ id: item.id, label: item.title })),
+      ),
       disabled: disabled,
     }),
-    actions: { move: { argument: 'ids', run: (value) => moveBoardCard(board, value) } },
+    actions: {
+      move: { argument: 'ids', among: 'places', run: (value) => moveBoardCard(board, value) },
+      choose: { argument: 'id', among: 'cards', run: (value) => chooseBoardCard(board, value) },
+    },
   })
   release2 = () => {
     ran()
@@ -270,6 +318,7 @@ onDestroy(() => release2?.())
                   class={styles.item}
                   data-board-item={item.id}
                   data-disabled={(disabled || entry.column.disabled === true || item.disabled === true) ? '' : undefined}
+                  data-interactive={(item.href !== undefined || item.onSelect !== undefined) ? '' : undefined}
                   data-lifted={(item.id === heldId) ? '' : undefined}
                   data-dragging={(item.id === heldId && step.dragging) ? '' : undefined}
                   ><button
@@ -286,8 +335,27 @@ onDestroy(() => release2?.())
                     }<span class={styles.leading}><Render node={item.leading} /></span
                   >{/if
                   }<span class={styles.text}
-                    ><span class={styles.title}>{item.title}</span
-                    >{#if item.description !== undefined
+                    >{#if item.href !== undefined
+                      }<a
+                        class={[styles.title, styles.primary]}
+                        href={item.href}
+                        draggable="false"
+                        data-board-part="title"
+                        onclick={(event) => { openCard(event, item) }}
+                        >{item.title
+                      }</a
+                    >{:else if item.onSelect !== undefined
+                      }<button
+                        class={[styles.title, styles.primary]}
+                        type="button"
+                        data-board-part="title"
+                        onclick={() => { item.onSelect?.() }}
+                        >{item.title
+                      }</button
+                    >{:else
+                      }<span class={styles.title}>{item.title}</span
+                    >{/if
+                    }{#if item.description !== undefined
                       }<span class={styles.description}>{item.description}</span
                     >{/if
                   }</span

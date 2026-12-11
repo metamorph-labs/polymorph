@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 
 import { expectAccessible } from '../test/axe'
 import { DATA } from '../test/fixtures'
+import { paths } from '../router'
 import { open } from '../test/open'
 
 const count = (status: string) =>
@@ -19,6 +20,19 @@ describe('Board', () => {
     const column = screen.getByRole('heading', { name: 'In review' }).closest('section')
     expect(column?.querySelectorAll('li').length).toBe(count('in-review'))
     await expectAccessible()
+  })
+
+  it('opens a card’s issue from its title, and offers its commands on the card', async () => {
+    open('/board/mobile')
+    const column = screen.getByRole('heading', { name: 'Todo' }).closest('section') as HTMLElement
+    const card = column.querySelector('li') as HTMLElement
+    const key = card.getAttribute('data-board-item') ?? ''
+    const issue = DATA.issues.find((entry) => entry.id === key)
+    const link = within(card).getByRole('link', { name: issue?.title ?? '' })
+    expect(link.getAttribute('href')).toBe(paths.issue(key))
+    expect(within(card).getByRole('button', { name: `Actions for ${key}` })).toBeTruthy()
+    await userEvent.click(link)
+    expect(await screen.findByRole('heading', { name: issue?.title ?? '', level: 1 })).toBeTruthy()
   })
 
   it('moves a card from its menu', async () => {

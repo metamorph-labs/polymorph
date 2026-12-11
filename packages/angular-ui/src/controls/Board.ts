@@ -14,9 +14,12 @@ import {
   Ref,
   Render,
   agentMember,
+  appNavigation,
   attachBoard,
   boardPlacement,
   cell,
+  chooseBoardCard,
+  classes,
   derived,
   elementRef,
   isTemplate,
@@ -38,6 +41,8 @@ export interface BoardItem {
   title: string
   description?: string
   meta?: string
+  href?: string
+  onSelect?: () => void
   leading?: NodeTemplate
   trailing?: NodeTemplate
   disabled?: boolean
@@ -175,52 +180,64 @@ role="list"
 [attr.class]="e25()"
 [attr.data-board-item]="e26(item)"
 [attr.data-disabled]="e27(entry, item)"
-[attr.data-lifted]="e28(item)"
-[attr.data-dragging]="e29(item)"
+[attr.data-interactive]="e28(item)"
+[attr.data-lifted]="e29(item)"
+[attr.data-dragging]="e30(item)"
 ><button
-[attr.class]="e30()"
+[attr.class]="e31()"
 type="button"
 data-board-part="handle"
-[attr.aria-label]="e31(item)"
-[attr.aria-describedby]="e32()"
-[attr.aria-pressed]="e33(item)"
-[attr.disabled]="e34(entry, item)"
+[attr.aria-label]="e32(item)"
+[attr.aria-describedby]="e33()"
+[attr.aria-pressed]="e34(item)"
+[attr.disabled]="e35(entry, item)"
 ><pm-icon
 name="drag"
 size="sm"
 ></pm-icon></button>
-@if (e35(item)) {<span
-[attr.class]="e36(item)"
->@if (template(e37(item))) {<ng-container [pmRender]="e37(item)" />} @else {{{ e37(item) }}}</span>}
+@if (e36(item)) {<span
+[attr.class]="e37(item)"
+>@if (template(e38(item))) {<ng-container [pmRender]="e38(item)" />} @else {{{ e38(item) }}}</span>}
 <span
-[attr.class]="e38()"
-><span
 [attr.class]="e39()"
->{{ e40(item) }}</span>
-@if (e41(item)) {<span
-[attr.class]="e42(item)"
->{{ e43(item) }}</span>}</span>
-@if (e44(item)) {<span
+>@if (e40(item)) {<a
+[attr.class]="e41(item)"
+[attr.href]="e42(item)"
+draggable="false"
+data-board-part="title"
+(click)="h1($event, item)"
+>{{ e43(item) }}</a>} @else if (e44(item)) {<button
 [attr.class]="e45(item)"
->@if (e46(item)) {<span
+type="button"
+data-board-part="title"
+(click)="h2(item)"
+>{{ e46(item) }}</button>} @else {<span
 [attr.class]="e47(item)"
 >{{ e48(item) }}</span>}
 @if (e49(item)) {<span
 [attr.class]="e50(item)"
->@if (template(e51(item))) {<ng-container [pmRender]="e51(item)" />} @else {{{ e51(item) }}}</span>}</span>}
+>{{ e51(item) }}</span>}</span>
 @if (e52(item)) {<span
 [attr.class]="e53(item)"
+>@if (e54(item)) {<span
+[attr.class]="e55(item)"
+>{{ e56(item) }}</span>}
+@if (e57(item)) {<span
+[attr.class]="e58(item)"
+>@if (template(e59(item))) {<ng-container [pmRender]="e59(item)" />} @else {{{ e59(item) }}}</span>}</span>}
+@if (e60(item)) {<span
+[attr.class]="e61(item)"
 ><span
-[attr.class]="e54(item)"
+[attr.class]="e62(item)"
 data-board-part="previous"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e55(item)"
+[iconOnly]="e63(item)"
 icon="previous"
-[label]="e56(item)"
-[disabled]="e57(item)"
+[label]="e64(item)"
+[disabled]="e65(item)"
 ></pm-button></span>
 <span
 data-board-part="up"
@@ -228,10 +245,10 @@ data-board-part="up"
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e55(item)"
+[iconOnly]="e63(item)"
 icon="up"
-[label]="e58(item)"
-[disabled]="e59(item)"
+[label]="e66(item)"
+[disabled]="e67(item)"
 ></pm-button></span>
 <span
 data-board-part="down"
@@ -239,39 +256,39 @@ data-board-part="down"
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e55(item)"
+[iconOnly]="e63(item)"
 icon="down"
-[label]="e60(item)"
-[disabled]="e61(item)"
+[label]="e68(item)"
+[disabled]="e69(item)"
 ></pm-button></span>
 <span
-[attr.class]="e54(item)"
+[attr.class]="e62(item)"
 data-board-part="next"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e55(item)"
+[iconOnly]="e63(item)"
 icon="next"
-[label]="e62(item)"
-[disabled]="e63(item)"
+[label]="e70(item)"
+[disabled]="e71(item)"
 ></pm-button></span></span>}</li>}</ul>
-@if (e64(entry)) {<p
-[attr.class]="e65(entry)"
->{{ e66(entry) }}</p>}
+@if (e72(entry)) {<p
+[attr.class]="e73(entry)"
+>{{ e74(entry) }}</p>}
 <span
-[attr.class]="e67()"
+[attr.class]="e75()"
 data-board-part="slot"
 aria-hidden="true"
 ></span></section>}</div>
 <span
-[attr.id]="e32()"
-[attr.hidden]="e68()"
->{{ e69() }}</span>
+[attr.id]="e33()"
+[attr.hidden]="e76()"
+>{{ e77() }}</span>
 <span
-[attr.class]="e70()"
+[attr.class]="e78()"
 role="status"
->{{ e71() }}</span></div>}`,
+>{{ e79() }}</span></div>}`,
 })
 export class Board {
   /**
@@ -363,8 +380,13 @@ export class Board {
    * Called with where every card is, and the move, when a move changes it.
    */
   readonly onChange = output<Record<string, string[]>>({ alias: 'change' })
+  /**
+   * The app's router, for the cards with an `href`, as on Link (`link.md` §Routing): a click
+   * that would navigate this tab calls it in place of the browser.
+   */
+  readonly onNavigate = output<string>({ alias: 'navigate' })
   protected readonly $ = useMember({
-    events: ['change'],
+    events: ['change', 'navigate'],
     props: {
       columns: () => this.columns(),
       disabled: () => this.disabled(),
@@ -402,6 +424,29 @@ export class Board {
         ),
   )
   protected readonly instructionsId = derived(() => `${this.uid}-instructions`)
+  protected readonly navigatesHere = derived(
+    () =>
+      (event: MouseEvent): boolean =>
+        !event.defaultPrevented &&
+        event.button === 0 &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.shiftKey &&
+        !event.altKey,
+  )
+  protected readonly openCard = derived(() => (event: MouseEvent, item: BoardItem): void => {
+    item.onSelect?.()
+    const href = item.href
+    if (href === undefined || !this.navigatesHere.value(event)) return
+    if (this.$.listening(this.onNavigate, 'onNavigate')) {
+      event.preventDefault()
+      this.$.emit(this.onNavigate, 'onNavigate', href)
+      return
+    }
+    if (appNavigation() === undefined) return
+    event.preventDefault()
+    appNavigation()?.(href)
+  })
   protected readonly commit = derived(() => (next: Record<string, string[]>, change: BoardMove) => {
     this.own.value = next
     this.$.emit(this.onChange, 'onChange', next, change)
@@ -559,248 +604,313 @@ export class Board {
 
   protected e28(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
-    return item.id === this.heldId.value ? '' : undefined
+    return item.href !== undefined || item.onSelect !== undefined ? '' : undefined
   }
 
   protected e29(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
+    return item.id === this.heldId.value ? '' : undefined
+  }
+
+  protected e30(item: Each<ReturnType<Board['e23']>>) {
+    if (this.empty.value) return undefined as never
     return item.id === this.heldId.value && this.step.value.dragging ? '' : undefined
   }
 
-  protected e30() {
+  protected e31() {
     if (this.empty.value) return undefined as never
     return styles.handle
   }
 
-  protected e31(item: Each<ReturnType<Board['e23']>>) {
+  protected e32(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     return this.$p.messages.handle(item.title)
   }
 
-  protected e32() {
+  protected e33() {
     if (this.empty.value) return undefined as never
     return this.instructionsId.value
   }
 
-  protected e33(item: Each<ReturnType<Board['e23']>>) {
+  protected e34(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     return item.id === this.heldId.value ? 'true' : 'false'
   }
 
-  protected e34(entry: Each<ReturnType<Board['e7']>>, item: Each<ReturnType<Board['e23']>>) {
+  protected e35(entry: Each<ReturnType<Board['e7']>>, item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     return presence(this.$p.disabled || entry.column.disabled === true || item.disabled === true)
   }
 
-  protected e35(item: Each<ReturnType<Board['e23']>>) {
-    if (this.empty.value) return undefined as never
-    return item.leading !== undefined
-  }
-
   protected e36(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
-    if (!(item.leading !== undefined)) return undefined as never
-    return styles.leading
+    return item.leading !== undefined
   }
 
   protected e37(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     if (!(item.leading !== undefined)) return undefined as never
-    return item.leading
+    return styles.leading
   }
 
-  protected e38() {
+  protected e38(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
-    return styles.text
+    if (!(item.leading !== undefined)) return undefined as never
+    return item.leading
   }
 
   protected e39() {
     if (this.empty.value) return undefined as never
-    return styles.title
+    return styles.text
   }
 
   protected e40(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
-    return item.title
+    return item.href !== undefined
   }
 
   protected e41(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
-    return item.description !== undefined
+    if (!(item.href !== undefined)) return undefined as never
+    return classes(styles.title, styles.primary)
   }
 
   protected e42(item: Each<ReturnType<Board['e23']>>) {
+    if (this.empty.value) return undefined as never
+    if (!(item.href !== undefined)) return undefined as never
+    return item.href
+  }
+
+  protected h1($event: MouseEvent, item: Each<ReturnType<Board['e23']>>): void {
+    if (this.empty.value) return
+    if (!(item.href !== undefined)) return
+    this.openCard.value($event, item)
+  }
+
+  protected e43(item: Each<ReturnType<Board['e23']>>) {
+    if (this.empty.value) return undefined as never
+    if (!(item.href !== undefined)) return undefined as never
+    return item.title
+  }
+
+  protected e44(item: Each<ReturnType<Board['e23']>>) {
+    if (this.empty.value) return undefined as never
+    if (item.href !== undefined) return undefined as never
+    return item.onSelect !== undefined
+  }
+
+  protected e45(item: Each<ReturnType<Board['e23']>>) {
+    if (this.empty.value) return undefined as never
+    if (item.href !== undefined) return undefined as never
+    if (!(item.onSelect !== undefined)) return undefined as never
+    return classes(styles.title, styles.primary)
+  }
+
+  protected h2(item: Each<ReturnType<Board['e23']>>): void {
+    if (this.empty.value) return
+    if (item.href !== undefined) return
+    if (!(item.onSelect !== undefined)) return
+    item.onSelect?.()
+  }
+
+  protected e46(item: Each<ReturnType<Board['e23']>>) {
+    if (this.empty.value) return undefined as never
+    if (item.href !== undefined) return undefined as never
+    if (!(item.onSelect !== undefined)) return undefined as never
+    return item.title
+  }
+
+  protected e47(item: Each<ReturnType<Board['e23']>>) {
+    if (this.empty.value) return undefined as never
+    if (item.href !== undefined) return undefined as never
+    if (item.onSelect !== undefined) return undefined as never
+    return styles.title
+  }
+
+  protected e48(item: Each<ReturnType<Board['e23']>>) {
+    if (this.empty.value) return undefined as never
+    if (item.href !== undefined) return undefined as never
+    if (item.onSelect !== undefined) return undefined as never
+    return item.title
+  }
+
+  protected e49(item: Each<ReturnType<Board['e23']>>) {
+    if (this.empty.value) return undefined as never
+    return item.description !== undefined
+  }
+
+  protected e50(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     if (!(item.description !== undefined)) return undefined as never
     return styles.description
   }
 
-  protected e43(item: Each<ReturnType<Board['e23']>>) {
+  protected e51(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     if (!(item.description !== undefined)) return undefined as never
     return item.description
   }
 
-  protected e44(item: Each<ReturnType<Board['e23']>>) {
+  protected e52(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     return item.meta !== undefined || item.trailing !== undefined
   }
 
-  protected e45(item: Each<ReturnType<Board['e23']>>) {
+  protected e53(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     if (!(item.meta !== undefined || item.trailing !== undefined)) return undefined as never
     return styles.end
   }
 
-  protected e46(item: Each<ReturnType<Board['e23']>>) {
+  protected e54(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     if (!(item.meta !== undefined || item.trailing !== undefined)) return undefined as never
     return item.meta !== undefined
   }
 
-  protected e47(item: Each<ReturnType<Board['e23']>>) {
+  protected e55(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     if (!(item.meta !== undefined || item.trailing !== undefined)) return undefined as never
     if (!(item.meta !== undefined)) return undefined as never
     return styles.meta
   }
 
-  protected e48(item: Each<ReturnType<Board['e23']>>) {
+  protected e56(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     if (!(item.meta !== undefined || item.trailing !== undefined)) return undefined as never
     if (!(item.meta !== undefined)) return undefined as never
     return item.meta
   }
 
-  protected e49(item: Each<ReturnType<Board['e23']>>) {
+  protected e57(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     if (!(item.meta !== undefined || item.trailing !== undefined)) return undefined as never
     return item.trailing !== undefined
   }
 
-  protected e50(item: Each<ReturnType<Board['e23']>>) {
+  protected e58(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     if (!(item.meta !== undefined || item.trailing !== undefined)) return undefined as never
     if (!(item.trailing !== undefined)) return undefined as never
     return styles.trailing
   }
 
-  protected e51(item: Each<ReturnType<Board['e23']>>) {
+  protected e59(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     if (!(item.meta !== undefined || item.trailing !== undefined)) return undefined as never
     if (!(item.trailing !== undefined)) return undefined as never
     return item.trailing
   }
 
-  protected e52(item: Each<ReturnType<Board['e23']>>) {
+  protected e60(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     return item.id === this.heldId.value && !this.step.value.dragging
   }
 
-  protected e53(item: Each<ReturnType<Board['e23']>>) {
+  protected e61(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     if (!(item.id === this.heldId.value && !this.step.value.dragging)) return undefined as never
     return styles.moves
   }
 
-  protected e54(item: Each<ReturnType<Board['e23']>>) {
+  protected e62(item: Each<ReturnType<Board['e23']>>) {
     if (this.empty.value) return undefined as never
     if (!(item.id === this.heldId.value && !this.step.value.dragging)) return undefined as never
     return styles.across
   }
 
-  protected e55(item: Each<ReturnType<Board['e23']>>): ButtonProps['iconOnly'] {
+  protected e63(item: Each<ReturnType<Board['e23']>>): ButtonProps['iconOnly'] {
     if (this.empty.value) return undefined as never
     if (!(item.id === this.heldId.value && !this.step.value.dragging)) return undefined as never
     return true
   }
 
-  protected e56(item: Each<ReturnType<Board['e23']>>): ButtonProps['label'] {
+  protected e64(item: Each<ReturnType<Board['e23']>>): ButtonProps['label'] {
     if (this.empty.value) return undefined as never
     if (!(item.id === this.heldId.value && !this.step.value.dragging)) return undefined as never
     return this.$p.messages.movePrevious
   }
 
-  protected e57(item: Each<ReturnType<Board['e23']>>): ButtonProps['disabled'] {
+  protected e65(item: Each<ReturnType<Board['e23']>>): ButtonProps['disabled'] {
     if (this.empty.value) return undefined as never
     if (!(item.id === this.heldId.value && !this.step.value.dragging)) return undefined as never
     return this.step.value.previous === null
   }
 
-  protected e58(item: Each<ReturnType<Board['e23']>>): ButtonProps['label'] {
+  protected e66(item: Each<ReturnType<Board['e23']>>): ButtonProps['label'] {
     if (this.empty.value) return undefined as never
     if (!(item.id === this.heldId.value && !this.step.value.dragging)) return undefined as never
     return this.$p.messages.moveUp
   }
 
-  protected e59(item: Each<ReturnType<Board['e23']>>): ButtonProps['disabled'] {
+  protected e67(item: Each<ReturnType<Board['e23']>>): ButtonProps['disabled'] {
     if (this.empty.value) return undefined as never
     if (!(item.id === this.heldId.value && !this.step.value.dragging)) return undefined as never
     return this.step.value.position <= 1
   }
 
-  protected e60(item: Each<ReturnType<Board['e23']>>): ButtonProps['label'] {
+  protected e68(item: Each<ReturnType<Board['e23']>>): ButtonProps['label'] {
     if (this.empty.value) return undefined as never
     if (!(item.id === this.heldId.value && !this.step.value.dragging)) return undefined as never
     return this.$p.messages.moveDown
   }
 
-  protected e61(item: Each<ReturnType<Board['e23']>>): ButtonProps['disabled'] {
+  protected e69(item: Each<ReturnType<Board['e23']>>): ButtonProps['disabled'] {
     if (this.empty.value) return undefined as never
     if (!(item.id === this.heldId.value && !this.step.value.dragging)) return undefined as never
     return this.step.value.position >= this.step.value.count
   }
 
-  protected e62(item: Each<ReturnType<Board['e23']>>): ButtonProps['label'] {
+  protected e70(item: Each<ReturnType<Board['e23']>>): ButtonProps['label'] {
     if (this.empty.value) return undefined as never
     if (!(item.id === this.heldId.value && !this.step.value.dragging)) return undefined as never
     return this.$p.messages.moveNext
   }
 
-  protected e63(item: Each<ReturnType<Board['e23']>>): ButtonProps['disabled'] {
+  protected e71(item: Each<ReturnType<Board['e23']>>): ButtonProps['disabled'] {
     if (this.empty.value) return undefined as never
     if (!(item.id === this.heldId.value && !this.step.value.dragging)) return undefined as never
     return this.step.value.next === null
   }
 
-  protected e64(entry: Each<ReturnType<Board['e7']>>) {
+  protected e72(entry: Each<ReturnType<Board['e7']>>) {
     if (this.empty.value) return undefined as never
     return entry.items.length === 0
   }
 
-  protected e65(entry: Each<ReturnType<Board['e7']>>) {
+  protected e73(entry: Each<ReturnType<Board['e7']>>) {
     if (this.empty.value) return undefined as never
     if (!(entry.items.length === 0)) return undefined as never
     return styles.empty
   }
 
-  protected e66(entry: Each<ReturnType<Board['e7']>>) {
+  protected e74(entry: Each<ReturnType<Board['e7']>>) {
     if (this.empty.value) return undefined as never
     if (!(entry.items.length === 0)) return undefined as never
     return this.$p.messages.empty
   }
 
-  protected e67() {
+  protected e75() {
     if (this.empty.value) return undefined as never
     return styles.slot
   }
 
-  protected e68() {
+  protected e76() {
     if (this.empty.value) return undefined as never
     return presence(true)
   }
 
-  protected e69() {
+  protected e77() {
     if (this.empty.value) return undefined as never
     return this.$p.messages.instructions
   }
 
-  protected e70() {
+  protected e78() {
     if (this.empty.value) return undefined as never
     return styles.status
   }
 
-  protected e71() {
+  protected e79() {
     if (this.empty.value) return undefined as never
     return this.said.value
   }
@@ -851,10 +961,24 @@ export class Board {
             ...(entry.column.disabled === true ? { disabled: true } : {}),
           })),
         ],
+        cards: this.placed.value.flatMap((entry) =>
+          entry.items
+            .filter((item) => item.href !== undefined || item.onSelect !== undefined)
+            .map((item) => ({ id: item.id, label: item.title })),
+        ),
         disabled: this.$p.disabled,
       }),
       actions: {
-        move: { argument: 'ids', run: (value) => moveBoardCard(this.board.value, value) },
+        move: {
+          argument: 'ids',
+          among: 'places',
+          run: (value) => moveBoardCard(this.board.value, value),
+        },
+        choose: {
+          argument: 'id',
+          among: 'cards',
+          run: (value) => chooseBoardCard(this.board.value, value),
+        },
       },
     })
     this.release2 = () => {

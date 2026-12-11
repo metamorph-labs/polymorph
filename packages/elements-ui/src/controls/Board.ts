@@ -20,7 +20,10 @@ export const definition: ElementDefinition = {
     orientation: 'string',
     value: 'json',
   },
-  events: { onChange: { type: 'poly-change' } },
+  events: {
+    onChange: { type: 'poly-change' },
+    onNavigate: { type: 'poly-navigate', listened: true },
+  },
   slots: [],
   controlled: { value: 'onChange' },
 }

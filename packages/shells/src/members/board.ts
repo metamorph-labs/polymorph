@@ -11,8 +11,10 @@ import {
   member,
   node,
   render,
+  run,
   text,
 } from '../dsl'
+import { NAVIGATES_HERE, routeTo } from './link'
 
 const noop = js('() => {}')
 
@@ -124,6 +126,84 @@ const TRIP = [
   },
 ]
 
+/** A card's commands, as a tracker's card offers them behind its overflow Button. */
+const commands = (key: string) =>
+  fx(
+    'Menu',
+    {
+      align: 'end',
+      items: [
+        { label: 'Assign to me', icon: 'user', onSelect: noop },
+        { label: 'Archive', icon: 'archive', onSelect: noop },
+      ],
+    },
+    {
+      trigger: [
+        fx('Button', {
+          variant: 'ghost',
+          tone: 'neutral',
+          size: 'sm',
+          iconOnly: true,
+          icon: 'overflow',
+          label: `Actions for ${key}`,
+        }),
+      ],
+    },
+  )
+
+/** A Badge and the card's commands, in one Inline: the card's trailing part. */
+const facts = (tone: string, words: string, key: string) =>
+  node(
+    fx(
+      'Inline',
+      { gap: 2, align: 'center' },
+      { default: [fx('Badge', { tone }, { default: [words] }), commands(key)] },
+    ),
+  )
+
+/** Cards that open an issue's page, each with its key, its priority and its commands. */
+const ISSUES = [
+  {
+    id: 'todo',
+    title: 'To do',
+    items: [
+      {
+        id: 'login',
+        title: 'Fix the sign-in loop for people with a company account',
+        href: '#login',
+        description: 'APP-12',
+        trailing: facts('danger', 'Urgent', 'APP-12'),
+      },
+      {
+        id: 'copy',
+        title: 'Review the onboarding copy',
+        href: '#copy',
+        description: 'APP-15',
+        trailing: facts('neutral', 'Medium', 'APP-15'),
+      },
+    ],
+  },
+  {
+    id: 'doing',
+    title: 'In progress',
+    items: [
+      {
+        id: 'billing',
+        title: 'Move the billing export',
+        href: '#billing',
+        description: 'APP-9',
+        leading: avatar(PEOPLE[2] as string),
+        trailing: node(commands('APP-9')),
+      },
+    ],
+  },
+  {
+    id: 'review',
+    title: 'In review',
+    items: [{ id: 'audit', title: 'Audit the admin roles', onSelect: noop }],
+  },
+]
+
 const LONG_TITLE =
   'quarterly-revenue-report-2026-eu-west-1-production-finance-archive-part-0001-of-0042'
 
@@ -161,6 +241,12 @@ const move = (part: string, icon: string, label: string, disabled: string, acros
  * what the engine reports after each step: which card is held, whether a
  * pointer drags it, and what the live region says. The member holds where each
  * card is while the caller does not.
+ *
+ * A card with an `href` or an `onSelect` opens, as a List item does: its title
+ * is the link or the button, whose `::after` covers the card in the recipe, and
+ * the handle and the trailing part are drawn above it. A caller that listens
+ * for `navigate` gets the clicks on a card's link that would navigate this tab,
+ * with the browser's navigation stopped, as for Link (`link.md` §Routing).
  */
 export default describeMember({
   member: 'Board',
@@ -168,7 +254,7 @@ export default describeMember({
   recipe: 'controls/board',
   types: {
     BoardItem:
-      '{ id: string; title: string; description?: string; meta?: string; leading?: VNode; trailing?: VNode; disabled?: boolean }',
+      '{ id: string; title: string; description?: string; meta?: string; href?: string; onSelect?: () => void; leading?: VNode; trailing?: VNode; disabled?: boolean }',
     BoardColumn:
       '{ id: string; title: string; items: BoardItem[]; trailing?: VNode; disabled?: boolean }',
     BoardMove:
@@ -223,6 +309,10 @@ export default describeMember({
     heldId: 'step.held ? step.id : null',
     said: "step.phase === null ? '' : messages[step.phase](placed.flatMap((entry) => entry.items).find((item) => item.id === step.id)?.title ?? '', placed.find((entry) => entry.column.id === step.column)?.column.title ?? '', step.position, step.count)",
     instructionsId: '`${uid}-instructions`',
+    navigatesHere: NAVIGATES_HERE,
+    // A press on a card's link: the card's `onSelect`, then the routing seam for a click that
+    // would navigate this tab.
+    openCard: `(event: MouseEvent, item: BoardItem): void => { item.onSelect?.(); const href = item.href; if (href === undefined || !navigatesHere(event)) return; ${routeTo('href')} }`,
     commit:
       "(next: Record<string, string[]>, change: BoardMove) => { own = next; emit('change', next, change) }",
   },
@@ -237,7 +327,8 @@ export default describeMember({
   ],
   // The spec's `agent` fence. The columns are read in the order they are drawn, each with its
   // cards; the places are every card and then every column, which `move` names; and `move` goes
-  // through the engine, which commits as a drop does.
+  // through the engine, which commits as a drop does. The cards that open are those with a link
+  // or a button, and `choose` presses it, as a person's press does.
   agent: {
     on: 'root',
     state: {
@@ -245,10 +336,13 @@ export default describeMember({
         'placed.map((entry) => ({ id: entry.column.id, title: entry.column.title, ...(entry.column.disabled === true ? { disabled: true } : {}), cards: entry.items.map((item) => ({ id: item.id, title: item.title, ...(item.disabled === true ? { disabled: true } : {}) })) }))',
       places:
         '[...placed.flatMap((entry) => entry.items.map((item) => ({ id: item.id, label: item.title, ...(entry.column.disabled === true || item.disabled === true ? { disabled: true } : {}) }))), ...placed.map((entry) => ({ id: entry.column.id, label: entry.column.title, ...(entry.column.disabled === true ? { disabled: true } : {}) }))]',
+      cards:
+        'placed.flatMap((entry) => entry.items.filter((item) => item.href !== undefined || item.onSelect !== undefined).map((item) => ({ id: item.id, label: item.title })))',
       disabled: 'disabled',
     },
     actions: {
-      move: { argument: 'ids', run: 'moveBoardCard(board, value)' },
+      move: { argument: 'ids', among: 'places', run: 'moveBoardCard(board, value)' },
+      choose: { argument: 'id', among: 'cards', run: 'chooseBoardCard(board, value)' },
     },
   },
   template: cond('!empty', [
@@ -322,6 +416,9 @@ export default describeMember({
                               'data-disabled': flag(
                                 'disabled || entry.column.disabled === true || item.disabled === true',
                               ),
+                              'data-interactive': flag(
+                                'item.href !== undefined || item.onSelect !== undefined',
+                              ),
                               'data-lifted': flag('item.id === heldId'),
                               'data-dragging': flag('item.id === heldId && step.dragging'),
                             },
@@ -347,7 +444,43 @@ export default describeMember({
                               el('span', { class: ['leading'] }, [render('item.leading')]),
                             ]),
                             el('span', { class: ['text'] }, [
-                              el('span', { class: ['title'] }, [text('item.title')]),
+                              // The one element that takes the card's press, whose `::after`
+                              // covers the card. The browser does not drag the link: a drag on a
+                              // board moves a card, and only from its handle.
+                              cond(
+                                'item.href !== undefined',
+                                [
+                                  el(
+                                    'a',
+                                    {
+                                      class: ['title', 'primary'],
+                                      attrs: {
+                                        href: 'item.href',
+                                        draggable: lit('false'),
+                                        'data-board-part': lit('title'),
+                                      },
+                                      on: { click: run('openCard($event, item)') },
+                                    },
+                                    [text('item.title')],
+                                  ),
+                                ],
+                                'item.onSelect !== undefined',
+                                [
+                                  el(
+                                    'button',
+                                    {
+                                      class: ['title', 'primary'],
+                                      attrs: {
+                                        type: lit('button'),
+                                        'data-board-part': lit('title'),
+                                      },
+                                      on: { click: run('item.onSelect?.()') },
+                                    },
+                                    [text('item.title')],
+                                  ),
+                                ],
+                                [el('span', { class: ['title'] }, [text('item.title')])],
+                              ),
                               cond('item.description !== undefined', [
                                 el('span', { class: ['description'] }, [text('item.description')]),
                               ]),
@@ -423,6 +556,11 @@ export default describeMember({
     {
       name: 'cards with more — a description, a meta, a leading Avatar and a trailing Badge',
       props: { label: 'Support rota', columns: RICH },
+    },
+    {
+      name: 'cards that open — each title opens the card, with its Badge and its Menu at the end',
+      // The router takes the links, so a press in the gallery or a law stays on the page.
+      props: { label: 'Issues by status', columns: ISSUES, onNavigate: noop },
     },
     {
       name: 'an empty column — it shows where a card can land',

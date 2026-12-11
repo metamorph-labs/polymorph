@@ -8,6 +8,8 @@
  */
 import { create, listen, type ComponentStates } from '@polymorph/elements'
 
+import '../layout/Inline'
+import '../overlays/Menu'
 import '../structure/Avatar'
 import '../structure/Badge'
 import './Board'
@@ -77,6 +79,134 @@ export const states: ComponentStates = {
             ],
           },
         ]
+      },
+    },
+    {
+      name: 'cards that open — each title opens the card, with its Badge and its Menu at the end',
+      html: `<poly-board label="Issues by status"></poly-board>`,
+      subject: 'poly-board',
+      setup: (find) => {
+        const e0 = find('poly-board', 0)
+        e0.columns = [
+          {
+            id: 'todo',
+            title: 'To do',
+            items: [
+              {
+                id: 'login',
+                title: 'Fix the sign-in loop for people with a company account',
+                href: '#login',
+                description: 'APP-12',
+                trailing: create('poly-inline', { gap: 2, align: 'center' }, [
+                  create('poly-badge', { tone: 'danger' }, ['Urgent']),
+                  create(
+                    'poly-menu',
+                    {
+                      align: 'end',
+                      items: [
+                        { label: 'Assign to me', icon: 'user', onSelect: () => {} },
+                        { label: 'Archive', icon: 'archive', onSelect: () => {} },
+                      ],
+                    },
+                    [
+                      create(
+                        'poly-button',
+                        {
+                          slot: 'trigger',
+                          variant: 'ghost',
+                          tone: 'neutral',
+                          size: 'sm',
+                          iconOnly: true,
+                          icon: 'overflow',
+                          label: 'Actions for APP-12',
+                        },
+                        [],
+                      ),
+                    ],
+                  ),
+                ]),
+              },
+              {
+                id: 'copy',
+                title: 'Review the onboarding copy',
+                href: '#copy',
+                description: 'APP-15',
+                trailing: create('poly-inline', { gap: 2, align: 'center' }, [
+                  create('poly-badge', { tone: 'neutral' }, ['Medium']),
+                  create(
+                    'poly-menu',
+                    {
+                      align: 'end',
+                      items: [
+                        { label: 'Assign to me', icon: 'user', onSelect: () => {} },
+                        { label: 'Archive', icon: 'archive', onSelect: () => {} },
+                      ],
+                    },
+                    [
+                      create(
+                        'poly-button',
+                        {
+                          slot: 'trigger',
+                          variant: 'ghost',
+                          tone: 'neutral',
+                          size: 'sm',
+                          iconOnly: true,
+                          icon: 'overflow',
+                          label: 'Actions for APP-15',
+                        },
+                        [],
+                      ),
+                    ],
+                  ),
+                ]),
+              },
+            ],
+          },
+          {
+            id: 'doing',
+            title: 'In progress',
+            items: [
+              {
+                id: 'billing',
+                title: 'Move the billing export',
+                href: '#billing',
+                description: 'APP-9',
+                leading: create('poly-avatar', { name: 'Carmen Ruiz', size: 'sm' }, []),
+                trailing: create(
+                  'poly-menu',
+                  {
+                    align: 'end',
+                    items: [
+                      { label: 'Assign to me', icon: 'user', onSelect: () => {} },
+                      { label: 'Archive', icon: 'archive', onSelect: () => {} },
+                    ],
+                  },
+                  [
+                    create(
+                      'poly-button',
+                      {
+                        slot: 'trigger',
+                        variant: 'ghost',
+                        tone: 'neutral',
+                        size: 'sm',
+                        iconOnly: true,
+                        icon: 'overflow',
+                        label: 'Actions for APP-9',
+                      },
+                      [],
+                    ),
+                  ],
+                ),
+              },
+            ],
+          },
+          {
+            id: 'review',
+            title: 'In review',
+            items: [{ id: 'audit', title: 'Audit the admin roles', onSelect: () => {} }],
+          },
+        ]
+        listen(e0, 'poly-navigate', () => {})
       },
     },
     {

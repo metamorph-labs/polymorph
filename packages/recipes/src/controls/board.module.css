@@ -5,7 +5,11 @@
  * trailing part, which take a line of their own in a narrow column. A held card is raised above
  * the others, and the engine draws every card where it will land with `translate`, so the cards
  * are positioned and the held one is drawn above the rest. While a pointer drags, the slot of the
- * column the card is over is drawn where it will land. */
+ * column the card is over is drawn where it will land.
+ *
+ * A card that opens takes its press as a List item does: the title's link or button, whose
+ * `::after` covers the card. The handle, the trailing part and the held card's Buttons are drawn
+ * above that target and take their own presses. */
 
 /* The size container the board's stacking answers to: the board's own width, not the
    viewport's. */
@@ -32,11 +36,15 @@
 /* column -------------------------------------------------------------------- */
 
 /* A lane of the least width a card reads in, growing to share the board, up to a width past
-   which a card's line is too long to read at a glance. The slot is placed in it. */
+   which a card's line is too long to read at a glance. The columns share the board's width
+   equally, and the board scrolls sideways only when they would be narrower than the least
+   width. The least width (224px at the standard density) puts four columns beside each other
+   in the content of an AppShell with its rail open in a 1280px window. The slot is placed in
+   it. */
 .column {
   position: relative;
   display: flex;
-  flex: 1 0 calc(var(--pm-space-10) * 3);
+  flex: 1 0 calc(var(--pm-space-10) * 2 + var(--pm-space-7));
   flex-direction: column;
   gap: var(--pm-space-3);
   min-inline-size: 0;
@@ -179,8 +187,22 @@
   border: 1px solid var(--pm-border-subtle);
   border-radius: var(--pm-radius-md);
 
+  /* The handle is raised above the title's stretched target inside the card only, so it is
+     never drawn above a held card that passes over it. */
+  isolation: isolate;
+
   /* What a card holds stays inside the card. */
   --pm-surface-bleed: var(--pm-space-0);
+}
+
+/* A card that opens, as Card's covering link does: the pointer, and a stronger border on hover.
+   The held card keeps its own surface. */
+.item[data-interactive] {
+  cursor: pointer;
+}
+
+.item[data-interactive]:not([data-lifted]):hover {
+  border-color: var(--pm-border-default);
 }
 
 /* The held card: raised on the raised surface, above the cards it passes, with its shadow for an
@@ -211,6 +233,10 @@
 .handle {
   composes: stateFeedback from '../conventions/motion.module.css';
   composes: focusRing from '../conventions/focus.module.css';
+
+  /* Above the title's stretched target, which comes after it in the document. */
+  position: relative;
+  z-index: var(--pm-z-raise);
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -261,6 +287,29 @@
   align-items: center;
 }
 
+/* Positioned, and later in the document than the title, so it is drawn above the stretched
+   target. A box that holds no control takes no press of its own, so a press on a Badge is a
+   press on the card. A box that holds a control takes every press inside it, as List's does,
+   because a control turns its own pointer events off in some states. It may shrink on a line of
+   its own, so an Inline of several members wraps inside the card. */
+.trailing {
+  position: relative;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  pointer-events: none;
+}
+
+.trailing:has(a),
+.trailing:has(button),
+.trailing:has(input),
+.trailing:has(select),
+.trailing:has(textarea),
+.trailing:has(label),
+.trailing:has(summary),
+.trailing:has([tabindex]) {
+  pointer-events: auto;
+}
+
 /* As tall as the title's first line, so a mark taller than the line is centred on it. */
 .leading {
   block-size: calc(var(--pm-text-sm-size) * var(--pm-text-sm-line-height));
@@ -291,6 +340,33 @@
   line-height: var(--pm-text-sm-line-height);
   letter-spacing: var(--pm-text-sm-tracking);
   color: var(--pm-text-primary);
+  text-align: start;
+}
+
+/* The link or the button that opens the card. A card is not prose, so a link's underline is
+   removed, and a button's own box is removed so that both draw the same title. Its UA ring is
+   suppressed because the card draws the ring. */
+.primary {
+  padding: 0;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  background: transparent;
+  border: 0;
+}
+
+.primary::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+/* The focus mark on the card, with the shared convention's tokens at the system's offset, as on
+   Card's covering link: the card is the control the title opens. The handle and a trailing
+   control draw their own marks. */
+.item:has(> .text > .primary:focus-visible) {
+  outline: var(--pm-focus-width) solid var(--pm-border-focus-solid);
+  outline-offset: var(--pm-focus-offset);
 }
 
 .description,
@@ -313,32 +389,67 @@
   -webkit-line-clamp: 2;
 }
 
-.end,
-.moves {
-  display: flex;
-  flex: none;
-  gap: var(--pm-space-3);
-  align-items: center;
-  min-block-size: calc(var(--pm-text-sm-size) * var(--pm-text-sm-line-height));
-  margin-inline-start: auto;
-}
-
 .meta {
   white-space: nowrap;
 }
 
-/* A held card draws its four Buttons in the place of its meta and its trailing part, which have
-   no use while the card moves. They stay in the document, so a trailing control keeps what it
-   holds. */
-.item[data-lifted] > .end {
+/* An end that holds a trailing part takes a line of its own under the text, with what it holds
+   at the card's end: a card is read from its title down, and the cards of a column line up
+   whatever their trailing parts hold. What the box holds wraps inside it, so it is never wider
+   than the card. A held card draws its four Buttons on such a line in the end's place. A stacked
+   board at least 30rem wide is the exception below. */
+.end,
+.moves {
+  display: flex;
+  flex: 1 1 100%;
+  gap: var(--pm-space-3);
+  align-items: center;
+  justify-content: flex-end;
+  min-inline-size: 0;
+  min-block-size: calc(var(--pm-text-sm-size) * var(--pm-text-sm-line-height));
+}
+
+.end {
+  flex-wrap: wrap;
+  row-gap: var(--pm-space-2);
+}
+
+/* A meta alone is a short fact, which stands beside the text where the two fit, as in a
+   SortableList row, and takes a line of its own at the card's end where they do not. */
+.end:not(:has(> .trailing)) {
+  flex: 0 1 auto;
+  margin-inline-start: auto;
+}
+
+/* A card held by a press or the keys draws its Buttons in the place of its meta and its trailing
+   part, which have no use while the card moves. They stay in the document, so a trailing
+   control keeps what it holds. A card a pointer drags draws no Buttons and keeps its end, so it
+   is the card a person picked up, at the height its slot shows. */
+.item[data-lifted]:not([data-dragging]) > .end {
   display: none;
 }
 
 .moves {
+  /* Above the title's stretched target, as the trailing part is. */
+  position: relative;
   gap: var(--pm-space-1);
-  margin-block: calc(
-    (var(--pm-text-sm-size) * var(--pm-text-sm-line-height) - var(--pm-control-height-sm)) / 2
-  );
+}
+
+/* In a stacked board at least 30rem wide a card is a row of the board's width, and its end
+   stands beside the text where it fits, as in a SortableList row: centred on the title's first
+   line, and on a line of its own at the card's end where it does not fit. */
+@container (width >= 30rem) {
+  .root[data-orientation='vertical'] .end,
+  .root[data-orientation='vertical'] .moves {
+    flex: 0 1 auto;
+    margin-inline-start: auto;
+  }
+
+  .root[data-orientation='vertical'] .moves {
+    margin-block: calc(
+      (var(--pm-text-sm-size) * var(--pm-text-sm-line-height) - var(--pm-control-height-sm)) / 2
+    );
+  }
 }
 
 /* The icon set has no directional pair for the columns, so the Buttons that move a card to the

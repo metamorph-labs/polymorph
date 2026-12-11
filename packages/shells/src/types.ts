@@ -227,10 +227,11 @@ export const ENGINE_HELPERS: readonly string[] = [
   'moveSortableRow',
   'sortableOrder',
   'SORTABLE_REST',
-  // Board's moves by a drag, the keys or a press, its cards read through their columns, and the
-  // move an agent asks for.
+  // Board's moves by a drag, the keys or a press, its cards read through their columns, the
+  // move an agent asks for, and the card an agent opens.
   'attachBoard',
   'moveBoardCard',
+  'chooseBoardCard',
   'boardPlacement',
   'BOARD_REST',
   // What an agent opens and closes in a JsonTree, read from its toggles in the document, and how.

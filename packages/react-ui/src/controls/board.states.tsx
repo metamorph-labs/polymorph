@@ -3,6 +3,8 @@
 import { useEffect } from 'react'
 
 import { type ComponentStates } from '@polymorph/react'
+import { Inline } from '../layout/Inline'
+import { Menu } from '../overlays/Menu'
 import { Avatar } from '../structure/Avatar'
 import { Badge } from '../structure/Badge'
 import { Board, type BoardColumn } from './Board'
@@ -95,6 +97,80 @@ const RICH: BoardColumn[] = [
   },
 ]
 
+/** A card's commands, as a tracker's card offers them behind its overflow Button. */
+const commands = (key: string) => (
+  <Menu
+    align="end"
+    items={[
+      { label: 'Assign to me', icon: 'user', onSelect: () => {} },
+      { label: 'Archive', icon: 'archive', onSelect: () => {} },
+    ]}
+    trigger={
+      <Button
+        variant="ghost"
+        tone="neutral"
+        size="sm"
+        iconOnly
+        icon="overflow"
+        label={`Actions for ${key}`}
+      />
+    }
+  />
+)
+
+/** Cards that open an issue's page, each with its key, its priority and its commands. */
+const ISSUES: BoardColumn[] = [
+  {
+    id: 'todo',
+    title: 'To do',
+    items: [
+      {
+        id: 'login',
+        title: 'Fix the sign-in loop for people with a company account',
+        href: '#login',
+        description: 'APP-12',
+        trailing: (
+          <Inline gap={2} align="center">
+            <Badge tone="danger">Urgent</Badge>
+            {commands('APP-12')}
+          </Inline>
+        ),
+      },
+      {
+        id: 'copy',
+        title: 'Review the onboarding copy',
+        href: '#copy',
+        description: 'APP-15',
+        trailing: (
+          <Inline gap={2} align="center">
+            <Badge tone="neutral">Medium</Badge>
+            {commands('APP-15')}
+          </Inline>
+        ),
+      },
+    ],
+  },
+  {
+    id: 'doing',
+    title: 'In progress',
+    items: [
+      {
+        id: 'billing',
+        title: 'Move the billing export',
+        href: '#billing',
+        description: 'APP-9',
+        leading: <Avatar name={PEOPLE[2] as string} size="sm" />,
+        trailing: commands('APP-9'),
+      },
+    ],
+  },
+  {
+    id: 'review',
+    title: 'In review',
+    items: [{ id: 'audit', title: 'Audit the admin roles', onSelect: () => {} }],
+  },
+]
+
 const TRIP: BoardColumn[] = [
   {
     id: 'planned',
@@ -157,6 +233,11 @@ export const states: ComponentStates = {
     {
       name: 'cards with more — a description, a meta, a leading Avatar and a trailing Badge',
       render: () => <Board label="Support rota" columns={RICH} />,
+    },
+    {
+      name: 'cards that open — each title opens the card, with its Badge and its Menu at the end',
+      // The router takes the links, so a press in the gallery or a law stays on the page.
+      render: () => <Board label="Issues by status" columns={ISSUES} onNavigate={() => {}} />,
     },
     {
       name: 'an empty column — it shows where a card can land',
@@ -271,7 +352,8 @@ export const states: ComponentStates = {
   ],
 
   /*
-   * The states a prop cannot reach: the pointer over a handle, keyboard focus on it, a card a
+   * The states a prop cannot reach: the pointer over a handle or a card that opens, keyboard
+   * focus on a handle or a card's title, a card a
    * pointer drags, the column a card would land in from another, a card springing to its place
    * after a drop, and the slot drawn under a drag. The held card is reached by the lifted
    * entry's press.

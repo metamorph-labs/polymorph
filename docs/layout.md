@@ -129,6 +129,7 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 | `36rem` | container (measured) | `FilterBar` with `fold="narrow"` | the filters leave the row for a panel opened from one control that carries the count of filters in use; above the line they share the row as compact fields of one width |
 | `36rem` | container | `TransferList` | the chosen list moves under the available one, the commands sit two by two between them, and their arrows point down and up |
 | `36rem` | container | `Board` | the columns stack, each as wide as the board, and the held card's Buttons that move it to the column before and after point up and down |
+| `30rem` | container | `Board` (`vertical`) | a card's meta, its trailing part and the held card's Buttons stand beside its text where they fit, as in a SortableList row; below the line, and in every column of a side-by-side board, a card's trailing part and the held card's Buttons take a line of their own under the text |
 | text column basis | container | `SettingsRow` | a control that leaves the label less than twice `--pm-space-9` moves under the label, at the start of its own line |
 | `30rem` | container | `PageHeader`, `DetailPage`, `AuthPage` (`layout="card"`) | the page's title steps down one type step, `text.2xl` to `text.xl` |
 | `30rem` | container | `SiteHeader` | a `Button` with an icon among the actions draws the icon alone, and a brand with a mark draws the mark alone; each name stays its control's name |

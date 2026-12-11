@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   attachBoard,
   boardPlacement,
+  chooseBoardCard,
   moveBoardCard,
   type BoardMove,
   type BoardStep,
@@ -10,7 +11,7 @@ import {
 } from './board'
 
 /**
- * `attachBoard`, `moveBoardCard` and `boardPlacement`, which every framework's Board takes its
+ * `attachBoard`, `moveBoardCard`, `chooseBoardCard` and `boardPlacement`, which every framework's Board takes its
  * moves and its placement from. The board here is plain DOM in the member's shape: columns side
  * by side, each with a list of cards of a fixed height and a slot, and a handle on each card.
  * A commit draws the board again from the value, with new elements for every card, as a
@@ -348,5 +349,85 @@ describe('an agent', () => {
     expect(() => moveBoardCard(board, ['a', 'done'])).toThrow(/takes no cards/)
     expect(() => moveBoardCard(board, ['c', 'doing'])).toThrow(/cannot be moved/)
     expect(() => moveBoardCard(board, ['a', 'c'])).toThrow(/not taken/)
+  })
+})
+
+describe('an agent opening a card', () => {
+  /** Gives card `id` a title of `kind` after its handle, and returns the title. */
+  function title(id: string, kind: 'a' | 'button' | 'span'): HTMLElement {
+    const element = document.createElement(kind)
+    element.textContent = id
+    if (kind !== 'span') element.setAttribute('data-board-part', 'title')
+    if (element instanceof HTMLAnchorElement) element.href = `#${id}`
+    handle(id).after(element)
+    return element
+  }
+
+  it('presses the link or the button of the card its id names', () => {
+    const { board, steps } = mount()
+    const link = title('a', 'a')
+    const button = title('b', 'button')
+    const pressed: string[] = []
+    link.addEventListener('click', (event) => {
+      event.preventDefault()
+      pressed.push('a')
+    })
+    button.addEventListener('click', () => pressed.push('b'))
+    chooseBoardCard(board, 'a')
+    chooseBoardCard(board, 'b')
+    expect(pressed).toEqual(['a', 'b'])
+    // A press on a title lifts nothing: only the handle moves a card.
+    expect(steps).toEqual([])
+  })
+
+  it('stops the click of a press on a title that moved, and lets a still one through', () => {
+    const { board, steps } = mount()
+    const link = title('a', 'a')
+    const opened: string[] = []
+    link.addEventListener('click', (event) => {
+      event.preventDefault()
+      opened.push('a')
+    })
+    const box = link.getBoundingClientRect()
+    const at = (type: string, x: number) =>
+      link.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          isPrimary: true,
+          button: 0,
+          clientX: x,
+          clientY: box.top + 2,
+        }),
+      )
+    const click = () =>
+      link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
+    // A press that moves past the slop, as a person who tries to move the card by its body.
+    at('pointerdown', box.left + 2)
+    at('pointermove', box.left + 30)
+    at('pointerup', box.left + 30)
+    click()
+    expect(opened).toEqual([])
+    expect(steps).toEqual([])
+    // A press that does not move opens the card.
+    at('pointerdown', box.left + 2)
+    at('pointerup', box.left + 3)
+    click()
+    expect(opened).toEqual(['a'])
+    // A click from a key carries no pointer, and always opens it.
+    at('pointerdown', box.left + 2)
+    at('pointermove', box.left + 30)
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 }))
+    expect(opened).toEqual(['a', 'a'])
+    board.remove()
+  })
+
+  it('refuses an id that names no card, and a card that only reads', () => {
+    const { board } = mount()
+    title('c', 'span')
+    expect(() => chooseBoardCard(board, 'x')).toThrow(/no card/)
+    expect(() => chooseBoardCard(board, 'c')).toThrow(/only reads/)
+    expect(() => chooseBoardCard(null, 'a')).toThrow(/not drawn/)
   })
 })

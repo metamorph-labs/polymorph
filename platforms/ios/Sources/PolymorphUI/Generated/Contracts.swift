@@ -1454,6 +1454,9 @@ public struct PMBoardProps {
   public var value: [String: [String]]?
   /// Called with where every card is, and the move, when a move changes it.
   public var onChange: (@MainActor ([String: [String]], PMBoardMove) -> Void)?
+  /// The app's router, for the cards with an `href`, as on Link (`link.md` §Routing): a click that
+  /// would navigate this tab calls it in place of the browser.
+  public var onNavigate: (@MainActor (String) -> Void)?
   /// Columns side by side, or stacked. A board narrower than `36rem` stacks them either way.
   public var orientation: PMBoardOrientation?
   /// The element of the columns' titles.
@@ -1468,6 +1471,7 @@ public struct PMBoardProps {
     columns: [PMBoardColumn],
     value: [String: [String]]? = nil,
     onChange: (@MainActor ([String: [String]], PMBoardMove) -> Void)? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil,
     orientation: PMBoardOrientation? = nil,
     headingLevel: PMBoardHeadingLevel? = nil,
     disabled: Bool? = nil,
@@ -1477,6 +1481,7 @@ public struct PMBoardProps {
     self.columns = columns
     self.value = value
     self.onChange = onChange
+    self.onNavigate = onNavigate
     self.orientation = orientation
     self.headingLevel = headingLevel
     self.disabled = disabled
@@ -11627,6 +11632,10 @@ public struct PMBoardItem {
   public var description: String?
   /// Formatted by the app.
   public var meta: String?
+  /// The card opens a page: a tap opens it, and a router takes it through `onNavigate`.
+  public var href: String?
+  /// The card is picked: a tap calls it, and with an `href` it is called beside the route.
+  public var onSelect: (@MainActor () -> Void)?
   public var leading: PMContent?
   public var trailing: PMContent?
   /// The card cannot be moved; it moves only as the cards around it do.
@@ -11637,6 +11646,8 @@ public struct PMBoardItem {
     title: String,
     description: String? = nil,
     meta: String? = nil,
+    href: String? = nil,
+    onSelect: (@MainActor () -> Void)? = nil,
     leading: PMContent? = nil,
     trailing: PMContent? = nil,
     disabled: Bool? = nil
@@ -11645,6 +11656,8 @@ public struct PMBoardItem {
     self.title = title
     self.description = description
     self.meta = meta
+    self.href = href
+    self.onSelect = onSelect
     self.leading = leading
     self.trailing = trailing
     self.disabled = disabled

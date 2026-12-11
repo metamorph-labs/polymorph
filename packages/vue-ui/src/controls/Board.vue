@@ -21,9 +21,12 @@ import {
   BOARD_REST,
   Icon,
   agentMember,
+  appNavigation,
   attachBoard,
   boardPlacement,
+  chooseBoardCard,
   moveBoardCard,
+  useListening,
   type BoardStep,
 } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/board.module.css'
@@ -34,6 +37,8 @@ export interface BoardItem {
   title: string
   description?: string
   meta?: string
+  href?: string
+  onSelect?: () => void
   leading?: VNode
   trailing?: VNode
   disabled?: boolean
@@ -141,8 +146,12 @@ const props = withDefaults(defineProps<BoardProps>(), {
   }),
   orientation: 'horizontal',
 })
-const emit = defineEmits<{ change: [value: Record<string, string[]>, move: BoardMove] }>()
+const emit = defineEmits<{
+  change: [value: Record<string, string[]>, move: BoardMove]
+  navigate: [href: string]
+}>()
 const uid = useId()
+const listening = useListening()
 const own = ref(undefined as Readonly<Record<string, readonly string[]>> | undefined)
 const step = ref(BOARD_REST as BoardStep)
 const board = useTemplateRef<HTMLElement>('board')
@@ -162,6 +171,29 @@ const said = computed(() =>
       ),
 )
 const instructionsId = computed(() => `${uid}-instructions`)
+const navigatesHere = computed(
+  () =>
+    (event: MouseEvent): boolean =>
+      !event.defaultPrevented &&
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey,
+)
+const openCard = computed(() => (event: MouseEvent, item: BoardItem): void => {
+  item.onSelect?.()
+  const href = item.href
+  if (href === undefined || !navigatesHere.value(event)) return
+  if (listening.navigate) {
+    event.preventDefault()
+    emit('navigate', href)
+    return
+  }
+  if (appNavigation() === undefined) return
+  event.preventDefault()
+  appNavigation()?.(href)
+})
 const commit = computed(() => (next: Record<string, string[]>, change: BoardMove) => {
   own.value = next
   emit('change', next, change)
@@ -214,9 +246,21 @@ const effect2 = () => {
           ...(entry.column.disabled === true ? { disabled: true } : {}),
         })),
       ],
+      cards: placed.value.flatMap((entry) =>
+        entry.items
+          .filter((item) => item.href !== undefined || item.onSelect !== undefined)
+          .map((item) => ({ id: item.id, label: item.title })),
+      ),
       disabled: props.disabled,
     }),
-    actions: { move: { argument: 'ids', run: (value) => moveBoardCard(board.value, value) } },
+    actions: {
+      move: { argument: 'ids', among: 'places', run: (value) => moveBoardCard(board.value, value) },
+      choose: {
+        argument: 'id',
+        among: 'cards',
+        run: (value) => chooseBoardCard(board.value, value),
+      },
+    },
   })
   release2 = () => {
     ran()
@@ -274,6 +318,9 @@ onBeforeUnmount(() => release2?.())
                     ? ''
                     : undefined
                 "
+                :data-interactive="
+                  item.href !== undefined || item.onSelect !== undefined ? '' : undefined
+                "
                 :data-lifted="item.id === heldId ? '' : undefined"
                 :data-dragging="item.id === heldId && step.dragging ? '' : undefined"
               >
@@ -292,7 +339,26 @@ onBeforeUnmount(() => release2?.())
                   <component :is="item.leading" />
                 </span>
                 <span :class="styles.text">
-                  <span :class="styles.title">
+                  <a
+                    v-if="item.href !== undefined"
+                    :class="[styles.title, styles.primary]"
+                    :href="item.href"
+                    draggable="false"
+                    data-board-part="title"
+                    @click="openCard($event, item)"
+                  >
+                    {{ item.title }}
+                  </a>
+                  <button
+                    v-else-if="item.onSelect !== undefined"
+                    :class="[styles.title, styles.primary]"
+                    type="button"
+                    data-board-part="title"
+                    @click="item.onSelect?.()"
+                  >
+                    {{ item.title }}
+                  </button>
+                  <span v-else :class="styles.title">
                     {{ item.title }}
                   </span>
                   <span v-if="item.description !== undefined" :class="styles.description">
