@@ -135,6 +135,20 @@ export default tseslint.config(
     },
   },
   {
+    /**
+     * The worker that serves the site on Cloudflare (`wrangler.jsonc`). It runs in the Workers
+     * runtime, which has the web's `URL` and `Request` and none of node's globals.
+     */
+    name: 'polymorph/site-worker',
+    files: ['cloudflare/**/*.js'],
+    languageOptions: {
+      globals: {
+        URL: 'readonly',
+        Request: 'readonly',
+      },
+    },
+  },
+  {
     name: 'polymorph/red-rules-stage-1',
     files: APP_CODE,
     ignores: HARNESS,
