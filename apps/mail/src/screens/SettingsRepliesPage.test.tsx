@@ -60,8 +60,7 @@ describe('Signature and reply settings', () => {
     const field = within(dialog).getByRole('textbox', {
       name: 'Signature for maya.okafor@fernpost.example',
     })
-    await userEvent.click(field)
-    await userEvent.type(field, 'Maya, at home')
+    await userEvent.fill(field, 'Maya, at home')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save signature' }))
     expect(await screen.findByText('Personal signature saved')).toBeTruthy()
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
@@ -83,8 +82,7 @@ describe('Signature and reply settings', () => {
     const field = within(dialog).getByRole('textbox', {
       name: 'Signature for maya@haldenrowe.example',
     })
-    await userEvent.click(field)
-    await userEvent.type(field, 'Best, Maya')
+    await userEvent.fill(field, 'Best, Maya')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save signature' }))
     expect(await screen.findByText('Work signature saved')).toBeTruthy()
     // A new message is written from the work address while the lists show both. The page
@@ -160,12 +158,12 @@ describe('Signature and reply settings', () => {
     openReplies()
     await userEvent.click(screen.getByRole('button', { name: 'Edit reply' }))
     const dialog = await screen.findByRole('dialog', { name: 'Out-of-office reply' })
-    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Subject' }), 'Back on Monday')
+    await userEvent.fill(within(dialog).getByRole('textbox', { name: 'Subject' }), 'Back on Monday')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save reply' }))
-    expect(within(dialog).getByText('Write what the reply says.')).toBeTruthy()
+    expect(await within(dialog).findByText('Write what the reply says.')).toBeTruthy()
     const message = within(dialog).getByRole('textbox', { name: 'Message' })
     await vi.waitFor(() => expect(document.activeElement).toBe(message))
-    await userEvent.type(message, 'Ruth Abara answers for the office until then.')
+    await userEvent.fill(message, 'Ruth Abara answers for the office until then.')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save reply' }))
     expect(await screen.findByText('Reply saved')).toBeTruthy()
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
