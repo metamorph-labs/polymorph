@@ -41,11 +41,14 @@ export default describeMember({
     focused: 'false',
   },
   // A reset reports the change and never `complete`: it is not a code a person finished typing,
-  // and an app may verify from there.
+  // and an app may verify from there. The first code is written to the field as the reset runs,
+  // because the form convention keeps what a secret field shows then (`keepSecrets` in the engine)
+  // and the effect that writes the code runs after it.
   form: {
     on: 'field',
     first: sanitize("value ?? defaultValue ?? ''"),
-    reset: "if (first !== code) { uncontrolled = first; emit('change', first) }",
+    reset:
+      "if (first !== code) { uncontrolled = first; writeSecret(field, first); emit('change', first) }",
   },
   derived: {
     code: sanitize('value ?? uncontrolled'),

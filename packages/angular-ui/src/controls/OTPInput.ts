@@ -411,6 +411,7 @@ export class OTPInput {
         reset: () => {
           if (this.first.value !== this.code.value) {
             this.uncontrolled.value = this.first.value
+            writeSecret(this.field.value, this.first.value)
             this.$.emit(this.onChange, 'onChange', this.first.value)
           }
         },

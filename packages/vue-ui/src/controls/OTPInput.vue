@@ -137,6 +137,7 @@ const effect3 = () => {
       reset: () => {
         if (first.value !== code.value) {
           uncontrolled.value = first.value
+          writeSecret(field.value, first.value)
           emit('change', first.value)
         }
       },

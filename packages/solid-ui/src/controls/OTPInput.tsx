@@ -161,6 +161,7 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
         reset: () => {
           if (first.value !== code.value) {
             uncontrolled.value = first.value
+            writeSecret(field.value, first.value)
             props.onChange?.(first.value)
           }
         },
