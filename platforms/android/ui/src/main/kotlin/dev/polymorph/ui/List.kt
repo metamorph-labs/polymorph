@@ -78,9 +78,11 @@
 // Every action is reached without the gesture. TalkBack offers each enabled
 // action, leading then trailing, as one of the row's custom actions. A long
 // press on the row, a secondary button's press and the keyboard's context menu
-// key open Menu's anchored panel on the row (`PMMenuPresentation`), listing
-// every action, leading then trailing, with its disabled state and the danger
-// tone; the long press's TalkBack label is `actionsLabel(title)`, "More
+// key open Menu's anchored panel on the row (`PMMenuPresentation`): from a
+// press it opens at the press's point, as ContextMenu's does, and from the key
+// under the row, aligned to its end. It lists every action, leading then
+// trailing, with its disabled state and the danger tone; the long press's
+// TalkBack label is `actionsLabel(title)`, "More
 // actions for Ada Okafor" by default. There is no `more` control: the
 // platform's own rows draw none. An item with actions is at least the hit
 // target tall, and an item that is only read takes keyboard focus for its
@@ -374,7 +376,9 @@ object PMList : PMListRendering {
                         member = "List",
                         attributes = menuAttributes,
                         close = { menuOpen = false },
-                        align = PMAnchorAlign.End,
+                        // From a press, the panel opens from the finger, as ContextMenu's does; from
+                        // the key, under the row, aligned to its end.
+                        align = if (menuAt != null) PMAnchorAlign.Start else PMAnchorAlign.End,
                         at = menuAt,
                         offset = if (menuAt != null) 0.dp else PMGeometry.anchorOffset,
                     )

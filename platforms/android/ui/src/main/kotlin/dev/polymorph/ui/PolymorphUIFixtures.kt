@@ -80,16 +80,17 @@ fun PMFixturePhone(content: @Composable () -> Unit) {
 
 /**
  * A fixture frame whose image loader has every picture: each `src` draws a
- * picture of the accent's two fills, one above the other, so a member that
- * holds an Image (a Hero's media, a Grid of thumbnails) shows a picture at its
- * ratio rather than Image's failed state, which the harness's own empty loader
- * gives.
+ * landscape of two tints, the info tint over the success tint, so a member
+ * that holds an Image (a Hero's media, a Grid of thumbnails) shows a picture at
+ * its ratio rather than Image's failed state, which the harness's own empty
+ * loader gives. The tints are status tints because an achromatic pairing's
+ * accent fills are black and grey, which read as a block, not a picture.
  */
 @Composable
 fun PMFixturePictures(content: @Composable () -> Unit) {
     val colors = PM.theme.colors
-    val sky = colors.accentSubtle.color
-    val ground = colors.accentBg.color
+    val sky = colors.infoSubtle.color
+    val ground = colors.successSubtleActive.color
     val picture = remember(sky, ground) { PMFixturePicture(sky, ground) }
     CompositionLocalProvider(LocalPMImageLoader provides PMImageLoader { picture }, content = content)
 }
